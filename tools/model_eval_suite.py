@@ -32,12 +32,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import ast
+import hashlib
 import json
 import random
-import sqlite3
 import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -73,20 +73,34 @@ def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int
     try:
         from pipeline.pipeline_paths import (  # config-driven, never hardcoded
             VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
+            VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET,
         )
-        if model in VERIFY_REASONING_OFF_MODELS and VERIFY_REASONING_OFF_PREFIX:
-            system = VERIFY_REASONING_OFF_PREFIX + chr(10) + chr(10) + system
     except Exception:  # noqa: BLE001 — harness must run even if config is unavailable
-        pass
+        VERIFY_REASONING_OFF_MODELS = set()
+        VERIFY_REASONING_OFF_PREFIX = ""
+        VERIFY_CHAT_TEMPLATE_KWARGS = None
+        VERIFY_THINKING_BUDGET = None
+    if model in VERIFY_REASONING_OFF_MODELS and VERIFY_REASONING_OFF_PREFIX:
+        system = VERIFY_REASONING_OFF_PREFIX + chr(10) + chr(10) + system
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "temperature": 0.0,
+        "max_tokens": max_tokens,
+    }
+    # D2359/D-2962: gpt-oss reasoning must be suppressed the SAME way the production path does it
+    # (pipeline/omlx_call.py). The prefix alone is NOT enough — the harness must also send
+    # chat_template_kwargs and thinking_budget, or gpt-oss spends max_tokens on chain-of-thought
+    # and returns an UNPARSED stub scored as a model failure (the BUG-262 class).
+    if model in VERIFY_REASONING_OFF_MODELS:
+        if VERIFY_CHAT_TEMPLATE_KWARGS:
+            payload["chat_template_kwargs"] = VERIFY_CHAT_TEMPLATE_KWARGS
+        if VERIFY_THINKING_BUDGET is not None:
+            payload["thinking_budget"] = VERIFY_THINKING_BUDGET
     r = requests.post(
         URL,
         headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
-        json={
-            "model": model,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "temperature": 0.0,
-            "max_tokens": max_tokens,
-        },
+        json=payload,
         timeout=timeout,
     )
     r.raise_for_status()
@@ -399,6 +413,33 @@ def _load_jsonl(name: str) -> list[dict]:
     """Load a frozen eval-set JSONL."""
     p = EVALSETS / (name + ".jsonl")
     return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _append_jsonl(path: Path, record: dict) -> None:
+    """Append one JSON record to a JSONL journal through the atomic writer (C6/R5).
+
+    The checkpoint (``CKPT``) and receipt files are append-only journals. A plain
+    ``open(..., "a")`` is not crash-safe: a torn write corrupts the tail and there is
+    no read-back, which the R5 deep reviewer rejected (D-2962). This reads the existing
+    rows, appends the new one, and rewrites through ``pipeline.io_guard.safe_write_jsonl``
+    (tempfile -> fsync -> os.replace, with byte-count AND record-count verification).
+    The read-back skips blank/malformed lines exactly as ``_done_keys`` and the run
+    reader already do, so resume semantics are unchanged. The shrink guard never fires
+    here because the journal only grows.
+    """
+    from pipeline.io_guard import safe_write_jsonl  # fail-loud: atomic write is not optional
+
+    rows: list[dict] = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue  # torn/malformed tail from a pre-fix run; never re-emit it
+    rows.append(record)
+    safe_write_jsonl(path, rows)
 
 
 def _usable_numeric_gold(answer: object) -> bool:
@@ -1290,9 +1331,7 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
         for reason in verdict["reasons"]:
             print("      FAIL " + reason, flush=True)
         verdict["ts"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-        receipt.parent.mkdir(parents=True, exist_ok=True)
-        with receipt.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(verdict) + chr(10))
+        _append_jsonl(receipt, verdict)
 
 
 def _report_reviewer_gate(models: list[str]) -> None:
@@ -1384,8 +1423,7 @@ def main() -> int:
                 rec = {"model": model, "suite": suite, "id": "__preflight__", "ok": False,
                        "na": True, "na_reason": status, "detail": "harness-invalid cell: " + status,
                        "secs": 0, "err": None, "ctx_tokens": None, "stab_key": None, "pred": ""}
-                with CKPT.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec) + chr(10))
+                _append_jsonl(CKPT, rec)
                 print("  " + model[:40].ljust(40) + " " + suite.ljust(13)
                       + " NA (harness-invalid: " + status + ") — NOT scored as 0", flush=True)
                 continue
@@ -1406,8 +1444,7 @@ def main() -> int:
                 rec = {"model": model, "suite": suite, "id": it["id"], "ok": bool(ok), "detail": detail,
                        "secs": dur, "err": err, "ctx_tokens": it.get("ctx_tokens"),
                        "stab_key": it.get("stab_key"), "pred": pred[:400]}
-                with CKPT.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec) + chr(10))
+                _append_jsonl(CKPT, rec)
                 passes += 1 if ok else 0
                 fails += 0 if ok else 1
                 total += 1

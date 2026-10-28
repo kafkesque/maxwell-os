@@ -424,16 +424,22 @@ def _append_jsonl(path: Path, record: dict) -> None:
     rows, appends the new one, and rewrites through ``pipeline.io_guard.safe_write_jsonl``
     (tempfile -> fsync -> os.replace, with byte-count AND record-count verification).
     The read-back skips blank/malformed lines exactly as ``_done_keys`` and the run
-    reader already do, so resume semantics are unchanged. The shrink guard never fires
-    here because the journal only grows.
+    reader already do, so resume semantics are unchanged. Decoding is STRICT (C16: no
+    reader may silently repair bytes) — a torn multibyte tail is detected and skipped,
+    never repaired with replacement characters. The shrink guard never fires here
+    because the journal only grows.
     """
     from pipeline.io_guard import safe_write_jsonl  # fail-loud: atomic write is not optional
 
     rows: list[dict] = []
     if path.exists():
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if not line.strip():
+        for raw in path.read_bytes().splitlines():
+            if not raw.strip():
                 continue
+            try:
+                line = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                continue  # torn multibyte tail from a pre-fix run; never re-emit it
             try:
                 rows.append(json.loads(line))
             except json.JSONDecodeError:

@@ -24,10 +24,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
-import os
 import re
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
@@ -35,28 +33,28 @@ import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
 _CFG_PATH = _ROOT / "config" / "archive_index.yaml"
+sys.path.insert(0, str(_ROOT))
 
-
-def write_atomic(path: Path, text: str) -> None:
-    """Write text via tempfile -> fsync -> os.replace so a crash cannot leave a torn index (C6)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".tmp_idx_")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, path)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+# The ONE canonical atomic writer (C6 + BUG-188 truncation detection + shrink guard). A local
+# tempfile->fsync->os.replace re-implementation was replaced by this call so the index is written
+# by the same fail-loud path as every other derived artifact (C21/D-2646), never a second copy.
+from pipeline.io_guard import safe_write  # noqa: E402
 
 
 def load_cfg() -> dict[str, Any]:
-    """Load and minimally validate the index contract. Raises on a malformed declaration (C16)."""
+    """Load and validate the index contract. Raises on a malformed declaration (C16).
+
+    Every key this script dereferences with cfg[...] is REQUIRED and named here, so a missing one
+    fails as a declaration fault now rather than as an uninformative KeyError deep in a build (C16).
+    Keys read via cfg.get(...) are optional by design and are deliberately NOT in the required set.
+    """
     cfg = yaml.safe_load(_CFG_PATH.read_text(encoding='utf-8'))
-    if not isinstance(cfg, dict) or "rules" not in cfg or "local_archive" not in cfg:
-        raise ValueError(f"{_CFG_PATH}: must be a mapping carrying 'local_archive' and 'rules'")
+    if not isinstance(cfg, dict):
+        raise ValueError(f"{_CFG_PATH}: must be a mapping, not {type(cfg).__name__}")
+    for key in ("rules", "local_archive", "default", "output",
+                "schema_version", "decision", "dispositions"):
+        if key not in cfg:
+            raise ValueError(f"{_CFG_PATH}: missing required key '{key}' (C16)")
     for rule in cfg["rules"]:
         for key in ("match", "category", "disposition", "reason"):
             if key not in rule:
@@ -264,13 +262,15 @@ def scan_local(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, int
             # BUG-469: machine-generated metadata is not archive content - excluded from every COUNT and
             # from the `modified` date. BUG-537: and still REPORTED, because an object that leaves this
             # file without a verdict is a silent de-listing, not hygiene.
+            # NO `modified` field is recorded here: a transient sidecar's mtime moves on every OPEN/BROWSE
+            # (BUG-556), so hashing it into body_sha256 would make the index STALE on a mere browse - the
+            # exact instability the exclusion exists to prevent (D-365). The date is noise, not content.
             st = child.stat()
             excluded.append(
                 {
                     "name": child.name,
                     "kind": "dir" if child.is_dir() else "file",
                     "bytes": 0 if child.is_dir() else st.st_size,
-                    "modified": dt.datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d"),
                 }
             )
             continue
@@ -442,7 +442,7 @@ def main() -> int:
         return 0
 
     stamp = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
-    write_atomic(out, render(cfg, body, stamp))
+    safe_write(out, render(cfg, body, stamp), shrink_guard=False)
     la = body["local_archive"]
     if not args.quiet:
         print(

@@ -138,6 +138,13 @@ allowed:
     mode: ignore
     why: a derived run receipt (checkpoint/parquet), mined ONLY for a normalized book-name stem; a repaired byte cannot
       create a normalized stem, nothing is written back, and the receipt is re-derivable - a runtime log, not a source.
+  # 2026-10-28 (BUG-1106's R5 commit rail, commit 44d91ff): UNDECLARED, not paid. git cat-file stderr is a FOREIGN
+  # stream (git output) decoded for the FAIL-CLOSED message only - never stored - so `allowed` is the correct
+  # classification, and the `debt` ceiling is NOT the number it belongs to (D-2646/C16).
+  - path: scripts/check_r5_verdicts.py
+    match: '(proc.stderr or b"").decode(errors="replace")'
+    mode: replace
+    why: git cat-file stderr - a foreign producer (git output) decoded for the FAIL-CLOSED message; never stored.
 
 debt:
   # ARTIFACT/SOURCE reads that still repair silently. MEASURED 2026-09-26: every one is INERT today (the 3

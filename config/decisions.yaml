@@ -36811,6 +36811,7 @@ decisions:
   - scripts/recompute_decision_summary.py
 - id: D-3259
   state: SUPERSEDED
+  superseded_by: D2549
   category: CLASSIFIER / DEPTH
   title: Depth <0.85 classifier checkpoints superseded by the gpt-oss-20b depth serving path (with D-2549)
   decision: 'Cited by D-2713: the classifier_* depth <0.85 gate checkpoints are superseded by the gpt-oss-20b depth

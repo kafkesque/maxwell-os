@@ -750,6 +750,17 @@ unrouted:
   BUG-1056: route_graph_incomplete   # the citation does not resolve (scratch_or_archive): tmp/x.sh
   BUG-1058: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-1064: route_graph_incomplete   # the citation does not resolve (wrong_extension): governance/model_eval_checkpoint.json - the same file EXISTS as governance/model_eval_checkpoint.jsonl
+  #: T-1..T-5 are the D-3178 calibration chain (minted 2026-10-28, "mint all, then flip"). Each is a PROPOSAL whose
+  #: work has not landed: the resolver they all name (scripts/hardware_calibrate.py) EXISTS but no declared
+  #: capability owns it yet, and T-4 is literally "split detect() behind a HardwareProbe protocol" - the protocol
+  #: does not exist to be owned. Declaring a capability for unbuilt work would be a declaration with no referent
+  #: (D-3034); the honest class is route_graph_incomplete until the workstream lands and a capability is declared
+  #: (retire these overrides then, D-3038).
+  T-1: route_graph_incomplete   # names a market-research source (governance/CALIBRATION_ROLE_MARKET_20261027.md) owned by no capability; the resolver it would name is unowned too (D-3178)
+  T-2: route_graph_incomplete   # names no repo artifact at all (portfolio-curation prose, D-3178)
+  T-3: route_graph_incomplete   # names no repo artifact at all (measure-the-3-candidates prose, D-3178)
+  T-4: route_graph_incomplete   # names no repo artifact at all (HardwareProbe protocol prose, D-3178)
+  T-5: route_graph_incomplete   # names no repo artifact at all (boot-time resolver prose, D-3178)
   T-112: route_graph_incomplete   # names no repo artifact at all (prose cannot be routed by a join)
   T-127: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/INTAKE_ASSESSMENT_20261014.md
   T-128: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/INTAKE_ASSESSMENT_20261014.md

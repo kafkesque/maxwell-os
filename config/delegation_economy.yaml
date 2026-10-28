@@ -74,7 +74,15 @@ ceiling:
     unclassified_cost_usd: 7.35    # one ledger row with no model name (reported, never bucketed)
   #: The margin is ~10 days of the measured burn (~$2.35/day). A ceiling is not a budget to spend up
   #: to; it is the point at which the QUESTION is asked. Raising one is an owner word with a reason.
-  cloud_cost_usd: 130.00
+  #: RAISED 130.00 -> 200.00 by OWNER WORD 2026-10-28 (D-3023). The owner ruled "production is the
+  #: priority in terms of cloud cost" (harness + pipeline now fully functional and frictionless) while
+  #: still directing cost taming ("what can safely be outsourced, delegate to local LLMs"). MEASURED the
+  #: same day: the 30-day window burn is $138.42 (instrument) / ~$157 (owner's own count since 2026-09-29),
+  #: deepseek-v4-pro $111.22 + deepseek-flash $27.24 of it; lifetime $176.89. $200.00 is ~30 days of
+  #: headroom above the measured window, so the QUESTION is still asked (it is a gate, not a budget)
+  #: without blocking a production harness every few days. The DURABLE taming is not this number but the
+  #: local-routing work this file's own rule names (T0/T1 before T2); recorded here as the owner's word.
+  cloud_cost_usd: 200.00
   #: RAISED 4,600,000,000 -> 5,000,000,000 by OWNER WORD 2026-10-19 (BUG-917 token-counter leg):
   #: the lifetime cloud_input_tokens counter (4,642,297,991) breached the 4.6B ceiling sized against the
   #: 2026-10-15 baseline (3,981,322,921). Interim raise under D-3023 (raise-with-reason), pending the SAME

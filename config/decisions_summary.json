@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "ab763833b9c2879785d6caa74633b70b2792ff21b849a7fea6f7f53705d0918c",
+  "source_sha256": "2dd71c874037aac559d430ba0a2a20036e5f21bf254f97b3299d4486ae6a35a3",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "6c9df8e6257d0a85",
+  "decisions_sha256_16": "9d68ae5d2ed3de6b",
   "total_decisions": 1355,
   "summary": {
     "total": 1355,

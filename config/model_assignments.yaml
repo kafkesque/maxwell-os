@@ -300,8 +300,8 @@ harness_roles:
     basis: "stability 0.7, self-agreement 10/10"
   VERIFIER_CROSS_FAMILY:
     rule: "the verifier may never be the generator (R5): pick a DIFFERENT family from the generator"
-    candidates: [gemma-4-E4B-it-MLX-4bit, Qwen3.8-27B-MLX-4bit, Ornith-1.5-9B-MLX-8bit]
-    basis: "every served model measured 10/10 self-agreement, so cross-family choice is safe on stability"
+    candidates: [gpt-oss-20b-MXFP4-Q8, Ornith-1.5-9B-MLX-8bit]
+    basis: "D-3176/D-3168: gemma-4-E4B is REFUSED as a reviewer (false_approve 0.1250 > 0.10) and Qwen3.8 shares the Qwen lineage with the generator (cross-family violation); gpt-oss-20b-MXFP4-Q8 is the sole measured gate passer"
   BATCH_ONLY_DO_NOT_INTERACTIVE:
     models: [Ornith-1.5-35B-A3B-REAP-19B, Ornith-1.5-9B-MLX-8bit]
     now_exposed_but_still_batch_only: "both are DECLARED to goose as of the 2026-10-17 parity act (they were served and invisible). The reason they stay batch-only is MEASURED, not assumed: the 35B reads stability 0.2 - a long interactive session on it produces work nobody can reproduce"

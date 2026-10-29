@@ -290,3 +290,19 @@ protected file; the correction itself is already made here.
   decisions and commits) and re-evaluate whether it is still valid and still the best option; a better solution
   that has emerged — or a grounding fact that has gone STALE — is reported to the owner BEFORE implementing,
   never silently proceeding. D-3260 is the parent rule; this generalizes its scope.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     CORRECTION ADDED 2026-10-29 (D-3176/D-3168): GEMMA IS NOT THE R5 REVIEWER.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     The stale lines this block supersedes (do NOT act on them): lines 134, 140, 141, 200 still
+     route "code review" / "R5 partner" to gemma-4-E4B-it-MLX-4bit.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- GEMMA IS NOT THE R5 REVIEWER (D-3176/D-3168). gemma-4-E4B-it-MLX-4bit was MEASURED and REFUSED as a
+  reviewer: pass=False n=24 acc=0.7083 margin=+0.2083 false_approve=0.1250 (it approves 3 of 12
+  unambiguous defects, over the 0.10 ceiling). The ONLY measured R5 gate passer is
+  gpt-oss-20b-MXFP4-Q8: pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000. The R5 reviewer seat —
+  fast AND deep tier — is gpt-oss-20b-MXFP4-Q8 (config/r5_review_gate.yaml). This block supersedes the
+  four stale "code review → gemma" references in the DELEGATE RULES and the corrected-routing table
+  above. gemma-4-E4B remains valid ONLY for summarisation WITH source and STABILITY_FIRST; it is NOT a
+  code reviewer and NOT the "R5 partner" for a Qwen generator.

@@ -76,7 +76,7 @@ layers:
 # in the journal were truncated verdict JSON.
 tiers:
   fast:
-    reviewer: gemma-4-E4B-it-MLX-4bit
+    reviewer: gpt-oss-20b-MXFP4-Q8
     max_tokens: 2000
     # BUG-746: the source cap the reviewer's CONTEXT can hold, and the guard that keeps an oversized source from
     # being sent at all. The value is ANCHORED TO A MEASUREMENT, not to a guess about the true context window:
@@ -85,7 +85,11 @@ tiers:
     # Refusing is fail-safe; raising this number needs a NEW measurement at the higher size, because the failure
     # mode of guessing is a verdict that never existed (C16/D-2956).
     max_source_chars: 100000
-    why: cross-family vs the Qwen generator, live on oMLX, D2549 first pass
+    why: >-
+      D-3176/D-3168: NO gemma is in the R5 seat. The only measured gate passer is
+      gpt-oss-20b-MXFP4-Q8 (acc 0.9167, margin +0.4167, false_approve 0.0000); gemma-4-E4B is REFUSED
+      (false_approve 0.1250 > 0.10). The fast tier reuses the deep-tier reviewer because there is no
+      second cross-family passer yet; only the output budget stays lighter (2000 vs 2600 tokens).
   deep:
     reviewer: gpt-oss-20b-MXFP4-Q8
     max_tokens: 2600

@@ -5,7 +5,8 @@ WHY: C8/R5 - the generator of a change must not be its verifier. A review is onl
 records the reviewer model, the file digest, the verdict and the concerns, so it lands as an
 artifact instead of being remembered as a conversation.
 
-    python3 scripts/r5_code_review.py --file scripts/purge_stale_rows.py --reviewer gemma-4-E4B-it-MLX-4bit
+    python3 scripts/r5_code_review.py --file scripts/purge_stale_rows.py
+    # --reviewer defaults to the R5 gate's deep-tier reviewer from config/r5_review_gate.yaml (C12: never hardcoded)
 """
 from __future__ import annotations
 
@@ -21,6 +22,35 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
 from model_eval_suite import call  # noqa: E402
+
+R5_GATE_CONFIG: Path = REPO / "config" / "r5_review_gate.yaml"
+
+
+def default_reviewer() -> str:
+    """Resolve the reviewer model from the R5 gate config, fail-closed.
+
+    C12: the reviewer name must not be hardcoded. The single home for reviewer selection is
+    config/r5_review_gate.yaml; this default exists only so a DIRECT invocation of this script
+    (bypassing scripts/r5_review_gate.py) cannot silently produce a trust-bearing verdict from a
+    refused model. D-3176/D-3168: gemma-4-E4B is REFUSED as a reviewer (false_approve 0.1250);
+    gpt-oss-20b-MXFP4-Q8 is the sole measured gate passer.
+    """
+    import yaml  # noqa: PLC0415 — deferred; yaml is a declared repo dependency (requirements.txt)
+
+    try:
+        cfg = yaml.safe_load(R5_GATE_CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(
+            "FAIL-CLOSED (r5_code_review.py): cannot read " + str(R5_GATE_CONFIG)
+            + " to resolve the reviewer default; refusing to fall back to a hardcoded model"
+        ) from exc
+    reviewer = (((cfg or {}).get("tiers") or {}).get("deep") or {}).get("reviewer")
+    if not reviewer:
+        raise SystemExit(
+            "FAIL-CLOSED (r5_code_review.py): tiers.deep.reviewer is missing from "
+            + str(R5_GATE_CONFIG) + "; refusing to guess a model"
+        )
+    return str(reviewer)
 
 SYSTEM: str = (
     "You review Python scripts for correctness and safety. "
@@ -102,7 +132,9 @@ def main() -> int:
     """Run one review and write the artifact. Returns 0 on APPROVE, 1 otherwise."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--file", required=True)
-    ap.add_argument("--reviewer", default="gemma-4-E4B-it-MLX-4bit")
+    ap.add_argument("--reviewer", default=None,
+                    help="reviewer model; defaults to the R5 gate's deep-tier reviewer "
+                         "(config/r5_review_gate.yaml tiers.deep.reviewer) — never hardcoded (C12)")
     ap.add_argument("--task", default="does this script do what its docstring says, safely (generic review)")
     ap.add_argument("--out", default="governance/r5_reviews.jsonl")
     ap.add_argument("--context-file", action="append", default=[],
@@ -112,13 +144,14 @@ def main() -> int:
                     help="reviewer output budget; too small truncates the verdict JSON (UNPARSED)")
     args = ap.parse_args()
 
+    reviewer = args.reviewer or default_reviewer()
     path = REPO / args.file
     context = []
     for rel in args.context_file:
         candidate = REPO / rel
         if candidate.exists():
             context.append((rel, candidate.read_text(encoding="utf-8")[:6000]))
-    verdict = review(path, args.reviewer, args.task, args.max_tokens, context)
+    verdict = review(path, reviewer, args.task, args.max_tokens, context)
     out = REPO / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("a", encoding="utf-8") as fh:

@@ -487,6 +487,8 @@ may_touch:
 #: `governance/*.jsonl`: it is the ONE home of the probe evidence, and a pattern would let an unreviewed
 #: receipt land without a decision behind it (the BUG-548 shape).
 - governance/pipe_stage_probe_checkpoint.jsonl
+- governance/folder_protocol.md
+- governance/REVIEW_VERDICT_SCHEMA3.md
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1751,3 +1753,33 @@ widening_log:
   why: >-
     The widened set is EXACTLY the one named checkpoint the probe writes and the queue reads. No pipeline/**
     crossing, no pinned artifact staged, no will_not_touch family, and `temp/` is gitignored.
+- date: '2026-10-29'
+  actor: agent
+  reason: >-
+    D-3263 forensic re-examination remediation. (1) governance/folder_protocol.md's Active-data listing still
+    named agent_knowledge.db, a 0-byte orphan (the BUG-549 EMPTY-STORE fingerprint of sqlite3.connect() on a
+    path that did not exist) removed this session after confirming zero code references and no store_authority
+    declaration - a stale listing is a declaration with no referent (D-3034), so the charter is corrected to the
+    real active data. (2) governance/REVIEW_VERDICT_SCHEMA3.md is the human-readable R5 cross-family verdict for
+    the RECEIPT_SCHEMA 3 migration (gpt-oss-20b-MXFP4-Q8 APPROVE, canonical row already in
+    governance/r5_reviews.jsonl); it was minted at repo root beside the loader and is moved to its governance home
+    so a verdict lives where verdicts live.
+  owner_ack: >-
+    the instruction that opened this sitting: 'ok go with your recommendations (REVISE)... (A) + R2
+    self-injection, then a clean re-run'. The remediation of the two drift items (the folder charter's stale
+    listing and the 0-byte orphan it named) and the relocation of the schema-3 verdict are the licence for these
+    two NAMED grants.
+  additions:
+  - pattern: governance/folder_protocol.md
+    why: >-
+      the ROOT CHARTER active-data listing, corrected to drop agent_knowledge.db after its removal.
+      governance/*.md is deliberately NOT a pattern, so a protected-doc edit needs a NAMED grant.
+  - pattern: governance/REVIEW_VERDICT_SCHEMA3.md
+    why: >-
+      the human-readable R5 cross-family verdict for the RECEIPT_SCHEMA 3 migration (canonical row in
+      governance/r5_reviews.jsonl), moved from repo root to governance/ so a verdict lives with verdicts.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: >-
+    The widened set is EXACTLY the two named paths: the corrected folder charter and the relocated schema-3
+    verdict. No pipeline/** crossing, no pinned artifact staged, no will_not_touch family, no glob asked for.

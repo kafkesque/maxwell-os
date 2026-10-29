@@ -18935,6 +18935,15 @@ own ledger with a resolvable `cost_source`. Until then this entry stays OPEN and
 NOT DONE HERE: no writer was written, no route was removed, and no ceiling was touched. A split that reads
 UNMEASURED is the correct reading of an unmetered lane — a fabricated zero is the defect this bug reports.
 
+ROUTE LIMB CLOSED (D-3023, 2026-10-29, commit e42eb31). The "routing table still declares cloud routes" premise
+is now FALSE for the pipeline: `depth_reasoning.primary qwen-max -> Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` and
+`concept_summarization.fallback qwen-plus -> gemma-4-E4B-it-MLX-4bit`. The only remaining `qwen-*` routes are
+`daily_zed`/`complex_coding`, which are the OWNER's Zed-editor routes ("Cloud OK (external tool)"), NOT pipeline.
+A pipeline cloud call is therefore no longer reachable through a DECLARED route. The WRITER limb stays OPEN:
+`pipeline_ingestion` still reads UNMEASURED (D-3101) and the red-loop remedy (D-3036: one command that goes RED
+today and GREEN when a pipeline cloud call is counted) is still owed. Residual risk narrowed to undeclared/adhoc
+cloud calls, which `harness_metering` already counts.
+
 ## BUG-917 (HIGH, CLOSED 2026-10-20) — THE CLOUD-CALL CEILING WAS EXCEEDED AND NOBODY OWNED THE READING; the OWNER chose option (2), the SPLIT, and it is now IMPLEMENTED
 
 CLOSED BY D-3101 (state RESOLVED 2026-10-20; owner approval = session `20261020_3`, `messages.rowid 2333834`).

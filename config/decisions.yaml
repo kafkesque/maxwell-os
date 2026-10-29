@@ -30730,9 +30730,11 @@ decisions:
       of 130.53 at the time of the act), and the pipeline writes NO rows to this ledger at all.
     second_axis: 'declared, not folded in: token_ceiling_counts=gross (the gate, unchanged and already green) with billable_fresh REPORTED beside it - MEASURED 4,594,138,880 of 4,718,058,113 lifetime cloud input tokens are CACHE READS (97%), so a cached re-read was being counted as budget'
   open_leg: >-
-    the pipeline_ingestion class has NO WRITER, so pipeline cloud spend is UNMEASURED while
-    config/model_assignments.yaml still declares cloud routes (depth_reasoning.primary qwen-max,
-    concept_summarization fallback qwen-plus). Registered as a follow-on bug, not silently absorbed here.
+    the pipeline_ingestion class has NO WRITER, so pipeline cloud spend is UNMEASURED. D-3023
+    (2026-10-29) retired the two pipeline cloud routes (depth_reasoning.primary qwen-max ->
+    Qwen3-Coder-30B; concept_summarization fallback qwen-plus -> gemma-4-E4B), so the pipeline's
+    declared routes are LOCAL-ONLY; the residual risk is undeclared cloud calls. Follow-on bug BUG-949
+    now narrows to the missing writer (red-loop remedy still owed), not silently absorbed here.
 - id: D-3102
   state: RESOLVED
   date: '2026-10-19'

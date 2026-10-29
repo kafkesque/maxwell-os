@@ -156,15 +156,47 @@ def served_windows(cfg: dict[str, Any], base_url: str, auth: str | None, timeout
     return {"windows": windows, "error": None}
 
 
+def alias_map(cfg: dict[str, Any]) -> dict[str, str]:
+    """D-3209: the repo-derived slug -> canonical engine id map. One id per bytes (D-3034).
+
+    A slug the engine registers is the SAME bytes as a declared canonical model; counting it separately
+    double-counts residency. Resolving it is a classification, never a measurement and never a fault.
+    """
+    rule = cfg.get("parity_rule") or {}
+    raw = rule.get("alias_map") or {}
+    return {str(k): str(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
+
+
+def parked_models(cfg: dict[str, Any]) -> set[str]:
+    """D-3209: served-but-deliberately-never-loaded models. A DECLARED state, never an absence (D-2957)."""
+    rule = cfg.get("parity_rule") or {}
+    return {str(name) for name in (rule.get("parked_models") or [])}
+
+
 def parity(served: dict[str, int], declared: dict[str, int | None], cfg: dict[str, Any]) -> dict[str, str]:
-    """Layer 1 vs Layer 2. The verdict per model; the vocabulary comes from the declaration."""
+    """Layer 1 vs Layer 2. The verdict per model; the vocabulary comes from the declaration.
+
+    D-3209 split: a repo-derived slug on the SERVED side is an ALIAS (same bytes, resolve to canonical,
+    never a fault), and a served-but-never-loaded model is PARKED (a declared state, never an absence).
+    Only a model that is neither - served with no declaration, or declared with no served window - is
+    UNVERIFIABLE, which is the one case that is a genuine routability defect rather than a naming of
+    already-classified bytes.
+    """
     rule = cfg.get("parity_rule") or {}
     below, above = rule.get("on_served_below_declared"), rule.get("on_declared_below_served")
     missing = rule.get("on_missing_either_side")
+    on_alias = rule.get("on_alias")
+    on_parked = rule.get("on_parked")
+    aliases = alias_map(cfg)
+    parked = parked_models(cfg)
     verdicts: dict[str, str] = {}
     for model in sorted(set(served) | set(declared)):
         s, d = served.get(model), declared.get(model)
-        if s is None or d is None:
+        if model in parked and s is not None:
+            verdicts[model] = str(on_parked)
+        elif model in aliases and s is not None:
+            verdicts[model] = str(on_alias)
+        elif s is None or d is None:
             verdicts[model] = str(missing)
         elif s == d:
             verdicts[model] = "ok"
@@ -511,8 +543,12 @@ def build_report(cfg: dict[str, Any]) -> dict[str, Any]:
     inputs = resolve_trigger_inputs(cfg, harness)
     classes = declared_value(cfg, "classes")
     prefill_rows = measured_prefill(cfg)
+    aliases = alias_map(cfg)
+    parked = parked_models(cfg)
     routes = {}
     for model, window in sorted(served["windows"].items()):
+        if model in aliases or model in parked:
+            continue   # not a routing slot (D-3209): an alias is re-registered bytes, a parked model is never-loaded
         row = prefill_rows.get(model) or {}
         tps = row.get("prefill_tps")
         bill = prefill_bill(window, tps, classes, cfg, reading_prompt_tokens=row.get("prompt_tokens"))
@@ -553,8 +589,10 @@ def render(report: dict[str, Any], cfg: dict[str, Any]) -> int:
         print(f"   {verdict:16} {model:44} served={window if window is not None else 'UNREADABLE'}")
     if report["served_error"]:
         faults.append(f"the served window is unreadable ({report['served_error']}) - every parity verdict is UNVERIFIABLE")
+    rule = declared_value(cfg, "parity_rule")
+    non_fault = {"ok", str(rule.get("on_alias")), str(rule.get("on_parked"))}
     for model, verdict in report["parity"].items():
-        if verdict != "ok":
+        if verdict not in non_fault:
             faults.append(f"{model}: {verdict}")
     if report["cache_verdict"] == "undeclared":
         faults.append("the cache proof carries NO measured verdict and no not-yet-run status: a rail that "
@@ -634,6 +672,9 @@ CONTROL_LABELS = (
     "a_newer_dated_block_supersedes_an_older_one_without_rewriting_it",
     "a_reading_below_the_class_working_set_is_a_reading_not_a_bill",
     "the_second_agent_loop_point_is_priced_by_the_same_predicate",
+    "a_repo_slug_alias_resolves_to_its_declared_bytes_never_unverifiable",
+    "a_served_but_parked_model_is_a_declared_state_never_unverifiable",
+    "a_genuinely_undeclared_served_model_is_still_unverifiable",
 )
 
 
@@ -664,6 +705,15 @@ def selftest(cfg: dict[str, Any]) -> int:
     control(CONTROL_LABELS[3], parity({"m": 65536}, {"m": 32768}, {"parity_rule": rule}) == {"m": "wasted_window"})
     control(CONTROL_LABELS[4], parity({"a": 32768, "b": 1}, {"a": 32768, "b": 2}, {"parity_rule": rule})["a"] == "ok")
     control(CONTROL_LABELS[5], parity({"a": 1}, {"a": 2, "b": 2}, {"parity_rule": rule})["b"] == "unverifiable")
+    alias_rule = {**rule, "on_alias": "alias", "on_parked": "parked",
+                  "alias_map": {"org--model": "model"}, "parked_models": ["org--parked"]}
+    control(CONTROL_LABELS[21],
+            parity({"org--model": 262144, "model": 32768}, {"model": 32768}, {"parity_rule": alias_rule})
+            ["org--model"] == "alias")
+    control(CONTROL_LABELS[22],
+            parity({"org--parked": 262144}, {}, {"parity_rule": alias_rule})["org--parked"] == "parked")
+    control(CONTROL_LABELS[23],
+            parity({"ghost": 32768}, {}, {"parity_rule": alias_rule})["ghost"] == "unverifiable")
     control(CONTROL_LABELS[6], window_class(262144, classes) == "agent_loop"
             and window_class(131072, classes) == "agent_loop"
             and window_class(32768, classes) == "agent_probe")

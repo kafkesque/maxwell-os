@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1355 decisions (census stamp cac7a02dbfc7ba49, 2026-10-29) · 951 bugs (266 open / 685 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1357 decisions (census stamp 2eb2123876179f1c, 2026-10-29) · 951 bugs (266 open / 685 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1355 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 683 · ⚖ ratified 154 | closed: ✅ resolved 395 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1355, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1357 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 684 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1357, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 266 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 59 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 266 open.
 >
@@ -5494,3 +5494,24 @@ own receipt.
 ## D-3140 — THE MECHANISM FLOOR IS ENFORCED AT THE GENERATOR, NOT LEFT FOR S5 TO QUARANTINE (2026-10-24)
 
 T-197 / BUG-991. The single-concept prompt was a DRIFTED SECOND HOME for the extraction contract (the D-3136 shape): it named `mechanism` with no register or length guidance, while the bulk path's SYSTEM_PROMPT carries the full register calibration (causal_mechanism vs empirical_pattern, "never a restatement"). MEASURED: the 420-char Rumelt excerpt ("a good strategic diagnosis … defines a domain of action … promising leverage over outcomes") is SUFFICIENT for a ≥150-char mechanism, yet the generator returned a sub-floor one-liner and S5 quarantined it — so the defect is the CONTRACT, not the input length, and candidate fix #1 (longer window) was therefore NOT adopted (measured unnecessary). FIVE CLAUSES. (1) THE CONTRACT CLAUSE: a field the bulk path defines with register + length rules but the single path names bare is a rule with two homes telling two truths (D-3136). (2) THE ONE-HOME CLAUSE: the floor and the register are read from their existing homes — `stage5.mechanism_min_length` via the verifier's own `MECHANISM_MIN_LENGTH` constant, and `single_concept.extraction_type` — never re-typed (C12c). (3) THE FAIL-CLOSED-AT-GENERATOR CLAUSE: `check_mechanism_quality` (the ONE home) runs on the draft fb BEFORE `verify_one_record`; a rejection triggers ONE targeted retry (temp=0.0, so a sterner prompt is a DIFFERENT input, not a re-roll of the same answer), then FAIL-CLOSED rather than writing a row S5 would quarantine — an unservable row is not a record (BUG-967). (4) THE RECEIPT CLAUSE: the named red loop went RED→GREEN — before `status=QUARANTINE reason=vacuous method=mech_quality domains=['education']`, after `status=PASS score=0.986 reason=entail method=deberta-nli domains=['organizational behavior','leadership']`; 8/8 selftest controls green, no store byte written. (5) NOT DECIDED HERE: the domains routing (model-derived domains for a strategy book) is BUG-712's class and is NOT fixed here; the 14-row insert is the remaining act of T-197, whose named red-loop command is now GREEN.
+
+## D-3260 — AN APPROVAL IS A RE-EXAMINATION TRIGGER, NOT AN ORDER (2026-10-29)
+
+Owner-ruled. The owner approved the five owner-word recommendations (D-3035/BUG-832/BUG-487/BUG-306/BUG-432) and
+asked that the rule governing "approved → implement" be codified. The rule: an approval is NOT an implementation
+order — it is a RE-EXAMINATION trigger. Before implementing an approved recommendation, re-read the CURRENT state
+(registers, model residency, receipts, ports) and re-evaluate whether the recommendation is still the best
+solution. If a better solution has emerged, OR a grounding fact has gone stale (e.g. "model X is not resident" is
+now false), notify the owner with the logic BEFORE implementing. Implement only after re-evaluation confirms the
+recommendation remains the best option. A stale grounding fact is itself a finding to report, not a reason to
+silently proceed. Codified as a working rule in AGENTS.md (append_only per D824).
+
+## D-3261 — JSON EMPTY-RESULT RETRY GENERALIZED INTO call_omlx_json (BUG-263 SILENT-EMPTY ROOT CAUSE) (2026-10-29)
+
+Root cause of the "frequent JSON parsing failures": `call_omlx_json` returned an empty list SILENTLY on JSON parse
+failure (reasoning-model empty/truncated output — BUG-240/D2392/D2408 class), with no retry and no log. Only
+`stage2_extract.py` re-implemented a local retry (D2381); every other caller (stage4 merge, reclassify,
+relabel/s2_relabel, metadata) got a silent empty list → "produces NOTHING" (BUG-263). FIX: retry ONCE at
+`services.omlx.json_retry_max_tokens` (4096, read LOUDLY per D-2982) when the result is empty AND the raw was not a
+legitimate `[]`; then log loudly. Legitimate `[]` is not retried. Config-audit shrink-only ceiling (300) maintained.
+R5 deep (gpt-oss-20b) + light (gemma-4-E4B) both APPROVE. Commit da6324e.

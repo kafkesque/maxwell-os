@@ -36845,3 +36845,40 @@ decisions:
   - BUG-290
   files:
   - pipeline/retrieval_benchmark.py
+- id: D-3260
+  state: ACTIVE
+  category: GOVERNANCE / APPROVAL DISCIPLINE
+  title: An approval is a re-examination trigger, not an order
+  decision: 'Owner-ruled (2026-10-29). An owner''s ''approved'' is not an implementation order; it is a RE-EXAMINATION
+    trigger. Before implementing an approved recommendation, re-read the CURRENT state (registers, model residency,
+    receipts, ports) and re-evaluate whether the recommendation is still the best solution. If a better solution
+    has emerged - or a grounding fact has gone STALE (e.g. ''model X is not resident'' is now false) - notify the
+    owner with the logic BEFORE implementing. Implement only after re-evaluation confirms the recommendation remains
+    the best option. A stale grounding fact is itself a finding to report, never a reason to silently proceed. First
+    application: re-examine the five owner-word recommendations (D-3035/BUG-832/BUG-487/BUG-306/BUG-432). BUG-487
+    is cited as the unowned representative among the five, not as a fix. Codified as a working rule in AGENTS.md
+    (append_only per D-824).'
+  bugs:
+  - BUG-487
+  files:
+  - AGENTS.md
+- id: D-3261
+  state: RESOLVED
+  category: PIPELINE / OMLX SERVING
+  title: JSON empty-result retry generalized into call_omlx_json (BUG-263 silent-empty root cause)
+  decision: 'Root cause of the frequent JSON parsing failures: call_omlx_json returned an empty list SILENTLY on
+    JSON parse failure (reasoning-model empty/truncated output - BUG-240/D2392/D2408 class), with no retry and no
+    log. Only stage2_extract.py re-implemented a local retry (D-2381); every other caller (stage4 merge, reclassify,
+    relabel/s2_relabel, metadata) got a silent empty list, producing NOTHING (BUG-263). FIX: retry ONCE at services.omlx.json_retry_max_tokens
+    (4096, read LOUDLY per D-2982) when the result is empty AND the raw was not a legitimate []. Legitimate [] is
+    not retried; a loud log on final failure. Config-audit shrink-only ceiling (300) maintained. R5 deep (gpt-oss-20b)
+    + light (gemma-4-E4B) both APPROVE. Commit da6324e. supersedes D-3146''s incidental BUG-263 citation (D-3146
+    is a bug-register-discipline decision that listed BUG-263 among examples, not the fix).'
+  bugs:
+  - BUG-263
+  supersedes:
+  - D-3146
+  files:
+  - pipeline/omlx_call.py
+  - pipeline/pipeline_paths.py
+  - config/pipeline_config.yaml

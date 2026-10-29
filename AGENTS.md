@@ -262,3 +262,17 @@ protected file; the correction itself is already made here.
   ADOPT / ADAPT / REFERENCE / WATCH / SKIP **with its reason recorded**, so a rejected project cannot be
   re-proposed from memory (D-3038). A topic that keeps returning nothing usable is recorded as such
   (a declared negative), never silently dropped.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-29 (D-3260): AN APPROVAL IS A RE-EXAMINATION TRIGGER, NOT AN ORDER.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- AN APPROVAL IS A RE-EXAMINATION TRIGGER, NOT AN ORDER (D-3260). An owner's "approved" is not an
+  implementation order; it is a RE-EXAMINATION trigger. Before implementing an approved recommendation,
+  re-read the CURRENT state (registers, model residency, receipts, ports) and re-evaluate whether the
+  recommendation is still the best solution. If a better solution has emerged — or a grounding fact has
+  gone STALE (e.g. "model X is not resident" is now false) — notify the owner with the logic BEFORE
+  implementing. Implement only after re-evaluation confirms the recommendation is still the best option.
+  A stale grounding fact is itself a finding to report, never a reason to silently proceed. This is the
+  guard against "approved yesterday, stale today."

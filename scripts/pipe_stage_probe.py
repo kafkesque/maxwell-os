@@ -44,6 +44,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline.stage0_5_extract_metadata import extract_from_text  # noqa: E402
 from pipeline.stage2_relabel_extraction_type import EXTRACTION_TYPES, _judge  # noqa: E402
 from pipeline.stage4_5_enrich import classify_procedural_skill  # noqa: E402
+from pipeline.io_guard import safe_write_jsonl  # noqa: E402
 
 CKPT = ROOT / "governance" / "pipe_stage_probe_checkpoint.jsonl"
 DB = ROOT / "knowledge pipeline" / "maxwell.db"
@@ -89,7 +90,7 @@ def _db_rows(limit: int) -> list[dict]:
         want.append("evidence_passages")
     rows = db.execute(
         "select " + ",".join(want) + " from fbs where definition is not null "
-        "and length(definition) > 200 limit ?", (limit,)).fetchall()
+        "and length(definition) > 200 order by fb_id limit ?", (limit,)).fetchall()
     db.close()
     return [dict(zip(want, r)) for r in rows]
 
@@ -200,11 +201,31 @@ def done_keys() -> set[tuple[str, str, str]]:
     return keys
 
 
+def _load_rows() -> list[dict]:
+    """Read existing checkpoint rows, leniently skipping blank/torn lines."""
+    if not CKPT.exists():
+        return []
+    rows: list[dict] = []
+    for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            continue
+    return rows
+
+
 def append(rows: list[dict]) -> None:
-    """Append rows to the checkpoint (crash-safe append, one write per row)."""
-    with CKPT.open("a", encoding="utf-8") as fh:
-        for r in rows:
-            fh.write(json.dumps(r) + chr(10))
+    """Append rows to the checkpoint via the verified atomic helper (C6 + read-back).
+
+    Read-modify-write through pipeline.io_guard.safe_write_jsonl, which fsyncs,
+    verifies byte AND record counts on disk, and refuses a torn write before
+    os.replace. Single-writer by the probe's own precondition (never run while
+    another oMLX consumer is active), so read-modify-write cannot clobber a
+    concurrent process.
+    """
+    safe_write_jsonl(CKPT, _load_rows() + list(rows))
 
 
 def report() -> None:

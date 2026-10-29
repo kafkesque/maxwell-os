@@ -36902,7 +36902,7 @@ decisions:
   files:
   - AGENTS.md
 - id: D-3263
-  state: PLANNED
+  state: ACTIVE
   category: governance
   title: ADD A `health-quick` FRONT-DOOR LANE so a budgeted owner check terminates - `just health` (and `just
     health-full`, the `--collect health` whole-set) is a ~620-1100 s run by design (201 declaring lines, measured
@@ -36934,3 +36934,5 @@ decisions:
     to D-3035 in three handoffs. The correct owner D-2680 already carries the whole-set rule (run every fault, never
     until the first); the lane split is a NEW structural decision, so it gets a new record rather than being folded
     into D-2680 or left citing a store-sweep decision it does not belong to.
+    IMPLEMENTED 2026-10-29 (commits 9846654 + e065eb7 + 03457b5) - health-quick landed
+    in justfile, `just health-quick` -> exit 0 in 8.74 s, gov_sync faces equal.

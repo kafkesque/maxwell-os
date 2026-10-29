@@ -238,3 +238,47 @@ re-open a settled decision.
 
 **Corrected §3.1/§3.2/§5/§8.** BUG-487 moves out of the work-gated table (§3.1) into owner-gated (§3.2). The
 highest-leverage work-gated close is now **BUG-263** (200-record cross-family relabel pass).
+
+---
+
+## 11. Auto-calibration: already ~70% built — the gap is engine/harness selection + UX + cross-platform (2026-10-29)
+
+**Answer to the owner's auto-calibration questions, resolved against the repo (D-3034), not assumed.**
+
+**What ALREADY EXISTS (measured this session):**
+- **D-3178** `scripts/hardware_calibrate.py` + `config/hardware_profile.yaml` — a DETECT → PREDICT → VERIFY resolver. Its docstring: *"assigns roles from RECEIPTS — never from model cards, download counts or a vendor claim."* That is exactly the owner's "device-specific benchmarks, not theoretical vendor specs" requirement, already implemented.
+- **`config/model_roles.yaml`** (generated): hardware facts (M1 Max, 64 GiB, wired 56, bf16 false, engine 0.7.3rc1) + roles with device-matched receipts (brain = gpt-oss-20b-MXFP4-Q8, MEASURED 40.47 t/s; review = gpt-oss-20b, MEASURED 0.353 s/item).
+- **`config/hardware_profile.yaml#memory`**: `effective_residency_cap_gb: 54.0` (the D-334/D-3023 single home), `decode_efficiency: 0.30` (calibrated from the MEASURED ~164 GB/s ≈ 41% of the theoretical 400 GB/s — the owner's own bandwidth finding is already the anchor).
+- **`config/engine.yaml`**: engine abstraction + a `harnesses:` block (goose_provider_id `maxwell_omlx`).
+- **`scripts/specdec_probe.py`** (D-3170), **`scripts/omlx_apply_best_m1_config.py`**, **`pipeline/model_loadability_probe.py`** (BUG-1016, engine-identity-keyed cache).
+
+**GAPS (the spec to prepare so it's plug-in ready — NOT code to build now):**
+1. **Engine selection is single-engine** (`omlx`/MLX only). C21 "swappable infrastructure" is DECLARED but only MLX is wired. Need an engine-candidate resolver (llama.cpp / ollama / vLLM / MLX → probe → rank → select).
+2. **Harness selection is single-harness** (goose only; pi/opencode undeclared). `config/ab_harness_t137.yaml` is ONE A/B gate, not a general harness resolver.
+3. **UX layer is absent** — CLI only (`--write`/`--json`), no noob-proof report/wizard/transparency. This is the "seamless/frictionless/noob-proof" half of the ask.
+4. **Cross-platform (C26) is declared but DETECT is macOS-only** (`machdep.cpu.brand_string`, `iogpu.wired_limit_mb`). Windows/Linux need `psutil`/`platform` equivalents.
+
+**Recommendation (senior): MODULAR, built-before (no user-in-loop), with a post-calibration REPORT.**
+- Core (detect/predict/verify) is deterministic → build fully before; NO user feedback during calibration (that is the "minimal cognitive load" requirement). The user should READ a post-calibration report, not ANSWER questions mid-run.
+- Market references (D-3161, ADOPT/ADAPT/REFERENCE/WATCH/SKIP): ADAPT **Ollama** (frictionless UX); ADAPT **llama.cpp** (cross-platform Metal/CUDA/CPU offload); REFERENCE **roofline model** (Williams 2009) + **FlexGen/PowerInfer** (offload for limited memory); WATCH **vLLM** (GPU-cluster, overkill for single-user M1 Max); SKIP none. Harness selection stays a DECLARED preference + an A/B gate, never auto-magic.
+- **Not priority now.** The prerequisite is a 4-item SPEC (engine resolver interface, harness resolver interface, UX report schema, cross-platform DETECT interface) recorded as a future T-item — no code.
+
+---
+
+## 12. Session close-out: what was done, and the owner words still owed
+
+**Done this session (all committed):**
+- `0ff242e` health-ladder timeout fix (memoization in `check_config_defaults.py`, R5 APPROVE).
+- `10eca1a` handoff §9 correction (timeout = budget mismatch, not a bug).
+- `5b05a29` handoff §10 correction (BUG-487 "first write" already landed 2026-09-25; reclassify owner-gated).
+
+**Owner words still owed (noob-proof, per §6):**
+1. **D-3035** — health ladder budget: raise / split fast smoke ladder / optimize the slow rails (check_store_columns 24.7s, reconcile 16.5s, gov_sync 5.5s).
+2. **BUG-832** — deepseek brain vs shrink-only cloud ceiling (§6.1).
+3. **BUG-487** — ratify the 2 pipeline-writer exemptions (stage4_merge/stage5_verify, BUG-376/475) or authorize routing them.
+4. **BUG-306** — accept the pivot as terminal (CLOSE) or name an external rater (§6.2).
+5. **BUG-432** — confirm the rev-2 sha/mtime to pin (§6.3).
+
+**Next work-gated close (highest leverage):** BUG-263 (run the 200-record cross-family relabel pass — the only evidence owed; lowers chronic_open 13→12 toward ceiling 11).
+
+**Governance state:** `gov_sync.py --check` = 4 faces equal (1355 decisions / 951 bugs / 68 tasks), rc 0. `resolve_route.py --check` = graph well-formed, rc 0. `bug_recall` = chronic_open 13/11 DEBT (the open work above), unresolved 56/112 GREEN, untraced_closed 21/22 GREEN.

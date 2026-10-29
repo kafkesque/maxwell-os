@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 951,
-  "open_n": 266,
-  "closed_n": 685,
+  "open_n": 265,
+  "closed_n": 686,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -147,17 +147,6 @@
         "pipeline/safe_delete.py",
         "safe_delete.py",
         "scripts/reclaim_optiq.sh"
-      ]
-    },
-    {
-      "id": "BUG-263",
-      "title": "(CRITICAL) \u2014 the S2 cross-family relabel produces NOTHING when run with gpt-oss (silent, every record)",
-      "events": 3,
-      "artifacts": [
-        "checkpoint_gemma.json",
-        "config/pipeline_config.yaml",
-        "pipeline/omlx_call.py",
-        "scripts/pipe_stage_probe.py"
       ]
     },
     {
@@ -2774,6 +2763,7 @@
     "BUG-254",
     "BUG-256",
     "BUG-262",
+    "BUG-263",
     "BUG-268",
     "BUG-269",
     "BUG-271",

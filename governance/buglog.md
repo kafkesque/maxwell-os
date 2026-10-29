@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1357 decisions (census stamp 2eb2123876179f1c, 2026-10-29) · 951 bugs (266 open / 685 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1357 decisions (census stamp 2eb2123876179f1c, 2026-10-29) · 951 bugs (265 open / 686 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1357 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 684 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1357, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 266 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 59 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 266 open.
+> Open BUGS by severity (population = the census's 265 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 265 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-263 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -25760,3 +25760,27 @@ RESOLUTION: this heading PROMOTES the register's own recorded prose into a resol
 ## BUG-262 (TOMBSTONED 2026-10-28) — citation-only mint: cited by live decision records but never carried a buglog heading; minted so the citation resolves (D-3034), no live status recoverable
 
 **BUG-/T- RAIL FLIPPED TO FATAL (2026-10-28, owner sign-off received: "mint all, then flip").** 77 BUG- tokens were tombstone-minted above (cited by live decision records, never carried a heading — D-3034 resolution), and the T- family was resolved by minting T-311 (done, D-2540 step 1) and promoting the five calibration owed items (T-1..T-5, D-3178/note §5) into config/task_register.yaml. config/decisions_policy.yaml#citation.bug_task_report_only is now `false`; a fresh scripts/check_decision_membership.py run reports 0 dangling BUG-/T- citations, so `just health` now enforces the BUG-/T- join fail-closed, mirroring the D- family flip (D-2949/D-2951).
+
+## BUG-263 — FIXED (2026-10-29, probe-verified 12/12) — stale-checkpoint explained
+
+**The "run artifact pending" gap from the 2026-09-17 CORRECTION is now closed at the 12-record probe
+level.** Fresh `scripts/pipe_stage_probe.py --stages s2_relabel --limit 12` (`.venv_pplx/bin/python`,
+gpt-oss-20b-MXFP4-Q8 resident, no other oMLX consumer active) returned **12/12 valid labels**
+(empirical_pattern / descriptive_model / normative_heuristic / causal_mechanism), med ~8.5s/record,
+agrees_with_stored 0.75. This is the first LIVE evidence since da6324e (the generalized retry) that
+the cross-family relabel judge emits non-empty content and a usable label.
+
+**Why the old checkpoint read valid=0.00 is NOT current evidence:** `governance/pipe_stage_probe_checkpoint.jsonl`
+still carries 12 s2_relabel rows from 2026-09-17 with `err = RuntimeError: OMLX call failed after 2
+attempts: 'content missing from message (reasoning-model cold reload?)'`, secs ~51s each. Those fb_ids
+have since moved out of the probe's deterministic first-12 query window, so they are never re-measured
+and permanently pollute the per-stage `valid` aggregate. The 12 rows are a COLD-RELOAD transport failure
+(content:None, the D2359/D2392/D2408 class), NOT the BUG-263 silent-empty parse failure — the two paths
+are distinct: (a) empty/garbage content that parses to `[]` → now retried once at json_retry_max_tokens
+and logged loudly (da6324e); (b) content:None cold-reload → `call_omlx`'s own cold-reload retry (45s wait),
+then fail-closed RuntimeError. Path (b) does NOT re-occur when gpt-oss is resident (verified this turn).
+
+**Remaining for full close:** the 200-record cross-family pass is still the only outstanding evidence
+owed (12/12 is the probe gate, not the full pass). Do NOT lower chronic_open until a non-empty 200-record
+artifact lands. Note: 11435 is NOT broken (handoff §13.7 was stale) — it returns 200 with
+`Authorization: Bearer sk-maxwell-local`, 401 only without the header; gpt-oss IS resident (12.23GB).

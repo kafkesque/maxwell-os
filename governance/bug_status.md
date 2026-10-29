@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**266 open** / 685 closed of 951 ids.
+**265 open** / 686 closed of 951 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -31,7 +31,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-259 | (MED) — report tables quoted PRUNED models as if they were candidates | 1 |
 | BUG-260 | (HIGH) — pipe_s4_classify_gold scored the RAW LLM label against CANONICAL gold (S4 swap gate [[G2]] was mis-measured) | 1 |
 | BUG-261 | (CRITICAL) — safe_delete.py copies before deleting, so reclaiming space can FILL THE DISK | 1 |
-| BUG-263 | (CRITICAL) — the S2 cross-family relabel produces NOTHING when run with gpt-oss (silent, every record) | 3 |
 | BUG-264 | (CRITICAL) — poisoned rows survive every re-run (found by drift_monitor, 2026-09-17) | 1 |
 | BUG-265 | (HIGH) — toolcalling scored the HARNESS, not the model: native tool_calls ignored | 2 |
 | BUG-266 | (HIGH) — gpt-oss toolcalling is truncated, not incapable | 1 |

@@ -504,6 +504,62 @@ def divergence_ceiling_faults(d: dict, x: dict) -> list[str]:
             + " - append the status EVENT, never edit the body"]
 
 
+def _norm_id(record: dict) -> str:
+    """The dash spelling is ONE token (`D-331` == `D331`, C21). Mirrors
+    scripts/recompute_decision_summary.py#normalized_id - the ONE home - rather than importing it, so this
+    writer does not drag the mint CLI's write_guard/handoff imports into the faces rail for a three-line read."""
+    return str(record.get("id") or "").strip().replace("D-", "D").upper()
+
+
+def _supersedes_lineage(decisions: list, force_states: set[str]) -> tuple[list[str], list[str]]:
+    """(prose, still_active) - the whole-register supersedes/lineage sanity check, PURE (no I/O, testable).
+
+    The `supersedes:` field is DECLARED an ID-list for lineage: every entry must be a decision id (D-NNNN)
+    that RESOLVES to a record, and the field's only meaning is "this decision replaces the named one".
+    lineage_problems (scripts/recompute_decision_summary.py) validates that contract at MINT time only, so a
+    prose entry that predates the rail is invisible forever - a `supersedes:` entry that normalizes to no
+    record answers "what it replaced" with silence (D-3034/D-3216). This rail walks EVERY edge in the register
+    once, on both --check and --apply, and returns the two defect classes the mint rail cannot see:
+      (a) prose / non-resolving entries - the field is ID-list-for-lineage; prose belongs in `decision` text,
+          never in `supersedes:`;
+      (b) superseded-but-still-in-force pairs - the link exists but the target was never retired. This is NOT
+          always a defect: the field cannot express a PARTIAL supersession (the superseding record retires only
+          the target's ownership of ONE bug while the target stays in force for its other bugs - measured
+          D-3261/D-3146), so (b) is REPORTED, never refused; the owner decides whether a retirement was
+          forgotten.
+    Returns two lists of one-line strings (one per defect) so check() can count them against the declared
+    shrink-only ceiling for (a) and print each by name.
+    """
+    index = {_norm_id(r): r for r in decisions if isinstance(r, dict)}
+    prose: list[str] = []
+    still_active: list[str] = []
+    for r in decisions:
+        if not isinstance(r, dict):
+            continue
+        val = r.get("supersedes")
+        if not val:
+            continue
+        for s in (val if isinstance(val, list) else [val]):
+            entry = str(s).strip()
+            target = index.get(_norm_id({"id": entry}))
+            if target is None:
+                prose.append(f"{r.get('id')} supersedes {entry!r} - a supersession link that resolves to no "
+                             f"record answers 'what it replaced' with silence (D-3034/D-3216)")
+            elif str(target.get("state") or "").strip().upper() in force_states:
+                still_active.append(f"{r.get('id')} supersedes {target.get('id')} which is still "
+                                    f"{str(target.get('state')).strip()} - a supersession that did not retire "
+                                    f"its target (report-only: partial supersession is legitimate; the owner "
+                                    f"decides whether a retirement was forgotten)")
+    return prose, still_active
+
+
+def supersedes_lineage(d: dict) -> tuple[list[str], list[str]]:
+    """Read the decision registry and run the pure whole-register supersedes check (see _supersedes_lineage)."""
+    doc = yaml.safe_load(_read(d["registers"]["decisions"]["registry"])) or {}
+    force = {str(s).strip().upper() for s in d["decision_in_effect_states"]}
+    return _supersedes_lineage(doc.get("decisions") or [], force)
+
+
 def _write(path: pathlib.Path, text: str) -> str:
     # D-401/I1: EVERY governed write declares its writer and what it owns. OWNED_ANY is the declared marker
     # for "this writer owns the whole artifact" (the faces are DERIVED in full). D-2982: the guard is imported
@@ -545,6 +601,21 @@ def check(d: dict, x: dict) -> int:
     # obligations and break BUG-467's agreement join); the DIVERGENCE is a qualifier with its own shrink-only
     # ceiling, so the count may only fall and a future body-only resolution is LOUD on the next rail run.
     faults.extend(divergence_ceiling_faults(d, x))
+    # WHOLE-REGISTER supersedes lineage: the mint rail is forward-only, so prose entries and supersession links
+    # that never retired their target are invisible to it. (a) prose is a defect with a shrink-only ceiling;
+    # (b) still-in-force targets are REPORTED, never refused (partial supersession is legitimate).
+    prose, still_active = supersedes_lineage(d)
+    prose_ceil = int(d.get("supersedes_prose_grandfathered") or 0)
+    for line in prose:
+        print("  note: " + line)
+    for line in still_active:
+        print("  note: " + line)
+    if len(prose) > prose_ceil:
+        shown, hidden = prose[:6], max(len(prose) - 6, 0)
+        faults.append(f"decisions: {len(prose)} supersedes entr(ies) name no record (prose), over the "
+                      f"shrink-only ceiling {prose_ceil} - `supersedes` is an ID-list for lineage; prose goes "
+                      f"in `decision` text. Entries: {shown}"
+                      + (f" (+{hidden} more)" if hidden else ""))
     for f in faults:
         print("  !! " + f)
     if faults:
@@ -800,6 +871,24 @@ def selftest() -> int:
          len(div_over) == 1 and "BUG-777" in div_over[0] and "ceiling 0" in div_over[0]),
         ("a census whose count exceeds its own list is a FAULT, not a fault that invents ids (R5 FINDING-4)",
          len(div_desync) == 1 and "cannot name what the register did not record" in div_desync[0]),
+        # WHOLE-REGISTER supersedes lineage: two-sided - a prose entry MUST fire, a resolved-id edge MUST NOT,
+        # and a link to a still-in-force target MUST be reported (never refused).
+        ("a `supersedes` entry that resolves to no record (prose) must fire",
+         any("D-9001" in p and "silence" in p for p in _supersedes_lineage(
+             [{"id": "D-9001", "state": "ACTIVE", "supersedes": "prose, not an id"},
+              {"id": "D-9002", "state": "ACTIVE"}], {"ACTIVE", "RATIFIED"})[0])),
+        ("a `supersedes` entry that RESOLVES to a retired record must NOT fire as prose",
+         _supersedes_lineage(
+             [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002"},
+              {"id": "D-9002", "state": "SUPERSEDED"}], {"ACTIVE", "RATIFIED"})[0] == []),
+        ("a `supersedes` link to a still-in-force target must be REPORTED (partial supersession is legitimate)",
+         any("D-9002" in s and "still ACTIVE" in s for s in _supersedes_lineage(
+             [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002"},
+              {"id": "D-9002", "state": "ACTIVE"}], {"ACTIVE", "RATIFIED"})[1])),
+        ("the dash spelling resolves ONE token (D2085 == D-2085, C21)",
+         _supersedes_lineage(
+             [{"id": "D2085", "state": "SUPERSEDED"}, {"id": "D-2104", "state": "ACTIVE", "supersedes": "D2085"}],
+             {"ACTIVE", "RATIFIED"}) == ([], [])),
     ]
     for name, okk in rows:
         print(("  ok  " if okk else "  !!  ") + name)

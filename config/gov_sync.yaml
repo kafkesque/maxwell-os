@@ -197,5 +197,16 @@ severity_grandfathered: 0
 # SHRINK-ONLY (D-2644): the number may only fall. It is 0 because the batch that landed this ceiling reconciled
 # all seven against the tree; a future body-only resolution makes `--check` RED and names the id.
 bug_divergence_grandfathered: 0
+# WHOLE-REGISTER supersedes lineage (scripts/gov_sync.py#supersedes_lineage). The `supersedes:` field is
+# DECLARED an ID-list for lineage: every entry must be a decision id (D-NNNN) that RESOLVES to a record, and
+# its only meaning is "this decision replaces the named one". The mint rail validates that contract at MINT time
+# only (scripts/recompute_decision_summary.py#lineage_problems), so a prose entry that predates the rail is
+# invisible to it: a `supersedes:` entry that normalizes to no record answers "what it replaced" with silence
+# (D-3034/D-3216). This ceiling is the whole-register sweep of every edge, on both --check and --apply.
+# SHRINK-ONLY (D-2644): the number may only fall. It is 5 because the register carries exactly 5 grandfathered
+# prose entries (D-3005, D-3006, D-3009, D-3010, D-3011) whose `supersedes:` value is a prose STRING; they are
+# grandfathered append-only history and are NOT retrofitted, but a NEW prose entry makes `--check` RED and names
+# the entry. Prose belongs in the `decision:` text, never in `supersedes:`.
+supersedes_prose_grandfathered: 5
 # How many rows the faces print per list (the FULL set stays in the registers; the face is a view).
 face_list_limit: 12

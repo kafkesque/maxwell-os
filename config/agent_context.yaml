@@ -724,7 +724,7 @@ candidates_20261015:
     'GLM-4.7-Flash': {weight_gb: 16.9, window: 202752, why: 'long window; shape unconfirmed'}
     'Qwen3.5-9B': {weight_gb: 6.0, note: 'already DECLARED by the harness and not served; no tps reading exists'}
   cannot_load_here:
-    'Qwen3.8-Flash-Next (180B MoE)': {published_4bit_gb: 111.5, verdict: 'refused: 64 GB unified, 55 GB guard ceiling, 24 GB delegate budget (D2496)'}
+    'Qwen3.8-Flash-Next (180B MoE)': {published_4bit_gb: 111.5, verdict: 'refused: 64 GB unified, 54 GB residency cap, 24 GB delegate budget (D2496; the 55 GB guard ceiling is RETIRED, D-2436)'}
     'Qwen3-Coder-Next (79.7B)': {mlx_4bit_gb: 44.8, verdict: 'loadable but hostile: it would hold the whole guard and leave no room for the verifier'}
     'Ornith-1.5-35B-A3B-MLX (fp16)': {gb: 69.3, verdict: 'refused: unquantised; the REAP-19B 4-bit variant is the servable one'}
   admission_method: 'a declared preflight per slot (T-131); a community ranking is not evidence'

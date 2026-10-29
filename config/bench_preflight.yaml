@@ -91,7 +91,7 @@ prefill_bill:
   on_missing_reading: NA            # a slot with no size-declared prefill reading is NA for the class
   on_budget_exceeded: NA            # never 0 - the bill is a CAPACITY fact, not a quality fact
   never_zero: true
-  pool_residency: 'BUG-803 (MEASURED 2026-10-15): the same model answered a 12-token prompt with a 15.49 s TTFT while a 30,900-token prompt prefilled at 479 tok/s in the SAME MINUTE, because the ADAPTIVE PREFILL THROTTLE was evicting a resident model. A bill taken against a crowded pool is PESSIMISTIC, so the reading must carry what was resident. Steady state MEASURED today: 8 models / 46.88 GB against a 55 GB guard ceiling.'
+  pool_residency: 'BUG-803 (MEASURED 2026-10-15): the same model answered a 12-token prompt with a 15.49 s TTFT while a 30,900-token prompt prefilled at 479 tok/s in the SAME MINUTE, because the ADAPTIVE PREFILL THROTTLE was evicting a resident model. A bill taken against a crowded pool is PESSIMISTIC, so the reading must carry what was resident. Steady state MEASURED today: 8 models / 46.88 GB against a 55 GB guard ceiling (RETIRED D-2436; the effective residency cap is 54 GB, D-334/D-3023).'
   decode_context_size: 'BUG-805 (MEASURED 2026-10-15): decode is a function of CONTEXT LENGTH, not a model constant - the same 4B decoded 9.88 tok/s at 30,900 tokens of context against 36.3 tok/s on a ~36-token prompt. A decode figure without its context size is as incomparable as a prefill figure without its prompt size.'
   size_scale_guard:
     # A reading taken on a prompt below this floor is INCOMPARABLE to a class working set and is reported

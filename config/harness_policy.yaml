@@ -38,7 +38,7 @@ capability_axes:
     refused: [Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, gpt-oss-20b-MXFP4-Q8]
     means: "only one served model currently fits an interactive per-turn budget; the rest are batch models"
     d3103_correction: "gemma's latency-routable status is CONTRADICTED by T-187: it FAILS the dependent two-step (read_lines=1 lookup_token=0), so 'the only routable model' names a loop-incapable model. Re-measure the interactive budget against the native-loop passers before re-routing."
-  pool: "8 served, 46.88 GB resident, 55 GB guard, adaptive eviction observed mid-request (BUG-803). ONE pool: harnesses queue on it, they do not add to it."
+  pool: "8 served, 46.88 GB resident, 54 GB effective residency cap (the 55 GB guard is RETIRED, D-2436), adaptive eviction observed mid-request (BUG-803). ONE pool: harnesses queue on it, they do not add to it."
 
 # ── 2. THE LAYERED VERDICT ──
 layers:
@@ -101,7 +101,7 @@ harness_matrix:
   the_pool_is_the_SERVER_cost:
     served: 8
     resident_gb: 46.88
-    guard_gb: 55
+    guard_gb: 54   # effective residency cap (owner ruling 2026-10-20, D-334/D-3023); the 55 GB --memory-guard-gb is RETIRED (D-2436)
     reading: >-
       RSS read at 2026-10-16 11:50: omlx-server 4.57 GB resident, with the models paged and loaded on demand — so a
       resident moment is not a ceiling. Route by the declared pool figures, never by one moment's RSS.

@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "edaf7c694fd130d78c08c07bbb42dbab28ec9c1d2dda8a13ee62fa6c5e30ae3c",
+  "source_sha256": "020f9decd464cc3015aadfd7c51261a89511a1d3b73070750ea6c39eb1c529ae",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "707aa8c4db9b299f",
+  "decisions_sha256_16": "63f57f37a0447c84",
   "total_decisions": 1359,
   "summary": {
     "total": 1359,
     "proposed": 26,
     "draft": 1,
-    "active": 685,
+    "active": 686,
     "stale": 0,
     "superseded": 19,
     "archived": 8,
@@ -18,7 +18,7 @@
     "resolved": 396,
     "open": 33,
     "ratified": 154,
-    "planned": 7,
+    "planned": 6,
     "revoked": 0,
     "abandoned": 0,
     "by_category": {

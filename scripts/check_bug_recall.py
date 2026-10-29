@@ -77,6 +77,9 @@ CONTROL_LABELS: tuple[str, ...] = (
     "a_neighbour_sharing_fewer_references_than_the_declared_minimum_is_not_a_relation",
     "a_decision_citation_resolves_regardless_of_the_hyphen_the_register_wrote",
     "a_tool_path_citation_resolves_as_a_trace",
+    "a_closed_finding_that_names_a_RED_LOOP_reads_TRACED",
+    "a_closed_finding_that_names_a_selftest_count_reads_TRACED",
+    "a_closed_finding_that_names_only_the_bare_word_control_reads_UNTRACED",
 )
 
 class RecallError(SystemExit):
@@ -529,6 +532,22 @@ def selftest() -> int:
     tool_trace = measure(fixture_doc, register_lines=["## BUG-060 (MED - FIXED 2026-01-01) - cites tools/delegate_safe.py"],
                          rulings=fixture_rulings, caps=fixture_caps)
     check(CONTROL_LABELS[17], "BUG-060" in tool_trace["counts"]["closed_findings_with_no_trace"], False)
+    #: The control vocabulary is the register's OWN measured idiom (D-3036 red loop, a selftest/controls count,
+    #: --selfcheck, two-sided) and never a catch-all for the bare word "control" (BUG-492). Two positives and a
+    #: negative pin that boundary on the live code path, each on its own fixture so the main fixture's census
+    #: arithmetic (11 ids / 8 open) is untouched.
+    red_loop = measure(fixture_doc, register_lines=["## BUG-070 (MED - FIXED 2026-01-01) - cites a RED LOOP: the "
+                                                     "command went red on the bug and green when fixed"],
+                       rulings=fixture_rulings, caps=fixture_caps)
+    check(CONTROL_LABELS[18], "BUG-070" in red_loop["counts"]["closed_findings_with_no_trace"], False)
+    selftest_count = measure(fixture_doc, register_lines=["## BUG-071 (MED - FIXED 2026-01-01) - cites Selftest "
+                                                           "78/78 and nothing else"],
+                             rulings=fixture_rulings, caps=fixture_caps)
+    check(CONTROL_LABELS[19], "BUG-071" in selftest_count["counts"]["closed_findings_with_no_trace"], False)
+    bare_control = measure(fixture_doc, register_lines=["## BUG-072 (MED - FIXED 2026-01-01) - the control flow was "
+                                                        "fixed, no runnable control was left"],
+                           rulings=fixture_rulings, caps=fixture_caps)
+    check(CONTROL_LABELS[20], "BUG-072" in bare_control["counts"]["closed_findings_with_no_trace"], True)
 
     failed = 0
     for label, ok, _total in results:

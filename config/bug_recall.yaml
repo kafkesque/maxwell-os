@@ -77,7 +77,20 @@ traces:
     must_resolve: true
     proves: 'the fix rests on a RULING, and a ruling the register carries can be read'
   control:
-    pattern: '(?i)(?:known-answer control|known-answer controls|--selftest|selftest:|goes red|went red|reads red|reads rc 0|control\(|controls:)'
+    #: The register reports a control in these forms (MEASURED 2026-10-29 over the register's own bytes, the
+    #: count of each form is the reading that admits it — never a taste). A control is "a thing a later reader
+    #: can RUN and watch GO RED", so each form below names a runnable check, never a bare mention of the word:
+    #:   `red loop` (84) — D-3036's canonical: a named command already run once that goes RED on the bug and
+    #:     GREEN when it is fixed. The STRONGEST control a finding can carry.
+    #:   `--selftest` / `--selfcheck` — the re-runnable check flags (--selfcheck is the sibling form).
+    #:   `selftest:` / `selftest N/N` / `selftest **N/N**` / `selftest passes` — a known-answer suite that RAN.
+    #:   `controls:` / `controls (N/N …)` — a control suite with a count (e.g. `Controls (48/48 green):`).
+    #:   `control(` / `new control` / `two-sided control(s)` / `controls added` / `controls pin` — an assertion
+    #:     that a control was LEFT (two-sided is BUG-492's term: the defect SEEN red and its absence SEEN green).
+    #:   `goes/went red` / `reads red` / `reads rc 0` — the control firing.
+    #: A finding whose body says only the word "control" (a "control group", a "control flow") declares nothing
+    #: runnable and stays UNTRACED — the negative control pins that the vocabulary is not a catch-all (BUG-492).
+    pattern: '(?i)(?:known-answer controls?|--selftest|--selfcheck|selftest(?::|\s+pass(?:es)?|\s+\**\d+/\d+)|red loop|goes red|went red|reads red|reads rc 0|controls?\(|controls?(?::|\s+\(\d+/\d+|\s+added|\s+pin)|new control|two-sided controls?)'
     must_resolve: false
     proves: 'the fix left something that can be SEEN GO RED on the defect (BUG-492: a control nothing runs is a comment)'
   finding:
@@ -112,7 +125,7 @@ ceilings:
     the count is the debt: a class above its ceiling is loud and NOT fatal (BUG-457), so the ladder
     keeps running and the debt gets a row instead of a shrug.
   classes:
-    untraced_closed: {measured: 26, measured_on: '2026-10-16', ceiling: 27, row: T-177}
+    untraced_closed: {measured: 21, measured_on: '2026-10-29', ceiling: 22, row: T-177}
     chronic_open: {measured: 10, measured_on: '2026-10-16', ceiling: 11, row: T-177}
     unresolved_reference: {measured: 111, measured_on: '2026-10-16', ceiling: 112, row: BUG-857}
 

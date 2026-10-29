@@ -5,6 +5,44 @@
 > This handoff SUPERSEDES the "next step 2" of `HANDOFF_20261029_D3263_LANE_SPLIT_MINTED_AND_NEXT.md`,
 > which said "implement D-3263 lane split (code)" without the corrections below.
 
+## SESSION UPDATE 2026-10-29 (~19:50) — D-3263 IMPLEMENTED
+
+The corrected minimal plan is now LANDED and receipt-verified. Commits (all rails green):
+
+- `9846654` — commit the R5 APPROVE traces for `61f27e4` (run_ladder scan_payload timings optional +
+  test_ladder_receipt_spec round-trip) that had been left uncommitted by the prior exchange.
+- `e065eb7` — **add the `health-quick` front-door lane to justfile + amend the D-3263 record.**
+
+**What landed.** `health-quick` is an ADDITIVE inline recipe (NOT a rail_registry ladder): a curated
+positive list of 10 gated rails — the banner-adjacent integrity/commit-frontier prefix
+(`check_repo_integrity` ×2, `check_commit_frontier`, justfile self-parse, `guard_stacks_single_source`,
+`check_commit_scope_guard`) + the `commit_boundary.must_contain` rails (`verify_recalibration_pins`,
+`check_declaration_consumers`, and `check_r5_verdicts`/`check_session_plan` as `--selftest`, their only
+non-commit variant). **Receipt: `just health-quick` → exit 0 in 8.74 s** (predicted ~8-10 s).
+
+**Forensic corrections applied before commit (F-A..F-E):**
+- **F-A — classification CONFIRMED.** The clean re-run receipt is 180 quick (≤5 s, 92.9 s) + 21 slow
+  (>5 s, 544.8 s) = 201. The earlier "171/6/24" three-way split was stale; the D-3263 "180+21" text is correct.
+- **F-B — no-receipt by design.** `health-quick` is NOT collected by run_ladder (`recipes:` stays
+  `[health, health-deep]`), so it writes no `ladder_receipt` and never trips BUG-1021. Documented in the
+  recipe comment.
+- **F-C — duplication future-tax.** The whitelist copies rails from `health`; mitigated by a declared
+  criterion (bounded + warm-stable + ≤5 s gated) in the comment. A future `check_rail_registry`-style
+  subset/fastness check is the remedy if drift appears (deferred, not over-engineered).
+- **F-D — `--staged` subtlety.** `must_contain` lists `--staged` rails; the two with a LIVE ladder variant
+  run live, the two `--staged`-only (`check_r5_verdicts`, `check_session_plan`) run `--selftest`.
+- **F-E — `files` overstatement fixed.** D-3263 `files` was `[run_ladder.py, justfile, rail_registry.yaml,
+  rail_mutations.yaml]`; R3 touches **only `justfile`** (whitelist lives in the recipe body), so the record
+  is now `files: [justfile]`, and the count was corrected "~15-20" → "~10", "~10-20 s" → "~8-10 s".
+
+**Gov sync verified.** `gov_sync.py --check` → `ok ... 4 face(s) equal (1359 decisions / 952 bugs /
+68 open tasks)` after the edits. §10e's "PARTIAL (D-3263 justfile/rail_registry/rail_mutations
+restructure)" is now DONE — justfile landed, rail_registry/rail_mutations confirmed NO change needed.
+
+**REMAINING (unchanged from §10e).** gov_sync fail-closed lineage enforcement; BUG-432 (2 items);
+BUG-832 monitor; 200-record cross-family relabel SOLO; C19 liveness audit; HF-cache dedup (~17 dirs / 86 GB);
+benchmark 5 models (T-187 fixture).
+
 ## 0. Why this handoff exists
 
 Per D-3260 ("an approval is a RE-EXAMINATION trigger, not an order") and D-3262 ("re-examination is

@@ -63,7 +63,6 @@ fall into two classes:
 | BUG-951 | 5 | T-218 engine adapter repair (parse-layer, `read_index<|channel|>` strip); decision: patch vs upstream |
 | BUG-773 | 3 | `stage6.commit_scope: full_upsert` escape route + `content_basis` reserved name with no writer |
 | BUG-263 | 3 | 200-record cross-family PASS owed (code half landed: `relabel_judge_max_tokens: 1024`) |
-| BUG-487 | 3 | first guarded production write through `scripts/lib/write_guard.py` owed |
 | BUG-921 | 3 | no per-work dedup key (owner's word D-3089 closed the GYST instance; the CLASS stays open) |
 | BUG-911 | 3 | Anna's-archive SEARCH needs a headed browser (download is proven headless/keyless) |
 | BUG-736 | 5 | S5 NLI edge unmeasured + R5 uninformative-rate monitoring (a LIVE instrument, D-2961 ratified) |
@@ -74,6 +73,7 @@ fall into two classes:
 | BUG-832 | 4 | owner ruled "keep deepseek until governance fixed"; the cloud-ceiling-vs-retained-brain tension is FLAGGED for the owner's next word |
 | BUG-306 | 3 | BLOCKED permanently: no second human exists, so true inter-rater κ is unmeasurable; pivot declared |
 | BUG-432 | 3 | owner drop-in edited after commit; re-opens existence-negatives until `NEG-001.last_dropin_considered` names rev 2 |
+| BUG-487 | 3 | agent work DONE (first write landed 2026-09-25, `--audit` 11/14 guarded, hygiene closed); remaining word = authorize routing the 2 pipeline writers (`stage4_merge.py`, `stage5_verify.py`, owner-gated BUG-376/BUG-475) or ratify their exemptions |
 
 **Do NOT append "verdict" heading events to these.** A new heading event *raises* the event count and makes a
 finding *more* chronic. A "declared reason" (D-3038 accepted negative) belongs in the finding body only when a real
@@ -100,10 +100,12 @@ It is GREEN: the chronic debt's `rc 2` is tolerated by justfile line 50.
 ## 5. Next critical steps — consequential order
 
 1. **Discharge `chronic_open` by closing work-gated findings (§3.1), lowering the ceiling behind each close.**
-   The highest-leverage single close is **BUG-487** (route a real production writer through `write_guard.py` so the
-   MUTATION_JOURNAL carries its first receipt + the I1 bypass join) — it unblocks several downstream verifier
-   receipts. Then **BUG-263** (run the 200-record cross-family relabel pass — the only evidence owed). Each close
-   lowers `chronic_open`'s ceiling from 11 toward the new measured count, never raised (D-3023/D-2644).
+   The highest-leverage single work-gated close is **BUG-263** (run the 200-record cross-family relabel pass — the
+   only evidence owed; the code half is landed, `relabel_judge_max_tokens: 1024`). **BUG-487 is NOT here:** its
+   agent-doable work is already landed (first guarded write `scripts/reconcile.py`→`RECONCILIATION.json` on
+   2026-09-25, `MUTATION_JOURNAL.jsonl` carries 4178 receipts, `write_guard --audit` shows 11/14 guarded, and the
+   hygiene steps closed by D-2853/D-315) — the residue is owner-gated (§3.2). Each close lowers `chronic_open`'s
+   ceiling from 11 toward the new measured count, never raised (D-3023/D-2644).
 2. **BUG-832 owner word** — the tension between the shrink-only cloud ceiling (D-3101) and the retained deepseek
    brain needs the owner's explicit ruling (§6.1).
 3. **BUG-951 / T-218** — the engine adapter parse-repair (patch-vs-upstream is a DECISION, not an edit).
@@ -167,8 +169,8 @@ python3 scripts/gov_sync.py --check                # must print "4 face(s) equal
 python3 scripts/check_bug_recall.py --measure      # the debt snapshot in §4
 ```
 
-Then pick the highest-leverage step from §5. The single best next commit is the **BUG-487 first guarded production
-write** — it is the smallest honest close among the work-gated findings and unblocks verifier receipts downstream.
+Then pick the highest-leverage step from §5. The single best next work-gated commit is **BUG-263** (run the
+200-record cross-family relabel pass) — BUG-487's agent work is already landed and its residue is owner-gated (§3.2).
 
 ---
 
@@ -211,3 +213,28 @@ the R5 commit rail passed on the staged deep-tier file, and the cited commit `0f
 **owner decision (D-3035) is still open** — raise the budget / split a fast smoke ladder, vs. optimize the slow
 non-suite rails (`check_store_columns.py` 24.7 s vec0 census, `reconcile.py` 16.5 s, `gov_sync.py` 5.5 s) — none of
 which this memoization touches.
+
+---
+
+## 10. BUG-487 handoff drift corrected — the "first guarded write" was already landed (2026-10-29)
+
+**The premise of §5 step 1 ("route a production writer through `write_guard.py` so MUTATION_JOURNAL carries its
+first receipt") was STALE.** Resolved against the live artifacts (D-3034), not the prose:
+
+- `governance/MUTATION_JOURNAL.jsonl` line 1 is `20260925T184933Z`, writer `scripts/reconcile.py`, artifact
+  `governance/RECONCILIATION.json` — the first guarded production write landed 2026-09-25 (session 20260925F).
+- The journal holds **4178 records**, the latest `20261029T123416Z` (`scripts/bug_status.py`).
+- `python3 scripts/lib/write_guard.py --audit` reports **11/14 declared writers guard** (rc 2 = owner-owed, loud
+  NOT fatal); the 3 unguarded are all *declared* exemptions, not drift.
+- Hygiene (Step 6) is closed: `config/flag_consumer_registry.yaml` registers `load_bearing.enabled` and
+  `pct_scalar.enabled` (lines 512/529); `known_collisions: []` resolved by D-2853 (2026-10-06); the `D-271a`
+  citation is now id-shaped (`D-315`).
+
+**The register (`bug_status.json`) was right all along — "OPEN (owner gate)".** The only residue is an owner word:
+route `pipeline/stage4_merge.py` + `pipeline/stage5_verify.py` through the guard (owner-authorized pipeline edit,
+BUG-376/BUG-475), or ratify their exemptions. `scripts/render_closed_menu.py` is NOT to be routed blindly — its
+D-371 exemption is ratified (the refusal is now *in the mechanism*, I2 `--mint-version`), so routing it would
+re-open a settled decision.
+
+**Corrected §3.1/§3.2/§5/§8.** BUG-487 moves out of the work-gated table (§3.1) into owner-gated (§3.2). The
+highest-leverage work-gated close is now **BUG-263** (200-record cross-family relabel pass).

@@ -74,6 +74,16 @@ predict:
 
 # ── memory gates: a model must FIT before it may be ranked ────────────────────────────────────────────────
 memory:
+  # ── THE EFFECTIVE RESIDENCY CAP (owner ruling 2026-10-20, D-334/D-3023) ────────────────────────────────
+  # The owner's ruling: total model residency — weights plus the engine's in-memory (hot) KV cache — must not
+  # exceed 54 GiB. This is a POLICY CEILING, distinct from three numbers it sits above and reconciles: (1) the
+  # engine's `final_ceiling` is a DYNAMIC reading that MOVED 49.2-61.3 GiB in one hour (BUG-1060) and is never a
+  # policy; (2) the "55 GB guard ceiling" is the RETIRED `--memory-guard-gb 55` value (D-2436: estimator-only,
+  # eviction disabled) recorded as historical prose in harness_policy.yaml/agent_context.yaml; (3) 56.0 GiB is the
+  # RAW Metal wired limit (iogpu.wired_limit_mb, D-334). The resolver CLAMPS its planning budget to THIS value: a
+  # reading above it clamps down, a reading below it is honoured (a cap is a CEILING, never a target). Declared in
+  # ONE home so a routing decision can never plan against a stale 55/56 GiB figure and over-commit.
+  effective_residency_cap_gb: 54.0
   # the engine publishes its own ceiling (`final_ceiling` in /health); this fraction is what a model may claim
   max_resident_fraction: 0.80
   # ── THE KV RESERVE (BUG-1055 limb 4, answered 2026-10-27) ─────────────────────────────────────────────────

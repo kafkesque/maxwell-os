@@ -136,13 +136,19 @@ def _pool(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def _append_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
-    """Append + fsync (C6). A receipt a crash can truncate is not a receipt (D-3036)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as fh:
-        for row in rows:
-            fh.write(json.dumps(row, sort_keys=True) + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
+    """Append receipt rows through the ONE sanctioned JSONL writer (C6, BUG-188, R5 D-2962).
+
+    A receipt a crash can truncate is not a receipt (D-3036); raw open("a")+fsync is NOT atomic — a crash
+    mid-line leaves a torn record no reader can size-check. Append is therefore expressed as read-existing +
+    write-all through pipeline/io_guard.safe_write_jsonl, which streams to a temp file, fsyncs, verifies the
+    byte count on disk, and os.replace()s the result. shrink_guard is OFF: an append can never shrink the file.
+    """
+    from pipeline.io_guard import safe_write_jsonl  # noqa: PLC0415
+
+    existing: list[dict[str, Any]] = []
+    if path.is_file():
+        existing = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    safe_write_jsonl(path, [*existing, *rows], shrink_guard=False)
 
 
 def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, Any]:
@@ -159,8 +165,8 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
         first = _pool(cfg)
     except Exception as exc:  # noqa: BLE001 - the fallback is declared, and its reason is reported
         return {"gb": fallback, "source": f"RAM minus reserve (engine unreachable: {type(exc).__name__})",
-                "at": _now(), "planning_gb": fallback, "gb_second": None, "range_gb": None, "n_readings": 0,
-                "receipt": None, "resident_gb": None, "loaded": None}
+                "at": _now(), "planning_gb": effective_budget(cfg, fallback), "gb_second": None, "range_gb": None,
+                "n_readings": 0, "receipt": None, "resident_gb": None, "loaded": None}
     at = _now()
     ceiling_gb = round(float(first["final_ceiling"]) / 2**30, 1)
     resident_gb = round(float(first["current_model_memory"]) / 2**30, 1)
@@ -180,7 +186,7 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
     else:
         lo, hi, n = (None, None, 0)
     return {"gb": ceiling_gb, "source": "engine final_ceiling (a DYNAMIC reading, BUG-1060)", "at": at,
-            "planning_gb": min(lo, ceiling_gb) if lo is not None else ceiling_gb,
+            "planning_gb": effective_budget(cfg, min(lo, ceiling_gb) if lo is not None else ceiling_gb),
             "gb_second": second_gb, "range_gb": (lo, hi) if lo is not None else None, "n_readings": n,
             "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
             "resident_gb": resident_gb, "loaded": loaded}
@@ -370,6 +376,9 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
             rows: list[dict[str, Any]], gate_rows: dict[str, dict[str, dict[str, Any]]],
             allow_predicted: bool) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Assign each role from MEASURED receipts; report UNCALIBRATED where nothing measured qualifies."""
+    # A raw budget passed by a caller is clamped to the owner's effective residency cap before any fit/rank
+    # decision, so a reading (or a stale literal) above 54 GiB can never seat more than the owner permits.
+    budget_gb = effective_budget(cfg, budget_gb)
     models_root = Path(os.path.expanduser(str(cfg["detect"]["paths"]["models_root"])))
     usable_gb = usable_gb_for(cfg, budget_gb)
     by_model: dict[str, list[dict[str, Any]]] = {}
@@ -586,6 +595,22 @@ def usable_gb_for(cfg: dict[str, Any], budget_gb: float, reserve: dict[str, Any]
     return round(budget_gb * float(mem["max_resident_fraction"]) - float(kv["gb"]), 1)
 
 
+def effective_budget(cfg: dict[str, Any], budget_gb: float) -> float:
+    """Clamp the planning budget to the owner's EFFECTIVE RESIDENCY CAP (a POLICY ceiling, not a reading).
+
+    The engine's `final_ceiling` is a DYNAMIC reading that MOVES (BUG-1060: 49.2-61.3 GiB in one hour), and the
+    owner ruled 2026-10-20 that total model residency — weights plus the engine's in-memory (hot) KV cache — must
+    not exceed 54 GiB. A reading above the cap is an over-commit risk, so the budget is `min(reading, cap)`; a
+    reading below it is honoured, because a cap is a CEILING, never a target. When the cap is not declared the
+    budget passes through unchanged, so a machine without the ruling is not silently clamped to a number it does
+    not own.
+    """
+    cap = (cfg.get("memory") or {}).get("effective_residency_cap_gb")
+    if cap is None:
+        return float(budget_gb)
+    return min(float(budget_gb), float(cap))
+
+
 def kv_measured(cfg: dict[str, Any]) -> dict[str, Any]:
     """What the KV receipt actually measured: CLEAN points only, and the largest measured context.
 
@@ -759,11 +784,7 @@ def record(cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], bud
             "cached_tokens": measured.get("cached_tokens"),
             "note": "cold prompt (declared nonce), server counters, max_tokens=" + str(generated),
         }
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        with out_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(row, sort_keys=True) + "\n")
-            handle.flush()
-            os.fsync(handle.fileno())  # C6: a receipt that is not durable did not happen
+        _append_jsonl(out_path, [row])  # C6 via safe_write_jsonl: a receipt that is not durable did not happen
         written.append(row)
         print(f"  RECORDED {name}: prefill {row['prefill_tps']} t/s decode {row['decode_tps']} t/s", file=sys.stderr)
     return written
@@ -981,13 +1002,25 @@ def selftest() -> int:
                            {"plan": {"m": 131072}})
     assert "NOT MODELLED" in (legacy_res["kv_note"] or ""), \
         "a config with neither a pointer nor a basis must still declare the term unmodelled"
-    print("ok hardware-calibrate --selftest: 13/13 controls green (roofline arithmetic, efficiency applied, "
+    # CONTROL (D-3036 red loop, D-334/D-3023): the owner's EFFECTIVE RESIDENCY CAP must be DECLARED in ONE home
+    # (config/hardware_profile.yaml#memory.effective_residency_cap_gb) and must CLAMP the planning budget. The
+    # engine's final_ceiling MOVES (BUG-1060: 49.2-61.3 GiB/hour); planning against the top of that range
+    # over-commits vs the owner's 54 GiB ruling (2026-10-20, "including T memory cache"). A reading above the cap
+    # must clamp DOWN; a reading below it must be honoured (a cap is a CEILING, never a target).
+    cap = (cfg.get("memory") or {}).get("effective_residency_cap_gb")
+    assert cap is not None, \
+        "memory.effective_residency_cap_gb must be DECLARED (owner 54 GiB effective residency cap, 2026-10-20)"
+    assert float(cap) == 54.0, f"the effective residency cap must be 54.0 (owner ruling), got {cap!r}"
+    assert effective_budget(cfg, 61.3) == 54.0, "a reading above the cap must clamp to it"
+    assert effective_budget(cfg, 49.2) == 49.2, "a reading below the cap must be honoured (a cap is a ceiling)"
+    print("ok hardware-calibrate --selftest: 14/14 controls green (roofline arithmetic, efficiency applied, "
           "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
           "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
           "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
           "movement caveat, measured resident is printed as its own quantity and a subset prints as n/N, a size "
           "token parses while `auto` never becomes 0.0, a KV pointer resolves its DERIVED value or falls back "
-          "NAMING the segment that failed, and a config with neither pointer nor basis still says NOT MODELLED)")
+          "NAMING the segment that failed, a config with neither pointer nor basis still says NOT MODELLED, and "
+          "the effective residency cap is DECLARED and clamps a reading above it while honouring one below it)")
     return OK
 
 

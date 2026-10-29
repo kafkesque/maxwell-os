@@ -7,10 +7,14 @@ run:
   python_bin: /Users/barn/miniforge3/bin/python3  # BUG-607: canonical stage interpreter. Bare "python3" drifted between shells (login zsh→conda base, non-login→framework 3.12) so S2 lost datasketch. Pin the full-dep-chain env (C12).
   # BUG-1000 (2026-10-25): the modules a bare `python3` MUST be able to import before any NON-PYTHON surface
   # (justfile ladder, git pre-commit hook) is allowed to run under it. The values are not a preference: they are
-  # the two measured failure modes of this exact bug — `yaml` refused `git commit` at RAIL 0, and `mcp` refused
-  # `just health` at line 20. scripts/resolve_python.sh reads this list and PROVES the pin against it, so a pin
-  # that points at an interpreter missing a dep is refused with a diagnostic instead of failing 40 rails later.
-  python_required_modules: [yaml, mcp]
+  # the measured failure modes of this exact bug — `yaml` refused `git commit` at RAIL 0, `mcp` refused
+  # `just health` at line 20, and (MEASURED 2026-10-29, BUG-1000 re-examined) a run under .venv_laya instead of this
+  # pin failed 5 rails deep on `pydantic` (pipeline/stage6_commit.py --selftest), `pytest` (scripts/check_tests.py),
+  # and `ruff` (scripts/lint_gate.py) — modules the rails need but the prover did not cover, so a wrong pin with
+  # yaml+mcp but no pydantic would PASS the prover and fail 5 rails deep (the BUG-1000 class, silently re-armed).
+  # scripts/resolve_python.sh reads this list and PROVES the pin against it, so a pin missing ANY is refused with a
+  # diagnostic instead of failing 40 rails later.
+  python_required_modules: [yaml, mcp, pydantic, pytest, ruff]
 #: T-206/D-3153 — THE CONFIG AUDIT'S OWN DEBT IS DECLARED, COUNTED AND SHRINK-ONLY.
 #: MEASURED 2026-10-26: fixing BUG-1025 let the audit speak for the first time and it reported 9 unchecked
 #: hardcoded values plus 1 config/code mismatch. The count is held against a ceiling that may only move DOWN

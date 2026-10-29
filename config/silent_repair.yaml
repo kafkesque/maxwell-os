@@ -58,10 +58,17 @@ allowed:
     match: 'reflog.read_text(errors'
     mode: replace
     why: git reflog output - a foreign stream produced by git, not an artifact this repo declares.
+  # Keyed by CONTENT now (BUG-542), not by line: the site MOVED (71->72, 190->191, 215->209/236) and a FOURTH
+  # read was added, so the line-keyed entry reported 4 DRIFT + 3 STALE and aborted `just health` below the rails.
+  # The substring ties the declaration to the repairing CALL, which survives the coordinate moving.
   - path: scripts/pipe_stage_probe.py
-    lines: [71, 190, 215]
+    match: md.read_text(encoding="utf-8", errors="replace")
     mode: replace
-    why: a probe that PRINTS a head of the run's own markdown and reads the run's own checkpoint jsonl.
+    why: a probe that PRINTS a head of the run's own markdown report for display (runtime output, never stored).
+  - path: scripts/pipe_stage_probe.py
+    match: CKPT.read_text(encoding="utf-8", errors="replace")
+    mode: replace
+    why: the run's OWN checkpoint jsonl, read for the probe's display; a repaired byte cannot change a measured row.
   - path: scripts/s4_post_finish.py
     lines: [64]
     mode: replace

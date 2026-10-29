@@ -249,9 +249,10 @@ def run_lines(lines: list[str], quiet: bool = False) -> tuple[int, list[Fault], 
     `faults`-only shape discarded (green timings were printed and dropped).
     """
     worst, faults, timings = EXIT_CLEAN, [], []
+    env = child_env()
     for line in lines:
         t0 = time.monotonic()
-        p = subprocess.run(line, shell=True, cwd=str(REPO), capture_output=True, text=True)
+        p = subprocess.run(line, shell=True, cwd=str(REPO), capture_output=True, text=True, env=env)
         dt = time.monotonic() - t0
         timings.append((line, dt))
         if not quiet:
@@ -409,6 +410,46 @@ def cleared(environ: dict[str, str] | None = None) -> dict[str, str]:
     for name in GIT_OVERRIDES:
         source.pop(name, None)
     return source
+
+
+def _prepend_path(path: str, head: str) -> str:
+    """`path` with `head` PREPENDED via the OS separator; `head == ""` returns `path` unchanged (idempotent).
+
+    A pure helper so the prepend rule has ONE testable body (the selftest control below), not a line living
+    inside a larger function that no control can reach.
+    """
+    return head + os.pathsep + path if head else path
+
+
+def canonical_python_dir() -> str:
+    """The directory of the canonical stage interpreter (config/pipeline_config.yaml#run.python_bin), or "".
+
+    BUG-1000 (MEASURED 2026-10-29): a bare `python3` inside a rail inherits the CALLER's PATH, which drifted
+    between shells (login zsh -> conda base, non-login -> framework 3.12). A whole-set scan run under a PARTIAL
+    venv (.venv_laya) therefore faulted 5 rails deep on modules the pin HAS (mcp/pydantic/pytest/ruff). The pin is
+    the same value scripts/resolve_python.sh proves (BUG-607), and it is config-managed (C12): this file names no
+    path. An absent/empty/unreadable pin is "" - the caller then inherits its own PATH unchanged, never a guessed
+    rewrite (C16: the wrong pin stays LOUD in the rail's own fault, it is not silently re-pointed).
+    """
+    try:
+        doc = yaml.safe_load((REPO / "config/pipeline_config.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return ""
+    pin = (doc.get("run") or {}).get("python_bin")
+    return str(pathlib.Path(pin).parent) if pin else ""
+
+
+def child_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment a rail runs under: the caller's (or `base`), with the canonical interpreter's directory
+    PREPENDED to PATH so a rail's bare `python3` resolves to the pin, not the caller's drift (BUG-1000). The
+    prepend is idempotent - a justfile prefix and this injection compose without duplicating - and an unresolved
+    pin leaves PATH untouched. `base` exists only so the selftest can prove the rule against a KNOWN path, not
+    this clone's pin."""
+    env = dict(os.environ if base is None else base)
+    head = canonical_python_dir()
+    if head:
+        env["PATH"] = _prepend_path(env.get("PATH", ""), head)
+    return env
 
 
 def head_sha(environ: dict[str, str] | None = None) -> str:
@@ -1075,6 +1116,12 @@ def selftest() -> int:
           and cleared({"PATH": "/bin"})["PATH"] == "/bin",
           "BUG-527/BUG-568's class: GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE are inherited by every child, and this "
           "reading now decides a verdict - everything else is kept, so the scrub is a filter and not a wipe")
+    check("the_canonical_dir_is_PREPENDED_to_the_child_PATH_and_an_empty_head_is_idempotent",
+          _prepend_path("/usr/bin:/bin", "/canonical/bin") == "/canonical/bin" + os.pathsep + "/usr/bin:/bin"
+          and _prepend_path("/usr/bin:/bin", "") == "/usr/bin:/bin",
+          "BUG-1000/R2: a rail's bare `python3` must resolve to the pin FIRST (prepend, never append); an "
+          "unresolved pin leaves PATH untouched so a wrong-pin fault stays loud in the rail instead of being "
+          "silently moved - the injection is a repair of the caller's drift, never a rewrite of it")
     live = worktree_state()
     armed = worktree_state({"GIT_INDEX_FILE": os.path.join(tempfile.gettempdir(), ".no_such_index_for_a_control"),
                             "PATH": os.environ.get("PATH", "")})

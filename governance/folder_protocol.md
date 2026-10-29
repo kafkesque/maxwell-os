@@ -5,7 +5,7 @@
 - Canonical docs: CONSTITUTION.md, MISSION.md, DECISION-LOG.md, DRIFT-CHECK.md, MASTER-TASK-REGISTER.md
 - Build: justfile, pyproject.toml, requirements.txt
 - Environment: .env, .env.example
-- Active data: push_ledger.jsonl, agent_knowledge.db (+ .db-shm, .db-wal)
+- Active data: push_ledger.jsonl
 - Loader: AGENTS.md → points to CONSTITUTION.md
 
 ## FOLDER TAXONOMY

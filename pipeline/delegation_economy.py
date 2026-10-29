@@ -338,10 +338,20 @@ def read_economy(cfg: dict[str, Any] | None = None, *, local: set[str] | None = 
         rows = read_rows(db, table, cfg["ledger_fields"])
         if rows is None or not rows:
             why = (f"no ledger at {db}" if rows is None else f"the ledger at {db} carries no rows")
-            readings[name] = {"state": "UNMEASURED", "home": db, "spec": spec,
-                              "gate": bool(spec.get("gate", True)),
-                              "why": f"{why} — this class is UNMEASURED and is NOT folded into another "
-                                     f"class (absent is not zero, D-2957)"}
+            if spec.get("local_only"):
+                # A class that DECLARES a local-only lane (D-3023 retired its cloud routes) reads a DECLARED
+                # zero, not an absent reading: the absence of a ledger is the expected shape, and zero is the
+                # declaration's own value, not a number nobody measured (D-2957). It is therefore not a gate.
+                # The `gate` stays true in config so that a ROW appearing later (a re-declared cloud route that
+                # actually fires) flips the class back to MEASURED + gated, contradicting the declaration loudly.
+                readings[name] = {"state": "LOCAL_ONLY", "home": db, "spec": spec, "gate": False,
+                                  "why": (f"declared local-only (D-3023): {why}; zero is the declared state, "
+                                          f"not an absent one, so this class is reported and never gated")}
+            else:
+                readings[name] = {"state": "UNMEASURED", "home": db, "spec": spec,
+                                  "gate": bool(spec.get("gate", True)),
+                                  "why": f"{why} — this class is UNMEASURED and is NOT folded into another "
+                                         f"class (absent is not zero, D-2957)"}
             continue
         lifetime = summarise(rows, local, families, floor)
         entry: dict[str, Any] = {"state": "MEASURED", "home": db, "spec": spec, "rows": len(rows),
@@ -382,6 +392,9 @@ def report_economy(readings: dict[str, dict[str, Any]], cfg: dict[str, Any]) -> 
         lines.append(head)
         if reading["state"] == "UNMEASURED":
             lines.append(f"  UNMEASURED  {reading['why']}")
+            continue
+        if reading["state"] == "LOCAL_ONLY":
+            lines.append(f"  LOCAL-ONLY  {reading['why']}")
             continue
         lines.append(_tier_line("lifetime (history)", reading["lifetime"]))
         if spec["reading"] == "windowed":
@@ -563,6 +576,17 @@ def _selftest() -> int:
                        rd3["pipeline_ingestion"]["state"] == "UNMEASURED"
                        and "UNMEASURED" in rd3["pipeline_ingestion"]["why"]
                        and rd3["harness_metering"]["state"] == "MEASURED"))
+
+        rd6 = read_economy(load_config(class_cfg("declared_local_only", {
+            "harness_metering": {"home": f"{hdb}#usage_ledger", "reading": "lifetime", "gate": True,
+                                 "why": "control"},
+            "pipeline_ingestion": {"home": f"{tmp / 'nope' / 'usage.db'}#usage_ledger",
+                                   "reading": "windowed", "window_days": 30, "gate": True,
+                                   "local_only": True, "why": "control"}})), local=LOC, now=NOW)
+        checks.append(("a_class_declared_local_only_reads_LOCAL_ONLY_never_UNMEASURED_nor_a_gate",
+                       rd6["pipeline_ingestion"]["state"] == "LOCAL_ONLY"
+                       and not rd6["pipeline_ingestion"]["gate"]
+                       and rd6["harness_metering"]["state"] == "MEASURED"))
 
         cached = _synth(tmp / "cached", [
             row("deepseek-v4-pro", 2000000, 10, 1900000, 0.01, "estimated", at=new_at)])

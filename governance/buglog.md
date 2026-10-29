@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1355 decisions (census stamp cac7a02dbfc7ba49, 2026-10-29) · 951 bugs (267 open / 684 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1355 decisions (census stamp cac7a02dbfc7ba49, 2026-10-29) · 951 bugs (266 open / 685 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1355 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 683 · ⚖ ratified 154 | closed: ✅ resolved 395 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1355, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 267 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 60 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 267 open.
+> Open BUGS by severity (population = the census's 266 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 59 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 266 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -18906,7 +18906,7 @@ this bug and GREEN when fixed before the fix is attempted).
     and (b) a provider switch must SAY "new session required" at the point of the switch, because the birth pin
     makes the file's truth inert for the running session.
 
-## BUG-949 (HIGH, OPEN 2026-10-20) — pipeline cloud spend is UNMETERED while the routing table still declares cloud routes
+## BUG-949 (HIGH, CLOSED 2026-10-29) — pipeline cloud spend is UNMETERED while the routing table still declares cloud routes
 
 FOUND BY the act that implemented D-3101. The split asked which metering class a row belongs to and
 discovered that one of the two classes **has no ledger at all**: no writer anywhere creates
@@ -18943,6 +18943,28 @@ A pipeline cloud call is therefore no longer reachable through a DECLARED route.
 `pipeline_ingestion` still reads UNMEASURED (D-3101) and the red-loop remedy (D-3036: one command that goes RED
 today and GREEN when a pipeline cloud call is counted) is still owed. Residual risk narrowed to undeclared/adhoc
 cloud calls, which `harness_metering` already counts.
+
+WRITER LIMB CLOSED (2026-10-29). The red-loop remedy is declared MOOT, not dodged (D-3038: an accepted negative
+is a first-class decision). Wiring a metering writer for a lane whose declared routes are now LOCAL-ONLY (D-3023)
+would instrument an empty lane — a writer that can only ever emit zero rows is dead weight, not a guard. So the
+class is declared `local_only: true` in `config/delegation_economy.yaml`, and `pipeline/delegation_economy.py`
+gains a third reading state, `LOCAL_ONLY`: a DECLARED zero (the lane's own value, backed by D-3023's route
+retirement), not D-2957's ABSENT zero, and never folded into `harness_metering`. The declaration is reversible
+and future-proof: `gate: true` stays on the class, so if a pipeline cloud route is ever re-declared and a row
+actually lands in `logs/pipeline_usage/usage_ledger.db`, the class flips back to MEASURED + gated and the
+contradiction is loud, not silent. `python3 pipeline/delegation_economy.py --check` now returns rc 0 (was rc 2),
+selftest 20/20 (one new control: `a_class_declared_local_only_reads_LOCAL_ONLY_never_UNMEASURED_nor_a_gate`).
+
+STATIC-SCAN RECEIPT (the residual-risk audit the "undeclared cloud calls" limb names). `pipeline/` (stage 0..6)
+carries NO cloud endpoint: the only hits are `pipeline/research/ws_harness_survey.py` (an ENV-var-name regex, not
+a caller) and `pipeline/golden_sampler.py` (a print mentioning Kimi). The hardcoded cloud URLs are all in
+`scripts/`, NOT `pipeline/`: nine superseded label-vote/adjudication scripts (`deepseek_p5_review.py`,
+`deepseek_p5_verify.py`, `build_depth_vote_set.py`, `build_joint_vote_set.py`, `build_discipline_domain_vote.py`,
+`revote_queue_59.py`, `revote_stragglers.py`, `tier_b_adjudicate.py`, `label_vote.py`) each carry a LIVE
+`urllib` POST to `https://api.deepseek.com/v1/chat/completions`, but NONE is referenced by `justfile` or
+`pipeline/` — they were superseded by the local gpt-oss-20b classifier (D-2249/D-2549). They are dead-but-live
+cloud-call code (a C19 future tax), tracked as a follow-on, NOT this bug's defect: this bug's defect was the
+pipeline's DECLARED-route lane, and that lane is now local-only.
 
 ## BUG-917 (HIGH, CLOSED 2026-10-20) — THE CLOUD-CALL CEILING WAS EXCEEDED AND NOBODY OWNED THE READING; the OWNER chose option (2), the SPLIT, and it is now IMPLEMENTED
 

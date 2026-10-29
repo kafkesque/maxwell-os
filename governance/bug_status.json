@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 951,
-  "open_n": 267,
-  "closed_n": 684,
+  "open_n": 266,
+  "closed_n": 685,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2288,18 +2288,6 @@
       ]
     },
     {
-      "id": "BUG-949",
-      "title": "(HIGH, OPEN 2026-10-20) \u2014 pipeline cloud spend is UNMETERED while the routing table still declares cloud routes",
-      "events": 1,
-      "artifacts": [
-        "config/delegation_economy.yaml",
-        "config/model_assignments.yaml",
-        "pipeline/delegation_economy.py",
-        "pipeline/parallel.py",
-        "scripts/agent_context_probe.py"
-      ]
-    },
-    {
       "id": "BUG-950",
       "title": "(HIGH, OPEN 2026-10-20) \u2014 THE HARNESS ABORTS A LOCAL-MODEL REQUEST AT ~120 s AND REPORTS IT AS \"Failed to read response body: error",
       "events": 2,
@@ -3257,6 +3245,7 @@
     "BUG-945",
     "BUG-946",
     "BUG-947",
+    "BUG-949",
     "BUG-952",
     "BUG-953",
     "BUG-954",

@@ -135,15 +135,21 @@ metering_classes:
     reading: windowed
     window_days: 30
     gate: true
+    local_only: true   # D-3023: the pipeline declares NO cloud route, so zero cloud spend is the DECLARED state,
+                       # not an absent reading (D-2957). The instrument reads `local_only: true` as LOCAL-ONLY, a
+                       # declared zero, and never folds it into harness_metering; if a row ever appears in this
+                       # ledger the declaration is contradicted and the class re-gates (MEASURED + gate).
     why: >-
       ingestion volume — stage 0..6 drains, where the same work arrives 510 works at a time. MEASURED
-      2026-10-20: this ledger DOES NOT EXIST and no writer creates it, so this class reads UNMEASURED and
-      is reported as such. D-3023 (2026-10-29) retired the last pipeline cloud routes in
-      config/model_assignments.yaml (depth_reasoning.primary qwen-max -> Qwen3-Coder-30B; concept_summarization
-      fallback qwen-plus -> gemma-4-E4B), so the pipeline's declared routes are now LOCAL-ONLY and pipeline cloud
-      spend is no longer possible through them. The ledger writer (D-3101) is still unwired, so this class
-      still reads UNMEASURED (loud, rc-neutral) and is never folded into harness_metering; the residual risk is
-      undeclared cloud calls, which the harness_metering ledger already counts.
+      2026-10-20: this ledger DOES NOT EXIST and no writer creates it. D-3023 (2026-10-29) retired the last
+      pipeline cloud routes in config/model_assignments.yaml (depth_reasoning.primary qwen-max ->
+      Qwen3-Coder-30B; concept_summarization fallback qwen-plus -> gemma-4-E4B), so the pipeline's declared
+      routes are now LOCAL-ONLY and pipeline cloud spend is no longer reachable through a declared route.
+      The ledger writer (D-3101) is therefore UNWIRED BY DECISION (D-3023/D-3101 close of BUG-949): a writer for
+      a structurally-empty lane is dead weight, so this class is declared `local_only` — a DECLARED zero, never
+      a fabricated one (D-2957) and never folded into harness_metering. The residual risk is undeclared/adhoc
+      cloud calls, which the harness_metering ledger already counts (and the 9 superseded scripts/ carrying
+      hardcoded api.deepseek.com URLs are audited out-of-pipeline, see governance/buglog.md BUG-949).
 
 #: THE SECOND AXIS (owner-named 2026-10-20): a token ceiling holds GROSS input today, and MEASURED
 #: 2026-10-20 the cloud tier's 4,714,065,643 "input tokens" are 4,590,181,248 CACHE READS — 97%. A

@@ -36,15 +36,16 @@ temp:
     flags: [--no-verify]
     why: >-
       the fixture's BASE state holds the WHOLE tracked-HEAD tree, and the write boundary REFUSES that commit:
-      RAIL 4 reports the declared will_not_touch paths (governance/F11_* and every path no may_touch entry grants,
-      by name or as a sync-client RENAME) so the base cannot be created THROUGH the hook at all. This is a
-      FIXTURE-CONSTRUCTION bypass, NOT a debt (D-2677): it is justified by the refusal below, MEASURED on every
-      run, and it must be WITHDRAWN the moment that refusal disappears.
+      RAIL 6 reports the deep-tier files (scripts/*, pipeline/*, tools/*) that carry no cross-family R5 APPROVE,
+      and RAIL 4 reports the declared will_not_touch paths (governance/F11_* and every path no may_touch entry
+      grants) - two independent refusals, and RAIL 6 fires first in the hook, so the base cannot be created
+      THROUGH the hook at all. This is a FIXTURE-CONSTRUCTION bypass, NOT a debt (D-2677): it is justified by
+      the refusal below, MEASURED on every run, and it must be WITHDRAWN the moment that refusal disappears.
     refusal:              # D-2677: the bypass ONE justification, re-measured on every run
       observation: bootstrap.whole_tree_refused
-      rail: RAIL 4        # the rail whose reason appears in the refusal text
-      expect_rc: 1        # the rc of the whole-tree COMMIT (the rail own rc is 2, owner-owed)
-      marker: 'FORBIDDEN session plan'
+      rail: RAIL 6        # the rail whose reason appears in the refusal text (RAIL 6 precedes RAIL 4 in the hook)
+      expect_rc: 1        # the rc of the whole-tree COMMIT (the hook exits 1 on a rail refusal)
+      marker: 'lack a deep-reviewer APPROVE'
 
 # TWO declared provenance fields PER RAIL, because provenance is a fact about the COMMIT SHAPE and not about
 # the rail: `ambient_note` = what git hands the hook at a NORMAL commit (this repository's OWN index),
@@ -90,6 +91,14 @@ rails:
     partial_note: adopted
     ambient_note_why: 'the note this rail printed was once FALSE in both directions (BUG-567): the provenance is now the module own string'
     selftest: scripts/check_declaration_consumers.py --selftest
+  - role: RAIL 6
+    invocation: scripts/check_r5_verdicts.py --staged
+    why: 'the R5 commit rail: refuse a commit that lands a deep-tier file with no cross-family reviewer APPROVE (R5, BUG-1106)'
+    staged_rc: 0
+    ambient_note: none
+    partial_note: none
+    ambient_note_why: 'RAIL 6 prints no git-subject note: it reads the STAGED set (git diff --cached) and the staged BLOB (git cat-file blob :rel) through the index env var git hands the hook, so it never names an index and needs no provenance note (BUG-1106, D-2962)'
+    selftest: scripts/check_r5_verdicts.py --selftest
 
 module:
   selftest: scripts/lib/git_subject.py --selftest

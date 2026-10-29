@@ -86,6 +86,7 @@ coverage:
     - scripts/check_rail_mutations.py
     - scripts/check_register_divergence.py
     - scripts/check_rail_registry.py
+    - scripts/check_r5_verdicts.py
     - scripts/check_repo_integrity.py
     - scripts/check_session_plan.py
     - scripts/run_ladder.py
@@ -97,6 +98,23 @@ coverage:
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
+  - id: reject_is_not_an_approve_is_load_bearing
+    subject: scripts/check_r5_verdicts.py
+    op: replace
+    find: '        if str(entry.get("verdict")) == "APPROVE" and str(entry.get("reviewer")) == deep_reviewer:'
+    replace: '        if str(entry.get("verdict")) in ("APPROVE", "REJECT") and str(entry.get("reviewer")) == deep_reviewer:'
+    runner: scripts/check_r5_verdicts.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a REJECT from the deep reviewer is NOT a key'
+    why: >-
+      BUG-1106/R5. The commit rail's whole teeth is that a staged deep-tier file must carry an APPROVE from the
+      DECLARED deep reviewer (gpt-oss-20b-MXFP4-Q8); a REJECT (or any non-APPROVE verdict) must NEVER count as a
+      key, or a reviewed-and-rejected deep-tier file lands anyway. The mutation launders a REJECT into an APPROVE
+      key, which is invisible in a green run (both verdicts still resolve to a key, no rc moves, the genuinely-
+      missing case still refuses). The control that catches it is the NEGATIVE direction that asserts a REJECT from
+      the deep reviewer is NOT a key, so it reds on the mutated build.
   # D-2677: the UNBORN branch of the HEAD rule (BUG-576). Reduced to a no-op, a FRESH repository is read as
   # broken metadata again and the rail REFUSES the first commit of a RECOVERED one - the BUG-574 class (a rule
   # that cannot fire on the legitimate case), caught because the control asserts ACCEPTANCE, not refusal.

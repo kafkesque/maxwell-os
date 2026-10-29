@@ -36904,24 +36904,32 @@ decisions:
 - id: D-3263
   state: PLANNED
   category: governance
-  title: SPLIT THE HEALTH LADDER INTO SMOKE / FULL / DEEP LANES so a budgeted owner check terminates - `just health`
-    is a ~620 s whole-set run by design, so the 300 s timeout is a BUDGET MISMATCH, not a fault (D-2680 whole-set
-    rule is KEPT; this adds lane structure on top of it)
+  title: ADD A `health-quick` FRONT-DOOR LANE so a budgeted owner check terminates - `just health` (and `just
+    health-full`, the `--collect health` whole-set) is a ~620-1100 s run by design (201 declaring lines, measured
+    636.7 s warm / ~1100 s cold), which exceeds the DECLARED 90 s per-turn budget
+    (config/agent_context.yaml#ratified.knobs.per_turn_budget_s) and the 120 s oneshot default — a BUDGET MISMATCH,
+    not a fault (D-2680 whole-set rule is KEPT; this adds lane structure on top of it)
   bugs:
   - BUG-545
   files:
-  - scripts/run_ladder.py
   - justfile
-  - config/rail_mutations.yaml
-  decision: 'PLAN the health-ladder lane split: `health` (smoke, <=60 s core) runs only the fast rails so a budgeted
-    owner check terminates and a slow rail cannot hide the rails after it; `health-full` (whole-set) stays the ~620
-    s 201-rail run with a per-line budget of measured p99 + headroom instead of a flat 300 s, and is where the measured
-    slow rails live (check_store_columns 24.7 s vec0 census, reconcile 16.5 s, gov_sync 5.5 s); `health-deep` (nightly)
-    runs the full pytest suite plus the strict ceiling. Restructuring the rail set into lanes is the natural place
-    to finish BUG-545 (17 of the 60 rails the ladder invokes are untracked by git): the smoke lane must track its
-    rails end-to-end. MINTED to give the lane-split recommendation its own id after three 2026-10-29 handoffs mis-filed
-    it under D-3035, which is a STORE / INTEGRITY model-store sweep and NOT a ladder owner; D-2680 (the whole-set
-    rule) is the ladder owner and is NOT superseded by this record.'
+  decision: 'ADD a `health-quick` front-door lane (owner chose R3 "health-quick", NOT "smoke" — smoke-fast/smoke/
+    smoke-plumbing already name the pipeline-stage smoke, so a ladder lane named smoke would collide). `health-quick`
+    is a NEW justfile recipe whose body is a CURATED POSITIVE LIST of ~10 front-door rails (a whitelist, F6) —
+    the banner-adjacent integrity/commit-frontier prefix plus the commit_boundary.must_contain rails — all bounded,
+    warm-stable and fast (<=5 s warm, measured 2026-10-29), so it terminates in ~8-10 s. `health` (the whole-set
+    201-line recipe) and `health-full` (`--collect health`) and `health-deep` (nightly) are UNCHANGED — so
+    ladder_receipt.recipe stays `health` and the BUG-1021 cross-recipe refusal is never tripped (F5). BUG-545
+    (17 untracked rails) is ORTHOGONAL to the time-split (F3) and is NOT closed by this lane — it stays owner-held
+    (D-381). RECEIPT_SCHEMA 3 (line_seconds for every declaring line, c312edc) is the DATA this whitelist is grounded
+    in: 201 lines = 180 fast (<=5 s, 87-93 s) + 21 slow/warm-unstable live-readings (~550 s: check_tests --check
+    163.5 s, check_rail_mutations --check 105.8 s, check_boundary_rehearsal --check 34.7 s, model_store_census/sweep,
+    check_store_columns --check, normalise_corpus_names --census, reconcile --check, yaml_guard --check [490 s cold,
+    memo-warmth-cliff F7/F8], check_derivation_homes --check, check_bug_recall --check, check_agent_surface --check).
+    The --selftest variants of those scripts ARE bounded and fast and stay quick-eligible. MINTED to give the
+    lane-split recommendation its own id after three 2026-10-29 handoffs mis-filed it under D-3035, which is a STORE
+    / INTEGRITY model-store sweep and NOT a ladder owner; D-2680 (the whole-set rule) is the ladder owner and is
+    NOT superseded by this record.'
   rationale: D-3260/D-3262 re-examination found the lane-split recommendation is real but UNMINTED and was attributed
     to D-3035 in three handoffs. The correct owner D-2680 already carries the whole-set rule (run every fault, never
     until the first); the lane split is a NEW structural decision, so it gets a new record rather than being folded

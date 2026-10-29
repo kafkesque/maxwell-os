@@ -234,6 +234,27 @@ health:
 
 healthcheck: health
 
+# D-3263: FRONT-DOOR fast lane (owner chose R3 "health-quick", NOT "smoke" — smoke-* already names the
+# pipeline-stage smoke). A CURATED POSITIVE LIST (whitelist, F6) of the banner-adjacent integrity/commit-frontier
+# prefix plus the commit_boundary.must_contain rails — every line bounded, warm-stable and <=5 s warm (measured
+# 2026-10-29, RECEIPT_SCHEMA 3 line_seconds), so a budgeted owner check terminates in ~8-10 s instead of the
+# whole-set ~637 s. `health` / `health-full` / `health-deep` are UNCHANGED. This recipe is NOT a rail_registry
+# ladder (recipes: stays [health, health-deep], so ladder_receipt.recipe stays `health` and BUG-1021 never trips):
+# it produces no ladder_receipt, and the whitelist lives in THIS body (no rail_registry/rail_mutations change).
+# The commit_boundary rails that exist only as --staged run here as --selftest (their only non-commit variant).
+health-quick:
+    @echo "=== Maxwell OS v3.0 Health Check (quick) ==="
+    @{{just_executable()}} --list >/dev/null || { echo "FAIL the justfile does not parse - the health-quick rail cannot verify itself"; exit 1; }
+    python3 scripts/check_repo_integrity.py || [ $? -eq 2 ]
+    python3 scripts/check_repo_integrity.py --worktree || exit 1
+    python3 scripts/check_commit_frontier.py || exit 1
+    python3 scripts/guard_stacks_single_source.py || exit 1
+    python3 scripts/check_commit_scope_guard.py || exit 1
+    python3 scripts/verify_recalibration_pins.py || [ $? -eq 2 ]
+    python3 scripts/check_declaration_consumers.py || exit 1
+    python3 scripts/check_r5_verdicts.py --selftest || exit 1
+    python3 scripts/check_session_plan.py --selftest || exit 1
+
 # D-2680/BUG-573: the WHOLE fault set in ONE run. `health` above is the fast, human-readable ladder and it
 # reports a PREFIX - a red line hides every line after it, which is why each repair round used to cost a new
 # session to discover the next fault. This recipe runs the same declared lines through the same guards and

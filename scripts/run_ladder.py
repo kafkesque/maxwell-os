@@ -96,7 +96,7 @@ RECIPE = re.compile(r"^([A-Za-z0-9_-]+):")
 TEMPLATE = re.compile(r"\{\{[^{}]*\}\}")
 EXIT_CLEAN, EXIT_FATAL, EXIT_OWED = 0, 1, 2
 Fault = tuple[str, int, float]
-RECEIPT_SCHEMA = "2"
+RECEIPT_SCHEMA = "3"  # v3 adds line_seconds: per-line cost of EVERY declaring line, not only faults (D-3263 F2)
 # git's OWN override variables: they are INHERITED by every child process, and this file now reads the worktree to
 # decide WHICH BYTES a verdict is about. MEASURED on this clone 2026-10-25: with an inherited EMPTY GIT_INDEX_FILE,
 # `git status --porcelain -uall` answered 3973 lines (every tracked path as deleted) against 0 on the real index -
@@ -238,17 +238,22 @@ def body(recipe: str) -> list[str]:
     return lines
 
 
-def run_lines(lines: list[str], quiet: bool = False) -> tuple[int, list[Fault]]:
-    """RUN every line as written; return (worst tri-state code, every fault with its own rc and seconds).
+def run_lines(lines: list[str], quiet: bool = False) -> tuple[int, list[Fault], list[tuple[str, float]]]:
+    """RUN every line as written; return (worst tri-state code, every fault with its own rc and seconds, and the
+    per-line seconds of EVERY line in order).
 
     The line's own text carries its guard, so the collector never decides what a rail MEANT - it reports what the
-    ladder DID. Never short-circuits: a fault is recorded and the scan continues, which is the whole rule.
+    ladder DID. Never short-circuits: a fault is recorded and the scan continues, which is the whole rule. The
+    third return is the cost of EVERY line, not only the red ones: a slow rail is usually a GREEN line, and a
+    declared slow-rail exclusion list (D-3263 F2) is grounded in the green lines' measured cost, which the old
+    `faults`-only shape discarded (green timings were printed and dropped).
     """
-    worst, faults = EXIT_CLEAN, []
+    worst, faults, timings = EXIT_CLEAN, [], []
     for line in lines:
         t0 = time.monotonic()
         p = subprocess.run(line, shell=True, cwd=str(REPO), capture_output=True, text=True)
         dt = time.monotonic() - t0
+        timings.append((line, dt))
         if not quiet:
             sys.stdout.write(p.stdout)
             sys.stderr.write(p.stderr)
@@ -263,7 +268,7 @@ def run_lines(lines: list[str], quiet: bool = False) -> tuple[int, list[Fault]]:
                 print("  FAULT rc=" + str(rc) + " after " + f"{dt:.1f}" + "s: " + line, flush=True)
         elif not quiet:
             print("  ok   " + f"{dt:6.1f}" + "s " + line, flush=True)
-    return worst, faults
+    return worst, faults, timings
 
 
 # --------------------------------------------------------------------- receipt (D-2983)
@@ -347,7 +352,8 @@ def age_hours(measured_at: Any, now: datetime) -> float | None:
 
 
 def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[Fault], elapsed: float | None, *,
-                 ladder: str, opening: dict, head_at_end: str, worktree: dict, now: datetime, state: str) -> dict:
+                 ladder: str, opening: dict, head_at_end: str, worktree: dict, now: datetime, state: str,
+                 timings: list[tuple[str, float]]) -> dict:
     """What ONE scan measured, as a record: the verdict, its coverage, ITS BYTES, its cost and its moments.
 
     PURE, so a control can drive it without running a ladder. The record IS the measurement - a receipt that can
@@ -372,6 +378,9 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
         "line_set_fingerprint": line_set_fingerprint(recipe, lines),
         "worst_rc": worst,
         "faults": [{"line": line, "rc": rc, "seconds": round(seconds, 1)} for line, rc, seconds in faults],
+        # EVERY declaring line's cost, in order - the durable evidence a slow-rail exclusion list is derived from
+        # (D-3263 F2). Green lines are the slow ones a smoke lane must exclude, and `faults` never carries them.
+        "line_seconds": [{"line": line, "seconds": round(seconds, 1)} for line, seconds in timings],
         "elapsed_seconds": None if elapsed is None else round(elapsed, 1),
         "started_at": opening.get("started_at"),
         "measured_at": now.isoformat(timespec="seconds"),
@@ -572,21 +581,25 @@ def record_open(recipe: str, lines: list[str], opening: dict) -> pathlib.Path:
     """
     ladder, _recipes = declared()
     payload = scan_payload(recipe, lines, None, [], None, ladder=ladder, opening=opening, head_at_end="",
-                           worktree={}, now=datetime.now(UTC), state="running")
+                           worktree={}, now=datetime.now(UTC), state="running", timings=[])
     return write_record(payload)
 
 
 def record_scan(recipe: str, lines: list[str], worst: int, faults: list[Fault], elapsed: float, *,
-                opening: dict, environ: dict[str, str] | None = None) -> pathlib.Path:
+                opening: dict, environ: dict[str, str] | None = None,
+                timings: list[tuple[str, float]] | None = None) -> pathlib.Path:
     """Record what this run measured. Crash-safe (C6), and written for a RED ladder too: a red is a measurement.
 
     `opening` is REQUIRED, not defaulted: a record whose opening was invented at the close would name a moment
-    and a commit it never read, which is the defect this parameter exists to end (D-3152 clause 2).
+    and a commit it never read, which is the defect this parameter exists to end (D-3152 clause 2). `timings`
+    carries every declaring line's measured seconds, so the record persists the per-line cost a slow-rail
+    exclusion list is derived from (D-3263 F2) - `None` is tolerated here (a caller may not have measured), and
+    the payload records an empty list rather than inventing a cost (C12/D-2644).
     """
     ladder, _recipes = declared()
     payload = scan_payload(recipe, lines, worst, faults, elapsed, ladder=ladder, opening=opening,
                            head_at_end=head_sha(environ), worktree=worktree_state(environ),
-                           now=datetime.now(UTC), state="finished")
+                           now=datetime.now(UTC), state="finished", timings=timings or [])
     return write_record(payload)
 
 
@@ -758,9 +771,9 @@ def scan(recipe: str) -> int:
           + str(len((opening.get("worktree") or {}).get("untracked") or [])) + " untracked file(s); the receipt "
           "records BOTH ends (BUG-1010)", flush=True)
     t0 = time.monotonic()
-    worst, faults = run_lines(lines)
+    worst, faults, timings = run_lines(lines)
     elapsed = time.monotonic() - t0
-    recorded = record_scan(recipe, lines, worst, faults, elapsed, opening=opening)
+    recorded = record_scan(recipe, lines, worst, faults, elapsed, opening=opening, timings=timings)
     print("ladder receipt: RECORDED " + str(len(lines)) + " declaring line(s), worst rc=" + str(worst) + " -> "
           + str(recorded.relative_to(REPO)) + " (coverage " + line_set_fingerprint(recipe, lines) + ")")
     if not faults:
@@ -800,7 +813,7 @@ def selftest() -> int:
     check("one_recipe_is_not_the_whole_file", got == ["echo MARK_ONE", "sh -c 'exit 1'", "echo MARK_LATE",
                                                       "sh -c 'exit 2'"],
           "a ladder is a SET of recipes: only the collected recipe's declaring lines are read, in order")
-    code, faults = run_lines(got, quiet=True)
+    code, faults, _ = run_lines(got, quiet=True)
     check("late_fault_is_visible", len(faults) == 2 and code == EXIT_FATAL,
           "a RED line does NOT hide the fault after it: 2 fault(s) collected in one pass, worst rc=1 (BUG-573)")
     buf = io.StringIO()
@@ -810,16 +823,16 @@ def selftest() -> int:
     check("a_late_line_still_RAN", "MARK_ONE" in shown and "MARK_LATE" in shown,
           "the line AFTER the fault was still executed and its own output is in the report: the scan is not a "
           "prefix - a collector that stopped at the first red would lose MARK_LATE")
-    code2, faults2 = run_lines(["sh -c 'exit 2'"], quiet=True)
+    code2, faults2, _ = run_lines(["sh -c 'exit 2'"], quiet=True)
     check("owner_owed_only_is_not_fatal", code2 == EXIT_OWED and len(faults2) == 1,
           "the tri-state survives collection: 2 owner-owed outranks nothing and is NOT escalated to 1 (BUG-457)")
-    code3, faults3 = run_lines(["sh -c 'exit 2' || [ $? -eq 2 ]", "echo TOLERATED"], quiet=True)
+    code3, faults3, _ = run_lines(["sh -c 'exit 2' || [ $? -eq 2 ]", "echo TOLERATED"], quiet=True)
     check("the_line_own_guard_decides", code3 == EXIT_CLEAN and not faults3,
           "a line whose OWN text tolerates owner-owed is not a fault: the ladder's text is the ruler, not intent")
-    code4, faults4 = run_lines(["echo BEFORE", "true", "echo AFTER"], quiet=True)
+    code4, faults4, _ = run_lines(["echo BEFORE", "true", "echo AFTER"], quiet=True)
     check("negative_control_a_green_ladder_is_clean", code4 == EXIT_CLEAN and not faults4,
           "a ladder with no fault reports 0 fault(s) - a collector that always faults is a collector nobody reads")
-    code5, faults5 = run_lines(["echo BEFORE", "sh -c 'exit 9'", "echo AFTER"], quiet=True)
+    code5, faults5, _ = run_lines(["echo BEFORE", "sh -c 'exit 9'", "echo AFTER"], quiet=True)
     check("an_unknown_code_is_FATAL_not_owner_owed", code5 == EXIT_FATAL and len(faults5) == 1,
           "a code that is neither 0 nor 2 is not silently read as owner-owed: it is FATAL (C16)")
     neigh = parse(ladder(["echo MINE"], neighbour=True), "probe")
@@ -941,13 +954,22 @@ def selftest() -> int:
                            opening={"started_at": (moment - timedelta(minutes=9)).isoformat(timespec="seconds"),
                                     "head": "abc1234", "worktree": {"modified": [], "untracked": []}},
                            head_at_end="abc1234", worktree={"modified": [], "untracked": []}, now=moment,
-                           state="finished")
+                           state="finished",
+                           timings=[("echo MARK_ONE", 0.1), ("sh -c 'exit 1'", 0.2),
+                                    ("echo MARK_LATE", 0.3), ("sh -c 'exit 2'", 0.4)])
     check("the_record_equals_the_measurement_it_took",
           payload["line_count"] == len(got) and payload["line_set_fingerprint"] == coverage
           and payload["worst_rc"] == EXIT_FATAL and len(payload["faults"]) == 1
           and payload["faults"][0]["rc"] == 1 and str(payload["measured_at"]).startswith("2026-10-13"),
           "D-2983: the record IS the measurement - a receipt that can drift from the run it describes would be "
           "read as evidence, which is worse than no receipt at all")
+    check("the_record_persists_EVERY_line_cost_not_only_faults",
+          len(payload["line_seconds"]) == len(got) and payload["line_seconds"][0]["line"] == "echo MARK_ONE"
+          and payload["line_seconds"][1]["seconds"] == 0.2
+          and payload["line_seconds"][3]["line"] == "sh -c 'exit 2'",
+          "D-3263 F2: per-line seconds are recorded for EVERY declaring line, in order - a slow rail is usually "
+          "a GREEN line, and `faults` alone cannot name which green lines are slow (the old shape discarded "
+          "green timings)")
     # ---- WHICH BYTES (BUG-1010/D-3152 clause 2): an attribution rule with BOTH ends driven
     def record(**overrides: Any) -> dict:
         """A finished record over `got` with the opening/close readings a control wants to drive."""
@@ -957,7 +979,8 @@ def selftest() -> int:
         opening = overrides.pop("opening", opening)
         worktree = overrides.pop("worktree", worktree)
         built = scan_payload("probe", got, EXIT_CLEAN, [], 540.0, ladder="justfile", opening=opening,
-                             head_at_end="abc1234", worktree=worktree, now=moment, state="finished")
+                             head_at_end="abc1234", worktree=worktree, now=moment, state="finished",
+                             timings=[])
         built.update(overrides)
         return built
 

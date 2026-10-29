@@ -52,6 +52,7 @@ TRI-STATE (BUG-457): 0 in sync | 1 drift (measured above the ceiling, or the deb
 from __future__ import annotations
 
 import ast
+import functools
 import hashlib
 import json
 import re
@@ -299,8 +300,15 @@ def census(source: str, receivers: set[str], keys: set[str],
     return {k for k in leaves if k in keys}, {k for k in leaves if k not in keys}, len(leaves)
 
 
+@functools.cache
 def declared_keys(config_glob: str) -> set[str]:
-    """Every key name anywhere in the declared config surface (the DECLARED half of the census)."""
+    """Every key name anywhere in the declared config surface (the DECLARED half of the census).
+
+    Cached per-process: the config surface is this tree's own artifact and does not change during a run, so a
+    re-read with the same glob is pure re-parsing of ~4.3 MB of YAML (130 files, 2.2 MB of it decisions.yaml).
+    The census contract calls this once per receipt shape; without the cache one test re-parses the surface
+    five times. The cached set MUST NOT be mutated by callers (it is only read downstream).
+    """
     keys: set[str] = set()
     for path in sorted(ROOT.glob(config_glob)):
         # D-2982 (C16): STRICT decode. `errors="replace"` here would silently launder an undecodable byte of
@@ -324,7 +332,19 @@ def scan(receivers: set[str], keys: set[str], roots: list[str], aliases: bool = 
 
     Returns (shadowed, undeclared, sites, files, locations) - the LOCATIONS are what lets a failure name the
     work to do instead of only the size of the problem (D-2982: an unactionable red is raised, not fixed).
+
+    Cached per-process behind _scan_cached: the scan roots are this tree's own sources and do not change during
+    a run, so attribute_delta's re-measurement under the previous coverage re-walks 662 modules for nothing
+    when the previous receivers/keys/roots equal the current ones. The cached set/dict MUST NOT be mutated by
+    callers (they are only read downstream); the cache never stores the SystemExit a missing root raises (C16).
     """
+    return _scan_cached(frozenset(receivers), frozenset(keys), tuple(roots), aliases)
+
+
+@functools.cache
+def _scan_cached(receivers: frozenset[str], keys: frozenset[str], roots: tuple[str, ...], aliases: bool
+                 ) -> tuple[set[str], set[str], int, int, dict[str, list[str]]]:
+    """The memoized body of scan(), keyed on hashable (frozen) arguments (see scan's docstring for the rule)."""
     shadowed: set[str] = set()
     undeclared: set[str] = set()
     locations: dict[str, list[str]] = {}

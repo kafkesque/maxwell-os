@@ -39,6 +39,16 @@ non-commit variant). **Receipt: `just health-quick` → exit 0 in 8.74 s** (pred
 68 open tasks)` after the edits. §10e's "PARTIAL (D-3263 justfile/rail_registry/rail_mutations
 restructure)" is now DONE — justfile landed, rail_registry/rail_mutations confirmed NO change needed.
 
+**State transition + env verification (commit `9261bed`).** D-3263 `state` moved PLANNED→ACTIVE and an
+implementation note appended to `rationale`; the first append had an unquoted `: ` in `(commits ...):` that
+broke the YAML (`ScannerError` at line 36937), fixed by using ` - ` — `yaml.safe_load` now parses 1359
+decisions. `gov_sync --apply` re-cut the three derived faces (open-row census 83→82 as D-3263 left the open
+set) and journaled the writes. **Env question answered (receipts):** the owner's bare-shell
+`which python3` → `/usr/bin/python3` (3.9.6, NO `yaml`) is EXPECTED and does NOT affect `just` — justfile
+line 15 prepends `sh scripts/resolve_python.sh --dir` = `/Users/barn/miniforge3/bin` (rc=0, fail-closed
+import proof) to PATH before any recipe runs, so `just health`/`health-quick` uses the canonical full-surface
+interpreter. `just health-quick` → exit 0 in 8.94 s re-verified post-commit.
+
 **REMAINING (unchanged from §10e).** gov_sync fail-closed lineage enforcement; BUG-432 (2 items);
 BUG-832 monitor; 200-record cross-family relabel SOLO; C19 liveness audit; HF-cache dedup (~17 dirs / 86 GB);
 benchmark 5 models (T-187 fixture).

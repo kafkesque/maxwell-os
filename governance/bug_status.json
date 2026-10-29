@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 952,
-  "open_n": 263,
-  "closed_n": 689,
+  "open_n": 262,
+  "closed_n": 690,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2570,24 +2570,6 @@
       "artifacts": [
         "config/harness_policy.yaml"
       ]
-    },
-    {
-      "id": "BUG-1108",
-      "title": "(LOW, OPEN 2026-10-28) \u2014 FIVE `D-` TOKENS CITED INSIDE DECISION RECORDS RESOLVE TO NO MINTED ID, AND NO RAIL CATCHES THE CLASS (first",
-      "events": 1,
-      "artifacts": [
-        "DECISION-LOG.md",
-        "config/decisions.yaml",
-        "config/decisions_policy.yaml",
-        "config/decisions_summary.json",
-        "config/task_register.yaml",
-        "decisions.yaml",
-        "scripts/ab_harness_arm1.py",
-        "scripts/bug_status.py",
-        "scripts/build_ab_harness.py",
-        "scripts/check_decision_membership.py",
-        "stage4_golden_mined.yaml"
-      ]
     }
   ],
   "closed": [
@@ -3279,6 +3261,7 @@
     "BUG-1102",
     "BUG-1104",
     "BUG-1105",
+    "BUG-1108",
     "BUG-1109"
   ]
 }

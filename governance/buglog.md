@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1359 decisions (census stamp 707aa8c4db9b299f, 2026-10-29) · 952 bugs (263 open / 689 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1359 decisions (census stamp 707aa8c4db9b299f, 2026-10-29) · 952 bugs (262 open / 690 closed; highest OPEN = BUG-1107) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **83** of 1359 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 7 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1359, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 134 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 263 open.
+> Open BUGS by severity (population = the census's 262 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 134 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 262 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25614,7 +25614,7 @@ that tension is FLAGGED here for the owner's next word, not resolved by an agent
 
 **FIX CONDITION.** Run the re-measurement (T-131 interactive budget vs native-loop passers), then update `L4_dev_tooling.model_routing.interactive_edit_loop_short_context` from its receipt. The `latency_agent_loop` axis (lines 36-38) and line 68 must then agree with `native_two_step_pass` / `native_two_step_fail`.
 
-## BUG-1108 (LOW, OPEN 2026-10-28) — FIVE `D-` TOKENS CITED INSIDE DECISION RECORDS RESOLVE TO NO MINTED ID, AND NO RAIL CATCHES THE CLASS (first instance: D-3245 in D-3208's `category`)
+## BUG-1108 (LOW — FIXED 2026-10-28) — FIVE `D-` TOKENS CITED INSIDE DECISION RECORDS RESOLVE TO NO MINTED ID, AND NO RAIL CATCHES THE CLASS (first instance: D-3245 in D-3208's `category`)
 
 **THE DEFECT (receipts).** `config/decisions.yaml:35502` (record D-3208, state ACTIVE) carries the category string `WORK METHOD / FIXER LOOP (C16, C21, D-3036, D-3038, D-3200, D-3204, D-3245, BUG-757, BUG-1092)`. Every other token resolves: C16/C21 are iron rules, D-3036/D-3038/D-3200/D-3204 all have top-level records, BUG-757/BUG-1092 both exist. **D-3245 does not** — `grep 'id: D-3245' config/decisions.yaml` returns nothing, and the highest minted id is D-3222. The phantom also propagates into the DERIVED census: `config/decisions_summary.json:482` carries the same category string as a key (count 1). It is a forward-reference the author pre-wrote (D-3208 minted 2026-10-27) but never landed — a declaration that does not resolve (D-3034).
 
@@ -25671,6 +25671,8 @@ The rail remains REPORT-ONLY. The flip to FATAL is a separate owner-gated act (D
 **RAIL FLIPPED TO FATAL (2026-10-28, owner sign-off received).** The owner approved the nine dangling-token actions and the flip. `config/decisions_policy.yaml#citation.report_only` is now `false`; a fresh `scripts/check_decision_membership.py` run reports **0 dangling citations / 0 membership faults**, so `just health` now enforces the join fail-closed. A NEW dangling `D-`-token inside a record's own fields fails the aggregate rail (D-2949/D-2951). The grammar still covers `D-`-tokens only — extending it to `BUG-`/`T-` tokens is the next, separate act (the one-grammar-wide gap).
 
 **BUG-/T- GRAMMAR EXTENDED (2026-10-28, report-only — the "one grammar wide" follow-on landed).** `scripts/check_decision_membership.py` now joins BUG-/T- tokens cited inside a record's value tree against the canonical registries: bug ids via the buglog's own `#{2,3}` headings (one heading grammar, one home: BUG-428, read through `scripts/bug_status.py` HEADER_RE) and task ids via `config/task_register.yaml` `- id:` entries (authority D-2981). Knobs live in `config/decisions_policy.yaml#citation` (one home, C12): `bug_pattern`, `bug_register`, `task_pattern`, `task_register`, `bug_task_report_only: true`. The D- family stays FATAL (`report_only: false`); the BUG-/T- families are REPORT-ONLY until the owner rules their dangling set. Fresh run: **0 membership faults; 189 dangling BUG-citation(s) REPORTED (78 distinct tokens); 3 dangling T-citation(s) REPORTED** — `T-1` and `T-5` cited by D-3178, `T-311` cited by D-2549. Known-answer controls cover both families AND the cross-family no-false-positive (a BUG- token never matches the T- grammar and vice versa); selftest 24/24. Flipping `bug_task_report_only` to `false` is the NEXT owner-gated act, owed only after the owner rules the 78 BUG + 3 T tokens (the same D-2949/D-2951 shape as the D- family flip).
+
+**COMPLETION (2026-10-28, BUG-/T- family flipped to FATAL — this heading moves OPEN → FIXED).** The "NEXT owner-gated act" named above has LANDED: the owner ruled "mint all, then flip", 77 BUG- tokens were tombstone-minted and the T- family resolved (T-311 minted, D-2540 step 1; T-1..T-5 promoted into `config/task_register.yaml`, D-3178/note §5), `config/decisions_policy.yaml#citation.bug_task_report_only` is now `false`, and a fresh `scripts/check_decision_membership.py` run reports **0 dangling D-/BUG-/T- citations**. The flip is recorded with the tombstone-mint batch below ("BUG-/T- RAIL FLIPPED TO FATAL"). The D- and BUG-/T- joins are now BOTH fail-closed under `just health`; no limb of this bug remains open.
 
 ## BUG-1109 (LOW — FIXED 2026-10-28) — `task_faults` validated a task's state and mover but NOT its priority, so T-197's off-vocab `CRITICAL` (a BUG-severity token, not a task priority) was silently DROPPED from the census: the register-truth line declared "64 open tasks (MUST 11 / SHOULD 47 / WORTH 5)" whose buckets summed to 63
 

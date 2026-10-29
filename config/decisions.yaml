@@ -36882,3 +36882,22 @@ decisions:
   - pipeline/omlx_call.py
   - pipeline/pipeline_paths.py
   - config/pipeline_config.yaml
+- id: D-3262
+  state: ACTIVE
+  category: GOVERNANCE / APPROVAL DISCIPLINE
+  title: Re-examination is a GENERAL trigger over every un-implemented recommendation, not only the five owner-word
+    approvals
+  decision: Owner clarification (2026-10-29) of D-3260. The re-examination trigger is NOT scoped to the five owner-word
+    recommendations named in D-3260, nor to formally 'approved' items only. It applies to EVERY piece of advice
+    or recommendation the agent gave that was accepted but NOT yet ratified/implemented ('sitting on it'). At the
+    moment implementation arrives, re-read the CURRENT state (registers, model residency, receipts, ports, intervening
+    decisions and commits) and re-evaluate whether that recommendation is still valid and still the best option.
+    If a better solution has emerged - or a grounding fact has gone STALE - notify the owner with the logic BEFORE
+    implementing. D-3260 remains the parent rule; this decision GENERALIZES its scope from 'the five' to 'all un-implemented
+    advisory output', and does NOT supersede D-3260. BUG-306 is named as the representative un-implemented item
+    (first in the consequential order) over which the re-examination now applies, not as a fix. Codified as a working
+    rule in AGENTS.md (append_only per D-824).
+  bugs:
+  - BUG-306
+  files:
+  - AGENTS.md

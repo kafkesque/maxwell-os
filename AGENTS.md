@@ -276,3 +276,17 @@ protected file; the correction itself is already made here.
   implementing. Implement only after re-evaluation confirms the recommendation is still the best option.
   A stale grounding fact is itself a finding to report, never a reason to silently proceed. This is the
   guard against "approved yesterday, stale today."
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-29 (D-3262): RE-EXAMINATION IS GENERAL — EVERY UN-IMPLEMENTED
+     RECOMMENDATION, NOT ONLY THE FIVE OWNER-WORD APPROVALS.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- RE-EXAMINATION IS A GENERAL TRIGGER, NOT A FIVE-ITEM LIST (D-3262). The D-3260 rule is NOT scoped to the
+  five owner-word recommendations, nor to formally "approved" items only. It applies to EVERY recommendation
+  or piece of advice the agent gave that was accepted but NOT yet ratified/implemented ("sitting on it"). At
+  implementation time, re-read the CURRENT state (registers, model residency, receipts, ports, intervening
+  decisions and commits) and re-evaluate whether it is still valid and still the best option; a better solution
+  that has emerged — or a grounding fact that has gone STALE — is reported to the owner BEFORE implementing,
+  never silently proceeding. D-3260 is the parent rule; this generalizes its scope.

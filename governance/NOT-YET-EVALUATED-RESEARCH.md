@@ -1,5 +1,5 @@
 # Maxwell OS — Not-Yet-Evaluated Research Opportunities
-> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-10-17 | **Source:** feed.opml + senior RAG developer assessment
+> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-10-29 | **Source:** feed.opml + senior RAG developer assessment
 > **Status:** A LIVE register: the P1–P3 rows below are candidates, and the DATED sections at the foot are the
 > evaluations that have since been run (D-3038: what we reject we register, with its reason). A row whose
 > "why deferred" has been ANSWERED by a measurement is re-cut in place rather than left standing — see R-12.
@@ -729,3 +729,29 @@ from 0.125 to 0.000, which is why it clears the gate E4B fails. It buys that by 
 (no re-measure channel / tag-blind `_done_keys`). This table is a BENCH VERDICT; the production deep tier changes
 only when those two are closed. Engine state after the session's work: reload answered `Re-discovered 17 models from
 2 directories` (16 -> 17, the new repo picked up by the HF-cache discovery dir).
+
+## 2026-10-29 — GROUNDED LOCAL-LLM INVENTORY (17 engine entries → 11 unique + 6 HF-cache shadows) — NO download warranted yet
+
+**The register is the designated home for these findings** (this file, opened 2026-08-09). The prior two sessions'
+model-residency work is folded here so it is not re-derived from memory.
+
+**Measured residency** (`GET /v1/models/status` on 11435, 2026-10-29): `model_count=17`, `loaded_count=3`.
+The 17 = **11 unique models + 6 duplicate HF-cache shadow paths** (the same weights re-discovered under
+`~/.cache/huggingface/hub` community snapshots). Resident trio (pinned): `Phi-4-mini-instruct-8bit` (4.28 GB),
+`gemma-4-E4B-it-MLX-4bit` (7.25 GB), `gpt-oss-20b-MXFP4-Q8` (12.23 GB).
+
+**Five UNIQUE models still UNVERIFIED — benchmark before ANY download/delete decision** (D-3036: unmeasured = a
+hypothesis, never a verdict). Each is a candidate only until a T-187-style device-matched fixture lands:
+`Qwen3.8-MTP4`, `Qwen3.8-MLX-4bit`, `Ornith-1.5-35B-A3B-REAP-19B`, `gemma-4-12B-it-MLX-4bit`, `clef-flash-4bit`.
+
+**No download is warranted now.** The 6 shadows are a dedup task, not a new-model task: confirm real on-disk
+duplicates with `du -sh` FIRST, then remove via the engine's discovery path — never hand-edit `config/engine.yaml`.
+
+**Measured delegation routing (DELEGATE-002 superseded, BUG-890) — the operative table, not the stale AGENTS.md
+head-line:** tool-loop → `MiniCPM5-2B` (2.1 s) / `Ornith-1.5-9B` (11.5 s); review/classify WITH source →
+`gemma-4-E4B` (0.48 s); single-shot codegen → `Qwen3-Coder-30B`; **Phi-4-mini NEVER for a tool loop** (0 tool calls,
+BUG-053 shape). Port split: **11434 = Ollama embeddings only; 11435 = OMLX LLM** (requires `Authorization: Bearer
+sk-maxwell-local`; 401 without it).
+
+**Outcome:** keep the resident trio + the measured-role models; benchmark the five before any delete/download; dedup
+the six shadows only after `du -sh`; no new weights to pull this cycle.

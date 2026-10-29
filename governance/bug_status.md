@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**265 open** / 686 closed of 951 ids.
+**263 open** / 688 closed of 951 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -56,7 +56,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-298 | No label carries human provenance; the floor gate is unsatisfiable (MED) | 1 |
 | BUG-303 | Stored extraction_type over-claims causal_mechanism; normative_heuristic 50% mislabeled (HIGH, 2026-09-19) | 1 |
 | BUG-304 | Stored content_type over-calls principle; stored discipline 47% wrong with 8 zero-agreement slots (HIGH, 2026-09-20) | 1 |
-| BUG-306 | Single-coder ceiling κ is contaminated: same-person + ruleset mismatch (HIGH, 2026-09-20) | 3 |
 | BUG-312 | NEW: three divergent label snapshots (HIGH, provenance drift, 2026-09-20) | 1 |
 | BUG-314 | Frozen ruler csv_sha256 provenance mismatch (MED, 2026-09-21) | 1 |
 | BUG-315 | Hardcoded oMLX API key fallback (LOW-MED, C12, 2026-09-21) | 1 |
@@ -103,7 +102,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-426 | (HIGH, OPEN - UNRESOLVED) - twice asserted "the 150's domain axis was never asked" while the owner states it WAS done. My search was | 1 |
 | BUG-427 | (LOW, OPEN) - the F-11 human instrument carries 4 trailing blank-`item_id` padding rows, so `len(rows)` is 154 while the anchor is 150 | 1 |
 | BUG-431 | ANCHOR-4 FORM column was refreshed from ruler_raw, so the sheet's declared 1-4 menu is not what it holds (2026-09-24, MED, OPEN) | 1 |
-| BUG-432 | (MED) - INSTANCE 2 (2026-09-24): the tracked sheet's whole CONTEXT block is also pre-consolidation, so the | 3 |
+| BUG-432 | (MED) - INSTANCE 2 (2026-09-24): the tracked sheet's whole CONTEXT block is also pre-consolidation, so the | 4 |
 | BUG-433 | a committed artifact was clobbered by an out-of-band writer 3 hours later, silently (2026-09-24, HIGH, OPEN) | 1 |
 | BUG-448 | (MED) - OPEN - the depth and domain axes had no consistency contract (existence gap, not a regression) | 1 |
 | BUG-450 | (HIGH) - OPEN - the FORM (extraction_type) axis carries 150 labels with VOID rater provenance | 2 |
@@ -123,7 +122,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-480 | OPEN (severity MED) - the CLAIM-SHAPE gate is a perfect screen and a weak classifier: 10/11, not shippable | 1 |
 | BUG-482 | OPEN (severity MED) - three checks built this week are invoked by nothing, so they cannot report | 1 |
 | BUG-484 | (CRITICAL) - OPEN | 1 |
-| BUG-487 | (MED) - OPEN (owner gate) | 3 |
 | BUG-500 | (CRITICAL, CONFIRMED, systemic) — a Dropbox conflicted copy is silent drift, not a merge conflict | 1 |
 | BUG-511 | (CRITICAL, OPEN in two orphan readers) — a reader that GUESSES an encoding does not crash, it silently changes text | 1 |
 | BUG-514 | (CRITICAL, OPEN) — three readers still decide an encoding by GUESS | 1 |
@@ -210,7 +208,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-820 | (MED - OPEN 2026-10-15) - a guard artifact rewritten by a generic YAML dumper loses the comments that ARE the guard | 1 |
 | BUG-821 | (MED - OPEN 2026-10-15) - the census could not count 16 records because the mint path was bypassed, so four faces quoted a stale total for | 1 |
 | BUG-829 | (MED - OPEN 2026-10-15) - the review surface's own agent panel defaults to a CLOUD provider | 1 |
-| BUG-832 | (MED - OPEN 2026-10-15) — the session brain is the provider a CLOSED bug banned, and nothing in the repo can see it change | 4 |
+| BUG-832 | (MED - OPEN 2026-10-15) — the session brain is the provider a CLOSED bug banned, and nothing in the repo can see it change | 5 |
 | BUG-834 | (MED - OPEN 2026-10-15) — a delegate's handle did not resolve, so the deliverable of an in-process delegation was unretrievable in the same | 1 |
 | BUG-836 | (MED - OPEN 2026-10-15) - the R5 cross-family review route produced NO usable review from either local verifier, and one of the two | 1 |
 | BUG-846 | (LOW - OPEN 2026-10-16) - governance/buglog.md is a REGISTER while the intake assessment is only a DOCUMENT: a rejected research finding | 1 |

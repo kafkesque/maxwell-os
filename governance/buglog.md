@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1358 decisions (census stamp 52029f8e36fea11b, 2026-10-29) · 951 bugs (265 open / 686 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1358 decisions (census stamp 52029f8e36fea11b, 2026-10-29) · 951 bugs (263 open / 688 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1358 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1358, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 265 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 135 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 265 open.
+> Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 134 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 263 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25784,3 +25784,76 @@ then fail-closed RuntimeError. Path (b) does NOT re-occur when gpt-oss is reside
 owed (12/12 is the probe gate, not the full pass). Do NOT lower chronic_open until a non-empty 200-record
 artifact lands. Note: 11435 is NOT broken (handoff §13.7 was stale) — it returns 200 with
 `Authorization: Bearer sk-maxwell-local`, 401 only without the header; gpt-oss IS resident (12.23GB).
+
+## BUG-306 — RESOLVED (2026-10-29, pivot accepted as terminal verdict)
+
+Owner word accepted (five owner-approved recommendations, HANDOFF_20261029_BUG_RECALL §13.6.4; re-examined against
+current state per D-3260/D-3262 — no stale grounding found). No second human exists, so a true inter-rater κ is
+permanently unmeasurable: the single-coder κ CT 0.333 (16/30) is a CONTAMINATED intra-rater UPPER bound, not a
+ceiling. Terminal verdict = the pivot already declared in the 2026-09-20 BLOCKED entry: retire "inter-rater κ" in
+favour of "pipeline-vs-user agreement" (the user's own labels ARE the single ground truth; the R2 meter + per-slot
+κ vs ANCHOR-1 already measure that). An external second rater is rejected: it conflicts with C1 (sovereign) and
+C3 ($0 marginal, all-local). Chronic-open class reduced by one.
+
+## BUG-432 — UPDATE (2026-10-29, re-examination per D-3262: the "pin rev-2" recommendation is ALREADY SATISFIED)
+
+Re-examined before implementing §13.6.5 "pin the rev-2 sha+mtime", and the pin is ALREADY RECORDED:
+governance/existence_negatives.yaml#NEG-001.last_dropin_considered names rev 2 (sha256
+bc1cc956cbd07fd7b3d622a42d9f6f96f5fe9584fe6cb9252c73a3cda7e150e4, mtime 2026-09-24 15:23:32) with
+search_complete: false, and config/human_instrument_locks.yaml declares rev 1 (be1a39e0) and rev 2 (bc1cc956)
+SUPERSEDED with rev 3 (526991cb, the 2026-09-25 21:08 pure trailing-column save) as the live digest. So the pin
+action is satisfied; nothing to re-pin (re-pinning would duplicate a recorded fact — D-3034 one-fact-one-home).
+REMAINING OPEN (NOT the pin, NOT closed by this entry): (a) INSTANCE 2 owner question — is R147's text difference
+a wording fix or a stale copy? (b) the proposed rail 5(b) drop-in watcher (unbuilt). BUG-432 stays OPEN for those two.
+
+## BUG-487 — RESOLVED (2026-10-29, owner-gated exemptions ratified)
+
+Owner word: ratify pipeline/stage4_merge.py + pipeline/stage5_verify.py as DECLARED owner-gated exemptions (five
+owner-approved recommendations, HANDOFF_20261029_BUG_RECALL §13.6.3; re-examined per D-3260/D-3262 — the "first
+guarded production write" already landed, see RECEIPT 2026-09-25: scripts/reconcile.py → MUTATION_JOURNAL
+9c514785→071e1b0a, which retired the vacuity declaration). The remaining owner-gate item was whether to route the
+two pipeline writers through write_guard or ratify their declared owner-gated exemptions; the owner RATIFIED the
+exemptions (routing them as "new writers" is ceremony, not safety — their writes are already owner-gated by
+BUG-376/BUG-475). The "green by vacancy" class is discharged for the METRICS/MUTATION registers: an empty
+population no longer reads as ok (min_records floor via BUG-638, write_guard --audit, first receipt landed).
+
+## BUG-832 — UPDATE (2026-10-29, re-examination per D-3260/D-3262: the owner word is RE-AFFIRMATION OF D-3028, not a new brain decision; a D-3263 mint is REJECTED on the anti-self-sabotage rail)
+
+Re-examined the §13.6 recommendation to "mint a decision extending D-3101 with per-role retirement gates" against
+CURRENT state, and it resolves WITHOUT a new decision, for three grounded reasons.
+
+(1) THE OWNER WORD IS A RE-AFFIRMATION OF D-3028, NOT A NEW RULING. The 2026-10-28 word ("keep deepseek as the
+session brain until governance is fixed, then re-decide the local switch") re-asserts D-3028's 2026-10-15 ruling
+("DeepSeek stays the main brain"), and OVERLAYS D-3104 ("gpt-oss everyday brain") + D-3113 ("GOOSE_PLANNER local")
+for the current window. The brain is deepseek (active_provider: custom_deepseek), matching D-3028. A NEW owner is
+not required: the brain assignment already has a home.
+
+(2) THE SWITCH-BACK GATE IS RE-GROUNDED TO BE FALSIFIABLE. The owner's gate (d) "governance fully fixed" is
+UNFALSIFIABLE, and D-3205 (ACTIVE, 2026-10-27) already REFUSED that exact criterion ("a register with 851 bugs will
+never reach zero… a deferral dressed as a criterion"), replacing it with seven receipt gates G1-G7. Gate (d) is
+therefore operationalized as D-3205's G1-G7. The switch-back condition is the conjunction: (a) a local candidate
+GREEN on long_context_reasoning_16k (non-zero, non-slop) AND (b) T-187 two-step loop PASS AND (c) the gemma drift
+eval (20 class + 20 summ + 10 code-review ground-truth) AND (d) D-3205's G1-G7 receipts all hold.
+
+(3) THE D-3101 EXTENSION IS RECORDED HERE, NOT AS A NEW OWNER. The shrink-only ceiling (D-3023/D-3101) carries ONE
+bounded per-role retirement gate: the session brain (deepseek) is an owner-approved opt-in that RETIRES to local
+when (2) fires. It is a time-bounded exception, not a ceiling breach, and it uses D-3204 clause (1)'s
+owner-triggered-escalation escape hatch (never silent, never a default). This is recorded in the bug register
+rather than minted as D-3263 because a mint that OWNS BUG-832 would be REFUSED by the anti-self-sabotage rail
+(scripts/recompute_decision_summary.py lineage_problems): BUG-832 is already OWNED by in-force D-3023, D-3028,
+D-3103, D-3104, D-3113, and a new owner must name ALL of them in `supersedes:`. D-3023 (also owns BUG-794) and
+D-3103 (a MEASUREMENT, gpt-oss clears 2/3 gates) are NOT superseded by the owner word, so naming them in
+`supersedes:` would be an ontologically FALSE link (D-3034/D-3216). The rejection is REGISTERED (D-3038), not
+silent: the owner word is correctly homed in BUG-832 + D-3028, and the extension lives here.
+
+(4) RE-EXAMINATION FINDING — LATENT LOCAL-SWITCH HAZARD (flagged, not auto-fixed; the brain/planner knob is
+owner-gated). GOOSE_PLANNER_MODEL currently reads Ornith-1.5-35B-A3B-REAP-19B; the last DECIDED planner model is
+gpt-oss-20b-MXFP4-Q8 (D-3113/D-3114, 2026-10-20). Ornith-1.5-35B is REFUSED for plan_quality (0.4167, D-3198),
+ELIMINATED as a production-schema drop-in (D-2784/BUG-621), and UNLOADED from residency (D-3115). When the
+switch-back gates fire, the planner would silently route to an eliminated model unless re-pinned. This is a fresh
+instance of BUG-832 remedy #1's census gap (T-157 still unbuilt — a home-directory setting a decision names has no
+reader in the repo). OWNER ACTION OWED: confirm whether GOOSE_PLANNER_MODEL should re-pin to gpt-oss-20b-MXFP4-Q8
+(the measured switch-back candidate) or stay, and record that word.
+
+BUG-832 stays OPEN: remedy #1 (census T-157) is still unbuilt, remedy #3 (restate the ban with the
+delegate-passthrough subject) is still open, and the "re-decide the local switch" event is a future owner word.

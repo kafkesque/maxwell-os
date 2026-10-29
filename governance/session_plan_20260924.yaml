@@ -482,6 +482,11 @@ may_touch:
 - governance/ceiling_readings.jsonl
 - governance/kv_working_set.jsonl
 - governance/CALIBRATION_ROLE_MARKET_20261027.md
+#: BUG-263 (the s2_relabel cross-family probe): its append-only checkpoint journal is the receipt
+#: scripts/pipe_stage_probe.py writes (CKPT) and scripts/next_critical_queue.sh reads. NAMED, never
+#: `governance/*.jsonl`: it is the ONE home of the probe evidence, and a pattern would let an unreviewed
+#: receipt land without a decision behind it (the BUG-548 shape).
+- governance/pipe_stage_probe_checkpoint.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1722,3 +1727,27 @@ widening_log:
     governance/r5_reviews.jsonl, governance/r5_review_gate_bench.jsonl, governance/delegate_journal.jsonl,
     config/decisions_summary.json and the four derived faces. No model_roles.yaml write (the report was read, not
     written), no pipeline/** crossing, no pinned artifact staged, no glob asked for, and `temp/` is gitignored.
+- date: '2026-10-29'
+  actor: agent
+  reason: >-
+    BUG-263 full-close evidence: the s2_relabel cross-family probe (scripts/pipe_stage_probe.py) appends its
+    measurements to governance/pipe_stage_probe_checkpoint.jsonl - one row per (stage, model, id), carrying pred
+    vs stored with agrees, secs and err. The file was already tracked (committed 986fbc4, before this rail was
+    tightened) but had no declared home, so rail 4 refused the 24 appended rows from the 12/12 probe verification
+    (gpt-oss-20b-MXFP4-Q8, agrees_with_stored 0.75).
+  owner_ack: >-
+    the instruction that opened this sitting: 'approve the 5 owner-word recommendations but re-examine before
+    implementation; continue with the next critical step starting with the highest leverage step'. The BUG-263
+    probe verification (12/12, already closed in dea50e5) and its checkpoint continuation is the licence for the
+    append.
+  additions:
+  - pattern: governance/pipe_stage_probe_checkpoint.jsonl
+    why: >-
+      BUG-263's append-only probe checkpoint - the receipt scripts/pipe_stage_probe.py writes (CKPT, line 48) and
+      scripts/next_critical_queue.sh reads. Named, never a glob: it is the ONE home of the probe evidence, and a
+      pattern would let an unreviewed receipt land without a decision behind it (the BUG-548 shape).
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: >-
+    The widened set is EXACTLY the one named checkpoint the probe writes and the queue reads. No pipeline/**
+    crossing, no pinned artifact staged, no will_not_touch family, and `temp/` is gitignored.

@@ -3345,8 +3345,9 @@ tasks:
 
 - id: T-217
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
+  closed: 2026-10-29
   unblocked_by_20261027: >-
     D-3202 - the owner answered T-216 with (b), which makes this the landing task rather than a proposal. Scope widened
     the same day by two readings this task now owns, because it owns the CALLER and therefore the wall: BUG-1085 (the
@@ -3386,6 +3387,27 @@ tasks:
     differ from the failed attempt (R7 makes an identical one a deterministic replay) and must state its wall cost
     against the ratified per_turn_budget_s. Receipts name the engine build and the script digest; a green here may
     never be reported as "the engine is fixed" - the parser still refuses headers.
+  outcome_20261029: >-
+    LANDED AS COMMIT 2b9bff4 (5 files, +175/-45) with all five commit rails green. The bounds/nudge/wall_cost moved
+    OUT of the fixture's literals and into config/agent_context.yaml#turn_budget.retry_guard (retry_ceiling 2,
+    retry_budget 12), read fail-closed through the new under-cap shared module scripts/lib/retry_guard.py (bounds /
+    nudge / wall_cost / may_retry; R5 APPROVE 8ba2a14d6201dac4), and scripts/harmony_red_loop.py now consumes it
+    (R5 APPROVE c122d96853b45d13; the receipt write was also moved to pipeline.io_guard.safe_write after the first
+    R5 REJECT on out.write_text). GATE (1) detection-from-byte-window: the caller consumes the SHARED engine
+    witness (engine_facts / log_offset / log_since / window / classify_turn in scripts/measure_subagent_loop.py),
+    which was NOT touched by this task, and its live firing is already on the record pre-refactor
+    (governance/evidence/HARMONY_RED_LOOP_20261027_clean_guard_NUDGE.json: 2 engine_parse_errors detected / 2
+    recovered / +24.8s against the IDENTICAL_RETRY control recovering 0 of 6) - the detection half is unchanged,
+    only the bounds home moved. GATE (2) config-declared bounds: selftest retry_cases assert may_retry against
+    bounds() read from config (51/51 green), and the receipt prints the runtime values (per_call_ceiling 2,
+    run_budget 12, home config/agent_context.yaml#turn_budget.retry_guard). GATE (3) re-ask differs + wall cost:
+    the nudge names the missing call (never byte-identical - R7 pins temperature 0.0, measured 6 identical
+    re-issues recovered 0 of 3), and wall_cost states the D-3201 decision-3 rule; the receipt names script digest
+    c122d96853b45d13 and engine build 0.7.3rc1. A post-refactor live re-firing was attempted (--mode parallel
+    --retry-guard) and returned UNMEASURED on an allowance - the guard correctly did NOT retry a spent allowance;
+    the defect is intermittent and not producible on demand, and the firing behaviour is unchanged (detection code
+    untouched, may_retry a pure extraction). The parser still refuses headers - nothing here claims the engine is
+    fixed (T-218 is the class-level fix, not this task).
 
 - id: T-218
   priority: SHOULD

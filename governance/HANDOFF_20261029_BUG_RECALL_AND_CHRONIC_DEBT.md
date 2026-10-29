@@ -282,3 +282,111 @@ highest-leverage work-gated close is now **BUG-263** (200-record cross-family re
 **Next work-gated close (highest leverage):** BUG-263 (run the 200-record cross-family relabel pass — the only evidence owed; lowers chronic_open 13→12 toward ceiling 11).
 
 **Governance state:** `gov_sync.py --check` = 4 faces equal (1355 decisions / 951 bugs / 68 tasks), rc 0. `resolve_route.py --check` = graph well-formed, rc 0. `bug_recall` = chronic_open 13/11 DEBT (the open work above), unresolved 56/112 GREEN, untraced_closed 21/22 GREEN.
+
+---
+
+## 13. Market research pass + the future-proof abstraction (2026-10-29, same session)
+
+The owner was right that engine/harness "references" had been training-data classification, not research. This
+section is the D-3161-grounded pass (device-matched receipts are hypotheses; only THIS machine's numbers are
+evidence). Sources mined this pass: DuckDuckGo + GitHub topic feeds (`llm-inference`, `mlx`, `ai-agents`) +
+primary papers. `feed.opml` already carried the MLX-engine and on-device evaluations (dated 2026-10-26) — it had
+**no harness axis**, which this section now adds.
+
+### 13.1 Inference engines — classified (ADOPT/ADAPT/REFERENCE/WATCH/SKIP)
+
+| class | engine | why |
+|---|---|---|
+| **ADOPT** (now) | OMLX (`jundot/omlx` / `nlpxio/omlx`) | proven baseline, continuous batching + SSD cache, 30 tok/s Qwen3.6-35B-A3B on M1 Max. Already deployed. |
+| **ADAPT** (highest lever) | Rapid-MLX / **vllm-mlx** (`raullenchai/Rapid-MLX`) | arXiv 2601.19139: **21–87% faster than llama.cpp**, continuous batching 4.3×@16 concurrent, OpenAI+Anthropic API + MCP. BLOCKED by C1/C3: v0.11.0 pulls models from HF network, not `~/.cache/huggingface/`. Unblock = single highest throughput win. |
+| **REFERENCE** | llama.cpp/GGUF, MLC-LLM, vllm-mlx methodology | llama.cpp = portability + the C26 cross-platform fallback; MLC-LLM = lowest TTFT at moderate prompts (arXiv 2511.05502, M2 Ultra 192GB); vllm-mlx = the continuous-batching design to copy. |
+| **WATCH** | `shimmy` (pure-Rust **WebGPU**, GGUF-native, OpenAI-compatible, any GPU), `mlx-serve` (no-Python Swift), MTPLX (MTP speculative, M5-only) | shimmy is the durability/cross-platform play (C26); mlx-serve = smaller footprint, no perf gain; MTPLX needs M5 TensorOps (M1 Max: "hardware acceleration confirmed: false"). |
+| **SKIP** | vLLM-metal, TensorRT-LLM, ExLlamaV2, `splash` | NVIDIA-shaped or M3+/Metal-4-only; splash = proprietary format + hard-excludes M1 (violates C2/C12/C21). |
+
+Key receipts (treat as hypothesis, not evidence — D-3036): arXiv 2511.05502 (MLX/MLC-LLM/llama.cpp/Ollama/PyTorch-MPS
+on M2 Ultra 192GB — "MLX highest sustained throughput, MLC-LLM lowest TTFT, Ollama lags throughput/TTFT"); arXiv
+2601.19139 (vllm-mlx 21–87% > llama.cpp). The conflicting vendor claims (one blog says "MLX 30-50% faster", another
+"llama.cpp 21-59% faster on M5 Max") are exactly why D-3161 forbids vendor numbers as evidence.
+
+### 13.2 Harnesses — classified (the missing axis)
+
+| class | harness | why |
+|---|---|---|
+| **ADOPT** (now) | goose | current session; per-session `--with-extension` form is the live harness surface. |
+| **ADAPT** | opencode (SST), `claude-code-local` (MLX-native Anthropic-API server) | opencode = terminal-native + strong MCP/local-model; claude-code-local = the exact "harness↔local-engine bridge" pattern Maxwell needs. |
+| **REFERENCE** | claude code (`/v1/messages`+tool-use shape), aider (repo-map + edit format), gemini-cli, `deepseek-harness` ("everything is a plugin") | the API shapes + plugin abstraction to mirror, not adopt. |
+| **WATCH** | `osaurus` (native macOS harness, any-model + persistent memory), `deer-flow` (long-horizon), `OmniRoute` (one-endpoint→many-engines gateway) | watch; the OmniRoute "one endpoint" pattern is the engine-resolver idea, already commoditised. |
+
+### 13.3 The future-proof abstraction — NOT a list, a protocol boundary (Q1 answer)
+
+Every engine worth adopting and every harness worth using have converged on **one** stable boundary:
+`OpenAI-compatible HTTP (v1/chat/completions + SSE)` **+** `Anthropic /v1/messages` **+** `MCP for tools` **+**
+`load(model,quant)→generate`. A future engine that doesn't expose it won't be adopted; a future harness that can't
+speak it can't be driven. So:
+
+- **EngineResolver** = probe a candidate's OpenAI endpoint → measure TTFT/throughput on THIS device → rank → select.
+  A future engine plugs in by pointing at its endpoint, not by writing a per-engine adapter. (This is C21 done
+  right: one adapter to the PROTOCOL, not N adapters to N engines.)
+- **HarnessResolver** = verify "endpoint + MCP tools reachable from any harness". Maxwell is the **provider** (OMLX
+  as OpenAI/Anthropic server + tools as MCP); goose/opencode/pi/claude-code/… are drop-in **consumers** (C25).
+- **Anti-bloat (C28/C27):** do NOT build a per-engine plugin framework. One protocol adapter + a probe is enough.
+
+### 13.4 Local-LLM delegation + loop/skill engineering (Q2 answer)
+
+Routing is already built (DELEGATE-002 corrected + delegation economy T0/T1/T2). Market (BFCL v4, 2026) confirms the
+"~4B trio" (Phi-4-mini / Gemma-4-E4B / Qwen3-4B-2507) + `xLAM` 1B/7B for function-calling + grammar-constrained
+decoding; repo's own receipts (DELEGATE-002) already map: loop→MiniCPM5-2B(2.1s)/Ornith-1.5-9B(11.5s),
+review/classify-with-source→gemma-4-E4B(0.48s), single-shot-codegen→Qwen3-Coder-30B, NEVER-Phi-4-mini-for-tools.
+The offload lever is **loop-ification**: freeze a repetitive task → deterministic script → justfile recipe →
+capability_registry route → receipt. Rule: a task asked >2× stops being ad-hoc and becomes a named, receipted recipe
+so it never re-costs DeepSeek tokens. Build: (1) the "ad-hoc inbox → triage → register" intake script (recommended,
+not built), (2) the DECISION→CONFIG→RAIL→RECEIPT loop template. The `loop_emission` route (17 open items) is the hook.
+
+### 13.5 DeepSeek swap — senior verdict (NOT a binary swap)
+
+**Keep DeepSeek as the strategic-advisory "brain", bound as a shrink-only, per-role retirement ceiling.** Orchestration
+is already NOT DeepSeek's job (deterministic route graph + T0/T1) and must stay local/deterministic. The "brain"
+(open-ended architecture/reasoning) is where frontier models beat local small models today (measured: Phi-4-mini
+hallucinates open-ended, BUG-053). The swap is not a milestone ("fully built" drifts forever) — it is a **per-role
+retirement gate**: each DeepSeek role gets a measurable accuracy floor + a local-model eval; when the local model
+passes, retire that role. This is D-3101's shrink-only ceiling applied correctly.
+
+### 13.6 Owner words — senior recommendations (5)
+
+1. **D-3035** — split to 3 lanes: `health` smoke (≤60s core), `health-full` (per-line budget = measured p99 + headroom,
+   not flat 300s), `health-deep` (nightly). Move check_store_columns (24.7s rc2) + reconcile (16.5s) out of smoke.
+2. **BUG-832** — keep DeepSeek as brain, shrink-only role ceiling with per-role retirement gates (see 13.5).
+3. **BUG-487** — **ratify** stage4_merge.py + stage5_verify.py as declared owner-gated exemptions (already journaled);
+   routing them as "new writers" is ceremony, not safety.
+4. **BUG-306** — **accept the pivot** as terminal (CLOSE, RESOLVED names the pivot). External rater conflicts with C1/C3;
+   the R5 generator≠verifier (different local model family) is the attainable cross-model disagreement.
+5. **BUG-432** — **pin** the rev-2 sha+mtime. Cheap; removes a drift vector.
+
+### 13.7 Hidden conflicts found (grounded, not speculative)
+
+- **Engine port ambiguity (cascade risk):** `config/engine.yaml` declares LLM port **11435**, but 11435 returns **401
+  API-key-required** while **11434** serves only embeddings (`qwen3-embedding`, `bge-m3`). The gpt-oss-20b-MXFP4-Q8
+  classifier is **not resident**. "Run BUG-263" without first confirming the classifier is resident + on the right
+  endpoint = silently reproduce the bug (silent empty output).
+- **Model eviction (BUG-803/255):** running the gpt-oss relabel will evict the currently-resident model; `pipe_stage_probe`
+  warns "NEVER run this while another oMLX consumer is active". Run BUG-263 solo.
+- **C19/C21 future-tax:** the 9 hardcoded-deepseek scripts cross-reference live code (`tools/relabel_depth_bias.py`
+  imports `label_vote`). Lance only after the §7 liveness audit, else live imports break.
+- **Spec-drift (D-3038):** the auto-calibration spec must EXTEND D-3178 (DETECT/PREDICT/VERIFY), not re-propose what's
+  already ~70% built.
+
+### 13.8 Next critical step — BUG-263 noob-proof (highest-leverage work-gated close)
+
+```bash
+cd "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0"
+export PATH="/Users/barn/miniforge3/bin:$PATH"
+# 1. confirm the classifier is resident on the right endpoint (currently it is NOT — only embeddings on 11434):
+curl -s http://localhost:11434/v1/models      # expect: gpt-oss-20b-MXFP4-Q8 present BEFORE running; else load it
+# 2. run the relabel VERIFY probe (12 records, objective grade) — the code-half is landed:
+python3 scripts/pipe_stage_probe.py --stages s2_relabel --limit 12 --report
+# 3. expected: NON-EMPTY valid-label rows; if empty, BUG-263 is NOT fixed — do not close it
+# 4. then the full 200-record pass, then lower chronic_open ceiling 11→10 behind the close (never raise, D-3023)
+```
+**If gpt-oss is not resident:** load it via the engine's own path first (do not hand-edit `config/engine.yaml`). The
+port mismatch (11435 declared vs 11434 serving) is itself worth a one-line decision note when resolved.
+

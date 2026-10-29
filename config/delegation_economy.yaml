@@ -138,10 +138,12 @@ metering_classes:
     why: >-
       ingestion volume — stage 0..6 drains, where the same work arrives 510 works at a time. MEASURED
       2026-10-20: this ledger DOES NOT EXIST and no writer creates it, so this class reads UNMEASURED and
-      is reported as such. That absence is a real finding, not a placeholder: config/model_assignments.yaml
-      declares cloud routes (depth_reasoning.primary qwen-max; concept_summarization fallback qwen-plus),
-      so pipeline cloud spend is possible and NOBODY IS COUNTING IT. Wiring a writer is the follow-on act.
-      Until then this class is UNMEASURED (loud, rc-neutral) and is never folded into harness_metering.
+      is reported as such. D-3023 (2026-10-29) retired the last pipeline cloud routes in
+      config/model_assignments.yaml (depth_reasoning.primary qwen-max -> Qwen3-Coder-30B; concept_summarization
+      fallback qwen-plus -> gemma-4-E4B), so the pipeline's declared routes are now LOCAL-ONLY and pipeline cloud
+      spend is no longer possible through them. The ledger writer (D-3101) is still unwired, so this class
+      still reads UNMEASURED (loud, rc-neutral) and is never folded into harness_metering; the residual risk is
+      undeclared cloud calls, which the harness_metering ledger already counts.
 
 #: THE SECOND AXIS (owner-named 2026-10-20): a token ceiling holds GROSS input today, and MEASURED
 #: 2026-10-20 the cloud tier's 4,714,065,643 "input tokens" are 4,590,181,248 CACHE READS — 97%. A

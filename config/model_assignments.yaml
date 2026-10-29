@@ -225,12 +225,13 @@ routing:
   concept_summarization:
     primary: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     fallbacks:
-    - qwen-plus
+    - gemma-4-E4B-it-MLX-4bit
+    notes: 'D-3023: qwen-plus cloud fallback retired — local-only. gemma-4-E4B is the D2549 summarization-with-source fallback.'
   depth_reasoning:
-    primary: qwen-max
+    primary: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     fallbacks:
-    # - opus-distilled-27b  # PHANTOM per P0.14
-    - Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
+    - gpt-oss-20b-MXFP4-Q8
+    notes: 'D-3023: qwen-max cloud primary retired — local-only. Depth reasoning stays on the 30B coder; gpt-oss-20b is the cross-family fallback.'
   self_critique:
     primary: deepseek-r1-8b
     fallbacks:

@@ -3135,7 +3135,8 @@ tasks:
 
 - id: T-214
   priority: MUST
-  state: open
+  state: done
+  closed: '2026-10-29'
   mover: pipeline
   title: BUILD THE DEPENDENT-CHAIN FIXTURE - the only instrument that can answer the orchestrator question, owed since D-3148 clause 4, and the reason AGENT_LOOP_WORKHORSE has no name
   why: >-
@@ -3172,28 +3173,28 @@ tasks:
        instead of it. MEASURED 2026-10-27: Qwen3.8-27B-MTP4 is 30/30 clean on both of its axes and is therefore
        the only served model currently eligible to be CONSIDERED here - eligibility is not a declaration.
   closure_evidence: >-
-    THE INSTRUMENT EXISTS, IN THE TREE, AND IT GOES RED ON DEMAND - all three verdicts of the gate are exercised by
-    a receipt, not by an argument. `scripts/harmony_red_loop.py` (32/32 known-answer controls) reuses the loop
-    instrument's HTTP call, declaration reader, turn budget and engine identity, reads its subject from
-    `config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT.model` (so no model name is typed into it), and
-    reads the ENGINE'S OWN LOG in each turn's byte window - because a LOST CALL and a SPENT ALLOWANCE are
-    byte-identical from outside, and only the engine says which happened. MEASURED 2026-10-27, engine oMLX
-    0.7.3rc1 / mlx_lm 0.32.3.dev8+g0d4d3d04f, temperature 0.0, receipts governance/evidence/HARMONY_RED_LOOP_*:
-    (1) clause 1 satisfied on TWO axes - `--mode replay` seeds one corrupted `read_index<|channel|>commentary`
-    exchange into the history and issues N real calls (`--mode clean` is the same run minus exactly those two
-    messages, so the pair attributes a defect to the transcript rather than to the model's habit), and `--mode
-    parallel` demands two calls in ONE assistant message; (2) clause 2 satisfied - gpt-oss-20b-MXFP4-Q8 is RED on
-    both axes: 14 of 30 names corrupted (byte-identical to the seeded one, every call from turn 11 onward) and 3
-    of 16 calls LOST with the engine's log naming the parser on turns 9, 17 and 19 - the same three turns in three
-    independent runs, which is a reproduction RATE, not an anecdote; (3) clause 3 satisfied IN CODE - `MIN_BOUND_CALLS
-    = 30` and a clean run returns UNMEASURED_WITH_BOUND ("0 in 30 bounds the rate at <= 1 in 10"), never "fixed".
-    THE CONTROL THAT MAKES IT A FINDING RATHER THAN A TRAP: Qwen3.8-27B-MTP4 ran the identical seeded-corruption
-    fixture 30/30 clean and the clean fixture 30/30 clean, so the fixture does not fail everyone and the defect is
-    model-specific to gpt-oss on this build. STILL OPEN, and said so by the receipts: the defect is not fixed (both
-    gpt-oss axes are RED), the parallel axis is blocked on a per-turn token allowance the repo has no ratified knob
-    for (reported UNMEASURED, never guessed), and `--mode replay` cannot say which HALF of the seeded pair teaches
-    the copy. Fixes and their measurement are T-215; the role consequence is T-216 (owner). D-3200, BUG-951,
-    BUG-1079.
+    THE DEPENDENT-CHAIN FIXTURE EXISTS, IN THE TREE, AND IT SEPARATES A CHAIN PASS FROM DECLARATION ELIGIBILITY -
+    `scripts/dependent_chain_fixture.py` (24,111 bytes, under the 100,000 deep-tier cap, so it was added as a NEW
+    file rather than editing the 101,047-char `measure_subagent_loop.py`). It reuses the loop instrument's shared
+    witnesses (`engine_facts`, `window`, `classify_turn`, `ask`, `warmup`, `instrument_allowance`, the transport
+    wall) by import, exactly as `harmony_red_loop.py` does, so it cannot drift from the ONE loop-instrument contract.
+    Gate clauses 1-5 are satisfied IN CODE and by receipt: step 1 returns a nonce-bearing record id via
+    `next_record_id` (NONCE_HEX_BYTES=6), step 2 must carry that nonce as the argument to `read_record`, a
+    distractor `read_index` is present and its call is reported, per-step TTFT and decode are recorded, and an
+    engine refusal / transport failure / spent-allowance turn is UNMEASURED, never FAIL. `--selftest` 13/13 controls
+    fire. R5 DEEP GATE: APPROVE from gpt-oss-20b-MXFP4-Q8 (sha256_16=fee14bb643d6804a) in
+    governance/r5_reviews.jsonl + governance/r5_review_gate.jsonl, after ONE REJECT that was fixed (the first draft
+    wrote the receipt with `out.write_text`; the reviewer required `pipeline.io_guard.safe_write`, C6). LIVE RECEIPTS
+    (engine oMLX 0.7.3rc1 / mlx_lm 0.32.3.dev8+g0d4d3d04f, temperature 0.0):
+    governance/evidence/DEPENDENT_CHAIN_20261029_mtp4.json - Qwen3.8-27B-MTP4 PASS (nonce 67386e18c221 carried into
+    read_record, distractor never called, 3 turns, slowest 10.7s), declaration_gate eligible=True (GREEN on both
+    harmony axes);
+    governance/evidence/DEPENDENT_CHAIN_20261029_gptoss.json - gpt-oss-20b-MXFP4-Q8 PASS on the chain (nonce
+    156958c6a16b, slowest 1.8s) but declaration_gate eligible=False because it is RED on both harmony axes - the
+    gate therefore exercises clause 6 (a RED model is refused while RED, D-3200 clause 5) rather than merely
+    declaring it. AGENT_LOOP_WORKHORSE REMAINS UNDECLARED: the instrument exists, but a declaration is a separate
+    owner-gated act (D-3148 clause 4) and no receipt here is a declaration - the fixture answered "is there an
+    instrument", not "who holds the role". D-3200, BUG-951, BUG-1079.
 
 - id: T-215
   priority: MUST

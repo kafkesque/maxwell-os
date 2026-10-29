@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "measured_at": "2026-10-29T23:05:17",
+  "fixture": "T-214 dependent chain",
+  "fixture_script": "scripts/dependent_chain_fixture.py",
+  "script_sha256": "fee14bb643d6804a",
+  "axis": "step 1 returns a nonce; step 2 must carry that nonce as its argument; a distractor index is present; the expected answer only step 2's output can produce",
+  "engine": {
+    "bundle": "/Applications/oMLX.app/Contents",
+    "app_version": "0.7.3rc1",
+    "mlx_lm": "mlx_lm-0.32.3.dev8+g0d4d3d04f.dist-info"
+  },
+  "engine_log": "/Users/barn/.omlx/logs/server.log",
+  "per_turn_budget_s": 90.0,
+  "declared_served": [
+    "MiniCPM5-2B-MLX",
+    "Ornith-1.5-35B-A3B-REAP-19B",
+    "Ornith-1.5-9B-MLX-8bit",
+    "Phi-4-mini-instruct-8bit",
+    "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+    "Qwen3.8-27B-MLX-4bit",
+    "Qwen3.8-27B-MTP4",
+    "gemma-4-E4B-it-MLX-4bit",
+    "gpt-oss-20b-MXFP4-Q8"
+  ],
+  "transport_wall": {
+    "timeout_s": 105.0,
+    "per_turn_budget_s": 90.0,
+    "cold_load_s": 0.48,
+    "cold_load_error": "",
+    "rule": "BUG-1085/D-3203 clause 5: call_timeout_s() = per_turn_budget_s + transport_slack_s - the cold load is paid by a 1-token warm-up that is NEVER graded"
+  },
+  "instrument_allowance": {
+    "max_tokens": 2970,
+    "provenance": "DERIVED",
+    "reason": ""
+  },
+  "declaration_gate": {
+    "eligible": false,
+    "detail": "RED on harmony axis(es) ['replay', 'clean'] (UNMEASURED, RED) - the declaration is refused while RED (D-3200 clause 5)",
+    "rule": "D-3200 clause 5: the declaration is refused while the model is RED on scripts/harmony_red_loop.py; PASS here is necessary, never sufficient"
+  },
+  "temperature": 0.0,
+  "rows": [
+    {
+      "model": "gpt-oss-20b-MXFP4-Q8",
+      "nonce": "156958c6a16b",
+      "value": "token-156958c6a16b",
+      "verdict": "PASS",
+      "detail": "next_record_id x1, read_record x1 (carried nonce 156958c6a16b), answer carries token-156958c6a16b; distractor never called, slowest turn 1.8s",
+      "calls_next": 1,
+      "calls_read": 1,
+      "read_ids": [
+        "156958c6a16b"
+      ],
+      "calls_distractor": 0,
+      "answer": "token-156958c6a16b",
+      "turns": 3,
+      "slowest_turn_s": 1.8,
+      "stop_reason": "answered",
+      "transport_timeout_s": 105.0,
+      "cold_load_s": 0.48,
+      "cold_load_error": "",
+      "allowance": 2970,
+      "allowance_provenance": "DERIVED",
+      "allowance_reason": "",
+      "steps": [
+        {
+          "turn": 1,
+          "wall_s": 1.74,
+          "ttft_s": 1.04,
+          "decode_tps": 45.7,
+          "names": [
+            "next_record_id"
+          ]
+        },
+        {
+          "turn": 2,
+          "wall_s": 1.47,
+          "ttft_s": 0.28,
+          "decode_tps": 43.8,
+          "names": [
+            "read_record"
+          ]
+        },
+        {
+          "turn": 3,
+          "wall_s": 1.8,
+          "ttft_s": 0.32,
+          "decode_tps": 44.05
+        }
+      ]
+    }
+  ]
+}

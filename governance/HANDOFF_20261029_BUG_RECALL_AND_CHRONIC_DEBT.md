@@ -169,3 +169,45 @@ python3 scripts/check_bug_recall.py --measure      # the debt snapshot in §4
 
 Then pick the highest-leverage step from §5. The single best next commit is the **BUG-487 first guarded production
 write** — it is the smallest honest close among the work-gated findings and unblocks verifier receipts downstream.
+
+---
+
+## 9. Health-ladder "timeout" — root-caused and fixed (same day, later session)
+
+The "health constantly timing out" symptom was investigated to completion. **It was never a hang.**
+
+**Root cause (measured, not assumed).** The full pytest suite hung *apparently* at
+`tests/test_config_defaults_census_spec.py::test_the_delta_is_attributed_two_ways`, and a `faulthandler` ABRT placed
+the thread inside `yaml.safe_load` in `scripts/check_config_defaults.py::declared_keys`. That read as a YAML hang but
+is wrong: `declared_keys('config/*.yaml')` parses **130 YAML files / 4.28 MB** (2.2 MB of it `config/decisions.yaml`
+at 1.59 s/parse) on *every* call, and the test calls it **5×** plus re-scans 662 modules **4×**. One test was 27.1 s
+of pure redundant re-parsing, not an infinite loop.
+
+**Fix (1 file, landed `0ff242e`).** `scripts/check_config_defaults.py`: memoized `declared_keys` and `scan` with
+`functools.cache` (the config surface and scan roots are this tree's own artifacts and do not change mid-run; the
+cached set/dict is read-only downstream). Both stay pure over a hashable key (`declared_keys` on the glob string;
+`scan` via a frozen-arg `_scan_cached` helper). `lru_cache(maxsize=None)` was first used, then the lint layer (UP033)
+required `functools.cache`; the change is semantically identical.
+
+**Verification (all green):**
+- Census file `57.1 s → 26.7 s`; the flagged test `27.1 s → 8.2 s`.
+- `check_config_defaults.py --selftest` 15/15; `--check` rc 0 with **identical** measured numbers (574 sites / 300
+  shadowed / 3 undeclared, key-set equals receipt, coverage `62dbab7f98e862c4`) — the cache is semantically transparent.
+- `lint_gate.py --check` rc 0 (62 ≤ 62); `check_tests.py --selftest` 11/11.
+- **Full suite: `568 passed, 12 skipped in 152.05 s`.**
+
+**Corrected picture (this is the important part).** The full pytest suite is **152 s**, not the dominant cost. The
+`~620 s` in §8 is the *whole 201-rail ladder*: ~470 s of it is the ~200 non-suite rails. Measured slow rails (this
+session): `check_store_columns.py` **24.7 s** (opens the vec0 store), `reconcile.py` **16.5 s**, `gov_sync.py`
+**5.5 s**, `check_decision_membership.py` 2.1 s — plus many ~2 s rails that each re-read `decisions.yaml`.
+
+**So "timeout at 300 s" is a BUDGET MISMATCH, not a bug.** `just health` is a ~10-min full-ladder run by design
+(D-2656 wires the suite in as a rail). The memoization above removes ~30 s; the real lever for a fast ladder is the
+slow non-suite rails (a shared in-process cache for `decisions.yaml`, and the 25 s store census). Owner decision
+(D-3035): raise the budget / split a fast smoke ladder, vs. optimize those rails.
+
+**Landed 2026-10-29 (`0ff242e`).** R5 review run and APPROVEd (`gpt-oss-20b-MXFP4-Q8`, `governance/r5_reviews.jsonl`),
+the R5 commit rail passed on the staged deep-tier file, and the cited commit `0ff242e` is on head. The remaining
+**owner decision (D-3035) is still open** — raise the budget / split a fast smoke ladder, vs. optimize the slow
+non-suite rails (`check_store_columns.py` 24.7 s vec0 census, `reconcile.py` 16.5 s, `gov_sync.py` 5.5 s) — none of
+which this memoization touches.

@@ -82,7 +82,7 @@ download/delete decision.
 
 1. **Implement the 5 re-examined recommendations** — each re-examined per D-3262 before implementing, in order:
    BUG-306 (terminal pivot close) → BUG-432 (pin rev-2 sha+mtime) → BUG-487 (ratify stage4_merge+stage5_verify
-   owner-gated exemptions) → BUG-832 (DeepSeek-brain shrink-only per-role retirement-gate decision) → D-3035 (split
+   owner-gated exemptions) → BUG-832 (DeepSeek-brain shrink-only per-role retirement-gate decision) → D-3263 (split
    health ladder smoke/full/deep).
 2. **Run the 200-record cross-family relabel pass SOLO** (no other oMLX consumer, BUG-255 eviction) — remaining
    BUG-263 full-close evidence; then lower `chronic_open` ceiling 11→10.

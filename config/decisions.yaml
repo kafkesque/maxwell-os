@@ -36901,3 +36901,28 @@ decisions:
   - BUG-306
   files:
   - AGENTS.md
+- id: D-3263
+  state: PLANNED
+  category: governance
+  title: SPLIT THE HEALTH LADDER INTO SMOKE / FULL / DEEP LANES so a budgeted owner check terminates - `just health`
+    is a ~620 s whole-set run by design, so the 300 s timeout is a BUDGET MISMATCH, not a fault (D-2680 whole-set
+    rule is KEPT; this adds lane structure on top of it)
+  bugs:
+  - BUG-545
+  files:
+  - scripts/run_ladder.py
+  - justfile
+  - config/rail_mutations.yaml
+  decision: 'PLAN the health-ladder lane split: `health` (smoke, <=60 s core) runs only the fast rails so a budgeted
+    owner check terminates and a slow rail cannot hide the rails after it; `health-full` (whole-set) stays the ~620
+    s 201-rail run with a per-line budget of measured p99 + headroom instead of a flat 300 s, and is where the measured
+    slow rails live (check_store_columns 24.7 s vec0 census, reconcile 16.5 s, gov_sync 5.5 s); `health-deep` (nightly)
+    runs the full pytest suite plus the strict ceiling. Restructuring the rail set into lanes is the natural place
+    to finish BUG-545 (17 of the 60 rails the ladder invokes are untracked by git): the smoke lane must track its
+    rails end-to-end. MINTED to give the lane-split recommendation its own id after three 2026-10-29 handoffs mis-filed
+    it under D-3035, which is a STORE / INTEGRITY model-store sweep and NOT a ladder owner; D-2680 (the whole-set
+    rule) is the ladder owner and is NOT superseded by this record.'
+  rationale: D-3260/D-3262 re-examination found the lane-split recommendation is real but UNMINTED and was attributed
+    to D-3035 in three handoffs. The correct owner D-2680 already carries the whole-set rule (run every fault, never
+    until the first); the lane split is a NEW structural decision, so it gets a new record rather than being folded
+    into D-2680 or left citing a store-sweep decision it does not belong to.

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1358 decisions (census stamp 52029f8e36fea11b, 2026-10-29) · 951 bugs (263 open / 688 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1359 decisions (census stamp 707aa8c4db9b299f, 2026-10-29) · 952 bugs (263 open / 689 closed; highest OPEN = BUG-1108) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1358 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1358, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1359 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 7 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1359, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 134 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 263 open.
 >
@@ -61,7 +61,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
@@ -187,6 +187,24 @@
 - **+ 78 older CLOSED** — full list in `archive/governance_pre_tiered_2026-09-03/buglog.md` (🟢 markers, 87 total).
 
 > Full bug history (217 distinct BUG-IDs): `archive/governance_pre_tiered_2026-09-03/buglog.md`.
+
+## BUG-240 (FIXED, 2026-09-11, D2612): Joint-vote script had NO DeepSeek retry → transient empty-content errors became PERMANENT abstains
+
+CLASS. The v4-pro reasoner occasionally returns `reasoning_content` with an empty final `content` under
+`response_format: json_object` (the DELEGATE-001 trap). The joint-vote script's `vote_once` swallowed the
+exception, checkpointed the error vote, and the resume path skips done rows — so the 200-row D2612 pilot produced
+6/200 rows (3.0%) with `DeepSeek returned empty content (truncated reasoning?)`, unrecoverable (extrapolated
+≈ 240/7,966 over the full run). Also: bare `json.loads` (no fence/repair handling) and per-row R14 stamps missing.
+
+FIX (D2612, 2026-09-11): `_call_deepseek` retries with backoff (empty-content / 429 / 5xx / network, 3 attempts)
+and falls back to free-JSON via `parse_json_robust`; added `--retry-failures` (re-vote only errored voters) +
+`_all_voters_ok`; per-row `schema_version`/`gen_model`/`pipeline_commit`/`created_at` stamps (R14); `--preflight`
+(DeepSeek probe + OMLX cache-gate D2460 + Qwen3.8 live stress + population count); `--checkpoint` override so pilot
+vs production artifacts never clobber. Verified end-to-end: 5-row smoke (0 voter errors, R14 stamps present) + full
+preflight PASS (OMLX stress verdict=SLOW — see BUG-224 memory pressure note).
+
+SEEN. The empty/truncated-output class this bug documents is the root cause the D-3261 fix generalized into
+`call_omlx_json` retry-on-empty (BUG-263 silent-empty root cause).
 
 ## BUG-253 (MED) — reasoning models scored 0 under a small max_tokens budget (harness artifact, NOT model failure)
 

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "bd118e98be47e0976dd90927a20599b883a5e10b43aa3ee738211b18b253aafc",
+  "source_sha256": "edaf7c694fd130d78c08c07bbb42dbab28ec9c1d2dda8a13ee62fa6c5e30ae3c",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "52029f8e36fea11b",
-  "total_decisions": 1358,
+  "decisions_sha256_16": "707aa8c4db9b299f",
+  "total_decisions": 1359,
   "summary": {
-    "total": 1358,
+    "total": 1359,
     "proposed": 26,
     "draft": 1,
     "active": 685,
@@ -18,7 +18,7 @@
     "resolved": 396,
     "open": 33,
     "ratified": 154,
-    "planned": 6,
+    "planned": 7,
     "revoked": 0,
     "abandoned": 0,
     "by_category": {
@@ -484,7 +484,7 @@
       "VERIFIER GATE / MODEL PORTFOLIO": 2,
       "WHATEVER A SIGNATURE NAMES IS APPEND-ONLY — the acceptance was a slot (BUG-925) and so was the plan it pins (BUG-929); and an index a run keeps must be current or it invents its own faults (BUG-928)": 1,
       "WORK METHOD / FIXER LOOP (C16, C21, D-3036, D-3038, D-3200, D-3204, BUG-757, BUG-1092)": 1,
-      "governance": 26,
+      "governance": 27,
       "pipeline-fix": 2,
       "validation": 1
     }

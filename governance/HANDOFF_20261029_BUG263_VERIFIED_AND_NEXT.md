@@ -29,7 +29,7 @@
 
 | # | rec | verdict after re-examination | implement? |
 |---|---|---|---|
-| 1 | D-3035 — split `health` into smoke/full/deep lanes | still best; no stale grounding | yes, code work (below) |
+| 1 | D-3263 — split `health` into smoke/full/deep lanes | still best; no stale grounding | yes, code work (below) |
 | 2 | BUG-832 — keep DeepSeek as brain, shrink-only per-role retirement gates | still best (see handoff §13.5) | yes, register/decision mint |
 | 3 | BUG-487 — ratify stage4_merge.py + stage5_verify.py owner-gated exemptions | still best; already journaled | yes, flip to ratified |
 | 4 | BUG-306 — accept pivot as terminal CLOSE | still best (external rater conflicts C1/C3) | yes, close in register |
@@ -113,7 +113,7 @@ any UNVERIFIED unique model before benchmarking it.
    b. **BUG-432 → pin rev-2 sha+mtime** — cheap, removes a drift vector.
    c. **BUG-487 → ratify** the two pipeline-writer exemptions (already journaled; flip to ratified).
    d. **BUG-832 → mint** the DeepSeek-brain shrink-only per-role retirement-gate decision (extends D-3101).
-   e. **D-3035 → split `health`** into smoke/full/deep (code; move check_store_columns 24.7s + reconcile 16.5s out of smoke).
+   e. **D-3263 → split `health`** into smoke/full/deep (code; move check_store_columns 24.7s + reconcile 16.5s out of smoke).
 2. **Run the full 200-record cross-family relabel pass** — the only outstanding BUG-263 full-close evidence
    (probe 12/12 is the gate, not the full pass). Run SOLO (BUG-255). Only then lower chronic_open ceiling 11→10.
 3. **C19 liveness audit of the ~35 deepseek-referencing scripts** before lancing dead ones via `safe_delete.py`.

@@ -206,11 +206,11 @@ session): `check_store_columns.py` **24.7 s** (opens the vec0 store), `reconcile
 **So "timeout at 300 s" is a BUDGET MISMATCH, not a bug.** `just health` is a ~10-min full-ladder run by design
 (D-2656 wires the suite in as a rail). The memoization above removes ~30 s; the real lever for a fast ladder is the
 slow non-suite rails (a shared in-process cache for `decisions.yaml`, and the 25 s store census). Owner decision
-(D-3035): raise the budget / split a fast smoke ladder, vs. optimize those rails.
+(D-3263): raise the budget / split a fast smoke ladder, vs. optimize those rails.
 
 **Landed 2026-10-29 (`0ff242e`).** R5 review run and APPROVEd (`gpt-oss-20b-MXFP4-Q8`, `governance/r5_reviews.jsonl`),
 the R5 commit rail passed on the staged deep-tier file, and the cited commit `0ff242e` is on head. The remaining
-**owner decision (D-3035) is still open** — raise the budget / split a fast smoke ladder, vs. optimize the slow
+**owner decision (D-3263) is still open** — raise the budget / split a fast smoke ladder, vs. optimize the slow
 non-suite rails (`check_store_columns.py` 24.7 s vec0 census, `reconcile.py` 16.5 s, `gov_sync.py` 5.5 s) — none of
 which this memoization touches.
 
@@ -273,7 +273,7 @@ highest-leverage work-gated close is now **BUG-263** (200-record cross-family re
 - `5b05a29` handoff §10 correction (BUG-487 "first write" already landed 2026-09-25; reclassify owner-gated).
 
 **Owner words still owed (noob-proof, per §6):**
-1. **D-3035** — health ladder budget: raise / split fast smoke ladder / optimize the slow rails (check_store_columns 24.7s, reconcile 16.5s, gov_sync 5.5s).
+1. **D-3263** — health ladder budget: raise / split fast smoke ladder / optimize the slow rails (check_store_columns 24.7s, reconcile 16.5s, gov_sync 5.5s).
 2. **BUG-832** — deepseek brain vs shrink-only cloud ceiling (§6.1).
 3. **BUG-487** — ratify the 2 pipeline-writer exemptions (stage4_merge/stage5_verify, BUG-376/475) or authorize routing them.
 4. **BUG-306** — accept the pivot as terminal (CLOSE) or name an external rater (§6.2).
@@ -353,7 +353,7 @@ passes, retire that role. This is D-3101's shrink-only ceiling applied correctly
 
 ### 13.6 Owner words — senior recommendations (5)
 
-1. **D-3035** — split to 3 lanes: `health` smoke (≤60s core), `health-full` (per-line budget = measured p99 + headroom,
+1. **D-3263** — split to 3 lanes: `health` smoke (≤60s core), `health-full` (per-line budget = measured p99 + headroom,
    not flat 300s), `health-deep` (nightly). Move check_store_columns (24.7s rc2) + reconcile (16.5s) out of smoke.
 2. **BUG-832** — keep DeepSeek as brain, shrink-only role ceiling with per-role retirement gates (see 13.5).
 3. **BUG-487** — **ratify** stage4_merge.py + stage5_verify.py as declared owner-gated exemptions (already journaled);

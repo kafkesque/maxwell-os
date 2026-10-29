@@ -354,7 +354,7 @@ def age_hours(measured_at: Any, now: datetime) -> float | None:
 
 def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[Fault], elapsed: float | None, *,
                  ladder: str, opening: dict, head_at_end: str, worktree: dict, now: datetime, state: str,
-                 timings: list[tuple[str, float]]) -> dict:
+                 timings: list[tuple[str, float]] | None = None) -> dict:
     """What ONE scan measured, as a record: the verdict, its coverage, ITS BYTES, its cost and its moments.
 
     PURE, so a control can drive it without running a ladder. The record IS the measurement - a receipt that can
@@ -364,7 +364,8 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
     WRITTEN, and it is the one the declared age budget is applied to (INV-1), so the opening is named in a field
     of its own rather than by overloading one timestamp. `head_at_start` comes from `opening` and `head_at_end`
     from the close, and `state` says whether the run FINISHED: a record that cannot say it finished is not a
-    verdict, whatever else it carries.
+    verdict, whatever else it carries. `timings` is OPTIONAL: a caller that did not measure per-line cost records
+    an EMPTY `line_seconds` list rather than inventing a cost it never took (C12/D-2644).
     """
     opened = opening.get("worktree") or {}
     untracked_at_start = [str(p) for p in (opened.get("untracked") or [])]
@@ -381,7 +382,7 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
         "faults": [{"line": line, "rc": rc, "seconds": round(seconds, 1)} for line, rc, seconds in faults],
         # EVERY declaring line's cost, in order - the durable evidence a slow-rail exclusion list is derived from
         # (D-3263 F2). Green lines are the slow ones a smoke lane must exclude, and `faults` never carries them.
-        "line_seconds": [{"line": line, "seconds": round(seconds, 1)} for line, seconds in timings],
+        "line_seconds": [{"line": line, "seconds": round(seconds, 1)} for line, seconds in (timings or [])],
         "elapsed_seconds": None if elapsed is None else round(elapsed, 1),
         "started_at": opening.get("started_at"),
         "measured_at": now.isoformat(timespec="seconds"),

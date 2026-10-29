@@ -181,11 +181,15 @@ def test_the_record_equals_the_measurement(tmp_path, monkeypatch):
     lines = ["echo A", "echo B"]
     payload = rail.scan_payload("health", lines, rail.EXIT_FATAL, [(lines[1], 1, 0.44)], 2.26, ladder="justfile",
                                opening=_opening(), head_at_end="deadbee",
-                               worktree={"modified": [], "untracked": []}, now=MOMENT, state="finished")
+                               worktree={"modified": [], "untracked": []}, now=MOMENT, state="finished",
+                               timings=[(lines[0], 0.11), (lines[1], 0.22)])
     assert payload["line_count"] == len(lines)
     assert payload["line_set_fingerprint"] == rail.line_set_fingerprint("health", lines)
     assert payload["worst_rc"] == rail.EXIT_FATAL and payload["elapsed_seconds"] == 2.3
     assert payload["faults"] == [{"line": lines[1], "rc": 1, "seconds": 0.4}]
+    assert payload["line_seconds"] == [{"line": lines[0], "seconds": 0.1}, {"line": lines[1], "seconds": 0.2}], (
+        "D-3263 F2: EVERY declaring line's cost round-trips, in order - a slow rail is usually a GREEN line, "
+        "and faults alone cannot name which green lines are slow")
     assert payload["measured_at"] == MOMENT.isoformat(timespec="seconds")
     assert payload["started_at"] == _opening()["started_at"], "the opening is its OWN field, not the write time"
     assert payload["schema_version"] == rail.RECEIPT_SCHEMA and payload["rail"] == "run_ladder.py"

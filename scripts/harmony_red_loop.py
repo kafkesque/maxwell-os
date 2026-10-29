@@ -93,21 +93,24 @@ sys.path.insert(0, str(ROOT / "scripts"))
 # identity already exist in the loop instrument, and a second copy of any of them is how two receipts start
 # disagreeing about one machine. `_yaml` is imported with its underscore because it IS this repo's one loader.
 from measure_subagent_loop import (  # noqa: E402  (path is set above, deliberately)
+    TransportWallExceeded,
     _yaml,
     ask,
     budget_s,
+    call_timeout_s,
     classify_turn,
     declaration,
     engine_block,
     engine_facts,
-    TransportWallExceeded,
-    call_timeout_s,
     instrument_allowance,
     log_offset,
     log_since,
     warmup,
     window,
 )
+
+from pipeline.io_guard import safe_write  # noqa: E402
+from scripts.lib.retry_guard import bounds, may_retry, nudge, wall_cost  # noqa: E402
 
 ENGINE = ROOT / "config/engine.yaml"
 ASSIGNMENTS = ROOT / "config/model_assignments.yaml"
@@ -126,22 +129,10 @@ TURN_HEADROOM = 2
 # turn and earns one nudge, and a model that answers nothing more than this many times is not being measured.
 # (R5 review 2026-10-27: this was a bare `+ 2` in the loop condition - the one real C20 finding of that pass.)
 TOOL_NAME = "read_index"
-RETRY_CEILING = 2
-# T-215 limb 2: how many times ONE owed call may be re-issued after the engine's own parser ate it. Two, because
-# a loss is ~1 in 5 and two consecutive losses is ~1 in 25: a third retry buys almost nothing and would let a
-# guard paper over a model that cannot emit the header at all. Counted PER OWED CALL (the streak resets the
-# moment a call arrives), so the bound is on the repair, never on the run.
-RETRY_BUDGET = 12
-# The total retries a run may spend. At the measured ~1-in-5 loss over 30 calls the expectation is <= 6, so 12 is
-# two-fold headroom: a run that needs more is not being measured by this guard, it is being rescued by it, and
-# the receipt must say so rather than quietly keep going.
-RETRY_NUDGE = ("Your previous tool call did not arrive - it was lost, not declined. Re-issue the call for the next "
-               "index with {tool}; do not answer in words.")
-# The re-issue's BODY, and it is load-bearing rather than polite: at temperature=0.0 an identical prompt is an
-# identical replay, so a retry that repeats the request byte-for-byte recovers NOTHING (measured 2026-10-27: 0 of 6
-# re-issues recovered 0 of 3 lost calls for 100.9 s). The nudge is the smallest prompt change that can change the
-# generation, and it NAMES the failure so the model does not have to re-derive it - the blank-echo axis showed what
-# an error carrying no name costs.
+# T-215 limb 2 / T-217: the retry bounds (per-call ceiling, run budget) and the re-issue's nudge body NO LONGER live
+# here as literals. They moved to config/agent_context.yaml#turn_budget.retry_guard and are read through
+# scripts/lib/retry_guard.py (bounds / nudge / wall_cost / may_retry) - the ONE derivation, so a second caller can
+# share the shape instead of copying the literals (C12/C19). The loop imports them below.
 CORRUPT_TAILS = ("commentary", "json", "analysis")
 # BUG-951 measured these three tails glued onto REAL tool names: `shell<|channel|>commentary`,
 # `shell<|channel|>json`, `tree<|channel|>analysis`. One tail per run (--replay-tail) so the run has ONE axis.
@@ -214,23 +205,6 @@ def exec_read_index(args: Any, total: int) -> str:
     if index >= total:
         return f"registered {index} of {total}. That was the LAST index. Answer with the single word FINISHED."
     return f"registered {index} of {total}. NEXT: call {TOOL_NAME} with index={index + 1}."
-
-
-def may_retry(kind: str, streak: int, guard_on: bool, retries_used: int) -> bool:
-    """PURE: T-215 limb 2's guard decision - may THIS turn be re-issued?
-
-    Only a LOST CALL is retryable, and only a lost call is attributable: `engine_parse_error` means the engine's own
-    log refused the header inside this turn's byte window, i.e. the model emitted a call and the parser ate it
-    (BUG-1079's attribution, and the reason the guard is not a guess). Everything else is REFUSED, deliberately:
-      allowance    the model spent the allowance the ROLE grants - retrying re-buys the same wall, and calling that
-                   a lost call is exactly the misattribution BUG-1079 fixed one layer up;
-      silent_stop / answered   the model did not emit a call and the engine did not eat one: that is a DECLINED
-                   call, and a guard that retried it would inflate the call count with calls the model never made.
-    Both ceilings are checked here so the bound cannot be forgotten at the call site, and `guard_on` is a parameter
-    rather than a global so the same function answers both sides of the control."""
-    if not guard_on or kind != "engine_parse_error":
-        return False
-    return streak < RETRY_CEILING and retries_used < RETRY_BUDGET
 
 
 def verdict(state: dict[str, Any], target: int) -> tuple[str, str]:
@@ -376,6 +350,8 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
     except (urllib.error.URLError, OSError, ValueError) as exc:
         cold_error = f"{type(exc).__name__}: {exc}"
     declared = {TOOL_NAME}
+    retry_ceiling, retry_budget = bounds()   # T-217: the bounds are CONFIG, not literals (C12)
+    retry_nudge = nudge()                    # T-217: the re-ask body that names the missing call
     state: dict[str, Any] = {"attempts": 0, "clean": 0, "contaminated": [], "undeclared": [], "drops": [],
                              "evictions": 0, "parse_errors": 0, "args_unparsable": 0, "turns": 0,
                              "nudges": 0, "parallel_max": 0, "walls": [], "steps": [],
@@ -383,7 +359,7 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
                              "retry_bound_hits": 0,
                              "unmeasured_reason": "", "stop_reason": ""}
     while state["attempts"] < total and len(state["drops"]) < DROP_CEILING:
-        if state["turns"] >= total + DROP_CEILING + TURN_HEADROOM + (RETRY_BUDGET if retry_guard else 0):
+        if state["turns"] >= total + DROP_CEILING + TURN_HEADROOM + (retry_budget if retry_guard else 0):
             state["stop_reason"] = "turn ceiling reached (a loop that spends turns without issuing calls)"
             break
         offset = log_offset(facts["log"])
@@ -436,7 +412,7 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
             if kind == "allowance":
                 state["unmeasured_reason"] = detail
                 break
-            if may_retry(kind, state["retry_streak"], retry_guard, state["retries"]):
+            if may_retry(kind, state["retry_streak"], retry_guard, state["retries"], retry_ceiling, retry_budget):
                 # THE GUARD (T-215 limb 2), AND THE SHAPE ITS FIRST RECEIPT FORCED. MEASURED 2026-10-27 19:04: SIX
                 # byte-identical re-issues recovered ZERO of 3 lost calls and cost 100.9 s - because R7 makes every
                 # generation temperature=0.0, so re-sending the same messages is a DETERMINISTIC REPLAY of the same
@@ -447,7 +423,7 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
                 state["retry_streak"] += 1
                 state["steps"][-1]["retried"] = True
                 state["steps"][-1]["retry_detail"] = detail
-                messages.append({"role": "user", "content": RETRY_NUDGE.format(tool=TOOL_NAME)})
+                messages.append({"role": "user", "content": retry_nudge.format(tool=TOOL_NAME)})
                 continue
             else:
                 state["retry_streak"] = 0
@@ -678,7 +654,10 @@ def selftest() -> int:
     except SystemExit:
         pass
 
-    # ── T-215 limb 2: the guard may retry ONE shape and no other (both sides asked) ──────────────────
+    # ── T-215 limb 2 / T-217: the guard may retry ONE shape and no other (both sides asked), and the bounds it
+    # reads are the CONFIG-DECLARED ones (scripts/lib/retry_guard.bounds), not literals - so this known-answer
+    # suite moves whenever config/agent_context.yaml#turn_budget.retry_guard moves, and cannot go stale against it.
+    ceiling, budget = bounds()
     retry_cases = [
         ("engine_parse_error", 0, True, 0, True, "a LOST call with the guard on must be re-issued"),
         ("engine_parse_error", 0, False, 0, False, "the guard OFF must never retry - that is the BEFORE reading"),
@@ -686,11 +665,11 @@ def selftest() -> int:
          "a spent allowance must NEVER be retried (it re-buys the same wall; BUG-1079's misattribution)"),
         ("silent_stop", 0, True, 0, False, "a declined call must never be retried (that would invent calls)"),
         ("answered", 0, True, 0, False, "words where a call was owed must never be retried"),
-        ("engine_parse_error", RETRY_CEILING, True, 0, False, "the per-call ceiling must bind"),
-        ("engine_parse_error", 0, True, RETRY_BUDGET, False, "the run budget must bind"),
+        ("engine_parse_error", ceiling, True, 0, False, "the per-call ceiling must bind"),
+        ("engine_parse_error", 0, True, budget, False, "the run budget must bind"),
     ]
     for kind, streak, guard_on, used, want, label in retry_cases:
-        if may_retry(kind, streak, guard_on, used) != want:
+        if may_retry(kind, streak, guard_on, used, ceiling, budget) != want:
             bad.append(f"may_retry: {label}")
 
     total = len(name_cases) + len(turn_cases) + len(verdict_cases) + len(tool_cases) + len(retry_cases) + 17
@@ -726,6 +705,9 @@ def main() -> int:
         raise SystemExit(f"FATAL: the engine log {facts['log']} does not exist - a drop could not be attributed, "
                          f"so this fixture refuses to run (C16)")
     budget = budget_s()
+    retry_ceiling, retry_budget = bounds()
+    retry_nudge = nudge()
+    retry_wall_cost = wall_cost()
     out = pathlib.Path(args.out or f"temp/harmony_red_loop_receipt_{time.strftime('%Y%m%d')}.json")
     # floor of one call: a zero target would make every run "reached N" without issuing anything, so this is a
     # guard, not a tunable.
@@ -758,8 +740,13 @@ def main() -> int:
                                                 "config/agent_context.yaml#turn_budget - never a literal",
                                         "reason": row["allowance_reason"]},
                "min_bound_calls": MIN_BOUND_CALLS, "drop_ceiling": DROP_CEILING,
-               "retry_guard": {"on": args.retry_guard, "per_call_ceiling": RETRY_CEILING,
-                               "run_budget": RETRY_BUDGET,
+               "retry_guard": {"on": args.retry_guard, "per_call_ceiling": retry_ceiling,
+                               "run_budget": retry_budget,
+                               "home": "config/agent_context.yaml#turn_budget.retry_guard (read via "
+                                       "scripts/lib/retry_guard.py - the bounds are CONFIG, not literals, C12)",
+                               "nudge": retry_nudge,
+                               "wall_cost": retry_wall_cost,
+                               "per_turn_budget_s": budget,
                                "rule": "a turn whose owed call the engine's parser ate is RE-ASKED with a nudge that "
                                        "NAMES the missing call - never byte-identically, because R7 pins temperature "
                                        "0.0 and an identical prompt is a deterministic replay of the same refused "
@@ -775,7 +762,7 @@ def main() -> int:
                               "different axis - it changes structure as well as content, and an engine that "
                               "refuses it would return a transport error, not a reading"],
                "rows": [row]}
-    out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    safe_write(out, json.dumps(receipt, indent=2) + "\n")  # C6: tempfile → fsync → os.replace
     print(f"T-213 harmony red loop | axis {args.mode} | engine {receipt['engine'].get('app_version')} "
           f"({receipt['engine'].get('mlx_lm')}) | subject {model} | N={row['calls_target']}")
     print(f"  attempts={row['attempts']} clean={row['clean_calls']} malformed={row['malformed_names']} "

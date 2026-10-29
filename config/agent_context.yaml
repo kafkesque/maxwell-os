@@ -611,6 +611,24 @@ turn_budget:
     A budget a model can raise is not a budget, and a budget a model RATES is a measurement this repo does
     not have: decode is not the binding axis (every served model answers 320 tokens in 2-13 s) while prefill
     is, and a self-rated difficulty optimises the axis that does not bind (D-3027).
+  #: ── THE BOUNDED CALLER-SIDE RETRY (T-217 / T-215 limb 2, D-3201) ──────────────────────────────────
+  #: A lost tool call (the engine's parser refused the header - BUG-951 symptom 2) is the ONE shape a caller may
+  #: re-issue, and only a re-ask that DIFFERS can recover it (R7 makes a byte-identical re-issue a deterministic
+  #: replay at temperature=0.0 - measured 2026-10-27: 0 of 6 recovered for 100.9 s). These bounds were the
+  #: fixture's constants (RETRY_CEILING / RETRY_BUDGET) until T-217 moved them here: a bound is config, not a
+  #: literal (C12). Counted PER OWED CALL (the streak resets when a call arrives), so the ceiling binds the
+  #: repair, never the run; the budget is the total a run may spend and is two-fold headroom over the measured
+  #: ~1-in-5 loss.
+  retry_guard:
+    retry_ceiling: 2              # per-call re-issues before the guard stops (a loss is ~1-in-5; two = ~1-in-25)
+    retry_budget: 12              # total re-issues a run may spend (expectation <= 6 over 30 calls)
+    nudge: 'Your previous tool call did not arrive - it was lost, not declined. Re-issue the call for the next
+            index with {tool}; do not answer in words.'
+    wall_cost: 'the repair''s extra wall seconds are recorded against ratified.knobs.per_turn_budget_s - a repair
+                reported as a clean turn is the D-3201 decision 3 drift'
+    consumed_by:
+    - 'scripts/lib/retry_guard.py#bounds / nudge / may_retry / wall_cost'
+    - 'scripts/harmony_red_loop.py#run_model (the T-213 gate, via the shared module)'
 
 routing:
   rule: 'select the MOST capable class the model satisfies on BOTH sides (window and prefill bill); first-declared wins a tie'

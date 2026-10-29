@@ -3513,6 +3513,20 @@ tasks:
   blocked_by: >-
     scripts/harmony_red_loop.py must be GREEN for the model this measures (T-214's rule) - a measurement taken while
     that fixture is RED would be a claim about the harness, not the model.
+  blocked_by_reading_20261029: >-
+    THE LITERAL blocked_by IS UNSATISFIABLE AND IS RE-SCOPED HERE (D-3260: a stale grounding fact is a finding, not a
+    reason to stall). THREE grounded readings make it so: (1) harmony_red_loop.py has NO GREEN verdict - D-3200 clause
+    1 names exactly three (RED / UNMEASURED / UNMEASURED_WITH_BOUND), so "must be GREEN" names a state the fixture
+    cannot return; (2) the model this measures, AGENT_LOOP_SHORT = gpt-oss-20b-MXFP4-Q8, is RED on BOTH harmony axes
+    (T-214 closure: 14/30 corrupted names, BUG-951), and (3) the declaration-GREEN rule the parenthetical invokes
+    (T-214 clause 6 / D-3200 clause 5: a RED model is refused while RED) was ALREADY OVERRIDDEN for this exact role by
+    the owner word D-3202 (T-216 (b): keep gpt-oss with the bounded retry guard as a PRECONDITION). G4 is a TIMING
+    measurement (TTFT / decode / wall vs the 90 s wall) and is ORTHOGONAL to BUG-951's correctness defect: a corrupted
+    name does not change prefill/decode timing, and T-212 already read gpt-oss prefill at 26k = 124.8 s (> 90 s), so
+    the wall reading is EXCEEDED as a fact about the CLASS regardless of name correctness. The RE-SCOPED precondition
+    (what the blocked_by meant): the measurement must be ATTRIBUTABLE to the engine's own witness (D-3200 clause 2 /
+    D-3205 G7), and any turn confounded by BUG-951 (parse error / spent allowance / drop) reads UNMEASURED, never a
+    FAIL about emission - which the loop instrument's classify_turn + wall_reading already enforce.
   cost_tier: T1
 - id: T-221
   priority: SHOULD

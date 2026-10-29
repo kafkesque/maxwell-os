@@ -204,6 +204,13 @@ services:
     retry_delay: 3
     cold_reload_delay: 45
     read_timeout: 60
+    # JSON-failure retry budget: when a reasoning model returns empty/truncated JSON
+    # (thinking trace consumed the budget, or cold-reload empty content — BUG-240/
+    # D2392/D2408 class), call_omlx_json retries ONCE at this higher budget before
+    # returning the empty result. This is the SHARED single-source-of-truth analogue
+    # of stage2.gen_max_tokens_retry (D2381); every call_omlx_json caller inherits it
+    # instead of each caller re-implementing a retry (the BUG-263 silent-empty class).
+    json_retry_max_tokens: 4096
     wedge_recovery_sleep: 20
     # BUG-658 (2026-10-06): TOTAL wall-clock deadline per inference call. The per-read
     # read_timeout is defeated by OMLX SSE keepalive bytes (sse_keepalive_mode: 'chunk'),

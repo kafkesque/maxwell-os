@@ -41,6 +41,7 @@ from pipeline.pipeline_paths import (
     OMLX_CB_FAILURE_THRESHOLD,
     OMLX_CB_FAILURE_THRESHOLD_FLOOR,
     OMLX_COLD_RELOAD_DELAY,
+    OMLX_JSON_RETRY_MAX_TOKENS,
     OMLX_DEFAULT_TIMEOUT,
     OMLX_MAX_RETRIES,
     OMLX_READ_TIMEOUT,
@@ -464,6 +465,38 @@ def call_omlx_json(
     # so [] is the de facto contract and callers handle it (BUG-080). The previous
     # "Last resort" ValueError branch here was unreachable dead code — isinstance([],
     # list) is always True — and falsely implied the function raises when it does not.
+    #
+    # BUG-263 root cause (D-3162): [] is ALSO returned when the model emits no or
+    # truncated JSON (reasoning trace consumed the budget, cold-reload empty content —
+    # BUG-240 / D2392 / D2408 class). That failure was SILENT — no retry, no log — so
+    # every caller that did NOT re-implement stage2's local retry got a silent empty
+    # list and "produced NOTHING". Retry ONCE at the shared higher budget, then log
+    # loudly instead of letting the empty result vanish. A legitimate `[]` (raw == "[]")
+    # is not retried; an empty/garbage raw is a failure and IS retried.
+    if isinstance(result, list) and not result and raw.strip() != "[]":
+        retry_budget = max(OMLX_JSON_RETRY_MAX_TOKENS, max_tokens)
+        print(
+            f"      🔁 empty/unparseable JSON from {model} — retrying once at "
+            f"max_tokens={retry_budget} (BUG-263 silent-empty fix)",
+            flush=True,
+        )
+        raw = call_omlx(
+            prompt=prompt,
+            model=model,
+            system=system,
+            max_tokens=retry_budget,
+            timeout=timeout,
+            response_format=_response_format,
+            thinking_budget=thinking_budget,
+        )
+        result = parse_json_robust(raw)
+
+    if isinstance(result, list) and not result:
+        print(
+            f"      ⚠️  {model} returned no parseable JSON after retry — returning empty [] "
+            "(caller MUST treat empty as failure; see BUG-080/BUG-263)",
+            flush=True,
+        )
     return result
 
 

@@ -192,6 +192,7 @@ OMLX_MAX_RETRIES = int(_CFG.get("services", {}).get("omlx", {}).get("max_retries
 OMLX_RETRY_DELAY = int(_CFG.get("services", {}).get("omlx", {}).get("retry_delay", 5))
 OMLX_COLD_RELOAD_DELAY = int(_CFG.get("services", {}).get("omlx", {}).get("cold_reload_delay", 45))  # D2301: reasoning-model cold reload wait
 OMLX_READ_TIMEOUT = int(_CFG.get("services", {}).get("omlx", {}).get("read_timeout", 60))  # BUG-224: per-read socket timeout — bounds a wedged/stalled server (decode collapse) that otherwise hangs beyond default_timeout
+OMLX_JSON_RETRY_MAX_TOKENS = int(required(_CFG, "services", "omlx", "json_retry_max_tokens", where=_CFG_HOME))  # D2381-generalized: shared JSON-failure fallback budget for call_omlx_json (BUG-263 silent-empty class). Read LOUDLY (D-2982) — declared in services.omlx.
 OMLX_WEDGE_RECOVERY_SLEEP = int(_CFG.get("services", {}).get("omlx", {}).get("wedge_recovery_sleep", 20))  # BUG-224: recovery sleep after a mid-response wedge (server needs 15-60s to recover)
 OMLX_WALL_CLOCK_DEADLINE = int(_CFG.get("services", {}).get("omlx", {}).get("wall_clock_deadline_sec", 180))  # BUG-658: TOTAL wall-clock deadline per request — SSE keepalive resets the per-read timer, so a (connect, read) tuple alone can hang forever
 # D2187: OMLX circuit breaker (P1-3) — config-driven, no hardcoding

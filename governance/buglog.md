@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1359 decisions (census stamp 63f57f37a0447c84, 2026-10-29) · 952 bugs (262 open / 690 closed; highest OPEN = BUG-1107) · 66 open tasks (MUST 11 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 66; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 953 bugs (263 open / 690 closed; highest OPEN = BUG-1110) · 65 open tasks (MUST 10 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 65; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1359 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 396 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1359, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1360 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 397 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1360, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 262 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 134 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 262 open.
+> Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 135 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 263 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (66) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (65) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -33,10 +33,10 @@
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
 > | T-197 | 🔴 MUST | 🔴 open | CLOSE THE 14 OWNER-CERTIFIED EXTRACTION GAPS: make one certified concept land as a SERVABLE (PASS) row, not a  | MEASURED 2026-10-24. (a) The 14 missing concepts are NAMED in governance/EXTRACTION_RECALL |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
-> | T-220 | 🔴 MUST | 🔴 open | RUN D-3205'S G4 - THE EMISSION GATE AT THE ROLE'S REAL CONTEXT SIZE (26,214 tokens), not at a 228-1000 token f | READ 2026-10-28: config/decisions.yaml#D-3205 states 'G4 THE EMISSION GATE HAS RUN AT THE  |
 > | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
+> | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
 >
-> _the face is a VIEW: 12 of 66 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 65 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -25683,6 +25683,14 @@ SYMPTOM: MEASURED 2026-10-28. The task register's own tally declared 64 open tas
 ROOT CAUSE: a CROSS-VOCABULARY leak. `CRITICAL` is a BUG severity token (config/gov_sync.yaml#severity_tokens), not a TASK priority (`task_priorities` = MUST/SHOULD/WORTH). T-197 carried `priority: CRITICAL`; two further done tasks (T-138, T-146) carried `priority: COULD`, a prose word the owner used for "install only when a specific job needs it". No reader compared a task's priority against the declared vocabulary, so the three values drifted into the register and one of them dropped a live task out of the count - the BUG-492 shape (a validation that never runs is a comment) applied to the census's own schema.
 
 FIX MEASURED AFTER (2026-10-28): (1) `task_faults` gains a FIFTH limb - `priority` must be in `d["task_priorities"]`, else a NAMED fault (an off-vocab value is silently dropped from the census); two known-answer controls (an off-vocab CRITICAL fires, an in-vocab MUST stays quiet) bring the selftest to 32. (2) The three off-vocab rows reclassified: T-197 `CRITICAL -> MUST` (an open pipeline task blocking a RED rail is unambiguously MUST), T-138/T-146 `COULD -> WORTH` (both done, owner-deferred; the lowest declared tier). (3) `gov_sync.py --apply` re-cut the faces: the register-truth line now reads "64 open tasks (MUST 12 / SHOULD 47 / WORTH 5)" whose buckets sum to 64, and the 4 faces equal their re-derivation.
+## BUG-1110 (MED, OPEN 2026-10-29) — THE ENGINE LOG ROTATES AT MIDNIGHT AND THE MEASUREMENT CONSUMERS CALL `log_since` WITHOUT CATCHING ITS ROTATION `RuntimeError`, SO A TURN THAT STRADDLES THE BOUNDARY CRASHES WITH A TRACEBACK INSTEAD OF RECORDING UNMEASURED
+
+**THE DEFECT (receipts).** The live first run of `scripts/emission_gate.py` (T-220 / D-3205 G4, 2026-10-29 23:58→00:00) crashed: `RuntimeError: engine log SHRANK below offset 1757806 (rotation or truncation)` raised by `measure_subagent_loop.py#log_since`. The engine rotates `~/.omlx/logs/server.log` → `server.log.2026-10-29` at midnight (measured: the file went 1,757,806 → 1,650 bytes in the turn's window), so the byte window captured before the ask is gone after it. `log_since` correctly REFUSES to read a shrunk log as "0 parse errors" (C16; BUG-1079 one layer in) and raises — but the consumers call it unguarded, so the refusal escapes as an uncaught traceback and the whole receipt is lost.
+
+**THE SHARED GAP (forensic).** Three measurement consumers import `log_since` and call it with no `except RuntimeError`: `scripts/emission_gate.py` (fixed inline this commit), `scripts/harmony_red_loop.py` (T-217 landed), `scripts/dependent_chain_fixture.py` (T-214 landed). A measurement that straddles the daily rotation boundary therefore loses its receipt to a crash instead of recording UNMEASURED — even though the wall clock and the API reply remain attributable facts worth keeping.
+
+**FIX.** The consumer's obligation (NOT the shared helper's — `log_since` refusing is correct, C16): wrap the `log_since`+`window` read in `except RuntimeError`, record UNMEASURED with a named reason, and keep the wall clock and reply in the receipt. Landed for all three consumers 2026-10-29: `emission_gate.py` (the run_gate block), `harmony_red_loop.py` (loop sets `unmeasured_reason` + `stop_reason = "engine log rotation"` and breaks), `dependent_chain_fixture.py` (same guard). Selftests unchanged (harmony 51/51, dependent-chain 13 controls, emission-gate 8/8).
+
 ## BUG-492 (LOW — CLOSED 2026-10-28) — "a control nothing runs is a comment": the repository's most-cited rule was never given a heading, so its 128 citations resolved against nothing — promoted from prose into this heading, never re-writing history (C12/D-2642)
 
 **Status:** CLOSED (promoted-as-CLOSED 2026-10-28, owner sign-off). FOUND 2026-10-16 by scripts/check_bug_recall.py, then MEASURED.

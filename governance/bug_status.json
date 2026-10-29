@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 952,
-  "open_n": 262,
+  "total_ids": 953,
+  "open_n": 263,
   "closed_n": 690,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2569,6 +2569,20 @@
       "events": 1,
       "artifacts": [
         "config/harness_policy.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1110",
+      "title": "(MED, OPEN 2026-10-29) \u2014 THE ENGINE LOG ROTATES AT MIDNIGHT AND THE MEASUREMENT CONSUMERS CALL `log_since` WITHOUT CATCHING ITS ROTATION",
+      "events": 1,
+      "artifacts": [
+        "dependent_chain_fixture.py",
+        "emission_gate.py",
+        "harmony_red_loop.py",
+        "measure_subagent_loop.py",
+        "scripts/dependent_chain_fixture.py",
+        "scripts/emission_gate.py",
+        "scripts/harmony_red_loop.py"
       ]
     }
   ],

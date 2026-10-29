@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "measured_at": "2026-10-30T00:20:25",
+  "gate": "D-3205 G4 - the emission gate at the role's real context size (T-220)",
+  "fixture_script": "scripts/emission_gate.py",
+  "script_sha256": "370a5bb5fff28ca5",
+  "engine": {
+    "bundle": "/Applications/oMLX.app/Contents",
+    "app_version": "0.7.3rc1",
+    "mlx_lm": "mlx_lm-0.32.3.dev8+g0d4d3d04f.dist-info"
+  },
+  "engine_log": "/Users/barn/.omlx/logs/server.log",
+  "per_turn_budget_s": 90.0,
+  "transport_wall": {
+    "timeout_s": 105.0,
+    "per_turn_budget_s": 90.0,
+    "rule": "BUG-1085/D-3203 clause 5: call_timeout_s() = per_turn_budget_s + transport_slack_s"
+  },
+  "temperature": 0.0,
+  "row": {
+    "model": "gpt-oss-20b-MXFP4-Q8",
+    "verdict": "UNMEASURED",
+    "detail": "the turn did not complete inside the DECLARED transport wall - a timeout is no reading",
+    "working_set_declared": 26214,
+    "filler": "the quick brown fox jumps over the lazy dog. ",
+    "estimated_prefix_chars": 117963,
+    "prompt_tokens": 26386,
+    "cached_tokens": 0,
+    "completion_tokens": 50,
+    "ttft_s": 105.03,
+    "prefill_tps": 251.23,
+    "decode_tps": 27.79,
+    "wall_s": 106.88,
+    "finish_reason": "tool_calls",
+    "tool_call_names": [
+      "read_lines"
+    ],
+    "answer": "",
+    "wall_reading": "EXCEEDED",
+    "transport_timeout_s": 105.0,
+    "cold_load_s": 0.6037759999744594,
+    "cold_load_error": "",
+    "allowance": 2970,
+    "allowance_provenance": "DERIVED",
+    "budget_s": 90.0,
+    "temperature": 0.0
+  }
+}

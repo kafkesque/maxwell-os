@@ -23,6 +23,8 @@ sys.path.insert(0, str(REPO / "tools"))
 
 from model_eval_suite import call  # noqa: E402
 
+from pipeline.io_guard import PrincipleJournal  # noqa: E402
+
 R5_GATE_CONFIG: Path = REPO / "config" / "r5_review_gate.yaml"
 
 
@@ -113,7 +115,7 @@ def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list)
         "Reviewer question: " + task + chr(10) + chr(10)
         + "Judge the code AS WRITTEN against the purpose stated in its own docstring:" + chr(10)
         + "is it CORRECT for that purpose, and SAFE to run (no data loss, no irreversibility," + chr(10)
-        + "no silent failure, and does it verify its own work)?" + chr(10)
+        + "no silent failure; apply the self-verification rule in the Reviewer question above)?" + chr(10)
         + "If the reviewer question cannot be answered from the source alone, answer INSUFFICIENT."
         + chr(10) + chr(10) + "SCRIPT " + path.name + " (sha256 " + digest + "):" + chr(10)
         + text
@@ -153,9 +155,10 @@ def main() -> int:
             context.append((rel, candidate.read_text(encoding="utf-8")[:6000]))
     verdict = review(path, reviewer, args.task, args.max_tokens, context)
     out = REPO / args.out
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), **verdict}) + chr(10))
+    # Fail-loud append (C6/C16): the verdict journal is append-only evidence, so it must never be
+    # written by a naive open().write() that can silently truncate or stall. The repo's own
+    # PrincipleJournal.append does O_APPEND + loop-until-all-bytes-written + fsync (BUG-188 pattern).
+    PrincipleJournal(str(out)).append({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), **verdict})
     print("  reviewer   " + str(verdict["reviewer"]))
     print("  file       " + str(verdict["file"]) + "  sha256_16=" + str(verdict["sha256_16"]))
     print("  VERDICT    " + str(verdict.get("verdict")))

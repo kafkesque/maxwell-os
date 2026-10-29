@@ -36936,3 +36936,76 @@ decisions:
     into D-2680 or left citing a store-sweep decision it does not belong to.
     IMPLEMENTED 2026-10-29 (commits 9846654 + e065eb7 + 03457b5) - health-quick landed
     in justfile, `just health-quick` -> exit 0 in 8.74 s, gov_sync faces equal.
+- id: D-3264
+  date: '2026-10-30'
+  state: RESOLVED
+  category: AGENT-LANE GATES / INSTRUMENT INTEGRITY (D-3205, D-3203, D-3200, D-3213, BUG-1110, T-220)
+  bugs:
+  - BUG-1110
+  title: D-3205's G4 IS DISCHARGED — the emission gate HAS RUN at the role's real 26,214-token context (2026-10-30)
+    and returned UNMEASURED because the turn EXCEEDED the declared 105 s transport wall — the gate's CONDITION is
+    now satisfied while the local-only claim for the loop lane at 26k remains unproven and the EXCEEDED wall is
+    a pricing fact, never a model failure
+  decision: 'D-3205 REMAINS IN FORCE AND IS NOT SUPERSEDED; this record restates its G4 clause status from measurement,
+    exactly as D-3213 restated G1/G3/G5 — a dated status is added by a NEW record, never by editing a date away.
+
+    (1) G4''s CONDITION IS NOW SATISFIED. The clause names RUN, not PASS ("the emission gate HAS RUN at the role''s
+    real context size (26k), not a 228-1000 token fixture"). Measured 2026-10-30: scripts/emission_gate.py (R5 APPROVE
+    cef5498f66f84cb3, selftest 8/8) ran ONE instrumented turn on AGENT_LOOP_SHORT = gpt-oss-20b-MXFP4-Q8 at prompt_tokens=26386
+    (the derived 26,214-token working set + message overhead), receipt governance/evidence/EMISSION_GATE_20261029_gpt-oss-20b-MXFP4-Q8_20261030_002025.json.
+    T-220 (the carrier D-3213 minted) is `done`.
+
+    (2) THE VERDICT IS UNMEASURED, FOR THE HONEST REASON THE GATE NAMES. The turn EXCEEDED the DECLARED 105 s transport
+    wall (wall_s=106.88, reading=EXCEEDED; prefill 251.23 tok/s -> TTFT 105.03 s; decode 27.79 tok/s). A timeout
+    is no reading (D-3203), so the verdict is UNMEASURED, never a FAIL about the model — the model DID emit a tool
+    call (tool_call_names=[''read_lines''], finish_reason=tool_calls) before the wall cut it off, so emission HAPPENED
+    but did not fit the per-turn budget.
+
+    (3) TWO DEFECTS SURFACED IN THE SAME RUN AND WERE FIXED. BUG-1110 (the engine log rotates at midnight and the
+    three measurement consumers — emission_gate.py, harmony_red_loop.py, dependent_chain_fixture.py — called log_since
+    unguarded, so a turn straddling the boundary crashed with a traceback instead of recording UNMEASURED; now they
+    catch the RuntimeError and keep the wall clock and reply). And a C12 hardcoded date in the receipt filename
+    (now derived from the run stamp).
+
+    (4) WHAT THIS DOES NOT CLAIM. The local-only claim for the loop lane at 26,214 tokens REMAINS UNPROVEN — UNMEASURED
+    is not a PASS, and the G4 clause carries no PASS verdict to inherit. The EXCEEDED wall is a fact about the CLASS
+    (gpt-oss prefill at 26k ~105 s TTFT against the 90 s per-turn budget), escalated under D-3205 clause (4)/(5)
+    and D-3203 (pricing), never absorbed by shrinking the fixture.
+
+    (5) ALL SEVEN CLAUSES OF D-3205 NOW HAVE A MEASURED STATUS: G1 PASSES (D-3210), G2 PASSES (D-3205 as dated),
+    G3 PASSES (D-3213), G4 HAS RUN -> UNMEASURED/EXCEEDED (this record), G5 CLOSED (D-3213), G6/G7 PASS (D-3205
+    as written). The one unproven face is the 26k LOCAL-ONLY CLAIM itself, which is now a PRICING decision, not
+    a gate.'
+  reason: 'D-3205''s G4 was the last clause with no reading and, after D-3213, carried T-220 as its carrier. The
+    carrier discharged the RUN condition this turn, so the clause status line in D-3205 — "FAILS - never run" —
+    is now a stale claim in the most load-bearing register this OS has. The D-3213 idiom answers it: restate the
+    status in a new record, and leave the original line as the dated receipt of what was believed before the gate
+    ran. Editing the line in place would destroy that receipt (D-3213 rejected option 2).'
+  rejected:
+  - option: Edit D-3205's inline G4 line in place from "FAILS - never run" to "HAS RUN".
+    why: D-3213 rejected option 2 — D-3205's clause lines are dated receipts of what was believed when written;
+      rewriting the G4 line destroys the only evidence the gate was ever believed failing, which is what keeps a
+      status line falsifiable. A dated status is added by a NEW record, never by editing a date away (D-2642/D-2972).
+  - option: Shrink the fixture to fit the 90 s per-turn budget and re-run to force a PASS.
+    why: That converts the gate from a measurement into a ceremony — a fixture-sized certificate does not travel
+      (D-3205 clause 3), and a class that cannot fit its per-turn budget is a pricing fact to ESCALATE under D-3203,
+      never a fact to hide by shrinking the working set.
+  files:
+  - scripts/emission_gate.py
+  - scripts/harmony_red_loop.py
+  - scripts/dependent_chain_fixture.py
+  - scripts/r5_code_review.py
+  - governance/evidence/EMISSION_GATE_20261029_gpt-oss-20b-MXFP4-Q8_20261030_002025.json
+  metrics:
+    gate: D-3205 G4
+    condition: RUN (satisfied)
+    verdict: UNMEASURED
+    wall_reading: EXCEEDED
+    prompt_tokens: 26386
+    ttft_s: 105.03
+    wall_s: 106.88
+  evidence: 'READ 2026-10-30: the live receipt records model=gpt-oss-20b-MXFP4-Q8, verdict=UNMEASURED, working_set_declared=26214,
+    prompt_tokens=26386, ttft_s=105.03, prefill_tps=251.23, decode_tps=27.79, wall_s=106.88, wall_reading=EXCEEDED,
+    tool_call_names=[''read_lines''], finish_reason=tool_calls. scripts/emission_gate.py R5 APPROVE cef5498f66f84cb3;
+    scripts/r5_code_review.py R5 APPROVE 022fa5b7339f625c (the reviewer itself, after its journal write moved to
+    pipeline.io_guard.PrincipleJournal).'

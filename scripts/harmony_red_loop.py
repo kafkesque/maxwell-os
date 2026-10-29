@@ -387,8 +387,17 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             state["unmeasured_reason"] = f"the turn did not complete ({type(exc).__name__}: {exc})"
             break
-        lines = log_since(facts["log"], offset)
-        win = window(lines, markers, model)
+        try:
+            lines = log_since(facts["log"], offset)
+            win = window(lines, markers, model)
+        except RuntimeError as exc:
+            # BUG-1110: the engine log rotates at midnight; a turn straddling the boundary has an
+            # UNATTRIBUTABLE window. The wall clock and reply are still real; only the log-dependent counts are
+            # lost, so the turn reads UNMEASURED (never a FAIL, never a silent guess).
+            state["unmeasured_reason"] = (f"the engine log rotated/truncated during this turn's window ({exc}) - "
+                                          f"the window is UNATTRIBUTABLE (BUG-1110)")
+            state["stop_reason"] = "engine log rotation"
+            break
         state["turns"] += 1
         state["evictions"] += win["evictions"]
         state["parse_errors"] += win["parse_errors"]

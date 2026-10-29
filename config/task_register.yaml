@@ -3484,8 +3484,24 @@ tasks:
 
 - id: T-220
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
+  closed: 2026-10-30
+  outcome_20261030: >-
+    G4 RAN AT THE ROLE'S REAL CONTEXT SIZE. The live instrumented turn (scripts/emission_gate.py, R5 APPROVE
+    cef5498f66f84cb3, selftest 8/8) ran on AGENT_LOOP_SHORT = gpt-oss-20b-MXFP4-Q8 at prompt_tokens=26386 (the
+    derived 26,214-token working set + message overhead), receipt
+    governance/evidence/EMISSION_GATE_20261029_gpt-oss-20b-MXFP4-Q8_20261030_002025.json. The verdict is UNMEASURED,
+    and it is UNMEASURED FOR THE HONEST REASON the gate was built to name, not a fixture artifact: the turn EXCEEDED
+    the DECLARED 105 s transport wall (wall_s=106.88, reading=EXCEEDED; prefill 251.23 tok/s -> TTFT 105.03 s), so
+    a timeout is no reading (D-3203). The model DID emit a tool call (tool_call_names=['read_lines'],
+    finish_reason=tool_calls, decode 27.79 tok/s) before the wall cut it off - the emission happened but did not fit
+    the per-turn budget. G4's CONDITION ("the gate HAS RUN at 26k, not a 228-1000 token fixture") is now SATISFIED;
+    the EXCEEDED wall is a separate fact about the CLASS (gpt-oss prefill at 26k > the 90 s budget), escalated under
+    D-3205 clause (4)/(5), never absorbed by shrinking the fixture. Two defects surfaced and were fixed in the same
+    run: BUG-1110 (the engine log rotates at midnight and the three measurement consumers crashed on an unguarded
+    log_since RuntimeError - now they catch it and record UNMEASURED, keeping the wall clock and reply) and a C12
+    hardcoded date in the receipt filename (now derived from the run stamp).
   title: >-
     RUN D-3205'S G4 - THE EMISSION GATE AT THE ROLE'S REAL CONTEXT SIZE (26,214 tokens), not at a 228-1000 token
     fixture: the gate has NEVER been run, it is the last unmeasured clause of the agent-lane decision, and until it

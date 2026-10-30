@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**263 open** / 690 closed of 953 ids.
+**265 open** / 695 closed of 960 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -274,3 +274,5 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1106 | (MED, OPEN 2026-10-28) — THE PROMOTED gpt-oss DEEP REVIEWER IS DECLARED BUT NOT MECHANICALLY ENFORCED AT ANY LANDING BOUNDARY | 1 |
 | BUG-1107 | (MED, OPEN 2026-10-28) — harness_policy.yaml L4 STILL ROUTES interactive_edit_loop_short_context TO gemma, A native_two_step_fail MODEL — A | 1 |
 | BUG-1110 | (MED, OPEN 2026-10-29) — THE ENGINE LOG ROTATES AT MIDNIGHT AND THE MEASUREMENT CONSUMERS CALL `log_since` WITHOUT CATCHING ITS ROTATION | 1 |
+| BUG-1113 | (MED, OPEN 2026-10-30) — THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING | 2 |
+| BUG-1117 | (HIGH, OPEN 2026-10-30) — THE ROLE TABLE IS A FACE WITH NO READER, SO A RATIFIED `plan → Qwen3.6` HAS NO ROUTE, AND | 1 |

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 953 bugs (263 open / 690 closed; highest OPEN = BUG-1110) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 960 bugs (265 open / 695 closed; highest OPEN = BUG-1117) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1360 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 397 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1360, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 135 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 263 open.
+> Open BUGS by severity (population = the census's 265 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 136 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 265 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -5515,3 +5515,22 @@ relabel/s2_relabel, metadata) got a silent empty list → "produces NOTHING" (BU
 `services.omlx.json_retry_max_tokens` (4096, read LOUDLY per D-2982) when the result is empty AND the raw was not a
 legitimate `[]`; then log loudly. Legitimate `[]` is not retried. Config-audit shrink-only ceiling (300) maintained.
 R5 deep (gpt-oss-20b) + light (gemma-4-E4B) both APPROVE. Commit da6324e.
+
+
+## LANGUAGE STRATEGY — ACCEPTED NEGATIVE (2026-10-30, owner "record: log" — NOT a minted decision)
+
+The owner ruled the language-strategy recording home as LOG (D-3038 accepted negative), not MINT, and corrected
+the prior recommendation's grounding: Rust EXISTS at https://github.com/rust-lang/rust (editions 2015/2018/2021/2024;
+there is NO "Rust 2.0" — Rust versions are EDITIONS, not releases). The strategy is therefore recorded as a
+negative, not a proposal:
+
+(1) NO WHOLESALE RUST REWRITE. Maxwell OS does NOT rewrite in Rust. The rewrite is REJECTED: orchestration,
+    governance and the pipeline are Python and are not the measured bottleneck (the decode/prefill ceilings are
+    native-inference bound — config/hardware_profile.yaml#predict.decode_efficiency, not Python bound). A rewrite
+    is future tax with no measured win.
+(2) KEEP PYTHON ORCHESTRATION + NATIVE INFERENCE. Orchestration/governance/pipeline stay Python; hot paths stay
+    native (MLX/C++/Metal kernels, the oMLX engine). This is the C1/C2/C21/C22 shape already in force.
+(3) RUST ONLY FOR PROFILED CPU-BOUND HOT LOOPS. Rust is ADOPTED only where a CPU-bound loop is PROFILED to be the
+    bottleneck (never assumed) — a future, evidence-gated exception, not a standing plan.
+(4) REJECT THE EXPERIMENTAL "goose" LANGUAGE. "goose" is the AGENT HARNESS (this project), not a candidate
+    implementation language; no experimental language is adopted for the OS core.

@@ -251,3 +251,7 @@
 {"generated": "2026-10-30T10:53:07", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/harmony_parser.py", "sha256_16": "2aae028047200e99"}
 {"generated": "2026-10-30T11:00:25", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/harmony_red_loop.py", "sha256_16": "55bfd49ce24e8fa7"}
 {"generated": "2026-10-30T11:01:58", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/harmony_red_loop.py", "sha256_16": "22a30722b4c47375"}
+{"generated": "2026-10-30T20:43:26", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "c22af3c7ef8e0e76"}
+{"generated": "2026-10-30T20:44:05", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/omlx_call.py", "sha256_16": "f7e8be4bf46db8cb"}
+{"generated": "2026-10-30T20:45:25", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/pipeline_paths.py", "sha256_16": "4cd16c8bd1243306"}
+{"generated": "2026-10-30T20:47:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "tools/model_eval_suite.py", "sha256_16": "fb47995db90ddc7d"}

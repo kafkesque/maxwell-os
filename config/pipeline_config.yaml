@@ -253,6 +253,24 @@ models:
     reasoning_off_prefix: 'Reasoning: low'
     reasoning_off_models:
     - gpt-oss-20b-MXFP4-Q8
+    # Qwen-family models: thinking is suppressed by chat_template_kwargs ONLY. They do NOT
+    # get reasoning_off_prefix ('Reasoning: low' is OpenAI-Harmony vocabulary and is
+    # meaningless noise to a Qwen template). Kept as a SEPARATE key so the two mitigations
+    # are not conflated (ontological accuracy) and neither model family inherits the other's.
+    # CORRECTED 2026-10-30 (BUG-1115, MEASURED): Ornith-1.5-35B-A3B-REAP-19B was listed under
+    # reasoning_off_models, i.e. it received the Harmony prefix AND the Harmony `thinking_budget`,
+    # while the lever its own template actually honours was applied only as a side effect. Its
+    # chat_template.jinja gates on enable_thinking ('...thinking is defined and enable_thinking is
+    # false...') and its config.json is model_type qwen3_5_moe — a Qwen-family thinking model, so
+    # it belongs HERE. A prefix string its tokenizer has no token for is a declaration with no
+    # referent (D-3034), not a control.
+    # MEASURED CAVEAT (2026-10-30, so this move is not read as a win): plan_quality over 24 items
+    # gives 0.8333 for THIS arm against 0.9167 for the previous arm — 2 items, McNemar p≈0.5, so the
+    # two cannot be separated and neither justifies a claim. The move is an ONTOLOGY correction whose
+    # measured effect is not established; the 0.9167 arm is recorded in
+    # governance/NOT-YET-EVALUATED-RESEARCH.md §9h.6 as an available alternative with its number.
+    thinking_off_models:
+    - Qwen3.6-35B-A3B-6bit
     - Ornith-1.5-35B-A3B-REAP-19B
     max_tokens: 1024
     chat_template_kwargs:

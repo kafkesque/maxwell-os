@@ -385,6 +385,23 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
     for row in rows:
         by_model.setdefault(str(row.get("model")), []).append(row)
 
+    # BUG-1116: the R5 generator's LINEAGE (architectural ancestry, NOT brand) is a first-class resolver input.
+    # It is resolved from the candidate register (the generator's own row declares its lineage) so the bar source
+    # is ONE declaration, never a duplicated literal (D-3034). `family` is BRAND (who merged/published it);
+    # `lineage` is ANCESTRY (which pre-trained family it derives from — Ornith is brand 'ornith' but lineage
+    # 'qwen' because its architecture is qwen3_5_moe). A declared generator that resolves to no candidate lineage
+    # is a bar source with no referent and must fail closed (C16), not silently drop the bar.
+    gen_model = str((cfg.get("generator") or {}).get("model") or "")
+    gen_lineage: str | None = None
+    if gen_model:
+        for c in cfg["candidates"]:
+            if str(c.get("model")) == gen_model:
+                gen_lineage = str(c.get("lineage") or "")
+                break
+        if gen_lineage is None:
+            raise RuntimeError("generator " + gen_model + " is declared but resolves to no candidate lineage "
+                               "— a bar source with no referent (D-3034)")
+
     table: list[dict[str, Any]] = []
     # A candidate the engine discovered from the hub cache has no farm entry; ask the engine for its real path
     # only when that is the case, so the common path stays request-free (engine_model_paths).
@@ -406,6 +423,8 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
         n_readings = len(usable)
         row: dict[str, Any] = {
             "model": name,
+            "family": str(cand.get("family") or ""),
+            "lineage": str(cand.get("lineage") or ""),
             "gb": round(nbytes / 2**30, 1) if nbytes else None,
             "fits": bool(nbytes and nbytes / 2**30 <= usable_gb),
             # the candidate's verdict PER GATE: no role may read another role's gate (BUG-1063 limb 1)
@@ -416,7 +435,15 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
             "n_readings": n_readings,
             "roles": list(cand.get("roles") or []),
             "bytes_source": bytes_src,
+            "barred": {},
         }
+        # BUG-1116 / D-3176 / D-3168: a candidate that mechanically PASSES r5_review but shares the generator's
+        # LINEAGE is BARRED from the review seat. `family` is brand; `lineage` is ancestry. Ornith is brand
+        # 'ornith' but lineage 'qwen', so it MUST be barred when the generator is Qwen even though the brands
+        # differ. The gate verdict stays `pass` (the receipt is a mechanical fact); the SEAT is barred by policy,
+        # and the row renders that as a barred pass, never a bare pass.
+        if gen_lineage and row["lineage"] == gen_lineage and row["gates"].get("r5_review") is True:
+            row["barred"]["r5_review"] = "BARRED: generator lineage " + gen_lineage
         if nbytes:
             row["prediction"] = predict_decode(hardware, cfg, nbytes, float(cand["moe_active_fraction"]),
                                                bandwidth)
@@ -436,6 +463,8 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
                 continue  # fail-closed: a prediction never fills a role
             if need_gate and (row["gates"].get(str(need_gate)) is not True):
                 continue
+            if need_gate and str(need_gate) in (row.get("barred") or {}):
+                continue  # D-3176/D-3168: same lineage as the generator — the gate passed, the SEAT is barred
             if objective == "seconds_per_item":
                 # the reviewer's real cost: a cold call is ~75% prefill, so the objective is total seconds
                 value = row.get("decode_tps") and row.get("prefill_tps")
@@ -468,7 +497,8 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
             # eligibility rule above exists to prevent. A prediction prunes; it never confers eligibility.
             pred = [r for r in table if r["fits"] and r.get("prediction")
                     and role in r["roles"]
-                    and (not need_gate or r["gates"].get(str(need_gate)) is True)]
+                    and (not need_gate or r["gates"].get(str(need_gate)) is True)
+                    and (not need_gate or str(need_gate) not in (r.get("barred") or {}))]
             if pred:
                 pred.sort(key=lambda r: r["prediction"]["predicted_tps"], reverse=True)
                 roles[role] = {"model": pred[0]["model"], "objective": objective,
@@ -854,8 +884,18 @@ def render(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, budg
     lines.append(f"  {'model':<42}{'GB':>7}{'fits':>6}{'gates':>19}{'decode':>9}{'prefill':>9}  source")
     for row in table:
         # ONE COLUMN PER GATE (BUG-1063 limb 1): a single pass/FAIL column hid WHICH gate was applied.
-        gate = " ".join(f"{gid}={('pass' if v is True else ('FAIL' if v is False else '-'))}"
-                        for gid, v in sorted(row["gates"].items())) or "-"
+        # BUG-1116: a gate that MECHANICALLY passed but is barred by policy renders as "pass (BARRED: ...)",
+        # never a bare pass — a bare pass on a same-lineage row is the slop that hid the generator!=verifier bar.
+        gate_parts = []
+        for gid, v in sorted(row["gates"].items()):
+            if v is True:
+                bar = (row.get("barred") or {}).get(gid)
+                gate_parts.append(gid + "=" + ("pass (" + bar + ")" if bar else "pass"))
+            elif v is False:
+                gate_parts.append(gid + "=FAIL")
+            else:
+                gate_parts.append(gid + "=-")
+        gate = " ".join(gate_parts) or "-"
         lines.append(f"  {row['model']:<42}{row['gb'] if row['gb'] is not None else '-':>7}"
                      f"{('yes' if row['fits'] else 'NO'):>5} {gate:>18}"
                      f"{row['decode_tps'] if row['decode_tps'] is not None else '-':>9}"
@@ -952,6 +992,25 @@ def selftest() -> int:
     roles_p, _ = resolve(roleless, hardware, 55.0, 400.0, [], {}, allow_predicted=True)
     assert all(r.get("model") is None for r in roles_p.values()), \
         "a model that declares NO role must never be seated by a roofline prediction"
+    # CONTROL (BUG-1116): a candidate that PASSES r5_review but shares the generator's LINEAGE is BARRED from the
+    # review seat (D-3176/D-3168: generator != verifier ACROSS LINEAGES). The receipt keeps `pass`; the resolver
+    # renders the seat BARRED and never seats a same-lineage reviewer. A bare pass on a Qwen/Ornith row is the slop
+    # this control catches. The generator lineage is resolved FROM THE REGISTER, so the control declares a generator
+    # and synthetic gate passes, not a duplicated lineage literal.
+    fam_cfg = {**cfg, "generator": {"model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit"}}
+    fake_gates = {"r5_review": {"Qwen3.8-27B-MTP4": {"pass": True, "ts": "x"},
+                                "Qwen3.6-35B-A3B-6bit": {"pass": True, "ts": "x"},
+                                "Ornith-1.5-35B-A3B-REAP-19B": {"pass": True, "ts": "x"},
+                                "gpt-oss-20b-MXFP4-Q8": {"pass": True, "ts": "x"}},
+                  "plan_quality": {}}
+    _, fam_table = resolve(fam_cfg, hardware, 55.0, 400.0, [], fake_gates, allow_predicted=False)
+    fam_by = {r["model"]: r for r in fam_table}
+    assert fam_by["Qwen3.8-27B-MTP4"]["barred"].get("r5_review", "").startswith("BARRED"), \
+        "a Qwen candidate passing r5_review must be BARRED while the generator is Qwen"
+    assert fam_by["Ornith-1.5-35B-A3B-REAP-19B"]["barred"].get("r5_review", "").startswith("BARRED"), \
+        "an Ornith (lineage qwen, brand ornith) passing r5_review must be BARRED: the bar keys on LINEAGE, not brand"
+    assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), \
+        "a cross-lineage reviewer must NOT be barred"
     # CONTROL (BUG-1060): a DYNAMIC ceiling may never be printed as a property. Two directions, because a
     # formatter that always adds a caveat is as uninformative as one that never does.
     moving = ceiling_text({"gb": 61.3, "at": "2026-10-27T14:20:00", "gb_second": 49.2,
@@ -1013,14 +1072,15 @@ def selftest() -> int:
     assert float(cap) == 54.0, f"the effective residency cap must be 54.0 (owner ruling), got {cap!r}"
     assert effective_budget(cfg, 61.3) == 54.0, "a reading above the cap must clamp to it"
     assert effective_budget(cfg, 49.2) == 49.2, "a reading below the cap must be honoured (a cap is a ceiling)"
-    print("ok hardware-calibrate --selftest: 14/14 controls green (roofline arithmetic, efficiency applied, "
+    print("ok hardware-calibrate --selftest: 15/15 controls green (roofline arithmetic, efficiency applied, "
           "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
           "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
           "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
           "movement caveat, measured resident is printed as its own quantity and a subset prints as n/N, a size "
           "token parses while `auto` never becomes 0.0, a KV pointer resolves its DERIVED value or falls back "
-          "NAMING the segment that failed, a config with neither pointer nor basis still says NOT MODELLED, and "
-          "the effective residency cap is DECLARED and clamps a reading above it while honouring one below it)")
+          "NAMING the segment that failed, a config with neither pointer nor basis still says NOT MODELLED, the "
+          "effective residency cap is DECLARED and clamps a reading above it while honouring one below it, and "
+          "a Qwen candidate that passes r5_review is BARRED from the review seat while a cross-lineage one is not)")
     return OK
 
 

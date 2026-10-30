@@ -38,6 +38,17 @@ gates:
     suite: plan_quality
 out: config/model_roles.yaml                      # the resolver's output (generated, never hand-edited)
 
+# ── the R5 GENERATOR, whose lineage bars every same-lineage reviewer (BUG-1116) ───────────────────────────
+# D-3176/D-3168: generator != verifier must hold ACROSS LINEAGES. The generator is Qwen3-Coder-30B
+# (lineage qwen, resolved from its candidate row below — never duplicated here: two homes for one fact drift,
+# D-3034). A candidate whose lineage equals the generator's lineage may NOT hold the `review` seat even when its
+# r5_review gate passes — the gate verdict is a MECHANICAL pass; the seat is barred by policy. `lineage` is
+# ANCESTRY (which pre-trained family a model derives from), not BRAND: Ornith-1.5-35B-A3B-REAP-19B is brand
+# 'ornith' but lineage 'qwen' (qwen3_5_moe), so it is barred alongside Qwen rows. The resolver renders such a
+# seat as "r5_review=pass (BARRED: generator lineage qwen)" instead of a bare pass. A bare pass on a Qwen/Ornith row is exactly the slop that hid the bar (BUG-1116).
+generator:
+  model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
+
 # ── layer 1: what to read, and how to name what was read ──────────────────────────────────────────────────
 detect:
   sysctl_keys:
@@ -65,9 +76,12 @@ predict:
     max_plausible_gbs: 1500
   # decode is weight-read bound on this chip (MEASURED: 7.58 t/s at 157 tokens vs 7.54 at 1850 — FLAT in
   # context), so the ceiling is bandwidth / bytes_read_per_token, times the efficiency this device actually
-  # reaches. 0.30 is the CALIBRATED anchor from this host: 27B 4-bit = 15.4 GB, copy bandwidth ~400 GB/s,
-  # predicted ceiling 26 t/s, MEASURED 7.99 t/s => 0.31.
-  decode_efficiency: 0.30
+  # reaches. 0.38 is the CALIBRATED anchor from this host: 27B 4-bit = 15.4 GB, MEASURED streaming bandwidth
+  # 323.4 GB/s (scripts/hardware_calibrate.py --bandwidth, 2026-10-27) — NOT the 400 GB/s interface peak, which
+  # no single workload reaches; the earlier 0.30 anchor divided the same 7.99 t/s by that wrong denominator.
+  # Predicted ceiling 21.0 t/s, MEASURED 7.99 t/s => 0.38. MTP draft-head models beat the scalar: Qwen3.8-27B-MTP4
+  # reads 16.28 t/s x 15.2 GB = 247 GB/s = 0.76 of streaming — which is why this anchor is advisory-only.
+  decode_efficiency: 0.38
   # MoE rows may declare a smaller traffic footprint than the file size. It is a CLAIM unless the row's own
   # receipt says otherwise, so the default is the honest dense assumption.
   default_bytes_read_fraction: 1.0
@@ -177,7 +191,7 @@ roles:
       reason: >-
         no generation-quality fixture exists on this host; what stands in for it is downstream verification -
         every extracted claim is NLI-checked (stage5, DeBERTa, fail-closed) and anything written is R5-reviewed by
-        a different model family. The fixture that would replace this acceptance is a grounded-generation set
+        a different model lineage. The fixture that would replace this acceptance is a grounded-generation set
         graded by the production NLI path, not by another model's opinion.
   review:
     objective: seconds_per_item
@@ -192,7 +206,7 @@ roles:
       status: ACCEPTED-NOT-MEASURED
       reason: >-
         the substitute is deterministic and already enforced: generated files are compile-checked and lint-checked
-        by the r5_review_gate layers and then reviewed by a model of a different family, so a broken generator
+        by the r5_review_gate layers and then reviewed by a model of a different lineage, so a broken generator
         cannot reach a commit. What is NOT measured is code QUALITY beyond correctness - no fixture ranks two
         passing generators, and none is claimed.
   plan:
@@ -220,6 +234,7 @@ roles:
 candidates:
 - model: Qwen3.8-27B-MTP4
   family: qwen
+  lineage: qwen
   kind: dense
   moe_active_fraction: 1.0
   why: 27B hybrid (3 linear_attention + 1 full_attention per 4 layers) with the published MTP head attached; MEASURED 1.54x decode over the same checkpoint without it (D-3177)
@@ -236,6 +251,7 @@ candidates:
     classify: 8192
 - model: Qwen3.8-27B-MLX-4bit
   family: qwen
+  lineage: qwen
   kind: dense
   moe_active_fraction: 1.0
   why: the same checkpoint WITHOUT mtp.* weights; kept as the control, not as a production brain
@@ -247,8 +263,34 @@ candidates:
     plan: 131072
     analyze: 131072
     classify: 8192
+- model: Qwen3.6-35B-A3B-6bit
+  family: qwen
+  lineage: qwen
+  kind: moe
+  moe_active_fraction: 0.086
+  why: '35B total / ~3B active MoE, 262144 canonical ctx. MEASURED 2026-10-30 WITH
+    verifier.thinking_off_models applied: R5 review gate PASS acc=0.9583 margin=+0.4583
+    false_approve=0.0 unparsed=0 (gpt-oss 0.9167/+0.4167/unparsed=0); plan_quality gate
+    PASS acc=0.9167 margin=+0.4167 unparsed=0 (gpt-oss 0.7083/+0.2083/unparsed=2);
+    toolcalling VALID 0.750 n=20 (gpt-oss NO_JSON = structurally blocked, see BUG below).
+    The same-day plan_quality 0.3333 REFUSED with 16/24 unparsed was measured with thinking
+    ENABLED and is INVALID as a capability reading - it is budget starvation, the BUG-262
+    class. review is deliberately NOT claimed even though the numbers beat gpt-oss: the
+    generator is Qwen3-Coder, so a Qwen reviewer breaks generator != verifier (D-3176/D-3168).'
+  roles:
+  - brain
+  - plan
+  - analyze
+  min_ctx:
+    brain: 32768
+    review: 32768
+    code: 32768
+    plan: 131072
+    analyze: 131072
+    classify: 8192
 - model: gpt-oss-20b-MXFP4-Q8
   family: gpt-oss
+  lineage: gpt-oss
   kind: moe
   moe_active_fraction: 0.3
   why: MoE ~3.6B active of 20.9B; the only model that has PASSED the R5 verdict gate (false_approve 0.0)
@@ -265,6 +307,7 @@ candidates:
     classify: 8192
 - model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
   family: qwen
+  lineage: qwen
   kind: moe
   moe_active_fraction: 0.1
   why: 30B total / 3B active; the code generator; SLOW per loop turn (MEASURED 79.9 s for 3 calls) but correct
@@ -279,6 +322,7 @@ candidates:
     classify: 8192
 - model: Ornith-1.5-35B-A3B-REAP-19B
   family: ornith
+  lineage: qwen
   kind: moe
   moe_active_fraction: 0.1
   why: REAP-pruned 35B-A3B at 19B resident; long context
@@ -294,6 +338,7 @@ candidates:
     classify: 8192
 - model: Ornith-1.5-9B-MLX-8bit
   family: ornith
+  lineage: qwen
   kind: dense
   moe_active_fraction: 1.0
   why: 9B 8-bit; the fast loop driver (MEASURED 11.5 s for 3 calls)
@@ -308,6 +353,7 @@ candidates:
     classify: 8192
 - model: MiniCPM5-2B-MLX
   family: minicpm
+  lineage: minicpm
   kind: dense
   moe_active_fraction: 1.0
   why: 2B; fastest completed tool loop on this host (2.1 s for 3 calls)
@@ -322,13 +368,14 @@ candidates:
     classify: 8192
 - model: gemma-4-E4B-it-MLX-4bit
   family: gemma
+  lineage: gemma
   kind: dense
   moe_active_fraction: 1.0
   why: >-
     REFUSED by the r5_review gate (accuracy 0.7083, false_approve 0.125 against a 0.10 ceiling) and KEPT for THREE
     named lanes it RESOLVES to, none of which is reviewer-of-record: (1) the declared RETRY model
     (config/engine.yaml#fanout.guards.fallback_model:193 - the value IS the served id), so a failed call has a
-    different-family second route; (2) the cross-family verifier when the AUTHOR is gpt-oss/qwen - it is the only
+    different-lineage second route; (2) the cross-lineage verifier when the AUTHOR is gpt-oss/qwen - it is the only
     non-gpt-oss, non-qwen model with any reviewing_verdict history at all (164 of 182 R5 verdicts; Ornith and Phi-4
     have none); (3) the fast tier (MEASURED 0.48 s, 7.12 GB resident, the smallest resident reviewer on the host).
     CORRECTED 2026-10-27 (BUG-1072, D-3194 limb b): a FOURTH lane was claimed - "the S4 depth judge
@@ -349,6 +396,7 @@ candidates:
     classify: 8192
 - model: Phi-4-mini-instruct-8bit
   family: phi
+  lineage: phi
   kind: dense
   moe_active_fraction: 1.0
   why: >-
@@ -373,6 +421,7 @@ candidates:
   # ORPHAN while the register declared the model, and both statements were true of their own question (BUG-1069).
   source_repo_id: lmstudio-community/gemma-4-12B-it-MLX-4bit
   family: gemma
+  lineage: gemma
   kind: dense
   moe_active_fraction: 1.0
   why: >-

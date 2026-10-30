@@ -53,6 +53,7 @@ from pipeline.pipeline_paths import (
     VERIFY_CHAT_TEMPLATE_KWARGS,
     VERIFY_THINKING_BUDGET,
     VERIFY_REASONING_OFF_MODELS,
+    VERIFY_THINKING_OFF_MODELS,
 )
 
 # ── Constants (T0.2: de-hardcoded — sourced from pipeline_config.yaml) ────
@@ -329,6 +330,13 @@ def call_omlx(
             thinking_budget = VERIFY_THINKING_BUDGET
         if thinking_budget is not None:
             payload["thinking_budget"] = thinking_budget
+    # Qwen-family candidates (config: verifier.thinking_off_models). PARITY with
+    # tools/model_eval_suite.py — bench and production must share ONE lever, or a model is
+    # measured under a setting it will never run under (the divergence class that made
+    # BUG-262's toolcalling rows meaningless). chat_template_kwargs only: no Harmony prefix,
+    # no thinking_budget.
+    if model in VERIFY_THINKING_OFF_MODELS and VERIFY_CHAT_TEMPLATE_KWARGS:
+        payload.setdefault("chat_template_kwargs", VERIFY_CHAT_TEMPLATE_KWARGS)
 
     last_error = None
     # D2187: Circuit breaker fast-fail (skip retry loop when OPEN)

@@ -567,3 +567,28 @@ label_snapshots:
     is_identical_to: "checkpoint.jsonl.bak_20260904_152319 (same bytes)"
     fingerprint_moved_because: {s4_checkpoint_sha256: 2f8b34fb0f104bbecc32d5b7cd3a37a272e9f3bc7b533db4a0e5b43fbff13992, taxonomy_version: v5.5, pipeline_commit: f5ec415}
     status: "STALE-BUT-ONLY-SURVIVOR -- citable, read-only; a fresh stage5 run on the current S4 input is the only fix"
+
+# ── HARNESS OUTPUT-BUDGET POLICY (BUG-1114, opened 2026-10-30) ────────────────────────────────────
+# A response is only an ANSWER if it ended. oMLX reports that per response in finish_reason; for as
+# long as tools/model_eval_suite.py read only the text, a response cut off by max_tokens and a wrong
+# answer produced the SAME row. MEASURED: Ornith-1.5-35B-A3B-REAP-19B, suite plan_quality
+# (governance/model_eval_checkpoint.jsonl, 2026-10-27) — 7 of 25 rows parse, 17 of 25 stored preds
+# end mid-sentence at the 900-token cell budget, and the gate recorded acc=0.4167 for a model that
+# was never actually allowed to finish. That is the BUG-262/BUG-263 class with a receipt.
+#
+# The escalation below is PER ITEM, so the cell budget every model is measured at does not move:
+# output budget must never become a quality signal, or a truncated candidate is ranked by the number
+# the harness chose. A model still truncated at the ceiling is NA (excluded from n), never 0 — the
+# same doctrine already applied to NO_CONTENT / NO_JSON / CTX_CEILING.
+harness_budget:
+  truncation_retries: 2          # attempts beyond the first, per item
+  retry_multiplier: 2.0          # 900 -> 1800 -> 3600 for a verbose planner
+  ceiling_max_tokens: 8192       # never escalate past this; a plan answer is a short JSON object
+  # Still truncated AT THE CEILING => counted as a FAILURE (flagged `truncated: true` so the record shows
+  # why), NEVER excluded from n. Set this true ONLY with a reason in writing: excluding exhausted
+  # truncations removes failures from the denominator, so a model that truncates on its HARD items and
+  # completes on its easy ones would be scored on the easy ones alone — accuracy inflated by arithmetic,
+  # not by capability (R5 reviewer finding, 2026-10-30). After 2 retries up to 8192 tokens a model that
+  # still cannot finish has a real, decision-relevant defect: a planner that cannot bound its own answer
+  # is unusable in a fail-closed pipeline, and hiding that is the opposite of what a gate is for.
+  truncation_is_na: false

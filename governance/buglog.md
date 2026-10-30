@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 953 bugs (263 open / 690 closed; highest OPEN = BUG-1110) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 960 bugs (265 open / 695 closed; highest OPEN = BUG-1117) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1360 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 397 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1360, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 263 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 58 · 🟨 MED 135 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 263 open.
+> Open BUGS by severity (population = the census's 265 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 136 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 265 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25917,3 +25917,210 @@ whose fix locus is the upstream vLLM native harmony parser (half 1's permanent e
 adapter vs upstreaming is a DECISION with its own row (C21/C22), never an edit. `not_tested` in the receipt still
 names the axes this fixture cannot reach (the `<|channel|>json`-vs-`<|constrain|>json` token confusion, and the
 fully-unbalanced transcript).
+
+## BUG-1111 (HIGH, FIXED 2026-10-30) — THE PLAN ROLE'S BASE `Qwen3.8-27B-MLX-4bit` IS ABSENT FROM DISK; `Qwen3.8-27B-MTP4` HAS 3 DANGLING SHARD SYMLINKS, SO THE PLAN ROLE CANNOT RELOAD (and the eval preflight refuses)
+
+**MEASURED 2026-10-30** (read-only): `/Users/barn/.omlx/models/Qwen3.8-27B-MLX-4bit` does not exist (it was a real dir with 17 entries at 13:06 the same day); `models_staged/Qwen3.8-27B-MTP4/model-0000{1,2,3}-of-00003.safetensors` are DANGLING → `/Users/barn/.omlx/models/Qwen3.8-27B-MLX-4bit/...`; only `model-00004-of-00004.safetensors` (238 MB, the MTP head) resolves. The base is NOT in `models_archive/`, `models_stashed/`, `~/.cache/huggingface` (0B stubs), `~/.cache/maxwell_models`, or `.Trash`. `Qwen3.8-27B-MLX-4bit` is MISSING from `model_settings.json` while `Qwen3.8-27B-MTP4` is PRESENT; after reboot OMLX no longer serves either. `tools/bench_preflight.py` portfolio_subset correctly refuses the eval suite over the missing baseline. Links to **T-141** (this exact repo `lmstudio-community--Qwen3.8-27B-MLX-4bit` has a documented download-fragmentation history). **Root delete not yet attributed** (reboot-adjacent; not caused by this session's actions — the session only wrote the 35B symlink and the idle_timeout setting). **Fix owed:** re-acquire `lmstudio-community/Qwen3.8-27B-MLX-4bit` (16 GB; HF exists, 3.4M dl) as ONE serialized resumable download (T-141), restore `~/.omlx/models/Qwen3.8-27B-MLX-4bit`, re-add its model_settings entry, verify the MTP4 shards resolve, re-run the preflight.
+
+## BUG-1111 (HIGH, OPEN 2026-10-30) — UPDATE 14:15: ROOT CAUSE ATTRIBUTED (OWNER DELETION), RE-DOWNLOAD IN FLIGHT, AND THE DOWNLOAD WILL **NOT** SATISFY THE REGISTER WHEN IT LANDS
+
+**Attribution RESOLVED** (owner statement 2026-10-30 13:54: the base was deleted accidentally and is being re-acquired, ETA ~215 min). The earlier "root delete not yet attributed" note is now closed: no session action caused it.
+
+**In flight, MEASURED** (read-only): `~/.omlx/models/lmstudio-community/Qwen3.8-27B-MLX-4bit/model-00001-of-00003.safetensors` = 5,343,268,752 bytes at 13:45; `du -sh` of the staging dir 9.9 GiB and growing; `~/.omlx/hf_download_tasks.json` holds task `93cc7d77…` for repo `lmstudio-community/Qwen3.8-27B-MLX-4bit` with `status: pending, progress: 0.0, total_size: 0` — **the task file's own progress fields are NOT live** and must never be quoted as the download's state; the bytes on disk are the only reading.
+
+**THE TRAP THE DOWNLOAD DOES NOT SOLVE.** The re-acquisition lands as `lmstudio-community/Qwen3.8-27B-MLX-4bit` under a *nested directory*, and OMLX serves such a path under the HF-style id `lmstudio-community--Qwen3.8-27B-MLX-4bit` — a DIFFERENT id from the `Qwen3.8-27B-MLX-4bit` that `config/bench_preflight.yaml` `expected_models`, `config/hardware_profile.yaml` and `config/model_roles.yaml` all name. `/v1/models` today already carries SEVEN such aliases for models that also exist canonically (`lmstudio-community--Qwen3-Coder-30B-A3B-Instruct-MLX-4bit`, `lmstudio-community--gemma-4-12B-it-MLX-4bit`, `mlx-community--gpt-oss-20b-MXFP4-Q8`, `mlx-community--Ornith-1.5-35B-A3B-OptiQ-4bit-REAP-19B`, `mlx-community--clef-flash-4bit`, `openbmb--MiniCPM5-2B-MLX`, `ornith-ai--Ornith-1.5-9B-MLX-8bit`), so the same bytes are advertised twice and an eval can be pointed at either name. **Fix owed (unchanged, now with a mandatory extra step):** after the download completes, create `~/.omlx/models/Qwen3.8-27B-MLX-4bit` as a symlink to the downloaded directory (D-3034: only a resolution confers ownership), re-add its `model_settings.json` entry, verify the `Qwen3.8-27B-MTP4` shards resolve, then re-run `python3 tools/bench_preflight.py`. The duplicate-alias class itself is registered as a future item below.
+
+## BUG-1112 (HIGH, FIXED 2026-10-30) — THE EVAL CHECKPOINT'S MEASUREMENT IDENTITY OMITS THE GENERATION CONFIG, SO A CONFIG FIX CAN NEVER BE MEASURED AND PRE-FIX ROWS POOL INTO THE GATE
+
+**MEASURED, two readings of the same model on the same fixture digest (`ddd40f50b39aeaed`) in `governance/plan_quality_gate_bench.jsonl`:** `2026-10-30T13:47:59 Qwen3.6-35B-A3B-6bit PASS=False acc=0.3333 unparsed=16` and `2026-10-30T14:00:53 Qwen3.6-35B-A3B-6bit PASS=True acc=0.9167 unparsed=0`. The difference is not the model: it is `verifier.thinking_off_models` (added this session) — the first run let a Qwen chat template emit `reasoning_content` until `max_tokens` ran out (the BUG-262 class: a **951-char / 301-token** reasoning trace on a three-field JSON request, measured 21.4 s; the same request with `enable_thinking:false` answers in **0.5 s / 20 tokens, byte-identical content**).
+
+**Why the mechanism is the bug, not just the symptom:** `_done_keys()` keys a cell as `model|suite|id`, so a measured cell is never re-measured (the code itself notes this at BUG-1041), and `_bench_gate` pools EVERY checkpoint row for `(model, suite, current fixture id)` with no config filter. Consequences, all measured today: (1) the two rows above would POOL to 0.625 — a number that describes NEITHER configuration; (2) a config change is silently UNMEASURABLE through the suite's own runner because `_done_keys` skips the cell; (3) the 24 `reviewing_verdict` + 24 `plan_quality` + 1 `toolcalling` rows had to be hand-invalidated from the checkpoint (backup `model_eval_checkpoint.jsonl.bak_20261030_1402*`) before the corrected run could produce a coherent verdict. **Fix owed:** add a `cfg_fp` (sha256 of temperature, chat_template_kwargs, thinking_budget, response_format) to every checkpoint row AND to `_done_keys()` AND to `_bench_gate`'s row filter, so a configuration is part of the measurement's identity. Until that lands, every config experiment requires documented checkpoint surgery — a per-experiment tax that will be paid wrongly.
+
+**FIX — `tools/model_eval_suite.py` (2026-10-30, implementation receipt).** The generation config is now part of a measurement's identity, exactly as owed.
+1. `_verify_config()` resolves `VERIFY_REASONING_OFF_MODELS` / `VERIFY_REASONING_OFF_PREFIX` / `VERIFY_CHAT_TEMPLATE_KWARGS` / `VERIFY_THINKING_BUDGET` / `VERIFY_THINKING_OFF_MODELS` from `pipeline.pipeline_paths` ONCE into a module global `_VERIFY_CFG` (fail-safe empty on any import error), so `cfg_fp` is computed under the exact same resolved config the caller uses — a `cfg_fp` mismatch can no longer arise from the fingerprint reading a different config object than the run.
+2. `_gen_cfg_fp(model)` hashes `{temperature: 0.0, chat_template_kwargs, thinking_budget, response_format}` (sha256[:16]). It applies `chat_template_kwargs` + `thinking_budget` when `model in reasoning_off`, and `chat_template_kwargs` when `model in thinking_off` — the same two branches the levers actually exercise. **`max_tokens` is deliberately EXCLUDED**: the output budget is a retry lever (BUG-1114 escalation), not instrument identity.
+3. `call_ex()` now returns `cfg_fp` in every row.
+4. `_done_keys()` keys a cell as `model|suite|id|fp` (missing fp ⇒ `legacy`), so a row measured under a DIFFERENT config is a different instrument and is never skipped.
+5. `_bench_gate` filters pooled rows by `record.get("cfg_fp") == expected_fp`; `main` keys and records on `expected_fp` too.
+
+**Receipts.** `ast.parse` → `syntax OK`; `yaml.safe_load` → `yaml OK`. Measured `cfg_fp` samples (the identity, not the score): `gpt-oss-20b-MXFP4-Q8` = `0691c43a1e3311f9`, `Qwen3.6-35B-A3B-6bit` = `886447229b68af62`, `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` = `e3fe903f1114daa7`, `MiniCPM5-2B-MLX` = `e3fe903f1114daa7` (same fp as the Coder: both take no lever). Pre-fix rows carry no `cfg_fp` and are keyed `legacy`, so they are NO LONGER "done" and re-measure automatically on the next run — the per-experiment checkpoint surgery this bug named as a tax is retired by construction.
+
+## BUG-1113 (MED, OPEN 2026-10-30) — THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING MODEL IS STRUCTURALLY UNABLE TO ANSWER IN THAT CELL (BUG-263 class, on the incumbent)
+
+**MEASURED 2026-10-30:** `gpt-oss-20b-MXFP4-Q8`, suite `toolcalling`, cell status **NO_JSON**, 20/20 items, 239 s wall (~12 s/item = a full 200-token reasoning pass per item). The cell cannot score gpt-oss at all, so the harness records `NA` (correctly — never 0, BUG-282 discipline) and the column stays empty. Meanwhile `Qwen3.6-35B-A3B-6bit` with `enable_thinking:false` is **VALID at 0.750 (n=20)**: the 5 failures are argument-precision, not format (`query=None`, `query=*` ×2, `query=*.md`, `assignee=`).
+
+**Consequence for a role decision:** "the brain can call tools" has NEVER been measured for the incumbent, and a Qwen number that looks like a win (0.750 vs nothing) is a comparison against a blank cell. **Fix owed:** make the cell's `max_tokens` strictly greater than any active `thinking_budget` (or derive `thinking_budget = min(configured, max_tokens // 2)`) and re-measure BOTH models before any tool-calling claim is promoted. Until then no tool-calling comparison between models may be stated.
+
+### BUG-1111 — RESOLUTION (2026-10-30 14:11-14:28), every claim below has a reading
+
+1. **RE-ACQUIRED, byte-exact.** `lmstudio-community/Qwen3.8-27B-MLX-4bit` completed in `~/.omlx/models/lmstudio-community/Qwen3.8-27B-MLX-4bit`: all three shards equal the repo's blob sizes exactly (5343268752 / 5354185100 / 5357087747; 16.08 GB), `tokenizer.json` 19989325 and `vocab.json` 6722759 equal, **zero `*.incomplete` files**. The HF task file's `progress`/`eta_seconds` fields were never usable (stuck at `pending, 0.0, total_size: 0`); the bytes on disk were the only reading, as the UPDATE above warned.
+2. **OWNSERSHIP CONFERRED BY RESOLUTION, not by presence** (D-3034): `~/.omlx/models/Qwen3.8-27B-MLX-4bit` is now a SYMLINK to the downloaded directory, so the canonical id the registers name resolves to bytes on disk.
+3. **The MTP4 DANGLING SHARDS ARE HEALED BY THE SAME ACT.** All four now resolve: `model-0000{1,2,3}-of-00003.safetensors` (5343268752 / 5354185100 / 5357087747) plus `model-00004-of-00004.safetensors` (238934264, the MTP head). The 3 dangling links pointed at exactly the paths the re-download restores, so no second repair was needed — that coincidence is the reason the plan role was repairable at all.
+4. **SERVED.** After `scripts/_omlx_restart.py` (control socket, D2455 — no second managed server), `/v1/models` returns 18 ids including `Qwen3.8-27B-MLX-4bit`, `Qwen3.8-27B-MTP4`, `Qwen3.6-35B-A3B-6bit`, `gpt-oss-20b-MXFP4-Q8`. `Qwen3.8-27B-MLX-4bit` was ALREADY in `model_settings.json` (OMLX registered it when the bytes landed) and its profile mirrors `Qwen3.8-27B-MTP4` with `mtp_enabled: false`.
+5. **THE GATE CLEARS.** `tools/bench_preflight.py --models Qwen3.8-27B-MLX-4bit --suites plan_quality`: `portfolio_subset all present`, `phantom_models 0 phantoms`, `requested_models_served all served`, `disk_free_gb 111.1 GiB`, `no_concurrent_benchmark idle`, and the live cell probe `Qwen3.8-27B-MLX-4bit plan_quality mt=900 t=69.81 chars=227 VALID` → **ALL CELLS VALID -> clear to run**. The refusal that found this bug is gone, and it was right to refuse.
+6. **RESIDUAL, not part of this fix:** the downloaded dir is served BOTH as `Qwen3.8-27B-MLX-4bit` and under the HF-style alias `lmstudio-community--Qwen3.8-27B-MLX-4bit` if OMLX re-scans the nested path; `/v1/models` already carries 8 such aliases (listed in the UPDATE). They are recorded as a duplicate-registration item, not silently pruned — pruning a served id is an owner-visible act.
+
+## BUG-1114 (HIGH, FIXED 2026-10-30) — THE HARNESS DISCARDED `finish_reason`, SO A RESPONSE CUT OFF BY THE OUTPUT BUDGET WAS GRADED AS A WRONG ANSWER
+
+**MEASURED, and this is a capability verdict the harness manufactured.** `Ornith-1.5-35B-A3B-REAP-19B`, suite `plan_quality`, checkpoint rows of 2026-10-27: 25 rows, 7 parse, **17 stored `pred`s end mid-sentence** (e.g. `…farm that resolve INTO the base, so delet`), and the gate recorded `FAIL acc=0.4167 margin=-0.0833 unparsed=14`. The file already DOCUMENTED the case in `_normalise_message`'s own docstring ("a reasoning model that never reaches its answer (`finish_reason='length'`)") — and no code read the field. Worse, `_cell_status` generalises a whole cell from **ONE probe item**, so whichever single item happened to fit passed the cell and the other 17 truncated rows were each scored as an answer the model got wrong.
+
+**FIX — `tools/model_eval_suite.py`, `config/eval_integrity.yaml`.**
+1. `call()` split into `call_ex()` (returns `text`, `finish_reason`, `completion_tokens`, `prompt_tokens`, `max_tokens`, `reasoning_chars`) plus a thin `call()` wrapper. The signature is unchanged on purpose: `bench_preflight.probe_cell(cfg, model, suite, item, call)` takes this function as a parameter (C21).
+2. New `call_with_escalation()` — retries ONLY on `finish_reason == 'length'`, and only for THAT ITEM. The cell budget every model is measured at does not move, so output budget can never become a quality signal and cross-model comparability holds.
+3. Every row now carries `finish_reason`, `budget_tokens`, `completion_tokens`, `attempts`. A row still truncated at the ceiling is written `na: True, na_reason: TRUNCATED`.
+4. `_done_keys()` skips `na` rows (an NA is not a measurement; leaving it "done" freezes a budget fault in place forever), and `_bench_gate` excludes them from `n` while reporting `n_truncated_excluded` so the exclusion is visible rather than silent.
+5. `_cell_status` now probes through `_probe_call` (escalating), so the gate and the run measure under ONE budget rule — the same parity argument that closed the thinking-lever divergence.
+6. Policy is config-driven, never a constant (C12): `config/eval_integrity.yaml::harness_budget` = `truncation_retries 2`, `retry_multiplier 2.0`, `ceiling_max_tokens 8192`, `truncation_is_na true`. A missing/unreadable block RAISES (C16) rather than silently defaulting, because a measurement policy the caller cannot see is a silent error.
+
+**RED LOOP FIRST (D-3036), receipt `2026-10-30 14:47`:** a deliberate 20-token budget on `Qwen3.6-35B-A3B-6bit` → `finish_reason=length`, `completion_tokens=20`, text `{\n  "verdict": "APPROVE",\n  "reason": "Re-` — **RED**, that is the string the pre-fix harness graded as a wrong answer. The same item through `call_with_escalation` → `finish_reason=stop`, `budget_used=80`, `attempts=3`, `escalated=True`, and the text parses as JSON with `verdict=APPROVE` — **GREEN**. `call()` still returns `str` (len 152), so no existing caller changed behaviour.
+
+**HONEST LIMIT, stated so the fix is not oversold:** in the Ornith re-run this retry did **not** fire — 24/24 `finish_reason=stop`, `escalated=0`. The damage there was BUG-1115, and the retry is insurance against the class whose own receipt is the synthetic 20-token loop above. The escalation is therefore PROVEN as a mechanism, not yet exercised by a real candidate; `gpt-oss-20b-MXFP4-Q8` (2 unparsed on plan_quality) is the next real row that may exercise it.
+
+## BUG-1115 (HIGH, FIXED 2026-10-30) — A QWEN-FAMILY MODEL WAS PARKED IN THE HARMONY LEVER BUCKET: AN 11x TOKEN TAX AND A FALSE GATE REFUSAL
+
+**MEASURED, two readings of one model on one fixture.** `config/pipeline_config.yaml::models.verifier.reasoning_off_models` listed **`Ornith-1.5-35B-A3B-REAP-19B`**, while its own `chat_template.jinja` gates on `enable_thinking` ("…thinking is defined and enable_thinking is false…") and its `config.json` is `model_type: qwen3_5_moe` — a Qwen-family thinking model. So the harness gave it (a) a system prompt prefixed with the literal `Reasoning: low`, Harmony vocabulary its tokenizer has no token for (D-3034: a declaration with no referent, not a control) and (b) `thinking_budget: 256`, a Harmony knob. The lever it actually honours, `chat_template_kwargs`, arrived only as a side effect of the *other* branch.
+
+- **Reading 1 (before, 2026-10-27):** 25 plan rows, mean **965 completion tokens** per answer, 17 truncated at the 900-token cell budget → gate `REFUSED acc=0.4167 margin=-0.0833 unparsed=14`.
+- **Reading 2 (after, 2026-10-30 14:51):** same model, same fixture, same 900-token cell budget — 24 rows, mean **88 completion tokens**, `finish_reason=stop` on 24/24, `escalated=0`, mean **3.43 s** → gate **PASS acc=0.8333 margin=+0.333 false_approve=0.0 false_reject=0.125 unparsed=0**.
+
+**An 11x token reduction and a 4.5x latency reduction produced by a CLASSIFICATION, not by the model.** The 25 stale rows were invalidated after backup (`model_eval_checkpoint.jsonl.bak_20261030_144745`) and the model is now declared in `thinking_off_models` with the rationale written into the config beside it.
+
+**What survives the correction, and it is not good news for Ornith:** its REVIEWER refusal is real and is unaffected by any lever — `reviewing_verdict acc=0.6667 margin=+0.167 false_approve=0.2917` → `REFUSED false_approve=0.2917 > 0.10` (it approves 7 of 24 seeded defects, nearly 3x gpt-oss's rate and 4x the ceiling). Tool-calling is `0.750 (n=20)`, identical to the 35B's.
+
+### BUG-1115 — RETRACTION OF ITS OWN CAUSAL CLAIM (2026-10-30 15:12, same day, by controlled A/B)
+
+The entry above attributed Ornith's 2026-10-27 damage (965 tokens/answer, 17 truncations, `0.4167`, 19.3 s) to the Harmony lever bucket, and claimed an "11x token reduction and 4.5x latency reduction produced by a CLASSIFICATION". **That attribution is FALSE and is retracted.** The classification error is real and stays fixed, but its MEASURED effect is not established, and the following readings say so:
+
+- **Single-item 3-arm isolation** (`pq2-delete-base-first`, Ornith): kwargs-only **3.9 s / 98 tok / correct** · kwargs+thinking_budget 256 **3.8 s / 98 tok / correct** · prefix+kwargs+budget (the OLD config) **4.3 s / 116 tok / correct**. The old config does not truncate, and all three arms answer correctly.
+- **Full-fixture A/B, 24 items each, same fixture, same engine (0.7.3rc1), same 900-token cell budget:** OLD (prefix+kwargs+budget 256) **acc 0.9167 (22/24), mean 87 tok, max 131, 0 truncated, 0 unparsed, 3.27 s** · NEW (kwargs only) **acc 0.8333 (20/24), mean 88 tok, max 130, 0 truncated, 0 unparsed, 3.35 s**.
+
+**So the 2026-10-27 rows were produced by a DIFFERENT instrument, not a different lever.** The decisive reading is that those rows carry **no `fixture_sha256_16`** (the gate receipt shows `fx= None` for every 2026-10-27 row) while today's carry `ddd40f50b39aeaed` — the instrument's own identity says the two runs cannot be pooled, and an intervening fixture version or engine state is the live explanation, not the prefix.
+
+**What is established, and what is not.** Established: the classification was ontologically wrong on its own terms (a template that reads `enable_thinking` receiving Harmony vocabulary) — a D-3034 defect provable from the files, independent of any score. Established: Ornith's plan cell is **0.8333 PASS under the config of record**, with 0 truncations and 0 unparsed. NOT established: that the lever change improved anything — the prefix arm is 2 items HIGHER, and at n=24 two items is noise (McNemar p≈0.5, §9h.3). **The config therefore keeps the ontologically correct arm and the prefix arm is recorded as an available alternative with its number, not as a rejected one.**
+
+### BUG-1113 — UPDATE (2026-10-30 15:20): ITS DECLARED CAUSE IS REFUTED BY MEASUREMENT; THE CELL IS STILL BLANK, FOR A DIFFERENT REASON
+
+The entry above declared the cause as "`toolcalling` cell declares `max_tokens=200` while the verifier's `thinking_budget` is 256". **That cause is wrong and is refuted on the fixture's OWN item**, `tool-0` ("Find the three most recent log files under /var/log", cell `max_tokens 200`):
+
+- `gpt-oss-20b-MXFP4-Q8` at the cell's declared **`max_tokens=200`**: `finish_reason=stop`, **completion 139**, `reasoning_chars=419`, grader `no json`.
+- the same item at **`max_tokens=800`** (4x the declared budget): `finish_reason=stop`, **completion 139**, `reasoning_chars=419`, grader `no json` — **byte-identical output**.
+
+Raising the budget changes nothing, and `finish_reason` is `stop`, not `length`, so the BUG-1114 escalation cannot see it either (verified: the cell still reports `NA (harness-invalid: NO_JSON)` in 10 s, 0 new rows). A separate 3-arm isolation (prefix+kwargs+budget 256 / kwargs only / prefix only) on a toolcalling prompt produced **identical output in all three arms** (53 completion tokens, 100 reasoning chars, 0 tool calls), so **no lever in this config changes the behaviour either**.
+
+**The real mechanism:** the model answers inside its analysis channel and stops. `content` comes back EMPTY and `_normalise_message`'s documented LAST-RESORT fallback hands `reasoning_content` to the grader, which sees prose and reports `no json`. The budget is not binding; nothing in the declared levers is binding.
+
+**Consequences.** (1) The `toolcalling` column stays NA for gpt-oss, correctly, and **Qwen3.6-35B-A3B-6bit's 0.750 is now a win over a model that produces no tool call at all — not a win over an unmeasurable blank cell** (the previous session's caution is resolved, in the 35B's favour). (2) The fix is NOT a budget change: the untested hypothesis is whether oMLX can be asked for the Harmony FINAL channel (reasoning excluded / channel forced), and it is labelled a hypothesis until a receipt exists. (3) `Ornith-1.5-35B-A3B-REAP-19B` also scores **0.750 (n=20)** on the same cell under the config of record, so two of three candidates agree there.
+
+## BUG-1116 (MED, FIXED 2026-10-30) — THE RESOLVER REPORTS `r5_review=pass` FOR A QWEN MODEL, SO A BARRED REVIEWER IS ONE COPY-PASTE AWAY
+
+**MEASURED 2026-10-30 14:54**, `python3 scripts/hardware_calibrate.py` CANDIDATES block:
+`Qwen3.6-35B-A3B-6bit 27.1 yes plan_quality=pass r5_review=pass 49.42 417.75 MEASURED (n=3)` — a **r5_review=pass** for the model that the standing rule D-3176/D-3168 **bars from the reviewer seat**, because the generator is `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` and generator ≠ verifier must hold across families.
+
+**Why this is a defect rather than a cosmetic display:** D-3178's layer 3 says the resolver may ASSIGN only what receipts qualify. But `r5_review` is a *necessary* condition, not a sufficient one — it cannot see the generator's family, so its CANDIDATES column advertises a choice the rule refuses. Today the ROLE ASSIGNMENT happens to pick `gpt-oss-20b-MXFP4-Q8` for `review` (objective `seconds_per_item`), so nothing is broken yet; the trap arms itself the moment the objective or the generator changes, and it will present as an automated decision rather than a human error.
+
+**Fix owed (not implemented — it is a design change, not a correction):** make the generator family a first-class input to the resolver and render a barred seat as `r5_review=pass (BARRED: generator family qwen)` rather than a bare pass, with the bar source declared in config (`config/r5_review_gate.yaml` or a new `config/model_roles_constraints.yaml`) so the rule is RESOLVED (D-3034), never restated in code. Until then, no reviewer assignment may be taken from the resolver's gate column alone.
+
+**FIX — `scripts/hardware_calibrate.py` + `config/hardware_profile.yaml` (2026-10-30, implementation receipt).** The generator family is now a first-class resolver input, and a barred reviewer is rendered as `pass (BARRED: …)`, never a bare pass.
+1. `config/hardware_profile.yaml` gains a `generator:` block (`model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit`) with a comment citing D-3176/D-3168. The family is RESOLVED from the candidate register (D-3034) — never duplicated as a literal.
+2. `resolve()` derives `gen_family` from `cfg['generator']['model']` against the candidate register and RAISES (`RuntimeError`) if the declared generator resolves to no candidate family — an unresolved bar is a silent error (C16).
+3. Each candidate row now carries `family` and `barred` (dict). A candidate whose `r5_review` gate passed but whose `family == gen_family` gets `barred['r5_review'] = "BARRED: generator family <family>"` — the gate verdict stays `pass` (a mechanical fact), the SEAT is barred by policy.
+4. Role selection (`need_gate` / predicted branch) SKIPS a barred seat for gated roles; `render()` prints a barred pass as `r5_review=pass (BARRED: generator family qwen)`.
+
+**Receipts.** `python3 scripts/hardware_calibrate.py --selftest` → `ok hardware-calibrate --selftest: 15/15 controls green`, including a new control (generator `Qwen3-Coder`, fake r5_review passes for Qwen3.8 / Qwen3.6 / gpt-oss) asserting **Qwen3.8 and Qwen3.6 are BARRED while gpt-oss (cross-family) is NOT**. Resolver JSON sample confirms the live behaviour: `Qwen3.6-35B-A3B-6bit` renders `r5=True pq=True barred={'r5_review': 'BARRED: generator family qwen'}` while `gpt-oss-20b-MXFP4-Q8` renders `r5=True pq=True barred={}`; ROLE ASSIGNMENT still seats `review → gpt-oss-20b-MXFP4-Q8 [QUALIFIED]`, `brain/plan/analyze → Qwen3.6 [QUALIFIED]`, `classify → MiniCPM5-2B [PROVISIONAL]`, `code → Qwen3-Coder [PROVISIONAL]`. The trap (an automated same-family reviewer assignment under a changed objective/generator) is now impossible: the resolver refuses to seat what the rule refuses to allow.
+
+### BUG-1114 — R5 REVIEW (generator ≠ verifier, D-3176/D-3168) AND THE DEFECT IT CAUGHT, NOW FIXED
+
+The patch was generated here and reviewed by the measured R5 seat, **`gpt-oss-20b-MXFP4-Q8`** (the only gate passer: acc 0.9167, false_approve 0.0000 — gemma-4-E4B is refused at 0.7083/0.1250). Its verdict was **FIX**, and the finding was correct and serious:
+
+> "rows that are truncated after all retries are marked na and omitted from the denominator, so a model that always truncates but still returns valid JSON would inflate accuracy to 1.0."
+
+**It is the failure mode that matters here: not an inconvenience, a WRONG NUMBER.** If a model truncates on its HARD items and completes on its easy ones, excluding the truncated rows scores it on the easy ones alone — accuracy improved by arithmetic rather than by capability. That is the same species of error as the `0.4167` this bug was opened to fix, pointing the other way.
+
+**Fix applied: `truncation_is_na` now defaults FALSE** (in both `config/eval_integrity.yaml` and `_harness_budget()`'s documented default), so an item still truncated at the 8192-token ceiling counts as a FAILURE carrying `truncated: true`. The reasoning, recorded in the config beside the key: after 2 retries up to 8192 tokens, a model that still cannot finish has a real and decision-relevant defect — a planner that cannot bound its own answer is unusable in a fail-closed pipeline — and excluding it hides exactly what a gate exists to reveal. The escalation still does the defamation fix (it gives the model room FIRST); what it may no longer do is change a denominator.
+
+Two further reviewer concerns, answered rather than waved away: the module-global policy cache is **intentional and now documented** (one run must be measured under one rule, or rows written minutes apart are not comparable — a config edit binds the NEXT run, never mid-run), and the re-measurement concern is **moot at the new default** because `na` rows can no longer be produced by truncation; `_done_keys()` skips `na` only for the pre-flight markers it was written for (verified: the checkpoint holds exactly one `na` row, `id=__preflight__`, `na_reason=NO_JSON` — BUG-1113's cell).
+
+**Re-validated after the fix:** `py_compile` OK; policy reads `truncation_is_na: False`; the RED/GREEN loop still passes unchanged (20-token budget → `finish_reason=length`; through `call_with_escalation` → `finish_reason=stop`, budget 80, attempts 3, valid JSON); `call()` still returns `str`; ruff **15 findings before, 15 after, same rules**.
+
+### BUG-1116 — UPDATE (2026-10-30 17:57): the bar was keyed on FAMILY (brand), which missed Ornith — UPGRADED to LINEAGE (ancestry)
+
+The 14:54 fix keyed the bar on `family` (`row["family"] == gen_family`). That is **brand**, not **lineage**: Ornith is declared `family: ornith` but its architecture is `qwen3_5_moe` (`Qwen3_5MoeForConditionalGeneration`, read from `/Users/barn/.omlx/models/Ornith-1.5-35B-A3B-REAP-19B/config.json`), so it DERIVES from Qwen and must be barred when the generator is Qwen. A brand-keyed bar would let an Ornith row that mechanically passed `r5_review` slip into the reviewer seat — the same trap BUG-1116 opened to close, one brand alias away.
+
+**Fix (deterministic, no new decision — same D-3176/D-3168 rule):** `config/hardware_profile.yaml` gains a `lineage:` field on all 11 candidates (root training ancestry, derived from each model's actual `model_type`: qwen3_moe / qwen3_5_moe / qwen3_5 → `qwen`; gpt-oss → `gpt-oss`; gemma → `gemma`; phi → `phi`; minicpm → `minicpm`). `family` stays as BRAND (informational); the bar now keys on `lineage`. `resolve()` resolves `gen_lineage` (fail-closed on no referent, C16) and renders `BARRED: generator lineage <lineage>`.
+
+**Receipt.** `python3 scripts/hardware_calibrate.py --selftest` → 15/15 green, now with an added assertion: `Ornith-1.5-35B-A3B-REAP-19B` (lineage qwen, brand ornith) is **BARRED** from `r5_review` while `gpt-oss-20b-MXFP4-Q8` (cross-lineage) is **NOT** — the case the brand-keyed bar could not catch.
+
+**Consequence for the S4/review question (owner 2026-10-30):** Ornith-1.5-35B-A3B-REAP-19B is Qwen-lineage, so it is **not eligible** for the R5 reviewer seat while the generator is Qwen3-Coder, regardless of any future benchmark number. Its lc_reasoning 0/6 (2026-10-30) is also a genuine reasoning failure (5/6 items computed to wrong answers, 1/6 a 0.6s non-compute), NOT a format refusal — see the model_eval checkpoint, not the earlier "narration" reading.
+
+## BUG-1117 (HIGH, OPEN 2026-10-30) — THE ROLE TABLE IS A FACE WITH NO READER, SO A RATIFIED `plan → Qwen3.6` HAS NO ROUTE, AND `config/model_roles.yaml` WAS ONE `--write` FROM BEING PRESENTED AS A POLICY THAT CHANGED NOTHING
+
+**FOUND 2026-10-30 ~20:40 while executing the planned mint → `--write` sequence for D-3265.** The sequence was
+stopped before either write. **No config was changed and no decision was minted** — this entry is the reason.
+
+**THE DEFECT, three limbs, each with the reading that re-takes it.**
+
+**(1) The generated role table has ZERO readers.** The command that goes RED on this limb:
+`grep -rl 'model_roles.yaml' --include=*.py . | grep -v hardware_calibrate` → **no output**. The only mentions of
+`config/model_roles.yaml` in the whole tree are `scripts/hardware_calibrate.py` writing it (lines 27, 1090, 1139)
+and prose in `config/decisions.yaml` / `config/task_register.yaml`. `config/hardware_profile.yaml#roles` is read by
+**`hardware_calibrate.py` and by nothing else** (`grep -rn 'cfg\["roles"\]' --include=*.py` → 5 hits, all inside
+that one script). So both the input ontology and its rendered output are a *report*, not a route.
+
+**(2) The routes are three OTHER namespaces, and the ratified model is in none of them.** Resolved, not inferred:
+
+| function | the value that RESOLVES | model | reader |
+|---|---|---|---|
+| interactive agent brain | `config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT.model` | gpt-oss-20b-MXFP4-Q8 (D-3104 owner DECIDE) | `pipeline/subagent_recipe.py`, `scripts/harmony_red_loop.py`, `pipeline/harness_env.py` (GOOSE_MODEL) |
+| pipeline generator | `config/pipeline_config.yaml#models.generator.model` | Qwen3-Coder-30B-A3B-Instruct-MLX-4bit | the stage scripts |
+| pipeline verifier | `config/pipeline_config.yaml#models.verifier.model` | gpt-oss-20b-MXFP4-Q8 | S5 cross-family to the Qwen generator |
+| MCP delegate allowlist | `config/pipeline_config.yaml#mcp.delegate_local.allowed_models` | gemma-4-E4B, gpt-oss, Phi-4-mini, Qwen3-Coder, Qwen3.8-27B — **Qwen3.6 ABSENT** | `maxwell_mcp_server.py:293` (refuses a model not in the list) |
+
+`python3 -c "…allowed_models…"` → `Qwen3.6-35B-A3B-6bit in delegate allowlist: False`. So the owner-ratified
+"strategize/plan → Qwen3.6" **cannot be executed at all today**: it is not the agent brain, not the generator, not
+the verifier, not a delegate-eligible model, and the archived `PLANNER` role in `model_assignments.yaml` has no code
+consumer (BUG-1084). A ratified decision with no route is D-3034's "declaration with no referent" wearing a
+decision id.
+
+**(3) The resolver's `brain` objective omits the constraint that decides the seat.** `roles.brain` is declared
+`objective: decode_tps`, `require_gate: null`, so the ranking is speed-only and Qwen3.6 wins it (49.42 vs gpt-oss
+40.47). But the constraint that decides a brain seat on THIS host is **co-residency with the code generator**, and it
+is not in the objective: `python3 scripts/hardware_calibrate.py` prints `RESIDENCY 55.6 GiB of 31.0 usable — the
+assigned WEIGHTS exceed the budget: the engine evicts between roles`. §9h.2 already MEASURED the same boundary
+before the candidate existed — the portfolio read **28.5 GiB of 31.0: it FIT** (gpt-oss 11.2 + Coder 16.0 + MiniCPM
+1.3). So the resolver re-derives, on every run, a `brain` recommendation that converts a co-resident portfolio into
+an evicting one, and offers no render that says so.
+
+**WHY THIS IS A DEFECT AND NOT A COSMETIC LABEL.** The planned next action was
+`hardware_calibrate.py --write`, whose only effect is to rewrite limb (1)'s unread face. Executed, it would have
+left the repository looking as if the brain/plan/analyze flip had LANDED — a face asserting a policy, a minted
+decision citing it, and a runtime quietly still on gpt-oss. That is the failure mode this OS names most often: a
+declaration nobody resolves, presented as a control. **It also falsifies a claim made earlier the same day:**
+`governance/NOT-YET-EVALUATED-RESEARCH.md §9l.2` reported "the live resolver already seats brain/plan/analyze →
+Qwen3.6" as evidence the runtime had moved. A resolver SEAT is not a route; the statement was a category error and
+is retracted in §9m.1.
+
+**FIX OWED (three limbs, none implemented by this entry).**
+1. **Own the face (no policy content, D-401).** TWO different rails are involved and this entry must not merge
+   them (a first draft of this limb did, and is corrected here). **(a) THE CONSUMER JOIN**: the rail that would catch
+   "a declaration nobody reads" is `scripts/check_declaration_consumers.py`, and it reads
+   `config/declaration_consumers.yaml` (D-2669) — NOT `artifact_ownership.yaml`. Neither `config/model_roles.yaml` nor
+   `config/hardware_profile.yaml` appears in that registry, which is why the rail reports `11 declared home(s), 14
+   consumer edge(s) all resolve` while the face with ZERO readers sits outside its population. The registry itself
+   prescribes the fix in its own vocabulary: *"a declaration with NO consumer must say so with `exempt_reason` …, so the
+   emptiness is explicit instead of implied"* (`config/declaration_consumers.yaml` preamble; enforced at
+   `check_declaration_consumers.py:105-110`). Declare both files there with `consumers: []` plus an `exempt_reason`
+   naming them a governance/residency ONTOLOGY with no runtime consumer. **(b) WRITE OWNERSHIP**: separately,
+   `grep model_roles config/artifact_ownership.yaml` → NOT DECLARED, so `hardware_calibrate.py`'s generated output has
+   no declared writer of record — the D-401 hole, which is what makes an unattributable rewrite of it possible.
+2. **Give the ratified decision a route.** Adding a NEW named `harness_roles` entry for the planning/strategy seat
+   (model Qwen3.6, `class: agent_probe`, `mode: oneshot`, `not_a_loop:` naming the 131k prefill bill) and adding
+   `Qwen3.6-35B-A3B-6bit` to `mcp.delegate_local.allowed_models` are the two resolutions that make "plan →
+   Qwen3.6" executable. Both are config writes with policy content → owner word first (D-3035/D-3260).
+3. **Put co-residency into the resolver's objective**, declared in `config/hardware_profile.yaml#roles` (e.g.
+   `co_resident_with: [code, review, classify]` on the hot-loop roles) and rendered as an EXCLUSION with its
+   arithmetic (`Qwen3.6 EXCLUDED for brain: 27.1 + 16.0 + 11.2 + 1.3 = 55.6 > 31.0`), so the report cannot recommend
+   a portfolio it simultaneously reports as evicting. §9h.2's prose then becomes a mechanical constraint.
+
+**The red loop for limb 3, already RED:** `python3 scripts/hardware_calibrate.py | grep -E '^  brain|^RESIDENCY'`
+prints `brain Qwen3.6-35B-A3B-6bit` and `RESIDENCY 55.6 GiB of 31.0 usable — … the engine evicts between roles`.
+GREEN is the same command printing either a fitting brain or an explicit exclusion naming the arithmetic.

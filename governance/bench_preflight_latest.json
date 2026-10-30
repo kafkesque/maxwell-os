@@ -12,6 +12,7 @@
     "mbpp": 700,
     "mmlu_pro": 800,
     "niah": 40,
+    "plan_quality": 900,
     "planning": 900,
     "reviewing": 200,
     "reviewing_verdict": 2600,
@@ -21,7 +22,7 @@
     "voting": 512
   },
   "cells": [],
-  "env_unsafe": false,
+  "env_unsafe": true,
   "environment": [
     {
       "check": "omlx_reachable",
@@ -35,8 +36,8 @@
     },
     {
       "check": "phantom_models",
-      "detail": "0 phantoms",
-      "ok": true
+      "detail": "UNRESOLVED: Qwen3-4B-Instruct-2507-4bit",
+      "ok": false
     },
     {
       "check": "requested_models_served",
@@ -45,17 +46,17 @@
     },
     {
       "check": "disk_free_gb",
-      "detail": "113.0 GiB (floor 15.0)",
+      "detail": "126.3 GiB (floor 15.0)",
       "ok": true
     },
     {
       "check": "no_concurrent_benchmark",
-      "detail": "LIVE: 55297 bash -c cd \"/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0\" && nohup /Users/barn/miniforge3/bin; 55299 /Users/barn/miniforge3/bin/python3 tools/model_eval_suite.py --suites reviewing_verdict --models gemma-4-E4B-it-MLX-4bit",
-      "ok": false
+      "detail": "idle",
+      "ok": true
     }
   ],
-  "fingerprint": "ec123062db3cb394",
-  "generated": "2026-10-27T09:55:36",
+  "fingerprint": "c7fc7be676b3ba29",
+  "generated": "2026-10-30T18:01:06",
   "invalid_cells": [],
   "models": [
     "MiniCPM5-2B-MLX",
@@ -83,6 +84,7 @@
     "mbpp",
     "mmlu_pro",
     "niah",
+    "plan_quality",
     "planning",
     "reviewing",
     "reviewing_verdict",

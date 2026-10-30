@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 953,
-  "open_n": 263,
-  "closed_n": 690,
+  "total_ids": 960,
+  "open_n": 265,
+  "closed_n": 695,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2586,6 +2586,39 @@
         "scripts/emission_gate.py",
         "scripts/harmony_red_loop.py"
       ]
+    },
+    {
+      "id": "BUG-1113",
+      "title": "(MED, OPEN 2026-10-30) \u2014 THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING",
+      "events": 2,
+      "artifacts": []
+    },
+    {
+      "id": "BUG-1117",
+      "title": "(HIGH, OPEN 2026-10-30) \u2014 THE ROLE TABLE IS A FACE WITH NO READER, SO A RATIFIED `plan \u2192 Qwen3.6` HAS NO ROUTE, AND",
+      "events": 1,
+      "artifacts": [
+        "artifact_ownership.yaml",
+        "check_declaration_consumers.py",
+        "config/artifact_ownership.yaml",
+        "config/decisions.yaml",
+        "config/declaration_consumers.yaml",
+        "config/hardware_profile.yaml",
+        "config/model_assignments.yaml",
+        "config/model_roles.yaml",
+        "config/pipeline_config.yaml",
+        "config/task_register.yaml",
+        "governance/NOT-YET-EVALUATED-RESEARCH.md",
+        "hardware_calibrate.py",
+        "maxwell_mcp_server.py",
+        "model_assignments.yaml",
+        "model_roles.yaml",
+        "pipeline/harness_env.py",
+        "pipeline/subagent_recipe.py",
+        "scripts/check_declaration_consumers.py",
+        "scripts/hardware_calibrate.py",
+        "scripts/harmony_red_loop.py"
+      ]
     }
   ],
   "closed": [
@@ -3278,6 +3311,11 @@
     "BUG-1104",
     "BUG-1105",
     "BUG-1108",
-    "BUG-1109"
+    "BUG-1109",
+    "BUG-1111",
+    "BUG-1112",
+    "BUG-1114",
+    "BUG-1115",
+    "BUG-1116"
   ]
 }

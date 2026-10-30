@@ -60,8 +60,119 @@ NO_COT = "Be precise and concise. Do not narrate your reasoning."
 COT = "Think step by step, then give the final answer clearly marked."
 
 
-def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int = 900) -> str:
-    """POST one chat completion to oMLX and return the assistant text (stripped).
+def _harness_budget() -> dict[str, Any]:
+    """Return the truncation-retry policy declared in config/eval_integrity.yaml (C12: no numbers here).
+
+    WHY a retry exists at all (BUG-1114, opened 2026-10-30): oMLX reports, per response, whether the
+    answer ended (`finish_reason='stop'`) or ran out of room (`finish_reason='length'`). This harness
+    read only the text, so a response cut off mid-JSON was graded as a WRONG ANSWER. MEASURED basis:
+    Ornith-1.5-35B-A3B-REAP-19B, suite plan_quality, 2026-10-27 — 17 of its 25 stored preds end
+    mid-sentence at the 900-token cell budget, and the cell was recorded acc=0.4167, a capability
+    verdict manufactured by the budget (the BUG-262/BUG-263 class, now with a receipt).
+
+    The retry escalates the budget for the ITEM ONLY. The cell budget every model is measured at is
+    UNCHANGED, so output budget never becomes a quality signal and cross-model comparability holds.
+    An item still truncated at the ceiling counts as a FAILURE (flagged `truncated`), NOT as an
+    excluded row: exclusion removes failures from the denominator, so a model that truncates on its
+    hard items would be scored on its easy ones alone — accuracy inflated by arithmetic rather than
+    by capability (R5 reviewer finding, 2026-10-30). `truncation_is_na` re-enables exclusion,
+    defaults FALSE, and must not be set true without a written reason.
+
+    The policy is read ONCE per process on purpose: one run must be measured under one rule, or rows
+    written minutes apart are not comparable. A config edit takes effect on the NEXT run.
+
+    Returns:
+        The policy dict with keys truncation_retries, retry_multiplier, ceiling_max_tokens,
+        truncation_is_na.
+
+    Raises:
+        RuntimeError: the policy block is unreadable. A measurement policy that silently defaults is
+            the silent-error shape C16 refuses — the caller must know which rule it measured under.
+    """
+    global _BUDGET_POLICY
+    if _BUDGET_POLICY is not None:
+        return _BUDGET_POLICY
+    policy: dict[str, Any] = {"truncation_retries": 2, "retry_multiplier": 2.0,
+                              "ceiling_max_tokens": 8192, "truncation_is_na": False}
+    path = ROOT / "config" / "eval_integrity.yaml"
+    try:
+        import yaml  # lazy: optional dependency, config-first (C12)
+
+        declared = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("harness_budget") or {}
+    except Exception as exc:  # noqa: BLE001 — re-raised, never swallowed
+        raise RuntimeError("harness_budget unreadable at " + str(path) + ": "
+                           + type(exc).__name__ + " " + str(exc)[:120]) from exc
+    for key in policy:
+        if key in declared:
+            policy[key] = declared[key]
+    _BUDGET_POLICY = policy
+    return policy
+
+
+_BUDGET_POLICY: dict[str, Any] | None = None
+
+_VERIFY_CFG: tuple | None = None
+
+
+def _verify_config() -> tuple:
+    """The generation levers this harness applies per model, resolved ONCE from config.
+
+    BUG-1112 made the generation config part of a measurement's identity (cfg_fp). That identity must be
+    computable BEFORE a call — so `_done_keys` and the gate filter can know it without sending a request — AND
+    equal to what `call_ex` actually sends. It is therefore resolved by ONE helper, not two places that can
+    drift. Resolved from pipeline_paths (config-driven, never hardcoded, C12) and fallible only when that
+    config is absent, in which case every lever is empty and cfg_fp is the bare-config fingerprint (the same
+    value every bare-config call shares, so those rows still pool with each other).
+    """
+    global _VERIFY_CFG
+    if _VERIFY_CFG is not None:
+        return _VERIFY_CFG
+    try:
+        from pipeline.pipeline_paths import (  # config-driven, never hardcoded
+            VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
+            VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET,
+            VERIFY_THINKING_OFF_MODELS,
+        )
+    except Exception:  # noqa: BLE001 — harness must run even if config is unavailable
+        VERIFY_REASONING_OFF_MODELS = set()
+        VERIFY_REASONING_OFF_PREFIX = ""
+        VERIFY_CHAT_TEMPLATE_KWARGS = None
+        VERIFY_THINKING_BUDGET = None
+        VERIFY_THINKING_OFF_MODELS = set()
+    _VERIFY_CFG = (VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
+                   VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET, VERIFY_THINKING_OFF_MODELS)
+    return _VERIFY_CFG
+
+
+def _gen_cfg_fp(model: str) -> str:
+    """Fingerprint the generation config this harness will send for `model` (BUG-1112).
+
+    A checkpoint row's measurement identity was (model, suite, id) only, so a row measured BEFORE a generation
+    lever was applied (thinking-off, chat_template_kwargs, thinking_budget, response_format) pooled with a row
+    measured AFTER it — the same id, a DIFFERENT instrument. The fp makes the generation config part of
+    identity so pre-fix and post-fix rows can never pool. `max_tokens` is deliberately NOT in the fp: the budget
+    is a retry lever (BUG-1114), not a quality signal, and escalation must not change a row's identity. The fp
+    is the first 16 hex of the sha256 of the generation config the request actually carries.
+    """
+    reasoning_off, _, chat_kwargs, thinking_budget, thinking_off = _verify_config()
+    cfg: dict[str, Any] = {"temperature": 0.0, "chat_template_kwargs": None,
+                           "thinking_budget": None, "response_format": None}
+    if model in reasoning_off and chat_kwargs:
+        cfg["chat_template_kwargs"] = chat_kwargs
+    if model in reasoning_off and thinking_budget is not None:
+        cfg["thinking_budget"] = thinking_budget
+    if model in thinking_off and chat_kwargs:
+        cfg["chat_template_kwargs"] = chat_kwargs
+    return hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
+            timeout: int = 900) -> dict[str, Any]:
+    """POST one chat completion to oMLX and return the FULL reading, not only the text.
+
+    Returns text, finish_reason, completion_tokens, prompt_tokens, max_tokens and reasoning_chars.
+    finish_reason is the field this harness used to discard (BUG-1114): without it, an answer cut
+    off by the budget and a wrong answer produced the same row.
 
     BUG-262 (2026-09-17): the production path suppresses reasoning for gpt-oss via
     VERIFY_REASONING_OFF_PREFIX ('Reasoning: low'). This harness did not, so on the n=20
@@ -70,18 +181,9 @@ def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int
     class as the OptiQ 'no json' rows. The prefix is now applied here so the eval prompt matches
     the production prompt for the models the config declares reasoning-off.
     """
-    try:
-        from pipeline.pipeline_paths import (  # config-driven, never hardcoded
-            VERIFY_REASONING_OFF_MODELS, VERIFY_REASONING_OFF_PREFIX,
-            VERIFY_CHAT_TEMPLATE_KWARGS, VERIFY_THINKING_BUDGET,
-        )
-    except Exception:  # noqa: BLE001 — harness must run even if config is unavailable
-        VERIFY_REASONING_OFF_MODELS = set()
-        VERIFY_REASONING_OFF_PREFIX = ""
-        VERIFY_CHAT_TEMPLATE_KWARGS = None
-        VERIFY_THINKING_BUDGET = None
-    if model in VERIFY_REASONING_OFF_MODELS and VERIFY_REASONING_OFF_PREFIX:
-        system = VERIFY_REASONING_OFF_PREFIX + chr(10) + chr(10) + system
+    reasoning_off, reasoning_prefix, chat_kwargs, thinking_budget, thinking_off = _verify_config()
+    if model in reasoning_off and reasoning_prefix:
+        system = reasoning_prefix + chr(10) + chr(10) + system
     payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -92,11 +194,20 @@ def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int
     # (pipeline/omlx_call.py). The prefix alone is NOT enough — the harness must also send
     # chat_template_kwargs and thinking_budget, or gpt-oss spends max_tokens on chain-of-thought
     # and returns an UNPARSED stub scored as a model failure (the BUG-262 class).
-    if model in VERIFY_REASONING_OFF_MODELS:
-        if VERIFY_CHAT_TEMPLATE_KWARGS:
-            payload["chat_template_kwargs"] = VERIFY_CHAT_TEMPLATE_KWARGS
-        if VERIFY_THINKING_BUDGET is not None:
-            payload["thinking_budget"] = VERIFY_THINKING_BUDGET
+    if model in reasoning_off:
+        if chat_kwargs:
+            payload["chat_template_kwargs"] = chat_kwargs
+        if thinking_budget is not None:
+            payload["thinking_budget"] = thinking_budget
+    # Qwen-family candidates (config: verifier.thinking_off_models). Same oMLX lever as
+    # D2359 — chat_template_kwargs is honoured per request — but WITHOUT the Harmony
+    # prefix and WITHOUT thinking_budget, which mean nothing to a Qwen chat template.
+    # Without this, a Qwen candidate spends its max_tokens on reasoning_content and the
+    # grader sees an empty/JSON-less stub: the BUG-262 format artifact, scored as a
+    # capability failure. That is exactly how the 2026-10-30 plan_quality 0.333 and
+    # toolcalling NO_JSON rows were produced — a measurement fault, not a model verdict.
+    if model in thinking_off and chat_kwargs:
+        payload.setdefault("chat_template_kwargs", chat_kwargs)
     r = requests.post(
         URL,
         headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
@@ -104,9 +215,65 @@ def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int
         timeout=timeout,
     )
     r.raise_for_status()
-    msg = r.json()["choices"][0]["message"]
+    data = r.json()
+    choice = (data.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    usage = data.get("usage") or {}
     # BUG-265: content alone is not enough — a native tool call carries content="" .
-    return _normalise_message(msg)
+    return {
+        "text": _normalise_message(msg),
+        "finish_reason": choice.get("finish_reason"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "max_tokens": max_tokens,
+        "reasoning_chars": len(str(msg.get("reasoning_content") or "")),
+        "cfg_fp": _gen_cfg_fp(model),
+    }
+
+
+def call(model: str, system: str, user: str, max_tokens: int = 512, timeout: int = 900) -> str:
+    """Return ONLY the gradable text of one completion.
+
+    A thin wrapper so every existing caller — including bench_preflight's probe_cell, which takes
+    this function as a parameter — keeps its signature and behaviour. BUG-1114 moved the full
+    reading into call_ex without changing this contract.
+    """
+    return call_ex(model, system, user, max_tokens=max_tokens, timeout=timeout)["text"]
+
+
+def call_with_escalation(model: str, system: str, user: str, max_tokens: int,
+                         timeout: int = 900) -> dict[str, Any]:
+    """Measure one item, retrying a TRUNCATED answer with a larger budget (BUG-1114).
+
+    A response whose finish_reason is 'length' did not answer: it was cut off. Scoring it as wrong
+    turns an output-budget constant into a capability verdict — MEASURED on Ornith-1.5-35B-A3B-REAP-19B
+    plan_quality 2026-10-27, where 17 of 25 stored preds end mid-sentence at the 900-token cell
+    budget and the cell recorded acc=0.4167. The escalation is per ITEM, so the cell budget every
+    model is measured at does not move and cross-model comparability holds.
+
+    Args:
+        model: model id as served by oMLX.
+        system: system prompt (the reasoning/thinking lever is applied inside call_ex).
+        user: the user turn.
+        max_tokens: the cell's declared budget — the FIRST attempt, never silently changed.
+        timeout: per-request timeout in seconds.
+
+    Returns:
+        The final reading dict from call_ex, plus `attempts` and `escalated` so the stored row shows
+        whether the budget had to move and by how much.
+    """
+    policy = _harness_budget()
+    budget = int(max_tokens)
+    attempt = 0
+    reading = call_ex(model, system, user, max_tokens=budget, timeout=timeout)
+    while reading.get("finish_reason") == "length" and attempt < int(policy["truncation_retries"]):
+        attempt += 1
+        budget = min(int(round(budget * float(policy["retry_multiplier"]))),
+                     int(policy["ceiling_max_tokens"]))
+        reading = call_ex(model, system, user, max_tokens=budget, timeout=timeout)
+    reading["attempts"] = attempt + 1
+    reading["escalated"] = attempt > 0
+    return reading
 
 
 def _normalise_message(msg: dict) -> str:
@@ -1118,11 +1285,31 @@ def _done_keys() -> set[str]:
             continue
         if d.get("err"):
             continue
-        keys.add(str(d.get("model")) + "|" + str(d.get("suite")) + "|" + str(d.get("id")))
+        # BUG-1114: an NA row (a truncated item the harness could not grade at any budget) is not a
+        # measurement either — leaving it as "done" would freeze a budget fault in place forever.
+        if d.get("na"):
+            continue
+        # BUG-1112: the generation config is part of a measurement's identity. A row written before a
+        # generation lever was applied has no cfg_fp and is keyed `legacy`; a row written under the current
+        # config is keyed by its fp. The two never collide, so a config fix re-measures instead of pooling.
+        fp = str(d.get("cfg_fp") or "legacy")
+        keys.add(str(d.get("model")) + "|" + str(d.get("suite")) + "|" + str(d.get("id")) + "|" + fp)
     return keys
 
 
 _CELL_STATUS: dict[str, str] = {}
+
+
+def _probe_call(model: str, system: str, user: str, max_tokens: int = 512,
+                timeout: int = 900) -> str:
+    """Pre-flight probe entry point: the cell gate measures under the SAME budget rule as the run.
+
+    WHY (BUG-1114 parity): the probe decides whether a cell is gradable, and it used the raw `call`
+    with no escalation while the item loop now escalates a truncated answer. If the probe drifted
+    from the loop, a cell could be declared NA for a truncation the loop would have recovered from —
+    the harness/run divergence this file has already paid for once on the thinking lever.
+    """
+    return call_with_escalation(model, system, user, max_tokens=max_tokens, timeout=timeout)["text"]
 
 
 def _cell_status(model: str, suite: str, items: list[dict]) -> str:
@@ -1155,7 +1342,7 @@ def _cell_status(model: str, suite: str, items: list[dict]) -> str:
         cfg = bp.load_config()
         item = dict(items[0])
         item.setdefault("max_tokens", 512)
-        status = str(bp.probe_cell(cfg, model, suite, item, call)["status"])
+        status = str(bp.probe_cell(cfg, model, suite, item, _probe_call)["status"])
     except Exception as exc:
         raise RuntimeError("preflight gate unusable for " + key + ": " + type(exc).__name__ + " " + str(exc)[:120]) from exc
     _CELL_STATUS[key] = status
@@ -1228,6 +1415,11 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                    sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
     rows: list[dict[str, Any]] = []
+    truncated_rows = 0  # BUG-1114: items the harness could not grade at ANY budget — reported, never pooled
+    # BUG-1112: a gate may only pool rows measured under the CURRENT generation config for this model. A row
+    # written before a lever was applied (no cfg_fp) or under a different one is a DIFFERENT instrument and is
+    # excluded, so a pre-fix verdict can never be read as a post-fix verdict.
+    expected_fp = _gen_cfg_fp(model)
     if CKPT.exists():
         for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
             if not line.strip():
@@ -1238,9 +1430,15 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                 continue
             if record.get("err"):
                 continue  # transport error = a measurement we never took (mirrors _done_keys)
-            if record.get("model") == model and record.get("suite") == suite:
-                if str(record.get("id")) in current_ids:
-                    rows.append(record)
+            # BUG-1114: an item truncated at every budget is an unmeasured item. Pooling it would put
+            # the output budget back inside the accuracy figure, which is what this gate exists to stop.
+            if record.get("na") and record.get("model") == model and record.get("suite") == suite \
+                    and str(record.get("id")) in current_ids and record.get("cfg_fp") == expected_fp:
+                truncated_rows += 1
+                continue
+            if record.get("model") == model and record.get("suite") == suite \
+                    and str(record.get("id")) in current_ids and record.get("cfg_fp") == expected_fp:
+                rows.append(record)
 
     n = len(rows)
     ok = sum(1 for row in rows if row.get("ok"))
@@ -1276,6 +1474,7 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "model": model,
         "pass": not reasons,
         "n": n,
+        "n_truncated_excluded": truncated_rows,
         "accuracy": round(accuracy, 4),
         "baseline": baseline,
         "margin": round(margin, 4),
@@ -1434,14 +1633,23 @@ def main() -> int:
                       + " NA (harness-invalid: " + status + ") — NOT scored as 0", flush=True)
                 continue
             passes = fails = skips = 0
+            # BUG-1112: the done-key now includes the generation-config fingerprint, so a run under a changed
+            # config re-measures a (model, suite, id) whose stored row was written under a different instrument.
+            expected_fp = _gen_cfg_fp(model)
             for it in items:
-                key = model + "|" + suite + "|" + str(it["id"])
+                key = model + "|" + suite + "|" + str(it["id"]) + "|" + expected_fp
                 if key in done:
                     skips += 1
                     continue
                 t = time.time()
+                reading: dict[str, Any] = {}
                 try:
-                    pred = call(model, it["system"], it["user"], it.get("max_tokens", 512))
+                    # BUG-1114: an answer cut off by max_tokens is a measurement never taken, not
+                    # a wrong answer. The retry gives it room for THIS item only, so the cell
+                    # budget every model is measured at is unchanged (budget is not a quality signal).
+                    reading = call_with_escalation(model, it["system"], it["user"],
+                                                   it.get("max_tokens", 512))
+                    pred = reading["text"]
                     ok, detail = it["grader"](pred)
                     err = None
                 except Exception as exc:
@@ -1449,10 +1657,23 @@ def main() -> int:
                 dur = round(time.time() - t, 1)
                 rec = {"model": model, "suite": suite, "id": it["id"], "ok": bool(ok), "detail": detail,
                        "secs": dur, "err": err, "ctx_tokens": it.get("ctx_tokens"),
-                       "stab_key": it.get("stab_key"), "pred": pred[:400]}
+                       "stab_key": it.get("stab_key"), "pred": pred[:400],
+                       "finish_reason": reading.get("finish_reason"),
+                       "budget_tokens": reading.get("max_tokens"),
+                       "completion_tokens": reading.get("completion_tokens"),
+                       "attempts": reading.get("attempts"),
+                       "cfg_fp": reading.get("cfg_fp") or expected_fp}
+                if reading.get("finish_reason") == "length":
+                    # An exhausted truncation is a FAILURE — it was given retries up to the ceiling — and
+                    # the flag keeps the reason visible on the record. It is excluded from n ONLY when
+                    # truncation_is_na is explicitly opted into (never by default: exclusion inflates).
+                    rec["truncated"] = True
+                    if _harness_budget()["truncation_is_na"]:
+                        rec["na"] = True
+                        rec["na_reason"] = "TRUNCATED"
                 _append_jsonl(CKPT, rec)
                 passes += 1 if ok else 0
-                fails += 0 if ok else 1
+                fails += 0 if (ok or rec.get("na")) else 1
                 total += 1
             acc = round(passes / max(passes + fails, 1), 3)
             print("  " + model[:40].ljust(40) + " " + suite.ljust(13) + " acc=" + str(acc)

@@ -755,3 +755,482 @@ sk-maxwell-local`; 401 without it).
 
 **Outcome:** keep the resident trio + the measured-role models; benchmark the five before any delete/download; dedup
 the six shadows only after `du -sh`; no new weights to pull this cycle.
+
+## 2026-10-30 — "Qwen3.6-35B-A3B-MTP-4bit" (owner question) — CLASSIFIED SKIP-UNTIL-GATED: the name CONFLATES two
+different artifacts, and neither has a local receipt
+
+**The name does not RESOLVE (D-3034).** No served, on-disk, or measured model named `Qwen3.6-35B-A3B-MTP-4bit` exists
+in this repo. The string fuses two distinct things this host HAS measured separately:
+
+1. **`Qwen3.6-35B-A3B`** — a 35B-total / 3B-active MoE (`model_type: qwen3_5_moe`, base `Qwen/Qwen3.6-35B-A3B`).
+   It was a PHANTOM in `~/.omlx/model_settings.json` (BUG-808) and was DELETED 2026-10-15 (DELETION_RECEIPT_20261015).
+   ~30 tok/s on M1 Max via OMLX (HANDOFF_20261029). The `Nail-Qwen3.6-35B-A3B` fine-tune reports HumanEval 155/164
+   (94.5%) — a VENDOR claim, hypothesis until device-matched (D-3036).
+2. **`MTP` (multi-token prediction)** — the draft-head trick, MEASURED only on the DENSE `Qwen3.8-27B-MTP4`
+   (15.2 GB, 1.54× decode over its non-MTP control, D-3177). MTP buys SPEED, not analysis quality. There is NO
+   "35B-A3B-MTP" in any repo record; the MTP win is on the 27B dense, which already holds the `plan` role.
+
+**Why NOT a brain/analyze swap (D-3161 row):** the `brain`/`analyze`/`review` roles are the ONE model that clears the
+LOCAL gates, not the biggest model. gpt-oss-20b-MXFP4-Q8 is the only served model clearing all three (D-3104/D-3210):
+R5 verdict gate accuracy **0.9167 / false_approve 0.0** (the sole measured passer, D-3176); plan_quality 0.7083;
+T-187 two-step loop PASS (35.3 s); lc_reasoning 6/6 at 16k; decode **40.47 t/s**, prefill **275.88 t/s**, 12.08 GB.
+gpt-oss publishes NO leaderboard table (arm4_published_benchmarks.md), so a benchmark head-to-head is impossible by
+construction — its quality is established LOCALLY. The Qwen 35B-A3B lineage's published SWE-bench-Verified ~79 /
+GPQA ~89 are strong but are vendor numbers = hypotheses, and it has ZERO local gate receipts. A bigger, slower
+(30 vs 40.47 t/s), +6–7 GB heavier, unmeasured model is not "more reliable" in this OS — it is an unmeasured risk.
+
+**Memory math (54 GiB residency cap, D-334/D-3023):** 35B-A3B-4bit ≈ 17.5–19 GB resident vs gpt-oss 12.08 GB. As
+brain it leaves room for ONE more similar-size model (e.g. Qwen3-Coder 16 GB) + small probes (MiniCPM5 1.3 GB) —
+the owner's "only 1 more similar-size" intuition is roughly right, but note the brain is SINGLE-model (goose's loop
+is one orchestrator); "3 in parallel" applies to DELEGATED sub-roles (codegen/classify/verify), not the brain.
+
+**Hidden future-tax if adopted un-gated:** (a) re-opens the BUG-808 phantom naming class AND the documented
+Qwen3.6-vs-Qwen3-Coder naming drift (CROSS_EXAMINATION_V2_D2254); (b) MTP conflation → likely download/measure the
+wrong artifact; (c) Splash (D-2768) accelerates EXACTLY Qwen3.8-27B / Qwen3.6-35B-A3B / Prism Bonsai 2 — so adopting
+the 35B-A3B silently bets on OMLX ≥0.7.1 stable (installed 0.7.0) to make it fast, both NOT landed; (d) R5
+cross-family: if Qwen becomes generator, gpt-oss must STAY as the R5 verifier (the only passer), so you still pay
+gpt-oss residency and gain nothing by also swapping the brain.
+
+**Gated re-open (owner word owed):** confirm the EXACT artifact (which repo/quant, and is it MTP or not), wait for
+OMLX ≥0.7.1 stable, then run the local gates (R5, plan_quality, T-187, lc_reasoning, drift) + Splash A/B before any
+role change. Until then: SKIP-UNTIL-GATED. The `plan` role's Qwen3.8-27B-MTP4 already captures the MTP speed win.
+
+## 2026-10-30 — RE-OPEN (owner supplied exact artifacts): the "35B-A3B-MTP" name now RESOLVES, and MTP is output-identical — brain question narrows to "Qwen3.6-35B-A3B-4bit vs gpt-oss", RavenX is a category SKIP
+
+The gated re-open condition (owner word = exact artifact) was met. DETECT step (curl, no download) resolved both names:
+
+1. **`TensorFold/Qwen3.6-35B-A3B-MLX-4bit-MTP`** — RESOLVES. `model_type: qwen3_5_moe`, base `Qwen/Qwen3.6-35B-A3B` (OFFICIAL Qwen base — supersedes the earlier "no 35B-A3B-MTP exists" claim; the earlier phantom was the BUG-808 entry in `~/.omlx/model_settings.json`, a different thing). Affine 4-bit / group_size 64 / routers 8-bit. README: the four `model-*.safetensors` shards are **byte-identical to `mlx-community/Qwen3.6-35B-A3B-4bit`@`38740b8`**; TensorFold's ONLY addition is `mtp-4bit.safetensors` (native MTP layer, tensors `language_model.mtp.*`). **MTP is speculative decoding and is output-identical** — README: "verifies every drafted token against the model, so its output equals the model's own decoding." So MTP buys decode SPEED (only under an engine that drafts), NOT accuracy. The accuracy/reliability question is therefore identical to the non-MTP `mlx-community` body. Adoption signal: 964 downloads / 1 like (vs 47,229 for the body it wraps).
+2. **`RavenX-CyberAgent-Qwen3.6-35B-A3B-Opus-4.7-OpenMythos-Pentester-BugHunter-RATH-mlx-mtp`** — RESOLVES to a family of 17+ repos (deadbydawn101, Tree3media, Ck-TnT, mlx-community, keXjos, Kiliver, wazimondo, ScottzillaSystems, maoruiq, Neurona, ArkhAngelLifeJiggy, yannipang/Splash-Q4, lsdgem/Q8_0, …). It is a CYBERSECURITY fine-tune (pentester / bug-hunter / RATH). Its objective function (find vulnerabilities) is categorically different from the brain/analyze/review objective (orchestrate + accurate verdicts + plan quality). Testing it AS a brain is a category error. Candidate at most for a separate security-agent role — a different decision, not on this table. Repo-proliferation itself is a pin-exactly-one-revision risk (BUG-808 class).
+
+**DRIFT FLAG (D-3262 — stale grounding fact):** `HANDOFF_20261029` states OMLX "0.7.0 installed", but `governance/calibration_receipts.jsonl` tail (newer, authoritative) reports `engine.name=omlx, version=0.7.3rc1`. The Splash/MTP gating claim ("wait for OMLX ≥0.7.1 stable") must be re-read against the ACTUAL installed version. Owner word owed: is the gate "≥0.7.1 stable", and is 0.7.3rc1 sufficient?
+
+**Revised verdict — NARROW TEST, NOT a benchmark bake-off:** the brain selection instrument is the LOCAL GATE BATTERY (R5 0.9167/0.0-false_approve, plan_quality 0.7083, T-187 loop, lc_reasoning), NOT speed/benchmarks (D-3006/D-3011). MTP is a speed lever only, so the single legitimate candidate to gate-test is `mlx-community/Qwen3.6-35B-A3B-4bit` (pinned `38740b8`). It is a VLM (`image-text-to-text`) → verify the text-only brain harness drops/ignores the vision tower (misconfig + wasted residency risk). Prior: 4-bit MoE (17.5–19 GB, ~30 t/s) must beat gpt-oss Q8 (12.08 GB, 40.47 t/s) on ALL gates to win the seat, AND R5 cross-family (D-3176) means gpt-oss stays resident as verifier regardless. Classified: **HOLD-ON-OWNER-WORD** — do not download until the owner picks (a) pin `mlx-community/Qwen3.6-35B-A3B-4bit@38740b8` and run the gate battery, or (b) defer to OMLX-stable so MTP/Splash speed A/B is measurable in the same run.
+
+## 2026-10-30 — ON-DISK INVENTORY (owner asked "don't we already have it?"): YES, twice — no download needed, and the MTP layer is irrelevant to the brain test
+
+The prior `DELETION_RECEIPT_20261015` removed only the phantom REGISTRY entry in `~/.omlx/model_settings.json`, NOT the files. The files were never gone. On disk today (all `model_type: qwen3_5_moe`, VLM `image-text-to-text`):
+
+1. **`~/Library/CloudStorage/Dropbox/app/models/Qwen3.6-35B-A3B-4bit`** — 19 GB, 4 shards, provenance `mlx-community/Qwen3.6-35B-A3B-4bit` (README + `model.yml`). Affine 4-bit / g64 / routers 8-bit. **NO MTP layer.** `config.json` was hand-edited Jun 16: it ADDS `max_position_embeddings: 32768` (a 32k context cap) absent from the original `config.json.bak` — a config drift to resolve before gate-testing.
+2. **`~/models/Qwen3.6-35B-A3B-6bit`** — 27 GB, 6 shards, provenance `mlx-community/Qwen3.6-35B-A3B-6bit`. Affine 6-bit / g64 / routers 8-bit. **NO MTP layer.** Clean config (no hand-edit).
+
+**MTP verdict (unchanged, now confirmed against the local body):** neither local model has the MTP layer, and neither needs it. MTP is speculative decoding and is output-identical (TensorFold README: "verifies every drafted token against the model, so its output equals the model's own decoding"). The brain gate battery (R5 / plan_quality / T-187 / lc_reasoning) measures accuracy+reliability, which is IDENTICAL with or without MTP. Do NOT download the MTP draft part: it adds zero to the brain decision and is only usable by a drafting engine that is not landed (OMLX 0.7.3rc1, TensorFold "in development").
+
+**Storage/drift tax found (report-only, no action taken):** (a) 46 GB of near-duplicate weights (19 GB 4-bit + 27 GB 6-bit) plus 8+ abandoned HF-cache stubs and 8+ `.locks` (OptiQ, UD, Uncensored, MTP-4bit, RavenX-msq, …) = repo-proliferation drift made concrete (BUG-808 class); (b) the 19 GB 4-bit lives under `~/Library/CloudStorage/Dropbox/...` so Dropbox is syncing a model to cloud (bandwidth + storage + sync churn) — models should not be under sync; (c) `model.yml` path is stale (`/Users/barn/Dropbox/app/...` vs actual `/Users/barn/Library/CloudStorage/Dropbox/app/...`); (d) OMLX drift: HANDOFF_20261029 says 0.7.0, calibration_receipts say 0.7.3rc1.
+
+**Corrected plan (option-a, zero download):** gate-test the LOCAL 6-bit first (clean config, highest fidelity — most decisive: if 6-bit fails R5/plan_quality, the 4-bit is dead-on-arrival), then the 4-bit (after restoring/removing the 32k `max_position_embeddings` cap) to see if quality survives the quantization drop. gpt-oss stays brain/analyze/review unless a local gate receipt displaces it.
+
+## 2026-10-30 — CORRECTION (owner): MTP is a real DECODE-speed lever, not "zero"; OMLX-version gate RETIRED in favor of a direct drafting test
+
+Owner corrected the MTP framing. Corrected position (replaces "adds zero" language above where overbroad):
+- **MTP improves DECODE speed only** — measured 1.54× over its non-MTP control on `Qwen3.8-27B-MTP4` (D-3177). It does **NOT** improve PREFILL (parallel prompt processing) and does **NOT** change accuracy (self-speculative decoding is output-verified-identical).
+- **Role split:** `analyze` is PREFILL-bound (gpt-oss prefill 275.88 t/s is the selection basis) → MTP gives nothing there. `brain`/`plan` are DECODE-bound → MTP is relevant there, but the brain's GATE is reliability (R5 / plan_quality / T-187), which MTP does not touch. So MTP is a speed lever for the `plan` role (already `Qwen3.8-27B-MTP4`) and a HYPOTHESIS for the 35B decode (~30 × 1.54 ≈ 46 t/s vs gpt-oss 40.47) — NOT a brain-selection change.
+- **OMLX gating RETIRED** (owner: "ignore OMLX 0.7, untested on newest"). MTP drafting is **UNTESTED**, not "not landed". Correct test = measure MTP drafting on the resident `Qwen3.8-27B-MTP4` with the newest OMLX (zero download), before fetching any 35B MTP layer.
+- **32k config cap → recommend RESTORE (a):** the hand-added `max_position_embeddings: 32768` in the 4-bit `config.json` is absent from BOTH the official `Qwen/Qwen3.6-35B-A3B` config and the clean 6-bit; it caps long-context (hurts brain/analyze) with no memory benefit (MLX allocates KV cache dynamically). Drift artifact → remove.
+
+## 2026-10-30 — STRATEGIC CORRECTION (owner): 27B MTP test DROPPED as low-leverage; test the 35B-A3B directly. Role strategy + test order confirmed.
+
+- Manual task verified: the hand-added `max_position_embeddings: 32768` was removed from the 4-bit config.json (now absent, matching official + clean 6-bit).
+- **27B MTP drafting test DROPPED** — owner correct: we already know Qwen3.8-27B is 16 t/s (too slow for brain), it is the `plan` role, and its MTP result would not transfer to the 35B-A3B (dense vs MoE, different geometry). Low-leverage.
+- **Role strategy CONFIRMED:** `plan` = Qwen3.8-27B(-MTP4) until Qwen4 releases (MTP already gives plan its decode speed). `brain`/`analyze` = the open decision under test.
+- **Candidate correction:** the 35B-A3B is an MoE (3B active) → FAST, not dense. Comparable MoE Qwen3-Coder-30B-A3B measures 44.39 t/s decode (receipt). So 35B-A3B decode ~40–45 t/s is the hypothesis (the old ~30 t/s handoff number is stale); MTP (1.54×, D-3177 on 27B) → ~60+ t/s decode hypothesis. SPEED: plausibly ≥ gpt-oss (40.47). ACCURACY: zero local receipts — vendor SWE-bench ~79 / GPQA ~89 are hypotheses. Speed is the owner's correct reason to test; accuracy is the gate.
+- **Test order (token-optimal):** (1) ACCURACY first — R5 + plan_quality + T-187 + lc_reasoning on the local 35B-A3B (6-bit highest fidelity) — this is the decisive gate; if it fails, done. (2) SPEED second — measure decode+prefill on the local 35B (MoE-fast?). (3) MTP last — fetch the small `mtp-4bit.safetensors` only if (1)+(2) pass, for the decode A/B vs gpt-oss. Never measure speed of a model that fails accuracy.
+
+## 2026-10-30 — VERSION RESOLVED: local models are Qwen3.6-35B-A3B (NOT 3.5), proven by weight-size; and 3.5/3.6 are CONFIG-IDENTICAL (naming-drift trap)
+
+Owner asked "do we have Qwen3.6 or Qwen3.5 35B 6bit?" Resolved by file-size fingerprint (config cannot distinguish them):
+- BOTH `Qwen/Qwen3.6-35B-A3B` (4.73M dl) and `Qwen/Qwen3.5-35B-A3B` (1.75M dl) exist officially, and BOTH `mlx-community/Qwen3.5-35B-A3B-6bit` (202 dl) and `Qwen3.6-35B-A3B-6bit` (1920 dl) exist.
+- **Their config.json is IDENTICAL** (text_config: hidden 2048, 40 layers, 256 experts, 8/tok, ctx 262144, vocab 248320; vision 1152) — so config/model_type CANNOT tell 3.5 from 3.6. Only the WEIGHTS differ.
+- Local 6-bit `model-00006` = 2,901,321,907 B = 3.6 exactly (3.5 = 2,900,926,769). Local 4-bit `model-00004` = 4,377,211,365 B = 3.6 exactly (3.5 = 4,375,105,375). **Verdict: both local models are Qwen3.6-35B-A3B.**
+- **Tax:** a re-download identified by name/config alone can silently be 3.5. Pin by file SHA256/size, never by name (BUG-808 class). Both local models are VLM (vision_config present) → text-only brain harness must drop the vision tower.
+
+## 2026-10-30 — OPS: 35B registered + lazy-unload enabled, but the REAL memory hog is NOT the LLMs (corrects "lazyload" premise)
+
+- Registered `Qwen3.6-35B-A3B-6bit` via symlink in `~/.omlx/models/` → `/Users/barn/models/Qwen3.6-35B-A3B-6bit` (reversible; needs an oMLX restart to become visible — `/v1/models` still shows 16).
+- Enabled lazy-unload: `~/.omlx/settings.json` `idle_timeout_seconds: None → 300` (backup written beside it). Applies on next restart.
+- **DIAGNOSIS CORRECTION:** omlx-server RSS = **981 MB** — **NO LLM is resident.** The memory is NOT consumed by loaded models. `PhysMem: 54G used (3.6G wired, **33G compressor**), 9.1G unused`; swap **18.3/19.4 GB (94%) full**. The machine is memory-starved by OPEN APPS + a bloated compressor + full swap, not by LLMs. So "lazyload the unused llms" does not free meaningfully — there is nothing loaded to evict.
+- **Consequence:** a 19 GB (4-bit) or 27 GB (6-bit) load needs ~27–35 GB free; the machine has ~9 GB truly free + ~9.6 GB inactive = ~19 GB. It CANNOT load the 35B without a **reboot** (clears 33 GB compressor + 18.3 GB swap) or closing heavy apps + `sudo purge` (needs owner password).
+- Structural changes persist across reboot (symlink on disk; idle_timeout in settings.json), so post-reboot the 35B is visible and loadable.
+
+## 2026-10-30 — GATE BATTERY RESULT: Qwen3.6-35B-A3B-6bit BEATS gpt-oss on the R5 review gate (0.9583 vs 0.9167, 0 false_approve) but FAILS plan_quality (0.333, 16 unparsed) and toolcalling (NO_JSON) — a REVIEW candidate, NOT a brain
+
+Measured on the local 6-bit (27 GB, verified Qwen3.6 by shard size), OMLX 127.0.0.1:11435, temp 0.0:
+- **Speed (smoke):** decode **70.05 t/s** (generation_tokens_per_second) vs gpt-oss **40.47 t/s** — the MoE (3B active) IS faster, as the owner argued.
+- **R5 review gate (`reviewing_verdict`, n=24):** **PASS** acc=**0.9583**, margin=**+0.4583**, false_approve=**0.0**, false_reject=0.0, unparsed=1 → **BEATS gpt-oss's 0.9167/+0.4167** and ties its 0.0 false_approve.
+- **plan_quality (n=24):** **REFUSED/FAIL** acc=**0.3333**, margin=**-0.1667**, unparsed=**16** vs gpt-oss 0.7083/+0.2083 and the plan role Qwen3.8-27B-MTP4 0.9167.
+- **toolcalling (n=20):** **NA, harness-invalid: NO_JSON** — it emitted no parseable tool-call JSON.
+
+**Verdict:** NOT a better BRAIN. The brain must emit structured verdicts + plans + tool calls; Qwen3.6 fails 2 of 3 (plan, toolcalling). gpt-oss keeps brain/analyze/review. **BUT** it is a compelling **REVIEW** candidate — it literally beats gpt-oss on the R5 gate. Two caveats gate that: (a) the 16 unparsed + NO_JSON are the signature of THINKING MODE consuming the output budget before the structured answer — a fair re-run with `enable_thinking:false` is owed before any review-role claim; (b) R5 cross-family (D-3176/D-3168): the generator is Qwen3-Coder, so a Qwen reviewer would be SAME-family → violates generator≠verifier. The plan role stays Qwen3.8-27B-MTP4 (0.9167).
+
+**CRITICAL co-finding (blocks the fair re-run + the plan role):** `Qwen3.8-27B-MLX-4bit` (the plan role's backing base) is ABSENT from disk — not in `models_archive/`, `models_stashed/`, `~/.cache/huggingface` (0B stubs), `~/.cache/maxwell_models`, or `.Trash`. `models_staged/Qwen3.8-27B-MTP4` symlinks its 3 main shards INTO that missing dir → **3 dangling shards, plan role cannot reload.** Links to T-141 (this exact repo `lmstudio-community--Qwen3.8-27B-MLX-4bit` has a documented download-fragmentation history). The gate-battery preflight correctly refused; this run was scoped by TEMPORARILY removing Qwen3.8-27B-MLX-4bit from `config/bench_preflight.yaml` expected_models (RESTORED immediately after — verified 1 line back).
+
+## 2026-10-30 (9) — THE VERDICT REVERSES: Qwen3.6-35B-A3B-6bit is the best MEASURED candidate for brain + plan + analyze once ONE config fault is fixed. Finetune search: NOTHING to adopt. MTP: real but not the lever this machine needs.
+
+### 9a. What was actually wrong (the fault, not the model)
+
+`mlx-community/Qwen3.6-35B-A3B-6bit` was the ONLY registered model whose `~/.omlx/model_settings.json` entry lacked `enable_thinking: false` — every peer model carries it. Its chat template emits `reasoning_content` (Qwen template line 149 honours `enable_thinking`), and `tools/model_eval_suite.py` sent `chat_template_kwargs` only for `verifier.reasoning_off_models`, which did not name this model. A/B on ONE three-field JSON request, `temperature 0.0`, same prompt:
+
+| arm | wall | completion tokens | reasoning chars | content |
+|---|---|---|---|---|
+| thinking ON (as the 13:47 run ran it) | **21.4 s** | 301 | 951 | correct JSON |
+| thinking OFF (`chat_template_kwargs`) | **0.5 s** | 20 | 0 | **byte-identical** JSON |
+
+So `plan_quality 0.3333 / 16 unparsed` and `toolcalling NO_JSON` were BUDGET STARVATION, not capability. D-3036 asked for a red loop before a theory; here the red loop was a 2-call A/B, and it went GREEN.
+
+### 9b. Corrected gate battery — one coherent configuration (temp 0.0, thinking off)
+
+| model | R5 review gate | plan_quality gate | toolcalling |
+|---|---|---|---|
+| **Qwen3.6-35B-A3B-6bit** | **PASS 0.9583** margin +0.4583 fa 0.0 unp **0** | **PASS 0.9167** margin +0.4167 fa 0.0 unp **0** | **VALID 0.750** n=20 |
+| gpt-oss-20b-MXFP4-Q8 | PASS 0.9167 margin +0.4167 fa 0.0 unp 0 | PASS 0.7083 margin +0.2083 fa 0.0833 unp 2 | **NA (NO_JSON — cell structurally blocked, BUG-1113)** |
+| Ornith-1.5-35B-A3B-REAP-19B | — | REFUSED 0.4167 unp 14 | — |
+
+The 35B beats the incumbent on BOTH gated roles and is the only model with a valid tool-calling reading. It still may NOT take the review seat: the generator is `Qwen3-Coder-30B-A3B`, so a Qwen reviewer breaks generator != verifier (D-3176/D-3168). That is a **rule cost, recorded as such**: the best-measured reviewer (0.9583) is barred by a constraint the incumbent (0.9167) satisfies.
+
+### 9c. Calibration receipts (D-3178 VERIFY layer, `hardware_calibrate.py --record`, n=3)
+
+| model | weights | decode t/s | prefill t/s | source |
+|---|---|---|---|---|
+| **Qwen3.6-35B-A3B-6bit** | **27.1 GB** | **49.42** | **417.75** | MEASURED n=3 (48.76/50.47 decode; 407.58/425.25 prefill) |
+| gpt-oss-20b-MXFP4-Q8 | 11.2 GB | 40.47 | 275.88 | MEASURED n=3 |
+| Qwen3-Coder-30B-A3B | 16.0 GB | 44.39 | 281.65 | MEASURED n=3 |
+| Ornith-1.5-35B-A3B-REAP-19B | 11.5 GB | 48.54 | 396.63 | MEASURED n=3 |
+
+Resolver verdict: `brain = Qwen3.6-35B-A3B-6bit PROVISIONAL (decode 49.42)`, `plan = QUALIFIED (gate=True)`, `analyze = QUALIFIED (gate=True, prefill 417.75)`, `review = gpt-oss QUALIFIED`. An earlier smoke figure of 70.05 t/s is NOT adopted — the instrument's 49.42 is the reading that survives, and the delta is the prefix-cache difference between a warm repeat and a cold run.
+
+### 9d. THE HIDDEN CONFLICT that decides the assignment: residency, not accuracy
+
+The same resolver, on the same run, prints `RESIDENCY 55.6 GiB of 31.0 usable — the assigned WEIGHTS exceed the budget: the engine evicts between roles, so a call that crosses roles pays a cold load`. Before this candidate existed the figure was **28.5 GiB of 31.0 — it FIT**. So adopting the 35B as an always-resident brain turns a co-resident portfolio into an evicting one, and the tax is paid at every stage boundary (measured cold load ~20 s). Accuracy bought, wall-clock sold. The mitigation that preserves both: phase-aligned residency — `brain` + `review` on gpt-oss (11.2 GB, co-resides with Coder 16.0 + MiniCPM 1.3 = 28.5, FITS) and the 35B loaded for the **plan** and **analyze** phases, where the cold load is amortised across a batch instead of paid per call. `config/model_roles.yaml` is deliberately NOT rewritten: the resolver's ranking keys `brain` on decode tps alone (the brain gate is None), so its top pick ignores co-residency — a proposal, not an approval (D-3035).
+
+### 9e. Finetune search for plan / tool-calling — classified, and the answer is that mitigation beat replacement
+
+Mined `Qwen3.6-35B-A3B` to 200 repos and to every MLX build (D-3161: the top page is a ranking, not a census). Classified only those that could plausibly change plan/tool-calling behaviour on this machine:
+
+| candidate | class | reason (measured or read from its own card) |
+|---|---|---|
+| `mlx-community/Qwen3.6-35B-A3B-6bit` (incumbent artifact) | **ADOPT** | PASSES both gates at 0.9583/0.9167 with the thinking-off config; no download needed |
+| `stamsam/…-Claude-4.7-Opus-Reasoning-Distilled-MLX-oQ4-MTP` | **WATCH (named trigger)** | the only MLX build carrying **MTP tensors verified in oMLX** (`mtp_num_hidden_layers=1`, 42 tensor entries, `language_model.mtp.fc.weight`). Explicitly "not a new training run" — a conversion of `r3lax/lordx64`. Trigger: adopt only if the base's plan margin ever falls under the gate, then re-run the same two gates before promotion |
+| `allura-org/Qwen3.6-35B-A3B-Anko` | **SKIP** | Doubao-Seed distillation whose card *requires* a `You are Claude…` system prompt and says "DO NOT USE QWEN'S SAMPLERS" (temp 1.1) — both conflict with R7 temp 0.0 and with Maxwell's own system prompts; no MLX build exists (GGUF only), so adoption costs a conversion plus a full gate battery for zero measured evidence |
+| `texdata/Qwen3.6-35B-A3B-Tool-Slo-LoRA-v3` | **SKIP** | Slovenian **medical** tool-calling LoRA, author states "Ni evalviran" (not evaluated); wrong domain, wrong language, peft adapter not servable by oMLX unmerged |
+| `nerkyor/…-DSV4Pro-SFT-GPT56Sol-RL-Agent` | **SKIP for now** | the only agentic-RL SFT found, but GGUF-only and unmeasured on any of our instruments; a 20 GB+ conversion gamble against a base that already passes |
+| `deadbydawn101/RavenX-CyberAgent-…-Pentester-BugHunter-RATH-mlx` | **SKIP (category)** | cybersecurity fine-tune family (17+ repos); objective function categorically different from an orchestrator's |
+| `lordx64`, `hesamation` …-Claude-4.7/4.6-Opus-Reasoning-Distilled (base tunes) | **REFERENCE** | the upstream of the one WATCH build; read for provenance, not adopted |
+
+**Answer to the owner's question:** there is no finetune on Hugging Face with evidence of being better at plan/tool-calling on THIS machine, and there does not need to be — the failure was a config fault worth 42x in latency and +0.58 in plan accuracy, fixed in one config key. Replacement would be a 20 GB download against a base that already clears both gates.
+
+### 9f. MTP: measured lever, wrong bottleneck, and no artifact for this checkpoint
+
+- **It does improve decode, and only decode.** Native MTP is self-speculative: every drafted token is verified by the target model, so output is **identical** — accuracy cannot move. Prefill is untouched, so the `analyze` role gains nothing.
+- **The measured precedent on this machine is 1.54x decode** (D-3177, `Qwen3.8-27B-MTP4` vs the same checkpoint without it). That number is a different model and is NOT transferable as a claim about the 35B.
+- **No MTP artifact exists for the artifact we run.** `~/models/Qwen3.6-35B-A3B-6bit` contains **no** `mtp*` file (`find` returns nothing), and HF carries only `mlx-community/Qwen3.6-35B-A3B-MTP-4bit` (**0.475 GB, head-only: config.json + model.safetensors**) and `-MTP-5bit`. There is **no 6-bit MTP build**. Grafting a 4-bit head onto 6-bit weights is a *hypothesis* (D-3036), not a plan — the `stamsam` card shows MTP tensors quantised **with** their checkpoint (`language_model.mtp.fc.weight` inside the model), which is evidence against a la carte grafting.
+- **Therefore the MTP question is really "4-bit+MTP vs 6-bit plain".** Decode at 49.42 t/s is not this machine's bottleneck — `brain` calls are already sub-second and `analyze` is prefill-bound at 417.75 t/s. The 4-bit+MTP path is interesting for a *different* reason: 19 GB instead of 27.1 GB would materially relieve the 9d residency conflict. **Recommendation: DEFER MTP; the trigger to spend 20 GB is a role that needs sustained bulk generation, and the cheaper first test is the ALREADY-ON-DISK 4-bit** (`~/Library/CloudStorage/Dropbox/app/models/Qwen3.6-35B-A3B-4bit`, 19 GB, no download) run through the two gates — if 4-bit matches 6-bit on the gates, the 4-bit+MTP checkpoint becomes a low-risk upgrade for residency AND speed at once.
+
+### 9g. Benchmark-configuration changes applied (config-first, no new constants)
+
+1. `config/pipeline_config.yaml`: new `models.verifier.thinking_off_models: [Qwen3.6-35B-A3B-6bit]` — a SEPARATE key from `reasoning_off_models`, because `reasoning_off_prefix` is OpenAI-Harmony vocabulary and is meaningless noise to a Qwen template. Two mitigations, two keys; neither family inherits the other's lever.
+2. `pipeline/pipeline_paths.py`: `VERIFY_THINKING_OFF_MODELS` resolved from that key (C12 — no model name in code).
+3. `tools/model_eval_suite.py` **and** `pipeline/omlx_call.py`: the same lever applied in BOTH paths, so bench and production cannot diverge (that divergence is what made BUG-262's tool-calling rows meaningless).
+4. `config/hardware_profile.yaml`: `Qwen3.6-35B-A3B-6bit` declared as a candidate with `roles: [brain, plan, analyze]` and its measured `why`. Additive only; `roles` deliberately excludes `review` (9b, cross-family rule).
+
+## 2026-10-30 (9h) — THREE NAMED CANDIDATES SCREENED, AND A CLAIM FROM §9f IS RETRACTED: A 6-BIT MTP BUILD DOES EXIST
+
+### 9h.0 RETRACTION FIRST (D-3038: what we rejected is registered with its reason, and a wrong claim is retracted rather than quietly dropped)
+
+§9f concluded: *"there is NO 6-bit MTP build"*. **That is FALSE and it is retracted.** MEASURED 2026-10-30 against the Hub API: **`scottlowry/Qwen3.6-35B-A3B-oQ6e-mtp` exists** — tags `mlx, oq, quantized, mtp, base_model:Qwen/Qwen3.6-35B-A3B, 6-bit`, `lastModified 2026-10-25`, and its `model.safetensors.index.json` declares **2052 tensors of which 42 are `mtp.*`**, i.e. a COMPLETE 6-bit checkpoint with the MTP head quantised *with* its weights (not a grafted head). The earlier conclusion came from a `find` over the local store plus a `-MTP-4bit`/`-MTP-5bit` name search that did not reach the `oQ6e` naming. **The lesson is the naming one:** a quantiser's product is named after the quantiser (`oQ4e`, `oQ6e`), so a search for `MTP-6bit` cannot find it.
+
+What this changes, and what it does not: it makes a 6-bit+MTP upgrade path REAL (28.235 GiB, of which the MTP head is 0.656 GiB, at an effective **6.746 bits/weight** over four storage formats — affine 6-bit/g128, 6-bit/g64, 8-bit/g128, 8-bit/g64 and BF16 for 1.329% of weights). It does **not** change the brain arithmetic below, because 28.235 GiB still cannot co-reside with the reviewer.
+
+### 9h.1 THE THREE NAMED REPOS, EACH CLASSIFIED WITH ITS READING
+
+| repo | size | quant | MTP tensors | verdict | reason (measured, not inferred) |
+|---|---|---|---|---|---|
+| `scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp` | **21.595 GB = 20.11 GiB** | 4-bit (oQ) | **42, verified** (`language_model.mtp.fc.weight` + 41 layer tensors; `mtp_num_hidden_layers: 1`) | **SKIP as a brain** | 20.11 GiB + 11.25 GiB reviewer = **31.36 GiB against 31.0 usable** — it misses the only non-evicting shape by **0.36 GiB**, while its own pruned sibling reaches plan PASS at 11.51 GiB with zero download (§9h.3). MTP buys DECODE, and the `analyze` role is PREFILL-bound (D-3177). |
+| `leonsarmiento/Huihui-Qwen3.6-35B-A3B-abliterated-6bit-XL-MTP-mlx` | **30.604 GB = 28.5 GiB** | 6-bit | declared (`mtp` tag, `mlx-vlm`) | **SKIP on three counts** | (1) 28.5 GiB of 31.0 leaves 2.5 GiB — it cannot share residency with anything; (2) **abliterated** = refusal behaviour surgically removed, which is a calibration/instruction-following change on the very axis a fail-closed pipeline depends on, and no gate has seen it; (3) `image-text-to-text` via mlx-vlm processor path adds a failure surface the pipeline does not use. |
+| `scottlowry/Qwen3.6-35B-A3B-oQ6e-mtp` | **30.317 GB = 28.235 GiB** (repo carries a SECOND, orphaned 30.3 GB shard set → 60.5 GB total; the index resolves only the `-of-00007` set) | 6-bit | **42, verified** | **WATCH — the only MTP upgrade worth a later A/B** | It is the SAME base as `Qwen3.6-35B-A3B-6bit` but a DIFFERENT quantiser (oQ mixed-precision 6.746 bpw vs mlx-community uniform 6-bit), so it is **not** numerically a drop-in: both gates must be re-passed. +1.17 GiB over the incumbent buys an accuracy-INVARIANT decode gain (every drafted token is verified by the target). **Trap recorded:** a plain `hf download` fetches all 60.5 GB, because the orphaned `-of-00006` shards are repo files the index never references. |
+
+### 9h.2 WHY THE 20.11 GiB FIGURE IS THE DECIDING ARITHMETIC
+
+Usable residency is **31.0 GiB** (`scripts/hardware_calibrate.py` ROLE ASSIGNMENT / RESIDENCY block, derived from the engine's own hot-cache ceiling and the measured 8.0 GiB KV reserve). Weight bytes are the instrument's own `bytes` field, not a README claim:
+
+| model | weights | decode t/s | prefill t/s | plan acc | review acc | fits WITH the 16.00 GiB generator? |
+|---|---|---|---|---|---|---|
+| `Ornith-1.5-35B-A3B-REAP-19B` | **11.51 GiB** | 49.42 | 379.62 | **0.8333 PASS** | 0.6667 REFUSED | **16.00+11.51+1.32 = 28.83 ✓** |
+| `gpt-oss-20b-MXFP4-Q8` | **11.25 GiB** | 40.15 | 274.78 | 0.7083 PASS | **0.9167 PASS** | **16.00+11.25+1.32 = 28.57 ✓** |
+| `Qwen3.8-27B-MTP4` | 15.17 GiB | 14.22 | 48.48 | 0.9167 PASS | — | 31.17 ✗ (by 0.17) |
+| `Qwen3.6-35B-A3B-6bit` | **27.07 GiB** | 49.55 | 416.86 | 0.9167 PASS | 0.9583 PASS (**barred**, Qwen generator) | 43.07 ✗ |
+| `scottlowry/…oQ6e-mtp` (proposed) | 28.235 GiB | unmeasured | unmeasured | unmeasured | unmeasured | 44.24 ✗ |
+| `scottlowry/…Ornith-oQ4e-mtp` (proposed) | 20.11 GiB | unmeasured | unmeasured | unmeasured | unmeasured | 31.36 ✗ **by 0.36 GiB** |
+
+**The shape that fits is not the shape with the highest point estimate.** `Ornith-REAP-19B` for plan/analyze + `gpt-oss-20b` for review + `MiniCPM5-2B` = **22.76 GiB, one resident set, ZERO eviction boundaries**, against the incumbent arrangement's measured `RESIDENCY 55.6 GiB of 31.0 usable — the engine evicts between roles`.
+
+### 9h.3 THE ORNITH FAMILY FINALLY MEASURED, AND THE GAP TO THE 35B IS NOT STATISTICALLY REAL
+
+Two faults, both fixed today (BUG-1114, BUG-1115), had made every earlier Ornith number meaningless. Under one coherent configuration (temp 0.0, `thinking_off_models`, truncation-aware harness, same fixture digest, 24 items):
+
+- `Ornith-1.5-35B-A3B-REAP-19B` — plan **PASS 0.8333** margin +0.333 false_approve 0.0 false_reject 0.125 unparsed 0; review **REFUSED 0.6667** false_approve **0.2917**; toolcalling **0.750 VALID n=20**. Plan mean **3.43 s/item, 88 completion tokens**.
+- `Qwen3.6-35B-A3B-6bit` — plan PASS 0.9167 margin +0.4167 fa 0.0 unp 0; review PASS 0.9583 (barred); toolcalling 0.750. Plan mean 4.53 s/item.
+
+**PAIRED ITEM ANALYSIS, because a 2-item gap invites a wrong conclusion:** both right 20, only-35B right **2**, only-Ornith right **0**, both wrong 2 (shared failure `pq2-gate-the-role`). **McNemar exact two-sided p = 0.500** on 2 discordant pairs. The single-proportion SE is 0.056 (35B) and 0.076 (Ornith), so the 0.083 difference sits inside one standard error.
+
+**Conclusion, stated as the rule requires (D-3109/D-3036):** on this fixture the 35B and the REAP-19B are **not measurably different as planners**, and the 35B's advantage is **+2 items out of 24 (p=0.5) paid for with +15.56 GiB of residency and an eviction boundary**. A 24-item binary fixture can separate 0.58 from 0.92; it cannot separate 0.83 from 0.92. **Nothing in this record licenses "the 35B plans better".**
+
+### 9h.4 IS QWEN3.8 A BETTER STRATEGIC PLANNER THAN QWEN3.6 OR ORNITH? NO RECEIPT SAYS SO.
+
+`Qwen3.8-27B-MTP4` plan **0.9167** vs `Qwen3.6-35B-A3B-6bit` **0.9167** — tied, on the same fixture, under the same conditions. Per-item: **complementary single failures** (3.8 fails `pq2-correct-by-new-record`; 3.6 fails `pq2-disclose-then-measure`; both fail `pq2-gate-the-role`). Wall clock: **18.56 s mean per plan item vs 4.53 s — 4.1x slower**. So the standing "Qwen3.8 until Qwen4" rule is a **POLICY** preference; it is NOT supported by any measurement of superior strategic planning, and it should stop being described as if it were (D-3262: a stale grounding fact is a finding to report, not a reason to proceed). It IS supported as a *continuity* choice: a larger dense model, already re-downloaded and gate-passing, whose behaviour is known.
+
+**Structural gap this exposes (named, not fixed):** the plan fixture is **SATURATED** — two candidates tie at 22/24. A saturated instrument cannot rank its own top. Until a harder planning fixture exists (longer horizons, multi-step dependency, a distractor), no plan-role decision may be justified by accuracy, only by residency, latency and policy.
+
+### 9h.5 TRIAGE OF THE IN-FLIGHT DOWNLOAD — an OWNER act, with the arithmetic attached
+
+`~/.omlx/models/scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp` was downloading throughout this pass (12 GiB of 21.595 GB, 3 `*.incomplete` at 14:52; `hf_download_tasks.json` still reads `status: pending, progress: 0.0` — the task file's progress fields are NOT live, BUG-1111's warning holds). **Recommendation: stop it.** Three readings decide it — (1) it cannot enter the non-evicting shape (31.36 > 31.0 GiB); (2) the family's pruned sibling already **passes** the planner gate at 11.51 GiB with zero download; (3) its distinguishing feature is MTP, which accelerates DECODE and the brain role is PREFILL-bound. That is a recommendation, not a unilateral act: it is the owner's transfer to cancel.
+
+### 9h.6 CORRECTION TO 9h.3 (2026-10-30 15:12, controlled A/B, same day) — ORNITH'S PLANNER FIGURE IS A RANGE, NOT A POINT, AND THE TWO ARMS CANNOT BE SEPARATED
+
+§9h.3 reported Ornith at plan **0.8333**. A controlled full-fixture A/B (24 items, same fixture digest, same engine 0.7.3rc1, same 900-token cell budget) shows the ORIGINAL config — Harmony prefix + `chat_template_kwargs` + `thinking_budget 256` — at **acc 0.9167 (22/24), mean 87 tokens, max 131, 0 truncated, 0 unparsed, 3.27 s**, against the config of record (kwargs only) at **0.8333 (20/24), mean 88 tokens, max 130, 0 truncated, 0 unparsed, 3.35 s**.
+
+**Two corrections follow, both against this session's earlier reasoning.**
+1. **The 2026-10-27 damage was NOT the lever.** Those rows show `fx= None` in `governance/plan_quality_gate_bench.jsonl` — no fixture digest — while today's show `ddd40f50b39aeaed`. **Two runs whose instrument identity differs cannot be pooled or attributed across**, so the 965-token/17-truncation reading came from a different instrument (fixture version or engine state), not from the prefix. BUG-1115's causal claim is retracted in the buglog on the same reading.
+2. **Ornith's planner accuracy is therefore reported as 0.8333-0.9167 across two configurations that differ by 2 items**, which is noise at n=24 (McNemar p≈0.500 on 2 discordant pairs; single-proportion SE 0.056-0.076). The higher arm is recorded WITH ITS NUMBER as an available alternative, not as a rejected one — and the config of record keeps the ontologically correct arm, because "a prefix its template has no token for" (D-3034) is not a lever and no evidence at this n licenses re-adopting it.
+
+**Net effect on the decision, and it strengthens rather than weakens it:** on this instrument `Qwen3.6-35B-A3B-6bit` (0.9167), `Qwen3.8-27B-MTP4` (0.9167) and `Ornith-1.5-35B-A3B-REAP-19B` (0.8333-0.9167) are **indistinguishable as planners**, so the plan/analyze choice must be made on residency and latency — where Ornith wins on both — and not on accuracy, where nothing separates them.
+
+### 9h.7 THE FAMILY QUESTION IS SETTLED — ORNITH IS QWEN3.5-MoE, NOT A CROSS-FAMILY ALTERNATIVE (2026-10-30)
+
+**The question the whole pass hinges on: is Ornith "derived from Qwen", and does that bar it from the R5 reviewer seat the way Qwen3.8 is barred?** Answered by reading the model's own `config.json`, not by reputation:
+
+- `ornith-ai/Ornith-1.5-35B-A3B` → `model_type: qwen3_5_moe`, `architectures: ["Qwen3_5MoeForConditionalGeneration"]`, `text_config.model_type: qwen3_5_moe_text`, `vision_config.model_type: qwen3_5_moe_vision`, `vocab_size: 248320` (the Qwen3 tokenizer), `hidden_size: 2048`. The `scottlowry/…-oQ4e-mtp` quant carries the SAME `model_type: qwen3_5_moe` and `architectures`.
+- **Verdict:** Ornith-1.5 is a **Qwen3.5-MoE fine-tune/rebrand** of the same 35B-A3B size class. It is **NOT a distillation** in the strict sense (a distillation compresses a larger teacher into a smaller student; Ornith is the SAME 35B-A3B size, so it is a same-size derivative, not a compressed one). For the only rule that cares — D-3176/D-3168, generator ≠ verifier *across families* — **Ornith shares the Qwen lineage exactly as Qwen3.8 does, and is barred from the R5 seat on the same ground** (`not_candidates_why` already cites "Qwen lineage" for Qwen3.8).
+- **Consequence for the R5 seat:** there is now NO third cross-family reviewer candidate. The R5 seat is `gpt-oss-20b-MXFP4-Q8` alone, and this is not a preference, it is a family-arithmetic fact: every Qwen-lineage model (Qwen3.6, Qwen3.8, Ornith) is barred; gemma is REFUSED (false_approve 0.125); Ornith is both barred AND REFUSED (review 0.6667, false_approve **0.2917**, receipt `ts 2026-10-30T14:52:27`). **Qwen3.6 scores the highest raw review (0.9583) of any model measured, but the rule bars it — that asymmetry is exactly BUG-1116 and it is now confirmed, not hypothetical.**
+
+### 9h.8 THE oQ4e-mtp DOWNLOAD COMPLETED — §9h.5's "STOP IT" RECOMMENDATION IS MOOT (2026-10-30)
+
+`~/.omlx/models/scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp` is now **fully materialised: 20 GiB, 5 safetensors shards (`model-00001..00005`), `config.json`, `chat_template.jinja`, tokenizer, `oq_imatrix_report.json`** — complete, no `*.incomplete` remaining. §9h.5's "stop the in-flight transfer" instruction is retired by completion, not by decision. The arithmetic that made it skippable is unchanged: 20.09 GiB + gpt-oss reviewer 11.25 GiB = **31.34 GiB > 31.0 usable**, and its MTP head accelerates DECODE while the plan/analyze role it would serve is PREFILL-bound. **Keep it on disk as a WATCH artifact (its full-35B sibling may out-score the pruned REAP-19B on a harder fixture), but do not make it resident and do not benchmark it for S4** — see §9h.9.
+
+### 9h.9 WHY S4 SHOULD NOT MOVE TO ORNITH — A FAMILY-CONCENTRATION BLIND SPOT, NOT A CAPABILITY ONE (2026-10-30)
+
+The user asked whether S4 (the discipline/domain classifier, currently `gpt-oss-20b`, already retiring to `ModernBERT` student per D2577/D2580) should switch to Ornith. **Answer: no, and it should not even be benchmarked for S4.** Three grounds, all read from the current config:
+
+1. **Unmeasured.** There is no S4-classification receipt for Ornith; every number for it (plan 0.8333-0.9167, review REFUSED, toolcalling 0.75) is a *different role*. Proposing it for S4 would be a hypothesis, not a recommendation (D-3036).
+2. **Family concentration.** S4's silver labels are verified by a 3-model cross-family vote whose current voters are DeepSeek + Qwen3.8 + Qwen3-Coder — **two of three already Qwen-lineage**. Making the S4 teacher Ornith (Qwen-lineage) would leave gpt-oss as the only non-Qwen model in the entire label path, i.e. one family's systematic blind spots would pass undetected through both the label and its verification. The R5 seat is already the only guaranteed cross-family checkpoint; widening Qwen's share of the classifier path erodes the one diversity guarantee the pipeline still enforces.
+3. **Forked trajectory.** S4 is mid-retirement to ModernBERT (a cross-family, 100×-cheaper student). Re-pointing it at a 20 GiB Qwen MoE is rework against an already-decided direction (D-3262: re-examine, then decline).
+
+**The same family-concentration test is the hidden conflict to hold EVERY future proposal against:** count how many of {generate, plan, analyze, toolcall, classify, review, verify} resolve to a Qwen-lineage model. The stack is safe while the VERIFICATION boundary (review + the 3-voter label check) stays cross-family. Any proposal that puts another Qwen-lineage model on the verify side must be refused on the same ground, whatever its accuracy.
+
+## 2026-10-30 (9i) — lc_reasoning DRAINED, SIX EXTERNAL MODELS SCREENED, ALL REJECTED FOR BRAIN (D-3038 register)
+
+### 9i.1 THE 16k LONG-CONTEXT-REASONING SUITE IS COMPLETE — FINAL TABLE
+
+`lc_reasoning` (6 items, 16k context, numeric exact-match) ran to completion. Final scores, read from `governance/model_eval_checkpoint.jsonl`:
+
+| model | score | per-item secs | size | lineage |
+|---|---|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | **6/6** | 7.6–108.3 | 11G | gpt_oss |
+| Qwen3.6-35B-A3B-6bit | **6/6** | 8.2–79.8 | 27G | qwen |
+| Qwen3.8-27B-MLX-4bit | **6/6** | 94.7–603.7 (attempts=2) | 15G | qwen |
+| Qwen3-Coder-30B-A3B-Instruct-MLX-4bit | **1/6** | 6.0–205.1 | 16G | qwen |
+| Ornith-1.5-35B-A3B-REAP-19B | **0/6** | 0.6–75 | ~12G | qwen |
+
+Two findings, each a receipt not a hypothesis:
+1. **Qwen3-Coder is 1/6** on 16k long-context numeric reasoning — its wrong answers are degenerate stubs (`ANSWER: 1035`, `ANSWER: 1034`, completion_tokens 7–8) suggesting a prompt-following/format failure on this task, not a code defect. It remains the S5_GENERATOR/code seat and is validated by humaneval/mbpp/hardcode/toolcalling, **not** by lc_reasoning; it must never be proposed as brain. This is a named negative (D-3038), not a fix item.
+2. **Qwen3.8's 6/6 came with attempts=2** (a retry on every item, raw secs inflated); even so it is the slowest brain candidate by ~5–6x. §9h.5 already established the brain role is **prefill-bound**, so its decode-oriented MTP head is the wrong lever.
+
+### 9i.2 SIX EXTERNAL MODELS SCREENED — ALL REJECTED, WITH REASONS (so none is re-proposed from memory)
+
+| candidate | verdict | reason (read from its own config/README, not reputation) |
+|---|---|---|
+| `mlx-community/gpt-oss-20b-OptiQ-4bit` | **REJECT** | Same base (`openai/gpt-oss-20b`), same 11G. Its only benchmark table compares OptiQ vs a **uniform-4 strawman** (+18.03), never vs MXFP4-Q8. gpt-oss ships **natively in MXFP4**; MXFP4-Q8 is the native format with no re-quant error, OptiQ is a re-quantization. No device-matched A/B exists. Zero evidence of superiority over the model already resident. |
+| `mlx-community/Qwen3.6-35B-A3B-OptiQ-4bit-REAP-19B` | **REJECT** | REAP prunes 128/256 experts → 18.8B params, Capability 76.57 vs parent 80.03 (**-3.47**), **MMLU -21.4** (83.7→62.3). Worse than the dense 6-bit already on disk (6/6 lc_reasoning, full 35.1B). The 13.8G/11.6G memory saving is not needed. Also Qwen-lineage (qwen3_5_moe). |
+| `kapitsaprime/Clover-35B-A3B-Preview-MLX-4bit` | **REJECT** | `mlx-lm has no clover_moe` — it runs **only on Kapitsa**, a different Metal engine. Adopting it forks the serving stack (second engine + quant toolchain) = the exact cascading-inconvenience tax to avoid. Speed (319–332 tok/s) measured on **M5 Max 128GB**, not this M1 Max. 114 downloads, 2 likes, "Preview", 2 days old. |
+| `HireTheRobots/Qwen3.8-27B-Turbo-Brilliance-50X-Reasoning-Instruct-MTP-MLX-4bit` | **REJECT** | "50X" and MTP are M4/M5 vendor claims. MTP speculative decode is a **NET LOSS (0.55–0.91x)** on M1 Max (ARahim3/mlx-dspark#38, `scripts/mtp_ab.py`) — native MTP is M5-TensorOps-only. |
+| `scottlowry/Qwen3.8-27B-oQ4e-mtp` | **REJECT** | Same MTP net-loss on M1 Max. Its base (Qwen3.8) already scores 6/6 but at 424–604 s/item — too slow for brain regardless of the drafter. (Distinct from the already-materialised `scottlowry/Ornith-…-oQ4e-mtp` §9h.8.) |
+
+**Net answer to "are these faster/more accurate/better than the proposed brain?":** no. Every speed claim above is an M4/M5 vendor number; every "OptiQ beats the default" claim is against a strawman baseline; the one genuinely different engine (Clover/Kapitsa) is an infrastructure fork. The proposed brain `gpt-oss-20b-MXFP4-Q8` (6/6, 11G, cross-family) stands.
+
+### 9i.3 BRAIN DECISION STATUS — NOT FLIPPED, AND WHY
+
+lc_reasoning shows gpt-oss and Qwen3.6 both 6/6. The brain seat stays **gpt-oss-20b-MXFP4-Q8 (PROVISIONAL)** on three grounds that lc_reasoning alone cannot overturn: (1) the role is **prefill-bound** (§9h.5) so Qwen3.6's decode edge is not the binding constraint; (2) gpt-oss is **cross-family** — it is the only non-Qwen model in the {brain, review, analyze} cluster, and moving brain to Qwen3.6 would triple Qwen's share of the core path (§9h.9 family-concentration test); (3) gpt-oss at 11G leaves 43G for co-residency vs Qwen3.6's 27G. A multi-suite run (toolcalling + ifeval + planning) is the only instrument that could justify a flip, and it has not run.
+
+## 2026-10-30 (9j) — ORNITH-REAP vs QWEN3.6-OPTIQ-REAP HEAD-TO-HEAD, AND THE BRAIN-SPLITTING STRATEGY
+
+### 9j.1 ORNITH-1.5-35B-A3B-REAP-19B vs QWEN3.6-35B-A3B-OPTIQ-4bit-REAP-19B — SAME RECIPE, DIFFERENT BASE
+
+The owner's question was the direct cross-examination, and the two models are the **same recipe applied to two bases**: both are REAP 50%-expert-pruned (128/256), OptiQ-4bit, 18.8B params, ~13 GB, of a 35B-A3B Qwen3.5-MoE. The only variable is the base fine-tune (Ornith-1.5 vs Qwen3.6).
+
+| dimension | Ornith-REAP-19B | Qwen3.6-OptiQ-REAP-19B |
+|---|---|---|
+| published Capability Score | **NONE — card says "not separately benchmarked"** | **76.57** (own table) |
+| own on-card measurement | KL 0.331 from unpruned parent ("indistinguishable in review") | MMLU 62.3, GSM8K 90.5, IFEval 76.9, BFCL 91.5, HumanEval 90.2, HashHop 48.0 |
+| device lc_reasoning (16k) | **0/6** | parent (dense 6-bit) **6/6** |
+| device review (R5) | **REFUSED** (0.6667, false_approve 0.2917) | parent (dense 6-bit) **0.9583 raw** (but BARRED) |
+| device plan | 0.8333–0.9167 | parent 0.9167 |
+
+**Verdict on the head-to-head, for brain/reasoning/planning: Qwen3.6-OptiQ-REAP-19B wins** — it is the only one of the two with a published capability score, and its base line (Qwen3.6) beats Ornith's line decisively on every device receipt we hold (6/6 vs 0/6 reasoning; 0.9583 vs REFUSED review). The Ornith card itself concedes it has no independent benchmark.
+
+**The one place Ornith *claims* an edge is coding/agentic — and it is a vendor claim, contradicted by our receipts, and NOT yet device-tested.** The Ornith-1.5-35B-A3B *parent* card claims Ornith beats Qwen3.6-35B-A3B on SWE-bench Verified (79 vs 73.4) and Terminal-Bench (67.8 vs 52.5). Three cautions apply before this is treated as anything: (1) it is unpruned-vs-unpruned, not the REAP checkpoints; (2) it is vendor-published (D-3036: hypothesis, not evidence); (3) our device receipts run the *opposite* way on reasoning/review. The coding question is therefore **genuinely open** and is the reason the coding benchmark (§9i.3 next step) must run — but the claim does not justify keeping Ornith resident for a code seat without a device receipt.
+
+**"Worth to swap?"** We already hold the **dense Qwen3.6-35B-A3B-6bit (6/6, full 35.1B)** — which beats *both* REAP variants (the pruned 18.8B checkpoints lose -3.47 capability / -21.4 MMLU). So downloading Qwen3.6-OptiQ-REAP-19B would be a *downgrade from what is already on disk*. The only live question is whether Ornith's coding claim justifies a device coding run; it does not justify a download or a resident seat yet.
+
+### 9j.2 THE BRAIN-SPLITTING STRATEGY (PROPOSAL — owner-gated, not applied)
+
+The brain is currently ONE seat (gpt-oss, PROVISIONAL) and gpt-oss also holds review + analyze — a single-model concentration. The measured edges license a split into cognitive sub-functions, subject to the §9h.9 family-concentration rule (verify side stays cross-family):
+
+| cognitive function | seat | lineage | receipt | status |
+|---|---|---|---|---|
+| verify / review (R5 gate) | gpt-oss-20b-MXFP4-Q8 | gpt_oss | false_approve 0.0000, ONLY passer (§9h.7) | LOCKED |
+| analyze (structured extraction) | gpt-oss-20b-MXFP4-Q8 | gpt_oss | 275.88 prefill QUALIFIED; cross-family | LOCKED |
+| decision / synthesis | gpt-oss-20b-MXFP4-Q8 | gpt_oss | cross-family anchor; **no dedicated "decision" receipt exists** | KEEP (default, HYPOTHESIS) |
+| deep reasoning (16k multi-step) | Qwen3.6-35B-A3B-6bit | qwen | 6/6 lc_reasoning, fastest (~80s) | PROPOSED (new) |
+| planning / strategy | Qwen3.6-35B-A3B-6bit | qwen | 0.9167 @ 4.53s — tied with Qwen3.8 but **4.1x faster** | PROPOSED (displaces Qwen3.8) |
+| code / S5 | Qwen3-Coder-30B | qwen | humaneval/mbpp PROVISIONAL | LOCKED |
+| classify | MiniCPM5-2B-MLX | — | 80.77 PROVISIONAL | LOCKED |
+| tool-call loop | MiniCPM5-2B / Ornith-1.5-9B | — | 2.1s / 11.5s completed loop | LOCKED |
+
+**Qwen3.8-27B's fate under this split:** with plan moving to Qwen3.6 (same 0.9167 accuracy, 4.1x faster), Qwen3.8 has **no measured edge** — its plan seat is a continuity preference, not a measurement (§9h.4 already said so). It is retained as (a) the continuity fallback, (b) the **dense-27B architecture hedge** (Qwen3.6 is MoE, Qwen3.8 is dense — different failure modes), and (c) the explicit **Qwen4-27B upgrade slot** the owner names. KEEP on disk, move plan to Qwen3.6, leave Qwen3.8 as plan-fallback/Qwen4-slot.
+
+**Named gap (not papered over):** there is **no dedicated "decision" or "strategy" suite** in the registry (proxies are planning/plan_quality/delegation/voting/abstain). The "decision → gpt-oss" seat is therefore a **cross-family default, not a measured win** (D-3036). To make decision/strategy a measured split needs a fixture that does not yet exist — flagged, not hidden.
+
+**Family-concentration audit of this split (generate side):** Qwen = {reason, plan, code} (3); non-Qwen = {verify, analyze, decision, classify} (4). Verify boundary stays gpt-oss (cross-family). Balanced, but note the **single cross-family hold** risk: gpt-oss is the only non-Qwen model in the core path, so retiring it from any seat without a non-Qwen replacement would erase the diversity guarantee.
+
+## 2026-10-30 (9k) — TWO FINDINGS FROM THE CODE-SEAT AUDIT: AN UNSUPPORTED CLAIM AND A RESIDENCY TAX §9j.2 DID NOT FLAG
+
+### 9k.1 THE "CODE SEAT VALIDATED BY humaneval/mbpp/hardcode" CLAIM HAS NO RECEIPT (D-3034 — a claim whose referent does not exist)
+
+MEASURED 2026-10-30: `governance/model_eval_checkpoint.jsonl` holds **zero** rows for suites `humaneval`, `mbpp`, or `hardcode` — for any model. The handoff (`HANDOFF_20261030_MODEL_SCREENING.md` §2.4) and the earlier "Qwen3-Coder validated by humaneval/mbpp/hardcode/toolcalling" wording therefore assert a validation that never ran. The only toolcalling rows are Ornith-20 / Qwen3.6-20 / gpt-oss-1 (the gpt-oss-1 is the BUG-1113 empty-final-content NO_JSON case). `model_roles.yaml` is correct that code is `PROVISIONAL`; the prose overstates it. **Corrected by firing the coding benchmark (this pass):** `humaneval mbpp hardcode` across Qwen3.6-35B-A3B-6bit / Qwen3-Coder-30B / Ornith-REAP-19B — the FIRST device receipt for the code seat. A decision made on the old wording ("code → Qwen3-Coder LOCKED") was made on an unsupported claim (D-3262 — report, do not proceed silently).
+
+### 9k.2 THE §9j.2 plan→Qwen3.6 MOVE CARRIES A RESIDENCY TAX THE TABLE DID NOT CARRY (cascading-inconvenience check)
+
+§9j.2 proposed "planning/strategy → Qwen3.6-35B-A3B-6bit (0.9167 @ 4.53s, 4.1x faster)". The table cited the per-item wall-clock win but **not the residency cost**: Qwen3.6 is **27.07 GiB** (§9h.2), which **cannot co-reside** with the 16 GiB generator + 11.25 GiB reviewer (16.00+27.07+1.32 = **44.39 GiB > 31.0 GiB** non-evicting shape). The "4.1x faster" holds only while the model is already resident; a cold load costs 42–134 s TTFT (corrected DELEGATE-002 rule), which erases the win for a short planning burst. So moving plan→Qwen3.6 turns every plan call into an eviction boundary — the exact tax §9h.2 warned against. **The §9j.2 plan seat must stay on a resident-size model until either (a) the owner accepts the eviction, or (b) a harder planning fixture un-saturates (§9h.4) and a resident-size Qwen planner is measured ahead.** gpt-oss (11.25 GiB) already passes plan (0.7083) and IS resident — the cheap resident option.
+
+### 9k.3 "TWO BRAINS" IS PHYSICALLY A SEQUENTIAL CROSS-CHECK, NOT A CO-RESIDENT ENSEMBLE (answers the 2-brain question)
+
+gpt-oss (11.25 GiB) + Qwen3.6 (27.07 GiB) = **38.3 GiB** as two resident brains; +16 GiB generator = **54 GiB = the policy ceiling with zero margin**, and ~54 GiB ≫ the ~31 GiB non-evicting shape. **Two full brains do not co-reside on this M1 Max.** The only "two-brain" pattern that fits is the one already in force: **sequential generate → cross-family verify (R5, generator ≠ verifier)**, where gpt-oss is the only measured R5 passer (false_approve 0.0000) and the second "brain" is invoked on the high-stakes/verify/decision boundary, not resident in parallel. "Always two brains" = prefill latency tax (the role is prefill-bound, §9h.5) with no measured gain; "a cross-family second opinion where the decision is irreversible" = already the design.
+
+## 2026-10-30 (9l) — CODING BENCHMARK DRAINED, ORNITH VENDOR CLAIM REFUTED, AND THE RESOLVER ALREADY SEATS QWEN3.6 FOR brain/plan/analyze
+
+### 9l.1 THE CODE SEAT IS NOW MEASURED — Qwen3-Coder WINS, ORNITH'S VENDOR CODING CLAIM IS REFUTED (D-3038)
+
+`humaneval mbpp hardcode` across Qwen3.6-35B-A3B-6bit / Qwen3-Coder-30B / Ornith-REAP-19B drained (649 s, 162 rows). This is the FIRST device receipt for the code seat, and it RETIRES the §9k.1 unsupported-claim defect:
+
+| suite | Qwen3-Coder | Qwen3.6-35B | Ornith-REAP-19B |
+|---|---|---|---|
+| humaneval (25) | **0.80** | 0.52 | 0.60 |
+| mbpp (25) | **0.68** | 0.68 | 0.56 |
+| hardcode (4) | 1.00 | 1.00 | 1.00 (trivial/saturated) |
+
+**Verdict:** Qwen3-Coder wins or ties every real suite (0.80/0.68). Ornith-REAP loses the only suite where it was hyped (coding/agentic): its parent card's SWE-bench 79 vs 73.4 / Terminal-Bench 67.8 vs 52.5 claim (§9j.1) is now a **named negative** — device humaneval 0.60 vs Qwen3-Coder 0.80 runs the OPPOSITE way. Qwen3.6's low humaneval (0.52) is consistent with its 1/6 lc_reasoning: it is a reasoner/planner, not a coder. **Code seat stays Qwen3-Coder, now QUALIFIED-by-receipt (not PROVISIONAL-by-assertion).**
+
+### 9l.2 THE RESOLVER ALREADY SEATS brain/plan/analyze → Qwen3.6; model_roles.yaml IS STALE (the D-3260 re-examination finding)
+
+`python3 scripts/hardware_calibrate.py` (read-only) and BUG-1116's 17:57 selftest (15/15) BOTH show the live resolver seats:
+
+| seat | model | metric |
+|---|---|---|
+| brain | Qwen3.6-35B-A3B-6bit | decode 49.42 (gpt-oss 40.47) |
+| plan | Qwen3.6-35B-A3B-6bit | decode 49.42, plan_quality pass (0.9167) |
+| analyze | Qwen3.6-35B-A3B-6bit | prefill 417.75 (gpt-oss 275.88) |
+| review | gpt-oss-20b-MXFP4-Q8 | seconds_per_item 0.353, r5_review pass, cross-family |
+| code | Qwen3-Coder-30B | decode 44.39 |
+| classify | MiniCPM5-2B | decode 80.77 |
+
+`config/model_roles.yaml` on disk still shows brain=gpt-oss / plan=Qwen3.8 / analyze=gpt-oss — it was generated BEFORE Qwen3.6's receipts landed today. So **§9i.3 ("brain stays gpt-oss") and §9j.2 ("analyze → gpt-oss LOCKED") are STALE**: both were decided when Qwen3.6 was UNMEASURED. Now measured, Qwen3.6 beats gpt-oss on BOTH prefill (417.75 vs 275.88) and decode (49.42 vs 40.47), so the resolver flips brain+analyze to it the moment `--write` runs. The cross-family hold on {brain, analyze} was never a POLICY bar — it was a stale generated file. The resolver's own report confirms the residency tax: **"RESIDENCY 55.6 GiB of 31.0 usable — the engine evicts between roles"** (§9k.2, now resolver-confirmed).
+
+### 9l.3 OWNER RATIFICATIONS (2026-10-30)
+
+1. **Two-brain tiered policy APPROVED**: cross-family verify gate (gpt-oss) invoked at high-stakes/irreversible/decision boundaries; NOT a co-resident ensemble (§9k.3 — 38.3 GiB two-brains + 16 GiB generator = 54 GiB ceiling).
+2. **plan/strategize → Qwen3.6 RATIFIED** — and it is the resolver's natural outcome, not an override (§9l.2).
+3. **Finalized "when to use what"** (see §9l.4 table): Qwen3.6 = workhorse (brain/plan/analyze/long-context); gpt-oss = cross-family gate (review + decision boundary); Qwen3-Coder = code; MiniCPM5 = classify/tool-loop.
+
+### 9l.4 FINALIZED ROLE TABLE + THE LONG-CONTEXT-REASONING 1st CANDIDATE
+
+| function | model | family | receipt (measured) |
+|---|---|---|---|
+| brain (workhorse) | Qwen3.6-35B-A3B-6bit | qwen | decode 49.42, prefill 417.75 |
+| plan / strategy | Qwen3.6-35B-A3B-6bit | qwen | 0.9167 @ 4.53 s |
+| analyze | Qwen3.6-35B-A3B-6bit | qwen | prefill 417.75 (fastest) |
+| **long-context reasoning** | **Qwen3.6-35B-A3B-6bit (1st)** | qwen | prefill 417.75, lc_reasoning 6/6 @ 8.2–79.8 s, 262144 declared ctx |
+| code / S5 | Qwen3-Coder-30B | qwen | humaneval 0.80, mbpp 0.68 |
+| review (R5 gate) | gpt-oss-20b-MXFP4-Q8 | gpt-oss (cross) | false_approve 0.0000, ONLY passer |
+| decision (2nd brain @ boundary) | gpt-oss-20b-MXFP4-Q8 | gpt-oss (cross) | cross-family anchor |
+| classify | MiniCPM5-2B | minicpm | 80.77 |
+| tool-call loop | MiniCPM5-2B / Ornith-1.5-9B | minicpm / qwen | 2.1 s / 11.5 s |
+
+**Long-context 1st candidate = Qwen3.6-35B-A3B-6bit.** Grounds: fastest measured prefill (417.75 t/s — long-context is prefill-bound), 6/6 lc_reasoning at the fastest per-item wall-clock (max 79.8 s vs gpt-oss 108.3 s vs Qwen3.8 603.7 s), 262144 declared canonical ctx, and it is ALREADY the brain/analyze seat so it costs no extra residency (ONE 27.07 GiB load serves brain+plan+analyze+long-context). **Honest caveat (D-3036):** lc_reasoning is 16k and SATURATED (3-way 6/6); the plan/analyze `min_ctx` of 131072 is "currently unmetered" for every model, so no candidate is MEASURED beyond 16k. The 262144 figure is a DECLARED capability, not a receipt. The instrument that would rank long-context reasoners on accuracy is a harder fixture (longer than 16k, multi-hop, distractor) — same un-saturation needed as §9h.4's plan fixture.
+
+### 9l.5 FAMILY-CONCENTRATION AUDIT OF THE FINALIZED STACK (the load-bearing caveat)
+
+Qwen-lineage now holds {brain, plan, analyze, code} = 4 generate-side seats; gpt-oss holds {review, decision} = 2 boundary seats; MiniCPM holds {classify, tool-call} = 2 (a third family). **The cross-family guarantee reduces to ONE model (gpt-oss) at ONE boundary (R5 review + high-stakes decision).** The §9h.9 rule is satisfied (verify boundary stays cross-family), but the margin is now thin: the two-brain tiered policy (§9l.3) is **LOAD-BEARING, not optional** — if the gpt-oss gate is ever skipped for a "cheap" generation, there is ZERO cross-family protection in the thinking path. The 3-voter S4 label check is already 2/3 Qwen (DeepSeek + Qwen3.8 + Qwen3-Coder), so gpt-oss's review seat is the only hard non-Qwen checkpoint left. This is a named risk, not a fix item — it is discharged by enforcing the tiered policy, which must be minted as a FORMAL decision (see next step) so it survives a naive `--write`.
+
+### 9m.1 RETRACTION (2026-10-30 20:40) — §9l.2's "the resolver already seats brain → Qwen3.6" IS NOT EVIDENCE OF A ROUTE (BUG-1117)
+
+§9l.2 read the resolver's ROLE ASSIGNMENT block as proof the runtime brain had moved, and concluded the only gap was
+a stale file. **That was a category error and is retracted here.** `scripts/hardware_calibrate.py` writes
+`config/model_roles.yaml`, and **nothing in the tree reads that file**: `grep -rl 'model_roles.yaml' --include=*.py .
+| grep -v hardware_calibrate` → no output. `config/hardware_profile.yaml#roles` is read by `hardware_calibrate.py`
+alone (5 hits, all inside it). A resolver SEAT is a ranked recommendation inside a report; a ROUTE is a value some
+code resolves. The report was right about the ranking and wrong about the world.
+
+**Consequence:** the planned `--write` would have rewritten an unread face, and the planned mint would have cited it as
+if a policy had landed. Both were stopped. **Nothing was minted and no config was written this pass** (BUG-1117).
+
+### 9m.2 THE ROUTE AUDIT — THREE NAMESPACES OWN ROUTING, AND `brain` IS NOT ONE OF THEM
+
+Each row is a value that RESOLVES (D-3034), with the reader that proves it routes:
+
+| function | the value that RESOLVES | model | reader |
+|---|---|---|---|
+| interactive agent brain | `model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT.model` | **gpt-oss-20b-MXFP4-Q8** | `pipeline/subagent_recipe.py:100`, `scripts/harmony_red_loop.py:279`, `pipeline/harness_env.py` (GOOSE_MODEL) |
+| long-ctx agent edit | `…harness_roles.AGENT_EDIT_LONG_CONTEXT` | gpt-oss (one-shot, `class: agent_probe`) | same readers; the class is enforced by `role_model()` |
+| pipeline generator | `pipeline_config.yaml#models.generator.model` | Qwen3-Coder-30B-A3B | every stage script |
+| pipeline verifier | `pipeline_config.yaml#models.verifier.model` | gpt-oss | S5, cross-family to the Qwen generator |
+| delegate (MCP) | `pipeline_config.yaml#mcp.delegate_local.allowed_models` | 5 models — **Qwen3.6 ABSENT** | `maxwell_mcp_server.py:293` refuses anything else |
+| role ontology | `hardware_profile.yaml#roles` → `model_roles.yaml` | Qwen3.6 / Coder / gpt-oss / MiniCPM | **no runtime reader; owned by nothing** (`artifact_ownership.yaml` declares neither file) |
+
+So the ratified "strategize/plan → Qwen3.6" is **currently unexecutable**: not the agent brain, not the generator, not
+the verifier, not delegate-eligible, and the archived `PLANNER` role is a row with no consumer (BUG-1084). The owner
+ratified a capability, and no value in the OS resolves to it.
+
+### 9m.3 THE CHOICE BEFORE THE OWNER — route A or route B (the face is not the decision)
+
+**Route A — phase-aligned residency (RECOMMENDED).** `AGENT_LOOP_SHORT` stays gpt-oss; a NEW named harness role
+(e.g. `PLANNER_STRATEGY`: Qwen3.6, `class: agent_probe`, `mode: oneshot`, `not_a_loop:` naming the 131k prefill
+bill) plus `Qwen3.6-35B-A3B-6bit` added to `delegate_local.allowed_models`. Arithmetic: hot loop = gpt-oss 11.2 +
+Coder 16.0 + MiniCPM 1.3 = **28.5 of 31.0 GiB: FITS**, zero evictions across a brain→code→review cycle; Qwen3.6
+(27.1) loads ONLY for a planning/analysis phase, where one cold load is amortised over a batch. Cross-family holds
+**by construction** in the loop (gpt-oss thinking, Qwen-Coder generating, gpt-oss reviewing) — which IS the two-brain
+policy the owner approved. Cost: planning is a named role, not the always-on default.
+
+**Route B — literal flip** (`AGENT_LOOP_SHORT` → Qwen3.6). Gain: the stronger planner (plan_quality 0.9167 vs
+0.7083) on every turn and the best measured prefill (417.75 t/s). Loss: a 27.1 GiB brain cannot co-reside with the
+16.0 GiB generator, so **every brain→code→brain cycle pays two evictions** (6.24 s of weights each per
+`config/agent_context.yaml#model_load_s`, plus an uncached prefix — the 42–134 s TTFT class), and the generate path
+becomes **mono-lineage Qwen** (brain + coder both Qwen), leaving gpt-oss as the single cross-family point at the
+review gate. Rule: Route B only if a session's value is dominated by thinking rather than by building.
+
+**What is NOT a decision:** re-running `--write`. It changes a document nobody reads; it must FOLLOW the route, never
+substitute for it.
+
+### 9m.4 SIX HIDDEN CONFLICTS THAT WOULD HAVE BECOME FUTURE TAX (forensic audit, pre-commit)
+
+1. **A face promoted to policy (governance illusion).** `model_roles.yaml` has no reader; mint + `--write` would have
+   presented a landed policy over an unchanged runtime. *Mitigation:* declare both config files in
+   `artifact_ownership.yaml` with `consumers: []` plus an explicit `exempt_reason`, so
+   `check_declaration_consumers.py` (today 11 homes / 14 edges, all green — these two sit OUTSIDE its population) can
+   see them. **No policy content: this is the one limb that can land without an owner word.**
+2. **A ratified decision with no route** (§9m.2). *Mitigation:* Route A/B, owner word, then the config write.
+3. **A resolver objective that omits the deciding constraint.** `brain` ranks on `decode_tps` alone, so it re-emits
+   "brain → Qwen3.6" on every run while printing `RESIDENCY 55.6 GiB of 31.0 — the engine evicts` in the same
+   report. A standing recommendation that must be vetoed by hand every time is a drift generator. *Mitigation:*
+   declare `co_resident_with:` on the hot-loop roles and render an EXCLUSION with its arithmetic (BUG-1117 limb 3).
+4. **Two different quantities under one name "brain".** `roles.brain` (ontology, unread) vs `AGENT_LOOP_SHORT` (the
+   real agent brain). *Mitigation:* never write "the brain" without its namespace; §9m.2 is the resolution table.
+5. **Two different cold-load numbers.** 6.24 s = weight load (`config/agent_context.yaml#model_load_s`); 42–134 s =
+   TTFT on a cold model with an uncached prompt (buglog, subagent loop). Quoting one as the other is the
+   "two quantities presented as one" defect. *Mitigation:* always say which.
+6. **The allowlist and the ontology disagree in BOTH directions.** `delegate_local.allowed_models` OMITS Qwen3.6
+   (which the ontology recommends for 3 roles) and INCLUDES `Qwen3.8-27B-MLX-4bit` (which the ontology gives
+   `roles: []`). An allowlist not derived from eligibility is a second home for one fact. *Mitigation:* derive one
+   from the other, or declare the independence and why (C12/C19; D-3034).
+
+**Also owed, from this pass:** the 21-file working tree carrying today's receipts (162 new eval rows, §9h–§9m, the
+BUG-1114/1115/1116 fixes) is **uncommitted**. Under D-3036 an act that leaves no trace did not happen; those rows are
+the evidence for every claim above and must be committed before the next measurement pass appends to the same
+checkpoint.

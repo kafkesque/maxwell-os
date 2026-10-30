@@ -213,6 +213,11 @@ VERIFY_TEMPERATURE=_CFG["models"]["verifier"]["temperature"]
 # D2249/BUG-074: GPT-OSS reasoning models burn max_tokens on CoT. Config-driven prefix + token budget.
 VERIFY_REASONING_OFF_PREFIX=_CFG["models"]["verifier"].get("reasoning_off_prefix", "")
 VERIFY_REASONING_OFF_MODELS=set(_CFG["models"]["verifier"].get("reasoning_off_models", []))  # D2249/C12: no hardcoded names
+# Qwen-family candidates (Qwen3.6-35B-A3B and successors): thinking is suppressed by
+# chat_template_kwargs alone. reasoning_off_prefix is Harmony vocabulary and is deliberately
+# NOT applied — a Qwen template reads it as ordinary prompt text. Separate key so the two
+# mitigations stay distinct and one family never inherits the other's lever (C12/C20).
+VERIFY_THINKING_OFF_MODELS=set(_CFG["models"]["verifier"].get("thinking_off_models", []))
 # D2359: oMLX silently drops top-level reasoning_effort/enable_thinking (pydantic extra='ignore').
 # Correct levers are chat_template_kwargs (dict) + thinking_budget (int), both oMLX-native.
 VERIFY_CHAT_TEMPLATE_KWARGS=_CFG["models"]["verifier"].get("chat_template_kwargs", None) or {}

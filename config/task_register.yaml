@@ -3411,7 +3411,8 @@ tasks:
 
 - id: T-218
   priority: SHOULD
-  state: open
+  state: done
+  closed: 2026-10-30
   mover: pipeline
   title: >-
     ASK THE PARSER TO REPAIR WHAT IT ALREADY NAMES - the harmony adapter prints the corrupted recipient 37 times in one
@@ -3437,6 +3438,26 @@ tasks:
     decision 3 shape), it must be a DECLARED transformation rather than a silent strip, and it must be re-measured on
     this gate - `--mode replay` must go from 8 malformed to 0 with the repair count visible. The adapter is engine
     code: patching it locally vs upstreaming is a DECISION with its own row, never an edit (C21/C22).
+  outcome_20261030: >-
+    BOTH HALVES DISCHARGED. HALF 1 (MARKET, D-3161): vLLM's native harmony parser
+    (vllm/tool_parsers/gptoss_tool_parser.py + rust/src/chat/src/output/harmony/mod.rs) is the best measured
+    tool-call parse RECOVERY on comparable hardware - it REPAIRS a malformed header at the grammar boundary;
+    mlx-lm's json_tools parser is a PASS-THROUGH/REFUSE parser with NO repair (it hands the corrupted name through
+    or refuses the header - the exact two decisions BUG-951 splits into symptom 1 and symptom 2); SGLang's
+    structural-tag detection is CLAIMED, not device-matched (a vendor line, labelled hypothesis per D-3036). HALF 2
+    (LOCAL, D-3201 decision 3): scripts/lib/harmony_parser.py declares HARMONY_MARKERS + repair_tool_name (a
+    DECLARED grammar transformation that strips the FIRST leaked marker and returns a per-repair RECEIPT, never a
+    silent strip), and scripts/harmony_red_loop.py applies it behind --repair, keeping engine truth in
+    `contaminated` and reporting `malformed_names` as the POST-repair count. Both files R5-APPROVED (deep tier,
+    gpt-oss-20b-MXFP4-Q8): harmony_parser sha256_16=2aae028047200e99, harmony_red_loop sha256_16=22a30722b4c47375;
+    selftests green (13/13, 53/53). MEASURED on the gate: `--mode replay --repair` N=30 -> 3 contaminated
+    (read_index<|channel|>commentary x3) REPAIRED to 0 post-repair malformed with repair_count=3 visible, verdict
+    RED with the explicit REPAIR note (never health, D-3201 decision 3). HONEST DISCREPANCY vs the gate's literal
+    '8 malformed to 0': the run stopped at 17/30 attempts at DROP_CEILING=3 because 3 turns hit the engine's OWN
+    parse refusal (symptom 2 - a LOST call, not a contaminated name), which the grammar repair does NOT touch; the
+    '8' was the 2026-10-27 NO-repair reading. So this task closes SYMPTOM 1 only: symptom 2 (dropped calls) remains
+    OPEN in BUG-951, and its fix locus is the upstream vLLM native harmony parser (half 1's permanent end-state),
+    which is a DECISION with its own row (C21/C22), never a silent local patch.
 - id: T-219
   priority: SHOULD
   state: done

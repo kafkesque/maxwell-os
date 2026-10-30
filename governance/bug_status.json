@@ -2211,7 +2211,7 @@
     {
       "id": "BUG-951",
       "title": "(HIGH, OPEN 2026-10-20) \u2014 gpt-oss-20b-MXFP4-Q8 (`GOOSE_PLANNER_MODEL`) EMITS A MALFORMED HARMONY HEADER, SO TOOL NAMES ARRIVE AS",
-      "events": 5,
+      "events": 6,
       "artifacts": [
         "_clean_guard_IDENTICAL_RETRY.json",
         "_clean_guard_NUDGE.json",
@@ -2219,7 +2219,9 @@
         "config/goose/config.yaml",
         "config/model_assignments.yaml",
         "functions.sh",
+        "governance/evidence/HARMONY_RED_LOOP_20261030_REPAIR_REPLAY.json",
         "scripts/harmony_red_loop.py",
+        "scripts/lib/harmony_parser.py",
         "scripts/measure_subagent_loop.py",
         "tmp/toolcall_probe2.py"
       ]

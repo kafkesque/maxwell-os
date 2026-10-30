@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 953 bugs (263 open / 690 closed; highest OPEN = BUG-1110) · 65 open tasks (MUST 10 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 65; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 953 bugs (263 open / 690 closed; highest OPEN = BUG-1110) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1360 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 397 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1360, D-2987/BUG-765)
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (65) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (64) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
 > | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
 >
-> _the face is a VIEW: 12 of 65 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 64 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -25885,3 +25885,35 @@ reader in the repo). OWNER ACTION OWED: confirm whether GOOSE_PLANNER_MODEL shou
 
 BUG-832 stays OPEN: remedy #1 (census T-157) is still unbuilt, remedy #3 (restate the ban with the
 delegate-passthrough subject) is still open, and the "re-decide the local switch" event is a future owner word.
+
+## BUG-951 (HIGH, OPEN 2026-10-20 — STATUS EVENT 2026-10-30) — T-218 HALF 2 IS MEASURED ON THE GATE: THE GRAMMAR REPAIR CLOSES SYMPTOM 1, AND THE DROPS THAT REMAIN ARE SYMPTOM 2, UNTOUCHED BY A NAME-LEVEL FIX
+
+**Reading, not theory** (`governance/evidence/HARMONY_RED_LOOP_20261030_REPAIR_REPLAY.json`, engine oMLX 0.7.3rc1,
+script sha256 `22a30722b4c47375`): `scripts/harmony_red_loop.py --mode replay --repair` N=30 against
+gpt-oss-20b-MXFP4-Q8 ran 17 attempts before DROP_CEILING=3 stopped it — 14 clean, 3 contaminated
+(`read_index<|channel|>commentary` × 3), 3 dropped. The three contaminated names were REPAIRED by
+`scripts/lib/harmony_parser.py#repair_tool_name` to `read_index`, each with a per-repair receipt
+(`{original, repaired, marker, element, tail, kind:'repair'}`); `malformed_names` (post-repair) = 0,
+`repair_count` = 3, `contaminated` carries the ENGINE TRUTH (the three corrupted names verbatim), and the verdict
+is RED with the explicit note "3 repaired by the grammar layer (T-218) — the engine still emitted them, so this is
+a REPAIR, not health (D-3201 decision 3)".
+
+**What this proves, and what it does not.** The grammar repair is a DECLARED, COUNTING transformation: every repair
+carries a receipt, engine truth stays visible, and a repaired name never launders into `clean`. That is exactly the
+D-3201 decision-3 shape, and it removes SYMPTOM 1 (the passthrough-with-corruption) for every model and every caller
+at once — the parse layer was the one place a fix could do that (status event 2026-10-27d). It does NOT touch
+SYMPTOM 2: the 3 drops this run are the engine's OWN refusal (`Error parsing tool calls from tokens` in the turn
+window — a LOST call, not a contaminated name), and a name-level repair has no name to act on. Both symptoms remain
+two decisions inside ONE adapter, and only symptom 1 is now closed locally.
+
+**The gate's literal "8 → 0" did not reproduce, and the reason is the finding, not a fixture miss.** The 2026-10-27
+NO-repair reading was 8 malformed in 30 calls. This run saw 3 contaminated because the loop stopped at 17/30 when the
+third DROP hit DROP_CEILING=3 — i.e. symptom 2 is now the dominant manifestation on this engine, and it cuts the
+observation window. The repair still went malformed → 0 with the count visible, so half 2's three conditions (count
+itself, declared not silent, re-measured) all hold.
+
+**Registered, not fixed.** T-218 is closed as SYMPTOM-1-ONLY (`outcome_20261030`). BUG-951 stays OPEN for symptom 2,
+whose fix locus is the upstream vLLM native harmony parser (half 1's permanent end-state) — patching the local
+adapter vs upstreaming is a DECISION with its own row (C21/C22), never an edit. `not_tested` in the receipt still
+names the axes this fixture cannot reach (the `<|channel|>json`-vs-`<|constrain|>json` token confusion, and the
+fully-unbalanced transcript).

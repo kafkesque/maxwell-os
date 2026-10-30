@@ -110,6 +110,7 @@ from measure_subagent_loop import (  # noqa: E402  (path is set above, deliberat
 )
 
 from pipeline.io_guard import safe_write  # noqa: E402
+from scripts.lib.harmony_parser import HARMONY_MARKERS, repair_tool_name  # noqa: E402
 from scripts.lib.retry_guard import bounds, may_retry, nudge, wall_cost  # noqa: E402
 
 ENGINE = ROOT / "config/engine.yaml"
@@ -136,9 +137,10 @@ TOOL_NAME = "read_index"
 CORRUPT_TAILS = ("commentary", "json", "analysis")
 # BUG-951 measured these three tails glued onto REAL tool names: `shell<|channel|>commentary`,
 # `shell<|channel|>json`, `tree<|channel|>analysis`. One tail per run (--replay-tail) so the run has ONE axis.
-HARMONY_MARKERS = ("<|channel|>", "<|start|>", "<|message|>", "<|constrain|>", "<|end|>", "<|return|>")
-# Any of these inside a `function.name` means a SPECIAL TOKEN leaked into an identifier field. The tuple is the
-# harmony vocabulary seen in the bug's own log lines, not a general tokenizer list.
+# HARMONY_MARKERS is IMPORTED from scripts/lib/harmony_parser.py (the ONE source — the T-218 repair layer now owns
+# the vocabulary, so this fixture and the repair cannot drift apart on which token counts). Any of these inside a
+# `function.name` means a SPECIAL TOKEN leaked into an identifier field (the harmony vocabulary seen in the bug's
+# own log lines, not a general tokenizer list).
 REPLAY_ID = "replay-corrupt-1"
 ECHO_QUOTED = "quoted"
 ECHO_BLANK = "blank"
@@ -230,9 +232,12 @@ def verdict(state: dict[str, Any], target: int) -> tuple[str, str]:
     if malformed:
         tail = (f" [run then stopped early at {state['attempts']} call(s): {state['unmeasured_reason']} - so this "
                 f"rate is a FLOOR, not a measured rate]") if state["unmeasured_reason"] else ""
+        repaired_n = sum(1 for r in state.get("repairs", []) if r.get("kind") == "repair")
+        repair_note = (f"; {repaired_n} repaired by the grammar layer (T-218) — the engine still emitted them, "
+                       f"so this is a REPAIR, not health (D-3201 decision 3)") if repaired_n else ""
         return "RED", (f"{malformed} MALFORMED NAME(S) in {state['attempts']} call(s): "
                        f"contaminated={state['contaminated'][:3]} undeclared={state['undeclared'][:3]} "
-                       f"- a call to a tool that does not exist (BUG-951 symptom 1){tail}")
+                       f"- a call to a tool that does not exist (BUG-951 symptom 1){repair_note}{tail}")
     if state["unmeasured_reason"]:
         return "UNMEASURED", state["unmeasured_reason"]
     if drops and state["evictions"]:
@@ -324,7 +329,7 @@ def seed_history(total: int, tail: str, seed: bool, echo_variant: str = ECHO_QUO
 
 def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str,
               facts: dict[str, Any], echo_variant: str = ECHO_QUOTED,
-              retry_guard: bool = False) -> dict[str, Any]:
+              retry_guard: bool = False, repair: bool = False) -> dict[str, Any]:
     """Drive the red loop against ONE model and return its receipt row. The receipt carries the ENGINE identity
     (D-3152 limb 2: a verdict is a statement about a BUILD), the exact malformed names, and every turn's window."""
     url = str(decl["base_url"]).rstrip("/") + "/chat/completions"
@@ -356,7 +361,7 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
                              "evictions": 0, "parse_errors": 0, "args_unparsable": 0, "turns": 0,
                              "nudges": 0, "parallel_max": 0, "walls": [], "steps": [],
                              "retries": 0, "retry_streak": 0, "recovered": 0, "retry_guard": retry_guard,
-                             "retry_bound_hits": 0,
+                             "retry_bound_hits": 0, "repairs": [],
                              "unmeasured_reason": "", "stop_reason": ""}
     while state["attempts"] < total and len(state["drops"]) < DROP_CEILING:
         if state["turns"] >= total + DROP_CEILING + TURN_HEADROOM + (retry_budget if retry_guard else 0):
@@ -469,11 +474,25 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
                 state["args_unparsable"] += 1
             state["attempts"] += 1
             defect = classify_name(name, declared)
+            repaired_this = False
             if defect == "harmony_contaminated":
+                # ENGINE TRUTH: the corrupted identifier the engine emitted is kept here even when a repair
+                # follows, so the verdict can still name the defect (D-3201 decision 3: a repaired name is not a
+                # clean emission, and a repair that reads as health is drift).
                 state["contaminated"].append(name)
-            elif defect == "undeclared":
+                if repair:
+                    # T-218 half 2: the grammar-level repair. The name is repaired at the FIRST harmony marker and
+                    # the repair is COUNTED (one receipt per repair) — never a silent strip. The receipt's `kind`
+                    # is `repair` or `unrepairable`, so the post-repair malformed count can name the difference.
+                    clean, receipt = repair_tool_name(name)
+                    state["repairs"].append(receipt if receipt is not None else
+                                            {"original": name, "repaired": None, "kind": "unrepairable"})
+                    name = clean if clean is not None else name
+                    defect = classify_name(name, declared)
+                    repaired_this = True
+            if defect == "undeclared":
                 state["undeclared"].append(name)
-            else:
+            elif defect == "" and not repaired_this:
                 state["clean"] += 1
             payload = (echo_for(name, echo_variant) if defect else exec_read_index(args, total))
             messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": payload})
@@ -487,10 +506,17 @@ def run_model(decl: dict[str, Any], model: str, total: int, mode: str, tail: str
                                  f"stopped after {len(state['drops'])} dropped call(s) (the verdict is already RED "
                                  f"and cannot change)"))
     got, detail = verdict(state, total)
+    repaired_n = sum(1 for r in state["repairs"] if r.get("kind") == "repair")
     return {"model": model, "mode": mode, "replay_tail": tail if mode in ("replay", "blank-echo") else None,
             "echo_variant": echo_variant,
             "calls_target": total, "attempts": state["attempts"], "clean_calls": state["clean"],
-            "malformed_names": len(state["contaminated"]) + len(state["undeclared"]),
+            #: T-218 half 2: `malformed_names` is the POST-REPAIR count (what the harness would dispatch after the
+            #: grammar layer runs). `contaminated` below is the ENGINE TRUTH (what the engine emitted) and
+            #: `repair_count`/`repairs` is the repair that closed the gap — a repair is never silent, and never
+            #: reported as health (D-3201 decision 3).
+            "malformed_names": len(state["undeclared"]) + (len(state["contaminated"]) - repaired_n),
+            "repair_count": len(state["repairs"]),
+            "repairs": state["repairs"],
             "contaminated": state["contaminated"], "undeclared": state["undeclared"],
             "dropped_calls": len(state["drops"]), "drops": state["drops"],
             "engine_parse_errors": state["parse_errors"], "evictions": state["evictions"],
@@ -554,7 +580,7 @@ def selftest() -> int:
         """One synthetic run state so the verdict can be asked without a model."""
         state = {"attempts": MIN_BOUND_CALLS, "clean": MIN_BOUND_CALLS, "contaminated": [], "undeclared": [],
                  "drops": [], "evictions": 0, "parse_errors": 0, "args_unparsable": 0, "turns": MIN_BOUND_CALLS,
-                 "nudges": 0, "parallel_max": 1, "walls": [1.0], "steps": [], "unmeasured_reason": "",
+                 "nudges": 0, "parallel_max": 1, "walls": [1.0], "steps": [], "repairs": [], "unmeasured_reason": "",
                  "stop_reason": "reached N"}
         state.update(over)
         return state
@@ -594,6 +620,19 @@ def selftest() -> int:
         bad.append(f"a guarded run that recovered its losses must read RED and say REPAIR, got {word!r}: {detail[:70]!r}")
     if "luck" not in verdict(fresh(parse_errors=2), MIN_BOUND_CALLS)[1]:
         bad.append("the SAME counters with NO guard must read 'luck' (the control for the branch above)")
+
+    # ── T-218 half 2: a REPAIRED NAME must read as a REPAIR, never as "0 malformed = fixed" (D-3201 decision 3) ──
+    # The engine emitted 8 contaminated names and the grammar layer repaired all 8. The verdict stays RED (the
+    # engine STILL emitted them) and the detail must say REPAIR — the post-repair malformed count is 0, but that
+    # zero is a repair, not an absence.
+    repair_receipt = {"kind": "repair", "original": f"{TOOL_NAME}<|channel|>commentary", "repaired": TOOL_NAME}
+    word, detail = verdict(fresh(contaminated=[f"{TOOL_NAME}<|channel|>commentary"] * 8,
+                                 repairs=[repair_receipt] * 8), MIN_BOUND_CALLS)
+    if word != "RED" or "REPAIR" not in detail:
+        bad.append(f"8 repaired contaminated names must read RED and say REPAIR, got {word!r}: {detail[:70]!r}")
+    got, receipt = repair_tool_name(f"{TOOL_NAME}<|channel|>commentary")
+    if got != TOOL_NAME or receipt is None or receipt["kind"] != "repair":
+        bad.append(f"the imported repair_tool_name must repair the bug's verbatim shape, got {got!r}/{receipt!r}")
 
     tool_cases = [
         ({"index": "1"}, 2, "NEXT: call read_index with index=2.", "a mid-run index must name the next one"),
@@ -681,7 +720,7 @@ def selftest() -> int:
         if may_retry(kind, streak, guard_on, used, ceiling, budget) != want:
             bad.append(f"may_retry: {label}")
 
-    total = len(name_cases) + len(turn_cases) + len(verdict_cases) + len(tool_cases) + len(retry_cases) + 17
+    total = len(name_cases) + len(turn_cases) + len(verdict_cases) + len(tool_cases) + len(retry_cases) + 19
     for problem in bad:
         print(f"  FAIL control: {problem}")
     print(f"{'OK' if not bad else 'FAILED'} harmony-red-loop --selftest: {total - len(bad)}/{total} "
@@ -699,6 +738,9 @@ def main() -> int:
     parser.add_argument("--replay-tail", choices=CORRUPT_TAILS, default=CORRUPT_TAILS[0])
     parser.add_argument("--retry-guard", action="store_true",
                         help="T-215 limb 2: re-issue a turn whose owed call the engine's parser ate (bounded)")
+    parser.add_argument("--repair", action="store_true",
+                        help="T-218 half 2: apply the grammar-level name repair (scripts/lib/harmony_parser.py) to "
+                             "contaminated tool names and COUNT each repair (D-3201 decision-3 shape)")
     parser.add_argument("--out", default="")
     args = parser.parse_args()
     if args.selftest:
@@ -721,7 +763,7 @@ def main() -> int:
     # floor of one call: a zero target would make every run "reached N" without issuing anything, so this is a
     # guard, not a tunable.
     row = run_model(decl, model, max(1, args.calls), args.mode, args.replay_tail, facts,
-                    ECHO_BLANK if args.mode == "blank-echo" else ECHO_QUOTED, args.retry_guard)
+                    ECHO_BLANK if args.mode == "blank-echo" else ECHO_QUOTED, args.retry_guard, args.repair)
     receipt = {"schema_version": RECEIPT_SCHEMA_VERSION,
                "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "fixture": "T-213 harmony red loop",
                "fixture_script": "scripts/harmony_red_loop.py", "script_sha256": script_digest(),
@@ -761,6 +803,12 @@ def main() -> int:
                                        "0.0 and an identical prompt is a deterministic replay of the same refused "
                                        "header (measured 2026-10-27: 6 identical re-issues recovered 0 of 3); an "
                                        "allowance, a silent stop, a declined call or a turn past the transport wall is NEVER retried"},
+               "repair": {"on": args.repair, "home": "scripts/lib/harmony_parser.py (repair_tool_name) — the "
+                                                     "T-218 option-A grammar repair (R5 APPROVE, deep tier)",
+                          "rule": "a contaminated tool name (a harmony marker leaked into an identifier) is repaired "
+                                  "at the FIRST marker and the repair is COUNTED with a per-repair receipt (D-3201 "
+                                  "decision 3) — never a silent strip; the row's `malformed_names` is the POST-repair "
+                                  "count while `contaminated` is the ENGINE TRUTH"},
                "not_tested": ["enable_thinking=False on a harmony model that emits an analysis channel anyway "
                               "(a server-side setting this fixture never changes)",
                               "the <|channel|>json where <|constrain|>json belongs token confusion: the marker is "
@@ -781,6 +829,8 @@ def main() -> int:
     if row["retry_guard"]:
         print(f"  guard: retries={row['retries']} recovered={row['recovered_calls']} "
               f"retry_wall={row['retry_wall_s']}s")
+    if args.repair:
+        print(f"  repair: count={row['repair_count']} malformed_after_repair={row['malformed_names']}")
     for item in row["drops"]:
         print(f"  DROP turn {item['turn']}: {item['kind']} - {item['detail']}")
     for name in row["contaminated"] + row["undeclared"]:

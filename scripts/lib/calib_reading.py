@@ -1,0 +1,467 @@
+#!/usr/bin/env python3
+"""calib_reading.py — THE READING LAYER beneath the personal-calibration resolver (BUG-1144 limb b).
+
+WHAT THIS MODULE IS. The resolver (`scripts/hardware_calibrate.py`) assigns a seat from RECEIPTS. Before a seat
+can be assigned, two questions must be answered, and answering them is this module's whole job:
+
+    1. WHICH ROWS MAY BE COUNTED — `receipts` (only rows from THIS chip and THIS engine version), `gates` (the
+       latest verdict per (gate, model), keyed on the row's OWN gate identity), `predict_decode` (the roofline,
+       which may PRUNE a candidate and may never assign a role).
+    2. WHAT A MEMORY FIGURE MAY BE PLANNED ON — `ceiling_reading` (two samples, a clock, and the provenance that
+       makes a sample QUIET), the planning statistics over the quiet window, and `effective_budget` (the owner's
+       policy cap, applied as `min(reading, cap)` because a cap is a CEILING and never a target).
+
+WHAT IT MAY NOT DO. It assigns no seat, reads no config file of its own (`cfg` is always passed in, C12), and
+holds no threshold, path or model name as a literal. It is a leaf: it imports nothing from the calibrator, so
+the calibrator may import it without a cycle (C21).
+
+WHY IT EXISTS AS A SEPARATE FILE (measured, not stylistic). MEASURED 2026-10-31: the calibrator stood at 98,526
+chars against `config/r5_review_gate.yaml#tiers.deep.max_source_chars` = 100,000 - 1,474 chars of headroom, and
+an OVERSIZED file can never carry a deep-tier verdict (scripts/check_r5_verdicts.py; BUG-746 is the crash that
+anchored the cap at 98,664 reviewed chars). Three queued resolver edits (BUG-1123's fixture-aware aggregation,
+T-314's objective, BUG-1141 limbs (b)/(c)) would each have failed the rail. The remedy is a smaller FILE - never
+a raised CAP, because raising the cap re-admits the crash.
+
+BEHAVIOUR-PRESERVING BY CONSTRUCTION. Every function below was moved VERBATIM from the calibrator: same name,
+same signature, same docstrings, same provenance comments. The extraction's receipt is the calibrator's own
+`--selftest` (22/22 controls) plus a key-path and roster comparison against the pre-split file; no line was
+edited to make the move work.
+
+⚠️ THE ONE RULE A FUTURE EDITOR MUST KEEP. A rate aggregate that selects rows by `generation_tokens` alone MIXES
+POPULATIONS (BUG-1123: the same model read 49.42 t/s on a bare filler and 49.09 once one echo-v1 row entered the
+median, n=3 -> n=4). The population filter belongs HERE, where the rows are chosen - not in the renderer.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:  # the repo idiom: importable from a subprocess as well as from the calibrator
+    sys.path.insert(0, str(ROOT))
+
+def _now() -> str:
+    """The clock every dynamic figure is stamped with (BUG-1060: a reading without a time is a claim)."""
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _pool(cfg: dict[str, Any]) -> dict[str, Any]:
+    """ONE read of the engine's pool document: ceiling, resident and the loaded set come from the SAME instant.
+
+    The endpoint is `config/engine.yaml#engine.status_endpoint`, not a literal, and the key is the declared
+    pointer. Reading the ceiling from /health and the residency from /v1/models/status would be two instants
+    presented as one — the exact defect this function exists to remove.
+    """
+    import yaml  # noqa: PLC0415
+
+    engine = yaml.safe_load((ROOT / str(cfg["detect"]["engine"])).read_text(encoding="utf-8"))[
+        "engine"
+    ]
+    url = f"http://{engine['host']}:{engine['port']}{engine['status_endpoint']}"
+    from pipeline.pipeline_paths import OMLX_API_KEY  # noqa: PLC0415
+
+    request = urllib.request.Request(url, headers={"Authorization": "Bearer " + str(OMLX_API_KEY)})
+    with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 - the declared home
+        return json.loads(response.read().decode())
+
+
+def _append_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    """Append receipt rows through the ONE sanctioned JSONL writer (C6, BUG-188, R5 D-2962).
+
+    A receipt a crash can truncate is not a receipt (D-3036); raw open("a")+fsync is NOT atomic — a crash
+    mid-line leaves a torn record no reader can size-check. Append is therefore expressed as read-existing +
+    write-all through pipeline/io_guard.safe_write_jsonl, which streams to a temp file, fsyncs, verifies the
+    byte count on disk, and os.replace()s the result. shrink_guard is OFF: an append can never shrink the file.
+    """
+    from pipeline.io_guard import safe_write_jsonl  # noqa: PLC0415
+
+    existing: list[dict[str, Any]] = []
+    if path.is_file():
+        existing = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    safe_write_jsonl(path, [*existing, *rows], shrink_guard=False)
+
+
+def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, Any]:
+    """The memory budget as a READING: clock, a second sample, the observed range, and the resident figure.
+
+    BUG-1060: `final_ceiling` is computed against AVAILABLE memory, so it MOVED between 49.2 and 61.3 GiB within
+    one hour on this host. A single sample printed as a property turned "43.7 GiB into 40.4 usable" into a
+    standing fact when neither number was stable. Two samples per call make a moving figure VISIBLE in the run
+    that reads it; the receipt keeps every reading so the quoted range is a set of measurements, not a memory.
+    """
+    spec = cfg["memory"].get("ceiling_readings") or {}
+    fallback = round(float(hardware["ram_gb"]) - float(cfg["memory"]["fallback_reserve_gb"]), 1)
+    try:
+        first = _pool(cfg)
+    except Exception as exc:  # noqa: BLE001 - the fallback is declared, and its reason is reported
+        return {
+            "gb": fallback,
+            "source": f"RAM minus reserve (engine unreachable: {type(exc).__name__})",
+            "at": _now(),
+            "planning": {
+                "gb": effective_budget(cfg, fallback),
+                "basis_gb": fallback,
+                "code": "REFUSED",
+                "quiet_n": 0,
+                "min_quiet": int(spec.get("min_quiet_samples") or 0),
+                "stable": False,
+                "excluded": {},
+                "range_gb": (None, None),
+            },
+            "planning_gb": effective_budget(cfg, fallback),
+            "gb_second": None,
+            "range_gb": None,
+            "n_readings": 0,
+            "receipt": None,
+            "resident_gb": None,
+            "loaded": None,
+            "quiet": None,
+        }
+    at = _now()
+    ceiling_gb = round(float(first["final_ceiling"]) / 2**30, 1)
+    resident_gb = round(float(first["current_model_memory"]) / 2**30, 1)
+    loaded = sorted(m.get("id") for m in first.get("models") or [] if m.get("loaded"))
+    #: BUG-1142 limb (a): the pool document already says whether a LOAD is in flight — `is_loading` is a field the
+    #: engine publishes (MEASURED 2026-10-31 against /v1/models/status), so the provenance is RESOLVED rather than
+    #: inferred from residency (which is not a discriminator: resident 32.4 GiB read 48.0 while resident 4.0 GiB
+    #: read 47.4). A sample taken during a load measures the load.
+    loading = sorted(m.get("id") for m in first.get("models") or [] if m.get("is_loading"))
+    measuring = _measuring_in_flight(cfg) if spec.get("provenance") else None
+    second_gb: float | None = None
+    moving = False
+    if spec.get("receipt"):
+        time.sleep(float(spec.get("second_sample_gap_s") or 0))
+        try:
+            second = _pool(cfg)
+            second_gb = round(float(second["final_ceiling"]) / 2**30, 1)
+            #: the SAME pool read twice: a residency that changed inside the gap means a load or an eviction is
+            #: happening in this window, whoever triggered it — the one perturbation no lock of ours can see.
+            moving = abs(
+                float(second["current_model_memory"]) - float(first["current_model_memory"])
+            ) > (float(spec.get("moving_tolerance_gb") or 0) * 2**30)
+            loading = sorted(
+                set(loading)
+                | {m.get("id") for m in second.get("models") or [] if m.get("is_loading")}
+            )
+        except Exception:  # noqa: BLE001 - a second sample is evidence, and its absence is reported not faked
+            second_gb = None
+        quiet = not loading and not moving and measuring is not True
+        receipt = ROOT / str(spec["receipt"])
+        _append_jsonl(
+            receipt,
+            [
+                {
+                    "at": at,
+                    "final_ceiling_gb": ceiling_gb,
+                    "resident_gb": resident_gb,
+                    "loaded_count": len(loaded),
+                    #: BUG-1142 limb (b): the CONDITIONS this sample was taken under. Without them a contaminated
+                    #: sample is indistinguishable from a quiet one, which is how a transient load re-seated the
+                    #: brain (43.1 GiB sample at 16:17:07 → the 27.1 GiB planner fell out of its own budget).
+                    "quiet": quiet,
+                    "measuring": measuring,
+                    "loading": loading,
+                    "moving": moving,
+                }
+            ],
+        )
+        stats = _observed_range(
+            receipt,
+            int(spec.get("report_window_n") or 0),
+            int(spec.get("min_quiet_samples") or 0),
+        )
+    else:
+        quiet = not loading and not moving and measuring is not True
+        stats = _planning_stats([], 0, 0)
+    planning = _planning_basis(cfg, stats, ceiling_gb, quiet)
+    return {
+        "gb": ceiling_gb,
+        "source": "engine final_ceiling (a DYNAMIC reading, BUG-1060)",
+        "at": at,
+        "planning": planning,
+        "planning_gb": planning["gb"],
+        "gb_second": second_gb,
+        "range_gb": (stats["lo"], stats["hi"]) if stats["lo"] is not None else None,
+        "n_readings": stats["n"],
+        "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
+        "resident_gb": resident_gb,
+        "loaded": loaded,
+        "quiet": quiet,
+    }
+
+
+def _measuring_in_flight(cfg: dict[str, Any]) -> bool:
+    """Is a measuring act holding the instrument lock RIGHT NOW? Non-blocking probe, never a wait.
+
+    The lock is `scripts/measure_prefill.py`'s own single-flight lock (BUG-1143 limb a), taken here as a SHARED
+    probe: a shared non-blocking acquire FAILS while an exclusive holder exists, which is exactly the question
+    asked. The probe never blocks and never holds, because a sampler that waited would measure its own wait.
+    An unavailable probe returns True (fail-closed): a sample whose provenance could not be read is not quiet.
+    """
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - macOS/Linux only, and the caller treats it as not-quiet
+        return True
+    name = ((cfg.get("memory") or {}).get("ceiling_readings") or {}).get("measuring_lock_name")
+    if not name:
+        return False
+    try:
+        handle = (Path(tempfile.gettempdir()) / str(name)).open("a", encoding="utf-8")
+    except OSError:
+        return True
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except OSError:
+        return True
+    finally:
+        handle.close()
+    return False
+
+
+def _observed_range(receipt: Path, window: int, min_quiet: int = 0) -> dict[str, Any]:
+    """The receipt's measured range AND the quiet subset a seat may rest on, from ONE read of the file."""
+    if not receipt.is_file():
+        return _planning_stats([], window, min_quiet)
+    rows = [
+        json.loads(line)
+        for line in receipt.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    return _planning_stats(rows, window, min_quiet)
+
+
+def _planning_stats(rows: list[dict[str, Any]], window: int, min_quiet: int) -> dict[str, Any]:
+    """Range over the window plus the QUIET subset that may decide a durable seat (BUG-1142).
+
+    (1) DEDUPE BY INSTANT. This harness runs every command twice, so the receipt holds identical pairs (MEASURED
+    2026-10-31: 6 pairs share one `at`). Two writes of one reading are ONE sample; counting them twice inflates a
+    window whose whole purpose is to be a range of independent samples.
+    (2) QUIET ONLY. A sample taken while a model was loading, while a measuring act held the instrument lock, or
+    while the pool's residency moved inside the 2 s gap measures a PERTURBED HOST — it is evidence about the
+    perturbation, never about the ceiling, so it may not lower the budget a durable seat is decided from
+    (MEASURED: the 43.1 GiB sample that reseated the brain was taken during two overlapping probes + a load).
+    A row written before this stamp existed carries no `quiet` key: it is counted as UNSTAMPED and reported, never
+    silently promoted to quiet (D-3273: refuse rather than infer).
+    """
+    rows = [r for r in rows if isinstance(r.get("final_ceiling_gb"), (int, float))]
+    if window:
+        rows = rows[-window:]
+    seen: set[str] = set()
+    distinct: list[dict[str, Any]] = []
+    duplicates = 0
+    for row in rows:
+        key = f"{row.get('at')}|{row.get('final_ceiling_gb')}"
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        distinct.append(row)
+    values = [float(r["final_ceiling_gb"]) for r in distinct]
+    quiet_values = [
+        float(r["final_ceiling_gb"]) for r in distinct if r.get("quiet") is True
+    ]
+    return {
+        "lo": min(values) if values else None,
+        "hi": max(values) if values else None,
+        "n": len(distinct),
+        "quiet_lo": min(quiet_values) if quiet_values else None,
+        "quiet_n": len(quiet_values),
+        "min_quiet": int(min_quiet),
+        "excluded": {
+            "duplicate": duplicates,
+            "measuring": sum(1 for r in distinct if r.get("measuring") is True),
+            "loading": sum(1 for r in distinct if r.get("loading")),
+            "moving": sum(1 for r in distinct if r.get("moving") is True),
+            "unstamped": sum(1 for r in distinct if "quiet" not in r),
+        },
+    }
+
+
+def _planning_basis(
+    cfg: dict[str, Any],
+    stats: dict[str, Any],
+    current_gb: float,
+    current_quiet: bool,
+) -> dict[str, Any]:
+    """The budget a SEAT may be decided from, with the named state of its evidence.
+
+    BUG-1060 limb 3 is KEPT — plan on the LOW END, never the top of a moving range, because an assignment that
+    only holds at the top rewrites itself when another app takes RAM. BUG-1142 adds WHAT the low end is taken
+    over: quiet samples only. When the window holds no quiet sample the current reading is used and the state says
+    so in words, because the REPORT must still render; the durable act (`--write`) is what refuses, and it names
+    the act that clears the refusal (D-3273 cl. 3).
+    """
+    min_quiet = int(stats.get("min_quiet") or 0)
+    quiet_n = int(stats.get("quiet_n") or 0)
+    if stats.get("quiet_lo") is not None:
+        code = "QUIET"
+        basis = float(stats["quiet_lo"])
+    elif current_quiet:
+        code = "CURRENT-READING-ONLY"
+        basis = float(current_gb)
+    else:
+        code = "REFUSED"
+        basis = float(current_gb)
+    return {
+        "gb": effective_budget(cfg, basis),
+        "basis_gb": round(basis, 1),
+        "code": code,
+        "quiet_n": quiet_n,
+        "min_quiet": min_quiet,
+        "stable": code != "REFUSED" and quiet_n >= min_quiet,
+        "excluded": stats.get("excluded") or {},
+        "range_gb": (stats.get("lo"), stats.get("hi")),
+    }
+
+
+def planning_text(planning: dict[str, Any]) -> str:
+    """The face of the planning budget: WHICH samples decided it, and what was excluded and why (BUG-1142).
+
+    A budget printed without its basis is the defect the bug is about, so this line always names the population.
+    """
+    if not planning:
+        return "NOT READ"
+    excl = planning.get("excluded") or {}
+    dropped = ", ".join(
+        f"{n} {why}"
+        for why, n in (
+            ("in a measuring act", excl.get("measuring", 0)),
+            ("during a load", excl.get("loading", 0)),
+            ("with residency moving", excl.get("moving", 0)),
+            ("duplicate instant(s)", excl.get("duplicate", 0)),
+        )
+        if n
+    )
+    basis = (
+        f"the LOWEST of {planning['quiet_n']} quiet sample(s)"
+        if planning["code"] == "QUIET"
+        else "the CURRENT reading only — no quiet sample in the window"
+        if planning["code"] == "CURRENT-READING-ONLY"
+        else "NOT HONOURED: this sample is itself perturbed (a load or a measuring act is in flight)"
+    )
+    text = (
+        f"{planning['gb']} GiB — {basis}, not the top of a moving range (BUG-1060 limb 3); "
+        f"a seat that only holds at the top rewrites itself when another app takes RAM"
+    )
+    if dropped:
+        text += f" [excluded: {dropped}]"
+    if planning["code"] == "QUIET" and not planning["stable"]:
+        text += (
+            f" — THIN: {planning['quiet_n']}/{planning['min_quiet']} quiet sample(s); a durable write waits for "
+            f"{planning['min_quiet']} distinct quiet instants"
+        )
+    return text
+
+
+def ceiling_text(reading: dict[str, Any]) -> str:
+    """The face of a dynamic figure: value, clock, second sample, and the range it was drawn from (BUG-1060)."""
+    if not reading:
+        return "NOT READ"
+    text = f"{reading['gb']} GiB read at {reading.get('at') or 'NOT STAMPED'}"
+    second = reading.get("gb_second")
+    if second is not None and abs(float(second) - float(reading["gb"])) >= 0.05:
+        text += f", {second} GiB two seconds later (the ceiling MOVES)"
+    rng = reading.get("range_gb")
+    if rng:
+        text += (
+            f"; observed range {rng[0]}-{rng[1]} GiB over the last {reading.get('n_readings')} reading(s)"
+            f" in {reading.get('receipt')}"
+        )
+    return text
+
+
+def receipts(cfg: dict[str, Any], hardware: dict[str, Any]) -> list[dict[str, Any]]:
+    """Measured receipts that belong to THIS hardware and THIS engine version (never pooled across them)."""
+    path = ROOT / str(cfg["receipts"])
+    rows: list[dict[str, Any]] = []
+    if not path.is_file():
+        return rows
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        same_chip = (row.get("hardware") or {}).get("chip") == hardware["chip"]
+        same_engine = (row.get("engine") or {}).get("version") == hardware["engine_version"]
+        if same_chip and same_engine:
+            rows.append(row)
+    return rows
+
+
+def gates(cfg: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
+    """Latest verdict per (GATE, model) - the gate's own artifact, never a re-derivation.
+
+    BUG-1063 limb 1: this used to key on MODEL alone, so with two gates in one artifact a `plan_quality`
+    PASS could satisfy the `review` role's `r5_review` gate. A row's gate identity is now its own
+    `gate:` field, or - for rows written before that field existed - the receipt's DECLARED
+    `row_gate_default` (a declaration, never an inference from a filename).
+    """
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for gate_id, spec in (cfg.get("gates") or {}).items():
+        path = ROOT / str(spec.get("receipt") or "")
+        default = str(spec.get("row_gate_default") or gate_id)
+        if not path.is_file():
+            out.setdefault(str(gate_id), {})
+            continue
+        latest = out.setdefault(str(gate_id), {})
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if str(row.get("gate") or default) != str(gate_id):
+                continue  # a row that RESOLVES to another gate cannot resolve this one
+            model = str(row.get("model") or "")
+            if model and (
+                model not in latest or str(row.get("ts", "")) >= str(latest[model].get("ts", ""))
+            ):
+                latest[model] = row
+    return out
+
+
+def predict_decode(
+    hardware: dict[str, Any],
+    cfg: dict[str, Any],
+    nbytes: int,
+    fraction: float,
+    bandwidth: float | None,
+) -> dict[str, float] | None:
+    """Roofline: bandwidth / bytes-read-per-token, times the efficiency this device actually reaches."""
+    if not bandwidth:
+        return None
+    traffic = nbytes * fraction
+    ceiling = bandwidth * 1e9 / traffic if traffic else 0.0
+    return {
+        "roofline_tps": round(ceiling, 1),
+        "predicted_tps": round(ceiling * float(cfg["predict"]["decode_efficiency"]), 2),
+        "bandwidth_gbs": bandwidth,
+    }
+
+
+def effective_budget(cfg: dict[str, Any], budget_gb: float) -> float:
+    """Clamp the planning budget to the owner's EFFECTIVE RESIDENCY CAP (a POLICY ceiling, not a reading).
+
+    The engine's `final_ceiling` is a DYNAMIC reading that MOVES (BUG-1060: 49.2-61.3 GiB in one hour), and the
+    owner ruled 2026-10-20 that total model residency — weights plus the engine's in-memory (hot) KV cache — must
+    not exceed 54 GiB. A reading above the cap is an over-commit risk, so the budget is `min(reading, cap)`; a
+    reading below it is honoured, because a cap is a CEILING, never a target. When the cap is not declared the
+    budget passes through unchanged, so a machine without the ruling is not silently clamped to a number it does
+    not own.
+    """
+    cap = (cfg.get("memory") or {}).get("effective_residency_cap_gb")
+    if cap is None:
+        return float(budget_gb)
+    return min(float(budget_gb), float(cap))

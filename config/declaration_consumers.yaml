@@ -111,15 +111,20 @@ declarations:
     delegation economy's tier vocabulary). A withheld reader would leave the graph UNREAD, not broken, which is the
     BUG-837 class one level up.
 - declaration: config/hardware_profile.yaml
-  consumers: [scripts/hardware_calibrate.py, scripts/kv_working_set.py]
-  decisions: [BUG-1117]
+  consumers: [scripts/hardware_calibrate.py, scripts/lib/calib_reading.py, scripts/kv_working_set.py]
+  decisions: [BUG-1117, BUG-1144]
   why: >-
     the hardware profile's `roles:` block is read by exactly TWO modules and by no runtime path:
     scripts/hardware_calibrate.py (the resolver that ranks each role) and scripts/kv_working_set.py (the
     min_ctx probe). Joining them here makes the boundary explicit - a staged profile edit whose resolver is
     withheld is refused at the commit boundary (the BUG-562 shape). It also records the fact BUG-1117 measured:
     `roles:` is a RESIDENCY/GOVERNANCE ONTOLOGY, not a route, so no stage script reads it and a seat here can
-    never be quoted as evidence that the runtime moved.
+    never be quoted as evidence that the runtime moved. THIRD CONSUMER ADDED 2026-10-31 (BUG-1144 limb b): the
+    `memory.*`, `receipts`, `gates` and `record` blocks are now read by scripts/lib/calib_reading.py, the reading
+    layer extracted from the calibrator to bring it inside RAIL 6's 100,000-char cap. The `roles:` claim above is
+    UNCHANGED - roles is still read by exactly those two modules - so this three-module list must not be read as
+    three readers of `roles:`. A reader list that omitted the extracted module would be a declaration missing a
+    reader, which is the drift this join exists to catch.
 - declaration: config/model_roles.yaml
   consumers: []
   exempt_reason: >-

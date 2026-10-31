@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1373 decisions (census stamp 9368ab9146aefe3f, 2026-10-31) · 988 bugs (269 open / 719 closed; highest OPEN = BUG-1144) · 67 open tasks (MUST 13 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 67; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1374 decisions (census stamp 87fb4dee939dfd13, 2026-10-31) · 988 bugs (268 open / 720 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1373 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 410 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1373, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1374 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 411 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1374, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
+> Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 268 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (67) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (69) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 67 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 69 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -5839,3 +5839,55 @@ fault is read as noise, which is worse than having no rail (the BUG-257 shape in
 **5. What it does not license.** Refusing to infer is not declining to check. Where a question matters the remedy
 is a BETTER INSTRUMENT — a poll to a deadline, a strict load, a record-set comparison — never a quieter verdict.
 This is D-3109 applied to a rail's own verdict, and it is now a working rule in AGENTS.md.
+## D-3278 — THE HARDWARE LEVER IS DECLINED BY OWNER CONSTRAINT, SO THE TARGET IS NAMED AS BOUNDED-TASK PARITY (2026-10-31)
+
+**1. The owner's ruling, and why it is a decision rather than a silence.** Asked whether P8 (the hardware lever)
+should stay on the ladder, the owner answered that there is no capital for hardware: *"if it's about buying any
+hardware forgo it."* Under D-3038 an accepted negative is a first-class decision, so the lever is recorded as
+**DECLINED BY OWNER CONSTRAINT**, not left "pending capital" — a lever that still looks pending is a lever the
+next agent re-proposes from memory, which is the re-litigation cost this register exists to prevent.
+
+**2. What the threshold actually IS — three candidates, one answer, each measured on this host.** The question
+"is it memory, GPU or just SSD" has a precise answer, and it decides whether the lever is even purchasable:
+
+| candidate | what the reading says | can it close the gap? |
+|---|---|---|
+| **unified memory** (the same physical pool the GPU addresses) | `MacBookPro18,2`, **Apple M1 Max, 64 GB**, 10 cores (`system_profiler SPHardwareDataType`, 2026-10-31) | **this is the threshold** — 128-220 GB for a 200-400B MoE at 4-bit @ 32k ctx. On Apple Silicon it is **soldered**: it cannot be added or upgraded, only replaced with a different machine |
+| **SSD** | one volume, 926 GiB, **116.5 GiB free** (`df -h /`, `detect.disk_free_gb` = 116.5) | **no** — capacity is not the constraint, and streaming a working set from disk converts a CAPACITY limit into a TIME limit: the binding leg is already prefill (612 s TTFT at 26k on the dense 27B, D-3199). SSD is a legal **KV/prefix CACHE tier** (vllm-mlx `--ssd-cache-dir`), i.e. a TIME lever, never a capability one |
+| **a GPU card** | no supported discrete-GPU path for MLX/Metal compute on Apple Silicon; the accelerator IS the SoC's GPU core set | **no** — an eGPU cannot be addressed by MLX, so there is nothing to buy |
+
+So the lever is **memory that is soldered at manufacture**. This matters beyond the price: it means P8 was never
+"a component we could add when convenient", it was always **a different computer**, and the ruling is therefore a
+ruling about the CEILING of this stack, not about a purchase order.
+
+**3. What is lost, stated as a number rather than a mood.** The effective residency cap is 54 GiB against ~800 GB
+for a frontier open model (≈15x) and 128-220 GB for a 200-400B MoE at 4-bit/32k. Q1 — per-step reasoning — is the
+one capability this ledger could not buy at ANY layer (ladder §8.2, lever 9). Therefore:
+
+- **NO compensated configuration on this box is "a frontier model on this desk", and no future claim of
+  "Opus-level" may cite model-class parity.** That is refused here, in advance, so it cannot be claimed by drift.
+- **The target that IS measurable is BOUNDED-TASK PARITY**: success rate at a FIXED budget, refusal correctness
+  (refuse when unanswerable), false-approve rate, and register-groundedness (drift/slop) — each with a declared
+  instrument, and each reading comparable only within its own population (BUG-1123's rule).
+- **A claim of improvement must name which of those proxies moved and which instrument read it** (D-3273). A
+  claim that improves a model card's reputation improves nothing here.
+
+**4. The eight levers that remain, and what the ruling changes about them: nothing but their ORDER.** Prefix
+stability (MEASURED 25.01x warm-turn), regime seating, the serving-layer A/B, verification in the loop, refusal
+as a first-class output, retrieval resolve-rate, memory/failure-to-fixture, judgment calibration — all of them are
+software, all of them are free, and the ledger in ladder §8.2 already assigns each its price. The ruling promotes
+the serving layer (lever 3) to the top of the SPEED list, because the one lever that could have dwarfed it is gone.
+
+**5. The other gate is NOT a purchase, and the two must never be conflated.** The "second runtime" the last
+session asked permission for is a **second INFERENCE ENGINE** — a serving process (e.g. `vllm-mlx`, an
+open-source local package) — **not a second model, and not hardware**. Installing it is free. The gate exists for
+a different reason: `config/engine.yaml` is the engine's ONE home (C12/C21) and every receipt in
+`governance/calibration_receipts.jsonl` pools on its `engine` field, so a second engine may only be stood up as a
+**declared, config-level swap behind the protocol**, never as an ad-hoc server that drifts into existence. It also
+costs memory to run: both engines resident would breach the admission soft target, so an A/B is sequenced
+(one loaded at a time), never concurrent.
+
+**6. What this record does NOT do.** It does not delete P8 from the ladder (history stays); it marks the lever
+CLOSED with its reason. It does not claim the compensation ledger reaches parity on Q1. It does not authorise the
+runtime install — that remains an owner word, and T-317 carries the exact procedure.
+

@@ -263,3 +263,26 @@ artifact). A batched server reports per-request counters by construction.
 better loop, not a smarter brain. And it is a **second server** — a swap must go behind `config/engine.yaml`
 (C12: one home for the endpoint) and must not fork the receipt's `engine` field, which every receipt in
 `governance/calibration_receipts.jsonl` already carries and pools on.
+### 8.6 P8 IS DECLINED BY OWNER CONSTRAINT — the lever that was "pending capital" is CLOSED, and the ceiling is now stated as a number
+
+**THE RULING (owner, 2026-10-31):** there is no capital for hardware; if a lever requires buying hardware, forgo it.
+Recorded as D-3278. Lever **9 (hardware)** in §8.2 is therefore **CLOSED — DECLINED BY OWNER CONSTRAINT**, not
+"pending", and no future pass may cite it as a live option (D-3038).
+
+**WHAT THE THRESHOLD WAS, MEASURED (so the record cannot be misread as an SSD, a GPU or a wish):**
+
+| candidate | reading on THIS host | verdict |
+|---|---|---|
+| unified memory | `MacBookPro18,2` · Apple M1 Max · **64 GB** · 10 cores — **soldered** | **this is the threshold** (128-220 GB for a 200-400B MoE at 4-bit @ 32k); it is a different COMPUTER, not a part |
+| SSD | 926 GiB volume, **116.5 GiB free** | not the constraint; disk hosts a KV/prefix CACHE tier (a time lever) and can never host a 200-400B working set (prefill is already the binding leg: 612 s TTFT at 26k) |
+| GPU card | no MLX-addressable discrete-GPU path on Apple Silicon | nothing to buy |
+
+**WHAT THIS COSTS, IN ONE LINE.** The memory distance to a frontier open model is ≈15x (54 GiB effective cap vs
+~800 GB), and **Q1 is not purchasable at any layer** — so the honest target is **bounded-task parity** (success at a
+fixed budget, refusal correctness, false-approve rate, register-groundedness), measured by declared instruments,
+never "a frontier model on this desk".
+
+**WHAT IT CHANGES IN THE ORDER OF WORK.** The serving layer (§8.2 lever 3, T-317) becomes the highest-value SPEED
+lever by elimination — it is free, it costs nothing in quality, and the only lever that could have dwarfed it is
+gone. The remaining eight levers are unchanged in price; only their ranking moved.
+

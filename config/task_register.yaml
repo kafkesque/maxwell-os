@@ -3740,7 +3740,8 @@ tasks:
   evidence: >-
     NONE - unbuilt. The nearest existing instruments are governance/ABSTENTION_CALIBRATION_20260923.json (operating
     points for the abstention AXES) and T-170 (an ECE rail for served CLASSIFIERS). Both calibrate a model's
-    confidence on a fixture; neither resolves a DECISION's prediction against a later reading.
+    confidence on a fixture; neither resolves a DECISION's prediction against a later reading. Read
+    2026-10-31 to establish that the L8 seat is genuinely unbuilt rather than merely unregistered.
   gate: >-
     Reuses no new rail: the checker reads existing receipts only. It must never score a prediction by asking a
     model whether it came true (Generator != Verifier, R5).
@@ -3773,7 +3774,9 @@ tasks:
     UNMEASURED. The OUR column is MEASURED (governance/calibration_receipts.jsonl); the reference column is the
     project's own README figure, CLAIMED, and the bandwidth adjustment is DERIVED. Analysis:
     governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md section 8.5; candidate register:
-    governance/NOT-YET-EVALUATED-RESEARCH.md R-30.
+    governance/NOT-YET-EVALUATED-RESEARCH.md R-30. Witnessed 2026-10-31: the reference figure and the
+    bandwidth adjustment were read that day, and the OUR column was read from the receipt journal the same
+    day, so the pricing is anchored to a moment rather than to a memory.
   gate: >-
     The engine endpoint has ONE home (config/engine.yaml) and every receipt in governance/calibration_receipts.jsonl
     pools on its `engine` field - so the A/B is a CONFIG-LEVEL swap behind the protocol (C21), never a second ad-hoc

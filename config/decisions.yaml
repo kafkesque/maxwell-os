@@ -37422,3 +37422,41 @@ decisions:
     samples can break a correct answer; and the resolver's generated face config/model_roles.yaml has ZERO READERS
     (BUG-1117), so it must never be cited as the route that carries a role - the routing home stays
     config/model_assignments.yaml#harness_roles, unchanged by this record.
+- id: D-3278
+  date: '2026-10-31'
+  state: RESOLVED
+  category: STRATEGY / GOVERNANCE / HARDWARE (P8, D-3277, D-3161, BUG-1144, T-317)
+  title: >-
+    THE HARDWARE LEVER IS DECLINED BY OWNER CONSTRAINT, SO THE TARGET IS NAMED AS BOUNDED-TASK PARITY - and both gates the last session left open are answered in the register (one is a purchase and is refused, one is a free engine install and is NOT a purchase)
+  tasks: [T-317]
+  bugs: [BUG-1144]
+  files:
+  - governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md
+  - scripts/lib/calib_reading.py
+  - scripts/hardware_calibrate.py
+  decision: >-
+    Owner ruling 2026-10-31: no capital for hardware - if a lever requires buying hardware, forgo it. The
+    hardware threshold was unified memory (128-220 GB for a 200-400B MoE at 4-bit/32k ctx), which on this
+    host is SOLDERED 64 GB (MacBookPro18,2, Apple M1 Max) - a different computer, never a part. SSD is
+    measured at 116.5 GiB free and is NOT the constraint (streaming weights converts capacity into time;
+    prefill is already the binding leg), and no discrete-GPU path is addressable by MLX. So lever 9 of the
+    compensation ladder is CLOSED - DECLINED BY OWNER CONSTRAINT - and the target is re-scoped to
+    BOUNDED-TASK PARITY with declared instruments, never model-class parity.
+  clauses:
+  - >-
+    A DECLINED LEVER IS RECORDED AS DECLINED, NOT AS PENDING (D-3038). A lever left looking pending is
+    re-proposed from memory by the next pass; this record exists so it cannot be.
+  - >-
+    THE TWO GATES ARE NOT THE SAME KIND OF THING. The hardware gate was a PURCHASE and is refused. The
+    'second runtime' gate is a second INFERENCE ENGINE (a free, open-source serving process), not hardware
+    and not a second model; it is gated only because config/engine.yaml is the engine's ONE home (C12/C21)
+    and receipts pool on their `engine` field, so a second engine must be a declared config-level swap,
+    sequenced one-at-a-time for memory, never an ad-hoc server.
+  - >-
+    THE WORD 'OPUS-LEVEL' NOW HAS A DEFINITION OR IT HAS NO REFERENT. Any claim must name which proxy moved
+    (success at a fixed budget, refusal correctness, false-approve rate, register-groundedness) and which
+    instrument read it (D-3273); a claim resting on model-class parity is refused by this record.
+  - >-
+    BUG-1144's LIMB (b) IS CLOSED BY THE EXTRACTION, WITH NUMBERS: calibrator 98,416 -> 79,912 chars
+    (20,088 headroom under RAIL 6's 100,000 cap), reading layer 21,995 chars, selftest 22/22 identical,
+    --json key paths 156 -> 156 delta NONE, deep R5 APPROVE on both files. `resolve` deliberately STAYS.

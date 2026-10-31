@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1373 decisions (census stamp 9368ab9146aefe3f, 2026-10-31) · 988 bugs (269 open / 719 closed; highest OPEN = BUG-1144) · 67 open tasks (MUST 13 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 67; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1374 decisions (census stamp 87fb4dee939dfd13, 2026-10-31) · 988 bugs (268 open / 720 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1373 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 410 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1373, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1374 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 411 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1374, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
+> Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 268 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (67) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (69) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 67 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 69 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -27647,3 +27647,46 @@ a partial fix is a declaration with no referent (D-3034). Two consequences:
 **NOT CLAIMED.** That the fold should be loosened to let any OPEN event reopen a bug — that would let one stray
 `(OPEN, ...)` heading retire a real closure, which is worse than the trap it fixes. The remedy here is the
 register's own vocabulary, used correctly.
+## BUG-1144 (MED, CLOSED 2026-10-31) — BOTH LIMBS RECEIPTED: the fixture that can be re-taken, and a file that fits its rail
+
+**STATE OF THE WHOLE IDENTITY.** Limb (a) and limb (b) are both fixed with a receipt, so BUG-1144 is CLOSED. This
+heading states the WHOLE identity's state deliberately — the trap below is why.
+
+**LIMB (a) — closed 17:26:15 by T-315's `echo-v1`.** RED: `Qwen3.6-35B-A3B-6bit` answered the bare filler in 4 and
+10 tokens (`finish_reason=stop`), so its speed evidence could never be renewed. GREEN: the same model wrote **128
+of 128 requested** tokens, `finish_reason=length`, `fixture_id=echo-v1`, `cached_tokens=0`, decode **43.06 t/s**.
+The declared fixture (`config/hardware_profile.yaml#record.fixture`) is now a copy task with a bounded answer
+length, so the sample exists by construction rather than by hope.
+
+**LIMB (b) — closed by an EXTRACTION, and the numbers are the receipt.** The defect was never "the file is big":
+it was that RAIL 6 refuses a source over `max_source_chars: 100,000` BEFORE sending it to the reviewer, so at
+98,416 chars (1,584 headroom) the next three queued resolver edits — BUG-1123's fixture-aware aggregation, T-314's
+objective, BUG-1141 limbs (b)/(c) — would each have been **uncommittable**, and the remedy the rail prescribes
+(obtain an APPROVE) was unreachable by construction (D-3273 clause 3).
+
+MEASURED, before -> after, by `temp/split_hwcal_bug1144b.py`:
+
+| quantity | before | after |
+|---|---|---|
+| `scripts/hardware_calibrate.py` | **98,416 chars** (98.4% of the cap) | **79,912 chars** (79.9%; **20,088 headroom**) |
+| `scripts/lib/calib_reading.py` | — | **21,995 chars** (the reading layer, a leaf) |
+| `--selftest` | 22/22 green | **22/22 green, same controls, same text** |
+| `--json` key paths | 156 | **156, delta NONE** |
+| functions defined on the calibrator | 39 | 36 resolve on it (the 3 that do not — `_now`, `_measuring_in_flight`, `_observed_range` — are private helpers consumed only INSIDE the reading layer, and `grep` finds no importer of them anywhere in the tree) |
+| R5 deep | (unreachable for the next edit at 1,584 headroom) | **APPROVE** `calib_reading.py` sha256_16=`3cbad30dc4255577`, `hardware_calibrate.py` sha256_16=`f563d5878d649cb4` |
+
+**THE SEAM, AND WHY `resolve` DID NOT MOVE.** What lifted out is the layer that decides **what a receipt may be
+COUNTED AS** (`receipts`, `gates`, `predict_decode`) and **what a memory figure may be PLANNED ON**
+(`ceiling_reading`, the quiet-window statistics, the planning basis, their renderers, and the one policy clamp they
+depend on, `effective_budget`) — 14 functions moved **verbatim**, every one of them already parameterised on `cfg`,
+so the move has no back-edge: `calib_reading` imports nothing from the calibrator (C21). `resolve` deliberately
+STAYS, because it is the function the next three edits touch and a hot function belongs in the file under review;
+20,088 chars of headroom cover all three. The recorded remedy named `resolve` as a candidate, not as a requirement,
+and the defect (a file that cannot be reviewed) is gone at 79.9% of the cap.
+
+**THE TRAP, RESTATED FOR THE NEXT WRITER (it cost this session three appends).** `scripts/bug_status.py` folds
+`closed` IN on ANY `### BUG-<id>` heading containing a closure word and folds it OUT only on
+`REOPEN`/`REGRESSED`/`RECURRED`. So a LIMB's closure must never be headlined under a `### BUG-<id>` heading: that
+heading is read as a closure of the WHOLE identity. Headline a limb under a non-bug heading, or state the whole
+identity's state in the parenthetical of the one heading that closes it — as this one does.
+

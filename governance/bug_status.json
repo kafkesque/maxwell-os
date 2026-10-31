@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 988,
-  "open_n": 269,
-  "closed_n": 719,
+  "open_n": 268,
+  "closed_n": 720,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2634,20 +2634,6 @@
         "scripts/measure_prefill.py",
         "temp/slope_probe.py"
       ]
-    },
-    {
-      "id": "BUG-1144",
-      "title": "(MED, OPEN 2026-10-31) \u2014 A RAIL MUST LEAVE A REACHABLE REMEDY: two rails that now refuse a CORRECT act, found while fixing BUG-1143",
-      "events": 5,
-      "artifacts": [
-        "config/hardware_profile.yaml",
-        "governance/calibration_receipts.json",
-        "pipeline/stage4_merge.py",
-        "pipeline/stage6_commit.py",
-        "scripts/bug_status.py",
-        "scripts/hardware_calibrate.py",
-        "scripts/measure_prefill.py"
-      ]
     }
   ],
   "closed": [
@@ -3369,6 +3355,7 @@
     "BUG-1139",
     "BUG-1140",
     "BUG-1142",
+    "BUG-1144",
     "BUG-1145"
   ]
 }

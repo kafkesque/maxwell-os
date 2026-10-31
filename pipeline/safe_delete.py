@@ -21,6 +21,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -36,8 +37,11 @@ BACKUP_DIR = ROOT / "backup" / "deletions"
 # over-protection is the fail-safe direction for a deletion guard (must not depend on config readability).
 try:
     import yaml as _yaml
+    _YAML_IMPORT_ERROR = None
     _DATA_DIR_NAME = ((_yaml.safe_load(open(ROOT / "config" / "pipeline_config.yaml", encoding="utf-8")) or {}).get("paths") or {}).get("data_dir", "knowledge pipeline")
-except Exception:
+except Exception as _exc:  # BUG-1134: bind the import failure so the gate names the INTERPRETER, not the config
+    _yaml = None
+    _YAML_IMPORT_ERROR = _exc
     _DATA_DIR_NAME = "knowledge pipeline"
 
 PROTECTED_TREES = [
@@ -92,6 +96,12 @@ def _delete_safety_roots():
     read its own gate would fail OPEN, which is the exact direction this bug is about.
     """
     cfg_path = ROOT / "config" / "delete_safety.yaml"
+    if _YAML_IMPORT_ERROR is not None:  # BUG-1134: name the cause (PyYAML not importable), not the proxy (missing _yaml)
+        raise SystemExit(
+            f"FAIL-CLOSED (safe_delete): PyYAML is not importable by this interpreter "
+            f"({sys.executable}) ({_YAML_IMPORT_ERROR}) - "
+            "the four-axis delete gate cannot be evaluated, so nothing is deleted"
+        ) from None
     try:
         cfg = _yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
         roots = list(cfg["model_roots"]) + list(cfg["storage_roots"])
@@ -158,22 +168,49 @@ def _tree_stats(path):
     return count, total
 
 
+def _content_digest(path: Path) -> str:
+    """Streaming sha256 over a file or a directory's contents (relative path + bytes, order-stable).
+
+    The content identity of a backup, not just its shape: a stat-level check catches truncation (byte
+    count) but not a same-sized corruption, so a deletion tool that claims "safe" proves the backup is
+    byte-identical before it deletes the original (R5 concern, BUG-1140). Cost is O(bytes) on top of the
+    O(bytes) copy; model weights that must not pay it route around the backup entirely
+    (MAXWELL_SAFE_DELETE_LARGE=1, or rm -rf), so the extra read is paid only where a backup is kept.
+    """
+    h = hashlib.sha256()
+    if path.is_file():
+        h.update(b"F" + path.name.encode("utf-8", "surrogateescape") + b"\x00")
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    for f in sorted(path.rglob("*")):
+        if f.is_file():
+            h.update(b"P" + str(f.relative_to(path)).encode("utf-8", "surrogateescape") + b"\x00")
+            with open(f, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+    return h.hexdigest()
+
+
 def _verify_backup(src, dest):
-    """Prove the backup holds the same file count and bytes as the source (R5 concern, BUG-1102b).
+    """Prove the backup holds the same file count, bytes AND content as the source (R5 concern, BUG-1102b).
 
     Returns (ok: bool, detail: str). A backup that is NOT verified is not a backup: the deletion it
-    protects is irreversible, so a short copy must REFUSE the deletion rather than proceed on hope.
-    LIMIT (stated, not hidden): this is a cheap stat-level equality, not a content hash — it catches
-    truncation, a missing file and a failed copy; it does not catch silent bit-rot inside an equally
-    sized file. A hash is deliberately not paid for here because a 15 GB model copy would double the
-    pre-flight cost for a failure mode that `shutil.copy2` does not produce.
+    protects is irreversible, so a short or corrupted copy must REFUSE the deletion rather than proceed
+    on hope. The stat-level check (count + byte total) catches truncation and a missing file; the content
+    digest (BUG-1140) catches a same-sized corruption that the cheap check cannot. The digest read is
+    O(bytes) after the O(bytes) copy, and model weights that must not pay it route around the backup
+    entirely (MAXWELL_SAFE_DELETE_LARGE=1, or rm -rf).
     """
     src_count, src_bytes = _tree_stats(src)
     dst_count, dst_bytes = _tree_stats(dest)
     if (src_count, src_bytes) != (dst_count, dst_bytes):
         return False, (f"backup MISMATCH: source {src_count} file(s)/{src_bytes} B vs "
                        f"backup {dst_count} file(s)/{dst_bytes} B")
-    return True, f"{dst_count} file(s) / {dst_bytes} B verified"
+    if _content_digest(src) != _content_digest(dest):
+        return False, "backup MISMATCH: content digest differs (same size, different bytes)"
+    return True, f"{dst_count} file(s) / {dst_bytes} B verified (content-identical)"
 
 
 def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
@@ -225,10 +262,16 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
     except OSError as exc:
         print(f"⚠️  free-space pre-flight skipped: {exc}")
 
-    # Create timestamped backup
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_subdir = BACKUP_DIR / timestamp
-    backup_subdir.mkdir(parents=True, exist_ok=True)
+    # Create timestamped backup. Microsecond precision + a disambiguation loop close the
+    # second-precision collision that could reuse a backup dir and silently clobber a prior backup
+    # (R5 concern, BUG-1139): a deletion tool must never overwrite an earlier backup.
+    base = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    backup_subdir = BACKUP_DIR / base
+    n = 1
+    while backup_subdir.exists():
+        backup_subdir = BACKUP_DIR / f"{base}_{n}"
+        n += 1
+    backup_subdir.mkdir(parents=True)
 
     dest = backup_subdir / path.name
     size_str = get_size_str(path)

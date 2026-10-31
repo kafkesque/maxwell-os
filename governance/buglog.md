@@ -26702,7 +26702,7 @@ is not an ancestor.
 command line — a launcher embeds it verbatim. Do NOT skip on script basename alone: two identical concurrent runs must still be
 refused, which is the whole point of the axis (BUG-255).
 
-## BUG-1127 (LOW, OPEN 2026-10-31) - the agent-context selftest uses a FIXED temp filename, so a concurrent or stale file turns `--selftest` into a red control
+## BUG-1127 (LOW, FIXED 2026-10-31) - the agent-context selftest uses a FIXED temp filename, so a concurrent or stale file turns `--selftest` into a red control
 
 **MEASURED 2026-10-31:** `python3 scripts/agent_context_probe.py --selftest` aborted at line 733
 (`connection.backup(target)`) with `sqlite3.OperationalError: attempt to write a readonly database`. Re-run with the file cleared:
@@ -26713,8 +26713,10 @@ stale file makes the backup target unusable and the failure surfaces as a red co
 **Impact.** LOW for the product, but it produced a FALSE RED inside a verification pass on 2026-10-31, which is exactly the class
 that costs trust in a gate (the same lesson as BUG-1123's false RED).
 
-**Fix owed.** Give each run its own file (`tempfile.mkstemp()`); the module already imports `sqlite3` and `Path`, and the
-`finally` block already unlinks its target, so the change is local and testable by the selftest itself.
+**FIXED 2026-10-31.** `selftest()` now calls `tempfile.mkstemp(prefix="agent_context_probe_selftest_", suffix=".db")`
+and closes the fd immediately (sqlite3 reopens by name); the `finally` block unlinks the unique path. A concurrent or
+stale invocation can no longer collide. Verified: `--selftest` is 24/24 green on the miniforge interpreter. R5
+deep-tier APPROVE on `scripts/agent_context_probe.py` (sha256_16=f609a704982a9a19).
 
 ## BUG-1128 (MED, FIXED 2026-10-31) - a measurement's IDENTITY depended on the LAUNCH SHAPE: the generation-config resolver swallowed its `pipeline` import failure, so `cfg_fp` collapsed to the bare config and both role gates read `n=0`
 
@@ -26938,7 +26940,7 @@ axis, or move staging under a declared `staged` root that the rail already cover
 
 ---
 
-## BUG-1134 (LOW, OPEN 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as "name '_yaml' is not defined"
+## BUG-1134 (LOW, FIXED 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as "name '_yaml' is not defined"
 
 **MEASURED 2026-10-31** from an agent shell whose `python3` was `/usr/bin/python3` (3.9.6, no PyYAML — the
 BUG-1131 environment):
@@ -26953,8 +26955,11 @@ real cause is that `import yaml as _yaml` failed at module import, so `_yaml` wa
 the downstream symptom and sends the reader looking for a problem in the config file that does not exist. This is
 the BUG-1131 class one level up — the interpreter was wrong, and the message about it named a different subject.
 
-**OPEN, LOW.** Remedy: bind the import failure explicitly (`_YAML_IMPORT_ERROR`) and report it, so the message says
-"PyYAML is not importable by this interpreter" and names the interpreter.
+**FIXED 2026-10-31.** `_YAML_IMPORT_ERROR` is now bound at import time; `_delete_safety_roots()` raises a SystemExit
+that names the interpreter AND the cause — `FAIL-CLOSED (safe_delete): PyYAML is not importable by this interpreter
+(/usr/bin/python3) (No module named 'yaml') - ...` — so a wrong-interpreter shell is directed to the interpreter, not
+the config. Verified on the BUG-1131 `/usr/bin/python3` environment. R5 deep-tier APPROVE on
+`pipeline/safe_delete.py` (sha256_16=60269021958fa365).
 
 ## BUG-796 UPDATE 2026-10-31: still OPEN, and the gap has WIDENED — the journal's newest post-image for the registry is 2 days old while the registry has been rewritten since
 
@@ -27162,3 +27167,32 @@ ever removed from the hook / `must_contain` / the ladder without a successor.
 **FIX.** The two callers now pass the raw object (`result` / `rows`); `_write_json_verified` owns the single `json.dumps`. Verified: `--json-out /tmp/dg_out.json` now parses to a `list` of 9 rows.
 
 **ARTIFACTS**: `scripts/drift_gate.py` (the `_write_json_verified` callers in the paired and absolute branches).
+
+## BUG-1139 (LOW, FIXED 2026-10-31) - `safe_delete` names its backup dir by a SECOND-precision timestamp, so two deletions in the same second reuse one dir and the second clobbers the first backup
+
+**MEASURED 2026-10-31 (R5 deep-tier finding).** `backup_then_delete()` built the backup dir as
+`BACKUP_DIR / datetime.now().strftime("%Y%m%d_%H%M%S")` and `mkdir(exist_ok=True)`. A second deletion of a same-named
+path within the same second therefore reused the dir and wrote the same `dest = backup_subdir / path.name`, silently
+overwriting the first backup before deleting the original — a deletion tool that can destroy its own only safety copy.
+
+**FIX.** The dir is now named with microsecond precision (`%f`) plus a disambiguation loop (`_{n}`) while the name
+collides, and `mkdir(parents=True)` (no `exist_ok`). A collision can no longer reuse a prior backup. R5 deep-tier
+APPROVE on `pipeline/safe_delete.py` (sha256_16=60269021958fa365).
+
+**ARTIFACTS**: `pipeline/safe_delete.py` (`backup_then_delete` backup-dir creation).
+
+## BUG-1140 (LOW, FIXED 2026-10-31) - `safe_delete` verifies its backup by STAT-level count+bytes only, so a same-sized corruption is accepted and the original is deleted on a corrupted backup
+
+**MEASURED 2026-10-31 (R5 deep-tier finding).** `_verify_backup()` compared file count and byte total. It caught
+truncation and a missing file but NOT a same-sized corruption (bit-rot / a torn copy that kept its length) — the
+original would then be deleted on a backup that does not actually hold its bytes, which is the one direction a
+deletion guard may not be wrong in (C16 "no silent errors").
+
+**FIX.** `_content_digest()` computes a streaming sha256 over the tree (relative path + bytes, order-stable) and
+`_verify_backup()` refuses on a digest mismatch ("same size, different bytes"). Cost is O(bytes) on top of the O(bytes)
+copy, paid only where a backup is kept — model weights that must not pay it route around the backup entirely
+(`MAXWELL_SAFE_DELETE_LARGE=1`, or `rm -rf`). Verified by selftest 7/7 (including "a matching backup verifies"
+content-identical and "a short backup is REFUSED"). R5 deep-tier APPROVE on `pipeline/safe_delete.py`
+(sha256_16=60269021958fa365).
+
+**ARTIFACTS**: `pipeline/safe_delete.py` (`_content_digest`, `_verify_backup`).

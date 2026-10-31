@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**270 open** / 711 closed of 981 ids.
+**268 open** / 715 closed of 983 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -277,7 +277,5 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1117 | (HIGH, OPEN 2026-10-30) — THE ROLE TABLE IS A FACE WITH NO READER, SO A RATIFIED `plan → Qwen3.6` HAS NO ROUTE, AND | 1 |
 | BUG-1118 | (HIGH, OPEN 2026-10-30) — A PREFILL-SAFE PLANNING BUDGET (30.7 GiB) IS BEING USED AS THE ENGINE'S EVICTION WALL, SO THE REJECTED-CANDIDATE | 2 |
 | BUG-1126 | (MED, OPEN 2026-10-31) - the M1 environment gate REFUSES a run launched from a wrapper, because the wrapper's own command line carries the | 1 |
-| BUG-1127 | (LOW, OPEN 2026-10-31) - the agent-context selftest uses a FIXED temp filename, so a concurrent or stale file turns `--selftest` into a red | 1 |
 | BUG-1133 | (MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers "not | 1 |
-| BUG-1134 | (LOW, OPEN 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as "name '_yaml' is not | 1 |
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |

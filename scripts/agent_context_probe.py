@@ -33,6 +33,7 @@ import os
 import re
 import sqlite3
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -727,7 +728,9 @@ def selftest(cfg: dict[str, Any]) -> int:
     probe = {"homes": {"cache_ledger": "x#usage_ledger"},
              "cache_accounting": {"field": "cache_read_tokens", "input_field": "input_tokens",
                                   "min_calls_for_a_ratio": 1}}
-    tmp = Path(os.environ.get("TMPDIR", "/tmp")) / "agent_context_probe_selftest.db"
+    _fd, _tmp_path = tempfile.mkstemp(prefix="agent_context_probe_selftest_", suffix=".db")
+    os.close(_fd)  # sqlite3 reopens by name; mkstemp gives a UNIQUE, empty file (BUG-1127: no fixed name)
+    tmp = Path(_tmp_path)
     try:
         target = sqlite3.connect(str(tmp))          # the FILE-backed copy exercises the real code path
         connection.backup(target)

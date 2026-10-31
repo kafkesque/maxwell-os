@@ -27105,3 +27105,36 @@ graph reads the artifacts the census publishes, and a bug whose prose names no r
 `no_artifact_named` even when its evidence is unambiguous): `scripts/lib/handoff.py` (the LENGTH comparison in
 `prefix_state`), `pipeline/model_lazyload.py` (the catalog read-back), `governance/buglog.md` (where the class is
 registered).
+
+## BUG-796 (MED — CLOSED 2026-10-31) — the registry-receipt commit rail stops an in-place edit outside write_guard at the door
+
+**Closed by commit 77efac9 (2026-10-31).** The narrowed fix the bug's own FIX line named is LANDED and WIRED: a
+deterministic commit-boundary rail, `scripts/check_registry_receipt.py`, refuses a staged `config/decisions.yaml`
+whose live bytes are NOT the post-image of a governed write. The rail asks the single authority —
+`handoff.last_governed_write` (the SAME join the attribution control uses, by CONTENT, D-2642/D-3034) — and never
+re-implements the journal join. The bug has reddened three times because nothing REFUSED the bypass at the moment
+it became permanent; now it is refused at the commit door.
+
+**WIRING (all seven commit rails GREEN at commit time):**
+- hook renderer `scripts/install_git_hooks.sh` — RAIL 7, before RAIL 4 (session plan);
+- `config/rail_registry.yaml` — `commit_boundary.must_contain` line + F1 COMMIT-UNIT INTEGRITY family member;
+- `justfile` — `--selftest` ladder invocation in `health` (BUG-492: a control nothing runs is a comment).
+
+**VERIFIED (each reading is the rail's own, not a claim):**
+- `scripts/check_rail_registry.py` rc=0 — no rail unowned;
+- `scripts/check_rail_families.py` rc=0 — the families section is a partition AND a census;
+- `scripts/check_registry_receipt.py --selftest` — controls 5/5 held;
+- R5 deep review APPROVE (gpt-oss-20b-MXFP4-Q8) for BOTH scripts/* files touched (the rail + the hook renderer);
+- the commit (`77efac9`) passed all seven boundary rails, the new rail firing `config/decisions.yaml is not staged
+  (nothing to refuse)`.
+
+**STATE THE CONTROL ASSERTS (D-3273):** the rail measures "do the LIVE registry bytes carry a governed-write
+receipt" and promotes exactly that. Its selftest asserts the live registry is attributed —
+`post_sha16 = a3435efe04f0da64` == live, writer `scripts/recompute_decision_summary.py`, stamp `20261031T114715Z`
+— so a future in-place edit outside `write_guard` turns THIS rail RED at the commit door, not the attribution
+control a day later.
+
+**RE-OPEN CONDITION.** CLOSED while `check_registry_receipt.py --staged` refuses a staged registry with no
+governed-write receipt AND `check_rail_registry.py` / `check_rail_families.py` / its `--selftest` all stay GREEN.
+Re-open if the rail is observed RED on a registry that IS a journalled post-image (a false-refuse), or if it is
+ever removed from the hook / `must_contain` / the ladder without a successor.

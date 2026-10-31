@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 979,
-  "open_n": 272,
-  "closed_n": 707,
+  "open_n": 271,
+  "closed_n": 708,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -1737,21 +1737,6 @@
       "artifacts": []
     },
     {
-      "id": "BUG-796",
-      "title": "(MED \u2014 OPEN 2026-10-14) \u2014 a decision written outside the receipting writer leaves the attribution control red",
-      "events": 3,
-      "artifacts": [
-        "MUTATION_JOURNAL.json",
-        "check_tests.py",
-        "config/decisions.yaml",
-        "decisions.yaml",
-        "scripts/check_tests.py",
-        "scripts/lib/handoff.py",
-        "scripts/recompute_decision_summary.py",
-        "tests/test_handoff_obligation.py"
-      ]
-    },
-    {
       "id": "BUG-797",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 the `llmfit` preflight cell is a control that CANNOT FAIL",
       "events": 1,
@@ -3156,6 +3141,7 @@
     "BUG-791",
     "BUG-792",
     "BUG-794",
+    "BUG-796",
     "BUG-798",
     "BUG-799",
     "BUG-801",

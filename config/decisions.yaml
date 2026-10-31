@@ -26208,7 +26208,13 @@ decisions:
     the derived route it proposes is an A/B with a named bar and a deterministic checker
     (D-3026), never a preference.'
 - id: D-3028
-  state: ACTIVE
+  state: SUPERSEDED
+  superseded_by: D-3104
+  superseded_by_note: >-
+    SUPERSEDED 2026-10-31 (assistant, register sync - the SUBSTANCE was the owner's): this record's posture clause ('DeepSeek stays the main brain') is contradicted by two later owner-ruled records - D-3104 (everyday decisions run locally on gpt-oss-20b; cloud is an explicit escalation) and D-3113 (the GOOSE_PLANNER clause was overturned and the planner is local, MEASURED from the usage ledger: every interactive turn had been running on deepseek-v4-pro at ~$8/day)
+    Its own GATE is DISCHARGED rather than violated: it forbade seating a local brain until a served model MEASURED at long_context_reasoning_16k, and gpt-oss-20b-MXFP4-Q8 later read 6/6 = 1.0 on that axis (the exact reading D-3104 cites), so the condition it set has been met
+    What SURVIVES from this record and still binds: (i) a model is promoted to a slot only by MEASURED clearance, never by reputation (now carried by D-3176/D-3189/D-3277 and the r5/plan/r5_review gates); (ii) the local fleet is routed per task to the model that clears that task's axis (config/harness_policy.yaml capability_axes), never wholesale; (iii) the pipeline/apply_provider_flip.py on_pass target stays DECOMMISSIONED for the session brain
+    Marked here so a reader cannot cite an ACTIVE record that says the opposite of the routing the tree actually runs (D-3034).
   category: STRATEGY / PROVIDER POSTURE
   title: DeepSeek stays the main brain; local models are the outsourcing fleet promoted
     to a slot only by measured clearance - the session-brain provider flip is SUPERSEDED

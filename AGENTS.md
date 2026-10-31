@@ -306,3 +306,32 @@ protected file; the correction itself is already made here.
   four stale "code review → gemma" references in the DELEGATE RULES and the corrected-routing table
   above. gemma-4-E4B remains valid ONLY for summarisation WITH source and STABILITY_FIRST; it is NOT a
   code reviewer and NOT the "R5 partner" for a Qwen generator.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-31 (D-3273 / BUG-1136): A VERDICT MAY NOT CLAIM MORE THAN ITS
+     INSTRUMENT MEASURES. Appended (AGENTS.md is append_only per D824) — same mechanism as the
+     blocks above. Derived from THREE measured instances in one sitting, across three subsystems.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- A VERDICT MAY NOT CLAIM MORE THAN ITS INSTRUMENT MEASURES (D-3273 / BUG-1136). Every rail, verifier, gate and
+  report states ONLY what its instrument actually measured, because an instrument measures a PROXY and the verdict
+  is easily promoted to a FACT ABOUT THE SUBJECT. Three obligations:
+  **(1) NAME THE QUANTITY** — the verdict says which observable produced it (a file LENGTH, a byte PREFIX hash, an
+  engine LOAD FLAG, a tensor NAME SET), so a reader can tell a measurement from an inference.
+  **(2) REFUSE RATHER THAN INFER** — when the instrument cannot decide the question asked, the answer is
+  UNVERIFIED (an answerable third state) or a NAMED refusal, never the most plausible cause: a plausible-and-wrong
+  cause sends the reader to the wrong subject and costs more than silence.
+  **(3) THE REMEDY MUST BE REACHABLE** — a fault may prescribe only an act LICENSED in the very state it reports.
+  A verdict whose remedy the system refuses by construction is a DEAD END, and a dead end teaches its reader to
+  ignore the rail.
+  Where the authority can be ASKED — the engine's own record, the loader with `strict=True`, a record-set
+  comparison against the receipted bytes — ASK IT; never reimplement its rules in a second home (D-3034).
+  **The three receipts, measured 2026-10-31, same mechanism in three subsystems:** `/v1/models` (a CATALOG with no
+  load bit) reported a correct unload as `loaded=True` — BUG-1132/D-3271; a tensor-NAME bijection called a correct
+  `mlx_lm.convert` 16 tensors short (mlx_lm renames per architecture, 141 → 357) — D-3058; `len(cur) < n` asserted
+  "a truncation loses every record after the cut" about a rewrite with `LOST=NONE` — BUG-1135/D-3272.
+  **WHY IT MATTERS MORE THAN A WRONG VERDICT:** a rail that fails on CORRECT behaviour spends its own authority —
+  the next TRUE fault is read as noise, which is worse than having no rail at all (the BUG-257 shape inverted).
+  This rule does NOT license a rail to weaken a check: refusing to infer is not declining to check. Where a
+  question matters, the remedy is a BETTER INSTRUMENT (a poll to a deadline, a strict load, a record-set
+  comparison), never a quieter verdict. Same discipline as D-3109, applied to a rail's own verdict.

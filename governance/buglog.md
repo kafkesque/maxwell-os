@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1368 decisions (census stamp 52f756906f29984d, 2026-10-31) · 978 bugs (271 open / 707 closed; highest OPEN = BUG-1135) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1369 decisions (census stamp a972fb4b7c70e592, 2026-10-31) · 979 bugs (272 open / 707 closed; highest OPEN = BUG-1136) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1368 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 405 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1368, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1369 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 406 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1369, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 271 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 271 open.
+> Open BUGS by severity (population = the census's 272 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 140 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 272 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27075,3 +27075,27 @@ scripts/check_tests.py rc=0  (568 passed, 0 failed, 0 new)
 `write_guard`: the control can only report it afterwards, which is why this bug has now reddened three times. The
 narrowed fix: a commit-boundary rail that refuses a staged `config/decisions.yaml` whose live digest is not a
 journalled post-image, so the bypass is stopped at the door instead of being diagnosed a day later.
+
+## BUG-1136 (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names the class: THREE instances in three subsystems in one sitting, each reddening a rail on CORRECT behaviour
+
+**MEASURED 2026-10-31, three subsystems, one mechanism.** In each case the instrument measured a PROXY and the
+verdict was stated as a fact about the SUBJECT, so a CORRECT state was reported as a fault:
+
+| # | instrument | what it actually measured | what the verdict claimed | receipt |
+|---|---|---|---|---|
+| 1 | `GET /v1/models` read-back after unload | the CATALOG, which has no load bit | an ACHIEVED load state → a correct unload read as `loaded=True` | BUG-1132 / D-3271 |
+| 2 | a tensor-NAME set after `mlx_lm.convert` | names | STRUCTURAL COMPLETENESS → a correct conversion called 16 tensors short (mlx_lm renames per architecture: 141 → 357 via `language_model.` and `mlp.experts.*` → `mlp.switch_mlp.*`) | R5 66811298be2bdbdf / D-3058 |
+| 3 | `len(cur) < n` in `prefix_state` | a LENGTH | a CONTENT consequence ("a truncation loses every record after the cut") about a rewrite with `LOST=NONE` | BUG-1135 / D-3272 |
+
+**WHY THE ABSENCE OF A RULE IS THE DEFECT.** Each instance was repaired as a one-off (`UNVERIFIED` as an
+answerable third state; completeness proved by `load_model(strict=True)`; the receipt restored from git), and no
+rule was added that would make the FOURTH instance a fault of a KNOWN class. The repository already has a
+precedent for exactly this shape: BUG-492 was "a control nothing runs is a comment — the repository's most-cited
+rule was never given a heading", where the defect was the missing declaration rather than the missing behaviour.
+
+**THE COST IS SPECIFIC AND NOT COSMETIC.** A rail that fails on correct behaviour trains its reader to disbelieve
+it; the next TRUE fault is then read as noise. That is worse than having no rail, because the authority is spent.
+
+**FIX: D-3273** — the working rule (name the quantity; refuse rather than infer; never prescribe a remedy the
+system refuses in the state you report; ask the authority instead of reimplementing it). This bug tracks the CLASS,
+not the three instances, each of which keeps its own record.

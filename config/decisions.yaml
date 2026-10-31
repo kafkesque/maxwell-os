@@ -37154,3 +37154,58 @@ decisions:
     licence is a decision of its own and must not ride in on a repair. No record was retitled, retyped, rewritten
     or removed; the census was re-derived by its own writer (1367 decisions, source_sha256 d6bd39b5274bac3f), never
     hand-edited.'
+- id: D-3273
+  date: '2026-10-31'
+  state: RESOLVED
+  category: GOVERNANCE / MEASUREMENT HONESTY / VERIFIER AUTHORITY (BUG-1135, BUG-1132, BUG-492, D-3271, D-3109,
+    D-3034)
+  title: A VERDICT MAY NOT CLAIM MORE THAN ITS INSTRUMENT MEASURES - name what was measured, refuse rather than
+    infer, and never propose a remedy unreachable in the state you report
+  tasks: []
+  bugs:
+  - BUG-1136
+  files:
+  - scripts/lib/handoff.py
+  - pipeline/model_lazyload.py
+  - governance/buglog.md
+  decision: 'BUG-1136 IS THE DEFECT THIS RECORD CLOSES: three rails in three subsystems each promoted a PROXY measurement
+    to a fact about the subject, and no working rule named the class. The rule: every rail, verifier, gate and report
+    states ONLY what its instrument actually measured. Three obligations follow. (1) NAME THE QUANTITY: the verdict
+    says which observable produced it (a file LENGTH, a byte PREFIX hash, an engine LOAD FLAG, a tensor NAME SET),
+    so a reader can tell a measurement from an inference. (2) REFUSE RATHER THAN INFER: when the instrument cannot
+    decide the question being asked, the answer is UNVERIFIED/a NAMED refusal, never the most plausible cause -
+    because a plausible-and-wrong cause sends the reader to the wrong subject and costs more than silence. (3) THE
+    REMEDY MUST BE REACHABLE: a fault may only prescribe an act that is LICENSED in the very state it reports; a
+    verdict whose remedy the system refuses by construction is a dead end, and a dead end teaches its reader to
+    ignore the rail. Where the authority can be ASKED (the engine own record, the loader with strict=True, a record-set
+    comparison against the receipted bytes), ask it - do not reimplement its rules in a second home (D-3034).'
+  clauses:
+  - THE RULE IS DERIVED FROM THREE MEASURED INSTANCES IN ONE SITTING, which is what makes it a rule and not an anecdote.
+    (a) pipeline/model_lazyload.py read load state back from /v1/models (the CATALOG, no load bit) and reported
+    a CORRECT unload as `loaded=True`; the unload is eventually consistent (POST returns in 2-4 ms, the pool releases
+    at 0.641-0.645 s), so the instrument could not see the state at the moment it was asked (BUG-1132/D-3271). (b)
+    A tensor-NAME bijection called a correct mlx_lm.convert output 16 tensors short, because mlx_lm RENAMES per
+    architecture (141 source -> 357 output through a language_model. wrapper and mlp.experts.* -> mlp.switch_mlp.*);
+    the instrument measured NAMES and asserted COMPLETENESS, and completeness belongs to the loader with strict=True.
+    (c) scripts/lib/handoff.py#prefix_state inferred TRUNCATED from `len(cur) < n` and asserted "a truncation loses
+    every record after the cut" about a rewrite that provably lost NONE (LOST=NONE, TYPE-AWARE-CHANGED=NONE against
+    the exact receipted bytes), and the remedy its sibling refused by construction - a DEAD END (BUG-1135/D-3272).
+  - 'THE FAILURE MODE IS THE SAME EACH TIME: an instrument measures a PROXY (a catalog instead of a load flag; a
+    name set instead of a parameter set; a length instead of a content relation), and the verdict promotes the proxy
+    result to a FACT ABOUT THE SUBJECT. The cost is not only the wrong verdict - it is that a CORRECT state is reported
+    as a fault, so the rail trains its reader to disbelieve it, and the next TRUE fault is read as noise. A verifier
+    that fails on correct behaviour is worse than no verifier.'
+  - WHAT THIS FORBIDS IN PRACTICE. A length comparison may never assert a content consequence. A name comparison
+    may never assert structural completeness. A single instant read may never assert an achieved state for an eventually-consistent
+    operation. A count of files present may never assert a count of items processed. A grep hit may never assert
+    a call site (an import with no call is a declaration the code does not apply).
+  - 'WHAT IT REQUIRES IN PRACTICE. The verdict names the observable and its unit; a state that cannot be settled
+    is reported as UNVERIFIED (an answerable third state) rather than as a failure OR a success; and where a rule
+    belongs to an authority that can be queried, the rail queries it and cites it. This is the verification half
+    of D-3109 (every recommendation is data-grounded): the same discipline applies to a rail verdict, which is a
+    recommendation about what is true.'
+  - 'SCOPE AND LIMITS. This rule adds no rail and changes no existing verdict in this change-set: it is the principle
+    the three repairs already followed, written down so the fourth instance is a fault of a KNOWN class rather than
+    a new discovery. It does not license a rail to weaken a check - refusing to infer is not the same as declining
+    to check; where a question matters, the remedy is a better instrument (a poll to a deadline, a strict load,
+    a record-set comparison), never a quieter verdict.'

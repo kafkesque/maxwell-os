@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1368 decisions (census stamp 52f756906f29984d, 2026-10-31) · 978 bugs (271 open / 707 closed; highest OPEN = BUG-1135) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1369 decisions (census stamp a972fb4b7c70e592, 2026-10-31) · 979 bugs (272 open / 707 closed; highest OPEN = BUG-1136) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1368 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 405 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1368, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1369 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 406 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1369, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 271 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 271 open.
+> Open BUGS by severity (population = the census's 272 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 140 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 272 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -5809,3 +5809,33 @@ are not recoverable — or any record cannot be shown preserved — the act refu
 decision, never an edit. For that reason no width was "canonicalised" back: no width reproduces the register
 (56..83 tested; width=80 still differs on 12,752 lines), so a re-dump would be a NEW form rather than a
 restoration, and inventing one would be a second home for the artifact's convention (D-2642).
+
+## D-3273 — A VERDICT MAY NOT CLAIM MORE THAN ITS INSTRUMENT MEASURES (2026-10-31)
+
+**1. Three rails, three subsystems, one mechanism, one sitting.** Each measured a PROXY and stated the result as a
+fact about the SUBJECT, so a CORRECT state was reported as a fault:
+
+| # | instrument | actually measured | claimed |
+|---|---|---|---|
+| 1 | `/v1/models` read-back after unload | a CATALOG with no load bit | an ACHIEVED load state (correct unload read as `loaded=True`) — BUG-1132/D-3271 |
+| 2 | a tensor-NAME set after `mlx_lm.convert` | names | STRUCTURAL COMPLETENESS (correct conversion called 16 tensors short; mlx_lm renames per architecture, 141 → 357) — D-3058 |
+| 3 | `len(cur) < n` in `prefix_state` | a LENGTH | a CONTENT consequence ("a truncation loses every record after the cut") — BUG-1135/D-3272 |
+
+**2. The obligations.** (a) NAME THE QUANTITY — say which observable produced the verdict, so a reader can tell a
+measurement from an inference. (b) REFUSE RATHER THAN INFER — when the instrument cannot decide the question, the
+answer is `UNVERIFIED` or a NAMED refusal, never the most plausible cause. (c) THE REMEDY MUST BE REACHABLE — a
+fault may prescribe only an act licensed in the very state it reports; a verdict whose remedy the system refuses by
+construction is a DEAD END, and a dead end teaches its reader to ignore the rail. Where the authority can be asked —
+the engine's own record, the loader with `strict=True`, a record-set comparison against the receipted bytes — ASK
+IT, and never reimplement its rules in a second home (D-3034).
+
+**3. Why the ABSENCE of the rule was the defect (BUG-1136).** Each instance was repaired as a one-off and no rule
+made the fourth one a fault of a known class. The precedent is BUG-492 — "a control nothing runs is a comment",
+where the missing declaration was the defect rather than the missing behaviour.
+
+**4. The cost is not cosmetic.** A rail that fails on correct behaviour SPENDS ITS OWN AUTHORITY: the next true
+fault is read as noise, which is worse than having no rail (the BUG-257 shape inverted).
+
+**5. What it does not license.** Refusing to infer is not declining to check. Where a question matters the remedy
+is a BETTER INSTRUMENT — a poll to a deadline, a strict load, a record-set comparison — never a quieter verdict.
+This is D-3109 applied to a rail's own verdict, and it is now a working rule in AGENTS.md.

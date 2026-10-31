@@ -516,6 +516,7 @@ may_touch:
 - governance/INFERENCE_ENGINE_CENSUS_20261031.md
 - governance/embedding_identity_receipt_T320.json
 - governance/embedding_identity_pooling_T320.json
+- governance/HANDOFF_20261031_SWITCH_AND_NEXT.md
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1950,5 +1951,22 @@ widening_log:
     reproduces the store's head EXACTLY (cosine 1.000000, top-1 8/8) and that the gap was pooling, not weights.
     Both receipts are the evidence D-3282 and BUG-1152 cite, so neither may live only in temp/ (a temp file is
     purged in 7 days, and a receipt that expires is not a receipt).
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+
+- entry: 45
+  session: 20261031F
+  widened:
+  - governance/HANDOFF_20261031_SWITCH_AND_NEXT.md
+  why: >-
+    THE SESSION-MIGRATION HANDOFF. The owner confirmed the provider switch (maxwell_omlx / gpt-oss-20b) but the
+    session that produced it is cloud-born on custom_deepseek ($20.13, 402.8M input tokens, 4,931 calls) and a
+    running session keeps its born provider (BUG-877), so the next session must start on the LOCAL binding. The
+    declared remedy for exactly this is agent_context.yaml#trigger.prefer = declared_handoff_over_in_place_
+    compaction, and that requires a handoff FILE - this one. It carries the three window numbers (model 131072,
+    session 32768, measured cost at 65634 tokens), the two commits, the two OPEN HIGH bugs whose blast radius the
+    next session inherits (BUG-1153 the frozen registry writer, BUG-951 the harmony idiolect) and the ordered next
+    steps WITH the structural-surgery instruction that keeps a 125,592-byte split out of a 32,768-token window.
+    A handoff that lives only in the conversation is not a handoff: it dies with the session's context.
   may_touch_untouched: false
   will_not_touch_untouched: true

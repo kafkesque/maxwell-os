@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 996 bugs (271 open / 725 closed; highest OPEN = BUG-1153) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 998 bugs (272 open / 726 closed; highest OPEN = BUG-1154) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 271 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 141 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 271 open.
+> Open BUGS by severity (population = the census's 272 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 142 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 272 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27955,3 +27955,89 @@ bug records as unacceptable.
 **Not fixed here on purpose.** A pre-commit reflow would paper over the class (D-3274: fix the class, not the
 symptom), and splitting a 129 KB critical writer is a refactor that must not be improvised at the end of a session.
 The freeze is recorded so the next session starts from it instead of rediscovering it.
+
+## BUG-1154 (MED, OPEN 2026-10-31) — THE ADVERTISED WINDOW IS A TOTAL WINDOW, AND NO ROUTE RECORDS THE PROMPT CEILING, SO A "128K LOOP" READS AS BUILDABLE WHILE THE ENGINE REFUSES IT
+**Two readings, taken minutes apart on the same served model, from the engine's own log (`~/.omlx/logs/server.log`).**
+
+1. **REFUSED, with the quantity named.** Requesting 131,072 prompt tokens + 128 output tokens on
+   `gpt-oss-20b-MXFP4-Q8` (declared and served window **131072**) returned
+   `POST /v1/chat/completions -> 400: Prompt is too long: 131170 tokens > 131072 maximum context length`
+   (21:38:00). The 98-token overshoot is the measured gap, and it is not overhead to be argued with: 131,072 is
+   the **prompt + completion + template** budget, so a 131,072-token PROMPT is unbuildable **by construction**.
+2. **ACCEPTED, and priced.** The same model accepted a **65,634-token** prompt: engine line
+   `Chat completion: model=gpt-oss-20b-MXFP4-Q8, 128 tokens in 353.72s (0.4 tok/s), prompt: 65634,
+   finish_reason=length, max_tokens=128` (21:43:59); client receipt `ttft_seconds 346.6`,
+   `wall_seconds 354.0`, `prompt_chars 294945`, `single_flight acquired`. So ONE cold turn at 65k costs
+   **5 min 47 s before the first token**, and the decode window (`wall - ttft` = 7.4 s for 128 tokens) is
+   **~17.3 tok/s** — a DERIVED figure, labelled as such, against **41.7 tok/s** measured at short prompt
+   (`config/agent_context.yaml#measured_decode_20261015`) and **33.0** measured at a 50,082-token prompt
+   (2026-10-14). No eviction, no deep reset: the engine was idle (`loaded_count: 0`, ceiling 50.1 GB) and the
+   call held headroom the whole way, so this is the WINDOW's cost and not a memory-pressure artifact.
+
+**Why it is a defect and not merely a number.** `config/agent_context.yaml#prefill_budget` ranks models by a
+cold-prefill bill **at a named working set**, and every route it produces is correct — but nothing in the
+declaration vocabulary says that `max_context_window` is a ceiling on prompt+output, so a plan that says "give the
+loop 128k" resolves against a window that will refuse a 128k prompt. This is the D-3273 shape exactly: the
+instrument (`/v1/models.max_model_len`) publishes a number, and the number does NOT mean the quantity a reader
+assumes. `scripts/agent_context_probe.py` reads the same field and reports it as the window; it is reading the
+engine correctly and the SEMANTICS are what is unrecorded.
+
+**What this settles, and it is the useful part.** R-32 / T-314 (prefix reuse at long context) has been carried as
+"the only live engine lever". For the AGENT LOOP the answer is now measured and it is NO: a 128k loop is
+unbuildable at 131,072 and unaffordable at 65k (5 min 47 s TTFT, decode down ~58% from short-prompt). The ratified
+32,768 loop window is therefore **not a limitation to be defeated** — it is the correct operating point, and the
+reason is the prefill bill, which is what the class contract already said in 2026-10-14 words. What remains open for
+R-32 is the BATCH class, where the declared budget is 3,600 s and a 65k cold prompt is 10% of it.
+
+**Named remedy, not improvised here.** One line in the declaration vocabulary: state that a window is
+`prompt + completion`, and have the route publish the maximum PROMPT it will accept (window minus the request's
+`max_tokens` minus a declared template reserve) so a plan that exceeds it is refused at declaration time instead of
+at request time. This is a config-surface change (`config/agent_context.yaml`) and it is deliberately NOT made at
+the end of a session, because the reserve is a number that must be measured, not guessed.
+
+**No code changed to produce this finding.** `scripts/measure_prefill.py` states "It writes nothing and sends one
+prompt"; both readings above are quoted from the engine log and the client receipt, and the refused request wrote
+its reason to the same log.
+
+## BUG-1155 (MED, FIXED 2026-10-31) — A RETIREMENT CENSUS THAT OMITS THE HARNESS HOME LEAVES A DANGLING DECLARATION, AND THE KNOB IT NAMED HAS NO CONSUMER AT ALL
+**Found by** following an owner question ("can we reliably switch provider?") into the harness home rather than
+answering it from the repo.
+
+**The dangling declaration.** `~/.config/goose/config.yaml:313` read
+`GOOSE_PLANNER_MODEL: Ornith-1.5-35B-A3B-REAP-19B` — a model whose bytes D-3268 deleted on 2026-10-30, and which the
+live engine no longer serves (measured: `served=False` against `/v1/models` with the bearer key). D-3268's CLAUSE 2
+states the census as **11 sites**, and three are named for their consequences. The harness home is **not** among the
+11: every site counted lives inside the repo, and this one does not. So the act did what it declared and the
+declaration was incomplete — the D-3034 shape one layer out from the tree: a value that MENTIONS a model resolves
+nothing, and a census that enumerates a tree cannot see a home beside it.
+
+**Why it survived a day, and this is the durable part.** Nothing reads it. `goose 1.57.0` contains **0**
+occurrences of `GOOSE_PLANNER` in its own binary strings, while it does carry `GOOSE_SUBAGENT_PROVIDER` and
+`GOOSE_SUBAGENT_MODEL` — so the planner knobs were replaced by the subagent knobs and the two lines in the config
+became **inert**: a declaration with no consumer and no referent. An inert wrong value is worse than an absent one,
+because it keeps the READER believing a role is bound (this session did, and reasoned about a "planner model
+thrash" risk for several steps before measuring that the knob cannot fire). The historical measurements that made
+those knobs matter — BUG-950's two-resident-model eviction loop, D-3113's planner-on-every-turn finding — were taken
+on a version that HONOURED them; both remain true as history and neither can fire on 1.57.0.
+
+**The fix, applied and verified in one act.** The two lines were removed (`GOOSE_PLANNER_PROVIDER`,
+`GOOSE_PLANNER_MODEL`) with a timestamped backup beside the file
+(`~/.config/goose/config.yaml.bak.20261031T214602_planner_deadname`). Verification is four readings, not an
+assertion: (1) a YAML load of old vs new shows **exactly two keys removed, none added, no value changed**; (2) `grep`
+for `GOOSE_PLANNER` in `scripts/ pipeline/ tools/ agent/ config/*.yaml justfile` returns no rail that reads them, so
+nothing is owed a successor; (3) the binary strings count is 0 (above); (4) a live `goose run` on the flipped provider
+returned `OK` and the session store records it as `maxwell_omlx` / `gpt-oss-20b-MXFP4-Q8`
+(session `20261031_1`), so the removal broke nothing on the path that matters.
+
+**Same act, the binding it was blocking.** `scripts/check_harness_homes.py` was RED before this session on
+`active_provider` (`CONFLICT — the home says 'custom_deepseek', the declaration says 'maxwell_omlx'`, naming
+D-295/D-3023/D-3044/T-174) and is **GREEN after** `python3 agent/adapters/goose/apply_provider_flip.py
+--apply-flip`: 5 declared facts, **5 bound, 0 conflicting**. That pair (RED, then GREEN, same command) is the red
+loop D-3036 asks for; the flip was not asserted, it was read back.
+
+**Named remedy for the class, not the symptom (D-3274).** A retirement must census the homes the SUBJECT reads, not
+the files the repo owns: `~/.config/goose/`, `~/.omlx/`, the launchd jobs and the shell profiles are all in the read
+path of a model name and none is in the tree. The concrete ask is that `scripts/check_delete_target.py` — the rail
+D-3268 already used to order the deletion — be the thing that also ENUMERATES those homes, so a delete cannot be
+green while a live reader still names the model. Not implemented here (a rail change, and the rail's own census is a
+separate measured act); recorded so it is not rediscovered.

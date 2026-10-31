@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 996,
-  "open_n": 271,
-  "closed_n": 725,
+  "total_ids": 998,
+  "open_n": 272,
+  "closed_n": 726,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2671,6 +2671,16 @@
         "scripts/lib/registry_writer.py",
         "scripts/recompute_decision_summary.py"
       ]
+    },
+    {
+      "id": "BUG-1154",
+      "title": "(MED, OPEN 2026-10-31) \u2014 THE ADVERTISED WINDOW IS A TOTAL WINDOW, AND NO ROUTE RECORDS THE PROMPT CEILING, SO A \"128K LOOP\" READS AS",
+      "events": 1,
+      "artifacts": [
+        "config/agent_context.yaml",
+        "scripts/agent_context_probe.py",
+        "scripts/measure_prefill.py"
+      ]
     }
   ],
   "closed": [
@@ -3398,6 +3408,7 @@
     "BUG-1146",
     "BUG-1147",
     "BUG-1149",
-    "BUG-1151"
+    "BUG-1151",
+    "BUG-1155"
   ]
 }

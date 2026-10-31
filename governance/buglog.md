@@ -26988,7 +26988,7 @@ right to.
 **OWNER-OWED**: the remedy is a code change to the registry's write path (ONE writer that journals), which is a
 decision about who may write `config/decisions.yaml` — not an edit to the control.
 
-## BUG-1135 (MED, OPEN 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is reported as data loss AND has no licensed act; the artifact's no_seal_reason premise is also false
+## BUG-1135 (MED, FIXED 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is reported as data loss AND has no licensed act; the artifact's no_seal_reason premise is also false
 
 **MEASURED 2026-10-31.** `verify_handoffs` reported the decision register as truncated:
 
@@ -27027,14 +27027,20 @@ receives `(cur, rec)` and nothing else.
 MISATTRIBUTED the cause, because it cannot tell tampering from 'the old bytes were never retained'") recurring one
 branch lower: a length comparison is being asked a question about CONTENT.
 
-**REMEDY (not applied — recorded so it is not re-derived).** `prefix_state` should classify only what bytes can
-support: a shorter region is NOT a prefix of the receipted region (a REWRITTEN relation), and the record-loss
-question belongs where it can be answered — a declared record-set proof, or a third state ("shortened, loss
-UNDECIDABLE") carrying its own named remedy. A length comparison may never assert a content consequence.
+**REMEDY (APPLIED in 2592ebd).** `prefix_state` now classifies only what bytes can support: a shorter region is
+NOT a prefix of the receipted region (a REWRITTEN relation), so the state is `shortened` — never `truncated` —
+and the loss is declared UNDECIDABLE from length alone. `rebaseline_problems` refuses `shortened` as RESTORED
+(reinstate the receipted bytes), and the receipt-meter write path was re-routed through
+`pipeline.io_guard.safe_write` (the repo's ONE atomic-write helper, C6). A length comparison may never assert a
+content consequence; the classifier no longer does.
 
 **WORKED AROUND, HONESTLY, BY D-3272.** The state was cleared by the act the rail literally names: reinstate the
-receipted bytes and re-APPEND the records the receipt does not cover (state `appended`, no re-baseline). The
-underlying classifier defect remains OPEN.
+receipted bytes and re-APPEND the records the receipt does not cover (state `appended`, no re-baseline).
+
+**FIXED in 2592ebd (D-3273).** `APPEND_STATES` dropped `truncated` for `shortened`; `prefix_state` returns
+`shortened` with loss UNDECIDABLE; `rebaseline_problems` refuses `shortened` as RESTORED; and the journal/receipt
+writes now route through `pipeline.io_guard.safe_write`. R5 deep-tier APPROVE on `scripts/lib/handoff.py`
+(sha256_16=fbd5f4d42d4e9ee6) and `scripts/verify_handoffs.py` (sha256_16=ff5c924252f3e462).
 
 ## BUG-796 UPDATE 2026-10-31 (second): the control is GREEN, and the buglog's CAUSE statement was wrong - the mint path DOES journal
 

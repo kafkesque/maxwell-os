@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 981,
-  "open_n": 271,
-  "closed_n": 710,
+  "open_n": 270,
+  "closed_n": 711,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2660,16 +2660,6 @@
       ]
     },
     {
-      "id": "BUG-1135",
-      "title": "(MED, OPEN 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is",
-      "events": 1,
-      "artifacts": [
-        "config/decisions.yaml",
-        "config/handoffs.yaml",
-        "scripts/lib/handoff.py"
-      ]
-    },
-    {
       "id": "BUG-1136",
       "title": "(MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names",
       "events": 1,
@@ -3389,6 +3379,7 @@
     "BUG-1130",
     "BUG-1131",
     "BUG-1132",
+    "BUG-1135",
     "BUG-1137",
     "BUG-1138"
   ]

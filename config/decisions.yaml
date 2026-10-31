@@ -37209,3 +37209,55 @@ decisions:
     a new discovery. It does not license a rail to weaken a check - refusing to infer is not the same as declining
     to check; where a question matters, the remedy is a better instrument (a poll to a deadline, a strict load,
     a record-set comparison), never a quieter verdict.'
+- id: D-3274
+  date: '2026-10-31'
+  state: RESOLVED
+  category: GOVERNANCE / DEBUGGING METHOD / MARKET RESEARCH (BUG-1118, BUG-1125, BUG-1141, D-3109, D-3036, D-3038,
+    D-3273)
+  title: A CRITICAL/HIGH BUG IS PRICED AGAINST THE MARKET BEFORE IT IS PATCHED - name the class, ask the catalog,
+    classify the answer, price the fix, then take the cheaper of fix+futureproof and fix-now
+  tasks: []
+  bugs:
+  - BUG-1118
+  - BUG-1141
+  files:
+  - AGENTS.md
+  - config/decisions.yaml
+  decision: 'Every CRITICAL or HIGH defect - and every fix that lands in a RAIL, GATE, RESOLVER or MEASUREMENT path,
+    at any severity - is preceded by ONE market pass that asks whether a better solution for that CLASS already
+    exists, so the repair is the best instrument known rather than the first one that works. The RED LOOP is
+    unchanged and still comes first (D-3036). The pass has four steps, each answered by a READING (D-3109): (1) NAME
+    THE CLASS, not the symptom; (2) ASK THE CATALOG - the declared feeds (feed.opml topics, the
+    NOT-YET-EVALUATED-RESEARCH register) plus one retrieval pass for a peer-reviewed technique or a mature
+    implementer that solved the class, with local LLMs CLASSIFYING and RE-RANKING what was retrieved and never
+    recalling facts (BUG-053); (3) CLASSIFY the answer ADOPT / ADAPT / REFERENCE / REJECT with its reason recorded
+    (D-3038); (4) PRICE it in lines, residents, rails and owner-gate, and take the cheaper of "fix + futureproof"
+    and "fix now, improve later". This is the debugging-side face of the same ambition D-3109 states for
+    recommendations: a solution must be grounded in verified data about what already exists, not in the first
+    plausible repair.'
+  clauses:
+  - 'THE TRIGGER IS SEVERITY PLUS BLAST RADIUS, NOT SEVERITY ALONE. A MED bug that touches a rail, gate, resolver or
+    measurement path is priced like a HIGH one, because those four are where a wrong shape is INHERITED: a rail that
+    is wrong is quoted by everything downstream, and a measurement that is wrong silently re-ranks every model
+    decision made from it. A HIGH bug in a leaf script gets the pass only if the class is new.'
+  - 'PROPORTIONALITY IS A CLAUSE, NOT A CAVEAT. The pass is a PRICE, not a ceremony: MED/LOW defects take the
+    smallest correct fix with no pass; a class ALREADY codified - a working rule, a register row, a named precedent -
+    is answered by CITING that row rather than re-searching; and a pass that finds nothing must yield the RECORDED
+    negative "NO BETTER TECHNIQUE RECORDED", never silence, so the next reader inherits the negative instead of
+    repeating the search. Without these three limits the rule becomes a tax on every fix, which is exactly the
+    over-engineering C27 forbids.'
+  - 'WHAT IT NEVER LICENSES. It does not license rewriting a working path, widening a scope, or turning a bug fix
+    into a refactor (C27 Zero Future Tax). It does not license a half-fix either: where the class closes only with a
+    re-measure or an owner-gated act, the finding is LOGGED with its three-part closure named and the partial
+    mechanical change is deliberately NOT shipped - BUG-1141 is the worked example (stamping identity into future
+    bench rows alone would have produced benches whose old rows lack the column, and `gates()` "latest wins" would
+    then read an EMPTY pool: the false-RED shape BUG-1125 already paid for once).'
+  - 'THE EVIDENCE FOR THE RULE, MEASURED IN THIS REPO AND NOT IMPORTED. BUG-1118: the eviction threshold was
+    corrected in ONE render while the same wrong assumption lived in three places, so the class survived its own fix.
+    BUG-1125: identity was restored in the CHECKPOINT and the RESOLVER kept reading a bench with no identity column
+    at all - found as BUG-1141 the same day this rule was written, which is why the rule was applied to itself while
+    being minted. The pattern is not "we did not research": it is "we repaired the instance we could see".'
+  - 'THE PAIRING THAT MAKES IT CHEAP. This rule reuses the researcher -> analyzer -> evaluator pipeline already
+    designed in governance/NOT-YET-EVALUATED-RESEARCH.md section 3 (exploration separated from exploitation; the LLM
+    as reranker; three roles not three new model residents), so the market pass costs curl + one served classifier +
+    the S-tier reading, not a new agent fleet. That is why the rule is affordable at the frequency it asks for.'

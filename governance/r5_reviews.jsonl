@@ -293,3 +293,4 @@
 {"generated": "2026-10-31T14:45:54", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/safe_delete.py", "sha256_16": "a065a5d76511e824"}
 {"generated": "2026-10-31T14:46:48", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/safe_delete.py", "sha256_16": "60269021958fa365"}
 {"generated": "2026-10-31T15:22:50", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "b9a3cf9d3b09b0ce"}
+{"generated": "2026-10-31T16:02:08", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "0bc4c017c8683638"}

@@ -335,3 +335,33 @@ protected file; the correction itself is already made here.
   This rule does NOT license a rail to weaken a check: refusing to infer is not declining to check. Where a
   question matters, the remedy is a BETTER INSTRUMENT (a poll to a deadline, a strict load, a record-set
   comparison), never a quieter verdict. Same discipline as D-3109, applied to a rail's own verdict.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-31 (D-3274): A CRITICAL/HIGH BUG IS PRICED AGAINST THE MARKET
+     BEFORE IT IS PATCHED. Appended (AGENTS.md is append_only per D824) — same mechanism as the
+     blocks above. Grounded in BUG-1118 and BUG-1141; applied to itself when BUG-1141 was logged.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- A CRITICAL/HIGH BUG IS PRICED AGAINST THE MARKET BEFORE IT IS PATCHED (D-3274). The RED LOOP comes FIRST and is
+  unchanged (D-3036: one named command, already RED, GREEN when fixed). This rule governs the FIX that follows it.
+  **TRIGGER** — severity CRITICAL or HIGH, or ANY severity whose fix lands in a RAIL, GATE, RESOLVER or MEASUREMENT
+  path: the four places a wrong shape is inherited by everything downstream. Four steps, each answered with a
+  READING (D-3109), never a recollection:
+  **(1) NAME THE CLASS, NOT THE SYMPTOM** — "a cold load is ranked as a turn", never "Qwen3-4B reads 4.0 s".
+  **(2) ASK THE CATALOG** — the declared feeds (feed.opml topics, the NOT-YET-EVALUATED-RESEARCH register) plus one
+  retrieval pass for a peer-reviewed technique or a mature implementer that solved this CLASS. Local LLMs CLASSIFY
+  and RE-RANK what was RETRIEVED; they never recall facts (BUG-053: the LLM is a reranker, never a generator).
+  **(3) CLASSIFY THE ANSWER** into exactly one of ADOPT / ADAPT / REFERENCE / REJECT **with its reason recorded**
+  (D-3038), so a rejected precedent cannot be re-proposed from memory.
+  **(4) PRICE IT** in lines, residents, rails and owner-gate — then take the CHEAPER of "fix + futureproof" and "fix
+  now, improve later". The rule NEVER licenses rewriting a working path, and it never turns a bug fix into a refactor
+  (C27 Zero Future Tax; do not over-engineer).
+  **PROPORTIONALITY — the pass is a PRICE, not a ceremony.** MED/LOW: smallest correct fix, no pass. A class ALREADY
+  codified (a working rule, a register row, a named precedent): cite that row and skip the search. A pass that finds
+  nothing yields the RECORDED negative "NO BETTER TECHNIQUE RECORDED", never silence — the next reader inherits the
+  negative instead of repeating the search.
+  **WHY — this repo's most expensive defects were patched SYMPTOMS, not unpatched bugs.** BUG-1118 corrected the
+  eviction threshold in one render while the class lived in three; BUG-1125 restored row identity in the CHECKPOINT
+  while the RESOLVER kept reading a bench with no identity column at all (BUG-1141, found the day this rule was
+  written). A fix that is not priced is a fix that will be paid again. Same discipline as D-3109, applied to the
+  FIX rather than only to the finding.

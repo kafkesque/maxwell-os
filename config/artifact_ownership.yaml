@@ -50,6 +50,24 @@ artifacts:
       A start row is written BEFORE the delegate call and an end row after it, so a call that HUNG, a call that was
       KILLED and a call that SUCCEEDED are three different readings of this file instead of one silence (BUG-844).
       Written only through scripts/lib/write_guard.append_lines, so every row leaves a mutation receipt.
+  config/model_roles.yaml:
+    mutability: derived_regenerable
+    writer_of_record: scripts/hardware_calibrate.py
+    unreconciled_reason: >-
+      BUG-1117 limb 1(b) / D-401 - the resolver's OUTPUT FACE: the only artifact that renders what
+      config/hardware_profile.yaml#roles actually RANKED. It is written wholesale by
+      `scripts/hardware_calibrate.py --write` through write_guard.write_document, so the write is attributable,
+      crash-safe (C6) and receipted (D-3036); before 2026-10-31 it had NO declared owner, which is why an
+      unattributable rewrite of it was possible at all. There is deliberately NO reconciliation entry: its
+      content is a RUN-TIME READING (decode tps, the dynamic ceiling, measured residency), and a declaration
+      cannot predict a reading - a reconciliation would have to pin a model name that the next --write may
+      legitimately change, which is a second home for a fact (D-3034). What IS declared here is OWNERSHIP.
+      config/declaration_consumers.yaml declares the same path with `consumers: []` + exempt_reason because
+      nothing in the tree reads it: it is a FACE, never a route. MEASURED 2026-10-31 the two declarations must
+      be read together, because the face on disk is STALE against the live resolver (it reads brain=gpt-oss /
+      plan=Qwen3.8-27B-MTP4 / analyze=gpt-oss while the resolver resolves all three to Qwen3.6-35B-A3B-6bit).
+      That drift is harmless ONLY while the zero-reader declaration holds, and it is the receipt that the
+      "generated face with no reader" exemption is a DEBT rather than a safety property.
   MASTER-TASK-REGISTER.md:
     mutability: derived_regenerable
     writer_of_record: scripts/gov_sync.py

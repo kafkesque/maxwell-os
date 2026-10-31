@@ -27235,3 +27235,109 @@ content-identical and "a short backup is REFUSED"). R5 deep-tier APPROVE on `pip
 (sha256_16=60269021958fa365).
 
 **ARTIFACTS**: `pipeline/safe_delete.py` (`_content_digest`, `_verify_backup`).
+
+## BUG-1117 UPDATE 2026-10-31 — LIMB 1 IS CLOSED ON BOTH RAILS, THE WRITE NOW GOES THROUGH THE GUARD, AND THE DRIFT THE EXEMPTION WARNED ABOUT IS MEASURED: the unread face IS stale against its own generator, and the seat it renders cannot be re-derived (BUG-1141)
+
+**What landed (limb 1, both halves — the two rails this entry insists must never be merged).**
+**(a) THE CONSUMER JOIN — landed earlier, in `f34eeb7`, and it corrected this entry's own draft.** The FIX OWED text
+above proposes declaring BOTH files with `consumers: []`. Measured today: `config/hardware_profile.yaml` DOES have
+readers — `consumers: [scripts/hardware_calibrate.py, scripts/kv_working_set.py]` — so minting it empty would have
+been a FALSE declaration (D-3034), exactly the fault this bug is about, one level up. Only `config/model_roles.yaml`
+is genuinely zero-reader and carries `consumers: []` + `exempt_reason`. `scripts/check_declaration_consumers.py`
+prints `14 declared home(s), 19 consumer edge(s) all resolve`.
+**(b) WRITE OWNERSHIP — landed 2026-10-31 (this sitting), as a ROUTING rather than an exemption.**
+`config/model_roles.yaml` had no entry in `config/artifact_ownership.yaml`, so the generated face had no writer of
+record (the D-401 hole). It is now `derived_regenerable` / `writer_of_record: scripts/hardware_calibrate.py`, and the
+writer was routed through `scripts/lib/write_guard.py` IN THE SAME CHANGE: the local `write_atomic` helper is DELETED
+(a second atomic writer is a second home for one invariant, D-3034/C19) and `--write` now calls
+`write_guard.write_document(..., owned_keys={OWNED_ANY})`, which is the same tempfile -> fsync -> os.replace pattern
+PLUS its own read-back PLUS a mutation receipt. `scripts/lib/write_guard.py --audit` reads
+`12/15 declared script writer(s) call the guard` (was 11/15) with the shrink-only ceiling still 3: the change LOWERED
+the debt instead of raising a ceiling to admit a fourth exemption. `--selftest` 18/18.
+**The face itself was NOT regenerated** — `--write` would write the brain/plan/analyze flip into the repository, and
+that is policy content owed to the owner (D-3035/D-3260), not a side effect of this fix.
+
+**THE EXEMPTION IS A DEBT, AND THIS IS ITS FIRST RECEIPT.** The face on disk no longer equals what its own generator
+resolves. Nothing went red, because nothing reads the file — which is precisely the state limb 1(a) declared:
+
+| role | `config/model_roles.yaml` (written at `a1f8af9`) | the live resolver today |
+|---|---|---|
+| brain | gpt-oss-20b-MXFP4-Q8 | **Qwen3.6-35B-A3B-6bit** |
+| plan | Qwen3.8-27B-MTP4 | **Qwen3.6-35B-A3B-6bit** |
+| analyze | gpt-oss-20b-MXFP4-Q8 | **Qwen3.6-35B-A3B-6bit** |
+
+So the exemption is a DEBT with a clock on it, not a safety property: a face that drifts silently is one `--write`
+away from presenting a policy change that nothing executed. Limb 2 (the route) therefore must land TOGETHER with a
+regeneration, never before it.
+
+**LIMB 3's RED LOOP NOW READS THE CORRECT DENOMINATOR.** This entry quotes `55.6 > 31.0 usable` as the arithmetic.
+After BUG-1118 the same run prints `RESIDENCY 55.6 GiB of 39.9 GiB admission soft target` — and the target MOVES
+with the dynamic ceiling (39.9 GiB at a 46.9 GiB ceiling, 37.4 GiB at the 44.0 GiB ceiling measured 28 minutes
+earlier). The exclusion render limb 3 owes must therefore quote the admission soft target AND its ceiling, never a
+fixed 31.0/30.7 — otherwise the arithmetic that excludes a candidate will itself be stale on the next reading.
+
+**WHAT IS STILL OPEN.** Limb 2 (route the ratified plan seat — owner word, Route A/B) and limb 3 (co-residency in
+the resolver's objective, now UNBLOCKED by BUG-1118). Limb 1 is CLOSED as of this update.
+
+## BUG-1141 (HIGH, OPEN 2026-10-31) — THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no generation-config identity, and the seated model has no fingerprint in the checkpoint either — while the ONE Qwen3.6 that passes both gates re-derivably is not in the candidate ontology at all
+
+**FOUND 2026-10-31 while establishing what the Route A / Route B decision may stand on.** No config was changed and
+no policy was moved: this entry is a READING about the credential, not a verdict about a model.
+
+**THE RED LOOP (one command, already RED, NO model calls — both gates only read files):**
+`python3 -c "import sys;sys.path.insert(0,'tools');from model_eval_suite import plan_quality_gate as p, reviewing_verdict_gate as r" ...`
+MEASURED 2026-10-31 15:5x, same instrument, same sitting:
+
+| model | plan n / pass | r5_review n / pass |
+|---|---|---|
+| Qwen3.6-35B-A3B-6bit — **the model the resolver SEATS in brain, plan AND analyze** | **0 / False** | **0 / False** |
+| gpt-oss-20b-MXFP4-Q8 — holds the review seat | 24 / True | 24 / True |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 48 / True | 24 / True |
+| Qwen3.8-27B-MTP4 | 24 / True | 0 / False |
+
+The gate names its own cause: `n=0 because every stored row was set aside (other_generation_config=24) - a MEASUREMENT gap`
+(BUG-1130's census, working exactly as designed).
+
+**THE DEFECT, in four readings.**
+**(1) The resolver does not read the checkpoint — it reads the BENCH.** `config/hardware_profile.yaml#gates` declares
+`receipt: governance/plan_quality_gate_bench.jsonl` (`row_gate_default: plan_quality`) and
+`receipt: governance/r5_review_gate_bench.jsonl` (`row_gate_default: r5_review`), and `gates()` takes the LATEST row
+per (gate, model) from those files. Their row schema is `accuracy, baseline, false_approve, false_approve_ceiling,
+false_reject, fixture, fixture_n, gate, margin, min_margin_over_baseline, min_n, model, n, pass, reasons, suite, ts,
+unparsed` — it carries the GRADING contract and **no `cfg_fp` and no `ifp`**, i.e. neither the generation config
+(BUG-1112) nor the instrument identity (BUG-1123).
+**(2) BUG-1125 fixed the identity in the CHECKPOINT and left the resolver's own input artifact outside the scheme.**
+That fix is real and stays: the checkpoint rows now carry `cfg_fp`, so the gate can REFUSE a row it once pooled. The
+consequence is the split that went unnoticed — **a gate and the resolver that cites its receipt now disagree about
+the same model**, and the gate is the one with the newer rule.
+**(3) The seated model is the only seat-holder that was never re-measured.** `Qwen3.6-35B-A3B-6bit` carries 24
+`plan_quality` + 24 `reviewing_verdict` checkpoint rows and **every one has `cfg_fp: null`**; gpt-oss (24), MTP4 (24)
+and oQ4e-mtp (48/24) all carry fingerprints. So the PASS the resolver quotes for it is a RECEIPT from a superseded
+generation config, not a reading this tree can reproduce.
+**(4) THE INVERSION, and it is the actionable half.** `Qwen3.6-35B-A3B-oQ4e-mtp` is the ONLY Qwen3.6 whose gate
+evidence re-derives (plan 48/True, r5 24/True) — and it is **absent from `config/hardware_profile.yaml#candidates`**
+(9 rows, none is oQ4e), so the resolver cannot rank or seat it at all, while it is on disk and SERVED (the engine's
+own log shows it evicting and being evicted today). The best-evidenced Qwen3.6 on this box is invisible to the
+ontology; the seat belongs to the one with no credential.
+
+**WHY HIGH — it is D-3273 applied to the RESOLVER itself.** The render prints `plan Qwen3.6-35B-A3B-6bit … QUALIFIED
+gate=True`. That sentence claims the gate's authority for a row whose identity the gate itself now sets aside. A
+reader cannot tell a RE-DERIVABLE credential from a RECEIPT, on the three roles that decide whether local can be
+trusted to strategise — and it is the exact credential the Route A / Route B decision is being asked to stand on.
+
+**WHY IT WAS NOT HALF-FIXED IN THIS SITTING (D-3274 applied to itself).** Stamping `cfg_fp`/`ifp` into FUTURE bench
+rows does not turn this seat green, and shipping it alone would leave benches whose old rows lack the column and
+whose new rows have it, with `gates()`'s "latest wins" thereafter presenting a verdict computed over an EMPTY pool —
+the false-RED shape BUG-1125 already paid for once. The class closes only with all three: (a) identity stamped into
+the bench row; (b) a resolver render that names WHICH identity a seat rests on (`READ` vs `RECEIPT-SOURCED`, per
+role); (c) the re-measure below.
+
+**REMEDY — OWNER-GATED, because it re-measures published numbers (the BUG-1125 precedent).**
+`python3 tools/model_eval_suite.py --models Qwen3.6-35B-A3B-6bit --suites plan_quality reviewing_verdict` (~48 rows
+under the current config). It does double duty: the seat either becomes re-derivable or it MOVES, and either answer
+is a reading. Two further owner-gated acts: add `Qwen3.6-35B-A3B-oQ4e-mtp` to `#candidates` with its bytes so the
+well-evidenced quant can be ranked; and decide Route A/B (BUG-1117 limb 2).
+**GREEN:** the red-loop command prints a non-zero `n` with `pass=True` for whichever model the resolver SEATS, and
+the render states the identity each seat rests on.
+**RE-OPEN CONDITION:** none — this is OPEN until the three-part closure lands; a bench that gains `cfg_fp` without
+the re-measure does NOT close it.

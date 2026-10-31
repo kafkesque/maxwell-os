@@ -322,3 +322,35 @@ cost an ANSWER.
 **What this does NOT license.** Do not uninstall the arm and do not re-propose "another runtime will be ~2x"
 from memory: R-22/R-30 are CLOSED with their reason (D-3038), and re-opening them requires a NEW instrument, not
 a new opinion.
+### 8.8 THE KV WIDTH IS A MEMORY TRADE, NOT A SPEED TRADE (T-318 / R-31, 2026-10-31)
+
+**The question this closes.** §8.7 left one cost that survives BOTH runtimes: 8k -> 26k costs 39.2% of decode and
+36.2% of prefill. If that is the bytes the cache reads, a narrower cache should buy it back. 3 widths
+were launched, attested and measured at 2 sizes, n>=3 per cell, on ONE artifact and ONE fixture.
+
+| cell | bf16 | int8 | int4 |
+|---|---|---|---|
+| 8k decode tok/s | 31.45 | 25.07 | 29.2 |
+| 8k prefill tok/s | 241.11 | 200.68 | 203.36 |
+| 8k echo prefix chars | 579 | 579 | 579 |
+| 26k decode tok/s | 18.71 | 12.41 | 14.82 |
+| 26k prefill tok/s | 155.74 | 110.13 | 111.14 |
+| 26k echo prefix chars | 579 | 579 | 579 |
+
+**The verdict: a narrower KV is a loss on both axes.** Against the control's own spread (2.6% CV), no narrower
+width produced a decode gain at either size, and the ORDER of the losses (int4 -20.8% vs
+int8 -33.7% decode at 26k) matches the arm's own help text to the sign.
+
+**The cost COMPOUNDS with context.** bf16 -40.5% decode, int8 -50.5% decode, int4 -49.2% decode from 8k to
+26k. The control loses the least, so the quantized path pays MORE as the context grows — the signature of an
+O(context) dequant-on-read, and the opposite of what a cache-size argument would predict.
+
+**What a narrower KV IS good for on this box: bytes.** 2x (int8) and 4x (int4) smaller cache — a RESIDENCY trade
+(how much context fits in RAM), never a loop-time one, because the loop pays the time. This host is not
+memory-constrained today, so the trade buys nothing it needs.
+
+**The quality that travelled with every rate.** `echo prefix chars` is verbatim prefix agreement with the declared
+echo block — a target that is byte-identical on every arm, so a corrupted read shows as an EARLIER divergence. It
+read 579 chars on all 3 widths at both sizes: no quality difference was
+DETECTED. It is bounded by the declared 128-token output budget, so it sees an early divergence and cannot see a
+late one — a fuller quality reading needs a longer budget, which is a different fixture.

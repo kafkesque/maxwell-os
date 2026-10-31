@@ -472,6 +472,43 @@ alternates:
     # the knobs this arm was STARTED with, recorded because an uncontrolled knob is an uncontrolled axis
     launch_flags: [--no-preflight, --disable-prefix-cache]
     kv_cache_dtype: bf16
+    # ── THE KV-WIDTH AXIS (T-318 / R-31) ────────────────────────────────────────────────────────────────────────
+    #: A KV width is a LAUNCH-TIME property: the arm resolves it once per model load and cannot change it
+    #: mid-stream. It is therefore declared HERE, beside the launch flags it is made of, so a width is never a
+    #: number a caller passes on a command line and hopes the server honoured.
+    serve_subcommand: serve
+    log_flag: --log-file
+    kv_attestation:
+      #: THE LADDER, strongest first. Each rung is a DIFFERENT QUANTITY and every row names which one spoke:
+      #:   engine_metrics = the dtype the engine RESOLVED (its own live gauge)
+      #:   engine_log     = the dtype it SELECTED at startup
+      #:   argv_only      = what was ASKED, and nothing about what took effect
+      metrics_path: /metrics
+      metrics_pattern: 'rapid_mlx_kv_cache_dtype\{dtype="(?P<kv>[a-z0-9]+)"\} 1'
+      log_pattern: 'KV cache dtype: (?P<kv>[a-z0-9]+)'
+      argv_fallback: true
+    #: MEASURED 2026-10-31 from the INSTALLED SOURCE (never from a vendor README, D-3161):
+    #:  * `--kv-cache-dtype int8|int4` reaches the LIVE continuous-batching cache as packed K/V read by a fused
+    #:    quantized attention path (scheduler.py `install_quantized_batch_cache`) - it changes DECODE.
+    #:  * `--kv-cache-turboquant` compresses only the RETAINED/PREFIX cache (memory_cache.py `store()`/`load()`),
+    #:    and the scheduler SKIPS live quantization when it is set. Under `--disable-prefix-cache` it therefore
+    #:    cannot move a cold-prompt reading at all: sweeping it here would manufacture a FALSE NEGATIVE. That
+    #:    question is a different experiment (prefix reuse at long context), recorded as R-32, not measured here.
+    #: The width NAMES are the arm's own vocabulary, because the harness compares the declared name with the value
+    #: the engine reports and REFUSES a row where the two disagree.
+    kv_profiles:
+      bf16:
+        flags: [--kv-cache-dtype, bf16]
+        why: the CONTROL - no KV compression, the cache the other two arms are priced against
+      int8:
+        flags: [--kv-cache-dtype, int8]
+        why: >-
+          2x smaller cache. The arm's own help text claims -36% decode at 16k while its own module says KV
+          quantization "is not assumed to improve latency on every model or context" - two claims that cannot
+          both be the whole story, which is exactly what a device-matched receipt settles (D-3161).
+      int4:
+        flags: [--kv-cache-dtype, int4]
+        why: 4x smaller cache. Same help text claims -27% decode at 16k; same contradiction, same receipt needed.
     note: >-
       The A/B arm for T-317. Start form: `rapid-mlx serve <checkpoint dir> --host <host> --port <port>
       --served-model-name <the SAME id oMLX answers to> --disable-prefix-cache`. Its own hard limits are
@@ -504,6 +541,21 @@ ab:
   #: (measured 2026-10-31: a 16.5% margin that is really 8.4% once populations are separated). A separate artifact
   #: keeps both questions answerable instead of trading one for the other.
   population_rule: >-
-    Rows are comparable ONLY within (artifact, fixture_id, prompt-size label, engine name+version). A row whose
-    fixture or size differs is not a slower or faster reading of the same thing; it is a reading of another thing.
+    Rows are comparable ONLY within (artifact, fixture_id, prompt-size label, engine name+version, KV width).
+    A row whose fixture, size or KV width differs is not a slower or faster reading of the same thing; it is a
+    reading of another thing. The KV width is in the key because it is the axis T-318 moves: pooling two widths
+    would report the difference between two cache layouts as noise.
+  #: T-318 (R-31): the KV WIDTHS swept on any arm that declares them. An arm that declares none cannot be swept
+  #: at all — the harness refuses rather than measuring a width it could not launch or read back.
+  kv_profiles: [bf16, int8, int4]
+  #: A quantized attention path compiles its kernels on FIRST USE, and that cost belongs to the PROCESS, not to a
+  #: reading — the same class of contamination T-317 removed from the decode window. Declared rather than guessed,
+  #: because its size decides what it can pay for: 512 prompt tokens is above the arm's own 256-token quantization
+  #: floor, so the warmup actually exercises the quantized path it is meant to compile.
+  warmup:
+    tokens: 512
+    max_tokens: 8
+    timeout_s: 900
+  #: a cold 16 GB load plus Metal warmup on this box; a shorter deadline reports a healthy arm as UNMEASURED
+  launch_timeout_s: 420
   single_flight: required

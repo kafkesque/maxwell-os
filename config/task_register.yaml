@@ -2761,7 +2761,7 @@ tasks:
     on both engines (the long-context KV read), which is T-318/R-31. Receipts: governance/engine_ab_receipts.jsonl. Verdict: D-3279. Instrument: scripts/engine_ab.py (R5 deep APPROVE 18363a73bd629444).'
 - id: T-318
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: THE KV-WIDTH A/B (R-31) - does a narrower KV cache buy back the decode a long context costs, and at what QUALITY
   why: 'Measured 2026-10-31, on the SAME artifact and both runtimes: decode falls 39.2% between 8k and 26k (32.23 -> 19.60 tok/s) and prefill 36.2% (249.44 -> 159.19), because a 3.2x context is a 3.2x larger
@@ -2778,3 +2778,7 @@ tasks:
     and not a second server.'
   gate: 'A narrower KV is a QUALITY trade, so every reading must travel with the answer it produced: the echo block reproduced verbatim, the R5 gate''s verdict on that text, and the same counters_common
     definition used in T-317. A row whose quality leg is absent is a speed number with no referent and must not be recorded as a win (D-3273).'
+  outcome_20261031: 'A NARROWER KV IS A LOSS ON BOTH AXES. 3 KV widths x 2 sizes x n>=3, one artifact, one fixture, every row attested by the engine''s own gauge. Deltas vs bf16: int8 -20.3% decode at 8k,
+    -33.7% at 26k; int4 -7.2% decode at 8k, -20.8% at 26k. The cost of context is unmoved and made WORSE by narrowing (control -40.5% decode 8k->26k vs int8 -50.5%), so the surviving lever is PREFIX REUSE
+    (R-32), folded into T-314 rather than opened as a new task. Quality travelled with every rate (echo prefix chars, bounded by the declared output budget) and read identically on all three widths.'
+  done_at: '2026-10-31'

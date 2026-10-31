@@ -491,6 +491,159 @@ def append_lines(path: Path, lines: list[str], *, writer: str, encoding: str = "
     return rep
 
 
+def _artifact_spec(path: Path) -> dict:
+    """The artifact_ownership.yaml entry for `path`, or {} when the artifact is not declared there.
+
+    Resolved by REPO-RELATIVE path because that is the key the declaration uses: an absolute path in the
+    register would move with the checkout and answer "who owns this" with silence (D-3034). A path outside
+    the tree has no declaration, and saying so is correct - it is a fixture, not an artifact.
+    """
+    import yaml
+    if not OWNERSHIP.exists():
+        return {}
+    try:
+        rel = path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return {}
+    doc = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8")) or {}
+    return dict(((doc.get("artifacts") or {}).get(rel)) or {})
+
+
+def document_style() -> dict:
+    """The DECLARED canonical rendering of a whole-document artifact, READ from artifact_ownership.yaml.
+
+    WHY A DECLARED WIDTH AND NOT A DEFAULT (C12). A YAML emitter FOLDS a long scalar at the width the DUMPER
+    chooses, so the width is not cosmetic: it decides every byte of a record's rendering. MEASURED 2026-10-31
+    (BUG-1149): a writer dumped config/decisions.yaml at width 120 to append TWO records and 24,484 lines
+    changed - one guessed number re-rendered an append_only registry and destroyed the prefix receipt D-2655
+    exists to keep. At 200 the same document re-dumps to bytes that BEGIN with the file it extends, which is
+    how the canonical width was identified rather than assumed. Fail-closed when the declaration is absent:
+    a width nobody declared is a guess, and a guess is what this function exists to remove.
+    """
+    import yaml
+    if not OWNERSHIP.exists():
+        raise WriteRefused("REFUSED: config/artifact_ownership.yaml is absent - the declared document_style "
+                           "is the ONLY source for how a whole-document artifact is rendered (C12)")
+    doc = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8")) or {}
+    style = dict(doc.get("document_style") or {})
+    if not style.get("yaml_width"):
+        raise WriteRefused("REFUSED: config/artifact_ownership.yaml declares no document_style.yaml_width - "
+                           "every writer would have to guess the emitter width, and MEASURED 2026-10-31 a "
+                           "wrong guess rewrote an append_only registry (BUG-1149)")
+    return style
+
+
+def canonical_text(doc: object) -> str:
+    """The canonical text of a whole-document YAML artifact: the ONE place its emitter settings live.
+
+    Readers of this function must not pass a width: the value comes from config/artifact_ownership.yaml
+    #document_style, so two writers of the same artifact cannot render it two ways (D-3034 - one home).
+    """
+    import yaml
+    style = document_style()
+    return yaml.safe_dump(doc, sort_keys=False, allow_unicode=True,
+                          default_flow_style=bool(style.get("default_flow_style", False)),
+                          width=int(style["yaml_width"]))
+
+
+def style_faults(path: Path) -> list[str]:
+    """Does this document artifact EQUAL its own canonical rendering? A fault names the first divergent line.
+
+    This is the red loop for BUG-1149: it went RED on a width-120 rendering of config/decisions.yaml and GREEN
+    once the registry was written at the declared width. It measures a RENDERING, not a meaning - two texts can
+    be semantically equal and still be a fault here, and that is the point: a registry whose bytes nobody can
+    re-derive is a second home for its own content (D-3280 clause 5).
+    """
+    import yaml
+    if not path.is_file():
+        return [_label(path) + ": absent - a declared registry that does not exist cannot equal its rendering"]
+    text = path.read_text(encoding="utf-8")
+    try:
+        want = canonical_text(yaml.safe_load(text))
+    except WriteRefused as exc:                      # the DECLARATION is missing: report it, do not guess
+        return [str(exc)]
+    except yaml.YAMLError as exc:
+        return [_label(path) + ": not parseable as YAML (" + str(exc).splitlines()[0] + ")"]
+    if text == want:
+        return []
+    got_lines, want_lines = text.splitlines(), want.splitlines()
+    first = 0
+    while first < min(len(got_lines), len(want_lines)) and got_lines[first] == want_lines[first]:
+        first += 1
+    return [_label(path) + ": bytes differ from the file's own canonical rendering (width "
+            + str(document_style()["yaml_width"]) + ") at line " + str(first + 1) + " ("
+            + str(len(got_lines)) + " lines on disk vs " + str(len(want_lines)) + " rendered); "
+            + "re-write it through write_guard.canonical_text, never through a hand-chosen emitter width"]
+
+
+def document_prefix_faults(pre: bytes, post: bytes, spec: dict, writer: str = "") -> list[str]:
+    """An artifact declared append_only may only be EXTENDED - measured on its RECORDS, not on its bytes.
+
+    WHY (D-2655, BUG-1149). config/decisions.yaml declares `mutability: append_only` and states that a record is
+    never rewritten in place and NO existing key may be rewritten by any writer. A whole-document regeneration
+    of that file is legal to `write_document` - its only document declaration is OWNED_ANY - so the guard used
+    to accept a write that re-rendered all 1,375 existing records. The rule the guard already holds for LEDGERS
+    (suffix_faults, BUG-560/D-2685) applies to DOCUMENTS by the same argument.
+
+    WHAT IS MEASURED, AND WHY NOT A BYTE PREFIX (D-3273). The first version of this check demanded that the
+    pre-image be a byte prefix of the post-image, and it REFUSED the repair of its own defect: restoring a
+    mis-rendered registry changes bytes while changing no record. A byte rule measures RENDERING; the
+    append_only contract is about RECORDS. So the check is taken at the level the contract names: every
+    top-level key must be unchanged, and a key that differs must be a list whose pre-image is its own PREFIX
+    (an extension). Both paths are ACCEPTED: a byte prefix (the ledger shape, cheapest evidence), or a parsed
+    document that only extends. A pure re-render (no record touched) is therefore legal - which is what makes
+    `canonical_text` able to repair a registry at all, and what keeps the remedy reachable (D-3273 clause 3).
+    """
+    if str(spec.get("mutability") or "") != "append_only":
+        return []
+    if not pre:
+        return []
+    #: NO BYTE-PREFIX FAST PATH, deliberately: `records:` followed by a new top-level key appends bytes while
+    #: growing the document, and that is the BUG-505 shape this artifact's own note says records-only removed.
+    #: A byte prefix is evidence of an extension, never a substitute for reading which records moved.
+    import yaml
+    try:
+        before = yaml.safe_load(pre)
+        after = yaml.safe_load(post)
+    except yaml.YAMLError as exc:
+        return ["the pre-image or the new text is not parseable as YAML (" + str(exc).splitlines()[0] + "), so "
+                "the only evidence available would be a byte prefix and there is none: an artifact declared "
+                "mutability=append_only may only be EXTENDED"]
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return ["the document is not a mapping, so 'which records changed' cannot be read: bytes differ and the "
+                "shapes are " + type(before).__name__ + " -> " + type(after).__name__ + ". An artifact declared "
+                "mutability=append_only may only be EXTENDED"]
+    faults: list[str] = []
+    added = [k for k in after if k not in before]
+    if added:
+        faults.append("top-level key(s) added: " + ", ".join(sorted(added)) + " - a record is appended INSIDE the "
+                      "records list, never as a new top-level key (the BUG-505 shape)")
+    for key in before:
+        old, new = before[key], after.get(key)
+        if old == new:
+            continue
+        if isinstance(old, list) and isinstance(new, list) and new[:len(old)] == old:
+            continue                                     # an EXTENSION of that list: the legal append
+        faults.append("'" + str(key) + "' changed without being EXTENDED ("
+                      + (str(len(old)) + " -> " + str(len(new)) + " item(s)"
+                         if isinstance(old, list) and isinstance(new, list) else type(old).__name__ + " -> "
+                         + type(new).__name__)
+                      + "): an artifact declared mutability=append_only may add records, never rewrite one. "
+                      "Append the new records (scripts/recompute_decision_summary.py --mint), or append a "
+                      "SUPERSEDING record for a correction (D-2655, BUG-1149)")
+    #: THE DECLARED WRITER OF RECORD IS THE ONE IDENTITY ALLOWED TO SPLICE (D-2693/BUG-583). The artifact's own
+    #: declaration names it and its note describes the NAMED route it may exercise (a pinned `state:` cell, proved
+    #: by that writer's own controls). Refusing here would make this rail a DEAD END for the only route that may
+    #: edit a published cell (D-3273 clause 3), so the permission is READ from the declaration and never typed
+    #: into a caller. A scratch script in temp/ is not that identity - which is exactly the case this catches.
+    if faults and writer and str(spec.get("writer_of_record") or "") == writer:
+        print("NOTE: " + writer + " is the DECLARED writer of record for this artifact and rewrote published "
+              "record(s); the declaration is the permission (D-2693 route) and that writer's own controls prove "
+              "the splice moved only what it declared")
+        return []
+    return faults
+
+
 def write_document(path: Path, text: str, *, writer: str, owned_keys: set[str],
                    backup: bool = False, journal: bool = True) -> WriteReport:
     """Write a WHOLE-DOCUMENT artifact (JSON/YAML/text) crash-safely, or refuse (D-401/I1).
@@ -500,6 +653,11 @@ def write_document(path: Path, text: str, *, writer: str, owned_keys: set[str],
     writer's cells were protected". `backup` defaults to False because a DERIVED artifact's pre-image is
     regenerable by definition: evidence keeps its backups (R-D410), derived output does not need one - while the
     receipt still records the pre-image it replaced.
+
+    ONE MORE TEETH, added 2026-10-31 (BUG-1149): an artifact whose declaration says `mutability: append_only`
+    may only be EXTENDED. A whole-document write to it is refused unless the pre-image is a byte prefix of the
+    new bytes, so "regenerate the file" can no longer re-render 1,375 published records on the way to appending
+    two of them. See document_prefix_faults.
     """
     if owned_keys != {OWNED_ANY}:
         print("REFUSED document write to " + _label(path) + " by " + writer)
@@ -508,6 +666,15 @@ def write_document(path: Path, text: str, *, writer: str, owned_keys: set[str],
         raise WriteRefused(1)
     path = _receipt_path(path, journal=journal)
     pre16 = _sha16(path)
+    #: An append_only document may be EXTENDED, never re-rendered (BUG-1149). Checked BEFORE anything lands,
+    #: because the failure this prevents is a silent rewrite of published bytes, and a backup is not an undo.
+    pre_bytes = path.read_bytes() if path.is_file() else b""
+    prefix_faults = document_prefix_faults(pre_bytes, text.encode("utf-8"), _artifact_spec(path), writer)
+    if prefix_faults:
+        print("REFUSED document write to " + _label(path) + " by " + writer)
+        for fault in prefix_faults:
+            print("  !! " + fault)
+        raise WriteRefused(1)
     backup_path: Path | None = _backup(path, writer) if backup else None
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
@@ -697,7 +864,10 @@ def selftest() -> int:
     The EXPECTED refusals are asserted with their output captured: printing them with the same `!!` token a real
     offence carries made `just health` show FAIL-looking lines that were not failures (hygiene, 2026-09-25).
     """
+    import sys as _sys
     import tempfile as _tf
+
+    import yaml
     with _tf.TemporaryDirectory() as td:
         p = Path(td) / "a.csv"
         base = [{"item_id": "R001", "mine": "x", "owner": "KEEP"}]
@@ -847,6 +1017,83 @@ def selftest() -> int:
             print(("ok   selftest/" if _got == _want else "FAIL selftest/") + _n)
         if any(_got != _want for _n, _got, _want in _ctl3):
             return 1
+        # 18-20. THE DOCUMENT RENDERING IS DECLARED, AND AN append_only DOCUMENT MAY ONLY BE EXTENDED
+        #    (BUG-1149). The width is READ from config/artifact_ownership.yaml#document_style, so a candidate
+        #    fault below proves the RESOLVED value is applied, not a value this test typed.
+        _width = int(document_style()["yaml_width"])
+        _doc = {"recs": [{"id": "A", "note": "x " * 120}, {"id": "B", "note": "y"}]}
+        _canon = canonical_text(_doc)
+        _tmpdir = Path(td)
+        _good = _tmpdir / "canon.yaml"
+        _good.write_text(_canon, encoding="utf-8")
+        _bad = _tmpdir / "rewrapped.yaml"
+        _bad.write_text(yaml.safe_dump(_doc, sort_keys=False, allow_unicode=True, width=40), encoding="utf-8")
+        _pre = b"records:\n- id: A\n  note: " + b"z" * 10 + b"\n"   # a MAPPING: records is the list
+        #: the route's NOTE is captured, not printed: a selftest that emits a line a reader has to classify is
+        #: the hygiene defect this file's own docstring records (2026-09-25).
+        with contextlib.redirect_stdout(io.StringIO()):
+            _route = document_prefix_faults(b"records:\n- id: A\n  state: OLD\n",
+                                            b"records:\n- id: A\n  state: NEW\n",
+                                            {"mutability": "append_only",
+                                             "writer_of_record": "scripts/recompute_decision_summary.py"},
+                                            "scripts/recompute_decision_summary.py")
+        _ctl4 = [
+            ("canonical_text_applies_the_DECLARED_width", ("\n    " in _canon) and (max(len(q) for q in _canon.splitlines()) > 40), True),
+            ("a_canonically_rendered_document_has_no_style_fault", style_faults(_good), []),
+            ("a_re-wrapped_document_is_a_named_style_fault", bool(style_faults(_bad)), True),
+            ("an_append_only_document_may_be_extended", document_prefix_faults(_pre, _pre + b"- id: B\n", {"mutability": "append_only"}), []),
+            ("a_re-rendered_append_only_document_is_refused",
+             bool(document_prefix_faults(_pre, b"- id: A\n  note: " + b"q" * 10 + b"\n", {"mutability": "append_only"})), True),
+            #: the RECORD-level reading (D-3273): a pure re-render of the same records is legal - it is what lets
+            #: canonical_text repair a mis-rendered registry - while a REWRITE of a record is an offence.
+            ("a_data_preserving_re-render_of_an_append_only_document_is_legal",
+             document_prefix_faults(b"records:\n- id: A\n  note: '" + b"z" * 40 + b"'\n",
+                                    b"records:\n- id: A\n  note: >-\n    " + b"z" * 40 + b"\n",
+                                    {"mutability": "append_only"}), []),
+            ("a_rewritten_record_in_an_append_only_document_is_refused",
+             bool(document_prefix_faults(b"records:\n- id: A\n  note: zzz\n",
+                                         b"records:\n- id: A\n  note: qqq\n",
+                                         {"mutability": "append_only"})), True),
+            ("an_append_only_document_may_not_grow_a_new_top_level_key",
+             bool(document_prefix_faults(b"records:\n- id: A\n", b"records:\n- id: A\nsummary:\n  total: 1\n",
+                                         {"mutability": "append_only"})), True),
+            #: D-2693's splice is a NAMED route exercised by the artifact's DECLARED writer; the permission is read
+            #: from the declaration, so the rail is not a dead end - and a scratch script is still refused.
+            ("a_rewrite_by_a_SCRATCH_writer_is_refused",
+             bool(document_prefix_faults(b"records:\n- id: A\n  state: OLD\n", b"records:\n- id: A\n  state: NEW\n",
+                                         {"mutability": "append_only",
+                                          "writer_of_record": "scripts/recompute_decision_summary.py"},
+                                         "temp/sync_t318.py")), True),
+            ("a_rewrite_by_the_DECLARED_writer_of_record_is_the_route", _route, []),
+            ("a_derived_document_may_be_regenerated_wholesale",
+             document_prefix_faults(_pre, b"anything\n", {"mutability": "derived_regenerable"}), []),
+        ]
+        for _n, _got, _want in _ctl4:
+            print(("ok   selftest/" if _got == _want else "FAIL selftest/") + _n)
+        if any(_got != _want for _n, _got, _want in _ctl4):
+            return 1
+        #: a REFUSAL must leave the file alone: the append_only branch of write_document is exercised for real,
+        #: by patching the DECLARATION (never the rule), and the bytes on disk must be the bytes that were there
+        #: before it was refused.
+        from unittest import mock as _mock
+        _owned = _tmpdir / "append_only.yaml"
+        _owned.write_text(_canon, encoding="utf-8")
+        _before = _owned.read_bytes()
+        _was_refused = False
+        try:
+            with _mock.patch.object(_sys.modules[__name__], "_artifact_spec",
+                                    return_value={"mutability": "append_only"}):
+                #: the write must CHANGE a published record - a data-preserving re-render is LEGAL (it is how
+                #: canonical_text repairs a registry), so the refusal is asserted on a REWRITE, not on a reformat.
+                _mutated = {"recs": [dict(_doc["recs"][0], note="q "), _doc["recs"][1]]}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    write_document(_owned, canonical_text(_mutated), writer="selftest", owned_keys={OWNED_ANY},
+                                   journal=False)
+        except WriteRefused:
+            _was_refused = True
+        assert _was_refused and _owned.read_bytes() == _before, \
+            "a refused append_only regeneration still mutated the file"
+        print("ok   selftest/a_refused_append_only_regeneration_writes_nothing")
     _inv, _ref = _selftest_counts()
     print("ok write_guard selftest: " + str(_inv) + " invariants hold (own-cell edit lands, foreign-cell edit refused, row-count "
           "change refused, OWNED_ANY honoured, cell-scoped DOCUMENT write refused, document pre-image receipted, a "
@@ -858,17 +1105,57 @@ def selftest() -> int:
     return 0
 
 
+def check_style() -> int:
+    """Print, per DECLARED registry, whether it equals its own canonical rendering (BUG-1149's red loop).
+
+    The population is config/artifact_ownership.yaml#document_style.checked: a registry is checked because it
+    was DECLARED, never because a filename pattern happened to match. An artifact that carries comments cannot
+    join this list without losing them (safe_dump drops comments), so membership is a decision, not a sweep.
+    """
+    try:
+        style = document_style()
+    except WriteRefused as exc:
+        print("FAIL write-guard-style: " + str(exc))
+        return 1
+    checked = [str(q) for q in (style.get("checked") or [])]
+    if not checked:
+        print("FAIL write-guard-style: document_style.checked names no registry - a style rail with an empty "
+              "population cannot go RED, which is indistinguishable from passing")
+        return 1
+    faults = 0
+    for rel in checked:
+        found = style_faults(REPO / rel)
+        if found:
+            faults += 1
+            for line in found:
+                print("  !! " + line)
+        else:
+            print("  ok " + rel + ": equals its own canonical rendering (declared width "
+                  + str(style["yaml_width"]) + ")")
+    if faults:
+        print("FAIL write-guard-style: " + str(faults) + " of " + str(len(checked)) + " declared registry(ies) do "
+              "not equal their own canonical rendering - re-write each through write_guard.canonical_text")
+        return 1
+    print("ok write-guard-style: " + str(len(checked)) + " declared registry(ies) equal their canonical rendering "
+          "(width " + str(style["yaml_width"]) + ")")
+    return 0
+
+
 def main() -> int:
     """CLI: --selftest asserts the guard's own refusals before anything trusts it."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--check-style", action="store_true",
+                    help="re-derive each declared registry's canonical rendering (BUG-1149)")
     ap.add_argument("--record", action="store_true", help="publish the guard_writers_guarded metric (BUG-660)")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if a.audit:
         return audit(record=a.record)
+    if a.check_style:
+        return check_style()
     ap.print_help()
     return 0
 

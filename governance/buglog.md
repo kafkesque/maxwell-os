@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (267 open / 722 closed; highest OPEN = BUG-1141) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1377 decisions (census stamp f6e9fc566398cd47, 2026-10-31) · 993 bugs (269 open / 724 closed; highest OPEN = BUG-1150) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1375 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 412 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1375, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1377 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 414 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1377, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 267 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 267 open.
+> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 140 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (69) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (68) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 69 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 68 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -27783,3 +27783,97 @@ verify what it consumes. That one was not false — it pointed at the silent-ski
 counted. So the two false verdicts cost one cosmetic rewrite, and the third found a real C16 defect: the useful
 question a reviewer asks is not always the question it answers, and a reader who deletes a rail because it is
 sometimes wrong inherits both the noise and the defect (BUG-257 shape).
+## BUG-1147 (MED, CLOSED 2026-10-31) — THE FIELD THAT PROVED "BOTH ARMS READ THE SAME BYTES" WAS NULL ON EVERY ROW
+
+**Symptom.** `governance/engine_ab_receipts.jsonl` carried `artifact_bytes: null` on all 14 of its T-317 rows. The
+decision those rows support (D-3279) explicitly claims the artifact axis was CONTROLLED — and the one field that
+would show it was empty on every receipt, silently.
+
+**Cause.** `config/hardware_profile.yaml#detect.paths.models_root` holds `~/.omlx/models`. `Path(...)` does not
+expand `~`, so `models_root.is_dir()` was False, `artifact_size()` returned None, and nothing downstream objected:
+`build_row` wrote the None and the harness printed the row as if complete. A value that merely MENTIONS a path
+declares nothing (D-3034), and a None in a field that promises a measurement is C16's silent absence.
+
+**Fix.** `expanduser()` at the ONE resolution point, plus three refusals that make the absence impossible to
+repeat: an undeclared `models_root`, a `models_root` that is not a directory, and a model whose checkpoint bytes
+are not found. T-318's rows all carry their byte count; the 14 T-317 rows keep their honest null and are readable
+as "this field was never populated", never as zero.
+
+**Why it matters more than a null.** The claim "both arms read the same bytes" is the control that makes an A/B an
+A/B. A reviewer checking it would have found an empty field and had to take the claim on trust — which is the
+posture this OS exists to refuse.
+## BUG-1148 (MED, OPEN 2026-10-31) — A GENERATED FACE THAT NOTHING RE-DERIVES SILENTLY DISAGREED WITH ITS OWN SOURCE
+
+**Measured.** `config/model_roles.yaml` read brain=`gpt-oss-20b-MXFP4-Q8`, plan=`Qwen3.8-27B-MTP4`,
+analyze=`gpt-oss-20b-MXFP4-Q8`. The resolver (`scripts/hardware_calibrate.py`) reading the
+same registers, minutes later, said brain/plan/analyze=`Qwen3.6-35B-A3B-6bit`. The file is written by
+`hardware_calibrate.py --write` and NOTHING re-runs it, so it drifted across at least two seat changes and no rail
+noticed: `check_governance_faces` covers the four DERIVED faces (decisions / bugs / tasks / census), and this one
+is not among them.
+
+**Why it is MED and not LOW.** It carries the filename a reader is most likely to open when asking "what is the
+brain" — and its answer was two seat-generations stale. BUG-1117 records that it has zero ROUTING readers, which is
+exactly why the drift was invisible: nothing breaks, so nothing complains.
+
+**State.** The face was re-derived in this session (it now EQUALS its derivation, which is the invariant that
+matters). The DEFECT — that no rail re-derives it, so the next seat change re-opens the same gap — is OPEN. The
+remedy is a face check over `config/model_roles.yaml` against `hardware_calibrate --json`, i.e. the same treatment
+the other four faces get; not implemented here because it is a rail change, not a data repair (D-3274
+proportionality: MED, and the class already has a working pattern to copy).
+
+## BUG-1149 (HIGH, CLOSED 2026-10-31) — TWO APPENDED RECORDS COST 24,484 CHANGED LINES, BECAUSE THE EMITTER WIDTH WAS A GUESS
+**Measured.** `git diff --stat config/decisions.yaml` after `temp/sync_t318.py` appended D-3280 and D-3281:
+**24,484 changed lines** (31,618 lines on disk against 26,005 rendered). A YAML emitter FOLDS a long scalar at the
+width the DUMPER chooses; the registry had last been written at 200 and the new writer typed 120, so the two
+appended records arrived by way of re-rendering all 1,375 published ones. **No record's content changed** — which is
+why every check on MEANING stayed green and only the BYTES carried the fault.
+
+**Why HIGH.** `config/decisions.yaml` declares `mutability: append_only` and states that no existing key may be
+rewritten by any writer; its handoff receipt is a PREFIX rule (D-2655). A re-rendered prefix FAILS that receipt while
+the registry still parses, so the single source of truth for 1,377 decisions lost the one property that proves it was
+only extended — and the loss was invisible to every rail in the repo. `write_document` accepted it because a
+document's only legal declaration is OWNED_ANY ("I own everything"), and nothing compared the write to the
+artifact's own declared mutability.
+
+**Receipts.** At width 200, `yaml.safe_dump(yaml.safe_load(<HEAD bytes>), sort_keys=False, allow_unicode=True,
+default_flow_style=False)` is BYTE-IDENTICAL to those HEAD bytes, for BOTH `config/decisions.yaml` and
+`config/task_register.yaml`; at 120, 160, 240 and 100000 it is not. The canonical width is therefore READ off the
+artifacts, never chosen.
+
+**Fix (three parts, all in this sitting).** (1) `config/artifact_ownership.yaml#document_style` now declares
+`yaml_width: 200` plus the two registries under style control — the value lives in ONE home instead of in a writer
+(C12). (2) `scripts/lib/write_guard.py` gains `canonical_text()` (the only reader of that value), `style_faults()`
+and `--check-style`, which went **RED** on both registries (`line 8: 31,618 lines on disk vs 26,005 rendered`) and is
+**GREEN** after the repair. (3) `write_document` gained the teeth the guard already held for LEDGERS: an artifact
+declared `append_only` may only be EXTENDED. The rule is measured on RECORDS, not bytes — a data-preserving
+re-render is legal (it is what lets the repair exist at all), a rewritten record and a new top-level key are both
+refused with the remedy named (append the record, or append a SUPERSEDING one). 7 new selftest controls; 20
+invariants, 9 expected refusals.
+
+**The repair, proved rather than promised.** After re-rendering at the declared width, the diff of
+`config/decisions.yaml` is **57 insertions and 0 deletions** — the two new records as a pure SUFFIX — and the bytes
+now BEGIN with the bytes at HEAD (2,249,781 of them), which is the prefix receipt itself.
+
+**Mint-time note (kept, not tidied).** The first version of the new rule demanded a byte prefix against the FILE AS
+IT STOOD, and it REFUSED this repair: restoring a mis-rendered registry changes bytes while changing no record.
+A byte rule measures RENDERING; the append_only contract is about RECORDS (D-3273 — a verdict may not claim more
+than its instrument measures). The check was moved to the level the contract names, and the control that pinned the
+byte rule was replaced by two that pin the record rule.
+## BUG-1150 (MED, OPEN 2026-10-31) — THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL
+**Measured.** `config/artifact_ownership.yaml` declares 23 artifacts. `config/task_register.yaml` is NOT among them:
+it has no `mutability`, no `writer_of_record`, no `id_column` and no reconciliation entry. Its DERIVED face
+(`MASTER-TASK-REGISTER.md`) IS declared — `derived_regenerable`, writer `scripts/gov_sync.py` — so the face has an
+owner and the source it is derived from has none.
+
+**Why it matters.** `write_guard --audit`'s population is DECLARED writers, so no audit joins this file to any
+writer: every script in `temp/` that rewrote it (including the one that re-rendered its 3,788 lines into 2,784 in
+this sitting) did so with no declared ownership to violate. The register that tells the OS what work is OWED is the
+one register whose write contract is silent.
+
+**Why it is not fixed here.** The class matters more than the entry. `task_register.yaml` holds task RECORDS whose
+`outcome_*` cells are UPDATED in place (T-318's outcome was rewritten twice today, once to correct a sign), so
+neither `append_only` (which forbids the update) nor `derived_regenerable` (which nothing derives it from) is true.
+The four-value vocabulary has no class for "records whose status/outcome cells are superseded in place", and
+inventing a fifth is an ONTOLOGY decision for the owner, not an edit (D-3034: a declaration whose value is the
+nearest available word declares nothing). Named remedy: either extend the mutability vocabulary with that class and
+declare this artifact under it, or declare it `append_only` AND route outcome updates through superseding records.

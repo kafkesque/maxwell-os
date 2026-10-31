@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 989,
-  "open_n": 267,
-  "closed_n": 722,
+  "total_ids": 993,
+  "open_n": 269,
+  "closed_n": 724,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2624,6 +2624,28 @@
         "governance/r5_review_gate_bench.json",
         "tools/model_eval_suite.py"
       ]
+    },
+    {
+      "id": "BUG-1148",
+      "title": "(MED, OPEN 2026-10-31) \u2014 A GENERATED FACE THAT NOTHING RE-DERIVES SILENTLY DISAGREED WITH ITS OWN SOURCE",
+      "events": 1,
+      "artifacts": [
+        "config/model_roles.yaml",
+        "hardware_calibrate.py",
+        "scripts/hardware_calibrate.py"
+      ]
+    },
+    {
+      "id": "BUG-1150",
+      "title": "(MED, OPEN 2026-10-31) \u2014 THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL",
+      "events": 1,
+      "artifacts": [
+        "MASTER-TASK-REGISTER.md",
+        "config/artifact_ownership.yaml",
+        "config/task_register.yaml",
+        "scripts/gov_sync.py",
+        "task_register.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3348,6 +3370,8 @@
     "BUG-1143",
     "BUG-1144",
     "BUG-1145",
-    "BUG-1146"
+    "BUG-1146",
+    "BUG-1147",
+    "BUG-1149"
   ]
 }

@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (267 open / 722 closed; highest OPEN = BUG-1141) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1377 decisions (census stamp f6e9fc566398cd47, 2026-10-31) · 993 bugs (269 open / 724 closed; highest OPEN = BUG-1150) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1375 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 412 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1375, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1377 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 414 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1377, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 267 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 267 open.
+> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 140 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (69) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (68) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 69 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 68 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -5939,3 +5939,72 @@ why it opens with a quality guard rather than with a benchmark (T-318 / R-31).
 exists (D-3161); this decision makes no claim about rapid-mlx on an M3 Ultra, and none about any other artifact.
 The arm is kept installed and declared, not because it won (it did not) but because a declared arm is the
 instrument, and T-318 needs the same instrument pointed at a different question.
+## D-3281 — A NARROWER KV IS A LOSS ON BOTH AXES: THE KV WIDTH IS A MEMORY TRADE, NOT A SPEED TRADE (2026-10-31)
+
+**What was asked.** T-318 / R-31 opened on D-3279's surviving cost: between 8k and 26k this artifact loses 39.2%
+of decode and 36.2% of prefill on BOTH runtimes, so the next lever looked like the bytes the cache reads. A claim
+that a narrower KV buys that back was worth one afternoon; a receipt decides it.
+
+**What was measured.** One artifact (the generator the A/B declares), one fixture (`echo-v1`), 2 declared
+sizes, 3 KV widths, n>=3 cold-prompt readings per cell, every row stamped with the width the ENGINE
+resolved (gauge `rapid_mlx_kv_cache_dtype`), one declared warmup before the first counted sample, and the quality
+that travels with every rate.
+
+| cell | bf16 | int8 | int4 |
+|---|---|---|---|
+| 8k decode tok/s | 31.45 | 25.07 | 29.2 |
+| 8k prefill tok/s | 241.11 | 200.68 | 203.36 |
+| 8k echo prefix chars | 579 | 579 | 579 |
+| 26k decode tok/s | 18.71 | 12.41 | 14.82 |
+| 26k prefill tok/s | 155.74 | 110.13 | 111.14 |
+| 26k echo prefix chars | 579 | 579 | 579 |
+
+**The verdict.** A NARROWER KV IS A LOSS ON BOTH AXES. Deltas against the bf16 control:
+- int8: -20.3% decode / -16.8% prefill at 8k; -33.7% decode / -29.3% prefill at 26k; echo +0.0%
+- int4: -7.2% decode / -15.7% prefill at 8k; -20.8% decode / -28.6% prefill at 26k; echo +0.0%
+
+A delta inside the control's own spread (2.6% CV) is PARITY, not a win — and no width cleared it in the
+favourable direction at either size. The direction and its ORDER match the arm's own help text (-36% for int8,
+-27% for int4 at 16k): the second is less bad than the first, exactly as claimed, and both are losses.
+
+**What it found instead — the cost COMPOUNDS.** From 8k to 26k: bf16 -40.5% decode / -35.4% prefill, int8 -50.5% decode / -45.1% prefill, int4 -49.2% decode / -45.3% prefill.
+The CONTROL loses the least. So a narrower cache does not pay the long context's bill; it makes it larger, which is
+what an O(context) dequant-on-read predicts. The cache width buys BYTES (2x int8 / 4x int4) — a residency trade,
+not a loop-time one. The lever that would actually shorten a growing session's turn is PREFIX REUSE, which the
+block cache already proves is cheap when it hits (BUG-885: 22.2x) and which is precisely what a session re-sends
+every turn. Recorded as R-32 and folded into T-314 (the brain objective), not opened as a new task.
+
+**What is NOT claimed.** (1) Nothing about a 128k+ context — the declared sizes are 8k and 26k. (2) Nothing
+about concurrent serving: every row is single-flight by construction (BUG-1143 limb a). (3) Nothing about QUALITY
+beyond verbatim prefix agreement with the declared echo block, which is bounded by the declared 128-token output
+budget (579 of the block's characters) — it can see an EARLIER divergence, and a late one
+needs a longer budget, which is a different fixture and would move the rate it accompanies. (4) Nothing about the
+primary engine's own quantized KV: it exposes `turboquant_kv_*` per model in `~/.omlx/model_settings.json`, an
+ENGINE-HOME setting outside this repo's declarations, and enabling it needs a model reload that would touch the
+live seat service — an owners' act, recorded, not taken.
+
+**Mint-time correction, kept rather than tidied.** The first rendering of this entry sorted the size labels as
+STRINGS, so the context-cost sentence ran upside down ("loses decode from 26k to 8k, +68.1%"). Receipts were never
+wrong; the prose was. Sizes are now ordered by their declared token count, and the writer asserts the control's
+sign before it writes.
+## D-3280 — A CANDIDATE IS ADMITTED WITH ITS GATES READ, NEVER INHERITED (2026-10-31)
+
+**Owner word.** "add oQ4e-mtp as candidate". '35B total / ~3B active MoE, 262144 canonical ctx, 6.46 GiB cheaper than its 6-bit sibling.
+
+**Why a declaration was the missing act.** The artifact held n=3 cold-prompt readings under the seat fixture and
+could not be SEATED, because a measurement with no candidate row has no home the resolver may read (D-3034). The
+register declares; the seat layer adjudicates.
+
+**What the gates say, from the artifact's OWN rows.** plan_quality n=24 acc=0.875
+margin=+0.375 false_approve=0.0 PASS; r5_review n=24 acc=0.875
+false_approve=0.0417 against a 0.1 ceiling PASS — and the review SEAT is
+still barred by lineage (generator Qwen3-Coder, BUG-1116/D-3176). A mechanical pass is not a seat.
+
+**What admission does, stated before the owner has to ask.** The resolver ranks gate PASSERS by speed, so the
+brain/plan/analyze READING moves to this artifact (+28.57% decode over the 6-bit sibling) while its plan_quality
+accuracy is 0.875 against 0.9167 — a 0.0417 drop INSIDE the pass band, which no gate can surface because a gate is
+a bar and the ranking is the objective. The runtime binding did NOT move: `AGENT_LOOP_SHORT` is still gpt-oss by
+OWNER word (D-3104). The gap between the resolver's reading and the harness binding is now a named owner decision.
+
+**Mint-time correction, kept rather than tidied.** This row first declared that no gate had been run on the
+artifact. It was FALSE — I had counted the LINES naming it in the bench (1) instead of the receipt's `n` (24).

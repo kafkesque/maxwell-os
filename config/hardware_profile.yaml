@@ -326,6 +326,14 @@ candidates:
     plan: 131072
     analyze: 131072
     classify: 8192
+- model: Qwen3.6-35B-A3B-oQ4e-mtp
+  family: qwen
+  lineage: qwen
+  kind: moe
+  moe_active_fraction: 0.086
+  why: "'35B total / ~3B active MoE, 262144 canonical ctx, 6.46 GiB cheaper than its 6-bit sibling. SPEED, measured 2026-10-31 under the seat fixture echo-v1: decode 55.48 tok/s, prefill 356.55 tok/s, median of n=3 cold-prompt readings, against 43.15 / 348.16 tok/s (n=3) for Qwen3.6-35B-A3B-6bit on the SAME instrument \u2014 28.57% decode. GATES, both already run ON THIS ARTIFACT (not inherited from the sibling): plan_quality PASS acc=0.875 margin=+0.375 false_approve=0.0 n=24 (instrument NOT RECORDED \u2014 the 2026-10-30 row predates the stamp); r5_review PASS acc=0.875 margin=+0.375 false_approve=0.0417 (ceiling 0.1) n=24 \u2014 the plain review SEAT is nonetheless BARRED by lineage (generator Qwen3-Coder, BUG-1116/D-3176), a policy bar on top of a mechanical pass. AGAINST ITS SIBLING ON PLAN: 0.875 vs 0.9167 (n=24) \u2014 LOWER by 0.0417 inside the same pass band, which is the number to read before adopting it as the planner: the resolver ranks gate PASSERS by SPEED, so an accuracy trade inside the pass band is invisible to the ranking. THIS ROW REPLACES A WITHDRAWN VERDICT: the earlier rejection rested on 'decode 13.8/12.75/53.04/13.19, ~2x wall time', and three of those four rows were taken while a second probe overlapped (engine log 16:17:06 / 16:17:08, completions 2.4 s apart inside 15.79/18.19 s generations), so the server's generation bucket carried a neighbour's work \u2014 the BUG-1143 limb (a) defect, withdrawn in BUG-1143 / D-3276. CORRECTION OF THIS ROW (mint-time, kept rather than tidied): it first declared that no gate had ever been run on this artifact. That was FALSE \u2014 I counted the LINES naming it in the benches (1) instead of the receipt's own n (24). The sentence above is the reading. Owner word 2026-10-31: 'add oQ4e-mtp as candidate'."
+  roles: [brain, plan, analyze]
+  min_ctx: {brain: 32768, review: 32768, code: 32768, plan: 131072, analyze: 131072, classify: 8192}
 - model: gpt-oss-20b-MXFP4-Q8
   family: gpt-oss
   lineage: gpt-oss

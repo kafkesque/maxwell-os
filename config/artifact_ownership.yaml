@@ -36,6 +36,27 @@ guard_coverage:
     printed on every run; the ceiling makes the debt bounded and forces a decision to grow it. A writer whose
     exemption is retirable (not owner-gated) is named as the next I1 step inside its own reason.
 
+document_style:
+  # THE EMITTER WIDTH IS DECLARED, NEVER GUESSED (C12, BUG-1149). A YAML emitter folds a long scalar at the
+  # width the DUMPER chooses, so this number decides every byte of every record's rendering - it is not layout.
+  yaml_width: 200
+  default_flow_style: false
+  # THE POPULATION IS DECLARED, NOT PATTERN-MATCHED. An artifact may join only if safe_dump(safe_load(x)) is a
+  # faithful rendering of it, i.e. it carries NO comments: safe_dump drops comments, so a comment-bearing config
+  # would be silently flattened by a "canonical" rewrite. Membership is a decision about that file's form.
+  checked:
+  - config/decisions.yaml
+  - config/task_register.yaml
+  why: >-
+    MEASURED 2026-10-31 (BUG-1149): a writer dumped config/decisions.yaml at width 120 to append TWO records and
+    24,484 lines changed, re-rendering all 1,375 published records of an append_only registry. At width 200 the
+    same document re-dumps to bytes that BEGIN with the file it extends, and that is how the value was identified
+    rather than assumed: yaml.safe_dump(yaml.safe_load(<the HEAD bytes>), sort_keys=False, allow_unicode=True,
+    default_flow_style=False, width=200) == <the HEAD bytes>, for BOTH registries named in `checked` (120, 160,
+    240 and 100000 all fail that equality). scripts/lib/write_guard.py#canonical_text is the ONE reader of this
+    value, and `python3 scripts/lib/write_guard.py --check-style` re-derives it, so a registry that stops equalling
+    its own canonical rendering becomes a NAMED fault instead of a silent 24,484-line rewrite. The rule it
+    enforces is the same one the guard already held for LEDGERS: a published byte is not re-rendered (D-2655).
 artifacts:
   governance/delegate_journal.jsonl:
     mutability: append_only

@@ -290,6 +290,79 @@ def fixture_decl() -> dict:
     return fixture
 
 
+def echo_block(fixture: dict, filler: str, per_unit: float) -> str:
+    """The declared echo TARGET, built by the ONE expression the prompt also uses (C12: never a second home).
+
+    T-318: a KV-width reading is a QUALITY trade, so every reading must travel with the answer it produced and
+    with something to compare that answer against. The target is DETERMINISTIC (declared filler x declared
+    block_tokens) and therefore byte-identical on every arm — which is what makes the score below a differential
+    observable instead of an opinion.
+    """
+    block_chars = int(int(fixture["block_tokens"]) * per_unit)
+    return (filler * (block_chars // len(filler) + 1))[:block_chars]
+
+
+#: the four states an echo answer can be in. `empty` is UNVERIFIED (there was nothing to score), never a zero
+#: score: a verdict that reports 0 for "no answer" and 0 for "the first character was already wrong" has merged
+#: two different faults into one number (D-3273 clause 1).
+ECHO_STATES = ("matched", "partial", "diverged_immediately", "empty")
+
+#: how much of the model's own answer travels inside a receipt. A receipt is a receipt, not a transcript, but a
+#: quality claim that cannot be re-scored by a later, stricter grader is a claim taken on trust.
+ANSWER_TEXT_CAP = 2000
+
+
+def echo_score(answer: object, block: str) -> dict:
+    """How much of the declared block the model reproduced, CHARACTER FOR CHARACTER (T-318 quality guard).
+
+    THE QUANTITY THIS NAMES (D-3273 clause 1): `prefix_chars` is the length of the longest verbatim PREFIX of the
+    declared block that appears at the START of the answer. It is a reproduction measurement against a target that
+    is byte-identical on every arm, which is exactly what a KV-cache change can disturb: a corrupted cache read
+    shows up as an EARLIER divergence.
+
+    WHAT IT REFUSES TO CLAIM (D-3273 clause 2): an absent or blank answer is `empty` with `prefix_chars` None.
+    None is UNVERIFIED; 0 means the answer existed and its FIRST character already differed, which is a
+    measurement. Reporting those two as the same number is the defect this state field exists to prevent.
+
+    WHAT IT IS NOT: a general quality score, and this file will not call it one. It says nothing about a model
+    that is merely bad at echoing, and two arms can both read 0 while one is degraded. Its only claimed use is
+    DIFFERENTIAL — same artifact, same fixture, same output budget, one changed axis (the KV width) — and a
+    reader who needs more than that needs a different instrument, not a stronger verb here.
+    """
+    size = len(block)
+    if not isinstance(answer, str) or not answer.strip():
+        return {"state": "empty", "block_chars": size, "output_chars": 0,
+                "prefix_chars": None, "ratio": None, "head": None}
+    out = answer.strip()
+    #: the ONLY normalisation, declared so a reader can re-take it: leading/trailing WHITESPACE is ignored on BOTH
+    #: sides. The declared filler ends in a space, so a byte-perfect reproduction would otherwise read `partial`
+    #: against an unstripped target — the scorer calling correct behaviour wrong, which is the fault this whole
+    #: decision is written against (D-3273).
+    blk = block.strip()
+    size = len(blk)
+    limit = min(len(out), size)
+    matched = 0
+    while matched < limit and out[matched] == blk[matched]:
+        matched += 1
+    if matched == size:
+        state = "matched"
+    elif matched == 0:
+        state = "diverged_immediately"
+    else:
+        state = "partial"
+    return {
+        "state": state,
+        "block_chars": size,
+        "output_chars": len(out),
+        "prefix_chars": matched,
+        #: the share of the DECLARED block reproduced; None (not 0.0) when the answer was unreadable
+        "ratio": round(matched / size, 4) if size else None,
+        #: the first characters the model actually emitted, so a reader can SEE a formatting artifact (a quote, a
+        #: preamble) instead of inferring one from a 0
+        "head": out[:60],
+    }
+
+
 def build_prompt(
     tokens: int, filler: str, per_unit: float, tag: str = "", fixture: dict | None = None
 ) -> str:
@@ -307,8 +380,7 @@ def build_prompt(
         tokens = max(1, tokens - 1)  # the tag is one short line; its tokens come out of the declared budget
     prefix = suffix = ""
     if fixture:
-        block_chars = int(int(fixture["block_tokens"]) * per_unit)
-        block = (filler * (block_chars // len(filler) + 1))[:block_chars]
+        block = echo_block(fixture, filler, per_unit)
         prefix = f"{fixture['open_sentinel']}\n{block}\n{fixture['close_sentinel']}\n\n"
         suffix = "\n\n" + str(fixture["instruction"]).strip()
         overhead = int((len(prefix) + len(suffix)) / per_unit) + 1
@@ -372,6 +444,9 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
     url = f"http://{profile['host']}:{profile['port']}/v1/chat/completions"
     tag = "run-tag " + secrets.token_hex(nonce_chars() // 2) if cold else ""
     prompt = build_prompt(tokens, filler, per_unit, tag, applied or None)
+    #: the TARGET this prompt asks the model to copy — built from the same declaration, so the score below can
+    #: never compare an answer against a block the model was not shown (T-318)
+    block = echo_block(applied, filler, per_unit) if applied else ""
     payload = {
         "model": model, "max_tokens": max_tokens, "temperature": 0.0, "stream": False,
         "messages": [{"role": "user", "content": prompt}],
@@ -390,6 +465,7 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
     provenance, counters = counters_for(doc, profile, usage.get("prompt_tokens"))
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
     choices = doc.get("choices") or [{}]
+    answer = ((choices[0] or {}).get("message") or {}).get("content")
     return {
         "model": model, "prompt_chars": len(prompt),
         "prompt_tokens": usage.get("prompt_tokens"),
@@ -405,6 +481,12 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
         #: T-315: the FIXTURE the reading was taken under. A rate whose prompt is undeclared cannot be compared
         #: with a rate taken under another prompt, so this is a field on the receipt and never a footnote.
         "fixture_id": applied.get("id") if applied else None,
+        #: T-318: THE ANSWER, and the score against the declared target. A KV-width arm is a QUALITY trade, so a
+        #: reading that carries only a rate cannot be used to accept one: the text travels with the number, and a
+        #: later reader can re-score it with a stricter grader rather than trusting this one. `answer_text` is
+        #: capped because a receipt is a receipt, not a transcript.
+        "echo": echo_score(answer, block) if applied else None,
+        "answer_text": (answer[:ANSWER_TEXT_CAP] if isinstance(answer, str) else None),
         "wall_seconds": round(elapsed_s, 1),
         "counters": counters,
         #: T-317: WHICH RUNTIME answered, resolved from the declaration that names it - so no receipt can be
@@ -427,6 +509,7 @@ def render(result: dict) -> str:
     c = result["counters"]
     cm = result.get("counters_common") or {}
     eng = result.get("engine") or {}
+    echo = result.get("echo") or {}
     lines = [
         f"model: {result['model']}",
         f"ENGINE   : {eng.get('name')} {eng.get('version')}  counters: {eng.get('counter_provenance')}",
@@ -444,6 +527,9 @@ def render(result: dict) -> str:
         # the ANSWER SIZE the model actually produced, never the size that was requested (BUG-1143 limb b)
         f"ANSWER   : {result.get('completion_tokens')} tokens generated, finish_reason={result.get('finish_reason')}",
         f"FIXTURE  : {result.get('fixture_id') or 'none (bare filler — a PREFILL receipt, not a rate)'}",
+        # T-318: the QUALITY that travels with the rate. prefix_chars is a measurement; None is UNVERIFIED.
+        f"ECHO     : state={echo.get('state')} prefix_chars={echo.get('prefix_chars')}/{echo.get('block_chars')} "
+        f"ratio={echo.get('ratio')} (verbatim prefix agreement with the declared block — T-318)",
         f"SINGLE   : single_flight={result.get('single_flight')} "
         f"(held/unavailable means this reading may carry a neighbour's work — BUG-1143)",
     ]
@@ -516,6 +602,22 @@ def selftest() -> int:
     print(f"ok measure-prefill --selftest: 5/5 engine-profile controls green (primary is the declared default, "
           f"every profile resolves host+port+dialect, an undeclared name faults, versions resolve) — "
           f"declared: {sorted(profiles)}")
+    # T-318 controls: the echo target is built ONCE (prompt and scorer cannot disagree), and the score
+    # distinguishes a MEASURED zero from an UNVERIFIED answer.
+    target = echo_block(fx, filler, per_unit)
+    assert target in fp, "the scorer's target must be the block the PROMPT contains — one expression, one home"
+    assert echo_score(target, target)["state"] == "matched", "a perfect echo must read matched"
+    assert echo_score(target[:20], target)["state"] == "partial", "a truncated echo must read partial"
+    assert echo_score("not the block at all", target)["state"] == "diverged_immediately", \
+        "an answer whose first character already differs must read diverged_immediately"
+    empty = echo_score("", target)
+    assert empty["state"] == "empty" and empty["prefix_chars"] is None and empty["ratio"] is None, \
+        "an absent answer must be UNVERIFIED (None), never a zero score (D-3273 clause 2)"
+    assert echo_score(None, target)["state"] == "empty", "a None answer must not raise — it is empty, not a crash"
+    assert set(ECHO_STATES) >= {echo_score(x, target)["state"] for x in (target, target[:20], "x", "")}, \
+        "every state this scorer can return must be declared, so a reader can enumerate them"
+    print("ok measure-prefill --selftest: 6/6 echo-quality controls green (target is the prompt's own block, "
+          "matched/partial/diverged/empty all distinguished, empty is None not 0, states declared)")
     return OK
 
 

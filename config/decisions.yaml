@@ -25946,3 +25946,60 @@ decisions:
   - 'A COUNT THAT CANNOT BE RE-TAKEN IS NOT AN INSTRUMENT: D-3278 quotes ''--json key paths 156 -> 156 delta NONE'' as a behaviour-preservation receipt. Re-run today at the SAME commit, HEAD''s calibrator
     reports 130 paths, so 156 was a property of that day''s environment (a ceiling reading with a moving range adds keys), never of the code. The equivalence it supported still holds - measured today as
     130 -> 130 - but such a count must never again be quoted as a code invariant (D-3273 clause 1: name the quantity, and a data-dependent number is not a property of the program).'
+- id: D-3280
+  date: '2026-10-31'
+  state: RESOLVED
+  category: MODEL ONTOLOGY / SEAT ADJUDICATION (T-318, D-3109, D-3260, D-3273, BUG-1125, BUG-1148, BUG-1116, D-3176)
+  tasks:
+  - T-318
+  bugs:
+  - BUG-1148
+  clauses:
+  - 'A MEASUREMENT WITH NO CANDIDATE ROW CANNOT BE ADJUDICATED (D-3034). Qwen3.6-35B-A3B-oQ4e-mtp held 3 readable echo-v1 readings (decode 55.48 tok/s median, against 43.15 for its 6-bit sibling) and could
+    not be SEATED because config/hardware_profile.yaml never named it. Admitting it is a DECLARATION act, and the seat layer then adjudicates: the register names the artifact, it does not promote it.'
+  - A CANDIDATE'S GATES ARE READ FROM ITS OWN ROWS, NEVER INHERITED FROM ITS SIBLING. The row cites plan_quality n=24 acc=0.875 margin=+0.375 false_approve=0.0 and r5_review n=24 acc=0.875 false_approve=0.0417
+    (ceiling 0.1), both PASS and both measured ON this artifact. The review SEAT is still barred by lineage (generator Qwen3-Coder; BUG-1116/D-3176) — a policy bar on top of a mechanical pass, which is
+    why the row may hold brain/plan/analyze but never review.
+  - A SAMPLE SIZE IS THE RECEIPT'S `n`, NEVER THE NUMBER OF LINES NAMING THE MODEL (mint-time correction, kept rather than tidied). This row first declared that no gate had ever been run on the artifact,
+    because the bench carried ONE line naming it — and that line's `n` is 24. A pooled sibling row carries n=48 of which 24 are unidentifiable (BUG-1125 shape); the CITABLE cell is the one whose n equals
+    the fixture n with zero off-instrument rows, which is the rule the reader in temp/fix_oq4e_why.py now enforces by construction instead of by position.
+  - 'THE RESOLVER RANKS GATE PASSERS BY SPEED, SO AN ACCURACY TRADE INSIDE THE PASS BAND IS INVISIBLE TO IT. Admitting this row moves the brain/plan/analyze READING to it: 55.48 tok/s decode against 43.15
+    for Qwen3.6-35B-A3B-6bit on the same fixture (+28.57%), while plan_quality reads 0.875 against that sibling''s 0.9167 — LOWER by 0.0417 and still inside the pass band. That is the exact number the owner
+    needs before adopting it as the planner, and no gate can surface it: a gate is a bar, ranking among passers is by objective. NOTHING WAS RE-BOUND: the runtime binding stays config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT
+    (gpt-oss, OWNER word D-3104), and the gap between that binding and the resolver''s reading is an OWNER decision, not an agent one.'
+  - A GENERATED FACE THAT NOTHING RE-DERIVES IS A SECOND HOME. config/model_roles.yaml disagreed with the resolver on brain/plan/analyze BEFORE this admission (it read gpt-oss/MTP4/gpt-oss where the resolver
+    read the 6-bit Qwen3.6) — BUG-1148. The face is re-derived here so that it EQUALS its derivation; the drift, not the admission, is the defect.
+- id: D-3281
+  date: '2026-10-31'
+  state: RESOLVED
+  category: MEASUREMENT / SERVING LAYER (T-318, R-31, R-32, T-317, D-3273, D-3279, D-3161, BUG-1147)
+  tasks:
+  - T-318
+  bugs:
+  - BUG-1147
+  clauses:
+  - 'THE VERDICT IS A NARROWER KV IS A LOSS ON BOTH AXES, AND IT IS COMPUTED FROM THE ROWS, NOT ASSERTED. Control bf16: 26k decode 18.71 tok/s (CV 2.6%); 8k decode 31.45 tok/s (CV 0.82%). Widths: int4 26k
+    -20.8% decode / -28.6% prefill, 8k -7.2% decode / -15.7% prefill; int8 26k -33.7% decode / -29.3% prefill, 8k -20.3% decode / -16.8% prefill. A width is a LEVER only when it beats the control by more
+    than that control''s own spread (2.6%); anything inside the band is parity.'
+  - A KV WIDTH IS A MEMORY TRADE ON THIS BOX, NOT A SPEED TRADE. The quantity a narrower cache buys is BYTES (2x for int8, 4x for int4), and the quantity it costs is TIME at long context — the arm's own
+    help text claims -36% (int8) / -27% (int4) decode at 16k, its own module says latency is 'not assumed to improve', and the receipt above is the third opinion that settles it. A memory-constrained host
+    may still want it; a LOOP may not, because the loop pays the time.
+  - 'THE FIRST READING ON A QUANTIZED ATTENTION PATH IS NOT A READING. MEASURED while opening this task: the same arm at the same size read 4.88 tok/s decode on its first request and 12.69 on its second,
+    because the quantized kernels compile on first use. That cost belongs to the PROCESS, so the harness now sends a DECLARED warmup (config/engine.yaml#ab.warmup) before any counted sample — the same class
+    of contamination T-317 removed from the decode window, one layer down.'
+  - 'A WIDTH MUST BE READ BACK FROM THE ENGINE, NOT INFERRED FROM THE FLAGS. Every row carries `kv` with the CHANNEL that spoke (`engine_metrics` = the dtype the engine resolved, `engine_log` = the dtype
+    it selected, `argv_only` = what was asked) and the harness REFUSES a row whose observed width disagrees with its label. This is BUG-1146''s lesson applied one layer out: a launch flag is a request,
+    and a row that stamps a request as a measurement is a false stamp.'
+  - 'TURBOQUANT IS NOT A DECODE LEVER AND WAS DELIBERATELY NOT SWEPT (D-3038 — a rejected experiment is recorded with its reason). MEASURED IN THE INSTALLED SOURCE: the scheduler installs live-cache quantization
+    only when kv_cache_quantization is set and kv_cache_turboquant is NOT, and the TurboQuant cache is the RETAINED/PREFIX cache. Under the A/B''s --disable-prefix-cache a TurboQuant arm cannot move a cold-prompt
+    reading at all, so sweeping it here would have manufactured a FALSE NEGATIVE. It is recorded as R-32, a PREFIX-REUSE experiment (the lever that would actually shorten a growing session''s turn), and
+    it feeds T-314 rather than opening a new task.'
+  - 'THE SURVIVING COST OF CONTEXT IS UNMOVED BY THE CACHE WIDTH — AND A NARROWER CACHE MAKES IT WORSE: from 8k to 26k every width loses decode and prefill (bf16 -40.5% decode / -35.4% prefill, int8 -50.5%
+    decode / -45.1% prefill, int4 -49.2% decode / -45.3% prefill). The control loses the least. So T-317''s finding stands, the KV width is not its remedy, and the quantized path''s cost COMPOUNDS with
+    context exactly as an O(context) dequant-on-read predicts. What remains for long context is the PREFIX REUSE the brain actually pays for (R-32/T-314), not a smaller cache.'
+  - 'THE SURVIVING COST OF CONTEXT IS UNMOVED BY THE CACHE WIDTH — AND A NARROWER CACHE MAKES IT WORSE: from 8k to 26k every width loses decode and prefill (bf16 -40.5% decode / -35.4% prefill, int8 -50.5%
+    decode / -45.1% prefill, int4 -49.2% decode / -45.3% prefill). The control loses the least. So T-317''s finding stands, the KV width is not its remedy, and the quantized path''s cost COMPOUNDS with
+    context exactly as an O(context) dequant-on-read predicts. What remains for long context is the PREFIX REUSE the brain actually pays for (R-32/T-314), not a smaller cache.'
+  - 'MINT-TIME CORRECTION, KEPT RATHER THAN TIDIED (and the reason this entry is trustworthy): the first rendering of this decision sorted the size LABELS as strings, so [''26k'',''8k''] made every positional
+    ratio run upside down and four sentences stated the context cost with the WRONG SIGN (''loses decode from 26k to 8k, +68.1%''). The receipts were never wrong — a governance face was. The fix orders
+    sizes by their DECLARED token count (config/engine.yaml#ab.sizes) instead of by label, and asserts the control''s sign before writing a word. Verified 2026-10-31 by temp/fix_t318_prose.py.'

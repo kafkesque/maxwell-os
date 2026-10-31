@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 1001 bugs (274 open / 727 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1001 bugs (274 open / 727 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
@@ -19604,6 +19604,55 @@ RESOLVED 2026-10-21: all 35 undeclared sites triaged and cleared — `unknown 35
 **Resolution.** RESTORED + parity re-verified on 0.7.2. The parity surface is the per-model `max_context_window` (Priority 1) — already watched by the harness parity rule. `sampling.max_context_window` is a fallback default and is intentionally KEPT at 32768 (raising it is a no-op for every model carrying a per-model override).
 
 **Rail**: `scripts/agent_context_probe.py` (served_window == declared_context_limit); re-verified rc=0 2026-10-21.
+
+## BUG-963 UPDATE (2026-11-01) — THE 32,768 WINDOW ON gpt-oss IS NOW DELIBERATE, NOT A CLOBBER: A WINDOW ABOVE THE RATIFIED CONTRACT IS AN UNENFORCED LIMIT, AND IT IS WHAT LET A 45,969-TOKEN PROMPT REACH THE ENGINE
+
+**DO NOT "RESTORE" `gpt-oss-20b-MXFP4-Q8` TO 131072.** The restoration this record landed on 2026-10-21 was
+correct for the fault it named (an INSTALLER silently lowered every per-model window; a served window below a
+declared capability is a silent parity breach). Tonight's change is the opposite act, by the owner's word, for a
+fault the restoration did not know about.
+
+**What was measured (BUG-1158, same night).** The harness binding is `GOOSE_CONTEXT_LIMIT=32768` with
+`GOOSE_AUTO_COMPACT_THRESHOLD=0.94` — so the agent loop contracts for a 32,768 window — while the client's provider
+declaration said `context_limit: 131072` and the engine would serve 131,072. MEASURED: a local session grew to a
+**45,969-token** prompt, was TTL-unloaded mid-work, and its next turn had to prefill 37,265 uncached tokens at
+227.4 tok/s (164 s) against a 120 s transport wall — cancelled, twice, including the compaction that would have
+shrunk it. **The 13 turns of "headroom" above the contract were not headroom: they were the amount by which the
+contract was unenforced.**
+
+**The two acts (owner-approved 2026-11-01, applied through each authority's OWN writer — D-3034).**
+1. `~/.config/goose/custom_providers/maxwell_omlx.json#models[gpt-oss-20b-MXFP4-Q8].context_limit`:
+   **131072 → 32768**. The client now compacts at the contract instead of at the model's capability.
+2. `~/.omlx/model_settings.json#models.gpt-oss-20b-MXFP4-Q8.max_context_window`: **absent → 32768**, written through
+   `PUT /admin/api/models/gpt-oss-20b-MXFP4-Q8/settings` (the engine's own writer, which persists AND applies).
+
+**The receipt, two-sided and cheap (no prefill paid).**
+- RED: a ~40,068-token prompt → `400 Prompt is too long: 40068 tokens > 32768 maximum context length`
+  in **0.15 s**. Before the change the same shape read `> 131072` (measured 2026-10-31 21:38).
+- GREEN: an ordinary prompt → `200` in **0.66 s**, so the cap did not break serving.
+- `python3 scripts/agent_context_probe.py` → `ok agent-context: the four layers agree` (rc 0). NOTE THE DISTINCTION
+  (D-3273): that rail reports PARITY, and parity now holds because both sides were lowered together, not because a
+  capability was restored. Parity is not servability, and BUG-963 was never a servability record.
+
+**What this costs, named rather than discovered later.**
+- The 50,082-token prefill reading on this model (`agent_context.yaml#measurements`, 2026-10-14) is **no longer
+  reproducible**: the engine will refuse that prompt. A reading that can no longer be taken is a STALE claim, and
+  the next bench that tries it will read a 400, not a rate.
+- Work that genuinely needs >32,768 tokens must route to a 262,144-window seat (Qwen3.6-35B-A3B-6bit,
+  Qwen3.8-27B-MTP4/-MLX-4bit), not to gpt-oss. gpt-oss is the agent-loop and probe seat at 32,768.
+
+**The distinction this record exists to preserve.** A model's `max_context_window` is a CAPABILITY; the harness
+binding is a CONTRACT. Lowering a capability to the contract is legitimate ONLY when the contract is what the
+system must enforce (it is: an unenforced contract is a belief, D-3034) — and it is NOT legitimate when the act is
+an installer writing a uniform default over a real override (BUG-963's finding). Same number, opposite act, and a
+reader must be able to tell them apart from the RECORD, not from the number.
+
+**Owed, and it is the last piece.** The contract and the capability are now the same value in three homes
+(`~/.omlx/model_settings.json`, the provider declaration, `GOOSE_CONTEXT_LIMIT`) and nothing READS the first two
+back: `config/agent_context.yaml#homes.served_window` is DECLARED and appears in NO `home_facts` row, which is why
+this whole class was invisible until a session could not answer. Wiring it needs a `<model>` token in
+`scripts/check_harness_homes.py#key_path` (it resolves `<provider>` and `<escalation_provider>` only), so it is a
+code change with an R5 review — T-221's session owns the tree.
 
 ## BUG-956 UPDATE #3 (2026-10-22) — T-191 RE-ANCHOR LANDS; the bridge is GREEN (EXIT_CLEAN 0)
 

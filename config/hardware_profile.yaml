@@ -120,6 +120,21 @@ memory:
   # the roles that declare a context and says the reserve is a BUDGET, not a per-token model (D-3196).
   kv_headroom_ctx: null
 
+  # ── THE ENGINE'S ADMISSION THRESHOLDS (BUG-1118 UPDATE 2026-10-30 22:36) ────────────────────────────────
+  # The engine evicts to fit an ADMISSION SOFT TARGET, not the ceiling and not this file's prefill-safe budget.
+  # MEASURED in the engine's own log (~/.omlx/logs/server.log): "Evicting ... under the admission soft target
+  # (57.16GB > 47.17GB)". The machine distinguishes THREE thresholds: (1) the PREFILL-SAFE budget above
+  # (max_resident_fraction x ceiling - KV reserve) — a HEADROOM statement, never an eviction; (2) the ADMISSION
+  # SOFT TARGET = ceiling x soft_threshold, which is the number co-residency is ACTUALLY judged against (the line
+  # that acts); (3) the HARD guard = ceiling x hard_threshold, the safety wall. Both fractions are the engine's OWN
+  # settings, so they are read through a walked pointer (D-3034), never hardcoded (C12), with a fallback the report
+  # NAMES if it runs. Naming the ceiling (final_ceiling) as the eviction trigger is the defect this block exists to
+  # prevent (D-3273: a verdict may not claim more than its instrument measures).
+  admission_soft_threshold_source: engine.settings.memory.soft_threshold   # POINTER: walked, never pattern-matched
+  admission_soft_threshold: 0.85   # FALLBACK ONLY (the engine's own default); the report names it when used
+  hard_guard_threshold_source: engine.settings.memory.hard_threshold       # POINTER: walked, never pattern-matched
+  hard_guard_threshold: 0.95       # FALLBACK ONLY (the engine's own default); the report names it when used
+
   # ── THE PROBE THAT REPLACES THAT RESERVE WITH A READING (BUG-1055 limb 4) ────────────────────────────────
   # `scripts/kv_working_set.py` takes ONE point at a time: it unloads the model, reads resident, sends a 1-token
   # prompt (the LOAD receipt), reads resident again, then sends an N-token COLD prompt and reads resident at once.

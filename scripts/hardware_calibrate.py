@@ -30,6 +30,7 @@ Usage:
 
 Exit: 0 all roles resolved | 2 at least one role UNCALIBRATED (unmeasured, by design) | 1 the probe itself failed
 """
+
 from __future__ import annotations
 
 import argparse
@@ -68,7 +69,9 @@ def _cfg() -> dict[str, Any]:
 def _sysctl(key: str) -> str | None:
     """Read one sysctl key, or None when the platform does not have it (never a guess)."""
     try:
-        out = subprocess.run(["sysctl", "-n", key], capture_output=True, text=True, timeout=10, check=False)
+        out = subprocess.run(
+            ["sysctl", "-n", key], capture_output=True, text=True, timeout=10, check=False
+        )
         value = out.stdout.strip()
         return value or None
     except (OSError, subprocess.SubprocessError):
@@ -87,8 +90,17 @@ def detect(cfg: dict[str, Any]) -> dict[str, Any]:
     if plist.is_file():
         try:
             out = subprocess.run(
-                ["/usr/libexec/PlistBuddy", "-c", "Print :" + str(paths["app_version_key"]), str(plist)],
-                capture_output=True, text=True, timeout=10, check=False)
+                [
+                    "/usr/libexec/PlistBuddy",
+                    "-c",
+                    "Print :" + str(paths["app_version_key"]),
+                    str(plist),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
             version = out.stdout.strip() or None
         except (OSError, subprocess.SubprocessError):
             version = None
@@ -126,7 +138,9 @@ def _pool(cfg: dict[str, Any]) -> dict[str, Any]:
     """
     import yaml  # noqa: PLC0415
 
-    engine = yaml.safe_load((ROOT / str(cfg["detect"]["engine"])).read_text(encoding="utf-8"))["engine"]
+    engine = yaml.safe_load((ROOT / str(cfg["detect"]["engine"])).read_text(encoding="utf-8"))[
+        "engine"
+    ]
     url = f"http://{engine['host']}:{engine['port']}{engine['status_endpoint']}"
     from pipeline.pipeline_paths import OMLX_API_KEY  # noqa: PLC0415
 
@@ -147,7 +161,11 @@ def _append_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 
     existing: list[dict[str, Any]] = []
     if path.is_file():
-        existing = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        existing = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
     safe_write_jsonl(path, [*existing, *rows], shrink_guard=False)
 
 
@@ -164,9 +182,18 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
     try:
         first = _pool(cfg)
     except Exception as exc:  # noqa: BLE001 - the fallback is declared, and its reason is reported
-        return {"gb": fallback, "source": f"RAM minus reserve (engine unreachable: {type(exc).__name__})",
-                "at": _now(), "planning_gb": effective_budget(cfg, fallback), "gb_second": None, "range_gb": None,
-                "n_readings": 0, "receipt": None, "resident_gb": None, "loaded": None}
+        return {
+            "gb": fallback,
+            "source": f"RAM minus reserve (engine unreachable: {type(exc).__name__})",
+            "at": _now(),
+            "planning_gb": effective_budget(cfg, fallback),
+            "gb_second": None,
+            "range_gb": None,
+            "n_readings": 0,
+            "receipt": None,
+            "resident_gb": None,
+            "loaded": None,
+        }
     at = _now()
     ceiling_gb = round(float(first["final_ceiling"]) / 2**30, 1)
     resident_gb = round(float(first["current_model_memory"]) / 2**30, 1)
@@ -180,23 +207,43 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
         except Exception:  # noqa: BLE001 - a second sample is evidence, and its absence is reported not faked
             second_gb = None
         receipt = ROOT / str(spec["receipt"])
-        _append_jsonl(receipt, [{"at": at, "final_ceiling_gb": ceiling_gb, "resident_gb": resident_gb,
-                                 "loaded_count": len(loaded)}])
+        _append_jsonl(
+            receipt,
+            [
+                {
+                    "at": at,
+                    "final_ceiling_gb": ceiling_gb,
+                    "resident_gb": resident_gb,
+                    "loaded_count": len(loaded),
+                }
+            ],
+        )
         lo, hi, n = _observed_range(receipt, int(spec.get("report_window_n") or 0))
     else:
         lo, hi, n = (None, None, 0)
-    return {"gb": ceiling_gb, "source": "engine final_ceiling (a DYNAMIC reading, BUG-1060)", "at": at,
-            "planning_gb": effective_budget(cfg, min(lo, ceiling_gb) if lo is not None else ceiling_gb),
-            "gb_second": second_gb, "range_gb": (lo, hi) if lo is not None else None, "n_readings": n,
-            "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
-            "resident_gb": resident_gb, "loaded": loaded}
+    return {
+        "gb": ceiling_gb,
+        "source": "engine final_ceiling (a DYNAMIC reading, BUG-1060)",
+        "at": at,
+        "planning_gb": effective_budget(cfg, min(lo, ceiling_gb) if lo is not None else ceiling_gb),
+        "gb_second": second_gb,
+        "range_gb": (lo, hi) if lo is not None else None,
+        "n_readings": n,
+        "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
+        "resident_gb": resident_gb,
+        "loaded": loaded,
+    }
 
 
 def _observed_range(receipt: Path, window: int) -> tuple[float | None, float | None, int]:
     """Min/max of the last `window` readings in the ceiling receipt: a range must be MEASURED, never remembered."""
     if not receipt.is_file():
         return (None, None, 0)
-    rows = [json.loads(line) for line in receipt.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in receipt.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     rows = [r for r in rows if isinstance(r.get("final_ceiling_gb"), (int, float))]
     if window:
         rows = rows[-window:]
@@ -216,8 +263,10 @@ def ceiling_text(reading: dict[str, Any]) -> str:
         text += f", {second} GiB two seconds later (the ceiling MOVES)"
     rng = reading.get("range_gb")
     if rng:
-        text += (f"; observed range {rng[0]}-{rng[1]} GiB over the last {reading.get('n_readings')} reading(s)"
-                 f" in {reading.get('receipt')}")
+        text += (
+            f"; observed range {rng[0]}-{rng[1]} GiB over the last {reading.get('n_readings')} reading(s)"
+            f" in {reading.get('receipt')}"
+        )
     return text
 
 
@@ -232,10 +281,15 @@ def measured_text(reading: dict[str, Any], weights_gb: float, portfolio_n: int =
     if resident is None:
         return "NOT READ (engine unreachable: the weights-only sum below is unverified against real residency)"
     loaded = reading.get("loaded") or []
-    size = f"{len(loaded)}/{portfolio_n} of the assigned portfolio's model(s) are loaded" if portfolio_n else \
-        f"{len(loaded)} model(s) are loaded"
-    return (f"{resident} GiB resident at {reading.get('at')} — {size}; the engine figure includes KV, "
-            f"activations and any unassigned resident, while the {weights_gb} GiB sum counts WEIGHTS only")
+    size = (
+        f"{len(loaded)}/{portfolio_n} of the assigned portfolio's model(s) are loaded"
+        if portfolio_n
+        else f"{len(loaded)} model(s) are loaded"
+    )
+    return (
+        f"{resident} GiB resident at {reading.get('at')} — {size}; the engine figure includes KV, "
+        f"activations and any unassigned resident, while the {weights_gb} GiB sum counts WEIGHTS only"
+    )
 
 
 def measure_bandwidth(cfg: dict[str, Any]) -> float | None:
@@ -267,8 +321,11 @@ def measure_bandwidth(cfg: dict[str, Any]) -> float | None:
         return None
     value = round(statistics.median(samples), 1)
     if value > float(probe["max_plausible_gbs"]):
-        print(f"  bandwidth probe REFUSED: {value} GB/s exceeds the declared plausible ceiling "
-              f"({probe['max_plausible_gbs']}) — a broken probe, not a fast machine", file=sys.stderr)
+        print(
+            f"  bandwidth probe REFUSED: {value} GB/s exceeds the declared plausible ceiling "
+            f"({probe['max_plausible_gbs']}) — a broken probe, not a fast machine",
+            file=sys.stderr,
+        )
         return None
     return value
 
@@ -305,7 +362,10 @@ def engine_model_paths(cfg: dict[str, Any]) -> dict[str, str]:
     path never pays a request), and an unreachable engine returns {} rather than inventing a path.
     """
     try:
-        return {str(m.get("id")): str(m.get("model_path") or "") for m in (_pool(cfg).get("models") or [])}
+        return {
+            str(m.get("id")): str(m.get("model_path") or "")
+            for m in (_pool(cfg).get("models") or [])
+        }
     except Exception:  # noqa: BLE001 - the caller reports 'size unknown' rather than guessing
         return {}
 
@@ -355,26 +415,41 @@ def gates(cfg: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
             if str(row.get("gate") or default) != str(gate_id):
                 continue  # a row that RESOLVES to another gate cannot resolve this one
             model = str(row.get("model") or "")
-            if model and (model not in latest or str(row.get("ts", "")) >= str(latest[model].get("ts", ""))):
+            if model and (
+                model not in latest or str(row.get("ts", "")) >= str(latest[model].get("ts", ""))
+            ):
                 latest[model] = row
     return out
 
 
-def predict_decode(hardware: dict[str, Any], cfg: dict[str, Any], nbytes: int,
-                   fraction: float, bandwidth: float | None) -> dict[str, float] | None:
+def predict_decode(
+    hardware: dict[str, Any],
+    cfg: dict[str, Any],
+    nbytes: int,
+    fraction: float,
+    bandwidth: float | None,
+) -> dict[str, float] | None:
     """Roofline: bandwidth / bytes-read-per-token, times the efficiency this device actually reaches."""
     if not bandwidth:
         return None
     traffic = nbytes * fraction
     ceiling = bandwidth * 1e9 / traffic if traffic else 0.0
-    return {"roofline_tps": round(ceiling, 1),
-            "predicted_tps": round(ceiling * float(cfg["predict"]["decode_efficiency"]), 2),
-            "bandwidth_gbs": bandwidth}
+    return {
+        "roofline_tps": round(ceiling, 1),
+        "predicted_tps": round(ceiling * float(cfg["predict"]["decode_efficiency"]), 2),
+        "bandwidth_gbs": bandwidth,
+    }
 
 
-def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, bandwidth: float | None,
-            rows: list[dict[str, Any]], gate_rows: dict[str, dict[str, dict[str, Any]]],
-            allow_predicted: bool) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+def resolve(
+    cfg: dict[str, Any],
+    hardware: dict[str, Any],
+    budget_gb: float,
+    bandwidth: float | None,
+    rows: list[dict[str, Any]],
+    gate_rows: dict[str, dict[str, dict[str, Any]]],
+    allow_predicted: bool,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Assign each role from MEASURED receipts; report UNCALIBRATED where nothing measured qualifies."""
     # A raw budget passed by a caller is clamped to the owner's effective residency cap before any fit/rank
     # decision, so a reading (or a stale literal) above 54 GiB can never seat more than the owner permits.
@@ -399,13 +474,17 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
                 gen_lineage = str(c.get("lineage") or "")
                 break
         if gen_lineage is None:
-            raise RuntimeError("generator " + gen_model + " is declared but resolves to no candidate lineage "
-                               "— a bar source with no referent (D-3034)")
+            raise RuntimeError(
+                "generator " + gen_model + " is declared but resolves to no candidate lineage "
+                "— a bar source with no referent (D-3034)"
+            )
 
     table: list[dict[str, Any]] = []
     # A candidate the engine discovered from the hub cache has no farm entry; ask the engine for its real path
     # only when that is the case, so the common path stays request-free (engine_model_paths).
-    missing = [str(c["model"]) for c in cfg["candidates"] if not (models_root / str(c["model"])).exists()]
+    missing = [
+        str(c["model"]) for c in cfg["candidates"] if not (models_root / str(c["model"])).exists()
+    ]
     served_paths = engine_model_paths(cfg) if missing else {}
     for cand in cfg["candidates"]:
         name = str(cand["model"])
@@ -415,11 +494,23 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
             nbytes = weight_bytes(Path(served_paths[name]))
             bytes_src = "engine model_path"
         measured = by_model.get(name, [])
-        usable = [r for r in measured if int(r.get("generation_tokens") or 0) >= int(cfg["receipts_min_decode_tokens"])]
+        usable = [
+            r
+            for r in measured
+            if int(r.get("generation_tokens") or 0) >= int(cfg["receipts_min_decode_tokens"])
+        ]
         # the MEDIAN across readings, with n reported: an MTP model's rate is CONTENT-dependent (acceptance
         # varies with the text), so a single receipt is not a stable claim and max() would flatter it.
-        best_decode = round(statistics.median([float(r["decode_tps"]) for r in usable]), 2) if usable else None
-        best_prefill = round(statistics.median([float(r["prefill_tps"]) for r in usable]), 2) if usable else None
+        best_decode = (
+            round(statistics.median([float(r["decode_tps"]) for r in usable]), 2)
+            if usable
+            else None
+        )
+        best_prefill = (
+            round(statistics.median([float(r["prefill_tps"]) for r in usable]), 2)
+            if usable
+            else None
+        )
         n_readings = len(usable)
         row: dict[str, Any] = {
             "model": name,
@@ -428,7 +519,9 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
             "gb": round(nbytes / 2**30, 1) if nbytes else None,
             "fits": bool(nbytes and nbytes / 2**30 <= usable_gb),
             # the candidate's verdict PER GATE: no role may read another role's gate (BUG-1063 limb 1)
-            "gates": {gid: (rows_for.get(name) or {}).get("pass") for gid, rows_for in gate_rows.items()},
+            "gates": {
+                gid: (rows_for.get(name) or {}).get("pass") for gid, rows_for in gate_rows.items()
+            },
             "decode_tps": best_decode,
             "prefill_tps": best_prefill,
             "source": "MEASURED" if usable else "UNMEASURED",
@@ -445,8 +538,9 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
         if gen_lineage and row["lineage"] == gen_lineage and row["gates"].get("r5_review") is True:
             row["barred"]["r5_review"] = "BARRED: generator lineage " + gen_lineage
         if nbytes:
-            row["prediction"] = predict_decode(hardware, cfg, nbytes, float(cand["moe_active_fraction"]),
-                                               bandwidth)
+            row["prediction"] = predict_decode(
+                hardware, cfg, nbytes, float(cand["moe_active_fraction"]), bandwidth
+            )
         table.append(row)
 
     roles: dict[str, dict[str, Any]] = {}
@@ -470,7 +564,9 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
                 value = row.get("decode_tps") and row.get("prefill_tps")
                 if not value:
                     continue
-                pool.append((row, 1.0 / (1.0 / row["prefill_tps"] * 100 + 1.0 / row["decode_tps"] * 100)))
+                pool.append(
+                    (row, 1.0 / (1.0 / row["prefill_tps"] * 100 + 1.0 / row["decode_tps"] * 100))
+                )
             else:
                 key = "prefill_tps" if objective == "prefill_tps" else "decode_tps"
                 if row.get(key) is None:
@@ -486,33 +582,55 @@ def resolve(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, ban
                 "source": "MEASURED",
                 "n_readings": winner["n_readings"],
                 "gate": winner["gates"].get(str(need_gate)) if need_gate else None,
-                "status": ("UNDER-SAMPLED" if winner["n_readings"] < int(cfg["min_readings_per_candidate"]) else
-                       ("QUALIFIED" if need_gate and winner["gates"].get(str(need_gate)) is True
-                        else "PROVISIONAL")),
+                "status": (
+                    "UNDER-SAMPLED"
+                    if winner["n_readings"] < int(cfg["min_readings_per_candidate"])
+                    else (
+                        "QUALIFIED"
+                        if need_gate and winner["gates"].get(str(need_gate)) is True
+                        else "PROVISIONAL"
+                    )
+                ),
                 "decided_by": "governance/calibration_receipts.jsonl",
             }
         elif allow_predicted:
             # BUG-1063 limb 2: this pool used to filter on `fits` alone, so a model that declares NO role
             # (and a model with no gate row) could be seated by a roofline number - the exact slop the
             # eligibility rule above exists to prevent. A prediction prunes; it never confers eligibility.
-            pred = [r for r in table if r["fits"] and r.get("prediction")
-                    and role in r["roles"]
-                    and (not need_gate or r["gates"].get(str(need_gate)) is True)
-                    and (not need_gate or str(need_gate) not in (r.get("barred") or {}))]
+            pred = [
+                r
+                for r in table
+                if r["fits"]
+                and r.get("prediction")
+                and role in r["roles"]
+                and (not need_gate or r["gates"].get(str(need_gate)) is True)
+                and (not need_gate or str(need_gate) not in (r.get("barred") or {}))
+            ]
             if pred:
                 pred.sort(key=lambda r: r["prediction"]["predicted_tps"], reverse=True)
-                roles[role] = {"model": pred[0]["model"], "objective": objective,
-                               "value": pred[0]["prediction"]["predicted_tps"], "source": "PREDICTED",
-                               "gate": pred[0]["gates"].get(str(need_gate)) if need_gate else None,
-                               "decided_by": "roofline (NOT a reading)"}
+                roles[role] = {
+                    "model": pred[0]["model"],
+                    "objective": objective,
+                    "value": pred[0]["prediction"]["predicted_tps"],
+                    "source": "PREDICTED",
+                    "gate": pred[0]["gates"].get(str(need_gate)) if need_gate else None,
+                    "decided_by": "roofline (NOT a reading)",
+                }
             else:
-                roles[role] = {"model": None, "source": "UNCALIBRATED",
-                               "why": "no candidate fits this budget and none can be predicted"}
+                roles[role] = {
+                    "model": None,
+                    "source": "UNCALIBRATED",
+                    "why": "no candidate fits this budget and none can be predicted",
+                }
         else:
-            roles[role] = {"model": None, "source": "UNCALIBRATED",
-                           "why": "no MEASURED receipt on this hardware+engine passes the gates; run the "
-                                  "calibration for a candidate before assigning this role"}
+            roles[role] = {
+                "model": None,
+                "source": "UNCALIBRATED",
+                "why": "no MEASURED receipt on this hardware+engine passes the gates; run the "
+                "calibration for a candidate before assigning this role",
+            }
     return roles, table
+
 
 def parse_size_gb(raw: Any) -> float | None:
     """A declared size STRING ('8GB', '512MB', 8589934592) -> GiB as float; None when it is not a size at all.
@@ -522,12 +640,22 @@ def parse_size_gb(raw: Any) -> float | None:
     returns None and the caller falls back WITH A NAMED REASON (BUG-1071).
     """
     if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-        return round(float(raw) / 2**30, 2) if raw > 2**20 else round(float(raw), 2)  # bytes vs a bare number
+        return (
+            round(float(raw) / 2**30, 2) if raw > 2**20 else round(float(raw), 2)
+        )  # bytes vs a bare number
     if not isinstance(raw, str):
         return None
     text = raw.strip().upper().replace(" ", "")
-    for suffix, factor in (("TIB", 1024.0), ("TB", 1024.0), ("GIB", 1.0), ("GB", 1.0),
-                           ("MIB", 1 / 1024), ("MB", 1 / 1024), ("KIB", 1 / 2**20), ("KB", 1 / 2**20)):
+    for suffix, factor in (
+        ("TIB", 1024.0),
+        ("TB", 1024.0),
+        ("GIB", 1.0),
+        ("GB", 1.0),
+        ("MIB", 1 / 1024),
+        ("MB", 1 / 1024),
+        ("KIB", 1 / 2**20),
+        ("KB", 1 / 2**20),
+    ):
         if text.endswith(suffix):
             try:
                 return round(float(text[: -len(suffix)]) * factor, 2)
@@ -578,41 +706,166 @@ def kv_reserve(cfg: dict[str, Any]) -> dict[str, Any]:
     fallback = round(float(mem.get("kv_headroom_gb") or 0.0), 2)
     pointer = str(mem.get("kv_headroom_source") or "").strip()
     if not pointer:
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": "no memory.kv_headroom_source pointer is declared", "raw": None}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": "no memory.kv_headroom_source pointer is declared",
+            "raw": None,
+        }
     parts = pointer.split(".")
     if len(parts) < 4:
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": f"pointer {pointer!r} does not name <file>.<block>.<key...>", "raw": None}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": f"pointer {pointer!r} does not name <file>.<block>.<key...>",
+            "raw": None,
+        }
     if parts[0] != "engine":
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": f"pointer {pointer!r} begins at unknown file alias {parts[0]!r}", "raw": None}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": f"pointer {pointer!r} begins at unknown file alias {parts[0]!r}",
+            "raw": None,
+        }
     doc, where = _engine_doc(cfg)
     if doc is None:
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": where, "raw": None}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": where,
+            "raw": None,
+        }
     if parts[1] != "settings":
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": f"pointer {pointer!r} begins inside block {parts[1]!r}, which is not the settings document",
-                "raw": None}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": f"pointer {pointer!r} begins inside block {parts[1]!r}, which is not the settings document",
+            "raw": None,
+        }
     node: Any = doc
     for depth, key in enumerate(parts[2:], start=2):
         if not isinstance(node, dict) or key not in node:
             walked = ".".join(parts[:depth])
-            return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                    "why": f"the pointer stops resolving at {walked!r}: key {key!r} is absent from {where}",
-                    "raw": None}
+            return {
+                "gb": fallback,
+                "kind": "FALLBACK",
+                "source": "memory.kv_headroom_gb",
+                "why": f"the pointer stops resolving at {walked!r}: key {key!r} is absent from {where}",
+                "raw": None,
+            }
         node = node[key]
     gb = parse_size_gb(node)
     if gb is None:
-        return {"gb": fallback, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                "why": f"{pointer} = {node!r}, which is not a parseable size", "raw": node}
+        return {
+            "gb": fallback,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": f"{pointer} = {node!r}, which is not a parseable size",
+            "raw": node,
+        }
     # The RAW token travels beside the GiB figure: `8GB` is the engine's own words, and a reader must be able to
     # see the declared token rather than only this file's unit conversion.
-    return {"gb": gb, "kind": "DERIVED", "source": pointer, "why": f"read from {where}", "raw": node}
+    return {
+        "gb": gb,
+        "kind": "DERIVED",
+        "source": pointer,
+        "why": f"read from {where}",
+        "raw": node,
+    }
 
 
-def usable_gb_for(cfg: dict[str, Any], budget_gb: float, reserve: dict[str, Any] | None = None) -> float:
+def _fraction_from_pointer(
+    cfg: dict[str, Any], source_key: str, fallback_key: str
+) -> tuple[float, str, Any, str]:
+    """Read a FRACTION in (0,1) from a declared `engine.settings.memory.*` pointer, with a named fallback.
+
+    BUG-1118: the engine's eviction thresholds (`soft_threshold`, `hard_threshold`) are FRACTIONS, not sizes, so
+    they need their own pointer walker (kv_reserve's walker is size-specific). The same D-3034 discipline applies:
+    a pointer is only worth what it RESOLVES to, and a fallback is named so the report can say which one ran.
+    """
+    mem = cfg["memory"]
+    fallback = float(mem.get(fallback_key) or 0.0)
+    pointer = str(mem.get(source_key) or "").strip()
+    if not pointer:
+        return (
+            fallback,
+            f"memory.{fallback_key}",
+            None,
+            f"no memory.{source_key} pointer is declared",
+        )
+    parts = pointer.split(".")
+    if parts[0] != "engine" or parts[1] != "settings" or len(parts) < 3:
+        return (
+            fallback,
+            f"memory.{fallback_key}",
+            None,
+            f"pointer {pointer!r} is not <engine>.<settings>.<key...>",
+        )
+    doc, where = _engine_doc(cfg)
+    if doc is None:
+        return fallback, f"memory.{fallback_key}", None, where
+    node: Any = doc
+    for depth, key in enumerate(parts[2:], start=2):
+        if not isinstance(node, dict) or key not in node:
+            walked = ".".join(parts[:depth])
+            return (
+                fallback,
+                f"memory.{fallback_key}",
+                None,
+                f"the pointer stops resolving at {walked!r}: key {key!r} is absent from {where}",
+            )
+        node = node[key]
+    try:
+        value = float(node)
+    except (TypeError, ValueError):
+        return (
+            fallback,
+            f"memory.{fallback_key}",
+            None,
+            f"{pointer} = {node!r}, which is not a fraction",
+        )
+    if not 0.0 < value < 1.0:
+        return fallback, f"memory.{fallback_key}", None, f"{pointer} = {value!r}, not in (0, 1)"
+    return value, pointer, node, f"read from {where}"
+
+
+def admission_thresholds(cfg: dict[str, Any], ceiling_gb: float) -> dict[str, Any]:
+    """The engine's ADMISSION SOFT TARGET and HARD guard, derived from the ceiling reading and the engine's own
+    threshold settings (BUG-1118 UPDATE 2026-10-30 22:36).
+
+    The engine evicts to fit an ADMISSION SOFT TARGET (= ceiling x soft_threshold), NOT the ceiling, and its hard
+    guard is ceiling x hard_threshold. The eviction sentence in the residency report is emitted against the soft
+    target; the ceiling is never named as the eviction trigger (D-3273). Both fractions travel with their raw
+    engine token so a reader sees the declared value, not only this file's arithmetic.
+    """
+    soft, soft_src, soft_raw, soft_why = _fraction_from_pointer(
+        cfg, "admission_soft_threshold_source", "admission_soft_threshold"
+    )
+    hard, hard_src, hard_raw, hard_why = _fraction_from_pointer(
+        cfg, "hard_guard_threshold_source", "hard_guard_threshold"
+    )
+    return {
+        "soft_gb": round(ceiling_gb * soft, 1),
+        "hard_gb": round(ceiling_gb * hard, 1),
+        "soft": soft,
+        "hard": hard,
+        "soft_raw": soft_raw,
+        "hard_raw": hard_raw,
+        "soft_src": soft_src,
+        "hard_src": hard_src,
+        "soft_why": soft_why,
+        "hard_why": hard_why,
+    }
+
+
+def usable_gb_for(
+    cfg: dict[str, Any], budget_gb: float, reserve: dict[str, Any] | None = None
+) -> float:
     """THE one derivation of the usable budget (C12: no literal 0.8 / 3.0 anywhere else in this file).
 
     Every printed figure must come through here. Before this existed the report hardcoded `budget_gb * 0.8 - 3.0`
@@ -666,15 +919,26 @@ def kv_measured(cfg: dict[str, Any]) -> dict[str, Any]:
     if not clean:
         return {}
     top = max(clean, key=lambda r: int(r["prompt_tokens"]))
-    return {"n_clean": len(clean), "max_tokens": int(top["prompt_tokens"]),
-            "kv_gib_at_max": round(float(top.get("kv_bytes") or 0) / 2**30, 2),
-            "kib_per_token": (round(float(top.get("kv_kib_per_token") or 0), 2)
-                              if top.get("kv_kib_per_token") else None),
-            "receipt": str(path.relative_to(ROOT))}
+    return {
+        "n_clean": len(clean),
+        "max_tokens": int(top["prompt_tokens"]),
+        "kv_gib_at_max": round(float(top.get("kv_bytes") or 0) / 2**30, 2),
+        "kib_per_token": (
+            round(float(top.get("kv_kib_per_token") or 0), 2)
+            if top.get("kv_kib_per_token")
+            else None
+        ),
+        "receipt": str(path.relative_to(ROOT)),
+    }
 
 
-def kv_text(reserve: dict[str, Any], measured: dict[str, Any], highest: int | None,
-            at_ceiling: list[str], receipt: str) -> str:
+def kv_text(
+    reserve: dict[str, Any],
+    measured: dict[str, Any],
+    highest: int | None,
+    at_ceiling: list[str],
+    receipt: str,
+) -> str:
     """The KV line: a BUDGET that was DERIVED (or a fallback that names its failure) plus what was MEASURED.
 
     The distinction this line exists to hold: the reserve is the worst case the engine may hold in RAM, and the
@@ -682,17 +946,26 @@ def kv_text(reserve: dict[str, Any], measured: dict[str, Any], highest: int | No
     printing only the measurement understates the budget a weights plan must leave free. Both, each labelled.
     """
     if not measured:
-        return (f"NOT RECORDED: {receipt} has no clean point, so the retained working set is unmeasured; the "
-                f"reserve in force is {reserve['gb']} GiB ({reserve['kind']} from {reserve['source']})")
-    head = (f"the reserve is {reserve['gb']} GiB — the engine's own hot-cache BUDGET ({reserve['kind']} from "
-            f"{reserve['source']}, declared {reserve['raw']!r}), NOT a per-token model: this engine PAGES KV "
-            f"(SSD tier), so the retained set is a CAP")
+        return (
+            f"NOT RECORDED: {receipt} has no clean point, so the retained working set is unmeasured; the "
+            f"reserve in force is {reserve['gb']} GiB ({reserve['kind']} from {reserve['source']})"
+        )
+    head = (
+        f"the reserve is {reserve['gb']} GiB — the engine's own hot-cache BUDGET ({reserve['kind']} from "
+        f"{reserve['source']}, declared {reserve['raw']!r}), NOT a per-token model: this engine PAGES KV "
+        f"(SSD tier), so the retained set is a CAP"
+    )
     if reserve["kind"] != "DERIVED":
         head += f" — ⚠ FALLBACK RAN: {reserve['why']}"
-    body = (f"MEASURED {measured['kv_gib_at_max']} GiB retained at {measured['max_tokens']} tokens over "
-            f"{measured['n_clean']} clean point(s) in {measured['receipt']}")
-    ctx = (f"; highest assigned min_ctx {highest} tokens — {', '.join(at_ceiling) or 'none'}"
-           if highest else "; no assigned role declares a min_ctx")
+    body = (
+        f"MEASURED {measured['kv_gib_at_max']} GiB retained at {measured['max_tokens']} tokens over "
+        f"{measured['n_clean']} clean point(s) in {measured['receipt']}"
+    )
+    ctx = (
+        f"; highest assigned min_ctx {highest} tokens — {', '.join(at_ceiling) or 'none'}"
+        if highest
+        else "; no assigned role declares a min_ctx"
+    )
     return f"{head}. {body}{ctx}"
 
 
@@ -705,10 +978,15 @@ def declared_min_ctx(cfg: dict[str, Any]) -> dict[str, dict[str, int]]:
     return out
 
 
-def residency(roles: dict[str, dict[str, Any]], table: list[dict[str, Any]], usable_gb: float,
-              mem: dict[str, Any] | None = None,
-              min_ctx: dict[str, dict[str, int]] | None = None,
-              kv: dict[str, Any] | None = None) -> dict[str, Any]:
+def residency(
+    roles: dict[str, dict[str, Any]],
+    table: list[dict[str, Any]],
+    usable_gb: float,
+    mem: dict[str, Any] | None = None,
+    min_ctx: dict[str, dict[str, int]] | None = None,
+    kv: dict[str, Any] | None = None,
+    admission_gb: float | None = None,
+) -> dict[str, Any]:
     """Can the assigned portfolio be RESIDENT together?
 
     A per-role winner set that cannot co-reside is a plan that thrashes: every request crosses roles and pays a
@@ -725,12 +1003,36 @@ def residency(roles: dict[str, dict[str, Any]], table: list[dict[str, Any]], usa
     sizes = {row["model"]: (row["gb"] or 0.0) for row in table}
     needed = sorted({pick["model"] for pick in roles.values() if pick.get("model")})
     total = round(sum(sizes.get(name, 0.0) for name in needed), 1)
-    note = ("weights of all assigned models fit at once (KV excluded)" if total <= usable_gb else
-            "the assigned WEIGHTS exceed the budget: the engine evicts between roles, so a call that "
-            "crosses roles pays a cold load")
+    # BUG-1118 / D-3273: TWO thresholds, TWO questions. `usable_gb` is a PREFILL-SAFE planning budget
+    # (budget x max_resident_fraction - KV reserve), NOT the engine's eviction trigger. The engine evicts to fit
+    # an ADMISSION SOFT TARGET (ceiling x soft_threshold), which is what the caller hands in as `admission_gb`.
+    # Asserting eviction from the planning budget — or from the ceiling — is a verdict that claims more than its
+    # instrument measures. The eviction sentence is emitted ONLY against `admission_gb`; prefill-safety is a
+    # separate, differently-named claim. `admission_gb` falls back to `usable_gb` only when the caller has no
+    # ceiling reading to hand (a selftest path); the report never runs that way.
+    admission = usable_gb if admission_gb is None else float(admission_gb)
+    if total > admission:
+        note = (
+            f"the assigned WEIGHTS ({total} GiB) exceed the ADMISSION SOFT TARGET ({round(admission, 1)} GiB): "
+            f"the engine evicts between roles, so a call that crosses roles pays a cold load"
+        )
+    elif total > usable_gb:
+        note = (
+            f"weights ({total} GiB) fit under the ADMISSION SOFT TARGET ({round(admission, 1)} GiB) but exceed "
+            f"the PREFILL-SAFE budget ({round(usable_gb, 1)} GiB): prefill at the full declared context is not "
+            f"guaranteed — a HEADROOM statement, never an eviction"
+        )
+    else:
+        note = (
+            f"weights ({total} GiB) fit under both the ADMISSION SOFT TARGET ({round(admission, 1)} GiB) and "
+            f"the PREFILL-SAFE budget ({round(usable_gb, 1)} GiB); KV excluded"
+        )
     ctx_by_role = min_ctx or {}
-    demanded = [(role, ctx_by_role.get(role, {}).get(str(pick.get("model"))))
-                for role, pick in roles.items() if pick.get("model")]
+    demanded = [
+        (role, ctx_by_role.get(role, {}).get(str(pick.get("model"))))
+        for role, pick in roles.items()
+        if pick.get("model")
+    ]
     demanded = [(role, int(ctx)) for role, ctx in demanded if ctx]
     highest = max((ctx for _, ctx in demanded), default=None)
     kv_note: str | None = None
@@ -738,15 +1040,19 @@ def residency(roles: dict[str, dict[str, Any]], table: list[dict[str, Any]], usa
         reserve = kv["reserve"]
         at_ceiling = sorted(role for role, ctx in demanded if ctx == highest)
         kv_note = kv_text(reserve, kv.get("measured") or {}, highest, at_ceiling, kv["receipt"])
-    elif mem is not None and mem.get("kv_headroom_ctx") is None and not mem.get("kv_headroom_source"):
+    elif (
+        mem is not None and mem.get("kv_headroom_ctx") is None and not mem.get("kv_headroom_source")
+    ):
         # THE HONEST BRANCH SURVIVES for a config that declares NEITHER a pointer NOR a basis: a bare null with no
         # pointer is still a declaration with no referent and must say so (D-3189 limb c's shape applied to KV).
         reserve_gb = float(mem.get("kv_headroom_gb") or 0.0)
         at_ceiling = sorted(role for role, ctx in demanded if ctx == highest)
-        kv_note = (f"NOT MODELLED: KV is a {reserve_gb} GiB flat reserve that declares NEITHER a context basis NOR "
-                   f"a source pointer (memory.kv_headroom_ctx is null and memory.kv_headroom_source is absent), so "
-                   f"no role is covered by it; highest declared min_ctx {highest} tokens — "
-                   f"{', '.join(at_ceiling) or 'none'} (BUG-1055)")
+        kv_note = (
+            f"NOT MODELLED: KV is a {reserve_gb} GiB flat reserve that declares NEITHER a context basis NOR "
+            f"a source pointer (memory.kv_headroom_ctx is null and memory.kv_headroom_source is absent), so "
+            f"no role is covered by it; highest declared min_ctx {highest} tokens — "
+            f"{', '.join(at_ceiling) or 'none'} (BUG-1055)"
+        )
     elif mem is not None and mem.get("kv_headroom_ctx") is not None:
         reserve_gb = float(mem.get("kv_headroom_gb") or 0.0)
         basis = int(mem["kv_headroom_ctx"])
@@ -756,18 +1062,35 @@ def residency(roles: dict[str, dict[str, Any]], table: list[dict[str, Any]], usa
         # subtracted once while N roles declare the same min_ctx understates the working set by (N-1) reserves,
         # so the count is printed rather than left to be multiplied by a reader who is already reading a
         # weights-only "fits" claim (BUG-1055 limb 4).
-        multi = (f"; {len(at_basis)} role(s) declare that context ({', '.join(at_basis)}), and the reserve is "
-                 f"subtracted ONCE, so the working set is {reserve_gb} GiB x {len(at_basis)} = "
-                 f"{round(reserve_gb * len(at_basis), 1)} GiB if all are warm at once") if len(at_basis) > 1 else ""
-        kv_note = (f"KV is a {reserve_gb} GiB reserve measured at ctx {basis} (governance/kv_working_set.jsonl); "
-                   f"highest assigned min_ctx {highest} tokens; over-basis role(s): "
-                   f"{', '.join(uncovered) or 'none'}{multi}")
-    return {"models": needed, "total_gb": total, "usable_gb": round(usable_gb, 1),
-            "co_resident": total <= usable_gb, "note": note, "kv_note": kv_note}
+        multi = (
+            (
+                f"; {len(at_basis)} role(s) declare that context ({', '.join(at_basis)}), and the reserve is "
+                f"subtracted ONCE, so the working set is {reserve_gb} GiB x {len(at_basis)} = "
+                f"{round(reserve_gb * len(at_basis), 1)} GiB if all are warm at once"
+            )
+            if len(at_basis) > 1
+            else ""
+        )
+        kv_note = (
+            f"KV is a {reserve_gb} GiB reserve measured at ctx {basis} (governance/kv_working_set.jsonl); "
+            f"highest assigned min_ctx {highest} tokens; over-basis role(s): "
+            f"{', '.join(uncovered) or 'none'}{multi}"
+        )
+    return {
+        "models": needed,
+        "total_gb": total,
+        "usable_gb": round(usable_gb, 1),
+        "admission_soft_target_gb": round(admission, 1),
+        "co_resident": total <= admission,
+        "prefill_safe": total <= usable_gb,
+        "note": note,
+        "kv_note": kv_note,
+    }
 
 
-
-def record(cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], budget_gb: float) -> list[dict[str, Any]]:
+def record(
+    cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], budget_gb: float
+) -> list[dict[str, Any]]:
     """Measure each model with the OS's ONE cold-prefill instrument and APPEND a receipt row per reading.
 
     It shells `scripts/measure_prefill.py` (C21: one instrument, composed) so a receipt carries the server's own
@@ -780,11 +1103,25 @@ def record(cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], bud
     written: list[dict[str, Any]] = []
     models_root = Path(os.path.expanduser(str(cfg["detect"]["paths"]["models_root"])))
     for name in models:
-        cmd = [sys.executable, str(ROOT / "scripts" / "measure_prefill.py"), "--model", name,
-               "--tokens", str(bench["prompt_tokens"]), "--max-tokens", str(bench["max_tokens"]), "--json"]
-        proc = sp.run(cmd, capture_output=True, text=True, timeout=int(bench["timeout_s"]), check=False)
+        cmd = [
+            sys.executable,
+            str(ROOT / "scripts" / "measure_prefill.py"),
+            "--model",
+            name,
+            "--tokens",
+            str(bench["prompt_tokens"]),
+            "--max-tokens",
+            str(bench["max_tokens"]),
+            "--json",
+        ]
+        proc = sp.run(
+            cmd, capture_output=True, text=True, timeout=int(bench["timeout_s"]), check=False
+        )
         if proc.returncode != 0:
-            print(f"  SKIP {name}: instrument exit {proc.returncode} {proc.stderr.strip()[:120]}", file=sys.stderr)
+            print(
+                f"  SKIP {name}: instrument exit {proc.returncode} {proc.stderr.strip()[:120]}",
+                file=sys.stderr,
+            )
             continue
         measured = json.loads(proc.stdout)
         counters = measured.get("counters") or {}
@@ -794,15 +1131,21 @@ def record(cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], bud
             print(f"  SKIP {name}: reading is not a sample ({generated} tokens)", file=sys.stderr)
             continue
         if (measured.get("cached_tokens") or 0) > 0:
-            print(f"  SKIP {name}: cached_tokens>0 — that is a cache rate, not a prefill (BUG-1044)", file=sys.stderr)
+            print(
+                f"  SKIP {name}: cached_tokens>0 — that is a cache rate, not a prefill (BUG-1044)",
+                file=sys.stderr,
+            )
             continue
         nbytes = model_bytes(models_root, name)
         row = {
             "schema_version": 1,
             "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "instrument": "scripts/measure_prefill.py",
-            "hardware": {"chip": hardware["chip"], "ram_gb": hardware["ram_gb"],
-                         "bf16_native": hardware["bf16_native"]},
+            "hardware": {
+                "chip": hardware["chip"],
+                "ram_gb": hardware["ram_gb"],
+                "bf16_native": hardware["bf16_native"],
+            },
             "engine": {"name": "omlx", "version": hardware["engine_version"]},
             "memory_budget_gb": budget_gb,
             "model": name,
@@ -814,9 +1157,14 @@ def record(cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], bud
             "cached_tokens": measured.get("cached_tokens"),
             "note": "cold prompt (declared nonce), server counters, max_tokens=" + str(generated),
         }
-        _append_jsonl(out_path, [row])  # C6 via safe_write_jsonl: a receipt that is not durable did not happen
+        _append_jsonl(
+            out_path, [row]
+        )  # C6 via safe_write_jsonl: a receipt that is not durable did not happen
         written.append(row)
-        print(f"  RECORDED {name}: prefill {row['prefill_tps']} t/s decode {row['decode_tps']} t/s", file=sys.stderr)
+        print(
+            f"  RECORDED {name}: prefill {row['prefill_tps']} t/s decode {row['decode_tps']} t/s",
+            file=sys.stderr,
+        )
     return written
 
 
@@ -856,32 +1204,63 @@ def ungated_faults(cfg: dict[str, Any]) -> list[str]:
     return faults
 
 
-def render(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, budget_src: str,
-           bandwidth: float | None, table: list[dict[str, Any]],
-           roles: dict[str, dict[str, Any]], ceiling: dict[str, Any] | None = None,
-           kv: dict[str, Any] | None = None) -> str:
+def render(
+    cfg: dict[str, Any],
+    hardware: dict[str, Any],
+    budget_gb: float,
+    budget_src: str,
+    bandwidth: float | None,
+    table: list[dict[str, Any]],
+    roles: dict[str, dict[str, Any]],
+    ceiling: dict[str, Any] | None = None,
+    kv: dict[str, Any] | None = None,
+) -> str:
     """Human report: facts, then candidates, then the assignment with its reason."""
     lines = ["HARDWARE (layer 1 — read, not claimed)"]
-    for key in ("chip", "ram_gb", "perf_cores", "wired_limit_gb", "bf16_native", "os", "engine_version", "disk_free_gb"):
+    for key in (
+        "chip",
+        "ram_gb",
+        "perf_cores",
+        "wired_limit_gb",
+        "bf16_native",
+        "os",
+        "engine_version",
+        "disk_free_gb",
+    ):
         lines.append(f"  {key:<16} {hardware.get(key)}")
     reserve = (kv or {}).get("reserve") or kv_reserve(cfg)
     usable_gb = usable_gb_for(cfg, budget_gb, reserve)
     mem = cfg["memory"]
-    lines.append(f"  memory budget    {budget_gb} GiB ({budget_src}); usable after gates {usable_gb} GiB "
-                 f"(= {budget_gb} x {mem['max_resident_fraction']} - {reserve['gb']} GiB KV reserve, "
-                 f"{reserve['kind'].lower()} from {reserve['source']})")
+    admission = admission_thresholds(cfg, float(ceiling["gb"])) if ceiling else None
+    lines.append(
+        f"  memory budget    {budget_gb} GiB ({budget_src}); prefill-safe budget {usable_gb} GiB "
+        f"(= {budget_gb} x {mem['max_resident_fraction']} - {reserve['gb']} GiB KV reserve, "
+        f"{reserve['kind'].lower()} from {reserve['source']})"
+    )
     # BUG-1060: the ceiling is a READING. Its clock, a second sample and the observed range travel with it, so a
     # figure that moved 12 GiB within an hour cannot be printed as a property. The line is only added when the
     # caller passed a reading — a report that was handed no reading must not invent one.
     if ceiling is not None:
         lines.append(f"  ceiling          {ceiling_text(ceiling)}")
-        if ceiling.get("planning_gb") is not None and float(ceiling["planning_gb"]) != float(ceiling["gb"]):
-            lines.append(f"  planning on      {ceiling['planning_gb']} GiB — the LOWEST ceiling observed, not the "
-                         f"current reading: an assignment that only holds at the top of a moving range would "
-                         f"rewrite itself when another app holds RAM (BUG-1060)")
+        if admission is not None:
+            lines.append(
+                f"  admission        soft target {admission['soft_gb']} GiB (ceiling x {admission['soft']}); "
+                f"hard guard {admission['hard_gb']} GiB (ceiling x {admission['hard']}) — "
+                f"the engine evicts to fit the soft target, not the ceiling ({admission['soft_src']})"
+            )
+        if ceiling.get("planning_gb") is not None and float(ceiling["planning_gb"]) != float(
+            ceiling["gb"]
+        ):
+            lines.append(
+                f"  planning on      {ceiling['planning_gb']} GiB — the LOWEST ceiling observed, not the "
+                f"current reading: an assignment that only holds at the top of a moving range would "
+                f"rewrite itself when another app holds RAM (BUG-1060)"
+            )
     lines.append("")
     lines.append("CANDIDATES")
-    lines.append(f"  {'model':<42}{'GB':>7}{'fits':>6}{'gates':>19}{'decode':>9}{'prefill':>9}  source")
+    lines.append(
+        f"  {'model':<42}{'GB':>7}{'fits':>6}{'gates':>19}{'decode':>9}{'prefill':>9}  source"
+    )
     for row in table:
         # ONE COLUMN PER GATE (BUG-1063 limb 1): a single pass/FAIL column hid WHICH gate was applied.
         # BUG-1116: a gate that MECHANICALLY passed but is barred by policy renders as "pass (BARRED: ...)",
@@ -896,21 +1275,27 @@ def render(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, budg
             else:
                 gate_parts.append(gid + "=-")
         gate = " ".join(gate_parts) or "-"
-        lines.append(f"  {row['model']:<42}{row['gb'] if row['gb'] is not None else '-':>7}"
-                     f"{('yes' if row['fits'] else 'NO'):>5} {gate:>18}"
-                     f"{row['decode_tps'] if row['decode_tps'] is not None else '-':>9}"
-                     f"{row['prefill_tps'] if row['prefill_tps'] is not None else '-':>9}  "
-                     f"{row['source']} (n={row['n_readings']}) roles={','.join(row['roles']) or 'none'}")
+        lines.append(
+            f"  {row['model']:<42}{row['gb'] if row['gb'] is not None else '-':>7}"
+            f"{('yes' if row['fits'] else 'NO'):>5} {gate:>18}"
+            f"{row['decode_tps'] if row['decode_tps'] is not None else '-':>9}"
+            f"{row['prefill_tps'] if row['prefill_tps'] is not None else '-':>9}  "
+            f"{row['source']} (n={row['n_readings']}) roles={','.join(row['roles']) or 'none'}"
+        )
         pred = row.get("prediction")
         if pred and row["source"] == "UNMEASURED":
-            lines.append(f"  {'':<42}{'':>7}{'':>6}{'':>19}{pred['predicted_tps']:>9}{'-':>9}  PREDICTED "
-                         f"(roofline {pred['roofline_tps']} at {pred['bandwidth_gbs']} GB/s)")
+            lines.append(
+                f"  {'':<42}{'':>7}{'':>6}{'':>19}{pred['predicted_tps']:>9}{'-':>9}  PREDICTED "
+                f"(roofline {pred['roofline_tps']} at {pred['bandwidth_gbs']} GB/s)"
+            )
     lines.append("")
     lines.append(f"ROLE ASSIGNMENT (layer 3 — receipts only; bandwidth {bandwidth} GB/s)")
     for role, pick in roles.items():
         if pick.get("model"):
-            lines.append(f"  {role:<10} {pick['model']:<42} {pick['objective']}={pick['value']} "
-                         f"[{pick['source']} n={pick.get('n_readings')}] {pick.get('status')} gate={pick['gate']}")
+            lines.append(
+                f"  {role:<10} {pick['model']:<42} {pick['objective']}={pick['value']} "
+                f"[{pick['source']} n={pick.get('n_readings')}] {pick.get('status')} gate={pick['gate']}"
+            )
         else:
             lines.append(f"  {role:<10} {'UNCALIBRATED':<42} {pick['why']}")
             spec = cfg["roles"].get(role) or {}
@@ -920,21 +1305,38 @@ def render(cfg: dict[str, Any], hardware: dict[str, Any], budget_gb: float, budg
                 # fail-closed refusal with no remedy is a dead end disguised as a verdict (D-3100).
                 suite = str(((cfg.get("gates") or {}).get(str(gate)) or {}).get("suite") or gate)
                 declaring = [str(r["model"]) for r in table if role in r["roles"]]
-                lines.append(f"  {'':<10} {'':<42} to produce the evidence ({gate}): python3 "
-                             f"tools/model_eval_suite.py --suites {suite} --models "
-                             f"{' '.join(declaring) or '<candidate>'}")
+                lines.append(
+                    f"  {'':<10} {'':<42} to produce the evidence ({gate}): python3 "
+                    f"tools/model_eval_suite.py --suites {suite} --models "
+                    f"{' '.join(declaring) or '<candidate>'}"
+                )
     lines.append("")
     faults = ungated_faults(cfg)
     if faults:
-        lines.append(f"UNGATED    FAULT: role(s) {', '.join(faults)} declare require_gate: null and no "
-                     f"ungated_accepted {{date, reason}} - an ungated role with no stated substitute is a "
-                     f"declaration with no referent (D-3189 limb c)")
+        lines.append(
+            f"UNGATED    FAULT: role(s) {', '.join(faults)} declare require_gate: null and no "
+            f"ungated_accepted {{date, reason}} - an ungated role with no stated substitute is a "
+            f"declaration with no referent (D-3189 limb c)"
+        )
     else:
         accepted = [r for r, spec in cfg["roles"].items() if not spec.get("require_gate")]
-        lines.append(f"UNGATED    {len(accepted)} role(s) accepted-not-measured ({', '.join(accepted)}), each "
-                     f"naming what stands in for the gate (D-3189 limb c)")
-    res = residency(roles, table, usable_gb, mem, declared_min_ctx(cfg), kv)
-    lines.append(f"RESIDENCY  {res['total_gb']} GiB of {res['usable_gb']} usable — {res['note']}")
+        lines.append(
+            f"UNGATED    {len(accepted)} role(s) accepted-not-measured ({', '.join(accepted)}), each "
+            f"naming what stands in for the gate (D-3189 limb c)"
+        )
+    res = residency(
+        roles,
+        table,
+        usable_gb,
+        mem,
+        declared_min_ctx(cfg),
+        kv,
+        admission_gb=admission["soft_gb"] if admission else None,
+    )
+    lines.append(
+        f"RESIDENCY  {res['total_gb']} GiB of {res['admission_soft_target_gb']} GiB admission soft target "
+        f"— {res['note']}"
+    )
     if ceiling is not None:
         # TWO QUANTITIES, TWO LINES (BUG-1060 limb 2): the sum is a WEIGHTS-ONLY arithmetic over the portfolio;
         # the engine figure is everything actually resident. Printing one beside the other is what makes a
@@ -952,9 +1354,13 @@ def selftest() -> int:
     pred = predict_decode(hardware, cfg, int(15.4e9), 1.0, 400.0)
     assert pred is not None
     expected = round(400.0 * 1e9 / 15.4e9, 1)
-    assert pred["roofline_tps"] == expected, f"roofline must be bandwidth/bytes: {pred} != {expected}"
+    assert pred["roofline_tps"] == expected, (
+        f"roofline must be bandwidth/bytes: {pred} != {expected}"
+    )
     want = expected * float(cfg["predict"]["decode_efficiency"])
-    assert abs(pred["predicted_tps"] - want) < 0.05, f"efficiency must be applied to the ceiling: {pred} vs {want}"
+    assert abs(pred["predicted_tps"] - want) < 0.05, (
+        f"efficiency must be applied to the ceiling: {pred} vs {want}"
+    )
     # fail-closed: with no receipts at all, EVERY role must be UNCALIBRATED
     roles, _ = resolve(cfg, hardware, 55.0, 400.0, [], {}, allow_predicted=False)
     assert all(r.get("model") is None for r in roles.values()), "no receipt must mean no assignment"
@@ -962,137 +1368,329 @@ def selftest() -> int:
     # acceptance clears it. Both directions, because a control that cannot fire proves nothing.
     bare = {"roles": {"x": {"objective": "decode_tps", "require_gate": None, "min_ctx": 1}}}
     assert ungated_faults(bare) == ["x"], "a role with no gate and no acceptance must be reported"
-    accepted = {"roles": {"x": {"require_gate": None,
-                                "ungated_accepted": {"date": "2026-10-27", "reason": "r"}}}}
+    accepted = {
+        "roles": {
+            "x": {"require_gate": None, "ungated_accepted": {"date": "2026-10-27", "reason": "r"}}
+        }
+    }
     assert ungated_faults(accepted) == [], "a declared acceptance must clear the fault"
     # CONTROL (BUG-1063 limb 1): a row belonging to ONE gate never resolves ANOTHER gate, whichever way
     # the receipt is declared - the row carries its gate, and rows without the field fall back to the
     # receipt's DECLARED identity, never to a guess from the filename.
     with tempfile.TemporaryDirectory() as tmp:
         receipt = Path(tmp) / "rows.jsonl"
-        receipt.write_text(json.dumps({"model": "m", "gate": "plan_quality", "pass": True,
-                                       "ts": "2026-10-27T00:00:00"}) + "\n", encoding="utf-8")
+        receipt.write_text(
+            json.dumps(
+                {"model": "m", "gate": "plan_quality", "pass": True, "ts": "2026-10-27T00:00:00"}
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         as_r5 = {"gates": {"r5_review": {"receipt": str(receipt), "row_gate_default": "r5_review"}}}
-        as_pq = {"gates": {"plan_quality": {"receipt": str(receipt),
-                                           "row_gate_default": "plan_quality"}}}
-        assert gates(as_r5).get("r5_review") == {}, "a plan_quality row satisfied the r5_review gate"
-        assert gates(as_pq).get("plan_quality", {}).get("m", {}).get("pass") is True, \
+        as_pq = {
+            "gates": {"plan_quality": {"receipt": str(receipt), "row_gate_default": "plan_quality"}}
+        }
+        assert gates(as_r5).get("r5_review") == {}, (
+            "a plan_quality row satisfied the r5_review gate"
+        )
+        assert gates(as_pq).get("plan_quality", {}).get("m", {}).get("pass") is True, (
             "a plan_quality row must resolve its OWN gate"
+        )
         legacy = Path(tmp) / "legacy.jsonl"
         legacy.write_text(json.dumps({"model": "m", "pass": True}) + "\n", encoding="utf-8")
-        as_legacy = {"gates": {"r5_review": {"receipt": str(legacy), "row_gate_default": "r5_review"}}}
-        assert gates(as_legacy)["r5_review"]["m"]["pass"] is True, \
+        as_legacy = {
+            "gates": {"r5_review": {"receipt": str(legacy), "row_gate_default": "r5_review"}}
+        }
+        assert gates(as_legacy)["r5_review"]["m"]["pass"] is True, (
             "a row written before gate identity existed must resolve via the DECLARED default"
+        )
     # CONTROL (BUG-1063 limb 2): a prediction prunes, it never confers ELIGIBILITY - with every candidate
     # declaring no role, the predicted pool must stay empty instead of seating a roleless model.
-    roleless = {"roles": cfg["roles"], "candidates": [dict(c, roles=[]) for c in cfg["candidates"]],
-                "memory": cfg["memory"], "detect": cfg["detect"], "predict": cfg["predict"],
-                "receipts_min_decode_tokens": cfg["receipts_min_decode_tokens"],
-                "min_readings_per_candidate": cfg["min_readings_per_candidate"]}
+    roleless = {
+        "roles": cfg["roles"],
+        "candidates": [dict(c, roles=[]) for c in cfg["candidates"]],
+        "memory": cfg["memory"],
+        "detect": cfg["detect"],
+        "predict": cfg["predict"],
+        "receipts_min_decode_tokens": cfg["receipts_min_decode_tokens"],
+        "min_readings_per_candidate": cfg["min_readings_per_candidate"],
+    }
     roles_p, _ = resolve(roleless, hardware, 55.0, 400.0, [], {}, allow_predicted=True)
-    assert all(r.get("model") is None for r in roles_p.values()), \
+    assert all(r.get("model") is None for r in roles_p.values()), (
         "a model that declares NO role must never be seated by a roofline prediction"
+    )
     # CONTROL (BUG-1116): a candidate that PASSES r5_review but shares the generator's LINEAGE is BARRED from the
     # review seat (D-3176/D-3168: generator != verifier ACROSS LINEAGES). The receipt keeps `pass`; the resolver
     # renders the seat BARRED and never seats a same-lineage reviewer. A bare pass on a Qwen/Ornith row is the slop
     # this control catches. The generator lineage is resolved FROM THE REGISTER, so the control declares a generator
     # and synthetic gate passes, not a duplicated lineage literal.
     fam_cfg = {**cfg, "generator": {"model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit"}}
-    fake_gates = {"r5_review": {"Qwen3.8-27B-MTP4": {"pass": True, "ts": "x"},
-                                "Qwen3.6-35B-A3B-6bit": {"pass": True, "ts": "x"},
-                                "Ornith-1.5-35B-A3B-REAP-19B": {"pass": True, "ts": "x"},
-                                "gpt-oss-20b-MXFP4-Q8": {"pass": True, "ts": "x"}},
-                  "plan_quality": {}}
+    # The brand!=lineage probe: a candidate published under a DIFFERENT brand but on the generator's architecture
+    # must still be barred, because the bar keys on LINEAGE (ancestry), not brand (D-3176/D-3168). The Ornith rows
+    # that carried brand 'ornith'/lineage 'qwen' were retired (D-3268), so no surviving candidate exercises this;
+    # the probe synthesises one whose lineage is READ from the register (one home, never a duplicated literal) and
+    # whose brand is an invented literal that does NOT contain the lineage string.
+    gen_row = next(
+        c
+        for c in cfg["candidates"]
+        if str(c.get("model")) == "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit"
+    )
+    brand_probe = {
+        "model": "ornith-stand-in",
+        "family": "ornith",
+        "lineage": str(gen_row.get("lineage") or ""),
+        "kind": "moe",
+        "moe_active_fraction": 0.086,
+        "roles": [],
+    }
+    fam_cfg = {**fam_cfg, "candidates": [*cfg["candidates"], brand_probe]}
+    fake_gates = {
+        "r5_review": {
+            "Qwen3.8-27B-MTP4": {"pass": True, "ts": "x"},
+            "Qwen3.6-35B-A3B-6bit": {"pass": True, "ts": "x"},
+            "ornith-stand-in": {"pass": True, "ts": "x"},
+            "gpt-oss-20b-MXFP4-Q8": {"pass": True, "ts": "x"},
+        },
+        "plan_quality": {},
+    }
     _, fam_table = resolve(fam_cfg, hardware, 55.0, 400.0, [], fake_gates, allow_predicted=False)
     fam_by = {r["model"]: r for r in fam_table}
-    assert fam_by["Qwen3.8-27B-MTP4"]["barred"].get("r5_review", "").startswith("BARRED"), \
+    assert fam_by["Qwen3.8-27B-MTP4"]["barred"].get("r5_review", "").startswith("BARRED"), (
         "a Qwen candidate passing r5_review must be BARRED while the generator is Qwen"
-    assert fam_by["Ornith-1.5-35B-A3B-REAP-19B"]["barred"].get("r5_review", "").startswith("BARRED"), \
-        "an Ornith (lineage qwen, brand ornith) passing r5_review must be BARRED: the bar keys on LINEAGE, not brand"
-    assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), \
+    )
+    assert fam_by["ornith-stand-in"]["barred"].get("r5_review", "").startswith("BARRED"), (
+        "a same-lineage candidate under a DIFFERENT brand must be BARRED: the bar keys on LINEAGE, not brand"
+    )
+    assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), (
         "a cross-lineage reviewer must NOT be barred"
+    )
     # CONTROL (BUG-1060): a DYNAMIC ceiling may never be printed as a property. Two directions, because a
     # formatter that always adds a caveat is as uninformative as one that never does.
-    moving = ceiling_text({"gb": 61.3, "at": "2026-10-27T14:20:00", "gb_second": 49.2,
-                           "range_gb": (49.2, 61.3), "n_readings": 12, "receipt": "x.jsonl"})
+    moving = ceiling_text(
+        {
+            "gb": 61.3,
+            "at": "2026-10-27T14:20:00",
+            "gb_second": 49.2,
+            "range_gb": (49.2, 61.3),
+            "n_readings": 12,
+            "receipt": "x.jsonl",
+        }
+    )
     assert "read at 2026-10-27T14:20:00" in moving, "a ceiling figure must carry its reading clock"
-    assert "MOVES" in moving and "observed range 49.2-61.3" in moving, \
+    assert "MOVES" in moving and "observed range 49.2-61.3" in moving, (
         "a ceiling that moved between two samples must SAY so and quote the measured range"
-    steady = ceiling_text({"gb": 61.3, "at": "2026-10-27T14:20:00", "gb_second": 61.3,
-                           "range_gb": (61.3, 61.3), "n_readings": 3, "receipt": "x.jsonl"})
+    )
+    steady = ceiling_text(
+        {
+            "gb": 61.3,
+            "at": "2026-10-27T14:20:00",
+            "gb_second": 61.3,
+            "range_gb": (61.3, 61.3),
+            "n_readings": 3,
+            "receipt": "x.jsonl",
+        }
+    )
     assert "MOVES" not in steady, "a stable ceiling must not be dressed in a movement caveat"
     assert "read at" in steady, "even a stable reading carries its clock"
     # CONTROL (BUG-1060 limb 2): measured resident and the weights-only sum are TWO quantities and the face
     # must never present the weights-only sum as the resident footprint.
     assert min([48.8, 53.8, 56.7]) == 48.8, "the planning bound must be the LOWEST observed ceiling"
-    face = measured_text({"resident_gb": 43.9, "at": "2026-10-27T14:20:00", "loaded": ["a", "b"]}, 40.0, 2)
-    assert "43.9 GiB resident" in face and "2/2 of the assigned portfolio" in face and "WEIGHTS only" in face, face
-    subset = measured_text({"resident_gb": 19.9, "at": "2026-10-27T14:31:00", "loaded": ["a", "b"]}, 43.7, 6)
+    face = measured_text(
+        {"resident_gb": 43.9, "at": "2026-10-27T14:20:00", "loaded": ["a", "b"]}, 40.0, 2
+    )
+    assert (
+        "43.9 GiB resident" in face
+        and "2/2 of the assigned portfolio" in face
+        and "WEIGHTS only" in face
+    ), face
+    subset = measured_text(
+        {"resident_gb": 19.9, "at": "2026-10-27T14:31:00", "loaded": ["a", "b"]}, 43.7, 6
+    )
     assert "2/6" in subset, "a partially loaded portfolio must never be printed as the whole set"
-    assert "NOT READ" in measured_text({"resident_gb": None}, 40.0), \
+    assert "NOT READ" in measured_text({"resident_gb": None}, 40.0), (
         "an unread resident figure must be reported as NOT READ, never assumed equal to the sum"
+    )
     # CONTROL (BUG-1071, D-3196): the KV reserve is DERIVED from a pointer that is WALKED. Three directions,
     # because a resolver that always falls back and one that always resolves are equally blind: a pointer whose
     # every segment exists must resolve to the DECLARED value; a pointer naming a key that does not exist must
     # fall back AND name the segment that failed; and a config with neither pointer nor context basis must still
     # say NOT MODELLED rather than borrow the new text.
     assert parse_size_gb("8GB") == 8.0 and parse_size_gb("512MB") == 0.5, "a size token must parse"
-    assert parse_size_gb("auto") is None and parse_size_gb(None) is None, \
+    assert parse_size_gb("auto") is None and parse_size_gb(None) is None, (
         "`auto` is a real engine value and must never parse as a 0.0 reserve"
+    )
     real_order = kv_reserve(cfg)
     assert real_order["kind"] in ("DERIVED", "FALLBACK"), real_order
     if real_order["kind"] == "DERIVED":
-        assert "hot_cache_max_size" in real_order["source"] and real_order["gb"] > 0, \
+        assert "hot_cache_max_size" in real_order["source"] and real_order["gb"] > 0, (
             f"a DERIVED reserve must name its pointer and carry a positive size: {real_order}"
-    broken = dict(cfg, memory=dict(cfg["memory"], kv_headroom_source="engine.settings.cache.NO_SUCH_KEY"))
-    assert kv_reserve(broken)["kind"] == "FALLBACK", "a pointer naming a missing key must not resolve"
-    assert "NO_SUCH_KEY" in kv_reserve(broken)["why"], \
+        )
+    broken = dict(
+        cfg, memory=dict(cfg["memory"], kv_headroom_source="engine.settings.cache.NO_SUCH_KEY")
+    )
+    assert kv_reserve(broken)["kind"] == "FALLBACK", (
+        "a pointer naming a missing key must not resolve"
+    )
+    assert "NO_SUCH_KEY" in kv_reserve(broken)["why"], (
         "a fallback must name the segment that failed to resolve, not merely report a number"
-    unsourced = kv_text({"gb": 3.0, "kind": "FALLBACK", "source": "memory.kv_headroom_gb",
-                         "why": "the pointer stops resolving at 'engine.settings.cache'", "raw": None},
-                        {"n_clean": 2, "max_tokens": 32813, "kv_gib_at_max": 0.29,
-                         "kib_per_token": 9.33, "receipt": "r.jsonl"},
-                        131072, ["analyze", "plan"], "r.jsonl")
-    assert "FALLBACK RAN" in unsourced and "0.29 GiB" in unsourced, \
+    )
+    # BUG-1118: the admission thresholds are FRACTIONS read through the same walked-pointer discipline. The soft
+    # target must sit BELOW the hard guard (the middle threshold acts, the top one only guards); a pointer naming
+    # a missing key must fall back to the declared fraction and NAME the key that failed.
+    real_adm = admission_thresholds(cfg, 100.0)
+    assert 0.0 < real_adm["soft"] < 1.0 and 0.0 < real_adm["hard"] < 1.0, real_adm
+    assert real_adm["soft_gb"] == round(100.0 * real_adm["soft"], 1), real_adm
+    assert real_adm["hard_gb"] == round(100.0 * real_adm["hard"], 1), real_adm
+    assert real_adm["soft"] < real_adm["hard"], (
+        f"the admission soft target must sit BELOW the hard guard: {real_adm}"
+    )
+    if real_adm["soft_src"].startswith("engine."):
+        assert real_adm["soft_raw"] is not None, (
+            f"a DERIVED fraction must carry its raw engine token: {real_adm}"
+        )
+    bad_adm_cfg = dict(
+        cfg,
+        memory=dict(
+            cfg["memory"], admission_soft_threshold_source="engine.settings.memory.NO_SUCH_KEY"
+        ),
+    )
+    bad_adm = admission_thresholds(bad_adm_cfg, 100.0)
+    assert bad_adm["soft"] == float(cfg["memory"]["admission_soft_threshold"]), bad_adm
+    assert "NO_SUCH_KEY" in bad_adm["soft_why"], (
+        f"a fallback fraction must name the segment that failed: {bad_adm}"
+    )
+    unsourced = kv_text(
+        {
+            "gb": 3.0,
+            "kind": "FALLBACK",
+            "source": "memory.kv_headroom_gb",
+            "why": "the pointer stops resolving at 'engine.settings.cache'",
+            "raw": None,
+        },
+        {
+            "n_clean": 2,
+            "max_tokens": 32813,
+            "kv_gib_at_max": 0.29,
+            "kib_per_token": 9.33,
+            "receipt": "r.jsonl",
+        },
+        131072,
+        ["analyze", "plan"],
+        "r.jsonl",
+    )
+    assert "FALLBACK RAN" in unsourced and "0.29 GiB" in unsourced, (
         "a fallback reserve must say it fell back AND still print what was measured"
+    )
     legacy_cfg_mem = {"kv_headroom_gb": 3.0, "max_resident_fraction": 0.8}
     legacy_roles = {"plan": {"model": "m", "objective": "x", "value": 1}}
-    legacy_res = residency(legacy_roles, [{"model": "m", "gb": 1.0}], 30.0, legacy_cfg_mem,
-                           {"plan": {"m": 131072}})
-    assert "NOT MODELLED" in (legacy_res["kv_note"] or ""), \
+    legacy_res = residency(
+        legacy_roles, [{"model": "m", "gb": 1.0}], 30.0, legacy_cfg_mem, {"plan": {"m": 131072}}
+    )
+    assert "NOT MODELLED" in (legacy_res["kv_note"] or ""), (
         "a config with neither a pointer nor a basis must still declare the term unmodelled"
+    )
+    # BUG-1118 / D-3273: the eviction sentence is emitted ONLY against the ADMISSION SOFT TARGET, never against
+    # the PREFILL-SAFE budget and never against the ceiling. A portfolio that fits under the admission target but
+    # exceeds the prefill-safe budget is a HEADROOM statement, not an eviction; only a sum over the admission
+    # target may say "the engine evicts".
+    over = residency(
+        {"brain": {"model": "m"}},
+        [{"model": "m", "gb": 50.0}],
+        30.0,
+        None,
+        {},
+        None,
+        admission_gb=46.0,
+    )
+    assert over["co_resident"] is False and over["prefill_safe"] is False, over
+    assert "evicts between roles" in over["note"] and "ADMISSION SOFT TARGET" in over["note"], over[
+        "note"
+    ]
+    headroom = residency(
+        {"brain": {"model": "m"}},
+        [{"model": "m", "gb": 40.0}],
+        30.0,
+        None,
+        {},
+        None,
+        admission_gb=46.0,
+    )
+    assert headroom["co_resident"] is True and headroom["prefill_safe"] is False, headroom
+    assert "HEADROOM" in headroom["note"] and "evicts between roles" not in headroom["note"], (
+        headroom["note"]
+    )
+    assert (
+        "ADMISSION SOFT TARGET" in headroom["note"] and "PREFILL-SAFE budget" in headroom["note"]
+    ), headroom["note"]
+    fits = residency(
+        {"brain": {"model": "m"}},
+        [{"model": "m", "gb": 20.0}],
+        30.0,
+        None,
+        {},
+        None,
+        admission_gb=46.0,
+    )
+    assert fits["co_resident"] is True and fits["prefill_safe"] is True, fits
+    fallback = residency(
+        {"brain": {"model": "m"}}, [{"model": "m", "gb": 1.0}], 30.0, None, {}, None
+    )
+    assert fallback["admission_soft_target_gb"] == 30.0, (
+        "without a ceiling reading the admission target must fall back to the prefill-safe budget"
+    )
     # CONTROL (D-3036 red loop, D-334/D-3023): the owner's EFFECTIVE RESIDENCY CAP must be DECLARED in ONE home
     # (config/hardware_profile.yaml#memory.effective_residency_cap_gb) and must CLAMP the planning budget. The
     # engine's final_ceiling MOVES (BUG-1060: 49.2-61.3 GiB/hour); planning against the top of that range
     # over-commits vs the owner's 54 GiB ruling (2026-10-20, "including T memory cache"). A reading above the cap
     # must clamp DOWN; a reading below it must be honoured (a cap is a CEILING, never a target).
     cap = (cfg.get("memory") or {}).get("effective_residency_cap_gb")
-    assert cap is not None, \
+    assert cap is not None, (
         "memory.effective_residency_cap_gb must be DECLARED (owner 54 GiB effective residency cap, 2026-10-20)"
-    assert float(cap) == 54.0, f"the effective residency cap must be 54.0 (owner ruling), got {cap!r}"
+    )
+    assert float(cap) == 54.0, (
+        f"the effective residency cap must be 54.0 (owner ruling), got {cap!r}"
+    )
     assert effective_budget(cfg, 61.3) == 54.0, "a reading above the cap must clamp to it"
-    assert effective_budget(cfg, 49.2) == 49.2, "a reading below the cap must be honoured (a cap is a ceiling)"
-    print("ok hardware-calibrate --selftest: 15/15 controls green (roofline arithmetic, efficiency applied, "
-          "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
-          "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
-          "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
-          "movement caveat, measured resident is printed as its own quantity and a subset prints as n/N, a size "
-          "token parses while `auto` never becomes 0.0, a KV pointer resolves its DERIVED value or falls back "
-          "NAMING the segment that failed, a config with neither pointer nor basis still says NOT MODELLED, the "
-          "effective residency cap is DECLARED and clamps a reading above it while honouring one below it, and "
-          "a Qwen candidate that passes r5_review is BARRED from the review seat while a cross-lineage one is not)")
+    assert effective_budget(cfg, 49.2) == 49.2, (
+        "a reading below the cap must be honoured (a cap is a ceiling)"
+    )
+    print(
+        "ok hardware-calibrate --selftest: 18/18 controls green (roofline arithmetic, efficiency applied, "
+        "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
+        "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
+        "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
+        "movement caveat, measured resident is printed as its own quantity and a subset prints as n/N, a size "
+        "token parses while `auto` never becomes 0.0, a KV pointer resolves its DERIVED value or falls back "
+        "NAMING the segment that failed, an admission soft target is read as a fraction that sits BELOW the "
+        "hard guard and falls back NAMING the key, a config with neither pointer nor basis still says NOT "
+        "MODELLED, an eviction sentence is emitted only against the admission soft target while a prefill-over "
+        "is a HEADROOM statement, the effective residency cap is DECLARED and clamps a reading above it while "
+        "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "
+        "while a cross-lineage one is not)"
+    )
     return OK
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Personal calibration: detect, predict, and assign roles from receipts")
+    ap = argparse.ArgumentParser(
+        description="Personal calibration: detect, predict, and assign roles from receipts"
+    )
     ap.add_argument("--json", action="store_true", help="emit the machine-readable report")
     ap.add_argument("--write", action="store_true", help="write config/model_roles.yaml")
-    ap.add_argument("--bandwidth", action="store_true", help="re-measure streaming bandwidth (needs MLX)")
-    ap.add_argument("--allow-predicted", action="store_true",
-                    help="let a roofline PREDICTION fill an unmeasured role (never the default: D-3036)")
-    ap.add_argument("--record", nargs="*", metavar="MODEL",
-                    help="measure these models (default: every candidate that fits) and append receipts")
+    ap.add_argument(
+        "--bandwidth", action="store_true", help="re-measure streaming bandwidth (needs MLX)"
+    )
+    ap.add_argument(
+        "--allow-predicted",
+        action="store_true",
+        help="let a roofline PREDICTION fill an unmeasured role (never the default: D-3036)",
+    )
+    ap.add_argument(
+        "--record",
+        nargs="*",
+        metavar="MODEL",
+        help="measure these models (default: every candidate that fits) and append receipts",
+    )
     ap.add_argument("--selftest", action="store_true", help="offline known-answer controls")
     args = ap.parse_args(argv)
     if args.selftest:
@@ -1104,34 +1702,71 @@ def main(argv: list[str] | None = None) -> int:
     # PLAN ON THE LOW END. A role assignment that holds only at the top of a moving range is an assignment that
     # silently rewrites itself when another application holds RAM, so the resolver is given the LOWEST ceiling
     # this receipt has observed and the face prints the current reading beside it (BUG-1060 limb 3).
-    budget_gb, budget_src = float(ceiling.get("planning_gb") or ceiling["gb"]), str(ceiling["source"])
+    budget_gb, budget_src = (
+        float(ceiling.get("planning_gb") or ceiling["gb"]),
+        str(ceiling["source"]),
+    )
     bandwidth = measure_bandwidth(cfg) if args.bandwidth else None
     if args.record is not None:
         wanted = args.record or [str(c["model"]) for c in cfg["candidates"]]
-        fits = [m for m in wanted if (model_bytes(Path(os.path.expanduser(
-            str(cfg["detect"]["paths"]["models_root"]))), m) or 0) / 2**30 <= budget_gb]
+        fits = [
+            m
+            for m in wanted
+            if (
+                model_bytes(Path(os.path.expanduser(str(cfg["detect"]["paths"]["models_root"]))), m)
+                or 0
+            )
+            / 2**30
+            <= budget_gb
+        ]
         print(f"recording {len(fits)} model(s) into {cfg['receipts']}", file=sys.stderr)
         record(cfg, hardware, fits, budget_gb)
     rows = receipts(cfg, hardware)
     gate_rows = gates(cfg)
-    roles, table = resolve(cfg, hardware, budget_gb, bandwidth, rows, gate_rows, args.allow_predicted)
+    roles, table = resolve(
+        cfg, hardware, budget_gb, bandwidth, rows, gate_rows, args.allow_predicted
+    )
     # ONE RESOLUTION OF THE KV TERM, SHARED BY BOTH FACES (BUG-1071): the JSON and the human report must not be
     # able to disagree about which reserve ran, for the same reason BUG-1062 existed.
     probe = (cfg.get("memory") or {}).get("kv_probe") or {}
-    kv = {"reserve": kv_reserve(cfg), "measured": kv_measured(cfg),
-          "receipt": str(probe.get("receipt") or "governance/kv_working_set.jsonl")}
+    kv = {
+        "reserve": kv_reserve(cfg),
+        "measured": kv_measured(cfg),
+        "receipt": str(probe.get("receipt") or "governance/kv_working_set.jsonl"),
+    }
     usable_gb = usable_gb_for(cfg, budget_gb, kv["reserve"])
-    report = {"hardware": hardware, "memory": {"budget_gb": budget_gb, "source": budget_src,
-                                              "ceiling_reading": ceiling,
-                                              "usable_gb": round(usable_gb, 1),
-                                              "kv_reserve": kv["reserve"], "kv_measured": kv["measured"]},
-              "bandwidth_gbs": bandwidth, "candidates": table, "roles": roles,
-              "residency": {**residency(roles, table, usable_gb, cfg["memory"], declared_min_ctx(cfg), kv),
-                            "measured": ceiling.get("resident_gb"),
-                            "measured_at": ceiling.get("at"),
-                            "measured_loaded": ceiling.get("loaded")},
-              "ungated_faults": ungated_faults(cfg),
-              "receipts_used": len(rows)}
+    admission = admission_thresholds(cfg, float(ceiling["gb"]))
+    report = {
+        "hardware": hardware,
+        "memory": {
+            "budget_gb": budget_gb,
+            "source": budget_src,
+            "ceiling_reading": ceiling,
+            "usable_gb": round(usable_gb, 1),
+            "admission_soft_target": admission,
+            "kv_reserve": kv["reserve"],
+            "kv_measured": kv["measured"],
+        },
+        "bandwidth_gbs": bandwidth,
+        "candidates": table,
+        "roles": roles,
+        "residency": {
+            **residency(
+                roles,
+                table,
+                usable_gb,
+                cfg["memory"],
+                declared_min_ctx(cfg),
+                kv,
+                admission_gb=admission["soft_gb"],
+            ),
+            "measured": ceiling.get("resident_gb"),
+            "measured_at": ceiling.get("at"),
+            "measured_loaded": ceiling.get("loaded"),
+        },
+        "ungated_faults": ungated_faults(cfg),
+        "receipts_used": len(rows),
+    }
     if args.write:
         out = ROOT / str(cfg["out"])
         # C6 CRASH-SAFE, and the reason it is not a plain write_text (raised by the R5 reviewer on
@@ -1139,14 +1774,24 @@ def main(argv: list[str] | None = None) -> int:
         # succeeded"): a reader of config/model_roles.yaml must never see a half-written assignment, and a
         # truncated JSON file is indistinguishable from a deliberate one. tempfile -> fsync -> os.replace is the
         # repo's declared pattern, and reading the result BACK is what makes "written" a claim rather than a hope.
-        text = ("# GENERATED by scripts/hardware_calibrate.py — do not hand-edit (D-3178)\n"
-                + json.dumps({"hardware": hardware, "roles": roles}, indent=2) + "\n")
+        text = (
+            "# GENERATED by scripts/hardware_calibrate.py — do not hand-edit (D-3178)\n"
+            + json.dumps({"hardware": hardware, "roles": roles}, indent=2)
+            + "\n"
+        )
         write_atomic(out, text)
         if out.read_text(encoding="utf-8") != text:
-            raise SystemExit("FAIL-CLOSED: " + str(out) + " does not read back as written - refusing to report it")
+            raise SystemExit(
+                "FAIL-CLOSED: "
+                + str(out)
+                + " does not read back as written - refusing to report it"
+            )
         report["written"] = str(out)
-    print(json.dumps(report, indent=2, sort_keys=True) if args.json
-          else render(cfg, hardware, budget_gb, budget_src, bandwidth, table, roles, ceiling, kv))
+    print(
+        json.dumps(report, indent=2, sort_keys=True)
+        if args.json
+        else render(cfg, hardware, budget_gb, budget_src, bandwidth, table, roles, ceiling, kv)
+    )
     return OK if all(r.get("model") for r in roles.values()) else UNCALIBRATED
 
 

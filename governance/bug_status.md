@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**268 open** / 715 closed of 983 ids.
+**267 open** / 716 closed of 983 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -275,7 +275,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1110 | (MED, OPEN 2026-10-29) — THE ENGINE LOG ROTATES AT MIDNIGHT AND THE MEASUREMENT CONSUMERS CALL `log_since` WITHOUT CATCHING ITS ROTATION | 1 |
 | BUG-1113 | (MED, OPEN 2026-10-30) — THE `toolcalling` CELL DECLARES `max_tokens=200` WHILE THE VERIFIER'S `thinking_budget` IS 256, SO A REASONING | 2 |
 | BUG-1117 | (HIGH, OPEN 2026-10-30) — THE ROLE TABLE IS A FACE WITH NO READER, SO A RATIFIED `plan → Qwen3.6` HAS NO ROUTE, AND | 1 |
-| BUG-1118 | (HIGH, OPEN 2026-10-30) — A PREFILL-SAFE PLANNING BUDGET (30.7 GiB) IS BEING USED AS THE ENGINE'S EVICTION WALL, SO THE REJECTED-CANDIDATE | 2 |
 | BUG-1126 | (MED, OPEN 2026-10-31) - the M1 environment gate REFUSES a run launched from a wrapper, because the wrapper's own command line carries the | 1 |
 | BUG-1133 | (MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers "not | 1 |
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |

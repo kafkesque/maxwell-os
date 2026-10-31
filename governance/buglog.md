@@ -26336,6 +26336,45 @@ boundary cost the thing to measure, which is what §9l.3 should have said.
 **NOT DECIDED HERE.** Whether the admission target should be raised is an engine/settings decision (owner, D-3035) and
 not an agent edit; this update only stops a reader from citing the ceiling as the eviction threshold.
 
+## BUG-1118 (HIGH, FIXED 2026-10-31) — the report now names TWO thresholds and emits the eviction sentence only against the engine's ADMISSION SOFT TARGET
+
+**FIX LANDED 2026-10-31 (the RED LOOP above is now GREEN).** The one-command red loop
+(`python3 scripts/hardware_calibrate.py | grep -E 'usable after gates|RESIDENCY'`) now prints, in one run:
+
+    memory budget    44.0 GiB (engine final_ceiling (a DYNAMIC reading, BUG-1060)); prefill-safe budget 27.2 GiB (= 44.0 x 0.8 - 8.0 GiB KV reserve, ...)
+    admission        soft target 37.4 GiB (ceiling x 0.85); hard guard 41.8 GiB (ceiling x 0.95) — the engine evicts to fit the soft target, not the ceiling (engine.settings.memory.soft_threshold)
+    RESIDENCY  55.6 GiB of 37.4 GiB admission soft target — ... exceed the ADMISSION SOFT TARGET (37.4 GiB): the engine evicts between roles, so a call that crosses roles pays a cold load
+
+The eviction sentence is now emitted ONLY against the admission soft target (the number the engine's own eviction line
+acts against — the third threshold of the UPDATE table), and the prefill-safe budget is rendered as a separate
+HEADROOM statement. The ceiling is never again named as the eviction trigger (D-3273: a verdict may not claim more
+than its instrument measures).
+
+**WHAT CHANGED (config-first, walked pointers, C12/D-3034).**
+1. `config/hardware_profile.yaml#memory` declares the two fractions through WALKED pointers —
+   `admission_soft_threshold_source: engine.settings.memory.soft_threshold` and
+   `hard_guard_threshold_source: engine.settings.memory.hard_threshold` — with fallbacks `0.85` / `0.95` that the
+   report NAMES if used. No value is hardcoded.
+2. `scripts/hardware_calibrate.py` gained `_fraction_from_pointer()` (walks the pointer, validates `0.0 < v < 1.0`,
+   falls back NAMING the segment that failed) and `admission_thresholds()` (soft/hard GiB from the ceiling).
+   `residency()` now takes `admission_gb` (the soft target) instead of the ceiling, and its note + keys say
+   `admission_soft_target_gb` — the credential formerly `eviction_gb`/`final_ceiling` is renamed so no later reader
+   re-names the ceiling as the eviction trigger.
+
+**VERIFICATION.** `python3 scripts/hardware_calibrate.py --selftest` → `18/18 controls green` (up from 15; the three
+new controls name the admission-soft-target-vs-hard-guard ordering, the NOT-MODELLED fallback, and the eviction
+sentence emitted only against the admission target). R5 deep-tier APPROVE on `scripts/hardware_calibrate.py`:
+gpt-oss-20b-MXFP4-Q8, `sha256_16=b9a3cf9d3b09b0ce`, confidence 0.99 (syntax / lint / c11_c12 all PASS).
+
+**NOT FIXED HERE, NAMED (owner, D-3035/D-3260).** Whether the ADMISSION SOFT TARGET itself should be raised is an
+engine/settings decision, not an agent edit; this entry fixed only the NAMING so no reader cites the ceiling (or the
+prefill-safe budget) as the eviction wall. (Also still open, recorded not fixed: `D-291` pins the engine to
+`0.7.0.dev2` while the live engine reports `0.7.3rc1`.)
+
+**RE-OPEN CONDITION.** CLOSED while the report renders `admission soft target … hard guard …` and the RESIDENCY
+sentence reads "of <N> GiB admission soft target". Re-open if a sentence again asserts eviction against
+`final_ceiling` or the prefill-safe budget.
+
 ## BUG-1121 (MED, OPEN 2026-10-30) - `slowest_turn_s` - the field T-187 and the T-199 battery RANK BY - carries the COLD LOAD, and `cold_load_s` is declared in the config but absent from the receipt
 
 **Discovery route.** The green-lit brain run passed T-187 on `Qwen3.6-35B-A3B-oQ4e-mtp` at `slowest=20.0s`, while the

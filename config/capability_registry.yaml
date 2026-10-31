@@ -762,6 +762,7 @@ unrouted:
   #: does not exist to be owned. Declaring a capability for unbuilt work would be a declaration with no referent
   #: (D-3034); the honest class is route_graph_incomplete until the workstream lands and a capability is declared
   #: (retire these overrides then, D-3038).
+  BUG-1148: route_graph_incomplete   # its evidence names config/model_roles.yaml, which NO capability owns - the same unowned-resolver gap T-1..T-5 record below, and the reason its remedy (a face check against hardware_calibrate --json) has no declared home yet (2026-10-31)
   T-1: route_graph_incomplete   # names a market-research source (governance/CALIBRATION_ROLE_MARKET_20261027.md) owned by no capability; the resolver it would name is unowned too (D-3178)
   T-2: route_graph_incomplete   # names no repo artifact at all (portfolio-curation prose, D-3178)
   T-3: route_graph_incomplete   # names no repo artifact at all (measure-the-3-candidates prose, D-3178)

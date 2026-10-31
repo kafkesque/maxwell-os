@@ -782,6 +782,12 @@ def check(w: World) -> tuple[list[str], dict]:
     ifaults, rows, debt = item_faults(w)
     faults.extend(ifaults)
     ceilings = w.cfg.get("routing_debt") or {}
+    #: BUG-1151 (MEASURED 2026-10-31): the COUNT below subtracts the per-item `unrouted:` declarations (BUG-913)
+    #: while the LIST did not, so the fault named 88 items that are NOT debt - a reader sent to items somebody had
+    #: already dispositioned, by the one sentence whose job is to say which items to fix (D-3273: a verdict may not
+    #: claim more than its instrument measures). Both halves now read the SAME population, and the sentence says
+    #: which population that is.
+    overridden = {str(k) for k in (w.cfg.get("unrouted") or {})}
     for cls in DEBT_CLASSES:
         ceiling = ceilings.get(f"unrouted_open_{cls}")
         if isinstance(ceiling, int) and debt[cls] > ceiling:
@@ -789,10 +795,12 @@ def check(w: World) -> tuple[list[str], dict]:
             # ceiling key, so this comprehension matched NO row and the sentence ended at "Now unrouted: " - the ONE
             # fault whose whole purpose is to name the items named none of them. `debt` above already compares with
             # the singular, which is why the count and the ceiling were right while the LIST was empty.
-            grown = [i.id for i, c, _ in rows if i.cls == cls[:-1] and c != "routed"]
-            faults.append(f"(vi) ROUTING DEBT GREW: {debt[cls]} open {cls} resolve to no declared capability, "
-                          f"against a declared ceiling of {ceiling} (SHRINK-ONLY, the D-3023 shape). Declare the "
-                          f"route, or disposition the item - never raise the ceiling. Now unrouted: "
+            grown = [i.id for i, c, _ in rows
+                     if i.cls == cls[:-1] and c != "routed" and str(i.id) not in overridden]
+            faults.append(f"(vi) ROUTING DEBT GREW: {debt[cls]} open {cls} resolve to no declared capability AND "
+                          f"carry no per-item disposition, against a declared ceiling of {ceiling} (SHRINK-ONLY, "
+                          f"the D-3023 shape). Declare the route, or disposition the item - never raise the "
+                          f"ceiling. Now unrouted: "
                           f"{', '.join(sorted(grown)[:12])}" + (" ..." if len(grown) > 12 else ""))
     # BUG-1097: the OTHER direction. The comparison above asks whether the DEBT outgrew its allowance; this asks
     # whether the ALLOWANCE itself moved without a signed act. Without it a ceiling is a promise, not an invariant.

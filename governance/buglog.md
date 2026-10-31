@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1377 decisions (census stamp f6e9fc566398cd47, 2026-10-31) · 993 bugs (269 open / 724 closed; highest OPEN = BUG-1150) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1377 decisions (census stamp f6e9fc566398cd47, 2026-10-31) · 994 bugs (269 open / 725 closed; highest OPEN = BUG-1150) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1377 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 414 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1377, D-2987/BUG-765)
 >
@@ -27877,3 +27877,23 @@ The four-value vocabulary has no class for "records whose status/outcome cells a
 inventing a fifth is an ONTOLOGY decision for the owner, not an edit (D-3034: a declaration whose value is the
 nearest available word declares nothing). Named remedy: either extend the mutability vocabulary with that class and
 declare this artifact under it, or declare it `append_only` AND route outcome updates through superseding records.
+
+## BUG-1151 (MED, CLOSED 2026-10-31) — THE FAULT THAT NAMES WHICH ITEMS TO FIX NAMED 88 THAT WERE NOT DEBT
+**Measured.** `resolve_route.py --check` reported routing debt of 17 tasks and 69 bugs against ceilings of 14 and
+68 — and its sentence "Now unrouted: ..." offered a list of **174** items, of which **88 already carried a per-item
+`unrouted:` disposition**, i.e. exactly the items the COUNT had already subtracted (BUG-913's fix). The count and
+the list read DIFFERENT populations: `debt` filtered by the declarations, `grown` did not.
+
+**Why it matters more than a cosmetic line.** This is the one sentence whose whole purpose is to tell a reader
+WHICH items to fix. Sending them to 88 items somebody had already dispositioned does not merely waste a sitting —
+it teaches the reader that the rail's own pointer is unreliable, which is the BUG-257 shape inverted: a rail that
+misreports spends its authority, and the next TRUE pointer reads as noise (D-3273: a verdict may not claim more
+than its instrument measures).
+
+**Fix.** `grown` is filtered by the same `overridden` set the count uses (defined ONCE, above both), and the fault
+now states the population it measured: "resolve to no declared capability AND carry no per-item disposition". The
+live list went from 174 named / 86 counted to the same 86 named and counted; `--selftest` 33/33 controls still fire.
+
+**Mint-time note.** The debt itself (17/14 tasks, 69/68 bugs) is INHERITED and untouched: this fix makes the
+message honest, and it deliberately does not disposition a single item to meet a number — a disposition whose
+reason is not true is the convenience the registry forbids in the sentence next to it.

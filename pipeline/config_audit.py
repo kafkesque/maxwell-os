@@ -116,6 +116,10 @@ CONFIG_TO_CODE: dict[str, tuple[str, str, str]] = {
     # ── Stage 2 tuning ──
     "stage2.batch_size":                ("pipeline.pipeline_paths", "S2_BATCH_SIZE", "int"),
     "stage2.evidence_tracking":         ("pipeline.pipeline_paths", "S2_EVIDENCE_TRACKING", "bool"),
+    # ── Engine lazy-load settling (2026-10-31, MEASURED: unload settles in 0.641/0.645 s while the POST returns
+    # in 2-4 ms, so the tool POLLS to a declared deadline instead of reading once) ──
+    "services.omlx.lazyload.state_settle_timeout_s": ("pipeline.pipeline_paths", "OMLX_LAZYLOAD_SETTLE_TIMEOUT_S", "float"),
+    "services.omlx.lazyload.state_poll_interval_s":  ("pipeline.pipeline_paths", "OMLX_LAZYLOAD_POLL_INTERVAL_S", "float"),
     # ── Stage 4 tuning ──
     "stage4.max_principles_per_cluster": ("pipeline.pipeline_paths", "S4_MAX_PRINCIPLES", "int"),
     "stage4.reclassify_chunk_size":       ("pipeline.reclassify_merged_axis", "CHUNK_SIZE_DEFAULT", "int"),

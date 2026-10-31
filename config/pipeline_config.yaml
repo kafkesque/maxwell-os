@@ -182,6 +182,19 @@ services:
     port: 11435
     api_key: sk-maxwell-local
     min_version: 0.4.0
+    # ── Lazy-load achieved-state settling (2026-10-31) ────────────────────────────────────────────────────────
+    # MEASURED, and the reason the values exist at all: an OMLX unload is EVENTUALLY CONSISTENT. The POST to
+    # /v1/models/{id}/unload returns HTTP 200 in 2-4 ms, while /admin/api/models keeps reporting loaded=True
+    # until the pool releases the model — two load→unload cycles on MiniCPM5-2B-MLX settled at 0.645 s and
+    # 0.641 s, and a read taken immediately after the POST still said loaded=True. A single instant read
+    # therefore reports a CORRECT unload as a failure, so pipeline/model_lazyload.py polls to a deadline
+    # instead. state_settle_timeout_s is 30x that reading (a busy pool must not be read as a broken one) and
+    # exceeding it is reported UNVERIFIED, never as success. These were module literals until
+    # pipeline/config_audit.py counted them as undeclared hardcoded values (T-206/D-2644) — they are policy
+    # knobs, so their home is here.
+    lazyload:
+      state_settle_timeout_s: 20.0
+      state_poll_interval_s: 0.2
     # D-291 (2026-09-21): pin to 0.7.0.dev2 — 0.7.0.dev4 fails to start on
     # externally-accessible servers with API-key auth disabled (Maxwell exposes
     # external server_aliases). Enable auth in ~/.omlx/settings.json to use dev4.

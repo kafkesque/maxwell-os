@@ -36,9 +36,6 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-import pathlib
-import sys
-
 # A FLAT SIBLING IMPORT, deliberately (BUG-875): `scripts/` carries no __init__.py that would make this a
 # regular package at every call site, so a `scripts.loop_engine_log` import is CAPTURABLE by any regular
 # package named `scripts` earlier on sys.path. A sibling directory inserted ahead of the rest, then a flat
@@ -48,12 +45,21 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from loop_engine_log import (  # noqa: E402
-    CONFIG, ROOT, _yaml, classify_turn, engine_block, engine_facts, log_offset, log_since,
-    no_call_verdict, turn_unmeasured, window,
+    CONFIG,
+    ROOT,
+    _yaml,
+    classify_turn,
+    engine_block,
+    engine_facts,
+    log_offset,
+    log_since,
+    no_call_verdict,
+    turn_unmeasured,
+    window,
 )
 
 sys.path.insert(0, str(ROOT))
-from scripts.lib import transport_wall  # noqa: E402  (BUG-1088: the ONE derivation of a transport wall)
+from scripts.lib import transport_wall  # noqa: E402  (BUG-1088: one derivation of a transport wall)
 
 MAX_TURNS = 5
 FIXTURE_LINES = (3, 4, 5)
@@ -1202,7 +1208,7 @@ def selftest() -> int:
         bad.append("BUG-1081: a provisional grant with no NAMED reason is a silent default (C16)")
     #: THE INVARIANT that makes the grant defensible: priced at the slowest declared rate, the whole grant fits
     #: the wall by construction. If this ever fails, the derivation and the budget have drifted apart.
-    for model_name, cell in table.items():
+    for model_name, _cell in table.items():
         g = instrument_allowance(model_name)
         if g["provenance"] == "DERIVED" and g["max_tokens"] / g["decode_tps"] > budget + 1e-6:
             bad.append(f"BUG-1081: the grant for {model_name} ({g['max_tokens']} tokens at {g['decode_tps']} "

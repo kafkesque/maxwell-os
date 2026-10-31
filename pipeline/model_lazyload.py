@@ -48,7 +48,12 @@ from typing import Any
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
 try:
-    from pipeline.pipeline_paths import OMLX_API_KEY, OMLX_URL
+    from pipeline.pipeline_paths import (
+        OMLX_API_KEY,
+        OMLX_LAZYLOAD_POLL_INTERVAL_S,
+        OMLX_LAZYLOAD_SETTLE_TIMEOUT_S,
+        OMLX_URL,
+    )
 except Exception as _cfg_exc:  # pragma: no cover
     # C16/BUG-177 (2026-08-27): no SILENT fallback. The hardcoded localhost
     # values are only used when standalone operation is EXPLICITLY requested
@@ -61,6 +66,17 @@ except Exception as _cfg_exc:  # pragma: no cover
         ) from _cfg_exc
     OMLX_URL = "http://localhost:11435"
     OMLX_API_KEY = "sk-maxwell-local"
+    # The settling pair has NO literal here: a value in code is the exact drift config_audit counts (T-206), so
+    # standalone mode must be TOLD its deadline rather than inherit an undeclared one.
+    _settle = os.environ.get("MAXWELL_LAZYLOAD_SETTLE_TIMEOUT_S", "")
+    _poll = os.environ.get("MAXWELL_LAZYLOAD_POLL_INTERVAL_S", "")
+    if not (_settle and _poll):
+        raise RuntimeError(
+            "MAXWELL_STANDALONE=1 without config: set MAXWELL_LAZYLOAD_SETTLE_TIMEOUT_S and "
+            "MAXWELL_LAZYLOAD_POLL_INTERVAL_S (C12/T-206 - this module declares no fallback literal for them)"
+        ) from _cfg_exc
+    OMLX_LAZYLOAD_SETTLE_TIMEOUT_S = float(_settle)
+    OMLX_LAZYLOAD_POLL_INTERVAL_S = float(_poll)
 
 OMLX_MODELS_URL = f"{OMLX_URL}/v1/models"
 OMLX_HEALTH_URL = f"{OMLX_URL}/health"  # D2453/ext-audit #14: authoritative loaded_count/current_model_memory (the /v1/models catalog lies)
@@ -125,8 +141,11 @@ BYTES_PER_GB = 1024 ** 3
 # FAILURE on a correct unload — which is why the confirmation below POLLS to a deadline instead of reading once.
 # The deadline is 30x the measured settle time so a busy pool is not mistaken for a broken one, and exceeding it
 # is reported UNVERIFIED (answerable) rather than as a failure of the engine or of this tool.
-STATE_SETTLE_TIMEOUT_S = 20.0
-STATE_POLL_INTERVAL_S = 0.2
+# 2026-10-31: these two live in config/pipeline_config.yaml#services.omlx.lazyload and are read by
+# pipeline_paths.required (registered in pipeline/config_audit.py), because they are policy knobs and a code
+# literal is what T-206/D-2644 counts as undeclared drift. The MEASUREMENT that fixes the value stands:
+STATE_SETTLE_TIMEOUT_S = OMLX_LAZYLOAD_SETTLE_TIMEOUT_S
+STATE_POLL_INTERVAL_S = OMLX_LAZYLOAD_POLL_INTERVAL_S
 
 # ── Model last-used timestamps (in-memory hint, resets on restart) ───
 # A HINT, never the authority: the engine's own `last_access` is read alongside it (see _last_activity).

@@ -137,6 +137,33 @@ home_facts:
       the effort tier is what the safe phase lowered and nothing but the writer's own constant recorded it
       (BUG-854). BOUND here means the client home and the declaration agree about the thought budget.
 
+  # ── BUG-1158 (2026-10-31): THE TWO NUMBERS THAT DECIDE WHETHER A TURN CAN BE SERVED AT ALL. Both live OUTSIDE
+  # the repo, both were silently too small IN THE SAME DIRECTION, and their product is what made a local session
+  # fail with a transport error while every declaration in this repository looked right. Declared here so a revert
+  # is a READING rather than a discovery - the same shape as the safe-phase knobs above (D-3044).
+  - id: engine_idle_timeout
+    home: server_settings
+    key: 'idle_timeout.idle_timeout_seconds'
+    must_equal: '@config/engine.yaml#engine.idle_timeout_seconds'
+    decided_by: [D-3044, D-3273]
+    row: BUG-1158
+    because: >-
+      an idle unload is NOT a free memory reclaim - it destroys the KV/prefix cache, so the next turn is a COLD
+      prefill of the whole prompt (MEASURED 2026-10-31: 37,265 uncached tokens at 227.4 tok/s, cancelled at 114 s
+      by the transport wall). A launcher default, a reinstall or a settings reset can silently restore 300 s, and
+      that revert is a session that CANNOT ANSWER, not a slow one.
+  - id: harness_request_timeout
+    home: declaration
+    key: 'timeout_seconds'
+    must_equal: '@config/agent_surface.yaml#adapter.provider_bindings.goose.request_timeout_seconds'
+    decided_by: [D-3044, D-3273]
+    row: BUG-1158
+    because: >-
+      the transport wall must EXCEED the coldest prefill the ratified window can produce
+      (32,768 / 227.4 tok/s = 144.1 s), and turn_budget.transport_wall already bounds it to
+      per_turn_budget_s + slack = 90..180 s. Declared at 120 s it cancelled BOTH the turn and the compaction that
+      would have shrunk the session, so the session could never recover.
+
 parity_rule:
   statement: 'served_window == declared_context_limit for every model the harness may run'
   on_served_below_declared: truncation_risk     # the harness builds a prompt the server cannot attend to

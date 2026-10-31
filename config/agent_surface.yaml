@@ -49,6 +49,16 @@ adapter:
       client_bin:
         command: goose
         fallback: /Applications/Goose.app/Contents/Resources/bin/goose
+      # THE TRANSPORT WALL (BUG-1158, measured 2026-10-31). config/agent_context.yaml#turn_budget.transport_wall
+      # already declares call_timeout_s() = per_turn_budget_s + transport_slack_s with 0 < transport_slack_s <
+      # per_turn_budget_s, i.e. a LEGAL wall between 90 s and 180 s at per_turn_budget_s: 90. This provider was
+      # declared at 120 s, and that 24 s deficit is what turned a cold prefill into an error: MEASURED 23:39:25 on
+      # a 45,969-token prompt (37,265 uncached), the engine was still prefilling at 26,112 tokens when the client
+      # cancelled at 114 s. A cold prefill of the ratified 32,768-token window costs 32,768 / 227.4 tok/s = 144.1 s,
+      # so 180 s is the top of the declared legal band and the smallest value that clears the cliff.
+      request_timeout_seconds: 180
+      # The LIVE value the harness reads, declared here as its home (C12); a reader must never restate the number.
+      request_timeout_home: '~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds'
 
   # THE BINDING REGISTER (T-169). Every IN-REPO code site that NAMES a client binding must be declared here, so
   # that "each new harness adds another coupling nobody enumerated" (BUG-845) becomes a FAULT instead of a

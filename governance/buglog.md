@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 1000 bugs (274 open / 726 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 1001 bugs (274 open / 727 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
@@ -28135,3 +28135,88 @@ left half-landed**: a half-declared mutation adds a fault instead of removing on
 boot sequence (or `just preflight`), so `health` stays the fast human ladder and the WHOLE set is what a session
 actually sees. `health-quick` (D-3263, ~8-10 s) is the cheap door; `health-full` (657 s) is the one that tells the
 truth.
+
+## BUG-1158 (HIGH, FIXED 2026-10-31) — THE LOCAL AGENT SEAT IS UNSERVABLE WHENEVER IT IS COLD: AN IDLE UNLOAD DESTROYS THE PREFIX CACHE, THE COLD PREFILL OUTLASTS THE TRANSPORT WALL, AND THE COMPACTION THAT WOULD SHRINK THE SESSION WAS CANCELLED BY THE SAME WALL, SO THE SESSION COULD NEVER RECOVER
+**MEASURED 2026-10-31 on this box, from the engine's own log (`config/engine.yaml#engine.log`), not inferred.**
+
+### The symptom, exactly as the harness printed it
+Session `20261031_6` (provider `maxwell_omlx`, model `gpt-oss-20b-MXFP4-Q8`, born 22:01:18 with the ratified
+`GOOSE_*` contract in its environment) ran ELEVEN turns successfully between 22:16:07 and 22:18:23 — prompts
+10,375 → 16,751 tokens, each turn 1.49 s – 32.85 s. Then:
+
+- `22:20:23` `Ran into this error trying to compact: Request failed: Failed to read response body: error decoding
+  response body.`
+- `23:39:25` the SAME error on an ordinary turn, immediately.
+
+A reader of the harness alone sees a transport failure. The engine's log says otherwise.
+
+### What the engine was actually doing
+- `22:25:24` `TTL expired for model 'gpt-oss-20b-MXFP4-Q8' (idle 301s > ttl 300s)` → `Unloading model` (freed
+  11.25 GB). Same event again at `23:18:33`, and again at `23:44:27`.
+- `23:37:29` `Loaded model: gpt-oss-20b-MXFP4-Q8 (actual: 11.32GB)` — a COLD load, because the model had been
+  unloaded 19 minutes earlier by that TTL.
+- `23:37:31` `Prefix cache restore … cached=8704 suffix=37265` and `Reserved prefill capacity for 45969 tokens`.
+  The prompt was **45,969 tokens**; only 19 % of it survived the unload in the SSD cache.
+- `23:39:25` `Request … cancelled, aborting` — the CLIENT gave up.
+- `23:39:26` `Prefill interrupted at 26112/37265 tokens: 1 request(s) aborted`.
+
+So: **26,112 suffix tokens of cold prefill in 114.8 s = 227.4 tok/s**, and the turn was killed 11,153 tokens
+short of the first token.
+
+### The arithmetic that makes this a CLASS, not an incident
+`scripts/agent_context_probe.py#prefill_seconds()` has no cache term, and neither does the wall:
+
+| quantity | value | receipt |
+|---|---|---|
+| cold prefill rate, at 45,969 tokens | **227.4 tok/s** | 26,112 tokens / 114.83 s, aborted request above |
+| transport wall the provider declared | **120 s** | `~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds` |
+| largest prompt that can EVER be served cold | **27,288 tokens** | 120 s × 227.4 tok/s |
+| the ratified window | **32,768 tokens** | `config/agent_context.yaml#ratified` |
+| cold prefill OF THAT WINDOW | **144.1 s** | 32,768 / 227.4 |
+
+The window sits **24 s PAST the wall**, and the failed request sat 18,681 tokens past it. The trap then closes:
+the compaction that would shrink the session is itself a full cold prefill (`22:20:25` `Prefill interrupted at
+30720/32373 tokens` — cancelled 110 s in), so a session that reaches the threshold can **never** compact, every
+retry re-pays the same 164 s, and the only exit is a new session. That is the "local is unreliable" shape this
+OS was told to prevent — and it is two config values, not a model limitation.
+
+### Two causes, both one value, both now declared
+**(a) The engine unloads an idle model after 300 s — and an unload is NOT a free memory reclaim.**
+`~/.omlx/settings.json#idle_timeout.idle_timeout_seconds: 300` was set 2026-10-30 to reclaim memory
+(`governance/NOT-YET-EVALUATED-RESEARCH.md`), a MEMORY decision that silently became a SERVABILITY decision: it
+destroys the KV/prefix cache, so a five-minute human pause converts a 5 s turn into a 164 s cold prefill.
+**FIXED:** `3600`, applied through the engine's OWN API (D-3034) — `POST /admin/api/global-settings
+{"idle_timeout_seconds": 3600}` answered `"runtime_applied":["idle_timeout_seconds"]` and the log records
+`Idle timeout set to: 3600s` at `23:47:07`, persisted to `~/.omlx/settings.json`. Declared at
+`config/engine.yaml#engine.idle_timeout_seconds` with both reasons written down.
+**(b) The provider's transport wall was BELOW the OS's own declared wall.**
+`config/agent_context.yaml#turn_budget.transport_wall` already declares
+`call_timeout_s() = per_turn_budget_s + transport_slack_s, with 0 < transport_slack_s < per_turn_budget_s` — i.e.
+a LEGAL wall of 90 s – 180 s at `per_turn_budget_s: 90`. This provider declared **120 s**, and that 24 s deficit
+is exactly what turned a 144 s cold prefill into an error message. **FIXED:** `180` (the top of the declared band),
+declared at `config/agent_surface.yaml#adapter.provider_bindings.goose.request_timeout_seconds`, with the live
+home named beside it. A NEW session is required for the harness to read it (the value is read at provider
+construction) — that is an owner step, not a code path.
+
+### What this settlement does NOT claim (D-3273)
+The **227.4 tok/s is derived from an ABORTED prefill**: it measures prefill work done per second, not a completed
+request, and it is therefore NOT written into `governance/calibration_receipts.jsonl` as a completed measurement.
+It is 3.2× the receipted **71.3 tok/s** for the same model at 2,088 tokens
+(`config/agent_context.yaml#measurements.measured_prefill_20261016`) — which is precisely why
+`measurements.comparable_rule` refuses to promote a below-working-set row to a class bill, and why the OLD receipt
+would have said "gpt-oss cannot serve this class at all" (367.6 s) while the size-declared production reading says
+**115.3 s at 26,214 tokens** (misses `agent_loop`'s 60 s, meets `agent_loop_patient`'s 120 s by 4.7 s).
+**C-42 is therefore no longer blocked on an owner-gated 29 GB bench for THIS model** — but a 4.7 s margin is not a
+seat, so the planner question is now a question about MARGIN, not about servability.
+
+### Related, and why this is not a new class of bug
+BUG-950 (eviction destroys the cache), BUG-803 (`resident_note` in `config/engine.yaml#engine.observed`:
+"adaptive eviction is what failed the agent_loop budget"), BUG-1044 (a warm read silently passing as cold — this
+is its mirror: a cold read silently charged as warm), C-42 (the class bill), D-3273 (the verdict/instrument rule).
+The class is: **a cache-state-dependent cost was treated as a constant.**
+
+### Remedy owed (not absorbed silently)
+The two values are now WRITTEN DOWN but nothing READS them: a `--check` that compares the live engine
+`idle_timeout_seconds` and the live provider `timeout_seconds` against their declared homes, and refuses the pair
+when `window / measured_cold_prefill_tps > request_timeout_seconds`, is the rail this bug earned. Until it exists a
+relaunch, a re-install, or a settings reset can silently restore the trap.

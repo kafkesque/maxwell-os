@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 985,
-  "open_n": 268,
+  "total_ids": 986,
+  "open_n": 269,
   "closed_n": 717,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2634,6 +2634,16 @@
         "config/model_roles.yaml",
         "governance/ceiling_readings.json",
         "scripts/hardware_calibrate.py"
+      ]
+    },
+    {
+      "id": "BUG-1143",
+      "title": "(HIGH, OPEN 2026-10-31) \u2014 THE SPEED RECEIPT RECORDS WHAT WAS REQUESTED, NOT WHAT WAS MEASURED: a contaminated sample rejected a model, and",
+      "events": 1,
+      "artifacts": [
+        "governance/calibration_receipts.json",
+        "scripts/measure_prefill.py",
+        "temp/slope_probe.py"
       ]
     }
   ],

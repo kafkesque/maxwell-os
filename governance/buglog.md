@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1369 decisions (census stamp a972fb4b7c70e592, 2026-10-31) · 979 bugs (272 open / 707 closed; highest OPEN = BUG-1136) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1372 decisions (census stamp 0d3bd1337fca80f4, 2026-10-31) · 986 bugs (269 open / 717 closed; highest OPEN = BUG-1143) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1369 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 406 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1369, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1372 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 409 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1372, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 272 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 140 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 272 open.
+> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27379,3 +27379,76 @@ The ceiling went UP (47.4 -> 48.0) while the PLANNING budget went DOWN (47.4 -> 
 **NOT YET KNOWN (D-3036 - labelled hypothesis).** Whether the correct planning statistic is the MIN of the window (current), a low percentile, or the min EXCLUDING samples taken while a model load was in flight. The third is the most likely defect: a reading taken during a load measures the load, not the ceiling. Deciding it needs the ceiling receipt to carry provenance ("was a load in flight at this sample?"), which `governance/ceiling_readings.jsonl` does not record.
 
 **RED LOOP (RED now, GREEN when fixed).** `P=/Users/barn/miniforge3/bin/python3; $P scripts/hardware_calibrate.py --json | $P -c "import json,sys; print(json.load(sys.stdin)['roles']['brain']['model'])"` - run it, load a model once, run it again. Today the two prints differ. GREEN = identical across a load, either because load-time samples are excluded or because the exclusion is declared with its own note.
+## BUG-1143 (HIGH, OPEN 2026-10-31) — THE SPEED RECEIPT RECORDS WHAT WAS REQUESTED, NOT WHAT WAS MEASURED: a contaminated sample rejected a model, and the sample-size floor could never fire
+
+Found while answering "why is the MTP 4-bit slow now when it was fast before?" — the honest answer turned out to be that it was never slow, and the instrument that said so was reporting a neighbour's work.
+
+### LIMB (a) — CONCURRENCY IS NOT IN THE RECEIPT, AND THE ENGINE PROVES WHEN IT HAPPENED
+
+Two cold-decode probes overlapped on this box. The engine's own completion lines are 2.4 s apart while each request generated for 15-18 s:
+
+```
+16:17:06.246  Qwen3.6-35B-A3B-oQ4e-mtp, 128 tokens in 15.79s (8.1 tok/s), prompt: 2091
+16:17:08.659  Qwen3.6-35B-A3B-oQ4e-mtp, 128 tokens in 18.19s (7.0 tok/s), prompt: 2085
+```
+
+The same request's own MTP cycle timer says the decode took **2.0 s**, not 9.3 s:
+
+```
+MTP[0] tokens=128 cycles=41 tok/cycle=3.12 accept=69/76 (90.8%) timing[backbone=2026.0ms mtp=74.8ms ...]
+```
+
+So `generation_tokens_per_second` is the server's **GENERATION BUCKET**, not a decode rate, and the bucket absorbed a neighbour's work. The four rows written into `governance/calibration_receipts.jsonl` on 2026-10-31 read 13.8 / 12.75 / 53.04 / 13.19 — and one of them recorded **prefill 132.16 tok/s** against 363-377 on an identical prompt, a 2.7x swing produced purely by which bucket the unaccounted time landed in.
+
+### LIMB (b) — THE SAMPLE SIZE WAS THE REQUEST, SO THE FLOOR COMPARED A NUMBER TO ITSELF
+
+`hardware_calibrate.record()` did this:
+
+```python
+generated = int(bench["max_tokens"])                       # the REQUEST
+if decode is None or generated < int(cfg["receipts_min_decode_tokens"]):   # compared to itself
+```
+
+`receipts_min_decode_tokens` is 24. The value compared against it was always 128, so the guard was structurally unable to fire (D-3034: a declaration with no referent). MEASURED at 2026-10-31T16:44: **Qwen3.6-35B-A3B-6bit emitted 10 tokens for `max_tokens=128`, `finish_reason=stop`**, and the pre-fix `record()` would have stamped `generation_tokens: 128`.
+
+### LIMB (c) — BYTES WERE NULL FOR A NAMESPACED MODEL
+
+A served name may be published from a namespaced directory (`~/.omlx/models/Jundot/Qwen3.6-35B-A3B-oQ4e-mtp`), so `models_root/name` did not exist and four rows carried `bytes: null`. A null byte count silently removes a model from every bytes-per-rate comparison — the 6.46 GiB it saves could not be stated.
+
+### THE READING THAT SETTLES IT (three independent instruments)
+
+| instrument | reading | what it measures |
+|---|---|---|
+| clean single-flight receipt `2026-10-31T16:43:46` | **decode 54.73** tok/s, prefill 350.81, gen 128 of req 128, `finish=length`, `concurrency=single`, bytes 22,134,045,993 | the server's counters with no neighbour |
+| two-point slope (`temp/slope_probe.py`, 64 vs 320 on one cold prompt, warm-up discarded) | **52.35** then **47.94** tok/s, `overhead_s` -0.15 / -0.20 | per-token cost with the per-request constant cancelled |
+| the engine's MTP cycle timer | backbone 2026-2193 ms for 128 tokens, 1042.6 ms for 64, 5900.3 ms for 320 → **54-61** tok/s | decode compute, excluding prefill and cache |
+
+Against `Qwen3.6-35B-A3B-6bit` at **49.42** tok/s. The 6.46 GiB-cheaper artifact is not 2x slower — it is ~10% FASTER.
+
+### CONSEQUENCE
+
+D-3275 clause (4) rejected `Qwen3.6-35B-A3B-oQ4e-mtp` on "engine wall 7.0-8.5 tok/s end-to-end vs 49.42 decode — it buys 6.46 GiB and pays ~2x wall time". Every number in that sentence came from these rows. **The verdict is WITHDRAWN by D-3276.**
+
+### FIXED (each limb, with its receipt)
+
+- (a) `scripts/measure_prefill.py#single_flight()` — an exclusive flock; a probe that finds it HELD refuses with `UNMEASURED` instead of writing a rate, and a platform without fcntl stamps `single_flight: unavailable` rather than pretending. `hardware_calibrate.record()` now writes a `conditions` block (`single_flight`, `concurrency`, `prompt_tokens`, `cached_tokens`).
+- (b) `measure()` returns the **actual** `completion_tokens` and `finish_reason`; `record()` stamps `generation_tokens` = actual, keeps `generation_tokens_requested`, and compares the ACTUAL count to the floor. DEMONSTRATED: `--record Qwen3.6-35B-A3B-6bit` now writes NO row — the 10-token answer is refused with `reading is not a sample (asked 128, generated 10, floor 24)`.
+- (c) `model_bytes()` searches one level of namespacing; the new oQ4e row carries `bytes: 22134045993`.
+
+### RED LOOP (RED was reachable, GREEN is measured)
+
+```
+P=/Users/barn/miniforge3/bin/python3
+$P scripts/measure_prefill.py --model Qwen3.6-35B-A3B-6bit --tokens 2048 --max-tokens 128 --json \
+  | $P -c "import json,sys; d=json.load(sys.stdin); print(d['completion_tokens'], d['finish_reason'])"
+```
+RED before the fix: this prints `10 stop` while `record()` stamped the requested `128` as the sample size.
+GREEN now: the recorded `generation_tokens` equals the engine's own completion count, and any reading below the floor is refused with its numbers named.
+
+### THE CLASS, NOT THE SYMPTOM (D-3274)
+
+This is the FIFTH instance in one sitting of the same governing defect: **a reading published without the conditions that produced it.** The others: BUG-1141 (a bench row with no `cfg_fp`, so a PASS could not be re-derived), BUG-1142 (a ceiling sample that does not say a model load was in flight), the `bytes: null` limb above, and the `record()` floor that compared a request to itself. One class; the remedies above are the class-level fix for the speed layer, BUG-1142 remains open for the memory layer.
+
+### NOT CLAIMED (D-3273)
+
+That a single-point receipt is always wrong. With concurrency excluded and the ACTUAL token count known, the single point and the slope agree within 12% on this fixture (54.73 vs 47.94-52.35) — the contamination was the error, not the arithmetic. The slope remains the instrument of record for any model whose per-request overhead is non-zero, and `overhead_s` is the number that decides whether it is.

@@ -504,6 +504,21 @@ will_not_touch:
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-10-31'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner". This grant is a widening of FORM (a file that must change for a HIGH fix to land), not of scope: nothing outside the one named path becomes committable.'
+  addendum: 'BUG-1143 (HIGH) limbs (b) and (c) — the sample-size floor and the byte count — live in scripts/hardware_calibrate.py#record() and #model_bytes(), and nowhere else. The file was NOT in may_touch, so RAIL 5 refused the staged fix. The remedy is the named grant below rather than relocating the guard: the guard belongs where the receipt is WRITTEN (a second home for it would be the D-3034 defect this very bug is about). The file staged at the digest R5 APPROVED (sha256_16=a18ef9adbf7382b7, gpt-oss-20b-MXFP4-Q8, deep tier, deterministic layers syntax/lint/c11_c12 all PASS).'
+  additions:
+  - pattern: scripts/hardware_calibrate.py
+    why: >-
+      the resolver AND the receipt writer. BUG-1143 limb (b) makes receipts_min_decode_tokens compare the
+      ACTUAL completion count instead of the requested max_tokens (the guard compared a number to itself and
+      could never fire); limb (c) lets model_bytes() resolve a NAMESPACED model directory, so bytes is no
+      longer null for a served artifact. Both are one-line-per-defect changes inside the file that owns the
+      behaviour, and no other file may hold them without creating a second home for the rail.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: 'The widened set is EXACTLY one named, already-R5-approved script path. No pipeline/** crossing, no glob asked for, and no will_not_touch family touched. The two derived censuses (config/decisions_summary.json, governance/bug_status.json) and config/decisions.yaml, config/model_assignments.yaml, governance/buglog.md, governance/calibration_receipts.jsonl and scripts/measure_prefill.py are ALL already inside may_touch, so nothing else was widened.'
 - date: '2026-10-23'
   actor: assistant
   owner_ack: 'D-3137 — the tier-B ruling handover (the owner asked whether the models had already ruled the 43; measured: no)'

@@ -37288,3 +37288,68 @@ decisions:
     - 'THE GENERATED FACE IS A READING, NOT POLICY - AND THIS IS NOW A MEASURED FACT, NOT A PREFERENCE. --write was run as C-27 requires (mint and write together) and it produced brain = gpt-oss-20b-MXFP4-Q8 ten minutes after the same command produced brain = Qwen3.6-35B-A3B-6bit, with no config edit between the two runs: the planning budget is the LOWEST of the last 24 ceiling samples and this sitting own benchmark loads deposited a 43.1 GiB sample, dropping the prefill-safe usable budget to 26.5 GiB, which is 0.6 GiB short of the 27.1 GiB model. The face was therefore REVERTED rather than committed (BUG-1142), because a generated face holding an arbitrary sample is worse than a dated stale one. The routing home is harness_roles, which names the model explicitly and cannot flip.'
     - 'A MODEL THAT FITS ONLY AT THE TOP OF THE MEMORY RANGE IS A DECLARED TAX, NOT A FREE CHOICE. At the LOW-end planning budget Qwen3.6-35B-A3B-6bit (27.1 GiB) does not fit ANY role; at the high end it fits with 2.8 GiB to spare. The one-shot strategy path therefore pays a cold load each time the interactive loop holds the machine, which is acceptable for a deliberate plan and unacceptable for a loop turn - the reason PLANNER_STRATEGY carries class agent_probe / mode oneshot and a not_a_loop clause citing the 131k-token prefill bill.'
     - 'WHAT THIS DOES NOT CLAIM. It does not claim Qwen3.6 has a loop receipt (it has none: no HARMONY_RED_LOOP_*, no measure_subagent_loop row, while gpt-oss passed the T-187 two-step loop in 35.3 s), it does not claim the planner can be RANKED (the plan_quality fixture is saturated - every candidate that passes, passes), and it does not claim the local planner is ready to replace the cloud escalation for high-stakes ad-hoc strategy (D-3023 stays). Those are the G2/G3/G4 instruments, named in the handoff, not inferences from this deployment.'
+- id: D-3276
+  date: '2026-10-31'
+  state: RESOLVED
+  category: GOVERNANCE / MODEL ROUTING / MEASUREMENT (BUG-1143, BUG-1142, BUG-1141, D-3275, D-3273, D-3274)
+  title: >-
+    THE 4-BIT REJECT IS WITHDRAWN - the speed receipt was measuring a neighbour, the 6.46 GiB-cheaper
+    artifact decodes FASTER, and the seat policy is regime-based rather than size-based
+  tasks: [T-187]
+  bugs: [BUG-1143, BUG-1142, BUG-1141]
+  files: [scripts/measure_prefill.py, scripts/hardware_calibrate.py, config/model_assignments.yaml,
+    governance/buglog.md, governance/calibration_receipts.jsonl, governance/r5_reviews.jsonl]
+  decision: >-
+    OWNER QUESTION 2026-10-31 ('why is the MTP 4-bit slow now, when it was fast?'). The answer is that it is
+    not slow, and the reading that said so was measuring a SECOND probe running at the same time. The
+    consequence was not cosmetic: D-3275 clause (4) REJECTED the model on that reading. This record withdraws
+    the rejection with its reason (D-3038), fixes the class-level defect in the speed instrument (BUG-1143),
+    keeps the artifact, and states the regime policy that decides WHICH Qwen3.6 holds WHICH seat.
+  clauses:
+  - >-
+    THE D-3275 REJECT IS WITHDRAWN, WITH ITS REASON (D-3038). Clause (4) rejected Qwen3.6-35B-A3B-oQ4e-mtp on
+    'decode 13.8/12.75/53.04/13.19 tok/s (median 13.5), engine wall 7.0-8.5 tok/s, ~2x wall time'. Three of
+    those four rows were written while a second probe overlapped: the engine's own completions are 2.4 s apart
+    inside 15.79 s and 18.19 s generations (16:17:06 / 16:17:08), and the same rows contradict themselves on
+    PREFILL (132.16 vs 363-377 tok/s on an identical prompt) because the unaccounted time moved between the
+    prefill and generation buckets. The clean single-flight receipt at 2026-10-31T16:43:46 (concurrency=single,
+    generated 128 of requested 128, finish=length, bytes 22,134,045,993) reads decode 54.73 tok/s; the two-point
+    slope reads 47.94-52.35; the engine's own MTP cycle timer reads 54-61. Against 49.42 for the 6-bit: the
+    cheaper artifact is ~10 percent FASTER, not 2x slower.
+  - >-
+    A RATE MUST CARRY THE CONDITIONS THAT PRODUCED IT. scripts/measure_prefill.py now holds a single-flight
+    lock (a probe that finds it HELD refuses with UNMEASURED rather than writing a rate; a platform without
+    fcntl stamps single_flight=unavailable instead of pretending), returns the ACTUAL completion_tokens and
+    finish_reason, and scripts/hardware_calibrate.py#record stamps a conditions block
+    (single_flight/concurrency/prompt_tokens/cached_tokens) plus generation_tokens (actual) and
+    generation_tokens_requested. A reading without these fields is not comparable and must not be compared.
+  - >-
+    A GUARD THAT COMPARES A NUMBER TO ITSELF CANNOT FIRE. receipts_min_decode_tokens (24) was compared against
+    max_tokens, the REQUEST, so the sample-size floor was structurally unable to refuse anything - a
+    declaration with no referent (D-3034). It now compares the ACTUAL count, demonstrated the same day:
+    '--record Qwen3.6-35B-A3B-6bit' writes NO row, because the artifact answered a 128-token request with 10
+    tokens (finish_reason=stop, completion_tokens=10).
+  - >-
+    THE SEAT POLICY IS REGIME-BASED, NOT SIZE-BASED. Short-prompt work belongs to the 4-bit (54.73 tok/s at
+    20.61 GiB). Long-prefill one-shot work belongs to the 6-bit, because plan/analyze declare min_ctx 131072
+    and because it is the artifact carrying the plan_quality gate PASS (n=24 acc=0.9167 margin=+0.4167
+    false_approve=0.0, cfg_fp=886447229b68af62). Route A's config/model_assignments.yaml#harness_roles
+    PLANNER_STRATEGY binding therefore STANDS UNCHANGED, and the withdrawn sentence inside its never_for
+    clause was CORRECTED in place so the binding no longer asserts a verdict this record withdraws.
+  - >-
+    KEEP Qwen3.6-35B-A3B-oQ4e-mtp - DO NOT DELETE IT, AND DO NOT 'DOWNLOAD THE ORDINARY 4-BIT'. Recorded
+    reasons (D-3038): (i) there is nothing to download - the plain Qwen3.6-35B-A3B-4bit is already fully
+    local at ~/.omlx/models_archive/Qwen3.6-35B-A3B-4bit -> Dropbox/app/models, 20.4 GB across 4 real
+    safetensors, so the act would be a re-link, not a download; (ii) the plain 4-bit carries NO gate verdict
+    and NO speed receipt, so serving it would trade a measured artifact for an unmeasured one to save 1.71 GB;
+    (iii) oQ4e is outlier-aware at 4.925 bpw (360 tensors raised to 8-bit) and holds a plan_quality PASS at
+    acc=0.875. Its 20.61 GiB is not dead weight: it is the only long-context Qwen3.6 whose speed has been
+    measured cleanly and re-derivably.
+  - >-
+    WHAT THIS DOES NOT CLAIM (D-3273). It does not claim the 4-bit is BETTER on quality - the plan fixture is
+    saturated and D-294 (the registered oQ4e/oQe S2/S4 A/B) remains ACTIVE and UNEXECUTED. It does not claim
+    either variant is safe for loop turns - neither holds a T-187 native two-step loop receipt, and both are
+    ABSENT from config/agent_context.yaml#measured_decode_20261015.decode_tps, so either would be admitted to a
+    loop on a PROVISIONAL_CEILING. It does not claim oQ4e should join the brain/plan candidate register today:
+    with BUG-1142 open, adding a second Qwen3.6 that fits when the first does not would let one more memory
+    reading flip the brain seat BETWEEN two artifacts, which is the defect BUG-1142 already names.

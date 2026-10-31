@@ -40,6 +40,7 @@ import json
 import pathlib
 import secrets
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -113,6 +114,35 @@ def build_prompt(tokens: int, filler: str, per_unit: float, tag: str = "") -> st
     return (tag + "\n" + body) if tag else body
 
 
+def single_flight() -> tuple[object | None, str]:
+    """Hold an exclusive lock so two probes can never overlap. Returns (handle, state).
+
+    MEASURED 2026-10-31 (BUG-1143 limb a): two cold-decode probes overlapped on this box (completions 2.4 s
+    apart, each generating for 15-18 s) and the server's counters attributed the neighbour's work to THIS
+    request's generation bucket — reading 13.8 tok/s for an artifact whose own MTP cycle timer was running
+    63 tok/s of decode. Concurrency is NOT visible in the response, so the instrument refuses it structurally
+    instead of trying to detect it afterwards (D-3273: refuse rather than infer).
+
+    State is one of `acquired` | `held` | `unavailable`. `unavailable` is reported, never treated as `acquired`:
+    a platform without fcntl still gets a reading, but that reading is STAMPED so a reader can tell.
+    """
+    try:
+        import fcntl  # noqa: PLC0415 - POSIX only; imported here so a Windows import of this module still works
+    except ImportError:
+        return None, "unavailable"
+    path = pathlib.Path(tempfile.gettempdir()) / "maxwell_measure_prefill.lock"
+    try:
+        handle = path.open("w", encoding="utf-8")
+    except OSError:
+        return None, "unavailable"
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None, "held"
+    return handle, "acquired"
+
+
 def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
             cold: bool = True, allow_cached: bool = False) -> dict:
     """Send ONE prompt and return the server's own counters, verbatim.
@@ -148,9 +178,17 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
         "time_to_first_token", "total_time", "generation_tokens_per_second",
         "prompt_tokens_per_second", "model_load_duration")}
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
+    choices = doc.get("choices") or [{}]
     return {
         "model": model, "prompt_chars": len(prompt),
         "prompt_tokens": usage.get("prompt_tokens"),
+        # BUG-1143 limb (b): the ACTUAL answer size, because `max_tokens` is a REQUEST, not a measurement.
+        # MEASURED 2026-10-31: Qwen3.6-35B-A3B-6bit was asked for 64 and 320 tokens and emitted 4 and 10
+        # (engine log 16:40:33 / 16:40:39, finish_reason=stop). A caller that records `max_tokens` as the
+        # sample size therefore declares a sample the model never produced, and any floor compared against it
+        # can never fire (D-3034).
+        "completion_tokens": usage.get("completion_tokens"),
+        "finish_reason": (choices[0] or {}).get("finish_reason"),
         "cached_tokens": cached,
         "cold": bool(cold),
         "wall_seconds": round(time.time() - started, 1),
@@ -170,6 +208,10 @@ def render(result: dict) -> str:
         f"TTFT     : {c.get('time_to_first_token')} s",
         f"decode   : {c.get('generation_tokens_per_second')} tok/s",
         f"model ld : {c.get('model_load_duration')} s",
+        # the ANSWER SIZE the model actually produced, never the size that was requested (BUG-1143 limb b)
+        f"ANSWER   : {result.get('completion_tokens')} tokens generated, finish_reason={result.get('finish_reason')}",
+        f"SINGLE   : single_flight={result.get('single_flight')} "
+        f"(held/unavailable means this reading may carry a neighbour's work — BUG-1143)",
     ]
     return "\n".join(lines)
 
@@ -210,7 +252,20 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
-    result = measure(args.model, args.tokens, args.timeout, args.max_tokens, args.cold, args.allow_cached)
+    handle, lock_state = single_flight()
+    if lock_state == "held":
+        print("UNMEASURED: another measure_prefill run holds the single-flight lock — two overlapping probes "
+              "contaminate each other's generation bucket (BUG-1143 limb a). Nothing was measured.", file=sys.stderr)
+        return UNMEASURED
+    try:
+        result = measure(args.model, args.tokens, args.timeout, args.max_tokens, args.cold, args.allow_cached)
+    finally:
+        if handle is not None:
+            handle.close()
+    result["single_flight"] = lock_state
+    if lock_state == "unavailable":
+        print("WARNING: no single-flight lock on this platform — this reading is STAMPED single_flight="
+              "unavailable and must not be compared against a reading that holds the lock (BUG-1143)", file=sys.stderr)
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:

@@ -343,8 +343,18 @@ def measure_bandwidth(cfg: dict[str, Any]) -> float | None:
 
 
 def model_bytes(models_root: Path, name: str) -> int | None:
-    """Real on-disk weight bytes for a served model, following symlinks (D-3034)."""
+    """Real on-disk weight bytes for a served model, following symlinks (D-3034).
+
+    MEASURED 2026-10-31 (BUG-1143 limb c): a served name may be published from a NAMESPACED directory
+    (`~/.omlx/models/Jundot/Qwen3.6-35B-A3B-oQ4e-mtp`), so `models_root/name` does not exist and four receipt
+    rows carried `bytes: null`. A null byte count silently removes the model from every bytes-per-rate
+    comparison — the 6.46 GiB it saves cannot be stated — so one level of namespacing is searched before the
+    reading is declared absent.
+    """
     path = models_root / name
+    if not path.exists():
+        nested = sorted(models_root.glob("*/" + name))
+        path = nested[0] if nested else path
     if not path.exists():
         return None
     return weight_bytes(path)
@@ -1137,10 +1147,20 @@ def record(
             continue
         measured = json.loads(proc.stdout)
         counters = measured.get("counters") or {}
-        generated = int(bench["max_tokens"])
+        requested = int(bench["max_tokens"])
+        #: BUG-1143 limb (b): the SAMPLE SIZE is what the model PRODUCED, never what was asked for. This floor
+        #: used to compare `max_tokens` against itself, so it could not fire — a 10-token answer was recorded as
+        #: a 128-token sample (MEASURED 2026-10-31: Qwen3.6-35B-A3B-6bit emitted 4 and 10 tokens for 64 and 320,
+        #: finish_reason=stop, engine log 16:40:33 / 16:40:39). A guard that cannot fire is a declaration with no
+        #: referent (D-3034).
+        actual = measured.get("completion_tokens")
         decode = counters.get("generation_tokens_per_second")
-        if decode is None or generated < int(cfg["receipts_min_decode_tokens"]):
-            print(f"  SKIP {name}: reading is not a sample ({generated} tokens)", file=sys.stderr)
+        floor = int(cfg["receipts_min_decode_tokens"])
+        if decode is None or actual is None or int(actual) < floor:
+            print(
+                f"  SKIP {name}: reading is not a sample (asked {requested}, generated {actual}, floor {floor})",
+                file=sys.stderr,
+            )
             continue
         if (measured.get("cached_tokens") or 0) > 0:
             print(
@@ -1165,9 +1185,20 @@ def record(
             "prompt_tokens": measured.get("prompt_tokens"),
             "prefill_tps": counters.get("prompt_tokens_per_second"),
             "decode_tps": decode,
-            "generation_tokens": generated,
+            "generation_tokens": int(actual),
+            "generation_tokens_requested": requested,
+            "finish_reason": measured.get("finish_reason"),
+            #: BUG-1143 limb (a): the CONDITIONS the reading was taken under, because a rate whose neighbour is
+            #: unknown is not a comparable rate. `unverified` is a reportable state, never a silent `single`.
+            "conditions": {
+                "single_flight": measured.get("single_flight"),
+                "concurrency": "single" if measured.get("single_flight") == "acquired" else "unverified",
+                "prompt_tokens": measured.get("prompt_tokens"),
+                "cached_tokens": measured.get("cached_tokens"),
+            },
             "cached_tokens": measured.get("cached_tokens"),
-            "note": "cold prompt (declared nonce), server counters, max_tokens=" + str(generated),
+            "note": "cold prompt (declared nonce), server counters, generated=" + str(actual)
+            + " of requested=" + str(requested),
         }
         _append_jsonl(
             out_path, [row]

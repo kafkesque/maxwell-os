@@ -2688,7 +2688,11 @@
       "id": "BUG-1136",
       "title": "(MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names",
       "events": 1,
-      "artifacts": []
+      "artifacts": [
+        "governance/buglog.md",
+        "pipeline/model_lazyload.py",
+        "scripts/lib/handoff.py"
+      ]
     }
   ],
   "closed": [

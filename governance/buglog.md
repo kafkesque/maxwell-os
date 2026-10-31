@@ -27099,3 +27099,9 @@ it; the next TRUE fault is then read as noise. That is worse than having no rail
 **FIX: D-3273** — the working rule (name the quantity; refuse rather than infer; never prescribe a remedy the
 system refuses in the state you report; ask the authority instead of reimplementing it). This bug tracks the CLASS,
 not the three instances, each of which keeps its own record.
+
+**ARTIFACTS IT NAMES** — the route, declared explicitly rather than left to prose inference (D-3212: the route
+graph reads the artifacts the census publishes, and a bug whose prose names no resolvable path reads as
+`no_artifact_named` even when its evidence is unambiguous): `scripts/lib/handoff.py` (the LENGTH comparison in
+`prefix_state`), `pipeline/model_lazyload.py` (the catalog read-back), `governance/buglog.md` (where the class is
+registered).

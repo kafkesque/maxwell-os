@@ -41,7 +41,7 @@ Usage:
   python3 scripts/drift_gate.py --check              # same, quiet, exit code only
   python3 scripts/drift_gate.py --paired \
       --baseline Qwen3.6-35B-A3B-6bit --candidate Qwen3.6-35B-A3B-oQ4e-mtp --suite stability
-  python3 scripts/drift_gate.py --selftest           # 5 known-answer controls, no disk reads
+  python3 scripts/drift_gate.py --selftest           # 8 known-answer controls (7 in-memory + 1 registry-resolution disk read)
 """
 from __future__ import annotations
 
@@ -118,13 +118,15 @@ def graders_for(cfg: dict[str, Any], suite: str) -> dict[str, Any]:
     prevent.
     """
     module = _registry_module(cfg)
-    builder = getattr(module, "suite_" + suite, None)
+    # The suite fixtures live in the SUITES dict (eval_suites.py, re-exported by the harness in
+    # model_eval_suite.py since the T-221/BUG-746 split) — not as suite_*() module attributes.
+    builder = getattr(module, "SUITES", {}).get(suite)
     if builder is None:
-        raise SystemExit(f"drift_gate: the registry declares no suite_{suite}() builder")
+        raise SystemExit(f"drift_gate: the registry declares no SUITES[{suite!r}] builder")
     items = builder()
     table = {str(it["id"]): it["grader"] for it in items if "grader" in it}
     if not table:
-        raise SystemExit(f"drift_gate: suite_{suite}() yielded no graders")
+        raise SystemExit(f"drift_gate: SUITES[{suite!r}] yielded no graders")
     return table
 
 
@@ -329,11 +331,12 @@ def run_paired(cfg: dict[str, Any], suite: str, baseline: str, candidate: str) -
 
 
 def selftest() -> int:
-    """Five known-answer controls on in-memory data — no disk, no engine, no clock.
+    """Eight known-answer controls — seven on in-memory data (no engine, no clock), one disk read.
 
     Each control pins a way this gate could silently lie: a floor that passes an excess of
     misses, a partial fixture reported as PASS, a SUSPENDED suite inventing a verdict, a paired
-    test blind to a regression, and a rep-collapse that counts 3 replicates as 3 items.
+    test blind to a regression, a rep-collapse that counts 3 replicates as 3 items, and a live
+    registry that does not resolve every declared suite to a builder (BUG-1137).
     """
     spec_sum = {"state": "LIVE", "n_items": 20, "max_missed_items": 4, "min_accuracy": 0.80}
     spec_stab = {"state": "SUSPENDED", "n_items": 10, "blocking_bug": "BUG-1122"}
@@ -357,13 +360,27 @@ def selftest() -> int:
             {"id": "stab-0-r1", "item": "stab-0", "ok": True, "stored_ok": True, "fp": "x"},
             {"id": "stab-0-r2", "item": "stab-0", "ok": False, "stored_ok": False, "fp": "x"}]
     c7 = item_verdicts(reps) == {"stab-0": True}
+    # c8 (BUG-1137): the LIVE registry must RESOLVE every declared suite to a grader table through
+    # the SAME path the real run uses (graders_for). The T-221/BUG-746 split moved the fixtures from
+    # suite_*() attributes into eval_suites.SUITES, and a suite_registry pointing at a module without
+    # them fails the REAL run while every in-memory control above stays green. This one control reads
+    # the config and imports the registry — the single disk read here, and the one that sees that fault.
+    try:
+        _cfg = drift_config()
+        _missing = [s for s in _cfg["suites"] if not graders_for(_cfg, s)]
+        c8 = not _missing
+        c8_why = (" — no graders for " + ",".join(_missing)) if _missing else ""
+    except SystemExit as _exc:
+        c8 = False
+        c8_why = " — " + str(_exc)
     checks = [("a 4-miss fixture PASSES the 0.80/4 floor", c1),
               ("a 5-miss fixture FAILS it", c2),
               ("a partially measured fixture is INCOMPLETE, never PASS", c3),
               ("a SUSPENDED suite yields SUSPENDED, never a verdict", c4),
               ("a paired test PASSES on one discordant regression", c5),
               ("a paired test FAILS on three discordant regressions", c6),
-              ("3 reps of one item collapse to ONE item, majority wins", c7)]
+              ("3 reps of one item collapse to ONE item, majority wins", c7),
+              ("the live registry resolves every declared suite to a builder" + c8_why, c8)]
     for label, ok in checks:
         print(f"  {'OK  ' if ok else 'FAIL'} {label}")
     good = all(ok for _, ok in checks)
@@ -419,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
               f"shared={result['shared_items']} agree={result['agree']} regress={result['regress']} "
               f"improve={result['improve']} p={result['mcnemar_exact_p']}")
         if args.json_out:
-            _write_json_verified(pathlib.Path(args.json_out), json.dumps(result, indent=1))
+            _write_json_verified(pathlib.Path(args.json_out), result)
         return RC_PASS if result["passed"] else RC_FAIL
 
     rows, rc = run_absolute(cfg)
@@ -449,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"drift-gate: {len(rows)} cell(s) | FAIL {len(fails)} | SUSPENDED {len(susp)} | "
           f"INCOMPLETE {len(inc)} | rc {rc}")
     if args.json_out:
-        _write_json_verified(pathlib.Path(args.json_out), json.dumps(rows, indent=1))
+        _write_json_verified(pathlib.Path(args.json_out), rows)
     return rc
 
 

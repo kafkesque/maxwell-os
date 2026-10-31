@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 979,
-  "open_n": 271,
+  "total_ids": 981,
+  "open_n": 273,
   "closed_n": 708,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2677,6 +2677,29 @@
         "governance/buglog.md",
         "pipeline/model_lazyload.py",
         "scripts/lib/handoff.py"
+      ]
+    },
+    {
+      "id": "BUG-1137",
+      "title": "(MED, OPEN 2026-10-31) - the drift gate's suite_registry points at a module that lost its suite builders in the T-221/BUG-746 split, so the",
+      "events": 1,
+      "artifacts": [
+        "config/eval_integrity.yaml",
+        "drift_gate.py",
+        "omlx_raw_dump.py",
+        "scripts/drift_gate.py",
+        "suite_budget_probe.py",
+        "tools/eval_suites.py",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1138",
+      "title": "(LOW, OPEN 2026-10-31) - drift_gate --json-out double-encodes: the receipt is a JSON STRING, not the gate result",
+      "events": 1,
+      "artifacts": [
+        "scripts/drift_gate.py",
+        "tmp/dg_out.json"
       ]
     }
   ],

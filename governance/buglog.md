@@ -27138,3 +27138,21 @@ control a day later.
 governed-write receipt AND `check_rail_registry.py` / `check_rail_families.py` / its `--selftest` all stay GREEN.
 Re-open if the rail is observed RED on a registry that IS a journalled post-image (a false-refuse), or if it is
 ever removed from the hook / `must_contain` / the ladder without a successor.
+
+## BUG-1137 (MED, OPEN 2026-10-31) - the drift gate's suite_registry points at a module that lost its suite builders in the T-221/BUG-746 split, so the D-3265/D-3266 owner-ratified gate FAILS TO RUN
+
+**MEASURED 2026-10-31.** `python3 scripts/drift_gate.py` exited 1 with `drift_gate: the registry declares no suite_reviewing() builder`, while the D-3266 decision's verification field records `9 cells / FAIL 0 / SUSPENDED 0 / rc 0`. The cause is the T-221/BUG-746 split (commit f34eeb7): the 18 `suite_*()` builder functions moved VERBATIM out of `tools/model_eval_suite.py` into `tools/eval_suites.py` (exposed there as the `SUITES` dict), but `scripts/drift_gate.py#graders_for` still resolved builders with `getattr(module, "suite_" + suite)`, and `config/eval_integrity.yaml#drift_gate.suite_registry` still names `tools/model_eval_suite.py` (which re-exports `SUITES` but no longer carries `suite_*` attributes). Every other consumer (`suite_budget_probe.py`, `omlx_raw_dump.py`) had already migrated to `from model_eval_suite import SUITES`; only the gate was missed.
+
+**THE GAP THAT HID IT (BUG-492).** `drift_gate.py --selftest` (7 in-memory controls) stayed GREEN while the real run failed, because no control exercised the `graders_for` resolution path, and the drift gate was wired into NO ladder (`just health` ran no drift_gate line). A gate whose only runner is a decision's prose verification field can regress silently.
+
+**FIX (landed 2026-10-31).** (1) `graders_for` resolves builders from `SUITES` (`getattr(module, "SUITES", {}).get(suite)`), matching every other consumer; (2) `--selftest` gained an eighth control (c8) that calls `graders_for` for every declared suite — the one disk read in the otherwise in-memory controls — so a registry that stops resolving turns the selftest RED (verified: patching suite_registry to a module without `SUITES` flips c8 to FAIL); (3) `justfile#health` now runs `drift_gate.py --selftest`. Post-fix the real run reads `9 cells / FAIL 0 / SUSPENDED 0 / INCOMPLETE 0 / rc 0`, matching D-3266's recorded receipt.
+
+**ARTIFACTS**: `scripts/drift_gate.py`, `config/eval_integrity.yaml#drift_gate.suite_registry` (unchanged — correct now that the gate reads `SUITES`), `tools/eval_suites.py` (SUITES), `justfile`.
+
+## BUG-1138 (LOW, OPEN 2026-10-31) - drift_gate --json-out double-encodes: the receipt is a JSON STRING, not the gate result
+
+**MEASURED 2026-10-31 (R5 finding).** The atomic-write/read-back refactor added `json.dumps(payload)` inside `_write_json_verified`, but both `--json-out` callers still passed `json.dumps(result)` / `json.dumps(rows)` as the payload. The file therefore held a double-encoded STRING (a JSON string literal wrapping the object), not the result object; the read-back check passed only because both sides parsed to the same inner string. A consumer reading `--json-out` as a list/dict would get a `str`.
+
+**FIX.** The two callers now pass the raw object (`result` / `rows`); `_write_json_verified` owns the single `json.dumps`. Verified: `--json-out /tmp/dg_out.json` now parses to a `list` of 9 rows.
+
+**ARTIFACTS**: `scripts/drift_gate.py` (the `_write_json_verified` callers in the paired and absolute branches).

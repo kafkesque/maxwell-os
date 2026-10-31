@@ -279,3 +279,5 @@
 {"generated": "2026-10-31T11:46:24", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/measure_subagent_loop.py", "sha256_16": "81ad816ff259a9e4"}
 {"generated": "2026-10-31T11:48:34", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/measure_subagent_loop.py", "sha256_16": "ef1f653fd4fa76de"}
 {"generated": "2026-10-31T12:09:04", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/pipeline_paths.py", "sha256_16": "7adad707cffbc28d"}
+{"generated": "2026-10-31T13:44:37", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_registry_receipt.py", "sha256_16": "ab36f06af0832cab"}
+{"generated": "2026-10-31T13:45:43", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/install_git_hooks.sh", "sha256_16": "7dd11268cb26aef7"}

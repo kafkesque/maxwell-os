@@ -27,7 +27,7 @@ cat <<'HOOK'
 # MEASURED 2026-10-25: with PATH=/usr/bin:/bin the FIRST rail died on `No module named 'yaml'` and the commit
 # was refused for the WRONG reason. This prelude prepends the directory of the interpreter the repository already
 # PINNED (config/pipeline_config.yaml#run.python_bin) and PROVES it can import what the rails need; if it cannot,
-# the diagnostic names the key, the value and the remedy. THE FOUR DECLARED LINES STAY BYTE-IDENTICAL on purpose:
+# the diagnostic names the key, the value and the remedy. THE DECLARED LINES STAY BYTE-IDENTICAL on purpose:
 # config/rail_registry.yaml#commit_boundary.must_contain names them literally, and rewriting them to "$PY" would
 # turn that rail RED - a fix that breaks a checker is not a fix, so this prelude keeps both true at once.
 PYDIR="$(sh scripts/resolve_python.sh --dir)" || exit 1
@@ -50,6 +50,12 @@ python3 scripts/check_declaration_consumers.py --staged || exit 1
 # The LLM call is a PRE-STEP the agent runs (python3 scripts/r5_review_gate.py --file <rel>); this rail only
 # VERIFIES the verdict exists in governance/r5_reviews.jsonl, so a commit never blocks on a model being served.
 python3 scripts/check_r5_verdicts.py --staged || exit 1
+# RAIL 7 - refuse a commit that lands the decisions registry with no governed-write receipt (BUG-796). An
+# in-place edit outside write_guard changes the registry's bytes without leaving a post-image in the mutation
+# journal, so the handoff attribution control reddens - but only AFTER the fact. This rail asks the AUTHORITY
+# (handoff.last_governed_write) whether the registry's LIVE bytes carry a receipt, and refuses the commit when
+# they do not: the bypass is stopped at the door instead of diagnosed a day later.
+python3 scripts/check_registry_receipt.py --staged || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

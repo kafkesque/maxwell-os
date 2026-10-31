@@ -229,3 +229,37 @@ level" is **unfalsifiable**, which is the definition of slop this OS refuses.
   checker that resolves each open prediction from a receipt and reports **hit rate and calibration**, not prose.
 - **Why it belongs to the compensation strategy:** it is the only mechanism that tells us whether the layers in
   §8.2 are actually working *on our own work*, rather than only on fixtures.
+
+### 8.5 Priced against the market — the one cell this ledger could not fill, and now can
+
+D-3161's rule is that a research pass must name the **best measured implementation of the capability on comparable
+hardware**, its runtime and its quant, and what THIS stack measures against it — and must say which cells are
+measured and which are claimed. The ledger above was missing that row for the serving layer. Here it is.
+
+| capability | reference implementation (CLAIMED) | its runtime + quant | its claimed rate | OUR rate (MEASURED) | our runtime + quant | delta | what would close it |
+|---|---|---|---|---|---|---|---|
+| 30B-class MoE decode | `waybarrios/vllm-mlx` (1.6k★, active): continuous batching, paged KV, **trie prefix cache**, SSD-tiered KV, `--enable-mtp`, **MoE top-k sweeps** | vLLM-style server, native MLX, **4-bit**, ~18 GB | **127.7 tok/s** (`Qwen3-30B-A3B-4bit`, README performance table) | **45.25 tok/s** median, n=6 (`Qwen3-Coder-30B-A3B-Instruct-MLX-4bit`, 16.0 GiB) | oMLX, MLX 4-bit, 2.1k cold prompt, single-flight | **2.82x** raw; **~1.7x after pricing the hardware** (see below) | **R-22**: one artifact, one fixture (`echo-v1`), 8k and 26k, decode **and** prefill **and** TTFT, on this box |
+
+**How the 2.82x is priced (this is the part a vendor table never tells you).** The reference host is not named, and
+the only current M-series part that plausibly posts 127.7 tok/s on a 30B-A3B 4-bit is a Max-tier part with roughly
+**546 GB/s** of unified bandwidth. This host is an **M1 Max, 64 GB**, with **323.4 GB/s MEASURED**
+(`config/hardware_profile.yaml#predict`). Bandwidth alone accounts for **546 / 323.4 = 1.69x**, which leaves
+**~1.7x attributable to the serving layer** — and that residual is the whole of R-22's value, because a serving
+layer is the only place a speed win costs **nothing** in quality.
+
+**Why this is a claim and not a receipt (D-3036).** Four things differ between the two columns and none of them is
+controlled: the machine, the prompt (ours is 2.1k tokens, theirs is unstated), the tokenizer's own accounting, and
+the artifact (`Qwen3-Coder-30B-A3B` is a code-tuned sibling of `Qwen3-30B-A3B`, not the same weights). No cell in
+the OUR column was taken under their conditions and no cell in theirs was taken under ours. **The honest statement
+is: there is a ~1.7x residual with a named, cheap, reversible test — not that we are leaving 1.7x on the table.**
+
+**What the candidate would also fix, if it measures out.** Two of this sitting's defects are *concurrency* defects
+that a continuous-batching server would make structurally impossible rather than merely refused:
+`measure_prefill`'s single-flight lock exists because two overlapping probes made the engine attribute a
+neighbour's work to this request's generation bucket (BUG-1143 limb a, 13.8 tok/s read for a 54.73 tok/s
+artifact). A batched server reports per-request counters by construction.
+
+**What it would NOT fix.** Nothing about Q1. A runtime is a multiplier on the same weights: 45 → ~77 tok/s is a
+better loop, not a smarter brain. And it is a **second server** — a swap must go behind `config/engine.yaml`
+(C12: one home for the endpoint) and must not fork the receipt's `engine` field, which every receipt in
+`governance/calibration_receipts.jsonl` already carries and pools on.

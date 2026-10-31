@@ -3744,3 +3744,39 @@ tasks:
   gate: >-
     Reuses no new rail: the checker reads existing receipts only. It must never score a prediction by asking a
     model whether it came true (Generator != Verifier, R5).
+- id: T-317
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: >-
+    THE SERVING-LAYER A/B (R-22 / R-30) - one artifact, one fixture, 8k and 26k, decode AND prefill AND TTFT,
+    oMLX against a continuous-batching MLX server, with the hardware bandwidth price subtracted
+  why: >-
+    This is the only speed lever that costs NOTHING in quality, and the only one whose expected size is already
+    derived from this box's own receipts: the 3B-active MoE moves 101-122 GB/s effective (31-38% of the MEASURED
+    323.4 GB/s) while the dense 27B moves 247 GB/s (76%), which is either expert scatter (then no runtime helps)
+    or the runtime (then ~2x is on the table). Priced against the market for the first time 2026-10-31:
+    waybarrios/vllm-mlx CLAIMS 127.7 tok/s on a Qwen3-30B-A3B-4bit at ~18 GB, while OUR nearest artifact class
+    (Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, 16.0 GiB) measures 45.25 tok/s median n=6; ~1.69x of the 2.82x gap is
+    explained by unified-memory bandwidth (implied 546 GB/s vs this box's 323.4 GB/s), leaving ~1.7x attributable to
+    the serving layer - CLAIMED, and uncontrolled on four axes (machine, prompt, tokenizer, artifact). A second
+    measured benefit: two of this week's defects were CONCURRENCY defects (a neighbour's work attributed to this
+    request, BUG-1143 limb a) that a batched server makes structurally impossible. Timing: after T-315's fixture
+    (echo-v1) exists - it does - and it INDEPENDENTLY of the resolver work, because it writes receipts and no
+    resolver row.
+  source:
+  - D-3277
+  - D-3161
+  - D-3274
+  - BUG-1143
+  evidence: >-
+    UNMEASURED. The OUR column is MEASURED (governance/calibration_receipts.jsonl); the reference column is the
+    project's own README figure, CLAIMED, and the bandwidth adjustment is DERIVED. Analysis:
+    governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md section 8.5; candidate register:
+    governance/NOT-YET-EVALUATED-RESEARCH.md R-30.
+  gate: >-
+    The engine endpoint has ONE home (config/engine.yaml) and every receipt in governance/calibration_receipts.jsonl
+    pools on its `engine` field - so the A/B is a CONFIG-LEVEL swap behind the protocol (C21), never a second ad-hoc
+    server, and no receipt may be written whose `engine` field cannot name which runtime produced it (BUG-1123). A
+    null result is a NEGATIVE to be recorded (D-3038), not a quiet drop: it closes R-22 and retires the MoE-top-k
+    hypothesis for this hardware.

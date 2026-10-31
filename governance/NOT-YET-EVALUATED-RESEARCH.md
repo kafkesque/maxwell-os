@@ -1797,3 +1797,9 @@ The three roles, their assigned abilities, their mapped seat, and the S-tier rec
 and none treats a vendor/aggregator benchmark as evidence. SWE-bench Verified was retired in Feb 2026 (59.4% of 138
 hard items flawed, CLAIMED) and its successor audited to a 59-63 band across very different models once leakage was
 closed (CLAIMED) - which is exactly why this OS grades on its own receipts.
+
+## 2026-10-31 — R-30 · THE SERVING LAYER, PRICED (continuation of the local-brain sweep)
+
+| # | candidate | what it would buy | class | reason (recorded) |
+|---|---|---|---|---|
+| **R-30** | **`waybarrios/vllm-mlx`** as the concrete arm of R-22 — continuous batching, paged KV, trie prefix cache, SSD-tiered KV, `--enable-mtp`, documented **MoE top-k** sweeps | the serving layer is the only speed lever that is quality-free; the MoE top-k knob is the direct test of the hypothesis this sweep already derived from THIS box's receipts (the 3B-active MoE reaches **31-38%** of the measured 323.4 GB/s while the dense 27B reaches **76%** — either expert scatter is the floor, or the runtime is leaving ~2x) | **BENCHMARK REQUIRED (ADAPT candidate)** | Its own README claims **127.7 tok/s** on a `Qwen3-30B-A3B-4bit` at ~18 GB; OUR nearest comparable reads **45.25 tok/s** median (n=6) on the same artifact class. Priced: ~1.69x of that gap is explained by unified-memory bandwidth (reference host implied ~546 GB/s vs this box's 323.4 GB/s MEASURED), leaving **~1.7x attributable to the serving layer** — CLAIMED, uncontrolled on four axes (machine, prompt, tokenizer, artifact). One afternoon, same fixture `echo-v1`, 8k and 26k, decode+prefill+TTFT; if it does not measure out, the sweep records a NEGATIVE (D-3038) and R-22 closes. Caveat recorded in advance: the engine endpoint has ONE home (`config/engine.yaml`) and every receipt pools on its `engine` field, so a swap is a config-level change behind the protocol (C21), never a second ad-hoc server. |

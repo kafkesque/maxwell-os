@@ -282,6 +282,17 @@ harness_roles:
     model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     basis: "toolcalling 0.7 (portfolio best), mbpp 0.68, humaneval 0.8"
     never_for: "multi-turn agent loops (DELEGATE-002 decode collapse) and long context (lc_reason 0.0)"
+  # ── ROUTE A (OWNER WORD 2026-10-31, BUG-1117 limb 2): the STRATEGY path gets the model the resolver already
+  #    SEATS for brain/plan/analyze. Before this entry the seat existed and had NO route, so every declaration
+  #    about it was a claim (D-3034). The interactive loop stays on AGENT_LOOP_SHORT (gpt-oss, D-3104) - this
+  #    role is the deliberate one-shot, never a loop turn.
+  PLANNER_STRATEGY:
+    model: Qwen3.6-35B-A3B-6bit
+    basis: "OWNER ROUTE A 2026-10-31. The resolver (config/hardware_profile.yaml#roles) resolves brain/plan/analyze here, and the seat is now REPRODUCIBLE, not receipt-sourced: plan_quality RE-MEASURED 2026-10-31T16:23:07 -> n=24 acc=0.9167 margin=+0.417 false_approve=0.0 cfg_fp=886447229b68af62 instrument=2054d9db39340c2b generation_config=resolved (D-3189 limb b gate PASS). Speed on the same instrument: decode 49.42 / prefill 417.75 tok/s, n=3, cold prompt. This mirrors @config/model_roles.yaml#roles.brain.model as a READING - nothing routes off the generated face (BUG-1117 zero-reader exemption), so this literal is the only routing home and the two agreed at 2026-10-31T16:23."
+    class: agent_probe
+    mode: oneshot
+    not_a_loop: "UNPAYABLE as a loop turn: plan/analyze declare min_ctx 131072 tokens and that prefill is UNMEASURED for this artifact (~314 s at a measured 417.75 tok/s), while the lc_reasoning receipts consumed 69-85 s for 5 of 6 items against a 90 s turn wall (lcr-1 85.1 s, lcr-5 79.8 s). ONE-SHOT at the long budget class only - never an AGENT_LOOP_*."
+    never_for: "the r5_review seat (BARRED: generator lineage qwen, BUG-1116/D-3176) and interactive loop turns (the 90 s wall above). Its 4-bit sibling Qwen3.6-35B-A3B-oQ4e-mtp was MEASURED 2026-10-31 at n=4 and REJECTED for this seat: decode 13.8/12.75/53.04/13.19 tok/s (median 13.5), engine wall 7.0-8.5 tok/s end-to-end vs 49.42 decode here - it buys 6.46 GiB and pays ~2x wall time, with an unstable phase split that is not a stable ranking field (D-3038 reason recorded)."
   LIGHTWEIGHT_PROBE:
     model: MiniCPM5-2B-MLX
     basis: "adopted 2026-10-15: 110.1 tok/s decode, 66.7 tok/s prefill, TTFT 0.25s, load 1.26s at a 17-token prompt"

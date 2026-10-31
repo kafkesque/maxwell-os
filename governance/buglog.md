@@ -27341,3 +27341,41 @@ well-evidenced quant can be ranked; and decide Route A/B (BUG-1117 limb 2).
 the render states the identity each seat rests on.
 **RE-OPEN CONDITION:** none — this is OPEN until the three-part closure lands; a bench that gains `cfg_fp` without
 the re-measure does NOT close it.
+
+## BUG-1142 (HIGH, OPEN 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN MINUTES APART
+
+**MEASURED - two readings of ONE unchanged command (`scripts/hardware_calibrate.py`), no config edit between them.**
+
+| reading | ceiling | planning budget (LOWEST of the last 24 ceiling readings) | usable (prefill-safe) | `Qwen3.6-35B-A3B-6bit` fits? | brain seat | plan seat |
+|---|---|---|---|---|---|---|
+| 16:15:52 | 47.4 GiB | 47.4 GiB | 29.9 GiB | **yes** (27.1) | **Qwen3.6-35B-A3B-6bit** | Qwen3.6-35B-A3B-6bit |
+| 16:25:xx | 48.0 GiB | **43.1 GiB** | **26.5 GiB** | **NO** (27.1) | **gpt-oss-20b-MXFP4-Q8** | **Qwen3.8-27B-MTP4** |
+
+The ceiling went UP (47.4 -> 48.0) while the PLANNING budget went DOWN (47.4 -> 43.1), because the resolver plans on the LOW END of a 24-reading window (BUG-1060 limb 3, by design) and that window had acquired a 43.1 GiB sample. The model misses the prefill-safe usable budget by **0.6 GiB** - and that 0.6 GiB is the entire distance between "the ratified planner" and "not a candidate at all".
+
+**WHY IT IS A BUG, NOT A READING.** The 43.1 GiB sample was produced by this sitting's OWN benchmark model loads: a load lowers `final_ceiling` while it runs, so a measurement ACT re-seats the brain. Nothing went red - `--write` simply wrote the other seat, and the two faces disagreed within ten minutes with no edit in between. A role assignment a transient load can flip is not an assignment (D-3273: the verdict may not claim more than its instrument measures; here the instrument is a memory sample and the claim was "this model holds the brain").
+
+**THE ACT THAT FOUND IT.** Route A's deploy step calls for `--write` to regenerate `config/model_roles.yaml` (C-27: mint and write together). The write RAN and produced `brain = gpt-oss-20b-MXFP4-Q8`, contradicting the route declared minutes earlier in `config/model_assignments.yaml#harness_roles.PLANNER_STRATEGY`. The face was therefore **REVERTED, not committed** - a generated face whose value is an arbitrary sample is worse than a dated stale one. This is a recorded negative (D-3038), not a skipped step.
+
+**NOT YET KNOWN (D-3036 - labelled hypothesis).** Whether the correct planning statistic is the MIN of the window (current), a low percentile, or the min EXCLUDING samples taken while a model load was in flight. The third is the most likely defect: a reading taken during a load measures the load, not the ceiling. Deciding it needs the ceiling receipt to carry provenance ("was a load in flight at this sample?"), which `governance/ceiling_readings.jsonl` does not record.
+
+**RED LOOP (RED now, GREEN when fixed).** `P=/Users/barn/miniforge3/bin/python3; $P scripts/hardware_calibrate.py --json | $P -c "import json,sys; print(json.load(sys.stdin)['roles']['brain']['model'])"` - run it, load a model once, run it again. Today the two prints differ. GREEN = identical across a load, either because load-time samples are excluded or because the exclusion is declared with its own note.
+
+## BUG-1142 (HIGH, OPEN 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN MINUTES APART
+
+**MEASURED - two readings of ONE unchanged command (`scripts/hardware_calibrate.py`), no config edit between them.**
+
+| reading | ceiling | planning budget (LOWEST of the last 24 ceiling readings) | usable (prefill-safe) | `Qwen3.6-35B-A3B-6bit` fits? | brain seat | plan seat |
+|---|---|---|---|---|---|---|
+| 16:15:52 | 47.4 GiB | 47.4 GiB | 29.9 GiB | **yes** (27.1) | **Qwen3.6-35B-A3B-6bit** | Qwen3.6-35B-A3B-6bit |
+| 16:25:xx | 48.0 GiB | **43.1 GiB** | **26.5 GiB** | **NO** (27.1) | **gpt-oss-20b-MXFP4-Q8** | **Qwen3.8-27B-MTP4** |
+
+The ceiling went UP (47.4 -> 48.0) while the PLANNING budget went DOWN (47.4 -> 43.1), because the resolver plans on the LOW END of a 24-reading window (BUG-1060 limb 3, by design) and that window had acquired a 43.1 GiB sample. The model misses the prefill-safe usable budget by **0.6 GiB** - and that 0.6 GiB is the entire distance between "the ratified planner" and "not a candidate at all".
+
+**WHY IT IS A BUG, NOT A READING.** The 43.1 GiB sample was produced by this sitting's OWN benchmark model loads: a load lowers `final_ceiling` while it runs, so a measurement ACT re-seats the brain. Nothing went red - `--write` simply wrote the other seat, and the two faces disagreed within ten minutes with no edit in between. A role assignment a transient load can flip is not an assignment (D-3273: the verdict may not claim more than its instrument measures; here the instrument is a memory sample and the claim was "this model holds the brain").
+
+**THE ACT THAT FOUND IT.** Route A's deploy step calls for `--write` to regenerate `config/model_roles.yaml` (C-27: mint and write together). The write RAN and produced `brain = gpt-oss-20b-MXFP4-Q8`, contradicting the route declared minutes earlier in `config/model_assignments.yaml#harness_roles.PLANNER_STRATEGY`. The face was therefore **REVERTED, not committed** - a generated face whose value is an arbitrary sample is worse than a dated stale one. This is a recorded negative (D-3038), not a skipped step.
+
+**NOT YET KNOWN (D-3036 - labelled hypothesis).** Whether the correct planning statistic is the MIN of the window (current), a low percentile, or the min EXCLUDING samples taken while a model load was in flight. The third is the most likely defect: a reading taken during a load measures the load, not the ceiling. Deciding it needs the ceiling receipt to carry provenance ("was a load in flight at this sample?"), which `governance/ceiling_readings.jsonl` does not record.
+
+**RED LOOP (RED now, GREEN when fixed).** `P=/Users/barn/miniforge3/bin/python3; $P scripts/hardware_calibrate.py --json | $P -c "import json,sys; print(json.load(sys.stdin)['roles']['brain']['model'])"` - run it, load a model once, run it again. Today the two prints differ. GREEN = identical across a load, either because load-time samples are excluded or because the exclusion is declared with its own note.

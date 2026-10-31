@@ -654,6 +654,12 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "fixture": fixture_module,
         "fixture_n": len(current_ids),
         "instrument_sha256_16": instrument_digest,
+        # BUG-1141 limb (a): the row now carries the GENERATION-CONFIG identity it was pooled under, so a
+        # reader (scripts/hardware_calibrate.py#gates) can tell a row measured under the CURRENT lever set from
+        # one written before cfg_fp existed. Before this key, the bench row held `instrument_sha256_16` and a
+        # `generation_config` STATE STRING but never the fingerprint itself, so the resolver could not state
+        # which identity a seat rested on and an old row was indistinguishable from a fresh one (D-3273).
+        "cfg_fp": expected_fp,
         # BUG-1128: `resolved` or `DEGRADED: <reason>` — the state of this verdict's measurement IDENTITY.
         "generation_config": generation_config_state(),
         # BUG-1123: how many pooled rows were measured with a DIFFERENT instrument. Reported on the receipt so a

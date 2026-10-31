@@ -1431,12 +1431,16 @@ recall:
 
 mcp:
   delegate_local:
+    # BUG-1117 limb 2 (CLOSED 2026-10-31): the model the resolver SEATS in brain/plan/analyze was ABSENT from this
+    # allowlist, so a ratified plan -> Qwen3.6 had no route and maxwell_mcp_server.py refused the call. `enabled:`
+    # is a gate on NAMED provisioning, so an absent name is a declaration with no referent (D-3034).
     allowed_models:
     - gemma-4-E4B-it-MLX-4bit
     - gpt-oss-20b-MXFP4-Q8
     - Phi-4-mini-instruct-8bit
     - Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     - Qwen3.8-27B-MLX-4bit
+    - Qwen3.6-35B-A3B-6bit
     max_system_chars: 4000
     max_files: 20
     allow_absolute_paths: false

@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 984,
-  "open_n": 267,
+  "total_ids": 985,
+  "open_n": 268,
   "closed_n": 717,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2623,6 +2623,17 @@
         "governance/plan_quality_gate_bench.json",
         "governance/r5_review_gate_bench.json",
         "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1142",
+      "title": "(HIGH, OPEN 2026-10-31) \u2014 THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN",
+      "events": 2,
+      "artifacts": [
+        "config/model_assignments.yaml",
+        "config/model_roles.yaml",
+        "governance/ceiling_readings.json",
+        "scripts/hardware_calibrate.py"
       ]
     }
   ],

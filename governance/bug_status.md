@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**267 open** / 717 closed of 984 ids.
+**268 open** / 717 closed of 985 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -278,3 +278,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1133 | (MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers "not | 1 |
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |
 | BUG-1141 | (HIGH, OPEN 2026-10-31) — THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no | 1 |
+| BUG-1142 | (HIGH, OPEN 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN | 2 |

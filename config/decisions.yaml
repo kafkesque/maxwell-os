@@ -37261,3 +37261,30 @@ decisions:
     designed in governance/NOT-YET-EVALUATED-RESEARCH.md section 3 (exploration separated from exploitation; the LLM
     as reranker; three roles not three new model residents), so the market pass costs curl + one served classifier +
     the S-tier reading, not a new agent fleet. That is why the rule is affordable at the frequency it asks for.'
+- id: D-3275
+  date: '2026-10-31'
+  state: RESOLVED
+  category: GOVERNANCE / MODEL ROUTING / MEASUREMENT (BUG-1117, BUG-1141, BUG-1142, D-3104, D-3273, D-3274)
+  title: ROUTE A DEPLOYED - the strategy path names the model the MEASUREMENT supports (Qwen3.6-35B-A3B-6bit), the 4-bit sibling is REJECTED on a measured 2x wall-time price, and the generated role face is deliberately NOT committed because the seat is a function of the memory window (BUG-1142)
+  tasks: [T-187]
+  bugs: [BUG-1117, BUG-1141, BUG-1142]
+  files: [config/model_assignments.yaml, config/pipeline_config.yaml, tools/model_eval_suite.py, governance/buglog.md]
+  decision: >-
+    OWNER WORD 2026-10-31 ("Route A, re-measure first" then "deploy"). The strategy path is bound to
+    Qwen3.6-35B-A3B-6bit as a ONE-SHOT agent_probe role (harness_roles.PLANNER_STRATEGY) and the model is added
+    to mcp.delegate_local.allowed_models so the route can actually be taken; the interactive loop stays
+    AGENT_LOOP_SHORT = gpt-oss-20b-MXFP4-Q8 (D-3104, unchanged). The 4-bit sibling Qwen3.6-35B-A3B-oQ4e-mtp,
+    which earlier research recruited as the MEMORY ENABLER (20.61 GiB vs 27.07 GiB), was MEASURED this sitting
+    on the resolver's own instrument and is REJECTED for every brain/plan/analyze seat: decode
+    13.8/12.75/53.04/13.19 tok/s (n=4, median 13.5) against the 6-bit's 49.42 (n=3), and the engine's own
+    wall-clock line reads 7.0-8.5 tok/s end-to-end. It buys 6.46 GiB and pays ~2x wall time, and its phase
+    split (prefill 132-377, decode 13-53) is unstable, so it is not a stable ranking field. Answering the
+    owner's direct question: the resolver never "went back" to 6-bit by preference - the 4-bit had a gate
+    receipt and NO SPEED receipt, so it was invisible to a resolver that ranks by measured objective, and the
+    6-bit was the only Qwen3.6 with a decode number. Now both have numbers, and the numbers choose the 6-bit.
+  clauses:
+    - 'THE SEAT MUST BE REPRODUCIBLE OR IT IS NOT A SEAT. plan_quality for Qwen3.6-35B-A3B-6bit was RE-MEASURED after tools/model_eval_suite.py was changed to stamp cfg_fp into the gate row (BUG-1141 limb a): 2026-10-31T16:23:07 n=24 acc=0.9167 margin=+0.417 false_approve=0.0 false_reject=0.0833 cfg_fp=886447229b68af62 instrument=2054d9db39340c2b generation_config=resolved. Before that run the gate returned n=0 with every row set aside (other_generation_config=24) - a stored verdict the gate could no longer reproduce. A seat that rests on an irreproducible row is a receipt for bytes nobody measured (D-3034/D-3273).'
+    - 'A QUANT CHANGE VOIDS THE SIBLING NUMBERS, WHICH IS WHY THE SIBLING WAS MEASURED RATHER THAN REASONED ABOUT. §9n of governance/NOT-YET-EVALUATED-RESEARCH.md said in writing that oQ4e was "on speed and quality unmeasured and no claim is made". This sitting closed that with the resolver instrument instead of inheriting the 6-bit figures; the measured result reverses the earlier memory-led preference, and the reversal is recorded rather than quietly dropped (D-3038).'
+    - 'THE GENERATED FACE IS A READING, NOT POLICY - AND THIS IS NOW A MEASURED FACT, NOT A PREFERENCE. --write was run as C-27 requires (mint and write together) and it produced brain = gpt-oss-20b-MXFP4-Q8 ten minutes after the same command produced brain = Qwen3.6-35B-A3B-6bit, with no config edit between the two runs: the planning budget is the LOWEST of the last 24 ceiling samples and this sitting own benchmark loads deposited a 43.1 GiB sample, dropping the prefill-safe usable budget to 26.5 GiB, which is 0.6 GiB short of the 27.1 GiB model. The face was therefore REVERTED rather than committed (BUG-1142), because a generated face holding an arbitrary sample is worse than a dated stale one. The routing home is harness_roles, which names the model explicitly and cannot flip.'
+    - 'A MODEL THAT FITS ONLY AT THE TOP OF THE MEMORY RANGE IS A DECLARED TAX, NOT A FREE CHOICE. At the LOW-end planning budget Qwen3.6-35B-A3B-6bit (27.1 GiB) does not fit ANY role; at the high end it fits with 2.8 GiB to spare. The one-shot strategy path therefore pays a cold load each time the interactive loop holds the machine, which is acceptable for a deliberate plan and unacceptable for a loop turn - the reason PLANNER_STRATEGY carries class agent_probe / mode oneshot and a not_a_loop clause citing the 131k-token prefill bill.'
+    - 'WHAT THIS DOES NOT CLAIM. It does not claim Qwen3.6 has a loop receipt (it has none: no HARMONY_RED_LOOP_*, no measure_subagent_loop row, while gpt-oss passed the T-187 two-step loop in 35.3 s), it does not claim the planner can be RANKED (the plan_quality fixture is saturated - every candidate that passes, passes), and it does not claim the local planner is ready to replace the cloud escalation for high-stakes ad-hoc strategy (D-3023 stays). Those are the G2/G3/G4 instruments, named in the handoff, not inferences from this deployment.'

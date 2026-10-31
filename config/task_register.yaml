@@ -3635,3 +3635,67 @@ tasks:
   - D-3269
   - BUG-1125
   - D-3189
+- id: T-313
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: >-
+    BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal
+    as a first-class output
+  why: >-
+    Every routing change in this OS is currently judged by instruments that measure something adjacent to the
+    task: decode_tps on a 2k prompt (speed), plan_quality on 24 items (one narrow quality axis), and the T-199 loop
+    battery (tool-call safety). None of them answers "does the local brain complete THIS CLASS of task at a fixed
+    budget", so "is it good enough" can only be answered by opinion - and the owner's own standing question ("how
+    far are we from a local brain") has no instrument. D-3277 clause 5: the metric is three numbers per class -
+    success at a fixed budget, refusal rate, false-approve rate - never one score. Grading must be DETERMINISTIC
+    (a rail, a diff, a query, a schema) or a measured verifier with a known operating point (the r5 gate), never
+    another model's opinion (D-3176). Refusal is a PASS state, because a brain that answers everything is the
+    slop this OS exists to reject.
+  source:
+  - D-3277
+  - D-3205
+  - D-3198
+  - D-3239
+- id: T-314
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: >-
+    GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a
+    quality gate - and reconcile the TWO things this tree calls "brain"
+  why: >-
+    MEASURED (D-3277 clause 4): the resolver ranks `brain` on decode_tps taken on a 2,084-token prompt while the
+    role declares min_ctx 32768 (and plan/analyze declare 131072), and the actual cost of a long-context turn is
+    PREFILL. Qwen3.8-27B-MTP4 wins decode-per-parameter and bills 612 s TTFT at 26k tokens (D-3199); the 3B-active
+    MoE reaches 31-38 percent of the measured 323.4 GB/s streaming bandwidth against 76 percent for a dense model,
+    so "fastest decode" and "fastest turn" are different models. Second half: `roles.brain` in the resolver is a
+    ZERO-READER generated face (BUG-1117) while the session brain that actually routes is
+    config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT - two different things under one name is a
+    declaration that does not resolve (D-3034). Fix the objective, rename or bind one of the two, and let the
+    BUG-1142 quiet-sample basis and the T-313 gate supply the numbers.
+  source:
+  - D-3277
+  - D-3199
+  - BUG-1117
+  - BUG-1142
+- id: T-315
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: >-
+    A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the
+    plan ranking un-saturates
+  why: >-
+    BUG-1143's fix made record() compare the ACTUAL generated token count against receipts_min_decode_tokens (24),
+    which was the correct repair - and it immediately exposed that the DECLARED fixture is one Qwen3.6-35B-A3B-6bit
+    answers in 4-10 tokens (finish_reason=stop, engine 16:40:33 / 16:40:39). So that artifact can no longer bank a
+    speed reading at all, min_readings_per_candidate (3) presumes repeatability that the fixture denies, and a
+    future --record for it is refused by construction. Until a fixture elicits a real sample from EVERY candidate,
+    the seat layer cannot renew its own evidence - which is why this sits at P1, ahead of everything in D-3277's
+    ladder. Declare the new fixture in config/hardware_profile.yaml#record, keep it in the same home as the floor,
+    and state the nonce discipline so a cold prompt stays cold (BUG-1044: cached_tokens>0 is a cache rate).
+  source:
+  - BUG-1144
+  - BUG-1143
+  - D-3277

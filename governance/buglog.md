@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1372 decisions (census stamp 0d3bd1337fca80f4, 2026-10-31) · 987 bugs (270 open / 717 closed; highest OPEN = BUG-1144) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1373 decisions (census stamp 843b04a52bda5d14, 2026-10-31) · 988 bugs (269 open / 719 closed; highest OPEN = BUG-1144) · 67 open tasks (MUST 13 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 67; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1372 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 409 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1372, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1373 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 410 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1373, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 270 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 139 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 270 open.
+> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (64) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (67) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -33,10 +33,10 @@
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
 > | T-197 | 🔴 MUST | 🔴 open | CLOSE THE 14 OWNER-CERTIFIED EXTRACTION GAPS: make one certified concept land as a SERVABLE (PASS) row, not a  | MEASURED 2026-10-24. (a) The 14 missing concepts are NAMED in governance/EXTRACTION_RECALL |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
-> | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
-> | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
+> | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
+> | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 64 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 67 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -27342,7 +27342,7 @@ the render states the identity each seat rests on.
 **RE-OPEN CONDITION:** none — this is OPEN until the three-part closure lands; a bench that gains `cfg_fp` without
 the re-measure does NOT close it.
 
-## BUG-1142 (HIGH, OPEN 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN MINUTES APART
+## BUG-1142 (HIGH, FIXED 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN MINUTES APART
 
 **MEASURED - two readings of ONE unchanged command (`scripts/hardware_calibrate.py`), no config edit between them.**
 
@@ -27361,24 +27361,66 @@ The ceiling went UP (47.4 -> 48.0) while the PLANNING budget went DOWN (47.4 -> 
 
 **RED LOOP (RED now, GREEN when fixed).** `P=/Users/barn/miniforge3/bin/python3; $P scripts/hardware_calibrate.py --json | $P -c "import json,sys; print(json.load(sys.stdin)['roles']['brain']['model'])"` - run it, load a model once, run it again. Today the two prints differ. GREEN = identical across a load, either because load-time samples are excluded or because the exclusion is declared with its own note.
 
-## BUG-1142 (HIGH, OPEN 2026-10-31) — THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN MINUTES APART
+### CLOSURE 2026-10-31 — THE STATISTIC IS DECIDED, AND THE DECISION IS NOT QUITE THE ONE THIS BUG GUESSED
 
-**MEASURED - two readings of ONE unchanged command (`scripts/hardware_calibrate.py`), no config edit between them.**
+**The choice, on the owner's delegation** ("I have no clue which to pick — give your S-tier recommendation").
+Between min-of-window (current), a low percentile, and min-excluding-samples-taken-during-a-load, the third is
+adopted with its CONDITION corrected: the exclusion is not "a model was resident" (REFUTED by the rows below)
+but "a measuring act was in flight, a load was in flight, or the pool's residency moved".
 
-| reading | ceiling | planning budget (LOWEST of the last 24 ceiling readings) | usable (prefill-safe) | `Qwen3.6-35B-A3B-6bit` fits? | brain seat | plan seat |
-|---|---|---|---|---|---|---|
-| 16:15:52 | 47.4 GiB | 47.4 GiB | 29.9 GiB | **yes** (27.1) | **Qwen3.6-35B-A3B-6bit** | Qwen3.6-35B-A3B-6bit |
-| 16:25:xx | 48.0 GiB | **43.1 GiB** | **26.5 GiB** | **NO** (27.1) | **gpt-oss-20b-MXFP4-Q8** | **Qwen3.8-27B-MTP4** |
+**The reading that refutes the residency test — drawn from the same 35 rows this bug is about.** Residency does
+not predict the ceiling in either direction: resident 32.4 GiB read 48.0 GiB while resident 4.0 GiB read 47.4,
+and resident 44.2 GiB read 50.9-52.6. `final_ceiling` is computed against AVAILABLE host memory, so what lowers
+it is the ACTING PROCESS (two overlapping probes plus a model load at 16:17), not what is resident. A test
+written as "exclude rows where resident_gb > baseline" would have excluded the CLEAN 51.0 GiB reading taken at
+16:43 and KEPT the contaminated 43.1 GiB one — the exact inversion of the intended fix.
 
-The ceiling went UP (47.4 -> 48.0) while the PLANNING budget went DOWN (47.4 -> 43.1), because the resolver plans on the LOW END of a 24-reading window (BUG-1060 limb 3, by design) and that window had acquired a 43.1 GiB sample. The model misses the prefill-safe usable budget by **0.6 GiB** - and that 0.6 GiB is the entire distance between "the ratified planner" and "not a candidate at all".
+**The statistic, and why `min` survives.** Min-of-window is KEPT (BUG-1060 limb 3 — plan on the LOW end, because
+a seat that only holds at the top of a moving range rewrites itself when another app takes RAM). A low
+percentile would plan on a typical state and silently over-commit in the tail. What changed is the POPULATION
+the min is taken over, never the statistic.
 
-**WHY IT IS A BUG, NOT A READING.** The 43.1 GiB sample was produced by this sitting's OWN benchmark model loads: a load lowers `final_ceiling` while it runs, so a measurement ACT re-seats the brain. Nothing went red - `--write` simply wrote the other seat, and the two faces disagreed within ten minutes with no edit in between. A role assignment a transient load can flip is not an assignment (D-3273: the verdict may not claim more than its instrument measures; here the instrument is a memory sample and the claim was "this model holds the brain").
+**What each sample now carries (three signals, all RESOLVED from the engine or the instrument — none inferred).**
+`quiet`; `measuring` (a non-blocking SHARED probe of `scripts/measure_prefill.py`'s own single-flight lock — a
+shared acquire fails exactly while an exclusive holder exists, which is the question being asked); `loading`
+(the engine's own `is_loading` field, present in `/v1/models/status`); `moving` (residency changing inside the
+2 s gap, which catches an eviction no lock of ours can see). `resident_gb` / `loaded_count` are kept as OBSERVED
+FACTS rather than promoted to a test they demonstrably fail.
 
-**THE ACT THAT FOUND IT.** Route A's deploy step calls for `--write` to regenerate `config/model_roles.yaml` (C-27: mint and write together). The write RAN and produced `brain = gpt-oss-20b-MXFP4-Q8`, contradicting the route declared minutes earlier in `config/model_assignments.yaml#harness_roles.PLANNER_STRATEGY`. The face was therefore **REVERTED, not committed** - a generated face whose value is an arbitrary sample is worse than a dated stale one. This is a recorded negative (D-3038), not a skipped step.
+**Dedupe by instant.** The harness's double-run wrote 6 identical `at` pairs into the receipt. Two writes of ONE
+reading are one sample; a window that counts them twice overstates its own evidence.
 
-**NOT YET KNOWN (D-3036 - labelled hypothesis).** Whether the correct planning statistic is the MIN of the window (current), a low percentile, or the min EXCLUDING samples taken while a model load was in flight. The third is the most likely defect: a reading taken during a load measures the load, not the ceiling. Deciding it needs the ceiling receipt to carry provenance ("was a load in flight at this sample?"), which `governance/ceiling_readings.jsonl` does not record.
+**A durable seat now needs quiet evidence.** `--write` refuses below `min_quiet_samples` distinct quiet instants
+(2, `config/hardware_profile.yaml#memory.ceiling_readings`) and prints the act that clears it (run the command
+again with no bench in flight). A seat decided from one instant is precisely this bug.
 
-**RED LOOP (RED now, GREEN when fixed).** `P=/Users/barn/miniforge3/bin/python3; $P scripts/hardware_calibrate.py --json | $P -c "import json,sys; print(json.load(sys.stdin)['roles']['brain']['model'])"` - run it, load a model once, run it again. Today the two prints differ. GREEN = identical across a load, either because load-time samples are excluded or because the exclusion is declared with its own note.
+**TWO-SIDED RECEIPT (the red loop, run all four ways).**
+
+| step | reading |
+|---|---|
+| idle | brain **Qwen3.6-35B-A3B-6bit**, planning 53.3 GiB `QUIET` n=2 |
+| load `Qwen3.6-35B-A3B-oQ4e-mtp`, then read | brain **Qwen3.6-35B-A3B-6bit** — IDENTICAL — planning 49.4 GiB `QUIET` n=3, excluded {duplicate 4, unstamped 17} |
+| an EXCLUSIVE holder of the instrument lock is running, then read | `quiet=false, measuring=true`, excluded {measuring 1}, planning **unchanged 49.4 GiB** — the contaminated sample never enters the basis |
+| no holder | `quiet=true`; the sample joins the basis |
+
+`--selftest` carries the same control in both directions (22/22 green, including "a contaminated sample can
+never lower the planning basis" and "a window of only-perturbed samples yields NO quiet basis").
+
+**RESIDUAL, stated rather than hidden.** (1) The 17 pre-stamp rows are counted UNSTAMPED and excluded from the
+quiet basis — history is not silently promoted (D-3273: refuse rather than infer); as quiet samples accumulate
+the window becomes entirely quiet. (2) Min-over-quiet is a monotone ratchet inside the window: one low quiet
+sample lowers the budget for up to `report_window_n` samples. That is the ratified conservative direction, and
+the window slides. (3) A perturbation that is neither a load, our lock, nor a residency move inside the 2 s gap
+(a Dropbox sync that starts and finishes between two samples) is invisible to all three signals; it stays inside
+the noise the min absorbs.
+
+**THE DUPLICATE.** This entry was found written TWICE, byte for byte, by the concurrency race now registered as
+BUG-1145. The duplicate was replaced by this closure block; the first occurrence is retained verbatim above.
+
+**FILES.** `scripts/hardware_calibrate.py` (provenance stamp, quiet-only planning basis, dedupe, write gate,
+selftest control), `config/hardware_profile.yaml#memory.ceiling_readings` (the four declared knobs),
+`scripts/lib/doc_append.py` (BUG-1145's fix).
+
 ## BUG-1143 (HIGH, OPEN 2026-10-31) — THE SPEED RECEIPT RECORDS WHAT WAS REQUESTED, NOT WHAT WAS MEASURED: a contaminated sample rejected a model, and the sample-size floor could never fire
 
 Found while answering "why is the MTP 4-bit slow now when it was fast before?" — the honest answer turned out to be that it was never slow, and the instrument that said so was reporting a neighbour's work.
@@ -27483,3 +27525,26 @@ Both are rails that are CORRECT in what they measure and yet leave the operator 
 ### NOT CLAIMED
 
 That either rail should be loosened. Loosening the floor re-admits a 10-token answer as a speed sample (the D-3102 defect); loosening the cap invites a verdict that never existed (BUG-746). The remedy is a better FIXTURE and a smaller FILE, never a quieter rail.
+
+## BUG-1145 (MED, FIXED 2026-10-31) — AN APPEND-ONCE GUARD THAT HOLDS NO LOCK CANNOT FIRE: this harness runs every command twice, and `governance/buglog.md` carried BUG-1142 twice byte for byte
+
+**MEASURED.** `grep -c '^## BUG-1142' governance/buglog.md` → **2**, and the two blocks are byte-identical. The
+appenders (`temp/log_bug_1143.py`, `temp/log_bug_1144.py`) each read the register, test `if "BUG-xxxx" in text`,
+then append. This harness executes every shell command TWICE, concurrently (a MEASURED property of the
+environment), so two processes launched together both pass the test and both write.
+
+**WHY IT IS A BUG AND NOT COSMETIC.** The census (`governance/bug_status.json`) is derived from the register and
+is what `scripts/check_bug_status.py` and `scripts/gov_sync.py` join on. A duplicated entry is a second OPEN id
+in waiting, and it makes the register's own authority ("one entry per bug") false — the same class as a receipt
+row that no longer identifies what it measured.
+
+**FIX.** `scripts/lib/doc_append.py#append_once`: an exclusive `flock` on a SIDECAR (`<path>.lock`, never the
+document — the write replaces the inode, so a lock on the inode would not cover a competing reader),
+`pipeline.io_guard.safe_write` for the atomic write (one home, D-3034), and a read-back assertion so "appended"
+is a receipted claim rather than a hope.
+
+**TWO-SIDED BY CONSTRUCTION.** This very entry was written through the new helper while its concurrent twin ran:
+the second process blocked on the lock, found the marker and returned False instead of appending a second copy.
+
+**REMAINING ADOPTERS.** `temp/log_bug_*.py` are one-shot scripts, not homes. Any future appender MUST import
+`append_once`; re-implementing the guard is the second home this rule refuses.

@@ -298,3 +298,5 @@
 {"generated": "2026-10-31T16:30:41", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "tools/model_eval_suite.py", "sha256_16": "e1ad56af8d6dbe89"}
 {"generated": "2026-10-31T16:46:52", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/measure_prefill.py", "sha256_16": "cc1809f97993114e"}
 {"generated": "2026-10-31T16:48:40", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "a18ef9adbf7382b7"}
+{"generated": "2026-10-31T17:09:58", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/doc_append.py", "sha256_16": "b609b8ef453e6ea1"}
+{"generated": "2026-10-31T17:11:57", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "bf2c0f02903858e3"}

@@ -173,6 +173,22 @@ memory:
     receipt: governance/ceiling_readings.jsonl
     second_sample_gap_s: 2       # a second read in the same call: one run can show the figure moving
     report_window_n: 24          # the quoted range covers the last N readings, and N is printed with it
+    # BUG-1142: a ceiling sample is evidence of the HOST only while nothing of ours is perturbing it. Two things
+    # perturb it and BOTH are resolvable from the engine's own pool document / the instrument lock, never inferred:
+    #   * `is_loading` on any model in the SAME pool read (a load in flight lowers final_ceiling while it runs);
+    #   * a measuring act holding `maxwell_measure_prefill.lock` (a bench or probe in flight — BUG-1143's lock).
+    # MEASURED 2026-10-31: residency alone is NOT a discriminator (resident 32.4 GiB read 48.0 while resident
+    # 4.0 GiB read 47.4), so "a model was loaded" could never be the exclusion test; the acting process is.
+    provenance: true
+    # a QUIET sample is one taken with neither of the above true. The planning budget is the LOWEST quiet sample
+    # in the window (BUG-1060 limb 3 kept: plan on the low end), and `--write` refuses until this many DISTINCT
+    # quiet instants exist — one instant is not a range, and a seat written from one is a function of one sample.
+    min_quiet_samples: 2
+    measuring_lock_name: maxwell_measure_prefill.lock   # the lock scripts/measure_prefill.py holds
+    # a residency that changes by more than this inside the 2 s gap means a load or an eviction is happening NOW,
+    # whoever triggered it — the one perturbation no lock of ours can see. MEASURED baseline: the pinned helper
+    # holds 4.0 GiB and a 2 s gap is stable to <0.1 GiB.
+    moving_tolerance_gb: 0.5
 
   # below this the machine cannot host a competent 4-bit reviewer at all — a named floor, not a surprise
   min_viable_model_gb: 4.0

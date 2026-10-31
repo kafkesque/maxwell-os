@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 987,
-  "open_n": 270,
-  "closed_n": 717,
+  "total_ids": 988,
+  "open_n": 269,
+  "closed_n": 719,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2626,17 +2626,6 @@
       ]
     },
     {
-      "id": "BUG-1142",
-      "title": "(HIGH, OPEN 2026-10-31) \u2014 THE BRAIN SEAT IS A FUNCTION OF THE NOISIEST MEMORY READING: THE SAME COMMAND SEATED TWO DIFFERENT BRAINS TEN",
-      "events": 2,
-      "artifacts": [
-        "config/model_assignments.yaml",
-        "config/model_roles.yaml",
-        "governance/ceiling_readings.json",
-        "scripts/hardware_calibrate.py"
-      ]
-    },
-    {
       "id": "BUG-1143",
       "title": "(HIGH, OPEN 2026-10-31) \u2014 THE SPEED RECEIPT RECORDS WHAT WAS REQUESTED, NOT WHAT WAS MEASURED: a contaminated sample rejected a model, and",
       "events": 1,
@@ -3375,6 +3364,8 @@
     "BUG-1137",
     "BUG-1138",
     "BUG-1139",
-    "BUG-1140"
+    "BUG-1140",
+    "BUG-1142",
+    "BUG-1145"
   ]
 }

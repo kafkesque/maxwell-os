@@ -499,11 +499,28 @@ may_touch:
 #: moving this path means moving its declared consumer in the SAME commit (BUG-562 / RAIL 5), so it is left for a
 #: dedicated decision instead of being smuggled in behind a rail repair.
 - governance/drift_gate_latest.json
+#: 2026-10-31 (D-3277): the local-brain capability ladder — the capped answer to the owner's standing question. It is
+#: an ANALYSIS with measured-vs-claimed labels (the MARKET_RESEARCH_*.md idiom), routes nothing, and is NAMED rather
+#: than globbed: a `governance/*LADDER*` pattern would let an unreviewed sibling land behind it (the BUG-548 shape).
+- governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
 - governance/ANCHOR4_DEPTH_BLIND_SHEET_*.csv
 widening_log:
+- date: '2026-10-31'
+  actor: assistant
+  owner_ack: 'the same standing instruction for this sitting ("continue with the next critical step ... / update and synch gov dependencies"), applied to the one artifact this turn creates rather than to code: a NEW governance document, which no earlier plan could name. FORM only - the file is a record of an analysis and routes nothing.'
+  addendum: 'The owner asked two questions in one message: (1) which BUG-1142 statistic to pick (delegated to this agent with "give your S-tier recommendation"), and (2) what a fully local brain at frontier quality requires, how far this stack is, and which layer must catch up. The second answer is a document, and the repo idiom is that an analysis with measured-vs-claimed labels is a governance artifact (as MARKET_RESEARCH_*.md and the HANDOFF_*.md files are). Adding it to may_touch now keeps the plan the single home of "what may be written" instead of writing first and widening after.'
+  additions:
+  - pattern: governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md
+    why: >-
+      the capped answer: the seven quantities a frontier brain's advantage decomposes into, the parity table with
+      every OUR cell naming its instrument and every reference cell labelled CLAIMED, the L0-L7 layer audit, the
+      three distance measures, the P1-P8 ladder, and the recorded non-claims. Its decision is D-3277 and its
+      fixture tasks are T-313/T-314/T-315; it reads from receipts already in the tree and writes nothing.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
 - date: '2026-10-31'
   actor: assistant
   owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner". This grant is a widening of FORM (a file that must change for a HIGH fix to land), not of scope: nothing outside the one named path becomes committable.'

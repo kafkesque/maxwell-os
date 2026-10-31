@@ -1,0 +1,174 @@
+# LOCAL-BRAIN CAPABILITY LADDER — 2026-10-31
+
+> **The owner's question.** What does it take to run a brain on THIS box at "Opus-5-or-better" accuracy,
+> efficiency and slop-proof reliability with **no cloud API at all**, how far are we, and which layer must catch
+> up first?
+>
+> **Method (D-3109 / D-3161).** Every number in the *OUR* column is MEASURED on this host and names the
+> instrument that took it. Every number in a *reference* column is CLAIMED by the source named beside it and is
+> labelled **CLAIMED** — a vendor or aggregator figure is a hypothesis until a device-matched receipt exists
+> (D-3036). No claim here is promoted to evidence by repetition.
+
+---
+
+## 1. What "frontier quality" actually decomposes into
+
+A frontier brain's advantage is not one number. On the task classes this OS runs (agentic repo work, extraction,
+classification, planning, review) it decomposes into seven quantities, and they are **separately purchasable**:
+
+| # | quantity | who has it | can a layer substitute? |
+|---|---|---|---|
+| Q1 | per-step reasoning quality | frontier weights | **NO** — only a smaller task can |
+| Q2 | long-horizon reliability (compounding) | frontier weights + harness | **YES** — decomposition + verification |
+| Q3 | calibration / knowing when to abstain | frontier weights | **PARTLY** — a gate can refuse for it |
+| Q4 | instruction + format adherence | frontier weights | **YES** — deterministic validation + repair |
+| Q5 | tool-call robustness | frontier weights + structured decoding | **PARTLY** — see L2 gap |
+| Q6 | context handling (long prompt, no lost-middle) | frontier weights | **PARTLY** — retrieval + prefix discipline |
+| Q7 | world knowledge | frontier weights | **YES, and this is the cheapest win** — externalise it |
+
+The literature says the compensating layers are worth **10-25 points** (CLAIMED: harness-only change moved
+Terminal-Bench 2 pass@1 69.7 → 77.0 on one model; up to ~15 points of scaffold-only variation on SWE-bench
+Verified; best-of-16 test-time scaling 53.9 → 65.8; a hybrid execution + model verifier 42-43 → 51). The model
+gap between a 3B-active 35B MoE and a frontier-class model is **larger than 25 points on agentic tasks**. That
+arithmetic, not opinion, is why the plan below is *bounded-task parity*, never "a frontier model on this desk".
+
+**The one-line thesis.** Reliability ≠ capability. A 90%-per-step brain with every error **detected and bounded**
+is shippable; a 97%-per-step brain with silent errors is not. Maxwell's governance layer is therefore not a
+substitute for capability — it is the **error-containment layer that makes a weaker brain usable**, and it is
+already this OS's genuine differentiator.
+
+---
+
+## 2. The parity table (measured vs claimed, side by side)
+
+| capability | best reference (CLAIMED) | its runtime+quant | OUR measured | our runtime+quant | delta | what would close it |
+|---|---|---|---|---|---|---|
+| top open-weight agentic model size | Kimi K3 2.8T MoE; DeepSeek-V4-Pro 1.6T/49B active; Qwen3.5 397B/17B | server-class, ≥8×H100 | **Qwen3.6-35B-A3B-6bit** (35B/3B active) | MLX 6-bit, 27.1 GiB, oMLX 0.7.3rc1 | ~45× fewer total params; ~16× fewer active | **hardware**, not software: a 400B-class MoE at 4-bit + 32k ctx needs ~220 GB unified memory (this box: 54 GiB effective cap) |
+| decode rate | vendor figures 50-200 tok/s on H-class GPUs (CLAIMED) | — | **54.73** tok/s (oQ4e), 49.42 (6bit), 40.47 (gpt-oss-20b), 80.77 (MiniCPM5-2B) | MLX 4-6 bit, cold prompt, single-flight | not the binding constraint for a brain | nothing to close; decode is adequate — the *prefill* leg is the cost (below) |
+| prefill / long-context turn | frontier TTFT ~1-5 s at 100k (CLAIMED, unverifiable here) | — | 417.75 (6bit) · 350.81 (oQ4e) · 281.65 (Qwen3-Coder) · 275.88 (gpt-oss) · **48.14 (Qwen3.8-27B-MTP4)** tok/s | same | **26k-token cold turn = 63 s best case**; 27B dense = 612 s (D-3199) | **prefix caching**: MEASURED 25.01× (cold 6.90 s → warm 0.16-0.39 s, R-12). The lever is context discipline, not a faster model |
+| tool-call robustness | frontier + grammar-constrained decoding | — | **4/8** served models pass the T-199 4-fixture battery; 1/8 incapable (BUG-053 shape); constrained decoding REFUTED on this stack (D-2753: xgrammar breaks gpt-oss Harmony) | oMLX has no grammar path | a malformed tool call is a *hard* failure, not a partial credit | validate-and-repair loop (cheap, unbuilt) + a loop-battery gate per role (D-3198) |
+| long-context reasoning | frontier 200k+ attention | — | lc_reasoning_16k: gpt-oss **6/6 = 1.0**; gemma-4-E4B and Qwen3-Coder **0.0** (BUG-832) | served, 16k fixture | binary pass/fail, no gradient | a 32k and 131k fixture so the axis has resolution |
+| code generation | SWE-bench Verified ~93 (CLAIMED, and the benchmark was RETIRED in Feb 2026 for 59.4% flawed items) | — | no SWE-style fixture exists here; `plan_quality` 0.9167 (n=24) is a *narrow* gate | local fixture | **not comparable** — different instruments | the brain gate (§5 P3); do not quote a cross-instrument delta |
+| memory / continual learning | MemoryBench, LongMemEval, MemoryAgentBench (2025-2026 literature) | — | registers only (decisions/bugs/tasks); **no episodic memory layer** | — | a correction this OS records is not *retrieved* when the same shape recurs | P6: write-policy memory + failure→fixture loop |
+| compound reliability | METR 50% time horizon doubling ~every 7 months (CLAIMED; frontier ≈ 50 min in 2025, ≈ 4.8 h claimed for 2026) | — | **no local time-horizon reading exists**; per-step error is unmeasured for any role | — | unknown → unmanageable | a step-level reliability fixture per role (P3) |
+
+---
+
+## 3. The layer audit — where the gap actually is
+
+**L0 · Serving runtime.** MEASURED `323.4 GB/s` streaming bandwidth; calibrated `decode_efficiency 0.38`. A
+first-order efficiency fact that decides model *class*: the dense `Qwen3.8-27B-MLX-4bit` reads its weights
+sequentially and reaches **247 GB/s effective (76% of measured bandwidth)**, while a 3B-active MoE reaches only
+**101 GB/s (oQ4e) / 122 GB/s (6bit) — 31-38%** — because 8 scattered expert blocks per token destroy burst
+locality. **Consequence: at equal memory, a dense model is ~2-3× faster per token and carries fewer parameters.**
+Gap: no runtime A/B (llama.cpp/Ollama already installed, `v0.40.11`), no speculative decoding beyond MTP (which
+is MEASURED neutral at ~1.00×, D-293), no grammar path.
+**Closing act:** a same-artifact cross-runtime decode+prefill A/B (cheap, one afternoon, R-22).
+
+**L1 · Model.** Capped by hardware: with the owner's 54 GiB effective residency cap the largest hostable
+intelligence is a 35B/3B-active MoE at 6-bit or a ~27B dense at 4-bit with 32k ctx. A frontier-class open model
+(1.6T/49B) needs ~800 GB. **This gap is physical and no software layer closes it.** It is closed by (a) buying
+memory, or (b) never asking the brain to do long tasks undecomposed.
+
+**L2 · Harness / loop.** Maxwell has recipes, bounded loops, per-role routing and witness-attested turns
+(D-3204). Missing: a **task→role router with a measured latency budget per task class**, a **validated tool-call
+path** (validate + repair on malformed calls), and **parallel worker orchestration** (D-3198: four models proven
+as parallel workers, *no* qualified orchestrator). This layer is worth 10-25 claimed points and is the single
+cheapest quality purchase available.
+
+**L3 · Verification.** The strongest layer this OS has: R5 cross-lineage reviewer with a MEASURED operating point
+(gpt-oss-20b acc 0.9167, false-approve 0.0000; gemma REFUSED at 0.1250 false-approve), a DeBERTa NLI verifier
+(fail-closed), seven deterministic pre-commit rails, and D-3273's discipline about what a verdict may claim.
+Missing: verification **inside** the loop (per step, not only per file), execution-based verifiers for non-code
+tasks, and a **rubric verifier** for work that has no test (CLAIMED: rubrics beat test-based baselines under
+best-of-16).
+
+**L4 · Knowledge / retrieval.** sqlite-vec + bge-m3 + cluster-before-extract, with a fail-closed S5. Missing: an
+**end-to-end resolve-rate** benchmark (recall has been optimised; correctness-under-budget has not), hybrid
+lexical+vector (+graph) evaluated on this corpus (R-04/R-05/R-06 are registered and *unbenchmarked*), and the
+"**resolve, don't recall**" doctrine enforced as a rule (D-3109 is the principle; the enforcement is new).
+This is where a small model most cheaply matches a big one: a local model **with** the right 2k tokens of
+retrieved context beats a frontier model **without** it.
+
+**L5 · Memory.** Registers are durable *declarative* memory; there is no *episodic* memory and no retrieval over
+it. The 988-bug register is the most valuable training/eval asset this project owns and nothing reads it back
+when a new task arrives. **Closing act:** failure→fixture conversion (P6) — the cheapest self-improvement loop
+that exists, and it needs no fine-tuning.
+
+**L6 · Governance / safety.** Already stronger than most production stacks: append-only registers, one writer per
+document, seven rails, receipted acts, `--write` refusals that name a reachable remedy (D-3273 clause 3).
+Missing: a **sandbox/execution boundary** for generated code (runs are trusted today) and a **blast-radius
+declaration** per act (the deepseek-stack pattern, R-17).
+
+**L7 · Self-improvement.** No fine-tuning pipeline; no per-role regression harness beyond `plan_quality`; no
+prompt-optimisation loop. The literature's rule of thumb is the right one: **fine-tune against a DIAGNOSED
+failure, never by default**. That diagnosis does not exist yet (P3), which is precisely why P3 comes first.
+
+---
+
+## 4. How far are we — three distances, stated as numbers
+
+1. **Model-class distance (hardware):** 54 GiB usable vs ~800 GB for a frontier-class open model = **~15×**. For
+   a 400B-class MoE at 4-bit with 32k ctx (~220 GB) = **~4×**. *Not closeable in software.*
+2. **Serving distance:** the prefill leg is 5-15× slower than an interactive budget (26k cold turn: 63 s at
+   best, 612 s on the 27B dense). *Closeable to ~1× on WARM turns only*, via prefix stability (MEASURED 25×),
+   which is a context-discipline problem, not a hardware one.
+3. **Task-composition distance:** currently unmeasured, because no fixture measures success rate at a fixed
+   budget per task class. This is the distance that decides whether "usable locally" is true, and it is the only
+   one we can shrink this month.
+
+**Conclusion.** "Opus-5-class on this desk" is **not achievable**, and pretending otherwise would be the exact
+slop this OS rejects (D-3038 records the refusal). What IS achievable, and what the ladder targets, is
+**bounded-task parity**: for task classes that are *decomposed*, *register-grounded*, *verified by a
+deterministic instrument*, and *budgeted*, a local brain meets the same pass bar as a frontier model on **that
+class**, and **refuses** the rest. The metric is therefore three numbers per task class — **success at fixed
+budget, refusal rate, false-approve rate** — never a single "quality" score.
+
+---
+
+## 5. Priority ladder (consequential order — each step makes the next measurable)
+
+| # | step | why it is at this position | evidence it produces |
+|---|---|---|---|
+| **P1** | **Make the seat layer trustworthy** — BUG-1142 ✅ (quiet-sample provenance + dedupe + write gate), BUG-1144(a) (a fixture the model actually answers), C-42 (no PROVISIONAL_CEILING) | every routing decision downstream is noise until the numbers that seat a model are stable and renewable | identical seat across a load; a receipt per candidate with `generation_tokens` attested |
+| **P2** | **Give the brain role an objective that matches the act** — turn latency at class context + a quality gate, not `decode_tps` on a 2k prompt | MEASURED: the resolver ranks on a 2k-prompt decode rate while the role's real cost is 26k prefill (Qwen3.8-27B wins decode-per-parameter and bills 612 s) | a seat that cannot be won by the wrong quantity |
+| **P3** | **Build THE BRAIN GATE** — N tasks × M roles, deterministic grading, fixed budget, refusal as a first-class output | nothing above can be judged without it; it converts every later change from opinion to receipt | per-class success / refusal / false-approve |
+| **P4** | **Verification inside the loop** — validate+repair tool calls, deterministic step checks, rubric verifier for non-code, a declared stop rule (best-of-4, not best-of-∞; the literature plateaus ~16) | the layer worth 10-25 claimed points, and the one this OS can build uniquely well | per-step verdicts, not just per-file |
+| **P5** | **Retrieval resolve-rate** — hybrid lexical+vector benchmarked end-to-end on this corpus; "resolve, don't recall" enforced | the cheapest route to matching a bigger model's knowledge | resolve-rate at fixed budget, tokens-in |
+| **P6** | **Memory + failure→fixture loop** — episodic memory with a write policy; every closed bug becomes a test | makes learning cumulative without fine-tuning; the register is already the raw material | fixtures produced per week, regressions caught |
+| **P7** | **Orchestration** — a qualified orchestrator over proven parallel workers (D-3198's named blocker) | multiplies throughput, not quality; only worth it once P3 grades the output | wall-clock per completed graded task |
+| **P8** | **Hardware decision** — name the threshold (≥128 GB unified memory for a 200-400B MoE at 4-bit, 32k ctx) and price it as a capital decision | the ONLY path to model-class parity; everything else is compensation | a price, not a promise |
+
+---
+
+## 6. What this document explicitly does NOT claim (recorded negatives, D-3038)
+
+- **NOT claimed:** any local model on this box reaches frontier per-step quality. No fixture here measures that,
+  and the model-class distance is ~15× in memory.
+- **NOT claimed:** "better scaffolding closes the gap". Scaffolding is worth 10-25 CLAIMED points; the gap is
+  wider. It converts a 90% brain into a shippable one, not into a frontier one.
+- **NOT claimed:** benchmark numbers from vendors or aggregators. SWE-bench Verified was retired in Feb 2026
+  (59.4% of 138 hard items flawed, CLAIMED); its successor was audited and re-ran 59-63 across very different
+  models once leakage was closed (CLAIMED). Cross-instrument deltas are not evidence.
+- **NOT claimed:** that more tokens fix reliability. Best-of-k plateaus around k≈16 and extra iterations can
+  break a correct answer (CLAIMED). The lever is verification quality, not sample count.
+- **NOT claimed:** that a bigger local model fixes tool calls. 4/8 served models pass the loop battery at their
+  current size; the failure mode is instruction-following under schema, which is a harness-validated property.
+
+---
+
+## 7. Receipts for the OUR column
+
+- `governance/calibration_receipts.jsonl` — decode/prefill per model with `conditions` (single-flight, actual
+  generated tokens, cached tokens) — BUG-1143's fix.
+- `governance/ceiling_readings.jsonl` — ceiling with `quiet/measuring/loading/moving` provenance — BUG-1142's fix.
+- `config/hardware_profile.yaml#predict` — MEASURED streaming bandwidth 323.4 GB/s (2026-10-27) and the 0.38
+  efficiency anchor; the dense-vs-MoE effective-bandwidth figures in §3 are derived from it and the table above.
+- `governance/evidence/LOOP_BATTERY_20261025.json` — 8 models × 4 fixtures, tool-call battery (D-3148).
+- `governance/r5_review_gate.jsonl` + `governance/r5_reviews.jsonl` — the reviewer's measured operating point.
+- `config/agent_context.yaml#measured_decode_20261015` — the declared class-context readings (D-3199: 612 s TTFT
+  at 26k for the 27B dense).
+- Literature (CLAIMED): `mdpgroup.com/en/blog/open-weight-coding-agents-in-2026-a-literature-guide/` (2026-10-20);
+  Snell et al. arXiv **2408.03314** (test-time compute can beat parameter scaling); METR arXiv **2503.14499**
+  (50% time horizon, ~7-month doubling); MemoryBench arXiv **2510.17281**; R2E-Gym / Agentic Rubrics / CWM as
+  summarised in the guide.

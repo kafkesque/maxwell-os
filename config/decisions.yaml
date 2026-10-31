@@ -37353,3 +37353,66 @@ decisions:
     loop on a PROVISIONAL_CEILING. It does not claim oQ4e should join the brain/plan candidate register today:
     with BUG-1142 open, adding a second Qwen3.6 that fits when the first does not would let one more memory
     reading flip the brain seat BETWEEN two artifacts, which is the defect BUG-1142 already names.
+
+- id: D-3277
+  date: '2026-10-31'
+  state: RESOLVED
+  category: GOVERNANCE / MEASUREMENT / MODEL ROUTING / STRATEGY (BUG-1142, BUG-1145, BUG-1143, BUG-1144, D-3276, D-3273, D-3205, D-3198, D-3199)
+  title: >-
+    THE PLANNING BUDGET IS TAKEN OVER QUIET SAMPLES ONLY, AND THE ROAD TO A LOCAL BRAIN IS BOUNDED-TASK PARITY -
+    the compensating layers are worth 10-25 claimed points, the model-class gap is ~15x in memory, so the target
+    is a decomposed, verified, register-grounded task class with refusal as a first-class output
+  tasks: [T-313, T-314, T-315]
+  bugs: [BUG-1142, BUG-1145]
+  files:
+  - scripts/hardware_calibrate.py
+  - config/hardware_profile.yaml
+  - scripts/lib/doc_append.py
+  - governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md
+  decision: >-
+    Owner delegated the BUG-1142 statistic ("I have no clue ... give your S-tier recommendation"). Answer: the
+    planning budget is the LOWEST of the QUIET samples in the window, deduplicated by instant, where "quiet" is
+    RESOLVED from three signals (no measuring act holding the instrument lock, no model `is_loading`, no residency
+    move inside the 2 s gap) rather than inferred from residency - and a durable seat (`--write`) is refused until
+    a declared number of distinct quiet instants exist. The statistic (`min`) is KEPT (BUG-1060 limb 3: plan on
+    the low end); only the POPULATION it is taken over changed.
+  clauses:
+  - >-
+    RESIDENCY IS NOT THE DISCRIMINATOR, AND THE ROWS PROVE IT. The bug's own 35 readings refute the obvious
+    test: resident 32.4 GiB read 48.0 GiB while resident 4.0 GiB read 47.4, and resident 44.2 GiB read 50.9-52.6.
+    final_ceiling is computed against AVAILABLE host memory, so what lowers it is the ACTING PROCESS (two
+    overlapping probes plus a model load at 16:17), not what is resident. "Exclude rows where resident_gb >
+    baseline" would have excluded the CLEAN 51.0 GiB sample and kept the contaminated 43.1 GiB one.
+  - >-
+    A LOW PERCENTILE IS REFUSED, WITH ITS REASON (D-3038). A percentile plans on a TYPICAL host state and
+    silently over-commits in the tail, which is the direction BUG-1060 limb 3 exists to prevent. min-of-quiet is
+    conservative, its residual (a ratchet inside the window) is documented, and the window slides.
+  - >-
+    THIS SATISFIES D-3273 IN BOTH DIRECTIONS. The refusal (`--write` below min_quiet_samples) names the act that
+    clears it - run the command again with no bench in flight - so it is not a dead end; and the instrument
+    REFUSES to classify a pre-stamp row as quiet (counted as UNSTAMPED) rather than inferring it.
+  - >-
+    THE BRAIN ROLE'S OBJECTIVE DOES NOT MEASURE THE BRAIN'S ACT, AND THAT IS THE NEXT DEFECT. The resolver ranks
+    `brain` on decode_tps measured on a 2,084-token prompt, while the role's declared work is a long-context turn
+    (min_ctx 32768, and plan/analyze declare 131072). MEASURED: Qwen3.8-27B-MTP4 wins decode-per-parameter and
+    bills 612 s TTFT at 26k tokens (D-3199), and the 3B-active MoE reaches only 31-38 percent of the measured
+    323.4 GB/s streaming bandwidth against 76 percent for a dense model. No seat may be won by a quantity that is
+    not the role's cost; T-314 carries the fix.
+  - >-
+    THE TARGET IS BOUNDED-TASK PARITY, NOT FRONTIER PARITY. Claimed literature puts harness/scaffold/verification
+    at 10-25 points and the open-vs-frontier agentic gap wider than that; MEASURED, this box's 54 GiB effective
+    residency cap is ~15x short of a frontier-class open model (~800 GB) and ~4x short of a 400B-class MoE at
+    4-bit with 32k ctx. So "Opus-5-class on this desk" is REFUSED as a goal (D-3038) and replaced by: per task
+    class, success at a FIXED budget, refusal rate, and false-approve rate - three numbers, never one score.
+  - >-
+    WHAT IS BUILT NEXT, IN CONSEQUENTIAL ORDER (P1..P2 done/queued, P3 opens). P1 seat trust (BUG-1142 landed,
+    BUG-1144(a) + C-42 queued) -> P2 the brain objective (T-314) -> P3 THE BRAIN GATE (T-313), the fixture suite
+    that makes every later change measurable -> P4 verification inside the loop -> P5 retrieval resolve-rate ->
+    P6 memory plus failure-to-fixture -> P7 a qualified orchestrator (D-3198's named blocker) -> P8 the hardware
+    threshold as a CAPITAL decision (~128-220 GB unified memory), the only path to model-class parity.
+  - >-
+    NOT CLAIMED (D-3273). No local model here reaches frontier per-step quality; scaffolding does not close a gap
+    wider than 25 points; no vendor or aggregator benchmark is evidence; best-of-k plateaus around k=16 and more
+    samples can break a correct answer; and the resolver's generated face config/model_roles.yaml has ZERO READERS
+    (BUG-1117), so it must never be cited as the route that carries a role - the routing home stays
+    config/model_assignments.yaml#harness_roles, unchanged by this record.

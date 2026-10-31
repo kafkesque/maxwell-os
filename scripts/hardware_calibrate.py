@@ -198,6 +198,16 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
             "gb": fallback,
             "source": f"RAM minus reserve (engine unreachable: {type(exc).__name__})",
             "at": _now(),
+            "planning": {
+                "gb": effective_budget(cfg, fallback),
+                "basis_gb": fallback,
+                "code": "REFUSED",
+                "quiet_n": 0,
+                "min_quiet": int(spec.get("min_quiet_samples") or 0),
+                "stable": False,
+                "excluded": {},
+                "range_gb": (None, None),
+            },
             "planning_gb": effective_budget(cfg, fallback),
             "gb_second": None,
             "range_gb": None,
@@ -205,19 +215,37 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
             "receipt": None,
             "resident_gb": None,
             "loaded": None,
+            "quiet": None,
         }
     at = _now()
     ceiling_gb = round(float(first["final_ceiling"]) / 2**30, 1)
     resident_gb = round(float(first["current_model_memory"]) / 2**30, 1)
     loaded = sorted(m.get("id") for m in first.get("models") or [] if m.get("loaded"))
+    #: BUG-1142 limb (a): the pool document already says whether a LOAD is in flight — `is_loading` is a field the
+    #: engine publishes (MEASURED 2026-10-31 against /v1/models/status), so the provenance is RESOLVED rather than
+    #: inferred from residency (which is not a discriminator: resident 32.4 GiB read 48.0 while resident 4.0 GiB
+    #: read 47.4). A sample taken during a load measures the load.
+    loading = sorted(m.get("id") for m in first.get("models") or [] if m.get("is_loading"))
+    measuring = _measuring_in_flight(cfg) if spec.get("provenance") else None
     second_gb: float | None = None
+    moving = False
     if spec.get("receipt"):
         time.sleep(float(spec.get("second_sample_gap_s") or 0))
         try:
             second = _pool(cfg)
             second_gb = round(float(second["final_ceiling"]) / 2**30, 1)
+            #: the SAME pool read twice: a residency that changed inside the gap means a load or an eviction is
+            #: happening in this window, whoever triggered it — the one perturbation no lock of ours can see.
+            moving = abs(
+                float(second["current_model_memory"]) - float(first["current_model_memory"])
+            ) > (float(spec.get("moving_tolerance_gb") or 0) * 2**30)
+            loading = sorted(
+                set(loading)
+                | {m.get("id") for m in second.get("models") or [] if m.get("is_loading")}
+            )
         except Exception:  # noqa: BLE001 - a second sample is evidence, and its absence is reported not faked
             second_gb = None
+        quiet = not loading and not moving and measuring is not True
         receipt = ROOT / str(spec["receipt"])
         _append_jsonl(
             receipt,
@@ -227,42 +255,202 @@ def ceiling_reading(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, 
                     "final_ceiling_gb": ceiling_gb,
                     "resident_gb": resident_gb,
                     "loaded_count": len(loaded),
+                    #: BUG-1142 limb (b): the CONDITIONS this sample was taken under. Without them a contaminated
+                    #: sample is indistinguishable from a quiet one, which is how a transient load re-seated the
+                    #: brain (43.1 GiB sample at 16:17:07 → the 27.1 GiB planner fell out of its own budget).
+                    "quiet": quiet,
+                    "measuring": measuring,
+                    "loading": loading,
+                    "moving": moving,
                 }
             ],
         )
-        lo, hi, n = _observed_range(receipt, int(spec.get("report_window_n") or 0))
+        stats = _observed_range(
+            receipt,
+            int(spec.get("report_window_n") or 0),
+            int(spec.get("min_quiet_samples") or 0),
+        )
     else:
-        lo, hi, n = (None, None, 0)
+        quiet = not loading and not moving and measuring is not True
+        stats = _planning_stats([], 0, 0)
+    planning = _planning_basis(cfg, stats, ceiling_gb, quiet)
     return {
         "gb": ceiling_gb,
         "source": "engine final_ceiling (a DYNAMIC reading, BUG-1060)",
         "at": at,
-        "planning_gb": effective_budget(cfg, min(lo, ceiling_gb) if lo is not None else ceiling_gb),
+        "planning": planning,
+        "planning_gb": planning["gb"],
         "gb_second": second_gb,
-        "range_gb": (lo, hi) if lo is not None else None,
-        "n_readings": n,
+        "range_gb": (stats["lo"], stats["hi"]) if stats["lo"] is not None else None,
+        "n_readings": stats["n"],
         "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
         "resident_gb": resident_gb,
         "loaded": loaded,
+        "quiet": quiet,
     }
 
 
-def _observed_range(receipt: Path, window: int) -> tuple[float | None, float | None, int]:
-    """Min/max of the last `window` readings in the ceiling receipt: a range must be MEASURED, never remembered."""
+def _measuring_in_flight(cfg: dict[str, Any]) -> bool:
+    """Is a measuring act holding the instrument lock RIGHT NOW? Non-blocking probe, never a wait.
+
+    The lock is `scripts/measure_prefill.py`'s own single-flight lock (BUG-1143 limb a), taken here as a SHARED
+    probe: a shared non-blocking acquire FAILS while an exclusive holder exists, which is exactly the question
+    asked. The probe never blocks and never holds, because a sampler that waited would measure its own wait.
+    An unavailable probe returns True (fail-closed): a sample whose provenance could not be read is not quiet.
+    """
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - macOS/Linux only, and the caller treats it as not-quiet
+        return True
+    name = ((cfg.get("memory") or {}).get("ceiling_readings") or {}).get("measuring_lock_name")
+    if not name:
+        return False
+    try:
+        handle = (Path(tempfile.gettempdir()) / str(name)).open("a", encoding="utf-8")
+    except OSError:
+        return True
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except OSError:
+        return True
+    finally:
+        handle.close()
+    return False
+
+
+def _observed_range(receipt: Path, window: int, min_quiet: int = 0) -> dict[str, Any]:
+    """The receipt's measured range AND the quiet subset a seat may rest on, from ONE read of the file."""
     if not receipt.is_file():
-        return (None, None, 0)
+        return _planning_stats([], window, min_quiet)
     rows = [
         json.loads(line)
         for line in receipt.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    return _planning_stats(rows, window, min_quiet)
+
+
+def _planning_stats(rows: list[dict[str, Any]], window: int, min_quiet: int) -> dict[str, Any]:
+    """Range over the window plus the QUIET subset that may decide a durable seat (BUG-1142).
+
+    (1) DEDUPE BY INSTANT. This harness runs every command twice, so the receipt holds identical pairs (MEASURED
+    2026-10-31: 6 pairs share one `at`). Two writes of one reading are ONE sample; counting them twice inflates a
+    window whose whole purpose is to be a range of independent samples.
+    (2) QUIET ONLY. A sample taken while a model was loading, while a measuring act held the instrument lock, or
+    while the pool's residency moved inside the 2 s gap measures a PERTURBED HOST — it is evidence about the
+    perturbation, never about the ceiling, so it may not lower the budget a durable seat is decided from
+    (MEASURED: the 43.1 GiB sample that reseated the brain was taken during two overlapping probes + a load).
+    A row written before this stamp existed carries no `quiet` key: it is counted as UNSTAMPED and reported, never
+    silently promoted to quiet (D-3273: refuse rather than infer).
+    """
     rows = [r for r in rows if isinstance(r.get("final_ceiling_gb"), (int, float))]
     if window:
         rows = rows[-window:]
-    if not rows:
-        return (None, None, 0)
-    values = [float(r["final_ceiling_gb"]) for r in rows]
-    return (min(values), max(values), len(values))
+    seen: set[str] = set()
+    distinct: list[dict[str, Any]] = []
+    duplicates = 0
+    for row in rows:
+        key = f"{row.get('at')}|{row.get('final_ceiling_gb')}"
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        distinct.append(row)
+    values = [float(r["final_ceiling_gb"]) for r in distinct]
+    quiet_values = [
+        float(r["final_ceiling_gb"]) for r in distinct if r.get("quiet") is True
+    ]
+    return {
+        "lo": min(values) if values else None,
+        "hi": max(values) if values else None,
+        "n": len(distinct),
+        "quiet_lo": min(quiet_values) if quiet_values else None,
+        "quiet_n": len(quiet_values),
+        "min_quiet": int(min_quiet),
+        "excluded": {
+            "duplicate": duplicates,
+            "measuring": sum(1 for r in distinct if r.get("measuring") is True),
+            "loading": sum(1 for r in distinct if r.get("loading")),
+            "moving": sum(1 for r in distinct if r.get("moving") is True),
+            "unstamped": sum(1 for r in distinct if "quiet" not in r),
+        },
+    }
+
+
+def _planning_basis(
+    cfg: dict[str, Any],
+    stats: dict[str, Any],
+    current_gb: float,
+    current_quiet: bool,
+) -> dict[str, Any]:
+    """The budget a SEAT may be decided from, with the named state of its evidence.
+
+    BUG-1060 limb 3 is KEPT — plan on the LOW END, never the top of a moving range, because an assignment that
+    only holds at the top rewrites itself when another app takes RAM. BUG-1142 adds WHAT the low end is taken
+    over: quiet samples only. When the window holds no quiet sample the current reading is used and the state says
+    so in words, because the REPORT must still render; the durable act (`--write`) is what refuses, and it names
+    the act that clears the refusal (D-3273 cl. 3).
+    """
+    min_quiet = int(stats.get("min_quiet") or 0)
+    quiet_n = int(stats.get("quiet_n") or 0)
+    if stats.get("quiet_lo") is not None:
+        code = "QUIET"
+        basis = float(stats["quiet_lo"])
+    elif current_quiet:
+        code = "CURRENT-READING-ONLY"
+        basis = float(current_gb)
+    else:
+        code = "REFUSED"
+        basis = float(current_gb)
+    return {
+        "gb": effective_budget(cfg, basis),
+        "basis_gb": round(basis, 1),
+        "code": code,
+        "quiet_n": quiet_n,
+        "min_quiet": min_quiet,
+        "stable": code != "REFUSED" and quiet_n >= min_quiet,
+        "excluded": stats.get("excluded") or {},
+        "range_gb": (stats.get("lo"), stats.get("hi")),
+    }
+
+
+def planning_text(planning: dict[str, Any]) -> str:
+    """The face of the planning budget: WHICH samples decided it, and what was excluded and why (BUG-1142).
+
+    A budget printed without its basis is the defect the bug is about, so this line always names the population.
+    """
+    if not planning:
+        return "NOT READ"
+    excl = planning.get("excluded") or {}
+    dropped = ", ".join(
+        f"{n} {why}"
+        for why, n in (
+            ("in a measuring act", excl.get("measuring", 0)),
+            ("during a load", excl.get("loading", 0)),
+            ("with residency moving", excl.get("moving", 0)),
+            ("duplicate instant(s)", excl.get("duplicate", 0)),
+        )
+        if n
+    )
+    basis = (
+        f"the LOWEST of {planning['quiet_n']} quiet sample(s)"
+        if planning["code"] == "QUIET"
+        else "the CURRENT reading only — no quiet sample in the window"
+        if planning["code"] == "CURRENT-READING-ONLY"
+        else "NOT HONOURED: this sample is itself perturbed (a load or a measuring act is in flight)"
+    )
+    text = (
+        f"{planning['gb']} GiB — {basis}, not the top of a moving range (BUG-1060 limb 3); "
+        f"a seat that only holds at the top rewrites itself when another app takes RAM"
+    )
+    if dropped:
+        text += f" [excluded: {dropped}]"
+    if planning["code"] == "QUIET" and not planning["stable"]:
+        text += (
+            f" — THIN: {planning['quiet_n']}/{planning['min_quiet']} quiet sample(s); a durable write waits for "
+            f"{planning['min_quiet']} distinct quiet instants"
+        )
+    return text
 
 
 def ceiling_text(reading: dict[str, Any]) -> str:
@@ -1273,14 +1461,8 @@ def render(
                 f"hard guard {admission['hard_gb']} GiB (ceiling x {admission['hard']}) — "
                 f"the engine evicts to fit the soft target, not the ceiling ({admission['soft_src']})"
             )
-        if ceiling.get("planning_gb") is not None and float(ceiling["planning_gb"]) != float(
-            ceiling["gb"]
-        ):
-            lines.append(
-                f"  planning on      {ceiling['planning_gb']} GiB — the LOWEST ceiling observed, not the "
-                f"current reading: an assignment that only holds at the top of a moving range would "
-                f"rewrite itself when another app holds RAM (BUG-1060)"
-            )
+        if ceiling.get("planning") is not None:
+            lines.append(f"  planning on      {planning_text(ceiling['planning'])}")
     lines.append("")
     lines.append("CANDIDATES")
     lines.append(
@@ -1679,8 +1861,32 @@ def selftest() -> int:
     assert effective_budget(cfg, 49.2) == 49.2, (
         "a reading below the cap must be honoured (a cap is a ceiling)"
     )
+    # CONTROL (BUG-1142), TWO-SIDED: a sample taken while a measuring act ran, a load was in flight, or the pool
+    # moved may not lower the planning basis, and the quiet window must still plan on its LOW end (BUG-1060 limb 3
+    # survives). The duplicate row is this harness's own double-run: two writes of ONE instant are one sample.
+    noisy = [
+        {"at": "t1", "final_ceiling_gb": 51.0, "quiet": True},
+        {"at": "t2", "final_ceiling_gb": 43.1, "quiet": False, "measuring": True},
+        {"at": "t2", "final_ceiling_gb": 43.1, "quiet": False, "measuring": True},
+        {"at": "t3", "final_ceiling_gb": 48.0, "quiet": True},
+    ]
+    stats = _planning_stats(noisy, 24, 2)
+    assert stats["lo"] == 43.1, "the MEASURED range must still report every sample"
+    assert stats["quiet_lo"] == 48.0, "a contaminated sample must never lower the planning basis"
+    assert stats["quiet_n"] == 2, f"two quiet instants expected, got {stats['quiet_n']}"
+    assert stats["excluded"]["duplicate"] == 1 and stats["excluded"]["measuring"] == 1, stats["excluded"]
+    assert _planning_stats([{"at": "t4", "final_ceiling_gb": 40.0, "quiet": False}], 24, 2)[
+        "quiet_lo"
+    ] is None, "a window of only-perturbed samples yields NO quiet basis (refuse, not infer)"
+    assert _planning_stats([{"at": "t5", "final_ceiling_gb": 47.4}], 24, 2)["excluded"][
+        "unstamped"
+    ] == 1, "a pre-stamp row is counted as unstamped, never promoted to quiet"
+    plan = _planning_basis(cfg, stats, 60.0, True)
+    assert plan["code"] == "QUIET" and plan["basis_gb"] == 48.0 and plan["stable"] is True, plan
+    thin = _planning_basis(cfg, {**stats, "min_quiet": 3}, 60.0, True)
+    assert thin["stable"] is False, "fewer quiet samples than declared must refuse a durable write"
     print(
-        "ok hardware-calibrate --selftest: 18/18 controls green (roofline arithmetic, efficiency applied, "
+        "ok hardware-calibrate --selftest: 22/22 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
         "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
         "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
@@ -1691,7 +1897,7 @@ def selftest() -> int:
         "MODELLED, an eviction sentence is emitted only against the admission soft target while a prefill-over "
         "is a HEADROOM statement, the effective residency cap is DECLARED and clamps a reading above it while "
         "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "
-        "while a cross-lineage one is not)"
+        "while a cross-lineage one is not, and a contaminated ceiling sample (a measuring act, a load, a moving pool or a duplicated instant) can never lower the planning budget while a quiet window still plans on its LOW end)"
     )
     return OK
 
@@ -1792,8 +1998,27 @@ def main(argv: list[str] | None = None) -> int:
         "ungated_faults": ungated_faults(cfg),
         "receipts_used": len(rows),
     }
+    refused_write = False
     if args.write:
-        out = ROOT / str(cfg["out"])
+        plan = ceiling.get("planning") or {}
+        if not plan.get("stable"):
+            # D-3273 clause (3): the refusal must license an act, and this one does — a quiet sample is one run.
+            print(
+                f"REFUSED --write: the planning budget rests on {plan.get('quiet_n')} quiet sample(s) of "
+                f"{plan.get('min_quiet')} required (state {plan.get('code')}). A seat written from one perturbed "
+                f"instant is exactly BUG-1142 (the same command seated two brains ten minutes apart). Remedy, "
+                f"reachable and cheap: run this command again with no bench in flight — each quiet run adds one "
+                f"distinct sample — then re-run with --write.",
+                file=sys.stderr,
+            )
+            report["write_refused"] = {
+                "code": plan.get("code"),
+                "quiet_n": plan.get("quiet_n"),
+                "min_quiet": plan.get("min_quiet"),
+            }
+            refused_write = True
+        else:
+            out = ROOT / str(cfg["out"])
         # C6 CRASH-SAFE, and the reason it is not a plain write_text (raised by the R5 reviewer on
         # 2026-10-27, verdict REJECT, concern: "writes to external files ... but does not verify that the writes
         # succeeded"): a reader of config/model_roles.yaml must never see a half-written assignment, and a
@@ -1815,7 +2040,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.json
         else render(cfg, hardware, budget_gb, budget_src, bandwidth, table, roles, ceiling, kv)
     )
-    return OK if all(r.get("model") for r in roles.values()) else UNCALIBRATED
+    return (
+        UNCALIBRATED
+        if refused_write or not all(r.get("model") for r in roles.values())
+        else OK
+    )
 
 
 if __name__ == "__main__":

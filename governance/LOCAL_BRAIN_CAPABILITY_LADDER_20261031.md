@@ -286,3 +286,39 @@ never "a frontier model on this desk".
 lever by elimination — it is free, it costs nothing in quality, and the only lever that could have dwarfed it is
 gone. The remaining eight levers are unchanged in price; only their ranking moved.
 
+
+### 8.7 THE SERVING LAYER IS AT PARITY — the ~1.7x was never the runtime, and the surviving cost is the KV width (2026-10-31)
+
+**The lever this closes.** §8.5 priced the market's 127.7 tok/s claim as ~1.69x bandwidth plus **~1.7x serving
+layer**. The owner released the second engine. It was installed and measured on the same bytes:
+
+| cell | oMLX 0.7.3rc1 | rapid-mlx 1.0.0 | delta |
+|---|---|---|---|
+| 8k prefill | 249.44 tok/s | 257.87 tok/s | +3.4% |
+| 8k TTFT | 33.05 s | 31.95 s | +3.4% |
+| 8k decode | 32.23 tok/s | 31.86 tok/s | -1.1% |
+| 26k prefill | 159.19 tok/s | 157.86 tok/s | -0.8% |
+| 26k TTFT | 164.99 s | 166.37 s | -0.8% |
+| 26k decode | 19.60 tok/s | 19.22 tok/s | -1.9% |
+
+n=3 per cell, `echo-v1`, medians, `counters_common` (one definition, both arms), cold prompts, artifact
+`Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` read from the SAME directory by both engines. Source:
+`governance/engine_ab_receipts.jsonl`.
+
+**Reading it honestly.** The 8k prefill delta (+3.4%) is the largest and it is still inside the primary's
+own within-arm spread (3.6%). At 26k the two engines are within 0.8%. There is no
+serving-layer multiplier on this box, and the primary is not leaving ~2x on the table — it is bandwidth-bound at
+**159.19 tok/s prefill** on 26k tokens of context, on a machine whose measured streaming bandwidth is
+323.4 GB/s.
+
+**The cost that survives BOTH runtimes — and therefore the ACTUAL lever.** From 8k to 26k this artifact loses
+39.2% of decode (32.23 -> 19.60 tok/s) and 36.2% of prefill
+(249.44 -> 159.19 tok/s). A 3.2x larger context costs ~39% of the decode rate, on both engines, which
+is the KV cache being read on every token rather than a scheduler property. So the next lever is the **KV width**
+a long context makes the engine read — the one knob in the ladder that trades bytes for quality instead of time
+for nothing. It opens as **T-318 / R-31 with a quality guard**, because it is the first speed lever here that can
+cost an ANSWER.
+
+**What this does NOT license.** Do not uninstall the arm and do not re-propose "another runtime will be ~2x"
+from memory: R-22/R-30 are CLOSED with their reason (D-3038), and re-opening them requires a NEW instrument, not
+a new opinion.

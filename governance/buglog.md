@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1374 decisions (census stamp 87fb4dee939dfd13, 2026-10-31) · 988 bugs (268 open / 720 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (268 open / 721 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1374 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 411 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1374, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1375 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 412 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1375, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 268 open.
 >
@@ -27690,3 +27690,37 @@ and the defect (a file that cannot be reviewed) is gone at 79.9% of the cap.
 heading is read as a closure of the WHOLE identity. Headline a limb under a non-bug heading, or state the whole
 identity's state in the parenthetical of the one heading that closes it — as this one does.
 
+
+## BUG-1146 (MED, CLOSED 2026-10-31) — THE RECEIPT WRITER STAMPED A LITERAL ENGINE NAME, SO A SECOND RUNTIME'S READINGS WOULD HAVE BEEN ATTRIBUTED TO THE PRIMARY
+
+**MINT-TIME CORRECTION, kept in the entry rather than tidied away.** This was first written as BUG-1145, which was ALREADY TAKEN ("an append-once guard that holds no lock cannot fire", FIXED 2026-10-31). Two different faults under one id would have made the later heading the status event for the earlier bug, so the id was corrected to BUG-1146 within the minute it was minted and before anything cited it — a bug id is an identity, not a label to reuse (D-3034).
+
+**What was wrong.** `scripts/hardware_calibrate.py#record` built every receipt row as
+`"engine": {"name": "omlx", "version": hardware["engine_version"]}` — the engine NAME was a string literal in code
+(C12) and the version came from the PRIMARY's Info.plist. The moment a second engine existed, every row it produced
+would have said `omlx`: a FALSE STAMP, and the exact defect T-317's own gate forbids ("no receipt may be written
+whose `engine` field cannot name which runtime produced it"). LATENT until 2026-10-31, then live.
+
+**Limb (b), same family.** `scripts/measure_prefill.py` read the engine's timing counters from `usage.*` only.
+MEASURED 2026-10-31 against rapid-mlx 1.0.0: `usage` carries token COUNTS only and the timing lives in a TOP-LEVEL
+`metrics` object (`time_to_first_token_ms`, `mean_itl_ms`). So the one instrument would have reported UNMEASURED
+for an arm that measures perfectly well, or — worse — a caller could have "fixed" it by inventing a rate.
+
+**The fix, and why it is structural rather than a patch.** (1) The instrument now resolves an engine PROFILE
+declared in `config/engine.yaml` (primary + `alternates`), reads that profile's COUNTER DIALECT, its VERSION SOURCE
+(a pip dist-info glob or the app bundle's Info.plist) and its AUTH POINTER (or a declared absence), and returns
+`engine: {name, version, counters_dialect, counter_provenance}` ON the measurement. (2) `record()` stamps what the
+instrument returned and REFUSES a row that names no runtime. (3) An undeclared engine name FAULTS instead of
+falling back to the primary, because a silent fallback measures one engine and stamps the name of another.
+
+**Controls.** `measure_prefill --selftest` 5/5 engine-profile controls green (primary is the declared default,
+every profile resolves host+port+dialect, an undeclared name faults, versions resolve). `engine_ab --selftest` 6/6
+(the contract resolves, every arm is a declared profile, size labels distinct and ascending, receipts are their own
+artifact, population rule declared, no declared value restated in source). Deep R5 APPROVE at
+`sha256_16=5e1b4c45a03b4bbd` (measure_prefill) and `18363a73bd629444` (engine_ab), reviewer gpt-oss-20b-MXFP4-Q8 —
+the second verdict was INSUFFICIENT on first pass because the reviewer could not see the atomic-write helper, and the
+remedy was to SUPPLY the evidence (`--context-file`), never to argue with the verdict.
+
+**Related.** The mixed-population defect of BUG-1123 is deliberately NOT re-created: the A/B writes
+`governance/engine_ab_receipts.jsonl`, not the seat journal, because an 8k/26k row is a different quantity from the
+2048-token contract the seats are resolved on.

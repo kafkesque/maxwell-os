@@ -36,8 +36,13 @@ Exit: 0 measured | 2 the server returned no counters (unmeasured) | 1 the probe 
 from __future__ import annotations
 
 import argparse
+import glob
+import importlib
 import json
+import os
 import pathlib
+import plistlib
+import re
 import secrets
 import sys
 import tempfile
@@ -58,7 +63,14 @@ OK, UNMEASURED, FATAL = 0, 2, 1
 
 #: The tokens this file must never write down as literals (C12 self-scan): a host, a port, a filler
 #: unit, a chars-per-token rate. They all live in config/.
-FORBIDDEN = ("127.0.0.1", "11435", "the quick brown fox", "4.5")
+FORBIDDEN = ("127.0.0.1", "11435", "8811", "the quick brown fox", "4.5")
+
+#: THE COUNTER DIALECTS AN ENGINE MAY SPEAK (T-317, C12/C21). `usage_rates` publishes the rates themselves
+#: inside `usage` (oMLX). `metrics_block` publishes token COUNTS in `usage` and the timing in a TOP-LEVEL
+#: `metrics` object (rapid-mlx 1.0.0, MEASURED 2026-10-31). The dialect is DECLARED per engine in
+#: config/engine.yaml and read from there, because assuming one shape is how a second engine produces a receipt
+#: that attributes its numbers to the wrong place.
+DIALECT_USAGE, DIALECT_METRICS = "usage_rates", "metrics_block"
 
 
 class ProbeFault(SystemExit):
@@ -87,6 +99,153 @@ def api_key() -> str:
     from pipeline.pipeline_paths import OMLX_API_KEY  # noqa: PLC0415 - kept out of import surface
 
     return str(OMLX_API_KEY)
+
+
+def engine_profiles() -> dict[str, dict]:
+    """Every DECLARED engine profile: the primary plus any A/B arm (config/engine.yaml).
+
+    T-317: a second engine is a DECLARED profile behind the same protocol, never a second ad-hoc server - and
+    the primary's NAME comes from the declaration too, so no engine name is restated in code (C12).
+    """
+    doc = _yaml(ENGINE_CFG)
+    primary = dict(doc["engine"])
+    primary["counters_dialect"] = str(primary.get("counters_dialect") or DIALECT_USAGE)
+    out: dict[str, dict] = {str(primary["name"]): primary}
+    for key, profile in (doc.get("alternates") or {}).items():
+        arm = dict(profile or {})
+        arm["name"] = str(arm.get("name") or key)
+        arm["counters_dialect"] = str(arm.get("counters_dialect") or DIALECT_USAGE)
+        out[str(arm["name"])] = arm
+    return out
+
+
+def engine_profile(name: str | None = None) -> dict:
+    """Resolve ONE declared engine profile by name, or the PRIMARY when no name is given (C12/D-3034)."""
+    profiles = engine_profiles()
+    if name is None:
+        return next(iter(profiles.values()))
+    wanted = str(name).strip().lower()
+    for profile_name, profile in profiles.items():
+        aliases = {profile_name.lower(), str(profile.get("distribution") or "").lower()}
+        if wanted in aliases:
+            return profile
+    raise ProbeFault(
+        f"FATAL: no declared engine profile named {name!r} - declared: {sorted(profiles)}. A value that names "
+        "an engine must RESOLVE to one (D-3034); an undeclared endpoint could not stamp its own receipts."
+    )
+
+
+def engine_version(profile: dict) -> str:
+    """The version of the artifact that ANSWERS, read from the profile's DECLARED source.
+
+    Two kinds are declared today: a pip dist-info glob (a venv install) and an app bundle's Info.plist (oMLX).
+    A profile that declares neither yields NOT RECORDED - never a guess (D-3273 clause 2: refuse, don't infer).
+    """
+    spec = profile.get("version") or {}
+    if str(spec.get("kind") or "") == "dist_info_glob":
+        matches = sorted(glob.glob(os.path.expanduser(str(spec.get("path") or ""))))
+        for match in reversed(matches):
+            found = re.search(r"-([0-9][^-]*)\.dist-info$", match)
+            if found:
+                return found.group(1)
+        return "NOT RECORDED"
+    bundle = profile.get("bundle")
+    if bundle:
+        plist = pathlib.Path(os.path.expanduser(str(bundle))) / "Info.plist"
+        if plist.is_file():
+            with plist.open("rb") as handle:
+                return str(plistlib.load(handle).get("CFBundleShortVersionString") or "NOT RECORDED")
+    return "NOT RECORDED"
+
+
+def auth_header(profile: dict) -> dict[str, str]:
+    """The Authorization header a profile requires: a resolved POINTER, or a DECLARED absence (null).
+
+    The pointer is resolved generically (module.attribute) so this file names no key and no module (C12).
+    """
+    home = profile.get("auth_token_home")
+    if not home:
+        return {}
+    module_name, _, attribute = str(home).rpartition(".")
+    if not module_name or not attribute:
+        raise ProbeFault(f"FATAL: auth_token_home {home!r} is not a resolvable module.attribute pointer (C12)")
+    value = getattr(importlib.import_module(module_name), attribute, None)
+    if not value:
+        raise ProbeFault(f"FATAL: auth_token_home {home!r} resolved to no value - an arm cannot be measured "
+                         "with an invented key")
+    return {"Authorization": f"Bearer {value}"}
+
+
+def counters_for(doc: dict, profile: dict, prompt_tokens: object) -> tuple[str, dict]:
+    """The engine's timing counters, read in ITS OWN dialect, with the PROVENANCE named (D-3273 clause 1).
+
+    `usage_rates` (oMLX, MEASURED live): the engine publishes the rates and they are copied VERBATIM.
+    `metrics_block` (rapid-mlx 1.0.0, MEASURED 2026-10-31): `usage` carries counts only and the timing is a
+    top-level `metrics` object with `time_to_first_token_ms` and `mean_itl_ms`; the two rates are therefore
+    DERIVED (1000/itl for decode, prompt_tokens/ttft for prefill) and the provenance says DERIVED, because a
+    derived rate quoted as a published one is a verdict claiming more than its instrument measured.
+    """
+    usage = doc.get("usage") or {}
+    if str(profile.get("counters_dialect")) == DIALECT_METRICS:
+        metrics = doc.get("metrics") or {}
+        ttft_ms, itl_ms = metrics.get("time_to_first_token_ms"), metrics.get("mean_itl_ms")
+        ttft = (float(ttft_ms) / 1000.0) if ttft_ms is not None else None
+        return "DERIVED from engine metrics (time_to_first_token_ms, mean_itl_ms) + usage.prompt_tokens", {
+            "time_to_first_token": ttft,
+            "total_time": None,
+            "generation_tokens_per_second": round(1000.0 / float(itl_ms), 2) if itl_ms else None,
+            "prompt_tokens_per_second": (
+                round(float(prompt_tokens) / ttft, 2) if (prompt_tokens and ttft) else None
+            ),
+            "model_load_duration": None,
+        }
+    return "engine-published (usage.*)", {
+        key: usage.get(key)
+        for key in (
+            "time_to_first_token",
+            "total_time",
+            "generation_tokens_per_second",
+            "prompt_tokens_per_second",
+            "model_load_duration",
+        )
+    }
+
+
+def common_rates(
+    counters: dict, prompt_tokens: object, completion_tokens: object, elapsed_s: float
+) -> dict:
+    """The SAME two rates computed the SAME way for BOTH arms, so an A/B never compares two DEFINITIONS.
+
+    The whole risk of T-317 is that two engines publish rates measuring different things: oMLX's
+    `prompt_tokens_per_second` is its own prefill meter, while an arm that publishes only TIMING forces the rate
+    to be derived. Comparing a published rate against a derived one compares definitions, not engines. So this
+    pair is computed from the quantities both engines DO publish - prompt_tokens, completion_tokens, their own
+    time_to_first_token, and the CLIENT's wall clock - and each arm's native rates travel beside it, labelled.
+    """
+    ttft = counters.get("time_to_first_token")
+    load = counters.get("model_load_duration")
+    #: THE DECODE WINDOW EXCLUDES THE LOAD (MEASURED 2026-10-31, the first arm reading): at 8k the same call
+    #: reported a native decode of 33.71 tok/s while this window implied 9.7, because the model was COLD and the
+    #: load happened INSIDE the request. A cold load is not a decode (42-134 s TTFT measured, D-3058), so the
+    #: engine's own `model_load_duration` is subtracted when it publishes one - and when it does not, the window
+    #: is reported WITHOUT that correction rather than silently pretending the two are the same.
+    decode_window = (elapsed_s - float(ttft)) if ttft is not None else None
+    if decode_window is not None and load is not None:
+        decode_window -= float(load)
+    decoded = (int(completion_tokens) - 1) if completion_tokens else None
+    return {
+        "ttft_seconds": ttft,
+        "model_load_seconds": load,
+        "decode_window_seconds": round(decode_window, 3) if decode_window is not None else None,
+        "decoded_tokens": decoded,
+        "prefill_tps_common": (
+            round(float(prompt_tokens) / float(ttft), 2) if (prompt_tokens and ttft) else None
+        ),
+        "decode_tps_common": (
+            round(decoded / decode_window, 2) if (decoded and decode_window and decode_window > 0) else None
+        ),
+        "wall_seconds_common": round(elapsed_s, 3),
+    }
 
 
 def filler_unit() -> tuple[str, float]:
@@ -190,7 +349,8 @@ def single_flight() -> tuple[object | None, str]:
 
 
 def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
-            cold: bool = True, allow_cached: bool = False, fixture: bool | None = None) -> dict:
+            cold: bool = True, allow_cached: bool = False, fixture: bool | None = None,
+            engine: str | None = None) -> dict:
     """Send ONE prompt and return the server's own counters, verbatim.
 
     max_tokens=1 is the PREFILL receipt; a decode rate read at max_tokens=1 is a single-token artifact
@@ -208,15 +368,15 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
     if not filler or per_unit <= 0:
         raise ProbeFault("FATAL: the declaration names no filler or its chars-per-token rate (C12)")
     applied = fixture_decl() if (fixture is True or (fixture is None and max_tokens > 1)) else {}
-    host, port = engine_endpoint()
-    url = f"http://{host}:{port}/v1/chat/completions"
+    profile = engine_profile(engine)
+    url = f"http://{profile['host']}:{profile['port']}/v1/chat/completions"
     tag = "run-tag " + secrets.token_hex(nonce_chars() // 2) if cold else ""
     prompt = build_prompt(tokens, filler, per_unit, tag, applied or None)
     payload = {
         "model": model, "max_tokens": max_tokens, "temperature": 0.0, "stream": False,
         "messages": [{"role": "user", "content": prompt}],
     }
-    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key()}"}
+    headers = {"Content-Type": "application/json", **auth_header(profile)}
     request = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
     started = time.time()
     try:
@@ -224,11 +384,10 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
             doc = json.loads(response.read().decode())
     except urllib.error.URLError as exc:
         raise ProbeFault(f"FATAL: the engine refused or did not answer ({exc})") from exc
+    elapsed_s = time.time() - started  # the CLIENT's clock: it bounds both arms identically (T-317)
     usage = doc.get("usage") or {}
-    #: the server's OWN counters live inside `usage`, not at the top level (measured live).
-    counters = {k: usage.get(k) for k in (
-        "time_to_first_token", "total_time", "generation_tokens_per_second",
-        "prompt_tokens_per_second", "model_load_duration")}
+    #: the server's OWN counters, in this engine's OWN dialect (the dialect is DECLARED per engine, C12)
+    provenance, counters = counters_for(doc, profile, usage.get("prompt_tokens"))
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
     choices = doc.get("choices") or [{}]
     return {
@@ -246,15 +405,34 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
         #: T-315: the FIXTURE the reading was taken under. A rate whose prompt is undeclared cannot be compared
         #: with a rate taken under another prompt, so this is a field on the receipt and never a footnote.
         "fixture_id": applied.get("id") if applied else None,
-        "wall_seconds": round(time.time() - started, 1),
+        "wall_seconds": round(elapsed_s, 1),
         "counters": counters,
+        #: T-317: WHICH RUNTIME answered, resolved from the declaration that names it - so no receipt can be
+        #: written whose `engine` field is a literal restated by a caller (the defect that made a second engine
+        #: unmeasurable: record() stamped the string "omlx" on every row it wrote).
+        "engine": {
+            "name": str(profile["name"]),
+            "version": engine_version(profile),
+            "counters_dialect": str(profile.get("counters_dialect")),
+            "counter_provenance": provenance,
+        },
+        #: the SAME definition on both arms, computed from what both engines publish (see common_rates)
+        "counters_common": common_rates(
+            counters, usage.get("prompt_tokens"), usage.get("completion_tokens"), elapsed_s
+        ),
     }
 
 
 def render(result: dict) -> str:
     c = result["counters"]
+    cm = result.get("counters_common") or {}
+    eng = result.get("engine") or {}
     lines = [
         f"model: {result['model']}",
+        f"ENGINE   : {eng.get('name')} {eng.get('version')}  counters: {eng.get('counter_provenance')}",
+        f"COMMON   : prefill {cm.get('prefill_tps_common')} tok/s, decode {cm.get('decode_tps_common')} tok/s "
+        f"over {cm.get('decoded_tokens')} decoded tokens, TTFT {cm.get('ttft_seconds')} s "
+        f"(ONE definition, both arms - T-317)",
         f"prompt: {result['prompt_chars']:,} chars ~ {result['prompt_tokens']} tokens "
         f"(server-echoed) in {result['wall_seconds']} s wall",
         f"CACHE    : cached_tokens={result.get('cached_tokens')} "
@@ -306,6 +484,38 @@ def selftest() -> int:
           "(filler unit, chars-per-token rate, cold-tag uniqueness, tag length, no hardcoded value in source)")
     print(f"ok measure-prefill --selftest: 4/4 fixture controls green (declared, single-delimited, ask-last, "
           f"budget-neutral, absent from a prefill receipt) — fixture id {fx['id']}")
+    # T-317 controls: an A/B arm is a DECLARED profile, and its counter DIALECT is READ from that declaration.
+    profiles = engine_profiles()
+    primary = engine_profile()
+    assert str(primary["name"]) == str(_yaml(ENGINE_CFG)["engine"]["name"]), \
+        "the default profile must BE the engine block's own name (not a first-dict-key accident)"
+    for pname, prof in profiles.items():
+        assert prof.get("host") and prof.get("port"), \
+            f"profile {pname} declares no host/port - it cannot be addressed, so it cannot be measured"
+        assert str(prof.get("counters_dialect")) in (DIALECT_USAGE, DIALECT_METRICS), \
+            f"profile {pname} declares an unknown counter dialect - the instrument would have to GUESS its shape"
+    # the PRIMARY's version must resolve: every pooled receipt is stamped with it (a row whose stamp cannot be
+    # resolved can be neither pooled nor excluded). An ALTERNATE's absence is REPORTED, not fatal: a rail that
+    # goes red because an optional venv was removed fails on correct behaviour (D-3273 clause 3).
+    assert engine_version(primary) != "NOT RECORDED", \
+        f"the primary engine's version does not resolve from {ENGINE_CFG} - no receipt could be stamped"
+    for pname, prof in profiles.items():
+        if pname == str(primary["name"]):
+            continue
+        version = engine_version(prof)
+        if version == "NOT RECORDED":
+            print(f"WARNING: alternate engine {pname} resolves NO version - its receipts would be unpoolable")
+    # a lookup by an UNDECLARED name must FAULT: falling back to the primary would measure one engine and stamp
+    # the name of another, which is the false-stamp defect this whole change exists to remove
+    try:
+        engine_profile("undeclared-engine-name")
+    except ProbeFault:
+        pass
+    else:
+        raise AssertionError("an undeclared engine name must FAULT, never silently resolve to the primary")
+    print(f"ok measure-prefill --selftest: 5/5 engine-profile controls green (primary is the declared default, "
+          f"every profile resolves host+port+dialect, an undeclared name faults, versions resolve) — "
+          f"declared: {sorted(profiles)}")
     return OK
 
 
@@ -322,6 +532,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-cached", action="store_true",
                     help="accept a reading whose cached_tokens > 0 instead of reporting it UNMEASURED")
     ap.add_argument("--selftest", action="store_true", help="run the known-answer controls (offline)")
+    ap.add_argument("--engine", default=None,
+                    help="a DECLARED engine profile from config/engine.yaml (default: the primary); the A/B "
+                         "arm T-317 measures is one of these, never an ad-hoc endpoint")
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
@@ -331,7 +544,8 @@ def main(argv: list[str] | None = None) -> int:
               "contaminate each other's generation bucket (BUG-1143 limb a). Nothing was measured.", file=sys.stderr)
         return UNMEASURED
     try:
-        result = measure(args.model, args.tokens, args.timeout, args.max_tokens, args.cold, args.allow_cached)
+        result = measure(args.model, args.tokens, args.timeout, args.max_tokens, args.cold, args.allow_cached,
+                         engine=args.engine)
     finally:
         if handle is not None:
             handle.close()

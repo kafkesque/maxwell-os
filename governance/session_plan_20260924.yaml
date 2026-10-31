@@ -503,6 +503,12 @@ may_touch:
 #: an ANALYSIS with measured-vs-claimed labels (the MARKET_RESEARCH_*.md idiom), routes nothing, and is NAMED rather
 #: than globbed: a `governance/*LADDER*` pattern would let an unreviewed sibling land behind it (the BUG-548 shape).
 - governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md
+#: 2026-10-31 (T-317): the A/B's OWN receipt artifact — and it is a NAMED path for a second reason beyond the
+#: BUG-548 discipline. governance/calibration_receipts.jsonl already matched, so the cheap move was to write the
+#: A/B rows there; that journal's contract is "a decode rate under the declared fixture at the DECLARED prompt
+#: size", the seats resolve from that population, and an 8k/26k row pooled into it would re-create the
+#: mixed-population defect BUG-1123 quantifies. A separate artifact is the smaller permission and the honest one.
+- governance/engine_ab_receipts.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1881,3 +1887,41 @@ widening_log:
     hardware_calibrate.py sha256_16=f563d5878d649cb4). The receipts that moved here are MEASURED rows written by
     the instrument itself (one echo-v1 reading of gpt-oss-20b-MXFP4-Q8 plus the ceiling samples every resolver run
     appends), never hand-edited.'
+
+- entry: 43
+  session: 20261031E
+  widened:
+  - governance/engine_ab_receipts.jsonl
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  covered:
+  - pattern: scripts/*.py
+    why: >-
+      scripts/engine_ab.py is NEW (the A/B harness T-317 asked for — one instrument, two arms, stamped rows) and
+      scripts/measure_prefill.py gained the engine-profile resolution (an arm is a DECLARED profile in
+      config/engine.yaml, its counter dialect and version source are read from there, and an undeclared engine
+      name FAULTS instead of falling back to the primary). scripts/hardware_calibrate.py now stamps the engine the
+      INSTRUMENT resolved instead of a literal 'omlx', and refuses a row that names no runtime (BUG-1146).
+  - pattern: config/*.yaml
+    why: >-
+      config/engine.yaml gained `alternates.rapid_mlx` (the installed arm, its endpoint, its metrics_block counter
+      dialect, its dist-info version source, its declared launch flags) and the `ab:` contract (artifact, arms,
+      sizes 8k and 26k, timeout, receipt path, population rule). config/decisions.yaml carries D-3279;
+      config/task_register.yaml closes T-317 with its measured outcome and opens T-318 (the KV-width A/B).
+  - pattern: governance/*.md
+    why: >-
+      governance/buglog.md carries BUG-1146 CLOSED (with its mint-time id correction stated inside the entry);
+      the ladder carries section 8.7 (the measured A/B table and the verdict); NOT-YET-EVALUATED-RESEARCH records
+      R-22 and R-30 as REJECT-measured negatives and opens R-31 so the closed hypothesis cannot be re-proposed
+      from memory (D-3038).
+  why: >-
+    T-317 landed. ONE path was widening - governance/engine_ab_receipts.jsonl - because it is matched by no
+    existing pattern, and it is NAMED rather than globbed. Everything else staged sits inside an existing grant:
+    scripts/*.py (which also covers the new scripts/engine_ab.py by the recorded fnmatch sub-finding at line 830),
+    config/*.yaml, config/*.json, governance/*.md, governance/buglog.md, governance/bug_status.json and .md,
+    governance/r5_reviews.jsonl, governance/r5_review_gate.jsonl, governance/MUTATION_JOURNAL.jsonl,
+    governance/ceiling_readings.jsonl, DECISION-LOG.md, MASTER-TASK-REGISTER.md, agent/session_seed.yaml, temp/*.py.
+    pipeline/** untouched. The code staged carries deep-tier R5 APPROVEs at the staged bytes: measure_prefill.py
+    sha256_16=5e1b4c45a03b4bbd, engine_ab.py sha256_16=18363a73bd629444, hardware_calibrate.py
+    sha256_16=46e1ce3412f2b37e. The A/B rows in the new artifact were written by the instrument itself, never
+    hand-edited, and every one of them names the engine that answered.

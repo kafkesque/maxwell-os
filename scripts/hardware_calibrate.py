@@ -895,7 +895,8 @@ def residency(
 
 
 def record(
-    cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], budget_gb: float
+    cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], budget_gb: float,
+    engine: str | None = None,
 ) -> list[dict[str, Any]]:
     """Measure each model with the OS's ONE cold-prefill instrument and APPEND a receipt row per reading.
 
@@ -920,6 +921,11 @@ def record(
             str(bench["max_tokens"]),
             "--json",
         ]
+        # T-317: an A/B arm is measured through the SAME instrument, and the instrument resolves which engine
+        # answered from config/engine.yaml. Without this the row below would stamp the PRIMARY's name on a
+        # reading taken from another runtime (the false stamp this change removes).
+        if engine:
+            cmd += ["--engine", str(engine)]
         proc = sp.run(
             cmd, capture_output=True, text=True, timeout=int(bench["timeout_s"]), check=False
         )
@@ -953,6 +959,13 @@ def record(
             )
             continue
         nbytes = model_bytes(models_root, name)
+        if not measured.get("engine"):
+            # T-317's gate, enforced rather than hoped: "no receipt may be written whose `engine` field cannot
+            # name which runtime produced it". A row that cannot name its engine is REFUSED, never stamped with
+            # the primary's name by default (D-3273 clause 2: refuse rather than infer).
+            print(f"  SKIP {name}: the instrument returned no engine identity - a receipt must name the runtime "
+                  f"that answered", file=sys.stderr)
+            continue
         row = {
             "schema_version": 1,
             "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -962,7 +975,7 @@ def record(
                 "ram_gb": hardware["ram_gb"],
                 "bf16_native": hardware["bf16_native"],
             },
-            "engine": {"name": "omlx", "version": hardware["engine_version"]},
+            "engine": measured["engine"],
             "memory_budget_gb": budget_gb,
             "model": name,
             "bytes": nbytes,
@@ -985,6 +998,9 @@ def record(
                 "cached_tokens": measured.get("cached_tokens"),
             },
             "cached_tokens": measured.get("cached_tokens"),
+            #: T-317: the SAME two rates computed the SAME way on EVERY engine, so two arms are compared on one
+            #: definition rather than on each engine's own meter (measure_prefill.common_rates).
+            "counters_common": measured.get("counters_common"),
             "note": "cold prompt (declared nonce), server counters, generated=" + str(actual)
             + " of requested=" + str(requested),
         }
@@ -1523,6 +1539,12 @@ def main(argv: list[str] | None = None) -> int:
         help="measure these models (default: every candidate that fits) and append receipts",
     )
     ap.add_argument("--selftest", action="store_true", help="offline known-answer controls")
+    ap.add_argument(
+        "--engine",
+        default=None,
+        help="a DECLARED engine profile from config/engine.yaml to measure against (default: the primary); "
+        "the T-317 A/B arm is one of these, so a receipt always names the runtime that answered",
+    )
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
@@ -1551,7 +1573,7 @@ def main(argv: list[str] | None = None) -> int:
             <= budget_gb
         ]
         print(f"recording {len(fits)} model(s) into {cfg['receipts']}", file=sys.stderr)
-        record(cfg, hardware, fits, budget_gb)
+        record(cfg, hardware, fits, budget_gb, args.engine)
     rows = receipts(cfg, hardware)
     gate_rows = gates(cfg)
     roles, table = resolve(

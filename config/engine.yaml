@@ -434,3 +434,76 @@ candidates:
         exists_upstream: true
         bytes_local: false
         probe: {verdict: ARCH_UNSUPPORTED, evidence: governance/evidence/MODEL_AVAILABILITY_REFUSED_20261025.json, date: '2026-10-25'}
+
+# ── THE A/B ARM: a second INFERENCE ENGINE, declared in the engine's ONE home (T-317, D-3277) ─────────────
+# OWNER WORD 2026-10-31: "install it". What was installed is a serving PROCESS in an isolated venv - not
+# hardware, not a second model, not a cloud service. MEASURED that day: `rapid-mlx 1.0.0` imports and serves a
+# checkpoint out of THIS machine's own model directory, so both arms of an A/B read the SAME BYTES and the
+# "artifact" axis is controlled rather than claimed.
+# WHY IT BELONGS HERE (C12/C21): every receipt in governance/calibration_receipts.jsonl pools on its `engine`
+# field, so an endpoint declared anywhere else would produce rows that cannot be attributed to a runtime
+# (BUG-1123). This block is a PROFILE behind the same protocol, never a second ad-hoc server.
+# NOT A SWITCH: `engine:` above stays the primary. Moving the primary is a separate owner-gated decision that
+# first needs a re-baseline, because every existing receipt is stamped with the primary's name and version.
+alternates:
+  rapid_mlx:
+    name: rapid_mlx
+    # the pip DISTRIBUTION and the console SCRIPT differ; both are named so the install resolves without guessing
+    distribution: rapid-mlx
+    venv: /Users/barn/.venvs/rapid-mlx
+    cli: /Users/barn/.venvs/rapid-mlx/bin/rapid-mlx
+    host: 127.0.0.1
+    port: 8811
+    # MEASURED 2026-10-31: the server answered a request carrying a dummy bearer and needs no key. `null` is a
+    # DECLARED absence, never an overlooked value - and an absence is what the instrument must be told, because
+    # inventing a key for an arm that has none is the shape of a FALSE STAMP.
+    auth_token_home: null
+    # WHERE THIS ENGINE PUBLISHES ITS TIMING (MEASURED 2026-10-31): `usage` carries counts only; the timing is a
+    # TOP-LEVEL `metrics` object with `time_to_first_token_ms` and `mean_itl_ms`. oMLX publishes the rates
+    # themselves inside `usage`. That difference is a DIALECT and the instrument reads it from here.
+    counters_dialect: metrics_block
+    version:
+      kind: dist_info_glob
+      path: /Users/barn/.venvs/rapid-mlx/lib/python3.13/site-packages/rapid_mlx-*.dist-info
+    # MEASURED: the served id is the checkpoint PATH unless the launch passes --served-model-name, so an A/B
+    # launch passes it and the client's `model` string stays identical across arms.
+    served_model_name: required
+    status_endpoint: null
+    # the knobs this arm was STARTED with, recorded because an uncontrolled knob is an uncontrolled axis
+    launch_flags: [--no-preflight, --disable-prefix-cache]
+    kv_cache_dtype: bf16
+    note: >-
+      The A/B arm for T-317. Start form: `rapid-mlx serve <checkpoint dir> --host <host> --port <port>
+      --served-model-name <the SAME id oMLX answers to> --disable-prefix-cache`. Its own hard limits are
+      printed at load ("assumed allocation_limit=..."), so an arm and the primary must never be BENCHMARKED
+      while both hold weights: the two processes each assume they own most of RAM.
+
+# ── THE A/B MEASUREMENT (T-317): one artifact, two sizes, every row stamped with the engine that answered ────
+# The sizes, the artifact, the arms and the receipt path are DECLARED here so the harness restates none of them
+# (C12), and so a later reader can re-take the SAME measurement instead of inventing a new one.
+ab:
+  instrument: scripts/measure_prefill.py
+  harness: scripts/engine_ab.py
+  receipts: governance/engine_ab_receipts.jsonl
+  #: the artifact nearest the claim class R-30 prices: a 30B total / 3B active MoE at 4-bit, 16.0 GiB, and the
+  #: generator this OS actually runs (so a win here is a win on the consequential seat, not on a toy).
+  model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
+  arms: [omlx, rapid_mlx]
+  max_tokens: 128
+  #: MEASURED 2026-10-31: a 26k cold prefill on this box took 612 s of TTFT, so the instrument's own
+  #: 1200 s default leaves too little room for a busy box. Declared here, not raised in code (C12).
+  timeout_s: 2400
+  sizes:
+    - label: 8k
+      tokens: 8192
+    - label: 26k
+      tokens: 26214
+  #: WHY THESE ROWS DO NOT GO INTO calibration_receipts.jsonl: that journal's contract is "a decode rate under the
+  #: declared fixture at the declared prompt size", and the seats are resolved from THAT population. An 8k or 26k
+  #: reading is a different quantity; pooling it would re-create the mixed-population defect BUG-1123 records
+  #: (measured 2026-10-31: a 16.5% margin that is really 8.4% once populations are separated). A separate artifact
+  #: keeps both questions answerable instead of trading one for the other.
+  population_rule: >-
+    Rows are comparable ONLY within (artifact, fixture_id, prompt-size label, engine name+version). A row whose
+    fixture or size differs is not a slower or faster reading of the same thing; it is a reading of another thing.
+  single_flight: required

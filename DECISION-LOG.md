@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1374 decisions (census stamp 87fb4dee939dfd13, 2026-10-31) · 988 bugs (268 open / 720 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (268 open / 721 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1374 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 411 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1374, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1375 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 412 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1375, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 268 open.
 >
@@ -5891,3 +5891,51 @@ costs memory to run: both engines resident would breach the admission soft targe
 CLOSED with its reason. It does not claim the compensation ledger reaches parity on Q1. It does not authorise the
 runtime install — that remains an owner word, and T-317 carries the exact procedure.
 
+
+## D-3279 — THE SERVING LAYER IS AT PARITY ON THIS BOX, SO THE LEVER MOVES TO THE KV WIDTH A LONG CONTEXT MAKES THE ENGINE READ (2026-10-31)
+
+**1. What the owner released.** *"second runtime ok install it"* — and what that releases is a serving PROCESS,
+not hardware and not a model. `rapid-mlx 1.0.0` went into an isolated venv (`/Users/barn/.venvs/rapid-mlx`).
+
+**2. Why this was worth an afternoon.** The pricing of 2026-10-31 (ladder §8.5) said the gap against the market's
+claimed 127.7 tok/s was ~1.69x bandwidth plus **~1.7x "serving layer"** — the only speed lever in the whole
+ladder that costs NOTHING in quality. If it were real it would speed every remaining task in this OS.
+
+**3. The measurement, and the two design decisions that make it worth anything.** One artifact
+(`Qwen3-Coder-30B-A3B-Instruct-MLX-4bit`, 16.0 GiB — the seat this OS actually runs and the class R-30 priced),
+the declared `echo-v1` fixture, 8k and 26k cold prompts, **the same bytes on both arms**, n=3 per cell:
+(a) the arm is a DECLARED profile in `config/engine.yaml#alternates`, so each row names the runtime that answered
+— the receipt writer used to stamp a literal `"omlx"` on every row it wrote, which would have attributed another
+runtime's numbers to the primary (BUG-1146); (b) two engines do not publish the same quantity, so every row
+carries `counters_common`, one derivation applied identically to both, with each engine's own meter beside it.
+
+| cell | oMLX 0.7.3rc1 | rapid-mlx 1.0.0 | delta | within-arm CV |
+|---|---|---|---|---|
+| 8k prefill | 249.44 tok/s | 257.87 tok/s | +3.4% | 3.6% / 2.5% |
+| 8k TTFT | 33.05 s | 31.95 s | +3.4% | — |
+| 8k decode | 32.23 tok/s | 31.86 tok/s | -1.1% | — |
+| 26k prefill | 159.19 tok/s | 157.86 tok/s | -0.8% | 1.1% / 0.5% |
+| 26k TTFT | 164.99 s | 166.37 s | -0.8% | — |
+| 26k decode | 19.60 tok/s | 19.22 tok/s | -1.9% | — |
+
+(+ means the arm is faster.) **Every delta is smaller than the primary's own spread on the same cell.** Two
+runtimes on one box, same weights, same prompt, land on top of each other.
+
+**4. The verdict, stated as what was measured and nothing more.** The serving-layer share of the market gap is
+NOT reproducible on this hardware. The primary already IS a continuous-batching MLX server (`jundot/omlx`: "MLX
+with continuous batching & SSD caching", built on `mlx-lm`'s `BatchGenerator`), so "install a batching server to
+get batching" was a premise the README refuted before the install finished — the honest question was never
+batching (which our workload does not use at concurrency 1) but whether another engine's KERNELS decode this MoE
+faster, and they do not. R-22 and R-30 are therefore CLOSED as NEGATIVES with their reason recorded (D-3038).
+
+**5. What the measurement found instead — and it is worth more than what it closed.** The same artifact loses
+**39.2% of its decode rate** and **36.2% of its prefill** between 8k and 26k
+(32.23 -> 19.60 tok/s; 249.44 -> 159.19 tok/s) on BOTH runtimes. That is the long-context
+KV read, and it is the one cost that is not a property of the engine. So the ladder's next speed lever is the KV
+WIDTH the engine actually exposes — and it is the first one in this ladder that can cost ANSWER quality, which is
+why it opens with a quality guard rather than with a benchmark (T-318 / R-31).
+
+**6. What is NOT claimed.** A vendor figure read off a README is a HYPOTHESIS until a device-matched receipt
+exists (D-3161); this decision makes no claim about rapid-mlx on an M3 Ultra, and none about any other artifact.
+The arm is kept installed and declared, not because it won (it did not) but because a declared arm is the
+instrument, and T-318 needs the same instrument pointed at a different question.

@@ -188,6 +188,25 @@ capabilities:
     receipt: governance/DELETION_RECEIPT_20261016.json
     cost_tier: T0
     owns: [pipeline/model_store_sweep.py, pipeline/model_store_census.py]
+  - id: bench_measurement
+    kind: script
+    # MEASURED 2026-10-31 (the route-debt sitting): 27 capabilities carried 105 `owns:` entries and `tools/` appeared
+    # in NONE of them - so the OS's MEASUREMENT surface, the set that decides what a model can do, grades the answer
+    # and records the reading, had NO NAME in this registry while 40+ open items named its files. That is why those
+    # items could not route: the debt was not carelessness, it was a MISSING CAPABILITY (D-3034: an item that names
+    # an artifact no capability owns has a missing ROUTE, and the route cannot be invented per item).
+    # The join is ONE LOOP, not a folder: PREFLIGHT refuses a bench whose prefill bill its class cannot pay
+    # (tools/bench_preflight.py) -> RUN the suites (tools/model_eval_suite.py) -> GRADE deterministically
+    # (tools/eval_grading.py; R5: the grader never asks a model) -> JUDGE against a calibrated ceiling
+    # (scripts/hardware_calibrate.py + scripts/lib/calib_reading.py) -> RECEIPT (config/hardware_profile.yaml).
+    # `tools/` is owned by these THREE FILES and never as a folder: a folder-shaped owns: would swallow every future
+    # tool whether it measures anything or not, which is the paper-over this registry header forbids.
+    entrypoint: python3 tools/model_eval_suite.py
+    check: python3 scripts/hardware_calibrate.py --selftest
+    receipt: config/hardware_profile.yaml
+    cost_tier: T0
+    owns: [tools/model_eval_suite.py, tools/eval_grading.py, tools/bench_preflight.py,
+           scripts/hardware_calibrate.py, scripts/lib/calib_reading.py, config/hardware_profile.yaml]
   - id: harness_adapter
     kind: harness_job
     entrypoint: python3 pipeline/harness_env.py --print
@@ -763,7 +782,10 @@ unrouted:
   #: does not exist to be owned. Declaring a capability for unbuilt work would be a declaration with no referent
   #: (D-3034); the honest class is route_graph_incomplete until the workstream lands and a capability is declared
   #: (retire these overrides then, D-3038).
-  BUG-1148: route_graph_incomplete   # its evidence names config/model_roles.yaml, which NO capability owns - the same unowned-resolver gap T-1..T-5 record below, and the reason its remedy (a face check against hardware_calibrate --json) has no declared home yet (2026-10-31)
+  #: RETIRED 2026-10-31 (D-3038): `bench_measurement` was declared, so the unowned-resolver gap this override
+  #: recorded is PAID. BUG-1148 now routes through scripts/hardware_calibrate.py (its own remedy names
+  #: `hardware_calibrate --json`), so the declaration outlived its defect (D-3034) and is removed rather than kept
+  #: as an exemption.
   T-1: route_graph_incomplete   # names a market-research source (governance/CALIBRATION_ROLE_MARKET_20261027.md) owned by no capability; the resolver it would name is unowned too (D-3178)
   T-2: route_graph_incomplete   # names no repo artifact at all (portfolio-curation prose, D-3178)
   T-3: route_graph_incomplete   # names no repo artifact at all (measure-the-3-candidates prose, D-3178)
@@ -778,6 +800,15 @@ unrouted:
   T-190: route_graph_incomplete   # names no repo artifact at all (prose cannot be routed by a join)
   T-193: route_graph_incomplete   # names no repo artifact at all (prose cannot be routed by a join)
   T-201: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/evidence/MODEL_AVAILABILITY_FLINT_20261025.json, governance/evidence/MODEL_AVAILABILITY_FLINT_POSTSWAP_20261025.json
+  #: 2026-10-31 (the `bench_measurement` sitting). Both items below are tasks whose DELIVERABLE IS UNBUILT, and the
+  #: class they record is the one that made the debt grow in the first place: **a task minted without naming the
+  #: artifact it will produce can never route**, because routing is a JOIN against artifacts that EXIST and are
+  #: owned. So the honest class here is route_graph_incomplete - not a shrug, and not an exemption either: retire
+  #: each the moment its deliverable lands and a capability can own it (D-3038). The structural remedy is that the
+  #: mint REFUSE a task that names no artifact, which is registered as the next rail rather than absorbed silently
+  #: by these two lines.
+  T-313: route_graph_incomplete   # MEASURED: names no repo artifact at all (no_artifact_named) - "BUILD THE BRAIN GATE" is a deliverable that does not exist yet, and its citations are DECISION ids (D-3277/D-3205/D-3198/D-3239), not artifacts
+  T-316: route_graph_incomplete   # MEASURED: its own deliverable is "NONE - unbuilt"; the two artifacts it cites are ONE-SHOT measurements no capability can own (governance/ABSTENTION_CALIBRATION_20260923.json, governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md)
 #: when the measured debt EXCEEDS the declared number, so inherited debt cannot grow unnoticed, and it reports a
 #: SHRINK as good news. Clearing an item is a route declaration or an item edit - never a raised ceiling.
 routing_debt:
@@ -793,7 +824,7 @@ routing_debt:
   #: (D-2644/D-3023), and that is deliberate: from here EVERY new finding must be BORN routed or explicitly
   #: dispositioned, because one unrouted item is over a ceiling set at today's reading. That is the whole
   #: closure mechanism - the register stops being a pool of observations with no owner (D-3212).
-  measured: '2026-10-28'
+  measured: '2026-10-31'
   unrouted_open_tasks: 14
   #: RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080, and the raise is DISCLOSED rather than smuggled: two bugs
   #: (BUG-911, BUG-912) were appended to a register that is APPEND-ONLY, so their TITLES could not be made to name
@@ -809,7 +840,7 @@ routing_debt:
   #: this line is the current number, and it may only go down.
   #: 2026-10-23: debt 224 -> 221 (three per-item dispositions added: BUG-964, BUG-967 bug_is_a_finding;
   #: BUG-972 route_graph_incomplete) and the ceiling followed the measurement DOWN (D-2644/D-3023).
-  unrouted_open_bugs: 68
+  unrouted_open_bugs: 61
   #: BUG-1097 (2026-10-28): THE ANCHOR. Until this list existed the ceiling was a number nothing read in the
   #: OTHER direction: `check()` compared `debt > ceiling` and never looked at the ceiling itself, so this register
   #: could carry the receipt of a raise in PROSE ("RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080", above) and
@@ -832,6 +863,7 @@ routing_debt:
     - {date: '2026-10-28', target: unrouted_open_tasks, frm: 26, to: 25, decision: null, why: "LOWERED 26 -> 25 to the measured reading"}
     - {date: '2026-10-28', target: unrouted_open_tasks, frm: 25, to: 14, decision: null, why: "LOWERED 25 -> 14 to the measured reading"}
     - {date: '2026-10-28', target: unrouted_open_bugs, frm: 162, to: 68, decision: null, why: "LOWERED 162 -> 68 to the measured reading"}
+    - {date: '2026-10-31', target: unrouted_open_bugs, frm: 68, to: 61, decision: null, why: "LOWERED 68 -> 61 to the measured reading"}
   note: >-
     the readings below are RE-MEASURED every run and printed per item; the ceiling exists so that a NEW unrouted
     item is a fault instead of a shrug, and so the worklist of the route graph is a number someone can shrink

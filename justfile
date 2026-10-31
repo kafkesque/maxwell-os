@@ -264,6 +264,22 @@ health-quick:
 health-full:
     python3 scripts/run_ladder.py --collect health
 
+# BUG-1157 (the missing half of D-2680): THE WHOLE-SET VERDICT, AT SESSION START, IN UNDER A SECOND.
+# MEASURED 2026-10-31: `just health` reported ONE fault while its own whole-set instrument reported SEVEN, and the
+# one the prefix showed first (resolve_route) is exactly the line that blinds the other 203. The instrument was never
+# missing - the INVOCATION was. This recipe is that invocation, and it is cheap because it READS the recorded receipt
+# instead of re-running 657 s of rails: `run_ladder.py --receipt-check` is a tri-state over the last whole-set run.
+# THE EXIT CONTRACT IS DELIBERATE AND IS NOT A WEAKENED VERDICT (D-3273):
+#   rc 0 a whole-set run under EXACTLY this coverage was MEASURED GREEN  -> pass.
+#   rc 1 a RED IS RECORDED under exactly this coverage                  -> PASS WITH THE FAULTS PRINTED. The session
+#        now KNOWS the count and the lines; blindness was the defect, not non-fatality. This is the same tri-state
+#        form the ladder already uses for declared debt (BUG-457), and it keeps a known red from stopping all work.
+#   rc 2 UNKNOWN - never measured here, measured against a DIFFERENT ladder, or older than the window -> FATAL.
+#        Not-knowing is the one state a session may not start in; the remedy the receipt itself prints is
+#        `just health-full`, which is the measurement this receipt remembers.
+health-boot:
+    @python3 scripts/run_ladder.py --receipt-check || [ $? -eq 1 ]
+
 # ── One-panel inference stack monitor (D2456): versions + drift + single-source ──
 stacks:
     @python3 scripts/monitor_stacks.py

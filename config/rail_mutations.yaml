@@ -26,7 +26,12 @@ fixture:
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
   # runner was red and the gate reported the MUTATION as the fault. A declared input that EXISTS is the point.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json]
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl]
+  # ^ MEASURED 2026-10-31 (D-2679's mutation `registry_receipt_verdict_is_load_bearing`): the registry-receipt
+  #   runner's FIFTH control asserts the LIVE registry is attributed, and `last_governed_write` answers that by
+  #   joining the file's current sha256-16 against the governed-write JOURNAL. Without this line the baseline reds in
+  #   the fixture and the gate blames the MUTATION - the BUG-589 shape exactly, one declaration over. Carried
+  #   FILE-GRANULARLY (the journal, never governance/): the § tree there holds artefacts no runner reads.
   # ^ MEASURED 2026-10-21: check_ingest_identity_gate.py --selftest calls gate.standing() WITHOUT cache_path on its
   #   C16 accepted-class controls, so the runner reads the LIVE metadata cache (CHECKPOINT_DIR / METADATA_CACHE_NAME
   #   = knowledge pipeline/checkpoints/book_metadata.jsonl, config-first via pipeline.pipeline_paths). The fixture did
@@ -95,6 +100,12 @@ coverage:
     - scripts/check_freeze_window.py
     - scripts/verify_recalibration_pins.py
     - scripts/bug_status.py
+    # D-2679 (MEASURED 2026-10-31): the commit boundary names `python3 scripts/check_registry_receipt.py --staged`
+    # and this list did not - so the rail that guards THE ACT THAT MAKES A CONFLICTED TREE PERMANENT was covered on
+    # paper by nothing, and two mutations whose runner is this gate's own selftest read "the oracle's BASELINE is
+    # not green" because the join they assert was itself the red one. APPENDED, never re-sorted: this list is
+    # append-only history (the boundary grows, and a re-sort would hide which row arrived when).
+    - scripts/check_registry_receipt.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -1351,6 +1362,27 @@ mutations:
   # (D-3217 names D2100 and does not name D2999), so a licence reader that has stopped reading reds on the
   # NEGATIVE direction while the positive one keeps passing - the differential is real and not an accident of the
   # fixture.
+  - id: registry_receipt_verdict_is_load_bearing
+    subject: scripts/check_registry_receipt.py
+    op: replace
+    find: '        return ("refuse", "the live bytes are not the post-image of any governed write")'
+    replace: '        return ("ok", "MUTATION (D-2676): an unattributed registry is admitted")'
+    runner: scripts/check_registry_receipt.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: "FAIL  an unattributed registry (no receipt) is 'refuse'"
+    why: >-
+      D-2679. `scripts/check_registry_receipt.py` gates EVERY commit (config/rail_registry.yaml#commit_boundary
+      names `--staged`), and until this entry the standing rule named no mutation of it - so the one act that makes
+      a conflicted tree permanent was guarded by a rail nobody had SEEN fail (D-2676 (iv) at the commit boundary).
+      The mutation flips the fail-closed branch's DECISION, not its guard: `verdict(None)` now answers 'ok' for
+      bytes that are the post-image of NO governed write, which is BUG-796's exact bypass (an in-place edit outside
+      write_guard). MEASURED 2026-10-31: the first attempt mutated `if rec is None:` instead, and the control never
+      printed - disabling the GUARD made verdict() dereference None and the runner CRASHED, which the gate correctly
+      called "a RED for an undeclared reason is a crash, not a control". Nothing else changes here: the rail still
+      resolves its subject from the declaration, still joins the journal by content, still prints.
+
   - id: the_pin_shrink_licence_is_load_bearing
     subject: scripts/recompute_decision_summary.py
     op: replace

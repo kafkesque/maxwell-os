@@ -365,3 +365,29 @@ protected file; the correction itself is already made here.
   while the RESOLVER kept reading a bench with no identity column at all (BUG-1141, found the day this rule was
   written). A fix that is not priced is a fix that will be paid again. Same discipline as D-3109, applied to the
   FIX rather than only to the finding.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     BOOT STEP 4 SUPERSEDED 2026-10-31 (BUG-1157): THE LADDER'S WHOLE-SET VERDICT IS READ AT SESSION
+     START, NOT ITS FIRST RED LINE. Appended (AGENTS.md is append_only per D824) - same mechanism as the
+     blocks above. The line this block supersedes, quoted exactly, is:
+       "4. Run: just health"
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **BOOT STEP 4 IS `just health-boot`, NOT `just health`** (BUG-1157, owner word 2026-10-31). `just health` is a
+  PREFIX ladder: it stops at the first non-zero line, so the first fault it happens to hit hides every line after
+  it. MEASURED 2026-10-31 on this tree: the prefix reported **1** fault and the whole set reported **7**, and the
+  line the prefix showed first (`resolve_route --check`, justfile:100) is precisely the one that blinds the other
+  203. The whole-set instrument was never missing (D-2680/BUG-573/BUG-582 built it); **nobody invoked it**, and the
+  boot sequence named the prefix. So:
+
+  | when | command | why |
+  |---|---|---|
+  | session start | `just health-boot` | reads the RECORDED whole-set verdict, under a second: rc 0 green, rc 1 a red is recorded **and printed in full**, rc 2 UNKNOWN/stale and therefore FATAL (a session may not start in the not-knowing state) |
+  | before a commit, and after any batch of changes | `just health-full` | the MEASUREMENT (657 s) this receipt remembers - and the only thing that can turn rc 1 into rc 0 |
+  | a fast human read of the commit frontier | `just health-quick` | D-3263's curated ~8-10 s lane; it is NOT a substitute for either of the above |
+
+- **WHY rc 1 IS NOT FATAL AT BOOT, and why that is not a quieter verdict (D-3273).** A RECORDED red is *knowledge*:
+  the session is told the count and the lines, which is the opposite of blindness. What must never be reachable is
+  starting a session on a stale or absent receipt (rc 2) - that is the state in which a person believes a ladder
+  they have not measured. A known red is fixed by work; an unknown ladder is fixed by `just health-full`. If a
+  future session finds rc 1 routinely ignored, the remedy is to fix the fault, never to weaken this line.

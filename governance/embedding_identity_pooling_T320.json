@@ -1,0 +1,40 @@
+{
+  "instrument": "temp/probe_llamacpp_embed_pooling.py",
+  "model": "bge-m3",
+  "texts": 8,
+  "modes": [
+    {
+      "mode": "cls",
+      "dim": 1024,
+      "mean_cos_vs_native1024": 1.0,
+      "mean_cos_vs_mrl512": 1.0,
+      "min_cos_vs_mrl512": 1.0,
+      "top1_vs_mrl512": "8/8"
+    },
+    {
+      "mode": "mean",
+      "dim": 1024,
+      "mean_cos_vs_native1024": 0.785071,
+      "mean_cos_vs_mrl512": 0.751432,
+      "min_cos_vs_mrl512": 0.719109,
+      "top1_vs_mrl512": "3/8"
+    },
+    {
+      "mode": "last",
+      "dim": 1024,
+      "mean_cos_vs_native1024": 0.515013,
+      "mean_cos_vs_mrl512": 0.508288,
+      "min_cos_vs_mrl512": 0.412752,
+      "top1_vs_mrl512": "0/8"
+    }
+  ],
+  "best": {
+    "mode": "cls",
+    "dim": 1024,
+    "mean_cos_vs_native1024": 1.0,
+    "mean_cos_vs_mrl512": 1.0,
+    "min_cos_vs_mrl512": 1.0,
+    "top1_vs_mrl512": "8/8"
+  },
+  "verdict": "SWAP_LEGAL"
+}

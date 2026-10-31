@@ -1,0 +1,17 @@
+{
+  "instrument": "temp/probe_llamacpp_embed_identity.py",
+  "model": "bge-m3",
+  "weights_blob": "sha256-daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c",
+  "weights_bytes": 1157671200,
+  "texts": 8,
+  "dims": {
+    "ollama_mrl": 512,
+    "ollama_native": 1024,
+    "llamacpp": 1024
+  },
+  "mean_cosine": 0.727529,
+  "min_cosine": 0.705217,
+  "top1_agreement": "2/8",
+  "rule": "dim==512 and mean_cosine>=0.9999 and top1==n/n",
+  "verdict": "SWAP_NOT_LEGAL"
+}

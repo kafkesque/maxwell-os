@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**269 open** / 725 closed of 994 ids.
+**271 open** / 725 closed of 996 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -280,3 +280,5 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1141 | (HIGH, OPEN 2026-10-31) — THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no | 1 |
 | BUG-1148 | (MED, OPEN 2026-10-31) — A GENERATED FACE THAT NOTHING RE-DERIVES SILENTLY DISAGREED WITH ITS OWN SOURCE | 1 |
 | BUG-1150 | (MED, OPEN 2026-10-31) — THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL | 1 |
+| BUG-1152 | (MED, OPEN 2026-10-31) — THE EMBEDDING FUNCTION HAS NO DECLARED IDENTITY, SO A BACKEND SWAP CHANGES SEMANTICS IN SILENCE | 1 |
+| BUG-1153 | (HIGH, OPEN 2026-10-31) — THE REGISTRY'S DECLARED WRITER IS FROZEN BY ITS OWN REVIEW CAP, AND IT STILL TYPES THE EMITTER WIDTH BUG-1149 WAS | 1 |

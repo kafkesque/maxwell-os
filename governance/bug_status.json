@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 994,
-  "open_n": 269,
+  "total_ids": 996,
+  "open_n": 271,
   "closed_n": 725,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2645,6 +2645,31 @@
         "config/task_register.yaml",
         "scripts/gov_sync.py",
         "task_register.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1152",
+      "title": "(MED, OPEN 2026-10-31) \u2014 THE EMBEDDING FUNCTION HAS NO DECLARED IDENTITY, SO A BACKEND SWAP CHANGES SEMANTICS IN SILENCE",
+      "events": 1,
+      "artifacts": [
+        "embeddings.py",
+        "governance/embedding_identity_pooling_T320.json",
+        "governance/embedding_identity_receipt_T320.json",
+        "pipeline/embeddings.py"
+      ]
+    },
+    {
+      "id": "BUG-1153",
+      "title": "(HIGH, OPEN 2026-10-31) \u2014 THE REGISTRY'S DECLARED WRITER IS FROZEN BY ITS OWN REVIEW CAP, AND IT STILL TYPES THE EMITTER WIDTH BUG-1149 WAS",
+      "events": 1,
+      "artifacts": [
+        "check_r5_verdicts.py",
+        "config/decisions.yaml",
+        "config/r5_review_gate.yaml",
+        "governance/r5_reviews.json",
+        "r5_code_review.py",
+        "scripts/lib/registry_writer.py",
+        "scripts/recompute_decision_summary.py"
       ]
     }
   ],

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1377 decisions (census stamp f6e9fc566398cd47, 2026-10-31) · 994 bugs (269 open / 725 closed; highest OPEN = BUG-1150) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 996 bugs (271 open / 725 closed; highest OPEN = BUG-1153) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1377 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 414 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1377, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 140 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
+> Open BUGS by severity (population = the census's 271 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 141 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 271 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27897,3 +27897,61 @@ live list went from 174 named / 86 counted to the same 86 named and counted; `--
 **Mint-time note.** The debt itself (17/14 tasks, 69/68 bugs) is INHERITED and untouched: this fix makes the
 message honest, and it deliberately does not disposition a single item to meet a number — a disposition whose
 reason is not true is the convenience the registry forbids in the sentence next to it.
+
+## BUG-1152 (MED, OPEN 2026-10-31) — THE EMBEDDING FUNCTION HAS NO DECLARED IDENTITY, SO A BACKEND SWAP CHANGES SEMANTICS IN SILENCE
+**Measured.** The SAME weights were served by two runtimes. The source was Ollama's own bge-m3 GGUF blob
+(`sha256:daec91ff…`, 1,157,671,200 bytes, magic `GGUF`), loaded by homebrew `llama.cpp 9430`. Against the vectors
+the store is written under (Ollama `dimensions: 512`), llama.cpp at its **default** pooling produced cosine
+**0.7275** with top-1 neighbour agreement **2/8**; the same binary with **`--pooling cls`** produced cosine
+**1.000000** and **8/8**. Receipts: `governance/embedding_identity_receipt_T320.json`,
+`governance/embedding_identity_pooling_T320.json`.
+
+**Why it matters.** `pipeline/embeddings.py` declares a HOST (`127.0.0.1:11434`) and a DIMENSION (`512`), and
+nothing declares the FUNCTION (weights digest + pooling + normalisation). A swap to any other runtime therefore
+lands as a silent re-mean: S1.5 clusters on a slightly different geometry, S6 stores vectors written under a
+function no artifact names, and **not one check fails** — the BUG-1149 class (a value living in a writer instead of
+in config) applied to an inference flag. The first probe here is the proof that the failure is quiet: two of eight
+texts kept their nearest neighbour, so a small smoke test would have looked healthy.
+
+**Why it is not fixed here.** The remedy is a function fingerprint that embeddings.py ASSERTS and S6 STAMPS, which
+is a store-schema change and must not be improvised while the embeddings-home consolidation (T-320) is undecided —
+the order matters, because the fingerprint's fields are decided by which runtime serves it. Named remedy: declare
+`model_sha256 + pooling + normalisation + dim` as the identity, assert it at load, stamp it on every write.
+
+**Scope note.** This is not an argument to keep Ollama (measured: its 512-d head IS the truncated 1024-d vector,
+cosine 1.000000). It is the reason a swap is currently unsafe to do by hand — D-3282 records the gate.
+
+## BUG-1153 (HIGH, OPEN 2026-10-31) — THE REGISTRY'S DECLARED WRITER IS FROZEN BY ITS OWN REVIEW CAP, AND IT STILL TYPES THE EMITTER WIDTH BUG-1149 WAS ABOUT
+**Measured, three readings.** (1) `scripts/recompute_decision_summary.py` is **129,514 bytes** against
+`config/r5_review_gate.yaml#max_source_chars: 100000`, and `check_r5_verdicts.py --staged` refuses it:
+*"OVERSIZED … no whole-file APPROVE is possible (BUG-746). Split it into R5-reviewable modules (T-221)"* — the
+oversized branch returns **before** any verdict is read, so no verdict can satisfy the rail. (2) The substance was
+in fact approved: `r5_code_review.py` returned a raw reply that **opened** with `**Verdict: APPROVE**` on both runs
+(`governance/r5_reviews.jsonl`, 2026-10-31T21:13), recorded as UNPARSED (the BUG-1122 idiolect class), and the rail
+refused anyway. (3) Minting TWO records at the width typed into that writer — line 1914, `width=110, indent=2` —
+re-flowed exactly those two records and left `config/decisions.yaml` unequal to its own canonical rendering
+(`write_guard --check-style` RED at line 26010). That is **BUG-1149 at a second site**: a number living in a writer
+instead of in config.
+
+**The repair exists, works, and could not be committed.** `--reflow` (re-render at the DECLARED width, asserting the
+parsed document is equal before and after) ran GREEN: *26076 → 26056 line(s) at declared width 200; 1378 record(s)
+preserved, 0 changed*, then `--check-style` ok on both registries, then `--verify` ok. It was implemented in the
+declared `writer_of_record` precisely because D-3273 obligation 3 requires the remedy to be reachable from the state
+it reports. It was then **reverted** because the rail cannot pass a verdict on a file this size — so the defect is
+latent again and the style rail will go RED on the very next mint.
+
+**Why it matters more than the width.** The ONE writer of record for **1,378 decisions** cannot be changed AT ALL.
+Every future fix to the registry's append, census, lineage or rendering logic is blocked, and the block is a byte
+count, not a judgement — so the freeze is invisible to every rail except this one. The 2026-10-31 session that fixed
+BUG-1149 could not have fixed it here.
+
+**Named remedy, in order.** (a) **T-221 split**: extract mint/validate/render/reflow into
+`scripts/lib/registry_writer.py` so both halves fall under 100,000 chars and become reviewable — that is the
+DECLARED remedy and it unblocks every later registry fix; (b) the one-line width fix rides along with that split
+(read `document_style()["yaml_width"]`, never a typed number, and do not pass `indent`); (c) until (a) lands, every
+mint must be followed by an out-of-band reflow performed by a temporary mode, which is precisely the situation this
+bug records as unacceptable.
+
+**Not fixed here on purpose.** A pre-commit reflow would paper over the class (D-3274: fix the class, not the
+symptom), and splitting a 129 KB critical writer is a refactor that must not be improvised at the end of a session.
+The freeze is recorded so the next session starts from it instead of rediscovering it.

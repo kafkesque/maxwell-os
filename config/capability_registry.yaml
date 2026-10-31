@@ -552,6 +552,7 @@ unrouted:
   #: APPEND-ONLY register, so their titles could not be made to name an artifact; the override is the rail's
   #: documented escape. It is honoured by BOTH checks now: the fault at (v) and the debt count at (vi) - before
   #: BUG-913 the declaration was inert, which is why the ceiling had to be raised instead of the debt lowered.
+  BUG-1152: route_graph_incomplete   # pipeline/embeddings.py EXISTS and is owned by NO declared capability (measured 2026-10-31 by temp/probe_ownership_gap.py: 144 unowned artifacts behind 184 item references); the item's remedy — a weights+pooling function fingerprint — has no declared home yet, so the honest class is a missing ROUTE (2026-10-31)
   BUG-911: bug_is_a_finding   # Anna's needs a headed browser (the engine is the finding, not a route)
   #: BUG-912 RETIRED FROM THIS BLOCK 2026-10-28 (D-3212; D-3038: what we reject we REGISTER, we do not
   #: silently delete). It read `BUG-912: bug_is_a_finding`. an OA route can hand back an HTML landing page (the adapter's finding) - ROUTED to acquisition_lane by its own evidence.

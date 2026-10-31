@@ -509,6 +509,13 @@ may_touch:
 #: size", the seats resolve from that population, and an 8k/26k row pooled into it would re-create the
 #: mixed-population defect BUG-1123 quantifies. A separate artifact is the smaller permission and the honest one.
 - governance/engine_ab_receipts.jsonl
+#: D-3282 (2026-10-31) THE ENGINE CENSUS + the two embedding-identity receipts: the owner asked the
+#: engine set to be exhausted; the census is the one page carrying all 24 runtimes with a class and a
+#: reason each, and the two receipts are the evidence that the Ollama→llama.cpp embedding swap is
+#: semantically free at --pooling cls and destructive at the default mean. See widening_log entry 44.
+- governance/INFERENCE_ENGINE_CENSUS_20261031.md
+- governance/embedding_identity_receipt_T320.json
+- governance/embedding_identity_pooling_T320.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1925,3 +1932,23 @@ widening_log:
     sha256_16=5e1b4c45a03b4bbd, engine_ab.py sha256_16=18363a73bd629444, hardware_calibrate.py
     sha256_16=46e1ce3412f2b37e. The A/B rows in the new artifact were written by the instrument itself, never
     hand-edited, and every one of them names the engine that answered.
+
+- entry: 44
+  session: 20261031E
+  widened:
+  - governance/INFERENCE_ENGINE_CENSUS_20261031.md
+  - governance/embedding_identity_receipt_T320.json
+  - governance/embedding_identity_pooling_T320.json
+  why: >-
+    D-3282 - THE ENGINE CENSUS, plus the two receipts it cites. (i) The owner asked for the inference-engine set
+    to be EXHAUSTED; five earlier research passes each named engines in their own table, so a rejected runtime
+    could be re-proposed from memory (D-3038). The census is the ONE page carrying all 24 of them with a class and
+    a reason each; it is a NEW file that no pattern covers. (ii) embedding_identity_receipt_T320.json records the
+    first measurement: the SAME bge-m3 GGUF bytes served by llama.cpp at its DEFAULT pooling read cosine 0.7275 /
+    top-1 2/8 against the store's head, i.e. a DIFFERENT embedding space that no pipeline check would fail. (iii)
+    embedding_identity_pooling_T320.json is the isolating sweep over --pooling cls|mean|last, which shows cls
+    reproduces the store's head EXACTLY (cosine 1.000000, top-1 8/8) and that the gap was pooling, not weights.
+    Both receipts are the evidence D-3282 and BUG-1152 cite, so neither may live only in temp/ (a temp file is
+    purged in 7 days, and a receipt that expires is not a receipt).
+  may_touch_untouched: false
+  will_not_touch_untouched: true

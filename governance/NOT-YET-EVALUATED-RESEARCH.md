@@ -1821,3 +1821,28 @@ first row in it decided by a DEVICE-MATCHED RECEIPT rather than by pricing a REA
 | **R-31** | **a narrower KV cache** (`--kv-cache-dtype int8/int4`) as "the 39.2% the long context costs" | a quality-free decode recovery at long context | **REJECT (measured)** | Launched, attested and measured at 8k and 26k, n>=3 per cell: **a narrower kv is a loss on both axes** against the control's 2.6% spread; deltas int4 -7.2%, int8 -20.3% decode at 8k. The cache width buys BYTES (2x/4x), not time. Re-take with `python3 scripts/engine_ab.py --arms rapid_mlx --kv bf16 int4 int8`. |
 | **R-32** | **prefix reuse at long context** (TurboQuant `v4`/`k8v4` on the RETAINED cache, `--enable-prefix-cache`) | the turn latency a GROWING session actually pays | **BENCHMARK REQUIRED (ADAPT candidate)** | NOT swept in R-31 because it cannot be: the installed source shows live-cache quantization is SKIPPED when `kv_cache_turboquant` is set, and TurboQuant compresses the prefix cache (`memory_cache.store/load`), so under `--disable-prefix-cache` an arm would be a FALSE NEGATIVE. ~4.6x KV compression on dense models per the vendored `turboquant_fused.metal` path. The experiment is a MULTI-TURN one (turn N at context N), not a cold-prompt one — it feeds T-314. |
 | | the primary's own `turboquant_kv_*` per model | the same compression inside oMLX | **WATCH (owner-gated)** | `~/.omlx/model_settings.json` carries `turboquant_kv_enabled: false` for every model; enabling it is an ENGINE-HOME write outside this repo plus a model reload, i.e. an owners' act. Recorded so it cannot be re-proposed as free. |
+
+## 2026-10-31 — THE ENGINE CENSUS (D-3282): ONE CLASS CLOSED, ONE HOME CONSOLIDATED, TWO AXES STILL OPEN
+
+The owner asked whether, after T-318, other inference engines are worth examining — and to exhaust the set. The
+census is `governance/INFERENCE_ENGINE_CENSUS_20261031.md` (24 runtimes, each in exactly one class, each with its
+reason). Three device-matched receipts close the whole "swap the engine for speed" class on THIS hardware: two MLX
+servers within ±3.4 % against a 3.6 % spread (D-3279); GGUF tying on the MoE and losing 1.75× on the dense 27B;
+and a narrower KV cache losing on both axes and worsening with context (D-3281). What remains is one row:
+
+| id | candidate | what it would buy | class | reason (recorded) |
+|---|---|---|---|---|
+| **R-33** | **retire Ollama** and serve `bge-m3` from homebrew `llama.cpp 9430` with `--pooling cls` | one fewer runtime + supervisor, ~5.9 GB of model store (`bge-m3` 1.2 GB + an unused `qwen3-embedding` 4.7 GB), one upgrade surface off the sovereign path — **explicitly NOT speed** | **ADAPT (measured legal, gated)** | MEASURED 2026-10-31 on the SAME weights Ollama loads (`sha256:daec91ff…`, 1,157,671,200 B, magic `GGUF`): llama.cpp reproduces the store's 512-d head EXACTLY at `--pooling cls` (cosine **1.000000**, top-1 **8/8**) and NOT at its own default `mean` pooling (cosine **0.7275**, top-1 **2/8**). So the swap is semantically free WITH the flag and silently destructive WITHOUT it. Gated on: a declared `--embeddings` lane in `config/engine.yaml` with the pooling value READ from config, the GGUF moved to a declared model dir with its sha256 receipted, boot survival (BUG-802's shape must not be re-created), and a live re-verify of stored `vec_fbs` at cosine ≥ 0.9999. Receipts: `governance/embedding_identity_receipt_T320.json`, `governance/embedding_identity_pooling_T320.json`; the defect the flag exposes is **BUG-1152**. |
+
+| axis | still open? | instrument |
+|---|---|---|
+| **A. prefix reuse across a growing turn** | **OPEN** — the only live engine hypothesis; a cold-prompt harness would produce a FALSE NEGATIVE here | R-32 → T-314 multi-turn fixture (turn N at context N) |
+| **B. MoE expert scatter** (3B-active reaches 31-38 % of the measured 323.4 GB/s, dense reaches 76 %) | **OPEN** — either sparse gather is the floor or ~2× is unclaimed | the same fixture at concurrency 1 vs >1, plus a `top-k` sweep |
+| **C. the embeddings home** | **CLOSED TODAY** by the two receipts above | the identity probe in `temp/probe_llamacpp_embed_pooling.py` |
+
+**Recorded negatives added by this census (so none is re-proposed from memory, D-3038):** no further MLX server is
+worth a slot (the class measured at parity); no GGUF stack for *generation* (measured loss on dense); no
+draft/speculative engine (`mtplx` reports `hardware acceleration confirmed: false` on this M1 Max; splash is M3+;
+mlx-dspark is a net loss); no packaging layer (exo / ramalama / llamafile would each run one of the runtimes above);
+`not examined and named as such`: MLC-LLM, TensorRT-LLM (NVIDIA-only), Apple Foundation Models (system model only,
+no arbitrary weights — C2/C4).

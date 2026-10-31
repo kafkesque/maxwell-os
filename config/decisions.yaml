@@ -26003,3 +26003,54 @@ decisions:
   - 'MINT-TIME CORRECTION, KEPT RATHER THAN TIDIED (and the reason this entry is trustworthy): the first rendering of this decision sorted the size LABELS as strings, so [''26k'',''8k''] made every positional
     ratio run upside down and four sentences stated the context cost with the WRONG SIGN (''loses decode from 26k to 8k, +68.1%''). The receipts were never wrong — a governance face was. The fix orders
     sizes by their DECLARED token count (config/engine.yaml#ab.sizes) instead of by label, and asserts the control''s sign before writing a word. Verified 2026-10-31 by temp/fix_t318_prose.py.'
+- id: D-3282
+  date: '2026-10-31'
+  state: RESOLVED
+  category: INFERENCE ENGINE / ADAPTER LAYER (D-3279, D-3281, D-3161, D-3038, D-3036, D-3273, C2, C21, C23)
+  title: THE ENGINE AXIS IS CLOSED AT PARITY — no swap buys decode speed on this hardware, and Ollama's 512-d embedding role is PROVIDER-NEUTRAL (measured), so removing it is a simplification gated on a
+    declared home, never a performance change
+  tasks:
+  - T-134
+  bugs:
+  - BUG-1152
+  decision: 'Three independent device-matched receipts close the "examine another inference engine for speed" class on this host: the serving layer measures at parity between two MLX servers (every delta
+    inside +/-3.4% against a 3.6% spread), the GGUF stack ties on the MoE and loses 1.75x on the dense 27B, and a narrower KV cache is a loss on both axes that WORSENS with context. The census (governance/INFERENCE_ENGINE_CENSUS_20261031.md)
+    therefore names 24 runtimes with a class and a reason each, and the axis re-opens only on four declared triggers: a measured prefix-reuse differential, a named missing capability, a device change, or
+    a measured regression in the incumbent. Separately, the Ollama question is ANSWERED BY MEASUREMENT rather than by preference: its "native MRL 512-d head" is numerically the truncated 1024-d vector (cosine
+    1.000000, top-1 8/8), and llama.cpp run on the SAME GGUF bytes reproduces that head exactly at --pooling cls (1.000000, 8/8) but NOT at its default mean pooling (0.7275, 2/8). Ollama is retained until
+    a declared embeddings lane exists with the pooling value read from config, the GGUF in a declared directory, boot survival, and a live re-verify of stored vectors; then it is removed as a SIMPLIFICATION
+    (one runtime, one upgrade surface, ~5.9 GB), never claimed as a speed win. It also decides BUG-1152: the embedding FUNCTION (weights digest + pooling + normalisation + dim) has no declared identity,
+    which is why the swap is refused until a lane declares one and every write stamps it — the flag, not the runtime, is the subject.'
+  clauses:
+  - 'THE ENGINE SET IS FINITE, AND IT IS MEASURED — a swap cannot buy decode speed on this hardware. Three independent receipts decide it: (i) serving layer MLX-vs-MLX, oMLX 0.7.3rc1 vs rapid-mlx 1.0.0
+    on the same bytes, n=3, every delta inside +/-3.4% against a 3.6% within-arm spread (D-3279); (ii) GGUF vs MLX, a WASH on the MoE (45.81 vs approx 47 tok/s) and a 1.75x LOSS on the dense 27B (5.31 vs
+    9.3 tok/s); (iii) a narrower KV cache, a loss on both axes and worse as context grows (D-3281). governance/INFERENCE_ENGINE_CENSUS_20261031.md names 24 runtimes with a class and a reason each, so none
+    can be re-proposed from memory (D-3038).'
+  - 'OLLAMA IS NOT A RIVAL ENGINE, AND ITS 512-d ROLE IS PROVIDER-NEUTRAL — MEASURED, refuting the first hypothesis. pipeline/embeddings.py sends dimensions=512 on D2551''s "native MRL head", which looked
+    like a capability only Ollama has; measured on 8 fixed texts, Ollama''s MRL-512 and the first 512 dims of its own 1024-d vector are the SAME FUNCTION: cosine 1.000000 on all 8, top-1 neighbour agreement
+    8/8. Ollama is therefore a llama.cpp wrapper (its own child process IS llama-server) with a model store, not an engine with a unique embedding capability.'
+  - 'THE OLLAMA->llama.cpp EMBEDDING SWAP IS LEGAL WITH ONE DECLARED FLAG, AND IS REFUSED UNTIL ITS HOME EXISTS. llama.cpp 9430 pointed at the SAME GGUF blob Ollama loads (sha256 daec91ff..., 1,157,671,200
+    bytes) reproduces the store''s head EXACTLY at --pooling cls (cosine 1.000000, top-1 8/8) and NOT at its own default mean pooling (cosine 0.7275, top-1 2/8). Removal is gated on: a declared --embeddings
+    lane in config/engine.yaml with the pooling value READ from config, the GGUF in a declared model dir with its sha256 receipted, boot survival (BUG-802''s shape must not be re-created), and a LIVE re-verify
+    of stored vec_fbs rows at cosine >= 0.9999.'
+  - 'THE POOLING VALUE IS CONFIG, NOT A TYPED FLAG — the second instance of the BUG-1149 class, in an inference argument. A default-pooling swap produces plausible vectors in a DIFFERENT embedding space
+    and NO pipeline check fails: S1.5 clusters slightly differently and S6 stores vectors under a function nothing names. It buys simplification (one fewer runtime, one fewer upgrade surface, approx 5.9
+    GB of model store, one dependency off the sovereign path) and it does NOT buy speed; it must never be sold as a performance change.'
+  - 'BUG-1152 IS THE REASON THE FLAG IS THE SUBJECT AND NOT THE RUNTIME. pipeline/embeddings.py declares a HOST (127.0.0.1:11434) and a DIMENSION (512) and declares no FUNCTION, so a swap lands as a silent
+    re-mean that no check fails. The remedy it names — assert and stamp model_sha256 + pooling + normalisation + dim — is deliberately NOT implemented here: its fields are decided by which runtime serves
+    the lane, so it follows the home, not the other way round.'
+  - 'WHAT REOPENS THE AXIS, exhaustive: (a) a measured PREFIX-REUSE differential — the only live engine hypothesis left, instrumented as R-32/T-314; (b) a NAMED capability the incumbent lacks and this OS
+    needs (grammar- constrained decoding is the standing example: xgrammar is ABSENT here); (c) a DEVICE change — every refusal in the census (MTPLX, splash, mlx-dspark, Recursive rec) is gated on M1 Max
+    silicon, so a new box re-opens the set as a re-read; (d) a measured regression in the incumbent. No other argument re-opens it.'
+  files:
+  - governance/INFERENCE_ENGINE_CENSUS_20261031.md
+  - governance/embedding_identity_receipt_T320.json
+  - governance/embedding_identity_pooling_T320.json
+  - pipeline/embeddings.py
+  - config/engine.yaml
+  evidence:
+  - governance/INFERENCE_ENGINE_CENSUS_20261031.md
+  - governance/embedding_identity_receipt_T320.json
+  - governance/embedding_identity_pooling_T320.json
+  - governance/engine_ab_receipts.jsonl
+  - governance/GGUF_MLX_AB_20261027.md

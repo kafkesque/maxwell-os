@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**273 open** / 708 closed of 981 ids.
+**271 open** / 710 closed of 981 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -282,5 +282,3 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1134 | (LOW, OPEN 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as "name '_yaml' is not | 1 |
 | BUG-1135 | (MED, OPEN 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is | 1 |
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |
-| BUG-1137 | (MED, OPEN 2026-10-31) - the drift gate's suite_registry points at a module that lost its suite builders in the T-221/BUG-746 split, so the | 1 |
-| BUG-1138 | (LOW, OPEN 2026-10-31) - drift_gate --json-out double-encodes: the receipt is a JSON STRING, not the gate result | 1 |

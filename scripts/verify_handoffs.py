@@ -503,11 +503,11 @@ def selftest() -> int:
         ("an UNCHANGED file says yes", old, "unchanged"),
         ("a legal APPEND says yes", old + b"- id: D-2\n", "appended"),
         ("an EQUAL-LENGTH rewrite says no", old.replace(b"PROPOSED", b"RESOLVED"), "rewritten"),
-        ("a TRUNCATION says no", old[:-6], "truncated"),
+        ("a SHORTENING says no", old[:-6], "shortened"),
         ("a fabricated digest says no", old, "rewritten") if receipted["sha256"] == " " else
         ("a digest for OTHER bytes says no", old, "rewritten"),
     ):
-        got, _why = handoff.prefix_state(cur, receipted if label.startswith(("an UNCHANGED", "a legal APPEND", "an EQUAL-LENGTH", "a TRUNCATION")) else
+        got, _why = handoff.prefix_state(cur, receipted if label.startswith(("an UNCHANGED", "a legal APPEND", "an EQUAL-LENGTH", "a SHORTENING")) else
                                  {"bytes": len(old), "sha256": "0" * 64})
         if got != want:
             print("FAIL verify_handoffs selftest: " + label + " - the meter said " + repr(got)

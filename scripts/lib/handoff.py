@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -28,10 +27,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import yaml
-
 from lib import write_guard  # noqa: E402 - the ONE home of governed-write receipts (C12)
+
+from pipeline.io_guard import safe_write  # noqa: E402 - the repo's ONE atomic-write helper (C6)
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "config" / "handoffs.yaml"
@@ -139,17 +140,23 @@ def paths_of(spec: dict) -> list[dict]:
     return out
 
 
-APPEND_STATES: tuple[str, ...] = ("unchanged", "appended", "truncated", "rewritten")
+APPEND_STATES: tuple[str, ...] = ("unchanged", "appended", "shortened", "rewritten")
 
 
 def prefix_state(cur: bytes, rec: dict) -> tuple[str, str]:
-    """Decide the append_only rule from BYTES: unchanged / appended / truncated / rewritten (BUG-540).
+    """Decide the append_only rule from BYTES: unchanged / appended / shortened / rewritten (BUG-540).
 
     THE RULE'S HOME IS HERE (D-2971). A receipt is a claim about bytes, so the four states a receipted region
     can be in are THIS module's subject. The function was written inside the rail that first needed it, and it
     MOVED when the re-baseline act gave it a second caller: the act must ask the identical question before it
     may move a baseline, and two implementations of one rule drift (D-274a). One home, two callers - the rail
     measures with it, the act refuses with it.
+
+    D-3273 (BUG-1135): a length comparison may never assert a content consequence. `len(cur) < n` proves only
+    that the live file is SHORTER than the receipted region - NOT that records were lost (a re-serialisation at
+    a different width also shortens while losing nothing). That is why the state is `shortened`, not `truncated`:
+    the record-loss question belongs where it can be answered, by a record-set comparison against the receipted
+    bytes, never by this meter.
 
     The receipt carries the OLD file's LENGTH and the OLD file's sha256, so "the receipted bytes are a byte-PREFIX
     of the current bytes" is decided by hashing current[:receipted_length] and comparing THAT digest to the
@@ -169,8 +176,10 @@ def prefix_state(cur: bytes, rec: dict) -> tuple[str, str]:
     if not want or n <= 0:
         return "rewritten", "the receipt carries no (bytes, sha256) pair, so the prefix rule cannot be evaluated"
     if len(cur) < n:
-        return "truncated", ("the file is now " + str(len(cur)) + " bytes, SHORTER than the receipted " + str(n)
-                             + " - a truncation loses every record after the cut")
+        return "shortened", ("the file is now " + str(len(cur)) + " bytes, SHORTER than the receipted " + str(n)
+                             + " - the receipted region is no longer a byte-prefix, and whether records were "
+                               "LOST is UNDECIDABLE from length alone (a re-serialisation at a different width "
+                               "also shortens; D-3273: a length comparison may not assert a content consequence)")
     got = sha256_bytes(cur[:n])
     if got != want:
         return "rewritten", ("the first " + str(n) + " bytes hash to " + got[:16] + ", not the receipted "
@@ -213,17 +222,12 @@ def receipt(artifact_id: str, spec: dict, path: str, origin: str, extra: dict | 
     rec.update(extra or {})  # D-2971: the supersession a re-baseline publishes (measured keys already refused)
     jp = journal_path()
     jp.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(jp.parent), prefix=".handoff_", suffix=".jsonl")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(jp.read_text(encoding="utf-8") if jp.exists() else "")
-            fh.write(json.dumps(rec, sort_keys=True) + chr(10))
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, jp)
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+    # The append is a read-modify-write, but the WRITE itself goes through the repo's ONE atomic-write
+    # helper (C6/BUG-188), which loops on partial writes, fsyncs and REFUSES a byte count that does not
+    # match - so a receipt can never land as a silently truncated journal line (D-3273/BUG-1135: a write
+    # that is not verified is a claim, not a receipt).
+    content = (jp.read_text(encoding="utf-8") if jp.exists() else "") + json.dumps(rec, sort_keys=True) + "\n"
+    safe_write(jp, content)
     return rec
 
 
@@ -235,16 +239,7 @@ def _write_blob(digest: str, data: bytes) -> str:
     dest = blob_dir() / (digest + ".bin")
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
-        fd, tmp = tempfile.mkstemp(dir=str(dest.parent), prefix=".blob_", suffix=".bin")
-        try:
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(data)
-                fh.flush()
-                os.fsync(fh.fileno())
-            os.replace(tmp, dest)
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
+        safe_write(dest, data)
     try:
         return str(dest.relative_to(REPO))
     except ValueError:  # a sandboxed control run writes outside the repo BY DESIGN (BUG-491)
@@ -423,9 +418,10 @@ def rebaseline_problems(rec: dict | None, cur: bytes, head: bytes | None, becaus
     THE ONE STATE THAT LICENSES IT. A re-baseline moves the bytes the receipt is taken over, so it may run ONLY
     where the receipt has ALREADY been measured `rewritten` - the state the rail reports as a BUG-376 fault.
     A legal append is what a prefix receipt is FOR, so re-baselining one would move a baseline nobody measured
-    as broken (D-2642: a rail is repaired, never re-recorded quiet); a truncation LOSES records, so it is
-    restored, never re-baselined. Both refusals are the act's licence to exist: it cannot be reached where no
-    defect was measured, and where it is reached it must name the rewrite and its owner.
+    as broken (D-2642: a rail is repaired, never re-recorded quiet); a SHORTER file has an UNDECIDABLE loss
+    (D-3273: a length comparison may not assert a content consequence), so it is RESTORED, never re-baselined.
+    Both refusals are the act's licence to exist: it cannot be reached where no defect was measured, and where
+    it is reached it must name the rewrite and its owner.
     """
     problems: list[str] = []
     if rec is None:
@@ -438,9 +434,11 @@ def rebaseline_problems(rec: dict | None, cur: bytes, head: bytes | None, becaus
             problems.append("the receipted bytes are still a " + state.upper() + " of the live file, so nothing "
                             "was rewritten and there is nothing to re-baseline (" + why + ") - a baseline moved "
                             "where nobody measured a break is a quiet re-record (D-2642)")
-        elif state == "truncated":
-            problems.append("the live file is SHORTER than the receipted region (" + why + ") - a truncation "
-                            "loses records, so it is RESTORED, never re-baselined")
+        elif state == "shortened":
+            problems.append("the live file is SHORTER than the receipted region (" + why + ") - loss is "
+                            "UNDECIDABLE from length alone (D-3273), so it is RESTORED (reinstate the receipted "
+                            "bytes from git and re-append the records the receipt does not cover), never "
+                            "re-baselined")
     if not str(because or "").strip():
         problems.append("--because <D-id> is required: an in-place edit of an append_only artifact is a RULE, "
                         "and a rule with no home is a favour (C12/D-2655) - the act must be owned by a decision")
@@ -623,11 +621,16 @@ def unrepaired_region_finding(aid: str, path: str, state: str, why: str) -> str:
     ONE home for the text: the RAIL prints it and the CONTROLS assert on it, so the remedy cannot drift out of the
     rail while a test still believes it (BUG-746's lesson - the review unit is the claim, not the file).
     """
+    if state == "shortened":
+        remedy = ("RESTORE, not re-baseline (D-3273/BUG-1135): a SHORTER file's loss is UNDECIDABLE from length "
+                  "alone, so reinstate the receipted bytes from git (git show <sha>:" + path + ") and re-append "
+                  "the records the receipt does not cover, so the region reads `appended` again")
+    else:
+        remedy = ("COMMIT the declared in-place edit FIRST, then re-cut the receipt with the rewrite NAMED: "
+                  "python3 scripts/lib/handoff.py --rebaseline " + aid + " --because <D-id> --commit <sha> --apply")
     return (aid + ": " + path + " is declared append_only but its receipted bytes are not a prefix of the current "
             "bytes (" + state + "): " + why + " (BUG-376 class). " + attribution_line(path)
-            + ". Remedy (D-2971) - COMMIT the declared in-place edit FIRST, then re-cut the receipt with the "
-              "rewrite NAMED: python3 scripts/lib/handoff.py --rebaseline " + aid + " --because <D-id>"
-              " --commit <sha> --apply")
+            + ". Remedy (D-2971) - " + remedy)
 
 
 def rebaseline_next_steps(artifact: str, because: str) -> str:
@@ -746,7 +749,8 @@ def rebaseline_controls() -> list[tuple[str, bool]]:
         ("a legal APPEND is refused - nothing was rewritten, so there is no break to repair (D-2642)",
          fires(old + b"- id: D-2\n", head, "D-2971", ["d149809"], {"D-2971"})),
         ("an UNCHANGED file is refused", fires(old, head, "D-2971", ["d149809"], {"D-2971"})),
-        ("a TRUNCATION is refused - records were lost, so it is restored, never re-baselined",
+        ("a SHORTENING is refused - loss is UNDECIDABLE from length, so it is restored, never re-baselined "
+         "(D-3273/BUG-1135)",
          fires(old[:-6], head, "D-2971", ["d149809"], {"D-2971"})),
         ("a --because that names no live decision is refused",
          fires(body, head, "D-9999", ["d149809"], {"D-2971"})),
@@ -835,7 +839,7 @@ def selftest() -> int:
     print("ok handoff selftest: a rewrite changes the digest (the meter detects drift); SANDBOXED in a temp dir "
           "(2 receipt(s) + 1 blob), production journal byte-identical (" + str(pre)[:16] + ") - BUG-491; and the "
           "re-baseline act fires on all " + str(len(rebaseline_rows)) + " known answers (a MEASURED rewrite with "
-          "an owner and named commits is accepted; an append, an unchanged file, a truncation, an unowned or "
+          "an owner and named commits is accepted; an append, an unchanged file, a shortening, an unowned or "
           "uncommitted rewrite and a receiptless path are all refused); the attribution join answers on all "
           + str(len(attribution_rows)) + " declared subject(s) (a governance write IS attributed by CONTENT, and a "
           "path no governed write records is UNATTRIBUTED - never blamed on the newest record)")

@@ -36,7 +36,10 @@ artifacts:
   - id: decisions_registry
     ownership_ref: config/artifact_ownership.yaml
     paths: [{path: config/decisions.yaml, seal: false}]
-    no_seal_reason: the registry is append_only and textual, so a prefix check detects a rewrite without a copy.
+    no_seal_reason: >-
+      the registry is append_only and textual: a prefix check (digest+length) DETECTS a rewrite without a sealed
+      blob, but the receipted bytes are RECOVERED from git, not from a seal - detection and recovery are two
+      different acts (D-3273/BUG-1135).
 
   - id: anchor4_workbook
     ownership_ref: config/artifact_ownership.yaml

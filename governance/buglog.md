@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1372 decisions (census stamp 0d3bd1337fca80f4, 2026-10-31) · 986 bugs (269 open / 717 closed; highest OPEN = BUG-1143) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1372 decisions (census stamp 0d3bd1337fca80f4, 2026-10-31) · 987 bugs (270 open / 717 closed; highest OPEN = BUG-1144) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1372 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 409 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1372, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 269 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 269 open.
+> Open BUGS by severity (population = the census's 270 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 139 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 270 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27452,3 +27452,34 @@ This is the FIFTH instance in one sitting of the same governing defect: **a read
 ### NOT CLAIMED (D-3273)
 
 That a single-point receipt is always wrong. With concurrency excluded and the ACTUAL token count known, the single point and the slope agree within 12% on this fixture (54.73 vs 47.94-52.35) — the contamination was the error, not the arithmetic. The slope remains the instrument of record for any model whose per-request overhead is non-zero, and `overhead_s` is the number that decides whether it is.
+## BUG-1144 (MED, OPEN 2026-10-31) — A RAIL MUST LEAVE A REACHABLE REMEDY: two rails that now refuse a CORRECT act, found while fixing BUG-1143
+
+D-3273 clause (3): "a fault may prescribe only an act LICENSED in the very state it reports. A verdict whose remedy the system refuses by construction is a DEAD END, and a dead end teaches its reader to ignore the rail." Two instances were measured the same sitting, both created or exposed by the BUG-1143 fix.
+
+### LIMB (a) — THE DECLARED FIXTURE IS ONE THE MODEL ANSWERS IN 10 TOKENS, SO ITS SPEED EVIDENCE CAN NEVER GROW
+
+`hardware_calibrate.record` composes `measure_prefill` at `prompt_tokens: 2048, max_tokens: 128` and now (correctly) refuses any row whose ACTUAL output is below `receipts_min_decode_tokens: 24`.
+
+MEASURED 2026-10-31T16:44: **`Qwen3.6-35B-A3B-6bit` answers that fixture in 10 tokens, `finish_reason=stop`.** Its existing three speed rows were written before the guard could fire, so the artifact now has:
+- a gate it can re-derive (`plan_quality`, 24 rows with `cfg_fp=886447229b68af62`) — good;
+- a speed reading it can NEVER re-take, because every fresh `--record` is refused.
+
+`config/hardware_profile.yaml#min_readings_per_candidate: 3` presumes a reading can be repeated. For this artifact it cannot. The rate itself is not in doubt (three instruments agree at ~49-55 tok/s), but the EVIDENCE cannot be renewed, so a future reader cannot distinguish its three rows from three rows of anything.
+
+**Remedy, and why it is not taken here:** the fixture must elicit a long answer deterministically (an instruction whose answer length is bounded but >= the floor) rather than relying on a filler prompt the model declines. That is a FIXTURE change, and the fixture is the same instrument that produces every candidate's rate — changing it invalidates the comparability of every existing receipt unless every candidate is re-measured on the new one. That is a G3-sized act, not a one-line repair, and it must not be smuggled in behind a bug fix (C27).
+
+### LIMB (b) — THE FILE THAT OWNS THE RESOLVER IS 86.6k CHARS AGAINST A 100k REVIEW CAP, AND THE CAP IS WHAT MAKES A CHANGE LEGAL
+
+RAIL 6 requires a deep-tier R5 APPROVE for every staged `scripts/*` file. The reviewer's `max_source_chars` is 100,000, ANCHORED TO A MEASUREMENT: `pipeline/stage6_commit.py` (98,664 chars) returned a real verdict, while `pipeline/stage4_merge.py` (152,853 chars) returned HTTP 400 — a crash the gate used to record as REJECT.
+
+MEASURED 2026-10-31: **`scripts/hardware_calibrate.py` is 86,599 chars — 86.6% of the cap, 13,401 chars of headroom.** It is one of the largest files in the repo and it owns the resolver AND the receipt writer, i.e. the two things every routing claim depends on. When it crosses 100,000 chars, RAIL 6 refuses the source before it is sent, and every future change to the resolver becomes uncommittable — the remedy the rail prescribes (obtain an APPROVE) is unreachable by construction.
+
+**Remedy, and why it is not taken here:** split the resolver (`gates`/`receipts`/`resolve`/`ceiling_reading`) into its own module, which is a refactor of the file every routing decision rests on. D-3274 forbids turning a bug fix into a refactor, and doing it without a decision would move the resolver's home without a receipt. It is named here so the next reader inherits the measurement rather than re-discovering it at the moment it blocks work.
+
+### WHY THESE TWO ARE ONE BUG
+
+Both are rails that are CORRECT in what they measure and yet leave the operator with no licensed act: one says "your reading is not a sample" to a model that will never produce one, the other will say "this file cannot be reviewed" to a file that must change. Neither is a false positive; both are dead ends, which is the failure mode D-3273 clause (3) names.
+
+### NOT CLAIMED
+
+That either rail should be loosened. Loosening the floor re-admits a 10-token answer as a speed sample (the D-3102 defect); loosening the cap invites a verdict that never existed (BUG-746). The remedy is a better FIXTURE and a smaller FILE, never a quieter rail.

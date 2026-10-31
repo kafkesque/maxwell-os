@@ -1739,11 +1739,14 @@
     {
       "id": "BUG-796",
       "title": "(MED \u2014 OPEN 2026-10-14) \u2014 a decision written outside the receipting writer leaves the attribution control red",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "check_tests.py",
         "config/decisions.yaml",
+        "decisions.yaml",
         "scripts/lib/handoff.py",
-        "scripts/recompute_decision_summary.py"
+        "scripts/recompute_decision_summary.py",
+        "tests/test_handoff_obligation.py"
       ]
     },
     {

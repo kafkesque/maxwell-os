@@ -26955,3 +26955,35 @@ the BUG-1131 class one level up — the interpreter was wrong, and the message a
 
 **OPEN, LOW.** Remedy: bind the import failure explicitly (`_YAML_IMPORT_ERROR`) and report it, so the message says
 "PyYAML is not importable by this interpreter" and names the interpreter.
+
+## BUG-796 UPDATE 2026-10-31: still OPEN, and the gap has WIDENED — the journal's newest post-image for the registry is 2 days old while the registry has been rewritten since
+
+**MEASURED 2026-10-31**, re-confirming this bug rather than minting a new one (the class is identical, and a
+duplicate would make two ids answer one question):
+
+```
+current config/decisions.yaml sha16 : 4950cecba1664601
+journal records for decisions.yaml  : 367
+last 3 post_sha16                   : edaf7c694fd130d7, 020f9decd464cc30, 1bd14533adf4955f  (stamp 20261029T232712Z)
+any record with the CURRENT digest  : False
+```
+
+So `scripts/lib/handoff.py --selftest` fails 1 of 4 attribution controls for the third time in this bug's life
+(`a governed write that IS the current bytes is attributed, and the join is by CONTENT`), and
+`tests/test_handoff_obligation.py::test_the_attribution_is_joined_by_CONTENT_and_never_by_recency` — the same claim
+as a test — fails with it, which is what holds `check_tests.py` red (2 failures → 1 after this session fixed the
+other). **The finding is honest and correct**: the registry has been written by the mint path, by the doc guard and
+by this session's own append, and none of them records a post-image into the journal the control reads.
+
+**PROVEN PRE-EXISTING, not caused by this session's writes**: the newest record predates 2026-10-30 and 2026-10-31
+entirely, and the registry carried D-3265..D-3270 into HEAD in that window. This session's D-3271 append is one more
+instance of a writer that bypassed `write_guard`, not the origin of the gap.
+
+**NOT repaired, deliberately, and the reason is in the bug's own FIX line**: "the registry's writers record the
+post-image they produce (the mint already has the bytes), or the control accepts a verified ancestor and says so;
+never a hand re-record (D-2642)". A journal entry written after the fact by hand would be a receipt about bytes
+nobody guarded — exactly what this bug forbids. `--rebaseline` still refuses ("nothing was rewritten") and it is
+right to.
+
+**OWNER-OWED**: the remedy is a code change to the registry's write path (ONE writer that journals), which is a
+decision about who may write `config/decisions.yaml` — not an edit to the control.

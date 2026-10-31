@@ -39,9 +39,13 @@ allowed:
     mode: replace
     why: the engine's HTTP error BODY is decoded to decide whether the reply says "not loaded" - a foreign stream
          shown for diagnosis, never parsed into a stored object or written back.
-  - path: scripts/measure_subagent_loop.py
+  - path: scripts/loop_engine_log.py
     match: path.open("r", encoding="utf-8", errors="replace")
     mode: replace
+    # MOVED 2026-10-31 with its reader, not edited: the log-window reader left scripts/measure_subagent_loop.py
+    # when that file was split to get under the R5 source cap, and a declaration that stays behind names a path
+    # the repair no longer lives in - a declaration with no referent (D-3034) that the rail reported as STALE
+    # (the BUG-562 shape: a declaration and its only reader must never land apart).
     why: the ENGINE LOG is a runtime log, not an artifact. It is read from a byte offset to attribute one turn's
          rows; a repaired byte becomes U+FFFD in a log line that is displayed and counted, never stored as truth.
   # repair is CORRECT here: these bytes come from a RUNTIME LOG or a FOREIGN producer, never from an artifact whose

@@ -253,7 +253,11 @@ VERIFY_REASONING_OFF_MODELS=set(_CFG["models"]["verifier"].get("reasoning_off_mo
 # chat_template_kwargs alone. reasoning_off_prefix is Harmony vocabulary and is deliberately
 # NOT applied — a Qwen template reads it as ordinary prompt text. Separate key so the two
 # mitigations stay distinct and one family never inherits the other's lever (C12/C20).
-VERIFY_THINKING_OFF_MODELS=set(_CFG["models"]["verifier"].get("thinking_off_models", []))
+VERIFY_THINKING_OFF_MODELS=set(required(_CFG, "models", "verifier", "thinking_off_models", where=_CFG_HOME) or [])
+# 2026-10-31 (T-206/D-2644): this was `.get(..., [])` — a DECLARED key read with a code default, which the census
+# counts as undeclared-default debt and which had pushed shadowed_declared 300 -> 301 (a ceiling that may only be
+# LOWERED). Read loudly instead: the key IS declared in config/pipeline_config.yaml#models.verifier, so a miss is
+# now an error naming the home rather than a silent empty lever (the fail-open direction for a thinking-off gate).
 # D2359: oMLX silently drops top-level reasoning_effort/enable_thinking (pydantic extra='ignore').
 # Correct levers are chat_template_kwargs (dict) + thinking_budget (int), both oMLX-native.
 VERIFY_CHAT_TEMPLATE_KWARGS=_CFG["models"]["verifier"].get("chat_template_kwargs", None) or {}

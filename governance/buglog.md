@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 999 bugs (273 open / 726 closed; highest OPEN = BUG-1156) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 1000 bugs (274 open / 726 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 273 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 143 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 273 open.
+> Open BUGS by severity (population = the census's 274 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 143 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 274 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -28080,3 +28080,58 @@ budget on discovery, and the budget is the binding constraint (`max_turns` count
 child's interpreter resolves (`command -v` on the named binary) before the run counts as started, and refuse a
 delegation whose instruction names a bare interpreter. That is a harness/extension change and is deliberately NOT
 made at the end of a session; recorded so the next delegation does not rediscover it by burning subagents.
+
+## BUG-1157 (HIGH, OPEN 2026-10-31) — THE LADDER REPORTS A PREFIX AND THE WHOLE-SET INSTRUMENT IS RUN BY NOTHING, SO SIX OF SEVEN FAULTS SAT INVISIBLE AND THE ONE THEY HID FIRST WAS THE ONE THAT HID THE REST
+**MEASURED 2026-10-31, in one sitting, on this tree.** `just health` stopped at `justfile:100`
+(`scripts/resolve_route.py --check`) and reported ONE fault — routing debt, tasks 17 against a ceiling of 14 and
+bugs 69 against 68 — with **124 of its 204 declaring lines never run**. The same ladder through its OWN declared
+whole-set instrument (`python3 scripts/run_ladder.py --collect health`, which `just health-full` wraps, 657.1 s)
+reported **SEVEN**:
+
+1. `scripts/resolve_route.py --check` — the routing debt above (the one the prefix showed).
+2. `scripts/verify_handoffs.py --check` — `config/decisions.yaml` is declared `append_only` and its receipted bytes
+   are NOT a prefix of the current bytes: the governed writer `scripts/recompute_decision_summary.py` re-rendered
+   the file in place (`mode=regenerate`, `20261031T200937Z`, pre `3115f624cb67b571` -> post `6918bdeeb873e4bd`).
+3. `scripts/check_silent_repair.py --check` — an UNDECLARED repair site (`scripts/engine_ab.py:169`, the engine's
+   own runtime log read with `errors="replace"`), debt at its ceiling 13 of 13 so any new site is a DRIFT.
+4. `scripts/check_rail_families.py` — `scripts/drift_gate.py` is a ladder rail in **no** family (D-3265 landed the
+   reader and T-207's partition never saw it), so the invariant it guards had no owner.
+5. `scripts/check_tests.py --check` — 1 REGRESSION outside the declared red set:
+   `tests/test_config_defaults_census_spec.py::test_the_receipt_equals_the_measurement`, `670 == 674` (the receipt
+   was cut when the tree held 670 modules; four modules have landed since and nothing re-recorded it).
+6. `scripts/check_rail_mutations.py --selftest` and 7. `scripts/check_rail_mutations.py` — one root, D-2679: the
+   commit boundary names `scripts/check_registry_receipt.py` and the standing rule's `coverage.required_subjects`
+   does not, so TWO mutations whose runner is the gate's own selftest read "the oracle's BASELINE is not green".
+
+**The class, not the instances.** D-2680/BUG-573/BUG-582 already named this shape and already paid for the
+instrument — `run_ladder.py --collect` prints every fault with its own rc and seconds and exits with the WORST
+code. What was never wired is the INVOCATION: `AGENTS.md`'s boot sequence says `just health` (the prefix), the
+session seed names no whole-set step, and no commit gate runs one. So the OS built the telescope and then kept
+looking through the keyhole — and the one fault the keyhole showed first (`resolve_route`) is exactly the line
+that blinds the other 203. **A prefix report is not a smaller measurement of the same thing: it is a measurement
+of a DIFFERENT set, and the set it drops is chosen by whichever rail happens to red first.** That is the opposite
+of the property the ladder exists for: a rail that fails on the ORDER of unrelated faults teaches its reader to
+treat a red as noise (D-3273's shape, at the ladder grain).
+
+**Fixed in the same sitting (three of the seven).** (4) `scripts/drift_gate.py` declared in family **F9 MACHINE
+SURFACE** — `check_rail_families.py` now reads `127 ladder subject(s), 13 famil(ies), 127 declared member(s)`
+rc 0, a PARTITION and a CENSUS in both directions. (3) `scripts/engine_ab.py` declared `allowed` in
+`config/silent_repair.yaml` — the bytes are the ENGINE'S OWN RUNTIME LOG (a foreign producer, the same
+classification as the two entries BUG-1097 added on 2026-10-28), keyed by CONTENT and never by line (BUG-542);
+the rail now reads `unknown 0 | allowed 26 entry(s)` rc 2, which the ladder accepts as OWNER-OWED rather than
+fatal. (5) `scripts/check_config_defaults.py --record` re-cut the receipt `counts.modules 670 -> 674` (the rail's
+OWN printed remedy; ceilings UNCHANGED at 300 shadowed-declared and 3 undeclared, D-2642) and
+`check_tests.py --check` now reads `580 collected, 568 passed, 0 declared red, 0 new`.
+
+**Still open and NOT papered over.** (1) needs four TRUE dispositions or a minted decision — see the separate
+finding on `routing_debt`. (2) needs a decision that ORDERS the re-baseline and none exists yet, and minting one
+is itself blocked by BUG-1153's width defect in the very writer that would mint it. (6)+(7) need BOTH halves of
+D-2679: `config/rail_mutations.yaml#coverage.required_subjects` plus a mutation entry, and the honest note is
+that an attempt was made in this sitting, MEASURED ("the runner DID go red, but not through the declared
+control" — the fixture does not carry the input the runner's fifth control reads), and **REVERTED rather than
+left half-landed**: a half-declared mutation adds a fault instead of removing one.
+
+**The remedy this bug asks for is one line of wiring, not a new instrument:** put the whole-set reading in the
+boot sequence (or `just preflight`), so `health` stays the fast human ladder and the WHOLE set is what a session
+actually sees. `health-quick` (D-3263, ~8-10 s) is the cheap door; `health-full` (657 s) is the one that tells the
+truth.

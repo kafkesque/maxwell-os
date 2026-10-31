@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 999,
-  "open_n": 273,
+  "total_ids": 1000,
+  "open_n": 274,
   "closed_n": 726,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2688,6 +2688,33 @@
       "events": 1,
       "artifacts": [
         "config/agent_context.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1157",
+      "title": "(HIGH, OPEN 2026-10-31) \u2014 THE LADDER REPORTS A PREFIX AND THE WHOLE-SET INSTRUMENT IS RUN BY NOTHING, SO SIX OF SEVEN FAULTS SAT INVISIBLE",
+      "events": 1,
+      "artifacts": [
+        "AGENTS.md",
+        "check_rail_families.py",
+        "check_tests.py",
+        "config/decisions.yaml",
+        "config/rail_mutations.yaml",
+        "config/silent_repair.yaml",
+        "run_ladder.py",
+        "scripts/check_config_defaults.py",
+        "scripts/check_rail_families.py",
+        "scripts/check_rail_mutations.py",
+        "scripts/check_registry_receipt.py",
+        "scripts/check_silent_repair.py",
+        "scripts/check_tests.py",
+        "scripts/drift_gate.py",
+        "scripts/engine_ab.py",
+        "scripts/recompute_decision_summary.py",
+        "scripts/resolve_route.py",
+        "scripts/run_ladder.py",
+        "scripts/verify_handoffs.py",
+        "tests/test_config_defaults_census_spec.py"
       ]
     }
   ],

@@ -156,6 +156,14 @@ allowed:
     match: '(proc.stderr or b"").decode(errors="replace")'
     mode: replace
     why: git cat-file stderr - a foreign producer (git output) decoded for the FAIL-CLOSED message; never stored.
+  # 2026-10-31 (the T-207 family census sitting): UNDECLARED, not paid. These bytes are the ENGINE'S OWN RUNTIME LOG -
+  # a foreign producer, like the two entries above - mined for the KV-attestation line a profile's own arithmetic could
+  # not read back. Nothing is written back, so no text is laundered into a stored object (D-2646/C16 clean).
+  - path: scripts/engine_ab.py
+    match: 'log_path.read_text(encoding="utf-8", errors="replace")'
+    mode: replace
+    why: the engine log is a runtime log, not an artifact - the match decides only whether a KV width is reported as
+      engine_log EVIDENCE; a repaired byte becomes U+FFFD inside a displayed string and is never stored as truth.
 
 debt:
   # ARTIFACT/SOURCE reads that still repair silently. MEASURED 2026-09-26: every one is INERT today (the 3

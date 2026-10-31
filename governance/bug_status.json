@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1001,
-  "open_n": 274,
+  "total_ids": 1002,
+  "open_n": 275,
   "closed_n": 727,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2715,6 +2715,20 @@
         "scripts/run_ladder.py",
         "scripts/verify_handoffs.py",
         "tests/test_config_defaults_census_spec.py"
+      ]
+    },
+    {
+      "id": "BUG-1159",
+      "title": "(MED, OPEN 2026-11-01) - `write_document` REPORTS `mode=\"regenerate\"` FOR EVERY WHOLE-DOCUMENT WRITE, APPENDS INCLUDED, SO THE JOURNAL",
+      "events": 1,
+      "artifacts": [
+        "config/decisions.yaml",
+        "governance/MUTATION_JOURNAL.json",
+        "scripts/lib/handoff.py",
+        "scripts/lib/write_guard.py",
+        "scripts/recompute_decision_summary.py",
+        "scripts/verify_handoffs.py",
+        "temp/rewrap_registries.py"
       ]
     }
   ],

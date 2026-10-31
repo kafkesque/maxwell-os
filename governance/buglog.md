@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1001 bugs (274 open / 727 closed; highest OPEN = BUG-1157) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1002 bugs (275 open / 727 closed; highest OPEN = BUG-1159) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 274 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 143 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 274 open.
+> Open BUGS by severity (population = the census's 275 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 144 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 275 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -28269,3 +28269,50 @@ The two values are now WRITTEN DOWN but nothing READS them: a `--check` that com
 `idle_timeout_seconds` and the live provider `timeout_seconds` against their declared homes, and refuses the pair
 when `window / measured_cold_prefill_tps > request_timeout_seconds`, is the rail this bug earned. Until it exists a
 relaunch, a re-install, or a settings reset can silently restore the trap.
+
+## BUG-1159 (MED, OPEN 2026-11-01) - `write_document` REPORTS `mode="regenerate"` FOR EVERY WHOLE-DOCUMENT WRITE, APPENDS INCLUDED, SO THE JOURNAL CANNOT ANSWER "APPEND OR REFLOW?" - AND A MINT WAS MISATTRIBUTED AS THE REWRITE THAT BROKE THE decisions_registry RECEIPT
+
+**THE READING (code, not inference).** `scripts/lib/write_guard.py#write_document` runs the prefix test that KNOWS
+what the write is - `document_prefix_faults(pre_bytes, text.encode("utf-8"), _artifact_spec(path), writer)` - in
+order to enforce BUG-1149's teeth (an `append_only` document may be EXTENDED, never re-rendered). Three calls later
+it builds the report from a LITERAL: `WriteReport(..., mode="regenerate", ...)`. The writer therefore MEASURES
+append-vs-reflow and then throws the answer away, so `governance/MUTATION_JOURNAL.jsonl#mode` reads `regenerate` for
+every whole-document write this repo makes - a legal append included.
+
+**THE CONSEQUENCE, MEASURED 2026-11-01 on this tree.** The journal row `20261031T200937Z`, writer
+`scripts/recompute_decision_summary.py`, `mode=regenerate`, `3115f624cb67b571 -> 6918bdeeb873e4bd` was read as "this
+writer re-rendered the registry in place" - and it was written up as exactly that inside BUG-1157's own entry. It is
+FALSE. The commit that carried those bytes is `5018564`, and `git show --numstat 5018564 -- config/decisions.yaml`
+reports **51 insertions, 0 deletions**: a MINT (the D-3282 record), i.e. an APPEND.
+
+**THE ACTUAL REWRITE, found by re-measuring instead of trusting the label.** The receipt is taken over the first
+2,220,086 bytes of `config/decisions.yaml` (sha256 `f2c58ee6b5aebbdb`, cut at commit `cde9e6f`). Hashing that exact
+prefix at each of the 25 most recent commits that touch the file places the break precisely:
+
+| commit | local time | prefix16 | `--numstat` | what it is |
+|---|---|---|---|---|
+| `3f1669a` | 10-31 17:12 | `f2c58ee6b5aebbdb` | - | LAST commit whose prefix still matched the receipt |
+| `d56fef0` | 10-31 17:13 | `fa65c874e5d17f15` | +7 / -1 | the FIRST byte edited inside the receipted region (`--set-state D-3028 SUPERSEDED`) |
+| `8d6dd38` | 10-31 18:57 | `4a84795d290db958` | +11,079 / -22,593 | the wholesale rewrap (`temp/rewrap_registries.py`, 20261031T193302Z) |
+
+Both rewriting commits are now NAMED in the receipt:
+`python3 scripts/lib/handoff.py --rebaseline decisions_registry --because D-2971 --commit d56fef0 --commit 8d6dd38
+--apply` -> `POST receipt 2263205 B sha256 6918bdeeb873e4bd origin=rebaseline supersedes=f2c58ee6b5aebbdb
+because=D-2971 commits=['d56fef0', '8d6dd38']`, and `scripts/verify_handoffs.py --check` is rc 0 again.
+
+**WHY IT IS MED AND NOT A CORRUPTION.** No receipt was forged and no byte was lost: the superseded bytes still
+re-derive from `git:cde9e6f2d0ce...`, which is what licensed the re-baseline. What the defect destroys is
+ATTRIBUTION - the one question `--rebaseline` exists to answer ("which commit rewrote this, and was it an append?").
+A journal that answers `regenerate` for an append is a rail CLAIMING MORE THAN ITS INSTRUMENT MEASURES (D-3273), and
+the damage is already visible: a governance record (BUG-1157) repeated the false attribution as fact.
+
+**NAMED REMEDY (not improvised here).** `write_document` sets `mode` from the prefix test it ALREADY performs -
+`append` when the new bytes extend the pre-image, `regenerate` otherwise - so the journal records what was measured.
+This is a value already computed one line above; no new rail, no new reading, no new config key. Because it lands in
+a RAIL (`write_guard` is the writer of record for every governed artifact) it owes an R5 review and a mutation
+(D-2676 iv) that SEES the differential: an append that reports `regenerate` must go RED.
+
+**WHAT IS NOT CLAIMED (D-3273).** Whether the two rewriting acts carried an in-place LICENCE (`--because <D>`) is NOT
+RECOVERABLE: the journal records no argv for a document write, so the licence cannot be re-derived from the record.
+That gap is named here rather than filled with a plausible cause; the durable fix is the same one - a report that
+carries the mode it measured can carry the licence it was given.

@@ -201,6 +201,13 @@ receipts_min_decode_tokens: 24
 # rate is CONTENT-dependent (draft acceptance varies with the text), MEASURED 12.34 vs 16.98 t/s on one checkpoint
 min_readings_per_candidate: 3
 
+# THE SIZE TOLERANCE OF A COMPARABLE READING (BUG-1123 limb b, T-317). A rate is comparable only within one
+# fixture AND one prompt size: the fixture builder targets `record.prompt_tokens`, but the TOKENIZER decides the
+# real count (MEASURED 2026-10-31: a 2048-token target lands at 2090-2096 prompt tokens under echo-v1), so an
+# exact match would reject every honest row. 15% admits that tokenizer spread while refusing an 8k or 26k
+# reading, which is 4x and 12.8x away - the point of the tolerance is to separate POPULATIONS, not to be tight.
+prompt_size_tolerance: 0.15
+
 # ── roles: the ontology the OS actually routes on ─────────────────────────────────────────────────────────
 # `objective` is the declared ranking key. `require_gate` names a gate artifact that MUST pass (fail-closed).
 # `min_ctx` is a hard requirement, not a preference (a reviewer reading a 4k script needs the window).

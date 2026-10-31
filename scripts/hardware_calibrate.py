@@ -75,8 +75,10 @@ from lib.calib_reading import (  # noqa: E402
     effective_budget,
     gates,
     planning_text,
+    population,
     predict_decode,
     receipts,
+    unmeasured_remedy,
 )
 
 CFG_PATH = ROOT / "config" / "hardware_profile.yaml"
@@ -316,11 +318,10 @@ def resolve(
             nbytes = weight_bytes(Path(served_paths[name]))
             bytes_src = "engine model_path"
         measured = by_model.get(name, [])
-        usable = [
-            r
-            for r in measured
-            if int(r.get("generation_tokens") or 0) >= int(cfg["receipts_min_decode_tokens"])
-        ]
+        #: BUG-1123 limb (b): ONE fixture, ONE prompt size, and a real sample — the selector lives in the reading
+        #: layer because it is WHERE ROWS ARE CHOSEN, and a second selection rule here would be a second home for
+        #: the population definition (the defect BUG-1144 limb (b) removed one level up).
+        usable, dropped = population(cfg, measured)
         # the MEDIAN across readings, with n reported: an MTP model's rate is CONTENT-dependent (acceptance
         # varies with the text), so a single receipt is not a stable claim and max() would flatter it.
         best_decode = (
@@ -347,6 +348,11 @@ def resolve(
             "decode_tps": best_decode,
             "prefill_tps": best_prefill,
             "source": "MEASURED" if usable else "UNMEASURED",
+            #: what was EXCLUDED, by name, so a reader sees the population and not only a total
+            "dropped": dropped,
+            #: D-3273 clause 3: an UNMEASURED seat prints the act that clears it (a rail whose remedy the
+            #: system refuses is a dead end) — the ONE command, with the count it needs.
+            "remedy": None if usable else unmeasured_remedy(cfg, name),
             "n_readings": n_readings,
             "roles": list(cand.get("roles") or []),
             "bytes_source": bytes_src,
@@ -1105,6 +1111,10 @@ def render(
             f"{row['prefill_tps'] if row['prefill_tps'] is not None else '-':>9}  "
             f"{row['source']} (n={row['n_readings']}) roles={','.join(row['roles']) or 'none'}"
         )
+        #: D-3273 clause 3 — an UNMEASURED model that DECLARES a role is a blocked seat, and a blocked seat prints
+        #: the act that unblocks it. Printed only for role-bearing rows: an unseated candidate needs no instruction.
+        if row.get("remedy") and row.get("roles"):
+            lines.append(f"  {'':<42}{'':>7}{'':>6}{'':>19}{row['remedy']}")
         pred = row.get("prediction")
         if pred and row["source"] == "UNMEASURED":
             lines.append(
@@ -1501,8 +1511,23 @@ def selftest() -> int:
     assert plan["code"] == "QUIET" and plan["basis_gb"] == 48.0 and plan["stable"] is True, plan
     thin = _planning_basis(cfg, {**stats, "min_quiet": 3}, 60.0, True)
     assert thin["stable"] is False, "fewer quiet samples than declared must refuse a durable write"
+    # CONTROL (BUG-1123 limb b, T-317): the POPULATION selector must keep one fixture and one prompt size, and it
+    # must NAME what it dropped. A selector that silently returns a different number of rows is the defect.
+    declared_fixture = ((cfg.get("record") or {}).get("fixture") or {}).get("id")
+    declared_size = int((cfg.get("record") or {}).get("prompt_tokens") or 0)
+    good = {"generation_tokens": 128, "fixture_id": declared_fixture, "prompt_tokens": declared_size, "decode_tps": 40.0}
+    other_prompt = {**good, "fixture_id": None}                                  # a PRE-fixture row: absence is not a match
+    other_fixture = {**good, "fixture_id": "some-other-fixture"}                 # a different prompt entirely
+    other_size = {**good, "prompt_tokens": declared_size * 4}                    # an 8k reading where 2k is declared
+    tiny = {**good, "generation_tokens": 4}                                      # not a sample at all
+    kept, dropped = population(cfg, [good, other_prompt, other_fixture, other_size, tiny])
+    assert kept == [good], f"exactly the one row under the declared fixture and size must survive: {kept}"
+    assert dropped == {"below_token_floor": 1, "other_fixture": 2, "other_prompt_size": 1}, dropped
+    remedy = unmeasured_remedy(cfg, "SomeModel")
+    assert "hardware_calibrate.py --record" in remedy and "SomeModel" in remedy, remedy
+    assert remedy.count("SomeModel") == int(cfg["min_readings_per_candidate"]), remedy
     print(
-        "ok hardware-calibrate --selftest: 22/22 controls green (roofline arithmetic, efficiency applied, "
+        "ok hardware-calibrate --selftest: 24/24 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
         "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
         "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
@@ -1512,6 +1537,8 @@ def selftest() -> int:
         "hard guard and falls back NAMING the key, a config with neither pointer nor basis still says NOT "
         "MODELLED, an eviction sentence is emitted only against the admission soft target while a prefill-over "
         "is a HEADROOM statement, the effective residency cap is DECLARED and clamps a reading above it while "
+        "the population selector keeps ONE fixture and ONE prompt size and NAMES what it dropped while a "
+        "remedy names the command and the count that clears it, while "
         "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "
         "while a cross-lineage one is not, and a contaminated ceiling sample (a measuring act, a load, a moving pool or a duplicated instant) can never lower the planning budget while a quiet window still plans on its LOW end)"
     )
@@ -1574,8 +1601,17 @@ def main(argv: list[str] | None = None) -> int:
         ]
         print(f"recording {len(fits)} model(s) into {cfg['receipts']}", file=sys.stderr)
         record(cfg, hardware, fits, budget_gb, args.engine)
-    rows = receipts(cfg, hardware)
-    gate_rows = gates(cfg)
+    #: C16 — an unreadable ROW must be NAMED, not swallowed. MEASURED 2026-10-31: both readers dropped a corrupt
+    #: line with a bare `continue`, so a population could shrink with no trace at all.
+    row_report: dict[str, int] = {}
+    rows = receipts(cfg, hardware, row_report)
+    if row_report.get("malformed_rows"):
+        print(
+            f"WARNING: {row_report['malformed_rows']} unreadable row(s) in {cfg['receipts']} were SKIPPED - "
+            "the population below is smaller than the journal, and that is why (C16)",
+            file=sys.stderr,
+        )
+    gate_rows = gates(cfg, row_report)
     roles, table = resolve(
         cfg, hardware, budget_gb, bandwidth, rows, gate_rows, args.allow_predicted
     )

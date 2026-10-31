@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (268 open / 721 closed; highest OPEN = BUG-1143) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1375 decisions (census stamp 4836385945122849, 2026-10-31) · 989 bugs (267 open / 722 closed; highest OPEN = BUG-1141) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1375 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 412 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1375, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 268 open.
+> Open BUGS by severity (population = the census's 267 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 138 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 267 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -27724,3 +27724,62 @@ remedy was to SUPPLY the evidence (`--context-file`), never to argue with the ve
 **Related.** The mixed-population defect of BUG-1123 is deliberately NOT re-created: the A/B writes
 `governance/engine_ab_receipts.jsonl`, not the seat journal, because an 8k/26k row is a different quantity from the
 2048-token contract the seats are resolved on.
+
+## BUG-1143 (HIGH, CLOSED 2026-10-31) — ALL LIMBS RECEIPTED: the recipe now records what was MEASURED, and the aggregate no longer pools two prompts into one number
+
+**Limb (a), closed earlier.** Two cold probes overlapped and the server attributed a neighbour's work to this
+request's generation bucket; the instrument now holds a single-flight lock and STAMPS the state, including
+`unavailable`, which is reported and never treated as `acquired`.
+
+**Limb (b), closed earlier.** The sample-size floor compared `max_tokens` against itself, so it could never fire
+(a 10-token answer banked a 128-token "rate"); it now compares the ACTUAL generated count.
+
+**Limb (c), the aggregate population — closed by measurement today.** This resolver selected rows on ONE axis
+(the generation-token floor), so a bare-filler 2048-token reading and an echo-v1 2048-token reading were pooled as
+the same measurement. MEASURED 2026-10-31:
+
+| reading | brain seat | review seat | margin |
+|---|---|---|---|
+| pooled on the token floor alone | 46.45 tok/s (n=6) | 39.54 tok/s (n=9) | **17.5%** |
+| restricted to the declared fixture and size | 43.15 tok/s (n=3) | 39.47 tok/s (n=3) | **9.3%** |
+
+The RANKING was unchanged and the MARGIN was nearly doubled. A ranking that survives by luck is not a ranking
+that was checked: the same selector decides every seat in the ladder, so the next model pair could have inverted.
+
+**The fix has ONE home.** `scripts/lib/calib_reading.py#population` is now the only place rows are chosen: one
+declared fixture, one declared prompt size within a declared tolerance (`config/hardware_profile.yaml#prompt_size_tolerance`
+= 0.15, because the tokenizer decides the real count — a 2048-token target lands at 2090-2096 under echo-v1), and
+a real sample. It returns the kept rows AND a NAMED count of what it dropped, so a reader sees the population
+rather than a total (D-3273 clause 1). Fewer than `min_readings_per_candidate` kept rows is UNMEASURED, and the
+remedy printed is the ONE command that clears it with the count it needs (D-3273 clause 3: a rail whose remedy the
+system refuses is a dead end).
+
+**Controls.** `hardware-calibrate --selftest` 24/24: the two new controls pin the selector (exactly the one row
+under the declared fixture+size survives; the three exclusions are named and counted) and the remedy (names the
+command and the required count). Deep R5 APPROVE at the staged bytes: `calib_reading.py`
+sha256_16=`eed251f072db5c68`, `hardware_calibrate.py` sha256_16=`8159b1c0c0d2302a`.
+
+**A second defect found while closing this, and fixed in the same act (C16).** Both readers used a bare
+`except json.JSONDecodeError: continue`, so an unreadable row SHRANK a population with no trace. The row is now
+counted and the caller prints a named WARNING: a population that silently shrinks is a number nobody can size,
+which is the same defect as limb (c) one layer down.
+
+### BUG-1122 INSTANCE 2026-10-31 — the deep reviewer twice reported a syntax error that three instruments denied
+
+Recorded under the open grader-idiolect bug because it is the same class, and because the response is the whole
+point of D-3273. On `scripts/lib/calib_reading.py` the reviewer returned REJECT twice, both times claiming that
+`unmeasured_remedy` had "an unclosed parenthesis in the assignment to `fixture`". `python3 -m py_compile` answered
+rc=0, `ruff check` answered "All checks passed", the gate's OWN deterministic syntax layer answered PASS, and the
+function was CALLED successfully and returned its string. The nesting was legal.
+
+Two things were done, in this order, and neither of them was "argue with the verdict":
+1. the evidence was SUPPLIED (`--context-file` with the three readings and the function's source) — the manual's
+   own remedy for a verdict that cannot see what it needs (D-3273: a better instrument, never a quieter verdict);
+2. the reviewer kept the false verdict, so the FORM that invited the misreading was spelled out into three plain
+   lines — the behaviour is byte-identical, verified by the same 24/24 control set.
+
+Then the THIRD verdict was INSUFFICIENT on a different ground: the file names no contract requiring a reader to
+verify what it consumes. That one was not false — it pointed at the silent-skip above, which is now fixed and
+counted. So the two false verdicts cost one cosmetic rewrite, and the third found a real C16 defect: the useful
+question a reviewer asks is not always the question it answers, and a reader who deletes a rail because it is
+sometimes wrong inherits both the noise and the defect (BUG-257 shape).

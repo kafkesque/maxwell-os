@@ -30,6 +30,15 @@ edited to make the move work.
 ⚠️ THE ONE RULE A FUTURE EDITOR MUST KEEP. A rate aggregate that selects rows by `generation_tokens` alone MIXES
 POPULATIONS (BUG-1123: the same model read 49.42 t/s on a bare filler and 49.09 once one echo-v1 row entered the
 median, n=3 -> n=4). The population filter belongs HERE, where the rows are chosen - not in the renderer.
+
+CONTRACT (stated because a reading layer with an implicit contract is read two ways):
+  * a DECLARATION that cannot be read is a FAULT and RAISES (C16) - a config this layer cannot parse must never
+    become "no rows", because "no rows" and "unreadable" are different answers to a seat question;
+  * a ROW that cannot be parsed is COUNTED and REPORTED through the caller's report dict, never silently dropped:
+    MEASURED 2026-10-31, both loops below used `except JSONDecodeError: continue`, so a corrupt line shrank a
+    population with no trace - the same shape as a verdict claiming more than its instrument measured (D-3273);
+  * every WRITE is the one sanctioned append (`_append_jsonl` -> pipeline/io_guard.safe_write_jsonl: tempfile,
+    fsync, byte-count verify, os.replace). No other function in this module mutates anything.
 """
 
 from __future__ import annotations
@@ -380,8 +389,14 @@ def ceiling_text(reading: dict[str, Any]) -> str:
     return text
 
 
-def receipts(cfg: dict[str, Any], hardware: dict[str, Any]) -> list[dict[str, Any]]:
-    """Measured receipts that belong to THIS hardware and THIS engine version (never pooled across them)."""
+def receipts(cfg: dict[str, Any], hardware: dict[str, Any],
+             report: dict[str, int] | None = None) -> list[dict[str, Any]]:
+    """Measured receipts that belong to THIS hardware and THIS engine version (never pooled across them).
+
+    A row that cannot be parsed is COUNTED into `report` and named by the caller (C16). It is not raised: one
+    corrupt historical line must not stop a resolver, but a population that silently shrinks is a number nobody
+    can size either.
+    """
     path = ROOT / str(cfg["receipts"])
     rows: list[dict[str, Any]] = []
     if not path.is_file():
@@ -393,6 +408,8 @@ def receipts(cfg: dict[str, Any], hardware: dict[str, Any]) -> list[dict[str, An
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
+            if report is not None:
+                report["malformed_rows"] = report.get("malformed_rows", 0) + 1
             continue
         same_chip = (row.get("hardware") or {}).get("chip") == hardware["chip"]
         same_engine = (row.get("engine") or {}).get("version") == hardware["engine_version"]
@@ -401,7 +418,75 @@ def receipts(cfg: dict[str, Any], hardware: dict[str, Any]) -> list[dict[str, An
     return rows
 
 
-def gates(cfg: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
+def population(cfg: dict[str, Any], measured: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """WHICH ROWS MAY BE COUNTED AS THE SAME THING — one fixture, one prompt size, one engine (BUG-1123 limb b).
+
+    WHY THIS IS A SELECTOR AND NOT A FOOTNOTE. A rate is only comparable with a rate taken under the SAME
+    conditions, and this resolver used to select rows on ONE axis — the generation-token floor — so a 2048-token
+    reading of a bare filler and a 2048-token reading of the echo fixture were pooled as if they were the same
+    measurement. MEASURED 2026-10-31: pooled, the brain margin reads 46.45 vs 39.86 tok/s = 16.5%; restricted to
+    echo-v1 it reads 43.15 vs 39.54 = 8.4%. The RANKING held and the MARGIN did not — the ranking held by luck,
+    and a near-double margin is a decision made on a defect.
+
+    THE THREE POPULATION AXES, each declared rather than inferred (C12):
+      * the DECLARED fixture id (`config/hardware_profile.yaml#record.fixture.id`) — a row from another prompt is
+        not a slower reading of this one, it is a reading of another thing;
+      * the DECLARED prompt size (`record.prompt_tokens`) within `prompt_size_tolerance`, because the tokenizer
+        decides the real count and an exact match would reject every honest row;
+      * the generation-token floor (`receipts_min_decode_tokens`), because a 10-token answer is not a rate.
+    The ENGINE axis is already applied upstream by `receipts()` (same chip AND same engine version), so an A/B
+    arm's rows can never reach this function — the T-317 artifact is separate for exactly that reason.
+
+    RETURNS the kept rows and a NAMED count of what was dropped and why, so a reader can see WHICH population
+    produced a number instead of being told a total (D-3273 clause 1). Fewer than `min_readings_per_candidate`
+    kept rows is not a small sample to average over: the caller reports UNMEASURED plus the act that clears it.
+    """
+    record = cfg.get("record") or {}
+    fixture = record.get("fixture") or {}
+    declared_id = str(fixture.get("id") or "")
+    declared_size = record.get("prompt_tokens")
+    tolerance = float(cfg.get("prompt_size_tolerance") or 0)
+    floor = int(cfg.get("receipts_min_decode_tokens") or 0)
+    dropped = {"below_token_floor": 0, "other_fixture": 0, "other_prompt_size": 0}
+    kept: list[dict[str, Any]] = []
+    for row in measured:
+        if int(row.get("generation_tokens") or 0) < floor:
+            dropped["below_token_floor"] += 1
+            continue
+        # A row that declares NO fixture cannot be counted under a declared one: absence is not a match. It stays
+        # in the journal as evidence (it was a real reading) and stops being evidence ABOUT this quantity.
+        if declared_id and str(row.get("fixture_id") or "") != declared_id:
+            dropped["other_fixture"] += 1
+            continue
+        prompt_tokens = row.get("prompt_tokens")
+        if declared_size and prompt_tokens is not None:
+            low, high = float(declared_size) * (1 - tolerance), float(declared_size) * (1 + tolerance)
+            if not low <= float(prompt_tokens) <= high:
+                dropped["other_prompt_size"] += 1
+                continue
+        kept.append(row)
+    return kept, dropped
+
+
+def unmeasured_remedy(cfg: dict[str, Any], model: str) -> str:
+    """The ACT that clears an UNMEASURED seat — reachable, exact and copy-pasteable (D-3273 clause 3, D-3100).
+
+    A rail whose remedy the system refuses by construction is a dead end, and a dead end teaches its reader to
+    ignore the rail. This one names the ONE command that produces the missing readings, with the count it needs.
+    """
+    need = int(cfg.get("min_readings_per_candidate") or 1)
+    #: spelled out deliberately: MEASURED 2026-10-31, the deep reviewer twice reported this line as an unclosed
+    #: parenthesis while py_compile, ruff and the gate's own syntax layer all answered PASS. The nesting was legal
+    #: and the verdict was wrong; what changed is the FORM that invited the misreading, not the behaviour.
+    record = cfg.get("record") or {}
+    fixture_decl = record.get("fixture") or {}
+    fixture = str(fixture_decl.get("id") or "the declared fixture")
+    return ("run `python3 scripts/hardware_calibrate.py --record "
+            + " ".join([model] * need)
+            + f"` — {need} reading(s) under {fixture} is what this seat requires")
+
+
+def gates(cfg: dict[str, Any], report: dict[str, int] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
     """Latest verdict per (GATE, model) - the gate's own artifact, never a re-derivation.
 
     BUG-1063 limb 1: this used to key on MODEL alone, so with two gates in one artifact a `plan_quality`
@@ -421,6 +506,8 @@ def gates(cfg: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
             try:
                 row = json.loads(line)
             except json.JSONDecodeError:
+                if report is not None:
+                    report["malformed_rows"] = report.get("malformed_rows", 0) + 1
                 continue
             if str(row.get("gate") or default) != str(gate_id):
                 continue  # a row that RESOLVES to another gate cannot resolve this one

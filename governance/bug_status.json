@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 998,
-  "open_n": 272,
+  "total_ids": 999,
+  "open_n": 273,
   "closed_n": 726,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2680,6 +2680,14 @@
         "config/agent_context.yaml",
         "scripts/agent_context_probe.py",
         "scripts/measure_prefill.py"
+      ]
+    },
+    {
+      "id": "BUG-1156",
+      "title": "(MED, OPEN 2026-10-31) \u2014 A DELEGATE INHERITS NO PATH AND NO TURN BUDGET TO SPARE, SO A COMMAND THAT WORKS IN THE PARENT FAILS IN THE CHILD",
+      "events": 1,
+      "artifacts": [
+        "config/agent_context.yaml"
       ]
     }
   ],

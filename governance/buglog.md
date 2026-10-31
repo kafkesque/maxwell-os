@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 998 bugs (272 open / 726 closed; highest OPEN = BUG-1154) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-10-31) · 999 bugs (273 open / 726 closed; highest OPEN = BUG-1156) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 272 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 142 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 272 open.
+> Open BUGS by severity (population = the census's 273 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 143 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 273 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -28041,3 +28041,42 @@ path of a model name and none is in the tree. The concrete ask is that `scripts/
 D-3268 already used to order the deletion — be the thing that also ENUMERATES those homes, so a delete cannot be
 green while a live reader still names the model. Not implemented here (a rail change, and the rail's own census is a
 separate measured act); recorded so it is not rediscovered.
+
+## BUG-1156 (MED, OPEN 2026-10-31) — A DELEGATE INHERITS NO PATH AND NO TURN BUDGET TO SPARE, SO A COMMAND THAT WORKS IN THE PARENT FAILS IN THE CHILD AND A QUESTION BURNS THE WHOLE RUN
+**Three delegate runs on the SAME local model (`gpt-oss-20b-MXFP4-Q8`, provider `maxwell_omlx`), minutes apart,
+each one a control for the next.** All three are in the session store (`sessions.db`) and all three were run by
+this session, so the readings are reproducible rather than recollected.
+
+1. **A QUESTION SHAPED AS RESEARCH FAILS — and it fails by EXPLORING.** Subagent `20261031_3`, budget 6 turns,
+   instruction "read `config/agent_context.yaml` and answer three questions". It made **five valid tool calls**
+   (`tree`, `read_image`, `shell`, `grep`, `sed`), chose `read_image` on a YAML file (a wrong-tool choice it did
+   not recover from), grepped for a dotted key path that `grep` cannot match in that form, and ended with
+   "I've reached the maximum number of actions I can do without user input" — **the question was never answered**.
+   The emission layer was CLEAN: no malformed harmony name, no dropped call (BUG-951 did NOT reproduce here, which
+   is a useful negative for the switch). What failed is DISCIPLINE: an open instruction buys exploration.
+2. **A COMMAND SHAPED AS WORK FAILS ON THE INTERPRETER, NOT ON THE MODEL.** Subagent `20261031_4`, budget 3 turns,
+   given ONE verbatim command using `python3`. It ran the right command on the first turn and got
+   `Traceback … ModuleNotFoundError: No module named 'yaml'`, then spent its remaining turn inside the harness's
+   `final_output` requirement and the run died. **A delegate's shell does NOT inherit the parent's PATH**: the
+   parent's `python3` is `/Users/barn/miniforge3/bin/python3`, the child's is the system interpreter with no `yaml`.
+   So a command copied from a working parent shell is a command that fails in the child, and the failure looks like
+   a MODEL error.
+3. **THE SAME TASK PASSES, WITH THE ABSOLUTE INTERPRETER AND ONE TURN OF HEADROOM.** Subagent `20261031_5`,
+   budget 4 turns, the identical command with `/Users/barn/miniforge3/bin/python3` spelled out and one line saying
+   why. It returned the five declared values **verbatim, zero drift** — `GOOSE_CONTEXT_LIMIT 32768`,
+   `GOOSE_AUTO_COMPACT_THRESHOLD 0.94`, `GOOSE_AUTO_COMPACT_TOKEN_LIMIT 32768`, `measured_state cache_proven`,
+   and the derived 0.94 threshold formula — matching what this session read out of the same file directly.
+
+**Why this is a defect and not a style note.** The owner's standing instruction is to delegate aggressively to local
+models (the D-2549 routing map). Delegation is the ONE mechanism where a parent's environment silently becomes a
+child's defect: the parent tests a command, the child runs it in another shell, and the difference is visible only
+as `ModuleNotFoundError` inside a subagent the parent never sees the transcript of. Two preconditions are therefore
+part of the contract, not advice: **(a) NAME THE INTERPRETER ABSOLUTELY** — no `python3`, no `just`, no bare `node`
+in a delegate instruction, because the child does not inherit the parent's PATH; **(b) DELEGATE A COMMAND, NOT A
+QUESTION** — an instruction that requires the child to DISCOVER which tool or which key to use spends the turn
+budget on discovery, and the budget is the binding constraint (`max_turns` counts tool calls, not answers).
+
+**Named remedy, not improvised here.** The durable fix is a delegate preflight in the delegation path: assert the
+child's interpreter resolves (`command -v` on the named binary) before the run counts as started, and refuse a
+delegation whose instruction names a bare interpreter. That is a harness/extension change and is deliberately NOT
+made at the end of a session; recorded so the next delegation does not rediscover it by burning subagents.

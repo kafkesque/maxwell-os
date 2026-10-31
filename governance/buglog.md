@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1367 decisions (census stamp ad56f7f41fa55676, 2026-10-31) · 977 bugs (270 open / 707 closed; highest OPEN = BUG-1134) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1368 decisions (census stamp 52f756906f29984d, 2026-10-31) · 978 bugs (271 open / 707 closed; highest OPEN = BUG-1135) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1367 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 404 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1367, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1368 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 405 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1368, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 270 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 270 open.
+> Open BUGS by severity (population = the census's 271 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 139 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 271 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -26987,3 +26987,91 @@ right to.
 
 **OWNER-OWED**: the remedy is a code change to the registry's write path (ONE writer that journals), which is a
 decision about who may write `config/decisions.yaml` — not an edit to the control.
+
+## BUG-1135 (MED, OPEN 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is reported as data loss AND has no licensed act; the artifact's no_seal_reason premise is also false
+
+**MEASURED 2026-10-31.** `verify_handoffs` reported the decision register as truncated:
+
+```
+!! decisions_registry: config/decisions.yaml is declared append_only but its receipted bytes are not a prefix
+   of the current bytes (truncated): the file is now 2185334 bytes, SHORTER than the receipted 2220086 -
+   a truncation loses every record after the cut (BUG-376 class).
+```
+
+The last clause is stated as FACT and it was FALSE. Compared record-by-record against the EXACT receipted bytes,
+resolved from git by matching BOTH the receipted length and digest (`f2c58ee6b5aebbdb`, 2,220,086 B):
+
+```
+RECEIPTED records 1355 | LIVE records 1367 | LOST: NONE | TYPE-AWARE CHANGED: NONE
+ADDED: D-3260 .. D-3271 (12)   |   date: str/date split 450+47 -> 458+47  (unchanged ratio)
+```
+
+The preserved `str`-versus-`date` split proves the rewrite was TEXT-ONLY (a line-fold change), not a YAML
+round-trip: nothing was lost, only re-wrapped. The register is a concatenation of append blocks emitted by
+different writers at different widths (width 56..83 tested against the receipted bytes; closest is width=80 at
+12,752 differing lines), so no single re-dump reproduces it — a fold change is the expected outcome of any writer
+that is not the sanctioned one.
+
+**THE DEAD END.** `scripts/lib/handoff.py#prefix_state` returns `"truncated"` from `len(cur) < n` and never hashes,
+and `rebaseline_problems` then refuses that state by construction ("a truncation LOSES records, so it is
+RESTORED, never re-baselined"). MEASURED: `--rebaseline decisions_registry --because D-3271 --commit 231fecb`
+REFUSES. So a rewrite that provably lost nothing had NO licensed act at all: the rail's diagnosis pointed at
+"restore", which was right, but its stated REASON was wrong, and its classifier offered no way to say so.
+
+**THE FALSE PREMISE.** `config/handoffs.yaml#artifacts[decisions_registry].no_seal_reason` says "the registry is
+append_only and textual, so a prefix check detects a rewrite without a copy". MEASURED FALSE in the only sense
+that matters here: the receipted bytes were recoverable ONLY from git, and the rail never consults it — `prefix_state`
+receives `(cur, rec)` and nothing else.
+
+**SAME FAMILY, SAME FUNCTION.** This is the BUG-492 shape the function's own docstring records ("its verdict
+MISATTRIBUTED the cause, because it cannot tell tampering from 'the old bytes were never retained'") recurring one
+branch lower: a length comparison is being asked a question about CONTENT.
+
+**REMEDY (not applied — recorded so it is not re-derived).** `prefix_state` should classify only what bytes can
+support: a shorter region is NOT a prefix of the receipted region (a REWRITTEN relation), and the record-loss
+question belongs where it can be answered — a declared record-set proof, or a third state ("shortened, loss
+UNDECIDABLE") carrying its own named remedy. A length comparison may never assert a content consequence.
+
+**WORKED AROUND, HONESTLY, BY D-3272.** The state was cleared by the act the rail literally names: reinstate the
+receipted bytes and re-APPEND the records the receipt does not cover (state `appended`, no re-baseline). The
+underlying classifier defect remains OPEN.
+
+## BUG-796 UPDATE 2026-10-31 (second): the control is GREEN, and the buglog's CAUSE statement was wrong - the mint path DOES journal
+
+**MEASURED 2026-10-31, same day as the first update, which is now superseded as a CAUSE claim (its measurements
+stand).** The earlier text says "config/decisions.yaml is written by the mint path and by the doc guard, and NEITHER
+records a post-image into the journal the control reads". That is measurably wrong:
+
+```
+grep -n "write_document" scripts/recompute_decision_summary.py
+  496, 831, 1942, 2014   -> write_document(DECISIONS_YAML, ..., journal=True)   (all four journal)
+MUTATION_JOURNAL.jsonl records for config/decisions.yaml : 368
+  of which writer=scripts/recompute_decision_summary.py   : 341
+```
+
+**THE REAL GAP IS IN-PLACE EDITS OUTSIDE write_guard**, and the journal says so in its own words:
+
+```
+20261029T200457Z writer=session-20261029 (attribution discharge: commits e065eb7 + 9261bed amended
+  config/decisions.yaml IN-PLACE - D-3263 files=[justfile] + state PLANNED->ACTIVE - outside write_guard, so the
+  register's live bytes 020f9decd464cc30 were the post-image of NO journal row and the handoff attribution
+  control went RED)  pre=020f9decd464cc30 post=020f9decd464cc30
+```
+
+That row is a NO-OP written to discharge attribution after the fact - the shape the bug's own FIX line forbids
+("never a hand re-record"), already in the journal before this session.
+
+**CURRENT STATE: the control ANSWERS.** After the guarded restore of D-3272 the registry's live digest
+`d6bd39b5274bac3f` IS a journalled post-image, produced by the guard itself and not by a hand-written row:
+
+```
+handoff.last_governed_write('config/decisions.yaml').post_sha16 = d6bd39b5274bac3f == live   OK
+tests/test_handoff_obligation.py ............................... 6 passed   (was 1 failing)
+scripts/lib/handoff.py --selftest .. attribution join answers on all 4 declared subject(s)
+scripts/check_tests.py rc=0  (568 passed, 0 failed, 0 new)
+```
+
+**STILL OPEN, as a HAZARD rather than as a symptom.** Nothing REFUSES an in-place edit of the registry outside
+`write_guard`: the control can only report it afterwards, which is why this bug has now reddened three times. The
+narrowed fix: a commit-boundary rail that refuses a staged `config/decisions.yaml` whose live digest is not a
+journalled post-image, so the bypass is stopped at the door instead of being diagnosed a day later.

@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 977,
-  "open_n": 270,
+  "total_ids": 978,
+  "open_n": 271,
   "closed_n": 707,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1739,11 +1739,13 @@
     {
       "id": "BUG-796",
       "title": "(MED \u2014 OPEN 2026-10-14) \u2014 a decision written outside the receipting writer leaves the attribution control red",
-      "events": 2,
+      "events": 3,
       "artifacts": [
+        "MUTATION_JOURNAL.json",
         "check_tests.py",
         "config/decisions.yaml",
         "decisions.yaml",
+        "scripts/check_tests.py",
         "scripts/lib/handoff.py",
         "scripts/recompute_decision_summary.py",
         "tests/test_handoff_obligation.py"
@@ -2670,6 +2672,16 @@
       "events": 1,
       "artifacts": [
         "config/delete_safety.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1135",
+      "title": "(MED, OPEN 2026-10-31) - the append_only receipt classifier infers TRUNCATED from LENGTH alone, so a re-serialisation that loses nothing is",
+      "events": 1,
+      "artifacts": [
+        "config/decisions.yaml",
+        "config/handoffs.yaml",
+        "scripts/lib/handoff.py"
       ]
     }
   ],

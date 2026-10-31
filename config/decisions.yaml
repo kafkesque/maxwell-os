@@ -19379,3 +19379,27 @@ decisions:
     - governance/buglog.md
     - temp/run_mtp4_remeasure.py
   created: '2026-10-31'
+
+- id: D-3271
+  date: '2026-10-31'
+  state: RESOLVED
+  category: 'ENGINE LIFECYCLE / ACHIEVED STATE / MEASUREMENT HONESTY (BUG-1132, BUG-746, D-3109, D-3034)'
+  title: 'An engine request is not an engine state - OMLX unloads are EVENTUALLY CONSISTENT (POST 2-4 ms, pool release 0.641/0.645 s), so every load/unload is read back through a BOUNDED POLL, and a verifier that fails on correct behaviour is treated as a defect in the verifier'
+  tasks: []
+  bugs:
+  - BUG-1132
+  clauses:
+  - 'THE MEASUREMENT: on this machine an OMLX unload is EVENTUALLY CONSISTENT. Two load->unload cycles on MiniCPM5-2B-MLX measured the POST to /v1/models/{id}/unload returning in 2-4 ms while /admin/api/models kept reporting loaded=True until the pool released the model at 0.645 s and 0.641 s. A read taken immediately after the POST still said loaded=True, which is how the first version of the verification reported a CORRECT unload as a failure.'
+  - 'THE RULE: a load or unload is confirmed by POLLING the achieved state to a declared deadline, never by reading once and never by trusting the response code. A 200 is a REQUEST; the state is a FACT that has to be observed. Exceeding the deadline is reported UNVERIFIED - an answerable third state - rather than success or failure, because neither is known at that point.'
+  - 'A VERIFIER THAT FAILS ON CORRECT BEHAVIOUR IS WORSE THAN NO VERIFIER, and this is the general lesson, not an engine detail: a false failure trains its reader to distrust a green, which is the BUG-257 shape (a harness artifact scored as a fact) inverted. The same defect appeared twice in one sitting - here, and in the tensor-name check of the specdec conversion where mlx_lm renames per architecture (141 source tensors -> 357 output via a `language_model.` wrapper, `mlp.experts.*` -> `mlp.switch_mlp.*` and per-weight `.scales`/`.biases`), so a name-equality test called a correct conversion 16 tensors short. Both were resolved by asking the authority (the engine''s own record; the loader with strict=True) instead of reimplementing the authority''s rules - which would have been a second home that goes stale with the next architecture (D-3034).'
+  - 'THE VALUES ARE CONFIG, NOT CODE: services.omlx.lazyload.state_settle_timeout_s (20.0, 30x the measured settle so a busy pool is not read as a broken one) and state_poll_interval_s (0.2). They were module literals for exactly one commit and pipeline/config_audit.py counted them as 2 undeclared hardcoded values against a ceiling of 0 (T-206/D-2644); they now live in config/pipeline_config.yaml, are read LOUDLY by pipeline_paths.required (D-2982, no default parameter to misuse), and are REGISTERED in pipeline/config_audit.py so config-vs-code drift is checked on every run.'
+  - 'THE AUTHORITY: loaded state is answered by /admin/api/models and nothing else. /v1/models is the CATALOG (using it as load state produced the 41.2 GB over-report of D2453/#14) and /health carries totals without names. catalog_models() now names the catalog reader explicitly and get_loaded_models() finally returns what its name promised.'
+  - 'What this decision does NOT do: no engine setting change, no unload endpoint change, no new config section beyond the two settling values. The engine still unloads asynchronously; the system now KNOWS that instead of assuming otherwise.'
+  files:
+  - pipeline/model_lazyload.py
+  - pipeline/pipeline_paths.py
+  - pipeline/config_audit.py
+  - config/pipeline_config.yaml
+  - scripts/specdec_probe.py
+  - governance/buglog.md
+  created: '2026-10-31'

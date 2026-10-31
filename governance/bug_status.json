@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 974,
-  "open_n": 268,
-  "closed_n": 706,
+  "total_ids": 977,
+  "open_n": 270,
+  "closed_n": 707,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2649,6 +2649,25 @@
       "artifacts": [
         "scripts/agent_context_probe.py"
       ]
+    },
+    {
+      "id": "BUG-1133",
+      "title": "(MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers \"not",
+      "events": 1,
+      "artifacts": [
+        "check_delete_target.py",
+        "config/delete_safety.yaml",
+        "scripts/specdec_probe.py",
+        "specdec_probe.py"
+      ]
+    },
+    {
+      "id": "BUG-1134",
+      "title": "(LOW, OPEN 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as \"name '_yaml' is not",
+      "events": 1,
+      "artifacts": [
+        "config/delete_safety.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3357,6 +3376,7 @@
     "BUG-1128",
     "BUG-1129",
     "BUG-1130",
-    "BUG-1131"
+    "BUG-1131",
+    "BUG-1132"
   ]
 }

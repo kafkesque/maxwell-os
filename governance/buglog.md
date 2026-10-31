@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1366 decisions (census stamp aafab94eeef48257, 2026-10-31) · 974 bugs (268 open / 706 closed; highest OPEN = BUG-1127) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1367 decisions (census stamp ad56f7f41fa55676, 2026-10-31) · 977 bugs (270 open / 707 closed; highest OPEN = BUG-1134) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1366 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 403 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1366, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1367 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 404 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1367, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 137 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 268 open.
+> Open BUGS by severity (population = the census's 270 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 138 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 270 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -26862,3 +26862,96 @@ the role no longer rests on a row the gate refuses to pool (D-3270).
 gates; the census now says WHY (`never measured` vs `older_fixture_id` vs `other_generation_config`), and that is a
 COVERAGE gap to schedule, not a defect in the instrument. The plan fixture's leader misses two items, so it cannot rank
 anything above 0.9167 until it is hardened (named in D-3270).
+
+---
+
+## BUG-1132 (HIGH, FIXED 2026-10-31) - Lazy-load reported success it never checked, and its idle scan read the CATALOG: the first daemon pass would have evicted all 13 non-pinned models
+
+**MEASURED 2026-10-31** while closing the R5 rejection on `pipeline/model_lazyload.py`
+(`57c0f09bd3ef37d0`). The reviewer's concern was narrow — "after a load request it simply prints a success message
+without checking the model's presence in the engine pool; after an unload it prints a success message but does not
+confirm the model is no longer loaded" — and reading for it exposed four defects of the same family:
+
+1. **No achieved-state verification in either direction.** `load_model` printed `🔺 Loaded` after the POST returned,
+   and `unload_model` printed `🔻 Unloaded` likewise. A 200 is a REQUEST, not a state. (This is the R5 finding.)
+2. **The idle scan iterated the CATALOG.** `unload_idle()` looped `get_loaded_models()`, whose own docstring says it
+   "reads the /v1/models CATALOG, not actual loaded state", and `_last_used.get(model, 0)` made every unseen model
+   read as idle for ~1.8 billion seconds. On one engine reading (14 registered, 1 loaded) **the first daemon pass
+   would have issued 13 unload requests** for models that were not loaded. MEASURED after the fix, two-sided:
+   `unload_idle(3600)` on a fresh process evicted **0**; `unload_idle(0)` evicted **exactly 1** (the only loaded
+   non-protected model, MiniCPM5-2B-MLX) and left the pinned probe model alone.
+3. **The pin had TWO homes** — the declared `PINNED_MODELS` and the engine's own `pinned` flag — agreeing only by
+   maintenance (both named Phi-4-mini alone). A declared-only set evicts a model pinned in the engine's UI; an
+   engine-only set evicts the probe whenever the engine loses its pin record. Now the UNION, printed when the two
+   disagree, so it can only ADD protection.
+4. **`--warm N` was accepted and silently ignored** (a declared parameter with no effect — D-3034 inside one
+   signature), and `--load/--unload/--reset` exited **0 regardless of outcome**.
+
+**THE ENGINE FACT THAT DECIDED THE FIX.** The first read-back of a *correct* unload reported `loaded=True`, because
+an OMLX unload is EVENTUALLY CONSISTENT: MEASURED over two cycles on MiniCPM5-2B-MLX, the POST returned in 2-4 ms
+and the pool released the model at **0.645 s** and **0.641 s**. A single instant read therefore manufactures a FALSE
+FAILURE on a correct operation. `_confirm()` now POLLS to a declared deadline
+(`config/pipeline_config.yaml#services.omlx.lazyload.state_settle_timeout_s: 20.0`, 30x the reading; exceeding it
+is reported UNVERIFIED, never success), and `is_loading` is treated as "not settled yet".
+
+**RESOLVED BY CHANGING CODE**, per the doctrine that a rejection is answered by fixing the code and never by
+re-prompting the reviewer: `/admin/api/models` (`loaded`, `actual_size`, `pinned`, `last_access`) is now the ONE
+authority on loaded state; the catalog reader is explicitly named `catalog_models()`; `get_loaded_models()` finally
+means what its name promised (it returned the catalog while claiming load state — the D2453/#14 "41.2 GB loaded"
+over-report). The two settling constants were module literals for one commit and were then moved into config after
+`pipeline/config_audit.py` counted them (T-206/D-2644) — recorded here because the correction is part of the fix.
+
+**RECEIPTS.** `--status` 1/14 loaded with the pinned model named; load→unload VERIFIED both ways; `--unload` of an
+unregistered id exits 1; re-unload reports `already unloaded (verified)`; R5 APPROVE `09553173777b7ec3`. Landed in
+`f34eeb7` and `bca3c88`.
+
+---
+
+## BUG-1133 (MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers "not model bytes" for a tree scripts rewrite with rmtree
+
+**MEASURED 2026-10-31** while adding the stage-path guard to `scripts/specdec_probe.py`:
+
+```
+$ python3 -c "... delete_rail_gate(Path('~/.omlx/drafts/.staging-Qwen3.8-1.0B-A0.6B'))"
+is_model_bytes: False
+gate: (True, 'not model bytes (the four axes do not apply; pipeline output keeps is_protected)')
+```
+
+`config/delete_safety.yaml#model_roots` declares `~/.omlx/models`, `~/.omlx/models_stashed`, `~/.omlx/models_staged`
+— **not** `~/.omlx/drafts`. That tree holds a 1.93 GB source draft (`Qwen3.8-1.0B-A0.6B/model.safetensors`) and a
+543 MB converted artifact (`…-mlx4/model.safetensors`), i.e. real weight bytes produced BY this system, and
+`specdec_probe.py` `rmtree`s a sibling inside it on every `convert`.
+
+**WHY IT IS A FUTURE TAX.** The guard that stopped this from being a live incident is the structural containment
+added to `_refuse_unsafe_stage` (stage is never the source/output, never an ancestor or descendant of either, its
+leaf must carry the declared `.staging-` prefix, it may not be a symlink, and its parent may not be a root or
+$HOME) — a SECOND home for safety, because the deletion rail cannot see this tree at all. Two guards that disagree
+is the shape D-2642 exists to prevent: the next script that writes into `drafts/` inherits no protection unless its
+author remembers to re-implement the containment.
+
+**NOT FIXED HERE, DELIBERATELY**: adding `~/.omlx/drafts` to `model_roots` changes what the four-axis rail is asked
+about (and `check_delete_target.py` would then judge a symlink staging dir as "SERVED" via the weights it links to,
+refusing a delete the probe legitimately needs). That is a decision about the rail's scope, not a repair.
+
+**OPEN.** Remedy to decide: declare `drafts/` a third class (derived, re-creatable, but weight-bearing) with its own
+axis, or move staging under a declared `staged` root that the rail already covers.
+
+---
+
+## BUG-1134 (LOW, OPEN 2026-10-31) - `safe_delete`'s fail-closed message names a PROXY, not the cause: a missing `yaml` reads as "name '_yaml' is not defined"
+
+**MEASURED 2026-10-31** from an agent shell whose `python3` was `/usr/bin/python3` (3.9.6, no PyYAML — the
+BUG-1131 environment):
+
+```
+FAIL-CLOSED (safe_delete): cannot read config/delete_safety.yaml (name '_yaml' is not defined) -
+the four-axis delete gate cannot be evaluated, so nothing is deleted
+```
+
+The refusal is CORRECT and it is the fail-closed direction D-2644/BUG-1083 requires. The MESSAGE is the defect: the
+real cause is that `import yaml as _yaml` failed at module import, so `_yaml` was never bound; the reader reports
+the downstream symptom and sends the reader looking for a problem in the config file that does not exist. This is
+the BUG-1131 class one level up — the interpreter was wrong, and the message about it named a different subject.
+
+**OPEN, LOW.** Remedy: bind the import failure explicitly (`_YAML_IMPORT_ERROR`) and report it, so the message says
+"PyYAML is not importable by this interpreter" and names the interpreter.

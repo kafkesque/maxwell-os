@@ -279,4 +279,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |
 | BUG-1141 | (HIGH, OPEN 2026-10-31) — THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no | 1 |
 | BUG-1143 | (HIGH, OPEN 2026-10-31) — THE SPEED RECEIPT RECORDS WHAT WAS REQUESTED, NOT WHAT WAS MEASURED: a contaminated sample rejected a model, and | 1 |
-| BUG-1144 | (MED, OPEN 2026-10-31) — A RAIL MUST LEAVE A REACHABLE REMEDY: two rails that now refuse a CORRECT act, found while fixing BUG-1143 | 1 |
+| BUG-1144 | (MED, OPEN 2026-10-31) — A RAIL MUST LEAVE A REACHABLE REMEDY: two rails that now refuse a CORRECT act, found while fixing BUG-1143 | 5 |

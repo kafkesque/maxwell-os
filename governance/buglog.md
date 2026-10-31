@@ -96,7 +96,6 @@
 
 | Bug | Date | Issue |
 |---|---|---|
-| BUG-796 | 2026-10-14 | **A DECISION WRITTEN OUTSIDE THE RECEIPTING WRITER LEAVES THE ATTRIBUTION CONTROL RED, and it is red on a commit that predates this session.** MEASURED 2026-10-14: `python3 scripts/lib/handoff.py --selftest` fails 1 of 4 attribution controls - `a governed write that IS the current bytes is attributed, and the join is by CONTENT` - because the MUTATION-journal's newest record for `config/decisions.yaml` (post-image `e93a3121639d77a3`, written by `scripts/recompute_decision_summary.py` at 20261014T152011Z) is not the live digest. PROVEN PRE-EXISTING, not a cascade from this session: the SAME control reds in a clean worktree at 7ccb4cd, where the live digest was `ed47950ec8a932f0`. The gap is the one every guarded write shares: `config/decisions.yaml` is written by the mint path and by the doc guard, and NEITHER records a post-image into the journal the control reads. `--rebaseline` correctly REFUSES to move it ("nothing was rewritten"), so the honest state is RED and owner-owed. FIX: the registry's writers record the post-image they produce (the mint already has the bytes), or the control accepts a verified ancestor and says so; never a hand re-record (D-2642). |
 | BUG-793 | 2026-10-14 | **Qwen3.8-27B PREFILLS AT 39 tok/s - FOUR TIMES WORSE THAN ITS PARAMETER RATIO PREDICTS.** MEASURED 2026-10-14: 32,026-token prefill = 715.7 s (11.9 minutes), decode 1.7 tok/s, model load 26.5 s, against gpt-oss-20b's 210 tok/s at a 50,082-token prompt on the same machine and the same settings tier. The parameter ratio alone predicts ~155 tok/s. CONSEQUENCE: the 27B cannot host an agent loop at any declared budget (672 s per 26,214-token turn), and its declared 262,144-token window would cost ~1.9 hours of prefill for one turn. FIX: diagnose before using it - memory guard tier, KV memory pressure, `specprefill_enabled: False` on this model while other models have it on. |
 | BUG-789 | 2026-10-14 | **THE LOCAL MODEL SERVER'S APP CONFIG CARRIES A HUGGING FACE TOKEN IN PLAINTEXT (mode 644, world-readable, 215 bytes).** MEASURED 2026-10-14 while mapping the agent harness: the oMLX app config holds an `hf_token` field verbatim. C3 declares all data and compute sovereign and local, and a credential in a plaintext config is neither: it is a live secret with no rotation, no env indirection and no file protection. FIX (declared): move it to the environment (`HF_TOKEN`) or the keychain, revoke and reissue the exposed value, and add a rail that refuses a secret-shaped literal in an app config. The value is deliberately NOT restated here. |
 | BUG-774 | 2026-10-13 | **The internet-intake plan has no IDENTITY: `source_id` is book-shaped and the fallback branch it would fall to is the one a closed defect class removed — PREVENTIVE, nothing ingested yet.** `source_id = SHA-256(normalize_author｜normalize_title)` with a FILENAME FALLBACK branch (`pipeline/book_metadata.py::compute_source_id`), over a converter that accepts only `{.epub, .pdf, .md}` (`pipeline/stage0_convert.py`); the evaluator’s rail asserts that fallback is NEVER live at ratio 0.0 (`config/eval_integrity.yaml` → `source_identity`, enforced by `scripts/verify_source_identity.py`, whose docstring records the original defect: `source_diversity` counted FILENAMES and 29.1% of convergence was the same book twice). A transcript, a podcast episode or a social thread has no author｜title in that shape, and a work re-published in another medium (preprint → version of record, book → the author’s podcast) would count as a SECOND source and certify a voice against itself. FIX: a source-kind axis + a per-kind identity resolver (the `config/references.yaml` OpenAlex-by-DOI precedent) + the re-publication collapse rule (D-2308 generalised) BEFORE any conversion (T-121). |
@@ -27548,3 +27547,103 @@ the second process blocked on the lock, found the marker and returned False inst
 
 **REMAINING ADOPTERS.** `temp/log_bug_*.py` are one-shot scripts, not homes. Any future appender MUST import
 `append_once`; re-implementing the guard is the second home this rule refuses.
+
+### BUG-1144 LIMB (a) CLOSED 2026-10-31 17:26 · LIMB (b) RE-MEASURED WORSE — T-315 landed the fixture
+
+**LIMB (a) IS FIXED, BY A FIXTURE AND NOT BY A LOOSER RAIL.** `config/hardware_profile.yaml#record.fixture` now
+declares `echo-v1`: a target block built from the SAME declared filler through the SAME chars-per-token rate,
+delimited by declared `BEGIN-ECHO`/`END-ECHO` sentinels, with the ask as the **last line** of the prompt
+(last-line compliance) and `block_tokens: 160 > max_tokens: 128`, so a compliant echo reaches
+`finish_reason=length` and every model's sample is the SAME ACT.
+
+- **RED (the reading that opened the bug, 16:44):** `Qwen3.6-35B-A3B-6bit` answered the bare filler in **4 and 10
+  tokens**, `finish_reason=stop`.
+- **GREEN (17:26:15, `governance/calibration_receipts.jsonl`):** **128 generated of 128 requested**,
+  `finish_reason=length`, `fixture_id=echo-v1`, `single_flight=acquired`, `cached_tokens=0`, decode **43.06 t/s**.
+  The evidence that could never be renewed can be renewed again.
+- **The instrument says which prompt a rate came from.** `scripts/measure_prefill.py` composes the fixture in AUTO
+  mode — a `max_tokens>1` request is a DECODE reading and gets it, a `max_tokens=1` request is a PREFILL receipt
+  and does **not**, because an instruction appended to a prefill prompt would move the number it reports — and it
+  returns `fixture_id`, which `scripts/hardware_calibrate.py#record` stamps on the row. `--selftest` carries 4
+  fixture controls beside the original 5 (declared; single-delimited **as its own line**; ask-last;
+  budget-neutral; absent from a prefill receipt).
+
+**LIMB (b) IS WORSE, AND IT IS NOW THE NEXT ACT.** `scripts/hardware_calibrate.py` is **98,526 chars against the
+100,000 deep-review cap — 1,474 chars of headroom** (it was 86,599 when this bug was written, then 98,139, now
+98,526; each of the last two sittings spent more headroom than the one before). The remedy is unchanged and
+still not taken: **split the resolver (`gates`/`receipts`/`resolve`/`ceiling_reading`) out of the file** before
+the next resolver edit, which is (i) the fixture-aware aggregation named below, (ii) T-314's objective, (iii)
+BUG-1141 limbs (b)/(c). This limb therefore moves from "future dead end" to **the gate in front of the next
+three tasks**, and it is priced in D-3274's terms: a mechanical extraction with a receipt, no behaviour change.
+
+### BUG-1144 NOT CLAIMED
+
+That the sweep is done. **No candidate has 3 readings on `echo-v1` yet**, so every rate written before
+2026-10-31 carries `fixture_id: null` and is **PRE-FIXTURE** — comparable with another pre-fixture row, never
+with a post-fixture one (see the BUG-1123 update).
+
+## BUG-1123 UPDATE 2026-10-31 — the SPEED receipt now carries its fixture; the AGGREGATE still mixes populations
+
+**CLOSED ON THE SPEED SIDE.** `governance/calibration_receipts.jsonl` rows now carry `fixture_id`, so a decode
+rate states the prompt it was taken under (T-315). A row written before today has `fixture_id: null` and is
+**PRE-FIXTURE** by construction rather than by a reader's inference (D-3273 clause 2: refuse rather than infer).
+
+**STILL OPEN, AND IT IS THE SAME CLASS ONE LEVEL UP — MEASURED IN THIS SITTING.** `hardware_calibrate.resolve`
+selects a candidate's rows by the `generation_tokens >= receipts_min_decode_tokens` floor ALONE and then takes
+the median across them, so a row taken under `echo-v1` is averaged with rows taken under the bare filler.
+Receipt: `Qwen3.6-35B-A3B-6bit` read **49.42** t/s (n=3, bare filler) before 17:26 and **49.09** (n=4) after the
+one `echo-v1` row landed — a 0.7% shift produced by a PROMPT change, reported as a model measurement, with
+nothing on the surface saying the population changed. Small here; unbounded in principle, because the next
+`echo-v2` would silently re-price every seat the same way.
+
+**The fix is deliberately NOT taken here**, for the reason limb (b) above states: filtering the population on
+`fixture_id` is a RESOLVER edit, and the resolver's file has 1,474 chars of headroom against RAIL 6's cap. Doing
+it now would either fail the review rail or force the split and the change into one unreviewable commit —
+exactly the "fix that is not priced is a fix that will be paid again" shape (D-3274). Order is therefore:
+**split first (BUG-1144 limb b), then filter the aggregate on `fixture_id`, then the sweep** supplies the 3
+readings per candidate the filter needs so nothing falls to UNDER-SAMPLED in the transition.
+
+### NOT CLAIMED
+That a 0.7% shift matters on this hardware. What matters is that a rail reported a number whose POPULATION it
+could not name, which is the defect BUG-1123 names, not the size of this instance.
+
+### BUG-1144 (MED, PARTIALLY FIXED 2026-10-31) — STATUS CORRECTION: the closure event above retired a LIVE bug, and that is itself a measured instance of the class
+
+**WHAT HAPPENED.** The block above is headed `### BUG-1144 LIMB (a) CLOSED 2026-10-31`, and
+`scripts/bug_status.py` reads a `### BUG-<id>` heading as a **status event** whose LAST occurrence wins
+(its own docstring, line 9). So the sentence "limb (a) is closed" was read as "BUG-1144 is closed", and the
+census moved **269 open -> 268 open** while limb (b) — a measured 1,474 chars of headroom against RAIL 6's cap,
+gating the next three resolver edits — is OPEN by the same block's own text. This is the BUG-347 / BUG-333
+class: a status word in a heading silently retiring a live bug.
+
+**THE STATE, STATED ONCE AND CORRECTLY.** BUG-1144 is **OPEN, PARTIALLY FIXED**: limb (a) is fixed and receipted
+(T-315's `echo-v1`; RED 4-10 tokens -> GREEN 128 of 128, `fixture_id=echo-v1`, decode 43.06 t/s at 17:26:15);
+limb (b) is open and is the gate in front of the fixture-aware aggregation, T-314, and BUG-1141 limbs (b)/(c).
+
+**THE RULE THIS RECEIPT TEACHES (append-only, so it is written where the next writer will read it).** A progress
+note about one LIMB of a bug must not be headlined as a bug status event. Headline it `(MED, PARTIALLY FIXED …)`
+— the register's own PARTIAL vocabulary — or put the limb's progress UNDER an existing header. A heading is a
+claim on the whole identity, not on the paragraph beneath it (D-3034: a declaration must RESOLVE; here it
+resolved to the wrong subject).
+
+### BUG-1144 (MED, REOPENED 2026-10-31 — NOT a regression, a STATUS-EVENT ERROR) — limb (a) is fixed, limb (b) is the gate in front of the next three resolver edits
+
+**STATE, AND WHY THIS EVENT EXISTS.** BUG-1144 is **OPEN**. Limb (a) is fixed and receipted (T-315's `echo-v1`:
+RED 4-10 tokens -> GREEN 128 of 128, `fixture_id=echo-v1`, decode 43.06 t/s at 17:26:15); limb (b) is open —
+`scripts/hardware_calibrate.py` at **98,526 chars against RAIL 6's 100,000 cap**, 1,474 chars of headroom, gating
+(i) the fixture-aware aggregation, (ii) T-314's objective, (iii) BUG-1141 limbs (b)/(c). The bug was never
+legitimately closed: a heading two events above ("LIMB (a) CLOSED") was read by the parser as a closure of the
+WHOLE identity, and the follow-up correction could not undo it — see the fold below.
+
+**MEASURED SHAPE OF THE REGISTER'S FOLD, WRITTEN DOWN SO THE NEXT WRITER SPENDS ONE APPEND, NOT THREE.**
+`scripts/bug_status.py` (lines 428-431) folds `closed` IN on any closed event and folds it OUT **only** on
+`REOPEN`/`REGRESSED`/`RECURRED`. A later `(PARTIALLY FIXED)` or `(OPEN, ...)` event is therefore **inert on an
+already-closed bug** — so "correct the status" is not an act this register offers, and a correction phrased as
+a partial fix is a declaration with no referent (D-3034). Two consequences:
+1. **A writer must not put a limb's closure in a `### BUG-<id>` heading.** Headline it under a non-bug heading,
+   or in the leading parenthetical of a bug heading that states the WHOLE identity's state.
+2. **Reopening is legal and is not a regression.** It is a status-event correction, and this block is one.
+
+**NOT CLAIMED.** That the fold should be loosened to let any OPEN event reopen a bug — that would let one stray
+`(OPEN, ...)` heading retire a real closure, which is worse than the trap it fixes. The remedy here is the
+register's own vocabulary, used correctly.

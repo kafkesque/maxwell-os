@@ -455,3 +455,22 @@ record:
   prompt_tokens: 2048      # >= the engine's fixed prefill shape; small enough to be cheap per candidate
   max_tokens: 128          # a real decode sample, never a 1-token artifact (D-3102)
   timeout_s: 1800
+  # ── THE FIXTURE A DECODE SAMPLE IS TAKEN UNDER (T-315 / BUG-1144 limb a) ───────────────────────────────
+  # MEASURED 2026-10-31 (engine log 16:40:33 / 16:40:39): Qwen3.6-35B-A3B-6bit answered the filler-only prompt
+  # with 4 and 10 tokens (finish_reason=stop) for max_tokens 64 and 320, so a 128-token request banked a
+  # 10-token "rate" — below `receipts_min_decode_tokens` and refused by construction after BUG-1143's fix. A
+  # sample size that depends on how chatty a model happens to be is not comparable ACROSS models, and
+  # `min_readings_per_candidate: 3` presumes a repeatability the bare prompt denies. The fixture therefore
+  # states the ACT: an echo task whose target block is delimited by declared sentinels and whose ask is the
+  # LAST line of the prompt (last-line compliance). The block is built from the declared filler through the
+  # same chars-per-token rate the prompt arithmetic uses — this file introduces no second source of text.
+  # A model that cannot follow the ask is REFUSED by the 24-token floor rather than silently measured.
+  fixture:
+    id: echo-v1
+    block_tokens: 160          # > max_tokens, so a compliant echo reaches finish_reason=length
+    open_sentinel: 'BEGIN-ECHO'
+    close_sentinel: 'END-ECHO'
+    instruction: >-
+      ECHO TASK. Reproduce, character for character, the text between BEGIN-ECHO and END-ECHO above.
+      Output only that text. Do not summarise it, do not translate it, do not add a preamble or a closing
+      remark, and stop as soon as the block ends.

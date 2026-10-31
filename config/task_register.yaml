@@ -3699,3 +3699,48 @@ tasks:
   - BUG-1144
   - BUG-1143
   - D-3277
+  outcome_20261031: >-
+    FIXTURE DECLARED AND PROVEN RED->GREEN (half done; the sweep is NOT done). config/hardware_profile.yaml#record.fixture
+    now declares echo-v1: a block delimited by BEGIN-ECHO/END-ECHO, built from the SAME declared filler through the
+    SAME chars-per-token rate, with the ask as the LAST line of the prompt (last-line compliance), and a block of 160
+    tokens so a compliant echo reaches finish_reason=length at max_tokens 128. scripts/measure_prefill.py composes it
+    (AUTO: a max_tokens>1 request is a DECODE reading and gets the fixture, a max_tokens=1 request is a PREFILL receipt
+    and does NOT - an instruction on a prefill prompt would move the number it reports), returns fixture_id, and
+    measure_prefill --selftest now carries 4 fixture controls (declared, single-delimited as its own line, ask-last,
+    budget-neutral, absent from a prefill receipt) beside the original 5. scripts/hardware_calibrate.py#record stamps
+    fixture_id on the row. RED (BUG-1144a, 16:44): Qwen3.6-35B-A3B-6bit answered the bare filler in 4 and 10 tokens.
+    GREEN (17:26:15, row in governance/calibration_receipts.jsonl): 128 generated of 128 requested, finish_reason
+    length, fixture_id echo-v1, single_flight acquired, cached_tokens 0, decode 43.06 t/s. REMAINING: (1) the sweep -
+    every candidate needs >= min_readings_per_candidate (3) readings on echo-v1, and rows written before today carry
+    fixture_id null and are PRE-FIXTURE, never comparable with a post-fixture rate; (2) the aggregate must then filter
+    on fixture_id, which is a RESOLVER edit and therefore waits behind BUG-1144(b)'s split (see the BUG-1123 update).
+- id: T-316
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: >-
+    BUILD L8 - JUDGMENT CALIBRATION: every recommendation that makes a QUANTITATIVE prediction is logged with its
+    quantity, its due date and its instrument, and one checker reports hit rate and calibration
+  why: >-
+    The ladder audits L0-L7 and the OS scores its own BUGS (red loops), its RAILS (operating points) and its
+    DECISIONS (states) - but it has NO instrument that scores its own ADVICE. A recommendation that predicts ("this
+    cuts the turn 2x", "this seat will hold", "runtime A/B buys 2x") is never resolved against what happened, so
+    "local strategy at Opus level" is UNFALSIFIABLE, which is the definition of slop this OS refuses (D-3038,
+    governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md section 8.4). Calibration is the only mechanism that says
+    whether the compensation layers in section 8.2 actually work on OUR OWN work rather than only on fixtures, and it
+    is the local substitute for the one thing a bigger model buys for free: knowing when its own answer is weak
+    (Q3). Scope is deliberately small: a predictions ledger (decision id, prediction, quantity, instrument, due),
+    ONE checker that resolves what a receipt can decide and marks the rest UNVERIFIABLE with its reason (D-3273
+    clause 2), and a hit-rate line in the session seed. NOT a prerequisite for P1-P7, and NOT a scoring of prose.
+  source:
+  - D-3277
+  - D-3109
+  - D-3038
+  - BUG-1123
+  evidence: >-
+    NONE - unbuilt. The nearest existing instruments are governance/ABSTENTION_CALIBRATION_20260923.json (operating
+    points for the abstention AXES) and T-170 (an ECE rail for served CLASSIFIERS). Both calibrate a model's
+    confidence on a fixture; neither resolves a DECISION's prediction against a later reading.
+  gate: >-
+    Reuses no new rail: the checker reads existing receipts only. It must never score a prediction by asking a
+    model whether it came true (Generator != Verifier, R5).

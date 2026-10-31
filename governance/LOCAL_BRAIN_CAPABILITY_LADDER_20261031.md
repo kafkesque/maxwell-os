@@ -172,3 +172,60 @@ budget, refusal rate, false-approve rate** — never a single "quality" score.
   Snell et al. arXiv **2408.03314** (test-time compute can beat parameter scaling); METR arXiv **2503.14499**
   (50% time horizon, ~7-month doubling); MemoryBench arXiv **2510.17281**; R2E-Gym / Agentic Rubrics / CWM as
   summarised in the guide.
+
+---
+
+## 8. THE COMPENSATION LEDGER — what a LAYER can buy that memory cannot
+
+The owner's question is the right one: the weights are capped, so **where else can the missing capability be
+bought?** The honest framing (D-3273) is that the gap decomposes into seven quantities (§1) and only **Q1
+(per-step reasoning) is not purchasable at any layer**. Everything else is purchasable, and the price is
+wall-clock and discipline, not dollars. The ledger below is ordered by **leverage per unit of risk**, and each
+row states which quantity it buys, what the evidence class is, and which named step owns it.
+
+### 8.1 The three arithmetic facts that decide the strategy (all MEASURED on this host)
+
+| fact | reading | instrument | what it forces |
+|---|---|---|---|
+| **Prefill is the binding leg, not decode.** | 381–425 tok/s at a 2.1k prompt on the 3B-active MoE; 40–48 tok/s at 26–33k on the dense 27B; **612 s TTFT at 26k** | `governance/calibration_receipts.jsonl`, `gov/kv_working_set.jsonl`, D-3199 | a long-context turn must be made **rare and cacheable**, not made faster by a bigger model |
+| **The portfolio does not co-reside.** | assigned weights **55.6 GiB** vs an admission soft target of **43.7 GiB**; the engine evicts between roles | `scripts/hardware_calibrate.py` RESIDENCY line, 2026-10-31T17:25 | **crossing roles pays a cold load** (measured 5.8–7.2 s small, 37.7 s at 27B). Seating is a *regime* decision (D-3276), not a preference |
+| **Context is affordable in RAM but not in TIME.** | KV is **PAGED**: 0.29 GiB retained at 32,813 tokens over 3 clean points; the 8 GiB figure is a **cap**, not a per-token model | `gov/kv_working_set.jsonl`, `kv_reserve()` | 131k is not refused by memory — it is refused by *prefill seconds*. Do not model KV as a per-token cost (D-3196) |
+
+### 8.2 The ledger
+
+| # | lever | buys | evidence | price | owner |
+|---|---|---|---|---|---|
+| **1** | **Prefix-stability architecture** — append-only session context, cache-aligned prefixes, compaction at a declared boundary | **latency**: a warm turn measured 0.16–0.39 s against 6.90 s cold = **25.01x** | **MEASURED** (R-12, cached 2613/2616) | harness discipline; **no model cost** | **R-27 (ADOPT)** |
+| **2** | **Regime-based seating** — short-prompt work to the 4-bit (20.6 GiB, 54.73 tok/s), long-prefill one-shot to the 6-bit (27.1 GiB, gate 0.9167) | **Q6 + Q2** at zero quality cost | **MEASURED** (D-3276) | landed | D-3276 |
+| **3** | **Runtime A/B (R-22)** — llama.cpp/Ollama vs oMLX on ONE artifact, 8k/26k, decode+prefill+TTFT | **everything**: the serving layer is the only place a speed win is quality-free. The 3B-active MoE reaches **31–38%** of the measured 323.4 GB/s while the dense 27B reaches **76%** — if the runtime (not expert scatter) is the limiter, **~2x is on the table** | **MEASURED inputs, UNMEASURED conclusion** — DERIVED, not proven | **one afternoon, reversible, no quality risk** | **R-22 (BENCHMARK REQUIRED)** |
+| **4** | **Verification inside the loop** — deterministic step checks, tool-call validate+repair, rubric verifier where no test exists | **Q2 + Q4 + Q5**: the layer that makes a 90%-per-step brain shippable | **CLAIMED 10–25 pts** (scaffold-only); OUR operating point exists only for review (**false_approve 0.0000 at acc 0.9167**) | build cost; no runtime cost | **P4 / R-23 / R-25** |
+| **5** | **Refusal as a first-class output** — the gate refuses on the model's behalf | **Q3**: the closest purchasable analogue of "knows what it does not know" | **MEASURED anchor**: one gate with a *measured* operating point beats any unbounded model. A brain that answers everything is the slop | policy + one rail | **T-313** |
+| **6** | **Retrieval resolve-rate ("resolve, don't recall")** | **Q7**: world knowledge without parameters — the cheapest points per GiB | **UNMEASURED end-to-end here**; the corpus + indexes exist | benchmark, then routing | **P5** |
+| **7** | **Episodic memory + failure→fixture** | **Q2 compounding**: 988 logged bugs become retrievable precedent and regression tests | **UNBUILT** (R-26); blocked behind T-313 by design | build | **P6** |
+| **8** | **Task decomposition into bounded classes** | the **composition gain**: no single model must be good at everything, because each class routes to its measured best | **MEASURED per class only where a fixture exists** (plan 0.9167, review 0.0000 false-approve, lc_reasoning 6/6, tool-calls 4/8) | the fixtures themselves | **T-313** |
+| **9** | **Hardware** — ~128–220 GB unified for a 200–400B MoE at 4-bit, 32k ctx | **Q1**, the only lever that buys per-step reasoning | **CLAIMED** model sizes; OUR cap is 54 GiB (≈15x short of an ~800 GB frontier open model) | capital | **P8** |
+
+### 8.3 What this refuses (recorded negatives, D-3038)
+
+- **Q1 is not purchasable at any layer.** No configuration, prompt, or orchestrator turns a 3B-active brain into a
+  frontier per-step reasoner. The compensation strategy is therefore not "be as smart" but **"avoid needing to
+  be"**: decompose until every step is bounded, verify deterministically, and refuse the residue.
+- **A bigger context is not a bigger brain.** Because KV is paged and prefill is linear, 131k buys *time cost*,
+  not capability, on this box — and no receipt here covers a >33k turn on any current brain.
+- **More samples are not more reliability.** Best-of-k plateaus ≈16 and can break a correct answer (CLAIMED).
+- **A vendor's tokens/s is not evidence.** R-22 exists precisely because the only comparable number is one taken
+  on THIS box with the same fixture, the same quant and the same context length (D-3121's obligation).
+
+### 8.4 The layer this document had missed: L8 · judgment calibration
+
+The ladder audits L0–L7 but the OS has **no instrument that scores its own advice**. Bugs get red loops, rails get
+operating points, decisions get states — but a *recommendation with a quantitative prediction* ("this will cut the
+turn 2x", "this seat will hold") is never scored against what happened. Without that, "local strategy at Opus
+level" is **unfalsifiable**, which is the definition of slop this OS refuses.
+
+- **Status:** NOT BUILT. Registered as **T-316** (SHOULD, not a prerequisite for P1–P7 unless a decision makes a
+  numeric prediction).
+- **The cheap shape:** a `predictions` ledger (decision id, prediction, quantity, due date, instrument) plus one
+  checker that resolves each open prediction from a receipt and reports **hit rate and calibration**, not prose.
+- **Why it belongs to the compensation strategy:** it is the only mechanism that tells us whether the layers in
+  §8.2 are actually working *on our own work*, rather than only on fixtures.

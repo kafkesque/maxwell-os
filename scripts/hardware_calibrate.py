@@ -1376,6 +1376,10 @@ def record(
             "generation_tokens": int(actual),
             "generation_tokens_requested": requested,
             "finish_reason": measured.get("finish_reason"),
+            #: T-315: the FIXTURE the rate was taken under. A rate whose prompt is undeclared cannot be compared
+            #: with a rate taken under another prompt (BUG-1123 limb b: identity covers the generation config but
+            #: not the text), so the fixture travels ON the row rather than in a neighbouring prose note.
+            "fixture_id": measured.get("fixture_id"),
             #: BUG-1143 limb (a): the CONDITIONS the reading was taken under, because a rate whose neighbour is
             #: unknown is not a comparable rate. `unverified` is a reportable state, never a silent `single`.
             "conditions": {

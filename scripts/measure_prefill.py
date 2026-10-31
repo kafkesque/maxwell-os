@@ -50,6 +50,9 @@ if str(ROOT) not in sys.path:                      # the repo idiom: runnable AN
 
 ENGINE_CFG = ROOT / "config" / "engine.yaml"
 AGENT_CFG = ROOT / "config" / "agent_context.yaml"
+#: the ECHO fixture and the sample-size FLOOR live in ONE home (T-315): a fixture declared anywhere else could
+#: drift from the floor it has to satisfy, and the two would then disagree silently.
+HW_CFG = ROOT / "config" / "hardware_profile.yaml"
 
 OK, UNMEASURED, FATAL = 0, 2, 1
 
@@ -102,16 +105,59 @@ def nonce_chars() -> int:
     return int(cfg["prefill_budget"]["ab_probe"]["nonce_chars"])
 
 
-def build_prompt(tokens: int, filler: str, per_unit: float, tag: str = "") -> str:
+def fixture_decl() -> dict:
+    """The declared ECHO fixture (config/hardware_profile.yaml#record.fixture), or {} when none is declared.
+
+    T-315 / BUG-1144 limb (a): a DECODE sample needs the model to produce tokens, and the filler-only prompt let
+    each model answer with however many tokens it felt like. MEASURED 2026-10-31 (engine log 16:40:33 / 16:40:39):
+    Qwen3.6-35B-A3B-6bit emitted 4 and 10 tokens for `max_tokens` 64 and 320, `finish_reason=stop` — so a
+    128-token request banked a 10-token "rate". A sample size that depends on how chatty a model happens to be is
+    not comparable across models. The fixture states the act instead: an ECHO task whose target block is
+    delimited by declared sentinels and whose ask is the LAST line of the prompt.
+
+    The declaration lives beside the floor (`receipts_min_decode_tokens`) in ONE home (C12); this file names no
+    sentinel, no instruction and no block size of its own.
+    """
+    doc = _yaml(HW_CFG)
+    fixture = ((doc.get("record") or {}).get("fixture")) or {}
+    if not isinstance(fixture, dict) or not fixture.get("id"):
+        return {}
+    missing = [k for k in ("open_sentinel", "close_sentinel", "instruction", "block_tokens") if k not in fixture]
+    if missing:
+        raise ProbeFault(
+            f"FATAL: config/hardware_profile.yaml#record.fixture declares an id but is missing {missing} "
+            "— a partial fixture would build an unbounded prompt (C12)"
+        )
+    return fixture
+
+
+def build_prompt(
+    tokens: int, filler: str, per_unit: float, tag: str = "", fixture: dict | None = None
+) -> str:
     """Repeat the declared filler to the requested token count (the same arithmetic the probe uses).
 
     `tag`, when given, is prepended so the prefix cache cannot serve this call (BUG-1044). It is counted
-    against the budget so the prompt keeps its declared size (the ANE/fixed-shape path needs a stable one)."""
+    against the budget so the prompt keeps its declared size (the ANE/fixed-shape path needs a stable one).
+
+    `fixture`, when given, wraps the prompt in the declared ECHO task: the delimited block first (so the model
+    can see what it must copy), the filler next, and the instruction LAST (last-line compliance). Every part is
+    counted against `tokens`, so the prompt keeps its declared prefill size and a fixture run is comparable to a
+    bare one at the same size (T-315).
+    """
     if tag:
         tokens = max(1, tokens - 1)  # the tag is one short line; its tokens come out of the declared budget
+    prefix = suffix = ""
+    if fixture:
+        block_chars = int(int(fixture["block_tokens"]) * per_unit)
+        block = (filler * (block_chars // len(filler) + 1))[:block_chars]
+        prefix = f"{fixture['open_sentinel']}\n{block}\n{fixture['close_sentinel']}\n\n"
+        suffix = "\n\n" + str(fixture["instruction"]).strip()
+        overhead = int((len(prefix) + len(suffix)) / per_unit) + 1
+        tokens = max(1, tokens - overhead)
     chars = int(tokens * per_unit)
     body = (filler * (chars // len(filler) + 1))[:chars]
-    return (tag + "\n" + body) if tag else body
+    prompt = (tag + "\n" + body) if tag else body
+    return (prefix + prompt + suffix) if fixture else prompt
 
 
 def single_flight() -> tuple[object | None, str]:
@@ -144,11 +190,16 @@ def single_flight() -> tuple[object | None, str]:
 
 
 def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
-            cold: bool = True, allow_cached: bool = False) -> dict:
+            cold: bool = True, allow_cached: bool = False, fixture: bool | None = None) -> dict:
     """Send ONE prompt and return the server's own counters, verbatim.
 
     max_tokens=1 is the PREFILL receipt; a decode rate read at max_tokens=1 is a single-token artifact
     (D-3102), so a real decode rate is read with --max-tokens >= 128.
+
+    `fixture` decides whether the ECHO task is wrapped around the prompt. `None` means AUTO: a request that
+    asks for more than one token is a DECODE reading and gets the fixture, a max_tokens=1 request is a PREFILL
+    receipt and gets the bare filler — because an instruction appended to a prefill prompt would move the very
+    number it reports (T-315).
 
     `cold` prepends a random tag so the engine cannot serve the call from its prefix cache (BUG-1044);
     `allow_cached` keeps the reading but marks it, for the deliberate case where a cache hit IS the subject.
@@ -156,10 +207,11 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
     filler, per_unit = filler_unit()
     if not filler or per_unit <= 0:
         raise ProbeFault("FATAL: the declaration names no filler or its chars-per-token rate (C12)")
+    applied = fixture_decl() if (fixture is True or (fixture is None and max_tokens > 1)) else {}
     host, port = engine_endpoint()
     url = f"http://{host}:{port}/v1/chat/completions"
     tag = "run-tag " + secrets.token_hex(nonce_chars() // 2) if cold else ""
-    prompt = build_prompt(tokens, filler, per_unit, tag)
+    prompt = build_prompt(tokens, filler, per_unit, tag, applied or None)
     payload = {
         "model": model, "max_tokens": max_tokens, "temperature": 0.0, "stream": False,
         "messages": [{"role": "user", "content": prompt}],
@@ -191,6 +243,9 @@ def measure(model: str, tokens: int, timeout: int, max_tokens: int = 1,
         "finish_reason": (choices[0] or {}).get("finish_reason"),
         "cached_tokens": cached,
         "cold": bool(cold),
+        #: T-315: the FIXTURE the reading was taken under. A rate whose prompt is undeclared cannot be compared
+        #: with a rate taken under another prompt, so this is a field on the receipt and never a footnote.
+        "fixture_id": applied.get("id") if applied else None,
         "wall_seconds": round(time.time() - started, 1),
         "counters": counters,
     }
@@ -210,6 +265,7 @@ def render(result: dict) -> str:
         f"model ld : {c.get('model_load_duration')} s",
         # the ANSWER SIZE the model actually produced, never the size that was requested (BUG-1143 limb b)
         f"ANSWER   : {result.get('completion_tokens')} tokens generated, finish_reason={result.get('finish_reason')}",
+        f"FIXTURE  : {result.get('fixture_id') or 'none (bare filler — a PREFILL receipt, not a rate)'}",
         f"SINGLE   : single_flight={result.get('single_flight')} "
         f"(held/unavailable means this reading may carry a neighbour's work — BUG-1143)",
     ]
@@ -231,8 +287,25 @@ def selftest() -> int:
     src = pathlib.Path(__file__).read_text(encoding='utf-8').split("#: The tokens this file must never", 1)[0]
     leaked = [lit for lit in FORBIDDEN if lit in src]
     assert not leaked, f"hardcoded value leaked into source: {leaked}"
+    # T-315 controls: the fixture must be DECLARED, bounded, and absent from a prefill receipt.
+    fx = fixture_decl()
+    assert fx, "no ECHO fixture is declared (config/hardware_profile.yaml#record.fixture) — a decode sample " \
+               "would again be whatever size the model felt like producing (BUG-1144 limb a)"
+    fp = build_prompt(2048, filler, per_unit, fixture=fx)
+    flines = fp.splitlines()
+    assert flines.count(fx["open_sentinel"]) == 1 and flines.count(fx["close_sentinel"]) == 1, \
+        "the echo block must be delimited exactly once, AS A LINE OF ITS OWN, or the model cannot tell what to copy"
+    assert fp.rstrip().endswith(str(fx["instruction"]).strip()), \
+        "the ask must be the LAST line of the prompt (last-line compliance), not buried above the filler"
+    assert abs(len(fp) - int(2048 * per_unit)) <= 4 * per_unit, \
+        "the fixture must be counted against the declared budget: a fixture that enlarges the prompt silently " \
+        "makes its prefill rate incomparable with a bare one"
+    assert fx["open_sentinel"] not in build_prompt(2048, filler, per_unit), \
+        "a prefill receipt (max_tokens=1) must NOT carry the echo ask — it would move the number it reports"
     print("ok measure-prefill --selftest: 5/5 controls green "
           "(filler unit, chars-per-token rate, cold-tag uniqueness, tag length, no hardcoded value in source)")
+    print(f"ok measure-prefill --selftest: 4/4 fixture controls green (declared, single-delimited, ask-last, "
+          f"budget-neutral, absent from a prefill receipt) — fixture id {fx['id']}")
     return OK
 
 

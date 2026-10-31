@@ -43,7 +43,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG_PATH = ROOT / "config" / "specdec_m1.yaml"
@@ -75,12 +75,14 @@ def _model_dir(model_id: str) -> Path:
     scripts = str(ROOT / "scripts")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
-    from list_model_phantoms import _engine_paths  # noqa: PLC0415
+    from list_model_phantoms import resolve_model_dir  # noqa: PLC0415
 
-    model_dir, _settings = _engine_paths()
-    path = Path(model_dir) / model_id
-    if not path.exists():
-        raise SystemExit("specdec_probe: target model dir does not exist: " + str(path))
+    # BUG-1119: ask the ONE resolver instead of restating `model_dir / id`. The flat form alone missed the
+    # in-app downloader's org-nested layout (`<owner>/<name>`), so a model the engine was serving read here
+    # as a missing directory.
+    path = resolve_model_dir(model_id)
+    if path is None:
+        raise SystemExit("specdec_probe: no declared layout resolves model dir for: " + model_id)
     return path
 
 
@@ -89,6 +91,21 @@ def _read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         raise SystemExit("specdec_probe: expected file missing: " + str(path))
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write JSON atomically and prove it reads back (C6/C16 — the repo's one write home, never write_text).
+
+    WHY not Path.write_text: it truncates the destination first, so a crash leaves a short-but-parseable
+    config.json that the converter would then read as the artifact's declaration (the BUG-188 class).
+    """
+    sys.path.insert(0, str(ROOT))
+    from pipeline.io_guard import safe_write  # noqa: PLC0415
+
+    text = json.dumps(payload, indent=2) + "\n"
+    safe_write(path, text, shrink_guard=False)
+    if json.loads(path.read_text(encoding="utf-8")) != payload:
+        raise SystemExit("specdec_probe: " + str(path) + " does not read back as the payload that was written")
 
 
 def _sha(obj: Any) -> str:
@@ -131,7 +148,7 @@ def _gate_tokenizers(target: Path, draft: Path) -> dict[str, Any]:
     return {"target": t, "draft": d, "identical": all(same.values()), "same": same}
 
 
-def _alias(cfg: dict[str, Any]) -> Optional[dict[str, str]]:
+def _alias(cfg: dict[str, Any]) -> dict[str, str] | None:
     """Return the declared model_type normalisation, or None when the artifact declares none."""
     norm = (cfg["draft"].get("normalisation") or {}).get("model_type") or {}
     if not norm.get("from") or not norm.get("to"):
@@ -139,7 +156,7 @@ def _alias(cfg: dict[str, Any]) -> Optional[dict[str, str]]:
     return {"from": str(norm["from"]), "to": str(norm["to"])}
 
 
-def _draft_model_config(cfg: dict[str, Any], draft_path: Path) -> Optional[dict[str, Any]]:
+def _draft_model_config(cfg: dict[str, Any], draft_path: Path) -> dict[str, Any] | None:
     """Return a model_config override when the artifact's declared model_type needs the declared alias.
 
     WHY an override and not a rewrite: the artifact stays byte-identical to what was downloaded, so a future
@@ -154,17 +171,253 @@ def _draft_model_config(cfg: dict[str, Any], draft_path: Path) -> Optional[dict[
     return patched
 
 
-def _stage_draft(cfg: dict[str, Any]) -> Path:
-    """Build a staging copy whose config declares the aliased model_type, with weights symlinked (no copy)."""
+def _sha_file(path: Path, chunk: int = 1 << 20) -> str:
+    """sha256 of a file's bytes, streamed (tokenizer files are small; weights are never read here)."""
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            block = fh.read(chunk)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _refuse_unsafe_stage(stage: Path, src: Path, out: Path, prefix: str) -> None:
+    """Refuse any staging path that is not provably a disposable, dedicated stage (R5 66811298be2bdbdf).
+
+    WHY structural containment rather than a "must live under temp/" rule: the stage is DECLARED in
+    config/specdec_m1.yaml and deliberately sits beside the artifact it stages (~/.omlx/drafts), a tree that is
+    NOT in config/delete_safety.yaml#model_roots — so pipeline.safe_delete.delete_rail_gate() answers "not model
+    bytes" and would wave the delete through (MEASURED 2026-10-31 on the configured stage path). The
+    catastrophic case is one config typo away: with staging_dir == source_dir, `shutil.rmtree(stage)` deletes a
+    966 M-parameter draft and nothing else objects. These checks are what prevent that:
+
+      - the stage is never the source, the output, an ancestor of either, or a descendant of either
+      - the stage's leaf carries the DECLARED stage prefix, so a path not named as a stage is never deleted
+      - the stage is not an existing symlink (a symlinked stage would redirect rmtree at its target)
+      - the stage's parent is neither the filesystem root nor $HOME (a shallow path is a typo signal)
+      - the source exists and carries a config.json, so something real is being staged
+      - the repository's own delete rail is asked last, and its REFUSAL is honoured
+    """
+    stage_real, src_real, out_real = stage.resolve(), src.resolve(), out.resolve()
+    problems: list[str] = []
+    if stage_real in (src_real, out_real):
+        problems.append("staging_dir resolves to the source or the output directory")
+    if stage_real in src_real.parents or src_real in stage_real.parents:
+        problems.append("staging_dir and source_dir contain one another")
+    if stage_real in out_real.parents or out_real in stage_real.parents:
+        problems.append("staging_dir and mlx_out_dir contain one another")
+    if not stage.name.startswith(prefix):
+        problems.append("staging_dir leaf '" + stage.name + "' lacks the declared prefix '" + prefix + "'")
+    if stage.is_symlink():
+        problems.append("staging_dir is an existing SYMLINK — rmtree would target what it points at")
+    parent_real = stage.parent.resolve()
+    if parent_real == Path(stage.anchor).resolve() or parent_real == Path.home().resolve():
+        problems.append("staging_dir's parent is " + str(parent_real) + " — a stage never lives at a root or in $HOME")
+    if not (src / "config.json").is_file():
+        problems.append("source_dir has no config.json: " + str(src))
+    if not stage.parent.is_dir():
+        problems.append("staging_dir's parent is not a directory: " + str(stage.parent))
+    if problems:
+        raise SystemExit("specdec_probe: REFUSING to build/delete " + str(stage) + " — " + "; ".join(problems))
+    sys.path.insert(0, str(ROOT))
+    from pipeline.safe_delete import delete_rail_gate  # noqa: PLC0415  (the one delete home)
+
+    allowed, detail = delete_rail_gate(stage)
+    if not allowed:
+        raise SystemExit("specdec_probe: the delete rail REFUSED " + str(stage) + " — " + detail)
+
+
+def _verify_stage(stage: Path, src: Path, draft_cfg: dict[str, Any], alias: dict[str, str]) -> str:
+    """Prove the staged copy IS the source under an alias: config patched, tokenizers identical, weights linked.
+
+    R5 66811298be2bdbdf named the gap this closes — the staged copy "was never verified" — and the failure it
+    allows is silent: a missing tokenizer file yields a draft with a different vocab, which the bench then scores
+    as "speculative decoding is slower here" (BUG-257's shape: a harness artifact read as a model fact).
+    """
+    problems: list[str] = []
+    staged_cfg = _read_json(stage / "config.json")
+    if str(staged_cfg.get("model_type")) != alias["to"]:
+        problems.append("config.json declares model_type=" + str(staged_cfg.get("model_type"))
+                        + ", expected " + alias["to"])
+    copied: list[str] = []
+    for name in draft_cfg["tokenizer_files"]:
+        source_file, staged_file = src / name, stage / name
+        if not source_file.is_file():
+            continue  # the source is the authority on which optional files exist
+        if not staged_file.is_file():
+            problems.append("missing tokenizer file: " + name)
+        elif _sha_file(staged_file) != _sha_file(source_file):
+            problems.append("tokenizer file differs from source: " + name)
+        else:
+            copied.append(name)
+    weights = sorted(src.glob(str(draft_cfg["weight_glob"])))
+    if not weights:
+        problems.append("no weights matched " + str(draft_cfg["weight_glob"]) + " in " + str(src))
+    for weight in weights:
+        link = stage / weight.name
+        if not link.is_symlink():
+            problems.append("weight is not a symlink: " + weight.name)
+        elif link.resolve() != weight.resolve():
+            problems.append("weight symlink points elsewhere: " + weight.name)
+        elif link.stat().st_size != weight.stat().st_size:
+            problems.append("weight size differs: " + weight.name)
+    # Expected = the patched config, every declared tokenizer file that IS present, and the weight names.
+    # Built from what is present rather than from what verified, so a corrupt copy reports ONE fault (its
+    # content) instead of also being called an unexpected file — a verifier that names two causes for one
+    # fault teaches the reader to ignore both.
+    expected = {"config.json"} | {name for name in draft_cfg["tokenizer_files"] if (stage / name).exists()}
+    expected |= {w.name for w in weights}
+    extra = {p.name for p in stage.iterdir()} - expected
+    if extra:
+        problems.append("unexpected file(s) in the stage: " + ", ".join(sorted(extra)))
+    if problems:
+        raise SystemExit("specdec_probe: staged copy FAILED verification (" + str(stage) + ") — "
+                         + "; ".join(problems))
+    return ("config patched to " + alias["to"] + " + " + str(len(copied)) + " tokenizer file(s) byte-identical"
+            " + " + str(len(weights)) + " weight symlink(s) resolving to the source")
+
+
+def _safetensors_header(path: Path) -> dict[str, Any]:
+    """Parse a safetensors HEADER only (no tensor bytes) and prove the file is not truncated.
+
+    WHY the header and not the bytes: a conversion that runs out of disk leaves a file that EXISTS and carries
+    the right first megabytes, so "the output directory is non-empty and sums to N bytes" cannot distinguish it
+    from a complete one. The format is fixed — 8-byte little-endian header length, JSON header, data — so
+    `8 + header_len + max(data_offsets)` must equal the file size. That equality IS the completion test.
+    """
+    size = path.stat().st_size
+    with path.open("rb") as fh:
+        raw = fh.read(8)
+        if len(raw) != 8:
+            raise SystemExit("specdec_probe: " + path.name + " is shorter than a safetensors header")
+        header_len = int.from_bytes(raw, "little")
+        if header_len <= 0 or header_len > size:
+            raise SystemExit("specdec_probe: " + path.name + " declares an impossible header length " + str(header_len))
+        header = json.loads(fh.read(header_len).decode("utf-8"))
+    if not isinstance(header, dict):
+        raise SystemExit("specdec_probe: " + path.name + " header is not a JSON object")
+    tensors = {k: v for k, v in header.items() if k != "__metadata__"}
+    if not tensors:
+        raise SystemExit("specdec_probe: " + path.name + " header holds no tensors")
+    data_end = max(int(v["data_offsets"][1]) for v in tensors.values())
+    expected = 8 + header_len + data_end
+    if expected != size:
+        raise SystemExit(
+            "specdec_probe: " + path.name + " is TRUNCATED/OVERSIZED — the header accounts for "
+            + str(expected) + " bytes, the file holds " + str(size)
+        )
+    return tensors
+
+
+def _verify_converted(out: Path, src: Path, draft_cfg: dict[str, Any]) -> str:
+    """Prove the CONVERSION produced a usable draft, not merely a directory with files in it.
+
+    R5 92e78e15ed806b06 named this gap exactly: the convert step read out/config.json and summed safetensors
+    bytes, which cannot tell a complete conversion from one that died mid-write. Three checks here fail loudly
+    and by name, plus a tensor accounting line that is REPORTED but never gated:
+
+      1. the quantisation the converter actually wrote is the quantisation that was REQUESTED
+      2. every output shard is a well-formed, untruncated safetensors file (header arithmetic, _safetensors_header)
+      3. the output's tokenizer maps (vocab, merges, added tokens) are IDENTICAL to the source's, which is the
+         property that makes acceptance possible at all (see _gate_tokenizers / _tokenizer_fingerprint)
+
+    Weight completeness is deliberately NOT decided here — the loader decides it, with strict=True, because
+    mlx_lm renames tensors per architecture and a name test would be a second home for its mapping.
+    """
+    written = _read_json(out / "config.json")
+    quant = written.get("quantization") or {}
+    if isinstance(quant, int):  # older converters wrote a bare bit count
+        quant = {"bits": quant}
+    expected = {
+        "bits": int(draft_cfg["q_bits"]),
+        "group_size": int(draft_cfg["group_size"]),
+        "mode": str(draft_cfg["q_mode"]),
+    }
+    for key, want in expected.items():
+        got = quant.get(key)
+        if got is None:
+            continue  # a converter that omits the key is judged by the keys it does write; nothing is assumed
+        if str(got) != str(want):
+            raise SystemExit(
+                "specdec_probe: conversion wrote quantization." + key + "=" + str(got)
+                + ", config/specdec_m1.yaml requested " + str(want)
+            )
+    shards = sorted(out.glob("*.safetensors"))
+    if not shards:
+        raise SystemExit("specdec_probe: conversion produced no *.safetensors in " + str(out))
+    out_names: set[str] = set()
+    out_bytes = 0
+    for shard in shards:
+        out_names |= set(_safetensors_header(shard))
+        out_bytes += shard.stat().st_size
+    src_names: set[str] = set()
+    for weight in sorted(src.glob(str(draft_cfg["weight_glob"]))):
+        src_names |= set(_safetensors_header(weight))
+    # TENSOR ACCOUNTING — reported, never gated. MEASURED 2026-10-31 on the real conversion: 141 source tensors
+    # became 357 output tensors, and 16 source names (`…mlp.experts.down_proj/gate_up_proj`) appear NOWHERE
+    # under their own name because mlx_lm's architecture sanitize rewrites them to `…mlp.switch_mlp.…`, wraps
+    # everything in a `language_model.` module, and adds `.scales`/`.biases` per quantised weight. A name-equality
+    # or name-bijection test therefore reports a CORRECT conversion as 16 missing tensors — a false failure, which
+    # is worse than no check at all. Reimplementing those renames here would be a SECOND home for mlx_lm's own
+    # mapping (D-3034) that goes stale with the next architecture, so tensor completeness is proved the only way
+    # it can be proved soundly: by the loader, with strict=True (see _load_probe, called by the convert step).
+    out_base = [n for n in out_names if not n.endswith((".scales", ".biases"))]
+    accounting = ("tensors " + str(len(src_names)) + " source → " + str(len(out_names))
+                  + " output (" + str(len(out_base)) + " unquantised-name + "
+                  + str(len(out_names) - len(out_base)) + " scales/biases)")
+    src_fp = _tokenizer_fingerprint(src)
+    out_fp = _tokenizer_fingerprint(out)
+    for key in ("vocab_sha", "merges_sha", "added_sha"):
+        if src_fp[key] != out_fp[key]:
+            raise SystemExit(
+                "specdec_probe: the converted draft's tokenizer differs from the source in " + key
+                + " — it could not propose ids the target can verify"
+            )
+    return (
+        "quant=" + json.dumps(quant)
+        + " | shards=" + str(len(shards))
+        + " | bytes=" + str(out_bytes)
+        + " | " + accounting
+        + " | tokenizer maps identical"
+    )
+
+
+def _load_probe(out: Path) -> str:
+    """Load the converted draft with strict weights — the only SOUND proof that it is usable and complete.
+
+    `strict=True` is the same contract `verify` applies to the source artifact: every tensor in the header is
+    consumed and every parameter is set, evaluated through the model's OWN sanitize/rename path — which is why it
+    can decide completeness that a name comparison cannot (measured renames: `language_model.` wrapper,
+    `mlp.experts.*` → `mlp.switch_mlp.*`, `.scales`/`.biases` per quantised weight). Cheap next to the conversion
+    it checks (a 966 M-parameter 4-bit draft is ~0.5 GB), and the check the reviewer named first.
+    """
+    from mlx_lm.utils import load_model  # noqa: PLC0415
+
+    try:
+        _model, _cfg = load_model(out, lazy=False, strict=True)
+    except Exception as exc:  # C16: name the failure; an unusable conversion is never reported as OK
+        raise SystemExit("specdec_probe: the converted draft does NOT load strict=True — "
+                         + type(exc).__name__ + ": " + str(exc)[:400]) from exc
+    return "strict=True load OK (every tensor consumed, every parameter set)"
+
+
+def _stage_draft(cfg: dict[str, Any], dry_run: bool = False) -> Path | None:
+    """Build the staging copy whose config declares the aliased model_type, weights symlinked (no copy).
+
+    Every destructive step is preceded by _refuse_unsafe_stage() and the result is passed through
+    _verify_stage(), so the converter only ever reads a copy this function has PROVED stands in for the source.
+    The alias check runs BEFORE any deletion, so a stale normalisation cannot cost the previous stage.
+    Returns the stage path, or None in dry-run (nothing is deleted, created or written).
+    """
     draft_cfg = cfg["draft"]
     src = _expand(draft_cfg["source_dir"])
     stage = _expand(draft_cfg["staging_dir"])
+    out = _expand(draft_cfg["mlx_out_dir"])
     alias = _alias(cfg)
     if alias is None:
         raise SystemExit("specdec_probe: convert without a declared alias is not supported by this probe")
-    if stage.exists():
-        shutil.rmtree(stage)
-    stage.mkdir(parents=True)
     declared = _read_json(src / "config.json")
     if str(declared.get("model_type")) != alias["from"]:
         raise SystemExit(
@@ -174,20 +427,39 @@ def _stage_draft(cfg: dict[str, Any]) -> Path:
             + alias["from"]
             + " — the normalisation is stale, fix config/specdec_m1.yaml"
         )
+    _refuse_unsafe_stage(stage, src, out, str(draft_cfg["staging_name_prefix"]))
+    if dry_run:
+        print("dry-run: stage  ", stage, "(exists — would be removed)" if stage.exists() else "(absent — would be created)")
+        print("dry-run: write  ", stage / "config.json", "with model_type=", alias["to"])
+        for name in draft_cfg["tokenizer_files"]:
+            if (src / name).is_file():
+                print("dry-run: copy   ", name, "(byte-identical, sha256-checked)")
+        for weight in sorted(src.glob(str(draft_cfg["weight_glob"]))):
+            print("dry-run: symlink", weight.name, "->", weight)
+        print("dry-run: then   ", "mlx_lm.convert →", out)
+        print("dry-run: nothing was deleted, created or written")
+        return None
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
     declared["model_type"] = alias["to"]
-    (stage / "config.json").write_text(json.dumps(declared, indent=2) + "\n", encoding="utf-8")
+    _write_json(stage / "config.json", declared)
     for name in draft_cfg["tokenizer_files"]:
         if (src / name).exists():
             shutil.copy2(src / name, stage / name)
-    for weight in sorted(src.glob(draft_cfg["weight_glob"])):
+    for weight in sorted(src.glob(str(draft_cfg["weight_glob"]))):
         os.symlink(weight, stage / weight.name)
+    print("staged:", stage, "|", _verify_stage(stage, src, draft_cfg, alias))
     return stage
 
 
-def _cmd_convert(cfg: dict[str, Any]) -> int:
+def _cmd_convert(cfg: dict[str, Any], dry_run: bool = False) -> int:
     """Quantise the draft with the upstream mlx_lm converter, from the normalised staging copy."""
     draft_cfg = cfg["draft"]
-    stage = _stage_draft(cfg)
+    stage = _stage_draft(cfg, dry_run=dry_run)
+    if stage is None:
+        return 0  # dry-run: nothing was deleted, created or written
+    src = _expand(draft_cfg["source_dir"])
     out = _expand(draft_cfg["mlx_out_dir"])
     cmd = [
         sys.executable, "-m", "mlx_lm.convert",
@@ -205,14 +477,13 @@ def _cmd_convert(cfg: dict[str, Any]) -> int:
     if proc.returncode != 0:
         print(proc.stderr[-4000:])
         raise SystemExit("specdec_probe: convert FAILED (rc=" + str(proc.returncode) + ")")
-    written = _read_json(out / "config.json")
-    total = sum(f.stat().st_size for f in out.glob("*.safetensors"))
+    converted = _verify_converted(out, src, draft_cfg)
     print(
-        "OK convert | model_type=" + str(written.get("model_type"))
-        + " | quant=" + json.dumps(written.get("quantization"))
-        + " | bytes=" + str(total)
+        "OK convert | model_type=" + str(_read_json(out / "config.json").get("model_type"))
+        + " | " + converted
         + " | s=" + str(round(time.perf_counter() - started, 1))
     )
+    print("load check | " + _load_probe(out))
     return 0
 
 
@@ -298,7 +569,7 @@ def _prompts(cfg: dict[str, Any], tokenizer: Any) -> list[dict[str, Any]]:
     return out
 
 
-def _cache_refusal(model: Any) -> Optional[str]:
+def _cache_refusal(model: Any) -> str | None:
     """Return WHY speculative decoding cannot run on this model, or None when the cache is trimmable.
 
     WHY this is a measurement and not a guess: `speculative_generate_step` rewinds the cache after a partial
@@ -466,13 +737,15 @@ def _cmd_bench(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Dispatch the three probe steps."""
     cfg = _cfg()
     parser = argparse.ArgumentParser(description="speculative-decoding probe (MLX, Apple Silicon)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("verify", help="tokenizer gate + strict loads")
-    sub.add_parser("convert", help="quantise the draft from a normalised staging copy")
+    convert = sub.add_parser("convert", help="quantise the draft from a normalised staging copy")
+    convert.add_argument("--dry-run", action="store_true",
+                         help="print every delete/copy/symlink the convert would perform, then stop")
     bench = sub.add_parser("bench", help="measure baseline vs draft+verify")
     bench.add_argument("--draft-tokens", type=int, default=None)
     bench.add_argument("--max-tokens", type=int, default=None)
@@ -483,7 +756,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.cmd == "verify":
         return _cmd_verify(cfg)
     if args.cmd == "convert":
-        return _cmd_convert(cfg)
+        return _cmd_convert(cfg, dry_run=bool(args.dry_run))
     return _cmd_bench(cfg, args)
 
 

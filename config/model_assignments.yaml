@@ -300,10 +300,16 @@ harness_roles:
     basis: "stability 0.7, self-agreement 10/10"
   VERIFIER_CROSS_FAMILY:
     rule: "the verifier may never be the generator (R5): pick a DIFFERENT family from the generator"
-    candidates: [gpt-oss-20b-MXFP4-Q8, Ornith-1.5-9B-MLX-8bit]
+    candidates: [gpt-oss-20b-MXFP4-Q8]   # Ornith-1.5-9B dropped 2026-10-31 (D-3268): RETIRED with its bytes
     basis: "D-3176/D-3168: gemma-4-E4B is REFUSED as a reviewer (false_approve 0.1250 > 0.10) and Qwen3.8 shares the Qwen lineage with the generator (cross-family violation); gpt-oss-20b-MXFP4-Q8 is the sole measured gate passer"
   BATCH_ONLY_DO_NOT_INTERACTIVE:
-    models: [Ornith-1.5-35B-A3B-REAP-19B, Ornith-1.5-9B-MLX-8bit]
-    now_exposed_but_still_batch_only: "both are DECLARED to goose as of the 2026-10-17 parity act (they were served and invisible). The reason they stay batch-only is MEASURED, not assumed: the 35B reads stability 0.2 - a long interactive session on it produces work nobody can reproduce"
+    # EMPTY BY RETIREMENT 2026-10-31 (D-3268, owner word): both former members were deleted from disk AND from
+    # the engine registry, so BATCH_ONLY_DO_NOT_INTERACTIVE now names no model. The CLASS and its measured
+    # reason are kept so a future member inherits the rule instead of re-arguing it.
+    models: []
+    retired_members:
+      Ornith-1.5-35B-A3B-REAP-19B: "deleted 2026-10-31; stability 0.2, lc_reason 0.5, toolcalling 0.6 - a long interactive session on a 0.2-stability model produces work nobody can reproduce"
+      Ornith-1.5-9B-MLX-8bit: "deleted 2026-10-31; batch-only for the same reason, and dominated on every measured axis by Qwen3-4B (2.21 GB, 0.7 s vs 11.5 s on the T-187 loop)"
+    now_exposed_but_still_batch_only: "SUPERSEDED 2026-10-31 (D-3268): NEITHER model is declared to goose any more - both were removed from the provider file with their bytes. The 2026-10-17 parity act that exposed them is history; exposure is not a licence to drive a model interactively, and neither of these two exists to be driven."
     basis: "Ornith-35B: stability 0.2, lc_reason 0.5, toolcalling 0.6 - a long interactive session on a
       0.2-stability model produces work nobody can reproduce"

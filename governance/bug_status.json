@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 960,
-  "open_n": 265,
-  "closed_n": 695,
+  "total_ids": 974,
+  "open_n": 268,
+  "closed_n": 706,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2619,6 +2619,36 @@
         "scripts/hardware_calibrate.py",
         "scripts/harmony_red_loop.py"
       ]
+    },
+    {
+      "id": "BUG-1118",
+      "title": "(HIGH, OPEN 2026-10-30) \u2014 A PREFILL-SAFE PLANNING BUDGET (30.7 GiB) IS BEING USED AS THE ENGINE'S EVICTION WALL, SO THE REJECTED-CANDIDATE",
+      "events": 2,
+      "artifacts": [
+        "governance/NOT-YET-EVALUATED-RESEARCH.md",
+        "governance/ceiling_readings.json",
+        "hardware_calibrate.py",
+        "scripts/hardware_calibrate.py",
+        "settings.json"
+      ]
+    },
+    {
+      "id": "BUG-1126",
+      "title": "(MED, OPEN 2026-10-31) - the M1 environment gate REFUSES a run launched from a wrapper, because the wrapper's own command line carries the",
+      "events": 1,
+      "artifacts": [
+        "temp/run_bug1125_remeasure.py",
+        "tools/bench_preflight.py",
+        "tools/model_eval_suite.py"
+      ]
+    },
+    {
+      "id": "BUG-1127",
+      "title": "(LOW, OPEN 2026-10-31) - the agent-context selftest uses a FIXED temp filename, so a concurrent or stale file turns `--selftest` into a red",
+      "events": 1,
+      "artifacts": [
+        "scripts/agent_context_probe.py"
+      ]
     }
   ],
   "closed": [
@@ -3316,6 +3346,17 @@
     "BUG-1112",
     "BUG-1114",
     "BUG-1115",
-    "BUG-1116"
+    "BUG-1116",
+    "BUG-1119",
+    "BUG-1120",
+    "BUG-1121",
+    "BUG-1122",
+    "BUG-1123",
+    "BUG-1124",
+    "BUG-1125",
+    "BUG-1128",
+    "BUG-1129",
+    "BUG-1130",
+    "BUG-1131"
   ]
 }

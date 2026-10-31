@@ -22,7 +22,7 @@
     "voting": 512
   },
   "cells": [],
-  "env_unsafe": true,
+  "env_unsafe": false,
   "environment": [
     {
       "check": "omlx_reachable",
@@ -36,8 +36,8 @@
     },
     {
       "check": "phantom_models",
-      "detail": "UNRESOLVED: Qwen3-4B-Instruct-2507-4bit",
-      "ok": false
+      "detail": "0 phantoms",
+      "ok": true
     },
     {
       "check": "requested_models_served",
@@ -46,7 +46,7 @@
     },
     {
       "check": "disk_free_gb",
-      "detail": "126.3 GiB (floor 15.0)",
+      "detail": "94.6 GiB (floor 15.0)",
       "ok": true
     },
     {
@@ -56,7 +56,7 @@
     }
   ],
   "fingerprint": "c7fc7be676b3ba29",
-  "generated": "2026-10-30T18:01:06",
+  "generated": "2026-10-30T22:19:15",
   "invalid_cells": [],
   "models": [
     "MiniCPM5-2B-MLX",

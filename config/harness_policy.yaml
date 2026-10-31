@@ -15,7 +15,7 @@ schema_version: "1.0"
 capability_axes:
   tool_calling:                  # the axis every agentic harness lives on
     best: {model: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, score: 0.7}
-    native_two_step_pass: [Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, gpt-oss-20b-MXFP4-Q8, Qwen3.8-27B-MLX-4bit, MiniCPM5-2B-MLX, Ornith-1.5-35B-A3B-REAP-19B, Ornith-1.5-9B-MLX-8bit]   # T-187 2026-10-19 (native tool_calls)
+    native_two_step_pass: [Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, gpt-oss-20b-MXFP4-Q8, Qwen3.8-27B-MLX-4bit, MiniCPM5-2B-MLX, Ornith-1.5-35B-A3B-REAP-19B, Ornith-1.5-9B-MLX-8bit]   # T-187 2026-10-19 (native tool_calls); the two Ornith ids are RETIRED 2026-10-31 (D-3268) - their PASS is kept as the measurement, not as a routing option
     native_two_step_fail: [Phi-4-mini-instruct-8bit, gemma-4-E4B-it-MLX-4bit]   # Phi: 0 calls (BUG-053 shape); gemma: read=1 lookup=0 (no dependent step 2)
     note: "gpt-oss 0.0 was the RAW-JSON tool format, not native tool_calls; native PASS (D-3103). A 0.0 tool-caller must never drive a tool loop, but gpt-oss is NOT a 0.0 native tool-caller."
   long_context_reasoning_16k:    # the axis a harness creates by design (it stuffs the window)
@@ -38,7 +38,7 @@ capability_axes:
     refused: [Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, gpt-oss-20b-MXFP4-Q8]
     means: "only one served model currently fits an interactive per-turn budget; the rest are batch models"
     d3103_correction: "gemma's latency-routable status is CONTRADICTED by T-187: it FAILS the dependent two-step (read_lines=1 lookup_token=0), so 'the only routable model' names a loop-incapable model. Re-measure the interactive budget against the native-loop passers before re-routing."
-  pool: "8 served, 46.88 GB resident, 54 GB effective residency cap (the 55 GB guard is RETIRED, D-2436), adaptive eviction observed mid-request (BUG-803). ONE pool: harnesses queue on it, they do not add to it."
+  pool: "10 canonical ids served from 14 registered ids (GET /v1/models 2026-10-31, after the Ornith retirement), 54 GB effective residency cap (the 55 GB guard is RETIRED, D-2436), adaptive eviction observed mid-request (BUG-803). ONE pool: harnesses queue on it, they do not add to it."
 
 # ── 2. THE LAYERED VERDICT ──
 layers:

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "receipt_kind": "MODEL_DELETION",
+  "created_utc": "2026-10-30T22:52:00Z",
+  "decision": "D-3268",
+  "owner_word": "delete ornith 1.5 8b and 35b 12.81 gb / and delete laya",
+  "rail": {
+    "gate": "scripts/check_delete_target.py",
+    "gate_exit_before_removal": 2,
+    "gate_verdict_before_removal": "REFUSE on ADVERTISED only - SERVED and SYMLINK-REFERENCED already clear after the engine entry was removed; the rail's own message prescribes 'delete, then reload, then re-run'",
+    "gate_exit_after_removal": 0,
+    "gate_verdict_after_removal": "ABSENT_ALREADY",
+    "name_removal": "pipeline/omlx_retire_model.sh --model <id> --confirm (removes the ENTRY first, so no window holds a broken name - BUG-808)",
+    "byte_removal_policy": "copy_policy: none-for-weights (config/engine.yaml#sweep) - weights leave by RECEIPT, not by safe_delete's copy-then-delete path, which would have written 21 GB into a Dropbox-synced repo"
+  },
+  "targets": [
+    {
+      "model_id": "Ornith-1.5-9B-MLX-8bit",
+      "hub_repo": "models--ornith-ai--Ornith-1.5-9B-MLX-8bit",
+      "payload_gib_blobs_only": 8.88,
+      "files": 23,
+      "config_json_sha16": "45e0cb999e819bb8",
+      "removed": true
+    },
+    {
+      "model_id": "Ornith-1.5-35B-A3B-REAP-19B",
+      "hub_repo": "models--mlx-community--Ornith-1.5-35B-A3B-OptiQ-4bit-REAP-19B",
+      "payload_gib_blobs_only": 12.81,
+      "files": 34,
+      "config_json_sha16": "eb4befb1982e8367",
+      "removed": true
+    }
+  ],
+  "payload_total_gib": 21.69,
+  "measured_free_space": {
+    "before_gb": 115.69,
+    "after_gb": 135.57,
+    "delta_gb": 19.88,
+    "note": "RECLAIMED FREE SPACE is measured, not summed. It is deliberately NOT equal to payload_total_gib: the engine and the measurement run were writing concurrently, and the 21.69 GiB is a blobs-only du reading while the 19.88 GB is df's own delta. The honest claim is 'about 20 GB came back', not '21.69 GB came back'."
+  },
+  "corrected_numbers": {
+    "what_i_first_reported": "19.07 GB + 27.51 GB from a per-file rglob sum",
+    "why_it_was_wrong": "every snapshot entry is a SYMLINK into blobs/, so rglob counted each weight file TWICE (the BUG-1050 du -L artifact, one level down). The true payload is the blobs/ measure: 8.88 + 12.81 = 21.69 GiB.",
+    "consequence": "no number in this receipt is derived from a symlink-following walk"
+  },
+  "engine_state": {
+    "ids_before": 18,
+    "ids_after_entry_removal": 16,
+    "ids_after_settings_purge_and_reload": 14,
+    "canonical_after": 10,
+    "aliases_after": 4,
+    "final_ids": [
+      "MiniCPM5-2B-MLX",
+      "Phi-4-mini-instruct-8bit",
+      "Qwen3-4B-Instruct-2507-4bit",
+      "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+      "Qwen3.6-35B-A3B-6bit",
+      "Qwen3.6-35B-A3B-oQ4e-mtp",
+      "Qwen3.8-27B-MLX-4bit",
+      "Qwen3.8-27B-MTP4",
+      "gemma-4-E4B-it-MLX-4bit",
+      "gpt-oss-20b-MXFP4-Q8",
+      "lmstudio-community--Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+      "lmstudio-community--gemma-4-E4B-it-MLX-4bit",
+      "mlx-community--gpt-oss-20b-MXFP4-Q8",
+      "openbmb--MiniCPM5-2B-MLX"
+    ],
+    "reload_receipt": "Re-discovered 14 models from 2 directories",
+    "phantom_purged": "~/.omlx/model_settings.json dropped 4 rows (2 canonical + 2 alias); backup ~/.omlx/model_settings.json.bak2_20261030_235851. WHY: the reload re-registered both alias rows while their paths still resolved, which is the BUG-1057 phantom shape - a deleted model remaining advertised with its flag set."
+  },
+  "declarations_repaired": [
+    "config/engine.yaml#candidates.served_now - both ids removed with a retirement comment",
+    "config/bench_preflight.yaml#environment.expected_models - both removed (subset mode; leaving them would make every preflight report 2 missing models forever)",
+    "config/model_assignments.yaml - VERIFIER_CROSS_FAMILY.candidates narrowed to gpt-oss; BATCH_ONLY_DO_NOT_INTERACTIVE.models emptied, class + measured reason kept, retired_members recorded",
+    "config/pipeline_config.yaml#thinking_off_models - Ornith-19B removed (a lever aimed at an unserved id declares nothing)",
+    "config/extraction_recall.yaml - tier_b_adjudication panel 4 -> 3 voters, single_candidate_models emptied, panel label removed; the 2026-10-23 artifact stays a FOUR-voter record",
+    "config/hardware_profile.yaml - both model blocks removed (the calibrator would otherwise PREDICT assignment for a model that cannot load)",
+    "config/harness_policy.yaml - pool reading updated to 10 canonical of 14 ids; the T-187 PASS rows kept as measurement, annotated as not a routing option",
+    "config/agent_context.yaml - both alias_map rows removed with their canonical parents",
+    "pipeline/model_lazyload.py#MODEL_SIZES - 12 entries/145.94 GB -> 10 entries/124.56 GB",
+    "tools/model_eval_suite.py#RETIRED_MODELS - both ids added, so no stale models-file can 404 rows that then read as model failures (BUG-253 class)",
+    "~/.config/goose/custom_providers/maxwell_omlx.json - 12 -> 10 declared models"
+  ],
+  "verification": {
+    "yaml_parse": "all 8 edited config files parse",
+    "python_compile": "pipeline/model_lazyload.py + tools/model_eval_suite.py compile",
+    "agent_context_probe_live": "ok agent-context: the four layers agree, and nothing measured was written",
+    "agent_context_probe_selftest": "24/24 green (after clearing a stale fixed-name temp db - see BUG-1127)",
+    "bench_preflight_selftest": "PASS: every JSON-enforced suite agrees with history at >=0.9",
+    "delete_rail_after": "ABSENT_ALREADY (rc 0) for the removed repo"
+  },
+  "laya": {
+    "state": "DELETED - hub repo models--convaiinnovations--laya absent, its .locks directory removed, no entry under ~/.omlx/models or models_stashed, engine does not advertise it",
+    "not_reclaimed_yet": "the retired staging copy under ~/.Trash is UNVERIFIABLE from this shell: macOS TCC denies listing ~/.Trash ('Operation not permitted'). If the earlier mv carried the bytes there, ~1.69 GB (1.42 GB weights + 0.274 GB venv) is still occupied until the owner empties the Trash. Reported as unresolved rather than claimed as freed.",
+    "config": "config/bakeoff_laya.yaml is a RETIREMENT RECORD, not a runnable declaration"
+  },
+  "not_deleted_on_purpose": {
+    "Qwen3.6-35B-A3B-6bit": "27.09 GB - KEEP until the brain decision is ratified and one clean pipeline run uses it",
+    "Qwen3.8-27B-MLX-4bit": "15.70 GB - MTP4's 13 shard symlinks resolve INTO it; scripts/check_delete_target.py refuses",
+    "eval checkpoint rows for both Ornith models": "kept - R-D410: a stored measurement is evidence, and deleting a model does not un-measure it"
+  },
+  "created_local": "2026-10-30 23:52 +01:00"
+}

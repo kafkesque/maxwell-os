@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-10-28'
+updated: '2026-10-31'
 tasks:
 - id: T-1
   priority: MUST
@@ -3601,3 +3601,37 @@ tasks:
   source:
   - D2540
   - BUG-215
+
+- id: T-312
+  priority: MUST
+  state: done
+  mover: pipeline
+  closed: '2026-10-31'
+  title: 'RE-MEASURE Qwen3.8-27B-MTP4 plan_quality under the CURRENT instrument, so the plan seat rests on identifiable evidence'
+  why: >-
+    The plan role's model reads plan_quality REFUSED at n=0 because every stored row carries cfg_fp=None and
+    ifp=None - they predate BUG-1112 (generation-config identity) and BUG-1123 (instrument identity) - so the rate
+    that assigned the plan role cannot be re-derived by the gate that assigned it (BUG-1130, D-3269 family). The
+    reviewer seat was restored the same way on 2026-10-31, and both brain candidates were measured in that sitting, so
+    the SAME shape of sitting should re-measure the plan seat's holder and settle whether it still holds on current
+    evidence. Run it through a launcher that keeps 'model_eval_suite.py' out of the launching shell's own command
+    line (BUG-1126), declare the budget BEFORE the call (D-3036), and quote only the on-instrument cell.
+  evidence:
+    taken: '2026-10-31'
+    instrument: 'tools/model_eval_suite.py#plan_quality_gate + config/plan_quality_gate.yaml'
+    result: >-
+      RE-MEASURED 2026-10-31 via temp/run_mtp4_remeasure.py (488 s wall inside a declared 900 s budget, a full fixture
+      pass of new rows): plan_quality PASS n=24 acc=0.9167 margin=+0.417 false_approve=0.0 false_reject=0.0833
+      unparsed=0 on instrument 2054d9db39340c2b. The seat's holder still leads the field under one instrument:
+      MTP4 0.9167 > oQ4e 0.875 > gpt-oss 0.7083, all n=24 on-instrument (D-3270). Follow-ups recorded there:
+      the reviewer seat is a tie and MTP4 has never been measured as a reviewer; the plan fixture is near-saturated.
+    reading: >-
+      MTP4 plan_quality -> n=0 REFUSED, set_aside = {other_generation_config: 24, older_fixture_id: 1}, every stored
+      row carrying cfg_fp=None and ifp=None. In the same sweep gpt-oss-20b-MXFP4-Q8 and Qwen3.6-35B-A3B-oQ4e-mtp
+      read on-instrument (reviewer acc 0.875 / 0.875; plan acc 0.7083 / 0.875), so the instrument works and the gap
+      is specific to the plan seat's holder.
+  source:
+  - BUG-1130
+  - D-3269
+  - BUG-1125
+  - D-3189

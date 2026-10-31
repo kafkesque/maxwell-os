@@ -269,9 +269,23 @@ models:
     # two cannot be separated and neither justifies a claim. The move is an ONTOLOGY correction whose
     # measured effect is not established; the 0.9167 arm is recorded in
     # governance/NOT-YET-EVALUATED-RESEARCH.md §9h.6 as an available alternative with its number.
+    # ADDED 2026-10-30 (BUG-1120, MEASURED): Qwen3.6-35B-A3B-oQ4e-mtp is the SAME base model as
+    # Qwen3.6-35B-A3B-6bit under a different quantization (40 layers, 256 experts, top-8,
+    # model_type qwen3_5_moe, thinking_default true), so it is a Qwen-family thinking model and
+    # belongs here for exactly the reason BUG-1115 moved Ornith in. MEASURED consequence of its
+    # ABSENCE, before the fix: tools/model_eval_suite.py on lc_reasoning wrote
+    # `lcr-0 ok=false finish_reason=length completion_tokens=1200` whose `pred` is the model's
+    # chain-of-thought ("The user wants me to perform a calculation ... Let me find the ledger
+    # values"), i.e. the budget was spent on reasoning and the answer never arrived. That is the
+    # BUG-262 format artifact scored as a CAPABILITY failure - a false fail against an artifact
+    # that was never given the lever the served 6-bit arm has had since this key existed.
     thinking_off_models:
     - Qwen3.6-35B-A3B-6bit
-    - Ornith-1.5-35B-A3B-REAP-19B
+    - Qwen3.6-35B-A3B-oQ4e-mtp
+    # Ornith-1.5-35B-A3B-REAP-19B RETIRED 2026-10-31 (D-3268, owner word): the id is gone from the engine and
+    # its bytes are deleted, so a lever aimed at it is a declaration with no referent (D-3034). The 2026-10-30
+    # BUG-1115 correction above stands as HISTORY: it records WHY a Qwen-family thinking model is governed by
+    # enable_thinking and not by the Harmony prefix, which is still the rule for the two ids that remain.
     max_tokens: 1024
     chat_template_kwargs:
       enable_thinking: false

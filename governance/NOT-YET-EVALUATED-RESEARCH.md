@@ -1234,3 +1234,444 @@ substitute for it.
 BUG-1114/1115/1116 fixes) is **uncommitted**. Under D-3036 an act that leaves no trace did not happen; those rows are
 the evidence for every claim above and must be committed before the next measurement pass appends to the same
 checkpoint.
+
+## 2026-10-30 (9n) — THE oQ4e CHECKPOINT MEASURED BEFORE ITS BYTES ARRIVED: 20.61 GiB, AND IT IS THE ARTIFACT THAT MAKES §9l.3's TWO-BRAIN POLICY PHYSICALLY RESIDENT
+
+### 9n.1 WHAT WAS READ (device-local, no vendor claim)
+
+`Jundot/Qwen3.6-35B-A3B-oQ4e-mtp`, download IN FLIGHT into `~/.omlx/models/Jundot/` (2.3 GiB of 20.61 GiB at
+21:31, five `*.incomplete` shards advancing). The bytes are not needed to price it — `model.safetensors.index.json`
+and `config.json` landed first:
+
+| reading | value | source |
+|---|---|---|
+| weights | **22,134,045,993 bytes = 20.61 GiB** | `index.json#metadata.total_size`, cross-checked by `pipeline/model_loadability_probe.py` → `22.13 GB` |
+| tensors / shards | 2052 / 5 | `index.json` |
+| quant scheme | **global `bits=4, group_size=64, affine`**, with **360 tensors overridden to 8-bit** (g64 + g128) | `config.json#quantization_config` |
+| effective bits/weight | **4.925** overall, 4.786 language backbone | repo README table (quantiser's own arithmetic) |
+| MTP head | **0.468 GiB**, 8 tensors, `bits=8` | README breakdown + `quantization_config …mtp.layers.0.*` |
+| vision encoder | 0.832 GiB | README breakdown |
+| arch | `qwen3_5_moe` / `Qwen3_5MoeForConditionalGeneration`, 40 layers, 256 experts, top-8, hidden 2048, declared ctx 262144 | `config.json` |
+| **loadability** | **`LOADABLE_CANDIDATE`** — `model_type=qwen3_5_moe is implemented by the engine's mlx_lm` | `pipeline/model_loadability_probe.py`, oracle mlx_lm 0.32.3.dev8 / mlx 0.32.4 / 136 archs / **engine 0.7.3rc1** |
+| quantiser | oMLX **0.7.3** improved oQe (re-quantised 2026-10-29; README says re-download earlier copies) | repo README |
+| market signal | dl=15212, likes=28 (oQ6e sibling: dl=159, likes=1) | probe — **a signal, NOT an instrument** (D-3006) |
+
+### 9n.2 THE ARITHMETIC THAT DECIDES IT — IT IS THE ENABLER OF §9l.3, NOT A MARGINAL UPGRADE
+
+Weight bytes only, each figure measured on this box:
+
+| shape | with `Qwen3.6-35B-A3B-6bit` | with `…oQ4e-mtp` | vs `final_ceiling` 48.4 |
+|---|---|---|---|
+| workhorse alone | 27.07 | **20.61** | both ✓ |
+| **resident set** (workhorse + Coder 16.00 + MiniCPM 1.32) | **44.39** | **37.93** | both ✓, +5.3 vs +10.5 GiB headroom |
+| **§9l.3 two-brain shape** (workhorse + Coder 16.00 + gpt-oss 11.25) | **54.32** — exceeds the **54.0 policy cap outright** and exceeds every ceiling reading | **47.86** — inside 48.4 | **the difference between a policy that can be resident and one that cannot** |
+| full portfolio (+ MiniCPM 1.32) | 55.64 | **49.18** | −6.46 GiB |
+
+So the honest answer to "is oQ4e better than 6-bit for Route B" is: **on memory, yes and materially — 6.46 GiB, which
+is exactly the amount by which the owner-ratified two-brain tiered policy (§9l.3 item 1) fails to fit with 6-bit.**
+On speed and quality it is **unmeasured** and no claim is made (D-3036). The `-mtp` in the name is **not** a speed
+promise here: D-293 measured MTP **0.98x NEUTRAL** on this M1 Max for short-JSON decode
+(`governance/mtp_ab_results.jsonl`, n=8), which is the agent-loop's dominant shape.
+
+### 9n.3 THE HIDDEN TAXES IN THIS PATH, NAMED BEFORE THE BYTES LAND
+
+1. **The engine turns MTP ON by itself.** Receipt, Ornith-oQ4e discovery at 15:14:59: `Applied initial settings for
+   Ornith-1.5-35B-A3B-oQ4e-mtp: {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'mtp_enabled': True}`. Two taxes:
+   (a) `mtp_enabled: True` is applied to a `-mtp` checkpoint by DEFAULT, so D-293's measured-neutral result must be
+   re-checked on this artifact rather than assumed either way; (b) **the initial sampling is temperature 1.0** — any
+   call path that relies on the SERVER default instead of passing `temperature=0.0` would silently generate at 1.0
+   against R7. The check is one command per path, not a rewrite.
+2. **A quant change voids the 6-bit receipts.** Every Qwen3.6 number on file (49.42 decode, 417.75 prefill, plan
+   0.9167, lc_reasoning 6/6) is for `…-6bit` bytes. oQ4e is a different artifact: `4.925` bpw mixed-precision, so
+   **none of those numbers transfers** (D-3034). Gating the 6-bit and routing the oQ4e would be a receipt for bytes
+   nobody serves. Gate the artifact you pipe to.
+3. **Zero brain-gate receipts for either artifact.** No T-187 two-step dependent loop, no `lc_reasoning`, no drift
+   eval has been run on an oQ4e checkpoint, and the 6-bit's three numbers are the *reason* §9l.3 was ratified —
+   which means the ratified policy currently rests on receipts for an artifact that this download is about to
+   supersede. That is the real cost of the swap, and the gates are cheap to re-run.
+4. **D-291 is stale.** It pins oMLX `0.7.0.dev2`; the live engine is **0.7.3rc1** and the checkpoint was produced by
+   0.7.3. Arch support is measured (`qwen3_5_moe` implemented), and the oQe scheme is standard MLX affine
+   (bits/group_size per tensor), so the format risk is LOW — but `rc1` ≠ the `0.7.3` the quantiser names, and that
+   residual is recorded rather than dismissed.
+5. **D-294 is the already-registered instrument for the quality question.** "oQ4e/oQe quantization A/B for S2/S4
+   (A10 instrument)" has been **ACTIVE since 2026-09-21** and unexecuted. The 4-bit-vs-6-bit quality delta does not
+   need a new decision invented — it needs that decision run.
+
+### 9n.4 A CORRECTION TO §9h.8 (D-3034: a claim must resolve)
+
+§9h.8 states `~/.omlx/models/scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp` is "**fully materialised: 20 GiB, 5 safetensors
+shards**" and instructs "keep it on disk as a WATCH artifact". **That no longer describes the machine.** MEASURED
+2026-10-30 21:25: the path does not exist, no `scottlowry` org folder exists, nothing of it is in `~/.Trash` or
+`models_archive`, and no `model-0000*-of-00005` shard exists anywhere under `~/.omlx` or `~/models`.
+**The receipt for the disappearance is the engine itself:** `~/.omlx/logs/server.log` →
+`2026-10-30 17:15:25,002 omlx.admin.routes — Deleted model directory: …/scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp`,
+followed two lines later by `Removed empty org folder`. So this was a **deliberate admin deletion, NOT data loss** —
+no bug is logged. What IS retired is §9h.8's WATCH instruction: it is retired **by a receipt, not by a decision**.
+
+### 9n.5 WHAT WOULD CLOSE THIS ENTRY
+
+1. When the download completes: `pipeline/model_loadability_probe.py` again (it will then read local bytes) + one
+   real load + one call — a model that loads is not a model that serves.
+2. Run the three brain gates on **these** bytes (T-187 two-step dependent loop, `lc_reasoning` at 16k, drift eval),
+   and record them as the oQ4e artifact's own receipts, not as Qwen3.6's.
+3. Decide `mtp_enabled` on measurement, not by the engine's default.
+4. Only then may §9l.3's ratified policy be written into a route — and BUG-1118 must be settled first, because the
+   co-residency threshold that route will be checked against is the one BUG-1118 says is currently wrong.
+
+### 9n.6 THE OPTION SET CLOSED WITH THE ENGINE'S OWN READINGS (D-3161/D-3038)
+
+Every 4-bit-or-better Qwen3.6-35B-A3B checkpoint that came up in this pass is now classified, each by
+`pipeline/model_loadability_probe.py` against the engine we actually run (mlx_lm 0.32.3.dev8, 136 architectures,
+engine 0.7.3rc1) — not by a download count:
+
+| repo | verdict | reading |
+|---|---|---|
+| `Jundot/Qwen3.6-35B-A3B-oQ4e-mtp` | **ADOPT-CANDIDATE (downloading)** | `LOADABLE_CANDIDATE` 22.13 GB, 20.61 GiB, quantised by **oMLX 0.7.3 itself**, 4.925 bpw, MTP head 0.468 GiB |
+| `samuelfaj/Qwen3.6-35B-A3B-4bit-MTPLX-Optimized-Speed` | **SKIP** | `LOADABLE_CANDIDATE` but **22.09 GB — no memory advantage over oQ4e's 22.13 GB**, a third-party quantiser (ungated), dl=265/likes=6. It would cost a full gate re-run to buy 0.04 GB. |
+| `mlx-community/Qwen3.6-35B-A3B-MTP-4bit` | **SKIP — DECLARED NEGATIVE** | **`ARCH_UNSUPPORTED`: `model_type=qwen3_5_mtp` has no module in the engine's mlx_lm build.** Its 0.48 GB total also identifies it as an MTP head/drafter, not a checkpoint. This is the BUG-808/D-3151 shape: a name that reads loadable resolves to an architecture the engine refuses. |
+| `scottlowry/Qwen3.6-35B-A3B-oQ6e-mtp` | **WATCH** (unchanged, §9h.1) | `LOADABLE_CANDIDATE`, 60.44 GB repo / 28.235 GiB resolved index — it buys decode, not footprint, so it cannot relieve the residency conflict that §9l.3 depends on. |
+| `scottlowry/Ornith-1.5-35B-A3B-oQ4e-mtp` | **SKIP as brain** (unchanged) + bytes deleted 17:15:25 (§9n.4) | 20.11 GiB; 20.11 + 11.25 = 31.36 under the old yardstick, and its pruned sibling reaches plan PASS at 11.51 GiB with zero download. |
+
+**Why oQ4e is the only one that survives the comparison:** it is (i) the SMALLEST of the loadable full checkpoints,
+(ii) produced by the engine's own quantiser at the engine's own version, and (iii) the only one whose bit budget was
+allocated by measured layer sensitivity rather than uniformly — `oq_imatrix_report.json` records `enabled: true`,
+`entry_count: 523`, `calib_dataset: oqe_code_multilingual`, `zero_count_experts: 0`, `active_ratio: 1.0`,
+`min_count: 10` over 31,488 experts, i.e. the expert-importance matrix covered every expert with no zero-count
+holes. That last line is the one that matters for a MoE: a calibration set that never routed to an expert would
+quantise that expert from noise.
+
+## §9o — THE oQ4e ARTIFACT'S OWN GATE RECEIPTS, AND A CORRECTION OF §9n.2's ARITHMETIC (2026-10-30, measured)
+
+> Appended rather than edited into §9n: §9n.2's numbers came from MODEL-CARD weights and are superseded here by the
+> ENGINE's own accounting. The claims below are the ones that resolve; §9n.2 is history.
+
+### §9o.1 THE THREE BRAIN GATES, ON THESE BYTES (owner green-light 2026-10-30)
+
+| gate | instrument | oQ4e result | 6-bit arm, same instrument |
+|---|---|---|---|
+| T-187 two-step dependent loop | `scripts/measure_subagent_loop.py --two-step` | **PASS** read=1 lookup=1 key 7, answer `token-7` (`temp/t187_oq4e_20261030.json`) | **PASS** read=1 lookup=1 key 7 (`temp/t187_6bit_20261030.json`) - measured tonight, it had NO T-187 row before |
+| lc_reasoning @16k | `tools/model_eval_suite.py --suites lc_reasoning` | **6/6 = 1.0000** exact (326 s, 6 rows) | 6/6 = 1.0000 (pre-existing) |
+| drift leg A - class | `--suites stability` (30 = 10 items x 3 reps) | **0.6000** | **0.6000** |
+| drift leg B - code-review | `--suites reviewing` (10) | **1.0000** | **1.0000** |
+| drift leg C - summ | `--suites summ_extractive` (20) | **0.9500** | **0.9500** |
+
+**THE DRIFT LEGS CANNOT DISTINGUISH THESE TWO ARTIFACTS AT ALL: 40/40 PAIRED ITEMS AGREE, 0 DISAGREE**
+(`stability` keyed by `stab_key` x 3 reps, `reviewing` and `summ_extractive` by id). Not "the same accuracy" - the
+same items right and the same items wrong. A 4-bit sensitivity-allocated quantization reproduced a 6-bit checkpoint's
+behaviour on every drift item this OS can grade. That is the strongest available counterfactual for the quant swap and
+it is a MEASUREMENT, not a prior borrowed from the 6-bit's file.
+
+**BUT NO FLOOR IS DECLARED FOR THE DRIFT GATE, so it cannot PASS or FAIL mechanically.** `config/eval_integrity.yaml`
+carries no threshold for `stability` / `reviewing` / `summ_extractive`; D-3104's "class 0.80 / code-review 0.80 /
+summ 0.85 - no catastrophic drift" was prose. By D-3034 a verdict that names a number but resolves no threshold
+declares nothing, so tonight's 0.60 / 1.00 / 0.95 is a READING with no gate around it. Declaring the floor is an owner
+act (it decides what a brain may be). Recorded, not invented.
+
+### §9o.2 THE ARITHMETIC, CORRECTED TO THE ENGINE'S OWN NUMBERS (and §9n.2 WITHDRAWN)
+
+`/v1/models/status` publishes `resident_estimated_size` per model - the number the engine PLANS with - and the log
+publishes the ACTUAL on unload. Both, GiB:
+
+| | planning estimate | measured actual |
+|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 28.42 | **27.07** (`freed=27.07GB`) |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 21.64 | **20.77** (`actual: 20.77GB`) / 21.37 (`freed=`) |
+| Qwen3-Coder-30B-A3B | 16.80 | - |
+| gpt-oss-20b-MXFP4-Q8 | 11.81 | 11.25 (`freed=`) |
+| Phi-4-mini-instruct-8bit (PINNED) | 3.99 | 3.89 |
+| MiniCPM5-2B-MLX | 1.38 | - |
+| Qwen3-4B-Instruct-2507 | 2.21 | - |
+
+Shapes (estimate / measured), and the threshold they must clear - **the engine evicts against an ADMISSION SOFT TARGET,
+printed by itself: 46.11-47.17 GiB tonight, moving with the ceiling** (`soft_threshold 0.85`), NOT against the 48-53
+GiB `final_ceiling` and NOT against the 30.7 GiB prefill-safe budget:
+
+| shape | 6-bit | oQ4e | delta | verdict against a 46.1-47.2 target |
+|---|---|---|---|---|
+| brain alone | 28.42 / 27.07 | 21.64 / 20.77 | 6.78 | both fit |
+| brain + code | 45.22 / 43.87 | 38.44 / 37.57 | 6.78 | 6-bit is AT the target |
+| brain + code + pinned Phi-4 | **49.21 / 47.86** | **42.43 / 41.56** | 6.78 | **6-bit is IN THE EVICTION BAND; oQ4e is 4-5 GiB under** |
+| brain + code + pinned + MiniCPM5 | 50.59 / 49.24 | 43.81 / 42.94 | 6.78 | ditto |
+| TWO-BRAIN (+ gpt-oss) | 61.02 / 59.67 | 54.24 / 53.37 | 6.78 | **neither fits** |
+
+**§9n.2's conclusion is WITHDRAWN.** It said oQ4e (47.86) makes the owner-ratified two-brain tiered shape fit inside
+48.4 while 6-bit (54.32) does not. Measured: the two-brain shape is 54.24 GiB estimated and 53.37 GiB measured at
+oQ4e - **over the admission target at BOTH quantizations**. What oQ4e actually buys is the HOT LOOP (brain + code +
+the pinned probe) moving from the eviction band into 4-5 GiB of headroom, which is worth having and is a smaller
+claim. The tiered two-brain policy must therefore be executed as ON-DEMAND loading at role boundaries, and the thing
+worth measuring next is the boundary cost, not the residency.
+
+### §9o.3 THE TWO THINGS THAT STILL BLOCK A ROUTE WRITE (unchanged in kind, narrower in scope)
+
+1. **`plan_quality` has never been run on these bytes.** The 6-bit's 0.9167 (22/24) is its OWN receipt. oQ4e holds
+   lc_reasoning + loop + drift and NOT the plan gate, so the planner seat is still graded-on-the-other-artifact.
+   One command closes it (`--suites plan_quality`, 24 items, ~2 min warm).
+2. **The served context window for this id is UNRESOLVED.** `~/.omlx/model_settings.json#models.Qwen3.6-35B-A3B-oQ4e-mtp`
+   declares `max_context_window: null` while `/v1/models` advertises `max_model_len: 262144` and
+   `~/.omlx/settings.json#sampling.max_context_window` is `32768`. Three numbers, one id. The `plan` and `analyze`
+   roles declare `min_ctx: 131072`, so **whether oQ4e may hold those seats is currently decided by an unset field** -
+   and a route write that assumes 131k would be asserting a served window nobody has measured. Resolve by sending a
+   real >32k request (the receipt), not by reading a third number.
+
+### §9o.4 WHAT THE ENGINE DID TO THE CANDIDATE WITHOUT BEING ASKED (unchanged, now measured on these bytes)
+
+`Applied initial settings for Qwen3.6-35B-A3B-oQ4e-mtp: {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'mtp_enabled': True}`
+(22:09:51). Both harnesses send `temperature: 0.0` explicitly, so R7 held for every number above. MTP is ON and it is
+doing real work: `MTP[8] finish=length tokens=444 cycles=136 tok/cycle=3.26 accept=305/336 (90.8%)`. Any client that
+relies on the SERVER's defaults is at temperature 1.0 - the standing conflict recorded in §9n.3 is still standing.
+
+### §9o.5 CAN A SECOND MODEL RUN **IN PARALLEL** WITH THE BRAIN? MEASURED, NOT ASSUMED (2026-10-30)
+
+The engine permits it on paper: `~/.omlx/settings.json#scheduler.max_concurrent_requests = 6`, and two models were
+resident at once all evening (`loaded_count 2`). So the question was put to the device with one prompt, one
+`max_tokens=256`, temperature 0.0, warm on both lanes (`temp/concurrency_probe_20261030.json`):
+
+| arm | wall | tokens | tok/s |
+|---|---|---|---|
+| MiniCPM5-2B solo | 2.85 s | 256 | **93.8** |
+| oQ4e solo | 4.85 s | 256 | **54.0** |
+| MiniCPM5-2B **concurrent with oQ4e** | 6.54 s | 256 | **40.0** (0.43x) |
+| oQ4e **concurrent with MiniCPM5** | 8.10 s | 256 | **33.0** (0.61x) |
+| **both, wall to finish both** | **8.10 s** | 512 | aggregate **63.2 tok/s** |
+
+Sequential wall for the same two turns = 2.85 + 4.85 = **7.70 s**; concurrent = **8.10 s**. So two decodes at once is
+**5% SLOWER in aggregate** (63.2 vs 66.5 tok/s), while each lane loses 39-57% of its own rate. Decode on this box is
+memory-bandwidth-bound: contention does not create throughput, it divides it and adds scheduling cost. **Parallelism
+therefore buys LATENCY FOR THE SMALL LANE, never machine throughput** - a 6.5 s router answer while the brain works is
+a real user-facing win, and a "run two loops in parallel to go faster" plan is refuted by this table.
+
+Two further measured constraints on the same idea:
+1. **The 1B candidate does not exist on this machine.** `~/.cache/huggingface/hub/models--inference-optimization--Qwen3.8-1.0B-A0.6B`
+   and `models--piskle--Qwen3.8-0.6B` are **4.0 KB metadata directories** (no weights, no snapshot files) and neither id
+   is served by the engine. Using one requires a download, an adoption, and its own T-187/T-214 receipt - and the size
+   class is where loop capability dies: gemma-4-E4B (**~4B**) FAILS the dependent second step (read=1, lookup=0), while
+   MiniCPM5-2B is the FASTEST passer measured (1.2 s, 81-84 tok/s). The measured loop worker at that size is already
+   MiniCPM5-2B.
+2. **`scheduler.chunked_prefill = false` with `prefill_priority = context`** means one long prefill owns the engine: a
+   131k `analyze` prefill on the brain blocks a small lane's turn behind it. The pairing is therefore WORST exactly
+   where it looks best (big-context brain pass + a small agent loop beside it), and any design that assumes otherwise
+   needs a chunked-prefill decision first.
+
+**Standing side-note for BUG-1119.** The harness declaration
+`~/.config/goose/custom_providers/maxwell_omlx.json` now lists **12** ids, not 11: `Qwen3.6-35B-A3B-oQ4e-mtp` was added
+to run the gates, and `Qwen3.6-35B-A3B-6bit` was added because the INCUMBENT had never been declared either (which is
+why it had no T-187 row). Declaring an id is not routing it: no role, allowlist or `harness_roles` value was touched.
+
+
+## §9p — THE LOOP-WORKER QUESTION ANSWERED BY MEASUREMENT, THE CONTEXT CONFLICT CLOSED FROM THE ENGINE'S OWN SOURCE, AND A DELETION CENSUS TAKEN IN REAL BYTES (2026-10-30)
+
+### §9p.1 THE LOOP WORKER IS Qwen3-4B, NOT (ONLY) MiniCPM5-2B — and the reading that decides it is WARM WALL TIME, not tok/s
+
+Owner question: "isnt better to run Qwen3-4b for loopenineering /subagent task or both qwen3-4B and mincpm5 aswell? for better efficiency?"
+
+`scripts/measure_subagent_loop.py --two-step` (T-187: read a tool's output, then use ONLY that output's value to call a
+second tool; a distractor is present; a key that cannot be guessed). MEASURED 2026-10-30, same evening, same engine
+(0.7.3rc1), all receipts on disk:
+
+| model | verdict | slowest turn | per-turn wall (s) | decode (tok/s) | turns |
+|---|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507-4bit, COLD | PASS | 4.0 s | 3.96 / 0.59 / 0.48 | 52.1 / 71.6 / 66.2 | 3 |
+| Qwen3-4B-Instruct-2507-4bit, WARM (run 2) | PASS | **0.7 s** | 0.58 / 0.65 / 0.51 | 82.9 / 64.4 / 62.0 | 3 |
+| Qwen3-4B-Instruct-2507-4bit, WARM (run 3) | PASS | **0.7 s** | 0.57 / 0.74 / 0.50 | 86.5 / 53.0 / 52.1 | 3 |
+| MiniCPM5-2B-MLX, same minute | PASS | 3.7 s | 3.70 / 0.90 / 0.96 / 0.48 | 102.7 / 103.5 / 104.4 / 117.3 | **4** |
+
+**Three findings, and one of them overturns the assumption.**
+1. **Qwen3-4B PASSES the dependent two-step fixture** (read=1, lookup=1, key 7, answer token-7), reproducibly: 0.7 s
+   on two consecutive runs. It is NOT in the class of gemma-4-E4B, which FAILS this fixture (read=1, lookup=0) — so
+   "4B cannot drive a loop" is false as a size claim and was always a MODEL claim.
+2. **Higher tok/s LOSES on the metric that matters.** MiniCPM5 decodes 102-117 tok/s against Qwen3-4B's 52-86, yet its
+   slowest turn is 3.7 s against 0.7 s, because it took an EXTRA TURN (read_lines twice). A loop is priced in turns
+   and wall time, never in tok/s: the small model's speed advantage is spent on re-reading.
+3. **The 4.0 s "slowest turn" on Qwen3-4B's first run is the COLD LOAD, not the loop** — the same BUG-1121 shape
+   already recorded: step 0 wall 3.96 s with ttft 0.31 s, steps 1-2 at 0.48-0.59 s. Any ranking taken from a
+   first-ever run ranks what ran first.
+
+**Recommendation (grounded, and deliberately narrow).** Qwen3-4B-Instruct-2507-4bit is the DEFAULT loop worker: it
+passes the dependent fixture, it is the fastest to a correct dependent answer measured tonight, and it costs 2.26 GB.
+MiniCPM5-2B keeps the cheap lane (1.42 GB, sub-second settle turns) for loops that need no code competence. BOTH
+resident costs 3.64 GB planning / 3.60 GB measured — affordable *beside* the oQ4e brain (20.77 + 3.60 = 24.4 GB, far
+under the 46.1-47.2 GiB admission target), so "both" is a memory-positive answer, not a compromise.
+**WHAT REMAINS UNMEASURED, stated as such:** "loop engineering" means writing and repairing code inside the loop, and
+NEITHER model has a `hardcode` (AST+execution) or `toolcalling` row. Tokens are not evidence. The settling run is
+`--suites hardcode,toolcalling` on both (4 + 20 items each); nothing above claims code competence.
+
+### §9p.2 THE SERVED-CONTEXT CONFLICT (C-5) IS CLOSED — from the engine's OWN source, not from an inference
+
+`~/.omlx/model_settings.json#models.Qwen3.6-35B-A3B-oQ4e-mtp.max_context_window` is now **262144** (owner ran M-2;
+file mtime 22:46:30). The remaining question was whether the global `sampling.max_context_window: 32768` caps it.
+RESOLVED by reading the shipped engine (`/Applications/oMLX.app/Contents/Resources/omlx/server.py:2265`), a three-tier
+ladder:
+  1. **per-model override — `always wins`, and `max_context_window_policy` does not clamp it** (`server.py:2300`);
+  2. model-native context, optionally clamped by `sampling.max_context_window_policy` when set (it is unset);
+  3. the global `SamplingSettings.max_context_window` — **a FALLBACK DEFAULT, explicitly "NOT capped by the policy"**,
+     reached only when tiers 1-2 yield nothing.
+`get_max_context_window()` then returns `min(configured, engine-planned max_context_tokens)`, so a declared number is an
+UPPER BOUND the engine narrows to what it actually budgeted at load — it cannot over-promise prompt capacity.
+**CORRECTION to an earlier reading in this file:** the global 32768 was treated as a live CAP on the 6-bit brain. It is
+not. The 6-bit brain declares `max_context_window: null`, so it resolves through tier 2 to its NATIVE length (262144),
+not to 32768. The "three numbers, one id" conflict was two numbers plus one fallback that never applied. **C-5 CLOSED.**
+The brain route write is no longer blocked by it — but note §9p.4 (C-11): what the brain SEAT resolves to today is
+gpt-oss, not either Qwen3.6 artifact, so "route the brain to the oQ4e" is a swap *against gpt-oss*.
+
+### §9p.3 DELETION CENSUS — measured in REAL bytes, including two candidates the instrument over-reported
+
+Measured with `du -skL` per HF revision (du without -L undercounts snapshot symlinks; `du -L` on a whole repo dir
+DOUBLE-COUNTS because it follows each snapshot's symlink into the same blob). Disk: 104 GiB free.
+
+| candidate | real size | why it is a candidate | recommendation |
+|---|---|---|---|
+| `lmstudio-community--gemma-4-12B-it-MLX-4bit` | **6.74 GB** | registered but declared "served but deliberately never loaded/routed (rejected by D-2788)"; `reviewing_verdict` 0.7083 (below the 0.75 gate) | **DELETE** (retire the registration + the agent_context line in the same act) |
+| `models--convaiinnovations--laya` | **3.22 GB** (2 revisions) | audio model, referenced by NO config and no pipeline path | **DELETE** |
+| `models--BAAI--bge-m3` older revision | **2.29 GB** | two revisions materialised; the live embedding model uses one | **DELETE the older revision only** |
+| `Ornith-1.5-35B-A3B-REAP-19B` | **13.74 GB** | weakest measured model on the reasoning axis: lc_reasoning **0/6** (finish=stop, 7-205 tokens, wrong arithmetic — NOT truncation, NOT a stale instrument: cfg_fp 88644722 is the corrected one), plan 0.833, reviewing_verdict 0.667 | **OWNER CALL**: delete + drop from `bench_preflight.expected_models`, or keep as the mid-size control |
+| `~/models/Qwen3.6-35B-A3B-6bit` | **27.00 GB** | the brain COMPARISON ARM. Largest single item on disk | **KEEP until the brain decision is ratified and one full pipeline run passes; then archive/delete** — it is the 27 GB paid for the rollback window |
+| ~40 HF metadata-only repo dirs (SmolLM family, quant variants never fetched) | ~0 GB | 1 blob each, no weights | **NO disk win.** Recorded as a declared negative: deleting them reclaims nothing and their only live effect is that `resolve_model_dir` can answer "resolves" for an id that has no weights |
+| `Qwen3.8-27B-MTP4` | **0.23 GB** | — | **NOT a duplicate.** Its 3 main shards are SYMLINKS into the base 27B repo; only the 238 MB MTP head is its own bytes. An earlier reading of 16.29 GB came from following those symlinks and double-counting the base |
+| `Qwen3.8-27B-MLX-4bit` | 16.08 GB | the base those symlinks point at | KEEP (it is the byte-source for two registrations — C-6) |
+
+**Nothing was deleted in this pass** (R-D410: no pipeline output, and a model deletion is an owner act with a receipt).
+`Qwen3-4B-Instruct-2507-4bit` was re-verified as ONE copy: the HF `models--mlx-community--Qwen3-4B-Instruct-2507-4bit`
+dir is a 0.0 MB metadata STUB and the 2.26 GB lives once at `~/.omlx/models/mlx-community/Qwen3-4B-Instruct-2507-4bit`,
+which `~/.omlx/models/Qwen3-4B-Instruct-2507-4bit` symlinks to. Same for the oQ4e: `models--Jundot--...` is a 8 KB
+stub; the 22.13 GB exists once under `~/.omlx/models/Jundot/`.
+
+### §9p.4 HIDDEN CONFLICTS — the list after tonight (C-5 CLOSED, three new)
+
+| id | conflict | state |
+|---|---|---|
+| C-5 | oQ4e served window: null vs 262144 vs global 32768 | **CLOSED 2026-10-30** — declared 262144; engine ladder read (§9p.2); the global is a fallback, not a cap |
+| **C-11** | **the brain SEAT resolves to gpt-oss-20b-MXFP4-Q8** (`config/model_roles.yaml#roles.brain`, status PROVISIONAL, objective decode_tps 40.47), NOT to either Qwen3.6 artifact — so "is the oQ4e better than the default 35B for brain" answers a swap the register does not currently contain: the real swap is **oQ4e vs gpt-oss** on plan_quality (0.875 vs 0.720) and reviewing_verdict (0.958 vs 0.750) | **OPEN** — and neither of those two comparisons is PAIRED |
+| **C-12** | `config/model_roles.yaml` is a GENERATED face with **ZERO READERS** (BUG-1117, declared `consumers: []`). A "brain route write" into it would change nothing at runtime, while looking like a route | **OPEN — it decides WHERE the route write goes** (the read surface is `config/agent_context.yaml` + the goose provider file, not model_roles.yaml) |
+| **C-13** | `plan_quality` rows carry **n=25** for Qwen3.8-27B-MTP4 and gpt-oss, and **n=24** for the three others — a ranking across TWO fixtures, and Ornith's 24 rows carry `cfg_fp: null` (pre-BUG-1112) so they are attributable to no generation config | **OPEN — BUG-1123** |
+| C-1 | false phantom ⇒ `--apply` deletes a served registration | FIXED (BUG-1119) |
+| C-2 | name-keyed thinking lever ⇒ false capability FAIL | instance FIXED (BUG-1120); class owner-gated |
+| C-3 | `slowest_turn_s` carries the cold load; `cold_load_s` declared but absent (proved again tonight on Qwen3-4B: 4.0 s cold vs 0.7 s warm) | OPEN (BUG-1121) |
+| C-6 | five model ids share one byte-copy (two registrations per model) | OPEN — two identities can be asked to hold the same weights twice |
+| C-7 | pinned Phi-4 costs 3.99 GB in every shape | OPEN |
+| C-8 | engine auto-applies temperature 1.0 / top_p .95 / top_k 20 / mtp_enabled True on discovery | STANDING (both harnesses pin 0.0) |
+| C-9 | D-291 pins 0.7.0.dev2 while live is 0.7.3rc1 | STANDING |
+| C-10 | no declared drift-gate floor | **CLOSED 2026-10-30 — D-3265** (reviewing 0.70/3, summ 0.80/4, stability SUSPENDED on BUG-1122) |
+| **C-14** | the "stability" leg runs 3 reps at temperature 0.0, so its 30 rows were BYTE-IDENTICAL on all three models measured tonight — the leg's repeatability axis is deterministic by construction and cannot inform the accuracy number it is folded into | **OPEN — part of BUG-1122** |
+
+## 9q — OWNER LANE 2026-10-30 (evening): the deletion census re-measured in REAL BYTES, the Ornith-9B use-case question, the Qwen3-4B duplicate check, and whether a 1B lane can run beside the brain
+
+Everything below is measured on THIS machine in this turn. Where a number is a declaration rather than a reading it says so.
+
+### 9q.1 The deletion census, CORRECTED IN REAL BYTES — and a correction to my OWN earlier numbers
+
+| artifact | I previously reported | MEASURED now | how it was measured | verdict |
+|---|---|---|---|---|
+| `gemma-4-12B-it-MLX-4bit` | 6.74 GB "delete" | **0 bytes** | `find` over `~/.omlx/models`, `~/models`, `~/.cache/huggingface/hub`; only a `.locks` file and a 0.00 GB **8-bit** stub exist | nothing to delete; the 6.59 GB was a DECLARED number in `MODEL_SIZES` (D-3034) |
+| `convaiinnovations--laya` | 3.22 GB "delete" | **1.42 GB** | `du -sk` on `blobs/` — its two revisions SHARE one `model.safetensors` blob (`891102d3…`), so per-revision `du -L` double-counts | retired; staged to Trash |
+| `.venv_laya` (in-repo) | not counted | **0.274 GB** | `du -sh` | retired; staged to Trash |
+| `Ornith-1.5-35B-A3B-REAP-19B` | 13.74 GB, OWNER CALL | **12.81 GB** | `du -sk` on `blobs/` | still OWNER CALL |
+| `Ornith-1.5-9B-MLX-8bit` | not assessed | **8.88 GB** | `du -sk` on `blobs/` | see 9q.2 |
+| 27 GB `Qwen3.6-35B-A3B-6bit` | KEEP | **27.09 GB** | `du -skL` | unchanged: KEEP until the brain decision is ratified + one clean pipeline run |
+
+**Two corrections to my own earlier report, both mine, both material.** (1) "gemma-4-12B = 6.74 GB" was `du -L` on a path that
+does not exist plus a DECLARED 6.59 GB from `MODEL_SIZES`; the bytes were already gone before this turn, so the only thing to
+retire was its declaration — which is what was retired. (2) "laya = 3.22 GB" was a symlink-following double count; the real payload
+is 1.42 GB. A `du -L` on an HF repo directory follows every snapshot symlink into the same blob, so it measures the sum of
+revisions, not the disk. Per-revision `du -skL` or `du -sk` on `blobs/` is the correct instrument.
+
+**And the fact a deletion receipt must not hide: moving to Trash reclaims NOTHING.** `df` was byte-identical across both moves
+(110.0 GB free before, 108.3 GB after — and it went DOWN, because the engine and the re-measure wrote to disk in between). The
+1.42 GB + 0.274 GB come back when the owner empties the Trash; until then the retirement is reversible, which is the right default
+for an act of this kind and the wrong thing to describe as "space freed".
+
+### 9q.2 Does `Ornith-1.5-9B-MLX-8bit` have a use case in Maxwell OS? — NO MEASURED ONE, and one narrow case where it could
+
+| axis | Ornith-1.5-9B-MLX-8bit | Qwen3-4B-Instruct-2507-4bit | MiniCPM5-2B-MLX |
+|---|---|---|---|
+| disk (engine estimate) | **9.30 GB** (8.88 GB blobs) | **2.21 GB** | **1.38 GB** |
+| decode, warm | **17.1–18.4 tok/s** (measured 2026-10-21 at 26 214 ctx: 17.12; first reading 18.4) | **62–86 tok/s** (T-187, 2026-10-30) | **102–117 tok/s** (T-187, 2026-10-30) |
+| prefill | 141.4 tok/s @ 26 214 | not measured at that ctx | not measured at that ctx |
+| 3-call agent loop | completed, **11.5 s** (7 of 8 served models completed) | completed, **0.7 s** warm | completed, **3.7 s** (needed an EXTRA turn) |
+| dependency loop (T-187 two-step) | not run | **PASS** read=1 lookup=1 key=7 | PASS |
+| eval-suite rows in the checkpoint | **ZERO** — no hardcode, toolcalling, planning, reviewing_verdict or summ row | none yet either (the settling run is outstanding) | none yet either |
+| declared role | `BATCH_ONLY` (`model_assignments#harness_roles`) |
+
+**Verdict: it has never earned a seat.** It is 4x the disk of Qwen3-4B for ~1/4 the decode, its one loop credential (11.5 s) is
+16x slower than Qwen3-4B's 0.7 s, and it carries no quality row at all — so "no use case" is grounded in a measured speed deficit
+and an ABSENCE of quality evidence, not in a measured failure. The honest formulation: it is unmeasured, and everything that HAS
+been measured about it is dominated.
+
+**The one condition under which it earns a seat** (stated so it is not re-proposed from memory, D-3038): if the loop lane needs a
+NON-QWEN driver for R5 family independence. Today that role is gemma-4-E4B's, and gemma FAILS the dependency loop (lookup=0). So
+Ornith-9B would be the only non-Qwen model that completes a loop. That is a real argument — but the loop lane's verifier is
+gpt-oss-20b (non-Qwen, measured 0.9167 on the R5 fixture), so diversity is already covered at the VERIFIER seat, where R5 actually
+binds. **Recommendation: delete (8.88 GB) unless the owner wants a family-diverse loop driver; it is an OWNER CALL, not a
+recommendation, because it is the only non-Qwen loop-capable artifact on the box.**
+
+### 9q.3 Is Qwen3-4B downloaded twice? — NO. One copy, proved by inode
+
+| path | what it is |
+|---|---|
+| `~/.omlx/models/Qwen3-4B-Instruct-2507-4bit` | **a symlink** → `~/.omlx/models/mlx-community/Qwen3-4B-Instruct-2507-4bit` |
+| `~/.omlx/models/mlx-community/Qwen3-4B-Instruct-2507-4bit` | the real directory, 2.12 GB |
+| `~/.cache/huggingface/hub/models--mlx-community--Qwen3-4B-Instruct-2507-4bit` | metadata only (0.00 GB of blobs) |
+
+`stat -f "%i %z"` on `model.safetensors` through both paths: **inode 261316591, size 2 263 022 417 B, identical.** One copy. The
+engine registers both names as one byte-set, which is exactly the `alias_map` shape in `config/agent_context.yaml` (D-3209/D-3034:
+one id per bytes). Third independent verification of this question; the answer has not changed.
+
+### 9q.4 Can MiniCPM5 AND a Qwen3-1B-class model run in PARALLEL with the brain? — the 1B lane is not available, and parallelism buys latency, not throughput
+
+**The 1B candidates have NO weights on disk.** `models--inference-optimization--Qwen3.8-1.0B-A0.6B` and
+`models--piskle--Qwen3.8-0.6B` both exist as metadata directories with an EMPTY `blobs/` — so a 1B lane cannot be measured today
+without a download, and the class it would serve is already covered by a model 2.21 GB in size that PASSES the dependency loop in
+0.7 s.
+
+**What the engine actually does with concurrent requests (read from `~/.omlx/settings.json`, this turn):**
+
+```
+scheduler: {max_concurrent_requests: 6, chunked_prefill: false, prefill_priority: "context", decode_fairness: true}
+memory:    {soft_threshold: 0.85, hard_threshold: 0.95, prefill_safe_zone_ratio: 0.8}
+idle_timeout: {idle_timeout_seconds: 300}
+```
+
+So concurrency IS allowed (6 in flight), but with `chunked_prefill: false` and `prefill_priority: "context"` **one long prefill
+owns the engine** until it finishes: a 131k-token analyze blocks the small lane rather than interleaving with it. That is the
+mechanism behind the earlier aggregate measurement — **0.95x** (63.2 vs 66.5 tok/s) — parallelism on this box is
+memory-bandwidth-bound, so two lanes cost the same bandwidth and finish no later in aggregate.
+
+**Verdict (unchanged, now with the config that explains it):** run MiniCPM5 + Qwen3-4B **sequentially** as two lanes, not
+concurrently, unless the work is I/O-bound (a fetch, a file walk, a pipeline stage) — in which case concurrency is free and the
+engine will hold both. Adding a 1B as a third lane buys nothing: the smallest measured loop driver already costs 1.38 GB and
+decodes at 102–117 tok/s, and a loop is priced in TURNS and wall time, not tokens/s. Memory is not the constraint at 3.60 GiB for
+both — the constraint is the unbudgeted prefill.
+
+### 9q.5 Hidden conflicts after this turn
+
+| id | conflict | status |
+|---|---|---|
+| **C-15** | `MODEL_SIZES` omitted 52.27 GB of served models, so `total_loaded_gb()` could read 0 with 50 GB resident while `unload_idle()` evicts on that number | **CLOSED** — BUG-1124 minted and fixed (12 entries / 145.94 GB) |
+| **C-16** | `plan_quality`'s published numbers are still a PRE-FIX reading: its rows now carry an `ifp` and its fixture ids are in `current_ids`, but the suite has NOT been re-measured | **OPEN** — fixed by the same mechanism, one run away; do not rank on plan_quality until it runs |
+| **C-17** | EVERY fingerprinted suite re-measures once, because its old rows are `unidentified` | **DECLARED CONSEQUENCE, not a fault** — intended (that is what "a superseded instrument's verdict is not permanent" means); the code-gen suites are the expensive ones |
+| **C-18** | stability TIES all three candidates at 9/10 post-fix, and item stab-8 is ambiguous by construction | **DECLARED** — a floor does not need to discriminate; recorded in `eval_integrity.yaml` so nobody reads the 9/10 tie as a ranking |
+| C-11 | the brain SEAT resolves to gpt-oss-20b-MXFP4-Q8, so the real swap is oQ4e-vs-gpt-oss and it is UNPAIRED | **OPEN** — unchanged, and now the highest-leverage open item |
+| C-12 | `config/model_roles.yaml` is a generated face with ZERO readers (BUG-1117), so a route write there changes nothing | **OPEN** — the read surface is `config/agent_context.yaml` + the goose provider file |
+| C-13 | plan_quality pools a 25-item and a 24-item case set | **OPEN** (sub-case of C-16) |
+| C-14 | the 3 stability reps are byte-identical per model at temperature 0.0 | **DECLARED** — they measure determinism, not 30 samples; grid stays 10 |
+| C-1 | (FIXED BUG-1119) | closed |
+| C-2 | the thinking-off lever is NAME-KEYED; the fact is a MODEL-family property | instance only; the class is M-4, still unruled |
+| C-3 | `slowest_turn_s` carries the cold load (BUG-1121) | **OPEN** — re-proved this turn: 4.0 s cold vs 0.7 s warm on the same fixture |
+| C-5 | served-context conflict | **CLOSED** from the engine's own resolution ladder (§9p.2) |
+| C-6..C-9, C-10 | dual-id registrations; pinned Phi-4; engine sampling defaults; D-291 pin vs live 0.7.3rc1; drift floor | C-10 CLOSED (D-3265 + rc 0); the rest unchanged |
+
+### 9q.6 What the instrument change means for anything that QUOTES a drift number
+
+Reading from this turn forward: a stored row's identity is `model|suite|id|cfg_fp|ifp`. A row measured before 2026-10-30 carries
+`ifp: null` (reported as `off-instrument`), and the gate re-grades its `pred` with the live grader so its VERDICT is current even
+while its identity is old. That distinction — verdict current, identity stale — is exactly the one that was missing when gemma's
+summ leg read 0.05 in the checkpoint and 0.85 in the tree. Both numbers were "true"; only one was about the instrument in force.
+
+### 9q.5 addendum, 23:56 — C-19, and the false RED the fix nearly shipped
+
+| id | conflict | status |
+|---|---|---|
+| **C-19** | the R5 reviewer gate and the planning gate cannot re-derive a verdict for ANY model: every `reviewing_verdict` / `plan_quality` row for gpt-oss-20b and gemma carries `cfg_fp: null` (they predate BUG-1112), so the gate prints `n=0, pass=False`. The 0.9167 that SEATS gpt-oss is a receipt in `r5_review_gate_bench.jsonl`, not a re-derivable reading | **OPEN** — BUG-1125; one run fixes it AND produces the paired oQ4e-vs-gpt-oss comparison C-11 needs |
+| **C-20** | the first shape of BUG-1123's gate check EXCLUDED off-instrument rows, which made both role gates read `n=0, pass=False` for every model — a FALSE RED that would have revoked a measured reviewer pass | **CLOSED in the same sitting** — the gates now POOL and REPORT (`rows_off_instrument`), because those two suites are declared not regradable (D-3265): their stored verdict is their only record |
+
+C-19 sharpens the ordering below. The brain comparison (C-11) is not merely "unpaired" — one side of it currently has no readable
+row at all on the two suites that decide it.

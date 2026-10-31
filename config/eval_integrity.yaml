@@ -592,3 +592,107 @@ harness_budget:
   # still cannot finish has a real, decision-relevant defect: a planner that cannot bound its own answer
   # is unusable in a fail-closed pipeline, and hiding that is the opposite of what a gate is for.
   truncation_is_na: false
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# DRIFT GATE FLOORS (D-3265 — owner word "M-1", 2026-10-30). THE THIRD BRAIN GATE.
+#
+# A drift gate answers ONE question: has this model stopped behaving like itself? It is NOT a
+# capability gate — those are config/plan_quality_gate.yaml (D-3189 limb b) and
+# config/r5_review_gate.yaml. Until this block existed the three drift legs printed a number that
+# resolved NO threshold anywhere in the tree, so "stability 0.6000 / reviewing 1.0000 /
+# summ_extractive 0.9500" was a READING, not a PASS: by D-3034 a value that names a number but
+# resolves no gate declares nothing. scripts/drift_gate.py is the reader that can go RED.
+#
+# HOW THE NUMBERS WERE DERIVED (re-derive them; never trust them). A floor is bounded by the
+# INSTRUMENT, not by the reading. Two constraints decide it:
+#   (a) GRID. Each suite scores discrete items, so the smallest detectable change is ONE item:
+#       reviewing 10 items => 10 pp, summ_extractive 20 => 5 pp, stability 10 items x3 reps =>
+#       10 pp on the ITEM grid. The 3 reps are NOT 30 independent samples: at temperature 0.0 they
+#       are near-deterministic replicates of 10 items, and MEASURED 2026-10-30 all 30 were
+#       byte-identical on all three models measured.
+#   (b) NO ALARM FATIGUE. A floor closer than ~3 items to the incumbent's own reading fires on one
+#       marginal item and trains the operator to ignore the gate — the failure mode this file's own
+#       human_share block already refuses ("so the gate does not fire ... and produce alarm
+#       fatigue"). So the operative number is an ITEM BUDGET: `max_missed_items`, with
+#       `min_accuracy` as its restatement, and the gate checks BOTH.
+# Measured incumbent readings (governance/model_eval_checkpoint.jsonl, regraded from the stored
+# `pred` with the LIVE grader by scripts/drift_gate.py, 2026-10-30):
+#   reviewing        10/10 = 1.000 (both Qwen3.6 artifacts)   8/10 = 0.800 (gemma-4-E4B)
+#   summ_extractive  19/20 = 0.950 (both Qwen3.6 artifacts)
+#   stability         6/10 = 0.600 (both Qwen3.6 artifacts)   8/10 = 0.800 (gemma-4-E4B)
+#
+# THE STABILITY LEG IS SUSPENDED, AND THAT IS THE HONEST STATE (BUG-1122). Its golds are exact
+# substrings with British spelling and ONE accepted synonym, so tonight 2 of every model's 4 misses
+# were the GRADER, not the model: "Behavioral Economics" is scored wrong against gold
+# "behavioural economics" (a spelling difference) and "Systems Theory"/"Systems Dynamics"/"Control
+# Theory" are scored wrong against "systems thinking" (synonyms). A floor declared over that number
+# would permanently bar every model that spells "behavioural" the American way, and it would freeze
+# a cross-model ranking (gemma 0.80 > Qwen 0.60) that is an artifact of idiolect. `state: SUSPENDED`
+# is read by the gate, which prints SUSPENDED and NEVER a verdict: D-3034 applied to a gate.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+drift_gate:
+  authority: D-3265
+  owner_word: "M-1, 2026-10-30: declare the drift gate floor"
+  created: "2026-10-30"
+  question: "has this model stopped behaving like itself?"
+  checkpoint: governance/model_eval_checkpoint.jsonl
+  suite_registry: tools/model_eval_suite.py
+  # A row may be REGRADED from its stored `pred` only for a STATIC fixture (identical items every
+  # build). A dynamic fixture (generated cases, a nonce, an executed unit test) cannot be regraded
+  # from text, so its stored verdict is its only record and it is EXCLUDED from the gate rather
+  # than silently approximated.
+  regradable_suites: [reviewing, summ_extractive, stability]
+  not_regradable_suites: [hardcode, lc_reasoning, plan_quality, toolcalling, reviewing_verdict]
+  suites:
+    reviewing:
+      state: LIVE
+      n_items: 10
+      grid_pp: 10
+      max_missed_items: 3          # 7 of 10: the reviewer has stopped finding seeded defects
+      min_accuracy: 0.70
+      why: >-
+        incumbent 10/10. Three missed seeded defects is the point at which the leg stops measuring
+        review at all. A tighter floor (0.80 = 2 misses) sits one marginal item from the incumbent
+        and is exactly the noise-trigger refusal above.
+    summ_extractive:
+      state: LIVE
+      n_items: 20
+      grid_pp: 5
+      max_missed_items: 4          # 16 of 20
+      min_accuracy: 0.80
+      why: >-
+        incumbent 19/20. This grader is deterministic BY CONSTRUCTION (a signal number + a concept
+        noun, paraphrase-tolerant, no second LLM judge), so it has the smallest artifact surface of
+        the three and can carry a real floor today.
+    stability:
+      # UNSUSPENDED 2026-10-30, same sitting as the fix (D-3266). BUG-1122 was repaired in the instrument,
+      # not argued away: per-item ACCEPTED SETS + deterministic British->American normalisation applied to
+      # BOTH sides, with a hypernym of the gold REFUSED (see tools/model_eval_suite.py::STABILITY_ITEMS).
+      # MEASURED after the repair (170 rows re-measured in 232 s, every row carrying ifp e9769012761c69ea):
+      # Qwen3.6-35B-A3B-6bit 9/10, oQ4e 9/10, gemma-4-E4B 9/10 -- and each model's ONE remaining miss is a
+      # GENUINE error (the Qwens answered the PARENT discipline `Computer Science` for `computer
+      # architecture`; gemma answered `Control Theory` for the systems item, a declared negative).
+      # The old reading (0.60 / 0.60 / 0.80) was an ARTIFACT: it ranked models by spelling.
+      state: LIVE
+      fixed_by: [D-3266]
+      n_items: 10
+      reps: 3
+      grid_pp: 10
+      max_missed_items: 3          # 7 of 10 -- the floor D-3265 declared as proposed_after_fix, now measured
+      min_accuracy: 0.70
+      why: >-
+        All three measured artifacts sit at 9/10, so the floor leaves TWO items of headroom: it fires when a
+        model has stopped classifying disciplines, not when it loses a knife-edge item. NOTE the leg is a
+        FLOOR, not a ranker -- post-fix it TIES all three candidates at 9/10, which is the correct behaviour
+        for a drift gate (it asks "has this model stopped being itself?", not "which model is better?").
+        One item (stab-8, ritual/group-identity) is DECLARED AMBIGUOUS between anthropology and sociology and
+        therefore cannot discriminate; it is retained because a floor does not need to discriminate.
+  # ADMISSION IS A PAIRED QUESTION, not an absolute one: "is this new artifact the SAME model as
+  # the incumbent?" gets no help from a floor. MEASURED 2026-10-30: 40/40 paired drift items agreed
+  # between Qwen3.6-35B-A3B-oQ4e-mtp and Qwen3.6-35B-A3B-6bit, with 0 discordant pairs.
+  paired:
+    test: mcnemar_exact
+    alpha: 0.05
+    max_discordant: 2          # beyond this one artifact is measurably different, not merely equal
+    min_agreement: 0.90
+    key: [suite, item_id]      # stability keys by stab_key (an ITEM, never a rep)

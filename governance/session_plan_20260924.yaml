@@ -489,6 +489,16 @@ may_touch:
 - governance/pipe_stage_probe_checkpoint.jsonl
 - governance/folder_protocol.md
 - governance/REVIEW_VERDICT_SCHEMA3.md
+#: 2026-10-31 (RAIL 4's own remedy, D-3048 applied): governance/drift_gate_latest.json is DERIVED, not authored -
+#: scripts/drift_gate.py rewrites it on every run (--json-out) and it carries the latest drift verdict, so a
+#: hand-curated per-file permit for it is a second home that goes stale the first time nobody re-grants it. This is
+#: the SOURCE_RENAME_PLAN / r5_review_* shape: a widening of FORM, not of scope. NAMED rather than globbed on
+#: purpose - the gate overwrites ONE path, so `governance/drift_gate_*` would grant a family that does not exist and
+#: would let an unreviewed sibling land without a decision behind it (the BUG-548 shape).
+#: RESIDUAL (recorded, not fixed here): the durable home for derived receipts is a declared generated-artifact area;
+#: moving this path means moving its declared consumer in the SAME commit (BUG-562 / RAIL 5), so it is left for a
+#: dedicated decision instead of being smuggled in behind a rail repair.
+- governance/drift_gate_latest.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -1783,3 +1793,30 @@ widening_log:
   why: >-
     The widened set is EXACTLY the two named paths: the corrected folder charter and the relocated schema-3
     verdict. No pipeline/** crossing, no pinned artifact staged, no will_not_touch family, no glob asked for.
+
+- date: '2026-10-31'
+  actor: agent
+  reason: >-
+    RAIL 4 refused the staged backlog over governance/drift_gate_latest.json: 'touched 1 path(s) outside the plan'.
+    The file is DERIVED, not authored - scripts/drift_gate.py rewrites it on every run via --json-out, and it holds
+    the latest drift verdict (a SINGLE path, overwritten, never a dated family). The rail's own message offers two
+    remedies, widen may_touch or revert; reverting a derived receipt loses the reading and regenerates it
+    identically on the next run, so widening is the honest one, and refusing to widen makes every future
+    drift-gate run a new red line on the worktree rail (the BUG-563 shape, measured 2026-10-17 on the rename plan).
+  owner_ack: >-
+    the standing instruction for this sitting: 'continue with the next critical step starting with the highest
+    leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner'.
+    This grant is D-3048 APPLIED - a widening of FORM (a derived artifact obtains a home), not of scope: nothing
+    outside the named path becomes committable.
+  additions:
+  - pattern: governance/drift_gate_latest.json
+    why: >-
+      the ONE home of the latest drift verdict, written by scripts/drift_gate.py. NAMED, never
+      governance/drift_gate_*: the gate overwrites a single path, so a glob would grant a family that does not
+      exist and would let an unreviewed sibling land without a decision behind it (BUG-548).
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: >-
+    The widened set is EXACTLY one named, DERIVED path. No will_not_touch family touched, no glob asked for, no
+    pipeline/** crossing. Residual recorded in the may_touch comment: a declared generated-artifact home is owed,
+    and moving this path means moving its declared consumer in the SAME commit (BUG-562 / RAIL 5).

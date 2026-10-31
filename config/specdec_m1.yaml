@@ -23,6 +23,13 @@ target:
 draft:
   source_dir: ~/.omlx/drafts/Qwen3.8-1.0B-A0.6B
   staging_dir: ~/.omlx/drafts/.staging-Qwen3.8-1.0B-A0.6B
+  # The stage is DELETED and rebuilt on every convert, so it must be provably disposable. This prefix is the
+  # declaration that makes it so: scripts/specdec_probe.py#_refuse_unsafe_stage REFUSES to build or delete a
+  # staging path whose leaf does not carry it, and the drafts tree is deliberately NOT in
+  # config/delete_safety.yaml#model_roots (measured 2026-10-31: the delete rail answers "not model bytes"), so
+  # the structural containment checks are the only thing standing between a config typo and an rmtree of a real
+  # 966 M-parameter artifact.
+  staging_name_prefix: ".staging-"
   mlx_out_dir: ~/.omlx/drafts/Qwen3.8-1.0B-A0.6B-mlx4
   q_bits: 4
   group_size: 64

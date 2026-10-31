@@ -79,7 +79,10 @@ extraction_recall:
       - deepseek-flash                     # cloud (api.deepseek.com), cross-family decorrelation (V4.1-Flash)
       - gpt-oss-20b-MXFP4-Q8               # local OMLX; ruled 0 of these 43
       - Qwen3.8-27B-MLX-4bit               # local OMLX; ruled 0 of these 43 (adjudicated a different population)
-      - Ornith-1.5-35B-A3B-REAP-19B        # local OMLX; top local, never used on these
+      # Ornith-1.5-35B-A3B-REAP-19B RETIRED 2026-10-31 (D-3268, owner word): id and bytes are gone. The
+      # panel is therefore THREE voters for any FUTURE run. The 2026-10-23 artifact stays a FOUR-voter record
+      # and must not be recomputed on three - unanimity is a property of the panel, so changing the panel
+      # changes what "unanimous" means (D-3137's one-acceptance-step claim was bought at n=4).
     max_tokens: 6000
     # DeepSeek (V4) is a REASONING model: its CoT (`reasoning_content`) burns tokens proportional to the
     # batch, so a large batch empties the `content` budget (MEASURED 2026-10-23: 15 candidates -> 0 content).
@@ -89,8 +92,7 @@ extraction_recall:
     # value above). MEASURED 2026-10-23: Ornith-1.5-35B-A3B-REAP-19B with enable_thinking=False emits a
     # clean single-object JSON but only processes the FIRST candidate of a multi-candidate batch (it
     # drops the rest), so it is run one candidate at a time.
-    single_candidate_models:
-      - Ornith-1.5-35B-A3B-REAP-19B
+    single_candidate_models: []   # emptied 2026-10-31 (D-3268): its only member was retired with its bytes
     # Artifacts (advisory evidence only). These names are the artifact-id family the session plan
     # must grant may_touch for (EXTRACTION_RECALL_TIER_B_ADJUDICATION_*.json / *.csv).
     path: governance/EXTRACTION_RECALL_TIER_B_ADJUDICATION_20261023.json
@@ -123,7 +125,6 @@ extraction_recall:
         deepseek-flash: DeepSeek
         gpt-oss-20b-MXFP4-Q8: gpt-oss
         Qwen3.8-27B-MLX-4bit: Qwen3.8
-        Ornith-1.5-35B-A3B-REAP-19B: Ornith
   store: "knowledge pipeline/maxwell.db"
   evaluate:
     # 'store'  -> recall of the certified core against the LIVE store (a baseline/stability receipt)

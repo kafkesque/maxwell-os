@@ -129,3 +129,15 @@ declarations:
     resolver's verdict, so it is exempt from the consumer join by DESIGN and must never be cited as the route
     that carries a role. The 2026-10-30 near-miss: a mint plus a --write were queued to flip brain/plan/analyze
     to Qwen3.6, and both would have landed against this unread face while AGENT_LOOP_SHORT stayed gpt-oss.
+- declaration: config/eval_integrity.yaml
+  consumers: [scripts/audit_eval_integrity.py, scripts/drift_gate.py, tools/model_eval_suite.py]
+  decisions: [D-3265, BUG-1122, BUG-1123]
+  why: >-
+    the integrity file now carries TWO kinds of declaration and each has its own reader. The anchor/provenance
+    blocks are read by scripts/audit_eval_integrity.py (the fail-closed leakage + human-share audit); the
+    `harness_budget` block is read by tools/model_eval_suite.py (_harness_budget, BUG-1114); and the
+    `drift_gate` block added by D-3265 is read by scripts/drift_gate.py, which regrades stored rows with the
+    LIVE grader and can go RED (D-3034: a floor with no reader declares nothing, so the floor and its reader
+    landed in the same change). The three are listed together because they read one file, not because they are
+    interchangeable: withholding drift_gate.py would leave the brain's third gate UNREAD, which is exactly the
+    BUG-562 shape this registry exists to refuse.

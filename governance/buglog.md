@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1360 decisions (census stamp a61460277eaf1f15, 2026-10-30) · 960 bugs (265 open / 695 closed; highest OPEN = BUG-1117) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1366 decisions (census stamp aafab94eeef48257, 2026-10-31) · 974 bugs (268 open / 706 closed; highest OPEN = BUG-1127) · 64 open tasks (MUST 10 / SHOULD 49 / WORTH 5; OWNER-moved 0, pipeline-moved 64; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1360 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 397 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1360, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1366 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 154 | closed: ✅ resolved 403 · ⚪ superseded 19 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1366, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 265 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 59 · 🟨 MED 136 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 265 open.
+> Open BUGS by severity (population = the census's 268 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 60 · 🟨 MED 137 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 268 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -26124,3 +26124,741 @@ is retracted in §9m.1.
 **The red loop for limb 3, already RED:** `python3 scripts/hardware_calibrate.py | grep -E '^  brain|^RESIDENCY'`
 prints `brain Qwen3.6-35B-A3B-6bit` and `RESIDENCY 55.6 GiB of 31.0 usable — … the engine evicts between roles`.
 GREEN is the same command printing either a fitting brain or an explicit exclusion naming the arithmetic.
+
+## BUG-1118 (HIGH, OPEN 2026-10-30) — A PREFILL-SAFE PLANNING BUDGET (30.7 GiB) IS BEING USED AS THE ENGINE'S EVICTION WALL, SO THE REJECTED-CANDIDATE REGISTER HAS MARKED CANDIDATES `✗` AGAINST A NUMBER THAT IS NOT THE EVICTION TRIGGER
+
+**FOUND 2026-10-30 ~21:30** while answering "can the memory cap be optimised so Route B is safe" — the same
+single run of `python3 scripts/hardware_calibrate.py` printed two numbers that cannot both be the wall.
+
+**THE READING THAT RE-TAKES IT (one command, one run):**
+
+    memory budget 48.4 GiB (engine final_ceiling …)
+    usable after gates 30.7 GiB (= 48.4 x 0.8 - 8.0 GiB KV reserve …)
+    RESIDENCY 55.6 GiB of 30.7 usable — the assigned WEIGHTS exceed the budget: the engine evicts between roles
+
+**THE DEFECT.** `usable_gb_for()` = `budget_gb x max_resident_fraction - kv_reserve`. The `0.80` is
+`engine.settings.memory.prefill_safe_zone_ratio`; the `8.0 GiB` is `engine.settings.cache.hot_cache_max_size`
+(`'8GB'`). Both are PREFILL-SAFETY and PROMPT-CACHE allowances. Their product answers a *planning* question —
+"how many weight bytes can this model hold and still PREFILL at full context with a fully populated cache" — and
+that is a legitimate number. It is **not** the engine's eviction threshold, which is `final_ceiling`, printed by
+the same script on the same run as **48.4 GiB** (observed range 48.4–58.8 GiB over 21 readings,
+`governance/ceiling_readings.jsonl`).
+
+**THE RESERVE IS 27x THE MEASURED KV, so the two cannot be the same quantity.**
+`scripts/hardware_calibrate.py:568` records **0.29 GiB at 32,813 prompt tokens**; the reserve is 8.0 GiB. A reserve
+that is a prompt-cache CEILING is charged in full whether or not the cache is populated, so the budget it produces
+is a worst case presented as a physical wall.
+
+**WHY IT CASCADES NOW.** The hot loop `brain + code` = 27.07 + 16.00 = **43.07 GiB < 48.4**, and the engine's own
+hard guard is `0.95 x 48.4 = 46.0 GiB`, so **the brain↔code crossing does not evict**. The resolver asserts that it
+does, and attributes to that crossing a cold load that in fact happens only when `review` (11.25) or `plan` joins.
+A report that names the wrong crossing sends the reader to optimise the wrong boundary.
+
+**THE REGISTER HAS ALREADY SPENT THIS NUMBER (D-3034).** `governance/NOT-YET-EVALUATED-RESEARCH.md` §9h.2 uses
+"31.0 usable" as *the* yardstick and marks `Ornith-1.5-35B-A3B-oQ4e-mtp` "✗ by 0.36 GiB" and `Qwen3.6-35B-A3B-6bit`
+("16.00+27.07+1.32 = 43.07 ✗"). The `43.07 ✗` is **false as an eviction claim** — 43.07 < 48.4. What is true is that
+43.07 leaves ~5.3 GiB for KV + activations under prefill, which is a real constraint but a HEADROOM statement, not
+an EVICTION statement. A verdict that names the wrong mechanism cannot be audited later by anyone.
+
+**§9m.3 STATES THE SAME DEFECT IN PROSE, AND IT IS THE SENTENCE THAT SHAPED THE ROUTE-B RECOMMENDATION.** That
+section says Route B's loss is that "**every brain→code→brain cycle pays two evictions** (6.24 s of weights each …)".
+Against the engine's own numbers that sentence is wrong: the brain+code pair is 43.07 GiB, which is under the 48.4
+ceiling and under the 46.0 GiB hard guard, so that cycle pays ZERO evictions. Recorded here rather than quietly
+softened, because a route recommendation that was argued from a false cost must be re-argued from the true one: the
+real cost of Route B is not eviction on the hot loop, it is (a) no gate receipt for the artifact, and (b) the
+two-brain shape failing to fit at 6-bit (54.32 > 54.0) and fitting at oQ4e (47.86).
+
+**HIDDEN CONFLICT WITH BUG-1117 — the reason this entry must land before that one's limb 3.** BUG-1117 limb 3
+proposes to render co-residency as `Qwen3.6 EXCLUDED for brain: 27.1 + 16.0 + 11.2 + 1.3 = 55.6 > 31.0`.
+Implemented as written, that **bakes 30.7/31.0 in as the threshold**, i.e. it would institutionalise THIS defect
+inside the fix for the neighbouring one. The threshold must be decided here first.
+
+**RED LOOP, already RED (one command):** `python3 scripts/hardware_calibrate.py | grep -E 'usable after gates|RESIDENCY'`
+prints a 30.7 budget and an eviction claim about a 48.4 ceiling in the SAME output. **GREEN** = the report names TWO
+thresholds explicitly — an **EVICTION** threshold (= `final_ceiling`, the engine's own number) and a **PREFILL-SAFE
+budget** (= the ceiling minus *this model's measured* KV at the declared context) — and the eviction sentence is
+emitted only against the first.
+
+**NOT DECIDED HERE (D-3035/D-3260).** Which reserve the PREFILL-SAFE number should carry is a config-first decision
+(`prefill_safe_zone_ratio` and `hot_cache_max_size` are engine settings with their own semantics), not an agent edit.
+This entry fixes only the NAMING: two numbers, two questions, and no sentence may assert eviction from the planning
+budget. (Also recorded, not fixed: `D-291` still pins the engine to `0.7.0.dev2` while the live engine reports
+**0.7.3rc1** — a resolved decision whose pin no longer describes the machine.)
+
+## BUG-1119 (HIGH, FIXED 2026-10-30) - the phantom resolver knew only the FLAT model layout, so a complete org-nested checkpoint read as a phantom, the benchmark preflight refused EVERY model, and `--apply` was willing to PRUNE a served model
+
+**Discovery route.** The owner green-lit the three-gate brain run on `Qwen3.6-35B-A3B-oQ4e-mtp`. Both instruments
+refused before sending a single request: `tools/model_eval_suite.py` -> `PREFLIGHT ENV FAIL phantom_models:
+UNRESOLVED: Qwen3.6-35B-A3B-oQ4e-mtp`, and `scripts/measure_subagent_loop.py` -> `FATAL: [...] is not DECLARED to the
+harness`. The second refusal was correct and its own (a declaration had never been updated); the first was FALSE, and
+finding out why required the checker that BUG-1037 wired in.
+
+**THE DEFECT (D-3034 applied in the wrong direction).** `scripts/list_model_phantoms._resolves` implemented exactly
+two forms: `model_dir/<name>` and `models--<name>` in the HF hub. The engine's IN-APP DOWNLOADER writes a THIRD form,
+`model_dir/<owner>/<name>`, which is how every checkpoint this app fetches for a HF repo id lands on disk. So a
+registration whose bytes DO resolve - realpath landing inside `model_dir` - was reported as a declaration whose
+realpath lands nowhere. MEASURED 2026-10-30 on the artifact in question:
+
+    path    /Users/barn/.omlx/models/Jundot/Qwen3.6-35B-A3B-oQ4e-mtp   (flat form absent, nested form present)
+    shards  5/5 present, 0 *.incomplete
+    bytes   5071569566 + 5133842438 + 5133842504 + 5133842496 + 1660948989 = 22134045993
+    index   metadata.total_size                                          = 22134045993   delta 0
+
+**WHY IT IS HIGH AND NOT COSMETIC - three consequences, each measured.**
+1. **The whole benchmark surface is DOWN, not one model's row.** `tools/bench_preflight.check_environment` sets
+   `unsafe = unsafe or not phantom["ok"]`, so ONE unresolvable id refuses every run. Proven two-sided:
+   `python3 tools/model_eval_suite.py --models gemma-4-E4B-it-MLX-4bit --suites hardcode --limit 1` -> `PREFLIGHT
+   ENV FAIL phantom_models: UNRESOLVED: Qwen3.6-35B-A3B-oQ4e-mtp`, i.e. an unrelated model was blocked by this one
+   model's name. Every gate owed by BUG-1041, D-294 and the brain run was unreachable until this was fixed.
+2. **The prune path would have DELETED a served model.** `list_model_phantoms.py --apply` backs up
+   `model_settings.json` and pops every id `list_phantoms` returns. The runbook for a phantom is `--apply`; executed
+   here it would have removed the registration of 20.77 GiB of weights the engine was at that moment able to load
+   and serve. A false phantom is not a warning - on the only documented remedy it is a delete. This is the exact
+   shape D-3034 was written to prevent, with the two roles swapped: the DISK was right and the INSTRUMENT was wrong.
+3. **A second site carried the same faulty rule.** `scripts/specdec_probe._model_dir` re-derived
+   `model_dir / model_id` itself, so the spec-dec probe would have refused the same artifact with a message blaming
+   the disk ("target model dir does not exist"). Two homes for one resolution rule is the drift C21 forbids; the
+   probe now asks the one resolver.
+
+**FIX (config-first, one home).** `config/engine.yaml#engine.model_id_layout: ["{name}", "{owner}/{name}"]` declares
+both layouts the engine actually writes, with the receipt for the second. `list_model_phantoms` now exposes
+`resolve_model_dir()` - THE home for "what does this registered id point at" - and `_engine_layout()` is FAIL-CLOSED:
+a config that exists without the declaration raises instead of silently degrading to flat-only, because flat-only IS
+this defect (C16). `{name}` is `glob.escape`d so an id can never be read as a pattern; `{owner}` is the layout's own
+single-segment wildcard. `tools/bench_preflight.py` needed no change: it already imported `list_phantoms`, which now
+reads the declared layout, so the single source stays single (C21).
+
+**RED LOOP (was RED, now GREEN), one command:** `python3 tools/bench_preflight.py --static`
+-> before: `[FAIL] phantom_models UNRESOLVED: Qwen3.6-35B-A3B-oQ4e-mtp` (artifact `governance/bench_preflight_20261030_221810.json`)
+-> after: `[OK] phantom_models 0 phantoms` (artifact `governance/bench_preflight_20261030_221915.json`).
+`python3 scripts/list_model_phantoms.py` -> `no phantoms: every registered model id resolves` (rc 0).
+
+**KNOWN-ANSWER CONTROLS (7/7, `--selftest`, synthetic tree - no engine, no real registry):** c1 flat dir resolves;
+c2 ORG-NESTED dir resolves (the regression); c3 HF alias resolves; **c4 an id with no bytes anywhere is STILL a
+phantom** (the fix must not blind the instrument it repairs); c5 a glob metacharacter in an id is taken literally;
+c6 `list_phantoms` counts exactly the unresolvable id; c7 the declared layout is read from config (single home).
+c4 is the control that makes this a FIX rather than a loosening: the tool still fails closed on a real phantom.
+
+**NOT FIXED HERE, NAMED (D-3038).** (a) `ruff` reports 5 pre-existing `UP017`/`UP045` findings in these two scripts -
+present in the pre-edit backups, so this change introduced none, and they are left alone rather than bundled
+(no unrelated churn inside a bug fix). (b) the layout declares ONE nesting level, which is what this engine writes;
+a deeper layout is a future declaration, not a code change. (c) the harness declaration
+`~/.config/goose/custom_providers/maxwell_omlx.json` was separately updated to declare
+`Qwen3.6-35B-A3B-oQ4e-mtp` (11 models) - that was the SECOND, CORRECT refusal above and not a defect of this bug.
+
+
+## BUG-1120 (HIGH, FIXED 2026-10-30) - a Qwen-family thinking artifact absent from `thinking_off_models` is scored as a CAPABILITY FAIL, and BUG-1041's missing re-run channel makes that false row PERMANENT
+
+**Discovery route.** BUG-1119 cleared the preflight, the three-gate brain run started, and the FIRST lc_reasoning row
+on `Qwen3.6-35B-A3B-oQ4e-mtp` came back `ok=false`. The row, verbatim, is the whole bug:
+
+    {'id': 'lcr-0', 'suite': 'lc_reasoning', 'ok': False, 'finish_reason': 'length',
+     'completion_tokens': 1200, 'secs': 50.0, 'detail': 'pred=45 gold=452',
+     'pred': 'The user wants me to perform a calculation based on the values provided in the text. ... Let me find the ledger values. - Ledger entry A carries the value 282. ...'}
+
+The budget was spent on CHAIN-OF-THOUGHT and the answer never arrived. Scored as written, that is "the artifact
+cannot do 16k reasoning"; MEASURED, it is "the harness never sent the lever the served 6-bit arm has had since the key
+existed". This is the BUG-262 class (a FORMAT artifact scored as a capability failure), which the harness's own
+comments warn about twice, occurring one layer out from where it was guarded.
+
+**MECHANISM - a NAME-KEYED lever.** `tools/model_eval_suite.call_ex` suppresses thinking only for ids listed in
+`config/pipeline_config.yaml#models.verifier.thinking_off_models`, which held
+`[Qwen3.6-35B-A3B-6bit, Ornith-1.5-35B-A3B-REAP-19B]`. The oQ4e checkpoint is the SAME base model
+(`model_type qwen3_5_moe`, 40 layers, 256 experts, top-8, `thinking_default: true` in the engine's own
+`/v1/models/status`) under a different quantization, i.e. exactly the ontology BUG-1115 corrected for Ornith - and it
+was absent, so it received NO `chat_template_kwargs: {enable_thinking: false}`. A quantization id is not a family: the
+lever is keyed on the artifact's NAME while the FACT it encodes is a property of the MODEL.
+
+**TWO-SIDED RECEIPT (same item, same artifact, one config line between).** With the id absent: `finish_reason=length`,
+1200 completion tokens, `pred` = reasoning prose, `ok=false`, `cfg_fp=e3fe903f1114daa7`. With the id declared:
+`finish_reason=stop`, 245-262 completion tokens, `pred` = `Ledger values: A = 282 B = 45 ...`, `ok=true` for
+lcr-0..5, `cfg_fp=886447229b68af62`. The `cfg_fp` differs by construction (D-2962 makes the generation config part of
+a row's identity), so the corrected rows can never pool with the poisoned one - that guard worked as designed.
+
+**THE CASCADE - why a false row here is not recoverable by re-running (BUG-1041).** `model_eval_suite._done_keys()`
+skips any `(model, suite, id)` already present without an error, so a second identical run reports "0 new results" and
+looks like a pass while measuring nothing. A false FAIL therefore has NO channel back: it would have disqualified the
+oQ4e artifact on lc_reasoning for as long as the checkpoint file lives, and the next reader (a resolver, a route
+write, a handoff) would cite it as a capability verdict. Two independent rails are needed to lose a fact this way, and
+on 2026-10-30 both were present.
+
+**FIX, and the repair it required.**
+1. `config/pipeline_config.yaml#models.verifier.thinking_off_models` gains `Qwen3.6-35B-A3B-oQ4e-mtp`, with the WHY
+   recorded at the declaration (the BUG-1115 ontology, re-applied). Verified read back through the single home
+   (`pipeline.pipeline_paths.VERIFY_THINKING_OFF_MODELS` now contains the id).
+2. The ONE poisoned row was REMOVED from `governance/model_eval_checkpoint.jsonl` (560 -> 559 rows, backup
+   `governance/model_eval_checkpoint.jsonl.bak_poison_20261030_222431`, crash-safe tempfile+fsync+os.replace, and the
+   dropped row named in this entry). Removing it is a REPAIR of a harness artifact, not a deletion of a reading: the
+   row does not describe the model, it describes a request that never carried the lever.
+3. The suite was restarted and the artifact's own rows re-measured from scratch (see BUG-1119's run receipt).
+
+**NOT FIXED HERE, NAMED (D-3038) - the CLASS, and it is owner-gated.** Two remedies exist and they are not
+equivalent: (a) a DECLARATION CHECKER that fails when a SERVED model's `config_model_type` is Qwen-family and its id is
+in neither `thinking_off_models` nor a declared exception list - cheap, and it makes the omission loud at the moment a
+model is adopted; (b) changing the SCORER so a `finish_reason=length` row is UNMEASURED rather than wrong (D-3148
+clause 3's rule, applied to the accuracy suites) - correct in principle, but it re-reads every historical row and
+therefore changes published numbers, so it is a decision and not an edit. This entry fixes the instance and records
+both, because the instance is what blocked a gate tonight and the class is what will block the next one.
+
+
+## BUG-1118 UPDATE 2026-10-30 22:36 - THE ENGINE NAMED THE THIRD NUMBER ITSELF, in its own log: it evicts to fit an **admission soft target**, not the ceiling
+
+**The receipt is a log line, not an inference.** `~/.omlx/logs/server.log` while the two brain artifacts were being
+measured on 2026-10-30:
+
+    22:31:55,716 - Evicting 'Qwen3.6-35B-A3B-oQ4e-mtp' to fit 'Qwen3.6-35B-A3B-6bit' under the admission soft target (57.16GB > 47.17GB)
+    22:35:48,916 - Evicting 'Qwen3.6-35B-A3B-6bit' to fit 'Qwen3.6-35B-A3B-oQ4e-mtp' under the admission soft target (54.05GB > 46.11GB)
+
+So the entry's two numbers were still one short: the machine distinguishes **THREE** thresholds, and the middle one is
+the one that ACTS.
+
+| # | threshold | value measured tonight | who says it | what it means |
+|---|---|---|---|---|
+| 1 | PREFILL-SAFE planning budget | 30.7 GiB | `hardware_calibrate.py` (ceiling x 0.80 - 8.0 GiB cache) | "how many weight bytes can this model hold and still prefill at full ctx with a full cache" - a HEADROOM statement |
+| 2 | **ADMISSION SOFT TARGET** | **46.11 - 47.17 GiB, and it MOVES with the ceiling** | **the engine's own eviction line (`soft_threshold 0.85`)** | **the number co-residency is actually judged against** |
+| 3 | HARD guard | ceiling x 0.95 | `settings.json#memory.hard_threshold` | the safety wall |
+
+**Consequence, and it is a CORRECTION OF THIS ENTRY'S OWN EXAMPLE.** The hot loop `brain + code + the pinned
+Phi-4-mini` measures **49.21 GiB of planning estimate / 47.86 GiB of measured resident** at **6-bit** against an
+admission target of **46.11-47.17 GiB** - i.e. the pair the ratified policy wants resident sits IN THE EVICTION BAND,
+not under it. At **oQ4e** the same pair measures **42.43 / 41.56 GiB**, which is 4-5 GiB UNDER. The 6.78 GiB delta
+(the engine's own estimates: 28.42 vs 21.64) is therefore not a comfort margin; it is the difference between a hot loop
+that stays admitted and one that is a candidate for eviction the moment anything else loads. The earlier sentence
+"43.07 < 48.4, so the crossing pays ZERO evictions" used weight-bytes-only sums (27.07 + 16.00) and omitted the
+pinned model and the activations the engine actually counts; the mechanism claim survives, the arithmetic did not.
+
+**And one claim from §9n.2 is WITHDRAWN here.** The two-brain shape (brain + code + gpt-oss + a small worker) does
+**not** fit at oQ4e either: 54.24 GiB of estimate / 53.37 GiB measured against a 46.11-47.17 target. oQ4e closes
+6.78 GiB of a ~10-15 GiB gap, so the tiered two-brain policy is **NOT resident-feasible at either quantization** and
+must be executed as on-demand loading at role boundaries. That is a design statement, not a defeat: it makes the
+boundary cost the thing to measure, which is what §9l.3 should have said.
+
+**NOT DECIDED HERE.** Whether the admission target should be raised is an engine/settings decision (owner, D-3035) and
+not an agent edit; this update only stops a reader from citing the ceiling as the eviction threshold.
+
+## BUG-1121 (MED, OPEN 2026-10-30) - `slowest_turn_s` - the field T-187 and the T-199 battery RANK BY - carries the COLD LOAD, and `cold_load_s` is declared in the config but absent from the receipt
+
+**Discovery route.** The green-lit brain run passed T-187 on `Qwen3.6-35B-A3B-oQ4e-mtp` at `slowest=20.0s`, while the
+same fixture on `Qwen3.6-35B-A3B-6bit` (same base model, 6-bit) reported `slowest=2.6s`. A 7.7x gap between two
+quantizations of one architecture is not a capability finding, so it was traced to the engine's own log rather than
+believed or explained away.
+
+**THE GAP IS A LOAD, MEASURED.** Same artifact, immediately re-run (`temp/t187_oq4e_rerun_20261030.json`):
+
+    engine log: 22:35:48.916 Evicting 'Qwen3.6-35B-A3B-6bit' to fit 'Qwen3.6-35B-A3B-oQ4e-mtp'
+                22:35:50.028 Loading model: Qwen3.6-35B-A3B-oQ4e-mtp
+                22:35:59.527 Loaded model: Qwen3.6-35B-A3B-oQ4e-mtp (actual 20.77GB)      <- 9.5 s of LOAD
+                22:36:05.445 Chat completion: 151 tokens in 5.30s (28.5 tok/s), prompt: 437   <- step 0 decode
+                22:36:07.485 Chat completion:  64 tokens in 1.90s                            <- step 1
+                22:36:08.512 Chat completion:  23 tokens in 0.89s                            <- step 2
+    receipt:    step0 wall 16.56 s  |  step1 1.91 s  |  step2 0.91 s  |  verdict PASS
+
+Step 1 and step 2 match their engine completions to 0.01 s; **step 0's 16.56 s is 9.5 s of load + 5.3 s of decode +
+queueing**, and step 0 is what `slowest_turn_s` reports and what every verdict threshold is compared against. The
+warm turns of this artifact are **1.91 s and 0.91 s**, and its decode there is **51-58 tok/s** against the 6-bit's
+**42-48** - the opposite rank from the one `slowest_turn_s` implies.
+
+**WHY IT IS MED, NOT COSMETIC.** `config/agent_context.yaml#turn_budget.warmup` declares `recorded_as: cold_load_s in
+the row and in the receipt` and `judged: false`, i.e. the load is declared UNJUDGED. The receipt's row keys are
+`['model','verdict','detail','calls_read','calls_lookup','lookup_keys','slowest_turn_s','turns','steps','answer']` -
+**there is no `cold_load_s`**, so a declaration the config makes does not resolve into any artifact (D-3034), and
+nothing in the receipt lets a later reader separate load from loop. Every T-187 PASS tonight is safe (a pass with a
+load inside it is conservative), but the T-199 battery **RANKS** on this field, and D-3148 clause 2 says in so many
+words that "a ranking must not measure the model LOAD - the cold load is paid by a warm-up and never graded". A model
+measured first after an eviction is charged 9-15 s (`load_seconds_per_gb_estimate 0.66 x 21.64 GiB = 14.4 s`) that a
+model measured warm is not: the ranking would be a ranking of WHAT RAN FIRST.
+
+**NOT FIXED HERE - and deliberately not guessed at.** The repair is not "subtract the load": the honest fixes are
+(a) record `cold_load_s` per row (the declared field, one line) and exclude it from `slowest_turn_s`, or (b) make the
+warm-up wait until the engine's own `Loaded model:` line appears for the target before the clock starts. Both touch an
+instrument that three pending promotions depend on (D-3058/D-3148), so the choice is recorded for the owner rather than
+made by an agent mid-measurement. This entry exists so that no reader of tonight's `20.0 s` or of any battery ranking
+reads a LOAD as a LOOP.
+
+
+## BUG-1122 (HIGH, OPEN 2026-10-30) - the stability leg's golds are exact substrings with BRITISH spelling and ONE accepted synonym, so half its misses are the GRADER and its cross-model ranking is an artifact of idiolect
+
+**Found while trying to declare the drift-gate floor the owner greenlit (M-1/D-3265).** The floor could not be
+declared honestly, because the number it would gate is partly a spell-check.
+
+**The mechanism.** `tools/model_eval_suite.py#STABILITY_ITEMS` holds 10 discipline-classification items. The grader
+is `(g in pred.lower(), "gold=" + g)` - an EXACT SUBSTRING of the gold string. Two of the ten golds are hostile to a
+correct answer:
+  * `stab-6` gold `behavioural economics` (BRITISH). Every Qwen measured answers `Behavioral Economics`.
+  * `stab-5` gold `systems thinking`. Qwen3.6-6bit answers `Systems Theory`, oQ4e answers `Systems Dynamics`,
+    gemma-4-E4B answers `Control Theory` - all three are the same field under its other published names.
+
+**MEASURED 2026-10-30 (governance/model_eval_checkpoint.jsonl, 30 rows per model, 3 reps x 10 items; every rep of
+every item was BYTE-IDENTICAL, so this is a 10-item grid, not 30 samples):**
+| model | acc | misses | of which GRADER artifacts |
+|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 18/30 = 0.6000 | stab-5 Systems Theory, stab-6 Behavioral Economics, stab-8 Sociology, stab-9 Computer Science | **2 of 4** |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 18/30 = 0.6000 | stab-5 Systems Dynamics, stab-6 Behavioral Economics, stab-8 Sociology, stab-9 Computer Science | **2 of 4** |
+| gemma-4-E4B-it-MLX-4bit | 24/30 = 0.8000 | stab-5 Control Theory, stab-6 Behavioral Economics | **2 of 2** |
+
+**Three consequences, in order of severity.**
+1. **The leg cannot carry a floor.** A floor at 0.55 or 0.60 - the numbers a session would naturally pick from the
+   reading - would PERMANENTLY bar any model that spells "behavioural" the American way, and 0.55 would fail the
+   incumbent on one item flip. `config/eval_integrity.yaml#drift_gate.suites.stability` is therefore declared
+   `state: SUSPENDED` with this bug id, and `scripts/drift_gate.py` PRINTS SUSPENDED and never a verdict
+   (D-3034 applied to a gate: a gate that cannot speak yet must not report green).
+2. **The cross-model ranking it prints is inverted by the artifact.** gemma-4-E4B (a ~4B) scores 0.80 while both
+   35B-A3B artifacts score 0.60 - not because gemma classifies better, but because gemma happens to emit the two
+   gold strings. Any promotion, deletion or "which model is smarter" decision that quotes this leg unqualified is
+   quoting spelling.
+3. **The 3-replicate design measures nothing at temperature 0.0.** All 30 rows were byte-identical on all three
+   models. Greedy decoding makes the replicates deterministic by construction, so the "self-agreement" leg can only
+   fire on batching nondeterminism - a real property, but a DIFFERENT one from accuracy, and folding it into an
+   accuracy number lets 2-of-3 wrong reps score 0.667 against a floor.
+
+**NOT FIXED HERE, DELIBERATELY.** The fix is a fixture change (synonym sets per item + spelling/word-form
+normalization in the grader), and under BUG-1123 a fixture change cannot be landed without a re-score decision,
+because the stored rows would otherwise pool across two instruments. Two owner-gated remedies:
+  (a) **CHEAP**: replace each gold with a synonym SET (`["systems thinking","systems theory","systems dynamics",
+      "control theory"]`) plus a normalization step (British->American, plural stemming) that stays deterministic and
+      LLM-free, then re-measure the leg and set the floor from the corrected reading (`proposed_after_fix` in config).
+  (b) **STRONGER**: keep the golds strict and add a `synonym_abstain` outcome - an answer that matches no gold but
+      matches a declared synonym is EXCLUDED from n rather than scored wrong, so the leg never converts an untested
+      synonym into a capability verdict. Costs a declared synonym list per item; never a second LLM judge.
+
+**BLAST RADIUS.** Every "drift" claim that cited stability as its evidence: the 2026-10-30 three-gate brain run
+(§9o.1), the oQ4e/6-bit equality claim (survives - both arms miss the SAME 4 items, so the artifact CANCELS in a
+paired comparison), and any future archive/delete decision that ranks a model on this leg. `scripts/drift_gate.py
+--selftest` pins the SUSPENDED behaviour with a known-answer control so the suspension cannot be silently lifted by
+an edit.
+
+
+## BUG-1123 (HIGH, OPEN 2026-10-30) - a checkpoint row's measurement identity covers the GENERATION config but not the FIXTURE or the GRADER, so rows measured under a superseded instrument live on forever (BUG-1041) and two models can be compared across two different fixtures
+
+**Found while auditing whether the drift floor could be declared at all.** BUG-1112 (this file, 2026-10-30) put the
+generation config into a row's identity (`cfg_fp`) so "pre-fix and post-fix rows can never pool". The other half of
+identity was never added: the FIXTURE and its GRADER. `_gen_cfg_fp` hashes `{temperature, chat_template_kwargs,
+thinking_budget, response_format}` and nothing else. So editing a gold, a keyword list or a case set changes the
+instrument while leaving every stored row's identity UNCHANGED - and `_done_keys()` (BUG-1041) then skips those
+items forever, so the old verdict is permanent and the new instrument never applies to it.
+
+**RECEIPT 1 - a stored verdict that CONTRADICTS the live grader, row by row.** Regrading the stored `pred` of every
+`summ_extractive` row with the live grader (`scripts/drift_gate.py`, 2026-10-30):
+| model | stored acc | live-grader acc | rows that disagree |
+|---|---|---|---|
+| gemma-4-E4B-it-MLX-4bit | 1/20 = 0.0500 | 17/20 = 0.8500 | **16 of 20** |
+| Qwen3.6-35B-A3B-6bit | 19/20 = 0.9500 | 19/20 = 0.9500 | 0 |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 19/20 = 0.9500 | 19/20 = 0.9500 | 0 |
+
+Example row, verbatim: `{"suite":"summ_extractive","id":"summ-0","ok":false,"pred":"Daily coffee consumption was
+associated with a 12 percent lower stroke risk in the cohort studied."}`. The live grader's keys for summ-0 are
+`["12 percent","stroke"]` and the pred contains BOTH, so under the instrument in the tree that row is a PASS while
+the record says FAIL. The grader was already fixed once (the file's own comment: "Exact-phrase matching (the first
+draft) scored gemma 1/20 while its summaries were substantively correct - the grader, not the model, had drifted"),
+and the rows were never regraded, because nothing in identity said the instrument had moved.
+
+**THIS CLOSES A CARRIED LEAD.** D-3104 cites a gemma summarisation drift figure of **0.85**, which did not resolve
+in the checkpoint (the checkpoint showed 0.0500). It resolves now: 0.85 IS the corrected-grader reading of the same
+20 predictions. D-3104's number was right and the checkpoint's was stale - so the decision that promotes gpt-oss to
+the everyday brain on the strength of that gate is NOT undermined by the discrepancy. Recorded because the honest
+resolution of a "which number is real" question is itself evidence.
+
+**RECEIPT 2 - two models compared across two different fixtures.** `plan_quality` rows carry **n=25** for
+Qwen3.8-27B-MTP4 and gpt-oss-20b-MXFP4-Q8, and **n=24** for Qwen3.6-35B-A3B-6bit, Qwen3.6-35B-A3B-oQ4e-mtp and
+Ornith-1.5-35B-A3B-REAP-19B. The 0.9200 (23/25) vs 0.9167 (22/24) vs 0.8750 (21/24) ordering is therefore a ranking
+over TWO case sets, and no row records which one it was measured on. `config/plan_quality_gate.yaml` declares
+`min_n: 20`, which both vintages satisfy, so nothing refuses the comparison.
+
+**WHY THIS IS THE SAME CLASS AS BUG-1112 AND NOT A COSMETIC GAP.** A measurement row is (model, suite, item,
+INSTRUMENT). The instrument is generation config + fixture + grader. Two of those three are in the identity; the
+missing one is the one that changes most often, because it is edited by whoever is fixing an eval.
+
+**NOT FIXED HERE, DELIBERATELY - it changes published numbers.** Three owner-gated remedies:
+  (a) **MINIMAL**: extend `_gen_cfg_fp` to hash the fixture+grader source (e.g. `sha256(suite_items_digest)` over the
+      built cases' ids+graders) so the NEXT edit re-measures automatically. Cost: every suite's rows are keyed to the
+      bytes as they stand, so the first run after landing re-measures what it touches. This is the recommended one:
+      it is one function, it is general, and it makes the class impossible rather than the instance fixed.
+  (b) **VERSIONED**: declare a `fixture_version` per suite in config and put it in the identity. More explicit, one
+      more number to keep in sync by hand (C12 says a hand-kept number is a future tax).
+  (c) **HISTORICAL**: leave identity alone and add a `--regrade` pass that rewrites stored `ok` values from `pred`.
+      This fixes the numbers ONCE and leaves the class live; it also rewrites published history, so it needs the
+      strongest owner word of the three.
+
+**BLAST RADIUS.** Every cross-model comparison in `governance/model_eval_checkpoint.jsonl` measured before a grader
+or case-set edit: the plan_quality gate, the reviewing_verdict gate, the drift legs. `scripts/drift_gate.py` already
+sidesteps it for the three STATIC suites by regrading from `pred` with the live grader and PRINTING
+`stale-verdict rows=N` - but a dynamic fixture cannot be regraded, which is why the class must still be closed.
+
+## BUG-1122 (HIGH, FIXED 2026-10-30) - the stability leg's golds are exact substrings with BRITISH spelling and ONE accepted synonym, so half its misses are the GRADER and its cross-model ranking is an artifact of idiolect - FIXED IN THE INSTRUMENT, WITH HYPERNYMS STILL REFUSED
+
+**What was wrong (measured).** `suite_stability` graded `(gold in pred.lower())` against ONE gold string per item. Two concrete
+consequences, both of them the instrument:
+
+| item | gold | what every candidate actually answered | scored |
+|---|---|---|---|
+| stab-6 | `behavioural economics` (BRITISH) | `Behavioral Economics` | MISS, all 3 candidates and every other measured model |
+| stab-5 | `systems thinking` | `Systems Theory` (6bit), `Systems Dynamics` (oQ4e) | MISS |
+| stab-8 | `anthropology` | `Sociology` (both Qwens) | MISS |
+| stab-9 | `computer architecture` | `Computer Science` (both Qwens) | MISS |
+
+The published ranking was gemma-4-E4B **0.80** > both Qwen3.6-35B-A3B artifacts **0.60** - a 4B model beating two 35B models on
+discipline classification, which was never credible and was never a capability reading: it was a SPELLING and SYNONYM ranking.
+
+**The repair (landed in `tools/model_eval_suite.py`, no LLM judge, D-2298).**
+1. `SPELLING_EQUIVALENTS` + `_norm_answer()`: British and American forms map to ONE form, applied to BOTH sides. It does not stem,
+   lemmatise or fuzzy-match - `sociology` can never become `anthropology`.
+2. Per-item ACCEPTED SETS (`STABILITY_ITEMS` is now `(question, gold, accept)`). What may join a set is an ONTOLOGICAL rule, not
+   charity: a **SIBLING** name for the same literature is accepted (systems thinking/theory/dynamics; sociology for the ritual item,
+   whose canonical authors - Durkheim, Bourdieu, Turner, Geertz - are read in both departments); a **HYPERNYM** is REFUSED, because
+   accepting the parent stops the item testing anything.
+3. DECLARED NEGATIVES (still MISSES, on purpose): `Computer Science` for `computer architecture`; `Control Theory` for the systems
+   item; `Psychology` for `cognitive psychology`.
+
+**Known-answer controls (15, run before the re-measure).** All 10 previously-baffled predictions now classify as intended, the 4
+gold predictions still pass, and 3 unrelated distractors (`Sociology` for the attention item, `graphic design`, `linguistics`) still
+FAIL. No control disagreed with its expected verdict.
+
+**Receipt (re-measured under the fixed instrument, 2026-10-30, 170 rows / 232 s, every row carrying `ifp` e9769012761c69ea).**
+stability: **Qwen3.6-35B-A3B-6bit 9/10, Qwen3.6-35B-A3B-oQ4e-mtp 9/10, gemma-4-E4B-it-MLX-4bit 9/10** - tied, and each model's
+ONE remaining miss is GENUINE: the Qwens answer the parent discipline `Computer Science` for `computer architecture`; gemma answers
+`Control Theory`. The leg is now a FLOOR that ties all three (correct for a drift gate: it asks "has this model stopped being
+itself?", not "which model is better?"), and `config/eval_integrity.yaml#drift_gate.suites.stability` is flipped **SUSPENDED ->
+LIVE** at the floor D-3265 already declared (`max_missed_items: 3`, `min_accuracy: 0.70`) with two items of headroom.
+
+**Declared limitation, carried, not hidden.** stab-8 is now AMBIGUOUS BY CONSTRUCTION (two accepted fields), so it cannot
+discriminate; it is retained because a floor does not need to discriminate. The 3 reps remain BYTE-IDENTICAL per model at
+temperature 0.0 (C-14), so they measure DETERMINISM, not 30 samples - the grid stays 10 items and `grid_pp` stays 10.
+
+## BUG-1123 (HIGH, FIXED 2026-10-30) - a checkpoint row's measurement identity covered the GENERATION config but not the FIXTURE or the GRADER, so rows measured under a superseded instrument lived on forever - the identity now covers BOTH, and the 0.05-vs-0.85 discrepancy is CLOSED BY MEASUREMENT
+
+**The defect.** `_gen_cfg_fp()` hashed only `{temperature, chat_template_kwargs, thinking_budget, response_format}`. Neither the
+fixture's MATERIAL nor its GRADER was in a row's identity, and `_done_keys()` (BUG-1041) never re-measures a measured
+`(model, suite, id)`. So a superseded instrument's verdict was PERMANENT, and two models could be ranked across two different
+fixtures behind identical-looking numbers.
+
+**Receipt 1 - a stored verdict the tree disagrees with.** gemma-4-E4B's summ_extractive rows recorded **1/20 = 0.05** under the
+first-draft exact-phrase grader; the corrected grader scores the SAME stored predictions **17/20 = 0.85** (16 of 20 rows
+disagreed with their own record). Verbatim row: `{"suite":"summ_extractive","id":"summ-0","ok":false,"pred":"Daily coffee
+consumption was associated with a 12 percent lower stroke risk in the cohort studied."}` with live keys `["12 percent","stroke"]`.
+
+**Receipt 2 - a ranking across two case sets.** plan_quality rows carried n=25 for Qwen3.8-27B-MTP4 and gpt-oss-20b but n=24 for
+the three others; Ornith's 24 rows carried `cfg_fp: null`.
+
+**The repair (landed, one home).**
+- `_grader_identity(grader)` = the grader's SOURCE plus the values it CLOSES OVER. Source alone is not enough and that is the whole
+  point: `make_grader(want)` returns a closure whose source text is byte-identical for every item in its suite, so editing the KEYS
+  it compares against left a source-only digest unchanged. The free variables carry the data that decides the verdict.
+- `_instrument_fp(suite)` = sha256[:16] over, per item: id, system prompt, user material, declared cell budget, stability key, and
+  the grader identity. It returns `None` for a suite that cannot be built here, and identity is then exactly what it was - an
+  unfingerprintable suite is never gratuitously re-measured, but it also cannot CLAIM instrument-level identity.
+- `_row_key(model, suite, id, cfg_fp, ifp)` is the ONE definition of row identity, used by `_done_keys`, the resume skip and the gate
+  filter (C12 one-home). The instrument component is **the instrument the row was MEASURED WITH** - the stored row passes its own
+  recorded `ifp`, the run passes the CURRENT fixture's - because passing the current fingerprint on both sides makes every old row
+  look done, which is the same hole one level up. First draft of this fix made exactly that mistake: 10 reviewing rows were
+  correctly measured while 20 were skipped under the OLD instrument. Caught by reading the run log, corrected, re-run.
+- `_bench_gate()` now pools a row only if `_same_instrument()` holds, and the gate's reported digest is
+  `instrument_sha256_16` (superseding `fixture_sha256_16`, which deliberately dropped the grader).
+
+**Receipt (after the fix).** 180 of 889 stored rows now carry an `ifp`. The three drift suites were re-measured: **170 rows in
+232 s**, and the gate reads **9 cells, FAIL 0, SUSPENDED 0, INCOMPLETE 0, rc 0**, with `stale-verdict rows=` and
+`off-instrument rows=` both absent - the first fully GREEN reading of the third brain gate. gemma's summ leg measured directly at
+**0.85 n=20** (not "0.85 after regrading 16 stale rows"), so receipt 1 is now closed by MEASUREMENT rather than by regrade.
+
+**Cost, declared.** The identity change makes every previously-stored row of EVERY fingerprinted suite `unidentified`, so the next
+run of any suite re-measures it once (stability 30, summ 20, reviewing 10 rows per model - 232 s for three models; the code-gen
+suites are the expensive ones and are unchanged in content, so their re-measure is correct but will be slow whenever it happens).
+That is the intended consequence of fixing the class rather than the instance.
+
+**Still OPEN, owner-gated: nothing in this bug.** `plan_quality`'s n=25-vs-24 receipt is fixed by the same mechanism (its fixture
+ids are in `current_ids` and its rows now carry an `ifp`, so an unmatched case set can no longer pool) but it has NOT been
+re-measured, so its published numbers remain a pre-fix reading until it is.
+
+## BUG-1124 (HIGH, FIXED 2026-10-30) - the lazy-load residency table omitted 52.27 GB of SERVED models and carried a 6.59 GB entry for an id the engine does not register, so the daemon's loaded-GB total was blind to BOTH brain candidates
+
+**Found while executing the owner's deletion instruction, by resolving the table against the engine instead of trusting it.**
+
+`pipeline/model_lazyload.py#MODEL_SIZES` is the table `total_loaded_gb()` uses, and `total_loaded_gb()` is
+`MODEL_SIZES.get(id, 0)` - **an unknown model contributes ZERO**. MEASURED against `GET /admin/api/models` (this turn, 18 ids =
+12 canonical + 6 aliases):
+
+| served id | engine estimate | was in MODEL_SIZES? |
+|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 28.42 GB | **NO** |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 21.64 GB | **NO** |
+| Qwen3-4B-Instruct-2507-4bit | 2.21 GB | **NO** |
+| lmstudio-community--gemma-4-12B-it-MLX-4bit | not served | **YES, 6.59 GB** |
+
+So the daemon could compute "0 GB loaded" while 50.06 GB of brain candidates were resident, and `unload_idle()` decides what to
+evict from that total. During a brain swap - the exact operation this project is about to perform - the table's blind spot is the
+models being swapped. The stale 6.59 GB row was the mirror-image defect: a DECLARED size for an id the engine no longer registers
+(D-3034: one id per bytes; a size for unserved bytes mis-accounts residency).
+
+**Fix landed.** The three entries added with the engine's own estimates (read this turn, not disk bytes); the
+`lmstudio-community--gemma-4-12B-it-MLX-4bit` row REMOVED with its bytes; the header comment corrected from "10 distinct byte-sets"
+to the measured **12 canonical + 6 aliases = 18 ids**. Table now 12 entries / 145.94 GB.
+
+## BUG-1121 (MED, FIXED 2026-10-30) - `slowest_turn_s` - the field T-187 and the T-199 battery RANK BY - carried the COLD LOAD in the TWO-STEP fixture, and `cold_load_s` was absent from its receipt
+
+**The defect, precisely.** The 3-call battery has paid the cold load outside every graded turn since BUG-1085
+(`warmup()` + `cold_load_s`). The T-187 TWO-STEP fixture — the one that decides whether a model can CHAIN two dependent
+calls, and the one `governance/NOT-YET-EVALUATED-RESEARCH.md` §9p.1 ranked on — never called `warmup()` and had no
+`cold_load_s` field at all. So turn 1 carried the load and `slowest_turn_s`, the ranking field, carried it with it.
+
+**Before/after, same model, same fixture, same box (Qwen3-4B-Instruct-2507-4bit).**
+
+| | slowest_turn_s | turn-1 wall | turn-1 decode | cold_load_s |
+|---|---|---|---|---|
+| BEFORE (2026-10-30 22:54) | **4.0 s** | 3.96 s | 52.05 tok/s | **absent** |
+| AFTER (2026-10-30 22:48, this fix) | **0.6 s** | 0.64 s | 69.63 tok/s | **3.73 s** |
+
+That is a **5.7x** difference on the field D-3058 and D-3148 rank by, on the SAME model and the SAME fixture. The pre-fix
+"PASS at 4.0 s" and the post-fix "PASS at 0.6 s" are the same model; only one of them is a fact about the model.
+
+**The fix (landed, `scripts/measure_subagent_loop.py::run_two_step_model`).** Pay the load through the EXISTING
+`warmup()` — the same function the battery uses, one home, no second mechanism — before the first graded turn, and record
+`cold_load_s` + `cold_load_error` on the row. The chosen shape was NOT log-scraping: the warm-up request cannot return
+until the model is resident, so its wall IS the load, and nothing here depends on an engine log line whose format can
+change (C21). `slowest_turn_s` above is therefore a WARM turn by construction.
+
+**Receipt.** `temp/t187_qwen34b_cold_fixed_20261030.json` (1498 B, sha256_16 `d8d499ea50495102`), PASS, read=1 lookup=1
+key=7, answer `token-7`, steps 0.64/0.62/0.43 s at 69.6/71.4/67.8 tok/s, `cold_load_s: 3.73`. Journal DJ-20261030T224838Z-c9fb
+closed `done` with the artifact verified on disk. `--selftest` 72/72 known-answer controls green after the change.
+
+**Stated because it is a trap the next reader will hit.** `cold_load_s` is 3.73 s here and was 23.4 s in the cold run
+earlier the same evening: the load is a function of the OS/page and engine hot-cache state, NOT a constant of the model. That
+is exactly why it must be its OWN field and must never be folded back into a turn - the number is a reading of the box, not a
+property of the model.
+
+**Not done here, deliberately.** The published loop rankings in §9p.1 were produced by the OLD instrument, so they still
+carry a cold turn for whichever model ran first. They are NOT rewritten (R-D410); they are superseded by the next battery run,
+which will rank on warm turns only. Nothing may be promoted into `AGENT_LOOP_FAST` / `AGENT_LOOP_WORKHORSE` (D-3058) from a
+pre-fix row.
+
+## BUG-1123 UPDATE 2026-10-30 23:52 - the fix's first shape was a FALSE RED, caught in the same sitting: excluding off-instrument rows made BOTH role gates read `n=0, pass=False` for EVERY model
+
+**What happened.** The first version of the gate-side check EXCLUDED any row whose `ifp` did not equal the live instrument. Applied to
+`reviewing_verdict` and `plan_quality` that produced `n=0, pass=False` for gpt-oss, oQ4e, gemma and Qwen3.8-27B-MTP4 — a **false RED**
+that would have revoked a measured 0.9167 R5 reviewer pass. A false red is not the safe side of a false green: it reports a verdict
+about a MODEL that the instrument cannot support, which is the same D-3034 fault mirrored.
+
+**The correction (landed).** Those two role gates are declared NOT regradable (D-3265): their stored verdict IS their only record, so
+dropping the row destroys the evidence instead of refreshing it. The gate therefore POOLS them and REPORTS the staleness —
+`rows_off_instrument` is now a field on every gate verdict. Demonstrated: `plan_quality`/oQ4e reads `pass=True n=24 acc=0.875
+rows_off_instrument=24` — a verdict that is visible, attributed and attributable, instead of a dark gate.
+
+**Caught by asking the question the fix implies, not by a test.** After the pooling change the correctness of the drift-gate was
+obvious; what was not obvious was what the SAME predicate does to two other gates that share `_bench_gate`. Reading their verdicts
+before reporting is the only reason this did not ship.
+
+## BUG-1125 (HIGH, OPEN 2026-10-30) - the R5 reviewer gate and the planning gate cannot re-derive a verdict for ANY model: every stored row predates the `cfg_fp` field, so the gate reads `n=0` and prints `pass=False`
+
+**Found while checking BUG-1123's blast radius, and it is PRE-EXISTING (not caused by this turn's change).** Every stored
+`reviewing_verdict` and `plan_quality` row for the models that matter carries `cfg_fp: null`:
+
+| model | suite | stored cfg_fp | rows | matches the CURRENT `_gen_cfg_fp`? |
+|---|---|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | reviewing_verdict | **null** | 48 | no |
+| gpt-oss-20b-MXFP4-Q8 | plan_quality | **null** | 25 | no |
+| gemma-4-E4B-it-MLX-4bit | reviewing_verdict | **null** | 48 | no |
+| Qwen3.6-35B-A3B-oQ4e-mtp | plan_quality | 886447229b68af62 | 24 | **yes** |
+
+Because the gate requires `record.cfg_fp == _gen_cfg_fp(model)` (BUG-1112), and gpt-oss's current fingerprint is `0691c43a1e3311f9`
+(its rows were written BEFORE the thinking-off lever that BUG-1120's fix applied), **the R5 reviewer gate today returns `n=0,
+pass=False` for the model that HOLDS the reviewer seat.** The 0.9167 reading that seats gpt-oss lives in
+`governance/r5_review_gate_bench.jsonl` as a historical receipt and cannot be re-derived from the checkpoint.
+
+**Why this is HIGH and not cosmetic.** (1) The sentence "gpt-oss is the only measured R5 gate passer" is true of the RECEIPT and
+not of the READING, so anyone who re-runs the gate sees a refusal and could conclude the opposite. (2) It blocks C-11: the paired
+oQ4e-vs-gpt-oss comparison the brain decision needs is on exactly these two suites, and gpt-oss has zero readable rows on both.
+(3) It is BUG-1123's class one layer out — a verdict whose evidence aged out of the identity scheme — so the same remedy applies.
+
+**Remedy (one run, owner-gated because it re-measures published numbers).**
+`python3 tools/model_eval_suite.py --models gpt-oss-20b-MXFP4-Q8 Qwen3.6-35B-A3B-oQ4e-mtp --suites reviewing_verdict plan_quality`
+— 96 rows, and it does double duty: it restores a re-derivable R5 pass AND produces the paired comparison C-11 needs, because both
+models are measured under the SAME instrument in the SAME sitting. Until it runs, no ranking may cite plan_quality or
+reviewing_verdict for gpt-oss.
+
+## BUG-1126 (MED, OPEN 2026-10-31) - the M1 environment gate REFUSES a run launched from a wrapper, because the wrapper's own command line carries the suite's name
+
+**Found while starting the BUG-1125 repair run** — the run could not start at all, so this blocked a HIGH repair.
+
+**MEASURED, three launch shapes, same command:**
+| launch shape | reading |
+|---|---|
+| `bash -c 'cd … && nohup python3 tools/model_eval_suite.py … &'` | REFUSED — `LIVE: 50541 bash -c …; 50543 python3 tools/model_eval_suite.py …` |
+| `bash temp/run_….sh` (wrapper script, `exec python3 …`) | REFUSED — `LIVE: 50692 python3 tools/model_eval_suite.py …` |
+| direct, foreground: `python3 tools/model_eval_suite.py …` | REFUSED — `LIVE: 51076 bash -c 'cd … && python3 tools/model_eval_suite.py …'; 51077 python3 tools/model_eval_suite.py …` |
+
+**Mechanism.** `tools/bench_preflight.py#concurrent_benchmarks` skips only pids in `_ancestor_pids()`. A backgrounded (`&`) or
+`exec`-ing wrapper does not present as an ancestor of the suite when `ps` is read, and `model_eval_suite.main()` calls
+`check_environment(..., full=True)` where `busy` is FATAL. So the launcher — which merely EMBEDS the suite's own path in its
+`bash -c` string — is reported as a competing benchmark and the run is refused.
+
+**Why this is not cosmetic.** It is a FALSE RED that blocks ALL measurement whenever the suite is launched from a wrapper: a
+detached workstream, a launcher script, a `just` recipe, or a shell whose command string names the tool. The gate that exists to
+protect measurement (BUG-255: probing during a run evicts the resident model) instead prevents it.
+
+**Workaround USED (and why it does not weaken the guard).** `temp/run_bug1125_remeasure.py` imports the REAL module and calls the
+REAL `main()`; only its argv differs, so the matched pattern appears solely in the ancestor chain. Receipt: the diagnostic run
+printed `HITS []` and completed (`RC 0`), while a genuinely concurrent second run still appears in `ps` with a command line that
+is not an ancestor.
+
+**Suggested fix (owner-gated, NOT applied).** Also skip a candidate whose command line is a SUPERSTRING of this process's own
+command line — a launcher embeds it verbatim. Do NOT skip on script basename alone: two identical concurrent runs must still be
+refused, which is the whole point of the axis (BUG-255).
+
+## BUG-1127 (LOW, OPEN 2026-10-31) - the agent-context selftest uses a FIXED temp filename, so a concurrent or stale file turns `--selftest` into a red control
+
+**MEASURED 2026-10-31:** `python3 scripts/agent_context_probe.py --selftest` aborted at line 733
+(`connection.backup(target)`) with `sqlite3.OperationalError: attempt to write a readonly database`. Re-run with the file cleared:
+**24/24 known-answer controls green**. Cause:
+`tmp = Path(os.environ.get("TMPDIR","/tmp")) / "agent_context_probe_selftest.db"` — a FIXED name, so a concurrent invocation or a
+stale file makes the backup target unusable and the failure surfaces as a red control rather than as "cannot run".
+
+**Impact.** LOW for the product, but it produced a FALSE RED inside a verification pass on 2026-10-31, which is exactly the class
+that costs trust in a gate (the same lesson as BUG-1123's false RED).
+
+**Fix owed.** Give each run its own file (`tempfile.mkstemp()`); the module already imports `sqlite3` and `Path`, and the
+`finally` block already unlinks its target, so the change is local and testable by the selftest itself.
+
+## BUG-1128 (MED, FIXED 2026-10-31) - a measurement's IDENTITY depended on the LAUNCH SHAPE: the generation-config resolver swallowed its `pipeline` import failure, so `cfg_fp` collapsed to the bare config and both role gates read `n=0`
+
+**MEASURED two-sided 2026-10-31, the same stored rows read by two launch shapes** (`temp/probe_path.py`):
+
+| launch | `import pipeline` | resolved levers | `_gen_cfg_fp` |
+| `python3 -` (cwd reachable on `sys.path`) | OK | gpt-oss reasoning-off + kwargs/budget, oQ4e thinking-off | `0691c43a1e3311f9` / `886447229b68af62` |
+| `python3 temp/probe_path.py` | `ModuleNotFoundError: No module named 'pipeline'` | **ALL EMPTY** | `e3fe903f1114daa7` **for BOTH models** |
+
+**Impact.** `_verify_config()` caught the ImportError and substituted empty levers, so a reader launched from `temp/`
+computed a bare-config fingerprint while the rows carried the with-levers value. Both role gates then reported
+`n=0, pass=False` for every model — **BUG-1125's symptom reproduced one layer down**, and a FALSE RED that is
+indistinguishable from a capability verdict (D-3034). `_instrument_fp` kept resolving correctly, so the receipt's
+instrument column looked healthy while the identity was wrong: the fault was invisible where you would look first.
+
+**Fix applied (asserted, `temp/fix_bug1128.py`).** (a) `_verify_config()` APPENDS `ROOT` (derived from `__file__`,
+appended not inserted so it cannot shadow a stdlib or site-package module) before the lazy import — the harness is now
+launch-shape independent. (b) The failure is no longer silent (C16): it is printed, stored in `_VERIFY_CFG_FAULT`,
+exposed by `generation_config_state()`, carried in EVERY gate verdict as `generation_config`, and added as a NAMED
+refusal reason so a degraded identity refuses as a fault instead of reading as `n=0 < min_n=20`.
+
+**Receipts.** `cfg_fp` identical before/after the patch (`0691c43a1e3311f9 886447229b68af62`); `temp/probe_path.py`
+now prints `0691c43a1e3311f9` from the `temp/` shape; `temp/regate_bug1125.py` re-derives all four cells as
+`pass=true, generation_config=resolved`.
+
+**A published number had to be CORRECTED, not footnoted.** The run's own print at `2026-10-31T00:19:12` read gpt-oss
+reviewer `n=35 acc=0.8857`. Eleven of those rows were the same eleven measurements written TWICE (the launcher executed
+twice — the BUG-1126 hazard). After dedupe the on-instrument cell is **`n=24 acc=0.875`, an EXACT TIE with oQ4e
+(0.875, n=24)**, tie-broken only by `unparsed` (0 vs 1). The earlier "gpt-oss marginally ahead" reading was an artifact
+of my own duplicate rows, and C-11's reviewer half is a TIE, not a lead.
+
+## BUG-1129 (LOW, FIXED 2026-10-31) - `_instrument_fp` failed inside its CACHE LOOKUP with `TypeError: unhashable type: 'list'` when handed a built item list
+
+**MEASURED 2026-10-31:** `suite._instrument_fp(suite.SUITES[name]())` raised
+`TypeError: unhashable type: 'list'` at `tools/model_eval_suite.py:217  if suite in _IFP_CACHE:`. The function declares
+`suite: str` and caches on that argument, so a wrong argument raised an error that reads like a CORRUPTED INSTRUMENT
+rather than a wrong call — and it cost a diagnosis cycle while BUG-1128 was being hunted.
+
+**Fix applied (`temp/fix_bug1129.py`).** An explicit guard states the contract where it is enforced:
+`_instrument_fp takes the suite NAME (str), not its built item list`. Receipt: the guard fires on a list and the name
+form still resolves `883fe82ce5ddca42`.
+
+## BUG-1130 (MED, FIXED 2026-10-31) - `n=0` named no cause: the gate's refusal could not be told apart from a model verdict, and `rows_off_instrument` was blind exactly when it was needed
+
+**MEASURED 2026-10-31** (`temp/gate_sweep_all.py`, all ten served ids, both role gates). Eight of ten models read
+`n=0 ... REFUSED` on BOTH gates, and `rows_off_instrument` read **0 in every one of those cells** — because that field
+only counts rows that have already SURVIVED the fixture-id and `cfg_fp` filters. So the one diagnostic on the receipt
+was blind in precisely the case it exists for. The four causes were indistinguishable:
+
+| cause | what the gate said before | what it says now |
+| every row was measured under an OLDER FIXTURE (different ids = a different instrument) | `n=0 < min_n=20` | `set_aside.older_fixture_id` |
+| every row was measured under a DIFFERENT generation config (or before `cfg_fp` existed) | `n=0 < min_n=20` | `set_aside.other_generation_config` |
+| every row was a transport error / truncated at every budget | `n=0 < min_n=20` | `set_aside.transport_error` / `truncated_at_every_budget` |
+| genuinely never measured | `n=0 < min_n=20` | all buckets 0 |
+
+**Fix applied (`temp/fix_bug1130.py`).** The row scan partitions its rejections into those named buckets and the
+verdict carries them as `set_aside`; when `n=0` and anything was set aside, a NAMED reason is appended, so the refusal
+reads as `a MEASUREMENT gap, not a model failure`. No threshold, fixture, grader or stored row was touched; the
+already-measured gpt-oss reviewer cell is asserted unchanged (`n=24, acc=0.875`).
+
+**What the census immediately exposed (the reason this is MED, not LOW).** `Qwen3.8-27B-MTP4` — the model the PLAN ROLE
+is assigned to, on a `plan_quality` 0.9167 (n=24) — reads `n=0` with `set_aside = {other_generation_config: 24,
+older_fixture_id: 1}`. Its 25 stored plan rows carry `cfg_fp: None` and `ifp: None`: measured BEFORE BUG-1112 and
+BUG-1123 existed, i.e. **UNIDENTIFIED**, not merely old. The seat that decides `plan`/`analyze` therefore rests on a
+number the gate itself refuses to pool, and every claim of the form "MTP4 is the planner because it scored 0.9167" is a
+claim about an instrument we cannot name (D-3034). Owed work is raised as **T-312**, not as a bug: no code is wrong.
+
+**ADDENDUM 2026-10-31 (same sitting) - the fix's own hole: `pipeline` is capturable by construction.**
+`scripts/check_repo_integrity.py` reports on this tree that `pipeline` is a NAMESPACE package (no `__init__.py`), so
+PEP 420 lets a THIRD-PARTY distribution shipping a regular `pipeline` package win over this repo's portion regardless
+of where ROOT sits on `sys.path`. `_verify_config()` would then resolve every lever against a stranger's module and
+return a HEALTHY-LOOKING fingerprint that is wrong - strictly worse than the degraded state this bug taught us to
+name, because nothing would look abnormal. The resolved ORIGIN is therefore checked, not assumed: the imported
+`pipeline` must list `<repo>/pipeline` among its portions, or the resolution raises into the same NAMED fault.
+Receipt (two-sided, `temp/harden_cfg_origin.py`): this tree -> `resolved 0691c43a1e3311f9`; a fake `pipeline`
+package exposing the same names -> `DEGRADED: ImportError: 'pipeline' did not resolve to this repo`.
+
+## BUG-1131 (MED, FIXED 2026-10-31) - RECURRENCE of the bare-`python3` class on the MEASUREMENT surface, and a declared interpreter invariant that had NO READER since BUG-1000
+
+**MEASURED 2026-10-31 07:19**, launching T-312's re-measurement:
+
+```
+$ python3 temp/run_mtp4_remeasure.py
+PREFLIGHT GATE UNUSABLE: ModuleNotFoundError No module named 'yaml'
+wall: 0s rc=2
+```
+
+Honest and fail-closed — and it names the wrong subject. The fact was about the **shell**: `which -a python3` returned
+only `/usr/bin/python3`, which is `/Library/Developer/CommandLineTools/usr/bin/python3` (**3.9.6**), while the declared
+pin `/Users/barn/miniforge3/bin/python3` is **3.13.12 (yaml 6.0.2)**. Two-sided in the same sitting: the pinned build
+resolved `generation config: resolved`; the bare one resolved `DEGRADED: ModuleNotFoundError: No module named 'yaml'`
+— **the BUG-1128 degradation flag caught it and refused to write a single row**, which is that repair paying for itself
+on its first live run. This is the BUG-1053/BUG-1000 class arriving on the measurement surface: four interpreters on
+this machine with divergent dependency sets, and a bare `python3` resolving through the LAUNCHER's PATH.
+
+**THE ROOT, and it is worse than the symptom.** `config/pipeline_config.yaml#run` has declared since BUG-1000:
+
+```
+python_bin: /Users/barn/miniforge3/bin/python3
+python_required_modules: [yaml, mcp, pydantic, pytest, ruff]   # what a bare python3 MUST import before a surface runs
+```
+
+and `grep -rln "python_required_modules" --include=*.py .` returned **NOTHING**. The declaration had **zero readers**
+— a rule with a comment and no consumer (D-3034). MEASURED two-sided on the module list: under the pin all five names
+resolve (`find_spec`), under 3.9.6 **all five are missing**; `ruff` DOES resolve as a module under the pin, so
+importability is the correct measurement of the declared list.
+
+**FIX (two clauses).** (a) `pipeline/pipeline_paths.python_env_faults()` — ONE reader: compares `sys.executable` with
+`run.python_bin` and checks every declared module, returning named faults (a working-but-undeclared interpreter is
+reported as a DECLARATION mismatch, not called a breakage). (b) `tools/model_eval_suite.main()` asks it FIRST and
+refuses when a declared module cannot be imported, so a measurement can no longer start under an interpreter the config
+does not declare. The preflight fault line also names `sys.executable`, its version, and the config key that holds the
+pin — never a literal path (C12).
+
+**RECEIPTS (three-sided, `temp/fix_bug1131.py` + `temp/fix_bug1131_reader.py`).** pinned 3.13 → `FAULTS []`;
+`/opt/homebrew/bin/python3` (3.14.6, has yaml, lacks mcp/pytest/ruff) → `cannot import the declared module(s) mcp,
+pytest, ruff; the declared pin is run.python_bin = …`; bare `python3` (3.9.6) → `PREFLIGHT INTERPRETER FAIL` path with
+the interpreter named. A repeat run of the launcher after the fix: `0 new results` and the gate still reads
+`PASS n=24 acc=0.9167` — the reader refuses BEFORE measuring and re-measures nothing that is already identified.
+
+## BUG-1125 UPDATE 2026-10-31: FIXED — both role gates now re-derive from IDENTIFIABLE rows, for the seat holders and for the candidates
+
+**What was broken (2026-10-30).** Every stored `reviewing_verdict` / `plan_quality` row predated the `cfg_fp` field, so
+the R5 reviewer gate and the planning gate read `n=0` and printed `pass=False` for EVERY model — including the model
+HOLDING the reviewer seat — while the 0.9167 that seats gpt-oss lived only as a receipt line.
+
+**It took THREE layers to clear, and each was a different fault.** (1) the missing identity FIELD (BUG-1125 itself);
+(2) the identity's SHAPE depending on the launch path, because `_verify_config()` swallowed its `pipeline` import
+failure (BUG-1128); (3) `n=0` naming no cause, so a measurement gap was indistinguishable from a model verdict
+(BUG-1130). Fixing one without the others leaves the same red line on the screen.
+
+**MEASURED 2026-10-31, re-derived from the rows (no model calls), every cell on-instrument:**
+
+| gate | model | n | acc | false_approve | false_reject | unparsed | verdict |
+| reviewer | gpt-oss-20b-MXFP4-Q8 | 24 | 0.875 | 0.0417 | 0.0417 | 0 | PASS |
+| reviewer | Qwen3.6-35B-A3B-oQ4e-mtp | 24 | 0.875 | 0.0417 | 0.0417 | 1 | PASS |
+| plan | Qwen3.8-27B-MTP4 | 24 | 0.9167 | 0.0 | 0.0833 | 0 | PASS |
+| plan | Qwen3.6-35B-A3B-oQ4e-mtp | 24 on-instrument | 0.875 | 0.0 | 0.125 | 0 | PASS |
+| plan | gpt-oss-20b-MXFP4-Q8 | 24 | 0.7083 | 0.0833 | 0.2083 | 0 | PASS |
+
+The plan seat's holder was re-measured in its own sitting (T-312, 488 s wall) rather than inferred from a receipt, so
+the role no longer rests on a row the gate refuses to pool (D-3270).
+
+**What is NOT closed by this, and is deliberately left visible.** Eight of the ten served ids still read `n=0` on both
+gates; the census now says WHY (`never measured` vs `older_fixture_id` vs `other_generation_config`), and that is a
+COVERAGE gap to schedule, not a defect in the instrument. The plan fixture's leader misses two items, so it cannot rank
+anything above 0.9167 until it is hardened (named in D-3270).

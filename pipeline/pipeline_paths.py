@@ -7,7 +7,9 @@ EXCEPTION (BUG-598, D-2721): Stage 1.3 (S13) is a MUTATING pre-filter, not a sel
 stage. It rewrites Stage 1/{run_id}/checkpoint.jsonl in place and writes only a completion
 flag to S13/{run_id}/checkpoint.jsonl. Downstream S1.5 reads the MUTATED S1 checkpoint, not S13.
 """
+import importlib.util as _ilu
 import os as _os
+import sys as _sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -89,6 +91,35 @@ def required_sequence(doc: Any, *path: str, where: str) -> list[Any]:
         )
     return list(value)
 def _env(k, d): return _os.environ.get(f"MAXWELL_{k.upper()}", str(d))
+
+
+def python_env_faults() -> list[str]:
+    """The declared INTERPRETER invariants this process violates — one home for BUG-1000 / BUG-1131.
+
+    `run.python_bin` pins the interpreter and `run.python_required_modules` declares what a `python3` must be able to
+    import before any surface is allowed to run under it. MEASURED 2026-10-31: the second key had ZERO readers since
+    BUG-1000 wrote it, so a measurement run under the Xcode 3.9.6 build (which imports none of the five) died with
+    `ModuleNotFoundError: No module named 'yaml'` — a fact about the SHELL reported as a verdict on the FILE.
+
+    Returns [] when this interpreter is the declared one AND imports every declared module; otherwise one named fault
+    per problem. Never raises on a mismatch: a wrong interpreter is a FINDING, not a crash (C16's exception is for an
+    unreadable DECLARATION, and `required()` keeps that loud).
+    """
+    pin = str(required(_CFG, "run", "python_bin", where=_CFG_HOME + "#run.python_bin"))
+    declared = [str(m) for m in required_sequence(_CFG, "run", "python_required_modules",
+                                                  where=_CFG_HOME + "#run.python_required_modules")]
+    faults: list[str] = []
+    missing = [m for m in declared if _ilu.find_spec(m) is None]
+    if missing:
+        faults.append("interpreter " + _sys.executable + " (Python " + _sys.version.split()[0]
+                      + ") cannot import the declared module(s) " + ", ".join(missing)
+                      + "; the declared pin is run.python_bin = " + pin)
+    elif Path(_sys.executable).resolve() != Path(pin).resolve():
+        # A WORKING but UNDECLARED interpreter is the failure BUG-1000 recorded five rails deep (a .venv run). It is
+        # reported, not refused, by this function - the caller decides whether it is fatal for its own surface.
+        faults.append("interpreter " + _sys.executable + " is not the declared run.python_bin = " + pin
+                      + " (it does satisfy the declared modules, so this is a DECLARATION mismatch, not a breakage)")
+    return faults
 
 PROJECT_ROOT = Path(_os.environ.get("MAXWELL_PIPELINE_ROOT", str(Path(__file__).resolve().parent.parent)))
 

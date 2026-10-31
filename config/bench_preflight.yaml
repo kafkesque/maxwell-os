@@ -29,8 +29,8 @@ environment:
     - run_final_chain.sh
   expected_models:
     - MiniCPM5-2B-MLX
-    - Ornith-1.5-35B-A3B-REAP-19B
-    - Ornith-1.5-9B-MLX-8bit
+    # Ornith-1.5-35B-A3B-REAP-19B and Ornith-1.5-9B-MLX-8bit REMOVED 2026-10-31 (D-3268): retired with their
+    # bytes, so expecting them here would make every preflight report two MISSING models forever.
     - Phi-4-mini-instruct-8bit
     - Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     - Qwen3.8-27B-MLX-4bit

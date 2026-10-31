@@ -144,21 +144,24 @@ parity_rule:
   on_missing_either_side: unverifiable          # a model with no served window is not a routable slot
   on_alias: alias                               # D-3209: a repo-derived slug is the SAME bytes as a declared model - resolve, never fault
   on_parked: parked                             # D-3209: served-but-never-loaded is a DECLARED state, never an absence (D-2957/D-3034)
-  # D-3209 (2026-10-27): the engine registers 17 ids but only 10 are distinct byte-sets. The repo-derived
-  # slugs below are ALIASES of the declared canonical ids (same bytes, a second registration - counting them
-  # separately double-counts residency; D-3034: one id per bytes). The two parked entries are DISTINCT bytes
-  # that are served but deliberately never loaded/routed (clef-flash parked, gemma-4-12B rejected by D-2788).
+  # D-3209 (2026-10-27), counts re-read 2026-10-30: the engine registers 18 ids but only 12 are distinct
+  # byte-sets (GET /v1/models this turn). The repo-derived slugs below are ALIASES of the declared canonical
+  # ids (same bytes, a second registration - counting them separately double-counts residency; D-3034: one id
+  # per bytes). The parked entry is a DISTINCT byte-set that is declared but deliberately never loaded/routed.
+  # gemma-4-12B-it-MLX-4bit was RETIRED from this list on 2026-10-30 by owner word: the engine no longer
+  # registers it and its bytes are not on disk, so a parked declaration for it resolved to nothing (D-3034)
+  # and would have made the probe report a served-but-never-loaded model that does not exist.
   # An alias resolves to its canonical parent: the canonical's served window is the routing truth, the slug's
   # raw repo window is a phantom. A parked model is a DECLARED state, never an absence and never a fault.
   alias_map:
     lmstudio-community--Qwen3-Coder-30B-A3B-Instruct-MLX-4bit: Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
     lmstudio-community--gemma-4-E4B-it-MLX-4bit: gemma-4-E4B-it-MLX-4bit
-    mlx-community--Ornith-1.5-35B-A3B-OptiQ-4bit-REAP-19B: Ornith-1.5-35B-A3B-REAP-19B
     mlx-community--gpt-oss-20b-MXFP4-Q8: gpt-oss-20b-MXFP4-Q8
     openbmb--MiniCPM5-2B-MLX: MiniCPM5-2B-MLX
-    ornith-ai--Ornith-1.5-9B-MLX-8bit: Ornith-1.5-9B-MLX-8bit
+  # RETIRED 2026-10-31 (D-3268, owner word): the two Ornith aliases were removed WITH their canonical ids -
+  # an alias resolves to a parent, and a parent with no bytes is not a parent. Engine reading after the act:
+  # 14 registered ids = 10 canonical + 4 aliases (GET /v1/models).
   parked_models:
-    - lmstudio-community--gemma-4-12B-it-MLX-4bit
     - mlx-community--clef-flash-4bit
   fault_rc: 2                                   # the probe's rc when the rule is broken
   #: A window is REACHABLE or it is not, and reachability is measured, never inferred from the

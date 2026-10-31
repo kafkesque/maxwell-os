@@ -46,10 +46,13 @@ flags:
   required: false
   decisions:
   - D-339
+  - D-3266
   consumers: []
-  exempt_reason: no consumer the audit can verify; it enforces nothing today (the C-1 pattern). Deferred to governance/FLAG_HYGIENE_TASKS_20260923.md
-    for a delete-or-wire call (C19/C12/D-338).
-  note: registered 2026-09-23 under D-339; required = value observed at registration (D-338).
+  exempt_reason: 'RETIRED 2026-10-30 (D-3266, owner word): the delete-or-wire call this entry deferred is now
+    made - WIRE never happened (consumers: [] since D-339) and the bytes are gone, so there is nothing left for
+    a reader to enforce. The registry row stays so the audit can still resolve the config file, which is now a
+    retirement RECORD (retirement.state: RETIRED) rather than a runnable declaration.'
+  note: registered 2026-09-23 under D-339; retired 2026-10-30 under D-3266.
 - config: config/omlx_m1_best_config.yaml
   path: universal_apply.mtp_enabled
   required: false

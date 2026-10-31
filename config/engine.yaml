@@ -23,6 +23,14 @@ engine:
   # name fails; matching by argv[0] finds it).
   server_process: omlx-server
   model_dir: /Users/barn/.omlx/models
+  # HOW A REGISTERED ID MAPS ONTO BYTES, declared once so no reader restates it (C12/C21, BUG-1119).
+  # Two layouts are REAL on this machine and both must resolve: `{name}` is the flat form (a symlink the park/
+  # adopt tooling writes, e.g. MiniCPM5-2B-MLX -> hub/snapshots/...), and `{owner}/{name}` is what the IN-APP
+  # DOWNLOADER writes for a HF repo id (MEASURED 2026-10-30: Jundot/Qwen3.6-35B-A3B-oQ4e-mtp, 5 shards,
+  # 22,134,045,993 B == its index total_size). A rule that knows ONLY the flat form reports a COMPLETE checkpoint
+  # as a phantom — and the phantom tool's --apply then PRUNES its registration, which is a delete of a served model.
+  # Templates are tried in order; `{owner}` matches exactly one path segment.
+  model_id_layout: ["{name}", "{owner}/{name}"]
   parked_dir: /Users/barn/.omlx/_unloaded
   settings: /Users/barn/.omlx/settings.json
   launch_cli: /Users/barn/.omlx/bin/omlx
@@ -354,8 +362,9 @@ candidates:
     - Qwen3.8-27B-MLX-4bit
     - gemma-4-E4B-it-MLX-4bit
     - gpt-oss-20b-MXFP4-Q8
-    - Ornith-1.5-35B-A3B-REAP-19B
-    - Ornith-1.5-9B-MLX-8bit
+    # Ornith-1.5-35B-A3B-REAP-19B and Ornith-1.5-9B-MLX-8bit were RETIRED 2026-10-31 (D-3268, owner word):
+    # the names were removed from model_dir, the bytes from the hub, and their rows from model_settings.json,
+    # then /admin/api/reload reported 14 ids. A served_now entry whose entry is absent is what BUG-808 named.
     # gemma-4-12B-it-qat-OptiQ-4bit RETIRED 2026-10-15 (T-139, D-3013): the slowest measured decode of the
     # four non-27B served models (13.4 tok/s) and its only live declarations were a REJECTED swap (D-2788) plus one R5
     # candidate slot. Entry and bytes are gone, so the name must not appear here.

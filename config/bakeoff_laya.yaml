@@ -51,3 +51,26 @@ provenance:
   adoption: false
   scope: benchmark-only-advisory - never feeds the pipeline, never unfreezes F-11 / D-300 (D-275c/D-322)
   verified_how: re-hashed from the snapshot on disk 2026-09-22; no run performed
+
+# ── RETIRED 2026-10-30 (owner word: "delete the recommended local llms") ─────────────────────────
+# The BYTES are gone; this file is now the RECORD of the retirement, not a runnable declaration.
+# Why it went: it was `enabled: false` with `consumers: []` since D-339 registered it — a flag that
+# enforced nothing and a 1.42 GB HF payload + 274 MB sandbox venv that no config and no pipeline path
+# resolved (grep -rln over config/, pipeline/, tools/, scripts/ found only this file, its flag-registry
+# row, and the census listing the directory). D-339's own exemption said "Deferred to
+# governance/FLAG_HYGIENE_TASKS_20260923.md for a delete-or-wire call" — this is that call, made.
+# What moved: ~/.cache/huggingface/hub/models--convaiinnovations--laya -> ~/.Trash (staged, reversible);
+# <repo>/.venv_laya -> ~/.Trash. STAGED, NOT RECLAIMED: moving to Trash frees no bytes on this volume
+# (MEASURED: df unchanged across the move) — the owner empties the Trash to reclaim them.
+# D-3034: `snapshot_path` below no longer resolves. It is retained ONLY as the provenance of a retired
+# artifact; a reader must not treat it as a live path, and nothing is permitted to route to it again
+# without re-acquiring the bytes and re-adopting through D-300's bar.
+retirement:
+  state: RETIRED
+  retired_on: '2026-10-30'
+  retired_by: 'owner word M-turn 2026-10-30'
+  bytes_reclaimed_gb: 1.42
+  venv_reclaimed_gb: 0.274
+  snapshot_path_resolves: false
+  reversible_for: 'until the Trash is emptied'
+  decision: D-3266

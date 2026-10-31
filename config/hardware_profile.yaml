@@ -320,37 +320,11 @@ candidates:
     plan: 131072
     analyze: 131072
     classify: 8192
-- model: Ornith-1.5-35B-A3B-REAP-19B
-  family: ornith
-  lineage: qwen
-  kind: moe
-  moe_active_fraction: 0.1
-  why: REAP-pruned 35B-A3B at 19B resident; long context
-  roles:
-  - analyze
-  - plan
-  min_ctx:
-    brain: 32768
-    review: 32768
-    code: 32768
-    plan: 131072
-    analyze: 131072
-    classify: 8192
-- model: Ornith-1.5-9B-MLX-8bit
-  family: ornith
-  lineage: qwen
-  kind: dense
-  moe_active_fraction: 1.0
-  why: 9B 8-bit; the fast loop driver (MEASURED 11.5 s for 3 calls)
-  roles:
-  - code
-  min_ctx:
-    brain: 32768
-    review: 32768
-    code: 32768
-    plan: 131072
-    analyze: 131072
-    classify: 8192
+# REMOVED 2026-10-31 (D-3268, owner word): the Ornith-19B and Ornith-9B entries were deleted with their
+# bytes. Keeping them would let scripts/hardware_calibrate.py PREDICT an assignment for a model that cannot
+# load - a candidate with no referent (D-3034). The measured readings those entries carried are preserved in
+# config/agent_context.yaml#measured_* and governance/NOT-YET-EVALUATED-RESEARCH.md section 9p/9q, which is
+# where a number belongs once its subject has left the box; a role declaration is not a museum.
 - model: MiniCPM5-2B-MLX
   family: minicpm
   lineage: minicpm

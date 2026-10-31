@@ -5767,3 +5767,45 @@ instrument rather than a wrong argument. It now states its contract at the point
 still names exactly ONE candidate (gpt-oss, D-3268). A tie decided by one unparsed row is thin evidence for a seat that
 guards every generator output; the honest next step is a discriminating instrument (harder or larger reviewer fixture),
 not a stronger claim about a 1-row difference.
+
+## D-3272 — A SHORTER RECEIPTED REGION IS RESTORED AND RE-APPENDED, NEVER RE-BASELINED (2026-10-31)
+
+**1. The rail prescribed an act it then refused.** `verify_handoffs` reported `decisions_registry` as TRUNCATED
+(2,185,334 B against a receipted 2,220,086 B) and told its reader "a truncation loses records, so it is RESTORED,
+never re-baselined" — while `scripts/lib/handoff.py#rebaseline_problems` refuses that state by construction.
+MEASURED: `--rebaseline decisions_registry --because D-3271 --commit 231fecb` REFUSES. So the one state the rail
+could name had NO licensed act. A red rail that cannot be cleared is a rail whose reader learns to ignore it.
+
+**2. The stated reason was false, and that had to be settled first.** Compared record-by-record against the EXACT
+receipted bytes — resolved from git by matching BOTH the receipted length and digest (`f2c58ee6b5aebbdb`) — the
+live register carried `LOST=NONE`, `TYPE-AWARE-CHANGED=NONE`, and 12 records added (D-3260..D-3271). The `date:`
+field kept its `str`-versus-`date` split (450 quoted + 47 bare → 458 quoted + 47 bare), which proves the earlier
+rewrite was a TEXT-ONLY line-fold change and NOT a YAML round-trip. Nothing was lost; only re-wrapped. A length
+comparison had been asked a question about CONTENT — the BUG-492 shape the same function's docstring already
+records, recurring one branch lower (minted as **BUG-1135**, OPEN).
+
+**3. The act is the rail's own instruction, carried out literally.** Reinstate the receipted bytes, so the prefix
+rule is TRUE again, then APPEND the records the receipt does not cover. State becomes `appended`
+(2,220,086 → 2,263,690 B) — the legal state a prefix receipt exists FOR. No re-baseline, no licence widened, no
+ceiling moved. `verify_handoffs` now reads `decisions_registry: APPENDED (prefix intact)` and 6/6 receipts
+re-derivable (head=3, prefix=1, declared=2).
+
+**4. The write had to be GUARDED, and that is what made the attribution control answer.** The restore went through
+`scripts/lib/write_guard.py#write_document`, so the bytes it produced are a journalled post-image
+(`d6bd39b5274bac3f`). That is the shape BUG-796's own FIX line names, and it is NOT the forbidden hand re-record
+(D-2642): the guard produced the receipt for bytes it guarded. Consequences, all measured: `check_tests` rc=0 at
+568 passed / 0 failed (was 1 failing), `handoff --selftest` answers on all 4 declared subjects.
+
+**5. BUG-796's cause statement was corrected, not just its symptom.** The 2026-10-14 text said the mint path and the
+doc guard "NEITHER records a post-image"; the mint path measurably does — 4 call sites all `journal=True`, and 341
+of the 368 journal rows for this path are its. The real gap is IN-PLACE EDITS OUTSIDE `write_guard` (the journal
+says so itself: a `pre == post` no-op row written by a session to discharge attribution after `e065eb7 + 9261bed`).
+The bug stays OPEN, narrowed from a symptom to a HAZARD: nothing REFUSES such an edit, so the control can only
+report it afterwards.
+
+**6. What it does NOT license.** It does not license re-baselining a shorter region, and it weakens nothing in
+`prefix_state`: a region whose records cannot be shown preserved is still a truncation. Where the receipted bytes
+are not recoverable — or any record cannot be shown preserved — the act refuses, and the escape remains a declared
+decision, never an edit. For that reason no width was "canonicalised" back: no width reproduces the register
+(56..83 tested; width=80 still differs on 12,752 lines), so a re-dump would be a NEW form rather than a
+restoration, and inventing one would be a second home for the artifact's convention (D-2642).

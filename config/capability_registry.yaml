@@ -75,6 +75,12 @@ capabilities:
     # and a declaration that every path in a tree is owned owns nothing in particular (D-3034).
     owns:
     - config/rail_registry.yaml
+    # 2026-10-31 (BUG-1134): the DELETE-SAFETY DECLARATION, added because its reader is already in this bucket —
+    # `scripts/check_delete_target.py` is the four-axis gate and `pipeline/safe_delete.py` consumes what this file
+    # declares, so the artifact was owned in FACT and unrecorded in the graph. Recorded here as the route the rail
+    # asks for ("declare the route, or disposition the item"): a bug naming only this config was reading as
+    # unowned_artifact and moved the shrink-only debt, which is a graph gap reported as debt.
+    - config/delete_safety.yaml
     - scripts/audit_e2e_cohesion.py
     - scripts/audit_false_convergence.py
     - scripts/audit_final_chain.py

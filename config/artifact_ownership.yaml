@@ -58,6 +58,21 @@ document_style:
     its own canonical rendering becomes a NAMED fault instead of a silent 24,484-line rewrite. The rule it
     enforces is the same one the guard already held for LEDGERS: a published byte is not re-rendered (D-2655).
 artifacts:
+  governance/cloud_route_health.jsonl:
+    mutability: append_only
+    writer_of_record: scripts/cloud_route_health.py
+    unreconciled_reason: >-
+      D-401: a governed artifact with no declared home is a file nobody owns. This is the LEDGER OF PROBES of the
+      free-cloud ladder — one row per `--probe --record`, each row the ladder's verdict plus every per-model HTTP
+      class, wall time and provider token counter behind it. There is no count to reconcile against: how many runs a
+      day needed is what the day actually did. It is the RECEIPT half of config/escalation_policy.yaml#free_cloud_ladder
+      — the declaration says which rungs exist, this file says which of them answered, and a rung that answered
+      yesterday is a claim until it answers again (D-3036).
+    note: >-
+      MEASURED 2026-11-01: the ladder's first six runs are in this file — NVIDIA Nemotron-3-Ultra 6/6 valid tool
+      calls in 3.00-6.49 s, Z.AI glm-4.7-flash 2/6 (four HTTP 429 "overloaded"), glm-4.5-flash 4/4 when reached.
+      Those rates are WHY the NVIDIA rung is first. Appended only through scripts/lib/write_guard.append_lines, so
+      every row leaves a mutation receipt (BUG-560/D-2685).
   governance/cloud_balance_ledger.jsonl:
     mutability: append_only
     writer_of_record: scripts/cloud_balance.py

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1010,
-  "open_n": 279,
-  "closed_n": 731,
+  "total_ids": 1013,
+  "open_n": 281,
+  "closed_n": 732,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2771,6 +2771,26 @@
       "artifacts": [
         "scripts/cloud_balance.py"
       ]
+    },
+    {
+      "id": "BUG-1169",
+      "title": "(MED, OPEN 2026-11-01) \u2014 `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml",
+        "config/goose/config.yaml",
+        "governance/cloud_route_health.json",
+        "scripts/cloud_route_health.py"
+      ]
+    },
+    {
+      "id": "BUG-1170",
+      "title": "(MED, OPEN 2026-11-01) \u2014 the free-cloud sovereignty rule is DECLARED but UNENFORCED",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml",
+        "scripts/cloud_route_health.py"
+      ]
     }
   ],
   "closed": [
@@ -3504,6 +3524,7 @@
     "BUG-1161",
     "BUG-1163",
     "BUG-1164",
-    "BUG-1167"
+    "BUG-1167",
+    "BUG-1168"
   ]
 }

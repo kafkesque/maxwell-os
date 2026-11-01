@@ -76,6 +76,9 @@ may_touch:
 - temp/d3042_record.yaml
 - governance/delegate_journal.jsonl
 - governance/cloud_balance_ledger.jsonl
+- governance/cloud_route_health.jsonl
+- governance/CLOUD_ROUTE_MARKET_20261101.md
+- scripts/cloud_route_health.py
 - config/decisions.yaml
 - governance/MUTATION_JOURNAL.jsonl
 - governance/bug_status.json
@@ -1969,5 +1972,24 @@ widening_log:
     next session inherits (BUG-1153 the frozen registry writer, BUG-951 the harmony idiolect) and the ordered next
     steps WITH the structural-surgery instruction that keeps a 125,592-byte split out of a 32,768-token window.
     A handoff that lives only in the conversation is not a handoff: it dies with the session's context.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+
+- entry: 46
+  session: 20261101B
+  widened:
+  - governance/CLOUD_ROUTE_MARKET_20261101.md
+  - governance/cloud_route_health.jsonl
+  - scripts/cloud_route_health.py
+  why: >-
+    THE FREE-FIRST CLOUD LADDER (owner word 2026-11-01: "find the best deal free models ... whenever we ran out from
+    our free monthly quota we can just switch other free frontier models"). Three paths are needed for one HIGH fix
+    and one new rail, and none is a widening of SCOPE: (i) cloud_route_health.py is the instrument that resolves the
+    declared ladder - without it "we can switch to a free model" is an assertion, which is the exact class D-3036
+    refuses; (ii) cloud_route_health.jsonl is its LEDGER, and BUG-1168 is the proof that a gate reading a quantity it
+    did not measure is worse than no gate (it printed 49.93 spendable against a 0.37 balance); (iii) the market file is
+    the classified census - every candidate with ADOPT/ADAPT/REFERENCE/WATCH/SKIP and its reason, including the
+    taxonomy trap where 19 providers show $0 because the PLAN costs money, so a rejection cannot be re-proposed from
+    memory (D-3038). All three were written after the readings, never before them.
   may_touch_untouched: false
   will_not_touch_untouched: true

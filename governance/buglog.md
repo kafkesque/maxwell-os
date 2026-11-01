@@ -28573,3 +28573,48 @@ FIX, and deliberately NOT the tempting one: counting the straddling delta would 
 spend, so the amount is NOT counted - it is NAMED. `spend_in_window()` now reports `boundary_usd`, and `--check`
 prints it with the one act that closes the gap (a --record on the 1st). Two controls added
 (boundary_delta_is_named, no_boundary_without_a_pre_window_row); selftest 13/13 -> 15/15.
+## BUG-1168 (HIGH, FIXED 2026-11-01) — the spend gate printed the CEILING's headroom as if it were spendable money, overstating it 135x
+WHAT WAS MEASURED. `python3 scripts/cloud_balance.py --check` printed `ceiling 50.0000 / remaining 49.9300 USD`
+while `GET https://api.deepseek.com/user/balance` answered 0.37 USD. The number was arithmetically correct and
+semantically false: it answered "how much of the CEILING is left" while a reader hears "how much I can spend".
+WHY IT IS HIGH. A gate exists so that a routing decision can be made from it. A reader who believes 49.93 is
+spendable will escalate freely and discover the truth as a 402/429 mid-task, i.e. the gate converts a known
+constraint into a surprise. This is D-3273 clause 1 (NAME THE QUANTITY) inside a rail: the verdict claimed a
+capacity its instrument never measured.
+THE CLASS, NOT THE SYMPTOM (D-3274). Two different quantities — what the CEILING PERMITS and what the BALANCE
+ENABLES — had been collapsed into one word, `remaining`. The fix separates them and labels the binding one.
+FIX. `spendable(measured, ceiling)` returns {remaining_ceiling, balance, spendable=min(...), binding}, and
+`--check` prints all three plus "^ the BALANCE, not the ceiling, is the binding constraint" when it binds.
+An absent balance reading reports `ceiling (NO BALANCE READING — unverified)` rather than silently trusting the
+ceiling. Controls went 15/15 -> 21/21 (balance binds; balance binds is NAMED; ceiling binds; ceiling binds is
+NAMED; no reading is UNVERIFIED; money parse refuses junk).
+RECEIPT. `spent 0.0700 / ceiling rem 49.9300 / balance 0.3700 / spendable 0.3700 — BOUND BY: balance`, rc 0.
+## BUG-1169 (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty account
+WHAT WAS MEASURED. `~/.config/goose/config.yaml#providers` reports `configured: true` for moonshot, kimi_code,
+custom_moonshot_kimi, huggingface, nvidia, zai, gemini_oauth, ollama. Resolving each against the provider:
+  moonshot/kimi_code/custom_moonshot_kimi -> GET /v1/users/me/balance: available_balance 0, cash_balance -0.08704
+  huggingface                            -> POST /v1/chat/completions: HTTP 402 "You have no remaining credits"
+  zai (PAID models)                      -> HTTP 429 code 1113 "Insufficient balance or no resource package"
+  nvidia                                 -> HTTP 200, valid tool call (LIVE)
+  zai (FREE models)                      -> HTTP 200, valid tool call (LIVE, contended 2/6)
+WHY IT MATTERS (D-3034). A flag that merely MENTIONS a provider declares nothing. Three of these eight ids are
+one dead referent wearing three names, so a future reader can believe it has three fallbacks when it has none.
+WHAT EXISTS NOW. `config/escalation_policy.yaml#free_cloud_ladder` declares only rungs that were MEASURED, and
+`scripts/cloud_route_health.py` resolves them (6 receipts in governance/cloud_route_health.jsonl).
+WHAT IS STILL OWED. Nothing compares goose's own `configured:`/`enabled:` flags against the ladder, so the
+NON-resolving flags still sit in the client config and still read as capabilities. The fix is a check that
+joins the two homes and reports OWNER-OWED (a dead provider is an owner act, not a repo fault) — never a silent
+"configured".
+## BUG-1170 (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED
+WHAT IS DECLARED. `config/escalation_policy.yaml#free_cloud_ladder.sovereignty_rule`: a free tier is assumed to
+retain and may train on its inputs, so it may carry only non-proprietary material; proprietary material is LOCAL
+or PAID, never free (C3 outranks C1).
+WHAT IS NOT. No instrument tests a prompt before it leaves for F1/F2. `scripts/cloud_route_health.py` measures
+whether a tier ANSWERS; it has no opinion on what was ASKED. So today the rule is honoured by the agent's
+discipline, which is the weakest possible enforcement — exactly the class this repo refuses elsewhere.
+WHY IT IS MED AND NOT LOW. The failure is silent, irreversible and unlogged: content that reaches a free tier
+cannot be recalled, and no receipt would show it. C3 (Sovereign) is an IRON RULE, and an iron rule whose only
+guard is good intentions is not guarded.
+NEXT INSTRUMENT (named, not built here — C27: no feature before the need is measured). A preflight on the
+escalation path that refuses a free-tier turn whose prompt matches a declared proprietary-marker set (repo
+paths, owner identifiers, config values), with the same tri-state contract as the other instruments.

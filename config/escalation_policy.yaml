@@ -165,6 +165,138 @@ pricing:
     an escalated generation is not reproducible and may not claim to be. The determinism anchor stays LOCAL
     (the R5 verifier on gpt-oss at temp 0). An escalation receipt must not assert determinism.
 
+# ── THE FREE-FIRST CLOUD LADDER (owner word 2026-11-01) ─────────────────────────────────────────────
+# WHY THIS BLOCK EXISTS. Until now this policy had ONE cloud route (DeepSeek, paid) and one ceiling
+# (config/delegation_economy.yaml#ceiling). MEASURED 2026-11-01T11:58Z: the provider's own balance endpoint
+# answers 0.37 USD. The ceiling says what MAY be spent; the BALANCE says what CAN. At the measured cost of
+# one pro turn (0.0019 USD) that is a reserve, not a default — so the paid route is the LAST rung, and the
+# owner's instruction ("free frontier first; paid only when the free ones are unreliable or exhausted") is
+# not an optimisation but the only routing the balance survives.
+free_cloud_ladder:
+  authority: [D-3023, D-3104, D-3101, D-3038, D-3161]
+  principle: >-
+    Tiers are tried in ORDER. A PAID tier is reached only when every free tier above it recorded a named
+    breaker in the same run — never by preference, never by assumption. A free tier that answers is used;
+    a free tier that refuses is stepped over and RECORDED, so the next reader inherits the measurement.
+  instrument: scripts/cloud_route_health.py
+  ledger: '@governance/cloud_route_health.jsonl'
+  probe:
+    timeout_s: 150        # MEASURED 2026-11-01: two NVIDIA frontier models did not answer inside 120 s while a
+                          # third answered in 5.5 s. A 120 s ceiling would report a serviceable model as DEAD,
+                          # and an instrument may claim only what it measured (D-3273) — so the budget must
+                          # clear a cold load before the word "unavailable" is allowed.
+    tool: get_weather     # the probe asks for a REAL tool call: a tool call, not a chat reply, is what an
+                          # agentic route must be able to do.
+  sovereignty_rule: >-
+    A FREE TIER IS ASSUMED TO RETAIN AND MAY TRAIN ON ITS INPUTS — none of the free tiers below publishes a
+    no-training guarantee for free traffic. A free tier may therefore carry ONLY non-proprietary material:
+    public documentation, market research, technique comparisons, generic second opinions. It may NOT carry
+    repo content, owner data, secrets, or a full working-context dump. A task that needs proprietary context
+    is LOCAL (cost 0, sovereign) or PAID (contract terms in force) — NEVER free. C3 outranks C1: sovereignty
+    is not tradeable for a $0 invoice.
+  tiers:
+    # ORDER IS EVIDENCE-DRIVEN, NOT BRAND-DRIVEN. Re-measured 2026-11-01 across SIX runs of
+    # scripts/cloud_route_health.py: NVIDIA Nemotron-3-Ultra answered 6/6 with a valid tool call in
+    # 3.00–6.49 s, while GLM-4.7-Flash answered 2/6 (four HTTP 429 "overloaded"). A contended model
+    # costs a refused attempt on EVERY escalation, so the reliably-answering rung is tried first.
+    - id: F1_nvidia_nim
+      provider: nvidia
+      base_url: https://integrate.api.nvidia.com/v1
+      api_key_env: NVIDIA_API_KEY
+      secret_present: true          # MEASURED 2026-11-01: present in goose's keychain store and authenticates
+      cost_usd_per_m: 0.0
+      models:
+        - nvidia/nemotron-3-ultra-550b-a55b    # MEASURED 6/6 tool calls, 3.00–6.49 s (2026-11-01)
+        - deepseek-ai/deepseek-v4.1-flash      # catalogued at $0; did not answer inside 120 s (cold load)
+        - z-ai/glm-5.3-flash                   # catalogued at $0; did not answer inside 120 s (cold load)
+        - minimaxai/minimax-m3.1-flash         # catalogued at $0, 262 k ctx
+      role: [strategic_planning, deep_analysis]
+      breakers:
+        - "404 'Function ... Not found for account' = the model EXISTS in the catalogue but is NOT ENABLED for
+           this account (MEASURED on moonshotai/kimi-k2.6, 2026-11-01): step to the NEXT MODEL inside this tier
+           and never conclude the provider is dead"
+        - "free developer credits are FINITE and account-scoped and no exhaustion date is published, so this
+           rung must be RUN, never assumed; its exhaustion will appear as a breaker, not a warning"
+      note: >-
+        The strongest genuinely-free tier measured: frontier open weights (Nemotron-3-Ultra-550B,
+        DeepSeek-V4.1-Flash, GLM-5.3) at $0 against a developer credit balance, and the most RELIABLE
+        rung measured on this machine.
+
+    - id: F2_zai_glm_flash
+      provider: zai
+      base_url: https://api.z.ai/api/paas/v4
+      anthropic_base_url: https://api.z.ai/api/anthropic     # the form goose's `zai` provider declares (ZAI_BASE_URL)
+      api_key_env: ZHIPU_API_KEY
+      secret_present: true
+      cost_usd_per_m: 0.0
+      # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the
+      # stronger model and its refusal costs only ~0.35 s (a 429 comes back on connect, not after a generation),
+      # so trying it before the more available glm-4.5-flash (MEASURED 4/4 when reached, 4.18–25.25 s) is
+      # almost free. A cheap refusal is not a reason to settle for the weaker model.
+      models: [glm-4.7-flash, glm-4.5-flash]   # BOTH listed Free (input, cached input, output) on the live page
+      role: [strategic_planning, deep_analysis]
+      breakers:
+        - "HTTP 429 code 1305 'service may be temporarily overloaded' = CONTENDED, not denied -> next MODEL,
+           then next tier"
+        - "HTTP 429 code 1113 'Insufficient balance or no resource package' = the free model is NOT the problem:
+           this account holds no paid credit, so EVERY paid Z.AI model is unavailable until a recharge. Step
+           over this provider's PAID models entirely; the free models remain reachable."
+      note: >-
+        Contended by design (2/6 answered on 2026-11-01). That is a REPRODUCTION RATE, not a verdict — the
+        instrument records the rate and the ladder steps over it rather than concluding the route is dead.
+
+    - id: F3_paid_deepseek
+      reaches: '@escalation'        # the paid route is DECLARED HERE ONCE (its models, key and rates live in
+                                    # `escalation:`). Re-declaring a price here would be a second home — that is
+                                    # how a stale 200.00 survived a move to 50.00.
+      reached_when: "every probeable tier above recorded a breaker in the same run"
+      role: [strategic_planning, deep_analysis]
+      note: >-
+        deepseek-flash first; deepseek-v4-pro is a QUALITY choice for architecture_decision, never the default.
+        Its input price falls ~50x on a cache hit (pricing.cost_levers.stable_prefix), so a repeat escalation
+        with a stable prefix is cheap even paid.
+  # ── THE RECORDED NEGATIVES (D-3038: what was rejected, WITH its reason, so it cannot be re-proposed) ──
+  excluded_measured:
+    moonshot / kimi_code / custom_moonshot_kimi:
+      reading: "GET https://api.moonshot.ai/v1/users/me/balance -> available_balance 0, cash_balance -0.08704"
+      verdict: DEAD
+      reason: "the account is EXHAUSTED and negative; three provider ids point at one dead referent (D-3034)"
+    huggingface:
+      reading: "POST https://router.huggingface.co/v1/chat/completions -> HTTP 402 'You have no remaining credits'"
+      verdict: DEAD
+      reason: "the free monthly credit is spent; a $0.10-class credit cannot carry agentic work"
+    openrouter:
+      reading: "GET /api/v1/models -> 452 models, 17 priced prompt==0 AND completion==0; NOT ONE is a
+                DeepSeek/GLM/Kimi/Qwen id. The free frontier there is nvidia/nemotron-3-ultra-550b-a55b:free,
+                nvidia/nemotron-3.5-lightning:free, thinkingmachines/inkling:free (1M ctx), gemma-4-26b-a4b-it:free"
+      verdict: WATCH
+      reason: "no key present, and its single frontier free model is the SAME referent F2 already reaches
+               directly — a second account for one model is a second home, not a second route"
+    groq:
+      reading: "catalogue: openai/gpt-oss-20b at 0.075/0.30 per M = HALF deepseek-flash's input price"
+      verdict: WATCH
+      reason: "no key present; the free tier's ceiling is per-organisation and unpublished here, so it is a
+               candidate to MEASURE, not to adopt on a vendor table"
+    alibaba:
+      reading: "catalogue: qwen3.7-flash at 0.03/0.13 per M = 5x cheaper than deepseek-flash; qwen3.8-flash 0.15/0.47"
+      verdict: WATCH
+      reason: "no key present; this is the CHEAPEST paid fallback measured, so it is the first purchase if a paid
+               fallback is ever needed again"
+    cerebras:
+      reading: "its own pricing page: the promotional credit requires ADDING A VALID PAYMENT METHOD"
+      verdict: SKIP
+      reason: "a card on file contradicts the $0 goal and is a standing subscription risk (C27)"
+    google / gemini_oauth:
+      reading: "catalogue: gemini-3.8-flash at 0.75/3.75 per M = 5x dearer than deepseek-flash on input"
+      verdict: WATCH
+      reason: "a free tier exists but the model is not open-weight, its retention terms for free traffic are not
+               published here, and it is not the cheapest route to the same quality"
+  switching_contract: >-
+    A tier is switched by choosing the provider BEFORE a session starts: goose keeps the provider a session was
+    BORN with (measured harness fact, 2026-10-17). So "reliable switching" means — pick the tier, start a NEW
+    session on that provider, let scripts/cloud_route_health.py prove the tier answers. MID-SESSION switching is
+    not supported and must never be claimed.
+
 # ── THE ROUTING CONTRACT (owner word 2026-11-01): which TASK CLASS may leave the machine ────────────
 # Cloud (DeepSeek) is for STRATEGIC / ANALYSIS / DECISION only — high-value, low-volume. Tactical easy
 # decisions and ORCHESTRATION are LOCAL, always. This is a WHITELIST: a class NOT named under
@@ -189,6 +321,10 @@ task_class_routing:
     "analysis" is cloud_eligible ONLY when it is STRATEGIC. A routine check ("is the engine up", "what does
     file X say") is orchestration/execution = LOCAL. The discriminator is whether the OUTPUT's quality is
     the deliverable the owner will act on; if a local turn can answer it, local ANSWERS it.
+    ONCE A CLASS IS ELIGIBLE, THE CHEAPEST RUNG THAT ANSWERS PAYS FOR IT (free_cloud_ladder): a cloud-eligible
+    class does NOT default to the paid route. It takes F1 -> F2 -> F3, and it may take F1/F2 ONLY when the
+    material is non-proprietary (free_cloud_ladder.sovereignty_rule). "Eligible to leave the machine" and
+    "allowed to reach a free tier" are two different permissions; this note is where they meet.
 
 # ── THE FIVE TRIPWIRES (each POINTS at its instrument; none re-declares a number) ────────────────────
 tripwires:

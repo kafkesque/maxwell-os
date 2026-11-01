@@ -205,6 +205,27 @@ def verdict(measured: dict[str, Any], ceiling: float) -> int:
     return VERDICT_BREACH if measured["spent_usd"] >= float(ceiling) else VERDICT_OK
 
 
+def spendable(measured: dict[str, Any], ceiling: float) -> dict[str, Any]:
+    """How much can ACTUALLY be spent now — the smaller of the ceiling's headroom and the balance held.
+
+    WHY THIS EXISTS (D-3273, measured 2026-11-01). `--check` used to print `remaining = ceiling - spent`,
+    which answered "how much of the CEILING is left" while a reader hears "how much money I can spend".
+    MEASURED that day: ceiling headroom 49.93 USD against a provider balance of 0.37 USD — the printed
+    number overstated what was spendable by 135x. Two different quantities had been collapsed into one word,
+    and the wrong one was printed. So they are now named SEPARATELY and the binding one is labelled:
+    a ceiling PERMITS, a balance ENABLES, and the smaller of the two is what a turn can rely on.
+    """
+    remaining_ceiling = max(0.0, float(ceiling) - float(measured["spent_usd"]))
+    balance = _as_float((measured.get("last") or {}).get("total_balance"))
+    if balance is None:
+        return {"remaining_ceiling": remaining_ceiling, "balance": None,
+                "spendable": remaining_ceiling, "binding": "ceiling (NO BALANCE READING — unverified)"}
+    spendable_usd = max(0.0, min(remaining_ceiling, balance))
+    binding = "balance" if balance < remaining_ceiling else "ceiling"
+    return {"remaining_ceiling": remaining_ceiling, "balance": balance,
+            "spendable": spendable_usd, "binding": binding}
+
+
 def do_record(block: dict[str, Any]) -> int:
     """Take one reading and append it. Appending is the whole act, so the row IS the artifact (D-3036)."""
     ledger = Path(__file__).resolve().parents[1] / str(block["ledger"])
@@ -238,7 +259,18 @@ def do_check(block: dict[str, Any]) -> int:
     print("  topped up  {:>10,.4f} USD (a TOP-UP is not negative spend; it is reported, never subtracted)"
           .format(measured["topped_up_usd"]))
     print("  ceiling    {:>10,.4f} USD  ({})".format(ceiling, block["ceiling_home"]))
-    print("  remaining  {:>10,.4f} USD".format(max(0.0, ceiling - measured["spent_usd"])))
+    capacity = spendable(measured, ceiling)
+    print("  ceiling rem{:>10,.4f} USD  what the CEILING still permits".format(capacity["remaining_ceiling"]))
+    if capacity["balance"] is None:
+        print(f"  balance    {0.0:>10,.4f} USD  NO READING — capacity is UNVERIFIED (take one with --record)"
+              )
+    else:
+        print("  balance    {:>10,.4f} USD  what the account actually HOLDS".format(capacity["balance"]))
+    print("  spendable  {:>10,.4f} USD  smaller of the two — BOUND BY: {}".format(
+        capacity["spendable"], capacity["binding"]))
+    if capacity["binding"] == "balance":
+        print("             ^ the BALANCE, not the ceiling, is the binding constraint: the ceiling permits "
+              "more than exists.")
     if measured.get("boundary_usd") is not None:
         print("  boundary   {:>10,.4f} USD moved between the last reading BEFORE the window and the first one "
               "inside it".format(measured["boundary_usd"]))
@@ -301,8 +333,23 @@ def selftest() -> int:
             "the declared reader IS this file (a meter that names another script is a second home)")
     control("money_parse_refuses_junk", _as_float("abc"), None, "junk is None, never 0.0")
 
-    for name in failed:
-        print("FAIL " + name)
+    control("money_parse_refuses_junk", _as_float("abc"), None, "junk is None, never 0.0")
+    balance_binds = spendable({"rows": 2, "spent_usd": 0.07,
+                               "last": {"total_balance": "0.37"}}, 50.0)
+    control("balance_binds_capacity", round(balance_binds["spendable"], 4), 0.37,
+            "MEASURED 2026-11-01: 49.93 of ceiling headroom against 0.37 of balance — the balance is spendable")
+    control("balance_binds_is_named", balance_binds["binding"], "balance",
+            "the binding quantity must be LABELLED, not left for the reader to infer")
+    ceiling_binds = spendable({"rows": 2, "spent_usd": 49.0,
+                               "last": {"total_balance": "100.00"}}, 50.0)
+    control("ceiling_binds_capacity", round(ceiling_binds["spendable"], 4), 1.0,
+            "a fat balance does not license spending past the ceiling")
+    control("ceiling_binds_is_named", ceiling_binds["binding"], "ceiling",
+            "the ceiling still governs when money is plentiful")
+    unread = spendable({"rows": 2, "spent_usd": 1.0, "last": None}, 50.0)
+    control("no_balance_reading_is_unverified", unread["binding"].endswith("unverified)"),
+            True, "an absent balance must say UNVERIFIED rather than silently claim the ceiling")
+
     print(("OK " if not failed else "FAILED ") + str(passed) + "/" + str(passed + len(failed))
           + " known-answer controls (" + WRITER + ")")
     return 0 if not failed else 1

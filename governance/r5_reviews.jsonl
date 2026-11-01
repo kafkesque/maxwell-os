@@ -328,3 +328,6 @@
 {"generated": "2026-11-01T10:52:29", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/com.maxwell.omlx-engine.plist", "sha256_16": "a7c9566d4d063904"}
 {"generated": "2026-11-01T12:46:04", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/cloud_balance.py", "sha256_16": "c4ed4bff6dced9dc"}
 {"generated": "2026-11-01T12:46:57", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/delegate_journal.py", "sha256_16": "f86ce69e140083b4"}
+{"generated": "2026-11-01T12:48:05", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "pipeline/delegation_economy.py", "sha256_16": "f798e9a214c01d5a"}
+{"generated": "2026-11-01T13:19:43", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/cloud_route_health.py", "sha256_16": "577480c9f8593c65"}
+{"generated": "2026-11-01T13:20:14", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/cloud_balance.py", "sha256_16": "7850a5c8d4f25d51"}

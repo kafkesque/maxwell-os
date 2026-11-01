@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**282 open** / 732 closed of 1014 ids.
+**284 open** / 733 closed of 1017 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -293,3 +293,5 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1169 | (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty | 1 |
 | BUG-1170 | (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED | 1 |
 | BUG-1171 | (HIGH, OPEN 2026-11-01) — nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the money is gone | 1 |
+| BUG-1172 | (HIGH, OPEN 2026-11-01) — a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act | 1 |
+| BUG-1174 | (HIGH, OPEN 2026-11-01) — the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at | 1 |

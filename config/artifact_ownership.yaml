@@ -58,6 +58,21 @@ document_style:
     its own canonical rendering becomes a NAMED fault instead of a silent 24,484-line rewrite. The rule it
     enforces is the same one the guard already held for LEDGERS: a published byte is not re-rendered (D-2655).
 artifacts:
+  governance/free_tier_census.jsonl:
+    mutability: append_only
+    writer_of_record: scripts/free_tier_census.py
+    unreconciled_reason: >-
+      D-401: a governed artifact with no declared home is a file nobody owns. This is the LEDGER OF CENSUSES of
+      the free-tier surface — one row per provider per `--probe --record`, each row carrying the catalogue
+      reading (http + id count), every probed id with its state (TOOL_OK / TEXT_ONLY / breaker class), its wall
+      time, and the ids a declared capability exclusion dropped. It is the RECEIPT half of
+      config/escalation_policy.yaml#free_tier_census. There is no count to reconcile against: a census is taken
+      when the question "is there a route we never tried" is asked, and how often that is asked is what the work
+      actually did. NOTE (D-3273): a row proves an id answered a tool call at a wall time on this account — it
+      proves NOTHING about quality, and must never be quoted as a capability verdict.
+    note: >-
+      MEASURED 2026-11-01: the NVIDIA account entitles 85 ids while the ladder declared four; Z.AI's catalogue
+      lists 11 ids and omits glm-4.7-flash, which answers. Those two readings are why this file exists.
   governance/cloud_route_health.jsonl:
     mutability: append_only
     writer_of_record: scripts/cloud_route_health.py

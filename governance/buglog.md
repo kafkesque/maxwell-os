@@ -28642,3 +28642,107 @@ and a NEW session on F1 (free) or on maxwell_omlx (local). See governance/HANDOF
 NOTE ON ATTRIBUTION (D-3273). The first reading of this data was misread as a runaway process. The instrument named
 137 calls by `session_id`; the INFERENCE that a stuck loop owned them was wrong — the session is the agent's own
 sitting. The correction is recorded here because "a plausibly-named cause that is wrong costs more than silence".
+## BUG-1172 (HIGH, OPEN 2026-11-01) — a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act that leaked
+
+MEASURED, in this sitting, by the probe that proved the hybrid works. A subagent was born on
+`nvidia/nemotron-3-ultra-550b-a55b` (provider `nvidia`, cost 0.0) inside this repo with the `developer`
+extension and told to run one shell command. It ran it, returned the correct output, and its row in
+`usage_ledger` reads `20261101_15 | nvidia/nemotron-3-ultra-550b-a55b | 3 calls | 17,610 tokens | cost 0.0`.
+So the answer to the owner's question is YES — a paid parent session CAN delegate to a free frontier model at
+$0, and that is now a receipt, not an opinion.
+
+AND THE SAME RECEIPT IS THE FAULT. What the subagent actually did was READ `config/escalation_policy.yaml`
+out of this repository and send it to NVIDIA. `.rules` declare a free tier is assumed to RETAIN and may TRAIN
+(config/escalation_policy.yaml#free_cloud_ladder.sovereignty_rule, C3: sovereignty outranks cost). The probe
+therefore broke the very rule it was measuring — and it could not have done otherwise, because the SUBSTRATE
+HAS NO BOUNDARY: the delegate tool requires `working_dir` to be WITHIN the parent's working directory, so a
+free-tier delegate that is granted ANY repo-reading extension (filesystem, developer, shell, analyze) holds an
+unbounded read of the repo, and every byte it reads leaves the machine.
+
+CLASS, NOT SYMPTOM (D-3274). This is not "the probe chose a bad command". It is: A DELEGATE'S CAPABILITY AND
+ITS DATA BOUNDARY ARE THE SAME KNOB, and nothing reads the sovereignty rule to set it. The rule is PROSE with
+no consumer — the same shape as BUG-1170, which this bug exists to prove: a declaration that no path reads is
+not a control (D-3034). A reader who "is careful" is not a mechanism.
+
+WHY IT IS SILENT. The delegation SUCCEEDS. Output is correct, latency is a few seconds, the ledger says $0.00,
+and nothing anywhere names the destination of the bytes. The only signal is the provider name in a session
+row — which the agent has to already know to look for. Failure is TOTAL BEFORE IT IS VISIBLE (the C16 shape).
+
+REMEDY, and it is cheap because the alternative is free too. A free-tier delegate runs with NO repo-reading
+extension (`extensions: []`), reasoning only over material the PARENT pastes into the prompt — the parent can
+filter what it pastes, so the boundary sits where the judgement is. Enforced as a PREFLIGHT, not a habit:
+provider `cost_usd_per_m == 0` AND an extension in a declared repo-reading set => REFUSE the delegation with a
+named reason. A free-tier delegate that needs repo content is re-routed LOCAL — which is cost 0, sovereign, and
+the correct route for repo work anyway, so the free tier buys CAPABILITY (a 550B), never COST, inside the repo.
+
+STATUS: OPEN. Instrument to build: scripts/check_free_tier_delegate.py (declaration in
+config/escalation_policy.yaml#free_tier_census.sovereignty_enforcement), tri-state like the ladder. Until it
+exists, the rule is a HAND RULE and every free-tier delegation is an unrecorded export.
+## BUG-1173 (HIGH, FIXED 2026-11-01) — the route instruments outran their measurements in BOTH directions: the ladder called a LIVE free route DEAD, and the census called a route that cannot call a tool LIVE
+
+FOUND BY PUTTING TWO INSTRUMENTS ON THE SAME QUESTION. `free_tier_census.py` (new) reported
+`nvidia/nemotron-3-ultra-550b-a55b` at 0/3 — a model that `cloud_route_health.py` had measured 6/6 an hour
+earlier. Instead of believing either number, the raw reading was taken and the fault was the INSTRUMENT:
+
+  nvidia/nemotron-3-ultra-550b-a55b              try1 http=200 tool=get_weather ; try2 http=200 tool=get_weather
+                                                 try3 http=500 {"error":{"message":"Internal server error"}}
+  nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  try1-2 http=200 tool=get_weather ; try3 http=200 finish=length
+
+(1) A TRANSIENT 5xx WAS CLASSIFIED `UNKNOWN` and read as a dead route. The ladder probes each model ONCE, so a
+single provider hiccup declared a LIVE $0 rung broken — the exact D-3273 shape: a rail that fails on correct
+behaviour spends its own authority, and the next true fault is read as noise.
+(2) THE PROBE STARVED ITS OWN MODEL: `max_tokens: 200` is not enough for a reasoning model, which spent the whole
+budget thinking and returned `finish_reason=length` with no tool call. The instrument manufactured the silence it
+then reported as a verdict.
+(3) AND THE OPPOSITE, in the new census: `provider_state()` searched its rows for a non-retryable `class` and found
+`CLASS_OK` on a TEXT_ONLY row — so a provider whose every id answered in PROSE but could not call a tool reported
+OK, and `verdict()` said "free surface NOT exhausted". A FALSE LIVE is worse than a FALSE DEAD: it routes work to
+a model that cannot drive a loop and leaves no rail to notice. This one was caught by the census's OWN new control,
+which is the argument for controls over comments.
+
+FIX (config-first, C12, no magic numbers): `probe.max_tokens: 700` and `probe.retries: 1` are DECLARED in
+config/escalation_policy.yaml; `classify()` gained `SERVER_ERROR` (HTTP 5xx) and `state_of()` gained `TRUNCATED`
+(a starved 2xx); `RETRYABLE_CLASSES` retries exactly those two — a 5xx at the same budget, a truncation at DOUBLE —
+and NEVER retries a verdict (429/402/404/401 already answered); a TIMEOUT is deliberately not retried by the
+ladder (the census owns the cold-load budget, and a decision instrument must not spend 300 s deciding). The census
+gained `TEXT_ONLY` as its own answer plus a `provider_state()` extraction so the derivation is provable offline.
+
+CONTROLS: cloud_route_health selftest 12/12 -> 20/20 (incl. "500 is SERVER_ERROR, not UNKNOWN", "a starved 2xx is
+TRUNCATED, not UNKNOWN", "contention is NOT retryable"); free_tier_census 10/10 -> 16/16 (incl. the reviewer-driven
+"a provider with NO tool-calling id is never classified CLASS_OK", which iterates SEVEN row shapes). R5 APPROVE
+gpt-oss-20b-MXFP4-Q8 at sha256_16 b931034227dfb3a9 (ladder) and da1cfb422e454a92 (census).
+
+RE-VERIFIED AFTER THE FIX, same sitting, 3 samples per id: lightning-30b 3/3 median 0.95 s, super-vl-120b 3/3
+0.95 s, laguna-xs 3/3 1.30 s, nano-omni 3/3 1.59 s, mistral-large-4-1t 3/3 2.16 s, ultra-550b 2/3 (one 500,
+retried by the ladder), glm-4.5-flash 3/3 5.07 s, glm-4.7-flash 0/3. The two ids that stayed dead are the two that
+never answered in 300 s — that is a route property, not an instrument artifact.
+
+## BUG-1174 (HIGH, OPEN 2026-11-01) — the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at cloud rates while the policy declares it local
+
+THE GAP, MEASURED. config/escalation_policy.yaml#task_class_routing.local_mandatory lists `orchestration` and
+`tactical_decision` as LOCAL, always — the whitelist is DEFAULT-DENY and only three classes may leave the machine.
+Yet `usage_ledger` for 24 h shows session `20261029_1` at 2,137 calls / 206.4 M input tokens / $4.93 on the
+`custom_deepseek` provider (BUG-1171 recorded the amount; this bug names the hole). The session was BORN on a paid
+provider, and a session keeps the provider it was born with — so every turn of an agentic sitting billed, including
+the ~2,000 turns whose only content is reading state and choosing the next step, which is precisely the class the
+contract calls `local_mandatory`.
+
+WHY THIS IS THE BIGGEST COST FACT IN THE REPO AND NOT AN ESCALATION PROBLEM. The whitelist controls what may
+*escalate*. It cannot see what the *session* is. An agentic sitting is ~98 % orchestration by turn count, so a
+cloud-born session spends most of its money on the class the policy forbids sending to the cloud — and the policy
+looks healthy while it happens, because every individual escalation was legitimate. This is the C16 shape: no
+silent error, no visible one either.
+
+WHAT WOULD HAVE PREVENTED IT, and what still will. Birth is a decision, and it is currently the ONE decision in the
+turn with no announcement: `just health-boot` was made whole-set for the same reason (BUG-1157), and the engine
+guard for another (BUG-1160). The remedy is the same shape, not new machinery: a BIRTH PREFLIGHT that states the
+provider, its `cost_usd_per_m` from the ladder, the binding spendable number (BUG-1168's fix), and the class that
+provider implies — so a paid-born session is an ACKNOWLEDGED act instead of an unexamined default. The default an
+agentic sitting should inherit is LOCAL (sovereign, $0) or FREE F1; paid is for the three cloud-eligible classes
+and should be entered deliberately.
+
+SECOND-ORDER: a free-born session has the same shape from the other side — a free tier is not a place to read the
+repo (BUG-1172), so "start on F1" is correct for a delegation-heavy sitting and wrong for a repo-heavy one. The
+preflight must therefore state the CLASS the sitting is expected to work in, not only the price.
+
+STATUS: OPEN. No instrument yet; the pattern is named and the receipt exists (206.4 M tokens is not a hypothesis).

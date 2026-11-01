@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1014,
-  "open_n": 282,
-  "closed_n": 732,
+  "total_ids": 1017,
+  "open_n": 284,
+  "closed_n": 733,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2800,6 +2800,23 @@
         "cloud_balance.py",
         "governance/HANDOFF_20261101_FREE_ROUTES.md"
       ]
+    },
+    {
+      "id": "BUG-1172",
+      "title": "(HIGH, OPEN 2026-11-01) \u2014 a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml",
+        "scripts/check_free_tier_delegate.py"
+      ]
+    },
+    {
+      "id": "BUG-1174",
+      "title": "(HIGH, OPEN 2026-11-01) \u2014 the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3534,6 +3551,7 @@
     "BUG-1163",
     "BUG-1164",
     "BUG-1167",
-    "BUG-1168"
+    "BUG-1168",
+    "BUG-1173"
   ]
 }

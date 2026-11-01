@@ -72,6 +72,10 @@ HTTP_NOT_FOUND = 404
 HTTP_TOO_MANY_REQUESTS = 429
 HTTP_PAYMENT_REQUIRED = 402
 
+HTTP_SERVER_ERROR_FLOOR = 500
+HTTP_SERVER_ERROR_CEIL = 600
+FINISH_LENGTH = "length"
+
 CLASS_OK = "OK"
 CLASS_CONTENDED = "CONTENDED"
 CLASS_NO_CREDIT = "NO_CREDIT"
@@ -79,7 +83,19 @@ CLASS_NOT_ENABLED = "NOT_ENABLED"
 CLASS_AUTH = "AUTH"
 CLASS_TIMEOUT = "TIMEOUT"
 CLASS_UNREACHABLE = "UNREACHABLE"
+CLASS_SERVER_ERROR = "SERVER_ERROR"
+CLASS_TRUNCATED = "TRUNCATED"
 CLASS_UNKNOWN = "UNKNOWN"
+
+# A class is RETRYABLE when the reading says nothing about the ROUTE: the provider broke for a moment, or the
+# instrument itself ran out of output budget. MEASURED 2026-11-01, the day this line was written: three
+# consecutive probes of nvidia/nemotron-3-ultra-550b-a55b returned 200/200/**500 "Internal server error"**,
+# and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` returned 200/200/**finish=length**, i.e. it spent the
+# whole 200-token budget reasoning and never reached the tool call. An instrument that reads either of those as
+# "the route is broken" declares a LIVE free tier dead — a rail failing on correct behaviour, which spends its
+# own authority (D-3273). So: retry what says nothing about the route, and NEVER retry a verdict
+# (CONTENDED / NO_CREDIT / NOT_ENABLED / AUTH are all answers).
+RETRYABLE_CLASSES: tuple[str, ...] = (CLASS_SERVER_ERROR, CLASS_TRUNCATED)
 
 
 def config() -> dict[str, Any]:
@@ -149,14 +165,35 @@ def classify(http: int | None, body: str) -> str:
         return CLASS_NOT_ENABLED if "not found for account" in lowered else CLASS_UNKNOWN
     if http in (HTTP_UNAUTHORISED, HTTP_FORBIDDEN):
         return CLASS_AUTH
+    if HTTP_SERVER_ERROR_FLOOR <= http < HTTP_SERVER_ERROR_CEIL:
+        return CLASS_SERVER_ERROR      # the provider broke for a moment: says nothing about the route
     if 200 <= http < 300:
         return CLASS_OK
     return CLASS_UNKNOWN
 
 
-def call(base_url: str, key: str, model: str, timeout_s: int) -> dict[str, Any]:
-    """One tool-calling request. Returns a receipt; a transport fault is a measurement, not a crash."""
-    body = {"model": model, "max_tokens": 200, "temperature": 0,
+def state_of(tool_call: str | None, choice: dict[str, Any]) -> str:
+    """Name what a 2xx response actually was: a tool call, a truncated generation, or prose.
+
+    A TRUNCATED answer is the INSTRUMENT running out of budget, not the model refusing to call a tool —
+    MEASURED 2026-11-01 on nemotron-3-nano-omni (finish=length at max_tokens=200). Calling that UNKNOWN
+    would let a budget mistake be read as a route verdict (D-3273), so it is named and then retried with a
+    larger budget rather than judged.
+    """
+    if tool_call:
+        return CLASS_OK
+    if str(choice.get("finish_reason") or "") == FINISH_LENGTH:
+        return CLASS_TRUNCATED
+    return CLASS_UNKNOWN
+
+
+def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int) -> dict[str, Any]:
+    """One tool-calling request. Returns a receipt; a transport fault is a measurement, not a crash.
+
+    `max_tokens` is REQUIRED and read from the policy surface by every caller (C12): a 200-token ceiling
+    silently starved a reasoning model, and a hidden default is how that defect hid for a day.
+    """
+    body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
             "messages": [{"role": "user", "content": PROMPT}],
             "tools": TOOLS, "tool_choice": "auto"}
     request = urllib.request.Request(f"{base_url.rstrip('/')}/chat/completions",
@@ -182,26 +219,37 @@ def call(base_url: str, key: str, model: str, timeout_s: int) -> dict[str, Any]:
     calls = (choice.get("message") or {}).get("tool_calls") or []
     name = ((calls[0].get("function") or {}).get("name") if calls else None) or None
     return {"http": http, "wall_s": wall, "tool_call": name,
-            "class": CLASS_OK if name else CLASS_UNKNOWN, "detail": "",
+            "class": state_of(name, choice), "detail": "",
             "finish": choice.get("finish_reason"), "usage": payload.get("usage") or {},
             "model_echo": payload.get("model")}
 
 
-def probe_tier(tier: dict[str, Any], secrets: dict[str, str], timeout_s: int) -> dict[str, Any]:
-    """Try each declared model in order; a model that answers a tool call makes the tier LIVE."""
+def probe_tier(tier: dict[str, Any], secrets: dict[str, str], timeout_s: int, max_tokens: int,
+               retries: int) -> dict[str, Any]:
+    """Try each declared model in order; a model that answers a tool call makes the tier LIVE.
+
+    A RETRYABLE class is retried up to `retries` times — a 5xx at the same budget, a truncation at DOUBLE
+    the budget (a reasoning model that never reached the call because it was still thinking). A VERDICT
+    class (CONTENDED / NO_CREDIT / NOT_ENABLED / AUTH / TIMEOUT) is never retried: it already answered.
+    """
     key = str(secrets.get(str(tier["api_key_env"]), ""))
     attempts: list[dict[str, Any]] = []
     if not key:
         return {"tier": tier["id"], "state": "NO_SECRET", "attempts": attempts,
                 "detail": f"{tier['api_key_env']} is absent from the secret store"}
     for model in tier["models"]:
-        row = call(str(tier["base_url"]), key, str(model), timeout_s)
-        row["model"] = str(model)
-        attempts.append(row)
-        if row["tool_call"]:
-            return {"tier": tier["id"], "state": CLASS_OK, "live_model": str(model), "attempts": attempts}
-        if row["class"] == CLASS_NOT_ENABLED:
-            continue          # the model is not enabled for THIS account: step to the next model
+        budget = max_tokens
+        for attempt in range(1 + max(0, retries)):
+            row = call(str(tier["base_url"]), key, str(model), timeout_s, budget)
+            row["model"] = str(model)
+            row["attempt"] = attempt + 1
+            attempts.append(row)
+            if row["tool_call"]:
+                return {"tier": tier["id"], "state": CLASS_OK, "live_model": str(model), "attempts": attempts}
+            if row["class"] not in RETRYABLE_CLASSES:
+                break          # a verdict: step past this model
+            if row["class"] == CLASS_TRUNCATED:
+                budget *= 2    # the instrument was starved, not the route
     return {"tier": tier["id"], "state": attempts[-1]["class"] if attempts else CLASS_UNKNOWN,
             "attempts": attempts, "detail": attempts[-1]["detail"] if attempts else ""}
 
@@ -217,9 +265,12 @@ def do_probe(record: bool) -> int:
     """Probe the declared ladder in order and report the first tier that answers a tool call."""
     cfg = config()
     block = ladder(cfg)
-    timeout_s = int((block["probe"] or {}).get("timeout_s") or 0)
-    if timeout_s <= 0:
-        raise SystemExit(f"FATAL ({WRITER}): {LADDER_KEY}.probe.timeout_s must be a positive integer")
+    probe = block["probe"] or {}
+    timeout_s = int(probe.get("timeout_s") or 0)
+    max_tokens = int(probe.get("max_tokens") or 0)
+    retries = int(probe.get("retries") or 0)
+    if timeout_s <= 0 or max_tokens <= 0:
+        raise SystemExit(f"FATAL ({WRITER}): {LADDER_KEY}.probe.timeout_s and .max_tokens must be positive")
     secrets = read_secrets(secret_store(cfg))
     tiers = [t for t in block["tiers"] if isinstance(t, dict)]
     probes = [t for t in tiers if probeable(t)]
@@ -228,7 +279,7 @@ def do_probe(record: bool) -> int:
     # leaves the FALLBACK unproven precisely when it is needed — the day F1 starts refusing, a ladder that
     # never tested F2 would have to guess. The live tier is the FIRST rung that answered, in declared order.
     for tier in probes:
-        results.append(probe_tier(tier, secrets, timeout_s))
+        results.append(probe_tier(tier, secrets, timeout_s, max_tokens, retries))
     live = next((r["tier"] for r in results if r["state"] == CLASS_OK), None)
     code = verdict(results)
     print(f"cloud route health — ladder {SURFACE_REL}#{LADDER_KEY} (probe timeout {timeout_s}s)")
@@ -302,7 +353,27 @@ def selftest() -> int:
             VERDICT_PAID_REQUIRED, "every free rung refused is a PAID state, not an UNKNOWN")
     control("nothing probed => UNKNOWN", verdict([]), VERDICT_UNKNOWN,
             "an empty ladder is unknowable, never a PAID claim")
-    print(f"cloud_route_health selftest: {12 - failures}/12 controls")
+    # ── the 2026-11-01 correction, in controls: a transient fault and a starved budget are not verdicts ──
+    control("500 is SERVER_ERROR, not UNKNOWN",
+            classify(500, '{"error":{"message":"Internal server error","code":500}}'), CLASS_SERVER_ERROR,
+            "MEASURED: a live free rung read 0/3 because three probes hit a transient 500 and were believed")
+    control("503 is SERVER_ERROR", classify(503, "upstream unavailable"), CLASS_SERVER_ERROR,
+            "every 5xx is the provider breaking, never the route refusing")
+    control("a starved 2xx is TRUNCATED, not UNKNOWN", state_of(None, {"finish_reason": "length"}),
+            CLASS_TRUNCATED, "MEASURED: a reasoning model spent a 200-token budget thinking and read as broken")
+    control("a 2xx with a tool call is OK", state_of("get_weather", {"finish_reason": "tool_calls"}),
+            CLASS_OK, "the happy path must stay OK after the correction")
+    control("server error is retryable", CLASS_SERVER_ERROR in RETRYABLE_CLASSES, True,
+            "a momentary provider fault says nothing about the route")
+    control("truncation is retryable", CLASS_TRUNCATED in RETRYABLE_CLASSES, True,
+            "the instrument may grow its budget; the route did not refuse")
+    control("contention is NOT retryable", CLASS_CONTENDED in RETRYABLE_CLASSES, False,
+            "a 429 already answered: retrying it spends the wall clock and changes nothing")
+    control("a timeout is NOT retryable here", CLASS_TIMEOUT in RETRYABLE_CLASSES, False,
+            "a cold load is retried by the CENSUS (which has a cold_retry budget); the ladder is a fast "
+            "decision instrument and must not spend 300 s deciding")
+    total = 20
+    print(f"cloud_route_health selftest: {total - failures}/{total} controls")
     return 0 if failures == 0 else 1
 
 

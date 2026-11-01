@@ -80,6 +80,10 @@ may_touch:
 - governance/CLOUD_ROUTE_MARKET_20261101.md
 - governance/HANDOFF_20261101_FREE_ROUTES.md
 - scripts/cloud_route_health.py
+- scripts/free_tier_census.py
+- governance/free_tier_census.jsonl
+- governance/FREE_TIER_CENSUS_20261101.md
+- governance/HANDOFF_20261101_HYBRID_ROUTES.md
 - config/decisions.yaml
 - governance/MUTATION_JOURNAL.jsonl
 - governance/bug_status.json
@@ -1982,6 +1986,10 @@ widening_log:
   - governance/CLOUD_ROUTE_MARKET_20261101.md
   - governance/cloud_route_health.jsonl
   - scripts/cloud_route_health.py
+  - scripts/free_tier_census.py
+  - governance/free_tier_census.jsonl
+  - governance/FREE_TIER_CENSUS_20261101.md
+  - governance/HANDOFF_20261101_HYBRID_ROUTES.md
   why: >-
     THE FREE-FIRST CLOUD LADDER (owner word 2026-11-01: "find the best deal free models ... whenever we ran out from
     our free monthly quota we can just switch other free frontier models"). Three paths are needed for one HIGH fix
@@ -1992,5 +2000,13 @@ widening_log:
     the classified census - every candidate with ADOPT/ADAPT/REFERENCE/WATCH/SKIP and its reason, including the
     taxonomy trap where 19 providers show $0 because the PLAN costs money, so a rejection cannot be re-proposed from
     memory (D-3038). All three were written after the readings, never before them.
+    WIDENED 2026-11-01 (owner question: "did you exhaust all free tier options?"). The ladder answers "is a
+    DECLARED rung live" and structurally cannot answer "is there a rung we never declared" — so
+    free_tier_census.py reads each provider's OWN catalogue, unions the ids the ladder declares (Z.AI's
+    catalogue OMITS the free flash ids it serves, measured), and measures every survivor with one real
+    tool-calling request. MEASURED: the NVIDIA account ENTITLES 85 ids while the ladder declared four of them.
+    free_tier_census.jsonl is its receipt ledger; FREE_TIER_CENSUS_20261101.md is the classified answer with
+    the blocked-without-key register, so no free tier is re-proposed from memory (D-3038); the handoff is the
+    noob-proof procedure for switching a NEW session onto a $0 route with the delegate half proven.
   may_touch_untouched: false
   will_not_touch_untouched: true

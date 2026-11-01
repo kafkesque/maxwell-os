@@ -187,6 +187,13 @@ free_cloud_ladder:
                           # clear a cold load before the word "unavailable" is allowed.
     tool: get_weather     # the probe asks for a REAL tool call: a tool call, not a chat reply, is what an
                           # agentic route must be able to do.
+    max_tokens: 700       # MEASURED 2026-11-01: at 200 tokens a REASONING model (nemotron-3-nano-omni)
+                          # spent the whole budget thinking and returned finish=length with no tool call. The
+                          # ladder then read a live model as broken — the instrument's mistake, not the route's.
+    retries: 1            # ONE retry, for RETRYABLE classes only: a 5xx (transient provider fault) at the same
+                          # budget, a truncation at double. A verdict class (429/402/404/401) is never retried —
+                          # it already answered. A TIMEOUT is not retried here on purpose: the census owns the
+                          # cold-load budget, and a decision instrument must not spend 300 s deciding.
   sovereignty_rule: >-
     A FREE TIER IS ASSUMED TO RETAIN AND MAY TRAIN ON ITS INPUTS — none of the free tiers below publishes a
     no-training guarantee for free traffic. A free tier may therefore carry ONLY non-proprietary material:
@@ -205,11 +212,60 @@ free_cloud_ladder:
       api_key_env: NVIDIA_API_KEY
       secret_present: true          # MEASURED 2026-11-01: present in goose's keychain store and authenticates
       cost_usd_per_m: 0.0
+      # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
+      # a valid tool call. The ORDER below is that census, fastest-that-is-strong first. Every id carries the
+      # reading that put it here, so the next reader inherits the measurement rather than the brand.
       models:
-        - nvidia/nemotron-3-ultra-550b-a55b    # MEASURED 6/6 tool calls, 3.00–6.49 s (2026-11-01)
-        - deepseek-ai/deepseek-v4.1-flash      # catalogued at $0; did not answer inside 120 s (cold load)
-        - z-ai/glm-5.3-flash                   # catalogued at $0; did not answer inside 120 s (cold load)
-        - minimaxai/minimax-m3.1-flash         # catalogued at $0, 262 k ctx
+        - nvidia/nemotron-3-ultra-550b-a55b           # 3.41/3.66 s, 1 M ctx — the flagship; 6/6 across 7 runs
+        - nvidia/nemotron-3.5-bolt-e4b                # 0.56 s — FASTEST measured; 404 in pass 1, answered in
+                                                      # pass 2: FLAKY, hence listed but never trusted alone
+        - nvidia/nemotron-3.5-lightning-30b-a3b       # 0.84/0.67 s, 262 k ctx — fastest RELIABLE tool loop
+        - nvidia/nemotron-3.5-super-vl-120b-a12b      # 1.09/0.88 s (vision-language, 120 B)
+        - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning # 2.60 s, 256 k ctx — reasoning-tuned, small
+        - poolside/laguna-xs-2.1                      # 1.49 s, 262 k ctx
+        - mistralai/mistral-large-4-1t-a52b           # 13.64 s — a 1 T-parameter model at $0, kept LAST for speed
+      # ENTITLED BUT NOT SERVICEABLE (D-3038: recorded so none is re-proposed from memory). All of these are
+      # LISTED in this account's own /models and none can be used: a catalogue id is not an entitlement (D-3034).
+      catalogue_only:
+        # MEASURED TWICE, AN HOUR APART (2026-11-01), and the second pass CORRECTED the first: 43 ids returned
+        # 404 in BOTH passes (stable -> the list below is real), but nvidia/nemotron-3.5-bolt-e4b and
+        # meta/muse-glimmer-30b 404'd in pass 1 and ANSWERED in pass 2 (0.56 s and 12.71 s). So a 404 is a
+        # SAMPLE, not a property: entitlement on this surface FLAPS. Any id below may answer tomorrow — re-probe
+        # before relying on a negative, and never quote this list as "not on this account" without a fresh row.
+        404_not_enabled:   # 43 ids that returned 404 in TWO independent passes — step past them, never re-propose
+          - moonshotai/kimi-k2.6
+          - nvidia/nemotron-3-super-120b-a12b
+          - nvidia/llama-3.1-nemotron-ultra-253b-v1
+          - nvidia/llama-3.1-nemotron-70b-instruct
+          - nvidia/nemotron-nano-3-30b-a3b
+          - nvidia/nemotron-4-340b-instruct
+          - google/gemma-3-12b-it
+          - meta/llama2-70b
+          - meta/codellama-70b
+          - mistralai/mistral-large
+          - mistralai/mistral-large-2-instruct
+          - mistralai/mixtral-8x22b-v0.1
+          - 01-ai/yi-large
+          - databricks/dbrx-instruct
+          - ai21labs/jamba-1.5-large-instruct
+          - microsoft/phi-3.5-moe-instruct
+          - mistralai/codestral-22b-instruct-v0.1
+          - nvidia/cosmos-reason2-8b
+          - "(+ 27 further legacy ids, all HTTP 404 'not found for account' — see governance/free_tier_census.jsonl)"
+        timed_out_twice:   # FOUR attempts across two passes (2 x 150 s each) and no answer: UNUSABLE
+          - deepseek-ai/deepseek-v4.1-flash   # 1 M ctx, agentic coding — the most DESIRED id here, and the least
+          - z-ai/glm-5.3-flash                # reachable; kept in the record so the desire is not re-litigated
+          - openai/gpt-oss-20b
+          - google/gemma-4-31b-it
+        cold_load_only:    # a first pass of 150 s is not a verdict — MEASURED: this id timed out twice in pass 1
+          - meta/llama-3.2-90b-vision-instruct # and ANSWERED in 52.58 s in pass 2. Cold, not dead (D-3273).
+        too_slow_for_a_rung:  # answered, but no escalation can pay this wall clock
+          - minimaxai/minimax-m3.1-flash      # 81.40 s / 62.10 s
+          - stepfun-ai/step-5-preview         # 41.23 / 109.87 s, 1 M ctx — usable ONLY where context is the point
+          - meta/muse-glimmer-30b             # 12.71 s, 131 k ctx — real, but slower than five other F1 ids
+        not_a_chat_model:
+          - nvidia/ising-calibration-1.5-31b  # answered in prose, no tool call: a calibration model
+          - nvidia/riva-translate-4b-instruct-v2  # HTTP 400 on a chat-shaped request
       role: [strategic_planning, deep_analysis]
       breakers:
         - "404 'Function ... Not found for account' = the model EXISTS in the catalogue but is NOT ENABLED for
@@ -296,6 +352,66 @@ free_cloud_ladder:
     BORN with (measured harness fact, 2026-10-17). So "reliable switching" means — pick the tier, start a NEW
     session on that provider, let scripts/cloud_route_health.py prove the tier answers. MID-SESSION switching is
     not supported and must never be claimed.
+
+# ── THE FREE-TIER CENSUS (owner question 2026-11-01: "did you exhaust all free tier options?") ──────
+# The ladder answers "is a DECLARED rung live". It cannot answer "is there a rung we never declared" —
+# that question needs the provider's OWN catalogue, then a measurement of every id in it.
+free_tier_census:
+  authority: [D-3109, D-3273, D-3161, D-3038, D-3034]
+  principle: >-
+    A CATALOGUE ID IS A DECLARATION; ONLY A 200 CARRYING A VALID TOOL CALL IS A ROUTE. And a catalogue is
+    not a census either — MEASURED 2026-11-01: Z.AI's /models lists 11 ids and OMITS glm-4.7-flash, which
+    does answer a tool call on this account; NVIDIA's /models lists 85 ids, and entitlement is per ACCOUNT
+    (moonshotai/kimi-k2.6 is listed and answered 404 "not found for account"). So the candidate set is
+    CATALOGUE UNION the ids the ladder declares for that provider, filtered only by a declared CAPABILITY
+    exclusion (embed / rerank / guard / OCR / detector models cannot answer a tool call at all — probing
+    them would manufacture failures and inflate the breaker count).
+  instrument: scripts/free_tier_census.py
+  ledger: '@governance/free_tier_census.jsonl'
+  probe:
+    timeout_s: 150        # the same budget as the ladder, for the same reason: a cold load is not a dead
+                          # model (D-3273). Measured 2026-11-01: deepseek-v4.1-flash and glm-5.3-flash
+                          # exceeded 120 s while warm models answered in seconds.
+    concurrency: 12       # one free tier, many ids: wall clock must not scale with the catalogue
+    cold_retry: 1         # a TIMEOUT is retried ONCE, because the first pass may have paid the cold load
+    max_tokens: 700       # the same budget as the ladder, for the same measured reason (see free_cloud_ladder)
+  exclude_pattern: 'embed|nemoretriever|nvclip|arctic-embed|guard|safety|topic-control|nemotron-parse|deplot|kosmos-2|-reward|synthetic-video-detector|neva|vila|diffusiongemma'
+  providers:
+    - id: nvidia
+      base_url: https://integrate.api.nvidia.com/v1
+      api_key_env: NVIDIA_API_KEY
+      catalogue_path: /models
+      cost_usd_per_m: 0.0
+      note: >-
+        85 ids entitled on THIS account (measured 2026-11-01). The first ladder probe tested four of them
+        and reported two as ">120 s cold". This census is the correction: the account carries far more
+        frontier routes than the ladder declares, and none of them costs anything.
+    - id: zai
+      base_url: https://api.z.ai/api/paas/v4
+      api_key_env: ZHIPU_API_KEY
+      catalogue_path: /models
+      cost_usd_per_m: 0.0
+      note: >-
+        11 catalogue ids. The catalogue OMITS the free flash ids, so the ladder's declared models are
+        unioned in. On this account the paid ids (glm-4.5 … glm-5.3) answer HTTP 429 code 1113
+        "Insufficient balance or no resource package" — a WALLET breaker, never a quality verdict.
+  # ── NAMED AND BLOCKED: free tiers we know exist but cannot reach from this machine's secret store ──
+  # Recorded so none is re-proposed from memory (D-3038). `basis` says how the claim is known:
+  # catalogue = read from a provider's own price/api surface, measured = probed on this machine,
+  # named = asserted from a vendor page and NOT yet verified here (a hypothesis, D-3036).
+  blocked_without_key:
+    - {provider: groq, offers: 'developer tier: gpt-oss-120b / gpt-oss-20b / qwen3.8-27b at 30 RPM, 1K RPD, 8K TPM, 200K TPD per ORG', blocker: 'no GROQ_API_KEY in the secret store', basis: named, verdict: WATCH, act: 'free signup, no card — one owner step makes a second $0 frontier rung real'}
+    - {provider: github_models, offers: 'free tier of hosted models via a GitHub PAT', blocker: 'no GITHUB_TOKEN; `gh auth status` reports not logged in', basis: named, verdict: WATCH}
+    - {provider: cloudflare_workers_ai, offers: 'free daily neuron allowance', blocker: 'no account token', basis: named, verdict: WATCH, act: 'models are small/quantised, not frontier — low value against F1'}
+    - {provider: google_ai_studio, offers: 'gemini free tier', blocker: 'the registered gemini_oauth route answers 403 PERMISSION_DENIED "You do not have a valid license of this product (#3501)"', basis: measured, verdict: NOT_ENABLED}
+    - {provider: mistral_la_plateforme, offers: 'free experiment tier', blocker: 'no key', basis: named, verdict: WATCH}
+    - {provider: sambanova, offers: 'free tier with credits', blocker: 'no key', basis: named, verdict: WATCH}
+    - {provider: openrouter, offers: '17 ids priced 0/0', blocker: 'no key; and NONE of the 17 is DeepSeek/GLM/Kimi/Qwen (measured from its live catalogue)', basis: measured, verdict: WATCH, act: 'its free frontier nemotron-3-ultra:free is the SAME referent F1 already reaches directly — a second account, not a second route'}
+    - {provider: alibaba_model_studio, offers: 'qwen3.7-flash at 0.03/0.13 per M — 5x UNDER deepseek-flash', blocker: 'no DASHSCOPE key; paid, not free', basis: catalogue, verdict: REFERENCE, act: 'the FIRST PURCHASE if a paid fallback is ever wanted, never a first adoption'}
+    - {provider: cerebras, offers: '$5 promotional credit', blocker: 'requires a valid payment method on file', basis: measured, verdict: SKIP, act: 'a card on file is a standing subscription risk that contradicts the $0 goal (C27)'}
+    - {provider: moonshot, offers: '—', blocker: 'available_balance 0, cash_balance -0.08704 (three provider ids point at this one account)', basis: measured, verdict: DEAD}
+    - {provider: huggingface_router, offers: '—', blocker: 'HTTP 402 "You have no remaining credits"', basis: measured, verdict: DEAD}
+    - {provider: opencode_zen_kilo_aihubmix_gitlab_duo, offers: 'models.dev renders $0 rows for these (46/20/16/31)', blocker: 'their $0 is a PLAN or a bundled subscription, not a metered free tier', basis: catalogue, verdict: SKIP, act: 'THE TAXONOMY TRAP: `cost == 0` is a price declaration, never a route'}
 
 # ── THE ROUTING CONTRACT (owner word 2026-11-01): which TASK CLASS may leave the machine ────────────
 # Cloud (DeepSeek) is for STRATEGIC / ANALYSIS / DECISION only — high-value, low-volume. Tactical easy

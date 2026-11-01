@@ -58,6 +58,21 @@ document_style:
     its own canonical rendering becomes a NAMED fault instead of a silent 24,484-line rewrite. The rule it
     enforces is the same one the guard already held for LEDGERS: a published byte is not re-rendered (D-2655).
 artifacts:
+  governance/cloud_balance_ledger.jsonl:
+    mutability: append_only
+    writer_of_record: scripts/cloud_balance.py
+    unreconciled_reason: >-
+      D-401: a governed artifact with no declared home is a file nobody owns. This is the LEDGER OF READINGS of the
+      provider's own balance endpoint — one row per `--record`, each row the verbatim answer, so the file's content
+      is the provider's statement and not a local rendering. There is no count to reconcile against: how many
+      readings a month needed is what the month actually did, never a prediction (the same reason the handoff
+      journal carries a prefix rule rather than a total).
+    note: >-
+      MEASURED 2026-11-01: `GET https://api.deepseek.com/user/balance` -> HTTP 200 with an authoritative
+      `total_balance`, which is what ends `cost_source: estimated` as the only word this repo has for cloud spend.
+      Spend is derived as the sum of NEGATIVE deltas between consecutive rows, so a top-up can never be read as
+      spend and a spend can never hide inside a top-up. Appended only through scripts/lib/write_guard.append_lines,
+      so every row leaves a mutation receipt (BUG-560/D-2685).
   governance/delegate_journal.jsonl:
     mutability: append_only
     writer_of_record: scripts/delegate_journal.py

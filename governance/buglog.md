@@ -19192,6 +19192,17 @@ declaration must RESOLVE — this one resolved to a health check).
 verified against `loaded` before and after. No unload was issued during this diagnosis (the two resident models belong
 to a live session).
 
+**RECURRED AND NOW MITIGATED — 2026-11-01 (measured; not closed).** Mechanism A fired again in the live Qwen3.6 session
+`20261101_3`. `~/.omlx/logs/server.log` 11:17:45: `Request 83560b96 needs prefill headroom before throttling` →
+`Evicting idle model 'gpt-oss-20b-MXFP4-Q8' for prefill headroom on 'Qwen3.6-35B-A3B-oQ4e-mtp'` → `Engine stopped` →
+`Deep reset completed - all caches cleared`. The owner's error `Ran into this error: Request failed: Failed to read
+response body: error decoding response body` (sessions.db `20261101_3`, model `Qwen3.6-35B-A3B-oQ4e-mtp`) is THIS
+event — a transport verdict, not a model defect. The mitigation named above — keep a single large model resident — is
+now in effect: after the eviction, Qwen3.6 served as sole resident at **26.7 tok/s** on a 43,923-token prompt with MTP
+accept 60–85% and no further reset. **Not closed:** Mechanism B (the client-side ~120 s deadline) is still a
+HYPOTHESIS OWED A RECEIPT (D-3036); this recurrence does not discharge it, and the `/admin/api/models/{id}/unload`
+lever that would make "one resident model" enforceable is still the unwritten stub.
+
 ## BUG-953 (MED, RESOLVED 2026-10-20) — `config/acquisition.yaml` DECLARED `probe_timeout_s` TWICE, 3 LINES APART; PyYAML KEPT THE LAST AND DROPPED THE FIRST, AND THE LADDER NEVER REACHED THE RAIL THAT SAYS SO
 
 **FOUND BY** unblocking `just health`. `python3 scripts/lib/yaml_guard.py --check` (justfile:86) returned **rc 1** with:
@@ -28356,3 +28367,209 @@ restart (measured: `/v1/models` advertises `max_model_len: 32768`; `idle_timeout
 `max_context_window: 32768`; `check_harness_homes` 7/7 BOUND; a 80,068-token prompt refused `400` in 0.24 s).
 The failure was one missing invocation in front of a working engine - the most expensive kind, because it looks
 like a broken system from the owner's chair.
+
+**DEPLOYMENT VERIFIED 2026-11-01 11:57 (owner ran the system act).** `bash pipeline/install_omlx_engine_agent.sh --confirm`
+succeeded; the four readings that prove it:
+- `plutil -p ~/Library/LaunchAgents/com.maxwell.omlx-engine.plist | grep StartInterval` -> `"StartInterval" => 300`.
+- `launchctl list | grep maxwell` -> `com.maxwell.omlx-engine` LOADED (last exit 0).
+- `~/.omlx/logs/boot_agent.out.log` mtime **2026-11-01 11:57:39** (was 2026-10-31 10:33 before the act) with
+  repeated `ok: the engine already answers http://127.0.0.1:11435/health - nothing started (single-source preserved)`
+  -> the guard is now being RE-ASKED every 300 s (fix (b) is live).
+- the deployed `~/.omlx/omlx_engine_guard.sh` is BYTE-IDENTICAL to `pipeline/omlx_engine_guard.sh` (`diff -q` empty)
+  and lives OUTSIDE Dropbox (TCC-safe); the `Operation not permitted` lines still in `boot_agent.err.log` are dated
+  **2026-10-19** (before the installer moved the guard out of the CloudStorage path) and are STALE, not current.
+
+**RESIDUAL OWED (D-3273 — this does not claim the recovery path was measured).** The readings above prove the
+happy path (engine alive -> guard exits 0) and that the job is re-asked every 300 s. They do NOT prove the
+recovery path (engine DEAD -> the guard starts it within one tick), because testing it requires killing a live
+engine. That is a controlled dead-engine test owed when the box is idle; the START logic itself is the declared
+single-source starter (D-3007/BUG-802). BUG-1160 stays OPEN until that receipt lands.
+
+## BUG-1161 (HIGH, FIXED 2026-11-01) - THE CLOUD ESCALATION ROUTE WAS DECLARED BLOCKED ON TWO ABSENT THINGS THAT WERE BOTH PRESENT: THE KEY WAS QUERIED IN THE WRONG KEYCHAIN CLASS, AND THE "MISSING" PROVIDER FILE NEVER NEEDED TO EXIST
+
+**MEASURED 2026-11-01 12:14, the owner's reply that started this entry:** "Im confused we currently using deepseek
+provider so we are running on deepseek api key, do you want me to provide a deepseek api key or what exactly I have
+to do??" - the owner was asked to perform a manual act (set a secret) that had already been performed, and was
+further confused by being told the provider was unconfigured while the client had been using it for 240 sessions.
+
+**THE TWO FALSE BLOCKERS, and the instrument that produced each.**
+
+| claimed blocker | how it was "checked" | what the CHECK actually reads | truth |
+|---|---|---|---|
+| `DEEPSEEK_API_KEY` is absent | `security find-generic-password -s "deepseek"` -> "The specified item could not be found" | the **generic-password** class, service literally `deepseek` - a name goose never uses | the key is PRESENT and WORKS |
+| `custom_providers/custom_deepseek.json` does not exist, so the client cannot resolve the provider | `ls ~/.config/goose/custom_providers/` | a directory listing - which shows a FILE absent, not a PROVIDER unregistered | the provider id RESOLVES and answers |
+
+**THE CORRECT READINGS (all taken 2026-11-01).**
+- `security find-generic-password -s "goose" -a "secrets" -w` - goose's own keychain secret store - holds
+  `DEEPSEEK_API_KEY` (35 chars) beside `HF_TOKEN`, `ZHIPU_API_KEY`, `NVIDIA_API_KEY`, `CUSTOM_MOONSHOT_KIMI_API_KEY`.
+- the same 35-char value as a keychain **internet-password** item (`srvr="https://api.deepseek.com/v1"`, `acct="Bearer"`)
+  authenticates: `GET https://api.deepseek.com/v1/models` -> **HTTP 200** with a real model list.
+- `goose run --no-profile --provider custom_deepseek --model deepseek-v4-pro --max-turns 1 -t "Reply with exactly:
+  CLOUD_ROUTE_OK"` -> session **20261101_4**, answer **CLOUD_ROUTE_OK**, usage `input 11006 / output 23 /
+  cacheRead 8448 / cost 0.001919676 USD / elapsed 1691 ms / ttft 1458 ms`. The declaration has its referent.
+- 240 `custom_deepseek` sessions already existed (most recent 20261029_1, 10,915 messages, `deepseek-v4-flash`).
+
+**WHY THE FALSE BLOCKER IS WORSE THAN A MISSING FEATURE (D-3273, applied to a manual instruction).** A wrong verdict
+about a RAIL spends the rail's authority; a wrong verdict about an OWNER ACT spends the OWNER'S time and teaches them
+that the assistant's instructions are not grounded. It also produced a declaration with no referent in the other
+direction: `config/escalation_policy.yaml` carried the comment "the ONE unverified fact - the owner must confirm/set
+the key" while the fact was verifiable in one command.
+
+**FIXED.** `config/escalation_policy.yaml#escalation.api_key_env` now records the verified provenance and the exact
+command that re-takes it; `activation.preconditions_met` records `secret_present: true`, `route_resolves: true` and
+`remaining_gates: [owner_word]`. The probe receipt is `temp/cloud_route_probe_20261101.json` (4,800 B), referenced by
+`escalation.route_proof`. The rule this entry enforces, in one line: **before requiring an OWNER ACT, run the command
+that would DISPROVE the need, and name the instrument that produced the blocker.**
+
+**RESIDUAL, recorded rather than hidden:** the provider's DEFINITION home was still not located (BUG-1162), and the
+journal refused to record the probe as `done` until a real artifact existed (BUG-1163).
+
+## BUG-1162 (MED, OPEN 2026-11-01) - THE CLOUD PROVIDER ID RESOLVES BUT ITS DEFINITION HOME IS NOT LOCATABLE BY INSPECTION, SO AN EDIT TO THE CLOUD ROUTE IS NOT AUDITABLE
+
+**MEASURED 2026-11-01, as a by-product of BUG-1161's repair.** `custom_deepseek` RESOLVES (session 20261101_4), and
+goose is FAIL-CLOSED about unknown ids, so the resolution is not permissive:
+
+| probe | result |
+|---|---|
+| `--provider custom_deepseek --model deepseek-v4-pro` | ANSWERS (`CLOUD_ROUTE_OK`) |
+| `--provider deepseek --model deepseek-v4-pro` | `Error Unknown provider: deepseek` |
+| `--provider custom_nonesuch_xyz ...` | `Error Unknown provider: custom_nonesuch_xyz` |
+| `--provider custom_openrouter ...` (a catalog id, NOT in config.yaml) | `Error Unknown provider: custom_openrouter` |
+
+The last row REFUTES the tidy hypothesis that the `custom_` prefix alone constructs a provider from goose's
+models.dev catalog. So a real registration exists - and SEVEN instruments failed to find it: (1)
+`ls ~/.config/goose/custom_providers/` (16 files, no `custom_deepseek.json`); (2) `grep -rl "api.deepseek.com"` over
+`~/.config/goose` and `~/.local/share/goose` (only `models_dev_api.json` and `sessions.db`); (3) config.yaml's full
+`providers` block (`custom_deepseek` carries only `enabled/model/configured` - no `base_url`, no `api_key_env`);
+(4) every keychain item with `svce="goose"` (ONE: `acct="secrets"`, API keys only); (5) `~/Library/Application
+Support/Goose/` (Electron caches); (6) `goose plugin` (no `list` subcommand), `~/.local/share/goose/apps`
+(`clock.html`), `find $HOME -maxdepth 4 -iname "*deepseek*"`; (7) `goose doctor` (TIMED OUT at 120 s, no provider
+readout - the instrument does not exist in a scriptable form).
+
+**WHAT THIS BUG IS NOT.** It is not "the route is broken". "The route WORKS" is measured; "an edit to the route is
+AUDITABLE from the repo" is NOT (D-3273: two different claims). Activation is not blocked by this - a resolved id is
+enough to route.
+
+**WHAT WOULD CLOSE IT (a better instrument, never a quieter verdict).** Locate the home (a `dtruss`/`lsof` read of the
+files goose opens during a resolution is the obvious next instrument), or declare a FIRST home for the cloud provider
+inside the repo and add a check that compares the CLIENT's resolved `base_url`/`api_key_env` against
+`config/escalation_policy.yaml#escalation` and reports OWNER-OWED when they diverge (D-3034: a declaration must
+RESOLVE). Until one of those lands, a change to the cloud route can be made without the repo seeing it.
+
+## BUG-1163 (MED, OPEN 2026-11-01) - THE DELEGATE JOURNAL HAS NO HONEST END STATE FOR A SUCCESSFUL RUN THAT WROTE NOTHING, SO A PROVEN PROBE IS REFUSED `done` AND FORCED TO MISREPORT
+
+**MEASURED 2026-11-01 12:16.** `scripts/delegate_journal.py end --id dsroute20261101 --state done` was REFUSED:
+
+```
+REFUSED - nothing was written: state 'done' requires at least one --artifact: an act that leaves no trace did not
+happen (D-3036), and a run that wrote nothing records the word that says so
+```
+
+The refusal is CORRECT (the row was not closed on a false claim) and the run genuinely succeeded. But the word the
+message tells the caller to record **does not exist in the declared vocabulary**:
+`config/agent_surface.yaml#logging.end_states = [done, failed, cancelled]` with
+`artifact_required_states = [done]`. A read-only probe has no truthful end state: `failed` and `cancelled` are both
+false, and `done` is refused. `read_only_token: none` exists for the `--may-write` side of the contract but has no
+counterpart on the END side.
+
+**WHY THIS IS A DEFECT AND NOT A NUANCE (D-3273 clause 3 - the remedy must be reachable).** A rail that prescribes an
+act the system itself refuses is a DEAD END, and a dead end teaches its reader to work around the rail. The workaround
+was available and honest here only because the probe happened to owe a real receipt anyway
+(`temp/cloud_route_probe_20261101.json`); for a future read-only delegate that owes nothing, the caller's options are
+to invent an artifact (ceremony that defeats the rule) or to leave the row OPEN forever (which makes `status` name it
+as over-budget).
+
+**OWED FIX (one change, no refactor):** declare a fourth end state - `noop`, meaning "succeeded, wrote nothing by
+design" - in `config/agent_surface.yaml#logging.end_states`, exclude it from `artifact_required_states`, and make
+`delegate_journal.py end` accept it ONLY when the start row declared `--may-write none` (so `noop` can never launder a
+run that promised a file). A mutation in the journal's selftest should then prove: a `done` with no artifact is
+refused AND a `noop` for a run that declared a file is refused.
+## BUG-1163 (MED, FIXED 2026-11-01) — a read-only run had NO truthful end state, so a correct probe could not be closed
+
+The journal's vocabulary was `[done, failed, cancelled]`. A read-only probe that SUCCEEDED matched none of them:
+`failed` and `cancelled` are FALSE, and `done` is refused without an artifact. So the only honest probe of a
+sitting could not be closed at all - the rail was right to refuse, and the REMEDY WAS UNREACHABLE (D-3273 clause 3:
+a fault may prescribe only an act licensed in the state it reports).
+
+FIX (two homes, both declared):
+  config/agent_surface.yaml#logging  end_states gains `noop`; a `noop` block declares the gate:
+                                     {state: noop, requires_read_only_start: true, forbids_artifacts: true}
+  scripts/delegate_journal.py        REQUIRED_KEYS gains `noop`; _surface() is FATAL if noop.state is undeclared
+                                     or is ALSO artifact-required; end_faults() refuses `noop` twice - for a run
+                                     whose start row declared writable paths, and for a run that ALSO names
+                                     artifacts ("nothing was written" + a named file is a contradiction).
+
+RED -> GREEN, measured: `end --state done` on a read-only run was REFUSED (this bug's loop); the same run now
+closes: `RECORDED DJ-20261101T113327Z-d0d0 ended noop (wall 12.8s)`. Selftest 37/37 -> 40/40, and the three new
+controls are the refusals, not just the acceptance (end_noop_refused_for_a_claimed_file,
+end_noop_forbids_artifacts, end_noop_accepted_readonly). `status` rc 0.
+
+## BUG-1164 (HIGH, FIXED 2026-11-01) — the escalation price table was read as THE price while it is the OFF-PEAK price, and the $50 ceiling is computed from it
+
+MEASURED against the provider's own pricing page (api-docs.deepseek.com/quick_start/pricing, read 2026-11-01),
+not against the aggregator table this repo had copied: "Off-peak rates are half of the peak rates", peak being
+01:00-04:00 and 06:00-10:00 UTC Monday-Friday (Chinese public holidays excluded). Every rate in
+config/escalation_policy.yaml#escalation.models is an OFF-PEAK rate, and the field was named `usd_per_m_input` as
+if it were the price. The harness's own `cost_source: estimated` row is arithmetic on that same table, and
+config/delegation_economy.yaml#ceiling gates the owner's $50 on it.
+
+So the defect is a GATE THAT READS LOW: a peak-hour escalation bills exactly 2x what the ceiling can see, which
+means the ceiling can report 25.00 spent while the invoice says 50.00 - and a ceiling that under-reads permits the
+breach silently, which is worse than one stuck red (the D-3101 anti-pattern inverted).
+
+DECOMPOSITION OF THE ONE MEASURED TURN (temp/cloud_route_probe_20261101.json, 0.001919676 USD) — reproduced
+EXACTLY by pro rates: 2558 fresh x 0.66/M + 8448 cache-read x 0.022/M + 23 out x 1.98/M = 0.00168828 + 0.00018586
++ 0.00004554 = 0.001919676. That is the whole proof that the estimate is the off-peak table and nothing else.
+
+FIX: config/escalation_policy.yaml#pricing declares `basis: off_peak`, the peak calendar IN UTC (a local-time
+window is a second home that drifts twice a year at the DST edge), and `rule: off_peak_only` with a NAMED
+`peak_override` that stamps `price_basis: peak` on the receipt. The peak price is deliberately NOT modelled: the
+cheaper fix is to not pay it, which keeps the estimate equal to the invoice instead of adding a speculative second
+price home. T2_BILL fires on "now is inside the peak calendar" as well as on the projected delta.
+
+## BUG-1165 (MED, OPEN 2026-11-01) — thinking effort is a GLOBAL harness knob, so a cheap escalation cannot turn reasoning off
+
+MEASURED (temp/cost_lever_probe_20261101.json): the same prompt with thinking default(enabled, effort high)
+returns out=17 of which 13 are reasoning (76%), versus out=3 with thinking:{type:disabled} - 5.7x on the token
+that costs the most (output 0.60/M flash, 1.98/M pro, against 0.15/0.66 for an input miss). The provider offers
+reasoning_effort low/high/max AND an on/off switch.
+
+The conflict: ~/.config/goose/config.yaml carries ONE `GOOSE_THINKING_EFFORT: medium`, app-wide. It cannot be
+scoped per provider or per model, providers.custom_deepseek accepts only {enabled, model, configured}, and the
+deepseek provider has NO custom_providers/<id>.json to carry a per-provider default (and creating one would be a
+SECOND HOME for a registration that already resolves - BUG-1162). Per harness fact, a config write is also not
+live until a NEW session.
+
+CONSEQUENCE, stated as a limit rather than a fix: every cloud escalation currently runs at effort HIGH, i.e. the
+most expensive shape, including the cheap_default_escalation role. The routing rule in the policy (thinking OFF
+for cheap_default_escalation) names the intent but nothing ENFORCES it yet. What is NOT true: that
+reasoning_effort: low is a substitute - MEASURED 15 vs 17 output tokens (12%), which is why that lever is
+recorded REJECTED in the policy. The lever is the on/off switch, not the dial.
+
+## BUG-1166 (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this harness can trigger it is UNMEASURED
+
+The pricing page states Search and Fetch are billed per successful request at 0.75 USD / 1,000, and that
+"per-request billing starts at 00:00 Beijing time on November 1, 2026" for server-side tool calls made through
+DeepSeek Harness, Claude Code or Codex (previously free). 00:00 Beijing = 2026-10-31T16:00Z, i.e. this began
+about 20 hours before this entry.
+
+The honest state: NO reading exists of whether the goose route can invoke those server-side tools, so no exposure
+is claimed either way (D-3273 clause 2 - refuse rather than infer). It is logged because it is a NEW cost surface
+that did not exist when the ceiling was set, and because a per-REQUEST charge is invisible to a token-priced
+ledger: the balance instrument in scripts/cloud_balance.py WOULD see it (it measures money, not tokens), which is
+the reason that instrument matters more than the token ledger.
+## BUG-1167 (LOW, FIXED 2026-11-01) — a month window dropped spend that straddles the month edge, and the gate said nothing about it
+
+Found by the independent verifier that replaced a crashed delegate (two implementations of the same arithmetic
+disagreeing is a reading; an LLM's opinion is not). `spend_in_window()` filtered rows to `>= month_start`, so the
+delta between the last reading of the PREVIOUS month and the first reading of the current one belonged to neither
+month and vanished from the sum.
+
+MEASURED: readings [(2026-10-28, 20.00), (2026-11-02, 15.00)] -> spent 0.0000. The 5.00 that was actually spent is
+invisible, and a ceiling that under-reads permits the breach it exists to prevent (the same class as BUG-1164, one
+step further out).
+
+FIX, and deliberately NOT the tempting one: counting the straddling delta would bill a month for its predecessor's
+spend, so the amount is NOT counted - it is NAMED. `spend_in_window()` now reports `boundary_usd`, and `--check`
+prints it with the one act that closes the gap (a --record on the 1st). Two controls added
+(boundary_delta_is_named, no_boundary_without_a_pre_window_row); selftest 13/13 -> 15/15.

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1003,
-  "open_n": 276,
-  "closed_n": 727,
+  "total_ids": 1010,
+  "open_n": 279,
+  "closed_n": 731,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2738,9 +2738,38 @@
       "artifacts": [
         "AGENTS.md",
         "agent/session_seed.yaml",
+        "omlx/omlx_engine_guard.sh",
         "pipeline/install_omlx_engine_agent.sh",
         "pipeline/omlx_engine_guard.sh",
         "pipeline/omlx_watchdog.py"
+      ]
+    },
+    {
+      "id": "BUG-1162",
+      "title": "(MED, OPEN 2026-11-01) - THE CLOUD PROVIDER ID RESOLVES BUT ITS DEFINITION HOME IS NOT LOCATABLE BY INSPECTION, SO AN EDIT TO THE CLOUD",
+      "events": 1,
+      "artifacts": [
+        "config.yaml",
+        "config/escalation_policy.yaml",
+        "custom_deepseek.json",
+        "models_dev_api.json"
+      ]
+    },
+    {
+      "id": "BUG-1165",
+      "title": "(MED, OPEN 2026-11-01) \u2014 thinking effort is a GLOBAL harness knob, so a cheap escalation cannot turn reasoning off",
+      "events": 1,
+      "artifacts": [
+        "config/goose/config.yaml",
+        "temp/cost_lever_probe_20261101.json"
+      ]
+    },
+    {
+      "id": "BUG-1166",
+      "title": "(LOW, OPEN 2026-11-01) \u2014 the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this",
+      "events": 1,
+      "artifacts": [
+        "scripts/cloud_balance.py"
       ]
     }
   ],
@@ -3471,6 +3500,10 @@
     "BUG-1149",
     "BUG-1151",
     "BUG-1155",
-    "BUG-1158"
+    "BUG-1158",
+    "BUG-1161",
+    "BUG-1163",
+    "BUG-1164",
+    "BUG-1167"
   ]
 }

@@ -72,6 +72,13 @@ ceiling:
     local_input_tokens: 3667410
     local_calls: 379
     unclassified_cost_usd: 7.35    # one ledger row with no model name (reported, never bucketed)
+  #: A MONTHLY ceiling is judged against a MONTHLY baseline, not the lifetime block above: a calendar
+  #: month opens near zero, so the two are different instruments (D-3273). This is the floor a $50/month
+  #: ceiling must clear — MEASURED 2026-11-01 (the owner-word date), calendar-month reading.
+  measured_20261101_month:
+    cloud_cost_usd: 0.53
+    cloud_input_tokens: 14191973      # GROSS (token_ceiling_counts: gross) — the gated basis
+    cloud_calls: 146
   #: The margin is ~10 days of the measured burn (~$2.35/day). A ceiling is not a budget to spend up
   #: to; it is the point at which the QUESTION is asked. Raising one is an owner word with a reason.
   #: RAISED 130.00 -> 200.00 by OWNER WORD 2026-10-28 (D-3023). The owner ruled "production is the
@@ -82,7 +89,16 @@ ceiling:
   #: headroom above the measured window, so the QUESTION is still asked (it is a gate, not a budget)
   #: without blocking a production harness every few days. The DURABLE taming is not this number but the
   #: local-routing work this file's own rule names (T0/T1 before T2); recorded here as the owner's word.
-  cloud_cost_usd: 200.00
+  #
+  #: LOWERED 200.00 -> 50.00 by OWNER WORD 2026-11-01 (D-3023): "the monthly cloud cost ceiling is
+  #: 50usd max". This is the REAL budget the owner set; $200 was 30 days of headroom, not a target.
+  #: MEASURED 2026-11-01 the harness_metering window reads $158.30/30d and lifetime $202.36 — the owner
+  #: is ~3x over their own stated budget, so the ceiling is now the point of the QUESTION, not a floor.
+  #: To keep this honest WITHOUT the D-3101 anti-pattern (a flat ceiling above historical spend went
+  #: permanently red and disabled the ladder from line 54), the window is measured as a CALENDAR MONTH
+  #: (`window_unit: calendar_month` on harness_metering): November spend is judged against $50, and the
+  #: window resets on the 1st instead of carrying October's spend into December.
+  cloud_cost_usd: 50.00
   #: RAISED 4,600,000,000 -> 5,000,000,000 by OWNER WORD 2026-10-19 (BUG-917 token-counter leg):
   #: the lifetime cloud_input_tokens counter (4,642,297,991) breached the 4.6B ceiling sized against the
   #: 2026-10-15 baseline (3,981,322,921). Interim raise under D-3023 (raise-with-reason), pending the SAME
@@ -124,6 +140,8 @@ metering_classes:
     home: '@config/delegation_economy.yaml#homes.ledger'   # the SAME home, followed twice — never a copy (C12)
     reading: windowed
     window_days: 30
+    window_unit: calendar_month   # OWNER WORD 2026-11-01: the $50 ceiling is MONTHLY; judge this calendar
+                                  # month, reset on the 1st, never carry October's spend into December
     gate: true
     why: >-
       interactive delegation — every model call a goose session makes, driven by the owner or by an agent

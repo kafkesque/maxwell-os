@@ -1,0 +1,233 @@
+# config/escalation_policy.yaml — the 90 % orchestration: WHEN a turn may leave the machine.
+# =============================================================================
+# WHY (D-3023 / D-3104): a cloud token is an ESCALATION, never the default. The everyday path runs
+# locally (config/model_roles.yaml#roles.brain = Qwen3.6-35B-A3B-oQ4e-mtp); a cloud call happens only
+# when ONE tripwire fires, and every firing leaves a RECEIPT. No fired tripwire + no receipt = DENY.
+#
+# C12: NO threshold is invented here — each tripwire POINTS at the instrument that already measures it
+# (protocol) and the ceiling that already bounds it. Duplicating a number here would be a second home.
+#
+# status ACTIVE (D-3000, RATIFIED 2026-11-01 by owner word). The policy was measured and DECLARED so it
+# resolves (D-3034); the owner's word flipped `activation.require_owner_word` to false, which changes
+# routing behaviour: this file is now the live contract, not an intended one. A reader may cite it as
+# authority for a routing decision. Superseding it requires another owner act with a recorded reason.
+# =============================================================================
+schema_version: "1.0"
+status: ACTIVE                   # RATIFIED 2026-11-01 by owner word ("ok ratify escalation policy").
+                                 # This is now the LIVE routing contract, not an intent.
+authority: [D-3023, D-3104, D-3000, D-3101]
+default_verdict: DENY            # no fired tripwire and no receipt => the turn stays LOCAL
+
+activation:
+  require_owner_word: false      # RATIFIED: the live routing contract is in force
+  flipped_by: "owner 2026-11-01" # owner word + date (the act that flipped it)
+  preconditions_met:             # what used to be named as blocking activation, RE-MEASURED 2026-11-01 (BUG-1161)
+    secret_present: true         # DEEPSEEK_API_KEY lives in goose's keychain secret store and authenticates. NOT a blocker.
+    route_resolves: true         # session 20261101_4 answered CLOUD_ROUTE_OK -> @temp/cloud_route_probe_20261101.json
+    route_auditable: false       # OWED: the provider DEFINITION home was NOT locatable by inspection (BUG-1162).
+                                 # This does not block activation — the id RESOLVES and goose is fail-closed on
+                                 # unknown provider ids. What it blocks is the stronger claim "an edit to the cloud
+                                 # route is auditable from the repo". Two different claims (D-3273).
+  remaining_gates: []            # RATIFIED 2026-11-01 — no gate remains. `route_auditable: false` is an OWED
+                                 # improvement (BUG-1162), NOT a gate: the id resolves and goose is fail-closed, so
+                                 # routing is decided; what is still owed is that an EDIT to the route be auditable.
+
+# ── THE LOCAL DEFAULT IT ESCALATES FROM ──────────────────────────────────────────────────────────────
+local:
+  provider: maxwell_omlx
+  model: '@config/model_roles.yaml#roles.brain.model'      # Qwen3.6-35B-A3B-oQ4e-mtp
+  cost_usd_per_turn: 0.0        # C1: local generation has zero marginal cost
+
+# ── THE ESCALATION ROUTE (declared so it RESOLVES, D-3034) ───────────────────────────────────────────
+# Source of every field below: ~/.local/share/goose/model_catalog/models_dev_api.json (provider
+# "deepseek"), read 2026-11-01. That catalog is goose's own provider registry; this block redeclares
+# the route INSIDE the repo so routing is governed, not hidden state. The provider id in the live client
+# is `custom_deepseek` (enabled: true in ~/.config/goose/config.yaml).
+escalation:
+  provider: custom_deepseek
+  base_url: https://api.deepseek.com
+  api_key_env: DEEPSEEK_API_KEY            # VERIFIED PRESENT 2026-11-01 — the value lives in goose's own keychain
+                                           # secret store (service 'goose', account 'secrets') and authenticates
+                                           # (GET /v1/models -> HTTP 200). NO OWNER ACT IS OWED FOR THE SECRET;
+                                           # the earlier "set DEEPSEEK_API_KEY" instruction was WRONG-INSTRUMENT and is
+                                           # RETRACTED (BUG-1161).
+  engine: openai                           # OpenAI-compatible endpoint
+  route_proof: '@temp/cloud_route_probe_20261101.json'
+                                           # the MEASURED receipt (provider + model + key + cost of one turn).
+                                           # RE-TAKE IT, never re-assert it:
+                                           #   goose run --no-profile --provider custom_deepseek \
+                                           #     --model deepseek-v4-pro --max-turns 1 -t "Reply with exactly: CLOUD_ROUTE_OK"
+  models:
+    deepseek-flash:                        # CANONICAL flash id — the name the API RETURNS in response.model
+      aliases: [deepseek-v4-flash]         # RETIRED NAME, not a synonym: the API docs state the legacy ids
+                                           # (deepseek-v4-flash, deepseek-v4-flash-vision-exp) are "still accepted,
+                                           # but the corresponding models have been retired", served by
+                                           # DeepSeek-V4.1-Flash-1017 and billed at the Flash price. MEASURED
+                                           # 2026-11-01: the legacy id returns HTTP 200 and normalises to
+                                           # `deepseek-flash`. Declare the canonical id; never declare the legacy one
+                                           # as a model of its own (a retired name must not rank as a third model).
+      role: cheap_default_escalation       # bulk / execution-adjacent work a cloud turn can settle cheaply
+      context_tokens: 1048576
+      output_tokens: 393216
+      usd_per_m_input: 0.15                # CATALOG value (models.dev) — NOT a device receipt. The live /models
+      usd_per_m_output: 0.60               # surface carries limits and effort levels but NO price, so every rate in
+      usd_per_m_cache_read: 0.003          # this block is a HYPOTHESIS until an invoice confirms it (D-3036/D-3273).
+      tool_call: true
+    deepseek-v4-pro:                       # CANONICAL id; catalog canonical_model_id deepseek/deepseek-v4-pro-0813
+      role: deep_reasoning_escalation      # strategy / planning / architecture decisions
+      context_tokens: 1048576
+      output_tokens: 393216
+      usd_per_m_input: 0.66                # CATALOG value — see the hypothesis note above
+      usd_per_m_output: 1.98               # NOTE: reasoning tokens bill as OUTPUT. MEASURED 2026-11-01: even a
+                                           # max_tokens=1 call returns reasoning_content and finish_reason=length,
+                                           # so thinking is ON by default and the output budget must cover it.
+      usd_per_m_cache_read: 0.022
+      tool_call: true
+
+  # THE LIVE CATALOG, READ 2026-11-01 (GET /v1/models, HTTP 200) — exactly TWO ids are served:
+  #   deepseek-flash      DeepSeek-V4.1-Flash  ctx 1048576  out 393216  modalities [text, image]  effort [low, high, max] (default high)
+  #   deepseek-v4-pro     DeepSeek-V4-Pro     ctx 1048576  out 393216  modalities [text]
+  # A third name, `deepseek-v4-flash`, is an ALIAS for deepseek-flash, not a third model. models.dev additionally
+  # lists `deepseek-v4-flash-vision-exp`; it was NOT in the live list, so treat it as NOT SERVED until it appears.
+
+# ── PRICING BASIS + THE FOUR MEASURED COST LEVERS ────────────────────────────────────────────────────
+# WHY THIS BLOCK EXISTS (D-3273): every rate under `escalation.models` is an OFF-PEAK rate, but the field
+# was named `usd_per_m_input` as if it were THE price. The live pricing page says off-peak is HALF of peak,
+# so a peak-hour turn costs exactly 2x what the table claims — and the $50 ceiling is computed FROM that
+# table. A gate that reads 2x low is worse than one that reads high: it permits the breach silently.
+# We do not model the peak price. We FORBID paying it (see `rule`), which keeps the estimate equal to the
+# invoice instead of adding a second, speculative price home.
+# Source of every number below: https://api-docs.deepseek.com/quick_start/pricing (read 2026-11-01),
+# plus @temp/cost_lever_probe_20261101.json for the four levers, MEASURED on this account.
+pricing:
+  basis: off_peak
+  rates_home: '@config/escalation_policy.yaml#escalation.models'   # the ONE home of the per-model rates
+  authority: https://api-docs.deepseek.com/quick_start/pricing
+  peak_multiplier: 2.0             # verbatim: "Off-peak rates are half of the peak rates"
+  peak_calendar_utc:               # DECLARED IN UTC ON PURPOSE — a local-time window is a second home that
+    weekdays: [Mon, Tue, Wed, Thu, Fri]        # would silently drift twice a year at the DST edge.
+    windows: ["01:00-04:00", "06:00-10:00"]    # = 02:00-05:00 and 07:00-11:00 CET in winter (owner zone):
+    excluded: "Chinese public holidays"        # the owner's 07:00-11:00 working window is PEAK priced.
+    off_peak_all_else: true                    # incl. every weekend day, in full
+  rule: off_peak_only              # an escalation OUTSIDE peak needs nothing; INSIDE peak it is default-DENY
+  spend_instrument:                # THE ANSWER TO "the ceiling is arithmetic on a vendor table, not on a bill"
+    reader: scripts/cloud_balance.py     # one reader, one verb pair (--record / --check)
+    endpoint: https://api.deepseek.com/user/balance   # MEASURED 2026-11-01: HTTP 200, authoritative balance    ledger: governance/cloud_balance_ledger.jsonl     # append-only rows of (ts, currency, balance)
+    ledger: governance/cloud_balance_ledger.jsonl     # append-only rows of (ts, currency, balance)
+    method: >-
+      Spend is the SUM OF NEGATIVE DELTAS between consecutive ledger rows inside the window, and a TOP-UP is a
+      POSITIVE delta that is ignored. So monthly spend needs no baseline bookkeeping and no top-up log: a
+      top-up can never be mistaken for negative spend, and a spend can never be lost inside a top-up. This is
+      the difference between a MEASURED ceiling and an estimated one — `cost_source: estimated` rows (what the
+      harness writes) remain a secondary column, never the gate.
+    fail_mode: UNKNOWN               # endpoint unreachable or <2 rows in the window => UNKNOWN (a third state,
+                                     # loud but NOT red) — the D-3101 anti-pattern is a gate stuck red forever
+    secret_store:                    # WHERE the credential is (BUG-1161: the wrong class of keychain item read
+      service: goose                 # "could not be found" and was read as "no key exists" — the instrument
+      account: secrets               # must name the store it looks in, not the one it assumes)
+      field: DEEPSEEK_API_KEY
+    ceiling_home: '@config/delegation_economy.yaml#ceiling.cloud_cost_usd'
+  balance_read_20261101:             # the reading taken when the instrument was built; a RECEIPT, not a forecast
+    total_balance_usd: 0.45
+    granted_balance_usd: 0.00
+    topped_up_balance_usd: 0.45
+    note: >-
+      At the stated rates this is the REAL remaining runway, and it is smaller than the $50 monthly ceiling
+      suggests: the ceiling says how much MAY be spent, the balance says how much CAN be. A top-up is an OWNER
+      act; until then a cloud escalation is bounded by 0.45 USD, not by 50.
+  peak_override:
+    allowed: true                  # the escape exists because a strategic decision can be urgent —
+    requires: [owner_reason]       # but it must be NAMED, never drifted into
+    receipt_field: price_basis     # a peak row stamps price_basis: peak so the ledger's low estimate is known
+  cost_levers:                     # MEASURED 2026-11-01, same account, same model, same prompt
+    stable_prefix:
+      reading: "identical repeat call -> 2816 hit / 234 miss of 3050 input = 92.3% hit; first call = 0%"
+      price_ratio_hit_vs_miss: {deepseek-flash: 50, deepseek-v4-pro: 30}   # 0.003/0.15 and 0.022/0.66
+      effect: "input cost falls ~89-90% when the prefix is reused"
+      rule: "STABLE CONTEXT FIRST, VOLATILE QUESTION LAST; never put a date, session id or timestamp at the
+             HEAD of a prompt — MEASURED: one changed leading byte took the hit from 2816 tokens to 0"
+    thinking_off:
+      reading: "same prompt, thinking default(high) out=17 (13 reasoning = 76%) vs thinking disabled out=3"
+      scope: "measured on a SHORT prompt; the ratio on a hard strategic prompt is NOT measured and must not
+              be inferred from it (D-3273)"
+      rule: "thinking ON only for the three cloud_eligible classes (that is where the reasoning IS the
+             deliverable); OFF for cheap_default_escalation on deepseek-flash"
+    effort_low:
+      reading: "reasoning_effort=low out=15 vs default high out=17 (=12%)"
+      verdict: REJECTED          # not worth a routing rule; the on/off switch is the lever, not the dial
+    model_choice:
+      reading: "flash vs pro: input-miss 0.15 vs 0.66 (4.4x), output 0.60 vs 1.98 (3.3x), cache-read
+                0.003 vs 0.022 (7.3x)"
+      rule: "flash is the default escalation; pro only when the class is strategic/deep (its price is not
+             the reason to avoid it — its 3-4x multiple is)"
+  determinism_conflict: >-            # a NAMED conflict, not a silent one    Thinking mode does NOT support temperature/presence_penalty/frequency_penalty, and per the API docs a
+    value is accepted WITHOUT ERROR and has NO EFFECT. So R7's temp=0.0 is a NO-OP on a cloud escalation:
+    an escalated generation is not reproducible and may not claim to be. The determinism anchor stays LOCAL
+    (the R5 verifier on gpt-oss at temp 0). An escalation receipt must not assert determinism.
+
+# ── THE ROUTING CONTRACT (owner word 2026-11-01): which TASK CLASS may leave the machine ────────────
+# Cloud (DeepSeek) is for STRATEGIC / ANALYSIS / DECISION only — high-value, low-volume. Tactical easy
+# decisions and ORCHESTRATION are LOCAL, always. This is a WHITELIST: a class NOT named under
+# cloud_eligible is DEFAULT-DENY (it stays local). A cloud call must name BOTH a cloud_eligible class
+# AND one of config/delegation_economy.yaml#escalation.reasons.
+task_class_routing:
+  cloud_eligible:
+    - strategic_planning        # roadmap, architecture direction, "what should we do next and why"
+    - deep_analysis             # forensic / cross-system analysis where quality IS the deliverable
+    - architecture_decision     # a decision the owner will act on; the reasoning is the artifact
+  local_mandatory:
+    - orchestration             # reading state, choosing the next step, routing a turn
+    - tactical_decision         # a reversible, easy decision inside an already-chosen plan
+    - execution                 # running a named command / writing a named file
+    - delegation                # spawning a local subagent (provider: maxwell_omlx)
+    - code_generation           # Qwen3-Coder-30B-A3B-Instruct-MLX-4bit
+    - code_review               # gpt-oss-20b-MXFP4-Q8 (R5 reviewer)
+    - classification            # MiniCPM5-2B-MLX
+    - summarization_with_source # gemma-4-E4B-it-MLX-4bit (its one measured seat)
+  unrecognised_class_verdict: DENY   # a class listed nowhere is LOCAL — fail-safe, never a silent cloud call
+  note: >-
+    "analysis" is cloud_eligible ONLY when it is STRATEGIC. A routine check ("is the engine up", "what does
+    file X say") is orchestration/execution = LOCAL. The discriminator is whether the OUTPUT's quality is
+    the deliverable the owner will act on; if a local turn can answer it, local ANSWERS it.
+
+# ── THE FIVE TRIPWIRES (each POINTS at its instrument; none re-declares a number) ────────────────────
+tripwires:
+  T1_WINDOW:
+    question: "does the turn's context exceed what local can serve without a compaction?"
+    instrument: config/agent_context.yaml#homes           # served_window / declared_window / compaction
+    measured_by: scripts/agent_context_probe.py
+    fires_when: "local context >= compaction trigger = min(0.94 * declared_window, GOOSE_AUTO_COMPACT_TOKEN_LIMIT)"
+    action: "hand off for a FRESH local session FIRST; escalate ONLY if the working set truly exceeds the window"
+    note: "the window currently has TWO homes (provider context_limit vs ratified binding) — see BUG-1158 / handoff 2026-10-31"
+  T2_BILL:
+    question: "would this escalation's marginal cost breach a cloud ceiling?"
+    instrument: config/delegation_economy.yaml#ceiling    # the ONE home of every cloud ceiling (C12): read the
+                                                          # current values THERE — do not restate them here, a second
+                                                          # home is how a stale 200.00 survived a move to 50.00
+    delta_billed: true                                    # gross - cache_read: only FRESH tokens bill (D-3101)
+    fires_when: "projected delta would cross a shrink-only ceiling, OR the current UTC hour is inside
+                 pricing.peak_calendar_utc (then the invoice is 2x the estimate and the ceiling would be read
+                 low) — the second condition needs only pricing.peak_override to proceed"
+    action: "DENY the escalation; a ceiling is a GATE, not a budget (raising it is an OWNER word with a reason)"
+  T3_VERIFICATION:
+    question: "does an escalated output need a verifier the escalation cannot be?"
+    instrument: config/r5_review_gate.yaml               # generator != verifier (R5)
+    measured_by: scripts/r5_review_gate.py
+    fires_when: "the artifact is deep-tier (scripts/ pipeline/ tools/) or is itself a rail / gate"
+    action: "verify LOCALLY on gpt-oss-20b-MXFP4-Q8 (the only measured gate passer); never self-verify"
+  T4_BUDGET:
+    question: "does the turn fit the interactive per-turn budget?"
+    instrument: config/harness_policy.yaml               # per_turn_budget_s (measured 90 s in the loop receipts)
+    measured_by: scripts/measure_subagent_loop.py --battery
+    fires_when: "a local turn exceeds per_turn_budget_s"
+    action: "escalate the SLOW turn only (not the whole task); keep the bulk local (C1)"
+  T5_UNCERTAINTY:
+    status: DEFERRED
+    reason: "k=5 semantic disagreement needs a receipt corpus that does not exist yet; lands only after it does (handoff 2026-10-31)"
+
+# ── RECEIPT (mandatory on every escalation) ──────────────────────────────────────────────────────────
+receipt:
+  required_fields: [trigger, class, local_attempt_digest, outcome]
+  local_attempt_digest: "a hash of the LOCAL attempt that preceded the escalation — an escalation with NO local attempt is DEFAULT-DENY"
+  home: governance/escalation_receipts.jsonl
+  rule: "an act that leaves no trace did not happen (D-3036) — an escalation with no receipt is not an escalation, it is a leak"

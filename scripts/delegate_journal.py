@@ -26,7 +26,7 @@ WHAT THIS SCRIPT IS NOT
 THE ONE ENTRY POINT
     python3 scripts/delegate_journal.py start --purpose "..." --model <name> --may-write <repo path|none> \\
         [--may-write ...] --budget-s <seconds>        # BEFORE the call; prints the id and the END command owed
-    python3 scripts/delegate_journal.py end --id <id> --state <done|failed|cancelled> [--artifact <path>] [--note ...]
+    python3 scripts/delegate_journal.py end --id <id> --state <done|failed|cancelled|noop> [--artifact <path>] [--note ...]
     python3 scripts/delegate_journal.py status [--all] [--json]
     python3 scripts/delegate_journal.py --selftest
 
@@ -68,7 +68,7 @@ ARTIFACTS_KEY = "artifacts"
 ROW_KIND = "row"
 REQUIRED_KEYS: tuple[str, ...] = ("journal", "id_prefix", "row_schema_version", "end_states",
                                   "artifact_required_states", "read_only_token", "max_rows_read", "budget_required",
-                                  "verified_artifacts_required")
+                                  "verified_artifacts_required", "noop")
 DIGEST_CHUNK = 1024 * 1024
 STAMP_LEN = 16
 PURPOSE_WIDTH = 78
@@ -104,6 +104,18 @@ def _surface() -> dict[str, Any]:
     if "/" in str(block["read_only_token"]):
         raise SystemExit("FATAL (" + WRITER + "): read_only_token " + repr(block["read_only_token"])
                          + " is path-shaped - a token that looks like a claim cannot declare the absence of one")
+    noop = block["noop"]
+    if not isinstance(noop, dict) or not str(noop.get("state") or ""):
+        raise SystemExit("FATAL (" + WRITER + "): " + SURFACE_REL + "#" + LOGGING_KEY
+                         + ".noop must name the state it governs - a gate whose subject is inferred gates "
+                           "nothing (C12)")
+    if str(noop["state"]) not in states:
+        raise SystemExit("FATAL (" + WRITER + "): noop.state " + repr(noop["state"])
+                         + " is not in end_states " + repr(states) + " - a gate for an undeclared word is dead")
+    if str(noop["state"]) in [str(s) for s in block["artifact_required_states"]]:
+        raise SystemExit("FATAL (" + WRITER + "): noop.state " + repr(noop["state"])
+                         + " is ALSO artifact-required - 'wrote nothing by design' and 'must show its artifact' "
+                           "cannot both be true of one word (C16)")
     return block
 
 
@@ -342,6 +354,18 @@ def end_faults(run_id: str, state: str, proofs: Sequence[dict[str, Any]], runs: 
     if bool(rule["verified_artifacts_required"]) and state in required and not proofs:
         faults.append("state " + repr(state) + " requires at least one --artifact: an act that leaves no trace did "
                       "not happen (D-3036), and a run that wrote nothing records the word that says so")
+    noop = rule["noop"]
+    if run is not None and state == str(noop["state"]):
+        # BUG-1163: `noop` exists so a READ-ONLY run has a truthful end. It is a CLAIM, not an excuse, so it is
+        # gated twice: only a run that declared the read-only token may use it, and it may not also name artifacts.
+        if bool(noop["requires_read_only_start"]) and not bool(run["start"].get("read_only")):
+            faults.append("state " + repr(state) + " says nothing was written BY DESIGN, but the start row declared "
+                          "writable paths " + repr(claims_of(run)) + " - the word for 'there was nothing to claim' "
+                          "may not erase a claim that was made (BUG-1163)")
+        if bool(noop["forbids_artifacts"]) and proofs:
+            faults.append("state " + repr(state) + " with " + str(len(proofs)) + " artifact(s) named is a "
+                          "contradiction: one of the two rows is false, and the journal keeps neither kind of lie "
+                          "(C16)")
     if bool(rule["verified_artifacts_required"]):
         absent = [str(p.get("path")) for p in proofs if not p.get("present")]
         if absent:
@@ -611,6 +635,10 @@ def selftest() -> int:
         return {run_id: {"start": {"run": run_id, "may_write": [], "budget_s": 60},
                          "end": {"run": run_id, "state": "done"}}}
 
+    def readonly(run_id: str) -> dict[str, dict[str, Any]]:
+        """A run that declared the read-only token - the ONLY shape `noop` may close (BUG-1163)."""
+        return {run_id: {"start": {"run": run_id, "may_write": [], "read_only": True, "budget_s": 60}}}
+
     claim = root / "scripts" / "held.py"
     claim.parent.mkdir(parents=True, exist_ok=True)
     held = only("DJ-held", ["scripts/held.py"])
@@ -661,6 +689,13 @@ def selftest() -> int:
             "the honest word is always available")
     control("end_accepted", n_end("DJ-open", "done", [present], only("DJ-open"), rule), 0,
             "a verified artifact is accepted")
+    # BUG-1163: `noop` closes a READ-ONLY run honestly - and is refused as an excuse in both false shapes.
+    control("end_noop_accepted_readonly", n_end("DJ-ro", "noop", [], readonly("DJ-ro"), rule), 0,
+            "a read-only run that wrote nothing by design records the word that says so")
+    control("end_noop_refused_for_a_claimed_file", n_end("DJ-held", "noop", [], held, rule), 1,
+            "a run that declared a writable path may not end 'wrote nothing' - that erases its own claim")
+    control("end_noop_forbids_artifacts", n_end("DJ-ro", "noop", [present], readonly("DJ-ro"), rule), 1,
+            "'nothing was written' plus a named artifact is a contradiction, not a state")
 
     # ── the reader ───────────────────────────────────────────────────────────────────────────────────────────
     began = {"schema_version": "1", ROW_KIND: "start", "run": "DJ-t", "started_utc": stamp(shift(now_utc(), -90)),

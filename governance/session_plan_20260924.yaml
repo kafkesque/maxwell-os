@@ -75,6 +75,7 @@ may_touch:
 - temp/land_20261016k_adapter_enforce.py
 - temp/d3042_record.yaml
 - governance/delegate_journal.jsonl
+- governance/cloud_balance_ledger.jsonl
 - config/decisions.yaml
 - governance/MUTATION_JOURNAL.jsonl
 - governance/bug_status.json

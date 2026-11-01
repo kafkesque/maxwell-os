@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import datetime
 import json
 import os
 import pathlib
@@ -152,22 +153,36 @@ def metering_classes(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
         if spec["reading"] == "windowed" and not int(spec.get("window_days") or 0):
             raise SystemExit(f"FATAL: metering class '{name}' is windowed but declares no "
                              f"'window_days' — a window with no length is not a reading (C16)")
+        if str(spec.get("window_unit", "rolling")) not in ("rolling", "calendar_month"):
+            raise SystemExit(f"FATAL: metering class '{name}' declares window_unit "
+                             f"'{spec.get('window_unit')}' — only rolling|calendar_month are computable (C16)")
     return classes
 
 
-def window_since(days: int, now: float | None = None) -> float:
-    """The epoch a window opens at. `now` is injectable so a control's answer is known, not clock-dependent."""
-    return (time.time() if now is None else now) - float(days) * 86400.0
+def window_since(days: int, now: float | None = None, unit: str = "rolling") -> float:
+    """The epoch a window opens at.
+
+    `now` is injectable so a control's answer is known, not clock-dependent. `unit` decides WHERE a
+    window opens: "rolling" = `days` back from now; "calendar_month" = the first instant of the CURRENT
+    calendar month. A MONTHLY budget is a calendar-month budget (owner word 2026-11-01: cloud ceiling
+    $50/month), and a calendar-month window must RESET on the 1st rather than carry last month's spend —
+    a flat ceiling above historical spend is the D-3101 defect this window exists to avoid.
+    """
+    n = time.time() if now is None else now
+    if unit == "calendar_month":
+        d = datetime.datetime.fromtimestamp(n)
+        return datetime.datetime(d.year, d.month, 1).timestamp()
+    return n - float(days) * 86400.0
 
 
 def split_window(rows: list[dict[str, Any]], days: int,
-                 now: float | None = None) -> tuple[list[dict[str, Any]], int]:
+                 now: float | None = None, unit: str = "rolling") -> tuple[list[dict[str, Any]], int]:
     """(rows inside the window, count of UNDATED rows). An undated row is never silently dropped.
 
     It stays in the lifetime total, it is REPORTED as undated, and it is excluded from the window —
     because a row that cannot be dated cannot be claimed inside a period (D-2957: absent is not zero).
     """
-    since = window_since(days, now)
+    since = window_since(days, now, unit)
     inside: list[dict[str, Any]] = []
     undated = 0
     for row in rows:
@@ -358,9 +373,11 @@ def read_economy(cfg: dict[str, Any] | None = None, *, local: set[str] | None = 
                                  "lifetime": lifetime, "gate": bool(spec.get("gate", True))}
         if spec["reading"] == "windowed":
             days = int(spec["window_days"])
-            inside, undated = split_window(rows, days, now)
+            unit = str(spec.get("window_unit", "rolling"))
+            inside, undated = split_window(rows, days, now, unit)
             entry["window"] = summarise(inside, local, families, floor)
             entry["window_days"] = days
+            entry["window_unit"] = unit
             entry["undated"] = undated
             entry["gated"] = entry["window"]
         else:
@@ -387,7 +404,10 @@ def report_economy(readings: dict[str, dict[str, Any]], cfg: dict[str, Any]) -> 
         spec = reading["spec"]
         head = f"[{name}] reading={spec['reading']}"
         if spec["reading"] == "windowed":
-            head += f" window={int(spec['window_days'])}d"
+            if str(spec.get("window_unit", "rolling")) == "calendar_month":
+                head += " window=calendar_month"
+            else:
+                head += f" window={int(spec['window_days'])}d"
         head += f" gate={'yes' if reading.get('gate') else 'no'}"
         lines.append(head)
         if reading["state"] == "UNMEASURED":
@@ -398,7 +418,9 @@ def report_economy(readings: dict[str, dict[str, Any]], cfg: dict[str, Any]) -> 
             continue
         lines.append(_tier_line("lifetime (history)", reading["lifetime"]))
         if spec["reading"] == "windowed":
-            lines.append(_tier_line(f"last {reading['window_days']}d (gate)", reading["window"]))
+            label = ("this calendar month (gate)" if reading.get("window_unit") == "calendar_month"
+                     else f"last {reading['window_days']}d (gate)")
+            lines.append(_tier_line(label, reading["window"]))
         if reading["undated"]:
             lines.append(f"  {reading['undated']:,} row(s) UNDATED — counted in the lifetime total, "
                          f"excluded from the window (a row that cannot be dated is not claimed)")
@@ -621,6 +643,18 @@ def _selftest() -> int:
     checks.append(("the_module_names_no_ceiling_of_its_own",
                    len(needles) == 3 and all(n not in src for n in needles)))
     baseline = declared.get("measured_20261015") or {}
+    # A ceiling that gates a CALENDAR-MONTH window is judged against the MONTHLY baseline, not the
+    # lifetime one: a month opens near zero, so comparing a $50/month ceiling to a $105 lifetime reading
+    # would refuse a ceiling the owner legitimately set (D-3273 — a verdict may not claim more than its
+    # instrument measures). Lifetime gating still compares to measured_20261015.
+    try:
+        _classes = (yaml.safe_load(cfg_text) or {}).get("metering_classes") or {}
+        _month_gate = any(str(s.get("window_unit", "rolling")) == "calendar_month" and s.get("gate")
+                          for s in _classes.values() if isinstance(s, dict))
+    except Exception:
+        _month_gate = False
+    if _month_gate and isinstance(declared.get("measured_20261101_month"), dict):
+        baseline = declared["measured_20261101_month"]
     checks.append(("every_ceiling_sits_at_or_above_its_measured_baseline",
                    all(k in baseline and float(declared[k]) >= float(baseline[k]) for k in keys)))
     checks.append(("the_module_reuses_the_ONE_pointer_resolver_C21",

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**276 open** / 727 closed of 1003 ids.
+**279 open** / 731 closed of 1010 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -287,3 +287,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1157 | (HIGH, OPEN 2026-10-31) — THE LADDER REPORTS A PREFIX AND THE WHOLE-SET INSTRUMENT IS RUN BY NOTHING, SO SIX OF SEVEN FAULTS SAT INVISIBLE | 1 |
 | BUG-1159 | (MED, OPEN 2026-11-01) - `write_document` REPORTS `mode="regenerate"` FOR EVERY WHOLE-DOCUMENT WRITE, APPENDS INCLUDED, SO THE JOURNAL | 1 |
 | BUG-1160 | (HIGH, OPEN 2026-11-01) - THE BOOT SEQUENCE CHECKS THE ENGINE AND STARTS NOTHING, SO A SESSION OPENED ONTO A DEAD ENGINE FAILS EVERY LOCAL | 1 |
+| BUG-1162 | (MED, OPEN 2026-11-01) - THE CLOUD PROVIDER ID RESOLVES BUT ITS DEFINITION HOME IS NOT LOCATABLE BY INSPECTION, SO AN EDIT TO THE CLOUD | 1 |
+| BUG-1165 | (MED, OPEN 2026-11-01) — thinking effort is a GLOBAL harness knob, so a cheap escalation cannot turn reasoning off | 1 |
+| BUG-1166 | (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this | 1 |

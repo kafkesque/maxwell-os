@@ -155,7 +155,19 @@ logging:
   verified_artifacts_required: true         # an artifact is VERIFIED ON DISK, and a claimed-but-absent one is refused
   id_prefix: DJ-                            # a run id is a WORD (stamp + 4 hex): it is quoted in a handoff, never counted
   row_schema_version: '1'
-  end_states: [done, failed, cancelled]     # the CLOSED vocabulary of an end row; an undeclared word is refused
-  artifact_required_states: [done]          # 'done' with no artifact present is REFUSED, never recorded
+  end_states: [done, failed, cancelled, noop]
+                                            # the CLOSED vocabulary of an end row; an undeclared word is refused.
+                                            # `noop` = "succeeded, wrote nothing BY DESIGN" (BUG-1163): before it,
+                                            # a read-only probe had NO truthful end - failed/cancelled are FALSE and
+                                            # done is REFUSED, so the run could never be closed honestly.
+  artifact_required_states: [done]          # 'done' with no artifact present is REFUSED, never recorded.
+                                            # `noop` is deliberately NOT here: it is the state that says nothing
+                                            # was written, so demanding an artifact of it would be a contradiction.
+  noop:                                     # the gate that makes `noop` a CLAIM rather than an excuse
+    state: noop
+    requires_read_only_start: true           # accepted ONLY when the start row declared the read-only token;
+                                            # a run that named a file may not end `noop` (that would erase its claim)
+    forbids_artifacts: true                  # naming an artifact AND claiming nothing was written is a
+                                            # contradiction: one of the two rows is lying (C16)
   read_only_token: none                     # the word a caller writes to DECLARE that the run writes no repo path
   max_rows_read: 20000                       # past this the reader REPORTS the bound; it never truncates in silence

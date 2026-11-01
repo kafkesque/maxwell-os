@@ -26054,3 +26054,39 @@ decisions:
   - governance/embedding_identity_pooling_T320.json
   - governance/engine_ab_receipts.jsonl
   - governance/GGUF_MLX_AB_20261027.md
+- id: D-3283
+  date: '2026-11-01'
+  state: RESOLVED
+  category: GOVERNANCE / RAILS / THE LADDER (BUG-1180, BUG-1148, BUG-492, D-2680, BUG-457, D-3273)
+  title: A RAIL IS ON THE LADDER OR IT IS NOT A RAIL — a new rail lands with its declaring line in the same act
+    that builds it, because 'we built it' and 'it runs' are different claims
+  tasks: []
+  bugs:
+  - BUG-1180
+  decision: 'BUG-1180 is closed by this decision and by the two declaring lines it adds to `just health`. The rule
+    it ratifies: a safety rail that is reachable only by typing its own recipe runs only when someone remembers
+    it, which is BUG-1148''s shape (a generated face with zero readers) applied to the ladder itself. MEASURED 2026-11-01:
+    `route-check` and `free-delegate-gate` — the rails built to enforce the seat table and the free-tier refusal
+    — had ZERO occurrences inside the 203-line `just health` body while `just health-boot` reported rc 0 green over
+    that same line set. Both are now declaring lines: `scripts/route_seat.py --check` under the BUG-457 tri-state
+    (0 ok, 1 a NEW dead seat and therefore fatal, 2 cannot measure and loud-not-fatal) and `scripts/check_free_tier_delegate.py
+    --selftest` (13 known-answer controls). The LIVE `--provider` gate is deliberately NOT a ladder line: it refuses
+    while the context canary is unclean, so asserting it on every scan would go RED on correct behaviour the moment
+    the canary is legitimately recorded NONE — and a rail that fails on correct behaviour spends its own authority
+    (BUG-1136/D-3273). The same rule applies to every future rail in this repository, and it is the reason `parallel_protocol`
+    and `audit_cadence` in config/escalation_policy.yaml are named as UNENFORCED in the handoff rather than counted
+    as controls: a declaration with no executable reader is a proposal, not a rail (D-3034).'
+  files:
+  - justfile
+  - scripts/route_seat.py
+  - scripts/check_free_tier_delegate.py
+  - scripts/run_ladder.py
+  evidence: 'MEASURED 2026-11-01 (audit of HANDOFF_20261101D, session 20261029_1): grep -c ''route-check'' inside
+    the `just health` body = 0 and grep -c ''free-delegate-gate'' = 0, while both recipes exist at justfile:784
+    and justfile:789-790; `just route-check` rc 0 (''6/7 seat(s) have a link that exists'', long_context DECLARED-UNAVAILABLE);
+    `python3 scripts/check_free_tier_delegate.py --selftest` rc 0 (13/13 controls: unknown provider UNKNOWN never
+    green, extensions:[] does NOT make a free call safe, a free rung REFUSED while the canary is unclean, the paid
+    route ALLOWED, the local host ALLOWED, an uncensused vendor UNKNOWN); `--provider groq` rc 1 REFUSE, `--provider
+    custom_deepseek` rc 0 ALLOW, `--provider openrouter` rc 2, `--provider maxwell_omlx` rc 0. Consumer census in
+    the same pass: free_delegate_gate read by 2 scripts, role_assignment by 1, parallel_protocol by 0, audit_cadence
+    by 0.'

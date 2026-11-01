@@ -34,6 +34,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# C6: tempfile -> fsync -> os.replace, so an interrupted canary receipt cannot tear
+from pipeline.io_guard import safe_write  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "escalation_policy.yaml"
 WRITER = "check_free_tier_delegate.py"
@@ -47,7 +51,7 @@ def load_policy() -> dict[str, Any]:
     import yaml
 
     try:
-        data = yaml.safe_load(POLICY.read_text())
+        data = yaml.safe_load(POLICY.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - C16: log AND refuse
         print(f"CANNOT MEASURE ({WRITER}): {POLICY} unreadable: {type(exc).__name__}: {exc}")
         raise SystemExit(UNKNOWN) from exc
@@ -107,7 +111,7 @@ def read_canary(block: dict[str, Any]) -> tuple[str, str]:
     if not path.exists():
         return "ABSENT", f"no canary receipt at {path.relative_to(ROOT)}"
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
         return "ABSENT", f"{path.relative_to(ROOT)} unreadable: {type(exc).__name__}"
     verdict = str(data.get("verdict") or "").strip().upper()
@@ -197,7 +201,9 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
                              "harness injects it and free delegation stays REFUSED (BUG-1176)"),
         "recorded_by": WRITER,
     }
-    path.write_text(json.dumps(payload, indent=2) + "\n")
+    safe_write(path, json.dumps(payload, indent=2) + "\n")  # C6/R5 2026-11-01: an interrupted receipt
+    # would be indistinguishable from an ABSENT one, and ABSENT already means "free delegation is not proven
+    # safe" - so a torn write would quietly become a REFUSAL with no provenance. Atomic, not write_text.
     print(f"RECORDED canary verdict {payload['verdict']} for {provider} (session {session}) -> "
           f"{path.relative_to(ROOT)}")
     print("  a NONE verdict is the ONLY one that unblocks a free delegate; re-run --provider to see the decision")

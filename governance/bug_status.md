@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**285 open** / 735 closed of 1020 ids.
+**287 open** / 736 closed of 1023 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -295,4 +295,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1171 | (HIGH, OPEN 2026-11-01) — nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the money is gone | 1 |
 | BUG-1172 | (HIGH, OPEN 2026-11-01) — a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act | 1 |
 | BUG-1174 | (HIGH, OPEN 2026-11-01) — the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at | 1 |
-| BUG-1176 | (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system | 1 |
+| BUG-1176 | (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system | 2 |
+| BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 |
+| BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |

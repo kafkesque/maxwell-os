@@ -59,6 +59,14 @@ adapter:
       request_timeout_seconds: 180
       # The LIVE value the harness reads, declared here as its home (C12); a reader must never restate the number.
       request_timeout_home: '~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds'
+      # THE CLIENT'S OWN REGISTRY - the ONE declared home for a path a rail must read (2026-11-01, D-3283/BUG-1180).
+      # `scripts/route_seat.py` proves that every seat in config/escalation_policy.yaml#role_assignment resolves to a
+      # provider the harness DECLARES, which means it must open the client's registry. It used to BUILD that path
+      # itself (`Path.home() / ".config" / "goose" / "config.yaml"`), which `scripts/check_agent_surface.py` R2
+      # correctly reported as an undeclared client binding - a second home for a path this file already owned, C12.
+      # The rail now READS this key, fail-closed when it is absent, so the path is declared once and the binding is
+      # visible to the register that exists to make client swaps non-archaeological (BUG-845).
+      client_registry: '~/.config/goose/config.yaml'
 
   # THE BINDING REGISTER (T-169). Every IN-REPO code site that NAMES a client binding must be declared here, so
   # that "each new harness adds another coupling nobody enumerated" (BUG-845) becomes a FAULT instead of a

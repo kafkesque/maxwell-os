@@ -564,6 +564,16 @@ unrouted:
   BUG-1171: bug_is_a_finding
   BUG-1172: bug_is_a_finding
   BUG-1174: bug_is_a_finding
+  #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
+  #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
+  #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does
+  #: not exist yet (an artifact that does not exist owns nothing, D-3034). Declared `route_graph_incomplete`, the
+  #: rail's own vocabulary, so the missing ROUTE is stated rather than hidden behind a false join; the escape
+  #: becomes INERT the moment an out-of-repo write-surface instrument lands (fault (vii) refuses a reason that
+  #: outlives its item). BUG-1179 (same audit) is NOT listed here: it ROUTES to harness_adapter by the artifacts its
+  #: own evidence names, and fault (vii) REFUSED this block's first draft for declaring it unrouted anyway — the
+  #: rail refusing a convenience disposition is the rail working.
+  BUG-1178: route_graph_incomplete
   #: BUG-975/976/977 (D-3134, 2026-10-23): each is a FINDING this session measured, filed into an APPEND-ONLY
   #: register whose TITLE cannot be made to name an owned artifact — the same shape D-3080/BUG-913 documents below,
   #: and the reason the override exists. The distinction is deliberate and uses the rail's own vocabulary, not a

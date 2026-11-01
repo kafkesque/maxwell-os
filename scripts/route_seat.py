@@ -42,7 +42,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "escalation_policy.yaml"
-GOOSE_CONFIG = Path.home() / ".config" / "goose" / "config.yaml"
+SURFACE = ROOT / "config" / "agent_surface.yaml"
 WRITER = "route_seat.py"
 
 LOCAL_MARKERS = ("local",)
@@ -54,7 +54,7 @@ def load_yaml(path: Path) -> dict[str, Any]:
     import yaml
 
     try:
-        data = yaml.safe_load(path.read_text())
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - C16: log AND raise
         print(f"FATAL ({WRITER}): cannot read {path}: {type(exc).__name__}: {exc}")
         raise SystemExit(2) from exc
@@ -65,8 +65,24 @@ def load_yaml(path: Path) -> dict[str, Any]:
 
 
 def goose_registry() -> tuple[str, dict[str, Any]]:
-    """goose's OWN declaration of which providers exist: (active_provider, {name: entry})."""
-    cfg = load_yaml(GOOSE_CONFIG)
+    """goose's OWN declaration of which providers exist: (active_provider, {name: entry}).
+
+    THE PATH IS READ, NEVER RE-TYPED (C12/D-3042, 2026-11-01). It is declared once in
+    config/agent_surface.yaml#adapter.provider_bindings.goose.client_registry, which is the register whose whole
+    job is to make a client swap visible before it becomes archaeology (BUG-845). Building the path here made this
+    rail an UNDECLARED CLIENT BINDING - correctly reported by scripts/check_agent_surface.py R2 - because a second
+    literal for a path the surface already owned is the one-home rule broken in the file that reads it. A missing
+    or empty declaration is FATAL, never a default: a rail that quietly points at the wrong registry would report
+    every seat UNWIRED and look like a routing defect (C16/D-3034).
+    """
+    surface = load_yaml(SURFACE)
+    bindings = ((surface.get("adapter") or {}).get("provider_bindings") or {})
+    declared = str(((bindings.get("goose") or {}).get("client_registry")) or "").strip()
+    if not declared:
+        print(f"FATAL ({WRITER}): {SURFACE}#adapter.provider_bindings.goose.client_registry is absent or empty - "
+              f"the client's registry path has ONE declared home and this rail will not invent a second")
+        raise SystemExit(2)
+    cfg = load_yaml(Path(declared).expanduser())
     return str(cfg.get("active_provider") or ""), dict(cfg.get("providers") or {})
 
 
@@ -109,7 +125,7 @@ def canary_state(policy: dict[str, Any]) -> tuple[str, str]:
     if not path.exists():
         return "ABSENT", f"no canary receipt at {rel} — free delegation is 'not proven safe' (fail-closed)"
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
         return "ABSENT", f"{rel} is unreadable: {type(exc).__name__}"
     verdict = str(data.get("verdict") or "").strip().upper()

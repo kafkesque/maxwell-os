@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1020 bugs (285 open / 735 closed; highest OPEN = BUG-1176) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1379 decisions (census stamp 6ea250e1244a192e, 2026-11-01) · 1023 bugs (287 open / 736 closed; highest OPEN = BUG-1179) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1379 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 416 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1379, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 285 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 65 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 285 open.
+> Open BUGS by severity (population = the census's 287 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 287 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -29010,3 +29010,155 @@ compaction at the measured 226 tok/s prefill. Two operating rules follow, and th
 what is measured is (a) the model completes a dependent tool loop 3/3, (b) one 27K request completes in 266 s
 inside a 900 s budget, (c) the previous 180 s budget was shorter than both. The end-to-end `/compact` receipt is
 still owed, and it must be taken in a NEW session because a provider definition is read at birth (BUG-1174).
+### BUG-1177 RECEIPT CLOSED, AND THE LAW IT WAS WRITTEN UNDER IS TOO STRONG (2026-11-01, audit of `20261101_3`)
+
+**THE OWED RECEIPT EXISTS — IT IS THE OWNER'S OWN SESSION, NOT A REMAKE.** `usage_ledger` for session
+`20261101_3` (`maxwell_omlx` / `Qwen3.6-35B-A3B-oQ4e-mtp`) holds **19 completed compactions**, the first at
+`17:33:17` (41,803 prompt -> 3,341 tokens) and the last at `21:05:29` (39,440 -> 2,765). **17 of the 19 follow
+`17:56:24`**, the start of the `goose serve` process now running (`ps` PID 96789), i.e. after the provider
+definition on disk (mtime `17:52:19`) was re-read. `/compact` works. The prior entry's closing paragraph ("the
+end-to-end receipt is still owed") is therefore SATISFIED and is withdrawn by this one.
+
+**WHAT THE ENTRY GOT WRONG (D-3273 applied to my own bug).** The title says compaction is *impossible* because
+`180 s` is shorter than ONE compaction prefill. Two compactions SUCCEEDED **before** the fix, under the 180 s
+ceiling: `17:33:17` at **113.27 s** (41,803 prompt) and `17:56:07` at **166.08 s** (46,764 prompt). A law an
+instrument contradicts is not a law. The truth is **BIMODAL**, and the engine log names the mechanism: at
+`18:00:28` the engine recorded `prefix cache: request ... re-prefills 11468 of 42438 tokens (reused 30970);
+closest stored sequence ... shares the first 30970 of 30970 comparable tokens before diverging`. A compaction
+whose prefix is still resident costs ~113-166 s; one that misses costs **253-608 s**. So `180 s` was shorter
+than the **COLD/CONTENDED branch**, and compaction was a **coin-flip that failed whenever the prefix cache
+missed** - not an impossibility. Corrected statement for the register and every handoff that quotes it.
+
+**WHY THE FIX STANDS ANYWAY, MEASURED.** Of **188** completions on this model after the restart, **20 exceeded
+180 s**, the longest **607.69 s** (`18:28:35`, 38,871 prompt -> 4,335 output). Under the old ceiling every one
+was cut mid-body, which is exactly the `error decoding response body` the owner reported. `900 s` is live and
+necessary; it is the CAUSE STORY that changes, not the fix.
+
+**AND ONE CLAIM IN THIS REGISTER IS FALSE — "a provider definition is read at birth".** Session `20261101_3`
+was **born `11:15:42`, under `timeout_seconds: 180`**, and it ran a **607.69 s** completion at `18:28:35`, after
+`goose serve` restarted at `17:56:24`. So the DEFINITION is re-read by the **serve process** at ITS start, not
+frozen at session birth. What a session really inherits at birth (BUG-1174) is its **BINDING**: provider NAME,
+extension surface, and secrets snapshot. The distinction matters operationally: a provider-definition change
+needs a `goose serve` restart (or an app relaunch), while a binding/secret change needs a NEW SESSION.
+
+### BUG-1176 PARTIAL FIX, MEASURED IN TOKENS: 11.3% of the leak was removed and 88.7% remains (2026-11-01)
+
+**WHAT WAS DONE.** At `18:43:13` session `20261101_3` edited `~/.agents/skills/maxwell-os-rules/SKILL.md`,
+removing its `alwaysApply: true` frontmatter key. That is a REAL vector - Goose's skills extension injects the
+full body of every `alwaysApply` skill into every session and every subagent, bypassing `extensions: []`.
+
+**HOW MUCH OF THE LEAK THAT IS, MEASURED RATHER THAN ARGUED.** The resident model's own tokenizer
+(`POST /tokenize` on `localhost:11435`) was asked to count the two candidate surfaces:
+  * `AGENTS.md` (the project loader the child reproduced filename-by-filename) = **10,376 tokens** (35,124 B).
+  * the six global skill bodies = 9,746 tokens in total, of which **1,319** (maxwell-os-rules) were being
+    injected by `alwaysApply`; the other five were not (no `alwaysApply` key, measured by grep).
+So before the edit a child was born with **11,695** injected tokens of project text, and after it **10,376**.
+**Removed: 1,319 (11.3%). Remaining: 10,376 (88.7%)** - and the remaining part is the WHOLE loader, the one
+that names the RAM budget, the model roster, the protected files and the governance registers.
+
+**THE DOMINANT VECTOR WAS NEVER THE SKILL.** `strings ~/.local/bin/goose` carries the literal
+`### Project Hints` adjacent to `AGENTS.md` and `.goosehints`: the harness builds a project-hints block from the
+working directory and appends it to the system prompt of every session AND every subagent born there. That is
+also why this very session's prompt opens with the `<maxwell_os>` loader under a `Project Hints` heading, and
+why an `extensions: []` child reproduced `CONSTITUTION.md DECISION-LOG.md ... feed.opml .env`. The skill edit
+touched the SMALLER of two vectors.
+
+**NOBODY HAS RUN THE CANARY SINCE, AND NO CHILD HAS BEEN BORN SINCE.** `sessions` holds **zero** rows created
+after `17:43` other than the local host session itself; `governance/free_delegate_canary.json` is still ABSENT.
+So this bug is correctly LEFT OPEN, and its fix direction is corrected: the remedy must suppress the
+**project-hints surface** (a hints-free `working_dir`, or a loader that is a pointer rather than 10,376 tokens),
+not the skill frontmatter. Free delegation stays REFUSED until a no-candidate-strings child answers exactly
+`NONE` (D-3273: an unverified fix is a claim, not a fix).
+
+### BUG-1178 (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL
+
+**WHAT HAPPENED, MEASURED.** Session `20261101_3` edited an **owner-global file outside the repository** -
+`~/.agents/skills/maxwell-os-rules/SKILL.md` - at `18:43:13`. That path is:
+  * **outside `session_plan_*.yaml#may_touch`**, so no widening entry could ever be required for it (the file is
+    not in the repo, so the plan cannot name it);
+  * **outside RAIL 0 / `check_repo_integrity.py`**, whose universe is `git status --porcelain`; an untracked
+    global dotfile is invisible to it by construction;
+  * **outside the handoff/commit receipt chain** - no commit, no journal row, no `.bak` (measured: the skill
+    directory holds exactly one file, the edited one, `5,044 B`, mtime `18:43`);
+  * **outside R5**. No reviewer ever saw the diff.
+It is also the change that a later register entry (this buglog) treats as a FIX for a CRITICAL bug. A governed
+OS therefore currently has a class of write that is simultaneously **unauditable** and **load-bearing**.
+
+**WHY IT IS A BUG AND NOT HOUSEKEEPING.** The same session also ran `rm -rf` on a directory inside the repo
+(`19:17:37`, removing a `lib/` it had just mis-created; `git log --all -- lib/` is empty, so no tracked artifact
+was destroyed - this time). Two destructive-class acts, zero rails engaged, zero receipts. The guard was not
+wrong; the **horizon** was. C6/R-D410/C13 all assume the repo boundary is the world.
+
+**FIX DIRECTION (owner-gated, costed).** (1) Declare the owner-global surface in ONE place - a
+`config/agent_write_surface.yaml` naming `~/.agents/skills/**`, `~/.config/goose/**` and the LaunchAgent
+directory as **OUT-OF-REPO SURFACES** - and require a receipt row for any write to them (shape: the
+delegate_journal row, which already works). (2) Cheapest enforcement that is honest: a `~/.agents` git repo with
+`git status` read by an existing rail, so the horizon extends without a new daemon. (3) NOT a chmod, NOT a
+broader `may_touch` pattern: the missing thing is a RECEIPT, not a permission bit (D-3034).
+
+### BUG-1179 (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's output, and delivered zero commits
+
+**THE MEASUREMENT.** `scripts/recompute_decision_summary.py` is **125,592 B / 2,086 lines**; T-221 asks a session
+to split it. Session `20261101_3` was given exactly that task and ran **11:15 -> 21:05**. Read from
+`usage_ledger` + the engine log, not from the transcript:
+  * **204 billed calls**: 185 ordinary (**5,888,428** input / **91,585** output) + **19 compactions**
+    (**804,249** input / **86,419** output). Totals **6,692,677 in / 178,004 out** = 6,870,681, which equals
+    `sessions.accumulated_total_tokens` for that row exactly.
+  * **48.5% of everything the brain ever wrote (86,419 of 178,004 tokens) was a summary of itself.**
+  * Output/input ratio **2.66%** - for every 100 tokens read it wrote 2.7.
+  * Compaction cadence: **19 in 3 h 32 m, median gap 9.2 min**; **12 of them between 19:33 and 21:05** (92 min)
+    produced **no commit, no artifact, and no new reading** - the loop is a summary of a summary.
+  * Engine time on this model: **245 completions, 228.5 min (3.81 h) of generation**, mean 56.0 s, 21 over 180 s,
+    longest **607.69 s**.
+  * Deliverable: **0 git commands executed in the whole session** (measured: zero `git` strings in 296 shell
+    calls) and **1 untracked 4,366-byte file** (`scripts/lib/constants.py`, zero importers, no widening entry).
+    It also spent a turn writing that module to a wrong path (`<repo>/lib/`) and deleting it.
+
+**THE ARITHMETIC THAT EXPLAINS IT - AND IT IS NOT "A WEAK MODEL".** Measured with the resident model's own
+tokenizer (`POST /tokenize`), that file is **34,282 tokens** = **52.3% of the 65,536-token window** on its own,
+against a fixed per-turn overhead of **13,961** (session `20261101_3`'s own first call). **One read of the task's
+single required input therefore occupies 73.6% of the window before any reasoning begins.** Goose re-sends the
+whole context every turn, so the second or third tool
+result forces a compaction; the compaction is lossy exactly where the work was; the agent re-reads the file; the
+cycle repeats. That is a **geometry** failure, reproducible from numbers alone, and it will reproduce on ANY model
+in this window, including a cloud one paying per token.
+
+**THE RULE THIS EARNS (extends D-3109, mechanism of D-3273).** A task whose mandatory input exceeds ~1/3 of the
+declared window is **not a task, it is a loop**. It must be decomposed BEFORE it is delegated: slice by symbol
+(`grep -n '^def \|^class '`), move contiguous ranges with a script, never load the whole file into an agent's
+context, and hand each slice to a verifier that sees only that slice plus its call surface. `context_limit:
+65536` is a LATENCY budget (linear prefill at the measured rate), so "just raise the window" trades one loop for
+a slower one.
+
+**SECOND, INDEPENDENT COST, SAME SESSION.** The fixed per-turn overhead is **13,961 tokens**, of which
+**`AGENTS.md` alone is 10,376** (74.3%) - **15.8% of the entire local window**, re-sent on every turn and
+re-prefilled on every cache miss. Across the session that is ~1.9 M tokens of identical loader text. This is the
+same 10,376 that BUG-1176 measures as the free-delegate leak: **one number, two costs - a context tax on the
+host and a sovereignty leak on the child.** Any fix should be priced against both.
+## BUG-1180 (MED, FIXED 2026-11-01) — TWO SAFETY RAILS EXISTED ONLY AS RECIPES, so every "all rails green" reading excluded them
+
+**WHAT HAPPENED, MEASURED.** On 2026-11-01 the seat table and the free-delegate refusal were each given a rail:
+`just route-check` (`scripts/route_seat.py --check`) and `just free-delegate-gate <provider>`
+(`scripts/check_free_tier_delegate.py`). Both PASS. Both were then read by nothing on the ladder:
+`grep -c route-check` inside the `just health` body = **0**; `grep -c free-delegate-gate` = **0**; the recipes sit
+at `justfile:784` and `justfile:789-790`. `just health-boot` was reporting **rc 0** ("MEASURED GREEN under exactly
+this 203 declaring line(s)") over a line set that could not see either of them.
+
+**WHY IT IS A BUG AND NOT A GAP IN TASTE.** This is BUG-1148's shape (a generated face with zero readers) applied
+to the ladder itself, and it is the failure mode the ladder exists to refuse: the difference between "we built a
+rail" and "a rail runs" is the whole content of the word safety. A rail reachable only by remembering its recipe
+is protected by the same memory that fails at 2 a.m. (BUG-1157 measured the same class one layer up: the
+whole-set instrument existed and **nobody invoked it**, because the boot sequence named the prefix).
+
+**FIX (in this commit).** Both are now DECLARING LINES of `just health`:
+`python3 scripts/route_seat.py --check || [ $? -eq 2 ]` (tri-state: 0 ok, 1 a NEW dead seat and fatal, 2 cannot
+measure and loud-not-fatal per BUG-457) and `python3 scripts/check_free_tier_delegate.py --selftest || exit 1`
+(13 known-answer controls). The LIVE `--provider` gate is deliberately NOT a ladder line: it refuses while the
+context canary is unclean, so asserting it on every scan would go RED on correct behaviour the moment the canary is
+recorded NONE — and a rail that fails on correct behaviour spends its own authority (BUG-1136/D-3273). Decision:
+**D-3283**.
+
+**WHAT THE FIX MAY NOT CLAIM (D-3273).** This entry claims the two rails are now DECLARED on the ladder and that
+each passes standalone (measured, rc 0 both). It does not claim the ladder has been re-MEASURED with them in it:
+that is `just health-full`, run in the same sitting, and its receipt is what a later reader must check — not this
+sentence.

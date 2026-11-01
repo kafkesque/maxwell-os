@@ -28957,3 +28957,56 @@ CONSERVATIVE on purpose: it is a LATENCY budget, not a capability claim, and the
 **RECORDED NEGATIVE (D-3038).** `supports_streaming: false` was left UNCHANGED: turning it on might make a partial
 body tolerable, but it changes the transport for every turn on this provider and no measurement yet shows it is
 safe. It stays a candidate, not a fix.
+### BUG-1177 ADDENDUM (2026-11-01) — it was never only compaction: ONE ordinary turn costs more than the timeout
+
+**THE OWNER'S REPROMPT WAS CORRECT AND MY FIRST FIX WAS TOO NARROW.** The report was that the SAME
+`error decoding response body` also hits ordinary turns, and that Qwen3.6 had never been tested as the BRAIN. Both
+held. Three measurements were taken on the live engine, one at a time.
+
+**1. Qwen3.6 IS A COMPETENT BRAIN - MEASURED, NOT ASSUMED.** `temp/brain_test_1177.py` runs the three-step
+DEPENDENT loop that a delegating host actually needs: emit a valid `read_fact` call, read the result, issue a
+SECOND call for the key named INSIDE that result, then answer with the code only the second tool could supply.
+Result: **3/3 complete loops** (82.0 s cold, then 17.1 s and 14.9 s warm). A model that ignores tool output passes
+step 1 and fails step 3; this one did all three, three times. So the model is NOT the fault.
+
+**2. THE REAL COST OF ONE TURN, MEASURED.** A single 27,122-token request to the same endpoint:
+`elapsed 266.2 s`, `time_to_first_token 101.89 s`, `prompt_tokens_per_second 225.98`,
+`generation_tokens_per_second 14.28`, `completion_tokens 2343` of which **2,294 were REASONING tokens**, and
+`finish_reason=stop`. So a routine turn on this model legitimately needs **~4.5 minutes**: ~100 s of prefill and
+~160 s of thinking. The provider declared **`timeout_seconds: 180`**. 266 > 180, therefore every substantive turn
+was cut mid-body and surfaced as a decode error. Compaction was not a special case - it was simply the biggest
+request, so it failed most reliably. That is why the symptom looked like "compaction is broken" and "the model is
+broken" at once: one timeout, two faces.
+
+**3. CONCURRENCY MAKES IT WORSE BY 4x-100x, MEASURED.** The engine serialises prefill. Its own completion lines
+while a second local request was in flight:
+
+    24 tokens in 176.35 s   (0.1 tok/s)   <- shared engine
+    384 tokens in 114.54 s  (3.4 tok/s)   <- shared engine
+    582 tokens in 41.28 s  (14.1 tok/s)   <- alone
+    2343 tokens in 265.99 s (8.8 tok/s)   <- alone
+
+Running a SECOND local session (or a probe) against this engine does not run in parallel - it divides throughput
+and multiplies latency, which feeds the same timeout. So "I am running Qwen3.6 in parallel" is itself an
+aggravating cause, and the agent's own measurement probes were a contributor tonight: that 0.1 tok/s sample
+overlaps this sitting's 292 s prefill test.
+
+**4. STREAMING IS AVAILABLE AND UNUSED.** `POST /v1/chat/completions` with `stream: true` returns **13 SSE
+chunks, first at 0.03 s** - while `custom_providers/maxwell_omlx.json` declares `supports_streaming: false`, so
+goose waits in COMPLETE SILENCE for the whole body. Silence is what a total-request timeout punishes; a streaming
+response would at least arrive progressively. Left UNCHANGED as a recorded negative (D-3038): it changes the
+transport for every turn on this provider and no measurement yet shows it is safe for tool-call parsing. It is the
+next lever if 900 s proves short, and it is named so it is not re-discovered.
+
+**FIX, UPDATED.** `timeout_seconds: 180 -> 900` (already applied) is now justified against the WORST ORDINARY
+case measured (266 s) rather than only a compaction: 3.4x headroom on a normal turn, and still ~2.2x on a ~52K
+compaction at the measured 226 tok/s prefill. Two operating rules follow, and they belong in the handoff:
+  * **ONE local session at a time.** A second concurrent local session divides throughput (measured 14.1 -> 0.1
+    tok/s) and will re-create this bug through the timeout even at 900 s.
+  * **An agent's own probes count as a session.** A 292 s prefill test, however useful, costs the owner's live
+    turn its latency budget. Probe when the owner is not waiting, or say so.
+
+**WHAT A VERDICT MAY NOT CLAIM (D-3273).** This entry does NOT claim compaction is now proven to work end to end:
+what is measured is (a) the model completes a dependent tool loop 3/3, (b) one 27K request completes in 266 s
+inside a 900 s budget, (c) the previous 180 s budget was shorter than both. The end-to-end `/compact` receipt is
+still owed, and it must be taken in a NEW session because a provider definition is read at birth (BUG-1174).

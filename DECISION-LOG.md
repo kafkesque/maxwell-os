@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1018 bugs (284 open / 734 closed; highest OPEN = BUG-1174) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1019 bugs (285 open / 734 closed; highest OPEN = BUG-1176) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 284 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 65 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 284 open.
+> Open BUGS by severity (population = the census's 285 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 65 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 285 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
+> **Open bugs, most severe first:** 🟥 BUG-1176 · 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->

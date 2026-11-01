@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1018,
-  "open_n": 284,
+  "total_ids": 1019,
+  "open_n": 285,
   "closed_n": 734,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2816,6 +2816,26 @@
       "events": 1,
       "artifacts": [
         "config/escalation_policy.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1176",
+      "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
+      "events": 1,
+      "artifacts": [
+        "AGENTS.md",
+        "CONSTITUTION.md",
+        "DECISION-LOG.md",
+        "MASTER-TASK-REGISTER.md",
+        "agent/session_seed.yaml",
+        "check_free_tier_delegate.py",
+        "config/eval_integrity.yaml",
+        "governance/CONTEXT_INDEX.md",
+        "governance/FORENSIC_AUDIT_20260917.md",
+        "governance/MARKET_RESEARCH_20260917.md",
+        "governance/PRIORITY_DECISION_20260917.md",
+        "governance/SEQUENCE_STATUS_20260917.md",
+        "governance/STRATEGIC_PLAN_20260917.md"
       ]
     }
   ],

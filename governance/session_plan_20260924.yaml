@@ -535,6 +535,8 @@ may_touch:
 - temp/free_provider_scan.py
 - temp/append_buglog_1175.py
 
+- governance/HANDOFF_20261101C_FREE_TIER_SAFETY.md
+- temp/append_buglog_1176.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2045,3 +2047,21 @@ widening_log:
     that they never touched disk.
   may_touch_untouched: false
   will_not_touch_untouched: true
+- entry: 48
+  session: 20261101C
+  widened:
+  - governance/HANDOFF_20261101C_FREE_TIER_SAFETY.md
+  - temp/append_buglog_1176.py
+  why: >-
+    FREE-TIER SAFETY VERDICT AND ALIGNMENT AUDIT, measured not argued. BUG-1176 (CRITICAL) records that a
+    subagent born with `extensions: []` - zero tools, proven by its own `enabled_extensions.v0 = {"extensions": []}`
+    birth record at `$0.0` on NVIDIA - still received the whole project loader in its SYSTEM PROMPT: asked to name
+    anything it could see without being given candidate strings, it listed AGENTS.md, CONSTITUTION.md,
+    governance/CONTEXT_INDEX.md, feed.opml, .env, agent/session_seed.yaml and every skill name. So BUG-1172's
+    declared remedy (`extensions: []`) is INSUFFICIENT and free `delegate` is suspended until a canary reads NONE.
+    The note also records a VOID first probe (it named the search strings inside the instruction, so YES measured
+    the instruction, not the prompt) and the A1-A8 alignment audit: `role_assignment`/`free_quota` have ZERO
+    consumers, `groq` has no goose provider entry while being a seat's declared primary, `hosts_a_delegate: true`
+    was never exercised, and `check_free_tier_delegate.py` does not exist - each a declaration whose referent is
+    absent (D-3034). Two corrections of my own prior claims are recorded: the "measured groq delegate" was never
+    run, and Alibaba was re-read live at 403 with a 200/114 catalogue (account unactivated, not a dead provider).

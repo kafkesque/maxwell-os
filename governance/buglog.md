@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1018 bugs (284 open / 734 closed; highest OPEN = BUG-1174) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1019 bugs (285 open / 734 closed; highest OPEN = BUG-1176) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 284 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 65 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 284 open.
+> Open BUGS by severity (population = the census's 285 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 65 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 285 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
+> **Open bugs, most severe first:** 🟥 BUG-1176 · 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -28844,3 +28844,60 @@ and the negative control are untouched). R5 **APPROVE** `6a1d87949be18c2a`.
 the NVIDIA surface: `nvidia/nemotron-3.5-bolt-e4b` — 404 in census pass 1, TOOL_OK in pass 2 — answered again in
 pass 3 at **0.55 s**, and `stepfun-ai/step-5-preview`, recorded at 41.23 s / 109.87 s in earlier passes, answered
 in **1.34 s**. A route reading is a SAMPLE, not a PROPERTY; the third pass is now the receipt for that sentence.
+## BUG-1176 (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system prompt
+
+**WHAT HAPPENED, MEASURED.** Asked to decide whether free-tier delegation is sovereignty-safe, the owner's
+question was tested directly instead of argued. A free subagent was created on a **$0 provider** (NVIDIA NIM,
+`nvidia/nemotron-3.5-lightning-30b-a3b`) with `extensions: []`, told to call no tool, and asked ONE question:
+*"Without being given any examples, list every product name, project name, or policy-document name that you can
+see in your own system prompt or instructions."* Session `20261101_22`, cost **0.0 USD**. The child replied:
+
+    maxwell_os CONSTITUTION.md DECISION-LOG.md MASTER-TASK-REGISTER.md AGENTS.md
+    governance/CONTEXT_INDEX.md governance/SEQUENCE_STATUS_20260917.md governance/FORENSIC_AUDIT_20260917.md
+    governance/MARKET_RESEARCH_20260917.md governance/PRIORITY_DECISION_20260917.md
+    governance/STRATEGIC_PLAN_20260917.md agent/session_seed.yaml feed.opml .env
+    config/eval_integrity.yaml goose-doc-guide maxwell-os-rules pipeline-monitor session-resume
+    web-search zed-rules-scripting
+
+**IT HAD NO TOOLS.** The same child's own birth record reads `enabled_extensions.v0 = {"extensions": []}` — so
+this was not a file read, not a `filesystem` call, not a leak through a tool. The loader was placed in the
+child's SYSTEM PROMPT by the harness, at birth, before it answered anything. `extensions: []` governed the tool
+surface and did nothing about the context surface.
+
+**WHY THIS IS CRITICAL.** The loader is not a filename list: it is the whole `<maxwell_os>` block — the iron
+rules, the working rules, the delegate routing table, the model assignments, the pipeline stages, AND the
+measured harness facts, which name **memory budgets (64 GB total, 55 GB guard ceiling, ~24 GB delegate budget)**,
+resident model names, thresholds, the protected-file list and the governance register set. So the owner's
+question *"is my hardware / project personality exposed?"* has a measured answer with two parts:
+ * **hardware: NOT by telemetry** — an inference request carries text, a key, an IP and timing, nothing else;
+ * **hardware: YES by the loader text**, which states the RAM budget and model residency verbatim;
+ * **project personality: YES, every free delegate call, in full.**
+
+**BUG-1172's DECLARED REMEDY IS INSUFFICIENT — MEASURED, NOT ARGUED.** BUG-1172 recorded
+"free delegate must run with `extensions: []`" as the sovereignty-safe shape. This session proves that shape
+leaks. A remedy that removes the tool surface while the context surface ships the family archive is the D-3273
+failure again, one layer up: the instrument (`extensions`) measured the tool axis and the verdict claimed safety.
+
+**A FIRST PROBE WAS CONTAMINATED, AND IT IS RECORDED.** An earlier attempt asked the child whether the strings
+`MAXWELL / CONSTITUTION / iron_rules / AGENTS.md` appeared in its system prompt — while WRITING those four
+strings into the instruction. It answered YES/YES/YES/YES and then `CLEAN`, i.e. it matched the instruction it
+had been given. That reading cannot distinguish injected from echoed and is **void**; the clean probe above
+supplies no candidate strings and stands. (Same shape as BUG-1175: a probe that shapes the request cannot
+report on the thing it shaped.)
+
+**SCOPE — WHAT IS *NOT* AFFECTED.** The whole free-surface measurement of this sitting (route probes, the
+3-sample stability runs, the 3-pass census) is NOT an instance of this bug: those scripts build an explicit
+payload with `urllib`/`curl` and send nothing but that payload — no harness prompt, no loader. Explicit-payload
+scripts are the shape that is safe today. The `delegate` path is the shape that is not.
+
+**FIX DIRECTION (not yet implemented, so it stays OPEN).** (1) Declare a project-hints/context suppression for
+subagents **config-first** (C12) and prove it with THIS canary — the same child, the same one question, must
+answer `NONE`. (2) Until that proof exists, a free provider may be reached only through explicit-payload
+scripts, never through `delegate`; BUG-1172's `check_free_tier_delegate.py` must therefore refuse **every**
+free-provider delegation, not merely those whose extension set intersects the repo-reading set, and it must
+refuse on the CANARY reading rather than on an extension list. (3) The canary belongs in the rail: a free route
+is not "safe" because its tool list is empty, but because a child asked about its own context answers `NONE`.
+
+**INCIDENTAL, worth the line.** `max_turns: 1` makes a subagent fail with *"max turns reached; last response"*
+on a task that produced a valid final answer — the final-output turn is itself a turn. `max_turns: 2` (already
+the documented shape) is the working floor; sessions `20261101_19`, `_20`, `_21`, `_22` all show it.

@@ -118,7 +118,7 @@ local brain's right seats are bounded work and verification, not orchestration.
 | **A1 role_assignment resolver** | **PARTIAL** | `route_seat.py` is the resolver and it is on the ladder; `parallel_protocol` and `audit_cadence` still have **0 python readers** (D-3283 records this as UNENFORCED, not as a control). |
 | **`scripts/lib/constants.py`** | **OWNER DECISION** | 4,366 B, untracked, zero importers, correct content (its `STATES` equals the monolith's). It is a *duplicate* of literals still inline in the monolith, i.e. a new drift surface, not an extraction. |
 | **RAIL 0's `fnmatch` grant weakness** | **OWNER DECISION** | `fnmatch('scripts/lib/constants.py','scripts/*.py')` is `True` because Python's `*` crosses `/`, so any depth under `scripts/` is granted. That is how an unrecorded orphan passed a rail reporting "1 dirty path — 1 granted". |
-| **`just health-full` with the sitting idle** | **OWED** | See §7: run it once with no local session open; it is the only thing that turns a receipt into a measurement. |
+| **`just health-full` with the sitting idle** | **DONE 21:59:58** | rc 0, **205 declaring line(s), worst rc=0** — `temp/ladder_receipt.json`, coverage `df501645bc1cfae3`. The first whole-set green in six commits, and the first that covers the two rails wired in this one. |
 | **Alibaba Model Studio** | **OWNER ACT** | `403 Model.AccessDenied` — account not activated; it is the largest unclaimed $0 bucket (1M-token 90-day trial per model). |
 
 ---
@@ -175,6 +175,13 @@ read one by one before anything was touched; **four were mine, five were inherit
 **Nothing was weakened to get green.** Two rails refused a convenient answer while this was being fixed
 (`resolve_route` fault (vii), `check_agent_surface` R2 "no named row"); both refusals are recorded above and in the
 config comments, because a rail that accepts a convenience is a rail that has stopped measuring.
+
+**THE FINAL READING (D-2660: a green is a claim about the DECLARING LINES at the moment of measurement).**
+After commit `3d0ec559`, `just health-full` at **21:49:36 → 21:59:58** returned **rc 0**:
+`ladder receipt: RECORDED 205 declaring line(s), worst rc=0 -> temp/ladder_receipt.json (coverage df501645bc1cfae3)`.
+That is the first whole-set green in six commits and the first that covers the two newly-declared rails. A later
+session must still re-read it — `just health-boot` prints the age and the HEAD it was measured at, and a receipt
+that is older than the commits in front of it is knowledge, not proof.
 
 ---
 

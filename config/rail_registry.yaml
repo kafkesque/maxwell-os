@@ -499,6 +499,7 @@ families:
     - scripts/check_harness_homes.py
     - scripts/check_free_tier_delegate.py
     - scripts/delegate_journal.py
+    - scripts/engine_residency_preflight.py
     - scripts/drift_gate.py
     - scripts/goose_profile.py
     - scripts/measure_extension_cost.py

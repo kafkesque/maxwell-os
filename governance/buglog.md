@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1379 decisions (census stamp 6ea250e1244a192e, 2026-11-01) · 1023 bugs (287 open / 736 closed; highest OPEN = BUG-1179) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1380 decisions (census stamp 6eaf6696a843bbe0, 2026-11-01) · 1024 bugs (288 open / 736 closed; highest OPEN = BUG-1181) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1379 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 416 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1379, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1380 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 416 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1380, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 287 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 287 open.
+> Open BUGS by severity (population = the census's 288 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 288 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -61,7 +61,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1176 · 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
 <!-- GOV-INDEX:END -->
@@ -29162,3 +29162,71 @@ recorded NONE — and a rail that fails on correct behaviour spends its own auth
 each passes standalone (measured, rc 0 both). It does not claim the ladder has been re-MEASURED with them in it:
 that is `just health-full`, run in the same sitting, and its receipt is what a later reader must check — not this
 sentence.
+## BUG-1181 (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees a decode failure and blames the model
+
+**What was measured (22:08:41 -> 22:23:31, one delegate, the engine's own log).** A local delegate was started on
+`gpt-oss-20b-MXFP4-Q8` with `extensions: []` and a declared 300 s wall budget. It was born (session `20261101_27`,
+birth record `{"extensions": []}` — the declared surface was honoured exactly) and its first prefill reserved
+**10,676 tokens** at 22:08:41. It never completed:
+
+    22:22:00  TTL expired for model 'Qwen3.6-35B-A3B-oQ4e-mtp' (idle 3601s > ttl 3600s)
+    22:22:00  Unloading model: Qwen3.6-35B-A3B-oQ4e-mtp (immediate abort) / Engine stopped
+    22:22:00  Scheduler shutdown initiated...
+    22:23:31  Request 92b0d339-... cancelled, aborting   (36,172 tokens prompt+output, 69 snapshots)
+
+goose printed `Failed to read response body: error decoding response body`. The delegate journal measured **953.8 s**
+against the declared 300 s. **The victim was not the model that timed out**: the timeout belonged to Qwen, the
+aborted request belonged to gpt-oss, and the mechanism was the SHARED scheduler's shutdown.
+
+**THE CLASS, NAMED (D-3274 — the class, not the symptom).** `config/engine.yaml` already raised
+`idle_timeout_seconds` 300 -> 3600 on 2026-10-31 for **BUG-1158**, whose entry records the identical client
+message. The class returned 24 h later AT THE NEW VALUE, so BUG-1158's fix was a SYMPTOM fix: the trigger moved, the
+defect did not. The defect is that an unload is a PROCESS-WIDE event (`Engine stopped` -> `Scheduler shutdown`), not a
+per-model one, so any resident model's unload can abort any other model's in-flight request.
+
+**Prevalence, with its n.** `grep -c "TTL expired" ~/.omlx/logs/server.log` = **3**, all 2026-11-01, all at the 3600 s
+value: 13:21:35 Qwen (nothing in flight — nothing cancelled), 17:00:25 gpt-oss (nothing in flight; it reloaded
+17:05:31), **22:22:00 Qwen (ONE victim)**. TTL is currently the ONLY unload lever: the engine logs
+`MemoryMonitor initialized (estimator-only, eviction disabled)`, so the adaptive pressure eviction of BUG-803 is off
+and this is the whole eviction surface.
+
+**Why the pinned model never appears in that list (evidence, labelled n=1).** `Phi-4-mini-instruct-8bit` is
+`is_pinned: true` in `~/.omlx/model_settings.json`, `/v1/models/status` reports `pinned` per model, and it has **0**
+TTL-expiry lines. One model is not a proof; the working hypothesis is that a pinned resident is never idle-evicted,
+which would make pinning the run's model the caller-side prevention.
+
+**The instrument this bug owed, built the same night.** `scripts/engine_residency_preflight.py` derives, from
+`/v1/models/status` (the engine's own `loaded` / `pinned` / `last_access` meters) and
+`config/engine.yaml#engine.idle_timeout_seconds`, how many seconds of idle budget every resident UNPINNED model has
+left, and REFUSES (rc 1) when that number is smaller than the run's DECLARED wall budget. **Replayed against the
+22:08 state it refuses**: Qwen had been idle 2,790 s of 3,600 s (810 s left) while the run declared 900 s — the unload
+landed 810 s in, and the run died at 953.8 s. 7/7 known-answer controls, including "a loaded model with no
+`last_access` is UNKNOWN, never a guess" (D-3273). Declared on the ladder by `--selftest` and in rail family F9
+(D-3283). Its own output says what it did NOT measure: whether the engine actually unloads at that instant.
+
+**What is NOT fixed, and is not ours to fix.** The engine-side defect — an unload tearing down the shared scheduler
+regardless of in-flight work — is upstream in oMLX; a report is owed. Until it is fixed the repo's rule is: a local
+run DECLARES its wall budget and the preflight is asked BEFORE it. A projection is not a guarantee, and the
+instrument says so in the same breath.
+
+## BUG-1176 (CRITICAL, OPEN) — addendum 2026-11-01 22:08: the FIRST suppression experiment RAN, was INVALIDATED, and still measured three things
+
+**What was attempted.** Step 8.1 of HANDOFF E: host a LOCAL child (`gpt-oss-20b-MXFP4-Q8`, `extensions: []`,
+`working_dir` = `temp/void`, a directory with no `AGENTS.md` and no `.goosehints`) and ask the no-candidate-strings
+question. Journal row `DJ-20261101T210827Z-250e`, declared budget 300 s.
+
+**What it measured — three things, all real.**
+1. `extensions: []` was honoured EXACTLY: the child's birth record is `{"extensions": []}` (session `20261101_27`).
+   The extension surface is not the leak vector, and that is now a receipt rather than a belief.
+2. The child's working directory WAS `temp/void` (the session row records it, and the harness echoed
+   `<working-directory>.../temp/void</working-directory>` into the child's turn-context), and its first prefill
+   reserved **10,676 tokens** for a conversation whose entire content was two short messages. **Pinning a hints-free
+   cwd therefore did NOT demonstrably suppress injection.** Composition is UNRESOLVED: the abort destroyed the
+   completion record, and a 10.7 K reservation is not a measurement of WHICH tokens (D-3273).
+3. The run was killed by BUG-1181 (scheduler shutdown -> 36,172-token request cancelled -> `error decoding response
+   body`), so hypothesis (a) "a hints-free `working_dir` suppresses the Project Hints block" is **NOT CONFIRMED and
+   must not be declared a fix**. Free delegation stays **REFUSED**.
+
+**The next experiment, unchanged.** `project_id` / `system_prompt_override` — the same question asked of a lever that
+does not depend on the child's cwd — and it must now run UNDER the residency preflight, with a declared budget that
+fits inside every resident model's remaining idle time.

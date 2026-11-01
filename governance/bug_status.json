@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1023,
-  "open_n": 287,
+  "total_ids": 1024,
+  "open_n": 288,
   "closed_n": 736,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2821,7 +2821,7 @@
     {
       "id": "BUG-1176",
       "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
-      "events": 2,
+      "events": 3,
       "artifacts": [
         "AGENTS.md",
         "CONSTITUTION.md",
@@ -2858,6 +2858,16 @@
         "AGENTS.md",
         "scripts/lib/constants.py",
         "scripts/recompute_decision_summary.py"
+      ]
+    },
+    {
+      "id": "BUG-1181",
+      "title": "(HIGH, OPEN 2026-11-01) \u2014 AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees",
+      "events": 1,
+      "artifacts": [
+        "config/engine.yaml",
+        "omlx/model_settings.json",
+        "scripts/engine_residency_preflight.py"
       ]
     }
   ],

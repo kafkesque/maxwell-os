@@ -26090,3 +26090,74 @@ decisions:
     custom_deepseek` rc 0 ALLOW, `--provider openrouter` rc 2, `--provider maxwell_omlx` rc 0. Consumer census in
     the same pass: free_delegate_gate read by 2 scripts, role_assignment by 1, parallel_protocol by 0, audit_cadence
     by 0.'
+- id: D-3284
+  date: '2026-11-01'
+  state: PROPOSED
+  category: AGENT RUNTIME / MODEL ALLOCATION / INVOCATION CONTRACT (BUG-1179, BUG-1176, BUG-1181, BUG-1158, BUG-803,
+    D-3283, D-3273, D-3274, C1)
+  title: THE LOCAL MODEL IS AN INSTRUMENT, NOT A CONDUCTOR — allocation is decided by reliability per wall-minute,
+    parallelism comes only from INDEPENDENT capacity, and the invocation contract is enforced by a script
+  tasks: []
+  bugs:
+  - BUG-1176
+  - BUG-1179
+  - BUG-1181
+  decision: '1. THE MEASUREMENT THAT DECIDES ALLOCATION IS NOT THE PRICE. From the harness''s own ledger (`~/.local/share/goose/sessions/sessions.db#usage_ledger`,
+    read 2026-11-01): the day cost $1.48 for 103.1 M input and 1.29 M output tokens across all models, of which
+    99.4 M input were cache reads (96.4 %), so the bill is OUTPUT and CONTEXT CHURN, not input volume; the twelve
+    days 2026-10-21..11-01 sum to about $70 (about $5.9/day). Against that, the ONE sitting hosted on the local
+    model spent 3.81 h of engine wall clock (245 completions, mean 56.0 s, 21 over 180 s, max 607.7 s) and produced
+    0 commits. The local lane is therefore NOT free — it is priced in the currency that never appears on a bill,
+    and that currency is the scarce one. Nor is the paid lane expensive: at about $6/day, all 245 of those completions
+    could have been bought for less than a coffee. Allocation is decided by RELIABILITY PER WALL-MINUTE; the bill
+    is watched by its own instrument (BUG-1171), never by refusing the ticket. 2. THE 2026-11-01 SITTING FAILED
+    ON GEOMETRY, ROLE AND LIFECYCLE — NOT ON IQ AND NOT ON PRICE. (a) GEOMETRY: the task''s single mandatory input
+    was 34,282 tokens = 52.3 % of the declared 65,536 window, on top of a 13,961-token fixed overhead, so one read
+    filled 73.6 % of the window before reasoning began while goose re-sends the whole context each turn — 19 compactions,
+    12 of them in a 92-minute loop that advanced nothing (BUG-1179). (b) ROLE: the model was made the HOST of a
+    long multi-turn refactor, the one seat whose cost is measured in context churn. (c) LIFECYCLE: even as a worker
+    it can be killed by ANOTHER model''s idle unload, because an unload is a process-wide `Scheduler shutdown` and
+    not a per-model event (BUG-1181, whose class BUG-1158''s timeout raise only moved). None of the three is a capability
+    verdict, and the sitting''s capability readings were positive: 3/3 dependent tool loops, a correct 40+ constant
+    extraction, byte-equal `STATES` parity, and it found a real defect. 3. THE LAW. A LOCAL MODEL IS AN INSTRUMENT,
+    NOT A CONDUCTOR. CONDUCTOR = the long-context paid host (DeepSeek): it holds the plan and the bill, and because
+    it is the only tier that pays for context churn, context discipline there IS the bill. FAN-OUT = capacity that
+    is INDEPENDENT — separate providers and quotas (free cloud) — because the local engine''s scheduler SERIALISES
+    prefill (measured 14.1 -> 0.1 tok/s under contention), which makes "parallel local delegates" a FALSE PREMISE
+    rather than a slow one. VERIFIER = the local seat that MEASURED pass (`gpt-oss-20b-MXFP4-Q8`: accuracy 0.9167,
+    margin +0.4167, false_approve 0.0000, `config/r5_review_gate.yaml`). PRIVATE = local, for anything that must
+    not leave the machine. DETERMINISTIC = a script, for everything a script can do, because it is the only tier
+    with no variance, no timeout and no bill. 4. THE INVOCATION CONTRACT — five clauses, each with a receipt behind
+    it, and the enforcement is a SCRIPT rather than discipline (discipline is what failed for four hours): (i) INPUT
+    <= 1/3 of the declared window (BUG-1179) — slice by symbol (`grep -n ''^def |^class ''`), give the slice plus
+    its call surface, never read a file into a window; (ii) ONE SHOT or bounded turns, called BY A SCRIPT, result
+    written through `pipeline/io_guard.safe_write` (C6) — never a hosted conversation; (iii) the run DECLARES its
+    wall budget and `scripts/engine_residency_preflight.py` is asked FIRST, a REFUSED preflight cancelling the run
+    (BUG-1181); (iv) the output must be checkable — by a deterministic check or by the measured R5 seat — because
+    an unverifiable local answer is a guess, not a delegate; (v) ONE LOCAL SESSION AT A TIME (engine serialises;
+    14.1 -> 0.1 tok/s). 5. THE C1 CONFLICT IS NAMED, NOT REINTERPRETED, AND NOTHING IS RE-BOUND BEFORE THE OWNER
+    WORD. C1 reads "$0 marginal cost — all generation on local hardware". A literal reading covers HOSTING an agent
+    conversation; this decision neither adopts that reading nor repeals C1. It records that (i) C1''s subject is
+    the PIPELINE''s generative workload, which stays local and is untouched by this record; (ii) an agent HOST is
+    a different instrument with a different cost curve (context churn, not tokens); and (iii) the 2026-11-01 sitting
+    is the measurement showing those are not the same question. Hence state PROPOSED: it is an owner ratification,
+    and until it arrives no route, seat or script in this repository is re-bound by this text. 6. WHAT IT DOES NOT
+    DO. It does not ban the local brain, it buys nothing, it touches no pipeline stage, and it creates no new home
+    for any measured fact. Its one executable consequence today is `scripts/engine_residency_preflight.py` (7/7
+    known-answer controls, declared on the ladder and in rail family F9) plus the contract''s use in every future
+    local delegate.'
+  files:
+  - scripts/engine_residency_preflight.py
+  - justfile
+  - config/rail_registry.yaml
+  - governance/buglog.md
+  - governance/HANDOFF_20261101F_RESOURCES_AND_ALLOCATION.md
+  evidence: 'MEASURED 2026-11-01 by this sitting: `usage_ledger` (103,077,050 input / 99,369,575 cache-read / 1,286,277
+    output for $1.48 on the day; $70.5 over 2026-10-21..11-01); `~/.omlx/logs/server.log` (245 completions on Qwen3.6-35B-A3B-oQ4e-mtp
+    totalling 228.5 min, mean 56.0 s, 21 over 180 s, max 607.69 s; three `TTL expired` lines at the 3600 s value
+    with ONE victim at 22:22:00 -> 22:23:31; `MemoryMonitor ... eviction disabled`); the abort of child session
+    `20261101_27` (birth record `{"extensions": []}`, declared 300 s, journal wall 953.8 s); the replay of the 22:08
+    residency state through the preflight (810 s remaining against a 900 s declared budget -> REFUSED) and its 7/7
+    controls; `governance/HANDOFF_20261101E_SESSION_START.md` sections 1.1, 2 and 4 for the geometry arithmetic
+    and the three-question verdict. NOT MEASURED, and not claimed: whether a longer idle timeout, a pinned model
+    or an upstream fix removes the abort entirely (n=3 evictions, n=1 victim, n=1 pinned model never evicted).'

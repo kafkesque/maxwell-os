@@ -1481,3 +1481,23 @@ the task's single required input is `scripts/recompute_decision_summary.py`, **3
 One read of the file therefore fills 73.6% of the window before reasoning starts, and goose re-sends the whole
 context every turn. That is BUG-1179, and it is a property of ANY model in this window - a cloud one would pay
 per token for the same loop.
+
+## 2026-11-01 (late) — the handoff chain is C -> D -> E -> F, and F answers "should the local lane host at all?"
+
+`HANDOFF_20261101F_RESOURCES_AND_ALLOCATION.md` supersedes E where they disagree. F's one-line thesis: the local
+lane failed by **assignment**, not by capability — it is an **instrument**, never a **conductor** (D-3284, state
+**PROPOSED**, owner ratification owed because a literal reading of C1 covers hosting).
+
+| superseded claim | now |
+|---|---|
+| "the local brain is unreliable, so local is counterproductive" | **mis-assigned, not unfit.** It failed the HOST seat on geometry (BUG-1179) and on a lifecycle defect that is not its own (BUG-1181); its capability readings were positive (3/3 dependent tool loops, byte-equal `STATES`). Allocation is by reliability per WALL-MINUTE, not by price |
+| "local generation is free, cloud costs money" | **inverted, measured**: twelve days of paid hosting = about $70 (**$5.9/day**; 96.4% of input is cache-read, so the bill is OUTPUT and CHURN); the one local sitting = **$0 and 3.81 h of wall clock for 0 commits**. The local lane is priced in the currency that never appears on a bill |
+| "BUG-1158's TTL raise (300 -> 3600) fixed the idle-unload failure" | **SYMPTOM FIX (D-3274)**: the class returned 24 h later AT the new value — BUG-1181. An unload is a PROCESS-WIDE `Scheduler shutdown`, so any resident model's idle timeout can abort any other model's in-flight request (measured 22:22:00 -> 22:23:31, one delegate, 953.8 s against a declared 300 s) |
+| "parallel local delegates" (the standing delegation rule, read literally) | **FALSE PREMISE**: the engine serialises prefill (14.1 -> 0.1 tok/s). Parallelism comes from INDEPENDENT capacity — separate providers and quotas — and the free lane already carries calls (nvidia nemotron 12, glm 1, all $0.0, measured today) |
+| "a hints-free `working_dir` is the BUG-1176 fix" | **NOT CONFIRMED**: the child was born in `temp/void` with `extensions: []` honoured exactly, and still reserved a **10,676-token** first prefill. Composition unresolved (the run was killed); free delegation stays REFUSED |
+| "the plan seat is assigned on decode speed" (a defect I was about to file as BUG-1182) | **WITHDRAWN before filing** (D-3038): `plan`/`analyze` carry `require_gate: plan_quality` and `config/plan_quality_gate.yaml` exists (BUG-1055/D-3189/D-3191). The speed-only assignment was already fixed; the residual gap is narrower — that gate measures PLANNING quality, not HOSTING stamina |
+
+**The instrument this handoff owes and paid.** `scripts/engine_residency_preflight.py` — refuses a local run whose
+declared wall budget outlives any resident UNPINNED model's remaining idle budget. Replayed on the 22:08 state it
+refuses (810 s left against a 900 s budget: the run died at 953.8 s). 7/7 controls, on the ladder by `--selftest`,
+in rail family F9.

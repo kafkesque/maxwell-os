@@ -58,6 +58,7 @@ from scripts.cloud_route_health import (  # noqa: E402  - one probe shape, one c
     call,
     classify,
     config,
+    headers_for,
     ladder,
     read_secrets,
     secret_store,
@@ -96,10 +97,20 @@ def declared_models(cfg: dict[str, Any], provider_id: str) -> list[str]:
     return ids
 
 
-def fetch_catalogue(base_url: str, path: str, key: str, timeout_s: int) -> tuple[int, list[str], str]:
-    """GET the provider's own model list. Returns (http, ids, detail) — a breaker is a reading, not a crash."""
+def fetch_catalogue(base_url: str, path: str, key: str, timeout_s: int,
+                    user_agent: str) -> tuple[int, list[str], str]:
+    """GET the provider's own model list. Returns (http, ids, detail) — a breaker is a reading, not a crash.
+
+    The catalogue GET sends the SAME declared header set as the probe, via the ladder's `headers_for()` so there
+    is ONE header home (D-3034). MEASURED 2026-11-01, and the reason this signature changed: fixing only the
+    PROBE path left this request without a User-Agent, so the census reported `groq catalogue http=403 ids=0`
+    and fell back to the declared ids alone. The run still printed a correct verdict — which is exactly what
+    made it dangerous: an instrument whose catalogue read is silently 403 can never answer "is there an id we
+    never declared", so its central question was disabled while it kept reporting success (D-3274: patch the
+    CLASS, not the symptom; a fix that is not priced is a fix that will be paid again).
+    """
     request = urllib.request.Request(f"{base_url.rstrip('/')}{path}",
-                                     headers={"Authorization": f"Bearer {key}"}, method="GET")
+                                     headers=headers_for(key, user_agent), method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout_s) as response:
             payload = json.loads(response.read().decode())
@@ -139,9 +150,10 @@ def tool_state(row: dict[str, Any]) -> str:
     return str(row.get("class") or CLASS_UNKNOWN)
 
 
-def probe_one(base_url: str, key: str, model_id: str, timeout_s: int, max_tokens: int) -> dict[str, Any]:
+def probe_one(base_url: str, key: str, model_id: str, timeout_s: int, max_tokens: int,
+              user_agent: str) -> dict[str, Any]:
     """One measured attempt, stamped with the id it measured."""
-    row = call(base_url, key, model_id, timeout_s, max_tokens)
+    row = call(base_url, key, model_id, timeout_s, max_tokens, user_agent)
     row["model"] = model_id
     row["state"] = tool_state(row)
     return row
@@ -153,6 +165,10 @@ def probe_provider(prov: dict[str, Any], secrets: dict[str, str], block: dict[st
     probe = block["probe"]
     timeout_s = int(probe["timeout_s"])
     max_tokens = int(probe["max_tokens"])
+    user_agent = str(probe.get("user_agent") or "")
+    if not user_agent.strip():
+        raise SystemExit(f"FATAL ({WRITER}): {BLOCK_KEY}.probe.user_agent is ABSENT — a census "
+                         f"with no User-Agent reads every edge-protected provider as AUTH (BUG-1175)")
     workers = max(1, int(probe["concurrency"]))
     retries = max(0, int(probe["cold_retry"]))
     base_url, key_env = str(prov["base_url"]), str(prov["api_key_env"])
@@ -163,7 +179,7 @@ def probe_provider(prov: dict[str, Any], secrets: dict[str, str], block: dict[st
         result["state"] = "NO_SECRET"
         result["detail"] = f"{key_env} is absent from the secret store"
         return result
-    http, ids, detail = fetch_catalogue(base_url, str(prov["catalogue_path"]), key, timeout_s)
+    http, ids, detail = fetch_catalogue(base_url, str(prov["catalogue_path"]), key, timeout_s, user_agent)
     result["catalogue"] = {"http": http, "count": len(ids), "detail": detail}
     keep, drop = candidates(ids + declared, str(block["exclude_pattern"]))
     result["excluded"] = drop
@@ -173,13 +189,13 @@ def probe_provider(prov: dict[str, Any], secrets: dict[str, str], block: dict[st
         result["detail"] = f"no candidate id (catalogue http={http}) {detail[:160]}"
         return result
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        rows = list(pool.map(lambda m: probe_one(base_url, key, m, timeout_s, max_tokens), keep))
+        rows = list(pool.map(lambda m: probe_one(base_url, key, m, timeout_s, max_tokens, user_agent), keep))
     for _ in range(retries):
         cold = [r for r in rows if str(r.get("class")) in RETRY_CLASSES and r.get("state") != TOOL_OK]
         if not cold:
             break
         with ThreadPoolExecutor(max_workers=max(1, workers // 2)) as pool:
-            warm = list(pool.map(lambda r: probe_one(base_url, key, str(r["model"]), timeout_s, max_tokens), cold))
+            warm = list(pool.map(lambda r: probe_one(base_url, key, str(r["model"]), timeout_s, max_tokens, user_agent), cold))
         by_id = {str(w["model"]): w for w in warm}
         merged: list[dict[str, Any]] = []
         for row in rows:

@@ -194,6 +194,13 @@ free_cloud_ladder:
                           # budget, a truncation at double. A verdict class (429/402/404/401) is never retried —
                           # it already answered. A TIMEOUT is not retried here on purpose: the census owns the
                           # cold-load budget, and a decision instrument must not spend 300 s deciding.
+    user_agent: 'maxwell-route-probe/1 (+local agent)'   # BUG-1175, MEASURED two-sided 2026-11-01: Groq's edge
+                          # answers `403 error code: 1010` to a request with NO User-Agent and `200` + the full
+                          # catalogue to the SAME request WITH one. A probe that sends none therefore reports a
+                          # LIVE free tier as AUTH — the third time an instrument outran its own measurement
+                          # (D-3273). Every mainstream client sends a UA by default, which is exactly why the
+                          # absence was invisible: the one client that did not was ours. Declared here (C12),
+                          # never hardcoded, and sent through headers_for() so the claim is provable offline.
   sovereignty_rule: >-
     A FREE TIER IS ASSUMED TO RETAIN AND MAY TRAIN ON ITS INPUTS — none of the free tiers below publishes a
     no-training guarantee for free traffic. A free tier may therefore carry ONLY non-proprietary material:
@@ -206,6 +213,69 @@ free_cloud_ladder:
     # scripts/cloud_route_health.py: NVIDIA Nemotron-3-Ultra answered 6/6 with a valid tool call in
     # 3.00–6.49 s, while GLM-4.7-Flash answered 2/6 (four HTTP 429 "overloaded"). A contended model
     # costs a refused attempt on EVERY escalation, so the reliably-answering rung is tried first.
+    # ── ADDED 2026-11-01 (owner supplied a Groq key): the FASTEST tool-calling route measured on this
+    #    machine, local or cloud. 3 samples per id, 2026-11-01: gpt-oss-20b 0.16 s, qwen3.8-27b 0.24 s,
+    #    gpt-oss-120b 0.53 s — against the fastest LOCAL loop in the repo (MiniCPM5-2B, 2.1 s) and
+    #    NVIDIA's lightning-30b at 0.80 s. A refusal costs 0.09 s, so trying it first is nearly free.
+    #    SCOPE (D-3273 — name the quantity, never more than the instrument measured): a live reading here
+    #    proves the free SURFACE is reachable and that this id can drive a tool call. It does NOT prove a
+    #    free SESSION is possible — see max_prompt_tokens below, which is why F1 stays the tier that
+    #    carries large-context work.
+    - id: F0_groq_free
+      provider: groq
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+      secret_present: true          # MEASURED 2026-11-01: added to goose's keychain store, authenticates,
+                                    # and answered a valid tool call on all three ids below
+      cost_usd_per_m: 0.0
+      # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
+      #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
+      # and Groq's own rate-limit page declares 30 RPM / 1K RPD / 8K TPM / 200K TPD per model, per ORG.
+      # TWO INDEPENDENT READINGS AGREE, so these numbers are the ceiling a schedule must be built on.
+      # THERE IS NO WEEKLY OR MONTHLY QUOTA ON THIS TIER: the DAILY cap IS the ceiling, and it resets.
+      quota:
+        scope: per-model, per-ORGANISATION
+        rpm: 30
+        rpd: 1000                     # measured in the header, not inferred
+        tpm: 8000                     # measured in the header — THE BINDING CONSTRAINT on this rung
+        tpd: 200000
+        weekly: none                  # declared absence, so nobody plans against a number that does not exist
+        monthly: none
+        tokens_per_day_for_three_ids: 600000   # 200K x 3 usable chat ids; 3000 requests/day across them
+      max_prompt_tokens: 8000         # 8K TPM is the wall: a 30K-token working context CANNOT be sent here.
+                                      # This rung is a SUB-STEP engine, never a session host.
+      hosts_a_session: false
+      hosts_a_delegate: true          # with extensions: [] and the material INLINED (BUG-1172)
+      rung_purpose: [fast_substep, summarisation_with_source, classification_rerank]
+      models:
+        - openai/gpt-oss-20b           # 3/3, median 0.16 s — FASTEST tool call measured anywhere here
+        - qwen/qwen3.8-27b             # 3/3, median 0.24 s — same family as the local generator
+        - openai/gpt-oss-120b          # 3/3, median 0.53 s — the strongest id on this tier, at $0
+      # MEASURED AND USABLE, BUT NOT A TOOL CALLER (D-3038: recorded so it is not re-proposed)
+      not_a_tool_caller:
+        - allam-2-7b                  # HTTP 400 on a tool-shaped request; chat only
+      not_a_chat_model:
+        - whisper-large-v3            # ASR
+        - whisper-large-v3-turbo      # ASR
+        - canopylabs/orpheus-v1-english   # TTS
+        - canopylabs/orpheus-arabic-saudi # TTS
+        - meta-llama/llama-prompt-guard-2-22m   # classifier
+        - meta-llama/llama-prompt-guard-2-86m   # classifier
+        - openai/gpt-oss-safeguard-20b          # safety classifier, 3 RPM / 2K TPM
+      breakers:
+        - "HTTP 403 'error code: 1010' = the request carried NO User-Agent and Groq's edge refused it. This is
+           NOT an auth failure and NOT a dead route — MEASURED two-sided 2026-11-01 and fixed as BUG-1175:
+           the probe now sends probe.user_agent and can never again read this tier as AUTH."
+        - "HTTP 429 = the DAILY or PER-MINUTE cap is spent. Step to the next MODEL on this tier (each id has
+           its OWN independent bucket) before stepping over the tier — that is 3x the headroom at no cost."
+        - "an 8K TPM wall is a CAPABILITY limit, not a fault: a prompt over it must go to F1, never be trimmed
+           to fit, because a silently truncated prompt is a wrong answer presented as a right one."
+      note: >-
+        The free tier the owner's instruction was actually asking for: frontier-class open weights
+        (gpt-oss-120b, qwen3.8-27b) at $0 with a measured, header-confirmed daily ceiling. Sovereignty is
+        unchanged: Groq is a free tier like any other, so it carries ONLY non-proprietary material and a
+        delegate on it runs with `extensions: []` (BUG-1172, C3).
+
     - id: F1_nvidia_nim
       provider: nvidia
       base_url: https://integrate.api.nvidia.com/v1
@@ -322,22 +392,32 @@ free_cloud_ladder:
       verdict: DEAD
       reason: "the free monthly credit is spent; a $0.10-class credit cannot carry agentic work"
     openrouter:
-      reading: "GET /api/v1/models -> 452 models, 17 priced prompt==0 AND completion==0; NOT ONE is a
-                DeepSeek/GLM/Kimi/Qwen id. The free frontier there is nvidia/nemotron-3-ultra-550b-a55b:free,
-                nvidia/nemotron-3.5-lightning:free, thinkingmachines/inkling:free (1M ctx), gemma-4-26b-a4b-it:free"
+      reading: "2026-11-01, KEY NOW PRESENT (owner-supplied): GET /api/v1/models -> 416 ids, 14 ending `:free`.
+                PEER-PROBED with one tool-calling request: 7 of 14 answered a valid tool call (cohere/north-mini-code
+                0.63 s, nvidia/nemotron-3.5-lightning:free 0.88/1.20 s, liquid/lfm 1.04 s, nemotron-3.5-super-vl
+                1.09 s, dots-3-note 1.89 s, nemotron-nano-omni 2.32 s, nemotron-3-ultra:free 3.76 s) while FOUR
+                answered with an upstream 429/503 on the FIRST ask (gemma-4-31b, gemma-4-26b, xing4.0, flint),
+                two `inkling` ids returned 403 'only available on agentic harnesses', and content-safety 404'd.
+                A :free call reported cost=0 AND upstream_inference_cost=0 — genuinely $0. GET /api/v1/key:
+                no purchased credits. Its frontier free ids are the SAME referents F1 already reaches."
       verdict: WATCH
-      reason: "no key present, and its single frontier free model is the SAME referent F2 already reaches
-               directly — a second account for one model is a second home, not a second route"
-    groq:
-      reading: "catalogue: openai/gpt-oss-20b at 0.075/0.30 per M = HALF deepseek-flash's input price"
-      verdict: WATCH
-      reason: "no key present; the free tier's ceiling is per-organisation and unpublished here, so it is a
-               candidate to MEASURE, not to adopt on a vendor table"
-    alibaba:
-      reading: "catalogue: qwen3.7-flash at 0.03/0.13 per M = 5x cheaper than deepseek-flash; qwen3.8-flash 0.15/0.47"
-      verdict: WATCH
-      reason: "no key present; this is the CHEAPEST paid fallback measured, so it is the first purchase if a paid
-               fallback is ever needed again"
+      reason: "KEYED AND $0, but it adds NO unique capability: every frontier id it serves free is a second
+               account for a model F0/F1 already reach directly (D-3034), its free pool is
+               upstream-contended BY CONSTRUCTION (4 of 14 refused on first ask), and its named daily cap (50
+               requests under $10 lifetime credits) is spent in tens of asks. Correct posture: a TERTIARY hop
+               for a small non-proprietary sub-step, never a ladder rung and never a session host."
+    alibaba_model_studio:
+      reading: "2026-11-01, KEY NOW PRESENT (owner-supplied): GET /compatible-mode/v1/models -> 200, 114 ids
+                (79 qwen). EVERY model probed -> HTTP 403 `Model.AccessDenied` / `AccessDenied.Unpurchased`,
+                with AND without a User-Agent, on 16 ids spanning qwen3.8-flash .. deepseek-v4.1-flash .. glm-5.3.
+                The Singapore endpoint returns 403 (key VALID, no model access); the Beijing endpoint returns
+                401 `invalid_api_key` (the key belongs to the international region)."
+      verdict: OWNER-OWED
+      reason: "the key is REAL and the catalogue READS, but the account has not ACTIVATED Model Studio, so no
+               model is callable at any price. This is NOT a dead provider and NOT a pricing decision — it is
+               one console step (D-3100 shape: handed over as a numbered procedure, not prose). Its named free
+               quota (1M tokens per model, 90 days, one-time) is the LARGEST single free bucket on offer here,
+               which is why it is worth the step rather than dismissal."
     cerebras:
       reading: "its own pricing page: the promotional credit requires ADDING A VALID PAYMENT METHOD"
       verdict: SKIP
@@ -352,6 +432,117 @@ free_cloud_ladder:
     BORN with (measured harness fact, 2026-10-17). So "reliable switching" means — pick the tier, start a NEW
     session on that provider, let scripts/cloud_route_health.py prove the tier answers. MID-SESSION switching is
     not supported and must never be claimed.
+
+# ── THE QUOTA LEDGER (owner question 2026-11-01: "are there daily / weekly / monthly free quotas?") ────
+# A RATE IS A SCHEDULE, NOT A PERMISSION, AND A PUBLISHED RATE IS A CLAIM (D-3109). Each entry therefore
+# states its BASIS, and a tier with no weekly/monthly cap says `none` EXPLICITLY — a declared absence, so no
+# schedule is ever planned against a number that does not exist. Quotas are recorded in the units the
+# provider itself uses, because converting them to a common unit would invent precision the readings lack.
+free_quota:
+  authority: [D-3109, D-3273, D-3161, D-3034, C3, C12]
+  measured_on: '2026-11-01'
+  groq:
+    basis: measured          # x-ratelimit-* headers on a live response AND the provider's own rate-limit table
+    readings: 'x-ratelimit-limit-requests=1000 (RPD), x-ratelimit-limit-tokens=8000 (TPM), remaining 997/1000
+               and 7919/8000 on three separate ids at 15:4x UTC+1'
+    daily: '1,000 requests AND 200,000 tokens per MODEL (not per account)'
+    per_minute: '30 requests AND 8,000 tokens per model'
+    weekly: none
+    monthly: none
+    aggregate: '3 usable chat ids => 3,000 requests/day and 600,000 tokens/day, then a daily reset'
+    binding_constraint: '8,000 TPM — the wall that makes this a sub-step engine and never a session host'
+    reset_behaviour: 'rolling window; x-ratelimit-reset-requests reports when the oldest request ages out'
+  nvidia_nim:
+    basis: measured_entitlement   # 85 ids entitled, 11 answered a tool call; NO per-day figure is published
+    daily: not_published
+    weekly: none
+    monthly: none
+    aggregate: 'free DEVELOPER CREDITS, finite and undated — exhaustion appears as a breaker, never a warning'
+    binding_constraint: 'the credit balance, which this repo cannot read: NVIDIA publishes no balance endpoint here'
+  zai:
+    basis: measured               # 2/6 answered on 2026-11-01; 4 x HTTP 429 "overloaded" (code 1305)
+    daily: not_published
+    weekly: none
+    monthly: none
+    binding_constraint: 'CONTENTION, not a cap: a 429 code 1305 is the service being busy, code 1113 a wallet'
+  openrouter:
+    basis: named                  # the provider publishes these; THIS repo has not measured them
+    named_daily: '50 requests/day while lifetime credits are under $10; 20 requests/minute'
+    named_monthly: none
+    measured_here: 'reported cost 0 and upstream_inference_cost 0 on a :free call — genuinely $0 — while 4 of
+                    14 free ids answered with an upstream 429/503 on the FIRST ask'
+    binding_constraint: 'upstream contention and a small daily request cap; not a token cap'
+  alibaba_model_studio:
+    basis: measured_blocker       # MEASURED 2026-11-01: 403 Model.AccessDenied / AccessDenied.Unpurchased
+    blocker: 'the account has NOT activated Model Studio, so NO model is callable at any price'
+    named_quota: '1,000,000 tokens per MODEL, independent per model, valid 90 DAYS from activation, one-time'
+    weekly: none
+    monthly: none                  # it is a 90-DAY TRIAL BUCKET, not a recurring monthly allowance
+    reset_behaviour: 'none — the countdown runs from activation and unused quota is VOIDED at expiry'
+    zero_cost_guard: 'enable "Free Quota Only" in the console BEFORE first use, or exhaustion silently becomes
+                      pay-as-you-go billing'
+
+# ── THE ROLE ASSIGNMENT (which model plays which seat, with a named fallback at every hop) ──────────────
+# SOVEREIGNTY DECIDES THE ROUTE; CAPABILITY ONLY DECIDES THE MODEL INSIDE AN ALLOWED ROUTE (C3 > C1).
+# `proprietary: true` means the role touches repo content, owner data or a working-context dump, and such a
+# role has NO cloud hop at all — free or paid-by-contract is irrelevant, the answer is LOCAL. A free tier is
+# assumed to RETAIN and may TRAIN on its inputs, and no free tier here publishes a no-training guarantee.
+role_assignment:
+  authority: [D-2549, D-2962, D-3058, D-3109, D-3161, C3, R5]
+  measured_on: '2026-11-01'
+  seats:
+    - role: session_host
+      what: 'orchestration, routing, file edits, codegen, planning — the turn-by-turn work of a sitting'
+      proprietary: true
+      primary: 'LOCAL maxwell_omlx / Qwen3.6-35B-A3B-oQ4e-mtp'
+      fallback_2: 'LOCAL (same) — there is no cloud hop: the context IS the repo'
+      paid_eligible_when: 'the class is one of the three cloud-eligible classes and the owner spends the balance'
+    - role: fast_substep
+      what: 'one bounded agentic hop on PUBLIC material: draft, extract, normalise, re-rank'
+      proprietary: false
+      primary: 'groq openai/gpt-oss-20b — 0.16 s, quota 1K req + 200K tok per day'
+      fallback_2: 'groq qwen/qwen3.8-27b (0.24 s) then groq openai/gpt-oss-120b (0.53 s) — a SEPARATE daily
+                   bucket each, so the tier is 3x deep before it is exhausted'
+      fallback_3: 'nvidia/nemotron-3.5-lightning-30b-a3b — 0.80 s, 262K ctx, no measured daily cap'
+      fallback_4: 'LOCAL MiniCPM5-2B — 2.1 s, the fastest loop measured on this machine'
+      why: 'measured on tool-loop latency and success rate ONLY; quality on OUR tasks is unmeasurable on a free
+            tier BY CONSTRUCTION, because sending our fixtures there is what C3 forbids'
+    - role: deep_analysis
+      what: 'strategic reasoning over PUBLIC material: market research, technique comparison, benchmark reading'
+      proprietary: false
+      primary: 'nvidia/nemotron-3-ultra-550b-a55b — 7.57 s median today, 1M ctx, the strongest free weights'
+      fallback_2: 'groq openai/gpt-oss-120b — 0.53 s when the material fits 8K TPM'
+      fallback_3: 'LOCAL Qwen3.6-35B-A3B — cost 0, sovereign, and the only route for proprietary material'
+      paid_eligible_when: 'the material is proprietary: then it is PAID (deepseek) or LOCAL, never free'
+    - role: long_context
+      what: 'one analysis over more than 132K tokens of PUBLIC corpus'
+      proprietary: false
+      primary: 'nvidia/nemotron-3-ultra-550b-a55b — 1,000,000 ctx, measured answering'
+      fallback_2: 'nvidia/stepfun step-5-preview — 1M ctx, 41-110 s: usable ONLY where context is the point'
+      fallback_3: 'openrouter nvidia/nemotron-3-ultra-550b-a55b:free — the SAME referent (D-3034), and only 1 of
+                   2 asks carried a tool call, so it is a WATCH entry, not a route'
+      note: 'no LOCAL model on this machine carries 1M context, so this seat has no sovereign fallback — which
+             is exactly why it may only ever carry public material'
+    - role: r5_review_and_classification
+      what: 'the generator/verifier split (R5) and S4 discipline classification — over REPO CODE'
+      proprietary: true
+      primary: 'LOCAL gpt-oss-20b-MXFP4-Q8 — pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000, the
+                ONLY measured gate passer (D-3176/D-3168)'
+      fallback_2: 'NONE. gemma-4-E4B was MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10). A
+                   cloud reviewer cannot see the repo without exporting it — a sovereignty breach, not a swap.'
+      why: 'this seat is not about speed or capability: it is the one measured instrument this repo trusts'
+    - role: summarisation_with_source
+      what: 'condensing text that is ALREADY in the prompt'
+      proprietary: false
+      primary: 'groq openai/gpt-oss-20b — 0.16 s'
+      fallback_2: 'nvidia/nemotron-3.5-lightning-30b-a3b — 0.80 s'
+      fallback_3: 'LOCAL gemma-4-E4B-it-MLX-4bit — its ONE valid seat (D-3176): WITH source text, never open-ended'
+    - role: probe_and_measurement
+      what: 'the rails themselves: route probes, censuses, health ladders, gate verdicts'
+      proprietary: true
+      primary: 'LOCAL ONLY — a probe that is itself delegated cannot be trusted to report on the route it used,
+                and every one of these instruments must cost $0 to run or the rails would ration themselves'
+      why: 'BUG-1173 and BUG-1175 are both this rule violated: an instrument outran its own measurement'
 
 # ── THE FREE-TIER CENSUS (owner question 2026-11-01: "did you exhaust all free tier options?") ──────
 # The ladder answers "is a DECLARED rung live". It cannot answer "is there a rung we never declared" —
@@ -375,7 +566,14 @@ free_tier_census:
     concurrency: 12       # one free tier, many ids: wall clock must not scale with the catalogue
     cold_retry: 1         # a TIMEOUT is retried ONCE, because the first pass may have paid the cold load
     max_tokens: 700       # the same budget as the ladder, for the same measured reason (see free_cloud_ladder)
-  exclude_pattern: 'embed|nemoretriever|nvclip|arctic-embed|guard|safety|topic-control|nemotron-parse|deplot|kosmos-2|-reward|synthetic-video-detector|neva|vila|diffusiongemma'
+    user_agent: 'maxwell-route-probe/1 (+local agent)'   # BUG-1175: the same header, the same measured reason —
+                          # a census that drops the UA would report all four Groq ids as AUTH and conclude the
+                          # free surface was exhausted when it had never been asked.
+  exclude_pattern: 'embed|nemoretriever|nvclip|arctic-embed|guard|safety|topic-control|nemotron-parse|deplot|kosmos-2|-reward|synthetic-video-detector|neva|vila|diffusiongemma|whisper|orpheus|\btts\b|\basr\b|livetranslate|realtime|qwen-image|wan2|z-image|tingwu|ccai|qwen-mt|character|-ocr'
+  # ^ EXTENDED 2026-11-01 when Groq was added: 7 of its 11 ids are ASR / TTS / classifier / guard models, so
+  #   the exclusion now NAMES those families. The rule is unchanged and still CAPABILITY-shaped — a model that
+  #   cannot answer a chat-shaped tool call cannot be a route, whatever it costs. Bare `omni` is deliberately
+  #   NOT excluded: nemotron-3-nano-omni IS a chat model and is a measured TOOL_OK id.
   providers:
     - id: nvidia
       base_url: https://integrate.api.nvidia.com/v1
@@ -395,19 +593,45 @@ free_tier_census:
         11 catalogue ids. The catalogue OMITS the free flash ids, so the ladder's declared models are
         unioned in. On this account the paid ids (glm-4.5 … glm-5.3) answer HTTP 429 code 1113
         "Insufficient balance or no resource package" — a WALLET breaker, never a quality verdict.
+    - id: groq
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+      catalogue_path: /models
+      cost_usd_per_m: 0.0
+      note: >-
+        11 catalogue ids and only FOUR can answer a chat-shaped request (measured 2026-11-01): gpt-oss-120b,
+        gpt-oss-20b, qwen3.8-27b answered a valid tool call 3/3 each, allam-2-7b answered HTTP 400. The other
+        seven are ASR / TTS / classifier ids, which is why the capability exclusion now names those families:
+        a census that counts a whisper id as a route would inflate the free surface with models that cannot
+        read a prompt. This provider is the ONLY one whose probe needs probe.user_agent (BUG-1175) — without
+        it every id returns 403 `error code: 1010` and the census would declare the surface exhausted.
+  # ── KEYED, MEASURED, AND DELIBERATELY NOT CENSUSED (D-3038: the reason travels with the refusal) ──
+  not_censused:
+    - id: openrouter
+      blocker: 'its catalogue is 416 ids and its free ones are marked only by a `:free` SUFFIX, so the
+                declared CAPABILITY exclude_pattern cannot isolate them — censusing it would probe paid ids,
+                which the owner forbade ("strictly free"). It was therefore peer-probed directly: 7 of 14
+                `:free` ids answered a valid tool call 2026-11-01.'
+      verdict: WATCH
+      act: 'before it may be censused, free-ness must be an EXPRESSED filter (an include_pattern), not a
+            suffix a human parses — that is an instrument change, not a config edit'
+    - id: alibaba_model_studio
+      blocker: 'every model answers 403 Model.AccessDenied / AccessDenied.Unpurchased — the account has not
+                ACTIVATED Model Studio, so a census would measure an entitlement that does not exist yet and
+                record 114 AUTH rows that say nothing about the models.'
+      verdict: OWNER-OWED
+      act: 'after activation the census applies unchanged: 114 ids, capability-excluded, then measured'
   # ── NAMED AND BLOCKED: free tiers we know exist but cannot reach from this machine's secret store ──
   # Recorded so none is re-proposed from memory (D-3038). `basis` says how the claim is known:
   # catalogue = read from a provider's own price/api surface, measured = probed on this machine,
   # named = asserted from a vendor page and NOT yet verified here (a hypothesis, D-3036).
   blocked_without_key:
-    - {provider: groq, offers: 'developer tier: gpt-oss-120b / gpt-oss-20b / qwen3.8-27b at 30 RPM, 1K RPD, 8K TPM, 200K TPD per ORG', blocker: 'no GROQ_API_KEY in the secret store', basis: named, verdict: WATCH, act: 'free signup, no card — one owner step makes a second $0 frontier rung real'}
     - {provider: github_models, offers: 'free tier of hosted models via a GitHub PAT', blocker: 'no GITHUB_TOKEN; `gh auth status` reports not logged in', basis: named, verdict: WATCH}
     - {provider: cloudflare_workers_ai, offers: 'free daily neuron allowance', blocker: 'no account token', basis: named, verdict: WATCH, act: 'models are small/quantised, not frontier — low value against F1'}
     - {provider: google_ai_studio, offers: 'gemini free tier', blocker: 'the registered gemini_oauth route answers 403 PERMISSION_DENIED "You do not have a valid license of this product (#3501)"', basis: measured, verdict: NOT_ENABLED}
     - {provider: mistral_la_plateforme, offers: 'free experiment tier', blocker: 'no key', basis: named, verdict: WATCH}
     - {provider: sambanova, offers: 'free tier with credits', blocker: 'no key', basis: named, verdict: WATCH}
-    - {provider: openrouter, offers: '17 ids priced 0/0', blocker: 'no key; and NONE of the 17 is DeepSeek/GLM/Kimi/Qwen (measured from its live catalogue)', basis: measured, verdict: WATCH, act: 'its free frontier nemotron-3-ultra:free is the SAME referent F1 already reaches directly — a second account, not a second route'}
-    - {provider: alibaba_model_studio, offers: 'qwen3.7-flash at 0.03/0.13 per M — 5x UNDER deepseek-flash', blocker: 'no DASHSCOPE key; paid, not free', basis: catalogue, verdict: REFERENCE, act: 'the FIRST PURCHASE if a paid fallback is ever wanted, never a first adoption'}
+    - {provider: alibaba_model_studio, offers: 'qwen3.7-flash at 0.03/0.13 per M — 5x UNDER deepseek-flash', blocker: 'KEY NOW PRESENT but the account has not ACTIVATED Model Studio -> 403 Model.AccessDenied on all 16 ids probed. The free trial (1M tokens/model, 90 days) is NOT usable until that console step.', basis: measured, verdict: OWNER-OWED, act: 'the free bucket is the largest on offer here AND qwen3.7-flash is the cheapest paid fallback measured — so activation is worth one console step, and it is recorded in not_censused with the same reason'}
     - {provider: cerebras, offers: '$5 promotional credit', blocker: 'requires a valid payment method on file', basis: measured, verdict: SKIP, act: 'a card on file is a standing subscription risk that contradicts the $0 goal (C27)'}
     - {provider: moonshot, offers: '—', blocker: 'available_balance 0, cash_balance -0.08704 (three provider ids point at this one account)', basis: measured, verdict: DEAD}
     - {provider: huggingface_router, offers: '—', blocker: 'HTTP 402 "You have no remaining credits"', basis: measured, verdict: DEAD}

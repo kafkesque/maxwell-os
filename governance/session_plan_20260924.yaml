@@ -526,6 +526,15 @@ may_touch:
 - governance/embedding_identity_receipt_T320.json
 - governance/embedding_identity_pooling_T320.json
 - governance/HANDOFF_20261031_SWITCH_AND_NEXT.md
+- governance/FREE_TIER_FINAL_RECOMMENDATION_20261101.md
+- governance/HANDOFF_20261101B_FREE_TIER_FINAL.md
+- temp/probe_free_routes_20261101b.py
+- temp/free_route_stability_20261101c.py
+- temp/reprobe_with_user_agent.py
+- temp/store_free_tier_keys.py
+- temp/free_provider_scan.py
+- temp/append_buglog_1175.py
+
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2008,5 +2017,31 @@ widening_log:
     free_tier_census.jsonl is its receipt ledger; FREE_TIER_CENSUS_20261101.md is the classified answer with
     the blocked-without-key register, so no free tier is re-proposed from memory (D-3038); the handoff is the
     noob-proof procedure for switching a NEW session onto a $0 route with the delegate half proven.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+
+- entry: 47
+  session: 20261101C
+  widened:
+  - governance/FREE_TIER_FINAL_RECOMMENDATION_20261101.md
+  - governance/HANDOFF_20261101B_FREE_TIER_FINAL.md
+  - temp/probe_free_routes_20261101b.py
+  - temp/free_route_stability_20261101c.py
+  - temp/reprobe_with_user_agent.py
+  - temp/store_free_tier_keys.py
+  - temp/free_provider_scan.py
+  - temp/append_buglog_1175.py
+  why: >-
+    THREE OWNER-SUPPLIED KEYS, MEASURED BEFORE ANY WAS DECLARED (owner word 2026-11-01: "only use free models from
+    here !!!! ... factor in if there are daily, weekly, monthly free quota so we can strategically assign roles,
+    tasks with secondary, tertiary cloud fallback and local llm fallback"). The two governance files are the
+    ANSWER: the recommendation carries the quota matrix (per-minute / daily / weekly / monthly, each row labelled
+    measured or named, with a declared ABSENCE where no allowance exists so no schedule is planned against a number
+    that does not exist) and the seven-seat role assignment with a named fallback at every hop; the handoff is the
+    noob-proof procedure for starting the next session on the right route. The six temp/ files are the RECEIPTS
+    that produced those claims and must live in the same commit or the prose cites measurements nothing can
+    re-derive (D-3036: an act that leaves no trace did not happen). store_free_tier_keys.py is the one that put
+    three credentials into goose's OWN keychain blob rather than a plaintext file (BUG-1161), and it is the record
+    that they never touched disk.
   may_touch_untouched: false
   will_not_touch_untouched: true

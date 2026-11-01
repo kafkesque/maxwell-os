@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1017 bugs (284 open / 733 closed; highest OPEN = BUG-1174) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1018 bugs (284 open / 734 closed; highest OPEN = BUG-1174) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
@@ -28746,3 +28746,101 @@ repo (BUG-1172), so "start on F1" is correct for a delegation-heavy sitting and 
 preflight must therefore state the CLASS the sitting is expected to work in, not only the price.
 
 STATUS: OPEN. No instrument yet; the pattern is named and the receipt exists (206.4 M tokens is not a hypothesis).
+## BUG-1175 (HIGH, FIXED 2026-11-01) — a probe that sends no User-Agent reads four LIVE free routes as AUTH, and the correction is one header
+
+**WHAT HAPPENED, MEASURED.** The owner supplied a Groq key. `probe_free_routes_20261101b.py` (importing the
+repo's ONE probe shape, `cloud_route_health.call`) reported `AUTH 0.09s http=403` for **all four** Groq chat
+ids — `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `allam-2-7b`. Read at face value that is
+"the key is wrong", and the census would have concluded the free surface was exhausted by an account fault.
+
+**THE TWO-SIDED CONTROL THAT REFUTED IT.** The same request, same key, same URL, with ONLY a `User-Agent`
+added: `GET /v1/models` -> **403 `error code: 1010`** without one and **200 + the full 11-id catalogue** with
+one. Then one real tool-calling request per id: `gpt-oss-20b` 3/3 median **0.16 s**, `qwen3.8-27b` 3/3 **0.24 s**,
+`gpt-oss-120b` 3/3 **0.53 s** — the fastest tool-calling routes measured anywhere on this machine, local or
+cloud. `allam-2-7b` answered HTTP 400 (chat only, not a tool caller). So the tier was never dead: the
+instrument asked a question the edge refused to answer, and then reported the refusal as a verdict about the key.
+
+**THE CLASS (the part worth remembering).** *An instrument reported a verdict about the ROUTE from a header it
+had chosen itself.* This is the THIRD instance of D-3273 in three subsystems in three days — a `/v1/models`
+catalog read as a load bit (BUG-1132), a tensor-NAME bijection read as a conversion failure (D-3058), a record
+COUNT read as data loss (BUG-1135). The signature is identical: **the proxy was measured correctly and the
+verdict claimed more than the proxy can carry.** A plausible-and-wrong cause is the expensive kind, because it
+sends the reader to the wrong subject — here, at the key, when the fault was in our own request.
+
+**WHY IT MATTERED MORE THAN A WRONG VERDICT.** A 403 AUTH is a *verdict class*: it is never retried and it
+steps over the tier. So this defect could not be caught by persistence — every subsequent run would have
+confirmed it, and the census built specifically to answer "did we exhaust the free tiers?" would have answered
+"yes" with a confident, reproducible, entirely false AUTH.
+
+**FIX (config-first, C12).** `free_cloud_ladder.probe.user_agent` and `free_tier_census.probe.user_agent`
+declared in `config/escalation_policy.yaml`; `headers_for(key, user_agent)` extracted as a **PURE** function in
+`scripts/cloud_route_health.py` so "we send the declared UA" is a claim provable offline rather than a comment;
+`call()` and `probe_tier()` and the census's `probe_one()`/`probe_provider()` all take `user_agent` as a
+REQUIRED parameter (no default, D-2644), and both instruments refuse an empty one **before any network call**.
+`headers_for` raises `ValueError` on a blank UA; both `do_probe()` and `probe_provider()` abort with a named
+FATAL naming BUG-1175 if the config key is absent.
+
+**CONTROLS.** `cloud_route_health --selftest` **20/20 -> 23/23**: `the probe sends the declared User-Agent`,
+`the probe sends a bearer token`, `an EMPTY User-Agent is refused`. `free_tier_census --selftest` stays
+**16/16** — the change did not weaken the negative control that proves a provider with no TOOL_OK row is never
+classified CLASS_OK. R5 **APPROVE** `b92582099b0b4780` (`scripts/cloud_route_health.py`) and
+`46ed49fa2a044abb` (`scripts/free_tier_census.py`).
+
+**END-TO-END PROOF AFTER THE FIX** (`python3 scripts/cloud_route_health.py --probe`, rc 0):
+```
+  F0_groq_free           OK          LIVE via openai/gpt-oss-20b       http=200 0.36s tool=get_weather
+  F1_nvidia_nim          OK          LIVE via nemotron-3-ultra-550b-a55b  http=200 2.56s tool=get_weather
+  F2_zai_glm_flash       OK          LIVE via glm-4.5-flash (glm-4.7-flash 429 CONTENDED, as declared)
+  VERDICT free tier LIVE (F0_groq_free) — a cloud_eligible class can escalate at $0 right now
+```
+
+**THE GENERAL RULE THIS ADDS.** A probe is a REQUEST, and a request has an IDENTITY. An instrument that
+declares a route dead must first declare that its own request was well-formed — otherwise the reading is about
+the instrument. Any future provider whose edge filters on a header inherits this fix instead of re-learning it;
+the first thing to try when a whole provider refuses uniformly, and refuses in under 100 ms, is: **is this a
+rejection of US rather than of the route?** A uniform sub-100 ms refusal across every id is the signature.
+
+**NOT A BUG, RECORDED SO IT IS NOT RE-LITIGATED.** Alibaba Model Studio with a real key returns 403
+`Model.AccessDenied` / `AccessDenied.Unpurchased` on all 16 ids probed, with AND without a UA, on the Singapore
+endpoint (the Beijing endpoint returns 401 `invalid_api_key`, so the key is validly international). That is an
+UNACTIVATED account, not a dead provider and not an instrument fault: it is recorded as `OWNER-OWED` in
+`config/escalation_policy.yaml#free_tier_census.not_censused` and in `blocked_without_key`, with the console
+step that would change it.
+### BUG-1175 ADDENDUM (2026-11-01) — the fix was INCOMPLETE, and the census itself caught it
+
+**WHAT THE FIRST FIX LEFT BEHIND.** The first patch threaded `user_agent` into `call()` — the PROBE request. The
+census has a SECOND request site: `fetch_catalogue()`, which builds its own `urllib.request.Request` with only an
+`Authorization` header. So the very next census run printed:
+
+```
+  groq     catalogue http=403 ids=0 probed=3 exclusions=0
+           declared-not-catalogued=['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b']
+           -> 3 id(s) answered a valid tool call, fastest 0.38s — this provider is NOT exhausted
+```
+
+**WHY THAT IS THE DANGEROUS SHAPE (D-3273, and D-3274's reason for existing).** The run exited 0, printed a
+CORRECT verdict, and recorded a receipt — because the ladder's declared ids were unioned in and all three
+answered. Nothing looked wrong. But an instrument whose catalogue read is a silent 403 **cannot answer "is there
+an id we never declared"**, which is the ONLY question the census exists to answer. It kept reporting success
+while its central question was disabled — a quiet degradation that a green exit code actively hides. This is the
+same class as the first half of this bug, one level up: the first was a probe that mis-reported a ROUTE, this is
+an instrument that mis-reported its own COVERAGE.
+
+**SO THE FIRST FIX WAS A SYMPTOM PATCH.** Patching `call()` fixed the request that was OBSERVED failing. It did
+not fix the CLASS — *every request this repo sends must carry a declared identity* — and there was a second
+request in the same file. D-3274 requires the class to be named and priced before the fix; the price here was one
+signature and one import, and the check that would have caught it is now stated as a general rule:
+
+> **After fixing a request-shaping defect, GREP EVERY REQUEST SITE.** A fix that makes the observed failure pass
+> has not fixed the class; it has moved the failure to the site that is not being watched.
+
+**THE FIX.** `fetch_catalogue(base_url, path, key, timeout_s, user_agent)` now builds its headers with the
+ladder's `headers_for(key, user_agent)` — so there is ONE header home for both requests (D-3034: a second copy of
+a header set would be a second home). `user_agent` is required, with no default (D-2644). Verified after the fix:
+`groq catalogue http=200 ids=11`, `nvidia catalogue http=200 ids=85`. Selftest stays **16/16** (the candidate set
+and the negative control are untouched). R5 **APPROVE** `6a1d87949be18c2a`.
+
+**AND THE READING THAT WOULD HAVE BEEN LOST.** The same run independently re-confirmed that entitlement FLAPS on
+the NVIDIA surface: `nvidia/nemotron-3.5-bolt-e4b` — 404 in census pass 1, TOOL_OK in pass 2 — answered again in
+pass 3 at **0.55 s**, and `stepfun-ai/step-5-preview`, recorded at 41.23 s / 109.87 s in earlier passes, answered
+in **1.34 s**. A route reading is a SAMPLE, not a PROPERTY; the third pass is now the receipt for that sentence.

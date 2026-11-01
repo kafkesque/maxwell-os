@@ -193,19 +193,36 @@ def state_of(tool_call: str | None, choice: dict[str, Any]) -> str:
     return CLASS_UNKNOWN
 
 
-def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int) -> dict[str, Any]:
+def headers_for(key: str, user_agent: str) -> dict[str, str]:
+    """The exact headers one probe sends. PURE, so the User-Agent claim is provable offline (BUG-1175).
+
+    MEASURED two-sided 2026-11-01: `api.groq.com` answers **403 `error code: 1010`** with no User-Agent and
+    **200 + the full catalogue** with one. Four LIVE free routes were read as AUTH by a probe that sent
+    none, i.e. the instrument reported a verdict about the ROUTE from a header it had chosen. Extracting
+    the header set as a pure function is what makes "we send the declared UA" a checkable claim instead of
+    a comment (the same move that made provider_state() provable in the census).
+    """
+    if not user_agent.strip():
+        raise ValueError("an EMPTY User-Agent is a request the edge may refuse: declare one (C12/BUG-1175)")
+    return {"Content-Type": "application/json", "Authorization": f"Bearer {key}",
+            "User-Agent": user_agent}
+
+
+def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int,
+         user_agent: str) -> dict[str, Any]:
     """One tool-calling request. Returns a receipt; a transport fault is a measurement, not a crash.
 
     `max_tokens` is REQUIRED and read from the policy surface by every caller (C12): a 200-token ceiling
     silently starved a reasoning model, and a hidden default is how that defect hid for a day.
+    `user_agent` is REQUIRED for the same reason (BUG-1175): a missing one made four live Groq routes read
+    AUTH, and a defaulted one would have hidden which header the reading depended on.
     """
     body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
             "messages": [{"role": "user", "content": PROMPT}],
             "tools": TOOLS, "tool_choice": "auto"}
     request = urllib.request.Request(f"{base_url.rstrip('/')}/chat/completions",
                                      data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json",
-                                              "Authorization": f"Bearer {key}"},
+                                     headers=headers_for(key, user_agent),
                                      method="POST")
     started = time.time()
     try:
@@ -231,7 +248,7 @@ def call(base_url: str, key: str, model: str, timeout_s: int, max_tokens: int) -
 
 
 def probe_tier(tier: dict[str, Any], secrets: dict[str, str], timeout_s: int, max_tokens: int,
-               retries: int) -> dict[str, Any]:
+               retries: int, user_agent: str) -> dict[str, Any]:
     """Try each declared model in order; a model that answers a tool call makes the tier LIVE.
 
     A RETRYABLE class is retried up to `retries` times — a 5xx at the same budget, a truncation at DOUBLE
@@ -246,7 +263,7 @@ def probe_tier(tier: dict[str, Any], secrets: dict[str, str], timeout_s: int, ma
     for model in tier["models"]:
         budget = max_tokens
         for attempt in range(1 + max(0, retries)):
-            row = call(str(tier["base_url"]), key, str(model), timeout_s, budget)
+            row = call(str(tier["base_url"]), key, str(model), timeout_s, budget, user_agent)
             row["model"] = str(model)
             row["attempt"] = attempt + 1
             attempts.append(row)
@@ -275,8 +292,12 @@ def do_probe(record: bool) -> int:
     timeout_s = int(probe.get("timeout_s") or 0)
     max_tokens = int(probe.get("max_tokens") or 0)
     retries = int(probe.get("retries") or 0)
+    user_agent = str(probe.get("user_agent") or "")
     if timeout_s <= 0 or max_tokens <= 0:
         raise SystemExit(f"FATAL ({WRITER}): {LADDER_KEY}.probe.timeout_s and .max_tokens must be positive")
+    if not user_agent.strip():
+        raise SystemExit(f"FATAL ({WRITER}): {LADDER_KEY}.probe.user_agent is ABSENT — a probe with no "
+                         f"User-Agent reads a live edge-protected tier as AUTH (BUG-1175)")
     secrets = read_secrets(secret_store(cfg))
     tiers = [t for t in block["tiers"] if isinstance(t, dict)]
     probes = [t for t in tiers if probeable(t)]
@@ -285,7 +306,7 @@ def do_probe(record: bool) -> int:
     # leaves the FALLBACK unproven precisely when it is needed — the day F1 starts refusing, a ladder that
     # never tested F2 would have to guess. The live tier is the FIRST rung that answered, in declared order.
     for tier in probes:
-        results.append(probe_tier(tier, secrets, timeout_s, max_tokens, retries))
+        results.append(probe_tier(tier, secrets, timeout_s, max_tokens, retries, user_agent))
     live = next((r["tier"] for r in results if r["state"] == CLASS_OK), None)
     code = verdict(results)
     print(f"cloud route health — ladder {SURFACE_REL}#{LADDER_KEY} (probe timeout {timeout_s}s)")
@@ -378,7 +399,19 @@ def selftest() -> int:
     control("a timeout is NOT retryable here", CLASS_TIMEOUT in RETRYABLE_CLASSES, False,
             "a cold load is retried by the CENSUS (which has a cold_retry budget); the ladder is a fast "
             "decision instrument and must not spend 300 s deciding")
-    total = 20
+    # ── BUG-1175: the header set is a CLAIM, so it gets controls that fail on the mistake ──
+    control("the probe sends the declared User-Agent", headers_for("k", "agent/1").get("User-Agent"),
+            "agent/1", "MEASURED: with no User-Agent Groq answers 403 code 1010; four live routes read AUTH")
+    control("the probe sends a bearer token", headers_for("k", "agent/1").get("Authorization"), "Bearer k",
+            "an auth header dropped by a refactor would read as AUTH on every tier")
+    try:
+        headers_for("k", "   ")
+        empty_ua_refused = False
+    except ValueError:
+        empty_ua_refused = True
+    control("an EMPTY User-Agent is refused", empty_ua_refused, True,
+            "a blank UA is the exact defect this control exists for: refusing beats sending nothing")
+    total = 23
     print(f"cloud_route_health selftest: {total - failures}/{total} controls")
     return 0 if failures == 0 else 1
 

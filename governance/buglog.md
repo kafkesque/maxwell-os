@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1019 bugs (285 open / 734 closed; highest OPEN = BUG-1176) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1020 bugs (285 open / 735 closed; highest OPEN = BUG-1176) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
@@ -28901,3 +28901,59 @@ is not "safe" because its tool list is empty, but because a child asked about it
 **INCIDENTAL, worth the line.** `max_turns: 1` makes a subagent fail with *"max turns reached; last response"*
 on a task that produced a valid final answer — the final-output turn is itself a turn. `max_turns: 2` (already
 the documented shape) is the working floor; sessions `20261101_19`, `_20`, `_21`, `_22` all show it.
+## BUG-1177 (HIGH, FIXED 2026-11-01) — compaction is impossible on the local Qwen host because the provider timeout is shorter than ONE compaction prefill
+
+**SYMPTOM AS THE OWNER REPORTED IT.** On `maxwell_omlx / Qwen3.6-35B-A3B-oQ4e-mtp` neither manual `/compact`
+nor auto-compaction worked, which makes a long session unusable: the context can only grow.
+
+**THE ACTUAL ERROR, READ OUT OF THE SESSION STORE - not inferred.** Session `20261101_3` holds the attempt:
+`user: "/compact"` answered by `assistant: error kind=other "Ran into this error trying to compact: Request
+failed: Failed to read response body: error decoding response body. Please try again or create a new session"`.
+A DECODE error is the signature of a response whose body was cut off, not of a rejected request.
+
+**THE CORRELATION THAT LOCATED IT.** `usage_ledger.is_compaction` over every model this machine has ever run:
+
+    gemma-4-E4B-it-MLX-4bit              15 compactions / 1493 runs
+    gpt-oss-20b-MXFP4-Q8                  1 /  113
+    Qwen3.6-35B-A3B-oQ4e-mtp              0 /   19
+    Qwen3-Coder-30B-A3B-Instruct-MLX-4bit 0 /   19
+    Qwen3.8-27B-MLX-4bit                  0 /    5
+
+So it is not the engine, not goose, and not the account: the models that compacted are the SMALL or CLOUD ones,
+and every large local model has never compacted once.
+
+**THE MEASUREMENT THAT NAMED THE CAUSE.** The compaction requests are recorded in
+`~/.local/state/goose/logs/llm_request.*.jsonl`: two of them went to Qwen3.6 at **110,324 and 188,497 bytes**
+(~27K and ~47K tokens), while the successful gpt-oss compaction was **30,547 bytes** (~7.6K) and a successful
+deepseek one was 452,868 bytes on a CLOUD endpoint. `custom_providers/maxwell_omlx.json` declares
+**`timeout_seconds: 180`** and `supports_streaming: false` - so goose waits for a complete body and gives up after
+180 seconds. Then one compaction-sized request was timed directly against the engine:
+
+    prompt 36,881 tokens (engine-reported), max_tokens 64
+    elapsed 292.8 s  ->  implied prefill ~126 tok/s
+    declared timeout 180 s  ->  EXCEEDED by 113 s
+
+**ROOT CAUSE.** A compaction must summarise the whole context in ONE request, and on this engine a ~37K-token
+prompt costs **292 s** of prefill. goose aborts at **180 s**, the socket closes mid-body, and the client reports the
+truncation as `error decoding response body`. Compaction was never refused by a policy, a limit or a prompt - it
+was **timed out**, every time. The decode error is the D-3273 shape again: the instrument named a DESERIALISATION
+fault when the quantity it had actually measured was a DURATION.
+
+**FIX (owner config, backed up first).** `~/.config/goose/custom_providers/maxwell_omlx.json`:
+`timeout_seconds: 180 -> 900` (3x the measured requirement, which covers a compaction up to ~110K tokens at the
+measured 126 tok/s). Backup written beside it as `maxwell_omlx.json.bak-<ts>-bug1177`. `goose info --check` then
+reports `Auth: ok`, `Connection: ok` (16.6 s).
+
+**WHY A NEW SESSION IS REQUIRED.** A provider definition is read when a session is BORN (BUG-1174). An existing
+session keeps the old 180 s, so `/compact` must be retried in a NEW session, never in the one that failed.
+
+**WHAT THIS ALSO ANSWERS, MEASURED.** The owner's earlier question "is it better to raise the context window or
+keep 32K?" now has a number: local prefill is **~126 tok/s**, so compaction cost is LINEAR in prompt size. Raising
+the declared `context_limit` from 65,536 to the engine's 262,144 would make each compaction happen 4x later and
+therefore cost roughly **4x the time** (~20 minutes instead of ~5). The declared limit is therefore kept
+CONSERVATIVE on purpose: it is a LATENCY budget, not a capability claim, and the mismatch with the engine's
+`max_model_len` is deliberate. Recorded here so nobody "corrects" it back.
+
+**RECORDED NEGATIVE (D-3038).** `supports_streaming: false` was left UNCHANGED: turning it on might make a partial
+body tolerable, but it changes the transport for every turn on this provider and no measurement yet shows it is
+safe. It stays a candidate, not a fix.

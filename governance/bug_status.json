@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1013,
-  "open_n": 281,
+  "total_ids": 1014,
+  "open_n": 282,
   "closed_n": 732,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2790,6 +2790,15 @@
       "artifacts": [
         "config/escalation_policy.yaml",
         "scripts/cloud_route_health.py"
+      ]
+    },
+    {
+      "id": "BUG-1171",
+      "title": "(HIGH, OPEN 2026-11-01) \u2014 nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the money is gone",
+      "events": 1,
+      "artifacts": [
+        "cloud_balance.py",
+        "governance/HANDOFF_20261101_FREE_ROUTES.md"
       ]
     }
   ],

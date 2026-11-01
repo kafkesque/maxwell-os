@@ -28618,3 +28618,27 @@ guard is good intentions is not guarded.
 NEXT INSTRUMENT (named, not built here — C27: no feature before the need is measured). A preflight on the
 escalation path that refuses a free-tier turn whose prompt matches a declared proprietary-marker set (repo
 paths, owner identifiers, config values), with the same tri-state contract as the other instruments.
+## BUG-1171 (HIGH, OPEN 2026-11-01) — nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the money is gone
+WHAT WAS MEASURED (`usage_ledger`, the harness's own per-call record, 24 h to 2026-11-01T12:22Z, session
+20261029_1 — the long-running sitting):
+  deepseek-flash  1,618 calls  173,839,145 input tokens  170,171,008 cached (97.9 %)  output 1,695,316  $2.0779
+  deepseek-v4-pro   519 calls   32,582,631 input tokens   31,164,672 cached (95.6 %)  output   621,234  $2.8515
+  TOTAL           2,137 calls  206.4 M input tokens                                  $4.93 in ONE day
+UNCACHED THE SAME DAY WOULD HAVE COST ~$49.8 — the ENTIRE 50.00 monthly ceiling, consumed by a single session in a
+single day. The 97.9 % cache hit is what keeps the account alive, which makes pricing.cost_levers.stable_prefix a
+CONTROL, not an optimisation.
+BURN RATE, measured between two ledger readings: 0.06 USD over 23.7 min = ~0.15 USD/hour. Against a 0.31 USD
+balance that is roughly TWO HOURS of runtime.
+WHY IT IS A BUG AND NOT A FACT OF LIFE. The only cloud-spend gate this repo has is `cloud_balance.py`, whose window
+is the CALENDAR MONTH and whose reading is the provider BALANCE. Both are correct and both are LATE: a month window
+cannot see a day, and a balance delta can only report money that has already left. At 0.15 USD/h a session can
+exhaust the account between two readings and every instrument in the tree will still be green — the failure is
+SILENT UNTIL IT IS TOTAL, which is the C16 shape.
+WHAT IS STILL OWED. A per-session (or per-window) burn-rate preflight on the escalation path: read `usage_ledger`
+for the current session, project the rate forward against `spendable`, and refuse (or hand off) when the projection
+crosses the balance before the next expected reading. The mitigation ladder that exists TODAY is measured and
+recorded — cache discipline (97.9 % hit), a declared HANDOFF instead of in-place compaction when the context grows,
+and a NEW session on F1 (free) or on maxwell_omlx (local). See governance/HANDOFF_20261101_FREE_ROUTES.md.
+NOTE ON ATTRIBUTION (D-3273). The first reading of this data was misread as a runaway process. The instrument named
+137 calls by `session_id`; the INFERENCE that a stuck loop owned them was wrong — the session is the agent's own
+sitting. The correction is recorded here because "a plausibly-named cause that is wrong costs more than silence".

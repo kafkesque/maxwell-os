@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**281 open** / 732 closed of 1013 ids.
+**282 open** / 732 closed of 1014 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -292,3 +292,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1166 | (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this | 1 |
 | BUG-1169 | (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty | 1 |
 | BUG-1170 | (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED | 1 |
+| BUG-1171 | (HIGH, OPEN 2026-11-01) — nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the money is gone | 1 |

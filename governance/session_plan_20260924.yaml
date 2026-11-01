@@ -78,6 +78,7 @@ may_touch:
 - governance/cloud_balance_ledger.jsonl
 - governance/cloud_route_health.jsonl
 - governance/CLOUD_ROUTE_MARKET_20261101.md
+- governance/HANDOFF_20261101_FREE_ROUTES.md
 - scripts/cloud_route_health.py
 - config/decisions.yaml
 - governance/MUTATION_JOURNAL.jsonl

@@ -537,6 +537,8 @@ may_touch:
 
 - governance/HANDOFF_20261101C_FREE_TIER_SAFETY.md
 - temp/append_buglog_1176.py
+- scripts/route_seat.py
+- scripts/check_free_tier_delegate.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2065,3 +2067,23 @@ widening_log:
     was never exercised, and `check_free_tier_delegate.py` does not exist - each a declaration whose referent is
     absent (D-3034). Two corrections of my own prior claims are recorded: the "measured groq delegate" was never
     run, and Alibaba was re-read live at 403 with a 200/114 catalogue (account unactivated, not a dead provider).
+- entry: 49
+  session: 20261101C
+  widened:
+  - scripts/route_seat.py
+  - scripts/check_free_tier_delegate.py
+  why: >-
+    GIVE THE SEAT TABLE A CONSUMER (A1/A3, closing the BUG-1148 shape). MEASURED before writing: `grep -rn
+    "role_assignment|free_quota"` over *.py/*.sh/justfile returned ZERO readers, so seven seats with primaries and
+    fallbacks executed nothing and the free half of the plan was policy, not mechanism. `route_seat.py --check`
+    now resolves every seat to a model and audits that each link EXISTS: it immediately found that long_context has
+    NO executable link (nvidia + stepfun HELD by BUG-1176, openrouter UNWIRED in goose) and that `deepseek` in
+    prose resolves to the goose key `custom_deepseek` (an alias, not a fault). The dead seat is recorded under
+    `role_assignment.unavailable` with its reason and the three acts that would restore it (D-3038), so it reports
+    as DECLARED-UNAVAILABLE rather than a permanent red (D-3101) - rc is 0 with 6/7 seats executable, and a NEW
+    dead seat is the only thing that turns it red. `check_free_tier_delegate.py` is BUG-1172's rail REBUILT to key
+    on the observable BUG-1176 measured: it refuses any free provider until a canary answers NONE, because a rail
+    keyed on an extension list would have approved the exact call that shipped the loader. Its first selftest was
+    7/8 - it allowed ANY unrecognised provider on the reasoning "not a free rung, therefore paid", which is D-3273
+    in one line (a missing declaration read as a paid one); fixed, 8/8. `groq` is now declared in goose's provider
+    registry (enabled: false, mirroring nvidia - delegate-only per hosts_a_session: false), which was A2.

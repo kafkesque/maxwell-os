@@ -772,3 +772,19 @@ acq-fetch *ARGS:                                  # execute a manifest into the 
 
 placement:
     python3 scripts/census_source_names.py --placement || [ $? -eq 2 ]   # T-180/D-3049: WHERE things are, against where the declaration says they belong - the misplaced kinds, the loose files, the undeclared subfolders, and what is waiting in each declared ARRIVAL PEN (how old, and how much of it the pipeline has never seen). READ-ONLY; the repair is T-180, owner-worded
+
+# A1/A3 (2026-11-01) — the seat table is only POLICY until something reads it. MEASURED at declaration time:
+# `config/escalation_policy.yaml`'s `role_assignment` + `free_quota` had ZERO consumers, so seven seats with
+# primaries and fallbacks executed nothing (the BUG-1148 shape: a generated face with zero readers).
+# `route-check` resolves every seat to a model and audits that each link EXISTS — a declared provider with no
+# goose registry entry is reported UNWIRED rather than assumed to work. Tri-state: 0 ok, 1 a seat no route can
+# serve (a NEW dead seat), 2 cannot measure. A seat that cannot run is recorded with its reason under
+# `role_assignment.unavailable` (D-3038) so it reports as DECLARED-UNAVAILABLE and not as a permanent red (D-3101).
+route-check:
+    python3 scripts/route_seat.py --check
+
+# BUG-1172 + BUG-1176 — a $0 delegate is REFUSED until a context canary answers NONE. Run this BEFORE any
+# delegate whose provider is free; pass the provider you are about to use.
+free-delegate-gate provider:
+    python3 scripts/check_free_tier_delegate.py --selftest
+    python3 scripts/check_free_tier_delegate.py --provider {{provider}}

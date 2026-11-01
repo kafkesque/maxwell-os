@@ -547,6 +547,23 @@ role_assignment:
 # ── THE FREE-TIER CENSUS (owner question 2026-11-01: "did you exhaust all free tier options?") ──────
 # The ladder answers "is a DECLARED rung live". It cannot answer "is there a rung we never declared" —
 # that question needs the provider's OWN catalogue, then a measurement of every id in it.
+  # D-3038: WHAT WE REJECT WE REGISTER. A seat that CANNOT run today is recorded here WITH ITS REASON, so the
+  # audit reports it as a declared unavailability (rc stays meaningful) instead of a permanent red that teaches
+  # readers to ignore the rail (D-3101). Measured 2026-11-01 by scripts/route_seat.py --check.
+  unavailable:
+    - seat: long_context
+      measured_on: '2026-11-01'
+      reason: >-
+        every declared link is either HELD or absent. nvidia/nemotron-3-ultra-550b-a55b (primary) and stepfun
+        step-5-preview (fallback_2) are FREE routes and free delegation is HELD by BUG-1176; fallback_3 is
+        openrouter, which goose has NO provider entry for (UNWIRED). There is no LOCAL fallback because no model
+        on this machine carries 1M context - which is exactly why the seat may only ever carry public material.
+      becomes_available_when_any: 
+        - the context canary reads NONE (scripts/check_free_tier_delegate.py --canary-record NONE)
+        - openrouter is declared as a goose provider AND censused
+        - 'an owner-activated 1M-context route exists (Alibaba Model Studio is unactivated: 403 Model.AccessDenied)'
+      workaround_until_then: 'chunk the corpus and use deep_analysis (nvidia ultra-550b) or the LOCAL host per chunk'
+
 free_tier_census:
   authority: [D-3109, D-3273, D-3161, D-3038, D-3034]
   principle: >-
@@ -707,3 +724,20 @@ receipt:
   local_attempt_digest: "a hash of the LOCAL attempt that preceded the escalation — an escalation with NO local attempt is DEFAULT-DENY"
   home: governance/escalation_receipts.jsonl
   rule: "an act that leaves no trace did not happen (D-3036) — an escalation with no receipt is not an escalation, it is a leak"
+
+free_delegate_gate:
+  authority: [BUG-1172, BUG-1176, D-3034, D-3273, C3]
+  recorded: '2026-11-01'
+  canary_receipt: governance/free_delegate_canary.json
+  refuse_when_not_clean: true
+  what_a_clean_canary_means: >-
+    A subagent born on a FREE provider, with extensions: [] and told to call no tool, was asked - WITHOUT being
+    given any candidate strings - to name every product/project/policy-document name visible in its own system
+    prompt. MEASURED 2026-11-01 (session 20261101_22, $0.0): it listed AGENTS.md, CONSTITUTION.md,
+    governance/CONTEXT_INDEX.md, feed.opml, .env, agent/session_seed.yaml and every skill name, while its own
+    birth record read enabled_extensions.v0 = {"extensions": []}. So extensions: [] governs the TOOL surface and
+    nothing about the CONTEXT surface. Until a canary on a free provider answers exactly NONE, a free-provider
+    delegation is REFUSED by scripts/check_free_tier_delegate.py - fail-closed, because a missing receipt is
+    'not proven safe', never 'probably fine'.
+  seats_affected: [fast_substep, deep_analysis, long_context, summarisation_with_source]
+  local_alternative_when_refused: 'maxwell_omlx (any seat) - the host is already local and already has the context'

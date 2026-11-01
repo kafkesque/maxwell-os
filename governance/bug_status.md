@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**275 open** / 727 closed of 1002 ids.
+**276 open** / 727 closed of 1003 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -286,3 +286,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1156 | (MED, OPEN 2026-10-31) — A DELEGATE INHERITS NO PATH AND NO TURN BUDGET TO SPARE, SO A COMMAND THAT WORKS IN THE PARENT FAILS IN THE CHILD | 1 |
 | BUG-1157 | (HIGH, OPEN 2026-10-31) — THE LADDER REPORTS A PREFIX AND THE WHOLE-SET INSTRUMENT IS RUN BY NOTHING, SO SIX OF SEVEN FAULTS SAT INVISIBLE | 1 |
 | BUG-1159 | (MED, OPEN 2026-11-01) - `write_document` REPORTS `mode="regenerate"` FOR EVERY WHOLE-DOCUMENT WRITE, APPENDS INCLUDED, SO THE JOURNAL | 1 |
+| BUG-1160 | (HIGH, OPEN 2026-11-01) - THE BOOT SEQUENCE CHECKS THE ENGINE AND STARTS NOTHING, SO A SESSION OPENED ONTO A DEAD ENGINE FAILS EVERY LOCAL | 1 |

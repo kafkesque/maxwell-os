@@ -391,3 +391,28 @@ protected file; the correction itself is already made here.
   starting a session on a stale or absent receipt (rc 2) - that is the state in which a person believes a ladder
   they have not measured. A known red is fixed by work; an unknown ladder is fixed by `just health-full`. If a
   future session finds rc 1 routinely ignored, the remedy is to fix the fault, never to weaken this line.
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     BOOT STEP 3 SUPERSEDED 2026-11-01 (BUG-1160): THE ENGINE IS STARTED, NOT ONLY CHECKED.
+     Appended (AGENTS.md is append_only per D824) - same mechanism as the blocks above.
+     The line this block supersedes, quoted exactly, is:
+       "3. Run: python3 pipeline/omlx_watchdog.py --pre-stage"
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **BOOT STEP 3 IS `bash pipeline/omlx_engine_guard.sh`** (BUG-1160, 2026-11-01). The watchdog CHECKED and started
+  nothing, so a session that honoured the boot sequence could open onto a dead engine and fail every local turn
+  with `Could not connect to localhost:11435` - MEASURED 2026-11-01 after a clean `Engine pool shutdown` at
+  01:27:30. The guard is idempotent and is the DECLARED single-source starter (D-3007/BUG-802): it exits 0 and
+  starts nothing when the engine answers `/health`, and brings the engine up when nothing does. So:
+
+  | when | command | why |
+  |---|---|---|
+  | session start (boot step 3) | `bash pipeline/omlx_engine_guard.sh` | makes the engine EXIST; starts nothing when it already does (measured rc 0, "single-source preserved") |
+  | after that, advisory | `python3 pipeline/omlx_watchdog.py --pre-stage` | the memory-trend check; rc 1 means a restart is ADVISED, never fatal |
+  | engine appears hung | `just engine-guard` | the same guard behind a recipe name |
+
+  A dead engine is not a network fault and not a provider fault: it is one missing invocation in front of a
+  working engine, and the guard was already built for it. `pipeline/com.maxwell.omlx-engine.plist` also gains
+  `StartInterval 300` so the guard is re-asked every 5 minutes; deploying a LaunchAgent stays a SYSTEM act
+  (`bash pipeline/install_omlx_engine_agent.sh --confirm`), which is why boot step 3 exists at all.

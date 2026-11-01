@@ -28,6 +28,15 @@
   <key>KeepAlive</key>
   <dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>30</integer>
+  <!-- 2026-11-01 (BUG-802 LIMB B): RunAtLoad covers LOGIN and KeepAlive covers a JOB FAILURE. NEITHER
+       covers the engine being shut down LATER while this guard sits at exit 0. MEASURED 2026-11-01: the
+       engine logged a clean `Engine pool shutdown` at 01:27:30 and nothing brought it back; at 10:47
+       nothing listened on 11435 and every local turn failed `Could not connect to localhost:11435`.
+       The boot agent's own stdout log had not been written since 10-31 10:33 - it was never asked.
+       StartInterval re-runs this IDEMPOTENT guard every 300 s (MEASURED: `ok: the engine already answers
+       http://127.0.0.1:11435/health - nothing started (single-source preserved)`, rc 0), so a dead engine
+       self-heals within one interval with no login and no duplicate start (D2455/D2456 stay honoured). -->
+  <key>StartInterval</key><integer>300</integer>
   <key>ProcessType</key><string>Background</string>
   <key>StandardOutPath</key><string>@HOME@/.omlx/logs/boot_agent.out.log</string>
   <key>StandardErrorPath</key><string>@HOME@/.omlx/logs/boot_agent.err.log</string>

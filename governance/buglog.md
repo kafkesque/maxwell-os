@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1002 bugs (275 open / 727 closed; highest OPEN = BUG-1159) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1378 decisions (census stamp c280ae6417dcac65, 2026-11-01) · 1003 bugs (276 open / 727 closed; highest OPEN = BUG-1160) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1378 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 415 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1378, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 275 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 61 · 🟨 MED 144 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 275 open.
+> Open BUGS by severity (population = the census's 276 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 62 · 🟨 MED 144 · 🟩 LOW 42 · UNLABELLED 0 (BUG-757) of 276 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -28316,3 +28316,43 @@ a RAIL (`write_guard` is the writer of record for every governed artifact) it ow
 RECOVERABLE: the journal records no argv for a document write, so the licence cannot be re-derived from the record.
 That gap is named here rather than filled with a plausible cause; the durable fix is the same one - a report that
 carries the mode it measured can carry the licence it was given.
+
+## BUG-1160 (HIGH, OPEN 2026-11-01) - THE BOOT SEQUENCE CHECKS THE ENGINE AND STARTS NOTHING, SO A SESSION OPENED ONTO A DEAD ENGINE FAILS EVERY LOCAL TURN WITH `Could not connect to localhost:11435`
+
+**MEASURED 2026-11-01, the first local session of the morning.** The owner started a NEW session on
+`maxwell_omlx` / `gpt-oss-20b-MXFP4-Q8` and the first message came back `Network error: Could not connect to
+localhost:11435 - check your network connection and try again.` The provider and the model were correctly bound
+(the session carries `GOOSE_CONTEXT_LIMIT=32768` etc.); the ENGINE WAS NOT RUNNING:
+
+- `lsof -nP -iTCP:11435 -sTCP:LISTEN` -> nothing; `ps` -> no engine process.
+- `~/.omlx/logs/server.log` -> `2026-11-01 01:27:30 - omlx.server - INFO - Engine pool shutdown` - a CLEAN
+  shutdown, not a crash. The machine was never logged out, so no login trigger fired.
+
+**THE CLASS, NOT THE INCIDENT.** The remedy for a dead engine EXISTS and is idempotent -
+`pipeline/omlx_engine_guard.sh` (`just engine-guard`, D-3007/BUG-802): it exits 0 when the engine answers
+/health and only starts it when nothing does ("nothing started (single-source preserved)"). What is missing is
+INVOCATION, in two places:
+
+1. **Boot step 3 ran a CHECK, not a START.** `AGENTS.md` and `agent/session_seed.yaml` both said
+   `python3 pipeline/omlx_watchdog.py --pre-stage`, whose contract is "exit 1 if restart needed" - it starts
+   nothing. A session that honoured the boot sequence therefore began with a dead engine and every local turn
+   failed. (This is BUG-1157's shape exactly: the instrument exists, the declaration names a different one.)
+2. **The LaunchAgent covers LOGIN, not RUNTIME.** `com.maxwell.omlx-engine` declares `RunAtLoad` and
+   `KeepAlive {SuccessfulExit: false}`. Both are correct for "the engine must survive a reboot" - and both are
+   silent about an engine that quits LATER while the guard sits at exit 0. The agent's own stdout log proves it
+   was never asked: `~/.omlx/logs/boot_agent.out.log` was last written **2026-10-31 10:33**.
+
+**FIXES, both declared in the repo, one system act left to the owner.**
+(a) `AGENTS.md` boot step 3 is SUPERSEDED (append-only block, D824) to `bash pipeline/omlx_engine_guard.sh`;
+    `agent/session_seed.yaml#boot.3` updated to match. The watchdog stays as the advisory memory check.
+(b) `pipeline/com.maxwell.omlx-engine.plist` gains `StartInterval 300`, so the idempotent guard is re-asked
+    every 5 minutes and a dead engine self-heals without a login. Deploying it is a SYSTEM act and stays with
+    the owner: `bash pipeline/install_omlx_engine_agent.sh --confirm` (the installer is fail-closed: it waits
+    for /health and UNLOADS the job if the engine does not come up).
+
+**WHAT THIS BUG IS NOT.** It is not a provider fault, a config fault or a model fault: after starting the engine
+through its own declared `launch_cli` the same session shape answered, and both act-A/act-B values SURVIVED the
+restart (measured: `/v1/models` advertises `max_model_len: 32768`; `idle_timeout_seconds: 3600`;
+`max_context_window: 32768`; `check_harness_homes` 7/7 BOUND; a 80,068-token prompt refused `400` in 0.24 s).
+The failure was one missing invocation in front of a working engine - the most expensive kind, because it looks
+like a broken system from the owner's chair.

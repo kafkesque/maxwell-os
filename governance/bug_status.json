@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1002,
-  "open_n": 275,
+  "total_ids": 1003,
+  "open_n": 276,
   "closed_n": 727,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2729,6 +2729,18 @@
         "scripts/recompute_decision_summary.py",
         "scripts/verify_handoffs.py",
         "temp/rewrap_registries.py"
+      ]
+    },
+    {
+      "id": "BUG-1160",
+      "title": "(HIGH, OPEN 2026-11-01) - THE BOOT SEQUENCE CHECKS THE ENGINE AND STARTS NOTHING, SO A SESSION OPENED ONTO A DEAD ENGINE FAILS EVERY LOCAL",
+      "events": 1,
+      "artifacts": [
+        "AGENTS.md",
+        "agent/session_seed.yaml",
+        "pipeline/install_omlx_engine_agent.sh",
+        "pipeline/omlx_engine_guard.sh",
+        "pipeline/omlx_watchdog.py"
       ]
     }
   ],

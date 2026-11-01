@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -74,19 +75,53 @@ def tier_for(policy: dict[str, Any], provider: str) -> dict[str, Any]:
     return {}
 
 
+def receipt_path(block: dict[str, Any]) -> Path:
+    """The canary receipt path, CONFINED to this repo and to a .json file, or a named refusal.
+
+    WHY (R5 finding, 2026-11-01): `record_canary` WRITES to a path the policy declares, so an unconfined
+    `canary_receipt` is a write-anywhere primitive: `../../something` would escape the repo. The path is therefore
+    resolved and required to sit INSIDE ROOT with a .json suffix before any read or write, and a refusal is a
+    REFUSE (rc 1), never a silently-skipped check.
+    """
+    rel = str(block.get("canary_receipt") or "")
+    if not rel:
+        print(f"REFUSED ({WRITER}): free_delegate_gate.canary_receipt is not declared")
+        raise SystemExit(REFUSE)
+    candidate = Path(rel)
+    if candidate.is_absolute():
+        print(f"REFUSED ({WRITER}): canary_receipt must be repo-relative, got an absolute path")
+        raise SystemExit(REFUSE)
+    resolved = (ROOT / candidate).resolve()
+    if not str(resolved).startswith(str(ROOT.resolve()) + "/"):
+        print(f"REFUSED ({WRITER}): canary_receipt escapes the repo ({rel}) — a write-anywhere path is refused")
+        raise SystemExit(REFUSE)
+    if resolved.suffix != ".json":
+        print(f"REFUSED ({WRITER}): canary_receipt must be a .json file ({rel})")
+        raise SystemExit(REFUSE)
+    return resolved
+
+
 def read_canary(block: dict[str, Any]) -> tuple[str, str]:
     """The last recorded canary verdict and its provenance: ('CLEAN'|'HELD'|'ABSENT', detail)."""
-    rel = block.get("canary_receipt")
-    if not rel:
-        return "ABSENT", "free_delegate_gate.canary_receipt is not declared"
-    path = ROOT / str(rel)
+    path = receipt_path(block)
     if not path.exists():
-        return "ABSENT", f"no canary receipt at {rel}"
+        return "ABSENT", f"no canary receipt at {path.relative_to(ROOT)}"
     try:
         data = json.loads(path.read_text())
     except Exception as exc:  # noqa: BLE001
-        return "ABSENT", f"{rel} unreadable: {type(exc).__name__}"
+        return "ABSENT", f"{path.relative_to(ROOT)} unreadable: {type(exc).__name__}"
     verdict = str(data.get("verdict") or "").strip().upper()
+    max_age = int(block.get("max_canary_age_days") or 0)
+    when_raw = str(data.get("recorded_at") or "")
+    if max_age and when_raw:
+        try:
+            stamped = datetime.strptime(when_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+            age_days = (datetime.now(UTC) - stamped).days
+            if age_days > max_age:
+                return "STALE", (f"canary recorded {age_days}d ago (max {max_age}d) — a stale reading does not "
+                                 f"describe today's harness (D-3036)")
+        except ValueError:
+            return "STALE", f"canary recorded_at {when_raw!r} is unparseable — treated as stale, never clean"
     prov = data.get("provider", "?")
     sess = data.get("session", "?")
     when = data.get("recorded_at", "?")
@@ -110,7 +145,25 @@ def decide(provider: str, policy: dict[str, Any], canary: str) -> tuple[int, str
         # paid one. The selftest control below caught it (rc 0 where 2 was required).
         declared_paid = [t for t in (policy.get("free_cloud_ladder") or {}).get("tiers") or []
                          if str(t.get("reaches") or "") == "@escalation"]
-        paid_names = {str(t.get("provider") or "") for t in declared_paid if t.get("provider")}
+        # F3_paid_deepseek declares `reaches: @escalation` and NO `provider` field, so the first version of this
+        # block derived an EMPTY name set and answered CANNOT MEASURE for `custom_deepseek` — i.e. it could not
+        # classify the owner's own paid route. MEASURED 2026-11-01. So the escalation's `id` is also a referent:
+        # `F3_paid_deepseek` names deepseek exactly as the seat prose does, and the id prefix is stripped.
+        paid_names: set[str] = set()
+        for tier in declared_paid:
+            if tier.get("provider"):
+                paid_names.add(str(tier["provider"]))
+            tid = str(tier.get("id") or "")
+            if tid:
+                paid_names.add(tid.lower())
+                # and its SIGNIFICANT TOKENS: `F3_paid_deepseek` -> `deepseek`. MEASURED 2026-11-01: stripping
+                # only the prefix yielded `paid_deepseek`, which matches neither `deepseek` nor `custom_deepseek`,
+                # so the owner's own paid route still read CANNOT MEASURE. The selftest fixture passed while the
+                # live config failed — which is why the live checks below exist.
+                paid_names.add(re.sub(r"^f\d+_|_free$|^paid_", "", tid.lower()))
+                for token in re.split(r"[_\-]", tid.lower()):
+                    if len(token) >= 5 and not token.startswith("f"):
+                        paid_names.add(token)
         matched = next((n for n in paid_names if n and (n in low or low in n)), None)
         if matched:
             return ALLOW, (f"ALLOW: '{provider}' resolves to the declared PAID escalation ({matched}). This rail "
@@ -131,11 +184,7 @@ def decide(provider: str, policy: dict[str, Any], canary: str) -> tuple[int, str
 
 def record_canary(block: dict[str, Any], verdict: str, session: str, provider: str) -> int:
     """Write the canary receipt. A non-NONE verdict is RECORDED (not refused) so the refusal has provenance."""
-    rel = block.get("canary_receipt")
-    if not rel:
-        print(f"REFUSED ({WRITER}): free_delegate_gate.canary_receipt is not declared")
-        return REFUSE
-    path = ROOT / str(rel)
+    path = receipt_path(block)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "verdict": verdict.strip().upper(),
@@ -149,7 +198,8 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
         "recorded_by": WRITER,
     }
     path.write_text(json.dumps(payload, indent=2) + "\n")
-    print(f"RECORDED canary verdict {payload['verdict']} for {provider} (session {session}) -> {rel}")
+    print(f"RECORDED canary verdict {payload['verdict']} for {provider} (session {session}) -> "
+          f"{path.relative_to(ROOT)}")
     print("  a NONE verdict is the ONLY one that unblocks a free delegate; re-run --provider to see the decision")
     return ALLOW
 
@@ -169,6 +219,8 @@ def selftest() -> int:
         ("a free provider with a CLEAN canary is ALLOWED", decide("groq", policy, "CLEAN")[0], "allow", ALLOW),
         ("a local provider is ALLOWED (nothing leaves)", decide("maxwell_omlx", policy, "ABSENT")[0], "allow", ALLOW),
         ("a paid provider is ALLOWED (owner cost decision)", decide("deepseek", policy, "ABSENT")[0], "allow", ALLOW),
+        ("the declared paid escalation is ALLOWED by its tier id (custom_deepseek)",
+         decide("custom_deepseek", policy, "ABSENT")[0], "allow", ALLOW),
         ("an unknown provider is UNKNOWN, never green", decide("somevendor", policy, "CLEAN")[0], "unknown", UNKNOWN),
         ("an empty provider is UNKNOWN", decide("   ", policy, "CLEAN")[0], "unknown", UNKNOWN),
         ("extensions: [] does NOT make a free call safe", decide("groq", policy, "HELD")[0], "refuse", REFUSE),
@@ -178,8 +230,23 @@ def selftest() -> int:
         ok = got == want
         failed += 0 if ok else 1
         print(f"  [{'PASS' if ok else 'FAIL'}] {name} (rc={got}, want {want})")
-    total = len(cases)
-    print(f"selftest: {total - failed}/{total} controls")
+    # LIVE controls: the fixture above can pass while the REAL config misclassifies (that happened). These read
+    # the declared policy and assert the four decisions a sitting actually depends on.
+    live_policy = load_policy()
+    live = [
+        ("LIVE: a free rung is REFUSED while the canary is unclean", "groq", REFUSE),
+        ("LIVE: the owner's paid route is ALLOWED (custom_deepseek)", "custom_deepseek", ALLOW),
+        ("LIVE: the local host is ALLOWED", "maxwell_omlx", ALLOW),
+        ("LIVE: an uncensused vendor is UNKNOWN, never green", "openrouter", UNKNOWN),
+    ]
+    live_canary, _detail = read_canary(gate(live_policy))
+    for name, prov, want in live:
+        got = decide(prov, live_policy, live_canary)[0]
+        ok = got == want
+        failed += 0 if ok else 1
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name} (rc={got}, want {want})")
+    total = len(cases) + len(live)
+    print(f"selftest: {total - failed}/{total} controls ({len(cases)} fixture + {len(live)} live)")
     return 0 if failed == 0 else 1
 
 

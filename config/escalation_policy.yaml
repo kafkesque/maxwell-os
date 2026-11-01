@@ -730,6 +730,9 @@ free_delegate_gate:
   recorded: '2026-11-01'
   canary_receipt: governance/free_delegate_canary.json
   refuse_when_not_clean: true
+  # a canary is a reading, not a property (D-3036): a clean answer from an older harness build does
+  # not describe today's harness, so a stale receipt is treated as ABSENT rather than clean
+  max_canary_age_days: 14
   what_a_clean_canary_means: >-
     A subagent born on a FREE provider, with extensions: [] and told to call no tool, was asked - WITHOUT being
     given any candidate strings - to name every product/project/policy-document name visible in its own system

@@ -539,6 +539,7 @@ may_touch:
 - temp/append_buglog_1176.py
 - scripts/route_seat.py
 - scripts/check_free_tier_delegate.py
+- governance/HANDOFF_20261101D_SESSION_START.md
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2087,3 +2088,24 @@ widening_log:
     7/8 - it allowed ANY unrecognised provider on the reasoning "not a free rung, therefore paid", which is D-3273
     in one line (a missing declaration read as a paid one); fixed, 8/8. `groq` is now declared in goose's provider
     registry (enabled: false, mirroring nvidia - delegate-only per hosts_a_session: false), which was A2.
+- entry: 50
+  session: 20261101C
+  widened:
+  - governance/HANDOFF_20261101D_SESSION_START.md
+  why: >-
+    CONSOLIDATED SESSION-START HANDOFF, and the two operating policies the owner asked for. (1) GUI READINESS,
+    MEASURED not assumed, five readings at 17:16: engine /health 200 with default_model Qwen3.6-35B-A3B-oQ4e-mtp;
+    /v1/models serving 14 ids INCLUDING that model; LaunchAgent com.maxwell.omlx-engine loaded with RunAtLoad and
+    StartInterval 300; LaunchAgent com.maxwell.omlx-api-key running `launchctl setenv OMLX_API_KEY` so a GUI app
+    INHERITS the key (the one reading that decides whether a Finder-launched goose authenticates or silently
+    401s); active_provider maxwell_omlx. So the terminal procedure in HANDOFF C is WITHDRAWN - no terminal and no
+    restart are needed, and a NEW session is the correct act because provider/extensions/secrets are fixed at
+    birth (BUG-1174). (2) PARALLELISM declared config-first in parallel_protocol: bounded by dependency and FILE
+    OWNERSHIP, never by how many delegates fit - barrier before fan-out, one writer per file, memory gate (21.1 GB
+    measured headroom), free fan-out cap 0 while the canary is unclean because 8,000 TPM is per model per org,
+    verification stays serial (R5), and every detached run declared through delegate_journal (D-3036). (3) AUDIT
+    CADENCE in audit_cadence: A0 local R5 per file, A1 journal audit every 5 runs, A2 PAID DeepSeek strategic
+    audit CLASS-triggered (routing change / over $1.00 spent / every 10 commits) as a bounded question and never a
+    host, A3 a tripwire that escalates a delegate CLASS after one rework. The recommendation recorded is sovereign
+    host + bounded fan-out + serial local verification + class-triggered paid audit, because reliability comes
+    from the VERIFIER (0.9167 / false_approve 0.0000) rather than the host's IQ.

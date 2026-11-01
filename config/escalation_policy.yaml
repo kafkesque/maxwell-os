@@ -744,3 +744,72 @@ free_delegate_gate:
     'not proven safe', never 'probably fine'.
   seats_affected: [fast_substep, deep_analysis, long_context, summarisation_with_source]
   local_alternative_when_refused: 'maxwell_omlx (any seat) - the host is already local and already has the context'
+
+parallel_protocol:
+  authority: [D-3036, D-3058, D-3101, R5, C6, C23]
+  recorded: '2026-11-01'
+  owner_intent: >-
+    Parallelism is wanted ONLY where it cannot cost quality, accuracy or drift. So parallelism is bounded by
+    DEPENDENCY and FILE OWNERSHIP, never by how many delegates fit at once.
+  measured_headroom_20261101: {engine_pool_ceiling_gb: 58.6, engine_in_use_gb: 37.4, host_available_gb: 25.5}
+  rules:
+    - id: P1_barrier_before_fanout
+      rule: >-
+        fan out ONLY after the plan is frozen, and never let one delegate consume another's output in the same
+        wave. A wave is independent by construction or it is two waves.
+    - id: P2_one_writer_per_file
+      rule: >-
+        at most ONE delegate may write any given file; a shared file (registers, config, buglog, session plan)
+        is written by the PARENT alone. This is the C6 crash-safe/ownership rule applied to agents.
+    - id: P3_memory_gate
+      rule: >-
+        read /health before a local fan-out and refuse to widen when engine headroom is under the declared floor
+        (memory_guard min_free_gb 8). Concurrent local delegates each carry their own context.
+    - id: P4_free_fanout_is_quota_bound
+      rule: >-
+        a free rung's 8,000 TPM is per model per organisation, so three parallel children each near the prompt cap
+        BREACH it. Parallel free fan-out is cap 0 while the canary is unclean (BUG-1176) and cap 1 after it is
+        clean; a wider wave goes to a DIFFERENT provider, never to a trimmed prompt.
+    - id: P5_verification_stays_serial
+      rule: >-
+        generator != verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer
+        per file, and the commit rails run once, on the whole staged set.
+    - id: P6_declare_before_you_detach
+      rule: >-
+        every fan-out is declared in governance/delegate_journal.jsonl (start --purpose --model --may-write
+        --budget-s, then end --state --artifact). An artifact claimed but not left is a NAMED fault (D-3036).
+  caps: {read_only_fanout_max: 3, write_fanout_max: 2, free_provider_fanout_max: 0}
+  free_provider_fanout_max_when_canary_clean: 1
+
+audit_cadence:
+  authority: [R5, D-2962, D-3036, D-3109]
+  recorded: '2026-11-01'
+  owner_intent: 'from time to time the subagents are AUDITED by DeepSeek and the local reviewer, to stay centred'
+  tiers:
+    - id: A0_local_r5_per_file
+      who: LOCAL gpt-oss-20b-MXFP4-Q8
+      when: every file that will be committed
+      enforced_by: scripts/check_r5_verdicts.py --staged
+      why: 'the only measured gate passer (acc 0.9167, false_approve 0.0000); non-swappable'
+    - id: A1_delegate_journal_audit
+      who: LOCAL gpt-oss-20b-MXFP4-Q8
+      when: every 5 delegate runs
+      enforced_by: scripts/delegate_journal.py status && a diff of claimed vs left artifacts
+      why: 'catches a detached run that claimed work it did not do (D-3036)'
+    - id: A2_deepseek_strategic_audit
+      who: PAID custom_deepseek (deepseek-flash first)
+      when: CLASS-triggered, never per-turn - a decision/routing change, a sitting that spent over the declared
+        threshold, or every 10 commits
+      bounded: a QUESTION with the material inlined, never a host session
+      spend_threshold_usd: 1.0
+      every_n_commits: 10
+      why: >-
+        this is what keeps the work centred: an independent, stronger reviewer looks at the SHAPE of the changes
+        (are the seats still honoured, is anything drifting to slop, did a rail get weakened) rather than at
+        every file. Bounded so it stays cents, not dollars.
+    - id: A3_tripwire
+      when: a delegate's output needs more than ONE rework, or a local APPROVE is later found wrong
+      action: >-
+        escalate that CLASS of delegate to the A2 auditor until two consecutive clean audits; record the escalation
+        with its reason (D-3038)
+

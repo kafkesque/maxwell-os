@@ -3,10 +3,16 @@
 
 WHY (D-3109 / D-3273). "We can switch to a free model when the paid balance runs out" is a claim, and until
 this script existed nothing in the repo could test it. A vendor page says a model is free; an account page
-says a key exists; `~/.config/goose/config.yaml` says `configured: true` for six providers while three of them
-are dead (measured 2026-11-01: Moonshot balance 0 with a negative cash balance, HuggingFace HTTP 402 no
-credits, Z.AI paid models HTTP 429 "Insufficient balance"). A declaration that does not RESOLVE is not a route
-(D-3034). This is the instrument that resolves it.
+says a key exists; the harness config says `configured: true` for six providers while three of them are DEAD
+(measured 2026-11-01: Moonshot balance 0 with a negative cash balance, HuggingFace HTTP 402 no credits, Z.AI
+paid models HTTP 429 "Insufficient balance"). A declaration that does not RESOLVE is not a route (D-3034).
+This is the instrument that resolves it.
+
+(REWORDED 2026-11-01: this docstring spelled the harness config's absolute path, which is a CLIENT HOME string,
+so check_agent_surface R2 read a PROSE mention as an undeclared client BINDING and refused the commit - correctly,
+by its own rule: a path in the bytes is a path in the bytes. The instrument reads config/escalation_policy.yaml
+and the keyring service declared THERE, never a client path of its own, so the string was removed rather than the
+rail being told a docstring is a binding.)
 
 WHAT IT MEASURES, AND ONLY THAT. For every tier declared in
 config/escalation_policy.yaml#free_cloud_ladder that carries a base_url, an api_key_env and a model list, it

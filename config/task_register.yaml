@@ -2801,3 +2801,23 @@ tasks:
   gate: 'The rename must move the WRITER and the FACE in one act, with the receipt still equalling its source: re-run `python3 scripts/hardware_calibrate.py` after the key moves and prove the calibration
     receipts still join, or the rename has forked the receipt from its instrument (D-3273). No routing behaviour may change, so `python3 scripts/route_seat.py --check` must read the same verdict before
     and after.'
+- id: T-320
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: ASK WHETHER A FILE THAT MUST BE EDITED IS STILL LEGAL TO COMMIT - a commit boundary only judges what it is given, so an uncommittable file stays green for as long as nobody stages it
+  why: 'BUG-1185 MEASURED it: `scripts/recompute_decision_summary.py`, the registry''s only writer, exceeded the R5 source cap of 100,000 B at HEAD (125,592 B) and stayed uncommittable for five days while
+    133 commits landed around it, because every rail that could have said so only judges the STAGED set. This is D-3034 applied to the boundary itself: a gate that is never approached is green. The question
+    costs one comparison - the declared cap against the tracked blob sizes of every file the registries name as a writer (config/artifact_ownership.yaml#writer_of_record and every route declared in config/decisions_policy.yaml)
+    - and it names the ONE declared remedy a reader can act on (T-221''s split, never a cap raise: the dissolution test returned HTTP 400 at the larger size).'
+  source:
+  - BUG-1185
+  - T-221
+  - D-3266
+  - D-3034
+  evidence: 'MEASURED 2026-11-02: `git show HEAD:scripts/recompute_decision_summary.py | wc -c` = 125,592 against config/r5_review_gate.yaml#tiers.deep.max_source_chars = 100,000; `git merge-base --is-ancestor
+    42d9ae73 44d91ffc` proves the R5 commit rail landed AFTER the last change to that file, and `git rev-list --count 44d91ffc..HEAD -- scripts/recompute_decision_summary.py` = 0 over 133 commits. The cap
+    could not be re-anchored either: `r5_code_review.py --file <writer> --max-tokens 16000` returned HTTP 400 in 0.4 s at 148,972 chars.'
+  gate: The rail must be SEEN to fire on the 2026-11-02 shape (a declared writer over the cap reads RED even when it is absent from the staged set) and STAY QUIET on a writer under it - a control nothing
+    runs is a comment (BUG-492). It must read the cap from config/r5_review_gate.yaml and the writers from their declarations, never restating either (C12), and it must name T-221 as the remedy rather than
+    proposing a second exemption. It belongs to the commit boundary only if it costs nothing there; otherwise it belongs in `just health`.

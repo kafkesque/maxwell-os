@@ -2876,3 +2876,47 @@ tasks:
   - BUG-1185
   - T-221
   state: open
+- id: T-323
+  priority: MUST
+  mover: owner
+  title: CLOSE THE SUPERSESSION GRAPH - one decision naming the twelve orphaned/dead-pointer records licenses the amends, and the three unexplained partial supersessions get a stated scope
+  why: 'BUG-1189 (measured 2026-11-02): eleven SUPERSEDED records name no successor in any field or any prose field, so a reader who meets D2080 - the regex pre-filter the stage1_3_prefilter.py stage is
+    named after - is told the rule is dead and is not told what replaced it. D2293 has the successor (D2322) in prose only, so no machine can follow it. Three supersessions (D-3075->D-3074, D-3087->D-3048,
+    D-3261->D-3146) leave the target IN FORCE with no note, which makes "partial by design" indistinguishable from "retirement forgotten". And T-107''s source names D-2537, an id no record carries under
+    any spelling. None of this is visible to any rail: gov_sync prints the partials as NOTES, and nothing requires a buried record to say what buried it.'
+  evidence: 'MEASURED 2026-11-02 by cross-joining decisions.yaml (1384) / task_register.yaml (139) / bug_status.json (1031), with in-force states READ from route_mint.in_force_states and ids compared through
+    vocabulary.normalized_id (the register carries two spellings, D2100 and D-3028, so a raw compare invents defects). Orphans: D2582, D2070, D2080, D2085, D2087, D2091, D2223, D2224, D2317, D2318, D2430
+    - successor NONE. Prose-only pointer: D2293 -> D2322. Unexplained partials: the three above, each with explanation NONE. Dangling: T-107 -> D-2537 (0 records). Ten further citations resolve ONLY because
+    normalized_id strips a hyphen (D-2309 vs the record''s D2309).'
+  gate: 'ONE decision, whose payload NAMES all twelve ids, licenses the twelve amends (licence_names takes a list; the amend route moves exactly one record and one cell per invocation, and `superseded_by`
+    is not in AMEND_REFUSED_KEYS - only `id` and `state` are). Every amend must leave the record''s state untouched, and the census stamp must move by exactly the amended cells. The three partials are resolved
+    by ADDING a scope note (`clause_superseded_by` naming the clause, or an explicit "no retirement owed" note) - never by flipping a state to SUPERSEDED on the owner''s behalf: whether a rule was retired
+    is an owner judgement, and a machine that guesses it has written a rule nobody decided. T-107''s D-2537 is corrected to the id the record actually carries, or the citation is withdrawn with the reason.'
+  source:
+  - BUG-1189
+  - D-2972
+  - D-3034
+  state: open
+  reclassified: '2026-11-02: mover pipeline -> owner - gov_sync face check: the gate describes an OWNER judgement (whether a retired rule stays retired), so mover: pipeline contradicted the row''s own content
+    - discovered by the register''s first real audit after T-323 was filed'
+- id: T-324
+  priority: MUST
+  mover: pipeline
+  title: THE RAIL BATCH - four checkers that exist and are on no rail become ladder lines in ONE act, because each landing owes a 615 s receipt and one act owes one
+  why: 'BUG-1188 limb (b) is the reason the registry rendering drifted for a day: write_guard.py --check-style EXISTED and was RED while the 206-line ladder reported 0 faults, because justfile:125 runs
+    --audit and not --check-style. The class has since GROWN to four: --check-style; scripts/task_register.py --check (17 controls, added 2026-11-02); scripts/task_register.py --selftest (a control nothing
+    runs is a comment, BUG-492); and the supersession-closure invariant BUG-1189 needs (no rail requires a SUPERSEDED record to name its replacement, which is why eleven records are dead ends today). Landing
+    them one at a time pays four full ladder receipts for one rule, so they land together or the class keeps growing.'
+  evidence: 'MEASURED 2026-11-02: `grep -n "check-style" justfile config/rail_registry.yaml` -> zero hits, while `write_guard.py --check-style` printed FAIL on config/decisions.yaml from 2026-11-01 (D-3283)
+    until the owner''s re-render; `grep -n task_register justfile config/rail_registry.yaml` -> one hit, and it is prose. The ladder is 206 declaring lines (receipt temp/ladder_receipt.json, coverage d4b0246d055f1df2)
+    and a 615 s pass.'
+  gate: 'Each new line carries its OWN declaring comment naming the bug it answers, its --selftest runs BEFORE its --check (the house order: a control never seen to fire is not a control), and any line
+    that can go RED on PRE-EXISTING debt declares that debt with a SHRINK-ONLY ceiling rather than going red for history nobody changed - BUG-1189''s eleven orphans and task-register''s six receipt-less
+    done rows are the two ceilings this act must declare. The pass must end with `ok ladder scan: N line(s) RUN, 0 fault(s)` and the receipt re-recorded in the SAME commit, or the line reads as a rail that
+    does not run (D-2680).'
+  source:
+  - BUG-1188
+  - BUG-1189
+  - BUG-492
+  - D-2680
+  state: open

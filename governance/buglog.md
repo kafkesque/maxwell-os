@@ -8,18 +8,19 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1384 decisions (census stamp 64b6b501d03fdd1a, 2026-11-02) · 1031 bugs (291 open / 740 closed; highest OPEN = BUG-1188) · 70 open tasks (MUST 14 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 70; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1384 decisions (census stamp 64b6b501d03fdd1a, 2026-11-02) · 1032 bugs (292 open / 740 closed; highest OPEN = BUG-1189) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1384 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 420 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1384, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 291 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 291 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-323 | 🔴 MUST | CLOSE THE SUPERSESSION GRAPH - one decision naming the twelve orphaned/dead-pointer records licenses the amend | ONE decision, whose payload NAMES all twelve ids, licenses the twelve  |
 >
-> **PIPELINE LANE (70) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +37,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 70 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -29739,4 +29740,80 @@ BUG-1183 route (b) shape, rejected on 2026-11-02).
 --check`, and the R-34 stability control when it lands. They must be added as ONE batch (a ladder line re-cuts the
 206 declaring lines and owes a fresh 615 s receipt in the same act, D-2680) — three separate landings would pay
 three receipts for one rule.
+
+## BUG-1189 (MED, OPEN 2026-11-02) — THE SUPERSESSION GRAPH IS ONE-HOP-INCOMPLETE: eleven dead records name no successor, three supersessions leave their target in force unexplained, and eleven task citations resolve only because a normaliser forgives a spelling drift
+
+**METHOD (a cross-register join, not a read of prose).** Read `config/decisions.yaml` (1,384), `config/task_register.yaml`
+(139) and `governance/bug_status.json` (1,031) and joined them; "in force" is READ from
+`scripts/lib/decisions/route_mint.py#in_force_states` → `{ACTIVE, RATIFIED, RESOLVED}` (the declaration, never a
+restated list), and ids are compared through `vocabulary.normalized_id`, because this register carries TWO
+spellings (`D2100` and `D-3028`) and a raw string compare invents defects.
+
+### 1. ELEVEN `SUPERSEDED` records name NO successor — in a field or in prose
+
+A reader who meets one of these learns the record is DEAD and is not told what replaced it. The set is not
+peripheral: `D2080` is the regex pre-filter the pipeline stage `stage1_3_prefilter.py` is named after.
+
+| record | state | successor named anywhere? |
+|---|---|---|
+| `D2582`, `D2070`, **`D2080`**, `D2085`, `D2087`, `D2091`, `D2223`, `D2224`, `D2317`, `D2318`, `D2430` | SUPERSEDED | **NONE** — no `superseded_by`, no `clause_superseded_by`, no `D-<n>` in any prose field |
+| `D2293` | SUPERSEDED | prose says `D2322`; the FIELD is empty — the pointer exists and is unreadable by a machine |
+
+### 2. THREE supersessions leave their target IN FORCE with no explanation
+
+`gov_sync.py` prints these as "report-only: partial supersession is legitimate; the owner decides whether a
+retirement was forgotten". MEASURED: **not one of the three carries a note**, so a reader cannot tell "partial by
+design" from "retirement forgotten" — an unstated scope reads as coverage (D-3034).
+
+| superseding record | supersedes | target's state | explanation on record |
+|---|---|---|---|
+
+Written as a LIST, not a table, for the reason the citation above is: a row whose first cell is a decision id is
+read by `check_governance_faces.py#DEC_ROW_RE` as a claim about that decision's STATE, and the first version of this
+table was refused for claiming `D-3261` was ACTIVE when the register says RESOLVED — the checker read the TARGET's
+state out of the third cell. The face check was right; the table shape was wrong.
+
+- `D-3075` (superseding, ACTIVE) supersedes `D-3074` (target, still ACTIVE) — **explanation: NONE**
+- `D-3087` (superseding, ACTIVE) supersedes `D-3048` (target, still ACTIVE) — **explanation: NONE**
+- `D-3261` (superseding, RESOLVED) supersedes `D-3146` (target, still ACTIVE) — **explanation: NONE**
+
+### 3. ELEVEN task citations point at a spelling their subject does not use — and ONE points at nothing
+
+| citation | occurrences | resolves to |
+|---|---|---|
+| `D-2309`, `D-2308`, `D-2284`, `D-2185`, `D-2120` (+5 more) | 10 | the record, but ONLY because `normalized_id` strips the hyphen — the citation is not a name the register carries |
+
+**And ONE citation that resolves to NOTHING:** task `T-107` carries, among its `source:` entries, an id this register
+does not hold under either spelling — `D` hyphen `2537`, eight characters, 0 records. (Written as a sentence and not
+as a table row ON PURPOSE: a table row whose first cell is an id is read by
+`check_governance_faces.py#DEC_ROW_RE` as a claim about that decision, and this record is the claim that it does not
+exist. The first version of this entry was a table row and the face check correctly refused it — a citation whose
+subject is absent is an assertion, D-405, even when the assertion is "this subject is absent".)
+
+### 4. WHAT IS **NOT** A DEFECT — recorded so nobody re-reports it
+
+Four of my own first-pass rules were WRONG, not the data. Each is named with its measurement so the false positive
+costs nothing twice:
+
+| my rule | measured | verdict |
+|---|---|---|
+| "`superseded_by` must point at a SUPERSEDED record" | 7 records point at an ACTIVE/RESOLVED successor | **WRONG RULE** — that is the NORMAL shape: the old record is SUPERSEDED, the new one is live |
+| "an in-force decision claiming a bug the log says is OPEN is a conflict" | 247 rows | **WRONG RULE** — `bugs:` means "this decision concerns/owns this bug", not "this bug is fixed" |
+| "an OPEN task citing a CLOSED bug is stale" | 33 rows | **WRONG RULE** — a task may legitimately cite the bug that motivated it, closed or not |
+| "`D-3170 → D-3171` is a dead end" | `D-3171 → D-3175 (RESOLVED)` | **NOT A DEFECT** — the chain resolves in two hops and terminates live; only a one-hop reader is stranded |
+
+### WHY NOTHING SAW THIS
+
+No rail reads the supersession graph for CLOSURE. `gov_sync` reports the partials as notes (not faults), nothing
+requires a `SUPERSEDED` record to name its replacement, and `check_decision_membership.py` checks only that ids
+named in `DECISION-LOG.md` are top-level records. So a record can be buried and the burial unrecorded for as long as
+the register exists.
+
+### REMEDY (deliberately NOT executed here — it is a licensed batch, and it is T-323)
+
+The licence machinery is built for exactly this: `licence_names(because, targets)` takes a LIST, so **ONE decision
+naming all eleven ids licenses eleven amends** (`--amend <id> --old <file> --new <file> --because <that decision>`,
+ONE record / ONE cell per invocation, `superseded_by` is not a refused key — only `id` and `state` are,
+`constants.py#AMEND_REFUSED_KEYS`). Doing it without that decision would be eleven unlicensed registry edits, i.e.
+the thing BUG-796 exists to refuse. `D2293 → D2322` is the one amend whose replacement is already known.
 

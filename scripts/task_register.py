@@ -80,8 +80,17 @@ DONE_STATE = "done"
 #: STANDING RULE (`R-1`, state 'rule': "the user-facing faces are DERIVED, never hand-appended"). A single T-only
 #: pattern would have failed the register's own rule row, so the pattern is the measured union, not the intent.
 #: Cells that make a row the SAME row. They may never differ between the pre-image and the post-image.
-IDENTITY_CELLS: tuple[str, ...] = ("id", "priority", "mover", "title", "source")
-REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + (STATE_KEY,)
+#: CORRECTED 2026-11-02, hours after the first version, by the register's own audit (gov_sync face check): the first
+#: set was (id, priority, mover, title, source) and it was WRONG on principle - `mover` names WHO CAN ADVANCE a task
+#: and `priority` is its RANK, both of which legitimately change when a task is re-scoped (T-323 was filed mover:
+#: pipeline and its own gate described an OWNER judgement). Freezing them made a mis-classification permanent in a
+#: register whose whole purpose is accurate classification. The STATEMENT (id, title, source) is what makes a row
+#: that row; the ATTRIBUTES may move - but only WITH a stated reason, so a re-label is never silent.
+IDENTITY_CELLS: tuple[str, ...] = ("id", "title", "source")
+ATTRIBUTE_CELLS: tuple[str, ...] = ("priority", "mover")
+RECLASS_KEY = "reclassified"
+#: REQUIRED is not FROZEN: a row must CARRY these from birth, while only IDENTITY_CELLS may never move.
+REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + ATTRIBUTE_CELLS + (STATE_KEY,)
 
 #: Any ONE of these makes a closure attributable. An empty tuple here would let "done" mean "nobody knows".
 CLOSURE_RECEIPTS: tuple[str, ...] = (CLOSED_KEY, "done_at", "closure_evidence", "closed_by")
@@ -157,6 +166,10 @@ def transition_faults(before: dict, after: dict) -> list[str]:
     if moved:
         out.append(tid + ": IDENTITY cell(s) changed " + ", ".join(moved) + " - a row may not rewrite what makes "
                    "it that row; close it and open a new task instead")
+    reclassed = [c for c in ATTRIBUTE_CELLS if before.get(c) != after.get(c)]
+    if reclassed and not after.get(RECLASS_KEY):
+        out.append(tid + ": attribute(s) " + ", ".join(reclassed) + " moved with NO '" + RECLASS_KEY
+                   + "' note - a re-label without a reason is a silent rewrite of what the task IS")
     blanked = blanked_cells(before, after)
     if blanked:
         out.append(tid + ": cell(s) BLANKED " + ", ".join(blanked) + " - the BUG-478 shape; an existing value is "
@@ -199,6 +212,29 @@ def close_row(doc: dict, tid: str, evidence: str, by: str | None, date: str) -> 
     new_doc[ROWS_KEY] = new_rows
     new_doc[UPDATED_KEY] = date
     return new_doc, out
+
+
+def reclass_row(doc: dict, tid: str, cell: str, value: str, because: str,
+                date: str) -> tuple[dict, list[str]]:
+    """Re-assign ONE attribute (priority | mover) with a stated reason. The STATEMENT is never touched."""
+    if cell not in ATTRIBUTE_CELLS:
+        return doc, [cell + " is not an attribute cell - only " + ", ".join(ATTRIBUTE_CELLS)
+                     + " may be re-assigned; a row's id, title and source are what make it that row"]
+    targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
+    if len(targets) != 1:
+        return doc, [tid + ": " + str(len(targets)) + " row(s) carry this id; a re-classification names exactly one"]
+    pre = dict(targets[0])
+    if str(pre.get(cell)) == value:
+        return doc, [tid + ": " + cell + " is already " + value + " - nothing to re-classify"]
+    note = date + ": " + cell + " " + str(pre.get(cell)) + " -> " + value + " - " + because
+    post = dict(pre, **{cell: value, RECLASS_KEY: note})
+    faults_here = transition_faults(pre, post)
+    if faults_here:
+        return doc, faults_here
+    new_doc = dict(doc)
+    new_doc[ROWS_KEY] = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
+    new_doc[UPDATED_KEY] = date
+    return new_doc, []
 
 
 def add_row(doc: dict, record: dict, date: str) -> tuple[dict, list[str]]:
@@ -317,6 +353,11 @@ def selftest() -> int:
          len(add_row(base, {"id": "T-8", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"]},
                      "2026-02-02")[0][ROWS_KEY]), len(base[ROWS_KEY]) + 1),
         ("the writer identity is the one the declaration names", WRITER, "scripts/task_register.py"),
+        ("reclass moves an ATTRIBUTE with a note", reclass_row(base, "T-1", "mover", "owner", "why", "2026-03-03")[1], []),
+        ("reclass REFUSES an identity cell", reclass_row(base, "T-1", "title", "x", "why", "2026-03-03")[1] != [], True),
+        ("an attribute move with no note is REFUSED",
+         bool(transition_faults(pre, dict(pre, mover="owner"))), True),
+        ("reclass on an absent id changes nothing", reclass_row(base, "T-404", "mover", "owner", "w", "2026-03-03")[1] != [], True),
     ]
     failed = [name for name, got, want in controls if got != want]
     for name in failed:
@@ -332,6 +373,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--close", metavar="T-id")
     ap.add_argument("--add", metavar="RECORD.yaml")
+    ap.add_argument("--reclass", metavar="T-id")
+    ap.add_argument("--set", metavar="CELL=VALUE")
+    ap.add_argument("--because")
     ap.add_argument("--evidence")
     ap.add_argument("--by")
     ap.add_argument("--date")
@@ -339,10 +383,17 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
-    if args.check or not (args.close or args.add):
+    if args.check or not (args.close or args.add or args.reclass):
         return check()
     date = args.date or today()
-    if args.close:
+    if args.reclass:
+        if not (args.set and "=" in args.set and args.because):
+            print("FAIL-CLOSED (C16): --reclass requires --set CELL=VALUE and --because <reason> - a re-label "
+                  "without a reason is a silent rewrite of what the task IS")
+            return 1
+        cell, _, value = args.set.partition("=")
+        doc, bad = reclass_row(load(), args.reclass, cell.strip(), value.strip(), args.because, date)
+    elif args.close:
         if not args.evidence:
             print("FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause")
             return 1

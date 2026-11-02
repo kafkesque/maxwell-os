@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1031,
-  "open_n": 291,
+  "total_ids": 1032,
+  "open_n": 292,
   "closed_n": 740,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2916,6 +2916,23 @@
         "temp/ladder_receipt.json",
         "verify_handoffs.py",
         "write_guard.py"
+      ]
+    },
+    {
+      "id": "BUG-1189",
+      "title": "(MED, OPEN 2026-11-02) \u2014 THE SUPERSESSION GRAPH IS ONE-HOP-INCOMPLETE: eleven dead records name no successor, three supersessions leave",
+      "events": 1,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "check_decision_membership.py",
+        "check_governance_faces.py",
+        "config/decisions.yaml",
+        "config/task_register.yaml",
+        "constants.py",
+        "gov_sync.py",
+        "governance/bug_status.json",
+        "scripts/lib/decisions/route_mint.py",
+        "stage1_3_prefilter.py"
       ]
     }
   ],

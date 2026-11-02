@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1384 decisions (census stamp 64b6b501d03fdd1a, 2026-11-02) · 1029 bugs (289 open / 740 closed; highest OPEN = BUG-1186) · 70 open tasks (MUST 13 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 70; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1384 decisions (census stamp 64b6b501d03fdd1a, 2026-11-02) · 1030 bugs (290 open / 740 closed; highest OPEN = BUG-1187) · 70 open tasks (MUST 13 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 70; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1384 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 420 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1384, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 289 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 149 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 289 open.
+> Open BUGS by severity (population = the census's 290 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 149 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 290 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -29624,4 +29624,34 @@ filed because the gap is in the RAIL, not because a particular verdict was wrong
 **OWED.** Either (a) the receipt records every context input by path AND digest, so a verdict names what it was
 shown, or (b) `--context-file` is withdrawn until it does. (a) is the smaller change and keeps the capability.
 Until one is done, a context-assisted verdict should not be cited as the sole evidence for a staged file.
+
+## BUG-1187 (LOW, OPEN 2026-11-02) — A DECISION RECORD ORDERS AN ACT ON AN ARTIFACT ID NO DECLARATION CARRIES, so the command it prints fails closed and reads as if the obligation were discharged
+
+**What was measured (2026-11-02, closing the D-3287 sitting).** D-3287 clause 9 orders
+`scripts/lib/handoff.py --rebaseline decisions --because D-3287 --commit <sha> --apply`. Run against the tree, the
+act REFUSES: `decisions is not declared in config/handoffs.yaml#artifacts - the act re-cuts a DECLARED receipt,
+because an undeclared path has no mutability rule to preserve`. The declared artifact id for
+config/decisions.yaml is `decisions_registry` (config/handoffs.yaml#artifacts), and MEASURED: with the CORRECT id
+the act also refuses, and by design — `the receipted bytes are still a APPENDED of the live file, so nothing was
+rewritten and there is nothing to re-baseline (D-2642)` — because the registry grows by APPENDS and its receipt is
+a PREFIX rule. What is actually owed after a mint is `scripts/verify_handoffs.py --check`, and it is CLEAN
+(6 declared path(s), 13 digest(s) and 3 revision(s) all agree with their bytes).
+
+**The class, not the symptom (D-405/D-3274).** An ordering record that names a subject no declaration carries is a
+claim with no referent. Two harms, both small and both real: a reader who copies the command spends a cycle on a
+refusal that the register could have spared them, and — worse — the record READS as if the obligation were
+discharged by the act it printed. The defect lives INSIDE the receipted decision, not in the handoff that ran it:
+governance/HANDOFF_20261102I_WRITER_SPLIT.md carried the correct id and the correct command, so the two documents
+disagree and the one that fails is the authority.
+
+**Why it is not repaired in this sitting.** The sanctioned repair is one span of one cell of one record via
+`--amend D-3287` (D-3286), and that route's licence rule refuses to let the amended record license ITSELF —
+MEASURED: `licence_names_target('D-3287', 'D-3287')` is False. The span can therefore move only under a licence
+that NAMES D-3287, i.e. a later decision. Filing the defect and naming the remedy is the honest interim; a hand
+edit of the receipts is the one act BUG-796 exists to refuse (D-3036/BUG-844: an act that leaves no trace did not
+happen).
+
+**REMEDY, one span, one cell, D-3286 route.** Under a decision whose payload names D-3287:
+`--amend D-3287 --old <span carrying `rebaseline decisions ` > --new <span carrying `rebaseline decisions_registry ` > --because <that decision>`.
+Not urgent, and not silent: the wrong command fails CLOSED, names the real problem, and nothing was written.
 

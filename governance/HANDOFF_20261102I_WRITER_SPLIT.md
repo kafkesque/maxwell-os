@@ -150,3 +150,33 @@ cache-read); stable prompt prefix; window caps `GOOSE_CONTEXT_LIMIT`/`AUTO_COMPA
 **Delegation used this sitting:** none to a local LLM — the work was inherently serial (one register, one writer,
 a red loop before every claim), and the four deep reviews are evidence, not delegation. Free delegation remains
 refused (`governance/free_delegate_canary.json` absent).
+
+## 8. REPAIR 2026-11-02 (same sitting): the four ladder faults the split caused, closed; one graph gap it exposed
+
+The split committed; the closing whole-set ladder then reported four faults. Three were REPOINTING work — a
+declaration whose text no longer matched the bytes it named — and the fourth was a gap the split only made
+visible. All four are closed in `5eb26f1c`.
+
+| # | fault | what was actually wrong | remedy | reading after |
+|---|-------|------------------------|--------|---------------|
+| 1 | `check-derivation-homes: 3 home problem(s)` | `decisions.summary`, `decisions.decisions_sha256_16` and `decisions.census_json` still cited `scripts/recompute_decision_summary.py::<fn>`; the three functions MOVED to `scripts/lib/decisions/registry.py` | `home:` re-pointed; the `parity_rail:` was NOT touched, because the entry point still runs them and `WRITER` is derived from its path, so a module never writes | `ok … every registered home exists and is UNIQUE` |
+| 2 | `rail mutations: find-text matches 0 time(s)` | four mutation `subject:` values pointed at the entry point; the guarded lines moved with their code | subjects re-pointed to `route_mint.py`, `vocabulary.py`, `route_spelling.py`, `registry.py`; every RUNNER stays `--selftest` of the entry point (the oracle must be seen to red) | `ok rail mutations: 69 declared rule(s) SEEN to red` |
+| 3 | `route graph: ROUTING DEBT GREW 62 > 61` | BUG-1186 was filed and nothing owned the R5 gate, so the graph could not route it — a per-item disposition is what BUG-972 had been paid with in October, one item at a time | **D-3288**: capability `r5_review` (T0, receipt `governance/r5_review_gate.jsonl`) owns the six artifacts the gate reads/writes/is. BUG-972's escape went INERT when the route arrived and is RETIRED, not deleted | `ok … routing debt within its shrink-only ceiling`; debt 62 → **60**, ceiling followed the reading **down** 61 → 60 (D-2644/D-3023) |
+| 4 | `agent-context: 4 declared fault(s)` | pre-existing, owner-owed (`wasted_window` on four models) | NOT touched — it is tolerated by declaration (BUG-457) | unchanged |
+
+The hidden conflict this repair leaves NAMED, so the next reader does not "fix" it by accident: the R5 runner
+and its verdict reader are now named by BOTH `config/rail_registry.yaml` (the rail census: *must this run?*) and
+`config/capability_registry.yaml` (the route graph: *which work routes here?*). They are different questions
+about one file; deleting either to remove the "duplicate" would remove a real answer.
+
+Two smaller facts, recorded because they were measured and not assumed:
+- `config/*` is the FAST tier and the commit boundary reviews only DEEP-tier staged files, so a change to the
+  capability graph itself rides on the deterministic rails (registry receipt, faces, route graph, config
+  defaults) and NOT on a reviewer. That mapping is asserted by a control in `check_r5_verdicts.py --selftest`,
+  so it is declared rather than silent.
+- D-3287 clause 9's obligation command named an UNDECLARED handoff artifact id (`--rebaseline decisions`). The
+  act fails CLOSED and names the real problem; the declared id is `decisions_registry`, and with the correct id
+  the act still refuses BY DESIGN while the registry grows by appends, which makes `verify_handoffs --check` the
+  act actually owed (it is CLEAN). Filed as **BUG-1187** (LOW, routed to `decision_mint`) rather than hand-edited,
+  because `--amend` cannot license itself (`licence_names_target('D-3287','D-3287')` is False) and a hand edit of
+  receipts is the one act BUG-796 exists to refuse.

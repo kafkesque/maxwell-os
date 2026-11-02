@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1029,
-  "open_n": 289,
+  "total_ids": 1030,
+  "open_n": 290,
   "closed_n": 740,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2886,6 +2886,18 @@
         "scripts/r5_code_review.py",
         "scripts/r5_review_gate.py",
         "temp/r5_context_route_supersede_20261102.md"
+      ]
+    },
+    {
+      "id": "BUG-1187",
+      "title": "(LOW, OPEN 2026-11-02) \u2014 A DECISION RECORD ORDERS AN ACT ON AN ARTIFACT ID NO DECLARATION CARRIES, so the command it prints fails closed",
+      "events": 1,
+      "artifacts": [
+        "config/decisions.yaml",
+        "config/handoffs.yaml",
+        "governance/HANDOFF_20261102I_WRITER_SPLIT.md",
+        "scripts/lib/handoff.py",
+        "scripts/verify_handoffs.py"
       ]
     }
   ],

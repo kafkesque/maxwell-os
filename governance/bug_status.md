@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**289 open** / 740 closed of 1029 ids.
+**290 open** / 740 closed of 1030 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -300,3 +300,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |
 | BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 1 |
 | BUG-1186 | (MED, OPEN 2026-11-02) — AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is | 1 |
+| BUG-1187 | (LOW, OPEN 2026-11-02) — A DECISION RECORD ORDERS AN ACT ON AN ARTIFACT ID NO DECLARATION CARRIES, so the command it prints fails closed | 1 |

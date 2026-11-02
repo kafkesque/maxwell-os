@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""scripts/task_register.py - THE GOVERNED WRITE ROUTE for config/task_register.yaml (T-321, D-401).
+
+THE HOLE THIS CLOSES (MEASURED 2026-11-02, not asserted). The register that moves every other row had no
+declaration and no writer: config/artifact_ownership.yaml#artifacts carried 26 entries and this file was none of
+them, and `grep -rn task_register scripts/` returned READERS only (gov_sync renders the faces FROM it;
+check_decision_membership and resolve_route join against it) with zero writers. So every task closure in this
+repo was written by a BESPOKE temp/ script that proved its own diff and left no rule behind - the register was
+append-only in SPIRIT and unprotected in FACT, which is exactly the shape in which BUG-478 blanked 148 owner
+cells.
+
+WHAT THE DECLARATION ENFORCES, NOT THIS FILE. config/task_register.yaml is declared `mutability: append_only`
+with `writer_of_record: scripts/task_register.py`. An append_only document may only be EXTENDED, so a row whose
+`state` moves is a REWRITTEN RECORD and scripts/lib/write_guard.py#write_document REFUSES it for any other
+writer (BUG-1149). This file is the one identity the declaration names, and the guard prints that exemption on
+every write (D-2693/BUG-583). The remedy for "I need to write the register" is therefore this script, never a
+scratch file in temp/.
+
+WHAT *THIS* FILE ENFORCES (the guard cannot - it has no notion of a lifecycle):
+  1. IDENTITY CELLS are FROZEN once a row exists (id, priority, mover, title, source). A closure that edits its
+     own title is a different row wearing the same id.
+  2. `state` moves ONLY along LIFECYCLE - open -> done. `rule` rows are standing rules and never close. A done
+     row never reopens: reopening is a NEW task, because a row that can go back cannot be counted.
+  3. A row that reaches `done` carries at least one closure RECEIPT (closed | done_at | closure_evidence |
+     closed_by). MEASURED in the pre-image: 6 of 67 done rows carry none. They are REPORTED by --check and
+     NEVER repaired here - a writer that invents a closure date for a row nobody dated fabricates history.
+  4. No non-empty cell is BLANKED (the BUG-478 shape).
+  5. `id` is unique and shaped T-<n>; every row carries the required cells.
+
+WHAT IT REFUSES TO DO (stated, because an unstated scope reads as coverage): it does not choose a priority, a
+mover, a gate or a date; it does not reopen a closed row; it does not delete a row (R-D410); it does not
+re-render the document except through write_guard.canonical_text, whose width is DECLARED in
+config/artifact_ownership.yaml#document_style (C12).
+
+MODES
+  --check              structural faults + the pre-existing closure-receipt debt + whether the file is still its
+                       own canonical rendering. rc 0 clean / 1 fault (FAIL-CLOSED C16).
+  --close T-n --evidence <text> [--by T-n] [--date YYYY-MM-DD] [--apply]
+                       move ONE row open -> done, carrying its receipt. Without --apply it only plans and prints.
+  --add <record.yaml> [--apply]
+                       append ONE new row. Refuses a duplicate id, a state other than open, a missing cell.
+  --selftest           known-answer controls over the pure parts: no disk write, no network, no LLM (BUG-492).
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from lib.write_guard import (  # noqa: E402 - D-401/I1 (C6: crash-safe write)
+    OWNED_ANY,
+    write_document,
+)
+
+WRITER = "scripts/task_register.py"
+REGISTER = ROOT / "config" / "task_register.yaml"
+ROWS_KEY = "tasks"
+ID_KEY = "id"
+STATE_KEY = "state"
+UPDATED_KEY = "updated"
+CLOSED_KEY = "closed"
+EVIDENCE_KEY = "evidence"
+DATE_FORMAT = "%Y-%m-%d"
+
+#: The ONE home of the lifecycle. A state not named here does not exist; a move not named here does not happen.
+LIFECYCLE: dict[str, tuple[str, ...]] = {"open": ("done",), "done": (), "rule": ()}
+STATES: tuple[str, ...] = tuple(sorted(LIFECYCLE))
+OPEN_STATE = "open"
+DONE_STATE = "done"
+
+#: MEASURED 2026-11-02: the register carries TWO id namespaces, not one - `T-<n>` for a task and `R-<n>` for a
+#: STANDING RULE (`R-1`, state 'rule': "the user-facing faces are DERIVED, never hand-appended"). A single T-only
+#: pattern would have failed the register's own rule row, so the pattern is the measured union, not the intent.
+#: Cells that make a row the SAME row. They may never differ between the pre-image and the post-image.
+IDENTITY_CELLS: tuple[str, ...] = ("id", "priority", "mover", "title", "source")
+REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + (STATE_KEY,)
+
+#: Any ONE of these makes a closure attributable. An empty tuple here would let "done" mean "nobody knows".
+CLOSURE_RECEIPTS: tuple[str, ...] = (CLOSED_KEY, "done_at", "closure_evidence", "closed_by")
+
+ID_PATTERN = re.compile(r"^(T|R)-\d+$")
+TASK_ID_PATTERN = re.compile(r"^T-\d+$")
+
+
+def load(path: Path = REGISTER) -> dict:
+    """Read the register. A register that does not parse is a register no rule can be stated about (C16)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get(ROWS_KEY), list):
+        raise SystemExit("FAIL-CLOSED (C16): " + path.name + " has no '" + ROWS_KEY + "' list")
+    return data
+
+
+def rows(doc: dict) -> list[dict]:
+    """The rows, and only the rows. A non-mapping row is reported by faults() rather than guessed at."""
+    return [r for r in doc.get(ROWS_KEY) or [] if isinstance(r, dict)]
+
+
+def faults(doc: dict) -> list[str]:
+    """Structural legality of the whole document. Pure: no disk, no clock - so --check and --selftest agree."""
+    out: list[str] = []
+    raw = doc.get(ROWS_KEY)
+    if not isinstance(raw, list):
+        return ["'" + ROWS_KEY + "' is not a list"]
+    seen: dict[str, int] = {}
+    for i, row in enumerate(raw, start=1):
+        if not isinstance(row, dict):
+            out.append("row #" + str(i) + ": not a mapping, so no cell can be read")
+            continue
+        tid = str(row.get(ID_KEY) or "")
+        where = tid or ("row #" + str(i))
+        if not ID_PATTERN.match(tid):
+            out.append(where + ": id is not shaped T-<n>")
+        elif tid in seen:
+            out.append(where + ": DUPLICATE id (first seen at row #" + str(seen[tid]) + ") - one task, one row")
+        else:
+            seen[tid] = i
+        for cell in REQUIRED_CELLS:
+            if not row.get(cell):
+                out.append(where + ": required cell '" + cell + "' is missing or empty")
+        state = str(row.get(STATE_KEY) or "")
+        if state and state not in STATES:
+            out.append(where + ": state '" + state + "' is not one of " + ", ".join(STATES))
+    return out
+
+
+def closure_debt(doc: dict) -> list[str]:
+    """Done rows that carry NO receipt. REPORTED, never repaired: the pre-image is history, not a draft."""
+    return [str(r.get(ID_KEY)) for r in rows(doc)
+            if str(r.get(STATE_KEY) or "") == DONE_STATE
+            and not any(r.get(cell) for cell in CLOSURE_RECEIPTS)]
+
+
+def blanked_cells(before: dict, after: dict) -> list[str]:
+    """The BUG-478 shape: a cell that had a value and no longer does. Compared cell by cell, both directions."""
+    out: list[str] = []
+    for cell, old in before.items():
+        if old in (None, "", [], {}) :
+            continue
+        if not after.get(cell):
+            out.append(cell)
+    return out
+
+
+def transition_faults(before: dict, after: dict) -> list[str]:
+    """The lifecycle rule for ONE row, as a pure function. Both directions are checked, always."""
+    out: list[str] = []
+    tid = str(before.get(ID_KEY) or "<no id>")
+    moved = [c for c in IDENTITY_CELLS if before.get(c) != after.get(c)]
+    if moved:
+        out.append(tid + ": IDENTITY cell(s) changed " + ", ".join(moved) + " - a row may not rewrite what makes "
+                   "it that row; close it and open a new task instead")
+    blanked = blanked_cells(before, after)
+    if blanked:
+        out.append(tid + ": cell(s) BLANKED " + ", ".join(blanked) + " - the BUG-478 shape; an existing value is "
+                   "never emptied by a writer")
+    src = str(before.get(STATE_KEY) or "")
+    dst = str(after.get(STATE_KEY) or "")
+    if src != dst:
+        if src not in LIFECYCLE:
+            out.append(tid + ": unknown source state '" + src + "'")
+        elif dst not in LIFECYCLE[src]:
+            out.append(tid + ": state '" + src + "' -> '" + dst + "' is NOT a legal move (legal: "
+                       + (", ".join("'" + s + "' -> '" + d + "'" for s in LIFECYCLE for d in LIFECYCLE[s])
+                          or "none") + "); a closed row does not reopen - that is a NEW task")
+    if dst == DONE_STATE and not any(after.get(cell) for cell in CLOSURE_RECEIPTS):
+        out.append(tid + ": reaches '" + DONE_STATE + "' with NO closure receipt; at least one of "
+                   + ", ".join(CLOSURE_RECEIPTS) + " must carry WHY it closed")
+    return out
+
+
+def close_row(doc: dict, tid: str, evidence: str, by: str | None, date: str) -> tuple[dict, list[str]]:
+    """Move ONE row open -> done, carrying its receipt. Returns the new document and the faults, never a guess."""
+    out: list[str] = []
+    targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
+    if not targets:
+        return doc, [tid + ": no such task - a closure that names no row closes nothing"]
+    if len(targets) > 1:
+        return doc, [tid + ": " + str(len(targets)) + " rows carry this id; fix the duplicate before closing"]
+    pre = dict(targets[0])
+    post = dict(pre)
+    post[STATE_KEY] = DONE_STATE
+    post[CLOSED_KEY] = date
+    post["closure_evidence"] = evidence
+    if by:
+        post["closed_by"] = by
+    faults_here = transition_faults(pre, post)
+    if faults_here:
+        return doc, faults_here
+    new_rows = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
+    new_doc = dict(doc)
+    new_doc[ROWS_KEY] = new_rows
+    new_doc[UPDATED_KEY] = date
+    return new_doc, out
+
+
+def add_row(doc: dict, record: dict, date: str) -> tuple[dict, list[str]]:
+    """Append ONE new row. A new row starts OPEN: a task cannot be born closed (that is a report, not a task)."""
+    out: list[str] = []
+    declared = str(record.get(STATE_KEY) or OPEN_STATE)
+    if declared != OPEN_STATE:
+        out.append("a NEW row must be state '" + OPEN_STATE + "'; '" + declared
+                   + "' is a claim about work nobody has seen")
+    #: BIRTH STATE IS NOT A CALLER DECISION: normalised BEFORE validation, so a record that simply omits `state`
+    #: is legal (it is open by definition) while one that ASSERTS a different state is refused above.
+    record = dict(record, **{STATE_KEY: OPEN_STATE})
+    for cell in REQUIRED_CELLS:
+        if not record.get(cell):
+            out.append("required cell '" + cell + "' is missing - a row without it cannot be routed or counted")
+    tid = str(record.get(ID_KEY) or "")
+    if tid and not TASK_ID_PATTERN.match(tid):
+        out.append(tid + ": a NEW row must be a TASK id (T-<n>); 'R-<n>' is a standing rule, not a unit of work")
+    if any(str(r.get(ID_KEY)) == tid for r in rows(doc)):
+        out.append(tid + ": id already exists - one task, one row; append a SUPERSEDING row instead")
+    if out:
+        return doc, out
+    new_doc = dict(doc)
+    new_doc[ROWS_KEY] = list(doc[ROWS_KEY]) + [record]
+    new_doc[UPDATED_KEY] = date
+    return new_doc, out
+
+
+def write(doc: dict) -> None:
+    """The ONE write: canonical rendering (width declared, never passed) through the guard, crash-safe (C6)."""
+    from lib.write_guard import (
+        canonical_text,  # noqa: E402 - the ONE reader of the declared emitter settings
+    )
+    write_document(REGISTER, canonical_text(doc), writer=WRITER, owned_keys={OWNED_ANY})
+
+
+def today() -> str:
+    return _dt.date.today().isoformat()
+
+
+def check() -> int:
+    """The reading: structure, the pre-existing closure debt, and whether the file is its own canonical text."""
+    doc = load()
+    found = faults(doc)
+    debt = closure_debt(doc)
+    print("task register: " + str(len(rows(doc))) + " row(s), "
+          + str(len([r for r in rows(doc) if str(r.get(STATE_KEY)) == DONE_STATE])) + " done")
+    for fault in found:
+        print("  !! " + fault)
+    if debt:
+        print("  NOTE pre-existing (NOT introduced here, NOT repaired here): " + str(len(debt))
+              + " done row(s) carry no closure receipt - " + ", ".join(debt))
+    from lib.write_guard import (  # noqa: E402 - the declared emitter settings
+        canonical_text,
+        style_faults,
+    )
+    style = style_faults(REGISTER)
+    for fault in style:
+        print("  !! style: " + fault)
+    if found or style:
+        print("FAIL task-register: " + str(len(found)) + " structural fault(s), " + str(len(style))
+              + " style fault(s) - nothing was written (C16)")
+        return 1
+    print("ok task-register: " + str(len(rows(doc))) + " row(s) structurally legal; the file is equal to "
+          "canonical_text() at the DECLARED width; " + str(len(debt)) + " pre-existing closure-receipt gap(s)")
+    return 0
+
+
+def selftest() -> int:
+    """Known-answer controls over the pure parts. A control that cannot be seen RED is not a control."""
+    base = {ROWS_KEY: [
+        {"id": "T-1", "priority": "MUST", "state": "open", "mover": "pipeline", "title": "a", "source": ["D-1"]},
+        {"id": "T-2", "priority": "SHOULD", "state": "done", "mover": "pipeline", "title": "b", "source": ["D-1"],
+         "closed": "2026-01-01"},
+        {"id": "T-3", "priority": "SHOULD", "state": "done", "mover": "pipeline", "title": "c", "source": ["D-1"]},
+    ], UPDATED_KEY: "2026-01-01"}
+
+    def row(doc: dict, tid: str) -> dict:
+        return next(r for r in rows(doc) if r[ID_KEY] == tid)
+
+    dup = {**base, ROWS_KEY: base[ROWS_KEY] + [{"id": "T-1", "priority": "MUST", "state": "open",
+                                                 "mover": "pipeline", "title": "z", "source": ["D-1"]}]}
+    bad_state = {**base, ROWS_KEY: [{**base[ROWS_KEY][0], STATE_KEY: "in-progress"}] + base[ROWS_KEY][1:]}
+    missing = {**base, ROWS_KEY: [{k: v for k, v in base[ROWS_KEY][0].items() if k != "mover"}]}
+    pre, post_ok = row(base, "T-1"), dict(row(base, "T-1"), state="done", closed="2026-01-02",
+                                         closure_evidence="a rail went green")
+    controls = [
+        ("a legal register reports NO structural fault", faults(base), []),
+        ("a DUPLICATE id is a fault (one task, one row)", bool(faults(dup)), True),
+        ("an unknown state is a fault", bool(faults(bad_state)), True),
+        ("a missing required cell is a fault", bool(faults(missing)), True),
+        ("the pre-existing closure debt is REPORTED (T-3), not repaired", closure_debt(base), ["T-3"]),
+        ("open -> done WITH a receipt is legal", transition_faults(pre, post_ok), []),
+        ("open -> done WITHOUT a receipt is REFUSED",
+         bool(transition_faults(pre, {k: v for k, v in post_ok.items() if k != "closure_evidence"
+                                     and k != CLOSED_KEY})), True),
+        ("done -> open is REFUSED (a row that can go back cannot be counted)",
+         bool(transition_faults(row(base, "T-2"), dict(row(base, "T-2"), state="open"))), True),
+        ("a 'rule' row never closes",
+         bool(transition_faults({"id": "T-9", "state": "rule", "priority": "MUST", "mover": "m",
+                                 "title": "t", "source": ["D-1"]},
+                                {"id": "T-9", "state": "done", "priority": "MUST", "mover": "m",
+                                 "title": "t", "source": ["D-1"], CLOSED_KEY: "2026-01-02"})), True),
+        ("editing an IDENTITY cell is REFUSED", bool(transition_faults(pre, dict(pre, title="a renamed task"))), True),
+        ("BLANKING a filled cell is REFUSED (the BUG-478 shape)",
+         bool(transition_faults(pre, dict(pre, priority=""))), True),
+        ("close_row moves the named row and re-dates `updated`",
+         close_row(base, "T-1", "evidence", None, "2026-02-02")[0][UPDATED_KEY], "2026-02-02"),
+        ("close_row on an ABSENT id closes nothing", close_row(base, "T-404", "e", None, "2026-02-02")[1] != [], True),
+        ("add_row refuses a duplicate id",
+         add_row(base, {"id": "T-1", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"]},
+                 "2026-02-02")[1] != [], True),
+        ("add_row refuses a row born CLOSED",
+         add_row(base, {"id": "T-8", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"],
+                        "state": "done"}, "2026-02-02")[1] != [], True),
+        ("add_row appends exactly one legal row",
+         len(add_row(base, {"id": "T-8", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"]},
+                     "2026-02-02")[0][ROWS_KEY]), len(base[ROWS_KEY]) + 1),
+        ("the writer identity is the one the declaration names", WRITER, "scripts/task_register.py"),
+    ]
+    failed = [name for name, got, want in controls if got != want]
+    for name in failed:
+        print("  FAIL " + name)
+    print("task-register controls: " + str(len(controls) - len(failed)) + "/" + str(len(controls))
+          + " known-answer control(s) fire")
+    return 1 if failed else 0
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--close", metavar="T-id")
+    ap.add_argument("--add", metavar="RECORD.yaml")
+    ap.add_argument("--evidence")
+    ap.add_argument("--by")
+    ap.add_argument("--date")
+    ap.add_argument("--apply", action="store_true")
+    args = ap.parse_args(argv)
+    if args.selftest:
+        return selftest()
+    if args.check or not (args.close or args.add):
+        return check()
+    date = args.date or today()
+    if args.close:
+        if not args.evidence:
+            print("FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause")
+            return 1
+        doc, bad = close_row(load(), args.close, args.evidence, args.by, date)
+    else:
+        record = yaml.safe_load(Path(args.add).read_text(encoding="utf-8"))
+        if isinstance(record, list) and len(record) == 1:
+            record = record[0]
+        if not isinstance(record, dict):
+            print("FAIL-CLOSED (C16): " + args.add + " is not a single mapping")
+            return 1
+        doc, bad = add_row(load(), record, date)
+    if bad:
+        for fault in bad:
+            print("  !! " + fault)
+        print("REFUSED: nothing was written (C16)")
+        return 1
+    after = faults(doc)
+    if after:
+        for fault in after:
+            print("  !! " + fault)
+        print("REFUSED: the document would not be structurally legal (C16)")
+        return 1
+    if not args.apply:
+        print("plan: " + str(len(rows(doc))) + " row(s) would be written; nothing changed without --apply")
+        return 0
+    write(doc)
+    print("wrote " + REGISTER.name + ": " + str(len(rows(doc))) + " row(s), updated=" + date + ", writer=" + WRITER)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

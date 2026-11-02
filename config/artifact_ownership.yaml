@@ -139,9 +139,29 @@ artifacts:
     writer_of_record: scripts/gov_sync.py
     unreconciled_reason: >-
       D-2981: the face is DERIVED - scripts/gov_sync.py renders the GOV-INDEX block from
-      governance/task_register.yaml + config/decisions_summary.json + governance/bug_status.json and
+      config/task_register.yaml + config/decisions_summary.json + governance/bug_status.json and
       re-cuts every census restatement line. Everything below the GOV-HISTORY-START marker is dated
       history (append-only, never a register).
+  config/task_register.yaml:
+    mutability: append_only
+    writer_of_record: scripts/task_register.py
+    unreconciled_reason: >-
+      T-321/D-401 - THE REGISTER THAT MOVES EVERY OTHER ROW HAD NO DECLARATION AND NO WRITER. MEASURED
+      2026-11-02: this block carried 26 entries and none was this file; `grep -rn task_register scripts/`
+      returned READERS only (gov_sync renders the faces FROM it, check_decision_membership and resolve_route
+      join against it) and ZERO writers - so every task closure in this repo was written by a BESPOKE temp/
+      script that proved its own diff and left no rule behind. That is the shape in which BUG-478 blanked 148
+      owner cells: one artifact, many writers, no ownership partition. Why `append_only` and not a new class:
+      a row is a RECORD, and the only legal change to a published record is an EXTENSION - the lifecycle move
+      (open -> done) is a splice, so scripts/lib/write_guard.py#write_document REFUSES it for any writer but
+      the one named here (BUG-1149). The exemption is the DECLARED identity, never a caller (D-2693/BUG-583),
+      and the lifecycle rules the guard cannot see (frozen identity cells, one-directional state, a closure
+      receipt, no blanked cell) live in scripts/task_register.py and are proved by its 17 known-answer
+      controls, both directions. Why no reconciliation entry: the count is ALREADY reconciled - the rendered
+      faces must equal their re-derivation from this register (scripts/check_governance_faces.py, D-2981), so a
+      second count here would be a second home for one fact (D-3034). MEASURED DEBT, named not repaired: 6 of
+      67 done rows carry no closure receipt (T-104, T-139, T-183, T-186, T-199, T-317) - pre-existing, reported
+      by `--check` on every run, and never dated by a writer (a fabricated closure date is fabricated history).
   config/config_defaults_census.json:
     mutability: derived_regenerable
     writer_of_record: scripts/check_config_defaults.py

@@ -29655,3 +29655,60 @@ happen).
 `--amend D-3287 --old <span carrying `rebaseline decisions ` > --new <span carrying `rebaseline decisions_registry ` > --because <that decision>`.
 Not urgent, and not silent: the wrong command fails CLOSED, names the real problem, and nothing was written.
 
+## BUG-1188 (MED, OPEN 2026-11-02) — THE REGISTRY'S DECLARED RENDERING IS NOT THE ONE THE MINT WROTE: a hardcoded `width=110` in the append path put six records 127 lines off canonical, and the instrument that could see it is on no rail
+
+**WHAT WAS TRUE BEFORE THE FIX, MEASURED.** `write_guard.py --check-style`, run for the first time this sitting:
+`!! config/decisions.yaml: bytes differ from the file's own canonical rendering (width 200) at line 26061 (26451
+lines on disk vs 26324 rendered)`. Line 26061 is the FIRST line of D-3283 (2026-11-01). So six hand-authored
+records — D-3283 … D-3288, the last of which this sitting minted — entered an `append_only` registry wrapped where
+their AUTHOR wrapped them, not where the declaration says.
+
+**ROOT CAUSE, ONE LINE, IN THE ROUTE THAT WRITES THE REGISTRY.** `scripts/recompute_decision_summary.py` rendered
+each new record with `yaml.dump(records, …, width=110, indent=2)`: a HARDCODED width in the one writer of an
+artifact whose rendering width is **declared** at `config/artifact_ownership.yaml#document_style#yaml_width: 200`
+and whose ONE emitter is `write_guard.canonical_text` (the function whose docstring says "readers must not pass a
+width … so two writers of the same artifact cannot render it two ways"). That is C12/C12c with teeth: a value that
+could be configurable was restated, in the writer, at a different number from the one the checker reads — so the
+writer and the checker were measuring different files.
+
+**WHY NOTHING CAUGHT IT FOR A DAY (limb b, OPEN).** `justfile:125` runs `write_guard.py --audit` (the guard-call-site
+audit) but NOT `--check-style`. So the declared-rendering invariant had a reader and no RAIL: the 206-line ladder
+reported `0 fault(s)` while `--check-style` was RED the whole time. A check nobody runs is a comment.
+
+**LIMB (a) — FIXED THIS SITTING.** `block = canonical_text(records).rstrip("\n")`, so the appended bytes are BY
+CONSTRUCTION what a whole-document re-render would produce (one value, one home — D-3034). Verified: the mint's own
+`--selftest` still fires 60/60 known-answer controls; and the emitter JOINS a hand-wrapped clause at the declared
+width (`title: A probe wrapped where the AUTHOR wrapped it, not where the declaration says` on ONE line at 200,
+where the author's file had it on two).
+
+**LIMB (b) — OPEN, the rail.** `write_guard.py --check-style` must become a ladder line so this cannot drift
+silently again. It is NOT a one-line edit and is deliberately not bundled here: adding a line to
+`config/rail_registry.yaml#recipes` re-cuts the 206 declaring lines, and the ladder receipt
+(`temp/ladder_receipt.json`, coverage `d4b0246d055f1df2`) must be re-recorded by a full 614.7 s pass in the same
+act — a rail that lands without its receipt would read as a rail that does not run (D-2680).
+
+**LIMB (c) — OWED, the repair of the 127 lines.** The six records are content-identical and rendering-only
+different, so the repair is a PURE RE-RENDER, which D-3273 clause 3 declares LEGAL ("a pure re-render (no record
+touched) is therefore legal — which is what makes canonical_text able to repair a registry at all"). It is not
+done here because it must be ATTRIBUTABLE, and the receipt makes that a two-part act:
+
+    # 1. the re-render, through the DECLARED writer only (the guard's exemption is read from the declaration)
+    python3 -c "import sys,yaml; sys.path.insert(0,'scripts'); \
+      from lib.write_guard import canonical_text, write_document, OWNED_ANY; \
+      from pathlib import Path; p=Path('config/decisions.yaml'); \
+      old=yaml.safe_load(p.read_text()); new=canonical_text(old); \
+      assert yaml.safe_load(new)==old, 'REFUSED: the re-render changed content'; \
+      write_document(p, new, writer='scripts/recompute_decision_summary.py', owned_keys={OWNED_ANY}, backup=True)"
+    # 2. the receipt, under a decision whose payload NAMES `decisions_registry` (the licence, D-2972/D-3286)
+    python3 scripts/lib/handoff.py --rebaseline decisions_registry --because D-<the decision that names it> --commit <sha> --apply
+    python3 scripts/verify_handoffs.py --check
+
+The assertion is the whole safety argument: if the re-render changes one cell of one record, it refuses before
+writing. Note the second step only becomes LEGAL after the first: today `--rebaseline decisions_registry` refuses
+by design because "the receipted bytes are still a APPENDED of the live file" (D-2642) — the re-render is what
+makes the receipt a receipt of a REWRITE rather than a quiet re-record.
+
+**WHAT THIS BUG IS NOT.** It is not a data defect: all 1,384 records parse, none moved, and the census stamp
+(`64b6b501d03fdd1a`) is unchanged. It is a RENDERING defect and a RAIL defect, and the second one is why the first
+one lived for a day.
+

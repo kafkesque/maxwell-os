@@ -87,6 +87,19 @@
                description="D-3161: quant FORMAT is a fit decision per model and per device (affine q4 g64/q32, mxfp4 g32, mixed 4/6 via quant_predicate, GGUF Q4_K_M/Q4_K_S/IQ4_XS). Bytes/weight sets the decode ceiling; the runtime sets how much of it you get."/>
       <outline type="rss" text="Model Context Protocol" xmlUrl="https://github.com/topics/model-context-protocol"
                description="C25 agent-agnostic surface: MCP servers/clients worth adapting (xerj exposes mcp; a local search server is a gap-5 candidate)."/>
+      <!-- 2026-11-02 (owner-asked): the DECISION-MODEL family. A typed decision returns choice/score/yes-no WITH
+           probabilities from a single forward pass, instead of a generated sentence that has to be parsed and
+           cannot be compared. Mined 2026-11-02 (504 repos): Laya + laya-mlx (7-14 ms on M-series) + laya-coreml
+           (~5 ms, Neural Engine), AnyJev (training-free: turns any LLM into a Jev-style decision model, with
+           option-order invariance and a CAPPED CoT escalation), jev/von, ollaya (/v1/systemone server). Standing
+           discipline: this is a ROUTE/CLASSIFY instrument, never a substitute for a GENERATING reviewer - the R5
+           gap it does address is position bias, not judgement quality (see R-34/R-35 in NOT-YET-EVALUATED). -->
+      <outline type="rss" text="Decision Model" xmlUrl="https://github.com/topics/decision-model"
+               description="2026-11-02: typed, local, single-forward-pass decision heads (Laya/AnyJev/jev/von/ollaya). A REJECTED candidate is registered with its receipt (D-3038); a calibration or latency claim is a HYPOTHESIS until measured on THIS box (D-3161)."/>
+      <outline type="rss" text="System One" xmlUrl="https://github.com/topics/system-one"
+               description="2026-11-02: the same family's other name (fast, non-autoregressive judgement vs 'system two' deliberation). Mined for a calibration HEAD or a benchmark, never for a runtime: Maxwell already owns its runtime (MLX/oMLX)."/>
+      <outline type="rss" text="Calibration" xmlUrl="https://github.com/topics/calibration"
+               description="2026-11-02 (owner-asked): the R5 gate needs a calibration RECEIPT (false_approve ceiling, margin over baseline) not a vibe - this is the standing source for calibration methods and benchmarks for the reviewer that guards every commit."/>
     </outline>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

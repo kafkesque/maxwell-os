@@ -69,7 +69,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lib.write_guard import OWNED_ANY, write_document  # noqa: E402 - D-401/I1 (C6: crash-safe registry write)
+from lib.write_guard import OWNED_ANY, canonical_text, write_document  # noqa: E402 - D-401/I1 (C6) + C12: the declared emitter
 from lib import yaml_guard  # noqa: E402 - D-2648: verify the bytes before writing them
 from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act and the obligation text
 
@@ -545,7 +545,16 @@ def write_census(document: dict) -> None:
     """
     write_document(CENSUS_JSON, census_text(document), writer=WRITER, owned_keys={OWNED_ANY}, backup=False,
                    journal=True)
-    post = census_problems(document)
+    #: THE DOCSTRING SAID "verified against the bytes on disk" AND THE CODE READ THE IN-MEMORY dict (D-3034: a
+    #: declaration that does not resolve). MEASURED 2026-11-02 by the R5 reviewer, which read the whole file and
+    #: named exactly this: an atomic write is not a faithful write, and a census that re-derives only in memory
+    #: proves nothing about what landed. The read-back is parsed from the file, so a truncation, a re-render or a
+    #: partially flushed page fails here rather than in the next reader.
+    on_disk = yaml.safe_load(CENSUS_JSON.read_text(encoding="utf-8")) or {}
+    post = census_problems(on_disk)
+    if on_disk != document:
+        post = list(post) + ["the bytes ON DISK are not the document handed to write_document - an atomic write "
+                             "is not a faithful one"]
     if post:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): the census does not re-derive after writing: "
                          + "; ".join(post))
@@ -604,8 +613,15 @@ def mint_main(argv: list[str]) -> int:
     if problems:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): the record was NOT written: " + "; ".join(problems))
 
-    block = yaml.dump(records, default_flow_style=False, sort_keys=False, allow_unicode=True, width=110,
-                      indent=2).rstrip(chr(10))
+    #: THE RENDERING WIDTH IS READ, NEVER RESTATED (C12/C12c). MEASURED 2026-11-02 (BUG-1188): this line rendered
+    #: the new record at a HARDCODED width=110 while config/artifact_ownership.yaml#document_style declares 200 -
+    #: a second home for one value, in the ONE route that writes an append_only registry. Consequence: every
+    #: hand-authored record that entered through this route carried the author's wrap width instead of the
+    #: declared one (six records, D-3283..D-3288; 127 lines of published bytes off canonical), and the only
+    #: instrument that could see it (`write_guard.py --check-style`) is not on any rail, so the ladder read green.
+    #: canonical_text is the ONE reader of the declared emitter settings, so the appended block is now BY
+    #: CONSTRUCTION the bytes a whole-document re-render would produce (D-3034: one value, one home).
+    block = canonical_text(records).rstrip(chr(10))
     # D-2655 HALF B: a mint is an APPEND, and it is checked as one rather than asserted. The registry is
     # records-only and extends to EOF, so the new bytes have the old bytes as a PREFIX - which is exactly what the
     # decisions_registry receipt demands. MEASURED BEFORE: the mid-file insert moved bytes inside the receipted

@@ -548,6 +548,24 @@ may_touch:
 #: CONTENT, and `config/repo_integrity.yaml#worktree.excluded` is for artifacts the tree may never hold.
 - governance/AGENT_RULES.md
 - AGENTS.md.bak-20261102
+#: T-221/D-3287 (2026-11-02) — THE REGISTER'S TEN MODULES, DECLARED INSTEAD OF ASSUMED. The writer split landed
+#: in 61169d00 and every one of these paths was committable ONLY BY ACCIDENT: the matcher is fnmatch, `*` crosses
+#: `/`, so `scripts/*.py` already grants `scripts/lib/decisions/*.py` (the sub-finding recorded at the 2026-09-26
+#: entry, BUG-548). A permission that exists by accident is a permission nobody declared — the next edit to any of
+#: the ten would pass a rule that does not mean what it reads. They are NAMED, one path per module, for the reason
+#: the same plan already records: "every new entry is a NAMED path, never a glob", and a directory glob
+#: (`scripts/lib/**`) was WITHDRAWN as a widening on 2026-09-26 (BUG-548). A GLOB WAS NOT ASKED FOR HERE EITHER:
+#: an eleventh module in this package is a NEW thing to review, and the friction of naming it is the point.
+- scripts/lib/decisions/__init__.py
+- scripts/lib/decisions/constants.py
+- scripts/lib/decisions/controls.py
+- scripts/lib/decisions/graph.py
+- scripts/lib/decisions/registry.py
+- scripts/lib/decisions/route_mint.py
+- scripts/lib/decisions/route_pins.py
+- scripts/lib/decisions/route_prose.py
+- scripts/lib/decisions/route_spelling.py
+- scripts/lib/decisions/vocabulary.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2135,3 +2153,50 @@ widening_log:
   may_touch_untouched: false
   will_not_touch_untouched: true
   why: 'Two named paths, both created by the owner-worded M2 act, neither a pipeline/** crossing and no will_not_touch family touched. config/decisions.yaml, governance/buglog.md, governance/bug_status.json, config/*.yaml, scripts/*.py, justfile and governance/session_plan_*.yaml are ALL already inside may_touch, so the D-3285 seat-conformance act needs no further widening.'
+- date: '2026-11-02'
+  actor: assistant
+  owner_ack: >-
+    The owner's approval in this sitting: "I approve your recommendations: T-221 / RAIL 0 (implement the related
+    manual task) / BUG-1183". The RAIL 0 recommendation WAS option (a), the explicit grant. No other widening was
+    approved, and none is made here.
+  addendum: >-
+    T-221/D-3287 (the register's writer split) landed as 61169d00 and split ONE file into ten modules under
+    scripts/lib/decisions/. Every one of them was committable ONLY BY ACCIDENT: the matcher is fnmatch, `*` crosses
+    `/`, so the standing pattern `scripts/*.py` grants `scripts/lib/decisions/registry.py` (the sub-finding measured
+    and recorded on 2026-09-26, BUG-548). MEASURED before this entry: `fnmatch.fnmatch('scripts/lib/decisions/
+    graph.py', 'scripts/*.py') is True`, and ZERO may_touch entries contain `scripts/lib`, so the permission existed
+    and was nowhere declared. A permission that exists by accident is one that cannot be reviewed, revoked per
+    module, or reasoned about - and the next edit to any of the ten would have passed a rule that does not say what
+    it means. This entry DECLARES it. It WIDENS NOTHING IN SCOPE: all ten paths are already committable today; what
+    changes is that the grant is now NAMED, reviewable one module at a time, and revocable the same way. That is
+    why a widening_log entry exists for an act that moves no boundary - the alternative is the accident.
+  additions:
+  - pattern: scripts/lib/decisions/__init__.py
+    why: T-221/D-3287 - the package's own entry point, empty by design (no re-exports, so an importer names the module it means and the call graph stays readable).
+  - pattern: scripts/lib/decisions/constants.py
+    why: T-221/D-3287 - the package's ONE home for the constants range_mint/route_mint import; the decoy scripts/lib/constants.py this supersedes was deleted by the owner (D2, measured absent 2026-11-02).
+  - pattern: scripts/lib/decisions/controls.py
+    why: T-221/D-3287 - the 60 known-answer controls that make the split provable; a control file is edited whenever a new fault class is found, so it is a live path, not a landed one.
+  - pattern: scripts/lib/decisions/graph.py
+    why: T-221/D-3287 - the decision graph (supersedes/membership/ownership joins) the route and the mint both read.
+  - pattern: scripts/lib/decisions/registry.py
+    why: T-221/D-3287 - the census home the three config/derivations.yaml rows now cite (`recompute`, `decisions_digest`, `census_document`); the WRITER identity stays with scripts/recompute_decision_summary.py by D-2693/BUG-583, so a module never writes.
+  - pattern: scripts/lib/decisions/route_mint.py
+    why: T-221/D-3287 - the --mint route, and the home of the `if not hits:` control config/rail_mutations.yaml#a_mint_must_be_seen_to_arrive now names.
+  - pattern: scripts/lib/decisions/route_pins.py
+    why: T-221/D-3287 - the pin/payload reading the licence checks are built on.
+  - pattern: scripts/lib/decisions/route_prose.py
+    why: T-221/D-3287 - the --amend route and amend_proof (ONE record, ONE cell, no refused key).
+  - pattern: scripts/lib/decisions/route_spelling.py
+    why: T-221/D-3287 - the canonicalisation route, and the home of the `extra = [i for i in moved if i not in pin]` control.
+  - pattern: scripts/lib/decisions/vocabulary.py
+    why: T-221/D-3287 - the state vocabulary and normalized_id, and the home of the `if normalized_id(record) not in pin:` control.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: >-
+    Ten NAMED paths, one per module of the package the 61169d00 split created; no glob, because the plan's own
+    recorded rule is that every new entry is a NAMED path and `scripts/lib/**` was WITHDRAWN as a widening on
+    2026-09-26. Nothing in will_not_touch is touched, no pipeline/** crossing, and no other file becomes
+    committable: `scripts/*.py` already granted all ten. config/decisions.yaml, config/rail_mutations.yaml,
+    config/derivations.yaml, config/capability_registry.yaml, governance/buglog.md and governance/session_plan_*.yaml
+    are already inside may_touch, so the D-3287/D-3288 acts need no further widening.

@@ -180,29 +180,33 @@ derivations:
   table: config/decisions_summary.json
   column: summary
   kind: derived_regenerable
-  home: scripts/recompute_decision_summary.py::recompute
+  home: scripts/lib/decisions/registry.py::recompute
   parity_rail: scripts/recompute_decision_summary.py
   status: homed
   note: >-
     BUG-402/483 - total, per-state counts and by_category are recomputed from the records. D-2655 HALF B
     (2026-09-26) re-pointed this row: the counts no longer have a copy inside the append_only registry,
     so the census is their only home, and recompute is still the ONE implementation of the rule.
+    D-3287 (2026-11-02) re-pointed the HOME a second time, by mechanical relocation: recompute now lives in
+    scripts/lib/decisions/registry.py, and the parity rail is unchanged because the entry point still runs it -
+    the WRITER identity is derived from scripts/recompute_decision_summary.py's own path, so a module never writes.
 - name: decisions.decisions_sha256_16
   table: config/decisions_summary.json
   column: decisions_sha256_16
   kind: derived_regenerable
-  home: scripts/recompute_decision_summary.py::decisions_digest
+  home: scripts/lib/decisions/registry.py::decisions_digest
   parity_rail: scripts/recompute_decision_summary.py
   status: homed
   note: >-
     BUG-402 - a CONTENT-derived stamp proves WHAT was written, not WHEN. D-2655 HALF B (2026-09-26)
     re-pointed this row from table config/decisions.yaml, where the stamp could not survive the
-    append-only prefix receipt (BUG-539).
+    append-only prefix receipt (BUG-539). D-3287 (2026-11-02) re-pointed the HOME by mechanical relocation;
+    the parity rail is unchanged (the entry point still re-derives and writes it).
 - name: decisions.census_json
   table: config/decisions_summary.json
   column: source_sha256
   kind: derived_regenerable
-  home: scripts/recompute_decision_summary.py::census_document
+  home: scripts/lib/decisions/registry.py::census_document
   parity_rail: scripts/recompute_decision_summary.py
   status: homed
   note: >-

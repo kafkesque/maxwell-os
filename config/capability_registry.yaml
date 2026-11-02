@@ -143,6 +143,23 @@ capabilities:
     # artifact?" is ENFORCED; the census imports the same definition (D-2642 - one home), so a finding that names
     # the token pattern itself routes to the rail that judges it.
     owns: [scripts/resolve_route.py, config/capability_registry.yaml, scripts/lib/artifact_tokens.py]
+  # D-3288 (2026-11-02): THE GATE EVERY COMMIT PASSES WAS THE ONE ARTIFACT THE GRAPH HAD NO ROUTE TO. MEASURED
+  # `resolve_route.py --route BUG-1186` -> `unowned_artifact`, naming scripts/r5_review_gate.py and
+  # scripts/r5_code_review.py as EXISTING and owned by NO capability. BUG-972 recorded the same fact on 2026-10-23
+  # and was paid with a PER-ITEM disposition (`route_graph_incomplete`), which buys ONE item; ownership buys every
+  # item that names the artifact. The declarations below pass D-3134's test - each one WRITES or MEASURES the gate:
+  # the runner makes the call and appends the receipt, the reader turns receipts into a commit verdict, the batch
+  # face is the same call over a file list, the config is the tier map/caps/reviewer pins, and the two jsonl files
+  # are the verdicts and the context they were given. The `check` is the reader's own known-answer proof; the LIVE
+  # reading is the commit-boundary line `scripts/check_r5_verdicts.py --staged` (config/rail_registry.yaml).
+  - id: r5_review
+    kind: script
+    entrypoint: python3 scripts/r5_review_gate.py
+    check: python3 scripts/check_r5_verdicts.py --selftest
+    receipt: governance/r5_review_gate.jsonl
+    cost_tier: T0
+    owns: [scripts/r5_review_gate.py, scripts/check_r5_verdicts.py, scripts/r5_code_review.py,
+           config/r5_review_gate.yaml, governance/r5_review_gate.jsonl, governance/r5_reviews.jsonl]
   - id: store_write
     kind: script
     entrypoint: python3 scripts/apply_relabel_store_write.py
@@ -715,7 +732,11 @@ unrouted:
   #: pipeline/stage0_5_extract_metadata.py (owned by pipeline_ingest) and pipeline/stage2_extract.py (owned
   #: by pipeline_extract) - so the graph ROUTES it, and the reason outlived the defect it excused (D-3034).
   #: [historical comment] the Phase 0 receipt reporting S0.5 "identical" over two EMPTY sets is a finding about a vacuous comparison, not a file's route; the fix is a guard in the receipt writer (a later task)
-  BUG-972: route_graph_incomplete   # scripts/r5_code_review.py EXISTS and is owned by NO declared capability; its `--out <path outside repo>` writes-then-dies is real work with no owner, so the honest class is a missing ROUTE, not a shrug
+  #: BUG-972 RETIRED FROM THIS BLOCK 2026-11-02 (D-3288; D-3038: what we reject we REGISTER, we do not silently
+  #: delete). It read `BUG-972: route_graph_incomplete`. The reason named the MISSING ROUTE for
+  #: scripts/r5_code_review.py, and the route has now ARRIVED: the capability `r5_review` owns that file, so the
+  #: graph ROUTES the item and the escape outlived the defect it excused (D-3034, fault (vii) refuses it).
+  #: [historical comment] scripts/r5_code_review.py EXISTS and is owned by NO declared capability; its `--out <path outside repo>` writes-then-dies is real work with no owner, so the honest class is a missing ROUTE, not a shrug
   #: BUG-992 appended 2026-10-24 (the T-122 classification_status REPAIR residual). The title names "the S4 writer"
   #: (prose, no owned path), so it does NOT route; its WORK is T-198, which names pipeline/stage4_merge.py and
   #: therefore ROUTES to pipeline_merge. So the bug is a FINDING whose work already has a home — the honest class
@@ -851,7 +872,7 @@ routing_debt:
   #: (D-2644/D-3023), and that is deliberate: from here EVERY new finding must be BORN routed or explicitly
   #: dispositioned, because one unrouted item is over a ceiling set at today's reading. That is the whole
   #: closure mechanism - the register stops being a pool of observations with no owner (D-3212).
-  measured: '2026-10-31'
+  measured: '2026-11-02'
   unrouted_open_tasks: 14
   #: RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080, and the raise is DISCLOSED rather than smuggled: two bugs
   #: (BUG-911, BUG-912) were appended to a register that is APPEND-ONLY, so their TITLES could not be made to name
@@ -867,7 +888,7 @@ routing_debt:
   #: this line is the current number, and it may only go down.
   #: 2026-10-23: debt 224 -> 221 (three per-item dispositions added: BUG-964, BUG-967 bug_is_a_finding;
   #: BUG-972 route_graph_incomplete) and the ceiling followed the measurement DOWN (D-2644/D-3023).
-  unrouted_open_bugs: 61
+  unrouted_open_bugs: 60
   #: BUG-1097 (2026-10-28): THE ANCHOR. Until this list existed the ceiling was a number nothing read in the
   #: OTHER direction: `check()` compared `debt > ceiling` and never looked at the ceiling itself, so this register
   #: could carry the receipt of a raise in PROSE ("RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080", above) and
@@ -891,6 +912,7 @@ routing_debt:
     - {date: '2026-10-28', target: unrouted_open_tasks, frm: 25, to: 14, decision: null, why: "LOWERED 25 -> 14 to the measured reading"}
     - {date: '2026-10-28', target: unrouted_open_bugs, frm: 162, to: 68, decision: null, why: "LOWERED 162 -> 68 to the measured reading"}
     - {date: '2026-10-31', target: unrouted_open_bugs, frm: 68, to: 61, decision: null, why: "LOWERED 68 -> 61 to the measured reading"}
+    - {date: '2026-11-02', target: unrouted_open_bugs, frm: 61, to: 60, decision: null, why: "LOWERED 61 -> 60 to the measured reading"}
   note: >-
     the readings below are RE-MEASURED every run and printed per item; the ceiling exists so that a NEW unrouted
     item is a fault instead of a shrug, and so the worklist of the route graph is a number someone can shrink

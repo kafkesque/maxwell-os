@@ -26386,3 +26386,66 @@ decisions:
     (ok: behaviour identical, surface intact, ONE writer, every file reviewable); python3 scripts/recompute_decision_summary.py
     --selftest (60/60); python3 scripts/check_r5_verdicts.py --staged (every staged deep-tier file carries a deep
     APPROVE); python3 -m pytest (568 passed, 12 skipped after the census re-baseline)'
+- id: D-3288
+  date: '2026-11-02'
+  state: RESOLVED
+  category: ROUTE GRAPH / CAPABILITY OWNERSHIP / THE R5 COMMIT GATE (BUG-1186, BUG-819, BUG-972, D-3212, D-3134,
+    D-3046, D-3023, D-3034)
+  title: THE GATE EVERY COMMIT PASSES IS A DECLARED CAPABILITY - the R5 review gate had no route, so each finding
+    about it paid a per-item disposition; ownership pays for every finding that names it, and the debt moves DOWN
+  tasks: []
+  bugs:
+  - BUG-1186
+  - BUG-819
+  decision: '1. THE MEASUREMENT. MEASURED 2026-11-02: `scripts/resolve_route.py --route BUG-1186` answers `unowned_artifact`,
+    naming `scripts/r5_review_gate.py`, `scripts/r5_code_review.py` and the session''s own evidence file as paths
+    that EXIST and are owned by NO declared capability. So the one rail that decides whether every single commit
+    is legal - the deep-tier R5 review and its verdict reader - was the one artifact the graph had no route to.
+    This is not a new shape: BUG-972 recorded the same fact on 2026-10-23 for `scripts/r5_code_review.py`, and it
+    was paid with a PER-ITEM disposition (`route_graph_incomplete`) instead of a route. A per-item escape buys ONE
+    item and must be paid again by the next finding; ownership buys every item that NAMES the artifact. That asymmetry
+    is the tax this record ends, and it is why the remedy chosen was the route and not a second disposition. 2.
+    WHAT IS DECLARED. One capability `r5_review`, kind `script` (a declared kind, not a new one), entrypoint `scripts/r5_review_gate.py`,
+    check `scripts/check_r5_verdicts.py --selftest` (the reader''s own known-answer proof; the LIVE reading remains
+    the commit-boundary line `--staged`, pinned in config/rail_registry.yaml), receipt `governance/r5_review_gate.jsonl`,
+    cost_tier T0 (a deterministic local call; the vocabulary is READ from config/delegation_economy.yaml, never
+    restated). It owns the six artifacts the gate reads, writes or is: the runner, the verdict reader, the batch
+    face, the gate''s own config (tier map, caps, reviewer pins), the verdict receipts and the human-readable review
+    ledger. 3. WHY THE OWNERSHIP IS TRUE AND NOT A JOIN OF CONVENIENCE (D-3134''s test: each declaration WRITES
+    or MEASURES the thing it claims). `r5_review_gate.py` makes the review call and appends the receipt; `check_r5_verdicts.py`
+    turns those receipts into the commit verdict; `r5_code_review.py` is the same call over a file list; `config/r5_review_gate.yaml`
+    is the tier map, the source cap and the reviewer pins that DECIDE the verdict; the two jsonl ledgers are the
+    verdicts and the context they were given. No other capability writes or measures any of them, which is exactly
+    why routing found nothing. 4. THE DEBT MOVES IN THE DECLARED DIRECTION AND THE CEILING IS NOT RAISED. MEASURED
+    after the declaration: unrouted open bugs 62 -> 60 against the UNCHANGED shrink-only ceiling of 61 (D-3023).
+    The two that route are BUG-1186 and BUG-819. BUG-972 was already dispositioned and its escape became INERT the
+    moment the route arrived, so it is RETIRED in the same act (D-3034: an escape that outlives its defect is a
+    declaration with no referent, and the graph''s fault (vii) refuses it). Raising the ceiling was never available
+    here and was not used. 5. BUG-819''S ROUTE IS NOT A MISROUTE, AND IS NAMED BECAUSE A READER WILL SUSPECT ONE.
+    The defect is a face (`governance/eval_models.txt`) that says "generated from the live oMLX registry" while
+    nothing generates it, and the artifact that BUILT A DECLARATION on that face is `config/r5_review_gate.yaml`,
+    which cites it as the evidence for what is live. So the work is the gate''s: regenerate the face it cites, or
+    stop citing a face with no writer. The face''s own owner is still UNDECLARED, and that remaining half is stated
+    in clause 6 rather than absorbed by this record. 6. WHAT IT DOES NOT DO. It adds no rail, changes no cap, introduces
+    no tier token, does not touch the verdict vocabulary or the reviewer pins, does not record BUG-1186''s own remedy
+    (still owed: record every `--context-file` input by path AND digest, or withdraw the flag), and does NOT own
+    `governance/eval_models.txt` - declaring an owner for a face nobody writes would be a paper join, which is the
+    one thing D-3134 forbids. 7. THE CONFLICT THIS DELIBERATELY LEAVES NAMED. `scripts/r5_review_gate.py` and `scripts/check_r5_verdicts.py`
+    are ALSO named in `config/rail_registry.yaml`''s own rail census. Two declarations naming one script is the
+    shape this repository refuses elsewhere, so the distinction is stated here instead of being left to a future
+    reader: the rail census answers "must this run", the capability graph answers "which work routes here". They
+    are different questions about one file, and neither may be deleted to "fix" the other.'
+  files:
+  - config/capability_registry.yaml
+  evidence:
+    measured: '2026-11-02'
+    before: resolve_route.py --route BUG-1186 -> unowned_artifact; unrouted open bugs 62 against a ceiling of 61
+    after: resolve_route.py --route BUG-1186 -> routed to r5_review; unrouted open bugs 60 against the unchanged
+      ceiling of 61
+    routed_after: 12 open items name an artifact r5_review owns, two of which were debt before this act
+    retired: BUG-972 route_graph_incomplete became INERT (the route arrived) and is retired, not deleted (D-3038)
+    capability_faults: 0 - entrypoint, check, receipt, kind and tier all resolve; every owned path EXISTS
+  verification: 'python3 scripts/resolve_route.py --check (well-formed: 29 capabilities, every entrypoint/check/receipt/tier
+    resolves, every open item routed or carrying a declared reason, debt within its shrink-only ceiling); python3
+    scripts/resolve_route.py --selftest (known-answer controls); python3 scripts/check_r5_verdicts.py --selftest
+    (14/14 held)'

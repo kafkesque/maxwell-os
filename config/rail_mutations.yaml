@@ -496,7 +496,10 @@ mutations:
   # BUG-587 (D-2690) - the ARRIVAL rule of the mint path: an append that moved the census by NOTHING stayed GREEN
   # everywhere because nothing asked whether the mint ARRIVED.
   - id: a_mint_must_be_seen_to_arrive
-    subject: scripts/recompute_decision_summary.py
+    # T-221/D-3287: the subject MOVED with the code; the runner stays the entry point, whose
+    # --selftest is the oracle that must be SEEN to red (D-2676). The find-text is unchanged and
+    # still occurs exactly once, which is what proves the declaration followed the bytes.
+    subject: scripts/lib/decisions/route_mint.py
     op: replace
     find: '        if not hits:'
     replace: '        if False:  # MUTATION (D-2676): the arrival rule stops reading the TOP LEVEL'
@@ -635,7 +638,10 @@ mutations:
   # scripts/recompute_decision_summary.py#spelling_problems, so the writer that OWNS the vocabulary is the
   # file that refuses an undeclared spelling; this entry makes that read SEEABLE to fail (D-2676 iv).
   - id: a_second_spelling_of_a_state_is_load_bearing
-    subject: scripts/recompute_decision_summary.py
+    # T-221/D-3287: the subject MOVED with the code; the runner stays the entry point, whose
+    # --selftest is the oracle that must be SEEN to red (D-2676). The find-text is unchanged and
+    # still occurs exactly once, which is what proves the declaration followed the bytes.
+    subject: scripts/lib/decisions/vocabulary.py
     op: replace
     find: '        if normalized_id(record) not in pin:'
     replace: '        if False:  # MUTATION (D-2676): a second spelling of a state stops being read'
@@ -657,7 +663,10 @@ mutations:
   # keeps passing - and that acceptance is what lets the pin shrink to empty - so the differential is real and the
   # marker is the control's own name, DERIVED from it and never transcribed (D-2676 iv, MEASURED 1 of 18 red).
   - id: the_canonicalisation_licence_is_load_bearing
-    subject: scripts/recompute_decision_summary.py
+    # T-221/D-3287: the subject MOVED with the code; the runner stays the entry point, whose
+    # --selftest is the oracle that must be SEEN to red (D-2676). The find-text is unchanged and
+    # still occurs exactly once, which is what proves the declaration followed the bytes.
+    subject: scripts/lib/decisions/route_spelling.py
     op: replace
     find: '    extra = [i for i in moved if i not in pin]'
     replace: '    extra = []  # MUTATION (D-2676): an unpinned moved cell stops being read'
@@ -1384,7 +1393,10 @@ mutations:
       resolves its subject from the declaration, still joins the journal by content, still prints.
 
   - id: the_pin_shrink_licence_is_load_bearing
-    subject: scripts/recompute_decision_summary.py
+    # T-221/D-3287: the subject MOVED with the code; the runner stays the entry point, whose
+    # --selftest is the oracle that must be SEEN to red (D-2676). The find-text is unchanged and
+    # still occurs exactly once, which is what proves the declaration followed the bytes.
+    subject: scripts/lib/decisions/registry.py
     op: replace
     find: '    return [t for t in tokens if t not in payload]'
     replace: '    return []  # MUTATION (D-2676): an unnamed subject stops being read'

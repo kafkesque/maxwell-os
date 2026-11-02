@@ -331,11 +331,15 @@ amendment:
     A licence proves an act is ATTRIBUTABLE; it does not prove the act is the one the decision ordered — so the
     ordering record must speak the subject it orders, and a blanket licence cannot cover the registry.
   owed: >-
-    A splice moves bytes INSIDE the decisions_registry receipted region BY CONSTRUCTION (D-2693). The obligation
-    cannot be discharged by this route — a receipt over a dirty worktree is UNREVISIONED (BUG-559) — so it is
-    PRINTED by the route and found by a hard rail if forgotten: commit, then
-    `python3 scripts/lib/handoff.py --rebaseline decisions --because <the same --because id> --commit <sha> --apply`,
-    then `python3 scripts/verify_handoffs.py --check`.
+    A splice moves bytes INSIDE the receipted region only WHEN THE SPLICED RECORD LIES IN THE RECEIPTED PREFIX
+    (D-2693 measured exactly that case); when the record was minted after the last receipt it lies in the APPENDED
+    TAIL and the receipt still holds. The obligation is therefore CONDITIONAL, and its READER decides — never this
+    text, which names no subject and no commit for that reason (D-2646: one fact, one home). So: commit, then run
+    the act command the route PRINTS, and let it REFUSE when nothing receipted moved — MEASURED 2026-11-02 at
+    bc9e1dbc, `refusing to re-baseline config/decisions.yaml: the receipted bytes are still a APPENDED of the live
+    file, so nothing was rewritten and there is nothing to re-baseline`, because a baseline moved where nobody
+    measured a break is a quiet re-record (D-2642) — then `python3 scripts/verify_handoffs.py --check`. The route
+    itself cannot discharge this: a receipt over a dirty worktree is UNREVISIONED (BUG-559).
 
 state_vocabulary:
   canonical: 'the `STATES` vocabulary in scripts/recompute_decision_summary.py, upper-cased by canonical_state()'

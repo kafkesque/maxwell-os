@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1384 decisions (census stamp 64b6b501d03fdd1a, 2026-11-02) · 1032 bugs (292 open / 740 closed; highest OPEN = BUG-1189) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1032 bugs (292 open / 740 closed; highest OPEN = BUG-1189) · 73 open tasks (MUST 17 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1384 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 420 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1384, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1386 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 422 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1386, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-323 | 🔴 MUST | CLOSE THE SUPERSESSION GRAPH - one decision naming the twelve orphaned/dead-pointer records licenses the amend | ONE decision, whose payload NAMES all twelve ids, licenses the twelve  |
 >
-> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -29817,3 +29817,61 @@ ONE record / ONE cell per invocation, `superseded_by` is not a refused key — o
 `constants.py#AMEND_REFUSED_KEYS`). Doing it without that decision would be eleven unlicensed registry edits, i.e.
 the thing BUG-796 exists to refuse. `D2293 → D2322` is the one amend whose replacement is already known.
 
+### 2026-11-02 (later the same sitting) — BUG-1188/1189: THE SIXTEEN AMENDS LANDED, TWO COULD NOT, AND THE DRIFT THEY CAUSED GOT ITS OWN ROUTE
+
+**FOURTEEN OF SIXTEEN LANDED, through the route that was built for them.** D-3289 licensed sixteen one-cell
+amends; the first driver refused 16 of 16 (it offered spans that covered the `id:` line, which the route refuses by
+design — "an id is MINTED, never amended"), and a second attempt with a downward-growing span landed 11 and refused
+5. The refusals were not noise, they were three different DEFECTS IN MY DRIVER:
+(1) D2582 and D2430 keep their whole payload in a single-quoted `description:` block scalar, so any span that ends
+MID-SCALAR splices a cell into the middle of an open quote and the file stops parsing — the span must END on a
+top-level key boundary; (2) D2293 carries `state:` as its LAST line, and a span that can only grow downward has no
+room to grow. The fix was to STOP GUESSING and SEARCH: for every candidate in-block span, ask (a) is it unique in
+the whole 1,385-record registry, (b) does the spliced result PARSE to the same record count. `temp/amend_search.py`
+then found the shortest qualifying span for each — 48 candidates for D2582, 47 for D2430, 25 for D2293 — and the
+three landed. LANDED MEASURED: 7 orphan SUPERSEDED records now carry `superseded_by_note` declaring the successor
+UNKNOWN, D2293 carries `superseded_by: D2322` (it had said so only in prose), D-3075/D-3087/D-3261 carry
+`supersedes_note` bounding or refuting the edge, and D-3048 carries `clause_superseded_by: D-3087`.
+
+**TWO CANNOT LAND, and the reason is arithmetic rather than inconvenient.** D2087 and D2091 have BYTE-IDENTICAL
+bodies — 136 B each, excluding their own `id:` line — so EVERY in-block span of either occurs at least twice and
+`#amendment.occurrences: 1` refuses all of them by construction: 0 of 42 candidate spans qualified. No ordering of
+the two amends breaks the tie, because the tie IS the content. They are therefore declared in
+`config/decisions_policy.yaml#graph.pinned_supersession_measured`, which already names both ids — and that is the
+ARGUMENT, not a workaround: a bookkeeping escape belongs in a bookkeeping file, which is the same thesis D-3289
+makes about `supersedes:` doing two jobs.
+
+**AND THE AMENDS CAUSED THE VERY DEFECT THE MINT HAD CAUSED THAT MORNING.** `write_guard --check-style` went RED
+minutes after the amends landed: 13 lines unequal to the declared rendering, 2,305,045 B on disk against 2,305,035 B
+rendered, content IDENTICAL by parse. The cause was mine — the amendment route SPLICES TEXT (that is its design),
+and the cell I handed it was written in MY quoting, while the emitter renders that scalar plain. So the registry had
+a correct, computable form and no route that could produce it: `--check-style`'s own message ("re-write it through
+write_guard.canonical_text") named an act with nothing behind it, and the only two repairs available were a person
+with a text editor or a script PASSING THE DECLARED WRITER'S NAME — which `write_guard` cannot distinguish from the
+module, because its gate reads `writer == writer_of_record` and identity there is a STRING. **The artifact whose
+whole purpose is attribution could only be repaired UNATTRIBUTED.**
+
+**SO THE REPAIR BECAME A ROUTE (D-3290).** `scripts/recompute_decision_summary.py --restore-rendering --because
+<D-id> [--apply]`, home `config/decisions_policy.yaml#rendering`, plan `rendering_plan` — parse, render through the
+ONE reader of the declared emitter settings, PARSE BACK, and refuse unless the two documents are equal, because a
+"rendering repair" that silently dropped a key would be the widest bypass in the repo. It is quiet when there is
+nothing to restore (an unlicensed repair that rewrites a healthy artifact moves a receipt for free). MEASURED, both
+directions: 64/64 controls fire, 4 of them this route's own; a call with no `--because` is refused at the door; a
+call on a canonical registry prints ALREADY CANONICAL and writes nothing; the 13-line drift was restored and
+`--check-style` went green for both declared registries. One self-inflicted defect was caught and fixed on the way:
+the route's first drift COUNT compared the two line lists by POSITION and reported 6,117 moved lines where 13 had
+moved (one inserted line makes every following line "differ"), so the count now comes from difflib's minimal edit
+script — a count is a WITNESS, and a repair that overstates its own diff teaches the reader to ignore it (C16).
+
+**STILL OPEN IN BUG-1188.** Limb (b) is unchanged and now has a companion: `--check-style` is still on no rail, and
+T-324 lands it as ONE batch with `task_register.py --check`/`--selftest` and the supersession-totality invariant.
+Limb (e) is NEW and NAMED: the AMENDMENT route can still leave the registry non-canonical, because it splices the
+author's text. The drift is now DETECTED by a rail and REPAIRED by a declared route, but not PREVENTED at
+admission; a postcondition there would require all nine existing amendment fixtures to be pre-rendered, which is a
+change to the control set and belongs to its own act. **STILL OPEN IN BUG-1189.** T-107's `source:` still cites
+`D-2537`, an id no record carries under either spelling — MEASURED, `grep -c 2537 config/decisions.yaml` = 0, and
+the row's own `evidence:`/`gate:` already cite D-2993/D-2994, so nothing is lost by withdrawing it. It cannot be
+repaired TODAY because `source` is an IDENTITY cell (frozen) and no route moves one: the narrow, decidable rule is
+that a citation may be corrected WHEN the id it removes resolves to NOTHING (a citation pointing at nothing loses
+no meaning when it moves; one pointing at something is a position and stays frozen). That rule needs a route and a
+control, so it is named here rather than done by hand.

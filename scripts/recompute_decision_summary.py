@@ -75,10 +75,11 @@ from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act
 
 # ── the split package (T-221): plans and controls live here, the WRITES do not ──
 from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
+    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    amend_controls, lineage_controls, mint_controls, pin_controls, state_controls, writer_name_controls,
+    amend_controls, lineage_controls, mint_controls, pin_controls, rendering_controls, state_controls,
+    writer_name_controls,
 )
 from lib.decisions.graph import set_state_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
@@ -86,7 +87,7 @@ from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is im
 )
 from lib.decisions.route_mint import mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-from lib.decisions.route_prose import amend_plan, amendment_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.route_prose import amend_plan, amendment_rule, rendering_drift, rendering_plan, rendering_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_spelling import canonicalise_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.vocabulary import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     control_slug, legacy_spelling_ids, legacy_spelling_route, spelling_problems, vocabulary_problems,
@@ -375,6 +376,58 @@ def _take_successor(rest: list) -> tuple:
     return link, extra
 
 
+def restore_rendering_main(argv: list[str]) -> int:
+    """`--restore-rendering --because <D-id> [--apply]`: put the registry back in its DECLARED form (BUG-1188).
+
+    WHY THIS ROUTE EXISTS. MEASURED 2026-11-02, twice in ONE day: the mint rendered its appended block at a
+    hardcoded `width=110` while #document_style declares 200, and then the amendment route - which splices TEXT,
+    by design - carried a span whose cell was written in the author's quoting rather than the emitter's. Both left
+    config/decisions.yaml unequal to its own declared rendering, and `write_guard --check-style` (plus the ladder
+    line that runs it) reported it with an instruction: "re-write it through write_guard.canonical_text". NO ROUTE
+    DID THAT. The two repairs that existed were a person with a text editor - BYTES with no receipt and no
+    attributable act - and a script PASSING THE DECLARED WRITER'S NAME, which write_guard cannot distinguish from
+    the module itself (its gate reads `writer == writer_of_record`, so identity there is a STRING). A repair that
+    nobody can route is a dead end (C27), and the only on-route exit was to re-author the cells by hand, which is
+    precisely how the drift was made.
+
+    WHAT MAKES IT SAFE. It may move BYTES and never CONTENT (D-3273 clause 3), and it PROVES that before writing:
+    the text is parsed, rendered by the one reader of the declared emitter settings, parsed BACK, and compared to
+    the document it came from (rendering_plan). It is licensed (D-2972), it is quiet when there is nothing to
+    restore - an unlicensed repair that rewrites a healthy artifact moves a receipt for free - and it is the
+    declared writer, so the write carries the same journalled, backed-up, receipt-owing path as every other act.
+    """
+    because, apply_now = in_place_licence(argv, RERENDER_FLAG)
+    route = str(rendering_rule().get("route") or "")
+    if WRITER not in route:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + POLICY_YAML.relative_to(ROOT).as_posix()
+                         + "#rendering.route is " + repr(route) + ", which does not name " + WRITER
+                         + " - an in-place edit of an append_only artifact is a RULE, and a rule with no home is a "
+                           "favour (C12/D-2655/BUG-583)")
+    text = DECISIONS_YAML.read_text(encoding="utf-8")
+    rendered, problems = rendering_plan(text)
+    if problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to restore the rendering: "
+                         + "; ".join(map(str, problems)))
+    if rendered == text:
+        print("ALREADY CANONICAL - nothing to do: " + DECISIONS_YAML.relative_to(ROOT).as_posix()
+              + " equals its own declared rendering (BUG-1188)")
+        return 0
+    print("DRIFT " + str(rendering_drift(text, rendered)) + " line(s) differ from the declared rendering: "
+          + str(len(text.encode("utf-8"))) + " B on disk -> " + str(len(rendered.encode("utf-8")))
+          + " B rendered (the CONTENT is identical by parse, or this route refuses above)")
+    if APPLY_FLAG not in argv and not apply_now:
+        print("PREVIEW (nothing written): re-run with " + APPLY_FLAG)
+        return 0
+    write_document(DECISIONS_YAML, rendered, writer=WRITER, owned_keys={OWNED_ANY}, backup=True, journal=True)
+    disk = DECISIONS_YAML.read_text(encoding="utf-8")
+    disk_data = yaml.safe_load(disk) or {}
+    d_total, d_summary, d_digest = recompute(disk_data)
+    write_census(census_document(disk_data, d_total, d_summary, d_digest, disk))
+    print("ok " + str(d_total) + " record(s), stamp " + d_digest + ", census re-derived from the bytes ON DISK")
+    print_obligation(because)
+    return 0
+
+
 def set_state_main(argv: list) -> int:
     """`--set-state <D-id> <STATE> [--superseded-by <D-id>] --because <D-id> [--apply]`: ONE declared transition.
 
@@ -563,7 +616,7 @@ def write_census(document: dict) -> None:
 def mint_selftest() -> int:
     """Run the mint gate's known-answer controls; return 1 if any control did NOT fire."""
     rows = (mint_controls() + lineage_controls() + state_controls() + pin_controls() + amend_controls()
-            + writer_name_controls(WRITER))
+            + rendering_controls() + writer_name_controls(WRITER))
     for name, ok in rows:
         print(("  ok  " if ok else "  !!  ") + name)
     failed = [n for n, ok in rows if not ok]
@@ -749,6 +802,8 @@ def main(argv: list[str]) -> int:
         return strip_main(argv)
     if CANONICALISE_FLAG in argv:
         return canonicalise_main(argv)
+    if RERENDER_FLAG in argv:
+        return restore_rendering_main(argv)
     if SET_STATE_FLAG in argv:
         return set_state_main(argv)
     if AMEND_FLAG in argv:

@@ -772,6 +772,7 @@ decisions:
 - id: D2582
   category: LABEL QUALITY / DATA
   state: SUPERSEDED
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   description: '3-MODEL LABEL VOTE SCAFFOLD (D2577 + D2580). Created scripts/label_vote.py + config label_vote section. DESIGN: three INDEPENDENT cross-family voters assign (discipline, domains, depth)
     per FB, then majority-vote aggregation (>=2/3 agree), FAIL-CLOSED on disagreement (discipline→emerging, depth→domain, domains→empty). D2580 flags implemented: (a) missing close domains (voter-proposed
     domain absent from current+consensus set), (b) catch-all disciplines (interdisciplinary studies). Model independence (R5): voters MUST NOT include gpt-oss-20b (the S4 teacher being verified — circular).
@@ -2392,6 +2393,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: No description extracted
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -2420,6 +2422,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Context:** Cross-examination of Kimi, Qwen, and DeepSeek reviews confirmed root cause of summarizer behavior: the LLM receives prose extraction criteria but no forced binary decision token.'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -2458,6 +2461,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Context:** Both tools were proposed across multiple review rounds but consistently rejected by cross-examination.'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -3234,6 +3238,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** DATA'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -3241,6 +3246,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** INF / OPT'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -3663,6 +3669,7 @@ decisions:
   category: VAL
   note: 'SUPERSEDED by D2322 — P=1.000/R=0.556/F1=0.714 was measured on the broken pre-BUG-092 single-sequence DeBERTa call and is NOT reproducible. Honest auto-cal (D2322): P=0.647/R=0.386/F1=0.484 at
     threshold 0.10.'
+  superseded_by: D2322
   files: governance/
   state: SUPERSEDED
 - id: D2294
@@ -4003,6 +4010,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** BUGFIX'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -4010,6 +4018,7 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Files:** `pipeline/stage2_extract.py`'
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -4956,6 +4965,7 @@ decisions:
 - id: D2430
   category: ARCH
   state: SUPERSEDED
+  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
   description: 'extraction_type (epistemic FORM) ownership moved from S2 to S4. FORM is a classification (like depth/domain/discipline), not an extraction artifact, so it belongs at S4 where gpt-oss-20b
     already classifies cross-family (R5) on the merged FB. S2 emits content_type (ROLE) only. This structurally eliminates the 4-path FORM drift: F1 decision-order asymmetry (DECISION ORDER + CALIBRATION
     exist only in convergent SYSTEM_PROMPT, absent from SINGLE_SOURCE_SYSTEM/SINGLETON_SYSTEM/SINGLETON_BATCH_SYSTEM), F5 MAPPING RULES coupling (SINGLETON_SYSTEM couples FORM to ROLE, violating D2323),
@@ -18796,6 +18806,7 @@ decisions:
   date: '2026-10-16'
   by: assistant
   category: IDENTITY / LIBRARY ARRANGEMENT AND NAMING
+  clause_superseded_by: D-3087
   bugs:
   - BUG-859
   - BUG-860
@@ -19797,6 +19808,7 @@ decisions:
   date: 2026-10-17
   by: assistant
   category: ADMISSION / THE ALERT
+  supersedes_note: 'BOUNDED: REFINES D-3074, it does not replace it - the alert rule reads D-3074''s own door probe, so nothing is retired (D-3289)'
   supersedes: D-3074
   bugs:
   - BUG-896
@@ -20221,6 +20233,8 @@ decisions:
   date: '2026-10-18'
   by: owner
   category: THE CORPUS IS MD-ONLY, THE MD HOME IS ONE DECLARED TREE, AND THE MIRROR HAS ONE DECLARED DIRECTION
+  supersedes_note: 'BOUNDED: supersedes ONE CLAUSE of D-3048 - the owner''s 2026-10-18 word asks for a mirror, which is the second materialisation that clause forbids as a general practice; the rename and
+    naming rules stand (D-3289)'
   refines:
   - D-3048
   - D-3050
@@ -25271,6 +25285,8 @@ decisions:
 - id: D-3261
   state: RESOLVED
   category: PIPELINE / OMLX SERVING
+  supersedes_note: 'MIS-FILED: unrelated subjects - the only relation is a shared BUG-263 citation, and this edge is the ANTI-SABOTAGE ESCAPE, not a supersession; D-3146 remains ACTIVE and load-bearing
+    (D-3289)'
   title: JSON empty-result retry generalized into call_omlx_json (BUG-263 silent-empty root cause)
   decision: 'Root cause of the frequent JSON parsing failures: call_omlx_json returned an empty list SILENTLY on JSON parse failure (reasoning-model empty/truncated output - BUG-240/D2392/D2408 class),
     with no retry and no log. Only stage2_extract.py re-implemented a local retry (D-2381); every other caller (stage4 merge, reclassify, relabel/s2_relabel, metadata) got a silent empty list, producing
@@ -26322,3 +26338,63 @@ decisions:
     capability_faults: 0 - entrypoint, check, receipt, kind and tier all resolve; every owned path EXISTS
   verification: 'python3 scripts/resolve_route.py --check (well-formed: 29 capabilities, every entrypoint/check/receipt/tier resolves, every open item routed or carrying a declared reason, debt within its
     shrink-only ceiling); python3 scripts/resolve_route.py --selftest (known-answer controls); python3 scripts/check_r5_verdicts.py --selftest (14/14 held)'
+- id: D-3289
+  date: '2026-11-02'
+  state: RESOLVED
+  category: DECISION GRAPH / SUPERSESSION VOCABULARY / THE ANTI-SABOTAGE ESCAPE (BUG-1189, BUG-1186, D-2972, D-3034, D-2104)
+  title: 'ONE FIELD WAS DOING TWO JOBS - the supersession graph becomes TOTAL and TYPED: sixteen records gain their scope, and the anti-sabotage escape stops manufacturing false supersessions'
+  decision: 'MEASURED 2026-11-02 (BUG-1189). The register''s supersession substrate is broken in five ways and every one is checkable. (1) `supersedes:` is POLYMORPHIC: of its 9 uses, 4 carry ids and FIVE
+    carry English prose describing a practice, so a graph cannot be built from it at all. (2) `supersedes:` does TWO JOBS: D-3261 carries `supersedes: D-3146` when the only relation between them is that
+    both cite BUG-263 - the mint''s anti-self-sabotage rule refused D-3261''s citation of a bug an in-force decision already named, and the only escape it offers is `supersedes:`. So the SAFETY MECHANISM
+    MANUFACTURED A FALSE SEMANTIC CLAIM to satisfy a BOOKKEEPING rule, and a reader trusting the graph would treat D-3146 - the severity-axis rule, ACTIVE and load-bearing - as dead. (3) `supersedes:` is
+    OPTIONAL, so a record may contradict an earlier one without naming it. (4) A SUPERSEDED record need not name its successor: eleven name nothing, anywhere. (5) Nothing asks "has this been decided" BEFORE
+    a mint. THIS DECISION ORDERS SIXTEEN AMENDS, EACH ONE CELL, EACH ONE AN ADDITION AND NONE A DELETION - a correction adds an assertion, it never removes one: D2582, D2070, D2080, D2085, D2087, D2091,
+    D2223, D2224, D2317, D2318, D2430 gain `supersession_note` (successor unrecorded, named as unknown rather than left blank); D2293 gains `superseded_by: D2322` (it had the successor in prose only); D-3075
+    gains `supersedes_note` (it REFINES D-3074 - the owner''s alert rule reads D-3074''s own probe - so nothing is retired); D-3087 gains `supersedes_note` (it supersedes ONE CLAUSE of D-3048); D-3048 gains
+    `clause_superseded_by: D-3087` (the owner''s later word asks for a mirror, which IS the second materialisation that clause forbids as a general practice - the clause falls, the rename and naming rules
+    stand); D-3261 gains `supersedes_note` (MIS-FILED: unrelated subjects, recorded as the bookkeeping escape it was). NO STATE MOVES: whether a rule was retired is an owner judgement and this decision
+    makes none. And the STANDING RULE this fixes: `supersedes:` means ONE thing - "this record replaces that rule" - and the bookkeeping need has its own word.'
+  rationale: 'A post-hoc CONFLICT DETECTOR is the obvious design and it is measurably the wrong one: joining the register on its only mechanical key (`files:`) yields 37,574 unlinked in-force pairs sharing
+    one file, and 397 files carry two or more in-force decisions - because `files:` means "touched", and a file touched by forty good decisions is normal. Duplicate detection finds nothing either: 0 near-identical
+    OPEN task titles of 70, 0 duplicate bug title stems of 292 titled rows. So the reliable place to prevent self-sabotage is ADMISSION, not detection: make the graph total and typed, ask for prior art
+    at the moment a record is minted, and never build a similarity machine.'
+  consequence: 'PROSPECTIVE (T-325): the anti-sabotage escape gets its own field so `supersedes:` is never a bookkeeping artefact; `supersedes:` accepts ids only and prose moves to `supersedes_note:`; a
+    mint must declare its prior art (the query it ran and the hits it found) or assert novelty; and a rail reads the graph''s TOTALITY - every supersedes value is an id, every target exists, no self-edge,
+    no cycle, every SUPERSEDED record names a successor or declares none. That rail is decidable; "conflict" is not, which is why nobody has ever written it.'
+  bugs:
+  - BUG-1189
+  files:
+  - config/decisions.yaml
+- id: D-3290
+  date: '2026-11-02'
+  state: RESOLVED
+  category: WRITE PATH / DECLARED RENDERING / THE REPAIR THAT HAD NO ROUTE (BUG-1188, D-3273, D-3286, T-321)
+  title: THE RAIL NAMED AN ACT AND NO ROUTE COULD PERFORM IT - a drift from the registry's declared rendering is now a licensed, content-preserving repair, and its SIZE is read from the minimal edit script
+    rather than from position
+  decision: 'MEASURED 2026-11-02, TWICE IN ONE DAY. (1) The mint rendered its appended block at a HARDCODED width=110 while config/artifact_ownership.yaml#document_style declares 200, so eleven hand-authored
+    records carried the author''s wrap width (BUG-1188 limb a, repaired). (2) The amendment route SPLICES TEXT by design, so a span written in the author''s quoting - single quotes around a scalar the emitter
+    renders plain - left 13 lines unequal to the declared rendering, minutes after the same route had been used to apply D-3289''s sixteen amends. In BOTH cases `write_guard --check-style` reported the
+    drift with an INSTRUCTION: "re-write it through write_guard.canonical_ text". NO ROUTE DID THAT. The two repairs available were a person with a text editor (bytes, no attributable act, no journal, no
+    backup) and a script PASSING THE DECLARED WRITER''S NAME, which write_guard cannot tell from the module because its gate reads `writer == writer_of_record` - identity there is a STRING (BUG-583''s shape,
+    one level up). So the artifact whose whole purpose is attribution could only be repaired UNATTRIBUTED. THIS DECISION DECLARES THE MISSING ACT: `--restore-rendering --because <D-id> [--apply]`, home
+    config/decisions_policy.yaml#rendering, plan rendering_plan (parses, renders through the one reader of the declared emitter settings, PARSES BACK, and refuses unless the two documents are equal), 4
+    known-answer controls in both directions, and a QUIET branch that writes nothing when the registry already equals its rendering.'
+  rationale: 'THE STAKES ARE NOT COSMETIC. The registry''s declared rendering is what makes a byte diff MEAN something: every repair this session was proved by "the diff is the proof", and a file that can
+    drift by an author''s quoting turns a 13-line diff into an unreadable 6,000-line one. MEASURED: the first version of this route counted its own drift with a POSITION-ZIP over the two line lists and
+    reported 6,117 moved lines where 13 had moved - one inserted line makes every following line "differ". A count is a WITNESS, and a repair that overstates its diff trains the reader to ignore it (C16),
+    so the count now comes from difflib''s minimal edit script. The route is narrow for the same reason the amendment route is: it may move BYTES and never CONTENT (D-3273 clause 3), and it serves ONE artifact,
+    because the general capability "rewrite any governed file in its canonical form" is precisely a bypass that would instead be called a feature.'
+  consequence: '(1) The route is DECLARED, licensed, journalled, backed up, and PROVED in both directions - MEASURED 2026-11-02: `--selftest` 64/64 controls fire, 4 of them this route''s own; an unlicensed
+    call is refused at the door; an already-canonical registry prints ALREADY CANONICAL and writes nothing; the measured drift (13 lines, 2,305,045 B -> 2,305,035 B) was restored with the content identical
+    by parse. (2) NAMED AND STILL OPEN, BUG-1188 limb (e): the AMENDMENT route can still leave the registry non-canonical, because it splices the author''s text. The drift is now DETECTED (write_guard --check-style,
+    and T-324 lands that as a ladder line) and REPAIRED by this route, but NOT PREVENTED at admission - a postcondition there would require every amendment fixture to be pre-rendered, which is a change
+    to nine existing controls and belongs to its own act, not to this one. (3) The policy block is a COMMENT plus a route string, never a `decided:` key, for #amendment''s reason: a citation site inside
+    a rail file would make this file red on a decision minted after its own rail ran.'
+  bugs:
+  - BUG-1188
+  files:
+  - scripts/lib/decisions/route_prose.py
+  - scripts/lib/decisions/constants.py
+  - scripts/lib/decisions/controls.py
+  - scripts/recompute_decision_summary.py
+  - config/decisions_policy.yaml

@@ -2920,3 +2920,20 @@ tasks:
   - BUG-492
   - D-2680
   state: open
+- id: T-325
+  priority: MUST
+  mover: pipeline
+  title: THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prior art, and the graph becomes TOTAL (every value is an id, every target exists, no self-edge,
+    no cycle, every SUPERSEDED names a successor or declares none)
+  source:
+  - D-3289
+  - BUG-1189
+  - BUG-1186
+  detail: 'D-3289 measured that one field does two jobs and ordered this. THREE LIMBS, ONE ACT: (a) the TYPING - `supersedes:` accepts decision ids only and the five prose PRACTICES it currently carries
+    move to `supersedes_note:`, so the field stops being polymorphic; (b) the ESCAPE - the mint''s anti-self-sabotage rule (a mint citing a bug an in-force decision already owns is REFUSED unless it names
+    that owner in `supersedes:`) gets its OWN field, so that D-3261-vs-D-3146 stops manufacturing a false semantic claim to satisfy a bookkeeping rule; (c) the RAIL - a totality check that every supersession
+    value is an id, every target exists under BOTH register spellings, there is no self-edge and no cycle, and every SUPERSEDED record either names a successor or declares none via `superseded_by_note`.
+    The rail is DECIDABLE, which is the whole point: a post-hoc CONFLICT DETECTOR is measurably useless (397 files carry two or more in-force decisions; 37,574 unlinked in-force pairs), so the prevention
+    lives at ADMISSION. TWO NAMED CEILINGS come with it: the 11 orphan SUPERSEDED records that now declare their successor UNKNOWN, and the 2 that CANNOT carry the cell at all (D2087 and D2091 are byte-identical,
+    136 B each, so all 21 in-block spans of either occur twice - MEASURED, 0 of 42 candidates qualified).'
+  state: open

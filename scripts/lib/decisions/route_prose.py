@@ -165,3 +165,58 @@ def amend_plan(text: str, target: str, old: str, new: str, rule: dict | None = N
     new_text = text[:at] + new + text[at + len(old):]
     problems = amend_proof(text, new_text, target)
     return (new_text, []) if not problems else (text, problems)
+
+
+def rendering_rule() -> dict:
+    """The re-rendering route's DECLARED home, read from config/decisions_policy.yaml#rendering (C12).
+
+    Same reasoning as amendment_rule: an in-place edit of an append_only artifact is a RULE, so a MISSING block is
+    a REFUSAL and never "no limits" - an undeclared route is the favour this exists to replace (D-2655/BUG-583).
+    """
+    if not POLICY_YAML.exists():
+        return {}
+    policy = yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}
+    return dict(policy.get("rendering") or {})
+
+
+def rendering_plan(text: str) -> tuple[str, list[str]]:
+    """The registry's DECLARED rendering of its own content, or the named reason it may not be restored (BUG-1188).
+
+    A re-render may move BYTES and never CONTENT (D-3273 clause 3): the text is parsed, rendered through the ONE
+    reader of the declared emitter settings, and the RESULT IS PARSED BACK and compared to the document it came
+    from. That comparison is the whole safety property - a "rendering repair" that quietly dropped a key would
+    otherwise be indistinguishable from a correct one, and this route rewrites every byte of the largest governed
+    artifact, so it would become the widest bypass in the repo. Imported lazily: this package holds PLANS, and
+    canonical_text belongs to the guard, so the dependency is taken at the call and never at import.
+    """
+    from lib.write_guard import (
+        canonical_text,  # noqa: PLC0415 - plans stay guard-free at import time
+    )
+
+    document = yaml.safe_load(text) or {}
+    problems: list[str] = []
+    if not isinstance(document.get("decisions"), list) or not document.get("decisions"):
+        return text, ["the text carries no `decisions` list - this route serves the registry and nothing else"]
+    rendered = canonical_text(document)
+    if (yaml.safe_load(rendered) or {}) != document:
+        problems.append("the re-render does not re-parse to the document it was made from - a rendering repair "
+                        "may change bytes and never content (D-3273 clause 3)")
+    return rendered, problems
+
+
+def rendering_drift(text: str, rendered: str) -> int:
+    """How many LINES the declared rendering moves; 0 means the registry already equals it (the no-op branch).
+
+    MEASURED, and the reason this is not a zip: the first version compared the two line lists position by
+    position, so ONE inserted line made every following line "differ" and the route reported 6,117 moved lines
+    where 14 had moved. A count is a WITNESS - a repair that overstates its own diff trains the reader to ignore
+    it (C16), so the count comes from the minimal edit script, not from position.
+    """
+    import difflib
+
+    before, after = text.splitlines(), rendered.splitlines()
+    moved = 0
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if tag != "equal":
+            moved += max(i2 - i1, j2 - j1)
+    return moved

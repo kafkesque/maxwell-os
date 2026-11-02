@@ -129,6 +129,18 @@ AMEND_OLD_FLAG: str = "--old"
 AMEND_NEW_FLAG: str = "--new"
 
 
+#: The ONE route that may restore a registry to its DECLARED RENDERING (BUG-1188): every writer emits through
+#: `write_guard.canonical_text`, and #document_style is the single source of the emitter settings - so a drifted
+#: registry has a correct form that is COMPUTED, not chosen. MEASURED 2026-11-02, twice in one day: the mint
+#: hardcoded `width=110` and the amendment route splices TEXT, so an authored span carrying quotes the emitter
+#: does not emit left 14 cells non-canonical. The rail's own failure message says "re-write it through
+#: write_guard.canonical_text" and NO ROUTE DID IT - the only two repairs available were a person with a text
+#: editor and a script passing the declared writer's NAME, i.e. impersonation. A repair with no route is the
+#: same disease as a register with no writer (T-321), so the repair gets a route of its own: it may change BYTES
+#: and never CONTENT, and it PROVES that before it writes.
+RERENDER_FLAG: str = "--restore-rendering"
+
+
 #: The two cells this route may NEVER move: a record's IDENTITY (an id is minted, never amended - D-2660/C21) and
 #: its STATE (that cell belongs to SET_STATE_FLAG: one act, one route - D-3035/M2). Everything else it moves must
 #: be exactly ONE cell, so a "repair" can never become a quiet rewrite of a record.

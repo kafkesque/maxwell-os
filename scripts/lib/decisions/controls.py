@@ -24,7 +24,7 @@ from .route_mint import (
     next_free_decision_id,
 )
 from .route_pins import pin_plan
-from .route_prose import amend_plan
+from .route_prose import amend_plan, rendering_drift, rendering_plan
 from .route_spelling import splice_problems
 from .vocabulary import policy_states, spelling_problems
 
@@ -387,4 +387,39 @@ def writer_name_controls(derived: str) -> list[tuple[str, bool]]:
          not writer_name_agrees("scripts/lib/decisions/controls.py")),
         ("the_PACKAGE_DECLARES_that_no_module_in_it_may_write_and_the_control_READS_that_declaration",
          WRITES_ALLOWED is False),
+    ]
+
+
+def rendering_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for --restore-rendering, in BOTH directions (BUG-1188, second limb).
+
+    The fixture is the MEASURED defect replayed: an author splices a cell carrying single quotes the declared
+    emitter does not emit, so the registry stops equalling its own declared rendering. The controls then answer the
+    two questions that make this route safe rather than convenient - does it move the BYTES back without moving
+    the CONTENT, and does it stay QUIET (write nothing) when there is nothing to restore? A repair route that
+    rewrites a healthy artifact on every call is not a repair; it moves a receipt for free.
+    """
+    from lib.write_guard import (
+        canonical_text,  # noqa: PLC0415 - the control asks the SAME reader the route does
+    )
+
+    document = {"decisions": [{"id": "D-9001", "state": "ACTIVE", "category": "FIXTURE",
+                               "description": "an editor typed this cell in its own hand-chosen form"},
+                              {"id": "D-9002", "state": "ACTIVE", "category": "FIXTURE",
+                               "description": "unrelated"}]}
+    canonical = canonical_text(document)
+    hand = canonical.replace("description: an editor", "description: 'an editor", 1)
+    hand = hand.replace("own hand-chosen form" + chr(10), "own hand-chosen form'" + chr(10), 1)
+    restored, restored_problems = rendering_plan(hand)
+    clean, clean_problems = rendering_plan(canonical)
+    shape, shape_problems = rendering_plan("decisions: 0" + chr(10))
+    return [
+        ("the 2026-11-02 shape: a cell quoted in the author's hand is RESTORED to the declared rendering",
+         not restored_problems and restored == canonical and rendering_drift(hand, restored) > 0),
+        ("the restoration moves BYTES and never CONTENT - the re-render parses back to the same document "
+         "(D-3273 clause 3)", (yaml.safe_load(restored) or {}) == document),
+        ("an ALREADY-canonical registry is QUIET: the plan returns it unchanged and the drift is 0",
+         not clean_problems and clean == canonical and rendering_drift(canonical, clean) == 0),
+        ("a text that is not the registry is REFUSED and returned untouched - this route serves one artifact",
+         bool(shape_problems) and shape.startswith("decisions: 0")),
     ]

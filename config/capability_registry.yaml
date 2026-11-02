@@ -591,6 +591,15 @@ unrouted:
   #: own evidence names, and fault (vii) REFUSED this block's first draft for declaring it unrouted anyway — the
   #: rail refusing a convenience disposition is the rail working.
   BUG-1178: route_graph_incomplete
+  #: T-325 (2026-11-02, D-3289's own consequence clause): the ADMISSION GATE for the supersession graph. Its
+  #: work is to CREATE an instrument - a totality check over every supersession edge - and an artifact that does not
+  #: exist owns nothing (D-3034), so there is no capability to join it to until it lands. Note the shape: the TITLE
+  #: names a PROPERTY ("the graph becomes TOTAL"), not a path, and a title is an identity cell that D-3289 did not
+  #: order amended - so the honest disposition is the rail's own vocabulary rather than an invented route. The escape
+  #: becomes INERT the moment the check exists and T-325 routes through it, which fault (vii) refuses to let pass
+  #: silently. Debt stays at the declared ceiling of 14 because the ITEM is dispositioned, not because the ceiling
+  #: moved (D-3023: declare the route or disposition the item, never move the number the reader is told to move).
+  T-325: route_graph_incomplete
   #: BUG-975/976/977 (D-3134, 2026-10-23): each is a FINDING this session measured, filed into an APPEND-ONLY
   #: register whose TITLE cannot be made to name an owned artifact — the same shape D-3080/BUG-913 documents below,
   #: and the reason the override exists. The distinction is deliberate and uses the rail's own vocabulary, not a

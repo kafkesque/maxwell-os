@@ -546,6 +546,14 @@ def _supersedes_lineage(decisions: list, force_states: set[str]) -> tuple[list[s
                 prose.append(f"{r.get('id')} supersedes {entry!r} - a supersession link that resolves to no "
                              f"record answers 'what it replaced' with silence (D-3034/D-3216)")
             elif str(target.get("state") or "").strip().upper() in force_states:
+                #: A DECLARED partial is not a forgotten one (D-3289, 2026-11-02). The field cannot express
+                #: "this edge retires ONE CLAUSE or ONE BUG" - so the record says it in `supersedes_note:`, and
+                #: this rail READS that cell instead of asking the owner the same question on every sync. The
+                #: escape is not free and not silent: the note is a NAMED cell on the record, D-3289 is the
+                #: ruling that bound the three live edges, and T-325's totality rail is where a note that asserts
+                #: nothing gets refused. Before the note existed, 3 edges printed an owner question every run.
+                if str(r.get("supersedes_note") or "").strip():
+                    continue
                 still_active.append(f"{r.get('id')} supersedes {target.get('id')} which is still "
                                     f"{str(target.get('state')).strip()} - a supersession that did not retire "
                                     f"its target (report-only: partial supersession is legitimate; the owner "
@@ -881,6 +889,12 @@ def selftest() -> int:
          _supersedes_lineage(
              [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002"},
               {"id": "D-9002", "state": "SUPERSEDED"}], {"ACTIVE", "RATIFIED"})[0] == []),
+        ("the SAME link is QUIET once the record declares it in `supersedes_note` - a DECLARED partial is not a "
+         "forgotten retirement (D-3289)",
+         _supersedes_lineage(
+             [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002",
+               "supersedes_note": "BOUNDED: retires one clause of it"},
+              {"id": "D-9002", "state": "ACTIVE"}], {"ACTIVE", "RATIFIED"})[1] == []),
         ("a `supersedes` link to a still-in-force target must be REPORTED (partial supersession is legitimate)",
          any("D-9002" in s and "still ACTIVE" in s for s in _supersedes_lineage(
              [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002"},

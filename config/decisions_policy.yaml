@@ -120,6 +120,16 @@ graph:
     reconstructed by a tool is not evidence, and inventing one to make a rail green is the corruption this
     register exists to prevent (the legacy_debt_ids reasoning is unchanged). One record (D2104) carries a
     `supersedes:` key in the other direction and is not a successor claim for any of these ids.
+    AMENDED 2026-11-02 (D-3289, BUG-1189): eleven of these twelve now ALSO carry a `superseded_by_note:` cell
+    declaring the successor UNKNOWN - a blank cell and a declared unknown read the SAME to a machine and only one
+    of them is honest. THE PIN IS NOT SHRUNK BY THAT ACT, and must not be: the note asserts NO successor, so every
+    id here still names none; a pin that shrank when a record gained a NOTE would be reading the wrong cell.
+    TWO OF THE TWELVE CAN NEVER CARRY THE CELL: MEASURED, the bodies of D2087 and D2091 are byte-identical (136 B
+    each, excluding their own `id:` line), so ALL 21 in-block spans of either record occur at least twice in this
+    1,385-record registry and `#amendment.occurrences: 1` refuses every one of them by construction - 0 of 42
+    candidate spans qualified, and no ordering of the two amends can break the tie because the tie is the
+    CONTENT. That is not a gap to paper over: it is the measured proof that a bookkeeping escape belongs in a
+    bookkeeping file, which is why these two are declared HERE and nowhere else.
   pinned_forward_citations:
   - config/evidence_floors.yaml:decided=D-403
   - config/handoffs.yaml:decided=D-403
@@ -340,6 +350,31 @@ amendment:
     file, so nothing was rewritten and there is nothing to re-baseline`, because a baseline moved where nobody
     measured a break is a quiet re-record (D-2642) — then `python3 scripts/verify_handoffs.py --check`. The route
     itself cannot discharge this: a receipt over a dirty worktree is UNREVISIONED (BUG-559).
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+# RENDERING — the route that restores the registry to its DECLARED form (BUG-1188).
+#
+# WHY IT IS A RULE AND NOT A CONVENIENCE. #document_style declares the emitter settings and
+# `write_guard.canonical_text` is the ONE reader of them, so a drifted registry has a correct form that is
+# COMPUTED, never chosen. MEASURED 2026-11-02, twice in one day: the mint hardcoded width=110, then the amendment
+# route spliced a span written in the author's quoting rather than the emitter's, and 14 cells stopped matching -
+# while the rail's own message ("re-write it through write_guard.canonical_text") named an act with NO ROUTE
+# behind it. The only two repairs that existed were a person with a text editor (bytes, no attributable act) and a
+# script passing the declared writer's NAME - which write_guard cannot tell from the module, because identity
+# there is a STRING.
+#
+# WHAT IT MAY NOT DO. It may not change CONTENT: rendering_plan renders, parses the result BACK and compares the
+# two documents, refusing if a key, a record or an order moved (D-3273 clause 3). It writes NOTHING when the
+# registry already equals its rendering, so it can never move a receipt on a healthy file. It serves ONE artifact.
+#
+# authority: BUG-1188; the reasoning of #amendment (D-3286) extended from a SPAN to the bytes.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+rendering:
+  route: 'scripts/recompute_decision_summary.py --restore-rendering --because <D-id> [--apply]'
+  licence: >-
+    An in-force decision that speaks this act. The route proves content-preservation itself, so the licence proves
+    only ATTRIBUTION - but an unattributed rewrite of every byte of the largest governed artifact is exactly the
+    act this register exists to make impossible, so there is no unlicensed door.
 
 state_vocabulary:
   canonical: 'the `STATES` vocabulary in scripts/recompute_decision_summary.py, upper-cased by canonical_state()'

@@ -331,9 +331,13 @@ artifacts:
     writer_of_record: scripts/recompute_decision_summary.py
     guard_note: >-
       ROUTED 2026-09-25 (BUG-503 session, audit F5); RE-ROUTED 2026-09-26 (D-2655 HALF B); EXTENDED
-      2026-09-27 (D-2693/BUG-583). The guard call sites are now the CHECKED APPEND in --mint, the one-shot
-      strip that removed owned_by's former subjects, and the PROVED IN-PLACE SPLICE in --canonicalise-states
-      (the declared route in config/decisions_policy.yaml#state_vocabulary.canonicalisation_route),
+      2026-09-27 (D-2693/BUG-583); EXTENDED AGAIN 2026-11-02 (BUG-1188/D-3290). The guard call sites are now the
+      CHECKED APPEND in --mint, the one-shot strip that removed owned_by's former subjects, the PROVED IN-PLACE
+      SPLICE in --canonicalise-states (the declared route in
+      config/decisions_policy.yaml#state_vocabulary.canonicalisation_route), the ONE-SPAN AMENDMENT in --amend
+      (#amendment), and the CONTENT-PRESERVING RE-RENDER in --restore-rendering (#rendering) - the last of which
+      exists because the rail's own remedy sentence ("re-write it through write_guard.canonical_text") had no
+      route behind it, so the only repairs were a text editor or a caller typing this writer's NAME,
       so write_guard --audit joins this writer as ok guarded and the artifact owes NO guard debt -
       the field is therefore guard_note, not guard_exemption: a debt field on an artifact that owes nothing is
       itself a false declaration, and it is exactly the declaration-vs-reality drift every rail here exists to

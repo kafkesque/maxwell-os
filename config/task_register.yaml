@@ -2853,3 +2853,26 @@ tasks:
     WIDTH READ, NOT RESTATED: the write renders through write_guard.canonical_text, which reads document_style#yaml_width (C12), and --check proves the file equals its own canonical rendering before and
     after. STALE PATH CORRECTED in the same act: MASTER-TASK-REGISTER.md''s reason named governance/task_register.yaml, a superseded home; it now names config/task_register.yaml. NAMED DEBT, NOT REPAIRED:
     6 of 67 done rows carry no closure receipt (T-104, T-139, T-183, T-186, T-199, T-317) — reported on every --check, never dated by a writer. LANDED d77306d.'
+- id: T-322
+  priority: MUST
+  mover: pipeline
+  title: MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no position control, and it is staffed by ONE reviewer family
+  why: 'MEASURED 2026-11-02: config/r5_review_gate.yaml carries NO permutation, order, swap, position or bias control (zero matches for all five), so the verdict that guards every commit has never been
+    tested for the one failure mode an LLM judge is known to have. The gap is not hypothetical: this sitting''s own review of scripts/recompute_decision_summary.py returned REJECT on a real defect OUTSIDE
+    the diff (write_census''s docstring claimed a disk read-back the code did not do) and then APPROVE on the repaired bytes - we cannot tell from one verdict, in one direction, whether that was signal
+    or luck. AnyJev''s flip.gif (2026-11-02 sweep, R-34) shows a raw logit readout REVERSING its answer when the option order is reversed, and its L0 readout is invariant; that is a hypothesis about OUR
+    reviewer until measured on our hardware (D-3161). The test is cheap and the answer is useful either way: take n>=20 already-APPROVED diffs, re-ask the SAME reviewer with (a) the hunk order reversed
+    and (b) the verdict options presented REJECT-before-APPROVE, and measure the flip rate plus any verdict change against the original. A flip rate > 0 is a slop channel inside the iron rule and becomes
+    a rail (a stability control on the sampled subset, not on every commit); 0 at n>=20 is a measured invariance and the control is retired WITH its receipt, not with an opinion.'
+  evidence: 'MEASURED 2026-11-02 (this sitting): `grep -niE "permut|order|swap|position|bias|control" config/r5_review_gate.yaml` returns the single line `# DETERMINISTIC LAYERS. Run in order, before any
+    model is called` - i.e. the only "order" in the file is the layer order, not a control over the reviewer''s input. The tiers are declared for TWO reviewers and STAFFED BY ONE: fast and deep both name
+    gpt-oss-20b-MXFP4-Q8, and gemma was refused as the second family at false_approve 0.1250 against a 0.10 ceiling. So a position bias, if it exists, is shared by every verdict in governance/r5_reviews.jsonl.'
+  gate: 'The experiment must run the SAME reviewer family, the SAME max_source_chars cap (100,000, read from config/r5_review_gate.yaml - never restated) and the SAME deterministic layers, so the only variable
+    is the order of what the model is shown. It must record every verdict with its (file, sha256_16, presentation) triple so a re-run is a lookup, and it must state the flip rate with n, not as a percentage
+    of an unstated sample. It must not change any published verdict: governance/r5_reviews.jsonl is append-only, so the experiment''s verdicts carry their own presentation label and never overwrite a commit
+    verdict.'
+  source:
+  - D-3161
+  - BUG-1185
+  - T-221
+  state: open

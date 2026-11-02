@@ -600,6 +600,14 @@ unrouted:
   #: silently. Debt stays at the declared ceiling of 14 because the ITEM is dispositioned, not because the ceiling
   #: moved (D-3023: declare the route or disposition the item, never move the number the reader is told to move).
   T-325: route_graph_incomplete
+  #: BUG-1190 (2026-11-02, found by the rail batch itself): the justfile is past the reviewer's declared cap, so the
+  #: artifact that decides what every health scan RUNS cannot receive a whole-file verdict, and the gate's own remedy
+  #: ("review the DIFF") has no mode. It is a FINDING about the gate's review UNIT - no capability owns a review unit,
+  #: and the two honest remedies (a declared diff mode, or a declared statement that the ladder's own receipt IS the
+  #: review) are a change to the gate rather than work on an artifact. `bug_is_a_finding` is the rail's own
+  #: vocabulary for exactly that, and the escape becomes INERT the moment either remedy lands (fault (vii) refuses
+  #: a reason that outlives its item).
+  BUG-1190: bug_is_a_finding
   #: BUG-975/976/977 (D-3134, 2026-10-23): each is a FINDING this session measured, filed into an APPEND-ONLY
   #: register whose TITLE cannot be made to name an owned artifact — the same shape D-3080/BUG-913 documents below,
   #: and the reason the override exists. The distinction is deliberate and uses the rail's own vocabulary, not a

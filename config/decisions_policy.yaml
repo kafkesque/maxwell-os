@@ -128,6 +128,23 @@ graph:
     candidate spans qualified, and no ordering of the two amends can break the tie because the tie is the
     CONTENT. That is not a gap to paper over: it is the measured proof that a bookkeeping escape belongs in a
     bookkeeping file, which is why these two are declared HERE and nowhere else.
+  #: THE PROSE CLASS - the other half of "one field is doing two jobs" (BUG-1189/D-3289). Of the nine
+  #: `supersedes:` uses, FIVE carry English prose describing a PRACTICE rather than an id, so a machine cannot join
+  #: them and a reader cannot tell which kind they are looking at. They are PINNED here rather than left red, and the
+  #: pin is SHRINK-ONLY: T-325 moves each practice into `supersedes_note:` (the honest home for "the practice this
+  #: record retires"), and scripts/check_supersession_graph.py FAILS the moment a pinned id stops offending, so the
+  #: debt is measured by the pin reaching zero and never by anyone's recollection (BUG-542).
+  pinned_prose_supersedes:
+  - D-3005
+  - D-3006
+  - D-3009
+  - D-3010
+  - D-3011
+  #: The smallest note that can discharge a declared unknown. MEASURED reasoning, not taste: the cell is READ by
+  #: scripts/gov_sync.py to QUIET a partial-supersession alarm, so a one-word note would silence a rail with a
+  #: keystroke - the escape hatch must cost a sentence. 40 characters is under every note D-3289 wrote (the shortest
+  #: is 186) and over every non-answer ("none", "n/a", "unknown", "TBD").
+  note_min_chars: 40
   pinned_forward_citations:
   - config/evidence_floors.yaml:decided=D-403
   - config/handoffs.yaml:decided=D-403

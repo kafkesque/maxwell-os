@@ -397,3 +397,6 @@
 {"generated": "2026-11-02T17:28:05", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_prose.py", "sha256_16": "7c71873a2a89ccf9"}
 {"generated": "2026-11-02T17:31:07", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_review_gate.py", "sha256_16": "28a08e6317f4069d"}
 {"generated": "2026-11-02T17:31:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "config/r5_review_gate.yaml", "sha256_16": "4370a2bfde2dbf4a"}
+{"generated": "2026-11-02T17:42:30", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_supersession_graph.py", "sha256_16": "1d9a0e9a4c110b3e"}
+{"generated": "2026-11-02T17:43:18", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "config/decisions_policy.yaml", "sha256_16": "e59fb22ce1f4bf7b"}
+{"generated": "2026-11-02T17:44:10", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "config/rail_registry.yaml", "sha256_16": "c167b0951057cf38"}

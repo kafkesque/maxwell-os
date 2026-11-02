@@ -2919,7 +2919,15 @@ tasks:
   - BUG-1189
   - BUG-492
   - D-2680
-  state: open
+  state: done
+  closed: '2026-11-02'
+  closure_evidence: 'FIVE ladder lines in ONE act (justfile#health), all four checkers T-324 named: write_guard.py --check-style (BUG-1188 limb b), task_register.py --check and --selftest (T-321''s route,
+    21 controls), and the supersession-graph invariant (BUG-1189/D-3289) which DID NOT EXIST and was built here: scripts/check_supersession_graph.py, 11 known-answer controls in both directions. MEASURED
+    on the live register: 1386 records, 16 edges, 9 retired records name a successor, 9 declare none recorded, 2 are pinned legacy debt, 5 prose supersedes pinned - ''ok supersession-graph: every edge resolves,
+    no self-edge, no cycle, every retired record names a successor or declares none, and every pin still has a subject''. The TWO SHRINK-ONLY ceilings are declared where the rails read them, not in prose:
+    6 receipt-less done rows (printed by --check, tolerated by declaration) and the graph''s two pins (#graph.pinned_supersession_ids 11, #graph.pinned_prose_supersedes 5), each of which FAILS the moment
+    a pinned id stops offending (BUG-542). Rail families re-cut 130 -> 132 subjects as a PARTITION; route graph green; check_rail_registry green.'
+  closed_by: pipeline
 - id: T-325
   priority: MUST
   mover: pipeline

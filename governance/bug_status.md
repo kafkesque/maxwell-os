@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**291 open** / 741 closed of 1032 ids.
+**292 open** / 741 closed of 1033 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -302,3 +302,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1187 | (LOW, OPEN 2026-11-02) — A DECISION RECORD ORDERS AN ACT ON AN ARTIFACT ID NO DECLARATION CARRIES, so the command it prints fails closed | 1 |
 | BUG-1188 | (MED, OPEN 2026-11-02) — THE REGISTRY'S DECLARED RENDERING IS NOT THE ONE THE MINT WROTE: a hardcoded `width=110` in the append path put | 1 |
 | BUG-1189 | (MED, OPEN 2026-11-02) — THE SUPERSESSION GRAPH IS ONE-HOP-INCOMPLETE: eleven dead records name no successor, three supersessions leave | 1 |
+| BUG-1190 | (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's | 1 |

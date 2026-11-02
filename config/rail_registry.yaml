@@ -411,9 +411,11 @@ families:
     - scripts/check_decision_membership.py
     - scripts/check_governance_faces.py
     - scripts/check_register_divergence.py
+    - scripts/check_supersession_graph.py
     - scripts/gov_sync.py
     - scripts/recompute_decision_summary.py
     - scripts/reconcile.py
+    - scripts/task_register.py
   #: F4 INGEST IDENTITY & NAMING - one work is one work; the ingest door and the naming debt are READ.
   F4:
     - scripts/apply_admission.py

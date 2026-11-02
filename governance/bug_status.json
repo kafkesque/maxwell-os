@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1032,
-  "open_n": 291,
+  "total_ids": 1033,
+  "open_n": 292,
   "closed_n": 741,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2922,6 +2922,7 @@
         "gov_sync.py",
         "governance/bug_status.json",
         "route_prose.py",
+        "scripts/check_supersession_graph.py",
         "scripts/lib/decisions/route_mint.py",
         "scripts/lib/decisions/route_prose.py",
         "scripts/r5_review_gate.py",
@@ -2930,7 +2931,17 @@
         "task_register.py",
         "temp/amend_search.py",
         "temp/does_not_exist_1186.md",
-        "temp/r5_context_route_prose.md"
+        "temp/r5_context_route_prose.md",
+        "write_guard.py"
+      ]
+    },
+    {
+      "id": "BUG-1190",
+      "title": "(LOW, OPEN 2026-11-02) \u2014 THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's",
+      "events": 1,
+      "artifacts": [
+        "run_ladder.py",
+        "scripts/recompute_decision_summary.py"
       ]
     }
   ],

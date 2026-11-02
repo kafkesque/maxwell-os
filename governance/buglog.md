@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1032 bugs (291 open / 741 closed; highest OPEN = BUG-1189) · 73 open tasks (MUST 17 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1033 bugs (292 open / 741 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1386 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 422 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1386, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 291 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 291 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-323 | 🔴 MUST | CLOSE THE SUPERSESSION GRAPH - one decision naming the twelve orphaned/dead-pointer records licenses the amend | ONE decision, whose payload NAMES all twelve ids, licenses the twelve  |
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -29917,3 +29917,69 @@ as every prior clause in that task text is (BUG-1073's clause sits beside it for
 receipt is a record of a moment. What IS closed is the forward direction - from this commit, a context-assisted
 verdict is visibly distinct from an unassisted one, which is the property a later reader needs in order to DISCOUNT
 it.
+### ADDENDUM 2026-11-02 (T-324) — LIMB (b) CLOSED: five checkers that existed and were on no rail are ladder lines, and the graph invariant that did not exist was BUILT
+
+**BUG-1188 limb (b), closed.** The class had grown to four and one of them did not exist. Now ONE act, ONE receipt,
+five lines in `justfile#health`, each carrying its own declaring comment (the bug it answers, why it is decidable,
+and what it must not go red on): `write_guard.py --check-style`; `task_register.py --check`; `task_register.py
+--selftest`; and `scripts/check_supersession_graph.py` in both directions. THE POINT IS NOT THE LINES, it is what
+the day cost without them: MEASURED 2026-11-02, the registry broke its own declared rendering TWICE - the mint at a
+hardcoded `width=110`, then the amendment route splicing an author's quoting - and BOTH times the drift was found
+by a human running `--check-style` by hand, because every other rail in the 206-line ladder stays green on a byte
+drift (they PARSE, and a parse cannot see a rendering). The same shape applied to the register that moves every
+other row: `task_register.py` had 21 known-answer controls and was invoked by nobody.
+
+**The fourth checker was BUILT, not found.** `scripts/check_supersession_graph.py` (11 controls, both directions)
+enforces six decidable rules over every edge: R1 the field is TYPED (ids only; prose belongs in `supersedes_note:`),
+R2 every target RESOLVES under either spelling, R3 no self-edge, R4 no cycle, R5 every retired record NAMES a
+successor or DECLARES that none is recorded, R6 a note shorter than `#graph.note_min_chars` does not discharge R5.
+MEASURED on the live register: **1386 records, 16 edges, 9 retired records name a successor, 9 declare none
+recorded, 2 are pinned legacy debt, 5 prose `supersedes:` pinned** - `ok supersession-graph`.
+
+**TWO RULES WERE WRONG ON MY FIRST PASS, and the controls caught one while the live register caught the other.**
+(a) R4 read the UNION of `supersedes:`/`superseded_by:`/`clause_superseded_by:` as one undirected relation, so
+D-3048 and D-3087 - one clause-supersession recorded from BOTH ends, exactly as a graph should be - were reported
+as a two-node CYCLE. The direction IS the rule: the relation is REPLACER -> REPLACED, so `superseded_by:` and
+`clause_superseded_by:` point the OTHER way and reciprocity collapses to one edge. (b) R5-PIN declared all nine
+pinned ids stale, because a record that carries `superseded_by_note` was not counted as still honouring its pin -
+the pin says "names no successor", not "carries no note". Both were mine, both were found by measurement rather
+than by reading, and the second is the more instructive: a rail that reports a stale pin for a truthful pin trains
+the reader to ignore the rail. **A count is a witness** (the same lesson as the drift counter that reported 6,117
+lines where 13 had moved, two hours earlier in the same sitting).
+
+**TWO SHRINK-ONLY CEILINGS, declared where the rails read them.** `#graph.pinned_supersession_ids` (11: nine
+declared-unknown plus the two byte-identical records that CANNOT carry the cell) and `#graph.pinned_prose_supersedes`
+(5). Both FAIL the moment a pinned id stops offending (BUG-542), so T-325's completion is measured by a pin reaching
+zero and never by recollection. The register's six receipt-less done rows are PRINTED by `--check` and tolerated by
+declaration, exactly as before - now on every health scan instead of only when its own writer ran.
+
+**STILL OPEN IN BUG-1188**: limb (e), the amendment route can leave the registry non-canonical (now DETECTED by a
+rail and REPAIRED by a declared route, not prevented at admission). **STILL OPEN IN BUG-1189**, both residuals named
+rather than absorbed: `T-107`'s `source:` cites `D-2537`, which no record carries, and `source` is an IDENTITY cell
+that no route may move - the decidable rule for a citation repair (the removed id must resolve to NOTHING) needs a
+route; and eleven task citations spell ids without the hyphen, which the graph rail now DECLARES it forgives (C21)
+instead of forgiving silently.
+
+
+## BUG-1190 (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's declared cap, and the gate's own remedy (review the DIFF) has no mode
+
+**Measured.** Adding T-324's five ladder lines made `justfile` 103,324 chars, and the R5 gate refused it with
+`INDECISIVE(SIZE_GUARD) (0 model calls): 103324 chars exceeds the declared cap 100000 for tier 'fast'. NO verdict was
+recorded ... Review the CHANGE (its diff) instead of the whole file.` The gate is RIGHT to refuse (BUG-746: a source
+it cannot send is not a source it may pretend to have read), and it names the correct remedy - a DIFF - which this
+repo has no mode for. So the one artifact that declares what every health scan executes is now structurally
+unreviewable: it can only GROW, because every new rail adds a line and a declaring comment.
+
+**Why this is the BUG-1185 shape one level up.** BUG-1185 measured the same cap against
+`scripts/recompute_decision_summary.py` (125,592 B at HEAD) and the remedy there was a SPLIT (T-221). The justfile
+cannot be split: `run_ladder.py --collect health` parses RECIPE BODIES, so the ladder's line set IS one file. The
+options are therefore (a) a declared `diff` review unit in the gate - the change as a diff against the staged base,
+with the file's own digest still recorded - or (b) an explicit, reasoned declaration that the justfile is reviewed by
+its EFFECT (the ladder's own receipt: 211 lines, worst rc) rather than by a whole-file verdict. (b) is the cheaper
+and arguably the truer one, because the justfile's correctness IS the ladder's exit status - but it must be SAID,
+not assumed, or the artifact with the most leverage over every other rail is the one nothing reviews.
+
+**Not measured, therefore not claimed:** no defect was found in the justfile. The five new lines were argued line by
+line in their own declaring comments, which is the weaker evidence this bug exists to name.
+
+**Owner-owed?** No. Both remedies are agent-doable; (a) touches the gate's review unit and (b) touches a declaration.

@@ -2905,13 +2905,16 @@
       "title": "(MED, OPEN 2026-11-02) \u2014 THE REGISTRY'S DECLARED RENDERING IS NOT THE ONE THE MINT WROTE: a hardcoded `width=110` in the append path put",
       "events": 1,
       "artifacts": [
+        "check_registry_receipt.py",
         "config/artifact_ownership.yaml",
         "config/decisions.yaml",
         "config/rail_registry.yaml",
         "scripts/lib/handoff.py",
         "scripts/recompute_decision_summary.py",
+        "scripts/task_register.py",
         "scripts/verify_handoffs.py",
         "temp/ladder_receipt.json",
+        "verify_handoffs.py",
         "write_guard.py"
       ]
     }

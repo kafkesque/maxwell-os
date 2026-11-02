@@ -29712,3 +29712,31 @@ makes the receipt a receipt of a REWRITE rather than a quiet re-record.
 (`64b6b501d03fdd1a`) is unchanged. It is a RENDERING defect and a RAIL defect, and the second one is why the first
 one lived for a day.
 
+
+**FIXED 2026-11-02 (owner act, verified) — LIMB (c) DONE, AND THE REMEDY ABOVE WAS OVER-SPECIFIED BY ONE STEP.**
+
+The owner ran the re-render. Verified here independently, not taken on report:
+
+| check | reading |
+|---|---|
+| parsed CONTENT identical to HEAD | **True** — 1,384 records before and after; id set identical; every top-level key identical |
+| bytes / lines | 2,294,961 → 2,294,449 (**−512 B**), 26,451 → **26,324** lines — a pure RE-RENDER, no record moved |
+| `write_guard.py --check-style` | **ok: 2 declared registry(ies) equal their canonical rendering (width 200)** |
+| `check_registry_receipt.py --staged` | **ok** — the live bytes carry a governed-write receipt: `writer=scripts/recompute_decision_summary.py stamp=20261102T144902Z post_sha16=b16652019c7239ca` |
+
+**CORRECTION — `--rebaseline decisions_registry` is NOT owed, and this entry said it was.** Measured after the
+re-render: `verify_handoffs.py --check` is GREEN (6 declared paths, 13 digests, 3 revisions all agree) with no
+rebaseline, and the commit-boundary rail is satisfied by the WRITE JOURNAL receipt instead. The reasoning error was
+mine and it is the exact class BUG-1187 exists for: an instruction that orders an act nobody needs. Its root is
+instructive — `--rebaseline` refuses WHILE the registry grows by appends (D-2642), so the remedy was written for the
+case that was blocked, and it silently assumed the blocked act stayed owed after the re-render. **A remedy is a
+claim about the world and it is measured like any other; this one was not, until now.** No decision was minted: an
+act that needs no licence must not mint one (a decision whose only content is another act's non-existence is the
+BUG-1183 route (b) shape, rejected on 2026-11-02).
+
+**STILL OPEN in this bug: limb (b), and it GREW.** `write_guard.py --check-style` is still on no rail, and by
+2026-11-02 there are THREE route-invocable checkers nothing runs: `--check-style`, `scripts/task_register.py
+--check`, and the R-34 stability control when it lands. They must be added as ONE batch (a ladder line re-cuts the
+206 declaring lines and owes a fresh 615 s receipt in the same act, D-2680) — three separate landings would pay
+three receipts for one rule.
+

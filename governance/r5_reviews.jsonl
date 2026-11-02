@@ -426,3 +426,4 @@
 {"generated": "2026-11-02T19:56:03", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/recompute_decision_summary.py", "sha256_16": "f9a7938f84418c57"}
 {"generated": "2026-11-02T20:10:51", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_declared_routes.py", "sha256_16": "6a49e869b096a764"}
 {"generated": "2026-11-02T20:11:26", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_declared.py", "sha256_16": "5efd8f8fe823bfc3"}
+{"generated": "2026-11-02T21:43:33", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "tools/model_eval_suite.py", "sha256_16": "d5667b57262bfa2c"}

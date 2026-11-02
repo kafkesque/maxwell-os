@@ -152,6 +152,32 @@ bench:
   baseline: constant-answer
   min_margin_over_baseline: 0.15
   false_approve_ceiling: 0.10
+  # THE DENOMINATOR, DECLARED (BUG-1194/D-3295). Every rate in `bench` is divided by the GOLD POPULATION it is
+  # about - `false_approve` over the REJECT-gold items, `false_reject` and `false_insufficient` over the
+  # APPROVE-gold items - which is what the fixture has documented since it was written
+  # (tools/r5_reviewer_fixture.py:51-52) and what tools/model_eval_suite.py#_bench_gate did NOT do: it divided by
+  # n, so every published rate was HALF its declared meaning and the ceiling above read twice as strict as it
+  # was. MEASURED 2026-11-02 from governance/model_eval_checkpoint.jsonl, ZERO model calls: the sentence "it
+  # approves 3 of 12 unambiguous defects" (this file, #deep.why) is 3/12 = 0.25 in the declared unit and was
+  # published as 0.1250. CONVERSION for every row written before this key existed (those rows carry no
+  # `rate_unit`; they are OF_ALL_ITEMS by record, n=24, 12 gold of each class): multiply false_approve and
+  # false_reject by 2 to read them in this unit. gpt-oss's promoted row therefore reads acc 0.9167 /
+  # false_approve 0.0000 / false_reject 0.1667 / false_insufficient 0.0000, and gemma's refused row reads
+  # false_approve 0.2500 - both verdicts UNCHANGED, because the incumbent's rubber-stamp count was already 0.
+  # The unit is a DECLARATION the harness must implement: a bench block that does not declare it is REFUSED,
+  # because a number whose population is unstated cannot be compared with any other number (and that is exactly
+  # how a safety ceiling silently loosens).
+  rate_unit: of_gold_items
+  # THE THIRD RATE, and the one that had NO rate at all (BUG-1193's open limb, closed by BUG-1194/D-3295).
+  # `false_insufficient` is a CLEAN item answered INSUFFICIENT. It is the only failure mode here that DEADLOCKS
+  # the commit rail rather than mis-ranking a model: scripts/check_r5_verdicts.py --staged demands an APPROVE,
+  # so an abstention blocks correct work until a human intervenes. MEASURED 2026-11-02 (checkpoint, no model
+  # calls): the incumbent returns it on 1 of its 12 APPROVE-gold items = 0.0833. The ceiling is set from that
+  # measurement, and it is COARSE BY CONSTRUCTION - 12 gold items make the resolution 1/12 = 0.0833, so this
+  # ceiling permits at most ONE abstention on clean work and refuses two. Raising the fixture's gold population
+  # is the only way to buy resolution; it is not done here because a fixture bump re-points every candidate's
+  # evidence (see the ids note in tools/model_eval_suite.py#_bench_gate) and that is its own decision.
+  false_insufficient_ceiling: 0.10
   why: >-
     measured 2026-10-27 on fixture v3 at whole-script granularity with the SCOPED reviewer clause (D-3168,
     receipt governance/r5_review_gate_bench.jsonl): gpt-oss acc 0.9167 / margin +0.4167 / false_approve 0.0000 /

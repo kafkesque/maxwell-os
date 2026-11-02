@@ -26557,3 +26557,51 @@ decisions:
     changes no tier, no reviewer, no budget, no cap.'
   verification: python3 scripts/r5_review_gate.py --file scripts/recompute_decision_summary.py - the verdict for the digest, from the declared deep reviewer; and python3 scripts/check_r5_verdicts.py --staged
     at the commit boundary, which still refuses a staged deep-tier file with no APPROVE.
+- id: D-3295
+  state: RESOLVED
+  category: GOV / VERIFIER MEASUREMENT / THE DECLARED DENOMINATOR AND THE INVISIBLE ABSTENTION (BUG-1194, BUG-1193, BUG-1195)
+  title: A RATE WHOSE NAME STATES ITS POPULATION AND WHOSE ARITHMETIC USES ANOTHER IS A UNIT ERROR - and on a SAFETY ceiling that is the kind no re-reading of the number can catch; the abstention that deadlocks
+    the commit rail was not in the count at all; BUG-1194 is the unit and the category, BUG-1193's open limb is the rate it never had
+  bugs:
+  - BUG-1194
+  - BUG-1193
+  does_not_supersede:
+  - D-3294
+  files:
+  - tools/model_eval_suite.py
+  - config/r5_review_gate.yaml
+  - config/plan_quality_gate.yaml
+  - governance/buglog.md
+  - governance/r5_review_gate_bench.jsonl
+  - governance/plan_quality_gate_bench.jsonl
+  decision: 'MEASURED 2026-11-02, before any code changed, from governance/model_eval_checkpoint.jsonl with ZERO model calls. TWO defects in ONE function (tools/model_eval_suite.py#_bench_gate, the one
+    implementation both role gates use, C21/D-2646). (1) THE DENOMINATOR: tools/r5_reviewer_fixture.py:51-52 declares false_approve as a "share of REJECT-gold items" and false_reject as a "share of APPROVE-gold
+    items"; the harness divided both by n (24, twelve of each class), so every published rate was EXACTLY HALF its declared meaning and the 0.10 ceiling was twice as loose as every reader believed - legible
+    in the declaration itself, where config/r5_review_gate.yaml#deep.why says gemma "approves 3 of 12" while publishing 0.1250 (= 3/24). (2) THE MISSING CATEGORY: a gold-APPROVE row answered INSUFFICIENT
+    was counted NOWHERE - not ok, not false_reject (which needs got=REJECT), not unparsed - so the ONE verdict class that DEADLOCKS scripts/check_r5_verdicts.py --staged (the rail demands an APPROVE; an
+    abstention blocks correct work) had no rate, no ceiling and no reader in the tree. CONSEQUENCE MEASURED, not imagined: every stored plan_quality row for gpt-oss (2026-10-27, 2026-10-30 x2, 2026-10-31)
+    read acc 0.7083 / false_approve 0.0833 and PASSED a ceiling whose own comment calls false_approve "THE DANGEROUS ERROR"; in the declared unit it is 2/12 = 0.1667 and the gate REFUSES it (row 2026-11-02T21:42:08).
+    The gate had been admitting a 2-in-12 rubber stamp under a ceiling that permits one. THE FIX, one home, four parts: (a) both rates are divided by the GOLD population each is about, derived per row from
+    its own detail, never assumed; (b) false_insufficient is a counted outcome over the APPROVE-gold items with its own DECLARED ceiling in both gate configs; (c) rate_unit ("of_gold_items") is a REQUIRED
+    declaration in a gate''s bench block - no shadowed default, any other value a NAMED fault - and every row now carries rate_unit plus both gold counts, so rows in different units can never be compared
+    by accident; (d) the outcome PARTITION is ASSERTED on every run (ok / false_approve / false_reject / false_insufficient / abstain_on_defect / unparsed, reconciling to n), and a row marked ok whose own
+    detail records a MISS is REFUSED. MEASURED AFTER: r5_review gpt-oss n=24 acc 0.875 false_approve 0.0833 false_reject 0.0833 false_insufficient 0.0833 - PASS; plan_quality gpt-oss n=24 acc 0.7083 false_approve
+    0.1667 - REFUSED; the seated reviewer and the seated planner (Qwen3.6-35B-A3B-6bit, acc 0.9167 false_approve 0.0) both still PASS, so no seat was moved by this act.'
+  rationale: 'WHY THE CODE MOVES AND NOT THE DOCSTRING. The alternative repair - declare that the rates are over ALL items and correct the fixture''s prose - is one line and changes no number, and it is
+    WRONG: a rubber-stamp rate computed over a fixture that is half clean is diluted by construction, so a reviewer could approve 2 of 12 unambiguous defects (16.7%) and pass a 0.10 ceiling (2/24 = 0.0833).
+    The denominator is the RISKY POPULATION or the number cannot be a safety fact. WHY THE CEILINGS WERE NOT MOVED TO PROTECT THE INCUMBENT: the temptation was to re-declare plan_quality''s ceiling at 0.17
+    so the seated model would keep passing. That is exactly the slop this sitting exists to remove - a ceiling chosen to fit a measurement is not a bar, it is a description. The ceiling stays at the value
+    its own comment defends; the MEASUREMENT is what changed, and the refusal it produces is published on the receipt rather than smoothed away. WHY IT IS NOT A CASCADE: verified before the change landed
+    that no seat rests on the number that flips - config/hardware_profile.yaml#roles gives plan/analyze require_gate: null (BUG-1055''s own finding) and only `review` names a gate (r5_review), whose verdict
+    did not change; the reviewer''s own seat was re-derived and still PASSES. WHY THE PARTITION IS AN ASSERTION AND NOT A SELFTEST: a selftest is a control somebody has to run (and this module is on no
+    ladder line), while an assertion runs on EVERY gate invocation - and it was writing the controls, not reading the code, that found the ok/detail contradiction the first draft still allowed. WHAT IS
+    DELIBERATELY NOT DONE: the gold population stays at 12 per class, so a rate moves in steps of 0.0833 and the abstention ceiling now permits exactly one in twelve; buying resolution means enlarging the
+    fixture, which re-points every candidate''s evidence (n=24 model calls per candidate) and is its own decision. And the instrument still cannot see the regime where the failure actually occurred - a
+    62,743-character orchestrator against a largest fixture item of 5,409 - which is filed as BUG-1195 rather than claimed as measured.'
+  measured: 'BEFORE: rates divided by n; gpt-oss plan_quality published 0.0833 and PASSED; an INSUFFICIENT on clean work was invisible in every number; no ceiling existed for it. AFTER: 1/12 = 0.0833 false_insufficient
+    on the reviewer (published, ceilinged at 0.10); 2/12 = 0.1667 false_approve on the planner (REFUSED); the partition reconciles (21 ok + 1 + 1 + 1 + 0 + 0 = 24) and four synthetic rows were SEEN to be
+    refused by the gate itself - a row in no category, a row with no gold, a row whose ok flag contradicts its record, and a second abstention (pass=False) which stays a refusal of the MODEL, never a crash
+    of the harness.'
+  verification: python3 -c "import sys; sys.path.insert(0,'tools'); import model_eval_suite as m; print(m.reviewing_verdict_gate('gpt-oss-20b-MXFP4-Q8')['false_insufficient'])" -> 0.0833, and the same call
+    for ('Qwen3.6-35B-A3B-6bit', plan_quality_gate) -> pass True, false_approve 0.0; the receipts governance/r5_review_gate_bench.jsonl and governance/plan_quality_gate_bench.jsonl carry the two rows under
+    rate_unit of_gold_items with n_gold_approve/n_gold_reject 12/12.

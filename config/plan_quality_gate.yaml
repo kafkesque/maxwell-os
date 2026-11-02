@@ -46,6 +46,15 @@ bench:
   # with a high margin and a non-zero false_approve rate is refused - exactly the rule that refused gemma-4-E4B on
   # the reviewer bench (false_approve 0.125).
   false_approve_ceiling: 0.10
+  # BUG-1194/D-3295: the SAME unit vocabulary and the SAME third rate, because both role gates are enforced by
+  # ONE implementation (tools/model_eval_suite.py#_bench_gate, C21) - a second denominator here would be a
+  # second home for one fact (D-2646). `rate_unit` must equal the implemented value or the gate REFUSES to run.
+  rate_unit: of_gold_items
+  # A planner that ABSTAINS on a step it should have approved is not the dangerous error (it under-commits), but
+  # with 12 APPROVE-gold steps the resolution is 1/12 = 0.0833 and this ceiling permits one abstention. Declared
+  # rather than left at 0.0, because a ceiling of zero would be a bar nobody measured and would refuse a
+  # candidate for a single unparsed-adjacent answer.
+  false_insufficient_ceiling: 0.10
 
 # Where a row is written. One file per gate: the resolver keys rows by (gate, model), so a plan_quality PASS can
 # never satisfy the `review` role's r5_review gate (BUG-1063 limb 1).

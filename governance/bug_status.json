@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1036,
+  "total_ids": 1038,
   "open_n": 293,
-  "closed_n": 743,
+  "closed_n": 745,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2945,21 +2945,13 @@
       ]
     },
     {
-      "id": "BUG-1193",
-      "title": "(MED, OPEN 2026-11-02) \u2014 THE VERIFIER ASSERTS THE ABSENCE OF CODE THAT IS PRESENT, and the false claim BLOCKS the commit rail on a file",
+      "id": "BUG-1195",
+      "title": "(MED, OPEN 2026-11-02) \u2014 THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character",
       "events": 1,
       "artifacts": [
-        "config/r5_review_gate.yaml",
-        "governance/r5_reviews.json",
-        "r5_code_review.py",
-        "scripts/check_declared_routes.py",
-        "scripts/check_r5_verdicts.py",
-        "scripts/lib/decisions/route_declared.py",
-        "scripts/lib/handoff.py",
-        "scripts/lib/write_guard.py",
+        "scripts/lib/calib_reading.py",
         "scripts/recompute_decision_summary.py",
-        "temp/r5_context_readbacks.txt",
-        "tools/model_eval_suite.py"
+        "tools/r5_reviewer_fixture.py"
       ]
     }
   ],
@@ -3706,6 +3698,8 @@
     "BUG-1185",
     "BUG-1186",
     "BUG-1191",
-    "BUG-1192"
+    "BUG-1192",
+    "BUG-1193",
+    "BUG-1194"
   ]
 }

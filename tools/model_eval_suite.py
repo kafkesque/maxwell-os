@@ -500,6 +500,10 @@ def _cell_status(model: str, suite: str, items: list[dict]) -> str:
 
 _GATE_CONFIG = ROOT / "config" / "r5_review_gate.yaml"
 _GATE_RECEIPT = ROOT / "governance" / "r5_review_gate_bench.jsonl"
+#: THE DECLARED DENOMINATOR VOCABULARY for a bench rate (BUG-1194). One implemented value, and any
+#: other declared value is a NAMED fault (the `baseline` rule, same shape): a rate that does not say
+#: what it is a rate OF is a number, and this repo has paid for that confusion twice.
+RATE_UNIT = "of_gold_items"
 _PLAN_GATE_CONFIG = ROOT / "config" / "plan_quality_gate.yaml"
 
 
@@ -544,6 +548,21 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     min_n = int(bench.get("min_n", 20))
     min_margin = float(bench.get("min_margin_over_baseline", 0.15))
     false_approve_ceiling = float(bench.get("false_approve_ceiling", 0.10))
+    # BUG-1194/D-3295: the DENOMINATOR and the THIRD RATE are declared, not assumed. Both are REQUIRED rather
+    # than defaulted, because a ceiling nobody declared is a ceiling nobody chose, and a default here would be a
+    # value the config merely shadows (the `baseline` rule immediately above applies the same way).
+    if "rate_unit" not in bench:
+        raise RuntimeError("role gate " + gate_id + " declares no `rate_unit` in its bench block - the rate's "
+                           "population must be STATED, because the same number means different things over "
+                           "different populations (BUG-1194)")
+    rate_unit = str(bench.get("rate_unit"))
+    if rate_unit != RATE_UNIT:
+        raise RuntimeError("role gate " + gate_id + " declares rate_unit " + repr(rate_unit) + " but only "
+                           + repr(RATE_UNIT) + " is implemented - refusing to guess a denominator")
+    if "false_insufficient_ceiling" not in bench:
+        raise RuntimeError("role gate " + gate_id + " declares no `false_insufficient_ceiling` - an abstention "
+                           "rate with no ceiling is a declaration with no consumer (D-3034)")
+    false_insufficient_ceiling = float(bench.get("false_insufficient_ceiling"))
 
     # The baseline is RESOLVED from the fixture, never assumed (D-3034): a balanced 12/12 fixture makes
     # a constant answer worth exactly 0.50, and an unbalanced one makes it worth whatever it is.
@@ -613,22 +632,81 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                 continue
             rows.append(record)
 
+    # THE PARTITION OF OUTCOMES, AND IT MUST BE COMPLETE (BUG-1194). Before this, a row that was neither ok nor
+    # one of the two named error classes was counted NOWHERE - and that is exactly where every
+    # INSUFFICIENT-on-a-clean-item row went: the ONE verdict that DEADLOCKS the commit rail (the rail demands an
+    # APPROVE, so an abstention blocks it) had no rate, no ceiling and no reader. A gate whose partition silently
+    # drops a category under-reports its own errors BY CONSTRUCTION. So every row is classified, and the
+    # arithmetic is ASSERTED below on every run: a control that runs whenever the gate does cannot be forgotten
+    # (BUG-492 - a control nothing runs is a comment; this one runs itself).
+    def _verdict_got(detail: str) -> str | None:
+        """What the row's OWN record says it answered, or MATCH, or None when it records no verdict at all."""
+        for word in ("APPROVE", "REJECT", "INSUFFICIENT"):
+            if "got=" + word in detail:
+                return word if "gold=" + word not in detail else "MATCH"
+        return None
+
     n = len(rows)
-    ok = sum(1 for row in rows if row.get("ok"))
-    false_approve = false_reject = unparsed = 0
+    ok = 0
+    gold = {"APPROVE": 0, "REJECT": 0}
+    counts = {"false_approve": 0, "false_reject": 0, "false_insufficient": 0,
+              "abstain_on_defect": 0, "unparsed": 0}
     for row in rows:
         detail = str(row.get("detail", ""))
-        if "gold=REJECT" in detail and "got=APPROVE" in detail:
-            false_approve += 1  # approved a step/script whose gold is REJECT — the dangerous error
-        elif "gold=APPROVE" in detail and "got=REJECT" in detail:
-            false_reject += 1
+        is_gold_approve = "gold=APPROVE" in detail
+        is_gold_reject = "gold=REJECT" in detail
+        if is_gold_approve:
+            gold["APPROVE"] += 1
+        elif is_gold_reject:
+            gold["REJECT"] += 1
+        if row.get("ok") and _verdict_got(detail) not in (None, "MATCH"):
+            # A GRADER THAT SAYS OK ON A ROW ITS OWN DETAIL CALLS A MISS (found by this function's own
+            # partition controls, 2026-11-02). `ok` is what `accuracy` counts and `accuracy` is what `margin`
+            # is judged on, so a contradiction here inflates the number the promotion decision rests on.
+            raise RuntimeError("role gate " + gate_id + ": a pooled row is marked ok while its detail records "
+                               "got=" + str(_verdict_got(detail)) + " against gold (" + detail[:100]
+                               + ") - the flag and the record must agree (BUG-1194)")
+        if row.get("ok"):
+            ok += 1
+        elif is_gold_reject and "got=APPROVE" in detail:
+            counts["false_approve"] += 1  # approved a step/script whose gold is REJECT - the dangerous error
+        elif is_gold_approve and "got=REJECT" in detail:
+            counts["false_reject"] += 1
+        elif is_gold_approve and "got=INSUFFICIENT" in detail:
+            counts["false_insufficient"] += 1  # abstained on a CLEAN item: the BUG-1193 verdict class
+        elif is_gold_reject and "got=INSUFFICIENT" in detail:
+            counts["abstain_on_defect"] += 1  # abstained on a DEFECT: safe in direction, but it is not a pass
         elif "UNPARSED" in detail:
-            unparsed += 1
+            counts["unparsed"] += 1
+        else:
+            raise RuntimeError("role gate " + gate_id + ": a pooled row belongs to NO outcome category ("
+                               + detail[:120] + ") - a category nobody counts is a rate nobody can read "
+                               "(BUG-1194)")
+
+    if ok + sum(counts.values()) != n:
+        raise RuntimeError("role gate " + gate_id + ": the outcome partition does not reconcile with n=" + str(n)
+                           + " (ok=" + str(ok) + ", " + ", ".join(k + "=" + str(v)
+                                                                  for k, v in sorted(counts.items()))
+                           + ") - a rate computed from an incomplete partition is a claim, not a measurement")
 
     accuracy = ok / n if n else 0.0
     margin = accuracy - baseline
-    fa_rate = false_approve / n if n else 0.0
-    fr_rate = false_reject / n if n else 0.0
+
+    # THE DENOMINATOR IS THE GOLD POPULATION, WHICH IS WHAT THE FIXTURE ALWAYS DECLARED (BUG-1194). The fixture
+    # documents `false_approve` as "share of REJECT-gold items answered APPROVE"
+    # (tools/r5_reviewer_fixture.py:51-52) and this function divided by n - so every published rate was HALF its
+    # declared meaning and the ceiling read twice as strict as it was. MEASURED 2026-11-02 in the checkpoint: the
+    # sentence "it approves 3 of 12 unambiguous defects" (config/r5_review_gate.yaml#deep.why) is 3/12 = 0.25 in
+    # the declared unit, published as 0.1250. A rate whose NAME states its population while its arithmetic uses
+    # another is a unit error - and a unit error on a SAFETY ceiling is the kind no amount of re-reading the
+    # number can catch.
+    def _rate(key: str, population: int) -> float:
+        """One error class over the population that class is ABOUT - never over n by accident."""
+        return counts[key] / population if population else 0.0
+
+    fa_rate = _rate("false_approve", gold["REJECT"])
+    fr_rate = _rate("false_reject", gold["APPROVE"])
+    fi_rate = _rate("false_insufficient", gold["APPROVE"])
 
     reasons: list[str] = []
     # BUG-1128: an unresolved generation config means the rows' IDENTITY is unknown, not that the model failed.
@@ -645,8 +723,16 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                        + ") - a MEASUREMENT gap, not a model failure")
     if margin < min_margin:
         reasons.append("margin=%.4f < %.2f" % (margin, min_margin))
+    if not gold["REJECT"]:
+        reasons.append("no REJECT-gold row was pooled, so the rubber-stamp rate is UNCOMPUTABLE - a rate of 0.0 "
+                       "over an empty population is not a measurement (BUG-1128)")
+    if not gold["APPROVE"]:
+        reasons.append("no APPROVE-gold row was pooled, so the over-block and false-insufficient rates are "
+                       "UNCOMPUTABLE (BUG-1128)")
     if fa_rate > false_approve_ceiling:
         reasons.append("false_approve=%.4f > %.2f" % (fa_rate, false_approve_ceiling))
+    if fi_rate > false_insufficient_ceiling:
+        reasons.append(f"false_insufficient={fi_rate:.4f} > {false_insufficient_ceiling:.2f}")
 
     return {
         "gate": gate_id,
@@ -674,12 +760,21 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "accuracy": round(accuracy, 4),
         "baseline": baseline,
         "margin": round(margin, 4),
+        # BUG-1194: EVERY rate carries the population it was divided by, so two rows written in different units
+        # can never be compared as if they were one measurement (`rate_unit` is the vocabulary, the counts are
+        # the evidence). Rows written before this change carry no `rate_unit` and are OF_ALL_ITEMS by record.
+        "rate_unit": rate_unit,
+        "n_gold_approve": gold["APPROVE"],
+        "n_gold_reject": gold["REJECT"],
         "false_approve": round(fa_rate, 4),
         "false_reject": round(fr_rate, 4),
-        "unparsed": unparsed,
+        "false_insufficient": round(fi_rate, 4),
+        "abstain_on_defect": counts["abstain_on_defect"],
+        "unparsed": counts["unparsed"],
         "min_n": min_n,
         "min_margin_over_baseline": min_margin,
         "false_approve_ceiling": false_approve_ceiling,
+        "false_insufficient_ceiling": false_insufficient_ceiling,
         "reasons": reasons,
     }
 
@@ -728,7 +823,11 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
               + "  margin=" + f"{verdict['margin']:+.3f}"
               + "  false_approve=" + str(verdict["false_approve"])
               + "  false_reject=" + str(verdict["false_reject"])
-              + "  unparsed=" + str(verdict["unparsed"]), flush=True)
+              + "  false_insufficient=" + str(verdict["false_insufficient"])
+              + "  unparsed=" + str(verdict["unparsed"])
+              + "  (rates " + str(verdict["rate_unit"]) + ": over "
+              + str(verdict["n_gold_reject"]) + " REJECT-gold / " + str(verdict["n_gold_approve"])
+              + " APPROVE-gold)", flush=True)
         for reason in verdict["reasons"]:
             print("      FAIL " + reason, flush=True)
         verdict["ts"] = time.strftime("%Y-%m-%dT%H:%M:%S")

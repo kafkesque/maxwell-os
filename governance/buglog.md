@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1390 decisions (census stamp c8d6c86802ce3a25, 2026-11-02) · 1036 bugs (293 open / 743 closed; highest OPEN = BUG-1193) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1391 decisions (census stamp 7b09537ddce472d9, 2026-11-02) · 1038 bugs (293 open / 745 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1390 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 426 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1390, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1391 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 427 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1391, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
@@ -30215,3 +30215,111 @@ and a second control proves it is NOT a valid declaration - the two are never co
 `--amend` act needing a licence record, and D-3287 cannot license itself. And the SECOND source of printed remedies -
 `scripts/lib/handoff.py#rebaseline_next_steps` - is still unrailed; that is a rail over a GENERATED command, which
 is the same join with a different subject.
+
+## BUG-1194 (MED, FIXED 2026-11-02) — THE SAFETY RATE WAS DIVIDED BY THE WRONG POPULATION, so every published reviewer rate was HALF its declared meaning; and the abstention that DEADLOCKS the commit rail had no rate at all
+
+**What was measured (2026-11-02, zero model calls, from `governance/model_eval_checkpoint.jsonl`).** Two facts, one
+function (`tools/model_eval_suite.py#_bench_gate`, the ONE implementation both role gates use).
+
+1. **THE DENOMINATOR.** The fixture declares its rates over the GOLD POPULATION:
+   `tools/r5_reviewer_fixture.py:51-52` — `false_approve` is "share of REJECT-gold items answered APPROVE", and
+   `false_reject` is "share of APPROVE-gold items answered REJECT". The harness divided both by **n** (all 24 items,
+   12 of each class). So every published rate was **exactly half** the quantity its own name states, and the 0.10
+   ceiling was **twice as loose** as every reader believed. It is legible in the declaration itself: 
+   `config/r5_review_gate.yaml#deep.why` says gemma "approves **3 of 12** unambiguous defects" while publishing
+   **false_approve 0.1250** — 3/12 is 0.25, and 0.1250 is 3/24.
+2. **THE MISSING CATEGORY.** A gold-APPROVE row answered INSUFFICIENT was counted NOWHERE: not `ok`, not
+   `false_reject` ("got=REJECT"), not `unparsed`. It simply subtracted from `accuracy`. That verdict is the ONE that
+   **deadlocks the commit rail** — `scripts/check_r5_verdicts.py --staged` demands an APPROVE, so an abstention
+   blocks correct work until a human intervenes — and it had no rate, no ceiling and no reader anywhere in the tree.
+
+**Why this was not a cosmetic arithmetic nit.** The rate the gate refuses a candidate on was half its stated value:
+a reviewer that approves **2 of 12** unambiguous defects (16.7 %) published **0.0833** and PASSED a 0.10 ceiling
+whose own comment calls false_approve "THE DANGEROUS ERROR". MEASURED, this had already happened: every stored
+`plan_quality` row for gpt-oss (2026-10-27, 2026-10-30 ×2, 2026-10-31) read `acc 0.7083 / false_approve 0.0833` and
+**PASSED**. Under the declared unit it is `2/12 = 0.1667` and the gate **REFUSES** it (measured 2026-11-02,
+`governance/plan_quality_gate_bench.jsonl`, row `2026-11-02T21:42:08`). The gate had been admitting a 2-in-12
+rubber stamp under a ceiling that permits one.
+
+**Why it is not HIGH.** No seat was ever filled by the loosened number: the only row that flips is `plan_quality`,
+and `config/hardware_profile.yaml#roles` gives `plan`/`analyze` `require_gate: null` (BUG-1055's own finding), while
+the `review` seat's gate (`r5_review`) never changed its verdict. Verified in the same sitting: the seated reviewer
+(gpt-oss, r5_review) still PASSES at `1/12 = 0.0833`, and the seated planner (`PLANNER_STRATEGY` =
+Qwen3.6-35B-A3B-6bit, `config/model_assignments.yaml:289`) still PASSES `plan_quality` at `false_approve 0.0`.
+
+**THE FIX, in one home (D-2646), because one implementation serves both gates (C21).**
+- the two rates are divided by the **gold population** they are about, derived from each row's own `detail`
+  (`gold=APPROVE` / `gold=REJECT`) — never assumed, never a constant;
+- `false_insufficient` exists as its own rate over the APPROVE-gold items, with its own **declared** ceiling
+  (`false_insufficient_ceiling: 0.10` in both gate configs) — a rate with no ceiling is a declaration with no
+  consumer (D-3034);
+- `rate_unit: of_gold_items` is a **required** declaration in a gate's `bench:` block (no shadowed default, the
+  `baseline` rule's shape) and any other declared unit is a NAMED fault, so a number whose population is unstated
+  can never be read as a measurement again. The row now carries `rate_unit`, `n_gold_approve` and `n_gold_reject`,
+  so two rows written in different units cannot be compared by accident;
+- the outcome **partition is ASSERTED on every run**: every pooled row must be `ok`, `false_approve`,
+  `false_reject`, `false_insufficient`, `abstain_on_defect` (abstained on a DEFECT — safe in direction, still not a
+  pass), or `unparsed`; anything else, and any partition that does not reconcile with n, is a hard RuntimeError.
+  A control that runs whenever the gate runs cannot be forgotten (BUG-492);
+- a row marked `ok` whose own `detail` records a MISS is REFUSED — the flag and the record must agree, because `ok`
+  is what `accuracy` counts and `accuracy` is what `margin` is judged on. **This one was found by writing the
+  controls, not by reading the code**, which is the whole argument for controls.
+
+**The controls, SEEN to refuse (not asserted to).** Four synthetic rows injected into the gate's own pool:
+a row in no known category → `REFUSED: belongs to NO outcome category (gold=APPROVE got=BANANA)`; a row carrying no
+gold verdict → `REFUSED: ... (no verdict recorded)`; a row marked ok whose record says `gold=REJECT got=APPROVE` →
+`REFUSED: marked ok while its detail records got=APPROVE against gold`; a SECOND abstention on clean work →
+gate `pass=False`, `false_insufficient=0.1667 > 0.10` (a refusal of the MODEL, not a crash — the two are different
+verdicts and the code keeps them apart).
+
+**MEASURED, after (rows now on the receipts).** `r5_review` gpt-oss: n=24, acc 0.875, `false_approve 0.0833`,
+`false_reject 0.0833`, `false_insufficient 0.0833`, `abstain_on_defect 0`, `unparsed 0`, 12/12 gold — PASS.
+`plan_quality` gpt-oss: n=24, acc 0.7083, `false_approve 0.1667`, `false_reject 0.4167`, `false_insufficient 0.0` —
+**REFUSED**.
+
+**Still open, named rather than smoothed.** (a) The RESOLUTION is 12 gold items per class, so a rate moves in steps
+of 0.0833: the reviewer's ceiling now permits exactly ONE abstention on clean work and refuses two. Buying
+resolution means enlarging the gold population, and a fixture bump re-points every candidate's evidence — its own
+decision, not a rider on this one. (b) `config/r5_review_gate.yaml` and `config/plan_quality_gate.yaml` are declared
+by **no** artifact in `config/artifact_ownership.yaml`, so edits to the reviewer's own declaration leave no
+`write_guard` journal receipt. Naming it here because it is the same class this bug is about — a declaration with no
+owner — and fixing it means declaring two wide paths plus their receipts, which is a separate act.
+
+## BUG-1193 (MED, FIXED 2026-11-02) — addendum: the rate that was missing now EXISTS, is measured, and is enforced
+
+**What closed the open limb.** BUG-1193's first limb (the reviewer asserting the ABSENCE of code that is present, and
+the gate's question inviting it) was corrected by D-3294. Its second limb was that the verdict class which deadlocks
+`scripts/check_r5_verdicts.py --staged` had **no rate at all** — so the failure could only ever be argued from single
+instances ("one instance is not a rate"). BUG-1194/D-3295 gives it one: `false_insufficient` is a counted outcome
+over the APPROVE-gold population, with a declared ceiling (`config/r5_review_gate.yaml#bench`,
+`config/plan_quality_gate.yaml#bench`), and the outcome partition is ASSERTED on every run so no future verdict class
+can escape the count the way this one did.
+
+**MEASURED, the number this bug could not state before (2026-11-02, stored rows, zero model calls).** The deep
+reviewer's false-INSUFFICIENT rate is **1 of 12 clean items = 0.0833** — non-zero, published, and inside the declared
+0.10 ceiling, which now permits exactly ONE abstention on clean work and refuses two. The seated planner's is 0.0.
+
+**What is NOT claimed.** The rate does not say the four consecutive live verdicts were unlikely; it says the
+INSTRUMENT's items produce them at 1/12. The regime where the failure actually occurred is not in the instrument at
+all — filed separately as BUG-1195, because a rate measured outside the failing regime would be exactly the kind of
+number this repo refuses to publish as a conclusion (D-2956).
+
+## BUG-1195 (MED, OPEN 2026-11-02) — THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character orchestrator, and the largest fixture item is 5,409
+
+**What was measured (2026-11-02).** `tools/r5_reviewer_fixture.py` builds 24 whole scripts whose user prompts run
+4,669 chars (median) to 5,409 (largest), a total of 113,701 chars across the fixture. The one failure that is
+documented in the register — BUG-1193, four consecutive INSUFFICIENT verdicts on
+`scripts/recompute_decision_summary.py` — occurred on a **62,743-character orchestrator**, i.e. **11.6× the largest
+item the fixture contains**, and the earlier false claim in `scripts/lib/calib_reading.py` (a "unclosed parenthesis"
+reported on a legal expression, 2026-10-31) was on a module of the same order. So the bench answers a question the
+gate already answers well (small scripts) and cannot see the class that actually blocks commits.
+
+**Why this is filed rather than fixed.** The remedy is a fixture item large enough to sit in the failing regime with a
+KNOWN-GOOD gold (a frozen 60k+ orchestrator whose write paths are proven), and a fixture bump RE-POINTS every
+candidate's evidence — `_bench_gate` pools ONLY the current ids, so a v4 would set aside all 24 v3 rows and every
+seat resting on them would read `n=0` until re-measured, at n=24 model calls per candidate. That is a decision with a
+cost, not a rider on a bug fix, and it is precisely the "buy resolution" trade BUG-1194 names for the gold population.
+**Interim mitigation, already in place and measured:** the ceiling on `false_insufficient` (0.10, i.e. at most one
+abstention in twelve on clean work) bounds the reviewer's tolerance for the class even though the instrument does not
+sample its worst case, and D-3294's clause requires a claim of absence to quote a line — which is what turned four
+unfalsifiable verdicts into a correction rather than a rewrite of correct code.

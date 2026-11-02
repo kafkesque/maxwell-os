@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1042 bugs (292 open / 750 closed; highest OPEN = BUG-1199) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1043 bugs (292 open / 751 closed; highest OPEN = BUG-1199) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1395 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 431 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1395, D-2987/BUG-765)
 >
@@ -30532,3 +30532,37 @@ printed on every receipt, and declared as a threshold NOWHERE: `bench` carries `
 `false_approve_ceiling` and `false_insufficient_ceiling`. So the over-block rate - the one that costs rewrite cycles
 rather than safety - is UNBOUNDED by declaration, while a 2-of-12 reading sits on the seat today. Naming it, not
 fixing it: a `false_reject_ceiling` decides which models may hold the seat, which is an owner-level act, not a rail's.
+
+## BUG-1200 (MED, FIXED 2026-11-02) — THE TOKENIZER TRUNCATED EVERY `.jsonl` TO `.json`, so the route graph published a FALSE FACT about what a finding cites, and EXCUSED the debt it had invented
+
+**Found by the health ladder, not by reading code.** The sitting's second commit turned `just health` red on ONE line:
+`resolve_route.py --check` reported `ROUTING DEBT GREW: 61 open bugs ... against a declared ceiling of 60`, naming
+BUG-1199 among the unrouted. `--route BUG-1199` answered `absent_path`, with the fact `absent:
+['governance/model_eval_checkpoint.json']` — a file the finding never named and one that does not exist, while the
+file it DOES name (`governance/model_eval_checkpoint.jsonl`) is on disk. That is a reader inventing evidence.
+
+**THE CAUSE, one line.** `scripts/lib/artifact_tokens.py#ARTIFACT` listed its extensions as
+`(?:py|ya?ml|json|md|sh|jsonl|txt)`. Regex alternation is leftmost-first, so `....jsonl` matched `json` and stopped:
+**every `.jsonl` citation in the register was read as `.json`.** The pattern is the ONE home both readers import
+(D-3212), so the census and the route graph were wrong together — which is the good version of a two-reader defect
+and also why it survived: two readers agreeing is not two readers checking.
+
+**WHAT IT COST, measured in the same run.** (1) BUG-1199 carried a FALSE fact about its own evidence. (2) BUG-743 was
+dispositioned `route_graph_incomplete` with the comment "the citation does not resolve (wrong_extension):
+governance/r5_reviews.json - the same file EXISTS as governance/r5_reviews.jsonl" — the rail had DIAGNOSED this exact
+defect in prose and then excused the item instead of fixing the pattern. With the pattern corrected, BUG-743 ROUTES to
+`r5_review` (which owns `governance/r5_reviews.jsonl`), its declaration went INERT, and fault (vii) reported it by
+name. A comment that diagnoses a defect is not a repair (D-3034/D-2655).
+
+**THE FIX.** Longest-extension-first ordering AND a trailing `(?![A-Za-z0-9_])` guard, so a longer unknown extension
+can never match a known prefix either (`a.jsonx` no longer reads as `a.json`). MEASURED AFTER, on the live corpus:
+`tokens('see governance/model_eval_checkpoint.jsonl and config/r5_review_gate.yaml plus a.jsonx')` ->
+`['config/r5_review_gate.yaml', 'governance/model_eval_checkpoint.jsonl']`; the engine digest moved
+`4a37c7658b98815d` -> `67160a7821fa1ad2` -> `923e5d561c6a7217` (pattern, then dispositions); BUG-1199's fact flipped
+`absent[...json]` -> `exists_unowned[...jsonl]`; and the routing debt reads **60/60 before and after**, so this
+repaired two readers without buying the ceiling a single item.
+
+**The honest class for BUG-1199 is still `route_graph_incomplete`, and it is declared rather than implied.** The
+artifact it names EXISTS and NO declared capability owns it (MEASURED: `owning(...)` -> `[]`), which is a missing
+ROUTE, not prose that cannot be routed — so the disposition is `route_graph_incomplete`, and fault (vii) will refuse
+the line the day a capability owns the checkpoint. That lifecycle is the point, not a loophole.

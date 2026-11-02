@@ -18,7 +18,7 @@ import re
 #: A path-shaped token ending in one of the repo's declared artifact extensions. NOT anchored to the repo root,
 #: because evidence prose legitimately cites a bare basename (`feedback.py`) and the ownership declaration may own
 #: it under a directory. Whether a token RESOLVES to an owner is the rail's judgement, never this pattern's.
-ARTIFACT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:py|ya?ml|json|md|sh|jsonl|txt)")
+ARTIFACT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:jsonl|json|ya?ml|py|md|sh|txt)(?![A-Za-z0-9_])")
 
 
 def tokens(text: str) -> list[str]:

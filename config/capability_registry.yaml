@@ -833,7 +833,21 @@ unrouted:
   BUG-704: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-705: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-723: route_graph_incomplete   # the citation does not resolve (scratch_or_archive): archive/superseded_runs/20261012T090055Z/superseded_rows.json
-  BUG-743: route_graph_incomplete   # the citation does not resolve (wrong_extension): governance/r5_reviews.json - the same file EXISTS as governance/r5_reviews.jsonl
+  #: BUG-1200 (2026-11-02). The line above for BUG-743 was RETIRED because its own comment was the diagnosis: the
+  #: citation "does not resolve (wrong_extension): governance/r5_reviews.json - the same file EXISTS as
+  #: governance/r5_reviews.jsonl". That was not a stale citation at all - it was the TOKENIZER truncating every
+  #: `.jsonl` path to `.json` (scripts/lib/artifact_tokens.py put `json` before `jsonl` in an alternation), so the
+  #: reader published a FALSE FACT about the item's evidence and excused the debt it had invented. With the pattern
+  #: fixed, BUG-743 ROUTES to r5_review and this declaration went INERT - which fault (vii) reported by name rather
+  #: than leaving a line that had outlived its defect (D-3034). The BUG-1064 line above carries the same class of
+  #: comment for the same file family and is kept only because that item still does not resolve.
+  #: BUG-1199 (2026-11-02, filed by the D-3299 sitting's own measurement). A finding about the R5 gate's EVIDENCE -
+  #: one fixture item flips verdict between two identical runs at temp 0.0, and false_reject is measured but
+  #: declared as a ceiling nowhere. It names `governance/model_eval_checkpoint.jsonl`, which EXISTS and which NO
+  #: declared capability owns (MEASURED: owning(...) -> []), so the honest class is the missing ROUTE and not
+  #: "prose cannot be routed". The moment a capability owns the checkpoint, fault (vii) will refuse this line -
+  #: which is the intended lifecycle, not a loophole.
+  BUG-1199: route_graph_incomplete
   BUG-768: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-789: route_graph_incomplete   # the citation does not resolve (out_of_repo): Support/oMLX/config.json
   BUG-793: route_graph_incomplete   # the citation does not resolve (out_of_repo): omlx/model_settings.json

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1042,
+  "total_ids": 1043,
   "open_n": 292,
-  "closed_n": 750,
+  "closed_n": 751,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -170,7 +170,7 @@
       "title": "(HIGH) \u2014 toolcalling scored the HARNESS, not the model: native tool_calls ignored",
       "events": 2,
       "artifacts": [
-        "backup/deletions/model_eval_checkpoint_pre_bug262_20260917_115539.json",
+        "backup/deletions/model_eval_checkpoint_pre_bug262_20260917_115539.jsonl",
         "scripts/omlx_raw_dump.py",
         "tools/bench_preflight.py"
       ]
@@ -264,7 +264,7 @@
       "events": 1,
       "artifacts": [
         "eval_integrity.yaml",
-        "t11/checkpoint.json"
+        "t11/checkpoint.jsonl"
       ]
     },
     {
@@ -449,7 +449,7 @@
       "title": "(HIGH \u2014 OPEN 2026-09-21, regression of BUG-311): the LIVE stage5 checkpoint is absent again",
       "events": 1,
       "artifacts": [
-        "checkpoint.json",
+        "checkpoint.jsonl",
         "config/eval_integrity.yaml"
       ]
     },
@@ -459,7 +459,7 @@
       "events": 1,
       "artifacts": [
         "governance/bug_status.json",
-        "pipeline/stage4_merge/smoke_preflight_plumbing/checkpoint.json",
+        "pipeline/stage4_merge/smoke_preflight_plumbing/checkpoint.jsonl",
         "scripts/bug_status.py",
         "tests/test_stage4_preflight_smoke_stress.py"
       ]
@@ -478,7 +478,6 @@
       "events": 1,
       "artifacts": [
         "ANCHOR2_KEY_20260920.json",
-        "config/closed_menu_v5.sh",
         "config/eval_integrity.yaml",
         "pin_audit.py"
       ]
@@ -571,8 +570,8 @@
         "ab_off.json",
         "ab_on.json",
         "checkpoint.jsonl.depth.json",
-        "checkpoint_enriched.json",
-        "checkpoint_enriched_kindsafe.json",
+        "checkpoint_enriched.jsonl",
+        "checkpoint_enriched_kindsafe.jsonl",
         "input_fingerprint.json",
         "probe_clean.sh"
       ]
@@ -655,7 +654,7 @@
         "pipeline/pipeline_paths.py",
         "pipeline/stage5_verify/t11/checkpoint.jsonl.input_fingerprint.json",
         "pipeline/stage6_commit.py",
-        "stage4_merge/t11/checkpoint_enriched.json",
+        "stage4_merge/t11/checkpoint_enriched.jsonl",
         "verify_declared_inputs.py"
       ]
     },
@@ -682,7 +681,7 @@
         "scripts/run_forensic_audit_parallel.py",
         "temp/ct818_oa_joined_partial.json",
         "temp/forensic_audit_local_llms.json",
-        "temp/golden_labels_probabilistic.json",
+        "temp/golden_labels_probabilistic.jsonl",
         "temp/golden_source_map.json",
         "temp/p5_fewshot_manifest.json"
       ]
@@ -715,8 +714,8 @@
         "2026-09-10.md",
         "config/eval_integrity.yaml",
         "governance/ANCHOR4_DEPTH_RUBRIC_20260923.md",
-        "governance/depth_vote_checkpoint.json",
-        "governance/gold_4axis.json"
+        "governance/depth_vote_checkpoint.jsonl",
+        "governance/gold_4axis.jsonl"
       ]
     },
     {
@@ -749,8 +748,8 @@
       "title": "(MED, OPEN 2026-09-24) - the anchor family has NO fb_id bridge: its item_id is a sheet-local row label (R001...), so existing human depth",
       "events": 2,
       "artifacts": [
-        "depth_vote_checkpoint.json",
-        "gold_4axis.json",
+        "depth_vote_checkpoint.jsonl",
+        "gold_4axis.jsonl",
         "governance/ANCHOR4_DEPTH_PREDICTION_KEY_20260924.json"
       ]
     },
@@ -762,11 +761,11 @@
         "ANCHOR_FAMILY_CONSOLIDATION_PLAN_20260924.md",
         "ANCHOR_RULER_CONSOLIDATED_20260923.md",
         "config/eval_integrity.yaml",
-        "governance/joint_vote_production_checkpoint.json",
-        "governance/s4_domain_verdicts.json",
-        "pipeline/stage6_commit/t11/checkpoint.json",
+        "governance/joint_vote_production_checkpoint.jsonl",
+        "governance/s4_domain_verdicts.jsonl",
+        "pipeline/stage6_commit/t11/checkpoint.jsonl",
         "ruler_sheet_key_20260917.json",
-        "temp/ruler_input_20260923.json"
+        "temp/ruler_input_20260923.jsonl"
       ]
     },
     {
@@ -774,9 +773,9 @@
       "title": "(HIGH, OPEN - UNRESOLVED) - twice asserted \"the 150's domain axis was never asked\" while the owner states it WAS done. My search was",
       "events": 1,
       "artifacts": [
-        "discipline_domain_vote_checkpoint.json",
+        "discipline_domain_vote_checkpoint.jsonl",
         "ruler_sheet_key_20260917.json",
-        "s4_domain_verdicts.json"
+        "s4_domain_verdicts.jsonl"
       ]
     },
     {
@@ -800,7 +799,7 @@
       "artifacts": [
         "build_discipline_domain_vote.py",
         "config/human_instrument_locks.yaml",
-        "governance/anchor4_domain_vote_checkpoint.json",
+        "governance/anchor4_domain_vote_checkpoint.jsonl",
         "governance/existence_negatives.yaml",
         "scripts/vote_anchor_domains.py"
       ]
@@ -833,7 +832,6 @@
       "events": 2,
       "artifacts": [
         "audit_form_axis.py",
-        "closed_menu_v5.sh",
         "governance/R2_EXTRACTION_TYPE_RULER_20260923.json"
       ]
     },
@@ -872,8 +870,8 @@
       "title": "(MED) - OPEN - the S4 \"rolling\" backup held 6 byte-identical slots: one recovery point, six names",
       "events": 1,
       "artifacts": [
-        "archive/session_20260923/scratch/backup/s4_rolling/checkpoint.slot1..6.json",
-        "checkpoint.json"
+        "archive/session_20260923/scratch/backup/s4_rolling/checkpoint.slot1..6.jsonl",
+        "checkpoint.jsonl"
       ]
     },
     {
@@ -1041,7 +1039,7 @@
       "artifacts": [
         "config/store_authority.yaml",
         "config/store_columns.yaml",
-        "governance/gold_4axis.json",
+        "governance/gold_4axis.jsonl",
         "scripts/check_store_authority.py",
         "scripts/check_store_columns.py"
       ]
@@ -1138,7 +1136,7 @@
         "config/store_authority.yaml",
         "decisions.yaml",
         "derivations.yaml",
-        "governance/METRICS.json",
+        "governance/METRICS.jsonl",
         "handoff.py",
         "recompute_decision_summary.py",
         "resolve_dropbox_conflicts.py",
@@ -1171,7 +1169,7 @@
       "events": 1,
       "artifacts": [
         "governance/ANCHOR_ADJUDICATION_NORMALIZATION_20260925.md",
-        "governance/HANDOFFS.json",
+        "governance/HANDOFFS.jsonl",
         "governance/bug_status.json",
         "probe_run.py",
         "scripts/verify_handoffs.py",
@@ -1199,7 +1197,7 @@
       "artifacts": [
         "liber3.md",
         "pipeline/book_metadata.py",
-        "pipeline/checkpoints/book_metadata.json",
+        "pipeline/checkpoints/book_metadata.jsonl",
         "scripts/detect_title_renames.py",
         "stage0_5_extract_metadata.py"
       ]
@@ -1229,7 +1227,7 @@
       "title": "(CRITICAL, OPEN, 2026-10-04) \u2014 the D2496 \"authoritative expected FB count\" gate CANNOT DISTINGUISH a DECLARED failure from a SILENT drop,",
       "events": 1,
       "artifacts": [
-        "checkpoint.json",
+        "checkpoint.jsonl",
         "checkpoint.jsonl.expected_count.json",
         "config/pipeline_config.yaml",
         "pipeline/stage4_merge.py",
@@ -1265,8 +1263,8 @@
       "title": "(CRITICAL, OPEN, 2026-10-05) \u2014 governance/METRICS.jsonl append-only journal truncated 817\u219270 lines (747 samples lost); root cause",
       "events": 1,
       "artifacts": [
-        "METRICS.json",
-        "governance/METRICS.json"
+        "METRICS.jsonl",
+        "governance/METRICS.jsonl"
       ]
     },
     {
@@ -1423,10 +1421,10 @@
       "artifacts": [
         "FORENSIC_AUDIT_20261012.md",
         "SESSION-HANDOFF-20261012.md",
-        "checkpoint.json",
-        "growth_edges.json",
-        "process_templates.json",
-        "quarantined.json",
+        "checkpoint.jsonl",
+        "growth_edges.jsonl",
+        "process_templates.jsonl",
+        "quarantined.jsonl",
         "scripts/audit_sidecar_commit.py"
       ]
     },
@@ -1453,7 +1451,7 @@
       "title": "(MED - OPEN 2026-10-12): t11-unique corpus coverage debt after the superseded-run purge",
       "events": 1,
       "artifacts": [
-        "archive/superseded_runs/20261012T090055Z/superseded_rows.json"
+        "archive/superseded_runs/20261012T090055Z/superseded_rows.jsonl"
       ]
     },
     {
@@ -1531,7 +1529,7 @@
       "events": 2,
       "artifacts": [
         "config/r5_review_gate.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "scripts/pre_commit_gate.py",
         "scripts/r5_code_review.py",
         "scripts/r5_review_gate.py",
@@ -1543,7 +1541,7 @@
       "title": "(LOW - OPEN 2026-10-12) - a DELEGATED reviewer's verdict is not re-readable after the fact, so a receipt that cites it must CAPTURE THE",
       "events": 1,
       "artifacts": [
-        "governance/r5_reviews.json"
+        "governance/r5_reviews.jsonl"
       ]
     },
     {
@@ -1685,7 +1683,7 @@
         "config/served_fields.yaml",
         "governance/WORK_IDENTITY_COLLAPSE_20261014.md",
         "scripts/check_corroboration_collapse.py",
-        "stage1_chunk/rechunk-v4-20260929/checkpoint.json"
+        "stage1_chunk/rechunk-v4-20260929/checkpoint.jsonl"
       ]
     },
     {
@@ -1906,7 +1904,7 @@
         "config/harness_policy.yaml",
         "delegate_safe.py",
         "governance/buglog.md",
-        "governance/model_eval_checkpoint.json",
+        "governance/model_eval_checkpoint.jsonl",
         "pipeline/delegation_economy.py",
         "scripts/recompute_decision_summary.py",
         "temp/subagent_loop_two_step_full_20261019.json"
@@ -1973,9 +1971,9 @@
       "events": 1,
       "artifacts": [
         "config/agent_context.yaml",
-        "governance/delegate_journal.json",
-        "governance/r5_review_gate.json",
-        "governance/r5_reviews.json",
+        "governance/delegate_journal.jsonl",
+        "governance/r5_review_gate.jsonl",
+        "governance/r5_reviews.jsonl",
         "pipeline/harness_contract.py",
         "scripts/delegate_journal.py",
         "scripts/plan_admission.py",
@@ -2141,8 +2139,8 @@
       "events": 1,
       "artifacts": [
         "governance/evidence/ACQ_LANDED_LEDGER.md",
-        "index.json",
-        "pipeline/acquisition/index.json"
+        "index.jsonl",
+        "pipeline/acquisition/index.jsonl"
       ]
     },
     {
@@ -2208,7 +2206,6 @@
         "config/engine.yaml",
         "config/goose/config.yaml",
         "config/model_assignments.yaml",
-        "functions.sh",
         "governance/evidence/HARMONY_RED_LOOP_20261030_REPAIR_REPLAY.json",
         "scripts/harmony_red_loop.py",
         "scripts/lib/harmony_parser.py",
@@ -2228,8 +2225,8 @@
       "events": 1,
       "artifacts": [
         "governance/PHASE0_IDEMPOTENCY_REPORT.md",
-        "idem_b/checkpoint.json",
-        "pipeline/stage0_5_extract_metadata/idem_a/checkpoint.json",
+        "idem_b/checkpoint.jsonl",
+        "pipeline/stage0_5_extract_metadata/idem_a/checkpoint.jsonl",
         "stage0_5_extract_metadata.py",
         "stage2_extract.py"
       ]
@@ -2240,7 +2237,7 @@
       "events": 1,
       "artifacts": [
         "config/r5_review_gate.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "pipeline/golden.py",
         "scripts/r5_code_review.py",
         "tmp/r5_golden_969_970.json"
@@ -2261,7 +2258,7 @@
       "title": "(MED \u2014 OPEN 2026-10-24) \u2014 the store mutated at 19:07:30 with NO MUTATION_JOURNAL entry: the single-concept write path bypasses the",
       "events": 1,
       "artifacts": [
-        "governance/MUTATION_JOURNAL.json",
+        "governance/MUTATION_JOURNAL.jsonl",
         "pipeline/insert_single_concept.py",
         "scripts/repair_single_concept_provenance.py",
         "scripts/reverify_one_row.py"
@@ -2342,7 +2339,7 @@
       "events": 1,
       "artifacts": [
         "config/decisions.yaml",
-        "governance/MUTATION_JOURNAL.json",
+        "governance/MUTATION_JOURNAL.jsonl",
         "recompute_decision_summary.py",
         "scripts/append_decision.py",
         "scripts/lib/handoff.py",
@@ -2375,7 +2372,7 @@
       "events": 1,
       "artifacts": [
         "config/hardware_profile.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "scripts/hardware_calibrate.py"
       ]
     },
@@ -2436,7 +2433,7 @@
       "events": 1,
       "artifacts": [
         "config/hardware_profile.yaml",
-        "governance/kv_working_set.json",
+        "governance/kv_working_set.jsonl",
         "scripts/kv_working_set.py"
       ]
     },
@@ -2472,7 +2469,7 @@
       "events": 1,
       "artifacts": [
         "config/delete_safety.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "scripts/check_delete_target.py"
       ]
     },
@@ -2481,7 +2478,7 @@
       "title": "(MED, OPEN 2026-10-27, root cause MEASURED and named) - a reasoning model cannot emit a verdict at the declared budget:",
       "events": 1,
       "artifacts": [
-        "governance/model_eval_checkpoint.json"
+        "governance/model_eval_checkpoint.jsonl"
       ]
     },
     {
@@ -2500,8 +2497,8 @@
       "artifacts": [
         "config/r5_review_gate.yaml",
         "delegate_journal.py",
-        "governance/delegate_journal.json",
-        "governance/r5_reviews.json"
+        "governance/delegate_journal.jsonl",
+        "governance/r5_reviews.jsonl"
       ]
     },
     {
@@ -2520,7 +2517,7 @@
       "artifacts": [
         "config/hardware_profile.yaml",
         "config/model_roles.yaml",
-        "governance/calibration_receipts.json",
+        "governance/calibration_receipts.jsonl",
         "measure_prefill.py",
         "scripts/hardware_calibrate.py",
         "scripts/measure_prefill.py"
@@ -2549,7 +2546,7 @@
         "config/engine.yaml",
         "config/r5_review_gate.yaml",
         "config/rail_registry.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "install_git_hooks.sh",
         "r5_review_gate.py",
         "scripts/r5_review_gate.py"
@@ -2620,8 +2617,8 @@
       "events": 1,
       "artifacts": [
         "config/hardware_profile.yaml",
-        "governance/plan_quality_gate_bench.json",
-        "governance/r5_review_gate_bench.json",
+        "governance/plan_quality_gate_bench.jsonl",
+        "governance/r5_review_gate_bench.jsonl",
         "tools/model_eval_suite.py"
       ]
     },
@@ -2666,7 +2663,7 @@
         "check_r5_verdicts.py",
         "config/decisions.yaml",
         "config/r5_review_gate.yaml",
-        "governance/r5_reviews.json",
+        "governance/r5_reviews.jsonl",
         "r5_code_review.py",
         "scripts/lib/registry_writer.py",
         "scripts/recompute_decision_summary.py"
@@ -2723,7 +2720,7 @@
       "events": 1,
       "artifacts": [
         "config/decisions.yaml",
-        "governance/MUTATION_JOURNAL.json",
+        "governance/MUTATION_JOURNAL.jsonl",
         "scripts/lib/handoff.py",
         "scripts/lib/write_guard.py",
         "scripts/recompute_decision_summary.py",
@@ -2779,7 +2776,7 @@
       "artifacts": [
         "config/escalation_policy.yaml",
         "config/goose/config.yaml",
-        "governance/cloud_route_health.json",
+        "governance/cloud_route_health.jsonl",
         "scripts/cloud_route_health.py"
       ]
     },
@@ -2929,7 +2926,7 @@
       "title": "(MED, OPEN 2026-11-02) \u2014 ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on",
       "events": 1,
       "artifacts": [
-        "governance/model_eval_checkpoint.json"
+        "governance/model_eval_checkpoint.jsonl"
       ]
     }
   ],
@@ -3683,6 +3680,7 @@
     "BUG-1194",
     "BUG-1196",
     "BUG-1197",
-    "BUG-1198"
+    "BUG-1198",
+    "BUG-1200"
   ]
 }

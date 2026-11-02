@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1394 decisions (census stamp 1c0318d4ea282926, 2026-11-02) · 1040 bugs (293 open / 747 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1040 bugs (291 open / 749 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1394 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 430 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1394, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1395 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 431 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1395, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 291 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 291 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -30410,3 +30410,68 @@ measured (`tools`-level AST over `scripts/**` finds 76 command literals, most of
 rendered markdown) and REFUSED as a subject set, because a rail that fires on a fixture's deliberately-fake
 `scripts/check_a.py` trains its reader to ignore it (BUG-1097's lesson). The join that IS decidable is the one
 implemented: the printer refuses, and the refusal is a control.
+
+## BUG-1188 (MED, FIXED 2026-11-02) — limb (e), THE ADMISSION NOW NORMALISES RATHER THAN REFUSING, and the earlier note is overruled on evidence
+
+**The judgement, stated because it REVERSES this block's own proposal.** The block above ends "the admission should
+refuse, not admit-and-flag" — comparing the candidate bytes to `canonical_text` and refusing on a difference. That is
+not implementable as a usable route: a wrap width belongs to the EMITTER, so any repair that changes a span's LENGTH
+re-wraps the record, and an author cannot write canonical bytes by hand except by accident. MEASURED on the live
+registry (preview only, nothing written): the probe span `R5 REVIEWABILITY (T-221, ...)` + 118 B re-wrapped **3 lines**
+of D-3287 — i.e. a refusal there would have refused a legitimate repair and left only two exits, a hand edit outside
+the guard (BUG-1183) or `--restore-rendering` before and after every splice. A dead end with a receipt is still a dead
+end (C27). So the admission NORMALISES: the spliced document is re-rendered by the ONE reader of the declared emitter
+settings, and the bytes written are the EMITTER's — the repair is the CONTENT, and the rendering was never the
+author's to choose (D-3280 clause 5).
+
+**What is proved before anything is written** (`route_prose.amend_admit`, called by `amend_main`):
+
+1. THE PRE-IMAGE ALREADY EQUALS ITS OWN RENDERING. If it does not, the drift came from an earlier act and repairing it
+   here would attribute another act's byte movement to this licence (D-2642). The refusal NAMES the route that owns
+   it, read from `config/decisions_policy.yaml#rendering.route` — never retyped into the message (BUG-1197's rule).
+2. THE RENDERING RE-PARSES TO THE DOCUMENT IT CAME FROM. That ONE equality carries every proof `amend_proof` already
+   made, because record count, id set, "exactly one record moved", "exactly one cell moved", vocabulary and spelling
+   are all statements about the PARSED document — so bytes that parse to the same document cannot have laundered one.
+3. THE RE-FLOW LANDS INSIDE THE RECORD THE ROUTE NAMED. Rendering is per-scalar, so this is expected, which is exactly
+   why it is MEASURED: an opcode of the diff must lie within the named record's block on BOTH sides.
+
+**MEASURED AFTER (2026-11-02, live preview).** `--amend D-3287 ...` now prints `SPLICE 1 span of 78 B -> 196 B ...
+(as authored)` followed by `ADMIT re-flowed 2 line(s) of D-3287 to the declared rendering (width 200); content
+identical by parse`, and the same span under the OLD path produced 3 non-canonical lines that would have needed a
+second licensed act. The preview wrote nothing (`git status` clean for the registry).
+
+**Controls (5 new rows in `amend_controls`, 13 total, 13 firing).** Both directions: a spliced text that is NOT its
+own rendering is written as the emitter renders it; the content survives the re-flow and the record it did not name
+stays byte-identical; a pre-image already drifted is REFUSED and the refusal names the owning route; a span that is
+already canonical is written unchanged and SAID SO (no silent re-flow). The first control carries its PREMISE as an
+assertion (`spliced != canonical_text(load(spliced))`) after the first draft lapsed — a 154-B span did NOT force a
+re-flow, the control reported FAIL, and a control whose premise has silently gone is a comment (BUG-492). Measured
+while fixing it: the emitter can emit a 207-char line at width 200 (it breaks at word boundaries), so "no line exceeds
+the declared width" is NOT the invariant — "the bytes equal their own rendering" is.
+
+**Residue, declared.** Only `--amend` carries ARBITRARY author text; every other registry route writes a token or an
+appended block and was left alone. A route written tomorrow that splices prose would face the same tax — it is not
+admission-checked by construction, only caught one act late by `--check-style` on the ladder (limb b). The ladder
+rail is therefore still the backstop, not a duplicate.
+
+## BUG-1187 (LOW, FIXED 2026-11-02) — THE RECORD THAT ORDERED AN ACT NO DECLARATION CARRIES: closed, and the ONE remaining occurrence of the defective command is a RECORD OF IT, not an order
+
+**Why the register said OPEN while the act was done.** The repair landed last sitting (`--amend D-3287`, commit
+1d61bb23, licence D-3296, receipt re-cut 13980c00) but no FIXED block was ever appended, so
+`governance/bug_status.json` reported BUG-1187 OPEN — a register disagreeing with the tree it describes. Recorded
+here because a FIXED state that exists only in a commit message is a status nobody can join (D-3034).
+
+**MEASURED AFTER (2026-11-02).** `config/decisions.yaml` carries the repaired form once —
+`--rebaseline decisions_registry --because D-3287` — and the OLD form once, at line 26617, INSIDE D-3296:
+`D-3287 clause 9 orders \`scripts/lib/handoff.py --rebaseline decisions --because D-3287 --commit ...\``. That is a
+LICENCE RECORD QUOTING ITS SUBJECT, which is the use/mention problem filed as BUG-1196 and not a second order. The
+producer half is separately closed: `handoff.declared_artifact("decisions")` refuses and names
+`config/handoffs.yaml#artifacts`; `declared_artifact("decisions_registry")` answers (BUG-1197).
+
+**The residue this turned up, and why it is NOT mass-edited.** A cross-register join (resolved decisions x buglog's
+LAST heading per id) reports **57 bugs cited by a RESOLVED decision whose last block is not FIXED**
+(`governance/buglog.md` 414 blocks over 340 ids). That join is a WEAK ORACLE: a RESOLVED decision legitimately cites
+a bug it did not close (an acceptance, a partial, a description), so acting on it would be 57 edits inferred from
+prose — the slop this repo's registers exist to prevent. The structural repair is a DECLARED cell on the decision
+(naming the state transition it performs), which does not exist yet; until it does, this join stays a diagnostic for a
+human, never a writer.

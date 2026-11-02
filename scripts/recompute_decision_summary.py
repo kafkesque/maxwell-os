@@ -90,7 +90,7 @@ from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E40
 from lib.decisions.route_declared import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     entry_point_gated, repair_plan, vocabulary_flags,
 )
-from lib.decisions.route_prose import amend_plan, amendment_rule, rendering_drift, rendering_plan, rendering_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.route_prose import amend_admit, amend_plan, amendment_rule, rendering_drift, rendering_plan, rendering_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_spelling import canonicalise_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.vocabulary import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     control_slug, legacy_spelling_ids, legacy_spelling_route, spelling_problems, vocabulary_problems,
@@ -331,6 +331,16 @@ def amend_main(argv: list[str]) -> int:
     if problems:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to amend " + target + ": "
                          + "; ".join(map(str, problems)))
+    #: ADMISSION, NOT DETECTION (BUG-1188 limb e). A span is TEXT; the registry's bytes are its DECLARED RENDERING.
+    #: MEASURED 2026-11-02: a span whose length moved by 9 B re-wrapped three lines, every parse-level proof in
+    #: amend_proof passed, the write landed, and the drift was found one act later by a rail on the ladder - which
+    #: cost a SECOND licensed act (--restore-rendering) to undo. The repair is the CONTENT; the rendering belongs to
+    #: the emitter, so the spliced document is re-rendered here, proved to still parse to itself, proved to have
+    #: moved nothing outside the named record, and only then written.
+    new_text, admit_problems, admit_notes = amend_admit(text, new_text, target)
+    if admit_problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to admit the amended span: "
+                         + "; ".join(map(str, admit_problems)))
     yaml_guard.assert_yaml(new_text, "config/decisions.yaml", WRITER)
     pre_data = yaml.safe_load(text) or {}
     post_data = yaml.safe_load(new_text) or {}
@@ -340,7 +350,9 @@ def amend_main(argv: list[str]) -> int:
     print("PRE  " + str(len(text.encode("utf-8"))) + " B sha256 " + hashlib.sha256(
         text.encode("utf-8")).hexdigest())
     print("SPLICE 1 span of " + str(len(old.encode("utf-8"))) + " B -> " + str(len(new.encode("utf-8")))
-          + " B at byte " + str(len(text[:at].encode("utf-8"))) + " inside " + target)
+          + " B at byte " + str(len(text[:at].encode("utf-8"))) + " inside " + target + " (as authored)")
+    for note in admit_notes:
+        print("ADMIT " + note)
     print("POST " + str(len(new_text.encode("utf-8"))) + " B sha256 " + hashlib.sha256(
         new_text.encode("utf-8")).hexdigest() + " - stamp " + pre_stamp + " -> " + post_stamp
           + " (it MOVES: a payload is part of the content stamp; " + str(pre_total) + " record(s) either way)")

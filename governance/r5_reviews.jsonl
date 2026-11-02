@@ -429,3 +429,6 @@
 {"generated": "2026-11-02T21:43:33", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "tools/model_eval_suite.py", "sha256_16": "d5667b57262bfa2c"}
 {"generated": "2026-11-02T21:53:29", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/handoff.py", "sha256_16": "d33cf62ec6e7a278"}
 {"generated": "2026-11-02T21:54:46", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/handoff.py", "sha256_16": "d33cf62ec6e7a278"}
+{"generated": "2026-11-02T23:09:14", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_prose.py", "sha256_16": "55b6e008233a47df"}
+{"generated": "2026-11-02T23:10:05", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/controls.py", "sha256_16": "1d0b959d6671c733"}
+{"generated": "2026-11-02T23:11:47", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/recompute_decision_summary.py", "sha256_16": "4f22813914498e1a"}

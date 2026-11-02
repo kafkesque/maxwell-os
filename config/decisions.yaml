@@ -26697,3 +26697,49 @@ decisions:
     green (12 re-baseline answers, 4 attribution subjects, 4 remedy controls) with the production journal byte-identical (17e16979548686dd) - the controls touch no ruler (BUG-491).'
   verification: python3 scripts/lib/handoff.py --selftest (4 printed-remedy controls, summary line names them); and the live vertical slice it protects - python3 scripts/recompute_decision_summary.py --canonicalise-states
     --because <D-id> (preview) prints an obligation whose artifact id is the DECLARED one, because artifact_of resolved it before the printer saw it.
+- id: D-3299
+  state: RESOLVED
+  category: GOVERNANCE WRITE ROUTES / DECLARED RENDERING / ADMISSION (BUG-1188, D-3280, D-3273, D-2642, C27)
+  title: THE SPLICE WRITES THE EMITTER'S BYTES, NOT THE AUTHOR'S - the amendment route now NORMALISES at admission instead of admitting a drift the checker finds one act later (BUG-1188 limb e)
+  bugs:
+  - BUG-1188
+  does_not_supersede:
+  - D-3290
+  decision: 1. THE JUDGEMENT, WHICH REVERSES THE BUG'S OWN PROPOSAL. BUG-1188 limb (e) proposed that admission REFUSE a candidate whose bytes differ from canonical_text. That is not implementable as a usable
+    route. A wrap width belongs to the EMITTER, so every repair that changes a span's LENGTH re-wraps the record, and an author cannot write canonical bytes by hand except by accident. MEASURED (live preview,
+    nothing written) - a 118 B span appended to D-3287's category line re-wrapped 3 lines of that record. A refusal there refuses a legitimate repair and leaves two exits - a hand edit outside the guard
+    (BUG-1183) and a re-render BEFORE and AFTER every splice - and a dead end with a receipt is still a dead end (C27). So admission NORMALISES. The repair is the CONTENT. The rendering was never the author's
+    to choose, and a registry whose bytes nobody can re-derive is a second home for its own content (D-3280 clause 5). 2. WHAT IS PROVED, AND IN WHICH ORDER (route_prose.amend_admit, called by amend_main).
+    (a) THE PRE-IMAGE ALREADY EQUALS ITS OWN RENDERING - when it does not, the drift came from an earlier act and repairing it here would attribute another act's byte movement to this licence (D-2642),
+    so the refusal NAMES the route that owns it, read from config/decisions_policy.yaml#rendering.route and never retyped (the BUG-1197 rule). (b) THE RENDERING RE-PARSES TO THE DOCUMENT IT CAME FROM. (c)
+    THE RE-FLOW LANDS INSIDE THE RECORD THE ROUTE NAMED - every diff opcode must lie within that record's block on BOTH sides. Rendering is per-scalar, so (c) is expected. It is measured because expected
+    is not a proof (C16), and a re-flow that moved a line in a second record would be a second act wearing this one's name. 3. WHY ONE EQUALITY CARRIES EVERY EARLIER PROOF. Every guarantee amend_proof makes
+    - record count unchanged, id set unchanged, exactly one record moved, exactly one cell moved, no vocabulary or spelling fault - is a statement about the PARSED document. Bytes that parse to the same
+    document therefore cannot have laundered one of them, which is the whole reason (b) is the only new proof required. 4. WHAT THE ROUTE NOW PRINTS. The splice line keeps describing the span AS AUTHORED
+    and says so, and an ADMIT line reports how many lines of the NAMED record the emitter re-flowed and that the content is identical by parse. When the span was already canonical the note says nothing
+    was re-flowed - a silent re-flow is not a repair a reader can audit. 5. THE RESIDUE, DECLARED. Only --amend carries ARBITRARY author text. Every other registry route writes a declared token or an appended
+    block and was deliberately left alone. A future route that splices prose is not admission-checked by construction - it is caught one act late by write_guard --check-style on the ladder (D-3290), which
+    therefore remains the BACKSTOP and not a duplicate of this gate.
+  rationale: WHY NOT A NEW RAIL. The invariant - the bytes equal their own declared rendering - already has one home (write_guard.canonical_text) and one reader (--check-style, on the ladder). This record
+    adds no instrument, no config value and no flag. It moves the SAME comparison one step earlier, to the only route whose input is authored text, so the artifact is never in a state that needs a second
+    licensed act to repair. WHY THE PRE-CANONICAL PRECONDITION IS NOT PEDANTRY. It is what keeps the two routes disjoint. Without it, an amend on an already-drifted registry would silently repair drift
+    it did not cause, and the journal would attribute a whole-file byte movement to a one-span licence (D-2642). With it, the drift has exactly one owner, and that owner is named in the refusal. WHY THE
+    WIDTH IS READ AND NEVER RESTATED (C12/C12c). _rendering_width and canonical_text both come from config/artifact_ownership.yaml#document_style. MEASURED while writing the controls - the emitter can emit
+    a 207-char line at a declared width of 200, because it breaks at word boundaries. So "no line exceeds the declared width" is NOT the invariant and must never be asserted in its place. "The bytes equal
+    their own rendering" is.
+  measured: BEFORE - a licensed, journalled, census-verified --amend of D-3287 left the registry 3 lines off its own rendering, detected one act later by --check-style and repaired by a SECOND licensed
+    act (--restore-rendering, D-3297). MEASURED 2026-11-02 on the same registry, replaying the class - the span 'R5 REVIEWABILITY (T-221, BUG-1185, BUG-1103, D-3218, D-2962, D-2693, C12, C27)' extended
+    by 118 B produced 3 non-canonical lines under the OLD path and canonical bytes under the new one. AFTER - the live preview prints 'SPLICE 1 span of 78 B -> 196 B ... (as authored)' then 'ADMIT re-flowed
+    2 line(s) of D-3287 to the declared rendering (width 200); content identical by parse', and nothing was written (git status clean for the registry). CONTROLS 9 -> 13 in amend_controls, 13 of 13 firing.
+    The first draft of the new control PASSED ITS CONTROL BUT LAPSED ITS PREMISE - a 154 B span did not force a re-flow, so the row reported FAIL and the assertion spliced != canonical_text(load(spliced))
+    was added to the control itself. A control whose premise has silently gone is a comment (BUG-492). RUFF - the three touched files carry exactly the three errors they carried at HEAD (2 x I001, 1 x B904
+    in recompute_decision_summary.py) and none new.
+  verification: python3 -c 'from lib.decisions.controls import amend_controls; print(sum(1 for _, ok in amend_controls() if ok), len(amend_controls()))' -> 13 13. python3 scripts/recompute_decision_summary.py
+    --amend D-3287 --old temp/span_probe_old.txt --new temp/span_probe_new.txt --because D-3297 -> PREVIEW with the ADMIT line and no write. python3 scripts/lib/write_guard.py --check-style -> both registries
+    equal their own canonical rendering at width 200. The claim this cell makes about the SUBJECT is that every route that writes the registry now either produces its own rendering or refuses - and the
+    one route that accepts author text is proved to produce it.
+  files:
+  - scripts/lib/decisions/route_prose.py
+  - scripts/lib/decisions/controls.py
+  - scripts/recompute_decision_summary.py
+  - governance/buglog.md

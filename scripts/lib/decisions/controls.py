@@ -24,7 +24,14 @@ from .route_mint import (
     next_free_decision_id,
 )
 from .route_pins import pin_plan
-from .route_prose import amend_plan, rename_proved, rendering_drift, rendering_plan
+from .route_prose import (
+    _restore_route,
+    amend_admit,
+    amend_plan,
+    rename_proved,
+    rendering_drift,
+    rendering_plan,
+)
 from .route_spelling import splice_problems
 from .vocabulary import policy_states, spelling_problems
 
@@ -56,6 +63,27 @@ def amend_controls() -> list[tuple[str, bool]]:
     untouched = [r for r in (fixed_data.get("decisions") or []) if isinstance(r, dict) and r.get("id") == "D-9002"]
     before_data = yaml.safe_load(fixture) or {}
     neighbour = [r for r in (before_data.get("decisions") or []) if isinstance(r, dict) and r.get("id") == "D-9002"]
+    #: ADMISSION controls (BUG-1188 limb e). These do NOT reuse the hand-written fixture above: they need a pre-image
+    #: that is BY CONSTRUCTION equal to its own declared rendering, because the admission proof refuses anything
+    #: else - so the fixture is built and then rendered by the same reader the route uses (D-2646: never a
+    #: re-implementation of the thing under test).
+    from lib.write_guard import (
+        canonical_text,  # noqa: PLC0415 - same reason as route_prose: plans stay guard-free
+    )
+
+    prose = ("the receipt names its subject and never a count, " * 4) + "and the marker D-9001SENTINEL sits here"
+    canonical_doc = {"decisions": [
+        {"id": "D-9001", "state": "ACTIVE", "category": "FIXTURE", "decision": prose},
+        {"id": "D-9002", "state": "ACTIVE", "category": "FIXTURE", "decision": "unrelated prose"}]}
+    canonical = canonical_text(canonical_doc)
+    longer = ("D-9001SENTINEL " + ("carries a much longer phrase that must cross the declared wrap width, " * 3)).strip()
+    spliced, spliced_problems = amend_plan(canonical, "D-9001", "D-9001SENTINEL", longer, rule)
+    admitted, admit_problems, admit_notes = amend_admit(canonical, spliced, "D-9001")
+    drifted = canonical.replace("  decision: ", "  decision:  ", 1)
+    refused, drifted_problems, _drifted_notes = amend_admit(
+        drifted, drifted.replace("D-9001SENTINEL", "D-9001MARKERED"), "D-9001")
+    plain, plain_problems = amend_plan(canonical, "D-9001", "D-9001SENTINEL", "D-9001MARKERED", rule)
+    quiet, quiet_problems, quiet_notes = amend_admit(canonical, plain, "D-9001")
     return [
         ("the 2026-11-02 shape: a possessive typed without its apostrophe is REPAIRED inside the named record",
          not fixed_problems and fixed != fixture and "D-9001''s own" in fixed
@@ -76,6 +104,22 @@ def amend_controls() -> list[tuple[str, bool]]:
          bool(wide_problems) and wide == fixture),
         ("a route with NO declared home refuses rather than editing (C12/C27: a rule with no home is a favour)",
          bool(homeless_problems) and homeless == fixture),
+        ("ADMITTED: a spliced text that is NOT its own rendering is written as the EMITTER renders it, not as it was "
+         "authored (BUG-1188 limb e)",
+         not spliced_problems
+         and spliced != canonical_text(yaml.safe_load(spliced))     # the PREMISE, measured - or this control lapses
+         and not admit_problems and admitted != spliced
+         and admitted == canonical_text(yaml.safe_load(admitted))),
+        ("the re-flow keeps the CONTENT it was authored with and leaves the record it did not name byte-identical",
+         (yaml.safe_load(admitted) or {}).get("decisions", [{}, {}])[0].get("decision") == prose.replace(
+             "D-9001SENTINEL", longer)
+         and admitted.split("- id: D-9002")[-1] == spliced.split("- id: D-9002")[-1]),
+        ("a PRE-IMAGE already unequal to its own rendering is refused, and the refusal names the route that owns it "
+         "(D-2642: a drift this act did not make is not this act's to repair)",
+         bool(drifted_problems) and refused == drifted and _restore_route() in " ".join(drifted_problems)),
+        ("a span that is ALREADY the declared rendering is written unchanged and SAID SO - no silent re-flow",
+         not plain_problems and not quiet_problems and quiet == plain
+         and bool(quiet_notes) and "nothing was re-flowed" in quiet_notes[0]),
     ]
 
 

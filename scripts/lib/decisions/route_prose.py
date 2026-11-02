@@ -11,6 +11,13 @@ exactly the declared number of times (a writer may never choose between two iden
 C16), it must lie inside the named record, it may not cover `id:` (an id is MINTED) and may not move `state:`
 (that cell belongs to --set-state), and it may not exceed #amendment.max_bytes. `amend_proof` re-derives the
 registry and proves exactly one record and exactly one cell moved. Returns a plan; the entry point writes.
+
+AND THE BYTES IT WRITES ARE THE EMITTER'S, not the author's (BUG-1188 limb e, `amend_admit`). A span is TEXT; the
+registry's bytes are its DECLARED RENDERING. The first version of this route checked the splice with a parser, so
+a span written in the author's wrapping passed every proof and left the artifact unequal to its own rendering -
+detected one act late, by a rail on the ladder, and repaired by a SECOND licensed act. Admission now normalises:
+the spliced document is re-rendered by the ONE reader of the declared emitter settings, the re-parse is proved to
+be the same document, and the re-flow is proved to land INSIDE the record the route named.
 """
 
 from __future__ import annotations
@@ -319,3 +326,99 @@ def rendering_drift(text: str, rendered: str) -> int:
         if tag != "equal":
             moved += max(i2 - i1, j2 - j1)
     return moved
+
+
+def _restore_route() -> str:
+    """The DECLARED re-rendering route, read from its own home - never retyped into this message (BUG-1197).
+
+    A printed remedy whose subject is a hand-typed string is a remedy nothing has joined to a declaration; this
+    message is the one place a reader is told WHICH act owns a byte drift, so it quotes the declaration.
+    """
+    route = str(rendering_rule().get("route") or "")
+    return route or (POLICY_YAML.relative_to(ROOT).as_posix() + "#rendering.route (declared: NONE)")
+
+
+def _rendering_width() -> str:
+    """The declared emitter width, read from the ONE reader of it, so a note cannot come to disagree with it (C12)."""
+    from lib.write_guard import document_style
+
+    return str(document_style().get("yaml_width"))
+
+
+def _block_line_span(text: str, target: str) -> tuple[int, int] | None:
+    """The (first, last) 0-based LINE indices of ONE record's block, or None when it cannot be located (C16).
+
+    amend_block answers in CHARACTERS, because the splice is a character offset. The admission proof compares LINE
+    LISTS - a re-flow moves lines, not offsets - so the same block has to be speakable in that unit.
+    """
+    block = amend_block(text, target)
+    if block is None:
+        return None
+    start, end, _id_line_end = block
+    return text.count(chr(10), 0, start), text.count(chr(10), 0, end)
+
+
+def amend_admit(text: str, new_text: str, target: str) -> tuple[str, list[str], list[str]]:
+    """Return (bytes_to_write, problems, notes): the spliced registry AS THE EMITTER RENDERS IT (BUG-1188 limb e).
+
+    WHY THIS IS NOT A REFUSAL, stated because it is the whole design. Refusing a non-canonical span would make this
+    route unusable for any repair that changes a span's LENGTH: a wrap width is a property of the emitter, so an
+    author cannot write canonical bytes by hand except by accident, and the only exits would be a hand edit outside
+    the guard (BUG-1183) or a second licensed act per repair - a dead end with a receipt (C27). Normalising keeps
+    the route reachable AND keeps the invariant, because the repair is the CONTENT and the rendering is not its
+    author's to choose (D-3280 clause 5: a registry whose bytes nobody can re-derive is a second home for its own
+    content).
+
+    WHAT IS PROVED BEFORE ANYTHING IS WRITTEN:
+
+    1. THE PRE-IMAGE ALREADY EQUALS ITS OWN RENDERING. When it does not, the drift was made by an earlier act and it
+       is not this route's to repair: re-rendering it here would attribute another act's byte movement to this
+       licence (D-2642). The refusal names the route that owns it, so the remedy stays reachable.
+    2. THE RENDERING RE-PARSES TO THE DOCUMENT IT CAME FROM. That ONE equality carries every proof amend_proof
+       already made: record count, id set, "exactly one record moved", "exactly one cell moved", vocabulary and
+       spelling are all statements about the PARSED document, so bytes that parse to the same document cannot have
+       laundered any of them.
+    3. THE RE-FLOW LANDS INSIDE THE RECORD THE ROUTE NAMED. Rendering is per-scalar, so this is expected - which is
+       exactly why it is MEASURED: a re-flow that moved a line in a second record would be a second act wearing
+       this one's name, and "expected" is not a proof (C16).
+    """
+    from lib.write_guard import (
+        canonical_text,  # noqa: PLC0415 - plans stay guard-free at import time
+    )
+
+    notes: list[str] = []
+    before = yaml.safe_load(text) or {}
+    after = yaml.safe_load(new_text) or {}
+    if canonical_text(before) != text:
+        return text, ["the registry was ALREADY unequal to its declared rendering before this act, so this licence "
+                      "would be repairing a byte drift it did not cause (BUG-1188/D-2642): restore the rendering "
+                      "first, under the route that owns it - " + _restore_route() + " - then amend"], notes
+    rendered = canonical_text(after)
+    if (yaml.safe_load(rendered) or {}) != after:
+        return text, ["the declared rendering does not re-parse to the document it was made from - writing it would "
+                      "change CONTENT by rendering (D-3273 clause 3)"], notes
+    if rendered == new_text:
+        notes.append(target + ": the span was authored in the declared rendering already (width "
+                     + _rendering_width() + "), so nothing was re-flowed")
+        return rendered, [], notes
+    import difflib
+
+    spliced_lines, rendered_lines = new_text.splitlines(), rendered.splitlines()
+    here, there = _block_line_span(new_text, target), _block_line_span(rendered, target)
+    if here is None or there is None:
+        return text, [target + ": whose record block this route cannot locate in the re-rendered text - refusing "
+                              "rather than writing a span whose bounds it cannot name (C16)"], notes
+    outside = 0
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, spliced_lines, rendered_lines,
+                                                       autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if i1 < here[0] or i2 > here[1] + 1 or j1 < there[0] or j2 > there[1] + 1:
+            outside = i1 + 1
+            break
+    if outside:
+        return text, ["the re-flow moved lines OUTSIDE " + target + "'s record block (first at line " + str(outside)
+                      + ") - a route that renders a record may not re-render a record it did not name (C16)"], notes
+    notes.append("re-flowed " + str(rendering_drift(new_text, rendered)) + " line(s) of " + target
+                 + " to the declared rendering (width " + _rendering_width() + "); content identical by parse")
+    return rendered, [], notes

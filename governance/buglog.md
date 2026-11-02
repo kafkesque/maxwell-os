@@ -29817,7 +29817,7 @@ ONE record / ONE cell per invocation, `superseded_by` is not a refused key — o
 `constants.py#AMEND_REFUSED_KEYS`). Doing it without that decision would be eleven unlicensed registry edits, i.e.
 the thing BUG-796 exists to refuse. `D2293 → D2322` is the one amend whose replacement is already known.
 
-### 2026-11-02 (later the same sitting) — BUG-1188/1189: THE SIXTEEN AMENDS LANDED, TWO COULD NOT, AND THE DRIFT THEY CAUSED GOT ITS OWN ROUTE
+### ADDENDUM 2026-11-02 (later the same sitting) — BUG-1188/1189: THE SIXTEEN AMENDS LANDED, TWO COULD NOT, AND THE DRIFT THEY CAUSED GOT ITS OWN ROUTE
 
 **FOURTEEN OF SIXTEEN LANDED, through the route that was built for them.** D-3289 licensed sixteen one-cell
 amends; the first driver refused 16 of 16 (it offered spans that covered the `id:` line, which the route refuses by

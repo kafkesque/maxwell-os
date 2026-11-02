@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1391 decisions (census stamp 7b09537ddce472d9, 2026-11-02) · 1038 bugs (293 open / 745 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1393 decisions (census stamp cdc20514ad467ba0, 2026-11-02) · 1039 bugs (293 open / 746 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1391 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 427 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1391, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1393 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 429 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1393, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
@@ -30323,3 +30323,49 @@ cost, not a rider on a bug fix, and it is precisely the "buy resolution" trade B
 abstention in twelve on clean work) bounds the reviewer's tolerance for the class even though the instrument does not
 sample its worst case, and D-3294's clause requires a claim of absence to quote a line — which is what turned four
 unfalsifiable verdicts into a correction rather than a rewrite of correct code.
+
+## BUG-1196 (LOW, FIXED 2026-11-02) — A REGISTER CANNOT TELL A DEFECT FROM A REFERENCE TO IT: the licence that repaired a bad command made its own verification FALSE by quoting it, and every text-matching rail counts the quotation
+
+**What was measured (2026-11-02, while repairing BUG-1187 through the amendment route).** Before the licence record
+D-3296 was minted, the defective command occurred **once** in `config/decisions.yaml` (inside D-3287) — which is why
+the amendment was attempted. After D-3296 was minted the same sub-string occurred **six** times, **five of them
+inside D-3296**: one in `decision:`, one in `rationale:`, one in `measured:`, one in `verification:`. The amendment
+route refused, correctly and loudly: `the OLD span occurs 6 time(s) in the registry and #amendment.occurrences
+declares 1 - refusing to splice blind`. The repair then went through on a **longer window** carrying context unique
+to D-3287 (`BUG-559), then ...`) — the gate's rule is that a span must be UNIQUE, not that it must be minimal, and
+that is a property of the window rather than of the defect.
+
+**The worse half.** D-3296's own `verification:` cell asserted `grep -c ... -> 0`. That assertion is FALSE the
+instant the record that makes it exists, because the record contains the text it counts: **a record can verify
+itself false.** Two rules that both must hold — a licence must NAME its subject (D-2972), a span must occur exactly
+once (C16/D-3286) — pull in opposite directions the moment the subject is TEXT.
+
+**The repair (D-3297).** One span of one cell of D-3296: the verification tail now states what is TRUE and checkable
+— that D-3287's span reads the DECLARED artifact id and `recompute_decision_summary.py --check` passes over the
+amended bytes — instead of promising a count. The rule that follows is recorded there: **a verification must be a
+claim about the SUBJECT (does the span resolve), never about a COUNT (does the string occur)**, whenever the act
+must quote what it repairs.
+
+**Not fixed here, named with its cost.** The right long-term shape is an occurrence count scoped to the record under
+amendment (the route already refuses a span OUTSIDE that record, so the count it needs is the count THERE). That is
+a POLICY act on `config/decisions_policy.yaml#amendment.occurrences`, shared by four other refusals, and it is a
+decision rather than a rider. Until it lands, a licence that quotes its subject must expect the next repair of that
+subject to need a longer window — and must not write a verification it cannot keep.
+
+## BUG-1188 (MED, OPEN 2026-11-02) — limb (e), SECOND LIVE INSTANCE in two sittings: the amendment route ADMITS non-canonical text and only the checker sees it afterwards
+
+**Measured 2026-11-02, while repairing BUG-1187.** `--amend D-3287 ... --apply` moved ONE span through the declared
+route and returned `ok 1393 record(s) ... census re-derived from the bytes ON DISK` — and
+`scripts/lib/write_guard.py --check-style` then went RED on the same file:
+`bytes differ from the file's own canonical rendering (width 200) at line 26635 (26666 lines on disk vs 26668
+rendered)`. The splice reproduced the AUTHOR's line choices around the moved span, not the declared emitter's
+wrapping, so a licensed, journalled, census-verified edit produced a registry that is not in its own declared form.
+Repair needed a SECOND licensed act (`--restore-rendering --because D-3297`, 3 lines, content-identical by parse).
+
+**Why this is recorded rather than shrugged at.** This is the second instance in two sittings (the first was the
+mint's hardcoded `width=110`). The route is now correct in DIRECTION — `--check-style` is on the ladder (limb b), so
+the drift cannot survive silently — but the COST is one extra licensed act per in-place splice, and the window
+between the two acts is a registry that is not in its declared form while every other rail is green. Limb (e) stands:
+the admission should refuse, not admit-and-flag. The fix is a render check INSIDE the splice path (compare the
+candidate bytes to `canonical_text` before the write, refuse on a difference), which is one comparison at the one
+write that can deviate — not a new rail, and not a second home for the width, since `canonical_text` already owns it.

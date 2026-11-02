@@ -26268,7 +26268,7 @@ decisions:
     is a new measurement the repo does not have. (e) Supplying the reviewer a context file to buy an APPROVE: the gate receipt does not record its context inputs, so the verdict would not be reproducible,
     and the honest remedy was the module cut in clause 3. 8. WHAT IT DOES NOT DO. It changes no route''s semantics, adds no artifact, moves no threshold, touches no pipeline stage, and cannot add, drop
     or rename a decision record. The registry bytes are untouched by the split itself; the only writes in this sitting are this record and the census that describes it. 9. THE OBLIGATIONS, DISCHARGED IN
-    ORDER. Commit FIRST (a receipt over a dirty worktree is UNREVISIONED, BUG-559), then `scripts/lib/handoff.py --rebaseline decisions --because D-3287 --commit <sha> --apply`, then `scripts/verify_handoffs.py
+    ORDER. Commit FIRST (a receipt over a dirty worktree is UNREVISIONED, BUG-559), then `scripts/lib/handoff.py --rebaseline decisions_registry --because D-3287 --commit <sha> --apply`, then `scripts/verify_handoffs.py
     --check`, then the whole-set ladder. The config-defaults census counts modules and therefore MOVED (681 -> 691, exactly the ten new files), and it is re-baselined by its OWN route under this decision
     id rather than edited.'
   files:
@@ -26605,3 +26605,64 @@ decisions:
   verification: python3 -c "import sys; sys.path.insert(0,'tools'); import model_eval_suite as m; print(m.reviewing_verdict_gate('gpt-oss-20b-MXFP4-Q8')['false_insufficient'])" -> 0.0833, and the same call
     for ('Qwen3.6-35B-A3B-6bit', plan_quality_gate) -> pass True, false_approve 0.0; the receipts governance/r5_review_gate_bench.jsonl and governance/plan_quality_gate_bench.jsonl carry the two rows under
     rate_unit of_gold_items with n_gold_approve/n_gold_reject 12/12.
+- id: D-3296
+  state: RESOLVED
+  category: GOV / DECISION RECORDS / A RECORD THAT ORDERS AN ACT NO DECLARATION CARRIES (BUG-1187, D-3286, D-2972)
+  title: THE LICENCE FOR THE ONE SPAN THAT REPAIRS D-3287's ORDER - a record cannot license its own repair, so the repair is ordered from outside it, and the act is performed THROUGH the amendment route
+    rather than by hand
+  bugs:
+  - BUG-1187
+  files:
+  - config/decisions.yaml
+  decision: 'BUG-1187. MEASURED 2026-11-02: D-3287 clause 9 orders `scripts/lib/handoff.py --rebaseline decisions --because D-3287 --commit <sha> --apply`, and `decisions` is not a declared artifact id
+    - the declared id for config/decisions.yaml is `decisions_registry` (config/handoffs.yaml#artifacts), so the act the record orders FAILS CLOSED for want of a referent while the record reads as though
+    the obligation were discharged. MEASURED NOW, on the live registry: the span `rebaseline decisions ` occurs EXACTLY ONCE in config/decisions.yaml and it is inside D-3287 (so this is one defect, not
+    a replicated one), and the correct id occurs once already - in the handoff that carried it - so the two documents disagree and the one that fails is the AUTHORITY. THIS RECORD ORDERS THE ONE-SPAN REPAIR
+    and nothing else: `--amend D-3287` replacing `rebaseline decisions ` with `rebaseline decisions_registry `, through the declared route (D-3286), which journals the post-image, re-derives the census
+    and REFUSES a span that is absent, ambiguous, out of the named record, or that moves the `id:` line or `state:`. It is ordered FROM HERE and not from D-3287 because D-2972''s licence rule refuses a
+    record that licenses itself (MEASURED: licence_names_target(''D-3287'',''D-3287'') is False) - the same rule that made BUG-1187 filable but not repairable in its own sitting.'
+  rationale: 'WHY A RECORD AND NOT A HAND EDIT. config/decisions.yaml is the register of authority; a span moved by hand leaves no write_guard journal entry, which is the exact defect BUG-1183 records (an
+    unattributed registry) and the act D-3036/BUG-844 refuses ("an act that leaves no trace did not happen"). WHY THE OLD SPAN IS THE WHOLE COMMAND AND NOT JUST THE WORD `decisions`: a one-word span would
+    match inside other prose (`the decisions register`, `1391 decisions`) and the amendment route would have to guess which occurrence was meant; the span carried here occurs exactly ONCE in the registry
+    (measured above), so the repair is unambiguous BY MEASUREMENT rather than by intent. WHY THIS IS THE RIGHT LAYER: the class - a printed command naming a subject no declaration carries - has three sources
+    (a DECLARED route in a policy, a GENERATED remedy built by code, and a QUOTED order inside a record). The first is now railed (scripts/check_declared_routes.py, D-3293); the second is not yet; and the
+    third is HISTORY by construction - a past record may quote a defective command ON PURPOSE (a record that describes a bug must be able to show it), so a rail over record prose would have to be permanently
+    silenced, which is a rail that does not exist. The remedy for the third is therefore an ACT (this amendment) and a RULE for new records, not a rail.'
+  measured: 'BEFORE: `--rebaseline decisions ...` - one occurrence, inside D-3287; running it returns "decisions is not declared in config/handoffs.yaml#artifacts". AFTER: the span reads `--rebaseline decisions_registry
+    ...`, an id that resolves to config/decisions.yaml in the same declaration the act reads, and the census still describes the registry''s bytes (the amendment route re-derives it and the receipt is re-cut
+    over the COMMITTED bytes in the same sitting, because an in-place edit inside the receipted region is UNREVISIONED until it is).'
+  verification: python3 scripts/recompute_decision_summary.py --check (the census describes the amended bytes); then commit, then python3 scripts/lib/handoff.py --rebaseline decisions_registry --because
+    D-3296 --commit <sha> --apply, then python3 scripts/verify_handoffs.py --check; and what is verified is a claim about the SUBJECT rather than about a COUNT - D-3287's span now reads the DECLARED artifact
+    id (config/handoffs.yaml#artifacts) and the census check above passes over the amended bytes, while the only remaining occurrences of that sub-string are THIS RECORD'S OWN QUOTATIONS of it. That is
+    the use/mention problem filed as BUG-1196 and repaired by D-3297, and it is why a text count cannot be the oracle a record promises.
+- id: D-3297
+  state: RESOLVED
+  category: GOV / PROSE REGISTERS / USE AND MENTION (BUG-1196, BUG-1187, D-3286)
+  title: A REGISTER CANNOT TELL A DEFECT FROM A REFERENCE TO IT - the record that licensed BUG-1187's repair made its own verification false by quoting the text it repaired, so the count rose from one to
+    six and the licence must be amended under a licence that does not quote it
+  bugs:
+  - BUG-1196
+  files:
+  - config/decisions.yaml
+  decision: 'BUG-1196. MEASURED 2026-11-02, in the act of repairing BUG-1187: before the licence record D-3296 was minted the defective command occurred EXACTLY ONCE in config/decisions.yaml (inside D-3287),
+    which is why the amendment was attempted; after D-3296 was minted the same sub-string occurred SIX TIMES, five of them inside D-3296 itself - one in its `decision:`, one in its `rationale:`, one in
+    its `measured:` and one in its `verification:` - and the amendment route correctly REFUSED (`the OLD span occurs 6 time(s) in the registry and #amendment.occurrences declares 1 - refusing to splice
+    blind`). The repair then went through on a LONGER window that includes context unique to D-3287 (`BUG-559), then ...`), because a span is admissible when it is UNIQUE, not when it is minimal. THE SECOND,
+    WORSE HALF: D-3296''s own `verification:` line asserts `grep -c ... -> 0`, and that assertion is FALSE the moment the record is minted, because the record contains the text it counts. A record may not
+    verify itself false. THIS DECISION (1) files the class, (2) orders ONE span of ONE cell of D-3296 - its verification tail - to be replaced by the truthful form: what is verified is that D-3287''s span
+    now reads the DECLARED artifact id, not that a text count returns zero, and (3) states the rule that follows: a licence, an amendment or a record that QUOTES the text it repairs must expect the register''s
+    own text-matching rails to count the QUOTATION, so the verification must be a claim about the SUBJECT (does the span resolve) rather than about a COUNT (does the string occur). This record does not
+    reproduce the defective command, and that omission is deliberate: reproducing it would inflate the count that the next repair has to work around (measured above).'
+  rationale: 'WHY THIS IS NOT A COSMETIC PROSE FIX. The register is read by rails that MATCH TEXT: the amendment route counts a span''s occurrences, the supersession graph reads citations, and the citation
+    census reconciles ids. A prose register therefore has no way to distinguish a defect from a quotation of one - the same distinction a programming language makes with string literals and comments, and
+    the reason `grep` is a weak oracle. Two rules follow and they pull in opposite directions: a licence must NAME its subject (D-2972) and a span must occur exactly once (C16/D-3286). The resolution is
+    not to weaken either: it is to make the OCCURRENCE COUNT scoped to the record under amendment (the route already refuses a span outside that record, so the count it needs is the count there), and until
+    that change is made, to keep licences from quoting the defective text. That change is a POLICY act (config/decisions_policy.yaml#amendment.occurrences) and is deliberately NOT bundled here: it would
+    move a rule that four other refusals share, and this record''s subject is one false verification line. WHY THE FALSE LINE MUST BE REPAIRED AT ALL: D-3296 is a RESOLVED record of authority, and a verification
+    that reads false on its face teaches the next reader that verification lines are decoration - the exact decay that lets a register become prose about a machine instead of a statement of what the machine
+    proved.'
+  measured: 'BEFORE: D-3296''s verification claimed a zero count for a sub-string the registry contained twice (both times inside D-3296). AFTER: the tail states what is actually true and checkable - D-3287''s
+    span reads `decisions_registry`, an id declared for config/decisions.yaml in config/handoffs.yaml#artifacts, and `recompute_decision_summary.py --check` passes over the amended bytes - and the class
+    is filed with its numbers so the count-sensitivity is a recorded fact rather than a hazard the next repair discovers.'
+  verification: 'python3 scripts/recompute_decision_summary.py --check (census describes the amended bytes) and a READ of D-3296''s verification cell: it no longer promises a count; it names the subject
+    that resolves. Then the receipt obligation this route prints: commit, re-cut with --rebaseline decisions_registry --because D-3297 --commit <sha> --apply, then scripts/verify_handoffs.py --check.'

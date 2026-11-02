@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1038,
+  "total_ids": 1039,
   "open_n": 293,
-  "closed_n": 745,
+  "closed_n": 746,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2891,13 +2891,14 @@
     {
       "id": "BUG-1188",
       "title": "(MED, OPEN 2026-11-02) \u2014 THE REGISTRY'S DECLARED RENDERING IS NOT THE ONE THE MINT WROTE: a hardcoded `width=110` in the append path put",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "check_registry_receipt.py",
         "config/artifact_ownership.yaml",
         "config/decisions.yaml",
         "config/rail_registry.yaml",
         "scripts/lib/handoff.py",
+        "scripts/lib/write_guard.py",
         "scripts/recompute_decision_summary.py",
         "scripts/task_register.py",
         "scripts/verify_handoffs.py",
@@ -3700,6 +3701,7 @@
     "BUG-1191",
     "BUG-1192",
     "BUG-1193",
-    "BUG-1194"
+    "BUG-1194",
+    "BUG-1196"
   ]
 }

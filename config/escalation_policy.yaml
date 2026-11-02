@@ -1,8 +1,16 @@
 # config/escalation_policy.yaml — the 90 % orchestration: WHEN a turn may leave the machine.
 # =============================================================================
-# WHY (D-3023 / D-3104): a cloud token is an ESCALATION, never the default. The everyday path runs
-# locally (config/model_roles.yaml#roles.brain = Qwen3.6-35B-A3B-oQ4e-mtp); a cloud call happens only
-# when ONE tripwire fires, and every firing leaves a RECEIPT. No fired tripwire + no receipt = DENY.
+# WHY (D-3023 / D-3104): a cloud token is an ESCALATION, never the default. The everyday INSTRUMENT path runs
+# locally (config/model_roles.yaml#roles.brain = Qwen3.6-35B-A3B-oQ4e-mtp); a cloud call happens only when ONE
+# tripwire fires, and every firing leaves a RECEIPT. No fired tripwire + no receipt = DENY.
+#
+# SCOPE — READ THIS BEFORE CITING THE LINE ABOVE (D-3285, 2026-11-02). This file governs INSTRUMENT calls: a
+# bounded local generation that may escalate. It does NOT govern which seat HOSTS a session. Since D-3284
+# (RATIFIED 2026-11-02) the CONDUCTOR seat — the long multi-step sitting that holds the plan — is the paid host,
+# and the local model is an INSTRUMENT. Two questions, two homes: `role_assignment` below answers "which model
+# holds which seat" (and `seat_invariants` makes a local host a FAULT); this header answers "may this local call
+# leave the machine". Before 2026-11-02 the header was read as covering BOTH, which is how an orchestration turn
+# was routed local for 3.81 h to produce 0 commits.
 #
 # C12: NO threshold is invented here — each tripwire POINTS at the instrument that already measures it
 # (protocol) and the ceiling that already bounds it. Duplicating a number here would be a second home.
@@ -37,6 +45,11 @@ local:
   provider: maxwell_omlx
   model: '@config/model_roles.yaml#roles.brain.model'      # Qwen3.6-35B-A3B-oQ4e-mtp
   cost_usd_per_turn: 0.0        # C1: local generation has zero marginal cost
+  # SCOPE (D-3285): this is the INSTRUMENT default — the lane a bounded local call runs on. It is NOT the
+  # conductor's seat; `role_assignment.seats[conductor]` is, and it may not resolve LOCAL. The key name
+  # `roles.brain` is itself a drift magnet against D-3284's vocabulary (a "brain" reads as a CONDUCTOR): renaming
+  # it is a separate act (T-319) because `scripts/hardware_calibrate.py` WRITES that key and the brain gate
+  # (T-313/T-314) measures against it — renaming here alone would fork the receipt from its reader.
 
 # ── THE ESCALATION ROUTE (declared so it RESOLVES, D-3034) ───────────────────────────────────────────
 # Source of every field below: ~/.local/share/goose/model_catalog/models_dev_api.json (provider
@@ -491,12 +504,27 @@ role_assignment:
   authority: [D-2549, D-2962, D-3058, D-3109, D-3161, C3, R5]
   measured_on: '2026-11-01'
   seats:
-    - role: session_host
-      what: 'orchestration, routing, file edits, codegen, planning — the turn-by-turn work of a sitting'
-      proprietary: true
-      primary: 'LOCAL maxwell_omlx / Qwen3.6-35B-A3B-oQ4e-mtp'
-      fallback_2: 'LOCAL (same) — there is no cloud hop: the context IS the repo'
-      paid_eligible_when: 'the class is one of the three cloud-eligible classes and the owner spends the balance'
+    # ── THE CONDUCTOR SEAT (D-3284 RATIFIED 2026-11-02; renamed from `session_host` by D-3285) ──────────
+    # WHY THE NAME AND THE LINK CHANGED. It was declared `session_host` with a LOCAL primary — i.e. the ONE seat
+    # whose cost is CONTEXT CHURN was assigned to the tier that pays for it in WALL CLOCK and in scheduler
+    # unloads. MEASURED 2026-11-01 (D-3284 §1): a sitting hosted on the local model spent 3.81 h of engine wall
+    # clock over 245 completions and produced 0 commits, while the same 245 completions could have been bought on
+    # the paid host for less than a coffee. `hosts_a_session: true` is what turns that assignment into a FAULT
+    # (see `seat_invariants`) instead of a preference nobody measures.
+    - role: conductor
+      what: 'holds the plan, the registers and the multi-step session — routing, file edits, codegen, planning (D-3284 §3)'
+      proprietary: true          # the context IS the repo, so no free tier may carry it (C3 outranks C1)
+      hosts_a_session: true      # the ONLY seat permitted to host a conversation; enforced by seat_invariants.S2
+      primary: 'PAID custom_deepseek / deepseek-flash — 1,048,576 ctx in, 393,216 out, cache-read 0.003/M'
+      fallback_2: 'PAID custom_deepseek / deepseek-v4-pro — the SAME host, chosen only for the strategic class
+                   (pricing.cost_levers.model_choice.rule: flash is the default, pro is a quality choice)'
+      no_local_fallback: >-
+        NONE, AND THAT IS A MEASUREMENT RATHER THAN A PREFERENCE (D-3284 §2). The local host failed on GEOMETRY
+        (a 34,282-token mandatory input = 52.3 % of the declared window on top of a 13,961-token fixed overhead,
+        19 compactions, 12 of them in a 92-minute loop that advanced nothing) and on LIFECYCLE (an unload of ANY
+        resident model stops the scheduler every resident shares — BUG-1181). The local engine keeps its seats:
+        INSTRUMENT (one shot, bounded, preflight-checked), VERIFIER (gpt-oss-20b) and PRIVATE.
+      why: 'allocation is decided by RELIABILITY PER WALL-MINUTE (D-3284 §1) — not by price, and not by banning the local model'
     - role: fast_substep
       what: 'one bounded agentic hop on PUBLIC material: draft, extract, normalise, re-rank'
       proprietary: false
@@ -544,6 +572,34 @@ role_assignment:
                 and every one of these instruments must cost $0 to run or the rails would ration themselves'
       why: 'BUG-1173 and BUG-1175 are both this rule violated: an instrument outran its own measurement'
 
+  # ── THE SEAT INVARIANTS (D-3285) — THE HALF THE TABLE WAS MISSING ────────────────────────────────────
+  # A seat table that answers only "does a link EXIST" cannot see a seat whose link is the WRONG KIND.
+  # MEASURED 2026-11-02: `scripts/route_seat.py --check` returned rc 0 over a `session_host` whose primary was
+  # LOCAL — the rail was GREEN about the exact assignment D-3284 had been ratified to forbid one day earlier,
+  # because it measured the presence of a link and its verdict was read as a statement about the TABLE (D-3273).
+  # The invariants are the missing half. They are DECLARED here so the rail READS them instead of re-deriving a
+  # rule of its own (C12/D-3034), and they are checked by `scripts/route_seat.py --check` (selftest controls:
+  # a hosting seat on a local link is a FAULT, a hosting seat on the paid link is not).
+  seat_invariants:
+    authority: [D-3284, D-3285, D-3273, C3, C1]
+    hosting_seats: [conductor]        # the only seat in this table that may hold a conversation
+    local_may_host_a_session: false   # D-3284 §3: a local model is an INSTRUMENT, never a CONDUCTOR
+    rules:
+      - id: S1_only_a_hosting_seat_hosts
+        rule: >-
+          a seat carrying `hosts_a_session: true` MUST be named in `hosting_seats`: a host nobody declared is a
+          route nothing governs, and the next reader cannot tell it from an instrument.
+      - id: S2_no_local_host
+        rule: >-
+          while `local_may_host_a_session` is false, NO link of a hosting seat may resolve LOCAL. A local host is
+          the geometry+lifecycle failure D-3284 MEASURED, so it is a FAULT and not a fallback — and the remedy is
+          to point the seat at the paid host, never to raise this flag without an owner act that supersedes D-3284.
+      - id: S3_every_seat_names_a_what
+        rule: >-
+          every seat declares `what` (the work it exists to do) and `proprietary` (whether that work may leave
+          the machine at all). A seat with no `what` cannot be matched to a task class, and a seat with no
+          `proprietary` flag silently inherits the reader's assumption — the two fields the routing contract joins on.
+
 # ── THE FREE-TIER CENSUS (owner question 2026-11-01: "did you exhaust all free tier options?") ──────
 # The ladder answers "is a DECLARED rung live". It cannot answer "is there a rung we never declared" —
 # that question needs the provider's OWN catalogue, then a measurement of every id in it.
@@ -562,7 +618,7 @@ role_assignment:
         - the context canary reads NONE (scripts/check_free_tier_delegate.py --canary-record NONE)
         - openrouter is declared as a goose provider AND censused
         - 'an owner-activated 1M-context route exists (Alibaba Model Studio is unactivated: 403 Model.AccessDenied)'
-      workaround_until_then: 'chunk the corpus and use deep_analysis (nvidia ultra-550b) or the LOCAL host per chunk'
+      workaround_until_then: 'chunk the corpus and use deep_analysis (nvidia ultra-550b) or the CONDUCTOR seat (paid) per chunk — never a LOCAL host (D-3284/D-3285)'
 
 free_tier_census:
   authority: [D-3109, D-3273, D-3161, D-3038, D-3034]
@@ -655,17 +711,23 @@ free_tier_census:
     - {provider: opencode_zen_kilo_aihubmix_gitlab_duo, offers: 'models.dev renders $0 rows for these (46/20/16/31)', blocker: 'their $0 is a PLAN or a bundled subscription, not a metered free tier', basis: catalogue, verdict: SKIP, act: 'THE TAXONOMY TRAP: `cost == 0` is a price declaration, never a route'}
 
 # ── THE ROUTING CONTRACT (owner word 2026-11-01): which TASK CLASS may leave the machine ────────────
-# Cloud (DeepSeek) is for STRATEGIC / ANALYSIS / DECISION only — high-value, low-volume. Tactical easy
-# decisions and ORCHESTRATION are LOCAL, always. This is a WHITELIST: a class NOT named under
-# cloud_eligible is DEFAULT-DENY (it stays local). A cloud call must name BOTH a cloud_eligible class
-# AND one of config/delegation_economy.yaml#escalation.reasons.
+# AMENDED 2026-11-02 (D-3285). The original line read "Tactical easy decisions and ORCHESTRATION are LOCAL,
+# always" — and that sentence is what a sitting actually followed on 2026-11-01: orchestration WAS run locally,
+# for 3.81 h, for 0 commits. The semantics were wrong, not the intent: ORCHESTRATION is not execution work, it
+# is the CONDUCTOR's own work (holding the plan, choosing the next step), and D-3284 assigns that seat to the paid
+# host precisely because its cost is CONTEXT CHURN. So the class moved to `conductor_seat`, whose material is the
+# repo (proprietary) and therefore can never ride a free rung. EXECUTION, TACTICAL DECISION and DELEGATION stay
+# local: they are the instrument's work, they are cheap, and running them on a paid host buys nothing.
+# This is a WHITELIST: a class named in no list is DEFAULT-DENY (it stays local). A cloud call must name a class
+# that is eligible to leave the machine AND one of config/delegation_economy.yaml#escalation.reasons.
 task_class_routing:
   cloud_eligible:
     - strategic_planning        # roadmap, architecture direction, "what should we do next and why"
     - deep_analysis             # forensic / cross-system analysis where quality IS the deliverable
     - architecture_decision     # a decision the owner will act on; the reasoning is the artifact
-  local_mandatory:
+  conductor_seat:               # D-3285: the classes the CONDUCTOR seat carries — PAID, never free (proprietary)
     - orchestration             # reading state, choosing the next step, routing a turn
+  local_mandatory:
     - tactical_decision         # a reversible, easy decision inside an already-chosen plan
     - execution                 # running a named command / writing a named file
     - delegation                # spawning a local subagent (provider: maxwell_omlx)
@@ -676,8 +738,11 @@ task_class_routing:
   unrecognised_class_verdict: DENY   # a class listed nowhere is LOCAL — fail-safe, never a silent cloud call
   note: >-
     "analysis" is cloud_eligible ONLY when it is STRATEGIC. A routine check ("is the engine up", "what does
-    file X say") is orchestration/execution = LOCAL. The discriminator is whether the OUTPUT's quality is
-    the deliverable the owner will act on; if a local turn can answer it, local ANSWERS it.
+    file X say") is EXECUTION = LOCAL, and the discriminator is whether the OUTPUT's quality is the deliverable
+    the owner will act on — a lookup is not orchestration. AMENDED 2026-11-02 (D-3285): the CONDUCTOR's own act
+    (holding the plan, choosing the next step across a multi-step sitting) is NOT the same class as a lookup,
+    and it rides the paid host for the reason D-3284 measured; conflating the two is exactly how a $0-looking
+    lane cost 3.81 h. A `conductor_seat` class is PAID-ONLY: its material is the repo, so no free rung may carry it.
     ONCE A CLASS IS ELIGIBLE, THE CHEAPEST RUNG THAT ANSWERS PAYS FOR IT (free_cloud_ladder): a cloud-eligible
     class does NOT default to the paid route. It takes F1 -> F2 -> F3, and it may take F1/F2 ONLY when the
     material is non-proprietary (free_cloud_ladder.sovereignty_rule). "Eligible to leave the machine" and
@@ -743,7 +808,7 @@ free_delegate_gate:
     delegation is REFUSED by scripts/check_free_tier_delegate.py - fail-closed, because a missing receipt is
     'not proven safe', never 'probably fine'.
   seats_affected: [fast_substep, deep_analysis, long_context, summarisation_with_source]
-  local_alternative_when_refused: 'maxwell_omlx (any seat) - the host is already local and already has the context'
+  local_alternative_when_refused: 'an INSTRUMENT call on maxwell_omlx — one shot, bounded, declared budget, engine_residency_preflight first (D-3284 contract). The CONDUCTOR seat is NOT local (D-3284/D-3285), so "the host is already local" is no longer a sentence this repo may say'
 
 parallel_protocol:
   authority: [D-3036, D-3058, D-3101, R5, C6, C23]

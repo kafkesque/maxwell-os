@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1024,
-  "open_n": 288,
-  "closed_n": 736,
+  "total_ids": 1028,
+  "open_n": 289,
+  "closed_n": 739,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2821,9 +2821,10 @@
     {
       "id": "BUG-1176",
       "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
-      "events": 3,
+      "events": 4,
       "artifacts": [
         "AGENTS.md",
+        "AGENT_RULES.md",
         "CONSTITUTION.md",
         "DECISION-LOG.md",
         "MASTER-TASK-REGISTER.md",
@@ -2831,13 +2832,18 @@
         "agents/skills/maxwell-os-rules/SKILL.md",
         "check_free_tier_delegate.py",
         "config/eval_integrity.yaml",
+        "doc_guard.py",
+        "governance/AGENT_RULES.md",
         "governance/CONTEXT_INDEX.md",
         "governance/FORENSIC_AUDIT_20260917.md",
         "governance/MARKET_RESEARCH_20260917.md",
         "governance/PRIORITY_DECISION_20260917.md",
         "governance/SEQUENCE_STATUS_20260917.md",
         "governance/STRATEGIC_PLAN_20260917.md",
-        "governance/free_delegate_canary.json"
+        "governance/free_delegate_canary.json",
+        "omlx_engine_guard.sh",
+        "omlx_watchdog.py",
+        "pipeline/doc_guard.py"
       ]
     },
     {
@@ -2868,6 +2874,22 @@
         "config/engine.yaml",
         "omlx/model_settings.json",
         "scripts/engine_residency_preflight.py"
+      ]
+    },
+    {
+      "id": "BUG-1185",
+      "title": "(HIGH, OPEN 2026-11-02) \u2014 THE REGISTRY'S ONLY WRITER CANNOT BE COMMITTED: an R5 source cap it exceeds by 49 %, a remedy the gate NAMES but",
+      "events": 1,
+      "artifacts": [
+        "config/artifact_ownership.yaml",
+        "config/decisions_policy.yaml",
+        "config/r5_review_gate.yaml",
+        "governance/r5_reviews.json",
+        "pipeline/stage4_merge.py",
+        "scripts/check_r5_verdicts.py",
+        "scripts/r5_code_review.py",
+        "scripts/r5_review_gate.py",
+        "scripts/recompute_decision_summary.py"
       ]
     }
   ],
@@ -3607,6 +3629,9 @@
     "BUG-1173",
     "BUG-1175",
     "BUG-1177",
-    "BUG-1180"
+    "BUG-1180",
+    "BUG-1182",
+    "BUG-1183",
+    "BUG-1184"
   ]
 }

@@ -291,6 +291,52 @@ citation:
 # NEW second spelling is scripts/recompute_decision_summary.py#spelling_problems(); this block is the pin AND the
 # route, which is why the pin can now be EMPTY and the rule universal (a debt that can never be paid down is a
 # permanent exemption wearing a debt's clothes).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+# AMENDMENT — THE REPAIR ROUTE A FATAL RAIL REQUIRES (BUG-1184, C27)
+#
+# WHY THIS BLOCK EXISTS AT ALL. MEASURED 2026-11-02, minutes after D-3285 was minted: its payload typed a
+# possessive without its apostrophe, so `D-3284's` was written `D-3284s`, and the citation join below
+# (#citation) read a token `D3284S` that names no record. #citation is OWNER-RULED FATAL — report_only: false —
+# so `just health` went red. There was no exit: --mint APPENDS (a duplicate id is refused), --set-state and
+# --canonicalise-states write a `state:` cell, --shrink-pins writes a pin list, and write_guard has no splice
+# primitive at all, so an append_only artifact's PROSE had no repair path. The only exits were a hand edit
+# outside the guard (the bypass BUG-1183 exists to name) or a junk superseding record minted to say "the
+# previous one misspelled a possessive" — slop with a lifetime.
+#
+# THE RULE THIS BLOCK STATES. A FATAL rail whose subject cannot be repaired is a DEAD END (C27), and D-3273
+# clause 3 says the remedy must stay reachable. So the repair is a DECLARED ROUTE with a proved, minimal diff —
+# never a capability a willing writer grants itself (D-2655/BUG-583: an in-place edit of an append_only artifact
+# is a RULE, and a rule with no home is a favour).
+#
+# WHAT IT MAY NOT DO. It never moves an `id:` and never moves a `state:` (that cell belongs to --set-state: one
+# act, one route). It never touches a second record — the plan deep-compares every other record and refuses if
+# one moved. It never guesses: the OLD span must occur EXACTLY `occurrences` time(s) in the whole registry and
+# lie INSIDE the named record's block, or it refuses rather than splicing blind (C16).
+#
+# authority: BUG-1184, and the route's own decision D-3286. Kept as a COMMENT, never a `decided:` key: a value
+# under a citation key would make this file a citation site of a decision minted after its own rail ran (the
+# same reasoning as #graph).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+amendment:
+  route: 'scripts/recompute_decision_summary.py --amend <D-id> --old <file> --new <file> --because <D-id> [--apply]'
+  #: Exactly ONE occurrence. A span that occurs twice cannot be repaired by intention (C16): the writer would be
+  #: choosing which one to move without being able to see it, and a registry spliced by guesswork is worse than a
+  #: registry with a typo in it.
+  occurrences: 1
+  #: The largest span this route will move. A repair is a SPAN, not an essay: D-3284's ratification sentence is
+  #: ~400 B and the measured defect is 1 B, so 4,000 B leaves room for a paragraph and none for a rewrite.
+  max_bytes: 4000
+  licence: >-
+    The --because record must NAME the amended id in its OWN payload (D-2972 generalised, licence_names_target).
+    A licence proves an act is ATTRIBUTABLE; it does not prove the act is the one the decision ordered — so the
+    ordering record must speak the subject it orders, and a blanket licence cannot cover the registry.
+  owed: >-
+    A splice moves bytes INSIDE the decisions_registry receipted region BY CONSTRUCTION (D-2693). The obligation
+    cannot be discharged by this route — a receipt over a dirty worktree is UNREVISIONED (BUG-559) — so it is
+    PRINTED by the route and found by a hard rail if forgotten: commit, then
+    `python3 scripts/lib/handoff.py --rebaseline decisions --because <the same --because id> --commit <sha> --apply`,
+    then `python3 scripts/verify_handoffs.py --check`.
+
 state_vocabulary:
   canonical: 'the `STATES` vocabulary in scripts/recompute_decision_summary.py, upper-cased by canonical_state()'
   # The ONLY sanctioned in-place edit of that registry, named as a command so a reader can join it to a writer.

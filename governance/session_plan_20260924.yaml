@@ -540,6 +540,14 @@ may_touch:
 - scripts/route_seat.py
 - scripts/check_free_tier_delegate.py
 - governance/HANDOFF_20261101D_SESSION_START.md
+#: M2 OF HANDOFF G (2026-11-02): the loader slimming's TWO artifacts. `governance/AGENT_RULES.md` is the
+#: canonical full-rules file the slim `AGENTS.md` POINTS AT (D-3034: the pointer must RESOLVE, and a resolution
+#: that is not versioned is a resolution git cannot carry); `AGENTS.md.bak-20261102` is the verbatim
+#: pre-restructure backup the OWNER ASKED FOR ("rather CREATE A NEW AGENTS.md than rewrite - keep the old as
+#: backup"). Both are named here rather than declared-excluded because a backup and a canonical home are
+#: CONTENT, and `config/repo_integrity.yaml#worktree.excluded` is for artifacts the tree may never hold.
+- governance/AGENT_RULES.md
+- AGENTS.md.bak-20261102
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2109,3 +2117,21 @@ widening_log:
     host, A3 a tripwire that escalates a delegate CLASS after one rework. The recommendation recorded is sovereign
     host + bounded fan-out + serial local verification + class-triggered paid audit, because reliability comes
     from the VERIFIER (0.9167 / false_approve 0.0000) rather than the host's IQ.
+- date: '2026-11-02'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structural organized manner", plus the M2 owner word of 2026-11-02 ("CREATE A NEW AGENTS.md than rewrite - keep the old as backup"). This grant is a widening of FORM (two files that must EXIST and be VERSIONED for a landed change to hold), not of scope.'
+  addendum: 'M2 (loader slimming) landed in the previous sitting: `AGENTS.md` went 39,510 B -> 6,167 B (-84.4 %) and the removed text was preserved VERBATIM in `governance/AGENT_RULES.md` (the canonical rules the slim loader POINTS AT) with the pre-restructure file kept verbatim as `AGENTS.md.bak-20261102`. Neither path was in may_touch, so RAIL 5 (check_repo_integrity --worktree) refused the commit and the tree could never be clean: the pointer in AGENTS.md pointed at an untracked file, which is a declaration with no resolution in git (D-3034). The grant is exactly these two paths; nothing else becomes committable.'
+  additions:
+  - pattern: governance/AGENT_RULES.md
+    why: >-
+      the canonical full-rules file: working rules, harness facts, delegate rules, models and every
+      supersession block, verbatim. The slim AGENTS.md resolves to it by name on the first turn of every
+      session, so it must be versioned or the resolution is a promise about an unversioned byte-store.
+  - pattern: AGENTS.md.bak-20261102
+    why: >-
+      the owner-requested verbatim backup of the pre-restructure loader. HEAD also carries those bytes at
+      1714e376; this file is kept because the owner asked for a durable in-tree copy, and a backup that git
+      does not carry is exactly the artifact BUG-563 exists to refuse.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  why: 'Two named paths, both created by the owner-worded M2 act, neither a pipeline/** crossing and no will_not_touch family touched. config/decisions.yaml, governance/buglog.md, governance/bug_status.json, config/*.yaml, scripts/*.py, justfile and governance/session_plan_*.yaml are ALL already inside may_touch, so the D-3285 seat-conformance act needs no further widening.'

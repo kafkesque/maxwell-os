@@ -26,10 +26,22 @@ STATES (each is a refusal or an admission, never a silence):
   OWNER-OWED  the provider exists but the account/key is blocked by an owner console act (e.g. Alibaba)
   UNKNOWN     the resolver cannot decide — an answerable third state, never a guess
 
+  * MEASURED (D-3285, 2026-11-02): whether the table obeys its OWN declared law —
+    `role_assignment.seat_invariants`. This half was MISSING and its absence had a measured cost: on 2026-11-02
+    this script returned rc 0 over a `session_host` seat whose primary was LOCAL, one day after D-3284 was
+    ratified to forbid exactly that. The instrument was not broken; it answered the only question it was asked
+    ("does a link exist?") and its verdict was READ as a statement about the table (D-3273). A link that exists
+    and may not hold its seat is a fault, so it is now asked: a hosting seat that resolves LOCAL is a FAULT
+    (S2), a seat that hosts without being declared a host is a FAULT (S1), and a seat with no `what` or no
+    `proprietary` flag is a FAULT (S3) — the two fields the routing contract joins on.
+
 EXIT (BUG-457 tri-state, the ladder's own contract):
   0  every seat has at least ONE executable link (free links may be HELD — that is a warning, not a fault)
-  1  at least one seat has NO executable link: the role table promises work nothing can do
-  2  the resolver could not read its own authorities — loud, never green
+     AND the table obeys every declared seat invariant
+  1  at least one seat has NO executable link (the role table promises work nothing can do), OR the table
+     CONTRADICTS its own invariants (a link that exists but may not hold its seat — D-3285)
+  2  the resolver could not read its own authorities, or its own known-answer controls did not fire — loud,
+     never green
 """
 from __future__ import annotations
 
@@ -219,6 +231,75 @@ def quota_line(policy: dict[str, Any], provider: str) -> str:
     return "; ".join(bits) if bits else "no quota declared (treat as unbounded-but-unmeasured)"
 
 
+def conformance_faults(policy: dict[str, Any], states: dict[str, list[tuple[str, str, str]]]) -> list[str]:
+    """The seat table's OWN law (D-3285) — every way the declared table contradicts `seat_invariants`.
+
+    `states` maps a seat role to its resolved chain, in the SAME rows the audit prints, so the check can never
+    drift from the reading it judges. An EMPTY list means the table obeys its invariants; None (returned by the
+    caller as rc 2) means the declaration is absent and the question cannot be asked at all — refusing to infer
+    is not declining to check (D-3273).
+    """
+    invariants = (policy.get("role_assignment") or {}).get("seat_invariants") or {}
+    hosting = [str(x) for x in (invariants.get("hosting_seats") or [])]
+    local_may_host = invariants.get("local_may_host_a_session")
+    seats = ((policy.get("role_assignment") or {}).get("seats")) or []
+    faults: list[str] = []
+
+    for seat in seats:
+        role = str(seat.get("role") or "?")
+        hosting_flag = seat.get("hosts_a_session") is True
+        # S3 — the two fields the routing contract joins on.
+        for field in ("what", "proprietary"):
+            if seat.get(field) in (None, ""):
+                faults.append(f"S3 {role}: declares no `{field}`, so the table cannot be matched to a task class "
+                              f"(or to the material it may carry)")
+        # S1 — a host nobody declared is a route nothing governs.
+        if hosting_flag and role not in hosting:
+            faults.append(f"S1 {role}: declares hosts_a_session: true but is not named in hosting_seats "
+                          f"{hosting} — a host the invariants do not know about")
+        # S2 — the 2026-11-02 shape: a hosting seat whose link is the tier D-3284 measured as unfit to host.
+        if hosting_flag and local_may_host is False:
+            for field, state, _reason in states.get(role, []):
+                if state.split(":")[0] == "LOCAL":
+                    faults.append(f"S2 {role}.{field} resolves LOCAL while local_may_host_a_session is false — "
+                                  f"this is the geometry+lifecycle failure D-3284 measured, so it is a FAULT "
+                                  f"and not a fallback (point the seat at the paid host; do not raise the flag)")
+    return faults
+
+
+def conformance_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for the conformance check (BUG-492/D-3036): a probe never seen to answer is a comment.
+
+    Each control is a SYNTHETIC table whose expected verdict is known by construction, so the check is proved to
+    FIRE on the defect as well as to stay quiet on the correct table — one direction alone is a rubber stamp.
+    """
+    def table(seats: list[dict[str, Any]], hosting: list[str], local_may_host: bool) -> dict[str, Any]:
+        return {"role_assignment": {"seats": seats,
+                                    "seat_invariants": {"hosting_seats": hosting,
+                                                        "local_may_host_a_session": local_may_host}}}
+    local_seat = {"role": "conductor", "what": "holds the plan", "proprietary": True, "hosts_a_session": True}
+    paid_seat = dict(local_seat)
+    local_states = {"conductor": [("primary", "LOCAL:local", "host-served")]}
+    paid_states = {"conductor": [("primary", "PAID:deepseek", "declared paid provider")]}
+    undeclared_host = table([{**paid_seat, "role": "side_hustle"}], ["conductor"], False)
+    missing_fields = table([{"role": "conductor", "hosts_a_session": True}], ["conductor"], False)
+    plain = table([{"role": "instrument", "what": "one bounded hop", "proprietary": False}], ["conductor"], False)
+    return [
+        ("the 2026-11-02 shape: a HOSTING seat on a LOCAL link is a FAULT", bool(
+            conformance_faults(table([local_seat], ["conductor"], False), local_states))),
+        ("the same seat pointed at the PAID link is NOT a fault (the check is about the link, not the seat)",
+         conformance_faults(table([paid_seat], ["conductor"], False), paid_states) == []),
+        ("a seat that hosts WITHOUT being declared a host is a FAULT (S1)", bool(
+            conformance_faults(undeclared_host, {"side_hustle": paid_states["conductor"]}))),
+        ("a seat with no `what`/`proprietary` is a FAULT (S3)", bool(
+            conformance_faults(missing_fields, {"conductor": paid_states["conductor"]}))),
+        ("an instrument seat that never hosts is quiet in both directions (no false positive)",
+         conformance_faults(plain, {}) == []),
+        ("local_may_host_a_session: true LICENSES a local host, so the check is read from the declaration",
+         conformance_faults(table([local_seat], ["conductor"], True), local_states) == []),
+    ]
+
+
 def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
     """Print the whole seat table with each link's state; return the tri-state rc."""
     seats = ((policy.get("role_assignment") or {}).get("seats")) or []
@@ -239,6 +320,7 @@ def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
     }
 
     executable_seats = 0
+    by_role: dict[str, list[tuple[str, str, str]]] = {}
     held_seats: list[str] = []
     dead_seats: list[str] = []
     known_down: list[str] = []
@@ -249,6 +331,7 @@ def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
             provider, _pos = first_provider(sentence, vocab)
             state, reason = classify(provider, policy, registry, canary)
             states.append((field, f"{state}:{provider}", reason))
+        by_role[role] = states
         ok = [s for s in states if s[1].split(":")[0] in ("LOCAL", "PAID", "FREE-OK")]
         if ok:
             executable_seats += 1
@@ -276,11 +359,25 @@ def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
             print(f"    workaround: {row.get('workaround_until_then')}")
             print(f"    available when: {'; '.join(str(x) for x in (row.get('becomes_available_when_any') or []))}")
         print("    -> recorded with its reason (D-3038), NOT a permanent red (D-3101)")
+    invariants = (policy.get("role_assignment") or {}).get("seat_invariants")
+    if not isinstance(invariants, dict) or not invariants.get("hosting_seats"):
+        print(f"FATAL ({WRITER}): role_assignment.seat_invariants declares no hosting_seats — the table's own law "
+              f"is absent, so 'does every seat obey it?' cannot be asked (D-3285/D-3273: refuse, never infer)")
+        return 2
+    faults = conformance_faults(policy, by_role)
+    if faults:
+        print("  !! the table CONTRADICTS its own seat invariants (D-3285) — a link that exists and may not hold"
+              " its seat is a fault, and it is the shape this rail was blind to until 2026-11-02:")
+        for fault in faults:
+            print("     " + fault)
     if dead_seats:
         print(f"  !! seat(s) with NO executable link: {', '.join(dead_seats)}")
-        print(f"VERDICT role table NOT executable ({len(dead_seats)} seat(s) promise work nothing can do)")
+    if dead_seats or faults:
+        print(f"VERDICT role table NOT executable ({len(dead_seats)} seat(s) promise work nothing can do, "
+              f"{len(faults)} invariant fault(s))")
         return 1
-    print(f"VERDICT role table executable: {executable_seats}/{len(seats)} seat(s) have a link that exists")
+    print(f"VERDICT role table executable: {executable_seats}/{len(seats)} seat(s) have a link that exists"
+          f" and obeys every declared seat invariant")
     return 0
 
 
@@ -317,14 +414,36 @@ def main(argv: list[str] | None = None) -> int:
     """CLI: --check (audit, tri-state) or --seat NAME (one seat's resolved chain)."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     ap.add_argument("--check", action="store_true", help="audit every seat; tri-state exit")
+    ap.add_argument("--selftest", action="store_true",
+                    help="the conformance check's KNOWN-ANSWER controls, no policy read (D-3285/BUG-492)")
     ap.add_argument("--seat", metavar="ROLE", help="resolve one seat by role name")
     args = ap.parse_args(argv)
 
+    controls = conformance_controls()
+    if args.selftest:
+        for name, ok in controls:
+            print(("  PASS" if ok else "  FAIL") + "  " + name)
+        fired = sum(1 for _, ok in controls if ok)
+        print(f"selftest: {fired}/{len(controls)} control(s) answered as declared")
+        return 0 if fired == len(controls) else 1
+
     policy = load_yaml(POLICY)
-    active, registry = goose_registry()
     if args.seat:
+        active, registry = goose_registry()
         return show_seat(policy, registry, args.seat)
     if args.check or not args.seat:
+        # A control nothing runs is a comment (BUG-492): the check proves it FIRES on a synthetic fault table
+        # before it is trusted to judge the live one, and a control that does not fire makes the LIVE verdict
+        # unreadable rather than green (rc 2 — "cannot measure", never "no faults").
+        print(f"seat-conformance controls: {sum(1 for _, ok in controls if ok)}/{len(controls)}")
+        for name, ok in controls:
+            if not ok:
+                print(f"  !! control did not fire: {name}")
+        if any(not ok for _, ok in controls):
+            print(f"FATAL ({WRITER}): the conformance check's own controls did not answer — its live verdict is "
+                  f"unreadable, so this is NOT a quiet pass (D-3273)")
+            return 2
+        active, registry = goose_registry()
         return audit(policy, registry, active)
     return 2
 

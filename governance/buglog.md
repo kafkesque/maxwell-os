@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1380 decisions (census stamp 6eaf6696a843bbe0, 2026-11-01) · 1024 bugs (288 open / 736 closed; highest OPEN = BUG-1181) · 68 open tasks (MUST 13 / SHOULD 50 / WORTH 5; OWNER-moved 0, pipeline-moved 68; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1382 decisions (census stamp 1be896f7c4e3b4b1, 2026-11-02) · 1028 bugs (289 open / 739 closed; highest OPEN = BUG-1185) · 69 open tasks (MUST 13 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 69; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **83** of 1380 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 154 | closed: ✅ resolved 416 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1380, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1382 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 418 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1382, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 288 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 288 open.
+> Open BUGS by severity (population = the census's 289 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 289 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (68) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (69) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 68 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 69 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -61,7 +61,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1176 · 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
 <!-- GOV-INDEX:END -->
@@ -29230,3 +29230,316 @@ question. Journal row `DJ-20261101T210827Z-250e`, declared budget 300 s.
 **The next experiment, unchanged.** `project_id` / `system_prompt_override` — the same question asked of a lever that
 does not depend on the child's cwd — and it must now run UNDER the residency preflight, with a declared budget that
 fits inside every resident model's remaining idle time.
+
+
+## BUG-1176 (CRITICAL, OPEN) — M2 EXECUTED 2026-11-02 (owner word): the loader was SLIMMED, not patched around
+
+**The remedy the leak owed, applied as an owner edit (D824 reserves protected-file edits for the owner).**
+
+The injected `### Project Hints` block is the working-dir `AGENTS.md`. It measured **39,510 bytes / 418 lines**
+(10,376 tokens = 15.8% of a 65,536 local window and 88.7% of the leak). M2 moved the bulk out of the
+always-injected file into an on-demand canonical home:
+
+- `AGENTS.md` → **6,167 bytes / 103 lines (−84.4%)** — keeps iron_rules, the CORRECTED boot
+  (BUG-1160 step 3, BUG-1157 step 4), knowledge_sources, pipeline, protected, and a `<rules_pointer>`
+  to the canonical file.
+- `governance/AGENT_RULES.md` — the FULL working rules + harness facts + delegate rules + models + all
+  supersession history, verbatim (39,510 bytes / 418 lines), tracked in git (D-3034: the pointer RESOLVES).
+- `AGENTS.md.bak-20261102` — the pre-restructure file preserved verbatim as the backup (owner's instruction).
+
+**The one correction folded in rather than appended:** the inline `<boot>` block still carried step 3
+`omlx_watchdog.py --pre-stage` and step 4 `just health`, both superseded (BUG-1160 → `omlx_engine_guard.sh`,
+BUG-1157 → `just health-boot`). The slim loader carries the CORRECTED boot. A reader must NOT re-introduce
+the stale boot from the verbatim history in AGENT_RULES.md — that file's appended blocks are the authority.
+
+**What this does NOT change:** `pipeline/doc_guard.py` still declares AGENTS.md `append_only` (min 50 lines).
+The shrink is a deliberate owner edit, so a `doc_guard.py --postflight` taken against a pre-M2 snapshot will
+report OVERWRITTEN — that is EXPECTED and authorized, not a fault. The min_lines=50 floor is still honoured
+(103 lines). doc_guard is NOT on the ladder, so `just health` is unaffected.
+
+**Verified on disk:** 39,510 → 6,167 bytes (−84.4%); AGENTS.md 103 lines; governance/AGENT_RULES.md and
+AGENTS.md.bak-20261102 both 39,510 bytes / 418 lines.
+## BUG-1182 (HIGH, OPEN 2026-11-02) — THE SEAT TABLE CONTRADICTED THE RATIFIED LAW ONE DAY AFTER IT WAS RATIFIED, AND THE RAIL THAT MEASURES THE TABLE WAS GREEN OVER IT
+
+**What was read (2026-11-02, this tree).** `config/escalation_policy.yaml#role_assignment.seats` declared
+`session_host` with `primary: 'LOCAL maxwell_omlx / Qwen3.6-35B-A3B-oQ4e-mtp'` and
+`fallback_2: 'LOCAL (same)'`, and its header (`default_verdict: DENY`, "the everyday path runs locally")
+read as covering the HOSTING question. `task_class_routing.local_mandatory` named `orchestration` ("reading
+state, choosing the next step, routing a turn") as LOCAL, always. D-3284 — RATIFIED the day before (2026-11-02)
+— says the opposite in one line: "CONDUCTOR = the long-context paid host (DeepSeek) … a local model is an
+INSTRUMENT, not a CONDUCTOR."
+
+**Why the rail did not see it.** `scripts/route_seat.py --check` returned **rc 0** and printed
+`session_host  LOCAL:local  host-served model: executable at cost 0` — a GREEN verdict over the exact
+assignment the owner had just ratified against. It is not a coding mistake: the instrument asked the only
+question it was built to ask ("does each seat name a provider whose link EXISTS?") and its verdict was READ as
+a statement about the TABLE (D-3273 — a verdict may not claim more than its instrument measures). A link that
+exists and may not hold its seat is a different fault, and nothing asked that question.
+
+**The cost if it had stood.** `escalation_policy.yaml` is ACTIVE and citable as authority for a routing
+decision (`status: ACTIVE`, ratified 2026-11-01). The next session to consult it would have re-seated the local
+brain as the host — the assignment D-3284 MEASURED at **3.81 h of engine wall clock for 0 commits** (245
+completions, mean 56.0 s, 21 over 180 s), with the two mechanisms named: GEOMETRY (34,282 tokens of mandatory
+input = 52.3 % of the declared window on top of a 13,961-token fixed overhead, 19 compactions) and LIFECYCLE
+(an unload of ANY resident model stops the scheduler they all share, BUG-1181). The live harness was already
+running `custom_deepseek`, so the CONFIG was the stale half — the drift ran policy-behind-reality, which is the
+direction that reads as "the policy is the safe option".
+
+**FIXED 2026-11-02 (D-3285), and the fix is a rule rather than an edit.** (1) The seat was renamed
+`conductor` and now declares `hosts_a_session: true` with the PAID host as primary, `deepseek-v4-pro` as the
+fallback and `no_local_fallback` carrying the measurement rather than a preference. (2) A new
+`role_assignment.seat_invariants` block states the law the table must obey (S1 a host must be a DECLARED host,
+S2 no link of a hosting seat may resolve LOCAL while `local_may_host_a_session: false`, S3 every seat declares
+`what` + `proprietary`). (3) `orchestration` moved out of `local_mandatory` into a new `conductor_seat` class
+(paid-only: its material is the repo, so no free rung may carry it), and the header's scope was corrected: this
+file governs INSTRUMENT escalation, `role_assignment` governs SEATS. (4) `scripts/route_seat.py --check` now
+reads those invariants and returns **rc 1** on a contradiction, with **6/6** known-answer controls (a hosting
+seat on a LOCAL link is a FAULT; the same seat on the PAID link is not; an undeclared host is a fault; a seat
+missing `what`/`proprietary` is a fault; an instrument seat is quiet; `local_may_host_a_session: true` LICENSES a
+local host, so the check reads the declaration rather than a hardcoded rule).
+
+**The red loop (D-3036), already run.** `python3 temp/route_seat_redloop_20261102.py` replays the PRE-D-3285
+table (a `session_host` whose primary is LOCAL) through the SAME `audit()` on the LIVE policy and provider
+registry: before the fix that shape printed rc 0; it now prints **rc 1** with
+`S2 session_host.primary resolves LOCAL while local_may_host_a_session is false`, and the live table prints
+rc 0 over 6/7 seats. Mutates nothing on disk.
+
+## BUG-1183 (HIGH, OPEN 2026-11-02) — AN OWNER-WORD RATIFICATION THAT AMENDS A RECORD'S PROSE HAS NO SANCTIONED WRITE ROUTE, SO THE ONLY AVAILABLE ACT WAS A BYPASS, AND THE REGISTRY LOST ITS ATTRIBUTION
+
+**What was measured (2026-11-02, the first command of the session).** `just health-full` reported **7** faults.
+Five of them were ONE root cause: `config/decisions.yaml`'s live bytes (sha16 `22b52dfa2f5bf73f`) are the
+post-image of **no** governed write. The readers that said so, independently: `scripts/lib/handoff.py --selftest`
+(the attribution control joins by CONTENT — `attribution_controls()[0]` names the live digest),
+`scripts/check_registry_receipt.py --selftest` ("the LIVE registry is attributed (its bytes are a journalled
+post-image) … (None)"), `scripts/check_rail_mutations.py` (the oracle's BASELINE is not green, so its red after a
+mutation proves nothing), `scripts/recompute_decision_summary.py --check` (3 census drifts) and
+`tests/test_handoff_obligation.py::test_the_attribution_is_joined_by_CONTENT_and_never_by_recency` (plus 2
+summary-sync tests). `git diff config/decisions.yaml` against HEAD (`fae30624c04fe96e`) shows exactly the previous
+sitting's ratification: `state: PROPOSED -> RATIFIED` and clause 5's "Hence state PROPOSED …" tail replaced.
+
+**The class, not the symptom (D-3274).** The registry is `append_only` and its byte-moving routes are DECLARED
+(`config/decisions_policy.yaml#state_vocabulary`): `--canonicalise-states` (a SPELLING), `--set-state <D-id>
+<STATE> --because <D-id>` (exactly ONE spliced cell), `--mint` (an APPEND), `--shrink-pins`,
+`--strip-derived-head`. Every one of them writes through `write_guard`, which is what journals the post-image
+that 5 rails join on. **None of them can move a record's PROSE.** So an owner-word ratification that must both
+flip a state AND correct the sentence that stated the old state — the ordinary shape, and exactly what D-3284
+needed — has no legal route, and the only act available is the hand edit that BUG-796 exists to refuse. The
+defect is the MISSING ROUTE; the unattributed registry is its symptom.
+
+**What is NOT claimed.** This bug does not say the ratification was wrong: the owner's word is the licence, and
+the bytes carry it faithfully. It says the ACT left no receipt, and the repo's own rule is that an act which
+leaves no trace did not happen (D-3036/BUG-844) — the next session had to re-derive the ratification from a git
+diff against an unattributed file, which is a reconstruction, not a receipt.
+
+**Repair taken the same sitting (2026-11-02).** The registry was re-attributed by the SANCTIONED route rather
+than a synthetic one: `scripts/recompute_decision_summary.py --mint … --apply` appended this sitting's decision
+record (D-3285) through `write_document`, which journals the post-image and re-derives the census in the same
+invocation (D-2655). The superseded region is then named honestly in the receipt store by
+`scripts/lib/handoff.py --rebaseline decisions --because D-3285 --commit <sha> --apply` AFTER the commit, so the
+two stores agree: the MUTATION_JOURNAL says these bytes are a governed write, and the receipt says which bytes
+they superseded and under which decision.
+
+**OWED (owner word), and it is the reason this stays OPEN.** A ratification route must exist, with the same three
+obligations every other in-place route carries (a `--because` licence that NAMES the record it moves, a PROVED
+splice of the declared cells, and the obligation printed with its readers). Two candidate shapes are recorded so
+neither is re-proposed from memory (D-3038): (a) `--amend <D-id> --state <S> --replace "<old>" "<new>" --because
+<D-id>` — a two-cell splice that proves every OTHER cell unmoved, in the idiom of `--canonicalise-states`; or
+(b) a rule that a ratification NEVER rewrites prose, and the amendment rides a NEW superseding record (the
+append-only idiom). (b) is cheaper and needs no new splice machinery, but it leaves the old sentence live inside
+a RATIFIED record unless the supersession is machine-readable — which is why the choice is the OWNER's and not
+this session's.
+
+## BUG-1182 (HIGH, FIXED 2026-11-02) — addendum: the fix landed in the same sitting, and its red loop was run BEFORE it was claimed
+
+**State settles here (D-2642: the header is the event).** The contradiction above was repaired by D-3285, and the
+sequence was RED first, GREEN after — never the other way round (D-3036):
+
+    BEFORE  python3 scripts/route_seat.py --check          -> rc 0  "session_host  LOCAL:local  executable"
+            (the pre-fix shape, replayed through the same audit(): temp/route_seat_redloop_20261102.py -> rc 0)
+    AFTER   python3 temp/route_seat_redloop_20261102.py    -> rc 1  "S2 session_host.primary resolves LOCAL while
+                                                                    local_may_host_a_session is false — ... a
+                                                                    FAULT and not a fallback"
+            python3 scripts/route_seat.py --selftest       -> rc 0  6/6 controls answered as declared
+            python3 scripts/route_seat.py --check          -> rc 0  "6/7 seat(s) have a link that exists and obeys
+                                                                    every declared seat invariant"
+
+**What the 6 controls prove, in both directions.** A hosting seat on a LOCAL link is a FAULT; the SAME seat on the
+PAID link is not (the check is about the link, not the seat name); a seat that hosts without being declared a host
+is a fault (S1); a seat with no `what`/`proprietary` is a fault (S3); an instrument seat that never hosts is quiet
+in both directions (no false positive); and `local_may_host_a_session: true` LICENSES a local host — so the rule is
+READ from the declaration and is not a hardcoded opinion (C12), and an owner act that supersedes D-3284 has one
+place to say so.
+
+**What this fix does NOT do (D-3274 proportionality).** It does not ban the local model, does not touch the
+pipeline, does not move a threshold, and creates no second home for any measured fact: the invariants live in
+`config/escalation_policy.yaml#role_assignment.seat_invariants` and the rail READS them. The remaining drift in
+the same neighbourhood is recorded as T-319 (`config/model_roles.yaml#roles.brain` is the vocabulary D-3284
+retired, and the key is WRITTEN by `scripts/hardware_calibrate.py`, so renaming it alone would fork the receipt
+from its reader) — a separate act with its own receipt, not a smuggled edit.
+## BUG-1184 (HIGH, OPEN 2026-11-02) — A FATAL RAIL WHOSE SUBJECT HAS NO REPAIR ROUTE IS A DEAD END: the register could not proofread itself, so the first typo in a minted record turned `just health` red with no sanctioned way back
+
+**What was measured (2026-11-02, minutes after D-3285 was minted).** `just health-full` reported
+`FAIL decision-membership citation: 1 dangling D-token(s) inside record fields:` /
+`D3285 cites D3284S, which names no minted record and is not an allowed id`. The token is not a decision: it is a
+POSSESSIVE whose apostrophe was lost when the payload was written — the registry carries the bytes
+`the shared-scheduler unload are D-3284s own recei…`, and the citation grammar's optional suffix letter
+(`[a-z]?`) correctly reads `D-3284s` as one id. MEASURED the same minute: the register carries **0** sub-lettered
+ids (`grep -cE '^- id: D-[0-9]+[a-z]$'` = 0), so the grammar is not over-reaching — the TEXT is wrong.
+
+**Why it was not a red that could simply be paid down.** `config/decisions_policy.yaml#citation` declares
+`report_only: false` — the owner RULED the D-family citation join FATAL — so the register may not contain a
+dangling D-token at all. And there was no act that could remove one:
+
+| route | what it writes |
+|---|---|
+| `--mint` | an APPEND; a duplicate id is refused, so it cannot replace the record it is repairing |
+| `--set-state <D-id> <STATE> --because <D-id>` | exactly ONE `state:` cell |
+| `--canonicalise-states` | a pinned `state:` SPELLING |
+| `--shrink-pins` | a token in a policy pin list |
+| `--strip-derived-head` | a one-shot head removal |
+| `write_guard`'s own API | `write_document` (extension/append-only checked), `append_lines`, `append_rows`, `write_rows` — **no splice primitive exists** |
+
+The only two exits in the tree were a hand edit outside the guard — the bypass BUG-1183 exists to name, which
+leaves the live bytes attributed to no governed write — or minting a junk superseding record whose whole content
+is "the previous record misspelled a possessive", which is slop with a permanent lifetime. **A fatal rail whose
+subject cannot be repaired is a DEAD END** (C27), and D-3273 clause 3 says the remedy must stay reachable.
+
+**The class, not the typo (D-3274).** This is not "a judge typo". It is the shape of EVERY fatal rail whose subject
+is prose: the rail can only ever REPORT, because the act that would satisfy it does not exist, and the register's
+own rule is that a rule with no home is a favour (C12/D-2655). MEASURED: the defect was produced by the ONE writer
+allowed to touch the file, within the ONE route the owner ratified, minutes after that route was made to prove it
+could not emit a cloned record (BUG-550) — the gate was thorough about cloning and silent about the id tokens in
+its own payload.
+
+**What lands this sitting (two halves, both forward-only).** (i) PREVENTION at the gate: `mint_validate` gains
+CLAUSE 6, and it asks the RAIL'S OWN READER (`check_decision_membership.citation_problems`) with every minted id
+declared allowed, so the gate and the rail can never disagree about what a citation is (C12: one grammar, one
+home). Proved in both directions on the live register: a payload carrying `D-9998s` is refused with the token
+named; the same payload carrying a resolving token is quiet. (ii) REPAIR as a DECLARED route:
+`scripts/recompute_decision_summary.py --amend <D-id> --old <file> --new <file> --because <D-id> [--apply]`,
+declared in `config/decisions_policy.yaml#amendment`, which moves ONE span of ONE cell of ONE record, refuses a
+span whose occurrence count is not the declared count ("refusing to splice blind", C16), refuses a span outside the
+named record, refuses the `id:` line, refuses `state:` (that cell belongs to `--set-state`: one act, one route),
+refuses a span over `#amendment.max_bytes`, and refuses a licence that does not NAME the record it amends. 9
+known-answer controls, both directions, including the live defect replayed as a fixture.
+
+**One thing the controls caught that no reading of the code would have.** A span is YAML TEXT, not prose: the
+registry writes `harness''s`, so a repair that inserts a bare `'` does not change the wording — it ENDS the
+single-quoted scalar, and the plan refuses the write because the amended registry no longer parses. The route
+therefore cannot silently produce a different record; it produces either the repaired record or nothing.
+
+**Not yet claimed at the time of this entry.** The live defect (D-3285's token) is repaired by the route in the
+same sitting, but this block is written BEFORE that act, so it is OPEN here and its FIXED addendum carries the
+measured before/after. The prevention half is independent of the repair half: closing one does not close the
+other.
+
+**Related.** BUG-1183 (the missing prose route — its route (a) is what this implements, and its route (b) is
+recorded as REJECTED because a superseding record cannot repair a typo); BUG-1108 (the citation join itself);
+BUG-550 (the clone gate that was thorough); BUG-796 (the rail that refuses an unattributed registry); D-3273
+(a verdict may not claim more than its instrument measures — here the RAIL's instrument could see the defect
+and its REMEDY could not act); C27 (no dead ends); C12 (a rule with no home is a favour).
+
+## BUG-1184 (HIGH, FIXED 2026-11-02) — addendum: the fatal rail now has a reachable remedy, and the inflow is closed at the gate that let the defect in
+
+**The measured before/after, on the register itself (not on a fixture).** BEFORE:
+`FAIL decision-membership citation: 1 dangling D-token(s) inside record fields: D3285 cites D3284S…` and
+`just health-full` = `2 fault(s)`. AFTER:
+`ok decision-membership: 435 id(s) NAMED in DECISION-LOG.md, 1382 TOP-LEVEL record(s), 4 pinned legacy orphan(s),
+0 fault(s)`. The repair: `--amend D-3285 --old <11 B> --new <13 B> --because D-3286 --apply`, whose own print
+is the receipt — `PRE 2284930 B sha256 740e172c… … SPLICE 1 span of 11 B -> 13 B at byte 2277503 inside D-3285 …
+POST 2284932 B sha256 dd129cc1… - stamp 6bb1fb24ad0dd9e6 -> 1be896f7c4e3b4b1 … 1382 record(s) either way` — and
+whose post-image is journalled (`check_registry_receipt.py --selftest`: `the LIVE registry is attributed … post_sha16
+dd129cc1cf71f206, writer scripts/recompute_decision_summary.py`, `controls 5/5 held`). The receipt obligation is
+PRINTED by the route and cannot be discharged by it: commit, then
+`scripts/lib/handoff.py --rebaseline decisions_registry --because D-3286 --commit <sha> --apply` (BUG-559: a receipt
+over a dirty worktree is UNREVISIONED), then `scripts/verify_handoffs.py --check`.
+
+**The gate refused the writer before it refused anyone else — twice.** The prevention half (mint CLAUSE 6) rejected
+this record's OWN drafts: first because the payload QUOTED the malformed token while explaining it, then because the
+payload named none of its own bugs. Both refusals are the clause working on the writer rather than after them.
+**A measured consequence for future authors, worth stating plainly:** the register may not QUOTE a dangling id even
+to document it — a token is a token to every reader, and the join cannot tell documentation from a claim.
+
+**Why the class outlives the fix.** The rule now has a home and a hand
+(`config/decisions_policy.yaml#amendment` + the route), so the next fatal rail over prose inherits the remedy
+instead of re-deriving it. D-3286 records the decision; BUG-1183's route (b) is recorded there as REJECTED with
+reason, so the alternative is not silently forgotten.
+
+## BUG-1183 (HIGH, FIXED 2026-11-02) — addendum: the missing prose route is now DECLARED and exercised, so the act that produced the unattributed registry has a legal shape
+
+**What BUG-1183 was owed, and what closed it.** The bug named a MISSING ROUTE: an owner-word ratification must both
+flip a state and correct the sentence that stated the old state, and no declared route could move a record's prose.
+Between the OPEN block above and this one, two things happened: D-3285 was minted through the sanctioned `--mint`
+route (which re-attributed the registry by construction, `--rebaseline` still owed against the commit), and then
+BUG-1184 measured the SAME gap from the other end — under a FATAL citation rail it was not merely inconvenient, it
+was unrecoverable. D-3286 answers both: `--amend <D-id> --old <file> --new <file> --because <D-id> [--apply]` is
+declared in `config/decisions_policy.yaml#amendment`, moves ONE span of ONE cell of ONE record, journals the
+post-image through `write_document`, re-derives the census, prints the rebaseline obligation, and refuses on: an
+undeclared route, an empty or unchanged span, a span over `#amendment.max_bytes`, an occurrence count that is not
+the declared count, a span outside the named record, a span over the `id:` line, a span that moves `state:`, or a
+licence that does not NAME the record it amends.
+
+**Deviation from the sketch, recorded rather than smoothed (D-3034).** BUG-1183's route (a) let ONE act move a
+state AND its prose. The implemented route moves PROSE ONLY, because a state already has a route and two routes for
+one cell is how two owners appear for one fact. **Route (b) is REJECTED** — a rule that a ratification never
+rewrites prose and rides a NEW superseding record — because it cannot repair a typo, and a fatal rail makes repair
+non-optional: (b) would mint a permanent record whose only content is another record's misspelling.
+
+**Not claimed.** The D-3284 ratification prose still entered the register by hand, before this route existed, and
+its receipt is the MINT that re-attributed the bytes (D-3285) — the route does not retroactively make that act
+governed; it makes the NEXT one possible without a bypass. What remains owed is the same obligation every in-place
+route carries: commit, then re-baseline, then `verify_handoffs --check`.
+
+## BUG-1185 (HIGH, OPEN 2026-11-02) — THE REGISTRY'S ONLY WRITER CANNOT BE COMMITTED: an R5 source cap it exceeds by 49 %, a remedy the gate NAMES but the commit rail cannot ACCEPT, and five days of silence because nobody had tried
+
+**How it was found.** Not by looking for it: this sitting repaired a one-character defect in D-3285's prose through
+a new declared route (`--amend`, D-3286), staged the sitting, and the commit boundary refused —
+`FAIL R5 commit rail: 1 of 2 staged deep-tier file(s) lack a deep-reviewer APPROVE (R5, BUG-1106):` /
+`scripts/recompute_decision_summary.py  OVERSIZED (148972 bytes > declared cap 100000): no whole-file APPROVE is
+possible (BUG-746). Split it into R5-reviewable modules (T-221)`.
+
+**The defect PREDATES this sitting, which is the part that matters.** MEASURED on the LANDED bytes:
+`git show HEAD:scripts/recompute_decision_summary.py | wc -c` = **125,592** — already 25 % over the same cap with
+no worktree involved. Chronology, measured: the R5 commit rail landed in `44d91ffc` (2026-10-28) and the last change
+to the writer landed in `42d9ae73`, which `git merge-base --is-ancestor` proves is an ANCESTOR of it. Since then:
+**133 commits, of which 0 touched `scripts/recompute_decision_summary.py`.** No rail reported this, because no rail
+asks "is a file that MUST be edited still legal to commit" — the file was simply never staged, and the boundary only
+judges what it is given (D-3034 applied to the boundary itself: a gate that is never approached is green).
+
+**The declared cap cannot be raised, and this was MEASURED rather than assumed.** `config/r5_review_gate.yaml`
+states that `max_source_chars` "is ANCHORED TO A MEASUREMENT… raising this number needs a NEW measurement at the
+higher size, because the failure mode of guessing is a verdict that never existed". T-221's dissolution test is
+exactly that measurement, and it was run this sitting against the declared deep reviewer, bypassing only the gate's
+own size guard and nothing else:
+`python3 scripts/r5_code_review.py --file scripts/recompute_decision_summary.py --task <declared> --max-tokens 16000`
+→ `requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: http://127.0.0.1:11435/v1/chat/completions`,
+in 0.4 s, at 148,972 chars. The engine does not accept the source at this size, with or without headroom for the
+verdict — the same HTTP 400 shape BUG-746 recorded at 152,853 chars for `pipeline/stage4_merge.py`. **So T-221's
+dissolution test FAILS: the split is not advice, it is the only exit that exists.**
+
+**The two rails name TWO remedies that do not intersect.** `scripts/r5_review_gate.py` refuses to send an oversized
+source, writes `VERDICT_SIZE_GUARD`, and prints the remedy it believes in: *"Review the CHANGE (its diff) instead of
+the whole file."* `scripts/check_r5_verdicts.py --staged` — the rail the hook actually runs — accepts exactly one
+thing: a whole-file APPROVE keyed `(file, sha256_16)` in `governance/r5_reviews.jsonl`. There is no diff-keyed
+verdict in the journal schema, so the gate's remedy cannot be presented at the door, and the door's requirement
+cannot be produced by the gate. A reader with one hand is told to use the other. This is the C27 "no dead ends"
+class a third time this sitting, and the first time it was found PRE-EXISTING.
+
+**What this sitting did about it, and what it deliberately did NOT do.** The registry repair and its route's
+declaration (D-3286, `config/decisions_policy.yaml#amendment`) landed; the route's INSTRUMENT —
+`scripts/recompute_decision_summary.py` — is held in the WORKTREE, where every rail reads it and where the route
+actually ran. That gap is NAMED here rather than smoothed: a declaration whose instrument is pending is a fault
+this register must carry visibly, and the alternative (blocking the whole commit) would leave RATIFIED governance
+state uncommitted, which is the worse defect (D-2860/commit frontier). **Rejected, with reasons (D-3038):** raising
+the cap without a measurement (the config's own anchor rule forbids it and the 400 refutes it); relocating the code
+to a lighter-tier path (gaming the tier rule it would then not obey); a second `writer_of_record` so a small new
+script could splice (weakens the ONE identity that made the scratch-script bypass impossible, D-2693/BUG-583);
+`--no-verify` or a disabled hook (defeats the boundary this repo treats as the last one, RAIL 0).
+
+**The exit, for whoever takes it.** T-221: split `scripts/recompute_decision_summary.py` into R5-reviewable modules
+so that EACH lands under the cap and earns its own deep APPROVE — while `WRITER` stays `scripts/recompute_decision_summary.py`
+(config/artifact_ownership.yaml names it as the registry's writer of record, and every declared route must stay
+reachable from the entry point). Two consequences to carry: the split is a behaviour-neutral refactor and must be
+proved so by the 57 known-answer controls and the suite, and the FIRST landing after it should be this sitting's
+held script change, so the worktree and HEAD stop diverging on the file that owns the register.
+

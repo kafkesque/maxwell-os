@@ -2782,3 +2782,22 @@ tasks:
     -33.7% at 26k; int4 -7.2% decode at 8k, -20.8% at 26k. The cost of context is unmoved and made WORSE by narrowing (control -40.5% decode 8k->26k vs int8 -50.5%), so the surviving lever is PREFIX REUSE
     (R-32), folded into T-314 rather than opened as a new task. Quality travelled with every rate (echo prefix chars, bounded by the declared output budget) and read identically on all three widths.'
   done_at: '2026-10-31'
+- id: T-319
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: RETIRE THE `brain` VOCABULARY the seat law retired - `config/model_roles.yaml#roles.brain` names the CONDUCTOR's word for a model that may not be one
+  why: 'D-3284 (RATIFIED 2026-11-02) says the local model is an INSTRUMENT and the CONDUCTOR is the long-context paid host; D-3285 renamed the seat in config/escalation_policy.yaml#role_assignment accordingly.
+    But the GENERATED face still files the local model under `roles.brain`, and `escalation_policy.yaml#local.model` POINTS AT that key. A reader meeting `brain` concludes the local model holds the conductor
+    seat - the exact drift BUG-1182 measured, one vocabulary layer down. The rename is a separate act because scripts/hardware_calibrate.py WRITES the key from governance/calibration_receipts.jsonl and
+    the brain gate (T-313/T-314) measures against it: renaming the face alone would fork the receipt from its reader, which is BUG-1148''s shape (a generated face that no longer agrees with its source).'
+  source:
+  - D-3284
+  - D-3285
+  - BUG-1182
+  - BUG-1148
+  evidence: 'MEASURED 2026-11-02: `grep -rn ''roles.brain'' config/ scripts/` returns the WRITER (scripts/hardware_calibrate.py, role `brain`, objective decode_tps, value 55.48, status PROVISIONAL), the
+    POINTER (config/escalation_policy.yaml#local.model) and the GENERATED face (config/model_roles.yaml). Zero CODE readers: BUG-1148 records the face as declared-with-zero-readers.'
+  gate: 'The rename must move the WRITER and the FACE in one act, with the receipt still equalling its source: re-run `python3 scripts/hardware_calibrate.py` after the key moves and prove the calibration
+    receipts still join, or the rename has forked the receipt from its instrument (D-3273). No routing behaviour may change, so `python3 scripts/route_seat.py --check` must read the same verdict before
+    and after.'

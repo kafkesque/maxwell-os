@@ -26092,7 +26092,7 @@ decisions:
     by 0.'
 - id: D-3284
   date: '2026-11-01'
-  state: PROPOSED
+  state: RATIFIED
   category: AGENT RUNTIME / MODEL ALLOCATION / INVOCATION CONTRACT (BUG-1179, BUG-1176, BUG-1181, BUG-1158, BUG-803,
     D-3283, D-3273, D-3274, C1)
   title: THE LOCAL MODEL IS AN INSTRUMENT, NOT A CONDUCTOR — allocation is decided by reliability per wall-minute,
@@ -26140,8 +26140,9 @@ decisions:
     conversation; this decision neither adopts that reading nor repeals C1. It records that (i) C1''s subject is
     the PIPELINE''s generative workload, which stays local and is untouched by this record; (ii) an agent HOST is
     a different instrument with a different cost curve (context churn, not tokens); and (iii) the 2026-11-01 sitting
-    is the measurement showing those are not the same question. Hence state PROPOSED: it is an owner ratification,
-    and until it arrives no route, seat or script in this repository is re-bound by this text. 6. WHAT IT DOES NOT
+    is the measurement showing those are not the same question. RATIFIED 2026-11-02 (owner word): the seat table
+    now binds, and every future local delegate is an INSTRUMENT (one-shot, bounded, preflight-checked, verified) —
+    never a HOST; the invocation contract''s five clauses are enforceable from this word forward. 6. WHAT IT DOES NOT
     DO. It does not ban the local brain, it buys nothing, it touches no pipeline stage, and it creates no new home
     for any measured fact. Its one executable consequence today is `scripts/engine_residency_preflight.py` (7/7
     known-answer controls, declared on the ladder and in rail family F9) plus the contract''s use in every future
@@ -26161,3 +26162,132 @@ decisions:
     controls; `governance/HANDOFF_20261101E_SESSION_START.md` sections 1.1, 2 and 4 for the geometry arithmetic
     and the three-question verdict. NOT MEASURED, and not claimed: whether a longer idle timeout, a pinned model
     or an upstream fix removes the abort entirely (n=3 evictions, n=1 victim, n=1 pinned model never evicted).'
+- id: D-3285
+  date: '2026-11-02'
+  state: RESOLVED
+  category: AGENT RUNTIME / SEAT TABLE / RAIL CONFORMANCE (D-3284, D-3273, BUG-1182, BUG-1183, D-3034, D-3283, C1,
+    C3, C12)
+  title: A SEAT TABLE THAT ONLY ANSWERS "DOES A LINK EXIST" CANNOT SEE A LINK THAT MAY NOT HOLD ITS SEAT - the ratified
+    seat law now has an executable home, and a local CONDUCTOR is a FAULT rather than a green verdict
+  tasks:
+  - T-319
+  bugs:
+  - BUG-1182
+  - BUG-1183
+  decision: 'D-3284 was RATIFIED on 2026-11-02 and nothing executable changed with it. MEASURED the next day: `config/escalation_policy.yaml#role_assignment.seats`
+    still declared `session_host` with `primary: LOCAL maxwell_omlx / Qwen3.6-35B-A3B-oQ4e-mtp`, `task_class_routing.local_mandatory`
+    still named `orchestration` as LOCAL always, and `scripts/route_seat.py --check` returned rc 0 over both - a
+    GREEN verdict about the exact assignment the owner had ratified against one day earlier, while the live harness
+    already ran `custom_deepseek`. The ratifying WORD and the routing CONFIG disagreed, and the only instrument
+    that reads the table measured the presence of a link and nothing about its KIND (D-3273: the verdict claimed
+    more than the instrument measured). That divergence is BUG-1182, and it is FIXED by this decision; the unattributed
+    ratification that put the law in force with no receipt is BUG-1183, which stays OPEN on the route it owes. This
+    decision gives the seat law one executable home and splits the two questions the escalation file had been conflating:
+    (1) WHICH MODEL HOLDS WHICH SEAT is `role_assignment`, and (2) MAY THIS LOCAL INSTRUMENT CALL LEAVE THE MACHINE
+    is the rest of the file. Concretely: the seat is renamed `conductor`, declares `hosts_a_session: true`, names
+    the PAID host as primary (`custom_deepseek / deepseek-flash`, with `deepseek-v4-pro` for the strategic class
+    only) and carries `no_local_fallback` as the MEASUREMENT that produced the rule rather than a preference; a
+    new `seat_invariants` block states the law (S1 a host must be a DECLARED host, S2 no link of a hosting seat
+    may resolve LOCAL while `local_may_host_a_session: false`, S3 every seat declares `what` and `proprietary`);
+    `orchestration` moves from `local_mandatory` to a new `conductor_seat` class because it is the CONDUCTORs own
+    work and its material is the repo, so no free rung may carry it (C3 outranks C1); and `scripts/route_seat.py
+    --check` now READS those invariants (C12 - no rule of its own) and returns rc 1 on a contradiction, with 6/6
+    known-answer controls that prove it FIRES on a hosting seat on a LOCAL link and stays quiet on the same seat
+    pointed at the paid host. RED FIRST (D-3036): `temp/route_seat_redloop_20261102.py` replays the pre-fix table
+    through the same audit() and printed rc 0 before the change and rc 1 with `S2 session_host.primary resolves
+    LOCAL ...` after it, mutating nothing on disk. WHAT IT DOES NOT DO: it does not ban the local model, does not
+    touch the pipeline, moves no threshold, and creates no second home for a measured fact - the invariants are
+    declared in ONE place and read by ONE rail.'
+  files:
+  - config/escalation_policy.yaml
+  - scripts/route_seat.py
+  - temp/route_seat_redloop_20261102.py
+  - governance/buglog.md
+  - governance/session_plan_20260924.yaml
+  - config/task_register.yaml
+  evidence: 'MEASURED 2026-11-02 in this tree: `python3 scripts/route_seat.py --check` BEFORE the change printed
+    `session_host  LOCAL:local  host-served model: executable at cost 0` with rc 0 and `VERDICT role table executable:
+    6/7`; AFTER it prints `conductor  PAID:custom_deepseek` and `VERDICT role table executable: 6/7 seat(s) have
+    a link that exists and obeys every declared seat invariant` with rc 0, while `temp/route_seat_redloop_20261102.py`
+    (the pre-fix shape) prints `S2 session_host.primary resolves LOCAL while local_may_host_a_session is false`
+    and rc 1 - the same instrument, opposite answers, one day apart. `python3 scripts/route_seat.py --selftest`
+    -> 6/6 controls. The contradiction itself is quoted from `config/escalation_policy.yaml#role_assignment.seats`
+    and `#task_class_routing.local_mandatory` as they stood at HEAD 1714e376 (git show 1714e376:config/escalation_policy.yaml),
+    and the ratified text it contradicts is D-3284 clause 3. The 3.81 h / 0 commits sitting, the 34,282-token geometry
+    and the shared-scheduler unload are D-3284''s own receipts (BUG-1179, BUG-1181) and are CITED here, not re-measured.
+    NOT CLAIMED: that a paid conductor is cheaper in dollars for every task - D-3284 decides allocation by reliability
+    per wall-minute and says so; and that the free fan-out lane is available, which BUG-1176 still HELD at the time
+    of writing.'
+- id: D-3286
+  date: '2026-11-02'
+  state: RESOLVED
+  category: GOVERNANCE WRITE ROUTES / REGISTRY PROSE / FATAL-RAIL REPARABILITY (BUG-1184, BUG-1183, D-3273, D-3285,
+    D-2693, D-2660, C12, C16, C27)
+  title: A FATAL RAIL MUST HAVE A REACHABLE REMEDY — the register's own citation join could SEE a typo in published
+    prose and could not ACT on it, so the repair is a declared route with a proved minimal diff, and the inflow
+    is closed at the mint gate
+  tasks: []
+  bugs:
+  - BUG-1184
+  decision: '1. THE MEASUREMENT. D-3285 was minted on 2026-11-02 through the sanctioned --mint route, and its payload
+    typed a possessive without its apostrophe. The citation grammar reads an optional trailing letter as part of
+    an id, correctly - the register carries ZERO sub-lettered ids - so `scripts/check_decision_membership.py` reported
+    a dangling D-token naming a phantom id, and config/decisions_policy.yaml#citation declares `report_only: false`:
+    the owner RULED that join FATAL. The repository was therefore red on a one-character defect, and NO declared
+    route could remove it. This is BUG-1184, and it is a CLASS rather than a typo: every fatal rail over PROSE has
+    this shape, because the rail can only ever report while the act that would satisfy it does not exist. 2. WHY
+    NO ROUTE COULD: the registry is append_only and every declared byte-moving route writes a `state:` cell (--set-state,
+    --canonicalise-states), a policy pin (--shrink-pins) or an APPEND (--mint, which refuses a duplicate id); write_guard''s
+    API is write_document / append_lines / append_rows / write_rows and has NO splice primitive. The only exits
+    were a hand edit outside the guard - the bypass BUG-1183 names, which leaves the live bytes attributed to no
+    governed write - or a junk superseding record whose entire content is "the previous record misspelled a possessive".
+    3. THE RULE THIS RECORD SETS. A fatal rail whose subject cannot be repaired is a DEAD END (C27), and D-3273
+    clause 3 requires the remedy to stay reachable; so the ability to repair a published span is a DECLARED ROUTE
+    with a proved minimal diff, never a capability a willing writer grants itself (D-2655/BUG-583: an in-place edit
+    of an append_only artifact is a rule, and a rule with no home is a favour). 4. THE ROUTE: `--amend <D-id> --old
+    <file> --new <file> --because <D-id> [--apply]`, declared in config/decisions_policy.yaml#amendment. Its narrowness
+    IS the rule: one span, one cell, one record; the span must occur EXACTLY the declared number of times (a writer
+    must never pick, by intention, between two identical spans it cannot see, C16); the span must lie INSIDE the
+    named record; it may not cover the `id:` line (an id is MINTED, never amended) and may not move `state:` (that
+    cell belongs to --set-state - one act, one route); it may not exceed #amendment.max_bytes; and the licence must
+    NAME the record it amends, because a licence proves an act is ATTRIBUTABLE and never that it is the act the
+    decision ordered (D-2972 generalised). The plans re-derive the registry and write through write_document, so
+    the post-image is journalled and the census is recut from the bytes on disk. 5. THE INFLOW IS CLOSED TOO, and
+    this is the half that matters more. mint_validate gains CLAUSE 6: a record whose own payload cites a D-token
+    that resolves to nothing is REFUSED before a byte is written, and the verdict is asked of the RAIL''S OWN READER
+    with every minted id declared allowed - so the gate asks "does THIS record cite an id that resolves", never
+    "is the register clean", and the two can never disagree about what a citation is (C12: one grammar, one home).
+    MEASURED both directions on the live register: a payload carrying a possessive typed without its apostrophe
+    is REFUSED with that token named, and the same payload carrying a resolving token is quiet. 6. WHAT IS REJECTED
+    (D-3038). BUG-1183 offered two shapes and route (b) - "a ratification never rewrites prose; the amendment rides
+    a NEW superseding record" - is REJECTED as insufficient, not as wrong: it cannot repair a typo, and a fatal
+    rail makes repair non-optional, so (b) would mint a permanent record whose only content is another record''s
+    misspelling. Route (a) is implemented here in a NARROWER form than BUG-1183 sketched: the sketch let one act
+    move a state AND its prose; this route moves prose only, so each route keeps one cell and the register keeps
+    one act per change. 7. ONE THING THE CONTROLS CAUGHT THAT NO READING OF THE CODE WOULD HAVE. A span is YAML
+    TEXT, not prose: the registry writes `harness''''s`, so a repair inserting a bare apostrophe does not change
+    the wording - it ENDS the single-quoted scalar, and the plan refuses the write because the amended registry
+    no longer parses. The route therefore cannot silently produce a different record; it produces the repaired record
+    or nothing. 8. WHAT IT DOES NOT DO. It touches no pipeline stage, adds no home for a measured fact, and cannot
+    add, drop or rename a record. Its obligations are the two every in-place route carries: commit FIRST, then re-baseline
+    the decisions_registry receipt over the commit (a receipt over a dirty worktree is UNREVISIONED, BUG-559), then
+    verify_handoffs --check.'
+  files:
+  - scripts/recompute_decision_summary.py
+  - scripts/check_decision_membership.py
+  - config/decisions_policy.yaml
+  - governance/buglog.md
+  evidence: 'MEASURED 2026-11-02 by this sitting: `just health-full` fault `D3285 cites D3284S, which names no minted
+    record and is not an allowed id`; `grep -cE "^- id: D-[0-9]+[a-z]$" config/decisions.yaml` = 0 (the grammar
+    over-reaches on nothing); `--amend` preview refused with `--because D-3286 names no record` before the licence
+    existed (the door is asked before the work); 57/57 known-answer controls fire, 9 of them the amendment route''s
+    own; the mint gate refused this record''s OWN first draft twice - once for a quoted malformed token, once for
+    naming none of its own bugs - which is the gate working on the writer rather than after them.'
+  verification: 'MEASURED 2026-11-02: --selftest 57/57 controls fire, 9 of them the amendment route''s own (the
+    measured defect replayed as a fixture, plus two identical spans, a span in another record, a span over `id:`,
+    a span over `state:`, a span that moves nothing, a span over max_bytes, and a route with no declared home);
+    the live repair is proved by the SAME rail that found the defect (scripts/check_decision_membership.py, 0 dangling
+    D-tokens after the write); and the prevention is proved both directions on the live register (a payload carrying
+    a possessive typed without its apostrophe refused with that token named; the same payload with a resolving token
+    quiet); and the mint gate refused THIS record''s own first two drafts - once for quoting the malformed token,
+    once for naming none of its own bugs - which is the gate working on the writer, not after them.'

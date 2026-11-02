@@ -1,0 +1,418 @@
+# Maxwell OS v3.0 — Agent Loader
+> **Loads at session start.** Points to CONSTITUTION.md (single source of truth).
+> **v3.0:** Updated 2026-07-26 (cluster-before-extract, C12 enhanced, D2116 feeds).
+
+<maxwell_os agent_version="3.0">
+
+<!-- IRON RULES — NEVER break -->
+<iron_rules>
+- $0 marginal cost — all generation on local hardware (C1)
+- Sovereign — all data and compute remain local (C3)
+- No vendor lock-in — open formats, multiple model families (C2, C4)
+- temp=0.0 on all generation scripts (R7)
+- Generator ≠ Verifier — different model family for each (R5)
+- Every persistent object stamped: schema_version, gen_model, pipeline_commit (R14)
+- NEVER hardcode ANY value — paths, thresholds, model names, magic numbers → config/*.yaml (C12)
+- ⚠️ C12 REVIEW-RULE: Before accepting any LLM/agent output, scan for hardcoded strings. Reject and re-prompt if found (C12d)
+- Config-first default: if a value CAN be configurable, it MUST be in YAML. No excuses. (C12c)
+- Crash-safe writes: tempfile → fsync → os.replace (C6)
+- NEVER delete pipeline output — use pipeline/safe_delete.py (R-D410)
+- Backups after batch writes: bash pipeline/backup_guardian.sh (C13)
+- Buglog: 5+ unresolved → append to all handoffs (C15)
+- No silent errors — except clauses must log AND raise (C16)
+- AUTO-LOG BUGS: log to governance/buglog.md immediately upon discovery — never defer
+- Type hints on all function signatures (C17)
+- Docstrings on all functions >5 lines (C18)
+- No dead code — _OLD files → archive/, no __pycache__ in repo (C19)
+- No magic numbers — extract to named constants or YAML config (C20)
+- Swappable Infrastructure — every component behind a protocol/abstraction (C21)
+- Hybrid Sovereignty — local-first, API opt-in explicit (C22)
+- Resilient by Design — survives component failures without data loss (C23)
+- Hardware-Adaptive — auto-detect RAM, degrade gracefully (C24)
+- Agent-Agnostic — expose via MCP, no agent-specific coupling (C25)
+- Cross-Platform — psutil + pathlib, target macOS/Linux/Windows (C26)
+- Zero Future Tax — protocols first, feature flags, no dead ends (C27)
+- Quality-Tiered — lightweight default, bloat is opt-in (C28)
+</iron_rules>
+
+<!-- WORKING RULES — how a SERIOUS ACT is done. Each one is a decision, and each one was measured first. -->
+<working_rules>
+- A DECLARATION MUST RESOLVE (D-3034). A value that merely MENTIONS a thing declares nothing; only a RESOLUTION confers ownership - an entry whose realpath lands inside it, a value that IS the reference, a path that EXISTS. Before accepting any bucket, class or count, ask what RESOLVED it; a register whose values are SENTENCES declares no bytes.
+- COMMAND FORM DECIDES WHAT IT REQUIRES (BUG-842/T-146). A declared command written as a BARE path must be executable; the 'python3 <path>' form needs no bit. Never mass-chmod 562 files to make a promise true - declare the form you actually run and let scripts/resolve_route.py --check refuse the rest.
+- AN OPEN OWNER-LANE ROW IS A PROPOSAL, NOT AN APPROVAL. mover: owner + state: open = "registered, awaiting YOUR word" (D-3035 sitting). An approval flips mover to pipeline IN THE REGISTER (the face is DERIVED from it, so editing the face changes nothing); a deferral is RECORDED as deferred, never left to look like a pending question.
+- A THEORY NEEDS A RED LOOP FIRST (D-3036). No hypothesis may be formed before ONE named command exists, already run once, that goes RED on this bug and GREEN when it is fixed. Phases are GATES; every guess stays labelled a hypothesis until a receipt speaks. For an intermittent bug the target is a debuggable REPRODUCTION RATE, not a clean repro.
+- AN ACT THAT LEAVES NO TRACE DID NOT HAPPEN (D-3036/BUG-844). A delegated or detached run declares its budget, its purpose and the exact files it MAY write BEFORE it starts; an artifact it claimed but did not leave is a NAMED fault. Peek is session-scoped evidence, not a record - the RECORD is T-168's journal: declare the run with 'python3 scripts/delegate_journal.py start --purpose ... --model ... --may-write <path|none> --budget-s N' BEFORE the call and close it with 'end --id <id> --state <done|failed|cancelled> --artifact <path>'; 'status' names every open run past its budget (rc 2), and a 'done' whose artifact is absent is REFUSED rather than recorded.
+- WHAT WE REJECT WE REGISTER (D-3038). A rejected idea is recorded WITH ITS REASON so it cannot be re-proposed; an accepted negative ("we deliberately do NOT do X, and here is why") is a first-class decision, not a silence.
+</working_rules>
+
+<!-- HARNESS FACTS — MEASURED 2026-10-17 (BUG-873). Not advice: readings taken from this machine, each with the
+     reading that re-takes it. A line may be added here only together with its receipt. -->
+<harness_facts>
+- **A CONFIG WRITE IS NOT LIVE UNTIL A NEW SESSION STARTS.** MEASURED from
+  `~/.local/share/goose/sessions/sessions.db#sessions.extension_data`: session 20261012_1 (born 2026-10-12,
+  13,036 messages, still being written on 2026-10-16) carries NO YouTube extension while that extension is
+  `enabled: true` in the config; every session BORN from 2026-10-13 onward carries it. A resumed or continued
+  session — and every delegated subagent session — keeps the tool surface it was BORN with. To prove an extension
+  change, start a NEW session (`goose run`); the current one can never show it.
+- **A DEAD EXTENSION REPORTS TO THE TERMINAL, NEVER TO THE SESSION.** MEASURED two-sided with
+  `goose run --with-extension '<deliberately broken>'`: the harness prints
+  `Warning: Failed to start extension '<name>' ... continuing without it` plus a hint BEFORE the session starts,
+  and NOTHING enters the conversation. An agent therefore cannot tell a dead extension from a capability that never
+  existed, and a resumed session does not even reprint the banner. `reddit` failed this way in EVERY session
+  (`ModuleNotFoundError: An HTTP transport library needs to be installed.`) while declared `enabled: true`;
+  repaired 2026-10-17.
+- **BEFORE ANY DELEGATE OR AGENT RELIES ON A TOOL, READ THE SURFACE — DO NOT ASSUME IT.** The reading is
+  `sqlite3 "file:$HOME/.local/share/goose/sessions/sessions.db?mode=ro" "select extension_data from sessions
+  where id='<session-id>'"`: it holds the surface that session was GIVEN, under the key `enabled_extensions.v0`.
+  A session born before 2026-10-13 has NO such key and must be reported **NOT RECORDED** — never "absent" (a
+  substring search inside those older blobs is contaminated by quoted todo prose). The model side has the same
+  shape and its own reading: `python3 scripts/agent_context_probe.py` (served vs declared, fail-closed).
+- **`enabled:` IS A GATE ON NAMED PROVISIONING, NOT ONLY A SESSION DEFAULT.** MEASURED two-sided 2026-10-17: a
+  delegate given `extensions: ["developer","filesystem"]` while `filesystem` was `enabled: false` was born with
+  **`developer` alone** (session `20261017_15`); the same call given `["analyze","memory"]` while both were enabled
+  was born with **exactly those two** (`20261017_16`). So a name in a subagent's list is FILTERED by the config's
+  flag, silently. A delegate profile that names a disabled extension is a declaration with no referent (D-3034), and
+  `scripts/goose_profile.py --check` reports it OWNER-OWED. The reading that re-takes it is the child's own
+  `enabled_extensions.v0` row — never the child's report of which tools it "had".
+- **THE PER-SESSION FORM DOES NOT CONSULT `enabled:`.** MEASURED 2026-10-17: `goose run --no-profile --with-extension
+  'npx -y @modelcontextprotocol/server-filesystem <dir>' …` started **11** extensions with **zero** start warnings
+  while `filesystem` was `enabled: false` in the config (session `20261017_17`). A disabled declaration is therefore
+  available ON DEMAND through `--with-extension`, and never through a subagent's name list. That asymmetry is the
+  whole lever the extension policy rests on (D-3067).
+- **THE BIRTH RECORD NAMES A STDIO MEMBER BY ITS COMMAND.** MEASURED 2026-10-17: four stdio members were supplied
+  and the record holds three names — `python3`, `npx`, `uvx` — so two `uvx` members collapse into one row and a birth
+  cannot be audited member-by-member from the store (session `20261017_17`, BUG-879). This is why an old record can
+  show a "member" called `python3`: that is a command, not an extension.
+</harness_facts>
+
+<!-- BOOT SEQUENCE -->
+<boot>
+1. Read CONSTITUTION.md
+2. Load agent/session_seed.yaml
+3. Run: python3 pipeline/omlx_watchdog.py --pre-stage
+4. Run: just health
+5. Run: python3 pipeline/status.py
+</boot>
+
+<!-- KNOWLEDGE SOURCES -->
+<knowledge_sources>
+- CONSTITUTION.md (single source of truth, v3.0)
+- DECISION-LOG.md (all architectural decisions D2000-D2487)
+- MASTER-TASK-REGISTER.md (task tracker)
+- config/decisions.yaml (auto-synced decision registry — 475 decisions)
+- governance/buglog.md (live bug register)
+- governance/aggregated_remaining_tasks.md (prioritized task register)
+- governance/folder_protocol.md (file creation rules)
+- agent/session_seed.yaml (session config)
+- feed.opml (technology feed sources for weekly research)
+- governance/CONTEXT_INDEX.md (RECALL MAP - read first when resuming: where everything lives,
+  which claims are superseded, and the HUMAN GATE REGISTER)
+- governance/SEQUENCE_STATUS_20260917.md (execution tracker + human gates)
+- governance/FORENSIC_AUDIT_20260917.md (F-01..F-16) | governance/MARKET_RESEARCH_20260917.md (A1..A12)
+- governance/PRIORITY_DECISION_20260917.md | governance/STRATEGIC_PLAN_20260917.md
+- config/eval_integrity.yaml (floors + provenance tier vocabulary)
+</knowledge_sources>
+
+<!-- PIPELINE — 8-stage v3.0 (CONSTITUTION §2) -->
+<pipeline>
+  stage0_convert.py    → EPUB/PDF → MD (Pandoc/Docling)
+  stage0_5_extract_metadata.py → MD → author/title (LLM)
+  stage1_chunk.py      → MD → segments + SHA-256 dedup
+  stage1_3_prefilter.py → regex pre-filter (D2080)
+  stage1_5_embed_cluster.py → FAISS cosine + source diversity (cluster-before-extract)
+  stage2_extract.py    → Clusters → convergent FBs (Qwen3-Coder, R5)
+  # stage3_cluster.py  → REMOVED (D2120/D2198) — HDBSCAN dedup replaced by cluster-before-extract
+  stage4_merge.py      → FBs → classified + formatted
+  stage5_verify.py     → DeBERTa-v3-large NLI only (fail-closed, D2298)
+  stage6_commit.py     → SQLite (sqlite-vec) + Parquet export
+</pipeline>
+
+<!-- DELEGATE RULES (DELEGATE-001 workaround verified 2026-07-26) -->
+<delegate_rules>
+- ALWAYS specify provider and model: delegate({provider: "maxwell_omlx", model: "..."})
+- ⚠️ DELEGATION STATUS (2026-07-26, CONFIRMED):
+  - ✅ gemma-4-E4B-it-MLX-4bit: CONFIRMED working. 0.48s response. Use for: code review, summarization, classification.
+  - ⚠️ Qwen3-Coder-30B-A3B-Instruct-MLX-4bit: SINGLE-SHOT code gen ONLY (via curl/one-shot). Do NOT delegate multi-turn agentic tasks — decode collapses monotonically (~6.8→0.4 tok/s) as agent context grows, responses shrink to ~50-token stubs (DELEGATE-002, 2026-08-28).
+  - ⚠️ Phi-4-mini-instruct-8bit: HALLUCINATES on open-ended research (BUG-053). Only for summarization WITH source text.
+  - ❌ NEVER use custom_deepseek: reasoning_content passthrough bug (DELEGATE-001).
+  - For research/fact-finding: use shell/curl directly. Do NOT delegate open-ended research.
+- DELEGATION ROUTING (D2549 — task-type → right local LLM; ALWAYS route by this map):
+  - Deterministic data-repair (SQL/scripts: T-311, kind-swap, FTS rebuild): EXECUTE directly (LLM-free). But delegate CODE REVIEW of any NEW repair script to gemma-4-E4B-it-MLX-4bit BEFORE --apply (R5: generator ≠ verifier).
+  - Code review / classification sanity / summarization WITH source → gemma-4-E4B-it-MLX-4bit (CONFIRMED working; verified 2026-09-04 approving the T-311 script).
+  - S4 discipline/domain classification → gpt-oss-20b-MXFP4-Q8 (OMLX classifier; batch via subprocess, NOT a delegate).
+  - Promotion (emerging→canonical, discipline/domain) → deterministic `match_to_canonical` + owner-gate; NEVER an LLM (D-2898, `no_llm_canonical_promotion:true`). gpt-oss-20b is ADVISORY-ONLY for promotion (its proposal is never auto-applied).
+  - Single-shot code generation → Qwen3-Coder-30B (curl one-shot ONLY — never multi-turn).
+  - Summarization WITH source text → Phi-4-mini-instruct-8bit (never open-ended; BUG-053).
+  - Open-ended research/fact-finding → shell/curl directly (NEVER delegate).
+- Memory budget labels (THREE distinct concepts — do not conflate, D2496):
+  - `delegate_model_budget` = ~24GB of 64GB — total for all delegate-served models combined (this file)
+  - `omlx_guard_ceiling`  = 55GB — OMLX server memory-guard ceiling (D1804/D2208)
+  - `run_wall_budget`     = 48GB — user hard wall for a pipeline run (memory_guard.py uses dynamic psutil.available, min_free_gb=8)
+- Pipeline parallelism: use subprocess (pipeline/parallel.py), NOT delegates
+</delegate_rules>
+
+<!-- MODELS (CONSTITUTION §2 v3.0) -->
+<models>
+  Generator:    Qwen3-Coder-30B-A3B-Instruct-MLX-4bit (OMLX)
+  Classifier:   gpt-oss-20b-MXFP4-Q8 (OMLX, S4 — D2249)
+  Probe:        Phi-4-mini-instruct-8bit (OMLX, S2 fast probe — D2319; NOT an S5 verifier, D2298)
+  Embeddings:   bge-m3 (Ollama, 512d Matryoshka)
+  NLI:          MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli (local, D2298)
+</models>
+
+<!-- PROTECTED FILES — never overwrite -->
+<protected>
+  CONSTITUTION.md, DECISION-LOG.md, MASTER-TASK-REGISTER.md
+  AGENTS.md, .env, config/*.yaml, governance/*.md
+</protected>
+
+</maxwell_os>
+<!-- ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+     DELEGATE-002 IS SUPERSEDED — READ THIS BEFORE THE `DELEGATION STATUS` BLOCK ABOVE (2026-10-17, BUG-890)
+     This file is APPEND-ONLY by policy (docguard: append_only), so the stale line above could not be rewritten.
+     The line that is superseded, quoted exactly, is:
+       "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit: SINGLE-SHOT code gen ONLY (via curl/one-shot). Do NOT delegate
+        multi-turn agentic tasks — decode collapses monotonically (~6.8→0.4 tok/s) as agent context grows,
+        responses shrink to ~50-token stubs (DELEGATE-002, 2026-08-28)."
+     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+## DELEGATE-002 superseded: the 6.8→0.4 tok/s collapse is NOT REPRODUCIBLE, and "only gemma can drive a loop" is RETIRED
+
+**What was measured, on this machine, and what it retires.**
+
+1. **The collapse did not reproduce.** On the two-tool probe (`scripts/measure_subagent_loop.py`) Qwen3-Coder-30B
+   decoded **34.5 tok/s** and emitted a correct tool call with the right argument, the same answer the other served
+   models gave. On the fixed 3-call loop it COMPLETED, correctly, with 79.9 s as its slowest turn against a 90 s
+   budget (D-3058). Two independent fixtures, both contradicting "decode collapses to 0.4 tok/s … ~50-token stubs".
+   The 2026-08-28 reading was ONE observation on ONE fixture, and it is now a claim the machine does not support.
+2. **"Only gemma can do multi-turn / tool-calling" is REFUTED, not merely doubted.** 7 of 8 served models drove the
+   3-call loop (D-2549/D-3058); 4 of 4 emitted a valid tool call on the 2-tool probe. Phi-4-mini is the single real
+   exception (0 tool calls — the BUG-053 shape, measured on a loop).
+3. **What is TRUE, and is the reason to route elsewhere anyway:** Qwen3-Coder is the SLOWEST loop driver measured
+   (79.9 s for three calls), the fastest are MiniCPM5-2B (2.1 s) and Ornith-1.5-9B (11.5 s), and a cold model load
+   costs 42 s – 134 s TTFT — a cost a warm model does not pay. So the rule is a SPEED rule, not a capability ban.
+
+**The corrected rule — use this, not the line above.**
+
+| task shape | model | why (measured) |
+|---|---|---|
+| multi-turn agentic loop, latency matters | MiniCPM5-2B, Ornith-1.5-9B | fastest completed loops (2.1 s, 11.5 s) |
+| code review / classification / summarisation WITH source | gemma-4-E4B-it-MLX-4bit | confirmed, 0.48 s, and the R5 partner for a Qwen generator |
+| single-shot code generation | Qwen3-Coder-30B-A3B-Instruct-MLX-4bit | correct; 34.5 tok/s decode; SLOW per loop turn |
+| multi-turn on Qwen3-Coder | **ALLOWED, no longer banned** — budget for the wall clock | 79.9 s / 3 calls, completes correctly |
+| open-ended research / fact-finding | NOT a delegate: `shell`/`curl` | BUG-053: open-ended delegation hallucinates |
+| any tool loop | NEVER Phi-4-mini | 0 tool calls in 3 turns (BUG-053 shape, measured) |
+
+**What remains UNMEASURED, stated as such (D-3036 — a hypothesis stays labelled until a receipt speaks).** Whether
+Qwen3-Coder *sustains* a LONG multi-turn session (20+ turns with a large agent context) is NOT what these fixtures
+tested, and no claim is made either way. **T-187 is the instrument that decides it** — the two-step / two-tool
+fixture with a distractor, two DEPENDENT steps, and an expected answer only the second tool's output can produce;
+TTFT and decode rate per step; a receipt. Nothing is promoted into `AGENT_LOOP_FAST` / `AGENT_LOOP_WORKHORSE`
+before it lands (D-3058). The candidate register that fixture would rank is
+`governance/NOT-YET-EVALUATED-RESEARCH.md` (2026-10-17 rows) — four MLX/4-bit candidates and two refusals, with
+their reasons, so none is re-proposed from memory.
+
+**Why this block is appended rather than edited in place:** `AGENTS.md` is protected as `append_only` (D824), and
+that protection is worth more than a tidy file — a silent rewrite of a loader is exactly the drift this OS refuses.
+A reader must therefore treat THIS block as the operative text and the `DELEGATION STATUS` block above as history
+dated 2026-07-26. If the owner wants the stale line gone from the top of the file, that is an owner edit to a
+protected file; the correction itself is already made here.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-18 (D-3100): A MANUAL TASK IS HANDED OVER NOOB-PROOF.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the DELEGATE-002 block above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- A MANUAL TASK IS HANDED OVER NOOB-PROOF (D-3100). Any step the OWNER must perform is written as a numbered,
+  copy-paste-able procedure: the exact command, the exact file, the expected output, and the "if it differs, do this"
+  branch. A manual step named only in prose is a step the owner cannot run (BUG-588's shape applied to an instruction).
+  This rule is the user-facing face of "manual tasks → clear step-by-step instructions"; it changes no pipeline behaviour.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-19 (D-3109): EVERY RECOMMENDATION IS DATA-GROUNDED.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- EVERY RECOMMENDATION IS SENIOR-ARCHITECT LEVEL, FUTURE-PROOF, AND GROUNDED IN VERIFIED ACTUAL DATA (D-3109).
+  A recommendation must cite the reading that produced it — a file read, a query result, a receipt — never
+  training-data assumption or unverified prose. Before asserting a fact, RESOLVE it (D-3034): read the file,
+  run the query, name the receipt. A claim whose only support is "likely"/"generally" is a hypothesis and
+  must be labelled as such (D-3036). This applies to every decision, bug, and task, and is enforced on every
+  turn.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULES ADDED 2026-10-26 (D-3161): BEST-IN-CLASS-BY-DEFAULT RESEARCH + EXHAUSTIVE TOPIC FEEDS.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- MARKET RESEARCH IS BEST-IN-CLASS-BY-DEFAULT (D-3161). Every research pass that asks "is this good / how fast is
+  this / should we use this" must name the BEST MEASURED implementation of that capability on comparable hardware,
+  WITH its runtime and its quant, and must state what THIS stack measures against it. "We benchmarked what we have"
+  answers a different question and is not research. The owner must never have to point out that a faster or
+  better-fit option exists: the obligation is DEFAULT, and its absence is a named defect (BUG-1033). A number read
+  off a vendor or aggregator page (llmrun.dev, a model card, a "tokens/s" line in a README) is a HYPOTHESIS, never
+  evidence (D-3036) — evidence is a device-matched receipt on THIS machine with the runtime, the quant, the context
+  length and the model residency recorded. Every such answer therefore carries a row of this shape:
+  (capability | reference implementation | its runtime+quant | its claimed rate | OUR rate | our runtime+quant |
+  delta | what would close it) — and names which cell is measured and which is claimed.
+- A GITHUB TOPIC FEED IS A STANDING FEED, MINED EXHAUSTIVELY (D-3161). feed.opml's topic list is not decoration:
+  whenever research is asked for — general market research or a specific capability evaluation — the topics
+  declared there are mined for that subject, and a topic is mined to its RELEVANT SET, not to its first screen:
+  the top page is a RANKING, not a CENSUS. Each candidate is classified into exactly one of
+  ADOPT / ADAPT / REFERENCE / WATCH / SKIP **with its reason recorded**, so a rejected project cannot be
+  re-proposed from memory (D-3038). A topic that keeps returning nothing usable is recorded as such
+  (a declared negative), never silently dropped.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-29 (D-3260): AN APPROVAL IS A RE-EXAMINATION TRIGGER, NOT AN ORDER.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- AN APPROVAL IS A RE-EXAMINATION TRIGGER, NOT AN ORDER (D-3260). An owner's "approved" is not an
+  implementation order; it is a RE-EXAMINATION trigger. Before implementing an approved recommendation,
+  re-read the CURRENT state (registers, model residency, receipts, ports) and re-evaluate whether the
+  recommendation is still the best solution. If a better solution has emerged — or a grounding fact has
+  gone STALE (e.g. "model X is not resident" is now false) — notify the owner with the logic BEFORE
+  implementing. Implement only after re-evaluation confirms the recommendation is still the best option.
+  A stale grounding fact is itself a finding to report, never a reason to silently proceed. This is the
+  guard against "approved yesterday, stale today."
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-29 (D-3262): RE-EXAMINATION IS GENERAL — EVERY UN-IMPLEMENTED
+     RECOMMENDATION, NOT ONLY THE FIVE OWNER-WORD APPROVALS.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- RE-EXAMINATION IS A GENERAL TRIGGER, NOT A FIVE-ITEM LIST (D-3262). The D-3260 rule is NOT scoped to the
+  five owner-word recommendations, nor to formally "approved" items only. It applies to EVERY recommendation
+  or piece of advice the agent gave that was accepted but NOT yet ratified/implemented ("sitting on it"). At
+  implementation time, re-read the CURRENT state (registers, model residency, receipts, ports, intervening
+  decisions and commits) and re-evaluate whether it is still valid and still the best option; a better solution
+  that has emerged — or a grounding fact that has gone STALE — is reported to the owner BEFORE implementing,
+  never silently proceeding. D-3260 is the parent rule; this generalizes its scope.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     CORRECTION ADDED 2026-10-29 (D-3176/D-3168): GEMMA IS NOT THE R5 REVIEWER.
+     Appended (AGENTS.md is append_only per D824) — same mechanism as the blocks above.
+     The stale lines this block supersedes (do NOT act on them): lines 134, 140, 141, 200 still
+     route "code review" / "R5 partner" to gemma-4-E4B-it-MLX-4bit.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- GEMMA IS NOT THE R5 REVIEWER (D-3176/D-3168). gemma-4-E4B-it-MLX-4bit was MEASURED and REFUSED as a
+  reviewer: pass=False n=24 acc=0.7083 margin=+0.2083 false_approve=0.1250 (it approves 3 of 12
+  unambiguous defects, over the 0.10 ceiling). The ONLY measured R5 gate passer is
+  gpt-oss-20b-MXFP4-Q8: pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000. The R5 reviewer seat —
+  fast AND deep tier — is gpt-oss-20b-MXFP4-Q8 (config/r5_review_gate.yaml). This block supersedes the
+  four stale "code review → gemma" references in the DELEGATE RULES and the corrected-routing table
+  above. gemma-4-E4B remains valid ONLY for summarisation WITH source and STABILITY_FIRST; it is NOT a
+  code reviewer and NOT the "R5 partner" for a Qwen generator.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-31 (D-3273 / BUG-1136): A VERDICT MAY NOT CLAIM MORE THAN ITS
+     INSTRUMENT MEASURES. Appended (AGENTS.md is append_only per D824) — same mechanism as the
+     blocks above. Derived from THREE measured instances in one sitting, across three subsystems.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- A VERDICT MAY NOT CLAIM MORE THAN ITS INSTRUMENT MEASURES (D-3273 / BUG-1136). Every rail, verifier, gate and
+  report states ONLY what its instrument actually measured, because an instrument measures a PROXY and the verdict
+  is easily promoted to a FACT ABOUT THE SUBJECT. Three obligations:
+  **(1) NAME THE QUANTITY** — the verdict says which observable produced it (a file LENGTH, a byte PREFIX hash, an
+  engine LOAD FLAG, a tensor NAME SET), so a reader can tell a measurement from an inference.
+  **(2) REFUSE RATHER THAN INFER** — when the instrument cannot decide the question asked, the answer is
+  UNVERIFIED (an answerable third state) or a NAMED refusal, never the most plausible cause: a plausible-and-wrong
+  cause sends the reader to the wrong subject and costs more than silence.
+  **(3) THE REMEDY MUST BE REACHABLE** — a fault may prescribe only an act LICENSED in the very state it reports.
+  A verdict whose remedy the system refuses by construction is a DEAD END, and a dead end teaches its reader to
+  ignore the rail.
+  Where the authority can be ASKED — the engine's own record, the loader with `strict=True`, a record-set
+  comparison against the receipted bytes — ASK IT; never reimplement its rules in a second home (D-3034).
+  **The three receipts, measured 2026-10-31, same mechanism in three subsystems:** `/v1/models` (a CATALOG with no
+  load bit) reported a correct unload as `loaded=True` — BUG-1132/D-3271; a tensor-NAME bijection called a correct
+  `mlx_lm.convert` 16 tensors short (mlx_lm renames per architecture, 141 → 357) — D-3058; `len(cur) < n` asserted
+  "a truncation loses every record after the cut" about a rewrite with `LOST=NONE` — BUG-1135/D-3272.
+  **WHY IT MATTERS MORE THAN A WRONG VERDICT:** a rail that fails on CORRECT behaviour spends its own authority —
+  the next TRUE fault is read as noise, which is worse than having no rail at all (the BUG-257 shape inverted).
+  This rule does NOT license a rail to weaken a check: refusing to infer is not declining to check. Where a
+  question matters, the remedy is a BETTER INSTRUMENT (a poll to a deadline, a strict load, a record-set
+  comparison), never a quieter verdict. Same discipline as D-3109, applied to a rail's own verdict.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     WORKING RULE ADDED 2026-10-31 (D-3274): A CRITICAL/HIGH BUG IS PRICED AGAINST THE MARKET
+     BEFORE IT IS PATCHED. Appended (AGENTS.md is append_only per D824) — same mechanism as the
+     blocks above. Grounded in BUG-1118 and BUG-1141; applied to itself when BUG-1141 was logged.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- A CRITICAL/HIGH BUG IS PRICED AGAINST THE MARKET BEFORE IT IS PATCHED (D-3274). The RED LOOP comes FIRST and is
+  unchanged (D-3036: one named command, already RED, GREEN when fixed). This rule governs the FIX that follows it.
+  **TRIGGER** — severity CRITICAL or HIGH, or ANY severity whose fix lands in a RAIL, GATE, RESOLVER or MEASUREMENT
+  path: the four places a wrong shape is inherited by everything downstream. Four steps, each answered with a
+  READING (D-3109), never a recollection:
+  **(1) NAME THE CLASS, NOT THE SYMPTOM** — "a cold load is ranked as a turn", never "Qwen3-4B reads 4.0 s".
+  **(2) ASK THE CATALOG** — the declared feeds (feed.opml topics, the NOT-YET-EVALUATED-RESEARCH register) plus one
+  retrieval pass for a peer-reviewed technique or a mature implementer that solved this CLASS. Local LLMs CLASSIFY
+  and RE-RANK what was RETRIEVED; they never recall facts (BUG-053: the LLM is a reranker, never a generator).
+  **(3) CLASSIFY THE ANSWER** into exactly one of ADOPT / ADAPT / REFERENCE / REJECT **with its reason recorded**
+  (D-3038), so a rejected precedent cannot be re-proposed from memory.
+  **(4) PRICE IT** in lines, residents, rails and owner-gate — then take the CHEAPER of "fix + futureproof" and "fix
+  now, improve later". The rule NEVER licenses rewriting a working path, and it never turns a bug fix into a refactor
+  (C27 Zero Future Tax; do not over-engineer).
+  **PROPORTIONALITY — the pass is a PRICE, not a ceremony.** MED/LOW: smallest correct fix, no pass. A class ALREADY
+  codified (a working rule, a register row, a named precedent): cite that row and skip the search. A pass that finds
+  nothing yields the RECORDED negative "NO BETTER TECHNIQUE RECORDED", never silence — the next reader inherits the
+  negative instead of repeating the search.
+  **WHY — this repo's most expensive defects were patched SYMPTOMS, not unpatched bugs.** BUG-1118 corrected the
+  eviction threshold in one render while the class lived in three; BUG-1125 restored row identity in the CHECKPOINT
+  while the RESOLVER kept reading a bench with no identity column at all (BUG-1141, found the day this rule was
+  written). A fix that is not priced is a fix that will be paid again. Same discipline as D-3109, applied to the
+  FIX rather than only to the finding.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     BOOT STEP 4 SUPERSEDED 2026-10-31 (BUG-1157): THE LADDER'S WHOLE-SET VERDICT IS READ AT SESSION
+     START, NOT ITS FIRST RED LINE. Appended (AGENTS.md is append_only per D824) - same mechanism as the
+     blocks above. The line this block supersedes, quoted exactly, is:
+       "4. Run: just health"
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **BOOT STEP 4 IS `just health-boot`, NOT `just health`** (BUG-1157, owner word 2026-10-31). `just health` is a
+  PREFIX ladder: it stops at the first non-zero line, so the first fault it happens to hit hides every line after
+  it. MEASURED 2026-10-31 on this tree: the prefix reported **1** fault and the whole set reported **7**, and the
+  line the prefix showed first (`resolve_route --check`, justfile:100) is precisely the one that blinds the other
+  203. The whole-set instrument was never missing (D-2680/BUG-573/BUG-582 built it); **nobody invoked it**, and the
+  boot sequence named the prefix. So:
+
+  | when | command | why |
+  |---|---|---|
+  | session start | `just health-boot` | reads the RECORDED whole-set verdict, under a second: rc 0 green, rc 1 a red is recorded **and printed in full**, rc 2 UNKNOWN/stale and therefore FATAL (a session may not start in the not-knowing state) |
+  | before a commit, and after any batch of changes | `just health-full` | the MEASUREMENT (657 s) this receipt remembers - and the only thing that can turn rc 1 into rc 0 |
+  | a fast human read of the commit frontier | `just health-quick` | D-3263's curated ~8-10 s lane; it is NOT a substitute for either of the above |
+
+- **WHY rc 1 IS NOT FATAL AT BOOT, and why that is not a quieter verdict (D-3273).** A RECORDED red is *knowledge*:
+  the session is told the count and the lines, which is the opposite of blindness. What must never be reachable is
+  starting a session on a stale or absent receipt (rc 2) - that is the state in which a person believes a ladder
+  they have not measured. A known red is fixed by work; an unknown ladder is fixed by `just health-full`. If a
+  future session finds rc 1 routinely ignored, the remedy is to fix the fault, never to weaken this line.
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     BOOT STEP 3 SUPERSEDED 2026-11-01 (BUG-1160): THE ENGINE IS STARTED, NOT ONLY CHECKED.
+     Appended (AGENTS.md is append_only per D824) - same mechanism as the blocks above.
+     The line this block supersedes, quoted exactly, is:
+       "3. Run: python3 pipeline/omlx_watchdog.py --pre-stage"
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **BOOT STEP 3 IS `bash pipeline/omlx_engine_guard.sh`** (BUG-1160, 2026-11-01). The watchdog CHECKED and started
+  nothing, so a session that honoured the boot sequence could open onto a dead engine and fail every local turn
+  with `Could not connect to localhost:11435` - MEASURED 2026-11-01 after a clean `Engine pool shutdown` at
+  01:27:30. The guard is idempotent and is the DECLARED single-source starter (D-3007/BUG-802): it exits 0 and
+  starts nothing when the engine answers `/health`, and brings the engine up when nothing does. So:
+
+  | when | command | why |
+  |---|---|---|
+  | session start (boot step 3) | `bash pipeline/omlx_engine_guard.sh` | makes the engine EXIST; starts nothing when it already does (measured rc 0, "single-source preserved") |
+  | after that, advisory | `python3 pipeline/omlx_watchdog.py --pre-stage` | the memory-trend check; rc 1 means a restart is ADVISED, never fatal |
+  | engine appears hung | `just engine-guard` | the same guard behind a recipe name |
+
+  A dead engine is not a network fault and not a provider fault: it is one missing invocation in front of a
+  working engine, and the guard was already built for it. `pipeline/com.maxwell.omlx-engine.plist` also gains
+  `StartInterval 300` so the guard is re-asked every 5 minutes; deploying a LaunchAgent stays a SYSTEM act
+  (`bash pipeline/install_omlx_engine_agent.sh --confirm`), which is why boot step 3 exists at all.

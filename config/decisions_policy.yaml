@@ -128,18 +128,22 @@ graph:
     candidate spans qualified, and no ordering of the two amends can break the tie because the tie is the
     CONTENT. That is not a gap to paper over: it is the measured proof that a bookkeeping escape belongs in a
     bookkeeping file, which is why these two are declared HERE and nowhere else.
-  #: THE PROSE CLASS - the other half of "one field is doing two jobs" (BUG-1189/D-3289). Of the nine
-  #: `supersedes:` uses, FIVE carry English prose describing a PRACTICE rather than an id, so a machine cannot join
-  #: them and a reader cannot tell which kind they are looking at. They are PINNED here rather than left red, and the
-  #: pin is SHRINK-ONLY: T-325 moves each practice into `supersedes_note:` (the honest home for "the practice this
-  #: record retires"), and scripts/check_supersession_graph.py FAILS the moment a pinned id stops offending, so the
-  #: debt is measured by the pin reaching zero and never by anyone's recollection (BUG-542).
-  pinned_prose_supersedes:
-  - D-3005
-  - D-3006
-  - D-3009
-  - D-3010
-  - D-3011
+  #: THE PROSE CLASS - the other half of "one field is doing two jobs" (BUG-1189/D-3289). Of the nine `supersedes:`
+  #: uses, FIVE carried English prose describing a PRACTICE rather than an id, so a machine could not join them and
+  #: a reader could not tell which kind they were looking at. They were PINNED here rather than left red, because the
+  #: pin is SHRINK-ONLY and scripts/check_supersession_graph.py FAILS the moment a pinned id stops offending (BUG-542)
+  #: - so the debt was measured by the pin reaching zero and never by anyone's recollection.
+  #: DISCHARGED 2026-11-02 (D-3291, BUG-1191): the pin is EMPTY and the class is GONE. D-3005, D-3006, D-3009, D-3010
+  #: and D-3011 were RETYPED - each practice moved BYTE-IDENTICALLY from `supersedes:` to `supersedes_note:`, one
+  #: cell per invocation, through the rename declared in #amendment.rename_pairs - and MEASURED after the five acts:
+  #: every `supersedes:` value in the register is an id (or an empty list) and the count of prose uses is ZERO.
+  #: THE EMPTY LIST IS KEPT, NOT DELETED (D-2643): a deleted key is indistinguishable from a key an author forgot to
+  #: add, and a reader asking "was this debt ever declared" must find the answer in the file rather than in a log.
+  #: WHY IT IS A PIN AND NOT A NUMBER: the ceiling that used to count this class in config/gov_sync.yaml was RETIRED
+  #: for this exact reason - a bare number can be raised by a one-character edit no rail can distinguish from
+  #: discipline, while a pin names its subjects. gov_sync now DERIVES its ceiling from this list, so the permission
+  #: cannot outlive the debt it was granted for (D-3034: one fact, one home).
+  pinned_prose_supersedes: []
   #: The smallest note that can discharge a declared unknown. MEASURED reasoning, not taste: the cell is READ by
   #: scripts/gov_sync.py to QUIET a partial-supersession alarm, so a one-word note would silence a rail with a
   #: keystroke - the escape hatch must cost a sentence. 40 characters is under every note D-3289 wrote (the shortest
@@ -351,6 +355,37 @@ amendment:
   #: The largest span this route will move. A repair is a SPAN, not an essay: D-3284's ratification sentence is
   #: ~400 B and the measured defect is 1 B, so 4,000 B leaves room for a paragraph and none for a rewrite.
   max_bytes: 4000
+  #: ════════════════════════════════════════════════════════════════════════════════════════════════════════
+  #: RENAMES — the ONE act that moves TWO cells, declared rather than inferred (BUG-1191 limb a).
+  #:
+  #: WHY IT IS NEEDED. The one-cell rule above is right, and it is what stops a span from becoming a quiet rewrite
+  #: of two assertions at once. But moving a value from one FIELD NAME to another moves two cells BY CONSTRUCTION -
+  #: the old key disappears and the new one appears - so that rule refused the act this very file had already
+  #: ordered: `supersedes:` carries IDS (a graph edge), and a retired PRACTICE belongs in `supersedes_note:`.
+  #: MEASURED 2026-11-02: `--amend D-3005` answered "the span moved 2 cell(s) (supersedes, supersedes_note)", so the
+  #: pin counting that debt could never reach zero. A declared act no route can perform is not debt, it is a
+  #: permanent declaration - and the register would then carry FIVE records whose field name lies about its content,
+  #: for ever, because the honest repair is refused.
+  #:
+  #: WHY THE EXEMPTION IS NARROWER THAN THE RULE. A rename is proved at BYTE level: rename_proved rebuilds the new
+  #: span from the OLD bytes by substituting the key token at a line-initial `key:` marker and requires the result
+  #: to be character-for-character equal, so no value, no quoting, no spacing and no line ending can ride along -
+  #: a strictly stronger guarantee than the parsed comparison the one-cell rule can offer, which is the laundering
+  #: that cost 14 drifted cells in BUG-1188. Direction is fixed by construction, `id`/`state` may never be a target,
+  #: and a rename onto a cell the record ALREADY carries is refused, because that is an overwrite wearing a rename's
+  #: name.
+  #:
+  #: WHY IT IS A PERMISSION AND NOT A PIN. This list is deliberately NOT in #pin_lists.keys: no route may move it.
+  #: Adding a pair is a hand-authored declaration a reviewer reads in the diff, which is the only honest place to
+  #: widen what a writer may do.
+  #: ════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  rename_pairs:
+  - from: supersedes
+    to: supersedes_note
+    because: >-
+      `supersedes:` is an ID-LIST whose every entry must resolve to a record, because its only meaning is "this
+      record replaces that rule". A practice a record retires is not a record, so the value has an honest home in
+      the NOTE cell and no home in the EDGE cell (D-3289's standing rule: one field, one job).
   licence: >-
     The --because record must NAME the amended id in its OWN payload (D-2972 generalised, licence_names_target).
     A licence proves an act is ATTRIBUTABLE; it does not prove the act is the one the decision ordered — so the
@@ -482,6 +517,12 @@ pin_lists:
   - revocation.legacy_debt_ids
   - graph.pinned_supersession_ids
   - graph.pinned_forward_citations
+  #: ADDED 2026-11-02 (BUG-1191). This pin was DECLARED in #graph and NOT named here, so the only route that may
+  #: shrink a pin refused it at the door and the pin was unscrinkable BY CONSTRUCTION - the debt it counts could
+  #: only ever be paid by a hand edit outside the guard. A pin whose subject is real debt and whose exit is not
+  #: declared is worse than no pin: it reads as measured discipline while being permanent. The list is named here
+  #: so the SAME route that measured it can retire it, and the obligation it prints is the one that discharges it.
+  - graph.pinned_prose_supersedes
   - membership.legacy_orphan_ids
   - state_vocabulary.legacy_non_canonical_ids
   # The rails that READ these pins, declared so the printed obligation is not a hand-typed literal (D-2642).

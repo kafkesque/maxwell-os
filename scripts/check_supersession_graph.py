@@ -30,9 +30,15 @@ THE RULES, each one decidable:
                 read by `gov_sync` to QUIET a partial-supersession alarm, so an empty note would be a loud rail
                 silenced by a keystroke.
 
-DEBT IS DECLARED, NEVER TOLERATED SILENTLY (the same idiom as pinned_supersession_ids): the five prose uses and
-the two unnameable records are PINNED, and a pin whose subject no longer offends FAILS - so the debt can only
-shrink, and T-325's completion is measured by the pin reaching zero rather than by anyone's recollection.
+DEBT IS DECLARED, NEVER TOLERATED SILENTLY (the same idiom as pinned_supersession_ids): the prose class and the
+two unnameable records are PINNED, and a pin whose subject no longer offends FAILS - so the debt can only shrink,
+and its completion is measured by the pin reaching zero rather than by anyone's recollection.
+MEASURED 2026-11-02 (D-3291/BUG-1191), AFTER the five retypes: `pinned_prose_supersedes` is EMPTY and the register
+carries ZERO prose `supersedes:` values, so the class this docstring describes is HISTORY - the text above is kept
+because it is the reasoning that made the pin exist, and the empty pin is kept because a deleted key is
+indistinguishable from one an author forgot (D-2643). The TWO unnameable records remain pinned: their bodies are
+byte-identical (136 B each), so no in-block span of either is unique in the register and `#amendment.occurrences: 1`
+refuses every candidate by construction.
 """
 
 from __future__ import annotations
@@ -44,7 +50,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import yaml  # noqa: E402
-
 from lib.decisions.vocabulary import normalized_id  # noqa: E402
 
 REGISTRY = ROOT / "config" / "decisions.yaml"
@@ -253,6 +258,22 @@ def fixtures() -> list[tuple[str, bool]]:
         ("a PIN is quiet while its subject is still a dead end",
          graph_faults([{"id": "D-1", "state": "SUPERSEDED"}],
                       dict(graph, pinned_supersession_ids=["D-1"]))[0] == []),
+        #: R1-PIN had NO control, and after D-3291 emptied the pin it could not fire on the live register at all -
+        #: a rule that can never be seen to refuse is a comment (BUG-492). Both directions, on the PROSE pin: the
+        #: stale direction must fire, and the honest direction must fire R1 while staying silent on R1-PIN, so the
+        #: two rules cannot be confused for each other.
+        ("R1-PIN fires when a record pinned as PROSE now carries ids - the pin may only shrink (BUG-542)",
+         any("R1-PIN" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2"}, {"id": "D-2", "state": "ACTIVE"}],
+             dict(graph, pinned_prose_supersedes=["D-1"]))[0])),
+        ("R1-PIN is QUIET while its subject is still prose, and the pin is what buys that quiet - the SAME record "
+         "UNPINNED is red under R1, so the exemption is the pin and not a hole in the rule",
+         (lambda pinned, unpinned: pinned == []
+          and any("R1 D-1" in f for f in unpinned))(
+             graph_faults([{"id": "D-1", "state": "ACTIVE", "supersedes": "the practice of doing it by hand"}],
+                          dict(graph, pinned_prose_supersedes=["D-1"]))[0],
+             graph_faults([{"id": "D-1", "state": "ACTIVE", "supersedes": "the practice of doing it by hand"}],
+                          graph)[0])),
     ]
 
 

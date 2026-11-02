@@ -15,6 +15,8 @@ registry and proves exactly one record and exactly one cell moved. Returns a pla
 
 from __future__ import annotations
 
+import re
+
 import yaml
 
 from .constants import (
@@ -42,6 +44,91 @@ def amendment_rule() -> dict:
     return dict(policy.get("amendment") or {})
 
 
+def rename_pairs(rule: dict | None = None) -> list[tuple[str, str]]:
+    """The RENAMES this route may perform, read from config/decisions_policy.yaml#amendment.rename_pairs (C12).
+
+    WHY A RENAME IS NOT AN AMENDMENT (BUG-1191 limb a, MEASURED 2026-11-02). `amend_proof` requires exactly ONE
+    cell to move, and that rule is right: it is what stops a span from becoming a quiet rewrite of two
+    assertions at once. But moving a value from one FIELD NAME to another moves TWO cells by construction - the
+    old key disappears and the new one appears - so the rule refused the one act the policy had already
+    ordered (`supersedes:` carries ids; a retired PRACTICE belongs in `supersedes_note:`). The pin counting that
+    debt could therefore never reach zero, and a debt no act can discharge is not debt, it is a permanent
+    declaration. Enlarging the capability is not the fix; TYPING it is: a rename is declared here as a PAIR, and
+    the proof of a declared rename is STRONGER than the one-cell rule, because the value crosses at BYTE level
+    (see rename_proved) rather than merely parsing equal.
+
+    A pair is a PERMISSION, so it is deliberately NOT in #pin_lists.keys: no route may move this list, and adding
+    a pair is a hand-authored declaration a reviewer sees in the diff.
+    """
+    rule = amendment_rule() if rule is None else rule
+    out: list[tuple[str, str]] = []
+    for row in rule.get("rename_pairs") or []:
+        if not isinstance(row, dict):
+            continue
+        src, dst = str(row.get("from") or "").strip(), str(row.get("to") or "").strip()
+        if src and dst and src != dst and (src, dst) not in out:
+            out.append((src, dst))
+    return out
+
+
+def rename_proved(old_span: str | None, new_span: str | None,
+                  declared: list[tuple[str, str]] | None = None) -> tuple[str, str] | None:
+    """(from, to) when NEW is OLD with ONE declared key token renamed and every other byte identical; else None.
+
+    THE PROOF IS BYTE IDENTITY, and that is the whole reason a rename may move two cells. `amend_proof` compares
+    PARSED records, where `supersedes: a b` and `supersedes: 'a b'` are the same value - which is exactly the
+    laundering that cost fourteen drifted cells when the amendment route re-spliced an author's quoting
+    (BUG-1188). Here the span is rebuilt from the OLD bytes by substituting the key name at a line-initial
+    `key:` marker and the result must EQUAL the new span character for character, so no value, no quote, no
+    spacing and no line ending can move. Direction is enforced by construction: only `from -> to` can be
+    reconstructed, so a declared pair cannot be run backwards into the typed field.
+    """
+    if old_span is None or new_span is None:
+        return None
+    pairs = rename_pairs() if declared is None else list(declared)
+    for src, dst in pairs:
+        if src not in AMEND_REFUSED_KEYS and dst in AMEND_REFUSED_KEYS:
+            continue
+        pattern = re.compile(r"(?m)^(\s*)" + re.escape(src) + r"(\s*):")
+        match = pattern.search(old_span)
+        if not match:
+            continue
+        candidate = (old_span[:match.start()] + match.group(1) + dst + match.group(2) + ":"
+                     + old_span[match.end():])
+        if candidate == new_span:
+            return src, dst
+    return None
+
+
+def rename_cell_problems(old_rec: dict, new_rec: dict, cells: list, moved: tuple[str, str]) -> list[str]:
+    """The record-level corroboration of a span-level rename: one cell out, one cell in, nothing overwritten.
+
+    The span proof already fixes the bytes; these checks exist because a span that renames a key while the PARSED
+    record says something else is a contradiction between the proof and the artifact, and the route's job at that
+    point is to refuse rather than to publish whichever of the two it happened to read first.
+    """
+    src, dst = moved
+    problems: list[str] = []
+    if src not in old_rec:
+        problems.append("the declared rename " + src + " -> " + dst + " found no `" + src + "` cell on the record "
+                        "- a rename of something absent is a sentence (D-405)")
+    elif dst in old_rec:
+        problems.append("the record ALREADY carries `" + dst + "`, so this span would OVERWRITE an existing "
+                        "declaration under the name of a rename - the two are indistinguishable in the parsed "
+                        "diff and only one of them preserves an assertion (C16)")
+    elif cells != sorted([src, dst]):
+        problems.append("the span is a declared rename but the record moved " + str(len(cells)) + " cell(s) ("
+                        + (", ".join(map(str, cells)) or "none") + ") - a rename moves the value out of ONE named "
+                        "cell and into ONE named cell, and a third cell moving is a different act")
+    elif old_rec.get(src) != new_rec.get(dst):
+        problems.append("the rename " + src + " -> " + dst + " did not carry the value unchanged - the span "
+                        "proof says the bytes crossed and the record says they did not, so neither may be "
+                        "published (C16)")
+    elif src in new_rec:
+        problems.append("the rename left `" + src + "` behind as well - a rename moves a cell, it does not copy it")
+    return problems
+
+
 def amend_block(text: str, target: str) -> tuple[int, int, int] | None:
     """(block_start, block_end, id_line_end) CHARACTER offsets of ONE record's block; None when unlocatable (C16).
 
@@ -66,7 +153,8 @@ def amend_block(text: str, target: str) -> tuple[int, int, int] | None:
     return None
 
 
-def amend_proof(text: str, new_text: str, target: str) -> list[str]:
+def amend_proof(text: str, new_text: str, target: str, old: str | None = None,
+                new: str | None = None, rule: dict | None = None) -> list[str]:
     """THE DIFF IS THE PROOF, applied to prose: every way an amendment could be something other than a repair.
 
     Five facts are proved before a byte is written, and each one is a defect this registry could otherwise carry
@@ -76,6 +164,14 @@ def amend_proof(text: str, new_text: str, target: str) -> list[str]:
     that record EXACTLY ONE cell moved, which may be neither `id` nor `state` (an id is minted and a state is
     SET_STATE_FLAG's cell - one act, one route, D-3035/M2). The result must also re-derive cleanly: no
     well-formedness fault, no non-canonical state spelling, no vocabulary fault.
+
+    ONE EXEMPTION, AND IT IS NOT A LOOSENING (BUG-1191 limb a). A DECLARED rename in
+    config/decisions_policy.yaml#amendment.rename_pairs may move TWO cells, because a value crossing from one field
+    NAME to another removes one cell and adds one by construction. The exemption is narrower than the rule it sits
+    inside: the span proof (rename_proved) requires every byte except the key token to be IDENTICAL, so a rename
+    can move no value, no quoting and no whitespace, and the record-level check (rename_cell_problems) refuses an
+    overwrite of an existing target cell. An ordinary repair still moves exactly one cell, and no exemption is
+    available to it.
     """
     try:
         before = yaml.safe_load(text) or {}
@@ -104,9 +200,12 @@ def amend_proof(text: str, new_text: str, target: str) -> list[str]:
     old_rec, new_rec = pre_index[key], post_index[key]
     cells = sorted(k for k in set(old_rec) | set(new_rec) if old_rec.get(k) != new_rec.get(k))
     refused = [k for k in cells if k in AMEND_REFUSED_KEYS]
+    moved = rename_proved(old, new, rename_pairs(rule)) if (old is not None and new is not None) else None
     if refused:
         problems.append(target + ": the span moved " + ", ".join(refused) + " - an id is MINTED and never amended "
                         "(D-2660/C21), and a state moves by " + SET_STATE_FLAG + " (one act, one route)")
+    elif moved is not None:
+        problems += rename_cell_problems(old_rec, new_rec, cells, moved)
     elif len(cells) != 1:
         problems.append(target + ": the span moved " + str(len(cells)) + " cell(s) (" + (", ".join(cells) or "none")
                         + ") - a repair moves exactly ONE cell of ONE record, so an amendment can never become a "
@@ -163,7 +262,7 @@ def amend_plan(text: str, target: str, old: str, new: str, rule: dict | None = N
         return text, [target + ": the OLD span covers the `id:` line - an id is MINTED, never amended "
                               "(D-2660/C21); mint the record you mean instead"]
     new_text = text[:at] + new + text[at + len(old):]
-    problems = amend_proof(text, new_text, target)
+    problems = amend_proof(text, new_text, target, old=old, new=new, rule=rule)
     return (new_text, []) if not problems else (text, problems)
 
 

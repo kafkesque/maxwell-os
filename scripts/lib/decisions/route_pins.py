@@ -149,7 +149,18 @@ def pin_plan(text: str, key: str, drops: list[str], declared: list[str] | None =
         removed = {i for i, v in items if v in drop_set}
         if len(removed) != len(drop_set):
             return text, ["internal: " + str(len(removed)) + " line(s) carry " + str(len(drop_set)) + " token(s)"]
-        new_lines = [line for j, line in enumerate(lines) if j not in removed]
+        kept_lines = [line for j, line in enumerate(lines) if j not in removed]
+        if len(removed) == len(items):
+            #: THE LAST ITEM (BUG-1191 limb b, MEASURED 2026-11-02). A block list emptied by removing its final
+            #: item leaves `leaf:` followed by no items, which PARSES AS None - so the plan refused its own last
+            #: step ("the splice changed something OTHER than <key>") and NO block-style pin could reach zero.
+            #: A pin that cannot reach zero is not debt, it is a permanent declaration - and every obligation this
+            #: repo prints as "shrink <key> to []" was printing an act this route refused. The emptied list is
+            #: therefore rendered as the EXPLICIT empty flow list, which parses to exactly the planned `[]`: the
+            #: proof is unchanged, because the route still compares the whole document to the document it expects.
+            ending = lines[at][len(lines[at].rstrip("\r\n")):]
+            kept_lines[at] = lead + leaf + ": []" + ending
+        new_lines = kept_lines
     else:
         return text, [key + " is neither a block list nor a flow list - this route only moves a list it can prove"]
     new_text = "".join(new_lines)

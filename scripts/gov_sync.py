@@ -44,6 +44,10 @@ sys.path.insert(0, str(REPO / "scripts"))
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 from check_bug_status import stale_register_files  # noqa: E402  # BUG-945: ONE home for register freshness
 CFG_PATH = REPO / "config/gov_sync.yaml"
+#: The register's RULES file, read by this rail for exactly one fact: the prose ceiling (BUG-1191). It is read
+#: directly rather than through lib.decisions, because that package drags the register's vocabulary and constants
+#: into the faces rail and `scripts/reconcile_bug_headers.py` imports this module (a cycle with no upside).
+POLICY_PATH = REPO / "config/decisions_policy.yaml"
 IDX_S = "<!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->"
 IDX_E = "<!-- GOV-INDEX:END -->"
 HIS = ("<!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX "
@@ -477,6 +481,45 @@ def severity_gap(d: dict, open_ids: set[str]) -> list:
     return severity_census(d, open_ids)[1]
 
 
+def prose_ceiling() -> int:
+    """The grandfathered prose count, derived from the PIN that names the same records (BUG-1191, D-3034).
+
+    WHY TWO HOMES BECAME ONE. config/gov_sync.yaml carried `supersedes_prose_grandfathered: 5` while
+    config/decisions_policy.yaml#graph.pinned_prose_supersedes named the SAME five records - one fact in two
+    homes, and two homes can disagree. They were not equally strong either: a PIN names its subjects, so a pin
+    whose subject stops offending FAILS (BUG-542) and no route may widen it, whereas a bare NUMBER can be raised
+    by a one-character edit that no rail can distinguish from discipline. And this rail only fires when the
+    measurement EXCEEDS the ceiling, so a ceiling left standing above a debt that was PAID silently hands the
+    permission back - the exact shape of self-sabotage this file exists to prevent. So the number is DERIVED:
+    retiring the five pins retires the permission in the same act, and there is no second number to forget.
+    """
+    if not POLICY_PATH.exists():
+        raise SystemExit("FAIL-CLOSED (C16): " + POLICY_PATH.name + " does not exist - the prose ceiling is "
+                         "DERIVED from #graph.pinned_prose_supersedes and cannot be read from a file that is absent")
+    policy = yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8")) or {}
+    pins = (policy.get("graph") or {}).get("pinned_prose_supersedes")
+    if not isinstance(pins, list):
+        raise SystemExit("FAIL-CLOSED (C16): " + POLICY_PATH.name + "#graph.pinned_prose_supersedes does not "
+                         "resolve to a LIST - a missing or mistyped pin would silently yield a ceiling of zero (or "
+                         "a nonsense one from len() over a scalar), and neither may be read as a measurement")
+    return len(pins)
+
+
+def prose_ceiling_faults(prose: list, ceiling: int) -> list[str]:
+    """The named fault when the register carries MORE prose `supersedes:` entries than the pin tolerates.
+
+    Extracted so the ceiling is a CONTROL and not only a code path (BUG-492): a rail never seen to refuse is a
+    comment, and this comparison had no known-answer control of its own before BUG-1191 - the five grandfathered
+    entries meant it could never fire on the live register.
+    """
+    if len(prose) <= ceiling:
+        return []
+    shown, hidden = prose[:6], max(len(prose) - 6, 0)
+    return [f"decisions: {len(prose)} supersedes entr(ies) name no record (prose), over the shrink-only ceiling "
+            f"{ceiling} - `supersedes` is an ID-list for lineage; a retired PRACTICE goes in `supersedes_note:` "
+            f"(D-3289). Entries: {shown}" + (f" (+{hidden} more)" if hidden else "")]
+
+
 def divergence_ceiling_faults(d: dict, x: dict) -> list[str]:
     """BUG-481: a body paragraph that claims a closure, over the declared shrink-only ceiling. PURE.
 
@@ -613,17 +656,12 @@ def check(d: dict, x: dict) -> int:
     # that never retired their target are invisible to it. (a) prose is a defect with a shrink-only ceiling;
     # (b) still-in-force targets are REPORTED, never refused (partial supersession is legitimate).
     prose, still_active = supersedes_lineage(d)
-    prose_ceil = int(d.get("supersedes_prose_grandfathered") or 0)
+    prose_ceil = prose_ceiling()
     for line in prose:
         print("  note: " + line)
     for line in still_active:
         print("  note: " + line)
-    if len(prose) > prose_ceil:
-        shown, hidden = prose[:6], max(len(prose) - 6, 0)
-        faults.append(f"decisions: {len(prose)} supersedes entr(ies) name no record (prose), over the "
-                      f"shrink-only ceiling {prose_ceil} - `supersedes` is an ID-list for lineage; prose goes "
-                      f"in `decision` text. Entries: {shown}"
-                      + (f" (+{hidden} more)" if hidden else ""))
+    faults.extend(prose_ceiling_faults(prose, prose_ceil))
     for f in faults:
         print("  !! " + f)
     if faults:
@@ -899,6 +937,20 @@ def selftest() -> int:
          any("D-9002" in s and "still ACTIVE" in s for s in _supersedes_lineage(
              [{"id": "D-9001", "state": "ACTIVE", "supersedes": "D-9002"},
               {"id": "D-9002", "state": "ACTIVE"}], {"ACTIVE", "RATIFIED"})[1])),
+        # BUG-1191: the prose CEILING had no known-answer control of its own - the five grandfathered entries meant
+        # the comparison that gives this rail its teeth could not fire on the live register, so it had never been
+        # seen to refuse. Two-sided: at the ceiling it is silent, one entry over it is a NAMED fault that names the
+        # honest home for the value.
+        ("a register AT the derived prose ceiling is not a fault (BUG-1191)",
+         prose_ceiling_faults(["D-9001 names no record", "D-9002 names no record"], 2) == []),
+        ("a prose `supersedes` entry OVER the derived ceiling is a NAMED fault that names its honest home",
+         len(prose_ceiling_faults(["D-9001 names no record"], 0)) == 1
+         and "supersedes_note" in prose_ceiling_faults(["D-9001 names no record"], 0)[0]),
+        ("the prose ceiling is DERIVED from the declared pin and the retired duplicate key has NOT come back "
+         "(one fact, one home - D-3034/BUG-1191)",
+         prose_ceiling() == len((yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8")) or {})
+                                .get("graph", {}).get("pinned_prose_supersedes") or [])
+         and "supersedes_prose_grandfathered" not in d),
         ("the dash spelling resolves ONE token (D2085 == D-2085, C21)",
          _supersedes_lineage(
              [{"id": "D2085", "state": "SUPERSEDED"}, {"id": "D-2104", "state": "ACTIVE", "supersedes": "D2085"}],

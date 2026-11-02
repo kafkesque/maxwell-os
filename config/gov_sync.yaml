@@ -203,10 +203,23 @@ bug_divergence_grandfathered: 0
 # only (scripts/recompute_decision_summary.py#lineage_problems), so a prose entry that predates the rail is
 # invisible to it: a `supersedes:` entry that normalizes to no record answers "what it replaced" with silence
 # (D-3034/D-3216). This ceiling is the whole-register sweep of every edge, on both --check and --apply.
-# SHRINK-ONLY (D-2644): the number may only fall. It is 5 because the register carries exactly 5 grandfathered
-# prose entries (D-3005, D-3006, D-3009, D-3010, D-3011) whose `supersedes:` value is a prose STRING; they are
-# grandfathered append-only history and are NOT retrofitted, but a NEW prose entry makes `--check` RED and names
-# the entry. Prose belongs in the `decision:` text, never in `supersedes:`.
-supersedes_prose_grandfathered: 5
+# RETIRED 2026-11-02 (BUG-1191, D-3291): the key that used to live here, `supersedes_prose_grandfathered: 5`, was a
+# SECOND HOME for a fact config/decisions_policy.yaml#graph.pinned_prose_supersedes already declared by NAME. Two
+# homes can disagree, and they were not equally strong: a PIN fails when its subject stops offending (BUG-542) and
+# no route may widen it, while a bare NUMBER could be raised by a one-character edit no rail could tell from
+# discipline. Worse, this comparison only fires when the measurement EXCEEDS the ceiling, so a ceiling left at 5
+# after the five prose entries were RETYPED into `supersedes_note:` would have silently handed the permission back
+# - the debt measured, paid, and instantly re-spendable. The number is now DERIVED from the pin (gov_sync.py
+# prose_ceiling), so retiring the five pins retires the permission in the same act.
+# KEPT, NOT DELETED (D-2643): the record of what the retired key DECLARED is kept below, verbatim and dated, so a
+# future reader can see that the register once tolerates five prose strings here and then chose to RETYPE them
+# rather than retrofit history.
+#
+#   [RETIRED 2026-11-02, D-3290-era wording, verbatim] SHRINK-ONLY (D-2644): the number may only fall. It is 5
+#   because the register carries exactly 5 grandfathered prose entries (D-3005, D-3006, D-3009, D-3010, D-3011)
+#   whose `supersedes:` value is a prose STRING; they are grandfathered append-only history and are NOT retrofitted,
+#   but a NEW prose entry makes `--check` RED and names the entry. Prose belongs in the `decision:` text, never in
+#   `supersedes:`.
+# Prose belongs in `supersedes_note:` (a retired PRACTICE) or in the `decision:` text, never in `supersedes:`.
 # How many rows the faces print per list (the FULL set stays in the registers; the face is a view).
 face_list_limit: 12

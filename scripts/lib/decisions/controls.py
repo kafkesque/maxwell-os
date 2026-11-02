@@ -24,7 +24,7 @@ from .route_mint import (
     next_free_decision_id,
 )
 from .route_pins import pin_plan
-from .route_prose import amend_plan, rendering_drift, rendering_plan
+from .route_prose import amend_plan, rename_proved, rendering_drift, rendering_plan
 from .route_spelling import splice_problems
 from .vocabulary import policy_states, spelling_problems
 
@@ -348,6 +348,26 @@ def pin_controls() -> list[tuple[str, bool]]:
     def the_same_token_twice_is_refused() -> bool:
         return refuses(pin_plan(fixture, "revocation.legacy_debt_ids", ["D-9002", "D-9002"], declared)[1])
 
+    def the_last_item_is_removable_and_reads_back_empty() -> bool:
+        # BUG-1191 limb b, MEASURED 2026-11-02: removing the FINAL item of a block list left `key:` followed by no
+        # items, which PARSES AS None - so the plan refused its own last step ("the splice changed something OTHER
+        # than <key>") and NO block-style pin could reach zero. Every obligation this repo printed as "shrink <key>
+        # to []" was printing an act the route refused. Both directions: the emptied list must READ BACK as [] and
+        # be rendered explicitly, and a shrink that LEAVES items must not be silently re-rendered as a flow list.
+        emptied, emptied_problems = pin_plan(fixture, "revocation.legacy_debt_ids",
+                                            ["D-9001", "D-9002", "D-9003"], declared)
+        two_gone, two_problems = pin_plan(fixture, "revocation.legacy_debt_ids", ["D-9001", "D-9002"], declared)
+        one_gone, one_problems = pin_plan(fixture, "revocation.legacy_debt_ids", ["D-9001"], declared)
+        if emptied_problems or two_problems or one_problems:
+            return False
+        empty_doc = yaml.safe_load(emptied) or {}
+        two_doc = yaml.safe_load(two_gone) or {}
+        return ((empty_doc.get("revocation") or {}).get("legacy_debt_ids") == []
+                and "  legacy_debt_ids: []" in emptied
+                and (empty_doc.get("revocation") or {}).get("measured") == "kept"
+                and (two_doc.get("revocation") or {}).get("legacy_debt_ids") == ["D-9003"]
+                and "  legacy_debt_ids:" in one_gone)
+
     def the_licence_must_name_the_token_it_drops() -> bool:
         # D-3217 is the decision that ORDERED the last real shrink and its payload speaks the tokens it dropped
         # (D2100 -> D2094 etc.); it speaks no other pin, so both directions are known answers, not assumptions.
@@ -360,6 +380,8 @@ def pin_controls() -> list[tuple[str, bool]]:
         ("a_key_that_is_NOT_a_declared_pin_list_is_REFUSED", undeclared_key_is_refused()),
         ("an_EMPTY_shrink_is_REFUSED_as_a_no_op_declaration", empty_shrink_is_refused()),
         ("the_same_token_dropped_TWICE_is_REFUSED", the_same_token_twice_is_refused()),
+        ("the_LAST_item_is_REMOVABLE_and_the_list_READS_BACK_EMPTY_as_[]_so_a_pin_can_reach_zero",
+         the_last_item_is_removable_and_reads_back_empty()),
         ("the_LICENCE_must_NAME_each_token_it_drops", the_licence_must_name_the_token_it_drops()),
     ]
 
@@ -387,6 +409,55 @@ def writer_name_controls(derived: str) -> list[tuple[str, bool]]:
          not writer_name_agrees("scripts/lib/decisions/controls.py")),
         ("the_PACKAGE_DECLARES_that_no_module_in_it_may_write_and_the_control_READS_that_declaration",
          WRITES_ALLOWED is False),
+    ]
+
+
+def rename_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for the DECLARED RENAME, in BOTH directions (BUG-1191 limb a).
+
+    The fixture replays the MEASURED 2026-11-02 refusal: five PROPOSED records carry an English PRACTICE in
+    `supersedes:`, a field whose every entry must resolve to a record, and moving that value into
+    `supersedes_note:` moved TWO cells - so the one-cell rule refused it, correctly, and left the act the policy
+    had already ordered with no route at all. The controls answer four questions rather than one: does a DECLARED
+    rename move the value and nothing else; is an UNDECLARED rename still refused as the two-cell rewrite the
+    one-cell rule forbids; is a rename onto a cell the record ALREADY carries refused as an overwrite wearing a
+    rename's name; and can the declared pair be run BACKWARDS into the typed field.
+    """
+    prose = "the practice of running open-ended research as in-session subagents"
+    fixture = ("decisions:" + chr(10) + "- id: D-9001" + chr(10) + "  state: PROPOSED" + chr(10)
+               + "  category: FIXTURE" + chr(10) + "  supersedes: " + prose + chr(10)
+               + "- id: D-9002" + chr(10) + "  state: PROPOSED" + chr(10) + "  category: FIXTURE" + chr(10)
+               + "  supersedes_note: an existing note" + chr(10) + "  supersedes: D-9001" + chr(10))
+    declared = {"route": WRITER, "occurrences": 1, "max_bytes": 4000,
+                "rename_pairs": [{"from": "supersedes", "to": "supersedes_note"}]}
+    undeclared = {"route": WRITER, "occurrences": 1, "max_bytes": 4000}
+    old, new = "  supersedes: " + prose, "  supersedes_note: " + prose
+    renamed, renamed_problems = amend_plan(fixture, "D-9001", old, new, declared)
+    bare, bare_problems = amend_plan(fixture, "D-9001", old, new, undeclared)
+    overwrite, overwrite_problems = amend_plan(fixture, "D-9002", "  supersedes: D-9001",
+                                               "  supersedes_note: D-9001", declared)
+    pair = [("supersedes", "supersedes_note")]
+    forwards_span = rename_proved("  supersedes: n", "  supersedes_note: n", pair)
+    reverse_span = rename_proved("  supersedes_note: n", "  supersedes: n", pair)
+    records = [r for r in (yaml.safe_load(renamed) or {}).get("decisions") or [] if isinstance(r, dict)]
+    first = records[0] if records else {}
+    other = records[1] if len(records) > 1 else {}
+    return [
+        ("the 2026-11-02 shape: an English PRACTICE in the id-only `supersedes:` is RETYPED into "
+         "`supersedes_note:` by a DECLARED rename", not renamed_problems and "supersedes" not in first
+         and first.get("supersedes_note") == prose),
+        ("the rename moves NO other record and no other cell of the named one (the diff is the proof)",
+         other.get("supersedes_note") == "an existing note" and other.get("supersedes") == "D-9001"
+         and len(records) == 2),
+        ("a rename the policy does NOT declare is still refused as the TWO-CELL rewrite the one-cell rule forbids",
+         bool(bare_problems) and bare == fixture),
+        ("a rename onto a cell the record ALREADY carries is refused - that is an OVERWRITE wearing a rename's name",
+         bool(overwrite_problems) and overwrite == fixture),
+        ("the declared pair cannot be run BACKWARDS into the typed field - the span proof only reconstructs "
+         "from -> to, so the reverse is not a rename at all (and the splice it would make leaves TWO `supersedes:` "
+         "keys in one mapping, which yaml_guard refuses at the write: D-2649/BUG-525, PyYAML resolves a duplicate "
+         "key silently and lies)",
+         forwards_span == ("supersedes", "supersedes_note") and reverse_span is None),
     ]
 
 

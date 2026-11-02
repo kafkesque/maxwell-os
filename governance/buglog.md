@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1033 bugs (292 open / 741 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1387 decisions (census stamp f46b32072072159e, 2026-11-02) · 1034 bugs (292 open / 742 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1386 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 422 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1386, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1387 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 423 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1387, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
 >
@@ -29983,3 +29983,90 @@ not assumed, or the artifact with the most leverage over every other rail is the
 line in their own declaring comments, which is the weaker evidence this bug exists to name.
 
 **Owner-owed?** No. Both remedies are agent-doable; (a) touches the gate's review unit and (b) touches a declaration.
+
+
+## BUG-1191 (MED, FIXED 2026-11-02) — THE DECLARED EXIT DOES NOT EXIST: the prose migration the policy ordered is refused by the route that must perform it, and NO block-style pin could ever reach zero
+
+**Measured, twice, in the same act.** Discharging T-325 limb (a) required moving five English PRACTICE strings out
+of `supersedes:` (an ID-LIST whose every entry must resolve to a record) and into `supersedes_note:`, which is what
+`config/decisions_policy.yaml#graph` already declares and what D-3289's standing rule requires. Three separate walls
+stood in front of that one declared act.
+
+**(a) The route refuses the act the rules file orders.** `scripts/lib/decisions/route_prose.py#amend_proof` requires
+EXACTLY ONE cell to move, and that rule is right - it is what stops a span from becoming a quiet rewrite of two
+assertions at once. But a value crossing from one FIELD NAME to another removes one cell and adds one BY
+CONSTRUCTION, so `--amend D-3005 --old <span> --new <span>` answered, MEASURED: `refusing to amend D-3005: D-3005:
+the span moved 2 cell(s) (supersedes, supersedes_note) - a repair moves exactly ONE cell of ONE record`. The five
+records could therefore never be retyped, so `#graph.pinned_prose_supersedes` could never be shrunk to zero, so the
+debt the pin exists to measure was a PERMANENT DECLARATION wearing the costume of measured discipline.
+
+**(b) The pin that measures the debt had no exit either.** `graph.pinned_prose_supersedes` was DECLARED in `#graph`
+and NOT named in `config/decisions_policy.yaml#pin_lists.keys`, so the only route that may shrink a pin refused it at
+the door - a key that is not in that block is refused rather than guessed (D-3218). A pin whose subject is real debt
+and whose exit is undeclared is worse than no pin at all: it reads as discipline and can only be paid by a hand edit
+outside the guard. Every OTHER pin was named; this one was added without its exit.
+
+**(c) NO block-style pin in this repo could reach zero, by construction.** MEASURED on the live policy:
+`pin_plan(text, "graph.pinned_prose_supersedes", [all five])` answered `the splice changed something OTHER than
+graph.pinned_prose_supersedes - refusing`, while dropping four of the five returned `[]` (clean). The cause is one
+line: removing the FINAL item of a block list leaves `<key>:` followed by no items, which PARSES AS `None`, not `[]`
+- so the plan's own whole-document comparison refused its own last step. Every obligation this repo prints as
+"shrink `<key>` to `[]`" - including `--canonicalise-states`'s own printed instruction - was printing an act the
+route refused. The declared shrink-only direction could only ever stop at ONE.
+
+**Two more defects surfaced while measuring, and each was repaired because it was in the same act's road.**
+(1) THE PROSE CEILING HAD TWO HOMES: `config/gov_sync.yaml#supersedes_prose_grandfathered: 5` and the policy pin
+counted the SAME five records (D-3034), and they were not equally strong - a PIN fails when its subject stops
+offending (BUG-542) and no route may widen it, while a bare NUMBER could be raised by a one-character edit no rail
+could tell from discipline. Worse, `gov_sync` only fires when the measurement EXCEEDS the ceiling, so a ceiling left
+at 5 after the prose was retyped would have SILENTLY HANDED THE PERMISSION BACK: the debt measured, paid, and
+instantly re-spendable. (2) That comparison had NO known-answer control - the five grandfathered entries meant it had
+never been seen to fire - so the rail's teeth were asserted in code and proved nowhere (BUG-492).
+
+**The honest remedy is TYPING, not widening.** A rename is declared as a PAIR in
+`config/decisions_policy.yaml#amendment.rename_pairs` (a PERMISSION, deliberately NOT in `#pin_lists.keys`, so no
+route may move it), and its proof is STRONGER than the one-cell rule it joins: `rename_proved` rebuilds the new span
+from the OLD bytes by substituting the key token at a line-initial `key:` marker and requires character-for-character
+equality, so no value, no quoting, no spacing and no line ending can ride along - unlike a parsed comparison, which is
+the laundering that cost fourteen drifted cells in BUG-1188. Direction is fixed by construction; `id`/`state` may
+never be a target; a rename onto a cell the record ALREADY carries is refused as an OVERWRITE wearing a rename's name.
+The emptied pin renders as the EXPLICIT empty flow list, so the planned document and the written document are still
+the same object and the proof is unchanged.
+
+
+### ADDENDUM 2026-11-02 (same sitting) — BUG-1191 FIXED: both exits exist, the prose class is EMPTY, and T-325 limb (a) is DISCHARGED
+
+**What landed, measured.** (1) `config/decisions_policy.yaml#amendment.rename_pairs` DECLARES the pair
+`supersedes -> supersedes_note`, and `route_prose.py#rename_proved` proves it at BYTE level: the new span must equal
+the old span with the key token substituted and nothing else moved. (2) `amend_policy`'s one-cell rule is UNCHANGED
+for every ordinary repair - the exemption is narrower than the rule it joins (an ordinary amendment cannot reach it;
+an undeclared pair, an overwrite of a cell the record already carries, and the reverse direction are each refused,
+all four seen to fire in `--selftest` 70/70). (3) The five records were RETYPED one cell each under D-3291:
+`D-3005` 82 B -> 87 B, `D-3006` 75 -> 80, `D-3009` 73 -> 78, `D-3010` 44 -> 49, `D-3011` 58 -> 63, each a pure key
+rename, stamp `d04349c2e9c4e900 -> f46b32072072159e`, `1387 record(s)` either way. (4) MEASURED after the five acts:
+every `supersedes:` value in the register is an id (or an empty list) and the count of prose uses is ZERO -
+`scripts/check_supersession_graph.py` prints `0 prose supersedes pinned`. (5) `graph.pinned_prose_supersedes` was
+named in `#pin_lists.keys` and SHRUNK `5 -> 0` through the declared route, reading back `0 pin(s)` from the bytes on
+disk; the empty list is KEPT (D-2643: a deleted key is indistinguishable from one an author forgot). (6)
+`route_pins.py#pin_plan` now renders an EMPTIED block list as the explicit flow list `[]`, so the planned document and
+the written document remain the same object - every block-style pin in the repo can now reach zero, which is what
+`--canonicalise-states` was already instructing its reader to do and could not have been obeyed. (7) The duplicate
+ceiling `config/gov_sync.yaml#supersedes_prose_grandfathered` is RETIRED and `gov_sync.py#prose_ceiling` DERIVES the
+number from the pin (fail-closed on a missing or mistyped pin), so paying the debt retires the permission in the same
+act; the retirement is machine-checked by a control that asserts the key has not come back, and the comparison that
+had never been seen to fire now has two-sided controls (gov_sync `--selftest` 40 known answers).
+
+**A blind spot found by a control, and named rather than papered over.** The first version of the reverse-direction
+control FAILED for a reason worth recording: a splice that renames a key back into an ALREADY-PRESENT key leaves TWO
+copies of it in one mapping, PyYAML silently keeps the LAST, and the parsed diff therefore reported a one-cell
+REMOVAL - a two-cell intent reading as a legal one-cell repair. The write is still refused, because
+`yaml_guard.assert_yaml` rejects a duplicate key in any mapping (D-2649/BUG-525), so no corruption can land; but the
+refusal arrives ONE GATE LATER than it should, and the plan cannot see it. STILL OPEN, in this bug's own words: the
+`amend_proof` parse should refuse a duplicate key before the write path has to.
+
+**T-325 is NOT closed, and its remaining limbs are named rather than absorbed.** Limb (a) TYPING is DONE above. Limb
+(b) THE ESCAPE - the mint's anti-sabotage rule still uses `supersedes:` as its only exit, which is the mechanism
+that manufactured D-3261's false edge - and the prior-art rule a mint must satisfy are OPEN. NAMED, and deliberately
+not built here: the task register has NO route that can amend a row's `detail` (`--reclass` moves priority and mover
+only), so a task's partial progress has no honest home and this addendum is it. Building a `--progress` cell for one
+task would be a capability invented to hold a sentence.

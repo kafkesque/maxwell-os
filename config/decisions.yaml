@@ -17656,7 +17656,7 @@ decisions:
   state: PROPOSED
   category: RESEARCH / INFRASTRUCTURE
   bugs: '[BUG-809, BUG-811]'
-  supersedes: the practice of running open-ended research as in-session subagents
+  supersedes_note: the practice of running open-ended research as in-session subagents
   decision: '(1) RESEARCH RUNS DETACHED: a workstream is a process in its own session, so no harness event - a new user message, a cancelled turn, a compaction - can cancel it, and a cancelled run loses
     nothing because the report is written to disk first (pipeline/research_run.py). (2) A WORKSTREAM DECLARES ITS OWN END with a TERMINAL line; the runner stops waiting on that line and NOT on process exit,
     so a finished deliverable is never waited on again. (3) STATE IS READ, NOT INFERRED: a dead process without a marker is FAILED, an exceeded budget is TIMEOUT and the group is signalled (SIGTERM then
@@ -17666,7 +17666,7 @@ decisions:
   state: PROPOSED
   category: MODEL / SELECTION
   bugs: '[BUG-811]'
-  supersedes: download counts and leaderboards as the selection instrument
+  supersedes_note: download counts and leaderboards as the selection instrument
   decision: '(1) A DOWNLOAD DECISION IS MADE BY THE ENGINE WE ACTUALLY RUN, not by community downloads: the architecture must exist in the engine runtime mlx_lm build (measured via the app bundle interpreter)
     and the checkpoint must be MLX safetensors. A model that cannot load is worth 0 GB. (2) A HUB THAT CANNOT BE READ IS NOT A VERDICT: an unreadable repo is FETCH_FAILED and fatal, never converted into
     "no weights" (which is what the first probe did, eight times). (3) A LICENCE THAT IS NOT DECLARED IS NOT A GRANT. (4) ADOPTION IS NOT DOWNLOAD: fetch, verify, reload the registry, LOAD once, measure,
@@ -17693,7 +17693,7 @@ decisions:
   state: PROPOSED
   category: MODEL / PORTFOLIO
   bugs: '[BUG-811, BUG-814]'
-  supersedes: downloading a candidate because it looks good in isolation
+  supersedes_note: downloading a candidate because it looks good in isolation
   decision: '(1) A DOWNLOAD IS PAIRED WITH A RETIREMENT when the pool is full: the scarce resource is the engine pool (a 55 GB guard with adaptive eviction), not disk. A candidate that would need a resident
     slot does not get one until a served model whose function is covered is retired. (2) THE STANDING ROSTER, measured: ADOPT MiniCPM5-2B-MLX (done); HOLD Edge0-35B-A3B-preview pending a retirement; REFUSE
     Ternary-Bonsai (needs a private runtime), embeddinggemma-2 (the engine runtime has no module for it, and an embedder swap cascades), Qwen3.8-35B-A3B-Distill (72 GB for 7,813 downloads), Underdog-Saluki
@@ -17704,7 +17704,7 @@ decisions:
   state: PROPOSED
   category: STORE / HYGIENE
   bugs: '[BUG-808, BUG-814]'
-  supersedes: tidiness as a deletion reason
+  supersedes_note: tidiness as a deletion reason
   decision: '(1) DELETE WHAT CAN MISLEAD; KEEP WHAT CAN ONLY WASTE. Hazard class = a byte that can be loaded by accident and be wrong (a truncated snapshot whose name resolves, a broken parked symlink);
     waste class = a superseded but valid instrument. (2) FREE SPACE IS NOT A REASON: 217 GB free means the 18.06 GB ORPHAN set is rent, and re-downloading to re-run one old comparison costs more than the
     bytes save. Trigger to revisit: free space below 25 percent of the volume, or a new candidate whose bytes must come from somewhere. (3) THE BYTE-OWNER TEST IS RESOLUTION, NOT MENTION: a repo is a dependency
@@ -17715,7 +17715,7 @@ decisions:
   state: PROPOSED
   category: AGENT / HARNESS POLICY
   bugs: '[BUG-809, BUG-815]'
-  supersedes: choosing a harness or a model by reputation
+  supersedes_note: choosing a harness or a model by reputation
   decision: '(1) A MODEL SLOT NAMES AN AXIS, NOT A REPUTATION: config/model_assignments.yaml#harness_roles maps each agent-facing slot to the axis it must win (the best tool-caller is NOT the best long-context
     model and the most stable model is the weakest coder - measured, governance/model_eval_report.md). (2) A HARNESS IS WORTH ITS PLACE ONLY WHERE A HUMAN IS IN THE LOOP: measured overhead is ~104s (Claude
     Code) and ~28s (Pi) per invocation against 0.4s for a one-shot call, so unattended work goes to scripts/detached workstreams and interactive work goes to a harness wired by the ENGINE (omlx launch TOOL
@@ -26398,3 +26398,51 @@ decisions:
   - scripts/lib/decisions/controls.py
   - scripts/recompute_decision_summary.py
   - config/decisions_policy.yaml
+- id: D-3291
+  date: '2026-11-02'
+  state: RESOLVED
+  category: DECISION GRAPH / SUPERSESSION VOCABULARY / THE EXIT THAT DID NOT EXIST (BUG-1191, D-3289, D-3034, T-325)
+  title: THE POLICY ORDERED AN ACT AND THE ROUTE REFUSED IT - prose is retyped out of the id-only `supersedes:` by a DECLARED rename proved at BYTE level, the pin that measures the debt gets its exit, and
+    a block-style pin can finally reach zero
+  decision: 'BUG-1191. MEASURED 2026-11-02, three walls in front of ONE declared act. T-325 limb (a) requires moving five English PRACTICE strings out of `supersedes:` - an ID-LIST whose every entry must
+    resolve to a record, per the standing rule D-3289 set - into `supersedes_note:`, the honest home for "the practice this record retires". (1) THE ROUTE REFUSED IT: `--amend D-3005` answered "the span
+    moved 2 cell(s) (supersedes, supersedes_note) - a repair moves exactly ONE cell of ONE record", because a value crossing from one FIELD NAME to another removes one cell and adds one BY CONSTRUCTION.
+    The one-cell rule is right; the act was simply not typed as what it is. (2) THE PIN HAD NO EXIT: graph.pinned_prose_supersedes was declared in #graph and NOT named in #pin_lists.keys, so the only route
+    that may shrink a pin refused it at the door. (3) NO BLOCK-STYLE PIN COULD REACH ZERO AT ALL: removing the FINAL item leaves `<key>:` followed by no items, which PARSES AS None rather than [], so pin_plan''s
+    own comparison refused its own last step - every "shrink <key> to []" obligation this repo prints was an act the route refused. THIS DECISION ORDERS: the five records D-3005, D-3006, D-3009, D-3010
+    and D-3011 are RETYPED - each value moves from `supersedes:` to `supersedes_note:` BYTE-IDENTICALLY, one cell per invocation, through a rename DECLARED in #amendment.rename_pairs and proved by character-for-character
+    equality of the span; the pin #graph.pinned_prose_supersedes SHRINKS TO [] in the same sitting, because a pin whose subject stops offending is a STALE declaration and the graph rail FAILS on it (BUG-542);
+    and the duplicate ceiling config/gov_sync.yaml#supersedes_prose_grandfathered is RETIRED, its number now DERIVED from that pin so one fact has one home (D-3034) and paying the debt retires the permission
+    in the same act.'
+  rationale: 'WHY TYPING AND NOT WIDENING. The obvious fix was to relax "exactly one cell" and let two cells move. That would have been the self-inflicted wound this register exists to prevent: the rule
+    that stops a span becoming a quiet rewrite of two assertions at once is the strongest sentence in that module, and making it CONDITIONAL makes every future reader reason about the condition. So the
+    capability is not enlarged, it is TYPED: a rename is a declared PAIR, and its proof is STRONGER than the rule it joins - rename_proved rebuilds the new span from the OLD bytes by substituting the key
+    token at a line-initial `key:` marker and requires character-for-character equality, so no value, no quoting, no spacing and no line ending can ride along. That matters because the parsed comparison
+    the one-cell rule can offer LAUNDERS quoting, which is exactly what cost fourteen drifted cells in BUG-1188. Direction is fixed by construction (only from -> to can be reconstructed), `id` and `state`
+    may never be a target, and a rename onto a cell the record ALREADY carries is refused as an OVERWRITE wearing a rename''s name - MEASURED: the fixture that already carries a note is rejected, and the
+    reverse direction is not a rename at all. WHY THE CEILING HAD TO MOVE IN THE SAME ACT: #supersedes_prose_grandfathered and the pin counted the SAME five records, and a bare NUMBER is the weaker of the
+    two - it can be raised by a one-character edit that no rail can tell from discipline, while a PIN names its subjects and fails when they stop offending. MEASURED: gov_sync only fires when the measurement
+    EXCEEDS the ceiling, so a ceiling left at 5 after the retype would have silently handed the permission back - measured, paid, and instantly re-spendable. WHAT IS NOT CLAIMED: these five records are
+    PROPOSED, not in force, yet live configs cite them (engine.yaml, harness_policy.yaml, capability_registry.yaml, task_register.yaml) in comments and `why:` text where the structured citation census cannot
+    see them; nothing here ratifies them and nothing here depends on their ratification.'
+  consequence: '(1) THE DEBT IS NOW MEASURABLE TO ZERO rather than declared for ever: the five retypes land and #graph.pinned_prose_supersedes reads [] - MEASURED by scripts/check_supersession_graph.py,
+    whose R1-PIN rule FAILS the moment a pinned id stops offending, so the pin reaching zero is the completion criterion and never anyone''s recollection. (2) THE PERMISSION DIES WITH THE DEBT: the prose
+    ceiling is derived from that pin, so a NEW prose `supersedes:` value is RED on the next gov_sync run and the fault NAMES its honest home (`supersedes_note:`), and the retired key cannot come back unnoticed
+    - a control asserts it is absent. THE CEILING ALSO GAINED THE CONTROL IT NEVER HAD: MEASURED, the five grandfathered entries meant the comparison could not fire on the live register, so the rail''s
+    teeth were asserted in code and proved nowhere (BUG-492). (3) EVERY BLOCK-STYLE PIN CAN NOW REACH [] - which is what --canonicalise-states was already instructing its reader to perform, and could not
+    have been obeyed. (4) NAMED AND STILL OPEN, not absorbed: the plan is BLIND to a splice that duplicates a key - PyYAML resolves the duplicate silently, so a two-cell intent can read as a one-cell removal;
+    the write is still REFUSED, because yaml_guard.assert_yaml rejects a duplicate key in any mapping (D-2649/BUG-525), so the corruption cannot land - but the refusal arrives one gate later than it should.
+    (5) The standing rule D-3289 set is unchanged and now ENFORCEABLE: `supersedes:` means one thing - "this record replaces that rule" - and a retired PRACTICE has its own word.'
+  bugs:
+  - BUG-1191
+  files:
+  - config/decisions.yaml
+  - config/decisions_policy.yaml
+  - config/gov_sync.yaml
+  - scripts/lib/decisions/route_prose.py
+  - scripts/lib/decisions/route_pins.py
+  - scripts/lib/decisions/controls.py
+  - scripts/recompute_decision_summary.py
+  - scripts/gov_sync.py
+  - scripts/check_supersession_graph.py
+  - config/capability_registry.yaml

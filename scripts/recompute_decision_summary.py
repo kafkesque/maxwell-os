@@ -78,7 +78,7 @@ from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is i
     AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    amend_controls, lineage_controls, mint_controls, pin_controls, rendering_controls, state_controls,
+    amend_controls, lineage_controls, mint_controls, pin_controls, rename_controls, rendering_controls, state_controls,
     writer_name_controls,
 )
 from lib.decisions.graph import set_state_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
@@ -616,7 +616,7 @@ def write_census(document: dict) -> None:
 def mint_selftest() -> int:
     """Run the mint gate's known-answer controls; return 1 if any control did NOT fire."""
     rows = (mint_controls() + lineage_controls() + state_controls() + pin_controls() + amend_controls()
-            + rendering_controls() + writer_name_controls(WRITER))
+            + rename_controls() + rendering_controls() + writer_name_controls(WRITER))
     for name, ok in rows:
         print(("  ok  " if ok else "  !!  ") + name)
     failed = [n for n, ok in rows if not ok]

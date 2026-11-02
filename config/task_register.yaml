@@ -2825,7 +2825,7 @@ tasks:
     proposing a second exemption. It belongs to the commit boundary only if it costs nothing there; otherwise it belongs in `just health`.
 - id: T-321
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: DECLARE config/task_register.yaml IN artifact_ownership.yaml AND GIVE IT A WRITE ROUTE - the register that moves every other row has no writer_of_record, so moving its own rows is an ungoverned
     edit
@@ -2845,3 +2845,11 @@ tasks:
   gate: The entry must make `write_guard --audit` join the file to its writer and the closure route must be re-runnable by name. A control must be SEEN to refuse a row-move that is not the declared route,
     and to stay quiet on the declared one (BUG-492 both directions), and the canonical width must be READ from artifact_ownership.yaml rather than restated (C12). The stale `governance/task_register.yaml`
     reference is corrected in the same act, or named as deliberate.
+  closed: '2026-11-02'
+  closure_evidence: 'T-321 is the precondition it named. DECLARED: config/task_register.yaml now carries mutability append_only + writer_of_record scripts/task_register.py in config/artifact_ownership.yaml#artifacts
+    (27 entries), and write_guard --audit joins the file to its writer (''ok guarded: scripts/task_register.py (calls write_document)''), leaving the shrink-only ceiling at 3 unguarded. RE-RUNNABLE BY NAME:
+    scripts/task_register.py --check / --close / --add / --selftest, 17 known-answer controls. BOTH DIRECTIONS MEASURED: a rogue writer splicing one row was REFUSED by the guard ("''tasks'' changed without
+    being EXTENDED (138 -> 138 item(s))") and this closure — the same splice — was ACCEPTED from the declared identity; that is the control the task asked for, taken on the live file rather than simulated.
+    WIDTH READ, NOT RESTATED: the write renders through write_guard.canonical_text, which reads document_style#yaml_width (C12), and --check proves the file equals its own canonical rendering before and
+    after. STALE PATH CORRECTED in the same act: MASTER-TASK-REGISTER.md''s reason named governance/task_register.yaml, a superseded home; it now names config/task_register.yaml. NAMED DEBT, NOT REPAIRED:
+    6 of 67 done rows carry no closure receipt (T-104, T-139, T-183, T-186, T-199, T-317) — reported on every --check, never dated by a writer. LANDED d77306d.'

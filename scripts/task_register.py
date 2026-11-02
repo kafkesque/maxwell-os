@@ -252,7 +252,6 @@ def check() -> int:
         print("  NOTE pre-existing (NOT introduced here, NOT repaired here): " + str(len(debt))
               + " done row(s) carry no closure receipt - " + ", ".join(debt))
     from lib.write_guard import (  # noqa: E402 - the declared emitter settings
-        canonical_text,
         style_faults,
     )
     style = style_faults(REGISTER)

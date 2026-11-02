@@ -122,7 +122,7 @@ writers:
     writes: ['MASTER-TASK-REGISTER.md', 'DECISION-LOG.md', 'governance/buglog.md', 'agent/session_seed.yaml']
     why: >-
       D-2981: the ONE writer for the USER-FACING faces. It renders the GOV-INDEX block in each face from
-      governance/task_register.yaml + config/decisions_summary.json + governance/bug_status.json, re-cuts every
+      config/task_register.yaml + config/decisions_summary.json + governance/bug_status.json, re-cuts every
       census restatement line (BUG-588/D-2692 - this retires BUG-756, whose remedy had no tracked home), and
       derives session_seed's pipeline_commit/status. Declared here because its remedy is a claim about bytes it
       replaces: the ladder runs its --selftest (8 known answers, including a STALE block that must be SEEN to

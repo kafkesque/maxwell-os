@@ -108,9 +108,10 @@ tiers:
     # mode of guessing is a verdict that never existed (C16/D-2956).
     max_source_chars: 100000
     why: >-
-      D-3176/D-3168: NO gemma is in the R5 seat. The only measured gate passer is
-      gpt-oss-20b-MXFP4-Q8 (acc 0.9167, margin +0.4167, false_approve 0.0000); gemma-4-E4B is REFUSED
-      (false_approve 0.1250 > 0.10). The fast tier reuses the deep-tier reviewer because there is no
+      D-3176/D-3168: NO gemma is in the R5 seat. The only measured gate passer is gpt-oss-20b-MXFP4-Q8
+      (acc 0.8750 on the CURRENT instrument, 2026-11-02 - see the reading appended to #deep.why); gemma-4-E4B is
+      REFUSED (false_approve 0.1250 OF ALL 24 ITEMS, which is 0.2500 of its 12 REJECT-gold items - the declared
+      unit, BUG-1198 - > 0.10). The fast tier reuses the deep-tier reviewer because there is no
       second cross-family passer yet; only the output budget stays lighter (2000 vs 2600 tokens).
   deep:
     reviewer: gpt-oss-20b-MXFP4-Q8
@@ -122,6 +123,19 @@ tiers:
       (whole scripts, scoped reviewer clause) - acc 0.9167, margin +0.4167 over the 0.50 constant-answer
       baseline, false_approve 0.0000, false_reject 0.0833, unparsed 0. gemma remains REFUSED: acc 0.7083,
       margin +0.2083, but false_approve 0.1250 > the 0.10 ceiling (it approves 3 of 12 unambiguous defects).
+      (THE UNIT, stated inline because a number without its population is a number nobody can compare - BUG-1198.
+      Those figures predate `rate_unit`, so they are OF_ALL_ITEMS by record: the 0.1250 above READS 0.2500 over
+      the 12 REJECT-gold items and 0.0833 READS 0.1667 over the 12 APPROVE-gold. Verdicts unchanged, readings not.)
+      THE OPERATIVE READING, 2026-11-02, current instrument (dada1ebe), 24 FRESH calls at temp 0.0: gpt-oss acc
+      0.8750 (21 of 24), false_approve 0.0833 (1 of 12), false_reject 0.1667 (2 of 12), false_insufficient 0.0000
+      - PASSES; pooled with the previous instrument's 24 rows (n=48, disclosed on the receipt as
+      rows_off_instrument) it reads acc 0.8750 / false_approve 0.0833 / false_reject 0.1250 /
+      false_insufficient 0.0417. The 0.9167 in the promotion sentence is HISTORY and not a comparison - its rows
+      are set aside as older_fixture_id - so the reviewer has not regressed; the material changed.
+      WHAT THE SEAT RESTS ON, because the numbers look comfortable and are not: ONE further false approve puts it
+      at 0.1667 and the gate REFUSES it, so the incumbent clears its safety ceiling with ZERO margin, and its
+      over-block rate (2 of 12) is published but carries NO declared ceiling - named in BUG-1199, not fixed there,
+      because a ceiling decides which models may hold the seat.
       The promotion is safe for the generator: gpt-oss is a different family from the Qwen3-Coder generator, and
       it was already the declared candidate below. It is slower (10 s vs 3.5 s per call), which is acceptable for
       the deep tier (scripts/*, pipeline/*, tools/*) the gate fronts. The 26B-A4B OptiQ sibling stays DISABLED as
@@ -183,7 +197,8 @@ bench:
     receipt governance/r5_review_gate_bench.jsonl): gpt-oss acc 0.9167 / margin +0.4167 / false_approve 0.0000 /
     false_reject 0.0833 / unparsed 0 - PASSES margin>=0.15 AND false_approve<=0.10 and is PROMOTED to deep.
     gemma acc 0.7083 / margin +0.2083 / false_approve 0.1250 - REFUSED on the false_approve ceiling (approves 3 of
-    12 unambiguous defects). v2 (D-3167) had both near chance (0.6250/0.5833); scoping "verify its own work" to
+    12 unambiguous defects, which is 0.2500 in the DECLARED unit - these figures are OF_ALL_ITEMS by record,
+    BUG-1198). v2 (D-3167) had both near chance (0.6250/0.5833); scoping "verify its own work" to
     world-acting scripts (not pure-transform functions) flipped gpt-oss from a serial-rejector to the first
     passing reviewer - the clause, not the model, was the defect. The gate is MECHANICALLY enforced by
     tools/model_eval_suite.py reviewing_verdict_gate + _report_reviewer_gate, which uses ONLY the current

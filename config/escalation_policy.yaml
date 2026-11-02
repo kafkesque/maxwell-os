@@ -556,7 +556,8 @@ role_assignment:
       proprietary: true
       primary: 'LOCAL gpt-oss-20b-MXFP4-Q8 — pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000, the
                 ONLY measured gate passer (D-3176/D-3168)'
-      fallback_2: 'NONE. gemma-4-E4B was MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10). A
+      fallback_2: 'NONE. gemma-4-E4B was MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10, and 0.1250
+                   is OF_ALL_ITEMS - 0.2500 over the 12 REJECT-gold items in the DECLARED unit, BUG-1198). A
                    cloud reviewer cannot see the repo without exporting it — a sovereignty breach, not a swap.'
       why: 'this seat is not about speed or capability: it is the one measured instrument this repo trusts'
     - role: summarisation_with_source

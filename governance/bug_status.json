@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1040,
-  "open_n": 291,
-  "closed_n": 749,
+  "total_ids": 1042,
+  "open_n": 292,
+  "closed_n": 750,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2923,6 +2923,14 @@
         "scripts/recompute_decision_summary.py",
         "tools/r5_reviewer_fixture.py"
       ]
+    },
+    {
+      "id": "BUG-1199",
+      "title": "(MED, OPEN 2026-11-02) \u2014 ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on",
+      "events": 1,
+      "artifacts": [
+        "governance/model_eval_checkpoint.json"
+      ]
     }
   ],
   "closed": [
@@ -3674,6 +3682,7 @@
     "BUG-1193",
     "BUG-1194",
     "BUG-1196",
-    "BUG-1197"
+    "BUG-1197",
+    "BUG-1198"
   ]
 }

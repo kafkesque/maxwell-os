@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**291 open** / 749 closed of 1040 ids.
+**292 open** / 750 closed of 1042 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -302,3 +302,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1189 | (MED, OPEN 2026-11-02) — THE SUPERSESSION GRAPH IS ONE-HOP-INCOMPLETE: eleven dead records name no successor, three supersessions leave | 1 |
 | BUG-1190 | (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's | 1 |
 | BUG-1195 | (MED, OPEN 2026-11-02) — THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character | 1 |
+| BUG-1199 | (MED, OPEN 2026-11-02) — ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on | 1 |

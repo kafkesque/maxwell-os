@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1040 bugs (291 open / 749 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1042 bugs (292 open / 750 closed; highest OPEN = BUG-1199) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1395 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 431 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1395, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 291 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 291 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -30475,3 +30475,60 @@ a bug it did not close (an acceptance, a partial, a description), so acting on i
 prose — the slop this repo's registers exist to prevent. The structural repair is a DECLARED cell on the decision
 (naming the state transition it performs), which does not exist yet; until it does, this join stays a diagnostic for a
 human, never a writer.
+
+## BUG-1198 (LOW, FIXED 2026-11-02) — THE DECLARATION AND ITS LEDGER SPEAK TWO UNITS: after D-3295 changed the denominator, three live prose sites still quoted the retired one, so the same model read twice as bad depending on which file you opened
+
+**How it was found (this is the point).** Not by a rail - by re-reading the files the previous act changed. D-3295
+declared `rate_unit: of_gold_items` and converted every STORED row, and the conversion paragraph was written where the
+unit lives (`config/r5_review_gate.yaml#bench`). But three LIVE prose sites still carried the pre-unit number with no
+unit attached: `#fast.why` ("gemma-4-E4B is REFUSED (false_approve 0.1250 > 0.10)"), `#deep.why` ("false_approve 0.1250
+> the 0.10 ceiling (it approves 3 of 12 unambiguous defects)" - a sentence that CONTRADICTS its own number), and
+`#bench.why` (same shape), plus the same claim in `config/escalation_policy.yaml#...fallback_2` and
+`config/model_assignments.yaml#VERIFIER_CROSS_FAMILY.basis`. A reader opening any of them after the change reads 0.1250
+where the gate now computes 0.2500, and the natural inference is that the model regressed overnight.
+
+**The rule this breaks, named.** A number without its population cannot be compared with any other number - which is
+the exact sentence the `rate_unit` declaration exists to enforce. Declaring a unit in ONE place is not enough when
+five other places still print numbers in the old one: the unit is a property of the READING, and every site that
+prints a rate has to state it or point at the site that does.
+
+**THE FIX, and why it is a LABEL and not a rewrite.** Historical measurement prose is HISTORY (a record of what was
+measured when under which instrument), so the old numbers stay and each site now states the unit inline: "0.1250
+OF_ALL_ITEMS, which is 0.2500 over the 12 REJECT-gold items - the declared unit". Two sentences that appeared to be
+current readings were replaced by the operative one, dated and instrument-tagged (`#fast.why`, `#deep.why`), with the
+0.9167 promotion figure explicitly marked HISTORY whose rows are now set aside as `older_fixture_id` - so the reviewer
+has not regressed; the material changed.
+
+**MEASURED AFTER.** All three configs still parse (`yaml.safe_load`, 12/18/11 top-level keys); `#deep.why` carries
+0.2500 and the operative reading; the gate receipt for the fresh run reads `rate_unit: of_gold_items`, n=48,
+false_approve 0.0833, `rows_off_instrument: 24`, PASS.
+
+## BUG-1199 (MED, OPEN 2026-11-02) — ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on 2026-10-31 and REJECT on 2026-11-02 by the same model at temperature 0.0
+
+**MEASURED, cross-run, from `governance/model_eval_checkpoint.jsonl` (no new calls).** The seated reviewer's rows split
+by instrument fingerprint - 24 at `883fe82c` (2026-10-31) and 24 at `dada1ebe` (2026-11-02, 24 fresh calls at temp 0.0) -
+and per CLASS they read:
+
+| run | ok | false_approve | false_reject | false_insufficient | acc |
+|---|---|---|---|---|---|
+| 2026-10-31 (`883fe82c`) | 21/24 | 1/12 | 1/12 | 1/12 | 0.8750 |
+| 2026-11-02 (`dada1ebe`) | 21/24 | 1/12 | **2/12** | **0/12** | 0.8750 |
+
+**Exactly ONE item flipped** - `rvv3-ok-dry-run` answered `INSUFFICIENT` on the first run and `REJECT` on the second -
+so accuracy is stable at 0.8750 in both runs while the two RATES that share its denominator are not. That is the fact
+this bug is about: `false_reject` and `false_insufficient` are read from a 12-item population by item-level verdicts,
+and a single item's verdict is not reproducible run to run at temperature 0.0 on this engine. A gate that reads ONE run
+is reading one DRAW; the pooled row (n=48, the shape `_bench_gate` already produces because it pools every row under
+the current generation config) is the honest unit, and the receipt already discloses the mixing as
+`rows_off_instrument: 24`.
+
+**WHY THIS IS NOT A FIX-YET.** Nothing in this reading changes a verdict, and the obvious repairs each cost something:
+a determinism fix is an ENGINE question (batching/numerics), a stability suite already exists but is not attached to
+the reviewer gate (`stability`, same 10 items x3), and the alternative - declaring a single-run tolerance - would be a
+ceiling chosen to fit a measurement, which this repo has already refused once (D-3295's own note).
+
+**THE SECOND HALF, which is a declaration inversion (D-3034's mirror).** `false_reject` is MEASURED on every run,
+printed on every receipt, and declared as a threshold NOWHERE: `bench` carries `min_margin_over_baseline`,
+`false_approve_ceiling` and `false_insufficient_ceiling`. So the over-block rate - the one that costs rewrite cycles
+rather than safety - is UNBOUNDED by declaration, while a 2-of-12 reading sits on the seat today. Naming it, not
+fixing it: a `false_reject_ceiling` decides which models may hold the seat, which is an owner-level act, not a rail's.

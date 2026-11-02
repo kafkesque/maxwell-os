@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1393 decisions (census stamp cdc20514ad467ba0, 2026-11-02) · 1039 bugs (293 open / 746 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1394 decisions (census stamp 1c0318d4ea282926, 2026-11-02) · 1040 bugs (293 open / 747 closed; highest OPEN = BUG-1195) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1393 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 429 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1393, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1394 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 430 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1394, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
@@ -30369,3 +30369,44 @@ between the two acts is a registry that is not in its declared form while every 
 the admission should refuse, not admit-and-flag. The fix is a render check INSIDE the splice path (compare the
 candidate bytes to `canonical_text` before the write, refuse on a difference), which is one comparison at the one
 write that can deviate — not a new rail, and not a second home for the width, since `canonical_text` already owns it.
+
+## BUG-1197 (MED, FIXED 2026-11-02) — THE PRINTED REMEDY IS A COMMAND, AND NOTHING JOINED IT TO ITS SUBJECT: the module that WRITES the obligation every in-place route prints would happily print a subject no declaration carries
+
+**What was measured (2026-11-02, on the live tree).** `scripts/lib/handoff.py#rebaseline_next_steps(artifact,
+because)` and `unrepaired_region_finding(aid, ...)` build the ONE obligation this repo tells a human to run:
+
+    python3 scripts/lib/handoff.py --rebaseline <artifact> --because <licence> --commit <sha> --apply
+
+Both interpolated their subjects with no check that either one resolves. MEASURED: with the string BUG-1187's own
+record ordered, `rebaseline_next_steps("decisions", ...)` returned a complete, confident, copy-pasteable command
+naming an artifact id that **no declaration carries** — the exact text that made a decision record order an act the
+machine refuses, printed by the module a reader is told to trust. Neither printer had a reader: the two live call
+sites (`recompute_decision_summary.py#print_obligation`, `verify_handoffs.py#check`) happen to pass resolved values,
+so the DEFECT was invisible for as long as the call sites stayed correct — a rule living in its callers is a favour
+(C12/D-2655).
+
+**The class, and why it is not the same rail as the declared routes.** A printed command has three sources: a
+DECLARED route (a policy value — railed by `scripts/check_declared_routes.py`, D-3293), a GENERATED remedy (an
+f-string built from measured state — THIS bug), and a QUOTED order inside a historical record (BUG-1187, repaired by
+`--amend`, D-3296/D-3297). The third is history by construction and cannot be railed — a record that describes a
+defect must be able to SHOW it, so a rail over record prose would have to be permanently silenced (a rail that does
+not exist). The second can be fixed at the source, which is what this bug was.
+
+**THE FIX.** One resolver, in the module that prints (`handoff.declared_artifact`, `handoff.declared_licence`): an
+artifact id must be one `config/handoffs.yaml#artifacts` declares and a licence must name a record in
+`config/decisions.yaml`, and the refusal NAMES the declared set. Both printers resolve before they build the string,
+so the command cannot be constructed around an unresolvable subject.
+
+**The controls, and why they cannot decay.** Four known-answer rows in `handoff.py --selftest` (already a ladder
+line, so no receipt re-cut): an undeclared artifact REFUSED and the refusal names the declaration; a licence naming
+no record REFUSED; the HONEST call quiet, printing a declared id and naming two scripts that still EXIST; and the
+resolver itself answering on its canary. Every row feeds a CANARY rather than the live registry, so unlike a control
+that measures the file it judges, these keep firing after the live values are repaired. SEEN live: with the honest
+artefact and a real licence the printer is quiet; with `decisions` it refuses and names the six declared ids.
+
+**Not claimed.** A NEW printer written tomorrow that interpolates a raw id is not caught by anything — the resolver
+must be USED. That residue is declared rather than papered over: deriving the generator set automatically was
+measured (`tools`-level AST over `scripts/**` finds 76 command literals, most of them fixtures, usage strings and
+rendered markdown) and REFUSED as a subject set, because a rail that fires on a fixture's deliberately-fake
+`scripts/check_a.py` trains its reader to ignore it (BUG-1097's lesson). The join that IS decidable is the one
+implemented: the printer refuses, and the refusal is a control.

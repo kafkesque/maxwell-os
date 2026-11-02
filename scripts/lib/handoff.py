@@ -356,6 +356,16 @@ def rebaseline_extra(old_sha: str, old_bytes: int, because: str, commits: list[s
     }
 
 
+#: The CANARY subjects for the printed-remedy controls (BUG-1187/D-3298). Declared once, never typed into a
+#: control body: a canary is a subject the declarations cannot carry, and it must be obviously not one.
+REMEDY_CANARY_ARTIFACT: str = "no_such_declared_artifact"
+REMEDY_CANARY_LICENCE: str = "D-0000"
+#: The two scripts the printed obligation names, so the control can prove they still exist (a command naming a
+#: script that was renamed is the same defect as one naming an artifact that was renamed).
+REMEDY_REBASELINE_SCRIPT: str = "scripts/lib/handoff.py"
+REMEDY_SEAL_SCRIPT: str = "scripts/verify_handoffs.py"
+
+
 def decision_ids() -> set[str]:
     """The decision ids config/decisions.yaml declares - read from the ONE home, never re-declared (C12).
 
@@ -615,12 +625,43 @@ def attribution_line(path: str) -> str:
             + str(rec.get("pre_sha16")) + " -> " + str(rec.get("post_sha16")) + ")")
 
 
+def declared_artifact(aid: str) -> str:
+    """The id, PROVED to be one config/handoffs.yaml#artifacts declares - a printed command resolves or is refused.
+
+    WHY A PRINTER VALIDATES ITS OWN SUBJECT (BUG-1187, measured 2026-11-02). A remedy is a COMMAND, and a command
+    that names a subject no declaration carries fails closed in the reader's hands while the text that printed it
+    reads as if the obligation were discharged. That is exactly how a decision record came to order
+    `--rebaseline decisions` when the only declared id for that path is `decisions_registry`: the string was typed
+    from a template, and nothing between the template and the reader could tell. The template is HERE, so the
+    refusal is HERE - one resolver, used by every remedy this module prints, rather than a convention each caller
+    remembers (C12/D-2655: a rule that lives in a `print` is a favour).
+    """
+    declared = [str(s.get("id")) for s in (config().get("artifacts") or [])]
+    if str(aid) not in declared:
+        raise SystemExit("FAIL-CLOSED (handoff): " + repr(str(aid)) + " is not a declared artifact id in "
+                         "config/handoffs.yaml#artifacts (declared: " + ", ".join(sorted(declared)) + ") - the "
+                         "remedy this module prints is a COMMAND, and a command that names a subject no "
+                         "declaration carries is the BUG-1187 shape read as if it were discharged")
+    return str(aid)
+
+
+def declared_licence(because: str) -> str:
+    """The licence id, PROVED to name a record - the same join the routes themselves enforce (D-2972)."""
+    if str(because) not in decision_ids():
+        raise SystemExit("FAIL-CLOSED (handoff): " + repr(str(because)) + " names no record in the decision "
+                         "registry - the obligation this module prints carries a licence the re-baseline act "
+                         "will READ, and an id that resolves to nothing turns the printed command into the "
+                         "BUG-1187 shape")
+    return str(because)
+
+
 def unrepaired_region_finding(aid: str, path: str, state: str, why: str) -> str:
     """The finding for an append_only path whose receipted bytes are no longer a prefix, WITH its remedy (D-2971).
 
     ONE home for the text: the RAIL prints it and the CONTROLS assert on it, so the remedy cannot drift out of the
     rail while a test still believes it (BUG-746's lesson - the review unit is the claim, not the file).
     """
+    aid = declared_artifact(aid)  # BUG-1187: the command below names this id, so the id must RESOLVE first
     if state == "shortened":
         remedy = ("RESTORE, not re-baseline (D-3273/BUG-1135): a SHORTER file's loss is UNDECIDABLE from length "
                   "alone, so reinstate the receipted bytes from git (git show <sha>:" + path + ") and re-append "
@@ -641,6 +682,8 @@ def rebaseline_next_steps(artifact: str, because: str) -> str:
     and scripts/verify_handoffs.py FINDS the stale receipt and prints this. The wording is declared once here so
     that "what is owed" cannot be said two different ways (D-274a).
     """
+    artifact = declared_artifact(artifact)   # BUG-1187: the subject of the printed command must RESOLVE
+    because = declared_licence(because)      # D-2972: so must the licence the printed command carries
     return ("NEXT (the receipt obligation, D-2971/D-2972): (1) COMMIT this edit; (2) re-cut the receipt over the "
             "COMMITTED bytes with the rewrite NAMED - python3 scripts/lib/handoff.py --rebaseline " + artifact
             + " --because " + because + " --commit <sha> --apply; (3) python3 scripts/verify_handoffs.py --check."
@@ -681,6 +724,53 @@ def attribution_controls() -> list[tuple[str, bool]]:
          attribution_line(unrecorded).startswith("NO governed write is recorded")
          and "writer=" not in attribution_line(unrecorded)),
     ]
+
+
+def remedy_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for the PRINTED REMEDY (BUG-492): a printer never seen to refuse is a template.
+
+    Every row is state-independent - it asserts on a printer fed a CANARY, not on the live registry - so it keeps
+    firing after the live values change (the fixture-degradation principle: a control that measures the file it
+    judges stops measuring anything the day the file is repaired).
+    """
+    declared = [str(s.get("id")) for s in (config().get("artifacts") or [])]
+    honest = declared[0] if declared else ""
+
+    def refused(fn) -> str:
+        """The refusal text, or a marker proving no refusal happened - never an exception out of a control."""
+        try:
+            fn()
+        except SystemExit as exc:
+            return str(exc)
+        return "NO REFUSAL"
+
+    canary_art = refused(lambda: rebaseline_next_steps(REMEDY_CANARY_ARTIFACT, some_declared_licence()))
+    canary_lic = refused(lambda: rebaseline_next_steps(honest, REMEDY_CANARY_LICENCE))
+    good = rebaseline_next_steps(honest, some_declared_licence()) if honest else ""
+    return [
+        ("an UNDECLARED artifact id is REFUSED by the printer, and the refusal NAMES the declared ids",
+         canary_art != "NO REFUSAL" and "config/handoffs.yaml#artifacts" in canary_art),
+        ("a licence that names no record is REFUSED - the printed obligation carries a licence the act will READ",
+         canary_lic != "NO REFUSAL" and "decision" in canary_lic),
+        ("the HONEST call is quiet, and the command it prints names a DECLARED id and an EXISTING script",
+         bool(good) and ("--rebaseline " + honest) in good
+         and (REPO / REMEDY_REBASELINE_SCRIPT).exists()
+         and (REPO / REMEDY_SEAL_SCRIPT).exists()),
+        ("the unimplemented-condition probe answers - the sandbox refuses an id it could not have declared",
+         refused(lambda: declared_artifact(REMEDY_CANARY_ARTIFACT)) != "NO REFUSAL"),
+    ]
+
+
+def some_declared_licence() -> str:
+    """ONE real record id, chosen deterministically - a licence for a control, never a typed literal (C12).
+
+    It is deliberately NOT described as "the newest": the registry is a list of dicts and the ids are strings, so
+    the last in lexical order is `D339`, not `D-3298`. A helper whose docstring claims an ordering its code does
+    not compute is the small kind of lie this repo's records exist to avoid, and the control only needs an id that
+    RESOLVES - not one that is recent.
+    """
+    ids = sorted(decision_ids())
+    return ids[0] if ids else ""
 
 
 def backfill() -> int:
@@ -807,6 +897,10 @@ def selftest() -> int:
             # D-2972: the attribution rows READ the production mutation journal (write_guard's home); they write
             # nothing, so the byte-identity check below still proves the control touched no ruler (BUG-491).
             attribution_rows = attribution_controls()
+            # BUG-1187/D-3298: the PRINTED REMEDY is a command, so the printer's own refusals get
+            # known answers too - and they are state-independent (each row feeds a CANARY), so they keep
+            # firing after the live values are repaired.
+            remedy_rows = remedy_controls()
         finally:
             SANDBOX = None
     post = sha256_file(prod) if prod.exists() else "absent"
@@ -828,6 +922,14 @@ def selftest() -> int:
         print("FAIL handoff selftest: " + str(len(failed)) + " of " + str(len(rebaseline_rows))
               + " re-baseline control(s) did not fire - the act that repairs BUG-376 is unvalidated (BUG-492)")
         return 1
+    bad_remedy = [name for name, ok in remedy_rows if not ok]
+    for name in bad_remedy:
+        print("FAIL handoff selftest (printed remedy): " + name + " - the printer did not answer as declared")
+    if bad_remedy:
+        print("FAIL handoff selftest: " + str(len(bad_remedy)) + " of " + str(len(remedy_rows))
+              + " printed-remedy control(s) did not fire - a printer never seen to refuse is a template "
+                "(BUG-1187/BUG-492)")
+        return 1
     bad_attr = [name for name, ok in attribution_rows if not ok]
     for name in bad_attr:
         print("FAIL handoff selftest (attribution): " + name + " - the probe did not answer as declared")
@@ -842,7 +944,9 @@ def selftest() -> int:
           "an owner and named commits is accepted; an append, an unchanged file, a shortening, an unowned or "
           "uncommitted rewrite and a receiptless path are all refused); the attribution join answers on all "
           + str(len(attribution_rows)) + " declared subject(s) (a governance write IS attributed by CONTENT, and a "
-          "path no governed write records is UNATTRIBUTED - never blamed on the newest record)")
+          "path no governed write records is UNATTRIBUTED - never blamed on the newest record); and the "
+          + "PRINTED REMEDY resolves on all " + str(len(remedy_rows)) + " control(s) (an undeclared artifact "
+          "id and a licence naming no record are REFUSED by the printer itself - BUG-1187)")
     return 0
 
 

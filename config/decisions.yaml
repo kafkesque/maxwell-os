@@ -26666,3 +26666,34 @@ decisions:
     is filed with its numbers so the count-sensitivity is a recorded fact rather than a hazard the next repair discovers.'
   verification: 'python3 scripts/recompute_decision_summary.py --check (census describes the amended bytes) and a READ of D-3296''s verification cell: it no longer promises a count; it names the subject
     that resolves. Then the receipt obligation this route prints: commit, re-cut with --rebaseline decisions_registry --because D-3297 --commit <sha> --apply, then scripts/verify_handoffs.py --check.'
+- id: D-3298
+  state: RESOLVED
+  category: GOV / PRINTED REMEDIES / THE COMMAND THAT NAMES NOTHING (BUG-1197, BUG-1187, D-2972)
+  title: A PRINTER MUST RESOLVE ITS OWN SUBJECT - the module that writes the obligation every in-place route prints would print an artifact id no declaration carries, so the defect BUG-1187 filed as history
+    is now impossible to GENERATE
+  bugs:
+  - BUG-1197
+  files:
+  - scripts/lib/handoff.py
+  - governance/buglog.md
+  decision: 'BUG-1197. MEASURED 2026-11-02: scripts/lib/handoff.py#rebaseline_next_steps and #unrepaired_region_finding build the ONE obligation this repo tells a human to run, and both interpolated their
+    subjects unchecked - `rebaseline_next_steps("decisions", ...)` returned a complete copy-pasteable command naming an artifact id NO declaration carries, which is the exact text that made D-3287 order
+    an act the machine refuses (BUG-1187). The live call sites pass resolved values, so the defect was invisible for exactly as long as the callers stayed correct. THIS DECISION adds two resolvers to the
+    module that prints - `declared_artifact` (the id must be one config/handoffs.yaml#artifacts declares, and the refusal NAMES the declared set) and `declared_licence` (the id must name a record in the
+    decision registry) - and calls them before either printer builds its string, so a command cannot be constructed around a subject that resolves to nothing. Four known-answer controls are added to `handoff.py
+    --selftest`, which is ALREADY a ladder line, so the control runs without re-cutting the ladder receipt; each row feeds a CANARY rather than the live registry, so they keep firing after the live values
+    change. Nothing else moves: the obligation''s WORDING is untouched (it has one home, D-274a), and no route gained an exception.'
+  rationale: 'WHY THE RESOLVER AND NOT A RAIL OVER GENERATED STRINGS. A printed command has three sources - a DECLARED route (a policy value, railed by scripts/check_declared_routes.py, D-3293), a GENERATED
+    remedy (this bug), and a QUOTED order inside a historical record (BUG-1187, repaired only by --amend). The third is history by construction: a record that describes a defect must be able to SHOW it,
+    so a rail over record prose would have to be permanently silenced - a rail that does not exist. The second cannot be judged as a STRING at all, and that was measured before building anything: an AST
+    census over scripts/** finds 76 command literals, but most are selftest fixtures (scripts/check_a.py, scripts/nope_other_zzz.py), usage strings and markdown rendered into artifacts, so a rail over them
+    would fire on deliberately-fake subjects and train its reader to ignore it (BUG-1097''s lesson). What is decidable is the PRODUCER: the printer must refuse a subject it cannot resolve, and that refusal
+    is a control. WHY IN handoff.py AND NOT IN THE CALLERS: the callers are two, and they are correct today; a rule that lives in the callers is a favour that survives only until a third caller arrives
+    (C12/D-2655). WHY THE CANARY FORM: a control that measures the live registry stops measuring anything the day the live registry is repaired - the fixture-degradation principle this repo has already
+    paid to learn.'
+  measured: 'BEFORE: `rebaseline_next_steps("decisions", <licence>)` printed a full command naming an undeclared artifact; no control, no reader, no refusal. AFTER: the same call raises `FAIL-CLOSED (handoff):
+    ''decisions'' is not a declared artifact id in config/handoffs.yaml#artifacts (declared: anchor4_depth_sheet_owner_dropin, ...)`; the honest call (`artifact_of(''config/decisions.yaml'')` + a real licence)
+    is quiet and names `decisions_registry`; a licence that names no record is refused by the second resolver; `handoff.py --selftest` fires 4 of 4 printed-remedy controls, and the whole selftest remains
+    green (12 re-baseline answers, 4 attribution subjects, 4 remedy controls) with the production journal byte-identical (17e16979548686dd) - the controls touch no ruler (BUG-491).'
+  verification: python3 scripts/lib/handoff.py --selftest (4 printed-remedy controls, summary line names them); and the live vertical slice it protects - python3 scripts/recompute_decision_summary.py --canonicalise-states
+    --because <D-id> (preview) prints an obligation whose artifact id is the DECLARED one, because artifact_of resolved it before the printer saw it.

@@ -407,3 +407,7 @@
 {"generated": "2026-11-02T18:54:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_supersession_graph.py", "sha256_16": "0d2174edc8fd831a"}
 {"generated": "2026-11-02T18:56:01", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/gov_sync.py", "sha256_16": "513b8f30ebbbb268"}
 {"generated": "2026-11-02T18:57:14", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/recompute_decision_summary.py", "sha256_16": "270e2d9d01de296d"}
+{"generated": "2026-11-02T19:18:02", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/graph.py", "sha256_16": "e2525dffe8d9c59c"}
+{"generated": "2026-11-02T19:18:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.92, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_mint.py", "sha256_16": "88d040423ee90ef5"}
+{"generated": "2026-11-02T19:19:15", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/controls.py", "sha256_16": "aababefa85bef30e"}
+{"generated": "2026-11-02T19:19:46", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_supersession_graph.py", "sha256_16": "ba596ed19d892aff"}

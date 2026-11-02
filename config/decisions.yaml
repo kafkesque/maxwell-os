@@ -25285,7 +25285,7 @@ decisions:
 - id: D-3261
   state: RESOLVED
   category: PIPELINE / OMLX SERVING
-  supersedes_note: 'MIS-FILED: unrelated subjects - the only relation is a shared BUG-263 citation, and this edge is the ANTI-SABOTAGE ESCAPE, not a supersession; D-3146 remains ACTIVE and load-bearing
+  supersedes_note: 'MIS-FILED: unrelated subjects - the only relation is a shared BUG-263 citation, and this NON-EDGE is the ANTI-SABOTAGE ESCAPE, not a supersession; D-3146 remains ACTIVE and load-bearing
     (D-3289)'
   title: JSON empty-result retry generalized into call_omlx_json (BUG-263 silent-empty root cause)
   decision: 'Root cause of the frequent JSON parsing failures: call_omlx_json returned an empty list SILENTLY on JSON parse failure (reasoning-model empty/truncated output - BUG-240/D2392/D2408 class),
@@ -25295,7 +25295,7 @@ decisions:
     (D-3146 is a bug-register-discipline decision that listed BUG-263 among examples, not the fix).'
   bugs:
   - BUG-263
-  supersedes:
+  does_not_supersede:
   - D-3146
   files:
   - pipeline/omlx_call.py
@@ -26446,3 +26446,43 @@ decisions:
   - scripts/gov_sync.py
   - scripts/check_supersession_graph.py
   - config/capability_registry.yaml
+- id: D-3292
+  date: '2026-11-02'
+  state: RESOLVED
+  category: DECISION GRAPH / THE ANTI-SABOTAGE ESCAPE / THE NON-EDGE (BUG-1191, D-3289, D-3261, D-3146, T-325)
+  title: THE SAFETY MECHANISM WAS MANUFACTURING FALSE CLAIMS - the anti-sabotage escape gets its own FALSIFIABLE word, and the false edge it produced in D-3261 is corrected to the relation that was always
+    true
+  decision: 'BUG-1191 limb (b). The mint''s anti-self-sabotage rule refuses a record that cites a bug an IN-FORCE decision already owns, and until now it offered exactly ONE exit: name that owner in `supersedes:`.
+    So a record that merely ADDRESSED the same bug had to claim it REPLACED the owner. MEASURED, that is precisely how D-3261 came to carry `supersedes: D-3146` - an ACTIVE, load-bearing record about the
+    register''s severity axis, which D-3261 has nothing to do with beyond a shared BUG-263 citation - and the claim was UNFALSIFIABLE: no rule anywhere could ask whether the succession was TRUE, so a reader
+    trusting the graph would treat a live decision as dead. THIS DECISION ORDERS THREE THINGS. (1) THE FIELD: config/decisions_policy.yaml#graph declares `acknowledgement_field: does_not_supersede` - the
+    honest word for "I cite the same bug and I replace nothing" - and the mint accepts it as a second escape. (2) THE FALSIFIABILITY, which is what makes it an escape rather than a hole: every id it names
+    must RESOLVE, must be IN FORCE, and must OWN one of the citing record''s bugs, and it may not also appear in `supersedes:` (one relation per pair). An acknowledgement of an unrelated decision is refused
+    at the mint and fails the graph rail (R7) - the same bookkeeping claim in the other direction. (3) THE CORRECTION: D-3261''s `supersedes: D-3146` becomes `does_not_supersede: D-3146` through the declared
+    rename pair, BYTE-IDENTICALLY (the same record is named; only the relation is corrected), and its note is brought into line. NO STATE MOVES and no rule is retired: D-3146 was never superseded and now
+    says so.'
+  rationale: 'WHY A SECOND ESCAPE IS SAFER THAN WIDENING THE FIRST. The tempting fix was to relax the rule - accept a second owner and say nothing. That would have deleted the protection instead of typing
+    it, and the protection is real: the register carries many legitimate multi-owner bugs (BUG-630 is cited by eleven RATIFIED records), so the defect was never that they exist, it is that a NEW one could
+    be added SILENTLY (D-3034: two owners is one fact claimed twice). A declared, CHECKED acknowledgement keeps the rule and gives the honest case a way to speak. WHY THE DIRECTION OF THE CHECK MATTERS:
+    the old escape was a POSITIVE claim that nothing could test, and the new one is checked against the register itself - the named owner must actually own the bug the citing record cites. That asymmetry
+    is the whole design: an escape that can be falsified is an escape; an escape that cannot be is a hole. WHY THE CORRECTION IS SAFE TO MAKE AT ALL: the amendment route may only rewrite a declared pair,
+    the licence must NAME the record it moves, and the destination field is falsifiable - so the pair that fixes D-3261 cannot be turned around to deny a succession between two records that share nothing.
+    AND IT IS DOGFOODED: this record itself cites BUG-1191, which D-3291 already owns, so it uses the new field to acknowledge D-3291 rather than inventing a supersession - the first live exercise of the
+    mechanism is the record that creates it.'
+  consequence: '(1) THE LIE IS GONE: MEASURED after the correction, D-3261 names D-3146 in `does_not_supersede:` and the register carries ZERO records claiming to supersede a decision they do not replace;
+    scripts/check_supersession_graph.py prints the declared NON-EDGE count and its R7 rule fails any acknowledgement that stops describing the register. (2) THE ESCAPE IS NOW AUDITED AS WELL AS GATED: the
+    mint refuses a bad acknowledgement at ADMISSION and R7 asks the same question of the whole register, from ONE reader (acknowledgement_problems) - so a record that predates the gate cannot sit outside
+    the rule. (3) PROVEN IN BOTH DIRECTIONS: 7 new mint controls (including the KNOWING control that the 2026-11-02 shape is still refused while the field is absent - the fix is a TYPING, not a widening)
+    and 4 new graph controls, one of which proves the NON-EDGE contributes to no edge rule by showing two records that acknowledge each other form NO cycle. (4) NAMED AND STILL OPEN: the mint''s third limb
+    - a record must declare the PRIOR-ART QUERY it ran and the hits it found, or assert novelty - remains the only layer that would stop NEW sabotage rather than auditing what already happened (T-325 remainder).'
+  bugs:
+  - BUG-1191
+  does_not_supersede:
+  - D-3291
+  files:
+  - config/decisions.yaml
+  - config/decisions_policy.yaml
+  - scripts/lib/decisions/graph.py
+  - scripts/lib/decisions/route_mint.py
+  - scripts/lib/decisions/controls.py
+  - scripts/check_supersession_graph.py

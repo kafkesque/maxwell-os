@@ -287,6 +287,28 @@ def lineage_controls() -> list[tuple[str, bool]]:
          fires(rec(bugs=["BUG-9002"], supersedes=["D-9001"]))),
         ("a mint citing TWO owned bugs must name BOTH owners",
          fires(rec(bugs=["BUG-9001", "BUG-9002"], supersedes=["D-9001"]))),
+        #: T-325 limb (b), D-3291: THE SECOND ESCAPE, and the controls that make it an escape rather than a hole.
+        #: The narrowing is deliberate - the acknowledgement is checked BEFORE it is used as a permission, so an
+        #: acknowledgement that does not describe the register is refused as a CLAIM. The knowing control is the
+        #: FIRST one: the 2026-11-02 lie must still be refused when the new field is ABSENT, or the fix would have
+        #: been a widening rather than a typing.
+        ("the 2026-11-02 shape: the SAME mint is still REFUSED while it carries no acknowledgement at all "
+         "(the fix is a TYPING, not a widening)",
+         fires(rec()) and "does_not_supersede" in lineage_problems(dict(rec()), owners)[0]),
+        ("`does_not_supersede:` naming the in-force owner is ACCEPTED - same bug, no replacement (T-325 limb b)",
+         not fires(rec(does_not_supersede=["D-9001"]))),
+        ("the acknowledgement must name an owner of the CITED bug, not any in-force decision - an unrelated "
+         "acknowledgement is the same bookkeeping claim in the other direction (D-3291)",
+         fires(rec(does_not_supersede=["D-9002"]))),
+        ("an acknowledgement that RESOLVES to nothing is refused (an acknowledgement of nothing is a sentence)",
+         fires(rec(bugs=["BUG-9004"], does_not_supersede=["D-9999"]))),
+        ("an acknowledgement of a record that is NOT in force acknowledges no owner",
+         fires(rec(does_not_supersede=["D-9003"]))),
+        ("a record may not acknowledge ITSELF as an owner of the bug it carries",
+         fires(rec(id="D-9004", bugs=["BUG-9004"], does_not_supersede=["D-9004"]))),
+        ("naming the SAME record in `supersedes:` and `does_not_supersede:` is refused - one relation per pair "
+         "(D-3034: the register contradicting itself in two cells)",
+         fires(rec(supersedes=["D-9001"], does_not_supersede=["D-9001"]))),
     ]
 
 

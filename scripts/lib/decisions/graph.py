@@ -44,6 +44,94 @@ def supersession_state() -> str:
     return str(graph_rules().get("supersession_state") or "SUPERSEDED").strip().upper()
 
 
+def acknowledgement_field() -> str:
+    """The field a record ACKNOWLEDGES an existing owner in - the NON-EDGE, read from the same one home (T-325).
+
+    WHY IT EXISTS AT ALL (D-3291). A record citing a bug an in-force decision already owns must declare its
+    relation to that owner. With `supersedes:` as the only exit, a record that merely ADDRESSED the same bug had to
+    claim it REPLACED the owner - MEASURED: that is how D-3261 acquired a false edge to D-3146, an ACTIVE and
+    load-bearing record it shares only a BUG-263 citation with. The escape was also UNFALSIFIABLE: no rule could ask
+    whether the succession was true. This field says "same bug, no replacement", and it can be FALSIFIED - see
+    acknowledgement_problems, which requires every id it names to RESOLVE, to be IN FORCE and to OWN one of the
+    citing record's bugs.
+    """
+    return str(graph_rules().get("acknowledgement_field") or "does_not_supersede").strip()
+
+
+def acknowledgement_values(record: dict) -> list[str]:
+    """The ids a record ACKNOWLEDGES - a scalar or a list, like every other relational cell in this register."""
+    value = record.get(acknowledgement_field())
+    if value is None:
+        return []
+    return [str(v) for v in _as_list(value) if str(v).strip()]
+
+
+def _as_list(value: object) -> list:
+    """A relational cell as a list: a scalar is one entry, an absent cell is none (the register carries both)."""
+    if value is None:
+        return []
+    return list(value) if isinstance(value, (list, tuple)) else [value]
+
+
+def bug_tokens(record: dict) -> set[str]:
+    """The bug ids a record cites, normalised to a SET so two records can be asked what they have in common."""
+    return {str(b).strip() for b in _as_list(record.get("bugs")) if str(b).strip()}
+
+
+def acknowledgement_problems(record: dict, decisions: list) -> list[str]:
+    """Every reason an acknowledgement does not describe the register - the rule that makes the escape FALSIFIABLE.
+
+    AN ESCAPE THAT CANNOT BE CHECKED IS A LOOPHOLE. The field exists so a mint never has to claim a supersession it
+    does not mean (T-325 limb b), and a field that accepts any name would be a worse escape than the lie it
+    replaced: any record could neutralise the ownership rule by naming anything. Four facts are therefore required,
+    each of them decidable from the register alone:
+      (i)   the named id RESOLVES - an acknowledgement of nothing is a sentence (D-405/D-3216);
+      (ii)  the named record is IN FORCE - acknowledging a retired record acknowledges no owner;
+      (iii) it OWNS one of the citing record's bugs - this is the whole point: the two records must actually be
+            connected by a shared bug, or the acknowledgement describes a relation the register does not carry;
+      (iv)  it is NOT also named in `supersedes:` - one relation per pair. Replacing AND not-replacing the same
+            record is the register contradicting itself in two cells, which is what D-3034 forbids.
+    """
+    problems: list[str] = []
+    field = acknowledgement_field()
+    names = acknowledgement_values(record)
+    if not names:
+        return problems
+    mine = bug_tokens(record)
+    force = {str(s).strip().upper() for s in (graph_rules().get("in_force_states") or [])}
+    index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    own = normalized_id(record)
+    replaced = {normalized_id({"id": str(s)}) for s in _as_list(record.get("supersedes"))}
+    for name in names:
+        token = normalized_id({"id": name})
+        target = index.get(token)
+        if target is None:
+            problems.append(field + " " + str(name) + " names no record in this registry - an acknowledgement that "
+                            "resolves to nothing answers 'who else owns this bug' with silence (D-405)")
+            continue
+        if token == own:
+            problems.append(field + " " + str(name) + " names its OWN record - a record cannot acknowledge itself "
+                            "as an owner of the bug it carries")
+            continue
+        if str(target.get("state") or "").strip().upper() not in force:
+            problems.append(field + " " + str(name) + " is " + str(target.get("state") or "stateless") + ", which "
+                            "is not an in-force state - acknowledging a retired record acknowledges no owner")
+            continue
+        theirs = bug_tokens(target)
+        shared = sorted(mine & theirs)
+        if not shared:
+            problems.append(field + " " + str(name) + " shares NO bug with this record (it owns "
+                            + (", ".join(sorted(theirs)) or "nothing") + ") - an acknowledgement of an unrelated "
+                            "decision is the same bookkeeping claim it was invented to replace, in the other "
+                            "direction (D-3291)")
+            continue
+        if token in replaced:
+            problems.append(field + " " + str(name) + " is ALSO named in `supersedes:` - one relation per pair: "
+                            "replacing and not-replacing the same record is the register contradicting itself in "
+                            "two cells (D-3034)")
+    return problems
+
+
 def successor_problems(decisions: list, target: str, state: str, successor: str) -> list:
     """Every reason a supersession LINK may not be written - asked BEFORE the state cell moves (D-3216/BUG-1099).
 

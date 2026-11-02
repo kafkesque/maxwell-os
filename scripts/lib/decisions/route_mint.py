@@ -27,7 +27,12 @@ from .constants import (
     SUPERSEDES_KEY,
     WRITER,
 )
-from .graph import graph_rules
+from .graph import (
+    acknowledgement_field,
+    acknowledgement_problems,
+    acknowledgement_values,
+    graph_rules,
+)
 from .registry import payload_text, top_level_ids
 from .vocabulary import canonical_state, normalized_id
 
@@ -99,6 +104,14 @@ def lineage_problems(record: dict, decisions: list) -> list[str]:
     The ONLY escape is EXPLICIT supersession: the new record names the in-force owner(s) it replaces in a
     `supersedes:` field, and each name must RESOLVE to a record (a link to nothing is silence, D-3034/D-3216).
     This clause is FORWARD-ONLY: it refuses the new record, it never rewrites the measured past.
+
+    THE SECOND ESCAPE, AND WHY IT IS BETTER THAN A WIDENING (T-325 limb b, D-3291). Supersession was the only exit,
+    so a record that merely ADDRESSED the same bug had to claim it REPLACED the owner: MEASURED, that is exactly how
+    D-3261 acquired `supersedes: D-3146` - an ACTIVE, load-bearing record it shares nothing with but a BUG-263
+    citation - and the claim was UNFALSIFIABLE, so nothing could ask whether it was true. The bookkeeping need now
+    has its own word, `does_not_supersede:` (#graph.acknowledgement_field), and unlike the lie it replaces it is
+    CHECKED: acknowledgement_problems requires every id it names to resolve, to be in force, and to actually own one
+    of the citing record's bugs. An escape that can be falsified is an escape; an escape that cannot be is a hole.
     """
     problems: list[str] = []
     bugs = [b for b in _bug_list(record) if b.strip()]
@@ -108,6 +121,10 @@ def lineage_problems(record: dict, decisions: list) -> list[str]:
         if normalized_id({"id": s}) not in index:
             problems.append(SUPERSEDES_KEY + " " + s + " names no record in this registry - a supersession link "
                             "that resolves to nothing answers 'what it replaced' with silence (D-3034/D-3216)")
+    #: The NON-EDGE is checked before it is used as an escape: an acknowledgement that does not describe the
+    #: register is not an escape at all, and it must be refused as a CLAIM rather than accepted as a permission.
+    problems += acknowledgement_problems(record, decisions)
+    acknowledged = {normalized_id({"id": s}) for s in acknowledgement_values(record)}
     force = in_force_states()
     owners: dict[str, list[str]] = {b: [] for b in bugs}
     for d in decisions:
@@ -119,12 +136,15 @@ def lineage_problems(record: dict, decisions: list) -> list[str]:
             if b in owners:
                 owners[b].append(str(d.get("id")))
     for b in bugs:
-        still = sorted({o for o in owners[b] if normalized_id({"id": o}) not in supersedes})
+        still = sorted({o for o in owners[b]
+                        if normalized_id({"id": o}) not in supersedes
+                        and normalized_id({"id": o}) not in acknowledged})
         if still:
             problems.append(b + " is already OWNED by in-force decision(s) " + ", ".join(still)
                             + " - a second in-force owner is the register disagreeing with itself; name the "
-                            "owner(s) it replaces in `" + SUPERSEDES_KEY + ":` or do not mint a new owner "
-                            "(anti-self-sabotage)")
+                            "owner(s) it replaces in `" + SUPERSEDES_KEY + ":` or ACKNOWLEDGE them in `"
+                            + acknowledgement_field() + ":` (same bug, no replacement) - or do not mint a new "
+                            "owner (anti-self-sabotage)")
     return problems
 
 

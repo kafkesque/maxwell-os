@@ -95,6 +95,17 @@ graph:
   successor_field: superseded_by
   # The state a record must carry to make succession COMPULSORY (a retirement a machine can follow).
   supersession_state: SUPERSEDED
+  #: THE NON-EDGE (T-325 limb b, D-3291). A record that cites a bug an IN-FORCE decision already owns must say what
+  #: its relation to that owner is, or the register comes to disagree with itself about who owns the bug (D-3034).
+  #: Until this field existed there was ONE way to say it - `supersedes:` - so a record that merely ADDRESSED the
+  #: same bug had to claim it REPLACED the owner. MEASURED: that is exactly how D-3261 came to carry
+  #: `supersedes: D-3146`, an ACTIVE and load-bearing record it has nothing to do with beyond a shared BUG-263
+  #: citation. The safety mechanism MANUFACTURED a false semantic claim to satisfy a bookkeeping rule - and the claim
+  #: was UNFALSIFIABLE, because nothing could ask whether the succession was true. This field is the honest word for
+  #: "I cite the same bug and I replace nothing", and it is FALSIFIABLE: each id it names must RESOLVE, must be IN
+  #: FORCE, and must actually OWN one of the citing record's bugs - an acknowledgement of an unrelated decision is
+  #: the same bookkeeping lie in the other direction, and it is refused at the mint and fails the graph rail.
+  acknowledgement_field: does_not_supersede
   # The states a CITING site may rest on. Every state present in the registry must be classified by one of
   # these two sets or the rail FAILS CLOSED, so a new state word cannot enter silently. MEASURED 2026-09-27:
   # 812 records across exactly these words (case-insensitively - 'active' is the same state as 'ACTIVE', C21).
@@ -386,6 +397,18 @@ amendment:
       `supersedes:` is an ID-LIST whose every entry must resolve to a record, because its only meaning is "this
       record replaces that rule". A practice a record retires is not a record, so the value has an honest home in
       the NOTE cell and no home in the EDGE cell (D-3289's standing rule: one field, one job).
+  - from: supersedes
+    to: does_not_supersede
+    because: >-
+      NOT a rename of meaning - a CORRECTION of a mis-filed one. Until D-3292 the anti-sabotage escape offered only
+      `supersedes:`, so a record that merely ADDRESSED an already-owned bug had to claim it REPLACED the owner:
+      MEASURED, that is how D-3261 came to name D-3146, an ACTIVE and load-bearing record it shares nothing with but
+      a BUG-263 citation. The VALUE is unchanged by this move (the same record is named); what changes is the
+      relation, from a false succession to an acknowledgement. WHY THE PAIR IS SAFE: the destination is FALSIFIABLE
+      and the origin is not - #graph.acknowledgement_field requires every id it names to RESOLVE, be IN FORCE and
+      OWN one of the citing record's bugs, so this pair cannot be used to deny a succession between two records that
+      share nothing. The pairs above and below are the ONLY relations this route may rewrite, and each is a
+      correction the rules file can check once it has been made.
   licence: >-
     The --because record must NAME the amended id in its OWN payload (D-2972 generalised, licence_names_target).
     A licence proves an act is ATTRIBUTABLE; it does not prove the act is the one the decision ordered — so the

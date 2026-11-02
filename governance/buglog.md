@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1387 decisions (census stamp f46b32072072159e, 2026-11-02) · 1034 bugs (292 open / 742 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1388 decisions (census stamp a9ecffe31196dd31, 2026-11-02) · 1034 bugs (292 open / 742 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1387 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 423 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1387, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1388 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 424 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1388, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
 >
@@ -30070,3 +30070,34 @@ that manufactured D-3261's false edge - and the prior-art rule a mint must satis
 not built here: the task register has NO route that can amend a row's `detail` (`--reclass` moves priority and mover
 only), so a task's partial progress has no honest home and this addendum is it. Building a `--progress` cell for one
 task would be a capability invented to hold a sentence.
+
+
+### ADDENDUM 2026-11-02 (later the same sitting) — BUG-1191 limb (b) LANDED, so the FIXED above is now true IN FULL: the escape stopped manufacturing false claims, and the false edge it produced is gone
+
+**The defect, in one sentence.** The mint's anti-self-sabotage rule had exactly ONE exit - name the in-force owner
+in `supersedes:` - so a record that merely ADDRESSED an already-owned bug had to claim it REPLACED the owner, and the
+claim was UNFALSIFIABLE because nothing could ask whether the succession was true.
+
+**What landed, measured.** (1) `config/decisions_policy.yaml#graph.acknowledgement_field: does_not_supersede` - the
+honest word for "same bug, no replacement" - is now a SECOND escape at the mint, and (2) it is CHECKED rather than
+trusted: `graph.py#acknowledgement_problems` requires every id it names to RESOLVE, to be IN FORCE, and to OWN one of
+the citing record's bugs, and refuses the same record also appearing in `supersedes:` (one relation per pair). (3)
+THE CORRECTION: `D-3261`'s `supersedes: D-3146` became `does_not_supersede: D-3146` through the declared rename pair,
+BYTE-IDENTICALLY, and its note now calls it what it is - MEASURED after: `15 edge(s)` (was 16) and `2 declared
+NON-EDGE(s)`, with `0 prose supersedes pinned` unchanged. No state moved; D-3146 was never superseded and now says so.
+(4) THE MECHANISM WAS DOGFOODED ON ITSELF: D-3292, the record that orders the correction, cites BUG-1191 - which
+D-3291 already owns - so it satisfied the anti-sabotage rule by ACKNOWLEDGING D-3291 instead of inventing a
+supersession. The first live exercise of the new escape is the record that creates it.
+
+**Proven in both directions, including the narrowing.** 7 new mint controls and 4 new graph controls, all seen to
+fire (`--selftest` 77/77 and 17/17). The KNOWING control is the first: the 2026-11-02 shape is still REFUSED while
+the new field is ABSENT, so the fix is a TYPING and not a widening - and four of the new controls refuse the field
+itself when it lies: an acknowledgement of an unrelated decision, of a retirement, of nothing, or of the record's own
+id. The graph control that matters most proves the NON-EDGE contributes to NO edge rule: two records that acknowledge
+EACH OTHER form NO cycle, because "I do not replace you" is the absence of an edge and reading it as one is exactly
+the mistake the field exists to end.
+
+**Still open, and it is the last layer.** T-325's third limb - a mint must DECLARE the prior-art query it ran and the
+hits it found, or assert novelty - remains the only rule that would stop NEW sabotage rather than audit what already
+happened. Also still open from limb (a): `amend_proof` cannot see a splice that duplicates a key (the write is still
+refused by `yaml_guard`, one gate later than it should be).

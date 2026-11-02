@@ -25,6 +25,10 @@ THE RULES, each one decidable:
   R5 COMPLETE   every record in the supersession state NAMES a successor, or DECLARES that none is recorded
                 (`superseded_by_note:`), or is PINNED as declared legacy debt in
                 config/decisions_policy.yaml#graph.pinned_supersession_ids (SHRINK-ONLY).
+  R7 ACKNOWLEDGEMENT IS FALSIFIABLE  every id in `does_not_supersede:` resolves, is IN FORCE, and OWNS one
+                of the citing record's bugs - and is not also named in `supersedes:`. This is the NON-EDGE: the
+                field exists so a mint never has to claim a succession it does not mean (T-325 limb b, D-3291),
+                and it contributes to NO edge rule, because "I do not replace you" is the absence of an edge.
   R6 NOT EMPTY  a note that says nothing does not discharge R5 - `superseded_by_note:` must carry at least
                 `#graph.note_min_chars` characters of actual statement. MEASURED: the escape this rail adds is
                 read by `gov_sync` to QUIET a partial-supersession alarm, so an empty note would be a loud rail
@@ -50,6 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import yaml  # noqa: E402
+from lib.decisions.graph import acknowledgement_problems  # noqa: E402
 from lib.decisions.vocabulary import normalized_id  # noqa: E402
 
 REGISTRY = ROOT / "config" / "decisions.yaml"
@@ -85,7 +90,7 @@ def graph_faults(records: list, graph: dict) -> tuple[list[str], dict]:
     min_chars = int(graph.get("note_min_chars") or 40)
     faults: list[str] = []
     census = {"records": len(records), "edges": 0, "with_successor": 0, "declared_unknown": 0,
-              "pinned_dead_ends": 0, "prose_pinned": 0, "prose_unpinned": 0}
+              "pinned_dead_ends": 0, "prose_pinned": 0, "prose_unpinned": 0, "acknowledged": 0}
     seen_pins: set[str] = set()
     seen_prose_pins: set[str] = set()
 
@@ -193,6 +198,18 @@ def graph_faults(records: list, graph: dict) -> tuple[list[str], dict]:
     for rid in sorted(pinned_prose - seen_prose_pins):
         faults.append(f"R1-PIN {rid} is pinned as a prose `supersedes:` but carries ids now - SHRINK the pin "
                       f"(BUG-542): a pin that outlives its subject is the same defect as a stale declaration")
+    # R7: the NON-EDGE is CHECKED, not merely tolerated (T-325 limb b/D-3291). The admission gate refuses a bad
+    # acknowledgement when it is MINTED; this rule asks the same question of the whole register, so the audit and
+    # the door speak from ONE reader (acknowledgement_problems) and a record that predates the gate cannot sit
+    # outside the rule. It is NOT an edge: nothing here contributes to R2/R4, because "I do not replace you" is the
+    # absence of an edge, and reading it as one is the exact mistake the field exists to end.
+    ack_field = str(graph.get("acknowledgement_field") or "does_not_supersede").strip()
+    for record in records:
+        if not isinstance(record, dict) or not record.get(ack_field):
+            continue
+        census["acknowledged"] += 1
+        for problem in acknowledgement_problems(record, records):
+            faults.append(f"R7 {problem}")
     return faults, census
 
 
@@ -209,7 +226,8 @@ def check() -> int:
     print("supersession graph: " + str(census["records"]) + " record(s), " + str(census["edges"])
           + " edge(s); " + str(census["with_successor"]) + " retired record(s) name a successor, "
           + str(census["declared_unknown"]) + " declare none recorded, " + str(census["pinned_dead_ends"])
-          + " are pinned legacy debt; " + str(census["prose_pinned"]) + " prose `supersedes:` pinned")
+          + " are pinned legacy debt; " + str(census["prose_pinned"]) + " prose `supersedes:` pinned; "
+          + str(census["acknowledged"]) + " declared NON-EDGE(s)")
     for fault in faults:
         print("  !! " + fault)
     if faults:
@@ -266,6 +284,23 @@ def fixtures() -> list[tuple[str, bool]]:
          any("R1-PIN" in f for f in graph_faults(
              [{"id": "D-1", "state": "ACTIVE", "supersedes": "D-2"}, {"id": "D-2", "state": "ACTIVE"}],
              dict(graph, pinned_prose_supersedes=["D-1"]))[0])),
+        #: R7 (T-325 limb b/D-3291): the NON-EDGE must be FALSIFIABLE, so the control set is the same four
+        #: questions the mint asks - does it resolve, is it in force, does it share a bug, and is it NOT an edge.
+        ("R7 is QUIET on an acknowledgement that names an in-force owner of a bug BOTH records carry",
+         graph_faults([{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-2"},
+                       {"id": "D-2", "state": "ACTIVE", "bugs": ["BUG-9"]}], graph)[0] == []),
+        ("R7 FIRES on an acknowledgement of an in-force record that shares NO bug - the same bookkeeping claim "
+         "the field was invented to replace, in the other direction",
+         any("R7" in f and "shares NO bug" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-2"},
+              {"id": "D-2", "state": "ACTIVE", "bugs": ["BUG-8"]}], graph)[0])),
+        ("R7 FIRES on an acknowledgement that resolves to NOTHING (an acknowledgement of nothing is a sentence)",
+         any("R7" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-99"}], graph)[0])),
+        ("the NON-EDGE contributes to NO edge rule: the same two records acknowledging each other form NO cycle",
+         graph_faults([{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-2"},
+                       {"id": "D-2", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-1"}],
+                      graph)[0] == []),
         ("R1-PIN is QUIET while its subject is still prose, and the pin is what buys that quiet - the SAME record "
          "UNPINNED is red under R1, so the exemption is the pin and not a hole in the rule",
          (lambda pinned, unpinned: pinned == []

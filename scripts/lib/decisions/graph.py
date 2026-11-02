@@ -1,0 +1,236 @@
+"""The SUPERSESSION GRAPH as the policy declares it, and the ONE route that moves a record along it
+(--set-state, D-2645/D-2646).
+
+WHY THE ROUTE AND THE GRAPH ARE ONE FILE. `--set-state` is the only act that moves a record along the graph, and
+every rule it applies - which field names a successor, which state a superseded record carries, which
+transitions are permitted - is declared in config/decisions_policy.yaml#graph and READ here, never restated
+(C12). Two other readers consume the same rules: the mint gate's lineage clause refuses a lineage that does not
+resolve (D-2660), and the controls ask the same functions. Splitting the route away from the graph was tried and
+REFUSED by the deep reviewer (2026-11-02, INSUFFICIENT): an orchestrator whose helpers live in another file
+cannot be judged from the file alone, and "the helpers are fine" is not a verdict. Keeping them together is what
+makes the file SELF-CONTAINED, so a reviewer can see the whole claim at once - which is the entire point of the
+T-221 split (BUG-1185).
+
+WHAT IT DOES NOT DO. It returns a plan (the new registry text) and every reason the plan must be refused; it
+never writes. The caller in `scripts/recompute_decision_summary.py` re-parses the plan, proves that exactly the
+declared cells moved, and writes it through `write_guard` with the writer name DERIVED from that file's own path.
+"""
+
+from __future__ import annotations
+
+import yaml
+
+from .constants import ID_LINE_RE, POLICY_YAML, ROOT, STATES, SUPERSEDOR_FLAG
+from .vocabulary import normalized_id, policy_states
+
+
+def graph_rules() -> dict:
+    """config/decisions_policy.yaml#graph - the ONE home of the supersession vocabulary (C12/D-2642).
+
+    Read, never re-typed: this module already refuses to hold a second copy of a STATE vocabulary (policy_states),
+    and BUG-1099 is what a writer and a reader holding two halves of one fact on their own terms costs - the writer
+    moved a state, the reader demanded a link, and nothing joined the two.
+    """
+    return dict((yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}).get("graph") or {})
+
+
+def successor_field() -> str:
+    """The field a retirement names its replacement in, read from the policy (D-2642/D-3216)."""
+    return str(graph_rules().get("successor_field") or "superseded_by")
+
+
+def supersession_state() -> str:
+    """The state word whose transitions MUST carry a successor, read from the policy (BUG-1099/D-3216)."""
+    return str(graph_rules().get("supersession_state") or "SUPERSEDED").strip().upper()
+
+
+def successor_problems(decisions: list, target: str, state: str, successor: str) -> list:
+    """Every reason a supersession LINK may not be written - asked BEFORE the state cell moves (D-3216/BUG-1099).
+
+    Five clauses, each one a way a retirement can lie: the state that carries a link must carry one (a SUPERSEDED
+    record naming no successor IS BUG-1099, and no later act can supply it); no other state may carry a link (a
+    field no reader consults is a declaration with no referent, D-3034); the successor must EXIST (a link to
+    nothing answers "what replaced it" with silence); it must not be the record itself (a self-link is a chain that
+    goes nowhere); and it must not silently REPLACE a link already written (one supersession, one successor - a
+    second link makes the first false without saying so).
+    """
+    index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    key = normalized_id({"id": target})
+    record = index.get(key) or {}
+    field = successor_field()
+    want = str(state).strip().upper()
+    link = str(successor or "").strip()
+    if want == supersession_state():
+        if not link:
+            return [target + ": a transition to " + want + " must CARRY its successor (" + SUPERSEDOR_FLAG
+                    + " <D-id>) - a retirement that names no replacement is the BUG-1099 defect, and an "
+                    "append_only registry has no later act that could supply one (D-3216)"]
+    elif link:
+        return [SUPERSEDOR_FLAG + " is the SUPERSESSION link and " + target + " moves to " + want + ", a state "
+                "that reads no successor - a link no state consults is a declaration with no referent (D-3034)"]
+    else:
+        return []
+    successor_key = normalized_id({"id": link})
+    if successor_key not in index:
+        return [target + ": the successor " + link + " names no record in this registry - a link that resolves to "
+                "nothing answers 'what replaced it' with silence (D-3034/D-3216)"]
+    if successor_key == key:
+        return [target + ": the successor is the record itself - a supersession pointing at its own subject is a "
+                "chain that goes nowhere (D-3216)"]
+    current = str(record.get(field) or "").strip()
+    if current and normalized_id({"id": current}) != successor_key:
+        return [target + ": already carries " + field + " " + current + " and this transition would write "
+                + str(index[successor_key].get("id")) + " - one supersession, one successor; a second link makes "
+                "the first false without saying so (D-3216)"]
+    return []
+
+
+def link_only_repair(record: dict, state: str, successor: str) -> bool:
+    """True when a transition moves NO state word but writes the MISSING successor (D-3216 legacy discharge).
+
+    MEASURED 2026-10-28 while building this route: D-3170 and D-3171 already READ the supersession state, so the
+    "a transition that moves nothing is a stale declaration (D-405)" clause would refuse the only two records this
+    fix exists to repair - the defect would be prevented for the future and left unrepairable in the past. It is
+    NOT a transition that moves nothing: the LINK is what moves, and it is the cell the reader was missing.
+    """
+    want = str(state).strip().upper()
+    if want != supersession_state() or not str(successor or "").strip():
+        return False
+    return (str(record.get("state") or "").strip().upper() == want
+            and not str(record.get(successor_field()) or "").strip())
+
+
+def state_target_problems(decisions: list, target: str, state: str, successor: str = "") -> list:
+    """Every reason a requested STATE TRANSITION may not be made - asked of the RECORD before a byte moves.
+
+    Four clauses, each one a defect this registry has carried: the record must exist (a transition of nothing is
+    a sentence); the requested state must be in the canonical vocabulary (an undeclared state word is the BUG-483
+    defect); the state must actually CHANGE - unless the one cell being written is the missing successor link
+    (D-3216, link_only_repair) - (a transition that moves nothing is a stale declaration, D-405); and the new value
+    must be a state some reader CLASSIFIES, so it cannot enter the register silently (D-2645).
+    """
+    problems: list = []
+    index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    record = index.get(normalized_id({"id": target}))
+    if record is None:
+        return [target + ": no record carries that id - a transition of nothing cannot be ordered (D-405)"]
+    want = str(state).strip().upper()
+    if want not in STATES:
+        return [want + " is not in the declared state vocabulary - an undeclared state word would be counted "
+                       "while saying nothing (BUG-483/C12)"]
+    now = str(record.get("state") or "").strip()
+    if now == want and not link_only_repair(record, want, successor):
+        problems.append(target + ": already reads " + want + " - a transition that moves nothing is a stale "
+                        "declaration, and a stale declaration is a fault (D-405)")
+    classified = policy_states("graph") + policy_states("whole")
+    if classified and want not in classified:
+        problems.append(want + " is classified by neither graph.in_force_states nor not_in_force_states in "
+                        + POLICY_YAML.relative_to(ROOT).as_posix() + " - a state no reader classifies cannot "
+                        "enter the register silently (D-2645/BUG-483)")
+    return problems
+
+
+def set_state_plan(text: str, target: str, state: str, successor: str = "") -> tuple:
+    """Return (would-be registry text, problems): ONE transition, its DECLARED cells, replaced by BYTE SPLICE.
+
+    THE DIFF IS THE PROOF, the same reasoning as the canonicalisation route: re-emitting the registry would make
+    every line a new byte, while the only write an append_only artifact tolerates is one whose touched cells can
+    be COUNTED. A transition now moves TWO cells of ONE record when it carries a successor (D-3216/BUG-1099) and
+    one when it does not, so this plan proves the same facts as before, plus one: exactly ONE line is REPLACED and
+    at most ONE line is INSERTED; the registry ID SET did not move; NO other record changed by any key; NO key of
+    the target moved outside the declared cells ({state} or {state, <successor field>}); and the record PARSES BACK
+    carrying the successor it was given, and a SUPERSEDED record always reads one. A cell this route cannot read
+    is still a cell it refuses to rewrite (C16).
+    """
+    data = yaml.safe_load(text) or {}
+    decisions = [r for r in (data.get("decisions") or []) if isinstance(r, dict)]
+    want = str(state).strip().upper()
+    problems = state_target_problems(decisions, target, want, successor)
+    if problems:
+        return text, problems
+    problems = successor_problems(decisions, target, want, successor)
+    if problems:
+        return text, problems
+    field = successor_field()
+    key = normalized_id({"id": target})
+    index = {normalized_id(r): r for r in decisions}
+    link = str(successor or "").strip()
+    link_key = normalized_id({"id": link}) if link else ""
+    link_id = str(index[link_key].get("id")).strip() if link_key in index else ""
+    #: A record that ALREADY carries the very successor it is being given must not be handed a second copy of it:
+    #: the state cell still moves, the link does not (C21 - one fact, one place, however often the act is replayed).
+    insert = bool(link_key) and normalized_id({"id": str(index[key].get(field) or "")}) != link_key
+    lines = text.split(chr(10))
+    starts = [i for i, ln in enumerate(lines) if ln.startswith("- id: ")]
+    block = None
+    for at, start in enumerate(starts):
+        end = starts[at + 1] if at + 1 < len(starts) else len(lines)
+        match = ID_LINE_RE.match(lines[start])
+        if match and normalized_id({"id": match.group(1)}) == key:
+            block = (start, end)
+            break
+    if block is None:
+        return text, [target + ": whose bare record block this route cannot locate - refusing rather than "
+                               "rewriting a cell by guesswork (C16)"]
+    cells = [i for i in range(block[0], block[1]) if lines[i].startswith("  state: ")]
+    if len(cells) != 1:
+        return text, [target + ": carries " + str(len(cells)) + " state cell(s) at record indent - this route "
+                       "replaces exactly one cell (C16)"]
+    cell = cells[0]
+    try:
+        raw = yaml.safe_load(lines[cell][len("  state: "):].strip())
+    except yaml.YAMLError as exc:
+        return text, [target + ": the state cell does not parse (" + type(exc).__name__ + ") (C16)"]
+    if str(raw) != str(index[key].get("state")):
+        return text, [target + ": the state line parses to " + repr(raw) + " but the record reads "
+                      + repr(index[key].get("state")) + " - refusing to rewrite a cell that does not match the "
+                      "record (C16)"]
+    if insert:
+        # ONE line REPLACED, ONE line INSERTED, and the two untouched regions compared as REGIONS rather than by a
+        # zip that a shift would silently re-align (which is how a moved line hides from a diff). The state cell is
+        # rewritten in every case and must CHANGE exactly when the transition declared a state change - so the
+        # LINK-ONLY repair (an already-SUPERSEDED record given its missing successor, D-3216) is distinguishable
+        # from a splice that quietly failed to move the state.
+        out = lines[:cell] + ["  state: " + want, "  " + field + ": " + link_id] + lines[cell + 1:]
+        state_changed = out[cell] != lines[cell]
+        if (len(out) != len(lines) + 1 or out[:cell] != lines[:cell] or out[cell + 2:] != lines[cell + 1:]
+                or state_changed != (str(raw).strip().upper() != want)):
+            return text, ["the splice did not move exactly one REPLACED cell and one INSERTED link line, in the "
+                          "one record it declared - an edit that changes a line it did not declare is not a "
+                          "transition (C16)"]
+    else:
+        out = list(lines)
+        out[cell] = "  state: " + want
+        touched = sum(1 for a, b in zip(lines, out, strict=False) if a != b)
+        if len(out) != len(lines) or touched != 1:
+            return text, ["the splice moved " + str(touched) + " line(s), not the ONE named cell - an edit that "
+                          "changes a line it did not declare is not a transition (C16)"]
+    new_text = chr(10).join(out)
+    post = [r for r in ((yaml.safe_load(new_text) or {}).get("decisions") or []) if isinstance(r, dict)]
+    pre_index = {normalized_id(r): r for r in decisions}
+    post_index = {normalized_id(r): r for r in post}
+    if set(pre_index) != set(post_index):
+        return text, ["the splice moved the registry ID SET - a transition may touch a state, never a record (C21)"]
+    declared_cells = {"state", field} if insert else {"state"}
+    for ident in sorted(post_index):
+        if ident == key:
+            before = {k: v for k, v in pre_index[ident].items() if k not in declared_cells}
+            after = {k: v for k, v in post_index[ident].items() if k not in declared_cells}
+            moved = ("the splice moved a key OTHER than the declared cells " + str(sorted(declared_cells))
+                     + " - a transition edits its own governed values and nothing else (D-2655/D-3216)")
+        else:
+            before, after = pre_index[ident], post_index[ident]
+            moved = ("the splice moved a key of a record it did NOT declare - a transition edits one record "
+                     "(D-2655)")
+        if before != after:
+            return text, [ident + ": " + moved]
+    if str(post_index[key].get("state")) != want:
+        return text, [target + ": the splice did not produce " + want + " - a route that cannot reach its own "
+                               "declared postcondition is not a route (C16)"]
+    if want == supersession_state() and not str(post_index[key].get(field) or "").strip():
+        return text, [target + ": the splice produced " + want + " with no " + field + " - the exact defect this "
+                               "route exists to make impossible (BUG-1099/D-3216)"]
+    if insert and normalized_id({"id": str(post_index[key].get(field) or "")}) != link_key:
+        return text, [target + ": the record does not read back the successor this plan was given (" + link_id
+                      + ") - a write that cannot be read back is not a write (C16)"]
+    return new_text, []

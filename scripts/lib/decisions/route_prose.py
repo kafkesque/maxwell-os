@@ -1,0 +1,167 @@
+"""The PROSE route: --amend - ONE span of ONE cell of ONE record, proved minimal (BUG-1184/D-3286).
+
+WHY THIS ROUTE IS NEEDED AT ALL. config/decisions_policy.yaml#citation declares the D-token join FATAL
+(`report_only: false`), so a record that misspells an id makes the repository red; and before this route every
+declared byte-moving act wrote a `state:` cell, a policy pin or an APPEND, so the only way to repair prose was
+a hand edit outside `write_guard` - the bypass BUG-1183 names. A fatal rail whose subject cannot be repaired is
+a dead end (C27).
+
+THE NARROWNESS IS THE RULE, and `amend_plan` enforces it rather than trusting intention: the span must occur
+exactly the declared number of times (a writer may never choose between two identical spans it cannot see,
+C16), it must lie inside the named record, it may not cover `id:` (an id is MINTED) and may not move `state:`
+(that cell belongs to --set-state), and it may not exceed #amendment.max_bytes. `amend_proof` re-derives the
+registry and proves exactly one record and exactly one cell moved. Returns a plan; the entry point writes.
+"""
+
+from __future__ import annotations
+
+import yaml
+
+from .constants import (
+    AMEND_REFUSED_KEYS,
+    ID_LINE_RE,
+    POLICY_YAML,
+    ROOT,
+    SET_STATE_FLAG,
+)
+from .registry import record_problems
+from .vocabulary import normalized_id, spelling_problems, vocabulary_problems
+
+
+def amendment_rule() -> dict:
+    """The amendment route's DECLARED home and limits, read from config/decisions_policy.yaml#amendment (C12).
+
+    WHY A POLICY BLOCK AND NOT A DOCSTRING. An in-place edit of an append_only artifact is a RULE, not a
+    capability: it lives where a reader can FAIL on it, so a writer cannot grant itself the exception by being
+    willing to take it (D-2655/BUG-583). Returning {} is therefore NOT "no limits": amend_plan REFUSES when the
+    route is undeclared, because an undeclared route is exactly the favour this block exists to replace.
+    """
+    if not POLICY_YAML.exists():
+        return {}
+    policy = yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}
+    return dict(policy.get("amendment") or {})
+
+
+def amend_block(text: str, target: str) -> tuple[int, int, int] | None:
+    """(block_start, block_end, id_line_end) CHARACTER offsets of ONE record's block; None when unlocatable (C16).
+
+    Characters, not lines, because the unit of this route's proof is a SPAN: it must be able to say that the bytes
+    it is about to replace lie INSIDE one record's block, and not merely on a line that happens to sit near it.
+    """
+    lines = text.split(chr(10))
+    offsets: list[int] = []
+    pos = 0
+    for line in lines:
+        offsets.append(pos)
+        pos += len(line) + 1
+    starts = [i for i, line in enumerate(lines) if line.startswith("- id: ")]
+    key = normalized_id({"id": target})
+    for at, start in enumerate(starts):
+        match = ID_LINE_RE.match(lines[start])
+        if not (match and normalized_id({"id": match.group(1)}) == key):
+            continue
+        end = starts[at + 1] if at + 1 < len(starts) else len(lines)
+        block_end = offsets[end] - 1 if end < len(lines) else len(text)
+        return offsets[start], block_end, offsets[start] + len(lines[start])
+    return None
+
+
+def amend_proof(text: str, new_text: str, target: str) -> list[str]:
+    """THE DIFF IS THE PROOF, applied to prose: every way an amendment could be something other than a repair.
+
+    Five facts are proved before a byte is written, and each one is a defect this registry could otherwise carry
+    invisibly: the spliced text PARSES (a repair that breaks the registry is not a repair); the RECORD COUNT did
+    not move (an append is --mint's act, never this route's); the ID SET did not move (a repair renames nothing,
+    C21); EXACTLY ONE record changed and it is the named one (a second record moving is a different act); and of
+    that record EXACTLY ONE cell moved, which may be neither `id` nor `state` (an id is minted and a state is
+    SET_STATE_FLAG's cell - one act, one route, D-3035/M2). The result must also re-derive cleanly: no
+    well-formedness fault, no non-canonical state spelling, no vocabulary fault.
+    """
+    try:
+        before = yaml.safe_load(text) or {}
+        after = yaml.safe_load(new_text) or {}
+    except yaml.YAMLError as exc:
+        return ["the amended text does not parse as YAML (" + str(exc).splitlines()[0] + ") - a splice that "
+                "breaks the registry is not a repair (C16)"]
+    pre = [r for r in (before.get("decisions") or []) if isinstance(r, dict)]
+    post = [r for r in (after.get("decisions") or []) if isinstance(r, dict)]
+    if len(pre) != len(post):
+        return ["the splice moved the RECORD COUNT (" + str(len(pre)) + "->" + str(len(post)) + ") - an "
+                "amendment repairs a record and never adds or drops one (--mint is the append's route)"]
+    pre_index = {normalized_id(r): r for r in pre}
+    post_index = {normalized_id(r): r for r in post}
+    if set(pre_index) != set(post_index):
+        return ["the splice moved the REGISTRY ID SET - a repair renames nothing (C21)"]
+    key = normalized_id({"id": target})
+    if key not in pre_index:
+        return [target + ": no record carries that id - a repair of nothing is a sentence (D-405)"]
+    moved = sorted(k for k in pre_index if pre_index[k] != post_index[k])
+    problems: list[str] = []
+    if moved != [key]:
+        problems.append("record(s) changed: " + (", ".join(moved) or "none") + " - this route amends EXACTLY ONE "
+                        "record, the one it names (C16)")
+        return problems
+    old_rec, new_rec = pre_index[key], post_index[key]
+    cells = sorted(k for k in set(old_rec) | set(new_rec) if old_rec.get(k) != new_rec.get(k))
+    refused = [k for k in cells if k in AMEND_REFUSED_KEYS]
+    if refused:
+        problems.append(target + ": the span moved " + ", ".join(refused) + " - an id is MINTED and never amended "
+                        "(D-2660/C21), and a state moves by " + SET_STATE_FLAG + " (one act, one route)")
+    elif len(cells) != 1:
+        problems.append(target + ": the span moved " + str(len(cells)) + " cell(s) (" + (", ".join(cells) or "none")
+                        + ") - a repair moves exactly ONE cell of ONE record, so an amendment can never become a "
+                        "quiet rewrite (C16)")
+    problems += record_problems(post) + spelling_problems(post, pinned=[]) + vocabulary_problems()
+    return problems
+
+
+def amend_plan(text: str, target: str, old: str, new: str, rule: dict | None = None) -> tuple[str, list[str]]:
+    """Return (would-be registry text, problems) for ONE repaired span of ONE record's prose.
+
+    The order of refusal is deliberate and is a rule in itself: the ROUTE's declaration is checked first (a route
+    with no home is a favour), then the span's SIZE, then its OCCURRENCES - because a writer must never be able to
+    pick, by intention, between two identical spans it cannot see (C16) - and only then the span's PLACE, since a
+    span found outside the named record is a different act wearing this one's name.
+
+    A span is YAML TEXT, never prose: inside a single-quoted scalar an apostrophe is DOUBLED (`harness''s`), so a
+    repair that inserts a bare `'` does not quietly change the wording - it ends the scalar, and amend_proof
+    REFUSES the write because the amended registry no longer parses.
+    """
+    rule = amendment_rule() if rule is None else rule
+    if not str(rule.get("route") or ""):
+        return text, [POLICY_YAML.relative_to(ROOT).as_posix() + "#amendment.route is not declared - an in-place "
+                      "edit of an append_only artifact is a RULE, and a rule with no home is a favour (C12/C27)"]
+    problems: list[str] = []
+    if not old:
+        problems.append("the OLD span is empty - a repair replaces something, and nothing is nothing to prove")
+    if old == new:
+        problems.append("the OLD and NEW spans are identical - an amendment that moves nothing is a stale "
+                        "declaration (D-405)")
+    limit = int(rule.get("max_bytes") or 0)
+    widest = max(len(old.encode("utf-8")), len(new.encode("utf-8")))
+    if limit and widest > limit:
+        problems.append("a span of " + str(widest) + " B exceeds the " + str(limit) + " B declared in #amendment."
+                        "max_bytes - this route repairs a span, it never re-publishes a record (C12)")
+    if problems:
+        return text, problems
+    want = int(rule.get("occurrences") or 1)
+    seen = text.count(old)
+    if seen != want:
+        return text, ["the OLD span occurs " + str(seen) + " time(s) in the registry and #amendment.occurrences "
+                      "declares " + str(want) + " - refusing to splice blind (C16): an occurrence the writer cannot "
+                      "see is not one it may choose"]
+    block = amend_block(text, target)
+    if block is None:
+        return text, [target + ": whose bare record block this route cannot locate - refusing rather than "
+                              "rewriting a span by guesswork (C16)"]
+    block_start, block_end, id_line_end = block
+    at = text.index(old)
+    if not (block_start <= at and at + len(old) <= block_end):
+        return text, ["the OLD span lies OUTSIDE " + target + "'s record block - this route repairs ONE record, "
+                      "and a span it found elsewhere is a different act (C16)"]
+    if at < id_line_end:
+        return text, [target + ": the OLD span covers the `id:` line - an id is MINTED, never amended "
+                              "(D-2660/C21); mint the record you mean instead"]
+    new_text = text[:at] + new + text[at + len(old):]
+    problems = amend_proof(text, new_text, target)
+    return (new_text, []) if not problems else (text, problems)

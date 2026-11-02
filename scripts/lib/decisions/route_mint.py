@@ -1,0 +1,274 @@
+"""The APPEND route's GATE: --mint - does this record's OWN FIELDS join to reality before a byte is written
+(D-2660, BUG-550, BUG-1184)?
+
+WHY THE GATE IS ITS OWN MODULE. It is the inflow, and the inflow is the half that matters more: the register
+could always be checked, but a record could be MINTED carrying prose the register's own fatal rail would
+reject minutes later (BUG-1184). Each clause answers ONE question about the record itself - is the id the next
+free one, do its bugs exist, does its payload NAME its own bugs, does every cited file exist, is it a clone of
+a record already on disk, is its lineage well-formed, and does every D-token it cites resolve (asked of the
+RAIL'S OWN READER, so gate and rail cannot disagree about what a citation is - C12). Validates only; the
+append is the entry point's.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+
+from .constants import (
+    BUG_REGISTER,
+    MINT_BUGS_KEY,
+    MINT_CLONE_PREFIX,
+    MINT_REQUIRED,
+    POLICY_YAML,
+    ROOT,
+    SUPERSEDES_KEY,
+    WRITER,
+)
+from .graph import graph_rules
+from .registry import payload_text, top_level_ids
+from .vocabulary import canonical_state, normalized_id
+
+
+def bug_register_ids() -> set[str]:
+    """Return every bug id the register carries, or FAIL CLOSED - a citation checked against nothing is unchecked."""
+    if not BUG_REGISTER.exists():
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + BUG_REGISTER.relative_to(ROOT).as_posix()
+                         + " is absent - a bug citation checked against nothing is a citation nobody checked (C16)")
+    doc = json.loads(BUG_REGISTER.read_text(encoding="utf-8"))
+    ids = {str(b.get("id")) for b in (doc.get("open") or []) if isinstance(b, dict)}
+    ids |= {str(b) for b in (doc.get("closed") or [])}
+    if not ids:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + BUG_REGISTER.relative_to(ROOT).as_posix()
+                         + " carries no bug id - an EMPTY register would refuse every honest mint or, worse, "
+                         "pass every dishonest one (D-2659: a store named by its CAUSE)")
+    return ids
+
+
+def next_free_decision_id(decisions: list) -> str:
+    """Return D-<max+1>: an id is a POSITION in the namespace, so a mint may only extend it by one."""
+    nums: list[int] = []
+    for d in decisions:
+        body = str(d.get("id") or "").strip()
+        if body.startswith("D"):
+            body = body[1:].lstrip("-")
+            if body.isdigit():
+                nums.append(int(body))
+    if not nums:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the registry carries no D-NNNN id - the next free id "
+                         "cannot be derived from an empty namespace (C16)")
+    return "D-" + str(max(nums) + 1)
+
+
+def _file_list(record: dict) -> list[str]:
+    """Return the cited files as a list of strings - anything else is NOT a list and is reported as such."""
+    files = record.get("files")
+    return [str(f) for f in files] if isinstance(files, list) else []
+
+
+def _bug_list(record: dict) -> list[str]:
+    """Return the cited bugs as a list of strings - anything else is NOT a list and is reported as such."""
+    bugs = record.get(MINT_BUGS_KEY)
+    return [str(b) for b in bugs] if isinstance(bugs, list) else []
+
+
+def _supersedes_list(record: dict) -> list[str]:
+    """The in-force owners this record EXPLICITLY supersedes - a scalar or a list (D2104 carries one key)."""
+    val = record.get(SUPERSEDES_KEY)
+    if val is None:
+        return []
+    return [str(v) for v in val] if isinstance(val, list) else [str(val)]
+
+
+def in_force_states() -> list[str]:
+    """The states a citing site may REST on, read from the policy's ONE home (C12/D-2682), never re-typed."""
+    return [str(s).strip().upper() for s in (graph_rules().get("in_force_states") or [])]
+
+
+def lineage_problems(record: dict, decisions: list) -> list[str]:
+    """Every way a mint would SELF-SABOTAGE the lineage: cite a bug an in-force decision already owns, without
+    explicitly superseding that owner (the anti-self-sabotage rail).
+
+    WHY. MEASURED 2026-10-28: mint_validate checked that a cited bug EXISTS and that the payload NAMES it, but
+    never asked whether some LIVE decision already owns it - so a second in-force owner for one bug could be
+    minted with no notice, and the register would then disagree with itself about who owns the bug (D-3034: two
+    owners is the same fact claimed twice). The measured register carries many such multi-owner bugs (e.g. BUG-630
+    is cited by 11 RATIFIED records); the defect is not that they exist, it is that a NEW one can be ADDED silently.
+    The ONLY escape is EXPLICIT supersession: the new record names the in-force owner(s) it replaces in a
+    `supersedes:` field, and each name must RESOLVE to a record (a link to nothing is silence, D-3034/D-3216).
+    This clause is FORWARD-ONLY: it refuses the new record, it never rewrites the measured past.
+    """
+    problems: list[str] = []
+    bugs = [b for b in _bug_list(record) if b.strip()]
+    supersedes = {normalized_id({"id": s}) for s in _supersedes_list(record)}
+    index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    for s in _supersedes_list(record):
+        if normalized_id({"id": s}) not in index:
+            problems.append(SUPERSEDES_KEY + " " + s + " names no record in this registry - a supersession link "
+                            "that resolves to nothing answers 'what it replaced' with silence (D-3034/D-3216)")
+    force = in_force_states()
+    owners: dict[str, list[str]] = {b: [] for b in bugs}
+    for d in decisions:
+        if not isinstance(d, dict):
+            continue
+        if str(d.get("state") or "").strip().upper() not in force:
+            continue
+        for b in _bug_list(d):
+            if b in owners:
+                owners[b].append(str(d.get("id")))
+    for b in bugs:
+        still = sorted({o for o in owners[b] if normalized_id({"id": o}) not in supersedes})
+        if still:
+            problems.append(b + " is already OWNED by in-force decision(s) " + ", ".join(still)
+                            + " - a second in-force owner is the register disagreeing with itself; name the "
+                            "owner(s) it replaces in `" + SUPERSEDES_KEY + ":` or do not mint a new owner "
+                            "(anti-self-sabotage)")
+    return problems
+
+
+def mint_validate(record: dict, decisions: list, allow_gap: bool = False) -> list[str]:
+    """Every reason a record may NOT be inserted - checked BEFORE a byte is written (D-2648/D-2649).
+
+    allow_gap (BUG-989, D-3141): True ONLY on the declared `--restore-ids` route, which restores ids the LOG already
+    names but the registry never minted (D-3134..D-3137). It relaxes the NEXT-FREE clause alone - a known,
+    DECLARED gap is not a silent hole - while every other check (canonical state, no duplicate, bugs exist, files
+    exist, no whole-payload clone) still runs. The default path is unchanged: forward-only, next-free enforced.
+    """
+    problems: list[str] = []
+    if not isinstance(record, dict):
+        return ["the minted record is " + type(record).__name__ + ", not a mapping"]
+    missing = [k for k in MINT_REQUIRED if not str(record.get(k) or "").strip()]
+    if missing:
+        problems.append("missing required key(s) " + str(missing) + " - the census and the id namespace depend on "
+                        "them, so an incomplete record would be counted while saying nothing")
+        return problems
+    canonical_state(record)   # FAIL CLOSED on a non-canonical state (BUG-483) rather than miscount it
+    norm = normalized_id(record)
+    same = [str(d.get("id")) for d in decisions if normalized_id(d) == norm]
+    if same:
+        problems.append(record.get("id") + " is already minted as " + ", ".join(same)
+                        + " - a registry that can hold one id twice cannot answer what is decided (C21)")
+    if "status" in record:
+        problems.append("carries a legacy `status:` key alongside `state:` - one fact in two places (BUG-483)")
+    # D-2660 CLAUSE 1 - the id is the NEXT FREE id. A namespace is extended, never sampled: a skipped id is a hole
+    # that cannot be told apart from a record somebody removed (C21), and BUG-550 was found by reading ids in order.
+    # Relaxed ONLY on the declared --restore-ids route (BUG-989): the ids being restored are ALREADY named in the log,
+    # so the gap is a KNOWN omission, not a silent hole - and the authorising decision (D-3141) records it as such.
+    if not allow_gap:
+        expected = next_free_decision_id(decisions)
+        if normalized_id(record) != normalized_id({"id": expected}):
+            problems.append("id " + str(record.get("id")) + " is not the next FREE id (" + expected + ") - the mint "
+                            "APPENDS, so an id that skips one is a hole indistinguishable from a deleted record "
+                            "(D-2660); use --restore-ids only to restore an id the log already names")
+    # CLAUSE 2 - the bugs it names EXIST in the register, and its own payload NAMES at least one of them. A record
+    # whose payload names a bug it does not cite IS the BUG-550 signature (D-2659 carried BUG-542's rationale).
+    bugs = _bug_list(record)
+    if not [b for b in bugs if b.strip()]:
+        problems.append("names no `bugs:` list - a decision that fixes nothing cannot be joined to the register "
+                        "(D-2660)")
+    else:
+        known = bug_register_ids()
+        unknown = [b for b in bugs if b not in known]
+        if unknown:
+            problems.append("cites bug(s) that are NOT in the register: " + ", ".join(unknown)
+                            + " - register the bug BEFORE the decision that cites it, or the citation names nothing "
+                            "(D-2660)")
+        payload = payload_text(record)
+        if payload and not any(b in payload for b in bugs):
+            problems.append("its payload names NONE of its own bugs " + str(bugs) + " - the tell of a CLONED record "
+                            "(BUG-550); a decision must say what it fixes")
+    # CLAUSE 3 - every cited FILE exists, and `files` is a LIST. A comma-joined blob is one path that exists
+    # nowhere: MEASURED on 1 of the 790 records on disk, which is why the rule is forward-only.
+    files = _file_list(record)
+    if not files:
+        problems.append("names no `files:` list - a decision with no artifact cannot be joined to the tree (D-2660)")
+    else:
+        absent = [f for f in files if not Path(f).expanduser().exists()]
+        if absent:
+            problems.append("cites file(s) that do NOT exist: " + ", ".join(absent)
+                            + " - a citation is a claim about the tree at the MOMENT OF MINT (D-2660)")
+    # CLAUSE 4 - a WHOLE-PAYLOAD CLONE of a record already on disk is REFUSED. Same files AND same bugs AND the
+    # same payload opening is not a coincidence: it is BUG-550, where a cloned record named the wrong module and
+    # the wrong bug while EVERY rail stayed green, because no rail read two fields of one record together.
+    mine = (sorted(files), sorted(bugs), payload_text(record)[:MINT_CLONE_PREFIX])
+    for other in decisions:
+        theirs = (sorted(_file_list(other)), sorted(_bug_list(other)),
+                  payload_text(other)[:MINT_CLONE_PREFIX])
+        if mine[2] and mine == theirs:
+            problems.append("is a WHOLE-PAYLOAD CLONE of " + str(other.get("id")) + " (same files, same bugs, same "
+                            "payload opening) - that is the BUG-550 signature, not a coincidence (D-2660)")
+            break
+    # CLAUSE 5 - LINEAGE. A bug may be OWNED by at most ONE in-force decision at a time; a mint that cites a bug
+    # an in-force decision already owns is the register disagreeing with itself, unless it EXPLICITLY supersedes
+    # that owner (a `supersedes:` field naming it, which must resolve). Checked LAST so the other clauses' defects
+    # are reported first and a lineage refusal is never masked by an earlier one.
+    problems += lineage_problems(record, decisions)
+    # CLAUSE 6 - ITS OWN CITATIONS RESOLVE. The register may not ACCEPT prose its own FATAL rail will reject:
+    # MEASURED 2026-11-02, D-3285's payload typed a possessive without its apostrophe and the citation join read a
+    # token naming no record, while #citation is owner-ruled fatal and no route could repair published prose
+    # (BUG-1184/C27). Prevention belongs where the bytes enter, and the check is the RAIL'S OWN READER - never a
+    # second copy of the grammar, which is the drift this clause would otherwise become (C12).
+    problems += citation_self_problems(record, decisions)
+    return problems
+
+
+def citation_self_problems(record: dict, decisions: list) -> list[str]:
+    """Every D-token the record's own payload cites that resolves to NO minted record (BUG-1184, the inflow half).
+
+    WHY THE GATE AND NOT ONLY THE RAIL. #citation is FATAL, so a record whose prose names an id that does not
+    exist makes the repository red from the moment it is minted; before 2026-11-02 there was also no route to
+    repair a published record's prose, so the fatal rail was a dead end (C27). The grammar, the allowed ids and the
+    subject are READ from config/decisions_policy.yaml#citation - the ONE home check_decision_membership.py reads -
+    and the verdict is asked of `citation_problems` itself, so the gate and the rail can never disagree.
+    """
+    from check_decision_membership import citation_problems  # the rail's own reader (C12: one home)
+    policy = yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}
+    block = dict(policy.get("citation") or {})
+    if not block.get("pattern"):
+        return [POLICY_YAML.relative_to(ROOT).as_posix() + "#citation.pattern is not declared - the gate cannot "
+                        "ask the rail's own question without its grammar (C12)"]
+    #: EVERY already-minted id is an ALLOWED id for this one question: the gate asks "does THIS record cite an id
+    #: that resolves?", never "is the register clean?" - the second question is the rail's, and asking it here
+    #: would make every mint refuse while any earlier record carried a defect (two readers, two jobs).
+    block["allow_ids"] = [str(a) for a in (block.get("allow_ids") or [])]
+    block["allow_ids"] += [str(r.get("id")) for r in decisions if isinstance(r, dict) and r.get("id")]
+    block["allow_ids"].append(str(record.get("id") or ""))
+    return [p + " - minting it would make the register fail its own fatal citation rail from the FIRST byte "
+                "(BUG-1184/C27): correct the token, or mint the record it names"
+            for p in citation_problems([record], block)]
+
+
+def arrival_problems(total_before: int, decisions_after: list, minted_ids: list[str]) -> list[str]:
+    """BUG-587 (D-2690): every minted id must be a TOP-LEVEL record, and the count must move by the mint size.
+
+    WHY. MEASURED 2026-09-27: a hand-rolled append of ONE record to config/decisions.yaml added 32 lines and
+    deleted none - and the census did NOT move (819 records, last D-2688). A record's files: items emit at indent
+    2, the SAME column a record's own '- id:' marker takes when a writer re-indents the dumped block, so the new
+    record parsed as ONE MORE ENTRY of the PREVIOUS record's files: list. The file LOADED, every rail stayed
+    GREEN, and the decision was INVISIBLE. The write path validated the record BEFORE the write and re-derived
+    the registry SHAPE after it - but nothing ever asked whether the mint ARRIVED. That is the BUG-492 class
+    aimed at the registry: a write that cannot be SEEN to fail.
+
+    Checked on the WOULD-BE bytes BEFORE the write, so a record that would be absorbed is REFUSED rather than
+    landed invisibly, and again on the bytes ON DISK after it.
+    """
+    problems: list[str] = []
+    expected = total_before + len(minted_ids)
+    if len(decisions_after) != expected:
+        problems.append("the registry holds " + str(len(decisions_after)) + " record(s) after the write, expected "
+                        + str(expected) + " (" + str(total_before) + " before + " + str(len(minted_ids))
+                        + " minted) - a mint that moves the count by anything else did NOT arrive (BUG-587)")
+    top = top_level_ids(decisions_after)
+    for minted in minted_ids:
+        norm = normalized_id({"id": minted})
+        hits = [t for t in top if t == norm]
+        if not hits:
+            problems.append(str(minted) + ": the minted id is NOT a TOP-LEVEL record after the write - the record "
+                            "was ABSORBED into another record's list (its bytes are in the file, the file parses, "
+                            "and the decision is invisible; MEASURED 2026-09-27, BUG-587)")
+        elif len(hits) > 1:
+            problems.append(str(minted) + ": appears " + str(len(hits)) + " time(s) as a TOP-LEVEL record, expected "
+                            "exactly once - a registry that can hold one id twice cannot answer what is decided")
+    return problems

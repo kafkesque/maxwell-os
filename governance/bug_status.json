@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1028,
+  "total_ids": 1029,
   "open_n": 289,
-  "closed_n": 739,
+  "closed_n": 740,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2877,19 +2877,15 @@
       ]
     },
     {
-      "id": "BUG-1185",
-      "title": "(HIGH, OPEN 2026-11-02) \u2014 THE REGISTRY'S ONLY WRITER CANNOT BE COMMITTED: an R5 source cap it exceeds by 49 %, a remedy the gate NAMES but",
+      "id": "BUG-1186",
+      "title": "(MED, OPEN 2026-11-02) \u2014 AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is",
       "events": 1,
       "artifacts": [
-        "config/artifact_ownership.yaml",
-        "config/decisions_policy.yaml",
-        "config/r5_review_gate.yaml",
-        "governance/r5_reviews.json",
-        "pipeline/stage4_merge.py",
-        "scripts/check_r5_verdicts.py",
+        "governance/r5_review_gate.json",
+        "scripts/lib/decisions/route_supersede.py",
         "scripts/r5_code_review.py",
         "scripts/r5_review_gate.py",
-        "scripts/recompute_decision_summary.py"
+        "temp/r5_context_route_supersede_20261102.md"
       ]
     }
   ],
@@ -3632,6 +3628,7 @@
     "BUG-1180",
     "BUG-1182",
     "BUG-1183",
-    "BUG-1184"
+    "BUG-1184",
+    "BUG-1185"
   ]
 }

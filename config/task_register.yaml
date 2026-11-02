@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-10-31'
+updated: '2026-11-02'
 tasks:
 - id: T-1
   priority: MUST
@@ -2614,7 +2614,7 @@ tasks:
   cost_tier: T1
 - id: T-221
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: SPLIT THE GOVERNED WRITER INTO R5-REVIEWABLE MODULES - scripts/recompute_decision_summary.py is past the deep-tier source cap, so every future change to it lands deterministic-only, never an R5
     verdict
@@ -2627,6 +2627,8 @@ tasks:
     UNPARSED verdicts on this file; the deep-tier reviewer is gpt-oss-20b-MXFP4-Q8 (promoted D-3168), not gemma. D-3220''s lineage clause (BUG-1104) landed deterministic-only for this reason (48/48 selftest).'
   gate: Each split module sits under the deep-tier source cap AND passes scripts/r5_review_gate.py (deep tier, gpt-oss-20b-MXFP4-Q8); writer_of_record in config/artifact_ownership.yaml is then updated to
     the new entrypoint. The split is its own sitting (BUG-1103), never a rush.
+  closed: '2026-11-02'
+  closed_by: D-3287
 - id: T-311
   priority: SHOULD
   state: done
@@ -2821,3 +2823,25 @@ tasks:
   gate: The rail must be SEEN to fire on the 2026-11-02 shape (a declared writer over the cap reads RED even when it is absent from the staged set) and STAY QUIET on a writer under it - a control nothing
     runs is a comment (BUG-492). It must read the cap from config/r5_review_gate.yaml and the writers from their declarations, never restating either (C12), and it must name T-221 as the remedy rather than
     proposing a second exemption. It belongs to the commit boundary only if it costs nothing there; otherwise it belongs in `just health`.
+- id: T-321
+  priority: SHOULD
+  state: open
+  mover: pipeline
+  title: DECLARE config/task_register.yaml IN artifact_ownership.yaml AND GIVE IT A WRITE ROUTE - the register that moves every other row has no writer_of_record, so moving its own rows is an ungoverned
+    edit
+  why: 'MEASURED 2026-11-02 while closing T-221 (D-3287): config/artifact_ownership.yaml carries no entry for config/task_register.yaml, so the file that records every mover, state and closure has no mutability,
+    no declared writer and no route - which is BUG-1100''s exact shape, the one D-3218 repaired for config/decisions_policy.yaml. Every task closure in this repo is therefore an in-place edit made by whatever
+    script happened to be open, journalled only because that script chose to call write_guard. artifact_ownership.yaml already names this file in the BUG-1149 canonical-width measurement - so the RENDERING
+    is declared while the WRITER is not, and half a declaration is what a reader cannot act on (D-2646).'
+  source:
+  - T-221
+  - D-3287
+  - BUG-1100
+  - D-3218
+  - BUG-1149
+  evidence: 'MEASURED 2026-11-02: `grep -n ''task_register'' config/artifact_ownership.yaml` returns only the canonical-width list and one STALE path (`governance/task_register.yaml`, a superseded home)
+    - no `writer_of_record`, no `mutability`, no `route`. The closure of T-221 for D-3287 was made by temp/close_T221_20261102.py, a scratch script that names itself as the writer: honest, and not a tool
+    anyone can re-run (BUG-583''s judgement on the same shape).'
+  gate: The entry must make `write_guard --audit` join the file to its writer and the closure route must be re-runnable by name. A control must be SEEN to refuse a row-move that is not the declared route,
+    and to stay quiet on the declared one (BUG-492 both directions), and the canonical width must be READ from artifact_ownership.yaml rather than restated (C12). The stale `governance/task_register.yaml`
+    reference is corrected in the same act, or named as deliberate.

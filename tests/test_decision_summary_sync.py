@@ -26,19 +26,24 @@ ROOT = Path(__file__).resolve().parent.parent
 DECISIONS_YAML = ROOT / "config" / "decisions.yaml"
 CENSUS_JSON = ROOT / "config" / "decisions_summary.json"
 WRITER = ROOT / "scripts" / "recompute_decision_summary.py"
+#: T-221: the VOCABULARY this oracle reads is no longer declared in the entry point - it moved to the split
+#: package's constants module, together with the states and the registry's derived keys. The oracle keeps its
+#: rule (read the DECLARATION, never restate it, D-2646) and follows the declaration to its ONE home; it is
+#: deliberately NOT pointed at `this` test's own copy, which is the defect (BUG-467) this file exists to avoid.
+VOCABULARY = ROOT / "scripts" / "lib" / "decisions" / "constants.py"
 
 _DECL_CACHE: dict[str, list[str]] = {}
 
 
 def _declared(name: str) -> list[str]:
-    """Read a module-level literal declaration from the WRITER's own source - never a copy (D-2646).
+    """Read a module-level literal declaration from its DECLARED home - never a copy (D-2646/T-221).
 
     Fails closed when the declaration cannot be read: an oracle that cannot find the rule must not fall back to
     an empty vocabulary, which would compare a census against nothing and pass.
     """
     if name in _DECL_CACHE:
         return _DECL_CACHE[name]
-    tree = ast.parse(WRITER.read_text(encoding="utf-8"))
+    tree = ast.parse(VOCABULARY.read_text(encoding="utf-8"))
     for node in tree.body:
         target: str | None = None
         if isinstance(node, ast.AnnAssign):
@@ -49,8 +54,8 @@ def _declared(name: str) -> list[str]:
             _DECL_CACHE[name] = [str(v) for v in ast.literal_eval(node.value)]
             return _DECL_CACHE[name]
     raise AssertionError(
-        f"{WRITER.name} declares no module-level {name!r} - this oracle reads the vocabulary from the writer "
-        "rather than restating it (D-2646); if the declaration moved, point this at its new home"
+        f"{VOCABULARY.name} declares no module-level {name!r} - this oracle reads the vocabulary from its own "
+        "home rather than restating it (D-2646); if the declaration moved again, point this at its new home"
     )
 
 

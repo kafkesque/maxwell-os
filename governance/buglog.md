@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1382 decisions (census stamp 1be896f7c4e3b4b1, 2026-11-02) · 1028 bugs (289 open / 739 closed; highest OPEN = BUG-1185) · 70 open tasks (MUST 13 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 70; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1383 decisions (census stamp c60d8e6d6a3defbe, 2026-11-02) · 1029 bugs (289 open / 740 closed; highest OPEN = BUG-1186) · 70 open tasks (MUST 13 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 70; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1382 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 418 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1382, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1383 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 419 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1383, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 289 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 148 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 289 open.
+> Open BUGS by severity (population = the census's 289 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 149 · 🟩 LOW 43 · UNLABELLED 0 (BUG-757) of 289 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -29542,4 +29542,86 @@ so that EACH lands under the cap and earns its own deep APPROVE — while `WRITE
 reachable from the entry point). Two consequences to carry: the split is a behaviour-neutral refactor and must be
 proved so by the 57 known-answer controls and the suite, and the FIRST landing after it should be this sitting's
 held script change, so the worktree and HEAD stop diverging on the file that owns the register.
+
+## BUG-1185 (HIGH, FIXED 2026-11-02) — addendum: the register's only writer is committable again, and the file that could not be REVIEWED is now ten files that each were
+
+**What this bug was.** `scripts/recompute_decision_summary.py` — the `writer_of_record` for
+config/decisions.yaml, its derived census and config/decisions_policy.yaml (D-3218) — measured 148,972 bytes in
+the worktree (125,592 at HEAD) against the deep-tier R5 source cap of 100,000, so
+`scripts/check_r5_verdicts.py --staged` classified it OVERSIZED and refused EVERY commit that touched it. The
+gate named a remedy (`Split it into R5-reviewable modules (T-221)`) that the repo did not have, and the cap
+could not be re-anchored: the dissolution test returned HTTP 400 in 0.4 s at the larger size, the same shape
+BUG-746 measured at 152,853 chars. The file was therefore both the artifact's most load-bearing code and
+permanently uncommittable, and nobody had tried for five days.
+
+**What dissolved it, in ONE act.** T-221's split, recorded as D-3287. The entry point is now 50,445 B and the
+package `scripts/lib/decisions/` holds nine modules (largest: controls.py at 24,013 B). MEASURED the same day:
+every one of the eleven deep-tier files carries a deep-reviewer APPROVE at its CURRENT sha256_16 — including the
+entry point, which at whole-file size had never been reviewable at all.
+
+**The reviewer refused twice, and both refusals were RIGHT (D-3274: a refusal is evidence).**
+(i) The first cut merged the two `state:` routes into `route_state.py` (23,497 B). Verdict INSUFFICIENT: a file
+carrying two routes asks a reviewer to certify two sets of business rules at once, and a verdict that cannot
+separate them is not a verdict. The cut was rebuilt so each file mirrors ONE declared route.
+(ii) The route was then split away from the graph it moves records along. Verdict INSUFFICIENT, in the
+reviewer's own words: the function "relies on several imported helpers ... whose behaviour is not shown", and
+"without inspecting those dependencies, the safety of the overall operation cannot be fully guaranteed". The
+route was put back WITH the graph (graph.py, 15,189 B): an orchestrator judged without its helpers is not
+reviewable either. **The gate's bound is real and worth naming: reviewability is a property of the CUT, not of
+the file's size alone.**
+
+**What could not be argued away.** Three `zip()` calls inherited from the original carried a B905 finding. They
+had already survived one rewrite cycle while the finding sat in the file, and they kept pulling the reviewer's
+attention on every pass. They were made explicit with `strict=False` — the behaviour they already had — rather
+than argued with a reviewer. The finding was left in place by the move and repaired because it obstructed a
+verdict, which is recorded here rather than smoothed.
+
+**The proofs the repair carries (none of which trusts the generator).** The move is a generator
+(`temp/split_writer_20261102.py`) that relocates top-level statements by AST span and refuses a statement with
+two homes or none: 116 statements, one home each, no body retyped. Then: every emitted file compiles; the file
+set carries NO ruff finding the frozen original did not already carry (6 in, 6 out, compared as a multiset);
+the entry point's PUBLIC SURFACE is intact (the only losses are private helpers and ONE collapsed duplicate,
+see D-3287 clause 6); and seventeen invocations — previews, refusals, `--check`, the default repair branch —
+print byte-identical stdout and stderr with the same rc, run against the ORIGINAL at the real path and then the
+split at the real path (a copy elsewhere would derive a different `WRITER` and fail for a reason that has
+nothing to do with the move).
+
+**What stays true.** There is still EXACTLY ONE writer. `WRITER` is derived from the entry point's own path, and
+every `write_document` call site is still in the entry point: a module that wrote would derive a SECOND identity
+and the `writer_of_record` declaration would stop being a proof (D-2693/BUG-583). The package says so as data
+(`WRITES_ALLOWED = False`) and three new known-answer controls JOIN it — 57 -> 60 controls, all firing.
+
+**Obligations, discharged in order.** Commit first; then re-baseline the `decisions_registry` receipt over the
+commit (`--because D-3287`); then `verify_handoffs --check`; then the whole-set ladder. The config-defaults
+census counts modules and therefore MOVED (681 -> 691, the ten new package files), and it was re-recorded by its
+OWN route under D-3287, not hand-edited (D-2642).
+
+**What this fix does NOT do.** It does not add the rail that asks whether a file which MUST be edited is still
+legal to commit — that is T-320, and today it is only a row with a both-directions gate, not a line in
+`just health`. Until that rail exists, the same trap can be rebuilt by any writer that grows past the cap, and
+nothing will say so before a commit is attempted.
+
+
+## BUG-1186 (MED, OPEN 2026-11-02) — AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is indistinguishable from one produced without
+
+**What was measured (2026-11-02, during T-221's review pass).** `scripts/r5_review_gate.py` accepts
+`--context-file` (repeatable) and passes each file through to `scripts/r5_code_review.py` as additional evidence.
+MEASURED: one review of `scripts/lib/decisions/route_supersede.py` was run WITH a context file
+(`temp/r5_context_route_supersede_20261102.md`, 11,121 B, carrying the caller verbatim and the policy block the
+module implements) and the receipt written to `governance/r5_review_gate.jsonl` records `file`, `sha256_16`,
+`tier`, `reviewer`, `verdict` and the layers — and NOTHING about the context. A reader comparing two receipts for
+the same file cannot tell which one was helped.
+
+**Why it matters (D-3273 applied to the gate itself).** The R5 verdict is evidence only because
+`scripts/r5_code_review.py` produced it (D-2646); but evidence whose INPUTS are unrecorded is not reproducible.
+The direction of the risk is asymmetric: supplying a specification can only make a verdict EASIER to reach, so an
+unrecorded context is exactly the field a later reader would need to discount the verdict and cannot see.
+
+**What is NOT claimed.** The verdict in question was INSUFFICIENT (the context did not buy an APPROVE), and the
+final repair did not use context at all — the module was cut so it could stand alone (D-3287 clause 3). This is
+filed because the gap is in the RAIL, not because a particular verdict was wrong.
+
+**OWED.** Either (a) the receipt records every context input by path AND digest, so a verdict names what it was
+shown, or (b) `--context-file` is withdrawn until it does. (a) is the smaller change and keeps the capability.
+Until one is done, a context-assisted verdict should not be cited as the sole evidence for a staged file.
 

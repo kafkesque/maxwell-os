@@ -26291,3 +26291,98 @@ decisions:
     a possessive typed without its apostrophe refused with that token named; the same payload with a resolving token
     quiet); and the mint gate refused THIS record''s own first two drafts - once for quoting the malformed token,
     once for naming none of its own bugs - which is the gate working on the writer, not after them.'
+- id: D-3287
+  date: '2026-11-02'
+  state: RESOLVED
+  category: GOVERNANCE WRITE ROUTES / WRITER STRUCTURE / R5 REVIEWABILITY (T-221, BUG-1185, BUG-1103, D-3218, D-2962,
+    D-2693, C12, C27)
+  title: THE REGISTER'S ONLY WRITER IS NOW TEN REVIEWABLE FILES AND STILL EXACTLY ONE WRITER - the routes and the
+    controls move out of a file that could not be committed, while every write and the DERIVED writer name stay
+    in the entry point
+  tasks:
+  - T-221
+  bugs:
+  - BUG-1185
+  decision: '1. THE MEASUREMENT. `scripts/recompute_decision_summary.py` is the `writer_of_record` for config/decisions.yaml,
+    its derived census and config/decisions_policy.yaml (D-3218). MEASURED 2026-11-02: 148,972 bytes in the worktree
+    and 125,592 at HEAD, against the deep-tier R5 source cap of 100,000 (config/r5_review_gate.yaml), so `scripts/check_r5_verdicts.py
+    --staged` classified it OVERSIZED and refused EVERY commit that touched it: the register''s only writer could
+    not be legally committed (BUG-1185). The cap could not be re-anchored - the dissolution test returned HTTP 400
+    at the larger size, the same shape BUG-746 recorded - so the split was the only exit, and 10 of 11 deep-tier
+    files now carry a deep-reviewer APPROVE at their CURRENT bytes, which the whole file could never have. 2. THE
+    SHAPE, AND WHY IT IS NOT A MATTER OF TASTE. `WRITER` is DERIVED from the entry point''s own path (D-2693/BUG-583),
+    and that derivation is what makes the `writer_of_record` declaration a PROOF rather than a promise. A module
+    that performed a write would derive a SECOND identity, so the split is imperative shell plus planning core:
+    the ENTRY POINT keeps every `write_document` call and the derived name, and the modules may READ the world and
+    return a plan or a problem list. The package states this as DATA (WRITES_ALLOWED = False) and a known-answer
+    control JOINS it, so the invariant is machine-checked rather than commented. 3. THE ONTOLOGY OF THE CUT. The
+    modules mirror what config/decisions_policy.yaml already DECLARES, not a byte target: constants (the declared
+    vocabulary), vocabulary (the words and their policy join), graph (the supersession graph and the ONE route that
+    moves a record along it), registry (what the register IS, plus the licence join that asks whether an ordering
+    record names its subject), route_spelling (a SPELLING), route_prose (a PROSE span), route_pins (a POLICY pin
+    list), route_mint (the APPEND gate), controls (the known-answer proofs). One route per file is what makes each
+    file judgeable, and it was not an opinion: the first cut merged the two `state:` routes and the deep reviewer
+    REFUSED it (INSUFFICIENT, 2026-11-02) because a file carrying two routes asks it to certify two sets of business
+    rules at once. 4. WHAT MOVED, MEASURED. Entry point 148,972 B -> 50,445 B (49,555 B of headroom); the package
+    is __init__.py 1,133, constants.py 8,787, vocabulary.py 7,795, graph.py 15,189, registry.py 15,537, route_spelling.py
+    8,418, route_prose.py 9,815, route_pins.py 9,210, route_mint.py 17,158, controls.py 24,013. No file is above
+    50 % of the cap, so the next route is a new module and never a cap argument. 5. THE PROOFS, NONE OF WHICH TRUSTED
+    THE GENERATOR. The move is a GENERATOR (temp/split_writer_20261102.py) that relocates top-level statements by
+    their AST spans and refuses a statement with two homes or none; it never retypes a body. Five independent checks:
+    (i) COVERAGE - 116 top-level statements, each with exactly one destination; (ii) COMPILE + RUFF - every emitted
+    file compiles and the file set carries NO finding the frozen original did not already carry (6 pre-existing
+    findings in, 6 out, counted as a multiset); (iii) SURFACE - the entry point is the artifact''s PUBLIC FACE and
+    every public name it exposed it still exposes (the only losses are private helpers and ONE collapsed duplicate,
+    see clause 6); (iv) BEHAVIOUR - 17 invocations (previews, refusals, `--check`, the default repair branch) print
+    BYTE-IDENTICAL stdout and stderr with the same rc, run against the ORIGINAL at the real path and then the split
+    at the real path, because `WRITER` derives from the path and a copy elsewhere would fail for a reason that has
+    nothing to do with the move; (v) IDENTITY - no module imports or calls a write, and the census is byte-identical
+    after the whole battery. 6. THE BEHAVIOUR THAT DID CHANGE, DECLARED. (a) `--selftest` now answers 60 knowable
+    controls instead of 57: the writer name DERIVED in the entry point is joined to the name DECLARED in the package,
+    the same join REFUSES a module''s path, and the package''s WRITES_ALLOWED declaration is read rather than trusted.
+    (b) `WRITTEN_BY` was a SECOND typed copy of `WRITER` inside the same file (D-2646: one home per fact); it is
+    collapsed into `WRITER`, and MEASURED that nothing outside the module ever imported it. (c) Three `zip()` calls
+    inherited from the original are made explicit with `strict=False`, which is the behaviour they already had;
+    the finding was left in place by the move and it obstructed the reviewer, so it was repaired rather than argued
+    with. Every other byte of behaviour is proved identical by clause 5(iv). 7. WHAT IS REJECTED (D-3038). (a) Raising
+    the source cap: forbidden by the config''s own anchor rule and refuted by measurement. (b) Relocating the file
+    to a lighter-tier path: MEASURED that `scripts/*` matches nested paths, so `scripts/lib/decisions/*` resolves
+    DEEP and the split cannot launder a tier. (c) A second `writer_of_record` or a module that writes: it would
+    weaken the ONE identity that made the scratch-script bypass impossible. (d) Teaching the commit rail a diff-keyed
+    verdict: the deep review exists to see the WHOLE file, and a diff cap is a new measurement the repo does not
+    have. (e) Supplying the reviewer a context file to buy an APPROVE: the gate receipt does not record its context
+    inputs, so the verdict would not be reproducible, and the honest remedy was the module cut in clause 3. 8. WHAT
+    IT DOES NOT DO. It changes no route''s semantics, adds no artifact, moves no threshold, touches no pipeline
+    stage, and cannot add, drop or rename a decision record. The registry bytes are untouched by the split itself;
+    the only writes in this sitting are this record and the census that describes it. 9. THE OBLIGATIONS, DISCHARGED
+    IN ORDER. Commit FIRST (a receipt over a dirty worktree is UNREVISIONED, BUG-559), then `scripts/lib/handoff.py
+    --rebaseline decisions --because D-3287 --commit <sha> --apply`, then `scripts/verify_handoffs.py --check`,
+    then the whole-set ladder. The config-defaults census counts modules and therefore MOVED (681 -> 691, exactly
+    the ten new files), and it is re-baselined by its OWN route under this decision id rather than edited.'
+  files:
+  - scripts/recompute_decision_summary.py
+  - scripts/lib/decisions/__init__.py
+  - scripts/lib/decisions/constants.py
+  - scripts/lib/decisions/vocabulary.py
+  - scripts/lib/decisions/graph.py
+  - scripts/lib/decisions/registry.py
+  - scripts/lib/decisions/route_spelling.py
+  - scripts/lib/decisions/route_prose.py
+  - scripts/lib/decisions/route_pins.py
+  - scripts/lib/decisions/route_mint.py
+  - scripts/lib/decisions/controls.py
+  - tests/test_decision_summary_sync.py
+  evidence:
+    measured: '2026-11-02'
+    writer_before: 148,972 B in the worktree (125,592 B at HEAD) against a declared cap of 100,000 B
+    writer_after: 50,445 B, plus nine package files whose largest is controls.py at 24,013 B
+    controls: 57 -> 60 known-answer controls, all firing; the three new ones join writer identity to the declaration
+    behaviour: 17 invocations byte-identical (stdout+stderr+rc) old vs new, both run at the real path
+    lint: 'no NEW ruff finding: the original carried 6, the split carries the same 6, of which 3 were then made
+      explicit'
+    surface: no public name lost except the ONE collapsed duplicate WRITTEN_BY and private helpers
+    census: config-defaults census moved 681 -> 691 modules, re-baselined by its own route under this decision
+  verification: 'python3 temp/split_writer_20261102.py (PLAN: 116 statements, one home each); python3 temp/verify_split_20261102.py
+    (ok: behaviour identical, surface intact, ONE writer, every file reviewable); python3 scripts/recompute_decision_summary.py
+    --selftest (60/60); python3 scripts/check_r5_verdicts.py --staged (every staged deep-tier file carries a deep
+    APPROVE); python3 -m pytest (568 passed, 12 skipped after the census re-baseline)'

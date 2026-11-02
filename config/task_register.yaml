@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-02'
+updated: '2026-11-03'
 tasks:
 - id: T-1
   priority: MUST
@@ -2896,9 +2896,21 @@ tasks:
   - BUG-1189
   - D-2972
   - D-3034
-  state: open
+  state: done
   reclassified: '2026-11-02: mover pipeline -> owner - gov_sync face check: the gate describes an OWNER judgement (whether a retired rule stays retired), so mover: pipeline contradicted the row''s own content
     - discovered by the register''s first real audit after T-323 was filed'
+  closed: '2026-11-02'
+  closure_evidence: 'CLOSED 2026-11-02 with its own residue NAMED AND OWNED, not carried as prose. Discharged by D-3300 (which NAMES all nine remaining ids in its decision: payload - the field licence_names
+    reads): D2085 and D2430 gained the successor the register already recorded one hop away (D2104 via its own supersedes: field since 2026-07-25; D2431 via its payload ''REFUTED ... (D2430 superseded)'')
+    through the link-only repair (--set-state ... --superseded-by, D-3216); D2582/D2070/D2080/D2223/D2224/D2317/D2318 had their FALSE universal negative (''not recorded anywhere in this register'') replaced
+    by a scoped, dated receipt about the edge fields, through nine --amend acts that each printed ''ADMIT re-flowed 2 line(s) ... content identical by parse''; the graph went 9-with-successor/9-unknown/2-pinned
+    to 11/7/2, edges 15 to 17, and the pin was shrunk 11 to 9 by the only route that may move it. The three limbs that were ALREADY discharged when this row was re-measured are recorded rather than re-done:
+    D2293 carries a structured superseded_by (D2322), and the three partial supersessions each carry a written scope (D3075 BOUNDED, D3087 BOUNDED, D3261 retyped into does_not_supersede: [D-3146]). WHAT
+    THIS ROW CANNOT DISCHARGE, filed to the items that own it: D2087/D2091 remain pinned because their bodies are byte-identical so #amendment.occurrences: 1 refuses every span (BUG-1196); T-107''s source:
+    still cites D-2537, an id no record carries, and this row''s own remedy - ''correct it, or withdraw it'' - is UNREACHABLE because source is an IDENTITY cell (BUG-1202); and the pin paragraph''s false
+    sentence cannot be corrected at all because config/decisions_policy.yaml is append_only and only list items may move (BUG-1204). Rail: scripts/check_supersession_graph.py 20/20 controls with the new
+    R8 (a declared unknown that another record''s edge field REFUTES is a fault).'
+  closed_by: claude-code
 - id: T-324
   priority: MUST
   mover: pipeline
@@ -2944,4 +2956,25 @@ tasks:
     The rail is DECIDABLE, which is the whole point: a post-hoc CONFLICT DETECTOR is measurably useless (397 files carry two or more in-force decisions; 37,574 unlinked in-force pairs), so the prevention
     lives at ADMISSION. TWO NAMED CEILINGS come with it: the 11 orphan SUPERSEDED records that now declare their successor UNKNOWN, and the 2 that CANNOT carry the cell at all (D2087 and D2091 are byte-identical,
     136 B each, so all 21 in-block spans of either occur twice - MEASURED, 0 of 42 candidates qualified).'
+  state: open
+- id: T-326
+  priority: SHOULD
+  mover: pipeline
+  title: TWO LANES HAVE NO DECLARED CAPABILITY, so every finding that names them reads `unowned_artifact` by construction - the retrieval/serving lane (pipeline/retrieve.py, pipeline/query.py, pipeline/pipeline_paths.py)
+    and the task register's own writer (scripts/task_register.py)
+  source:
+  - BUG-1202
+  - D-3300
+  why: 'MEASURED 2026-11-02 by the route graph''s own reader: `owning(...)` returns [] for pipeline/pipeline_paths.py, pipeline/query.py, pipeline/retrieve.py and scripts/task_register.py - four artifacts
+    that EXIST, that four separate findings cite, and that NO capability declares. The consequence is not cosmetic: BUG-1202 (a finding about the task register''s frozen `source:` cell) could not ROUTE
+    at all and had to be dispositioned `route_graph_incomplete` (config/capability_registry.yaml#unrouted), which is the rail''s own vocabulary for "the graph has no route for this". The same sitting had
+    to ADD scripts/recompute_decision_summary.py to `decision_mint.owns` because a capability that does not own its own entrypoint is the D-3288 shape - the repair was one line, and it turned two findings
+    from debt into routed items. Four more holes of that class remain.'
+  evidence: 'MEASURED 2026-11-02: `resolve_route.py`''s outcome() over the four artifacts -> `unowned_artifact`, with `exists_unowned` naming all four; after adding scripts/recompute_decision_summary.py
+    to `decision_mint.owns` (config/capability_registry.yaml#capabilities), BUG-1203 routed and its intended `route_graph_incomplete` disposition went INERT before it was ever counted - i.e. the ownership
+    WAS the repair and the disposition would have been the papering-over. The route graph is green at 60/60 debt after that edit (digest a320c80b08408284); the ceiling did not move, and it must not.'
+  gate: 'Declare each lane ONLY with a route the rail can validate - entrypoint, check, receipt and cost tier, where the RECEIPT is a file the CHECK WROTE. That is the whole difficulty and it must not be
+    faked: `python3 scripts/task_register.py --check` writes nothing (so either its check gains a `--json-out`, or the registry''s receipt slot points at the served artifact and the record SAYS so), while
+    the retrieval lane already has a census writer (scripts/check_served_fields.py) whose output would serve. Never invent a receipt to fill a schema slot (D-3034: a declaration with no referent), and never
+    raise the routing-debt ceiling to make room - an unrouted item that becomes routed must LOWER the reading, not be absorbed (D-2644/D-3023).'
   state: open

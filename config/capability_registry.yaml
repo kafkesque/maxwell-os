@@ -59,7 +59,7 @@ capabilities:
     check: python3 scripts/run_ladder.py --receipt-check
     receipt: temp/ladder_receipt.json
     cost_tier: T0
-    owns: [justfile]
+    owns: [justfile, scripts/run_ladder.py]
     note: 'the whole declared rail set in one run (D-2983); the rail set ITSELF is not restated here - it is config/rail_registry.yaml#guards'
   - id: rail_registry
     kind: script
@@ -126,7 +126,12 @@ capabilities:
     # Declaring them now is the D-3288 lesson applied BEFORE the finding rather than after it: an artifact owned by
     # no capability makes a bug that names it read `unowned_artifact` by construction.
     owns: [config/decisions.yaml, config/decisions_summary.json, config/decisions_policy.yaml,
-           scripts/check_declared_routes.py, scripts/lib/decisions/route_declared.py]
+           scripts/check_declared_routes.py, scripts/lib/decisions/route_declared.py,
+           scripts/recompute_decision_summary.py]
+    # ^ ADDED 2026-11-02 (BUG-1203): the capability's own ENTRYPOINT was owned by nobody. MEASURED: a finding that
+    #   named this script read `unowned_artifact` (`owning(...)` -> []), which is the D-3288 shape the comment above
+    #   describes - an artifact owned by no capability makes every bug that names it read as missing debt. The script
+    #   is the writer of record for three of the five artifacts this capability already declares.
   - id: bug_census
     kind: script
     entrypoint: python3 scripts/bug_status.py
@@ -607,14 +612,14 @@ unrouted:
   #: silently. Debt stays at the declared ceiling of 14 because the ITEM is dispositioned, not because the ceiling
   #: moved (D-3023: declare the route or disposition the item, never move the number the reader is told to move).
   T-325: route_graph_incomplete
-  #: BUG-1190 (2026-11-02, found by the rail batch itself): the justfile is past the reviewer's declared cap, so the
-  #: artifact that decides what every health scan RUNS cannot receive a whole-file verdict, and the gate's own remedy
-  #: ("review the DIFF") has no mode. It is a FINDING about the gate's review UNIT - no capability owns a review unit,
-  #: and the two honest remedies (a declared diff mode, or a declared statement that the ladder's own receipt IS the
-  #: review) are a change to the gate rather than work on an artifact. `bug_is_a_finding` is the rail's own
-  #: vocabulary for exactly that, and the escape becomes INERT the moment either remedy lands (fault (vii) refuses
-  #: a reason that outlives its item).
-  BUG-1190: bug_is_a_finding
+  #: BUG-1190 RETIRED 2026-11-02, by the rail rather than by judgement. The finding is about the JUSTFILE's review
+  #: unit (no capability owns a review unit, so `bug_is_a_finding` was the honest class), but its EVIDENCE also names
+  #: scripts/recompute_decision_summary.py - and when this sitting added that script to `decision_mint.owns` (a
+  #: capability that does not own its own entrypoint is the D-3288 shape), fault (vii) reported this line INERT.
+  #: The retirement is recorded rather than performed silently because THE ROUTE IT NOW HAS IS INCIDENTAL: the join
+  #: routes an item by the artifacts its evidence names, and this one is about a RAIL, not about the writer. That is
+  #: a known limitation of a citation join and is named here rather than repaired by widening the vocabulary.
+  #: The real hole the finding names was closed in the same edit: scripts/run_ladder.py is now owned by `ladder`.
   #: BUG-975/976/977 (D-3134, 2026-10-23): each is a FINDING this session measured, filed into an APPEND-ONLY
   #: register whose TITLE cannot be made to name an owned artifact — the same shape D-3080/BUG-913 documents below,
   #: and the reason the override exists. The distinction is deliberate and uses the rail's own vocabulary, not a
@@ -848,6 +853,27 @@ unrouted:
   #: "prose cannot be routed". The moment a capability owns the checkpoint, fault (vii) will refuse this line -
   #: which is the intended lifecycle, not a loophole.
   BUG-1199: route_graph_incomplete
+  #: BUG-1202 (2026-11-02). A finding about the TASK register's `source:` cell: it is frozen at birth, no route can
+  #: correct it, and no rail resolves a task row's decision citations - so T-107's D-2537 (an id no record carries)
+  #: is both undetectable and unreachable. It names four artifacts that EXIST and that NO declared capability owns
+  #: (`owning(...)` -> [] for pipeline/pipeline_paths.py, pipeline/query.py, pipeline/retrieve.py and
+  #: scripts/task_register.py), which is a MISSING ROUTE and not prose that cannot be routed. The hole itself is
+  #: given a home rather than a comment: T-326 declares the two capabilities this graph lacks (the retrieval lane and
+  #: the task register). Fault (vii) will refuse this line the day one of them owns the artifacts.
+  BUG-1202: route_graph_incomplete
+  #: BUG-1205 (2026-11-02). A decision that cites a phantom id closes a FOUR-RULE loop: the citation rail is fatal,
+  #: the registry is append-only, a licence must NAME its subject, and `--mint` refuses the licence because it
+  #: validates the WHOLE post-image while attributing the fault to the appended record. Every exit changes a RULE (the
+  #: scope of a fatal rail, a self-licence exemption, the citation check moving to the DOOR, or a declared
+  #: citation-debt pin) - which is why the honest class is `owner_gate` and not `route_graph_incomplete`: there is no
+  #: missing artifact route to declare, there is a rule to choose. `bug_is_a_finding` would be wrong in the other
+  #: direction: this one has three concrete remedies and an owner, not just an observation.
+  BUG-1205: owner_gate
+  #: BUG-1203 (2026-11-02) needed NO disposition in the end, and the way it stopped needing one is the point: the
+  #: finding's subject is scripts/recompute_decision_summary.py, and once that script was added to
+  #: `decision_mint.owns` the item ROUTED. An artifact owned by no capability makes every finding that names it read
+  #: as missing debt; the ownership was the repair, and the disposition that would have papered over it was retired
+  #: before it was ever written into the count.
   BUG-768: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-789: route_graph_incomplete   # the citation does not resolve (out_of_repo): Support/oMLX/config.json
   BUG-793: route_graph_incomplete   # the citation does not resolve (out_of_repo): omlx/model_settings.json

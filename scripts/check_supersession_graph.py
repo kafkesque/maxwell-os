@@ -33,6 +33,10 @@ THE RULES, each one decidable:
                 `#graph.note_min_chars` characters of actual statement. MEASURED: the escape this rail adds is
                 read by `gov_sync` to QUIET a partial-supersession alarm, so an empty note would be a loud rail
                 silenced by a keystroke.
+  R8 ESCAPE IS FALSIFIABLE  a record that declares its successor unrecorded must not be NAMED by any other
+                record's edge field - the register answers that question one hop away, and an escape that
+                contradicts the register is a declaration with a false referent (D-3300). The PROSE half of the
+                same question is NOT railed: a register cannot tell a supersession from a reference to one.
 
 DEBT IS DECLARED, NEVER TOLERATED SILENTLY (the same idiom as pinned_supersession_ids): the prose class and the
 two unnameable records are PINNED, and a pin whose subject no longer offends FAILS - so the debt can only shrink,
@@ -155,6 +159,39 @@ def graph_faults(records: list, graph: dict) -> tuple[list[str], dict]:
                 faults.append(f"R5 {rid} is {state_word} and names NO successor and NO declared unknown - name the "
                               f"record that replaced it, or set {NOTE_FIELD} saying none is recorded, or pin it as "
                               f"declared debt (config/decisions_policy.yaml#graph.pinned_supersession_ids)")
+    # R8: THE GRAPH ANSWERS ONE HOP AWAY (D-3300/BUG-1189). R5 lets a retired record discharge itself by DECLARING
+    # that no successor is recorded - an escape, and every escape is a place where a claim replaces a fact. MEASURED
+    # 2026-11-02: TWO of the nine notes written under D-3289 declared "successor not recorded anywhere in this
+    # register" while the register answered both questions from the OTHER SIDE of an edge - D2085 is named by
+    # D2104's `supersedes:` field, a machine-readable edge present since 2026-07-25, and the pin paragraph's own
+    # measurement had DISMISSED it in one sentence ("D2104 ... is not a successor claim for any of these ids").
+    # A declaration that contradicts its referent is the same defect as a declaration with no referent (D-3034),
+    # and this half of it is DECIDABLE: one record's escape is refuted by another record's field. The PROSE half -
+    # a successor named only in a sentence - is not decidable here and is not claimed: the register cannot tell a
+    # supersession from a REFERENCE to one (use-vs-mention, BUG-1196), which is why the note wording is scoped to
+    # the EDGE FIELDS rather than to the whole file (D-3300 clause 5).
+    inbound: dict[str, list[str]] = {}
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        namer = str(record.get("id") or "")
+        for key in ("supersedes", "clause_superseded_by"):
+            for target in targets(record, key):
+                if target != normalized_id(record):
+                    inbound.setdefault(target, []).append(namer + " `" + key + ":`")
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        if str(record.get("state") or "").strip().upper() != state_word:
+            continue
+        if [t for t in targets(record, "superseded_by") if t in index]:
+            continue
+        namers = inbound.get(normalized_id(record)) or []
+        if namers:
+            faults.append(f"R8 {record.get('id')} declares its successor UNRECORDED while "
+                          f"{', '.join(sorted(set(namers)))} names it - the graph answers one hop away, so the "
+                          f"declaration is a claim this register REFUTES: name the successor, or the escape is the "
+                          f"defect (D-3300)")
     # R4: a cycle in the succession relation. THE DIRECTION IS THE WHOLE RULE: the relation is
     # REPLACER -> REPLACED, so `supersedes: X` is this->X, while `superseded_by: Y` and
     # `clause_superseded_by: Z` are Y->this and Z->this. A union of the three keys WITHOUT the direction inverts
@@ -276,6 +313,22 @@ def fixtures() -> list[tuple[str, bool]]:
         ("a PIN is quiet while its subject is still a dead end",
          graph_faults([{"id": "D-1", "state": "SUPERSEDED"}],
                       dict(graph, pinned_supersession_ids=["D-1"]))[0] == []),
+        #: R8 (D-3300): the escape R5 offers is a CLAIM, and half of that claim is decidable from the other side of
+        #: an edge. Both directions, because a rule that only ever fires is as untested as one that never does.
+        ("R8 FIRES when a record declares its successor UNRECORDED while ANOTHER record's edge field names it "
+         "(D-3300: the graph answers one hop away, so the escape is refuted by the register itself)",
+         any("R8 D-1" in f for f in graph_faults(
+             [{"id": "D-1", "state": "SUPERSEDED", "superseded_by_note": note},
+              {"id": "D-2", "state": "ACTIVE", "supersedes": "D-1"}], graph)[0])),
+        ("R8 is QUIET when the same record NAMES that successor instead of declaring it unknown - the honest twin "
+         "of the shape above, differing in exactly one cell",
+         graph_faults([{"id": "D-1", "state": "SUPERSEDED", "superseded_by": "D-2",
+                        "superseded_by_note": note},
+                       {"id": "D-2", "state": "ACTIVE", "supersedes": "D-1"}], graph)[0] == []),
+        ("R8 is QUIET on a declared unknown that NOTHING in the register names - the escape still has to be "
+         "available, or every burial this register never recorded would have to be invented (D-3300 clause 5)",
+         graph_faults([{"id": "D-1", "state": "SUPERSEDED", "superseded_by_note": note},
+                       {"id": "D-2", "state": "ACTIVE"}], graph)[0] == []),
         #: R1-PIN had NO control, and after D-3291 emptied the pin it could not fire on the live register at all -
         #: a rule that can never be seen to refuse is a comment (BUG-492). Both directions, on the PROSE pin: the
         #: stale direction must fire, and the honest direction must fire R1 while staying silent on R1-PIN, so the

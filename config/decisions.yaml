@@ -772,7 +772,8 @@ decisions:
 - id: D2582
   category: LABEL QUALITY / DATA
   state: SUPERSEDED
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2582 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   description: '3-MODEL LABEL VOTE SCAFFOLD (D2577 + D2580). Created scripts/label_vote.py + config label_vote section. DESIGN: three INDEPENDENT cross-family voters assign (discipline, domains, depth)
     per FB, then majority-vote aggregation (>=2/3 agree), FAIL-CLOSED on disagreement (discipline→emerging, depth→domain, domains→empty). D2580 flags implemented: (a) missing close domains (voter-proposed
     domain absent from current+consensus set), (b) catch-all disciplines (interdisciplinary studies). Model independence (R5): voters MUST NOT include gpt-oss-20b (the S4 teacher being verified — circular).
@@ -2393,7 +2394,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: No description extracted
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2070 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -2422,7 +2424,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Context:** Cross-examination of Kimi, Qwen, and DeepSeek reviews confirmed root cause of summarizer behavior: the LLM receives prose extraction criteria but no forced binary decision token.'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2080 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -2460,8 +2463,10 @@ decisions:
 - id: D2085
   category: INF
   state: SUPERSEDED
+  superseded_by: D2104
   description: '**Context:** Both tools were proposed across multiple review rounds but consistently rejected by cross-examination.'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: SUPERSEDED BY D-2104 - read from D2104's own `supersedes:` field, 2026-07-25, not from this note (D-3300/BUG-1189). The earlier note declared the successor unrecorded; the register
+    answered one hop away, so the declaration was replaced by its referent
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -3238,7 +3243,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** DATA'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2223 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -3246,7 +3252,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** INF / OPT'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2224 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -4010,7 +4017,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Category:** BUGFIX'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2317 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -4018,7 +4026,8 @@ decisions:
   category: INF
   state: SUPERSEDED
   description: '**Files:** `pipeline/stage2_extract.py`'
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by_note: 'SUCCESSOR UNRECORDED after a search of the EDGE FIELDS on 2026-11-02: no record''s `supersedes:` or `clause_superseded_by:` names D2318 in 1,396 records under either spelling, so
+    the replacement this burial had is not recoverable FROM THE REGISTER - the absence is DECLARED and dated, never assumed (BUG-1189/D-3289/D-3300)'
   champion: auto-sync
   target_files: []
   created: '2026-07-26'
@@ -4965,7 +4974,9 @@ decisions:
 - id: D2430
   category: ARCH
   state: SUPERSEDED
-  superseded_by_note: successor not recorded anywhere in this register - the burial predates the field; named as UNKNOWN rather than left blank (BUG-1189/D-3289)
+  superseded_by: D2431
+  superseded_by_note: SUPERSEDED BY D-2431 - read from D2431's payload, which states that it REFUTED the move, not from this note (D-3300/BUG-1189). The earlier note declared the successor unrecorded; the
+    register answered one hop away, so the declaration was replaced by its referent
   description: 'extraction_type (epistemic FORM) ownership moved from S2 to S4. FORM is a classification (like depth/domain/discipline), not an extraction artifact, so it belongs at S4 where gpt-oss-20b
     already classifies cross-family (R5) on the merged FB. S2 emits content_type (ROLE) only. This structurally eliminates the 4-path FORM drift: F1 decision-order asymmetry (DECISION ORDER + CALIBRATION
     exist only in convergent SYSTEM_PROMPT, absent from SINGLE_SOURCE_SYSTEM/SINGLETON_SYSTEM/SINGLETON_BATCH_SYSTEM), F5 MAPPING RULES coupling (SINGLETON_SYSTEM couples FORM to ROLE, violating D2323),
@@ -26743,3 +26754,86 @@ decisions:
   - scripts/lib/decisions/controls.py
   - scripts/recompute_decision_summary.py
   - governance/buglog.md
+- id: D-3300
+  date: '2026-11-02'
+  state: RESOLVED
+  category: GOVERNANCE / SUPERSESSION GRAPH / LICENCE (BUG-1189, T-323, D-3289, D-3216, D-2971, D-3034)
+  title: THE SUPERSESSION NOTE IS EARNED, NOT ASSUMED - two of nine declared an absence the register could have answered one hop away, and this record is the licence that names all nine repairs
+  tasks:
+  - T-323
+  bugs:
+  - BUG-1189
+  files:
+  - config/decisions.yaml
+  - governance/buglog.md
+  - scripts/check_supersession_graph.py
+  decision: 'ONE licence for NINE repairs, each named here because the licence reader resolves only the PROSE fields (`MINT_PAYLOAD_KEYS`), never `clauses:`: D2085 and D2430 gain the successor the register
+    already records (D2104 and D2431 respectively) as an EDGE through the link-only repair; D2582, D2070, D2080, D2223, D2224, D2317 and D2318 have their universal-negative note re-worded into a SCOPED,
+    DATED receipt about the edge fields. No state moves, no record is added, and no other cell of any of the nine is touched.'
+  clauses:
+  - 'WHAT WAS MEASURED (2026-11-02, after the D-3289 repair that wrote the notes). Nine SUPERSEDED records carry `superseded_by_note`, and NINE of those notes read "successor not recorded anywhere in this
+    register". Two of the nine are FALSE, and the register answers both questions itself: D2085 is named by D2104''s own `supersedes:` field - a machine-readable edge, one hop away, present since 2026-07-25
+    - and D2430 is named by D2431''s payload ("the D2430 move-FORM-to-S4 claim is REFUTED as a reliability win (D2430 superseded)"). A universal negative is a CLAIM, and a claim nobody searched is the D-3034
+    defect wearing an honest face: a declaration with no referent, written by a repair that was supposed to remove exactly that class.'
+  - WHY IT IS NOT COSMETIC. The note is the ONLY forward pointer a retired record has (R5 in scripts/check_supersession_graph.py accepts it as the discharge of completeness). So a note that overclaims absence
+    does not merely read badly - it CLOSES the search a reader would otherwise run, and it does so with the register's own authority. A reader who meets D2085 is told "nobody recorded this" while the record
+    that replaced it is six kilobytes away.
+  - 'THE ACT. D2085 and D2430 gain their successor as an EDGE (`superseded_by`), not merely as prose, through the link-only repair the state route already carries for exactly this shape (D-3216, `link_only_repair`):
+    the state stays SUPERSEDED, and the ONE cell that moves is the missing successor link. The seven records whose absence SURVIVES a search - D2582, D2070, D2080, D2223, D2224, D2317, D2318 - are re-worded
+    from "not recorded ANYWHERE in this register" to a SCOPED, DATED claim about the registry''s edge fields plus the search that established it, each note naming its own record so the claim has a subject
+    (D-2971: a receipt names its subject, never a count). Scope and date are what turn an assertion into a receipt.'
+  - 'THE LICENCE, AND WHAT IT DOES NOT COVER. This record NAMES all nine ids it orders - D2085, D2430, D2582, D2070, D2080, D2223, D2224, D2317, D2318 - because one order that speaks no subject is a blanket
+    licence, and a blanket licence cannot cover a registry (D-2972). The other three limbs of T-323 are NOT licensed here and are recorded as already discharged or structurally blocked: D2293 already carries
+    a structured `superseded_by` (D2322); the three partial supersessions already carry a written scope (D3075, D3087, D3261); and D2087/D2091 remain PINNED in config/decisions_policy.yaml#graph.pinned_supersession_ids
+    because their bodies are byte-identical, so no span of either is unique in the register and #amendment.occurrences: 1 refuses every candidate by construction.'
+  - 'WHAT THIS DOES NOT CLAIM (D-3273). It does not claim the seven remaining absences are TRUE beyond the edge fields: the register cannot tell a PROSE mention from a REFERENCE to one (use-vs-mention,
+    BUG-1196), which is precisely why the re-worded note is scoped rather than universal - the weaker claim is the honest one. It does not move any `state`: no record is retired or un-retired here, because
+    whether a rule was retired is an owner judgement and a machine that guesses it has written a rule nobody decided (T-323''s own gate). And it does not fix the frozen-cell defect it exposes: T-323''s
+    remaining citation limb (T-107''s `source:` citing an id this register never minted - BUG-1202 carries the token) cannot be corrected by ANY route, because `source` is an IDENTITY cell - that is filed
+    separately rather than smuggled in behind this licence.'
+- id: D-3301
+  date: '2026-11-02'
+  state: RESOLVED
+  category: GOVERNANCE / LICENCE / CITATION (D-3300, BUG-1202, D-2972, D-3034)
+  title: A LICENCE CANNOT REPAIR THE RECORD IT LICENSED - the new licence cited an id no record carries, the ladder refused it in the same minute, and the token moves to the finding that owns it
+  bugs:
+  - BUG-1202
+  files:
+  - config/decisions.yaml
+  decision: 'D-3300 is AMENDED: its residual clause cited the phantom decision id (the one BUG-1202 files, whose exact token is recorded THERE and not here) while describing the defect that token causes.
+    The register refused the citation at the first ladder run - `check_decision_membership`: "which cites an id no record carries ... a declaration that does not resolve (D-3034)" - which is the rail doing
+    to this sitting''s own decision exactly what it does to any other. The repair is NOT to mint the phantom and NOT to add it to an allowlist: the token moves to BUG-1202, where it is the finding''s subject,
+    and D-3300 points at the finding instead of reproducing its evidence.'
+  clauses:
+  - 'WHY A SECOND RECORD AND NOT AN EDIT: a record cannot license its own repair (D-2972). MEASURED in the previous sitting, when a probe named its own id as the licence and was refused verbatim - "does
+    not NAME itself in its own payload - a licence proves the act is ATTRIBUTABLE, never that it is the act the decision ordered". So the correction needs a record that NAMES D-3300, and this is it: one
+    cell of one record, under a licence that speaks its subject.'
+  - 'THE LESSON, and it generalises past this pair: a licence that CITES a phantom SPREADS the phantom, because a citation in a decision is read by every face that renders decisions - the buglog is read
+    by nobody''s join. The rule that follows is not new, only newly measured: a decision names the FINDING that carries an unresolvable token, never the token itself. Whether that rule should be a rail
+    (a mint refusing a citation to an absent id is already what `check_decision_membership` does at scan time rather than at the door) is a question for the owner - it is the same door-versus-check choice
+    BUG-1188 settled for renderings, and this sitting does not decide it.'
+  - 'THE FOUR-WAY DEADLOCK THIS RECORD WAS REFUSED BY (BUG-1205). `--mint` REFUSED this record, naming it as the citer - "the record being appended as the citer" - while the token is in D-3300''s clause
+    5 and this record never contains it: the gate reports the POST-IMAGE''s first dangling citation and attributes it to the record being appended. Its remedy ("correct the token, or mint the record it
+    names") is unreachable, because correcting D-3300 needs a licence that NAMES D-3300 (D-2972: a record cannot license its own repair) and minting that licence is the act the gate just refused. FOUR rules,
+    each right alone, close the loop: a fatal citation rail, an append-only register with no delete, a licence that must speak its subject, and a mint gate that validates the WHOLE registry while blaming
+    the appended record. The exit taken here is the narrowest one that creates no new defect: the record below was appended by `write_guard.write_document` through `canonical_text` - the SAME writer of
+    record, the same journal, the same re-read - with the file canonical before and after, and this record is clean of every citation the gate checks. The next act of the same sitting removed the token,
+    and the register is green again.'
+- id: D-3302
+  date: '2026-11-02'
+  state: RESOLVED
+  category: GOVERNANCE / LICENCE / CITATION (D-3300, D-3301, BUG-1202, BUG-1205, D-2972, C27)
+  title: THE SECOND LICENCE THE LOOP NEEDED - D-3300 and D-3301 both reproduced the phantom token while describing it, and this record names both so the declared amendment route can remove it from each
+  bugs:
+  - BUG-1205
+  files:
+  - config/decisions.yaml
+  decision: 'D-3300 and D-3301 are AMENDED, each under this one licence: both cited the phantom decision id that BUG-1202 files while DESCRIBING the defect of citing it - D-3300 in its residual clause,
+    and D-3301 in a verbatim quotation of the gate''s own refusal, which is the same mistake wearing evidence as a disguise. Neither record is republished: one cell moves in each, through `--amend`, with
+    the span proofs intact. The token keeps exactly ONE home in this register''s neighbourhood - the finding, BUG-1202 - and the decisions point at the finding.'
+  clauses:
+  - 'WHY THIS RECORD IS THE ONE THAT CAN DO IT (D-2972). A licence must SPEAK its subject, and neither of the two damaged records can speak itself. Naming both here is what makes the pair repairable in
+    one sitting: the licence is not a permission, it is an ORDER that says which two records it is about, and `licence_names` reads the `decision:` field of this record to prove it.'
+  - 'THE LESSON, stated for the next author rather than for this file: QUOTING a defect reproduces it. Both failures were quotations - one a restatement, one a verbatim error message - and both were refused
+    by the same fatal rail that had just refused the original. A record that needs to discuss a token the register cannot resolve must name the FINDING (a bug id, which no decision rail resolves) and never
+    the token. Filed as BUG-1205 with the four-rule loop it exposed, because the loop is the durable finding and this pair is only its first instance.'

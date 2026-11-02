@@ -43,7 +43,6 @@ revocation:
   - D2052
   - D2070
   - D2080
-  - D2085
   - D2087
   - D2091
   - D2195
@@ -53,7 +52,6 @@ revocation:
   - D2224
   - D2317
   - D2318
-  - D2430
   - D2582
   legacy_debt_shrunk: >-
     SHRUNK 2026-10-28 by D-3217: 24 -> 20. The four ids removed - D2100 -> D2094, D2253 -> D2362, D2294 -> D2298,
@@ -114,14 +112,12 @@ graph:
   pinned_supersession_ids:
   - D2070
   - D2080
-  - D2085
   - D2087
   - D2091
   - D2223
   - D2224
   - D2317
   - D2318
-  - D2430
   - D2582
   pinned_supersession_measured: >-
     MEASURED 2026-09-27 (BUG-575): of the 16 state=SUPERSEDED records, 4 name their successor (D2100->D2094,

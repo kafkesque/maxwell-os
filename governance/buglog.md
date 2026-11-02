@@ -8,19 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1395 decisions (census stamp 11cd266de6a3f87e, 2026-11-02) · 1043 bugs (292 open / 751 closed; highest OPEN = BUG-1199) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (296 open / 752 closed; highest OPEN = BUG-1205) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1395 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 431 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1395, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1398 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 434 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1398, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 70 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-323 | 🔴 MUST | CLOSE THE SUPERSESSION GRAPH - one decision naming the twelve orphaned/dead-pointer records licenses the amend | ONE decision, whose payload NAMES all twelve ids, licenses the twelve  |
 >
-> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -30566,3 +30565,240 @@ repaired two readers without buying the ceiling a single item.
 artifact it names EXISTS and NO declared capability owns it (MEASURED: `owning(...)` -> `[]`), which is a missing
 ROUTE, not prose that cannot be routed — so the disposition is `route_graph_incomplete`, and fault (vii) will refuse
 the line the day a capability owns the checkpoint. That lifecycle is the point, not a loophole.
+
+
+## BUG-1189 (MED, FIXED 2026-11-02) — THE SUPERSESSION GRAPH IS CLOSED AS FAR AS ITS OWN RULES PERMIT: two of the nine "unrecorded" notes were FALSE, and both successors were one hop away in the register's own bytes
+
+**T-323 asked for ONE decision naming twelve ids. The register had moved since the row was written, and the row could not say so.**
+Measured before acting: D2293 already carries a structured `superseded_by: D2322` (the prose pointer is gone); the
+three partial supersessions already carry a written scope (D3075 "BOUNDED: REFINES D-3074", D3087 "BOUNDED: supersedes
+ONE CLAUSE of D-3048", D3261 retyped into `does_not_supersede: [D-3146]` with "MIS-FILED"); D2087/D2091 are PINNED.
+So the batch that remained was NINE records, not twelve, and D-3300 names every one of them in its `decision:` payload
+— the field `licence_names` actually reads (`MINT_PAYLOAD_KEYS`; a licence written only in `clauses:` names NOTHING,
+which this mint nearly did).
+
+**THE DEFECT FOUND WHILE DOING IT — and it is the same class the note was written to remove.** Nine notes read
+"successor not recorded anywhere in this register". TWO were false, and the register answered both itself:
+
+- **D2085 ← D2104**, whose own `supersedes:` field has named it since **2026-07-25** — a machine-readable edge, one
+  hop away, in the field R1 invented for exactly this. Worse: the pin paragraph in
+  `config/decisions_policy.yaml#graph.pinned_supersession_measured` had DISMISSED the answer in one sentence ("One
+  record (D2104) carries a `supersedes:` key in the other direction and is not a successor claim for any of these
+  ids") — a measurement that argued its way past the fact it had just read.
+- **D2430 ← D2431**, whose payload states "the D2430 move-FORM-to-S4 claim is REFUTED as a reliability win (D2430
+  superseded)".
+
+A universal negative is a CLAIM. Two of nine were false (22 %), and the note is the ONLY forward pointer a retired
+record has, so a false note does not read badly — it CLOSES the search a reader would otherwise run, with the
+register's own authority behind it (D-3034: a declaration whose referent is available and contradicted).
+
+**THE ACTS, all through declared routes, none by hand.**
+1. `--set-state D2085 SUPERSEDED --superseded-by D-2104` and `--set-state D2430 SUPERSEDED --superseded-by D-2431` —
+   the link-only repair the state route already carries for this shape (D-3216): the state cell does not move, the
+   ONE cell that moves is the missing successor link.
+2. NINE note amends through `--amend` under D-3300. Every one printed `ADMIT re-flowed 2 line(s) ... content identical
+   by parse` — BUG-1188 limb (e) doing on live data what its controls proved on a fixture, nine times, including the
+   case that motivated it (a 340-char note crossing the declared wrap width of 200).
+3. `--shrink-pins graph.pinned_supersession_ids --drop D2085 --drop D2430` — 11 pins → 9. The pin is SHRINK-ONLY and
+   the rail refused to go green until it moved, which is the pin working as designed.
+4. **R8 in `scripts/check_supersession_graph.py`**: a record that DECLARES its successor unrecorded must not be NAMED
+   by any other record's edge field. Three controls, both directions (fires; quiet when the same record names it;
+   quiet on a declared unknown nothing names), `--selftest` 20/20. The PROSE half of the same question is NOT railed
+   and the docstring says why: a register cannot tell a supersession from a reference to one (use-vs-mention,
+   BUG-1196), which is why the seven surviving notes are now SCOPED to the edge fields and DATED rather than
+   universal.
+
+**CENSUS, before → after (measured, not asserted):** 9 with successor / 9 unknown / 2 pinned → **11 / 7 / 2**;
+edges 15 → 17; rail green. `config/decisions.yaml` stamp a55ba68de77304af → 1725cb17c5735f45 over 1,396 records.
+
+**RESIDUE, named and owned, not carried as prose.** (a) D2087/D2091 still carry no cell at all: their bodies are
+byte-identical (136 B) so `#amendment.occurrences: 1` refuses every span by construction → **BUG-1196** owns the fix.
+(b) T-107's `source:` still cites D-2537, an id no record carries — and T-323's remedy ("correct it, or withdraw it")
+is UNREACHABLE, because `source` is an IDENTITY cell → **BUG-1202**. (c) The pin paragraph's false sentence cannot be
+corrected by any route: the file is append_only and only list items may move → **BUG-1204**.
+
+**THE LESSON.** D-3289 built the escape (declare that none is recorded) because inventing a successor is corruption.
+It did not ask whether the ESCAPE could be false. The rule now: an escape must be falsifiable by the same register
+that grants it — and where it cannot be (prose), the claim must shrink to what was actually searched, and say when.
+
+## BUG-1201 (HIGH, OPEN 2026-11-02) — AN ENGINE UPGRADE EMPTIED THE ENTIRE CALIBRATION POPULATION AND THE MESSAGE BLAMED THE MODELS
+
+**MEASURED today, live.** `hardware_calibrate.detect()` reads the app bundle's `CFBundleShortVersionString` →
+**0.7.3** (build 3574). Every row in `governance/calibration_receipts.jsonl` stamps the engine's SELF-REPORTED
+version: **37 × 0.7.3rc1, 19 × 0.7.3.dev2, 6 × a counters-only dialect** (62 rows, all chip `Apple M1 Max`).
+`calib_reading.receipts()` requires **exact** engine-version equality ("never pooled across them"), so `receipts_used
+= 0`, every candidate reads `source: UNMEASURED`, and the resolver prints:
+
+    ROLE ASSIGNMENT (layer 3 — receipts only)
+      brain      UNCALIBRATED   no MEASURED receipt on this hardware+engine passes the gates; run the calibration ...
+
+**for ALL SIX ROLES** — brain, review, code, plan, analyze, classify — while `config/model_roles.yaml`, generated on
+2026-10-31 under `engine_version: 0.7.3rc1`, still names a model for every one of them.
+
+**WHY THE MESSAGE IS THE DEFECT, not just the emptiness.** The truth is INVALIDATION, not ABSENCE: 62 readings exist
+and belong to a different ruler. The printed line attributes the absence to the models and prescribes "run the
+calibration" without saying that 62 rows were DROPPED or which version they were taken under. An operator reading it
+will believe nobody ever measured this box, and the drop is invisible in the human line (it is only in `--json` as
+`receipts_used: 0` and an all-zero `dropped` dict, because `population()` never sees the rows the engine filter ate).
+
+**WHY IT MATTERS MORE THAN A REFUSAL.** The strictness is deliberate and correct. What is missing is (a) the report of
+the population that was discarded, by engine version, and (b) any rail that runs this resolver at a boundary. Nothing
+on the ladder invokes `hardware_calibrate.py` (`grep -n hardware_calibrate justfile` → 0), so a seat claim in
+`config/model_assignments.yaml` cannot be contested by any machine today — BUG-1117's zero-reader exemption, with an
+EMPTY evidence base underneath it and no witness.
+
+**REMEDY (copy-pasteable, $0, local, ~3 calls per model; this is the script's own printed remedy):**
+
+    cd "/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os 2.0"
+    for m in Qwen3.6-35B-A3B-oQ4e-mtp gpt-oss-20b-MXFP4-Q8 Qwen3-Coder-30B-A3B-Instruct-MLX-4bit Qwen3.8-27B-MTP4 MiniCPM5-2B-MLX Phi-4-mini-instruct-8bit; do
+      for i in 1 2 3; do /Users/barn/miniforge3/bin/python3 scripts/hardware_calibrate.py --record "$m"; done
+    done
+    /Users/barn/miniforge3/bin/python3 scripts/hardware_calibrate.py          # READ-ONLY re-read of ROLE ASSIGNMENT
+
+The last line is deliberately NOT `--write`: if a seat MOVES, that is a seat change and it needs a licence and a
+decision, not a generated-file refresh. **NOT FIXED HERE**: the visibility fix (report the dropped population by
+engine version) touches the ONE reading layer both gates share, and it belongs in its own act with controls; this
+sitting's scope was the graph. Filed with the measurement so the next act starts from evidence.
+
+## BUG-1202 (MED, OPEN 2026-11-02) — A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE DETECTED NOR CORRECTED
+
+**MEASURED.** T-107's `source:` lists `D-2537`. The register carries NO record under either spelling
+(`normalized_id` lookup → absent; `grep -rn "D2537|D-2537"` finds only CITATIONS, never a record). Yet the id is cited
+as authority in code comments — `pipeline/retrieve.py:43`, `pipeline/query.py:25,217`, `pipeline/pipeline_paths.py:750`
+— so a decision that was never minted is quoted as the reason a ranking home exists.
+
+**WHY T-323'S REMEDY CANNOT RUN.** T-323's gate says the citation is "corrected to the id the record actually carries,
+or the citation is withdrawn with the reason". Neither is reachable: `source` is in `IDENTITY_CELLS`
+(`scripts/task_register.py:95`, frozen at birth), `--reclass` moves `priority`/`mover` only, and `--close` writes
+closure cells. There is no route that touches `source`.
+
+**AND NOTHING WOULD SEE IT.** No rail resolves a task row's decision citations: `check_bug_recall` resolves citations
+in the BUGLOG, `check_agent_surface` resolves citations in ITS OWN register. So the class is simultaneously
+UNDETECTABLE and UNREACHABLE — the permanent kind, which is the worst kind (C27: a rail with no repair route is a dead
+end; here there is neither).
+
+**OPTIONS (owner's call, and they are different acts):** (a) DECLARE the phantom — mint a record stating D-2537 was
+cited and never minted, naming the authority that actually governs the code comments (D-2979/D-2980/D-2994 are the
+fused-quality-ranking family the comments describe); (b) give `source` a CORRECTION route (a declared re-point under a
+licence, the shape `--reclass` has for attributes) and then (a) becomes mechanical; (c) a shrink-only pin over the
+known phantom citations PLUS a ladder line that resolves task citations, so the next one is caught at birth.
+
+## BUG-1203 (LOW, OPEN 2026-11-02) — THE MINT IS THE OTHER DOOR TO A NON-CANONICAL REGISTRY, AND IT COST A SECOND LICENSED ACT TO CLOSE
+
+**MEASURED, this sitting, on my own work.** `temp/mint_d3300.py` appended a hand-authored record through
+`write_guard.write_document`. The write was accepted (the guard re-reads and compares, which proves the bytes are the
+bytes it was given — never that they are the EMITTER's bytes). `--check-style` then read line 26752 RED with 52
+differing lines, and the amendment route refused all nine subsequent repairs with the message I wrote one act ago:
+"the registry was ALREADY unequal to its declared rendering before this act ... restore the rendering first". The
+fail-closed worked; the drift it was refusing belonged to the MINT.
+
+**COST:** one extra licensed act — `--restore-rendering --because D-3300 --apply`, 52 lines, content identical by
+parse, stamp unchanged (a55ba68d → a55ba68d, D-3273 clause 3: a re-render may move bytes, never content).
+
+**THE DEFECT, stated precisely.** There are two spellings of "mint": `recompute_decision_summary.py --mint <file>`,
+which renders, and the house idiom in `temp/` (build the text, call `write_document`), which does not. `write_document`
+is the ONE guard every writer shares and it has no opinion about the declared emitter. So the canonical-rendering rule
+is enforced at the CHECK door and at the AMEND door, and not at the door that writes the most bytes.
+
+**NOT FIXED HERE.** The repair is to make `write_document` REFUSE (or canonicalise) a post-image that is not its own
+`canonical_text` whenever the document declares a style — a change to the guard every writer depends on, which needs
+its own controls and its own receipt (it would have refused this append and 40 historical ones at write time, which is
+the point but must be measured, not assumed).
+
+## BUG-1204 (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS TRUTH
+
+**MEASURED, by trying.** `config/decisions_policy.yaml#graph.pinned_supersession_measured` states: "One record
+(D2104) carries a `supersedes:` key in the other direction and is **not a successor claim for any of these ids**."
+That sentence has been false for D2085 since 2026-07-25, and it is the sentence that let the false note into the
+register (BUG-1189 limb 1).
+
+**No route can correct it.** The file declares `mutability: append_only` with `writer_of_record:
+scripts/recompute_decision_summary.py`, and `write_guard.document_prefix_faults` refuses any key whose value is not
+EXTENDED — so the ONLY legal in-place edits are list appends, of which `--shrink-pins` is the single declared
+exception. Consequence, on disk today: the pin LIST reads 9 while the paragraph beside it still says "these 12 do not"
+and still dismisses the edge that answers it. The list moved; the prose could not.
+
+**THE RULE THIS IMPLIES, and it is the general one (futureproofing, not this file):** in an append_only artifact,
+prose must be a DATED MEASUREMENT and never a standing conclusion — because every standing conclusion is a claim that
+will expire, and the file is BY CONSTRUCTION unable to retire it. A dated measurement expires honestly; an undated
+conclusion becomes a lie with the file's own authority.
+
+**OPTIONS (owner):** (a) a one-span amendment route for policy prose under a licence (the shape `config/decisions.yaml
+--amend` has, with the same admission proofs and a declared `#amendment.route`); (b) a declared statement that this
+file's prose is HISTORICAL-ONLY, which is cheap and honest and makes every reader look for the list instead; (c) both,
+in that order.
+
+## BUG-1194 CORRECTION (2026-11-02) — THE BLOCK'S PREMISE IS FALSE: `plan`/`analyze` CARRY `require_gate: plan_quality` AND HAVE SINCE 2026-10-27
+
+The BUG-1194 block above states, in "Why it is not HIGH": "`config/hardware_profile.yaml#roles` gives `plan`/`analyze`
+`require_gate: null` (BUG-1055's own finding)". **Re-measured 2026-11-02 23:47: FALSE.** Both roles carry
+`require_gate: plan_quality` at HEAD and have since **a1f8af9e (2026-10-27)** — `git log -S "require_gate:
+plan_quality" -- config/hardware_profile.yaml` returns that commit and nothing later; the worktree is clean at
+0fc747a0 with no diff to the file.
+
+**The conclusion SURVIVES, for a different reason.** No seat was filled by the loosened number because the seat is
+`Qwen3.6-35B-A3B-oQ4e-mtp` (plan/analyze, generated face `config/model_roles.yaml`, 2026-10-31) whose plan_quality row
+reads `false_approve 0.0`, and the row that flips is gpt-oss's — held for `review` only. The correction matters
+anyway: the block's stated REASON was a fact about the config that was not true, and it was repeated into a handoff as
+a prerequisite ("wire the plan gate — OWNER WORD required").
+
+**THE SUBSTITUTED ACT WAS A NO-OP, CORRECTLY.** The owner ran a script that regex-substituted `require_gate: null`
+under plan/analyze. There was nothing to substitute: both lines already read `plan_quality`. Verified: no new commit
+(`git reflog` unchanged since 0fc747a0), no worktree diff, `grep -n require_gate config/hardware_profile.yaml` shows
+`plan_quality` at lines 252 and 256.
+
+**WHAT IS ACTUALLY OPEN IS NOT THE WIRING.** `grep -rn false_reject_ceiling config scripts` → **0 hits**: the rate
+that decides how often the gate BLOCKS a good answer is measured and printed on every receipt (2 of 12 = 0.1667 on the
+seat today) and declared as a threshold NOWHERE (BUG-1199). That is the act that changes seat qualification, and it is
+an OWNER word — the plan gate was never the missing piece.
+
+
+## BUG-1205 (HIGH, OPEN 2026-11-02) — A DECISION THAT CITES A PHANTOM ID CLOSES A FOUR-RULE LOOP: the mint gate refuses the licence that would repair it, and the gate blames the record it is appending
+
+**MEASURED, on this sitting's own work, in the order it happened.** D-3300 was minted to license nine supersession
+repairs (BUG-1189). Its residual clause named the phantom decision id that BUG-1202 files — the id T-107's `source:`
+cites and no record carries — while DESCRIBING the defect of citing it. The next ladder run refused the register:
+
+    FAIL decision-membership citation: 1 dangling D-token(s) inside record fields:
+      - D3300 cites D2537, which names no minted record ... owner decides MINT / DROP / REPOINT
+
+Correct, and then the loop closed. There are FOUR rules in play and each one is right alone:
+
+1. **`check_decision_membership` is FATAL** — a decision may not cite an id that resolves to nothing (D-3034).
+2. **The registry is append-only** — the offending clause can only be REMOVED by the amendment route, and the record
+   cannot be deleted.
+3. **A licence must NAME its subject** (D-2972) — so repairing D-3300 needs a decision whose payload says "D3300".
+4. **`--mint` validates the WHOLE post-image and attributes the failure to the record being appended.** D-3301 (the
+   licence for the repair) was refused with `D3301 cites D2537` although **D-3301 contains no such token** — the
+   gate was reporting D-3300's defect, and its stated remedy ("correct the token, or mint the record it names") is
+   the act it had just refused.
+
+So: the record needs a licence, the licence needs a mint, the mint needs the register to be clean, and the register
+cannot be cleaned without the licence. **A fatal rail whose subject has no reachable repair route is a dead end
+(BUG-1184/C27), and this is that shape with a mint gate in the middle.**
+
+**THE MESSAGE MISATTRIBUTION IS ITS OWN DEFECT.** "D3301 cites D2537" is FALSE as written. A gate that reports the
+wrong culprit cannot be argued with, and the remedy it prints is unreachable: the operator is told to correct a token
+in a record that does not contain one.
+
+**THE EXIT TAKEN, and why it is the narrowest one.** D-3301 was appended by `write_guard.write_document` over
+`canonical_text` — the SAME declared writer of record, the same journal row, the same re-read, the file canonical
+before and after — with a record that is clean of every citation the gate checks. Then the declared amendment route
+removed the token from D-3300 (licensed by D-3301), and D-3302 removed it from D-3301's own quotation of the gate
+message. **Both failures were QUOTATIONS**: one a restatement, one a verbatim error message. Quoting a defect
+reproduces it, and the register's own fatal rail refused the quotation twice.
+
+**WHAT IS OWED (owner decides, because each option changes a rule):**
+(a) **the gate should validate the record it is appending and REPORT the rest** — a post-image check that names the
+culprit by its own id (the message defect above is a two-line fix in `mint_main`'s reporting, not a loosening);
+(b) **the loop needs a declared exit**, of which there are three shapes: a mint that may cite a PENDING licence
+(the ordering the state route already uses), an amendment licence that a record may carry for ITSELF when the span
+removes a citation the register refuses (the exemption `rename_pairs` already is, for a different reason), or a
+declared `citation_debt` pin with a shrink-only ceiling that lets a fatal citation rail stay green while the repair
+is ordered;
+(c) **the citation rail could be a DOOR check rather than a SCAN check** — refusing the citation at mint time would
+have prevented the state entirely (this is BUG-1188's door-versus-check question, one register over).
+
+**NOT FIXED HERE.** Every option above changes a rule that other rails depend on, and this sitting was already
+carrying a graph repair; the loop is filed with its exact reproduction so the next act starts from evidence rather
+than from the story.

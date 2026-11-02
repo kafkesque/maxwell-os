@@ -433,3 +433,4 @@
 {"generated": "2026-11-02T23:10:05", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/controls.py", "sha256_16": "1d0b959d6671c733"}
 {"generated": "2026-11-02T23:11:47", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/recompute_decision_summary.py", "sha256_16": "4f22813914498e1a"}
 {"generated": "2026-11-02T23:30:53", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/artifact_tokens.py", "sha256_16": "2e9fcc2f410da02e"}
+{"generated": "2026-11-03T00:30:02", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_supersession_graph.py", "sha256_16": "5cf233816dfd194f"}

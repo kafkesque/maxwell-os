@@ -26486,3 +26486,74 @@ decisions:
   - scripts/lib/decisions/route_mint.py
   - scripts/lib/decisions/controls.py
   - scripts/check_supersession_graph.py
+- id: D-3293
+  state: RESOLVED
+  category: GOV / DECLARED ROUTES / THE REMEDY THAT IS NOT AN ACT (BUG-1192, BUG-1187, C27, D-2972)
+  title: THE POLICY PRINTED A REMEDY THE MACHINE REFUSES - one of five declared routes was not an act, nothing joined a printed command to the parser that must accept it, and the file that declares the
+    routes had no route to repair one
+  bugs:
+  - BUG-1192
+  files:
+  - scripts/check_declared_routes.py
+  - scripts/lib/decisions/route_declared.py
+  - scripts/lib/decisions/constants.py
+  - scripts/recompute_decision_summary.py
+  - config/decisions_policy.yaml
+  - config/artifact_ownership.yaml
+  - config/rail_registry.yaml
+  - justfile
+  decision: 'BUG-1192. MEASURED 2026-11-02: `config/decisions_policy.yaml#state_vocabulary.canonicalisation_route` declared `--canonicalise-states [--apply]` under a comment reading "The ONLY sanctioned
+    in-place edit of that registry", and running that string verbatim returns FAIL-CLOSED for want of `--because <D-id>`. ONE OF FIVE declared remedies was an act that does not exist; the other four were
+    right by ATTENTION, not by rule. This decision orders THREE acts that are load-bearing on each other. (1) A RELATION: `scripts/check_declared_routes.py` + `scripts/lib/decisions/route_declared.py` prove,
+    for every key whose leaf ends in `route`, that the command is an act the machine accepts - the script exists, every flag equals a constant the script IMPORTS from the vocabulary home, the licence is
+    present wherever the handler''s own closure refuses without it, and every value slot is a PLACEHOLDER rather than an instance. The subject set is DERIVED from the suffix, so a route added tomorrow is
+    railed without anyone extending a list; the licence REQUIREMENT is DERIVED from the dispatch chain and the handler''s transitive closure, so no table declares a fact the code already states every time
+    it refuses. (2) AN EXIT: `--repair-route <dotted.key> --new <file> --because <D-id> [--apply]`, because a route string is a scalar inside an artifact declared `append_only` whose only named exception
+    may SHRINK a pin list - so the finding had no route, and a finding with no route is the dead end C27 forbids. The exit moves ONE dotted route key, may not move the route''s IDENTITY (script + act),
+    and REFUSES any replacement the rail itself would refuse, so it can never be used to widen a printed remedy. (3) THE REPAIR ITSELF, performed THROUGH that route rather than by hand: `state_vocabulary.canonicalisation_route`
+    now carries `--because <D-id> [--apply]`, and the rail goes from one fault to none. The declaration''s own edit exception is declared where exceptions belong (`config/artifact_ownership.yaml`), in the
+    same shape as the pin-shrink exception it sits beside.'
+  rationale: 'WHY A RELATION AND NOT A CONVENTION. Two of the three arms exist because attention is not a mechanism: a flag typed into prose has no home to be renamed (BUG-1187''s mechanism with a different
+    victim), and a constant the script no longer reads is a declaration with no consumer - the exact state a printed route reaches the day the script drops an option. The licence arm is the one that catches
+    the live defect, and it is derived precisely so that a future route written by an author who never read this record cannot inherit the defect. WHY THE FIX IS A ROUTE AND NOT AN EDIT. The repo already
+    refuses the two shortcuts: a hand edit of an `append_only` artifact is the BUG-1183 bypass, and a scratch script in `temp/` is the defect D-3218 exists to retire (it named itself as the writer and left
+    nothing re-runnable). WHAT IS DELIBERATELY NOT CLAIMED. ARITY is NOT checked, and the reason is measured rather than convenient: `--canonicalise-states [--apply]` is legal because its subject arrives
+    through the licence flag, and `--amend <D-id>` is legal because it is positional, so "every flag takes a value" is FALSE on this corpus; a per-flag arity table would be a second home for what each parser
+    already knows (D-2646). The two string KINDS are also distinguished rather than conflated, because the first control run proved the distinction: a DECLARATION states a form (placeholders), a REMEDY
+    is an instance (a real key), and the rail''s own printed remedy is checked as an INSTANCE - so the finding carries an act, and the act exists.'
+  measured: 'BEFORE: `scripts/check_declared_routes.py` reported 1 fault of 5 declared routes (the canonicalisation route), derived 7 of 7 dispatched acts as LICENCE-GATED, and its own `--selftest` was
+    23/23 only AFTER the exit existed - the control "the remedy this rail PRINTS is an invocation the parser accepts" failed first, which is how the absent route was proved absent rather than assumed. AFTER
+    the repair through the route: 5 declared routes, 0 faults, 23/23 controls. `--repair-route` refused its own bad candidates on the way (a non-route key, an identity move, and a replacement carrying the
+    very defect being repaired), so the fixpoint is measured, not asserted.'
+  verification: 'python3 scripts/check_declared_routes.py --selftest && python3 scripts/check_declared_routes.py - the controls in both directions (the 2026-11-02 shape still FIRES; its honest twin is QUIET)
+    and the state: every declared route names a script that exists, only flags the vocabulary declares and the script reads, the licence wherever its handler demands one, and a shape rather than an instance.'
+- id: D-3294
+  state: RESOLVED
+  category: GOV / R5 VERIFIER / A CLAIM OF ABSENCE IS AN ASSERTION UNLESS IT NAMES A LINE (BUG-1193, BUG-1073, D-2962)
+  title: THE VERIFIER'S QUESTION WAS UNDERSPECIFIED ABOUT ITS OWN FACTS - the gate understated the atomic helper's guarantee, and a reviewer's unfalsifiable "this code is missing" was enough to BLOCK a
+    correct commit
+  bugs:
+  - BUG-1193
+  files:
+  - config/r5_review_gate.yaml
+  decision: 'BUG-1193. MEASURED 2026-11-02 while landing D-3293: the R5 deep reviewer returned INSUFFICIENT four consecutive times on `scripts/recompute_decision_summary.py` on ONE claim - that its write
+    paths never read the file back - naming seven functions, two of which (`repair_route_main`, `shrink_main`) assert byte equality outright and every one of which reads the file back, while the CALLEE
+    `scripts/lib/write_guard.py:690-692` re-reads and refuses a byte difference before any caller sees a return. The claim is false; it is also DETERMINISTIC (identical at the same digest with no context,
+    with a recorded context file holding the verbatim nine call sites, and with the reviewer budget raised 2600 -> 4000), on a 62,743-character file against a 100,000 cap, so nothing was truncated and nothing
+    was unsampled. This decision corrects TWO things in `config/r5_review_gate.yaml#task`, and nothing else: (1) THE FACT - the clause described the helper as refusing "a byte count that does not match"
+    when the helper RE-READS the file and refuses a byte DIFFERENCE, which is the stronger guarantee the reviewer was asking for and did not know it had; (2) THE EPISTEMIC RULE - a claim of ABSENCE or of
+    NON-VERIFICATION must QUOTE the site it read, because a whole-file sweep that names no line cannot be checked, and this repo does not accept an assertion as a finding anywhere else either. The self-verification
+    rule is NOT relaxed: a genuinely unverified write is still a REJECT, and is now a better one because it must name its line.'
+  rationale: 'WHY THIS IS NOT THE GENERATOR OVERRULING THE VERIFIER. The reviewer''s four verdicts stay in `governance/r5_reviews.jsonl`, append-only, and `scripts/check_r5_verdicts.py` still demands an
+    APPROVE for the digest - no verdict was deleted, discounted by fiat, or replaced by a claim of mine. What changed is the QUESTION, in the one direction a question can honestly change: it now states
+    a fact about the helper ACCURATELY, and it requires a falsifiable form for a negative claim. Both are the same discipline every other rail in this repo already enforces on itself, and BUG-1073 set the
+    precedent: a reviewer rejected a correct `pipeline.io_guard.safe_write` call site for a missing read-back that the CALLEE performs, and the answer was a clause in this file rather than two files rewritten
+    to satisfy a false premise. WHY THE ALTERNATIVE WAS REFUSED. Adding a caller-level equality assertion to five routes would have satisfied the reviewer while making the code worse: it would duplicate
+    a guarantee `write_document` already PROVES (a second home for one fact, D-2646), on a script that is the writer of record for the register itself. WHY NOT A DEMOTION. One instance is not a rate. The
+    reviewer was promoted by measurement (D-3168) and can only be retired by measurement - `tools/model_eval_suite.py` with a `false_insufficient` ceiling is the instrument, and naming the instrument is
+    the whole of what this decision claims about the model.'
+  measured: 'BEFORE: 4 INSUFFICIENT verdicts, deterministically identical, on a false claim about present code. AFTER: the question states the helper''s real guarantee and requires a quoted line for a negative
+    claim; the verdict for the reviewed digest is re-taken (the journal keeps every pass, so the change and its effect are both legible). The correction touches ONE folded scalar in ONE config file and
+    changes no tier, no reviewer, no budget, no cap.'
+  verification: python3 scripts/r5_review_gate.py --file scripts/recompute_decision_summary.py - the verdict for the digest, from the declared deep reviewer; and python3 scripts/check_r5_verdicts.py --staged
+    at the commit boundary, which still refuses a staged deep-tier file with no APPROVE.

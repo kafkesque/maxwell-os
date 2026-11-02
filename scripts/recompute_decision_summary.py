@@ -75,7 +75,7 @@ from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act
 
 # ── the split package (T-221): plans and controls live here, the WRITES do not ──
 from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
+    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     amend_controls, lineage_controls, mint_controls, pin_controls, rename_controls, rendering_controls, state_controls,
@@ -87,6 +87,9 @@ from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is im
 )
 from lib.decisions.route_mint import mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.route_declared import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    entry_point_gated, repair_plan, vocabulary_flags,
+)
 from lib.decisions.route_prose import amend_plan, amendment_rule, rendering_drift, rendering_plan, rendering_rule  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_spelling import canonicalise_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.vocabulary import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
@@ -588,6 +591,111 @@ def shrink_main(argv: list[str]) -> int:
     return 0
 
 
+def repair_route_args(argv: list[str]) -> tuple[str, str, str, bool]:
+    """Read `--repair-route <dotted.key> --new <file> --because <D-id> [--apply]`, or refuse.
+
+    The licence is NOT optional and the parsing never guesses (the shrink_args ordering, D-2972/D-3218): the
+    refusal comes FIRST, so "there is nothing to do" can never be the door a licence walks past.
+    """
+    usage = ("usage: " + REPAIR_ROUTE_FLAG + " <dotted.key> " + AMEND_NEW_FLAG + " <file> " + LICENCE_FLAG
+             + " <D-id> [" + APPLY_FLAG + "]")
+    tokens = list(argv[2:])
+    key = new_path = because = ""
+    apply_now = False
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == AMEND_NEW_FLAG and i + 1 < len(tokens) and not new_path:
+            new_path = tokens[i + 1]
+            i += 2
+            continue
+        if tok == LICENCE_FLAG and i + 1 < len(tokens) and not because:
+            because = tokens[i + 1]
+            i += 2
+            continue
+        if tok == APPLY_FLAG and not apply_now:
+            apply_now = True
+            i += 1
+            continue
+        if tok.startswith("-") or key:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + usage + " - got " + repr(tok))
+        key = tok
+        i += 1
+    if not key:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + usage + " - no subject key")
+    missing = [name for name, value in ((AMEND_NEW_FLAG, new_path), (LICENCE_FLAG, because)) if not value]
+    if missing:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + ", ".join(missing) + " is required - " + usage)
+    return key, new_path, because, apply_now
+
+
+def repair_route_main(argv: list[str]) -> int:
+    """`--repair-route <dotted.key> --new <file> --because <D-id> [--apply]`: repair ONE declared ROUTE STRING.
+
+    WHY THIS ROUTE EXISTS (BUG-1192, C27). The policy declares the acts that may edit it, and every one of them
+    writes a `state:` cell, appends a record, shrinks a PIN LIST, or repairs a span of the REGISTER - none can
+    move a route string. MEASURED 2026-11-02: its own canonicalisation route had lost `--because <D-id>`, the
+    rail built that day refused it, and there was NO act that could put the flag back: a hand edit is the
+    BUG-1183 bypass, and a scratch script in temp/ is the defect D-3218 exists to retire. A finding whose remedy
+    has no route is a DEAD END, so the exit gets a route like every other governed cell in this repo.
+
+    WHAT IT MAY DO, AND WHY THAT IS ALMOST NOTHING. It moves ONE dotted route key, to a value read from a FILE
+    (a shell argument cannot prove which characters it carried - the --amend reasoning), it may not move the
+    route's IDENTITY (the script and the act: re-pointing a grant is a NEW declaration, not a correction), and
+    the replacement must PASS the declared-route predicate - so this route can never install a declaration the
+    rail would refuse, which is what stops it being used to WIDEN a printed remedy. It then writes through
+    write_guard, proves the bytes ON DISK are the bytes it planned, and reads the value back.
+    """
+    key, new_path, because, apply_now = repair_route_args(argv)
+    if because not in handoff.decision_ids():
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + LICENCE_FLAG + " " + because + " names no record in "
+                         + DECISIONS_YAML.relative_to(ROOT).as_posix() + " - the edit would be attributable to a "
+                         "decision that does not exist")
+    unnamed = licence_names(because, [key])
+    if unnamed:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + because + " does not NAME " + key + " in its own "
+                         "payload - an ordering decision must speak the declaration it repairs, or one order "
+                         "would cover any route (D-2972/D-3218)")
+    text = POLICY_YAML.read_text(encoding="utf-8")
+    raw = read_span_file(AMEND_NEW_FLAG, new_path)
+    value = raw
+    for ending in ("\r\n", "\n"):
+        if value.endswith(ending):
+            value = value[: -len(ending)]
+            print("NOTE the file's single trailing line ending is not part of the value - a declared route is one "
+                  "command line (" + repr(ending) + ")")
+            break
+    flags, flag_problems = vocabulary_flags()
+    if flag_problems or not flags:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the flag vocabulary does not resolve ("
+                         + "; ".join(flag_problems or ["it declares no flag"]) + ") - a repair judged against no "
+                         "vocabulary would accept anything")
+    new_text, problems = repair_plan(text, key, value, flags, entry_point_gated(flags))
+    if problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to repair " + key + ": " + "; ".join(problems))
+    print("PRE  " + POLICY_YAML.relative_to(ROOT).as_posix() + " " + str(len(text.encode("utf-8"))) + " B, " + key
+          + " = " + repr(_dotted(yaml.safe_load(text) or {}, key)))
+    print("POST " + str(len(new_text.encode("utf-8"))) + " B (" + str(len(new_text.encode("utf-8"))
+          - len(text.encode("utf-8"))) + " B), " + key + " = " + repr(value) + " (licence " + because + ")")
+    if not apply_now:
+        print("PREVIEW (nothing written): re-run with " + APPLY_FLAG)
+        return 0
+    yaml_guard.assert_yaml(new_text, POLICY_YAML.relative_to(ROOT).as_posix(), WRITER)
+    write_document(POLICY_YAML, new_text, writer=WRITER, owned_keys={OWNED_ANY}, backup=True, journal=True)
+    disk = POLICY_YAML.read_text(encoding="utf-8")
+    if disk != new_text:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the bytes ON DISK are not the bytes this route proved - "
+                         "the write is untrustworthy, so the declaration is not repaired")
+    if _dotted(yaml.safe_load(disk) or {}, key) != value:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + key + " does not read back as planned from the bytes "
+                         "ON DISK")
+    print("ok " + key + " reads back the repaired route from the bytes ON DISK")
+    print("     " + handoff.attribution_line(POLICY_YAML.relative_to(ROOT).as_posix()))
+    print("     OWED (same sitting): python3 " + DECLARED_ROUTES_RAIL + " - the declaration is not repaired until "
+          "the rail that judges it is green (nothing caches these bytes: the receipt of the write itself is the "
+          "mutation journal row above)")
+
+
 def write_census(document: dict) -> None:
     """One crash-safe write of the census, verified against the bytes on disk (C6).
 
@@ -810,6 +918,8 @@ def main(argv: list[str]) -> int:
         return amend_main(argv)
     if PINS_FLAG in argv:
         return shrink_main(argv)
+    if REPAIR_ROUTE_FLAG in argv:
+        return repair_route_main(argv)
     check_only = "--check" in argv
     text = DECISIONS_YAML.read_text(encoding="utf-8")
     data = yaml.safe_load(text) or {}

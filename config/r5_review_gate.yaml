@@ -40,6 +40,20 @@ task: >-
   contract its callee keeps. A write that does NOT go through such a helper and does not verify itself is a real
   defect and must be reported. (This clause answers BUG-1073, where the reviewer rejected a correct
   io_guard.safe_write call site and cost two files a rewrite cycle.)
+  WHAT write_guard.write_document ACTUALLY GUARANTEES (corrected 2026-11-02, BUG-1193/D-3294). It does MORE than
+  the sentence above says, and the omission cost four verdicts. After the replace it RE-READS the file and RAISES
+  if the bytes on disk differ from the bytes written (scripts/lib/write_guard.py:690-692) - so byte equality is
+  PROVED by the callee, not promised by it, and a caller that re-derives its census from the file it just wrote is
+  verifying its own work a second time, not skipping it.
+  A CLAIM OF ABSENCE MUST QUOTE THE LINE (BUG-1193). If you believe code is MISSING, or that a verification is NOT
+  performed, QUOTE the site you read and say what is absent there. A whole-file claim that names no line cannot be
+  checked against the file, so it is an ASSERTION and not a finding - this repo accepts no other kind of claim, and
+  neither can this gate: either name the line, or judge the residue that remains. MEASURED 2026-11-02: four
+  deterministic INSUFFICIENT verdicts on scripts/recompute_decision_summary.py rested on exactly such a claim ("the
+  only write that performs a read-back check is write_census") when all nine write paths read the file back and two
+  assert equality outright; the same claim survived a RECORDED context file holding the verbatim call sites. The
+  clause above is NOT weakened by this paragraph - a genuinely unverified write is still a REJECT, and now it is a
+  better one because it must name its line.
   A PURE-TRANSFORM MODULE IS NOT A REASON TO ABSTAIN. If the file reads its arguments and returns a plan, a value or
   text, then "it does not mutate state" is a DESCRIPTION of it, never a finding about it, and INSUFFICIENT on that
   ground is a CATEGORY ERROR that deadlocks the commit rail for every plan module in this repo. Judge the residue

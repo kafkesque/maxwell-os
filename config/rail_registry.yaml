@@ -389,11 +389,16 @@ families:
     - scripts/install_git_hooks.sh
     - scripts/resolve_dropbox_conflicts.py
   #: F2 DECLARATION RESOLUTION & ONE HOME - every declared value resolves, has ONE home, and a reader.
+  #: check_declared_routes.py belongs HERE and not to F3: its subject is a DECLARED VALUE (a route string in
+  #: config/decisions_policy.yaml) whose every flag must RESOLVE to a constant the named script actually reads -
+  #: the same species as check_declaration_consumers (a declaration with no reader) one level down, at the
+  #: level of the ACT the declaration prints rather than the file it names (BUG-1192/D-3293).
   F2:
     - pipeline/config_audit.py
     - scripts/audit_flag_consumers.py
     - scripts/check_config_defaults.py
     - scripts/check_config_duplicate_keys.py
+    - scripts/check_declared_routes.py
     - scripts/check_declaration_consumers.py
     - scripts/check_derivation_homes.py
     - scripts/check_model_claims.py

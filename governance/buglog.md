@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1388 decisions (census stamp a9ecffe31196dd31, 2026-11-02) · 1034 bugs (292 open / 742 closed; highest OPEN = BUG-1190) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1390 decisions (census stamp c8d6c86802ce3a25, 2026-11-02) · 1036 bugs (293 open / 743 closed; highest OPEN = BUG-1193) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1388 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 424 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1388, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1390 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 426 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1390, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -30101,3 +30101,117 @@ the mistake the field exists to end.
 hits it found, or assert novelty - remains the only rule that would stop NEW sabotage rather than audit what already
 happened. Also still open from limb (a): `amend_proof` cannot see a splice that duplicates a key (the write is still
 refused by `yaml_guard`, one gate later than it should be).
+
+## BUG-1192 (MED, FIXED 2026-11-02) — A DECLARED ROUTE IS PRINTED AND NEVER RUN: the policy's own remedy for its spelling debt is an act the machine refuses, and no rail joined a printed command to the parser that must accept it
+
+**The defect, in one sentence.** `config/decisions_policy.yaml#state_vocabulary.canonicalisation_route` declared
+`'scripts/recompute_decision_summary.py --canonicalise-states [--apply]'`, under a comment reading "The ONLY
+sanctioned in-place edit of that registry" - and running that string VERBATIM returns
+`FAIL-CLOSED: --canonicalise-states requires --because <D-id>: it moves bytes INSIDE the receipted region of an
+append_only artifact, and an act with no owner is a favour (C12/D-2655/D-2972)`. ONE OF FIVE declared remedies was
+an act that does not exist. A reader who follows it is refused; a reader who does not follow it gets silence.
+
+**Why no rail could see it.** `scripts/audit_flag_consumers.py` audits config FLAGS (a boolean's declared state,
+consumer and declaration). `scripts/resolve_route.py` resolves CAPABILITY commands. `config/declaration_consumers.yaml`
+carries no entry for this file. So the strings a human or an agent is actually TOLD to run - the route declarations -
+had no reader at all, and a command that is never run is never wrong. BUG-1187 is the same class one artifact over
+(a decision record printed `rebaseline decisions` where the key is `decisions_registry`); this is not a typo tax, it
+is the absence of a join.
+
+**MEASURED, the whole declared set (2026-11-02).** 5 route keys under keys whose leaf ends in `route`; 4 correct
+(`--amend`, `--restore-rendering`, `--set-state`, `--shrink-pins` all carry `--because <D-id>`), 1 wrong
+(`--canonicalise-states`). The four were right by ATTENTION, not by rule - the same defect could have landed in any
+of them.
+
+**Why the repair had no route either (C27, and this is the load-bearing part).** `config/artifact_ownership.yaml`
+declares `config/decisions_policy.yaml` `mutability: append_only` with exactly ONE named exception, `--shrink-pins`,
+and that route may only SHRINK a pin list. A route STRING is a scalar, so no declared route could move it: a hand
+edit is the BUG-1183 bypass, and a scratch script in `temp/` is the defect D-3218 exists to retire. The finding and
+its remedy were therefore born in the same breath as the dead end.
+
+**What is owed, stated here rather than discovered later.** BUG-1187's own instance is NOT repaired by this bug's
+fix: D-3287 clause 9 is PROSE inside a minted record, so repairing it is an `--amend` act that needs a licence
+record, and D-3287 cannot license itself (D-2972). And the SECOND source of printed remedies - the command
+`scripts/lib/handoff.py#rebaseline_next_steps` prints - is still unrailed: a rail over that source is the next
+layer of this class, not this bug.
+
+## BUG-1193 (MED, OPEN 2026-11-02) — THE VERIFIER ASSERTS THE ABSENCE OF CODE THAT IS PRESENT, and the false claim BLOCKS the commit rail on a file whose change is correct
+
+**What happened, measured.** While landing D-3293 (BUG-1192), the R5 deep reviewer `gpt-oss-20b-MXFP4-Q8` returned
+INSUFFICIENT four consecutive times on `scripts/recompute_decision_summary.py`, each time on ONE claim: that its
+write paths "never read the file back and compare the on-disk bytes to the in-memory representation", naming
+`canonicalise_main`, `amend_main`, `set_state_main`, `shrink_main`, `repair_route_main`, `mint_main` and
+`strip_main`, and adding that "the only write that performs a read-back check is write_census".
+
+**Checked against the source, the claim is false twice over.**
+1. `scripts/lib/write_guard.py:690-692` - the helper every one of those paths calls - RE-READS the file and raises
+   `WriteRefused` on a byte difference: "post-write verification failed ... the bytes on disk are not the bytes
+   written (C6)". So the caller-level equality assertion the reviewer demands is performed by the CALLEE.
+2. Every one of the nine write paths then reads the file back anyway: `disk = <path>.read_text(encoding="utf-8")`
+   at lines 225, 351, 425, 487, 685, 816, 881, with `shrink_main` (572-579) and `repair_route_main` (685-692) and
+   `write_census` (714) asserting equality or reading the written value back explicitly. MEASURED by extracting
+   every `write_document(` call site and the three lines that follow it.
+
+**Why it is not a sampling accident.** The verdict is DETERMINISTIC: identical at the same digest twice with no
+context, once with a RECORDED context file holding the verbatim nine windows (`temp/r5_context_readbacks.txt`,
+path+sha256+bytes in the gate receipt), and once with the reviewer budget raised 2600 -> 4000 tokens. The source is
+62,743 chars against a declared cap of 100,000, so it was not truncated, and `r5_code_review.py` sends the WHOLE
+file - no head/tail cut. The reviewer saw the code and inverted its property.
+
+**Why it lands as a bug and not a shrug.** `scripts/check_r5_verdicts.py` refuses a commit unless the DEEP reviewer
+has recorded an APPROVE for that exact digest, so a false INSUFFICIENT is not an opinion - it is a HARD BLOCK on a
+file whose change is correct. This is BUG-1073's class (a reviewer rejecting a correct atomic-helper call site, at
+the cost of two rewrite cycles) one step worse: BUG-1073 misjudged a call site; this asserts that code present in
+the file does not exist. The gate's own `task:` clause ALREADY forbids the demand - "do not reject that call site
+for a missing read-back" - so the reviewer violated an instruction it was given.
+
+**The remedy applied, and what it does NOT do.** `config/r5_review_gate.yaml#task` now (a) states the helper's
+ACTUAL guarantee (it re-reads and refuses a byte difference - the clause previously understated it as "refuses a
+byte count that does not match") and (b) requires that a claim of ABSENCE quote the site it read, because a
+whole-file sweep claim that names no line cannot be checked and is therefore an ASSERTION, not a finding - the
+standard this repo applies to every other claim. It does NOT relax the self-verification rule: a genuinely
+unverified write is still a REJECT, and is now a better one because it must name its line.
+
+**Still open.** The reviewer's verdict is not overruled and not deleted: all four passes stay in
+`governance/r5_reviews.jsonl`, append-only, and the commit rail still demands an APPROVE for the digest. What
+remains unmeasured is whether this model's false-absence rate is a general property of long files - the instrument
+for that is `tools/model_eval_suite.py` (the same harness that promoted this reviewer, fixture v3, n >= 20, a
+`false_insufficient` ceiling), and no promotion or demotion should be argued from ONE instance.
+
+### ADDENDUM 2026-11-02 (same sitting) — BUG-1192 FIXED: the join exists, the exit exists, and the repair was performed THROUGH the exit rather than by hand
+
+**What landed, measured.** (1) THE JOIN: `scripts/check_declared_routes.py` + `scripts/lib/decisions/route_declared.py`
+prove four arms for every key whose leaf ends in `route` - the script exists; every `--flag` equals a constant the
+script IMPORTS from the vocabulary home; the licence is present wherever the handler's own CLOSURE refuses without
+it; every value slot is a PLACEHOLDER. The subject set is the SUFFIX (a route added tomorrow is railed with no list
+to extend) and the licence REQUIREMENT is DERIVED from the dispatch chain + transitive closure (no table restating
+what each parser already enforces) - on the live tree: 5 declared routes, 13 declared flags, 7 of 7 dispatched
+acts correctly derived as licence-gated. (2) THE EXIT: `--repair-route <dotted.key> --new <file> --because <D-id>
+[--apply]`, because a route string is a scalar inside an artifact declared `append_only` whose only named exception
+may SHRINK a pin list - so the finding had NO route and the repair was a dead end before it was a task (C27). It
+moves ONE dotted route key from a FILE, may not move the route's IDENTITY (script + act), and REFUSES any
+replacement the rail itself would refuse - the fixpoint that stops it being used to WIDEN a printed remedy. All
+three refusals were seen on the live route: an unlicensed candidate, an identity move to `--set-state`, and a
+licence record that does not NAME the key. (3) THE REPAIR, THROUGH THE ROUTE: `state_vocabulary.canonicalisation_route`
+now reads `--canonicalise-states --because <D-id> [--apply]`, +17 B, ONE line, with the whole document compared and
+the value read back from disk. The rail went from 1 fault of 5 to 0.
+
+**The bug in the first control set, kept rather than tidied away.** The repair control originally asked the LIVE
+file for a repair - so the moment the defect was repaired, the plan correctly refused a no-op and the control read
+that refusal as a failure (measured on the first run after the fix). It now DEGRADES the live value first (removes
+the licence), splices that into the live text, and repairs it back: both directions hold whatever the file says
+today, which is the one property a known-answer control must have and the one it is easiest to lose. A second
+control was wrong for a related reason - "unbalanced brackets" was written as `honest.replace(" [--apply]", "")`,
+which removes a BALANCED group and proves nothing.
+
+**And one distinction the controls forced into the design.** The first "the remedy passes its own predicate" control
+failed, correctly: the remedy necessarily carries an INSTANCE (the real key it repairs), while a DECLARATION carries
+placeholders. Two kinds of string, one predicate: `route_problems(..., declared=False)` judges an INVOCATION on
+everything except the placeholder arms. So the rail's own printed remedy is checked as an act the parser accepts,
+and a second control proves it is NOT a valid declaration - the two are never conflated.
+
+**Still open, and it is the next layer of this same class.** BUG-1187's own instance (D-3287 clause 9 prints
+`rebaseline decisions` where the key is `decisions_registry`) is PROSE inside a minted record: repairing it is an
+`--amend` act needing a licence record, and D-3287 cannot license itself. And the SECOND source of printed remedies -
+`scripts/lib/handoff.py#rebaseline_next_steps` - is still unrailed; that is a rail over a GENERATED command, which
+is the same join with a different subject.

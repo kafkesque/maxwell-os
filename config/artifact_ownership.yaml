@@ -452,6 +452,18 @@ artifacts:
       proved. It can only SHRINK: a token absent from the list is refused as an addition, so a route can never
       declare debt to turn a rail green. Not a second ruler: the RAILS remain the readers (pin_lists#readers) and
       this route only moves bytes.
+      A SECOND named exception, added 2026-11-02 by D-3293 (closes BUG-1192), and it is again a ROUTE rather than
+      a permission: `--repair-route <dotted.key> --new <file> --because <D-id> [--apply]` may REPLACE the VALUE of
+      ONE key whose leaf ends in `route` - the strings this file prints as the sanctioned remedies for its own
+      siblings. WHY IT HAD TO EXIST BEFORE IT COULD BE USED: a route string is a SCALAR, so the pin-shrink route
+      above cannot move it and NO declared route could repair one - which made the rail that judges those strings
+      a DEAD END on the first defect it found (C27), with a hand edit (the BUG-1183 bypass) as the only exit. It
+      may NOT move a route's IDENTITY (the script and the act: re-pointing a grant is a NEW declaration, not a
+      correction), it reads the replacement from a FILE (a shell argument cannot prove which characters it
+      carried), and the replacement must pass the DECLARED-ROUTE predicate - so this route cannot install a
+      declaration that scripts/check_declared_routes.py would refuse, and can never be used to WIDEN a printed
+      remedy. The first live exercise of the route was the repair of `state_vocabulary.canonicalisation_route`,
+      whose printed remedy had lost `--because <D-id>`: the defect and its exit were created in the same act.
     unreconciled_reason: >-
       The cover rule asks for a reconciliation entry or a reason, and the reason is that the pins ARE reconciled -
       twice, by the rails that read them. Every pin list in this file carries a STALENESS rule with teeth: a

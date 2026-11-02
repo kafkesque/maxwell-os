@@ -141,6 +141,69 @@ AMEND_NEW_FLAG: str = "--new"
 RERENDER_FLAG: str = "--restore-rendering"
 
 
+#: ── THE DECLARED-ROUTE JOIN (BUG-1192) ─────────────────────────────────────────────────────────────────────
+#: The vocabulary the DECLARED-ROUTE rail and the route that repairs a declaration both read, so neither carries
+#: a literal (C12). MEASURED 2026-11-02: config/decisions_policy.yaml#state_vocabulary.canonicalisation_route
+#: declared `--canonicalise-states [--apply]`, which the script REFUSES for want of `--because <D-id>` - so the
+#: one remedy the policy printed for its own spelling debt was an act that does not exist, and NOTHING compared a
+#: printed command to the parser that must accept it. These names close that gap at the vocabulary level; the
+#: proof lives in lib/decisions/route_declared.py and its arms in scripts/check_declared_routes.py.
+#:
+#: A route string DECLARES A SHAPE, never a value: every slot is a placeholder, so a reader can tell the form
+#: (`<D-id>`) from an instance (`D-3292`) and a concrete id pasted into a rule fails instead of working once.
+ROUTE_KEY_SUFFIX: str = "route"
+
+ROUTE_SCRIPT_PREFIX: str = "scripts/"
+
+PLACEHOLDER_OPEN: str = "<"
+
+PLACEHOLDER_CLOSE: str = ">"
+
+ELLIPSIS_TOKEN: str = "..."
+
+OPTIONAL_OPEN: str = "["
+
+OPTIONAL_CLOSE: str = "]"
+
+
+#: The call that implements the LICENCE GATE, DECLARED here and JOINED to the entry point by a known-answer
+#: control ("the declared gate call is a function that the entry point DEFINES"). Without the join a rename would
+#: make the rail quietly report every record route as ungated - a green line over a vanished rule (BUG-492 class).
+LICENCE_GATE_CALLS: tuple[str, ...] = ("in_place_licence",)
+
+
+#: This module's OWN file, so a reader of the vocabulary derives its path and never types one (C12). Joined to
+#: `Path(constants.__file__)` by a control in scripts/check_declared_routes.py, so a package move fails loudly
+#: instead of a rail silently reading nothing and reporting a true sentence about it.
+VOCABULARY_PATH: Path = Path(__file__)
+
+
+#: The module whose constants ARE the flag vocabulary. Declared rather than typed so a route naming a DIFFERENT
+#: script resolves its flags by the same rule: the script must import its flags from here, or the route is
+#: refused as unresolvable. A control joins this value to this module's own __name__, so a package move fails
+#: loudly instead of the rail silently finding no vocabulary.
+FLAG_VOCABULARY_MODULE: str = "lib.decisions.constants"
+
+
+#: The first N tokens of a route are its IDENTITY (the script, then the act) - the cell a REPAIR may never move.
+#: A repair fixes the ARGUMENTS of an existing grant; re-pointing a grant at another script or another act is a
+#: new declaration, which is a different act with a different licence (BUG-1192).
+ROUTE_IDENTITY_TOKENS: int = 2
+
+
+#: The ONE route that may rewrite a DECLARED ROUTE STRING (BUG-1192). It exists because the file that declares
+#: the routes declares its own edit routes, and NONE of them can move a route string - so a broken declaration
+#: was a dead end (C27). Its command is NOT declared in the policy: a route string that declares its own repairer
+#: would be a second home for the repairer's command, while the ONE home is this constant plus the remedy the
+#: rail PRINTS (and a control proves that printed remedy is itself an act the parser accepts).
+REPAIR_ROUTE_FLAG: str = "--repair-route"
+
+
+#: The rail whose subject is "every declared route is an act that exists". Declared here so the repair route's
+#: printed obligation is not a typed path, and joined by a control in the rail ("this declared path IS me").
+DECLARED_ROUTES_RAIL: str = "scripts/check_declared_routes.py"
+
+
 #: The two cells this route may NEVER move: a record's IDENTITY (an id is minted, never amended - D-2660/C21) and
 #: its STATE (that cell belongs to SET_STATE_FLAG: one act, one route - D-3035/M2). Everything else it moves must
 #: be exactly ONE cell, so a "repair" can never become a quiet rewrite of a record.

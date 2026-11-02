@@ -39,6 +39,12 @@ MODES
                        move ONE row open -> done, carrying its receipt. Without --apply it only plans and prints.
   --add <record.yaml> [--apply]
                        append ONE new row. Refuses a duplicate id, a state other than open, a missing cell.
+  --reclass T-n --set CELL=VALUE --because <reason> [--apply]
+                       re-assign ONE attribute (priority | mover) with a stated reason. The STATEMENT (id, title,
+                       source) is never touched: a row may not rewrite what makes it that row. Added 2026-11-02
+                       after the register's own audit caught T-323 filed mover: pipeline while its gate described an
+                       OWNER judgement - a mis-classification that was PERMANENT while `mover` was classed as
+                       identity, in a register whose whole purpose is accurate classification.
   --selftest           known-answer controls over the pure parts: no disk write, no network, no LLM (BUG-492).
 """
 

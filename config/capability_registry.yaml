@@ -119,7 +119,14 @@ capabilities:
     check: python3 scripts/recompute_decision_summary.py --check
     receipt: config/decisions_summary.json
     cost_tier: T0
-    owns: [config/decisions.yaml, config/decisions_summary.json, config/decisions_policy.yaml]
+    # D-3293/BUG-1192 (2026-11-02): the DECLARED-ROUTE rail is owned HERE because its subject is the route strings
+    # inside config/decisions_policy.yaml - the file this capability already owns - and the route that REPAIRS one
+    # (`--repair-route`, the exit the policy had none of) lives in the same entry point. Both declarations pass the
+    # D-3134 test: the rail MEASURES those declarations, and the module is the plan surface that route proves with.
+    # Declaring them now is the D-3288 lesson applied BEFORE the finding rather than after it: an artifact owned by
+    # no capability makes a bug that names it read `unowned_artifact` by construction.
+    owns: [config/decisions.yaml, config/decisions_summary.json, config/decisions_policy.yaml,
+           scripts/check_declared_routes.py, scripts/lib/decisions/route_declared.py]
   - id: bug_census
     kind: script
     entrypoint: python3 scripts/bug_status.py

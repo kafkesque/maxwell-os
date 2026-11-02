@@ -334,6 +334,13 @@ def fixtures() -> list[tuple[str, bool]]:
         ("a NESTED optional group fires",
          any("NESTS" in p for p in route_problems(
              honest.replace("[--apply]", "[[--apply]]"), flags, gated, script))),
+        ("a route that ENDS with the licence flag fires - the subject check looks at the NEXT token, and a "
+         "route ending there has none",
+         any("ENDS with" in p for p in route_problems(
+             script_path + " --canonicalise-states " + LICENCE_FLAG, flags, gated, script))),
+        ("a route that names NO FLAG at all fires - a bare script path is a note about an act, not an act",
+         any("names NO FLAG" in p for p in route_problems(
+             script_path, flags, gated, script))),
         ("a licence with NO subject fires - a licence that names nothing licenses nothing",
          any("not a value SLOT" in p for p in route_problems(
              script_path + " --canonicalise-states " + LICENCE_FLAG + " [--apply]", flags, gated, script))),

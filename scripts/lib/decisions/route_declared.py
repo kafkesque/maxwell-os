@@ -37,7 +37,11 @@ WHAT THIS MODULE PROVES, for each declared route. Four arms, each decidable from
             FORM; a route carrying `D-3292` instead of `<D-id>` is a command that works exactly once and reads
             like a rule forever.
 
-WHAT IS DELIBERATELY NOT PROVED, because a silent limitation is a lie: ARITY. `--canonicalise-states [--apply]`
+WHAT IS DELIBERATELY NOT PROVED, because a silent limitation is a lie. THE SUBJECT SET IS A KEY SUFFIX: a route
+must be the value of a key whose LEAF ends in `route`. A PLURAL key (`routes:`) or a differently-named key holding a
+command is therefore OUT OF SCOPE, so the file's idiom is `<subject>_route` / `route:`, and a future author who
+invents a third spelling loses coverage silently - which is why the rule is stated here instead of implied. ARITY is
+also not proved: `--canonicalise-states [--apply]`
 is legal (its subject comes from the licence flag) and `--amend <D-id>` is legal (positional), so "a flag must
 be followed by a value" is FALSE on this corpus and a rule that demanded it would refuse correct routes. Arity
 would need a per-flag declaration, i.e. a second home for what each parser already knows (D-2646). The licence
@@ -369,6 +373,19 @@ def route_problems(route: str, flags: dict[str, str], gated: set[str],
     if depth != 0:
         problems.append("the route leaves " + str(depth) + " optional group(s) OPEN - the printed shape is "
                         "unbalanced")
+    #: TWO HOLES IN THE FIRST VERSION, both found by re-reading the predicate against what it CLAIMS (2026-11-02).
+    #: (1) A route ENDING in the licence flag passed, because the subject check looks at the NEXT token and there
+    #: was none - so `... --because` was a licence with no subject, the one shape D-2972 exists to refuse. (2) A
+    #: route that is a BARE SCRIPT PATH passed with zero flags, so a key holding nothing but `scripts/x.py` read as
+    #: an act; every act this file sanctions is a FLAG, and the identity rule in `repair_plan` already needed two
+    #: tokens, so the rail was the weaker of the two. Both are now refused, and both are vacuous on the live corpus
+    #: (5 of 5 declared routes carry a flag and a licensed subject), which is exactly when a hole is cheap to close.
+    if after_licence:
+        problems.append("the route ENDS with " + LICENCE_FLAG + " - a licence with no subject licenses nothing "
+                        "(D-2972)")
+    if not present:
+        problems.append("the route names NO FLAG, so it names no ACT - every act this file sanctions is a flag, "
+                        "and a bare script path is indistinguishable from a note about one")
     licence_present = flags.get(LICENCE_FLAG) in present
     for name in present:
         if name in gated and not licence_present:

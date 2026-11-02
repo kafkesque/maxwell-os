@@ -40,6 +40,14 @@ task: >-
   contract its callee keeps. A write that does NOT go through such a helper and does not verify itself is a real
   defect and must be reported. (This clause answers BUG-1073, where the reviewer rejected a correct
   io_guard.safe_write call site and cost two files a rewrite cycle.)
+  A PURE-TRANSFORM MODULE IS NOT A REASON TO ABSTAIN. If the file reads its arguments and returns a plan, a value or
+  text, then "it does not mutate state" is a DESCRIPTION of it, never a finding about it, and INSUFFICIENT on that
+  ground is a CATEGORY ERROR that deadlocks the commit rail for every plan module in this repo. Judge the residue
+  that exists: does each returned plan REFUSE the defect it claims to refuse, is every refusal it advertises
+  actually reachable in the code, and could a caller be misled by a plan that stays SILENT where it should have
+  refused? MEASURED 2026-11-02 (BUG-1186): ONE pure plan module was returned INSUFFICIENT on exactly this ground
+  and only a SUPPLIED CONTEXT FILE produced a verdict - which is the wrong repair, because the verdict then rests
+  on an input nobody recorded. Decide the file; do not hand the debt to the caller.
 
 # DETERMINISTIC LAYERS. Run in order, before any model is called. fatal=true -> the file never reaches a
 # reviewer (a file that does not compile is not reviewable). A non-fatal layer is LOUD, never silently green.

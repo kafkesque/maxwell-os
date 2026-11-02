@@ -178,11 +178,53 @@ def evidence_file(rel: str, layers: list, cfg: dict) -> Path:
     return handle
 
 
+def rel_or_absolute(path: Path) -> str:
+    """A path as the receipt should name it: repo-relative when it lives in the repo, absolute when it does not."""
+    try:
+        return path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return str(path.resolve())
+
+
+def context_census(paths: list) -> tuple[list, list]:
+    """Every --context-file input as {path, sha256_16, bytes}, plus a FAULT for any that cannot be accounted for.
+
+    WHY (BUG-1186, measured 2026-11-02). `--context-file` was passed straight through to the reviewer and recorded
+    NOWHERE, so two receipts for the same file+digest were indistinguishable - one produced with a specification in
+    front of the model and one without. The risk is ASYMMETRIC: supplying a specification can only make a verdict
+    EASIER to reach, so an unrecorded context is precisely the field a later reader would need in order to DISCOUNT
+    the verdict, and the one field they cannot see. The digest is what makes it reproducible: a path can be edited
+    or deleted, a digest cannot be edited into agreement with it.
+    An input that does not exist is a FAULT and never a silent omission (C16): a review that proceeds while the
+    evidence it was told to read is absent produces a verdict whose inputs no longer exist, which is worse than one
+    that never claimed any.
+    """
+    rows: list = []
+    faults: list = []
+    for raw in paths or []:
+        path: Path = Path(str(raw))
+        if not path.is_absolute():
+            path = REPO / str(raw)
+        if not path.is_file():
+            faults.append(str(raw) + ": a declared context input that does not exist - the reviewer would have been "
+                          "asked to read a file the receipt could not name, and a verdict whose inputs are absent "
+                          "is not reproducible (BUG-1186)")
+            continue
+        rows.append({"path": rel_or_absolute(path), "sha256_16": digest(path), "bytes": path.stat().st_size})
+    return rows, faults
+
+
 def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int) -> dict:
     """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed."""
     path: Path = (REPO / rel).resolve()
     if not path.exists():
         raise SystemExit("FAIL-CLOSED: no such file: " + rel)
+    #: BUG-1186: the inputs of the verdict are READ BEFORE anything is reviewed, and a missing one REFUSES the
+    #: whole gate. Placing it here means every exit path below - layer fail, --no-llm, size guard, reviewer - records
+    #: the same context, so no branch can write a receipt that is silent about what the reviewer was shown.
+    context_rows, context_faults = context_census(context)
+    if context_faults:
+        raise SystemExit("FAIL-CLOSED (" + "scripts/r5_review_gate.py" + "): " + "; ".join(map(str, context_faults)))
     layers: list = [run_layer(layer, rel) for layer in cfg["layers"]]
     fatal: list = [layer["name"] for layer in layers if layer["status"] == STATUS_FAIL]
     record: dict = {
@@ -195,6 +237,8 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         "reviewer": cfg["tiers"][tier_name]["reviewer"],
         "layers": layers,
         "fatal_layers": fatal,
+        "context_files": context_rows,
+        "context_supplied": bool(context_rows),
     }
     for layer in layers:
         print("  layer  " + layer["name"].ljust(9) + layer["status"].ljust(9)
@@ -233,6 +277,11 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
               " HTTP 400, and a crash is not a decision. Review the CHANGE (its diff) instead of the whole file.")
         return record
     evidence: Path = evidence_file(rel, layers, cfg)
+    #: The DERIVED evidence file is a context input too, and it is the one the reviewer is always shown, so it is
+    #: recorded on the same footing. It lives in the temp dir by design (it is regenerated per run and must not
+    #: become a repo artifact), so its digest names bytes that this receipt alone can vouch for.
+    record["evidence_file"] = {"path": str(evidence), "sha256_16": digest(evidence),
+                               "bytes": evidence.stat().st_size}
     reviewer_argv: list = [
         sys.executable, str(REPO / cfg["reviewer_script"]),
         "--file", rel,
@@ -326,6 +375,24 @@ def selftest() -> int:
           _probe["status"] == STATUS_PASS and _probe["detail"] == sys.executable, _probe["detail"])
     check("layers are declared with a why (no unexplained control)",
           all(str(layer.get("why") or "").strip() for layer in cfg["layers"]), len(cfg["layers"]))
+    # BUG-1186, BOTH DIRECTIONS: the verdict's INPUTS are recorded, and an input that is not there REFUSES rather
+    # than quietly shrinking what the reviewer was shown. The first control is the measured defect: two receipts for
+    # one file+digest were indistinguishable, and the only thing that can separate them is what they were shown.
+    ctx_a: Path = tmp / "ctx_a.md"
+    ctx_a.write_text("specification ONE" + chr(10), encoding="utf-8")
+    ctx_b: Path = tmp / "ctx_b.md"
+    ctx_b.write_text("specification TWO" + chr(10), encoding="utf-8")
+    rows_a, faults_a = context_census([str(ctx_a)])
+    rows_ab, _faults_ab = context_census([str(ctx_a), str(ctx_b)])
+    check("a context input is recorded by PATH and by DIGEST, so two receipts for one file can be told apart",
+          faults_a == [] and len(rows_ab) == 2 and rows_ab[0]["path"] != rows_ab[1]["path"]
+          and rows_ab[0]["sha256_16"] != rows_ab[1]["sha256_16"], [r["sha256_16"] for r in rows_ab])
+    check("the SAME bytes give the SAME digest - a digest is an identity, never a timestamp",
+          bool(rows_a) and rows_a[0]["sha256_16"] == context_census([str(ctx_a)])[0][0]["sha256_16"],
+          rows_a[0]["sha256_16"] if rows_a else None)
+    ctx_missing, missing_faults = context_census([str(tmp / "does_not_exist.md")])
+    check("a declared context input that does NOT exist is a FAULT, never a silent omission (C16)",
+          ctx_missing == [] and len(missing_faults) == 1, len(missing_faults))
     shutil.rmtree(tmp, ignore_errors=True)
     print("  controls " + str(sum(1 for r in results if r)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1

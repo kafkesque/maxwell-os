@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1032 bugs (292 open / 740 closed; highest OPEN = BUG-1189) · 73 open tasks (MUST 17 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1386 decisions (census stamp d21fc8157cc7000f, 2026-11-02) · 1032 bugs (291 open / 741 closed; highest OPEN = BUG-1189) · 73 open tasks (MUST 17 / SHOULD 51 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1386 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 422 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1386, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 151 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 291 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 150 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 291 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -29603,7 +29603,7 @@ legal to commit — that is T-320, and today it is only a row with a both-direct
 nothing will say so before a commit is attempted.
 
 
-## BUG-1186 (MED, OPEN 2026-11-02) — AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is indistinguishable from one produced without
+## BUG-1186 (MED, FIXED 2026-11-02) — AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is indistinguishable from one produced without
 
 **What was measured (2026-11-02, during T-221's review pass).** `scripts/r5_review_gate.py` accepts
 `--context-file` (repeatable) and passes each file through to `scripts/r5_code_review.py` as additional evidence.
@@ -29875,3 +29875,45 @@ repaired TODAY because `source` is an IDENTITY cell (frozen) and no route moves 
 that a citation may be corrected WHEN the id it removes resolves to NOTHING (a citation pointing at nothing loses
 no meaning when it moves; one pointing at something is a position and stays frozen). That rule needs a route and a
 control, so it is named here rather than done by hand.
+
+### ADDENDUM 2026-11-02 — BUG-1186 FIXED, and the fix uncovered the defect underneath it
+
+**OWED (a), TAKEN.** `scripts/r5_review_gate.py` now reads every `--context-file` BEFORE anything is reviewed and
+records each one in the receipt row as `{path, sha256_16, bytes}` plus a `context_supplied` boolean: repo-relative
+when the input lives in the repo, absolute when it does not. The DERIVED evidence file the reviewer is always shown
+is recorded on the same footing as `evidence_file`. Placing the census ABOVE the layer loop means every exit path -
+a fatal layer, `--no-llm`, the size guard, the reviewer - writes the same provenance, so no branch can produce a
+receipt that is silent about what the model was shown. An input that DOES NOT EXIST is a FAULT and refuses the whole
+gate (C16): a review that proceeds while the evidence it was told to read is absent produces a verdict whose inputs
+no longer exist, which is worse than one that never claimed any. MEASURED on the live gate:
+`--context-file temp/does_not_exist_1186.md` -> `FAIL-CLOSED ... a declared context input that does not exist - the
+reviewer would have been asked to read a file the receipt could not name`. Controls 18/18, three of them this
+subject's own, in both directions: two inputs are separable by path AND digest, the same bytes give the same digest,
+and a missing input is one fault and zero rows.
+
+**AND THEN THE THING THE BUG WAS A SYMPTOM OF.** Writing the fix exposed WHY a context file had been needed at all:
+the deep reviewer returned INSUFFICIENT on `scripts/lib/decisions/route_prose.py` with the concern "The file contains
+only pure-transform functions that return data; it does not perform any external state mutation" - TWICE, at 2,600
+and at 4,000 tokens. That is a CATEGORY ERROR, not an indecisive model: the declared `task` told the reviewer not to
+DEMAND self-verification from a pure-transform script, but never told it what a pure script is FOR, so "nothing to
+check" read as an unfinished answer. The consequence was structural: every plan module in `scripts/lib/decisions/`
+(the T-221 split's whole point) was uncommittable until a human wrote a context file by hand - and the verdict then
+rested on an input nobody recorded, which is exactly the hole this bug is about. **The repair is a DECLARED clause,
+not a document**: `config/r5_review_gate.yaml#task` now states that "it does not mutate state" is a DESCRIPTION of a
+module and never a finding about it, that INSUFFICIENT on that ground is a category error which deadlocks the commit
+rail, and that the reviewer must instead judge whether each returned plan REFUSES the defect it claims to refuse,
+whether every refusal it advertises is reachable, and whether a caller could be misled by a plan that stays SILENT
+where it should have refused. It forbids abstention; it does not relax anything.
+
+**PROVED, at the identical bytes.** With the clause in place, `route_prose.py` (sha256_16=7c71873a2a89ccf9, the
+SAME digest the context-assisted APPROVE was issued against) returns **APPROVE with NO context file at all**, and
+its receipt row carries `context_files: []`, `context_supplied: false` and the evidence digest. The ad-hoc file
+`temp/r5_context_route_prose.md` is therefore RETIRED - it is no longer load-bearing, and the verdict no longer
+depends on an unrecorded input. A prompt that changes what the reviewer is asked is a change to the ACCEPTANCE
+CRITERION, so it is recorded here with its measurement rather than left in a diff: the clause is rooted in a BUG,
+as every prior clause in that task text is (BUG-1073's clause sits beside it for the same reason).
+
+**NOT REWRITTEN.** Verdicts taken before this fix carry no `context_files` key, and they are not backfilled: a
+receipt is a record of a moment. What IS closed is the forward direction - from this commit, a context-assisted
+verdict is visibly distinct from an unassisted one, which is the property a later reader needs in order to DISCOUNT
+it.

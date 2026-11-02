@@ -394,3 +394,6 @@
 {"generated": "2026-11-02T16:42:56", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_prose.py", "sha256_16": "c2e143d56e589dd4"}
 {"generated": "2026-11-02T16:44:45", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_prose.py", "sha256_16": "7c71873a2a89ccf9"}
 {"generated": "2026-11-02T16:46:59", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/controls.py", "sha256_16": "100e186c4d52a4ad"}
+{"generated": "2026-11-02T17:28:05", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/decisions/route_prose.py", "sha256_16": "7c71873a2a89ccf9"}
+{"generated": "2026-11-02T17:31:07", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_review_gate.py", "sha256_16": "28a08e6317f4069d"}
+{"generated": "2026-11-02T17:31:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "config/r5_review_gate.yaml", "sha256_16": "4370a2bfde2dbf4a"}

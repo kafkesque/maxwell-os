@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1032,
-  "open_n": 292,
-  "closed_n": 740,
+  "open_n": 291,
+  "closed_n": 741,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2877,18 +2877,6 @@
       ]
     },
     {
-      "id": "BUG-1186",
-      "title": "(MED, OPEN 2026-11-02) \u2014 AN R5 VERDICT DOES NOT RECORD THE CONTEXT IT WAS GIVEN, so a verdict produced with supplied evidence is",
-      "events": 1,
-      "artifacts": [
-        "governance/r5_review_gate.json",
-        "scripts/lib/decisions/route_supersede.py",
-        "scripts/r5_code_review.py",
-        "scripts/r5_review_gate.py",
-        "temp/r5_context_route_supersede_20261102.md"
-      ]
-    },
-    {
       "id": "BUG-1187",
       "title": "(LOW, OPEN 2026-11-02) \u2014 A DECISION RECORD ORDERS AN ACT ON AN ARTIFACT ID NO DECLARATION CARRIES, so the command it prints fails closed",
       "events": 1,
@@ -2928,15 +2916,21 @@
         "check_governance_faces.py",
         "config/decisions.yaml",
         "config/decisions_policy.yaml",
+        "config/r5_review_gate.yaml",
         "config/task_register.yaml",
         "constants.py",
         "gov_sync.py",
         "governance/bug_status.json",
+        "route_prose.py",
         "scripts/lib/decisions/route_mint.py",
+        "scripts/lib/decisions/route_prose.py",
+        "scripts/r5_review_gate.py",
         "scripts/recompute_decision_summary.py",
         "stage1_3_prefilter.py",
         "task_register.py",
-        "temp/amend_search.py"
+        "temp/amend_search.py",
+        "temp/does_not_exist_1186.md",
+        "temp/r5_context_route_prose.md"
       ]
     }
   ],
@@ -3680,6 +3674,7 @@
     "BUG-1182",
     "BUG-1183",
     "BUG-1184",
-    "BUG-1185"
+    "BUG-1185",
+    "BUG-1186"
   ]
 }

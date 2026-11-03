@@ -26837,3 +26837,56 @@ decisions:
   - 'THE LESSON, stated for the next author rather than for this file: QUOTING a defect reproduces it. Both failures were quotations - one a restatement, one a verbatim error message - and both were refused
     by the same fatal rail that had just refused the original. A record that needs to discuss a token the register cannot resolve must name the FINDING (a bug id, which no decision rail resolves) and never
     the token. Filed as BUG-1205 with the four-rule loop it exposed, because the loop is the durable finding and this pair is only its first instance.'
+- id: D-3303
+  date: '2026-11-03'
+  state: RESOLVED
+  category: GOVERNANCE / FACE INTEGRITY / PERSONAL CALIBRATION (BUG-1148, BUG-1201, BUG-1117, D-3277 clause 6, D-3280, D-3036, D-3273, D-3042, C12)
+  title: A GENERATED FACE MAY HAVE A READER WITHOUT BECOMING A ROUTE — config/model_roles.yaml is contested on the ladder from now on, and the rail that contests it may not mint the evidence it judges
+  bugs:
+  - BUG-1148
+  - BUG-1201
+  - BUG-1117
+  does_not_supersede:
+  - D-3280
+  - D-3275
+  files:
+  - scripts/check_seat_claim.py
+  - scripts/hardware_calibrate.py
+  - scripts/lib/calib_reading.py
+  - config/model_roles.yaml
+  - config/declaration_consumers.yaml
+  - config/artifact_ownership.yaml
+  - config/rail_registry.yaml
+  - justfile
+  decision: 'BUG-1148''s remedy — a face check over config/model_roles.yaml against the resolver — is IMPLEMENTED rather than deferred: `scripts/check_seat_claim.py` runs on the `health` ladder and returns
+    0 when the stored claim EQUALS an independent re-derivation from the receipts, 1 when it CONTRADICTS them, 2 when it cannot measure. The zero-reader exemption declared by BUG-1117 limb 1(a) is RETIRED,
+    and the clause in D-3277 clause 6 that rested on it — ''the resolver''s generated face config/model_roles.yaml has ZERO READERS (BUG-1117)'' — is SUPERSEDED, because it is now false. Nothing else in
+    that clause moves: the face is still never cited as the route that carries a role.'
+  clauses:
+  - 'READER IS NOT ROUTE, AND THAT IS THE CLAUSE THAT OUTLIVES THE EXEMPTION. The rail exists so the face can be WRONG OUT LOUD, never so it can be OBEYED: config/model_assignments.yaml#harness_roles remains
+    the routing home, and the rail reads config/model_roles.yaml to CONTEST it. A reader that acquired routing authority would be a worse defect than a face with no reader, because it would make a rendered
+    READING into a seat — the exact move BUG-1117 limb 1(b) refused when it declined to regenerate the face into a policy (D-3035/D-3260 owner word).'
+  - 'A RAIL MAY NOT MINT THE EVIDENCE IT JUDGES. The remedy''s own wording named `hardware_calibrate --json`, and that face is NOT read-only: every run samples the engine pool twice, sleeps the declared
+    gap and APPENDS a row to governance/ceiling_readings.jsonl. A ladder line built on it would append a receipt per question and shift the window each answer is computed from — a check that perturbs its
+    own subject. So the rail consumes a NEW side-effect-free face, `hardware_calibrate.py --check`, which REPLAYS the existing receipt through the identical selector (calib_reading.replay_budget -> _observed_range
+    -> _planning_stats -> _planning_basis) and writes nothing. PROVED, not asserted: 86 rows before, 86 after, 0.57 s; and --check refuses to combine with --write|--record|--bandwidth (C16). The selector
+    is SHARED with the measuring path, so a replay and a measuring act can differ only in whether a new sample exists — never in how a sample is judged (D-3034: one rule, one home).'
+  - 'TWO TIERS, BECAUSE A RAIL THAT REDDENS ON A READING TEACHES ITS READER TO IGNORE IT. CLAIM fields (`model`, `source`, and the identity stamp `chip`/`ram_gb`/`engine_version`) are FATAL. STANDING fields
+    (`status`, `value`, `n_readings`, `gate`, and the environment readings `os`/`disk_free_gb`/`wired_limit_gb`/`bf16_native`/`perf_cores`) are NOTES, printed and never fatal. A median rate, a sample size
+    and a free-disk figure MOVE when a new measurement lands: they are READINGS, not CLAIMS. The test that this split is right is that the FIRST live run was legible — six notes about moved rates and exactly
+    one fault, the one that mattered: the face stamped engine 0.7.3rc1 while the engine read 0.7.3.'
+  - THE RE-CUT WAS A REGENERATION, NOT A SEAT CHANGE, AND THAT IS WHY NO LICENCE WAS NEEDED. The face was re-written through its declared writer (--write, engine stamp 0.7.3rc1 -> 0.7.3, rates re-medianed
+    from the 0.7.3 receipts) and ALL SIX ROLE->MODEL PAIRS ARE UNCHANGED. A regeneration that moves no seat is an act of the declared writer (D-401/D-3036); a regeneration that MOVED a seat would be policy
+    content and would need the owner's word first (D-3035/D-3260). The distinction is stated because the next session will need it and the difference is invisible in the diff.
+  - THE PATH IS READ, NEVER RE-TYPED (D-3042). The rail takes its subject from `config/hardware_profile.yaml#out` — the same key the writer reads — rather than holding a second literal for a path the declaration
+    already owns. This is the 2026-11-01 defect recorded in scripts/route_seat.py, applied pre-emptively instead of rediscovered.
+  - 'WHAT THIS RECORD DOES NOT DECIDE, NAMED SO IT IS NOT READ AS DECIDED. (1) config/model_assignments.yaml — the ROUTING HOME — still has no entry in config/artifact_ownership.yaml and therefore no writer
+    of record (BUG-1207): choosing one is an ownership decision about the file that actually carries a role, and taking it inside a sitting whose subject was the generated face would be scope creep (D-3274).
+    (2) config/task_register.yaml#T-314.why and #T-319.evidence still assert the retired zero-reader claim, and the register has NO legal route to correct prose (BUG-1206). (3) BUG-1117''s limbs 2 (route
+    the ratified plan seat) and 3 (co-residency objective) are untouched by this record.'
+  verification: 'MEASURED 2026-11-03. check_seat_claim.py --selftest: 10/10 known-answer controls, in both directions (it fires on a stale seat, a dead seat, a seat the face never names and a re-stamped
+    ruler; it stays quiet on a moved rate, on a moved free-disk reading, and on an UNCALIBRATED seat both answers agree on). hardware_calibrate.py --selftest 25/25. Live, before the re-cut: rc=1 with one
+    fault naming ''0.7.3rc1'' in the face against ''0.7.3'' live. After the re-cut: rc=0, 6/6 roles equal. Rail family partition 134 subjects / 13 families, every family a real ladder subject. declaration_consumers
+    14 homes / 21 edges resolve. R5 deep review APPROVE on all three scripts (gpt-oss-20b-MXFP4-Q8).'
+  consequence: 'The generated seat claim can no longer disagree with its own source in silence: the next engine upgrade, the next seat change and the next hand-edit all reach a rail that says so in one
+    line. The cost is one ladder line that replays a 23-row receipt in 0.57 s and writes nothing.'

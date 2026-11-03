@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1071,
-  "open_n": 293,
-  "closed_n": 778,
+  "total_ids": 1075,
+  "open_n": 294,
+  "closed_n": 781,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2905,12 +2905,21 @@
       ]
     },
     {
-      "id": "BUG-1228",
-      "title": "(MED, OPEN 2026-11-03) \u2014 THE FAN-OUT LEDGER FILED A CHILD THAT ANSWERED NOTHING AS `rc: ALLOW` WITH `problem: \"\"`, AND REUSES THE GATE'S",
+      "id": "BUG-1231",
+      "title": "(MED, OPEN 2026-11-03) \u2014 \"ROTATED\" IN THIS REPO MEANS THE CARRIER WAS UPDATED; NO VENDOR KEY HAS EVER BEEN REVOKED, AND THREE OF THEM HAVE",
       "events": 1,
       "artifacts": [
-        "scripts/free_tier_delegate_selftest.py",
-        "tmp/maxwell_free_briefs/BRIEF.md"
+        "scripts/cloud_route_health.py",
+        "scripts/vault_sync.py"
+      ]
+    },
+    {
+      "id": "BUG-1232",
+      "title": "(MED, OPEN 2026-11-03) \u2014 67 RECIPES END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY \"CANNOT MEASURE\" EXIT 0",
+      "events": 2,
+      "artifacts": [
+        "config/capability_registry.yaml",
+        "scripts/resolve_route.py"
       ]
     }
   ],
@@ -3692,6 +3701,9 @@
     "BUG-1224",
     "BUG-1225",
     "BUG-1226",
-    "BUG-1227"
+    "BUG-1227",
+    "BUG-1228",
+    "BUG-1229",
+    "BUG-1230"
   ]
 }

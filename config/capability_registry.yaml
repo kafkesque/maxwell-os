@@ -647,17 +647,15 @@ unrouted:
   #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
   #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
-  #: BUG-1228 (2026-11-03, the sitting that brought F1/F2 online): the free fan-out ledger filed a child that
-  #: answered NOTHING as `rc: ALLOW` with `problem: ""`, and reuses the GATE's success word for the RUN's outcome.
-  #: It carries no route because its TITLE names no artifact — the register holds a bug as a FINDING (see
-  #: bug_is_a_finding above) — and its REMEDY, though designed in the entry, creates artifacts that do not exist
-  #: yet: an `answer_state` enum and a turn-end reader in the door. An artifact that does not exist owns nothing
-  #: (D-3034), so there is nothing for a capability to own until the patch lands. The escape is the rail's own
-  #: vocabulary, not a convenience: the moment the enum and its controls land, BUG-1228 routes through
-  #: scripts/check_free_tier_delegate.py and this line must be RETIRED in the same sitting, or fault (v) will read
-  #: it as STALE and fault (vii) as INERT. Debt returns to the declared ceiling of 60 because the ITEM is
-  #: dispositioned, never because the number moved (D-3023).
-  BUG-1228: bug_is_a_finding
+  #: RETIRED 2026-11-03, IN THE SAME SITTING AS THE FIX (this is the retirement the block below demanded, and the
+  #: block is kept verbatim because the reason it gave is what makes the retirement checkable). BUG-1228's remedy
+  #: LANDED as `scripts/lib/session_turns.py#ANSWER_STATES` + `answer_state()`, seven controls in
+  #: `scripts/free_tier_delegate_selftest.py` (68/68), and a fan-out exit contract that returns 2 on any non-ANSWERED
+  #: state. It now routes through scripts/check_free_tier_delegate.py, so the item is no longer unrouted and keeping
+  #: this disposition would make fault (v) read it as STALE and fault (vii) as INERT — exactly as written below.
+  #: DEBT MOVED ONLY BY DISPOSITION: the item left the unrouted set because it ROUTES, never because a number moved.
+  # -- RETIRED 2026-11-03 (BUG-1228 fixed): the finding that used to live here filed a child that answered NOTHING
+  # -- as `rc: ALLOW` with `problem: ""`. Its remedy existed nowhere, so nothing could own it (D-3034).
   #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
   #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
   #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does

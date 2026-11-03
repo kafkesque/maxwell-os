@@ -401,3 +401,39 @@ material, so a free seat's fixture must be a **PUBLIC ANALOGUE of the act** — 
 summarisation_with_source, a public record set for classification, a public corpus for long_context — and the
 verdict it produces is *parity on the public analogue of the class*, **never** parity on our material. A receipt that
 does not say which of the two it measured is a receipt that will be quoted as the wrong one.
+## 10. THE TWO-SEATS-ONE-NUMBER QUESTION IS SETTLED (2026-11-03) — AND §9 NAMED THE WRONG TWO FILES
+
+**§9 SAID, VERBATIM:** "the r5 bench is governance/R5_VERDICT_BENCH_20261026.jsonl; the plan gate reports through
+tools/model_eval_suite.py#plan_quality_gate into governance/bench_preflight_*.json." **BOTH REFERENTS ARE REFUTED BY
+MEASUREMENT**: the triple `0.9167 / +0.4167 / 0.0000` appears **0 times** in `R5_VERDICT_BENCH_20261026.jsonl` and
+**0 times** in all 16 `bench_preflight_*.json` files. §9 is corrected here rather than rewritten, because its point
+(a seat quotes a number whose cell cannot be found) was right and its evidence was not.
+
+**THE TRIPLE HAS ONE RECEIPT, AND IT IS THIS ONE.** `governance/r5_review_gate_bench.jsonl`, summary row verbatim:
+`{"model": "gpt-oss-20b-MXFP4-Q8", "pass": true, "n": 24, "accuracy": 0.9167, "baseline": 0.5, "margin": 0.4167,
+"false_approve": 0.0, "false_reject": 0.0833, "unparsed": 0, "min_n": 20, "min_margin_over_baseline": 0.15,
+"false_approve_ceiling": 0.1, "reasons": [], "ts": "2026-10-27T10:03:35"}`. The per-item rows are in
+`governance/model_eval_checkpoint.jsonl` under ids `rvv3-*` (192 rows). So the seat's number is ONE measurement, and it
+is not a second copy of anything: it is a LATER run than the JSONL that §9 blamed.
+
+**WHAT THE JSONL ACTUALLY HOLDS.** `R5_VERDICT_BENCH_20261026.jsonl` = 48 per-item rows (`rvv-` prefix, 24 items x 2
+models) + 2 summary rows: `gemma-4-E4B-it-MLX-4bit` `acc 0.8333 / margin_over_baseline 0.3333 / false_approve 0.25`
+and `gpt-oss-20b-MXFP4-Q8` `acc 0.5833 / margin 0.0833 / false_approve 0.0`. **DIFFERENT FIXTURE GENERATION, DIFFERENT
+RESULT** — `rvv-` is fixture v2 (unscoped), `rvv3-` is fixture v3 (scoped clause). Two runs of two fixtures are not
+two copies of one number, and the discriminating field is the ID PREFIX, not the filename.
+
+**A COINCIDENCE THAT PROVES THE POINT.** The identical triple also appears in `governance/plan_quality_gate_bench.jsonl`
+for `Qwen3.8-27B-MTP4` and `Qwen3.6-35B-A3B-6bit` on `plan_quality_fixture` — a DIFFERENT suite, DIFFERENT models,
+same three numbers. A number that three unrelated measurements can produce is a number that identifies none of them;
+**a seat must therefore cite the RECEIPT, not the value.**
+
+**WHAT IS STILL OPEN, AND IT IS THE WHOLE OF T-313 INCREMENT 1.** The 0.9167 record carries **no `cfg_fp`, no
+instrument fingerprint, no fixture hash, no session id** — it names its model, its suite and its 24 items, and nothing
+about the instrument that graded them. The sibling `rvv2-*`/`plan_quality` cells in `model_eval_checkpoint.jsonl` DO
+carry `cfg_fp` (e.g. `0691c43a1e3311f9`), so the schema exists and this one row predates it. Increment 1 of T-313 is
+therefore not "build a mapping table": it is (a) stamp the R5 verdict cell with the identity keys the harness already
+supports, and (b) declare `class -> suite -> seat -> receipt` so no seat can cite a number whose cell cannot be found.
+
+**RETIRED BY THIS SECTION:** §9's "THE OPEN QUESTION" paragraph. **NOT RETIRED:** §9's conclusion that T-313 is a
+mapping plus four fixtures rather than a harness build — that stands, with the addition that one fixture in the set is
+this R5 bench, which needs a re-stamp rather than a rebuild.

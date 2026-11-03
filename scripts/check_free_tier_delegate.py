@@ -18,6 +18,10 @@ TRI-STATE (BUG-457, the ladder's own contract):
   0  ALLOW   — local/paid route, or a free route whose canary reads NONE
   1  REFUSE  — a free route with an absent, stale or INJECTED canary (the default state today)
   2  UNKNOWN — this rail cannot decide (config unreadable, provider not resolvable). Loud, never green.
+             A FAN-OUT THAT PRODUCED NO ANSWER ALSO EXITS 2 (BUG-1228): the child's run has its OWN vocabulary
+             (`scripts/lib/session_turns.py#ANSWER_STATES`) because `ALLOW` is the GATE's word about a route and
+             was never a word about a run. A row that carries NO_ANSWER_TOOL / NO_ANSWER_EMPTY / NO_SESSION is
+             filed honestly and returns 2, so a caller cannot read "the process exited 0" as "the child answered".
 
 USAGE
   python3 scripts/check_free_tier_delegate.py --provider groq
@@ -74,6 +78,10 @@ from agent.adapters.goose.child_env import wire_env  # noqa: E402
 
 # C6: tempfile -> fsync -> os.replace, so an interrupted canary receipt cannot tear
 from pipeline.io_guard import safe_write  # noqa: E402
+
+# BUG-1228: the RUN's outcome vocabulary, read from its one home. A run that ended on a tool call the stage could
+# not serve is NO_ANSWER_TOOL, and no word in that enum is the gate's.
+from scripts.lib.session_turns import ANSWERED, answer_state  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "escalation_policy.yaml"
@@ -1220,10 +1228,14 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
         return UNKNOWN
     argv = [executable] + [str(part) for part in plan["command"][1:]]
     started = datetime.now(UTC)
+    #: THE PROCESS'S OWN EXIT CODE, AS A NUMBER (BUG-1228). It used to be folded into a word borrowed from the gate
+    #: (`rc: ALLOW`), which is how "exited 0" became indistinguishable from "answered". None = never exited.
+    exit_rc: int | None = None
     try:
         proc = subprocess.run(argv, cwd=stage, capture_output=True, text=True, check=False,
                               timeout=plan["timeout_s"] or None,
                               env={**os.environ, "HOME": plan["home"]})
+        exit_rc = proc.returncode
         answer = (proc.stdout or "").strip()
         problem = "" if proc.returncode == 0 else f"the run exited {proc.returncode}: " \
                                                   f"{(proc.stderr or '').strip()[:300]}"
@@ -1240,6 +1252,9 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
             break
     ledger = confined_path(plan["ledger"], "free_delegate_gate.fanout.ledger")
     ledger.parent.mkdir(parents=True, exist_ok=True)
+    # HOW THE TURN ENDED, read STRUCTURALLY from the session store this door already opens for the birth row
+    # (BUG-1228). The process's exit code cannot answer this: the child that answered nothing exited 0.
+    answer_verdict, answer_detail = answer_state(sessions_db(), session)
     # C6: suffix-only append, re-read of the suffix, fault on a torn write
     from scripts.lib.write_guard import append_lines
 
@@ -1256,7 +1271,9 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
         "answer_chars": len(answer),
         "answer_sha256_16": hashlib.sha256(answer.encode("utf-8")).hexdigest()[:16],
         "answer_head": answer[:400],
-        "rc": UNKNOWN if problem else ALLOW,
+        "exit_rc": exit_rc,
+        "answer_state": answer_verdict,
+        "answer_detail": answer_detail,
         "problem": problem,
         "ledger_writer": WRITER,
     }
@@ -1276,11 +1293,17 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     if problem:
         print(f"CANNOT MEASURE ({WRITER}): {problem}")
         return UNKNOWN
-    if not session:
-        # D-3273: the answer is still the deliverable, but a receipt that cannot name its subject says so out loud
-        # rather than naming a plausible one.
-        print(f"  !! the receipt could not name the child's session among the last {CANARY_SCAN_DEPTH} births: the "
-              f"answer is real, its provenance is not (recorded as empty in {ledger.relative_to(ROOT)})")
+    if answer_verdict != ANSWERED:
+        # BUG-1228: THE ROW IS FILED AND THE CALLER IS TOLD THE TRUTH. The answer text still reaches stdout, because
+        # a caller may want to see what came back; the EXIT CODE does not, because "the process exited 0" was being
+        # read as "the child answered". A receipt that cannot name its subject lands here too (NO_SESSION): absent
+        # is not zero, and an unreadable turn is not a pass (D-2957).
+        print(f"CANNOT MEASURE ({WRITER}): the run produced NO ANSWER ({answer_verdict}): {answer_detail}")
+        print(f"  the row IS filed in {ledger.relative_to(ROOT)} as exit_rc={exit_rc} answer_state={answer_verdict} "
+              f"— exit 2 so no caller can read this as a pass")
+        if answer:
+            print(answer)
+        return UNKNOWN
     print(answer)
     print(f"  fan-out filed: session {session or '(unrecorded)'} · provider {provider} · model {plan['model']} · "
           f"born in {born_where or plan['stage']} -> {ledger.relative_to(ROOT)}")

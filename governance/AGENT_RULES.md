@@ -442,3 +442,20 @@ protected file; the correction itself is already made here.
   The failure this prevents is not a typo. It is an owner who did exactly what was asked, a command that said
   nothing, and an agent that reported the vendor's refusal as the owner's mistake (D-2957 one level up: SKIPPED IS
   NOT APPLIED).
+- **TWO CARRIERS OF ONE NAME MUST BE RECONCILED, NEVER ASSUMED EQUAL** (BUG-1229, MEASURED 2026-11-03).
+  A name can live in the ENVIRONMENT, in `~/.zshrc`, and in goose's keyring blob, and on this machine the three held
+  DIFFERENT values with the same lengths. The door reads the environment; `scripts/cloud_route_health.py` reads the
+  store; so the ladder reported two live rungs as AUTH/DEAD while the door could have used them. Reconciling is
+  `python3 scripts/vault_sync.py` (report) then `--apply`, and the verdict is a READ-BACK COMPARISON. Never conclude
+  "the credential works" without naming the carrier AND the date; never conclude it twice from one carrier.
+- **`security add-generic-password` EXITS 0 IN FOUR MEASURED FAILURE MODES** (2026-11-03, all hit in one sitting):
+  no tty and no stdin -> a ZERO-BYTE item, rc 0; `-w` with no operand -> two stdin prompts and a TRUNCATION at 128
+  bytes, rc 0 (this cut a 677-byte store to 129 bytes); `-w -T /usr/bin/security` -> `-w` consumes the next argument
+  and stores the literal "-T", rc 0; only `-w <payload>` as the LAST argument stores all 677 bytes. AND the payload
+  then rides in argv, readable by any local process polling `ps` - a declared limitation, owed a SecItem* fix.
+  The rule that caught it: THE LAST LINE IS A COMPARISON, NEVER AN EXIT CODE (BUG-1227 rule 2).
+- **AN ENDPOINT THAT PASSES A BOGUS KEY IS NOT AN AUTHENTICATION INSTRUMENT** (BUG-1230, MEASURED 2026-11-03):
+  NVIDIA's `GET /v1/models` answers 200 with NO Authorization header at all, so "200 + 8,160-byte catalogue" was
+  recorded as proof that a key authenticated and could never have failed. Before quoting any pass, run the same call
+  with a deliberately invalid key: if it also passes, the instrument is measuring nothing (D-3273).
+

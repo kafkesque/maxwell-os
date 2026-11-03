@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1071 bugs (293 open / 778 closed; highest OPEN = BUG-1228) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1075 bugs (294 open / 781 closed; highest OPEN = BUG-1232) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32219,3 +32219,128 @@ It would make the instrument LOOK fixed - the worst of the available outcomes.
    a one-line reply is ANSWERED; and the gate's `ALLOW` never appears as a run outcome.
 4. `just free-fanout` must stop exiting 0 on a row that carries a NO_ANSWER - the same silent-`$?` hazard already
    named as a hidden conflict for `CANNOT MEASURE`.
+## BUG-1229 (HIGH, FIXED 2026-11-03) — TWO CARRIERS OF ONE NAME HELD DIFFERENT VALUES, SO THE DECLARED ROUTE-HEALTH INSTRUMENT REPORTED F1 AND F2 AS DEAD ROUTES WHILE THE DOOR COULD HAVE USED THEM
+
+The door reads `${NAME}` from the ENVIRONMENT. `scripts/cloud_route_health.py` — the DECLARED instrument — reads the
+same names out of goose's keyring blob. On this machine the two disagreed for three of eight names, and neither
+reading is visible from the other. MEASURED 2026-11-03 22:4x, key-checked `/chat/completions` paths, each with a
+NULL-BASELINE control (a bogus key must fail before a key that passes means anything):
+
+    name               ~/.zshrc (sha8)     store (sha8)       vendor answer
+    GROQ_API_KEY       51dca2eb  (56 ch)   254ddd36 (56 ch)   200 both  -> BOTH ALIVE (see note)
+    NVIDIA_API_KEY     cbdc6a50  (70 ch)   1c2b233c (70 ch)   200 / 403 (403 == the bogus key's 403)
+    ZHIPU_API_KEY      38d0be89  (49 ch)   2f6bee33 (49 ch)   200 / 401 (401 == the bogus key's 401)
+    DEEPSEEK_API_KEY   (no shell carrier)  a7257cce (35 ch)   200, /models null-baseline 401 -> key-checked
+
+**BEFORE** (`cloud_route_health.py --probe --record`, governance/cloud_route_health.jsonl): `F0_groq_free OK`,
+`F1_nvidia_nim AUTH 403`, `F2_zai_glm_flash AUTH 401`, verdict "free tier LIVE (F0_groq_free)". Both free rungs
+above F0 were RECORDED DEAD.
+**AFTER** (the ONLY change was the store's three values): `F0 OK (0.27s)`, `F1 OK 200 (1.02s, tool=get_weather)`,
+`F2 OK 200 (10.22s, tool=get_weather)` — three free rungs measured LIVE at once for the first time in this repo.
+
+**WHY THIS IS HIGH AND NOT HOUSEKEEPING.** A route that is ALIVE but reported DEAD does not fail loudly: it makes
+escalation step over F1 and F2 onto `F3_paid_deepseek`. The door would have answered at $0 while the ladder said
+"pay". It is the exact twin of BUG-1228 — a false-clean files a non-answer as clean, a false-dead files a live route
+as unavailable — and both are single-carrier myopias.
+
+**NOTE ON GROQ, RECORDED BECAUSE IT BREAKS A WORD WE USE.** The 2026-11-02 "rotation" of the Groq key replaced the
+VALUE in the shell; it did not revoke anything at the vendor. The store's older value still answers 200 today. So two
+LIVE Groq keys exist and one of them is called "old". "Rotated" therefore means "carrier updated", never "credential
+retired", and the difference is a revocation the owner must perform at the console (see BUG-1231).
+
+**REMEDY LANDED — `scripts/vault_sync.py`** (report by default, `--apply` to write): it reads every name in the
+store, resolves the winning carrier (environment first, then `~/.zshrc` — CREDENTIAL PRECEDENCE), prints
+`sha256[:8]`+length and never a value, refuses a placeholder, and REPORTS a carrier conflict instead of resolving it
+by precedence, because precedence is a rule about the door and not an argument about which value is true. The verdict
+is a READ-BACK COMPARISON (`identical=True`), never an exit code.
+**FOUR MEASURED WAYS `security add-generic-password` EXITS 0 WHILE BEING WRONG** (all hit during this fix; the first
+one truncated this store to 129 bytes and it was restored from a backup): (1) no tty and no stdin -> writes a
+zero-byte item, rc 0; (2) `-w` with no operand -> prompts twice on stdin and TRUNCATES at 128 bytes, rc 0; (3)
+`-w -T /usr/bin/security` -> `-w` consumes the next argument and stores the literal "-T", rc 0; (4) only
+`-w <payload>` as the LAST argument stores all 677 bytes. The read-back comparison is the only verdict.
+**SELF-CAUGHT, BEFORE IT COULD BITE:** the first version of `write_store` took its "backup" from the dict the caller
+had ALREADY mutated, so the backup was a POST-image (C6). Fixed by passing the pre-image in explicitly.
+
+## BUG-1230 (MED, FIXED 2026-11-03) — AN UNAUTHENTICATED ENDPOINT WAS USED AS AN AUTHENTICATION INSTRUMENT, SO THE BUG-1227 EVIDENCE LINE COULD NEVER HAVE FAILED
+
+`GET /v1/models` on NVIDIA answers **200 with NO Authorization header at all**, and 200 for a bogus key: MEASURED
+2026-11-03 (`no-auth models status=200 bytes=8160`, `null-key models status=200 bytes=8160`). The BUG-1227 entry
+below records "NVIDIA GET /v1/models -> 200, 8160 bytes" as the proof that a key authenticated. It proves nothing:
+that line returns 200 for a dead key and for no key. D-3273 in one sentence — a verdict may not claim more than its
+instrument measured, and this instrument could not measure at all.
+**THE VALID INSTRUMENT is the COMPLETION path** (`/v1/chat/completions`): owner key 200, store's dead key 403, bogus
+key 403 — a reading that FAILS for a bad key, which is the only reason a pass means anything.
+**CONTROL OWED (next step, not yet landed):** `cloud_route_health.py --selftest` should assert that no probe URL is a
+`/models` path, so the next person cannot reintroduce the unauthenticated instrument as a convenience.
+**CORRECTED IN PLACE, OLD WORDING QUOTED (D-3038):** the BUG-1227 line stands as written in the entry below; this
+entry is its correction, and the next reader must take the 403/200 pair from the completion path, never the catalogue.
+## BUG-1228 (MED, FIXED 2026-11-03) — THE RUN'S OUTCOME IS NOW READ STRUCTURALLY, AND THE GATE'S WORD IS NO LONGER REUSED FOR IT
+
+**THE FIX, IN FOUR PARTS, EACH WITH ITS OWN HOME.** (1) `scripts/lib/session_turns.py` — the RUN's vocabulary
+(`ANSWERED`, `NO_ANSWER_TOOL`, `NO_ANSWER_EMPTY`, `NO_SESSION`, `UNMEASURED`) and a classifier over the message
+sequence read from the harness store. `scripts/check_free_tier_delegate.py` was already at 85,874 chars against a
+SHRINK-ONLY 100,000 cap, so the reader could not live in the door (T-221's seam, again). (2) The door records
+`exit_rc` AS A NUMBER plus `answer_state`/`answer_detail`, and the borrowed `"rc": ALLOW` field is gone. (3) Seven
+controls in `scripts/free_tier_delegate_selftest.py` — the door's selftest is now **68/68**. (4) `just free-fanout`
+and `just free-surface` no longer end in `|| [ $? -eq 2 ]`, which swallowed precisely the code that means CANNOT
+MEASURE.
+
+**THE SIGNAL IS STRUCTURAL, NOT LEXICAL, AND THAT WAS THE WHOLE DESIGN CONSTRAINT.** Three facts, none of them a
+sentence: a `toolRequest` id with no `toolResponse`; a `toolResponse` carrying
+`metadata["goose.unclaimed_tool"]=true`; a `toolResult.value.isError=true`. MEASURED in session `20261103_47`: the
+OUTER `toolResult.status` says **"success"** while the INNER `value.isError` says **true** — the field that lies sits
+next to the field that tells, which is how a false-clean is manufactured. A fourth fact matters just as much: that
+session's LAST message is `role=assistant, blocks=[text], 102 chars`, so "the last message is text" would have
+returned ANSWERED for the exact row this bug is about.
+
+**TWO-SIDED, ON REAL CHILDREN, THE SAME MINUTE** (governance/free_delegate_fanout.jsonl):
+  `20261103_49` zai/glm-4.7-flash, task inviting a shell call -> `exit_rc: 0, answer_state: NO_ANSWER_TOOL` ->
+  **process exit 2**, row filed.
+  `20261103_50` nvidia/nemotron-3-ultra-550b-a55b, "reply with exactly: pong" -> `exit_rc: 0, answer_state:
+  ANSWERED`, answer `pong` -> **process exit 0**.
+A rail that refuses everything would pass the first control and fail the second, which is why both exist.
+
+**A CONSEQUENCE, NAMED RATHER THAN LEFT TO BE DISCOVERED.** A run whose birth row cannot be found among the last
+`CANARY_SCAN_DEPTH` sessions now reads `NO_SESSION` and **exits 2** instead of printing a warning and returning 0.
+That is the honest reading (absent is not zero, D-2957) and it moves the failure to where it belongs: session
+discovery, not the verdict. The door's older behaviour - "the answer is real, its provenance is not" + success - is
+exactly what BUG-1228 was.
+
+**RETIRED IN THE SAME SITTING, AS ITS OWN NOTE DEMANDED:** `config/capability_registry.yaml#unrouted` no longer
+carries `BUG-1228: bug_is_a_finding`; the note said fault (v) would read it STALE and fault (vii) INERT the moment
+the enum landed, and it landed. Routing debt left by DISPOSITION, never by moving the ceiling (D-3023).
+
+## BUG-1231 (MED, OPEN 2026-11-03) — "ROTATED" IN THIS REPO MEANS THE CARRIER WAS UPDATED; NO VENDOR KEY HAS EVER BEEN REVOKED, AND THREE OF THEM HAVE NOW BEEN WRITTEN INTO TRANSCRIPTS
+
+MEASURED 2026-11-03: the Groq value replaced on 2026-11-02 (`sha8 51dca2eb`) and the value it replaced
+(`sha8 254ddd36`, still in goose's store until this sitting reconciled it) **both authenticate today**. So the
+2026-11-02 "rotation" was a carrier update, not a rotation: nothing was retired at the vendor. The same is true of
+the NVIDIA and ZHIPU values retired from the store this sitting — they are gone from THIS MACHINE, not from the
+vendors' key lists. Three credentials have been pasted into a transcript at least once each.
+**WHAT ONLY THE OWNER CAN DO** (no artifact in this tree can): at console.groq.com, build.nvidia.com and z.ai, mint
+one new key per vendor, DELETE every older key, and paste each new value once. Then, in one command:
+`eval "$(grep -E '^export (GROQ|NVIDIA|ZHIPU)_API_KEY=' ~/.zshrc)" && python3 scripts/vault_sync.py --apply &&
+python3 scripts/cloud_route_health.py --probe --record`.
+`vault_sync` prints `identical=True` or the run is not done; `cloud_route_health` must print F0/F1/F2 all OK.
+**WHY IT IS FILED AND NOT DONE:** revocation is a vendor-console act. This entry exists so that "we rotated the
+keys" can never again be said about a local value replacement (D-3273: a claim may not exceed what was measured).
+
+## BUG-1232 (MED, OPEN 2026-11-03) — 67 RECIPES END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY "CANNOT MEASURE" EXIT 0
+
+`just free-fanout` and `just free-surface` carried the sweep that made BUG-1228 invisible in `$?`; both are fixed.
+`grep -c '|| \[ \$? -eq 2 \]' justfile` returns **67** on the rest, which is the same silent-error class (C16) at
+repo scale: a recipe that swallows rc 2 cannot report UNMEASURED, and the caller sees success.
+**NOT MASS-EDITED, ON PURPOSE.** Some of the 67 may be deliberate (an advisory rail whose refusal should not fail a
+batch), and a blind sweep would convert quiet successes into a wall of red in one commit with no measurement behind
+it. The remedy is a declared classification — each of the 67 is either `propagate` or `advisory, and says so` — and
+that is a sitting of its own, not a sed.
+## BUG-1232 (MED, OPEN 2026-11-03) — THE justfile CARRIES 67 RECIPES THAT END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY "CANNOT MEASURE" EXIT 0
+
+**THIS HEADER REPEATS THE ENTRY ABOVE WITH THE ARTIFACT NAMED, and the repetition is the fix.** The first title said
+"67 RECIPES", which is true and routes nowhere: `scripts/resolve_route.py` joins a bug to a capability by the artifacts
+its TITLE names, and "recipes" is prose. The artifact is `justfile`, owned by the `ladder` capability
+(`config/capability_registry.yaml#ladder.owns`), so naming it is what makes the item routable — and it also raises
+routing debt to 61 against a SHRINK-ONLY ceiling of 60 until it does. Renaming a title to satisfy a router would be
+laundering; naming the file the finding is actually about is not.
+**STATUS: unchanged and OPEN.** Nothing in the entry above is withdrawn: two recipes (`free-fanout`, `free-surface`)
+are fixed, 67 remain, and the remedy is a declared `propagate`/`advisory` classification per recipe rather than a sed.

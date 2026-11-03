@@ -55,6 +55,29 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     wire_state,
 )
 
+# BUG-1228: the RUN's outcome vocabulary and its structural classifier, imported from their one home so a control
+# cannot test a copy of the rule.
+from scripts.lib.session_turns import (  # noqa: E402
+    ANSWER_STATES,
+    ANSWERED,
+    NO_ANSWER_EMPTY,
+    NO_ANSWER_TOOL,
+    NO_SESSION,
+    answer_state,
+    classify,
+)
+
+#: One `text` block, one tool call, one response — assembled by hand so a control states the EXACT transcript shape
+#: it is about, and so the shapes are diffable when goose's schema moves.
+_TEXT = {"type": "text", "text": "pong"}
+_REQUEST = {"type": "toolRequest", "id": "call_1", "toolCall": {"name": "execute"}}
+#: MEASURED 2026-11-03 in session 20261103_47: the OUTER status says "success" while the INNER isError says true.
+#: Both malformations are represented so the reader is controlled on the field that lies as well as the one that tells.
+_UNCLAIMED = {"type": "toolResponse", "id": "call_1", "metadata": {"goose.unclaimed_tool": True},
+              "toolResult": {"status": "success", "value": {"isError": True, "content": []}}}
+_SERVED = {"type": "toolResponse", "id": "call_1",
+           "toolResult": {"status": "success", "value": {"isError": False, "content": []}}}
+
 
 def _raises(call: Any) -> bool:
     """True when `call` raises — the control shape for "this must REFUSE rather than answer" (C16)."""
@@ -266,6 +289,30 @@ def selftest() -> int:
               "free_delegate_gate": {"surface": {"scrub_home": "/tmp/maxwell-surface-selftest-home"}}},
              instrument, "nvidia", "")[1]),
          "guard", True),
+        # ---- BUG-1228: the RUN's outcome, which the exit code could not report -----------------------------
+        ("a transcript that ENDS ON A TOOL INVOCATION is NO_ANSWER, not a pass",
+         classify([("user", [{"type": "text", "text": "ping"}]),
+                   ("assistant", [_REQUEST])])[0], "run state", NO_ANSWER_TOOL),
+        ("the row BUG-1228 actually filed — unclaimed tool, then text — is NO_ANSWER_TOOL",
+         classify([("user", [{"type": "text", "text": "ping"}]),
+                   ("assistant", [_REQUEST]),
+                   ("user", [_UNCLAIMED]),
+                   ("assistant", [_TEXT])])[0], "run state", NO_ANSWER_TOOL),
+        ("an EMPTY answer is NO_ANSWER, not a pass",
+         classify([("user", [{"type": "text", "text": "ping"}]),
+                   ("assistant", [{"type": "text", "text": "   "}])])[0], "run state", NO_ANSWER_EMPTY),
+        ("a ONE-LINE reply IS an answer (the control that keeps the rail from refusing everything)",
+         classify([("user", [{"type": "text", "text": "ping"}]),
+                   ("assistant", [_TEXT])])[0], "run state", ANSWERED),
+        ("a tool call the stage DID serve still counts as an answer when text follows it",
+         classify([("user", [{"type": "text", "text": "ping"}]),
+                   ("assistant", [_REQUEST]),
+                   ("user", [_SERVED]),
+                   ("assistant", [_TEXT])])[0], "run state", ANSWERED),
+        ("a session the receipt could not name is NO_SESSION, never ANSWERED",
+         answer_state(ROOT / "nonexistent.db", "")[0], "run state", NO_SESSION),
+        ("the GATE's vocabulary never appears as a RUN outcome (one word, two meanings, is how this happened)",
+         sorted(set(ANSWER_STATES) & {"ALLOW", "REFUSE", "UNKNOWN"}), "no overlap", []),
     ]
     os.environ.pop("MAXWELL_SELFTEST_PLACEHOLDER_KEY", None)
     failed = 0

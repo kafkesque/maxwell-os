@@ -304,4 +304,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1204 | (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS | 1 |
 | BUG-1206 | (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but | 1 |
 | BUG-1207 | (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is | 1 |
-| BUG-1208 | (HIGH, OPEN 2026-11-03) — `spendable` IS AN UPPER BOUND WHEN THE BALANCE READING IS STALE, and `--check` prints it as what the account HOLDS | 1 |
+| BUG-1208 | (HIGH, OPEN 2026-11-03) — `spendable` IS AN UPPER BOUND WHEN THE BALANCE READING IS STALE, and `--check` prints it as what the account HOLDS | 2 |

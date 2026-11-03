@@ -2934,7 +2934,7 @@
     {
       "id": "BUG-1208",
       "title": "(HIGH, OPEN 2026-11-03) \u2014 `spendable` IS AN UPPER BOUND WHEN THE BALANCE READING IS STALE, and `--check` prints it as what the account HOLDS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/delegation_economy.yaml",
         "governance/cloud_balance_ledger.jsonl",

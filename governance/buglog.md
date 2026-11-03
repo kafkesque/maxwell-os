@@ -31132,3 +31132,31 @@ with its own controls, and this sitting's subject was the burn reading.
 **WHAT THIS PARAGRAPH MAY NOT CLAIM (D-3273).** It does not claim the cost problem is solved, and it does not
 re-open a debate D-3284 already settled. It claims only the measurement: the policy text the original entry quotes
 is no longer the policy's text.
+## BUG-1208 (HIGH, OPEN 2026-11-03) — CONFIRMED BY ONE READING, and the same reading CALIBRATES `cost_source: estimated` for the first time
+
+**THE READING THAT SETTLED IT.** `scripts/cloud_balance.py --record` at 2026-11-03T13:25:56Z returned
+**balance 5.33 USD**. The previous row, 46.7 h earlier, read **10.05**. So the account moved **4.72 USD** while
+`--check` was printing `balance 10.0500 USD — what the account actually HOLDS` and `spendable 10.0500`.
+
+**WHAT THAT DOES TO THE ENTRY ABOVE.** The 32 % overstatement it estimated from the ledger is the SMALLER half of
+the truth: against the real balance the printed capacity was **89 % too high** (10.05 printed where 5.33 existed —
+1.89x), and `spendable` is the number the burn preflight divides into the rate. The remedy it named is unchanged and
+now has a receipt; the severity it guessed is too low, and the measurement is what corrects it (D-3273).
+
+**THE SECOND RESULT, WHICH IS GOOD NEWS AND IS NEW.** This is the first time this repo has ever held an
+authoritative SPEND (a balance delta) beside the harness ledger's ESTIMATED cost over the SAME window, so it is the
+first time `cost_source: estimated` has been CALIBRATED rather than trusted:
+  window          2026-11-01T14:43:18Z -> 2026-11-03T13:25:56Z  (46.71 h)
+  rows            2,973 costed (+196 with no cost at all, counted UNKNOWN, never zero)
+  ledger sum      4.6900 USD  (the harness's own per-call `cost`, every row `cost_source: estimated`)
+  balance delta   4.7200 USD  (authoritative: 10.05 -> 5.33)
+  estimate/actual 0.994  — the estimate is accurate to within 0.6 % over this window
+So the RATE the burn reading projects (0.1343 USD/h, `pipeline/delegation_economy.py --burn`) rests on a cost basis
+that is now measured, not assumed, and the 196 costless rows are 0.2 % of the window's spend at most (they carry no
+estimate at all, which is why they are reported rather than folded in as zero). This does NOT retire `cost_source:
+estimated` as a word — one window is one window — it gives the next reader a baseline to check it against.
+
+**WHAT THIS ENTRY MAY NOT CLAIM (D-3273).** It does not claim the account is now correctly instrumented: the defect
+above is still OPEN, `--check` still returns rc 0, and the remedy (a verdict that carries the DIRECTION of its own
+error, reading the declared staleness ceiling instead of restating one) is still owed. What changed is that the
+overstatement is MEASURED at 1.89x on this account on this day, instead of inferred from a ledger's estimate.

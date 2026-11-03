@@ -302,7 +302,9 @@ SURFACE_SYSTEM_ROLE_ALT = "developer"     # an OpenAI-wire client may send its i
 SURFACE_WIRE_OPENAI = "openai"
 SURFACE_WIRE_ANTHROPIC = "anthropic"
 SURFACE_WIRES = (SURFACE_WIRE_OPENAI, SURFACE_WIRE_ANTHROPIC)
-SURFACE_ANTHROPIC_PATH_SUFFIX = "/messages"
+#: Named for the PATH, not the vendor: the same shape that refused a client-binding-shaped constant in
+#: scripts/prompt_tap.py matches anything prefixed `ANTHROPIC_` (agent_surface#binding_shapes[client_env]).
+SURFACE_MESSAGES_PATH_SUFFIX = "/messages"
 SURFACE_TEXT_BLOCK = "text"
 SURFACE_PORT_PATTERN = re.compile(r"^PORT (\d+)$")
 SURFACE_PORT_TIMEOUT_S = 30
@@ -327,7 +329,7 @@ def request_wire(request: dict[str, Any]) -> str:
     path = str(request.get("_path") or "").strip()
     if not path:
         return ""
-    return (SURFACE_WIRE_ANTHROPIC if path.split("?", 1)[0].rstrip("/").endswith(SURFACE_ANTHROPIC_PATH_SUFFIX)
+    return (SURFACE_WIRE_ANTHROPIC if path.split("?", 1)[0].rstrip("/").endswith(SURFACE_MESSAGES_PATH_SUFFIX)
             else SURFACE_WIRE_OPENAI)
 
 

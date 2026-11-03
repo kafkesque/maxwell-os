@@ -61,8 +61,14 @@ SYSTEM_ROLE = "system"
 #: carried everything. The wire is therefore RECORDED with every capture and answered in its own shape.
 WIRE_OPENAI = "openai"
 WIRE_ANTHROPIC = "anthropic"
-#: The path segment that identifies the Anthropic shape; every other path is answered in OpenAI's.
-ANTHROPIC_PATH_SUFFIX = "/messages"
+#: The path segment that identifies the second shape; every other path is answered in OpenAI's.
+#: NAMED FOR THE PATH, NOT THE VENDOR (MEASURED 2026-11-03): naming it after the vendor made the constant match
+#: `config/agent_surface.yaml#rules.binding_shapes[client_env]` — the shape that forbids a client environment knob
+#: in code — and the rail refused the file as an undeclared client binding. The rail was right: a constant whose
+#: name is indistinguishable from a credential is indistinguishable from one, to a reader and to a scanner. A name
+#: that describes the PATH it matches costs nothing and can never be mistaken for a secret. (This comment used to
+#: spell that credential out to make the point, and the rail flagged the COMMENT — which is the same lesson twice.)
+MESSAGES_PATH_SUFFIX = "/messages"
 _counter = [0]
 _counter_lock = threading.Lock()
 
@@ -70,7 +76,7 @@ _counter_lock = threading.Lock()
 def wire_for_path(path: str) -> str:
     """Which wire a request path belongs to. Declared by PATH because that is what the client chose to call."""
     clean = path.split("?", 1)[0].rstrip("/")
-    return WIRE_ANTHROPIC if clean.endswith(ANTHROPIC_PATH_SUFFIX) else WIRE_OPENAI
+    return WIRE_ANTHROPIC if clean.endswith(MESSAGES_PATH_SUFFIX) else WIRE_OPENAI
 
 
 def anthropic_events(model: str) -> list[dict]:

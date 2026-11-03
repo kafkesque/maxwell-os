@@ -543,6 +543,11 @@ may_touch:
 #: BUG-1220/BUG-1221 (2026-11-03): the surface instrument and its receipt. Both are created by the gate this
 #: sitting repairs; the probe is the only writer of the receipt, so a second home for either would fork the fact.
 - governance/free_child_surface.json
+#: BUG-1222 limb (b) (2026-11-03): ONE RECEIPT PER WIRE. A `zai` child assembles an ANTHROPIC request whose system
+#: prompt is a top-level field, so it needs its own filing — a single file would let a probe on one wire overwrite
+#: the evidence for another. The set of declared receipts IS the set of coverable wires
+#: (config/escalation_policy.yaml#free_delegate_gate.surface.receipts), so this path and that key are one fact (C12).
+- governance/free_child_surface_anthropic.json
 #: BUG-1220's ROUTING (2026-11-03): the three names that aim a goose child at an OpenAI-wire endpoint stood at the
 #: CALL SITE in a rail script, which scripts/check_agent_surface.py R2 refused as an undeclared client binding
 #: (the harness-specific env var rule, D-3037). The remedy that rail names FIRST is to move the binding into the
@@ -2301,3 +2306,19 @@ widening_log:
   may_touch_untouched: false
   will_not_touch_untouched: true
   note: 'ALSO CORRECTED IN PLACE (D-3038) inside this same change-set: the scripts/prompt_tap.py row claimed the instrument "imports nothing from this repo" and is "a leaf". That was true of the first draft and FALSE once R5 rejected the locally-defined atomic writer and the script was switched to pipeline.io_guard.safe_write — the row now quotes that rejection and states the import. A plan row describing a file it no longer describes is the D-3034 shape one level out.'
+- date: '2026-11-03'
+  session: BUG-1222 limb (b) — the instrument stands on the anthropic wire
+  actor: assistant
+  owner_ack: 'the same standing instruction for this sitting ("continue with the next critical step ... don''t stop until you need human in the loop ... update and synch gov dependencies"). A widening of FORM only: one new RECEIPT artifact the probe writes, plus edits inside files the plan already grants.'
+  addendum: 'BUG-1222 limb (b), closed. The gate refused `zai` as UNMEASURED-WIRE because the instrument had only ever stood on OpenAI''s wire — an honest refusal, but one that let a whole free rung stay undelegatable. MEASURED before writing anything: a `zai` child pointed at a local tap posts /v1/messages with the instructions in a TOP-LEVEL `system` field (a list of blocks), not in a system message. THREE consequences, and the second is the one that mattered: (1) the tap now answers both shapes, so the child stops retrying (MEASURED: 5 identical requests before, 2 after — a title call and a completion); (2) `scan_system_prompt` read ONLY `messages`, so an anthropic capture would have contributed an empty string and the probe would have filed NO LEAK over text nobody read — the false-clean shape this instrument exists to end, one wire over; it now reads the shape the wire actually sends and RAISES on a wire it does not know; (3) one receipt could not hold two wires, so `surface.receipt` became `surface.receipts` and the hand-kept `measured_wires: [openai]` list is gone — the declared receipt keys ARE the coverable wires (D-3034: a wire must not read "measured" with no artifact behind it). MEASURED after: both wires assemble the SAME text (1595 chars, sha256_16 6ebf47c7bb2bb4a4), verdicts groq/nvidia ALLOW on openai and zai ALLOW on anthropic, each line quoting ITS OWN receipt.'
+  additions:
+  - pattern: governance/free_child_surface_anthropic.json
+    why: >-
+      THE ANTHROPIC WIRE'S SURFACE RECEIPT: the same fields as the openai filing (markers searched, requests
+      recorded, main system-prompt digest and head, scrubbed HOME/stage, probe identity, claim_scope) plus the
+      `wire` the reading was taken on. Written ONLY by check_free_tier_delegate.py --probe and read by
+      surface_state_for(block, wire); a reading whose `wire` disagrees with the receipt it was declared under is
+      refused rather than inherited, and a receipt older than max_age_days reads STALE.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: 'NO pipeline/** crossing. The two DERIVED registers (config/decisions_summary.json, governance/bug_status.json) are already granted. STILL OWED, and unchanged by this entry: BUG-1222 limb (a) is an OWNER act — a scrubbed child cannot reach goose''s keychain, so NVIDIA_API_KEY / ZHIPU_API_KEY / GROQ_API_KEY must arrive through the environment before the door can birth an AUTHENTICATED free child; the door refuses such a rung BY NAME in the meantime.'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""prompt_tap.py — a local OpenAI-wire endpoint that RECORDS the exact request a harness child sends.
+"""prompt_tap.py — a local endpoint that RECORDS the exact request a harness child sends, on EITHER wire.
 
 WHY THIS FILE EXISTS (BUG-1220 / BUG-1221, MEASURED 2026-11-03). The free-tier gate used to decide whether a
 child carries repository material by ASKING the child. Three rungs were asked the same declared question from the
@@ -15,11 +15,20 @@ Same record. `scripts/check_free_tier_delegate.py --probe` composes it into a tr
 It imports ONE thing from this repo — pipeline/io_guard.py#safe_write, the single atomic writer (C21/C6) — and
 nothing else, so it can still be started by anything that can start python3 and it never reaches the network.
 
+TWO WIRES, ONE RECORD (BUG-1222 limb (b), MEASURED 2026-11-03). A free rung is not obliged to speak OpenAI's
+shape: `zai` speaks Anthropic's, and a child pointed at this tap posted to `/v1/messages` with its instructions in
+a TOP-LEVEL `system` field. The wire is therefore read from the PATH, recorded with every capture as `_wire`, and
+answered in that wire's own shape (including the Anthropic event stream). A tap that answered only OpenAI's shape
+was measurable but not READABLE, and a reader that looked only for system messages would have reported a clean
+surface for a child that carried everything.
+
 USAGE
   python3 scripts/prompt_tap.py --port 8799 --dir /tmp/maxwell_free_tap     # fixed port, for a human probe
   python3 scripts/prompt_tap.py --port 0 --dir /tmp/maxwell_free_tap        # ephemeral; prints "PORT <n>"
   curl -s -X POST http://127.0.0.1:8799/v1/chat/completions \\
        -H 'Content-Type: application/json' -d '{"messages":[{"role":"system","content":"x"}]}'
+  curl -s -X POST http://127.0.0.1:8799/v1/messages \\
+       -H 'Content-Type: application/json' -d '{"system":[{"type":"text","text":"x"}],"messages":[]}'
 """
 from __future__ import annotations
 
@@ -44,8 +53,42 @@ from pipeline.io_guard import safe_write  # noqa: E402
 CANNED_REPLY = "TAP-OK"
 #: Written before the response, so a caller can always see what arrived even if the child then fails.
 SYSTEM_ROLE = "system"
+#: THE TWO WIRES THIS TAP HAS STOOD ON (BUG-1222 limb (b), MEASURED 2026-11-03). A free rung is not obliged to
+#: speak OpenAI's shape: `zai` is an Anthropic-wire provider, and MEASURED against this tap it posted to
+#: /v1/messages with the system prompt in a TOP-LEVEL `system` field rather than in a system message. A tap that
+#: only knew one wire answered in a shape the other client rejected — five retries of the same request — and a
+#: reader that only knew one wire would have found NO system text and reported a clean surface for a child that
+#: carried everything. The wire is therefore RECORDED with every capture and answered in its own shape.
+WIRE_OPENAI = "openai"
+WIRE_ANTHROPIC = "anthropic"
+#: The path segment that identifies the Anthropic shape; every other path is answered in OpenAI's.
+ANTHROPIC_PATH_SUFFIX = "/messages"
 _counter = [0]
 _counter_lock = threading.Lock()
+
+
+def wire_for_path(path: str) -> str:
+    """Which wire a request path belongs to. Declared by PATH because that is what the client chose to call."""
+    clean = path.split("?", 1)[0].rstrip("/")
+    return WIRE_ANTHROPIC if clean.endswith(ANTHROPIC_PATH_SUFFIX) else WIRE_OPENAI
+
+
+def anthropic_events(model: str) -> list[dict]:
+    """The Anthropic message stream, in the order its clients require: a start, one text block, a stop."""
+    started = {"type": "message_start",
+               "message": {"id": "msg_tap", "type": "message", "role": "assistant", "model": model,
+                           "content": [], "stop_reason": None, "stop_sequence": None,
+                           "usage": {"input_tokens": 1, "output_tokens": 0}}}
+    return [
+        started,
+        {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+        {"type": "content_block_delta", "index": 0,
+         "delta": {"type": "text_delta", "text": CANNED_REPLY}},
+        {"type": "content_block_stop", "index": 0},
+        {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+         "usage": {"output_tokens": 1}},
+        {"type": "message_stop"},
+    ]
 
 
 class TapHandler(BaseHTTPRequestHandler):
@@ -85,18 +128,47 @@ class TapHandler(BaseHTTPRequestHandler):
         except (json.JSONDecodeError, UnicodeDecodeError):
             request = {"_unparsed": raw.decode("utf-8", "replace")}
         request["_path"] = self.path
+        request["_wire"] = wire_for_path(self.path)
         request["_headers"] = {k: v for k, v in self.headers.items()}
         safe_write(stem + ".json", json.dumps(request, indent=2, sort_keys=True))
         transcript = []
+        # The Anthropic wire puts the instructions in a TOP-LEVEL field, so a transcript built from `messages`
+        # alone would show a child with no system prompt at all (MEASURED 2026-11-03, BUG-1222).
+        declared_system = request.get("system")
+        if declared_system:
+            transcript.append(f"===== role={SYSTEM_ROLE} (top-level system) =====\n"
+                              f"{json.dumps(declared_system) if not isinstance(declared_system, str) else declared_system}\n")
         for message in request.get("messages") or []:
             if isinstance(message, dict):
                 transcript.append(f"===== role={message.get('role')} =====\n{message.get('content')}\n")
         tools = request.get("tools") or []
         transcript.append(f"===== tools: {len(tools)} =====\n")
         for tool in tools:
-            function = (tool or {}).get("function") or {}
+            tool = tool or {}
+            function = tool.get("function") or tool
             transcript.append(f"{function.get('name')}\n")
         safe_write(stem + ".txt", "".join(transcript))
+
+        if request.get("stream") and request["_wire"] == WIRE_ANTHROPIC:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            for event in anthropic_events(str(request.get("model") or "tap-model")):
+                self.wfile.write(f"event: {event['type']}\n".encode()
+                                 + b"data: " + json.dumps(event).encode() + b"\n\n")
+            self.wfile.flush()
+            self.close_connection = True
+            return
+
+        if request["_wire"] == WIRE_ANTHROPIC:
+            self._send_json({"id": "msg_tap", "type": "message", "role": "assistant",
+                             "model": str(request.get("model") or "tap-model"),
+                             "content": [{"type": "text", "text": CANNED_REPLY}],
+                             "stop_reason": "end_turn", "stop_sequence": None,
+                             "usage": {"input_tokens": 1, "output_tokens": 1}})
+            return
 
         if request.get("stream"):
             self.send_response(200)

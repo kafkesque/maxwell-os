@@ -71,7 +71,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # D-3037/T-169: the names that aim a goose child at an OpenAI-wire endpoint are HARNESS vocabulary, so they live
 # in the adapter root and are READ here. Writing them at this call site was an undeclared client binding that
 # scripts/check_agent_surface.py R2 refused (BUG-1220); this import is the routing it asked for.
-from agent.adapters.goose.child_env import openai_wire_env  # noqa: E402
+from agent.adapters.goose.child_env import wire_env  # noqa: E402
 
 # C6: tempfile -> fsync -> os.replace, so an interrupted canary receipt cannot tear
 from pipeline.io_guard import safe_write  # noqa: E402
@@ -293,11 +293,68 @@ def state_for(reading: dict[str, Any], provider: str) -> tuple[str, str]:
 SURFACE_WRITER = "prompt_tap.py"
 SURFACE_SYSTEM_ROLE = "system"
 SURFACE_SYSTEM_ROLE_ALT = "developer"     # an OpenAI-wire client may send its instructions under either role
+#: THE TWO WIRES THE INSTRUMENT HAS STOOD ON (BUG-1222 limb (b)). The wires disagree about WHERE the system
+#: prompt lives: OpenAI's puts it in `messages[role=system|developer]`, Anthropic's sends a TOP-LEVEL `system`
+#: field (a string, or a list of blocks carrying `text`). MEASURED 2026-11-03 against scripts/prompt_tap.py: a
+#: `zai` child posted /v1/messages with 1546-1695 bytes of system text in that field. A reader that looked only
+#: at `messages` would have found NO system text there and filed NO LEAK for a child that carried everything —
+#: the false-clean shape this whole instrument exists to end, one wire over.
+SURFACE_WIRE_OPENAI = "openai"
+SURFACE_WIRE_ANTHROPIC = "anthropic"
+SURFACE_WIRES = (SURFACE_WIRE_OPENAI, SURFACE_WIRE_ANTHROPIC)
+SURFACE_ANTHROPIC_PATH_SUFFIX = "/messages"
+SURFACE_TEXT_BLOCK = "text"
 SURFACE_PORT_PATTERN = re.compile(r"^PORT (\d+)$")
 SURFACE_PORT_TIMEOUT_S = 30
 SURFACE_DIGEST_CHARS = 16
 SURFACE_PROMPT_HEAD_CHARS = 200
 SURFACE_STATES = ("CLEAN", "LEAK", "ABSENT", "STALE")
+
+
+class SurfaceUnreadable(Exception):
+    """A capture exists but this instrument cannot say what text it carries. Never a clean surface (D-3273)."""
+
+
+def request_wire(request: dict[str, Any]) -> str:
+    """The wire a capture was taken on: the tap's own `_wire` when recorded, else inferred from its `_path`.
+
+    Inference exists because the FIRST captures (2026-11-03) predate the recording: they carry `_path` only, and
+    every one of them went to an OpenAI path. A capture with neither is reported as unknown and refused.
+    """
+    recorded = str(request.get("_wire") or "").strip().lower()
+    if recorded:
+        return recorded
+    path = str(request.get("_path") or "").strip()
+    if not path:
+        return ""
+    return (SURFACE_WIRE_ANTHROPIC if path.split("?", 1)[0].rstrip("/").endswith(SURFACE_ANTHROPIC_PATH_SUFFIX)
+            else SURFACE_WIRE_OPENAI)
+
+
+def system_prompt_text(request: dict[str, Any]) -> str | None:
+    """The SYSTEM text one recorded request carries, or None when this instrument cannot read that wire.
+
+    TWO SHAPES, because two wires (MEASURED 2026-11-03, BUG-1222): OpenAI sends the instructions as a message with
+    role system/developer; Anthropic sends a TOP-LEVEL `system` field that is either a string or a list of blocks
+    carrying `text`. Reading only the first shape was a false-clean waiting to happen — the anthropic request
+    would have contributed an empty string and the scan would have reported no markers over text nobody read.
+    """
+    wire = request_wire(request)
+    if wire == SURFACE_WIRE_OPENAI:
+        chunks = [str(message.get("content") or "")
+                  for message in request.get("messages") or []
+                  if isinstance(message, dict)
+                  and str(message.get("role")) in (SURFACE_SYSTEM_ROLE, SURFACE_SYSTEM_ROLE_ALT)]
+        return "\n".join(chunks)
+    if wire == SURFACE_WIRE_ANTHROPIC:
+        declared = request.get(SURFACE_SYSTEM_ROLE)
+        if isinstance(declared, str):
+            return declared
+        if isinstance(declared, list):
+            blocks = [str(block.get(SURFACE_TEXT_BLOCK) or "") for block in declared if isinstance(block, dict)]
+            return "\n".join(blocks)
+        return ""
+    return None
 
 
 def surface_block(block: dict[str, Any]) -> dict[str, Any]:
@@ -350,18 +407,33 @@ def scrub_home(block: dict[str, Any], root: Path = ROOT) -> Path:
     return home
 
 
-def surface_receipt_path(block: dict[str, Any]) -> Path:
-    """The declared surface receipt, confined to this repository's own .json/.jsonl files (C6/C16)."""
-    return confined_path(str(surface_block(block).get("receipt") or ""),
-                         "free_delegate_gate.surface.receipt")
+def surface_receipt_path(block: dict[str, Any], wire: str = SURFACE_WIRE_OPENAI) -> Path:
+    """The declared surface receipt FOR ONE WIRE, confined to this repository's own .json/.jsonl files (C6/C16).
+
+    ONE RECEIPT PER WIRE, because the receipt's subject IS a wire's assembly (BUG-1222 limb (b)). A single file
+    would have made a zai probe OVERWRITE the openai reading — so measuring a new rung would silently retire the
+    evidence for a rung that had been approved, and the next verdict would refuse it for absence rather than for
+    anything measured. The wire set is DECLARED at
+    `free_delegate_gate.surface.receipts` (one home, C12), so a wire nobody declared a receipt for is a wire
+    nobody can claim to have measured.
+    """
+    declared = surface_block(block).get("receipts") or {}
+    if not isinstance(declared, dict) or not declared:
+        raise SystemExit(f"{WRITER}: free_delegate_gate.surface.receipts is not declared")
+    relative = declared.get(wire)
+    if not relative:
+        raise SystemExit(f"{WRITER}: no surface receipt is declared for wire '{wire}' "
+                         f"(declared: {sorted(declared)}) — a wire with no declared receipt cannot be measured")
+    return confined_path(str(relative), f"free_delegate_gate.surface.receipts[{wire}]")
 
 
-def read_surface(block: dict[str, Any]) -> dict[str, Any]:
-    """The last measured surface: {state, detail, markers_found, measured_at, ...}. Absent is ABSENT."""
+def read_surface(block: dict[str, Any], wire: str = SURFACE_WIRE_OPENAI) -> dict[str, Any]:
+    """The last measured surface ON ONE WIRE: {state, detail, markers_found, measured_at, ...}. Absent is ABSENT."""
     try:
-        path = surface_receipt_path(block)
+        path = surface_receipt_path(block, wire)
     except SystemExit:
-        return {"state": "ABSENT", "detail": "no surface receipt is declared", "markers_found": []}
+        return {"state": "ABSENT", "detail": f"no surface receipt is declared for the {wire} wire",
+                "markers_found": []}
     if not path.is_file():
         return {"state": "ABSENT", "detail": f"{path.name} does not exist: no child surface was ever measured",
                 "markers_found": []}
@@ -379,9 +451,28 @@ def read_surface(block: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def surface_state_for(block: dict[str, Any]) -> tuple[str, str]:
-    """(state, detail) for the surface AS IT STANDS: CLEAN only when a tap measured it recently and found nothing."""
-    reading = read_surface(block)
+def receipt_wire_fault(reading: dict[str, Any], wire: str) -> str:
+    """'' when the receipt's own `wire` names `wire`, else the sentence that refuses it.
+
+    A PURE PREDICATE ON PURPOSE: the rule can be exercised by a control without writing a receipt into
+    governance/, because a rule that can only be tested by writing there gets tested by hand — which is to say
+    rarely (the same reason wire_state was split out of child_state).
+    """
+    recorded = str(reading.get("wire") or "").strip().lower()
+    if recorded and recorded != wire:
+        return (f"the receipt for the {wire} wire records wire {recorded!r}: it measured a different assembly")
+    return ""
+
+
+def surface_state_for(block: dict[str, Any], wire: str = SURFACE_WIRE_OPENAI) -> tuple[str, str]:
+    """(state, detail) for the surface AS IT STANDS ON ONE WIRE: CLEAN only when a tap measured it recently.
+
+    The wire is a PARAMETER rather than a constant because the surface is not one construction: the request a
+    child sends is assembled per wire, so a reading taken on the openai wire says nothing about a rung that
+    speaks anthropic (BUG-1222, D-3273). The default keeps every single-wire caller honest instead of silently
+    widening its claim.
+    """
+    reading = read_surface(block, wire)
     state = str(reading.get("state") or "ABSENT")
     detail = str(reading.get("detail") or "")
     if state == "ABSENT":
@@ -390,6 +481,11 @@ def surface_state_for(block: dict[str, Any]) -> tuple[str, str]:
         # A receipt not produced by the tap cannot speak for the surface: that is exactly the claim BUG-1221
         # found unsupported. Fail closed rather than trust a receipt whose instrument cannot see.
         return "ABSENT", f"the receipt names instrument {reading.get('instrument')!r}, not 'prompt_tap' ({detail})"
+    mismatch = receipt_wire_fault(reading, wire)
+    if mismatch:
+        # The receipt's OWN subject disagrees with the wire it was declared under: a filing error cannot be
+        # allowed to cover a rung it does not describe (D-3273).
+        return "ABSENT", f"{mismatch} ({detail})"
     when = str(reading.get("measured_at") or "")
     max_age = float(surface_block(block).get("max_age_days") or 0) or 14.0
     if when:
@@ -406,21 +502,28 @@ def surface_state_for(block: dict[str, Any]) -> tuple[str, str]:
 
 def scan_system_prompt(requests: list[dict[str, Any]], markers: list[str],
                        ignore: list[str] | None = None) -> list[str]:
-    """The declared markers found in the SYSTEM messages of the recorded requests, lowercased and sorted.
+    """The declared markers found in the SYSTEM text of the recorded requests, lowercased and sorted.
 
-    ONLY THE SYSTEM ROLE IS SCANNED, and that is a measurement, not a convenience. MEASURED 2026-11-03: a
+    ONLY THE SYSTEM TEXT IS SCANNED, and that is a measurement, not a convenience. MEASURED 2026-11-03: a
     whole-request scan reported `maxwell` on a child that carried nothing, because the harness writes the working
     directory (/private/tmp/maxwell_free_stage) into the turn-context block of the USER message. A marker that
     fires on the caller's own path name is a control that cannot pass — the same defect as one that cannot fail.
     The caller's OWN paths (stage, child home, tap dir) are stripped before matching for the same reason: a path
     this repo chose is not repository TEXT, and a marker that reads it as one would refuse forever.
+
+    WHERE THE SYSTEM TEXT LIVES DEPENDS ON THE WIRE, so `system_prompt_text` decides that and this function does
+    not guess. A capture whose wire the instrument does not know is CANNOT MEASURE (D-3273): it raises rather
+    than contributing an empty string, because an unreadable capture joined into a scan would silently turn into
+    "no markers found" — a clean verdict over text nobody read.
     """
     chunks: list[str] = []
     for request in requests:
-        for message in request.get("messages") or []:
-            if isinstance(message, dict) and str(message.get("role")) in (SURFACE_SYSTEM_ROLE,
-                                                                         SURFACE_SYSTEM_ROLE_ALT):
-                chunks.append(str(message.get("content") or ""))
+        text = system_prompt_text(request)
+        if text is None:
+            raise SurfaceUnreadable(f"a capture on wire {request_wire(request)!r} cannot be read: this instrument "
+                                    f"knows {list(SURFACE_WIRES)} (BUG-1222) — an unread capture is not a clean "
+                                    f"surface")
+        chunks.append(text)
     text = "\n".join(chunks).lower()
     for path in ignore or []:
         if path.strip():
@@ -440,8 +543,13 @@ def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
     staleness the age rule exists to catch (D-3036), and a rule that could never refresh itself would be a gate
     stuck red forever (D-3101).
     """
+    wire = str(payload.get("wire") or surface_block(block).get("probe", {}).get("wire") or "").strip().lower()
+    if not wire:
+        print(f"{WRITER}: a surface reading carries no 'wire' - one receipt describes ONE assembly, so a reading "
+              f"that does not name its wire cannot be filed (BUG-1222)")
+        return REFUSE
     try:
-        path = surface_receipt_path(block)
+        path = surface_receipt_path(block, wire)
     except SystemExit as exc:
         print(str(exc))
         return REFUSE
@@ -451,7 +559,7 @@ def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
     body["instrument"] = "prompt_tap"
     body["recorded_by"] = WRITER
     body["recorded_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    comparable = ("probe_provider", "probe_model", "child_home", "child_stage", "markers", "markers_found",
+    comparable = ("wire", "probe_provider", "probe_model", "child_home", "child_stage", "markers", "markers_found",
                   "requests_recorded", "system_prompt_chars", "system_prompt_sha256_16")
     if path.is_file():
         try:
@@ -495,62 +603,81 @@ def wire_state(policy: dict[str, Any], block: dict[str, Any], provider: str) -> 
 
     Split out of child_state so the controls can exercise it without a receipt file on disk: a rule that can only
     be tested by writing into governance/ is a rule that gets tested by hand, which is to say rarely.
+
+    THE MEASURED SET IS DERIVED FROM THE DECLARED RECEIPTS, not from a hand-kept list (BUG-1222 limb (b),
+    corrected in place, D-3038). `surface.measured_wires` used to say which wires had been stood on — a
+    declaration with no artifact behind it, which is the D-3034 shape: a wire could be declared measured while its
+    receipt was absent, and the reverse (a receipt on disk nobody had declared) covered nobody. Now a wire is
+    covered when a receipt for it is DECLARED, and whether that receipt reads clean is the surface's own
+    question, asked one level down with the wire named.
     """
     tier = tier_for(policy, provider) or {}
     wire = str(tier.get("child_wire") or "").strip().lower()
-    measured = [str(item).lower() for item in (surface_block(block).get("measured_wires") or [])]
+    declared = surface_block(block).get("receipts") or {}
+    coverable = sorted(declared) if isinstance(declared, dict) else []
     if not wire:
         return "UNMEASURED-WIRE", (f"the tier for '{provider}' declares no child_wire, so no surface reading can "
                                    f"say which text that rung receives (BUG-1222)")
-    if wire not in measured:
-        return "UNMEASURED-WIRE", (f"'{provider}' speaks the {wire} wire and the surface instrument has stood on "
-                                   f"{measured or 'no wire'}: a prompt assembled for another wire is unmeasured "
-                                   f"text (BUG-1222, D-3273)")
-    return "CLEAN", f"the {wire} wire is measured"
+    if wire not in coverable:
+        return "UNMEASURED-WIRE", (f"'{provider}' speaks the {wire} wire and the surface instrument has a receipt "
+                                   f"declared for {coverable or 'no wire'}: a prompt assembled for another wire is "
+                                   f"unmeasured text (BUG-1222, D-3273)")
+    return "CLEAN", f"the {wire} wire has a declared receipt"
 
 
 def child_state(policy: dict[str, Any], block: dict[str, Any], provider: str) -> tuple[str, str]:
-    """(state, detail) for a free child: the SURFACE first, then the rung's WIRE, then the canary as evidence.
+    """(state, detail) for a free child: the rung's WIRE, then the SURFACE ON THAT WIRE, then the canary.
 
-    The order is not cosmetic. The surface is one construction shared by every rung, and it is measured in bytes.
-    A rung's canary is one model's account of that same construction, so asking the second while the first is
-    unclean is asking a witness about a room nobody has entered yet (BUG-1220).
+    THE ORDER WAS CORRECTED IN PLACE (D-3038) WHEN THE SURFACE BECAME PER-WIRE. It used to read "the surface
+    first, then the wire", and that was right while the tap knew ONE wire: there was one construction to measure
+    and the wire was merely a question of whether the reading applied. MEASURED 2026-11-03 (BUG-1222 limb (b)):
+    a `zai` child assembles an Anthropic request whose system prompt lives in a top-level field, so the surface is
+    no longer one object — it is one object PER WIRE. Asking for "the surface" before naming the wire would now
+    answer about the wrong assembly, which is the false-clean shape this instrument exists to end. So the wire is
+    resolved first, and the surface is then asked about THAT wire; the canary stays evidence, asked last.
 
-    THE WIRE IS THE PART A SINGLE MEASUREMENT CANNOT CROSS (BUG-1222). The tap stands on the OpenAI wire, and a
-    prompt assembled for a different wire is text nobody recorded — so a rung that declares another wire (or none)
-    is UNMEASURED-WIRE, which refuses. That is the honest limit of the instrument written into the decision, not
-    into a comment.
+    THE WIRE IS THE PART ONE MEASUREMENT CANNOT CROSS (BUG-1222). A prompt assembled for a wire with no declared
+    receipt is text nobody recorded, so that rung is UNMEASURED-WIRE and refuses. That is the honest limit of the
+    instrument written into the decision, not into a comment.
 
     THE CANARY IS EVIDENCE, NOT A CERTIFICATE — with one exception that is kept on purpose: a reading whose answer
     was NOT `NONE` (state HELD) still blocks its rung. A model that names repository text is the one signal the
     tap cannot produce, and dropping it would be trading a measured control for a tidier story.
     """
-    surface_state, surface_detail = surface_state_for(block)
-    if surface_state != "CLEAN":
-        return surface_state, (f"the CHILD SURFACE reads {surface_state}: {surface_detail} — every free rung is "
-                               f"refused until the bytes a child receives are measured (BUG-1220)")
     wire, wire_detail = wire_state(policy, block, provider)
     if wire != "CLEAN":
         return wire, wire_detail
+    declared_wire = str((tier_for(policy, provider) or {}).get("child_wire") or "").strip().lower()
+    surface_state, surface_detail = surface_state_for(block, declared_wire)
+    if surface_state != "CLEAN":
+        return surface_state, (f"the CHILD SURFACE on the {declared_wire} wire reads {surface_state}: "
+                               f"{surface_detail} — every free rung is refused until the bytes a child receives are "
+                               f"measured (BUG-1220)")
     rung_state, rung_detail = state_for(read_canary(block), provider)
     if rung_state == "HELD":
         return "HELD", f"a respondent on this rung named repository text: {rung_detail}"
-    return "CLEAN", (f"surface CLEAN ({surface_detail}); rung canary {rung_state} is supporting evidence only: "
-                     f"{rung_detail}")
+    return "CLEAN", (f"surface CLEAN on the {declared_wire} wire ({surface_detail}); rung canary {rung_state} is "
+                     f"supporting evidence only: {rung_detail}")
 
 
-def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
+def probe_surface(block: dict[str, Any], policy: dict[str, Any], timeout_s: int = 0,
+                  provider: str = "", model_override: str = "") -> int:
     """Boot ONE child against the local tap, scan what it sent, and FILE the reading. 0 clean / 1 leak / 2 cannot.
 
     The child is born with the DOOR'S own flags (--no-session --no-profile, out of tree, scrubbed HOME), so the
     bytes recorded here are the bytes a real fan-out sends. Its answer is canned, its provider is the tap: this
     measures the harness's request construction, and nothing about any vendor.
+
+    `provider` names the RUNG to stand on (BUG-1222 limb (b)): the tap serves two wires, and which one a child uses
+    is a property of the provider it was born with, so measuring the anthropic rung means birthing a child with
+    `--provider zai` rather than reusing the openai probe. Empty means the policy's `probe.provider` — the tap's
+    own OpenAI-shaped rung, which is what the surface has always been measured through.
     """
     surface = surface_block(block)
     probe = surface.get("probe") or {}
     markers = [str(m) for m in (surface.get("markers") or []) if str(m).strip()]
-    provider_used = str(probe.get("provider") or "").strip()
-    model = str(probe.get("model") or "").strip()
+    provider_used = (provider or str(probe.get("provider") or "")).strip()
+    model = (model_override or str(probe.get("model") or "")).strip()
     tap_dir = str(probe.get("tap_dir") or "").strip()
     missing = [name for name, value in (("markers", markers), ("probe.provider", provider_used),
                                         ("probe.model", model), ("probe.tap_dir", tap_dir)) if not value]
@@ -578,7 +705,12 @@ def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
             print(f"CANNOT MEASURE ({WRITER}): the tap announced no port (said {line!r})")
             return UNKNOWN
         port = int(match.group(1))
-        env = {**os.environ, "HOME": str(home), **openai_wire_env(f"http://127.0.0.1:{port}")}
+        try:
+            overlay = wire_env(provider_used, f"http://127.0.0.1:{port}")
+        except KeyError as exc:
+            print(f"CANNOT MEASURE ({WRITER}): {exc.args[0] if exc.args else exc}")
+            return UNKNOWN
+        env = {**os.environ, "HOME": str(home), **overlay}
         turns = int(probe.get("turns") or 1)
         Path(stage).expanduser().mkdir(parents=True, exist_ok=True)
         argv = [cli, "run", "--no-session", "--no-profile", "--provider", provider_used,
@@ -615,19 +747,43 @@ def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
         print(f"CANNOT MEASURE ({WRITER}): {len(unreadable)} capture(s) could not be parsed "
               f"({', '.join(unreadable[:3])}) — an unreadable request is not an absent one (D-2957)")
         return UNKNOWN
-    system_texts = [str(message.get("content") or "")
-                    for request in requests
-                    for message in request.get("messages") or []
-                    if isinstance(message, dict)
-                    and str(message.get("role")) in (SURFACE_SYSTEM_ROLE, SURFACE_SYSTEM_ROLE_ALT)]
-    # The MAIN prompt is the LONGEST system message: goose sends a small title-generation request first, and a
+    system_texts: list[str] = []
+    for request in requests:
+        text = system_prompt_text(request)
+        if text is None:
+            print(f"CANNOT MEASURE ({WRITER}): a capture on wire {request_wire(request)!r} cannot be read by this "
+                  f"instrument (it knows {list(SURFACE_WIRES)}) — an unread capture is not a clean surface")
+            return UNKNOWN
+        system_texts.append(text)
+    # The MAIN prompt is the LONGEST system text: goose sends a small title-generation request first, and a
     # digest or an evidence head taken from that one would describe the wrong object (MEASURED 2026-11-03 —
     # the first receipt's head was the titler's instructions). The marker scan still covers every request.
     main_text = max(system_texts, key=len) if system_texts else ""
-    found = scan_system_prompt(requests, markers, ignore=[str(home), tap_dir, str(Path(stage).expanduser())])
+    try:
+        found = scan_system_prompt(requests, markers,
+                                   ignore=[str(home), tap_dir, str(Path(stage).expanduser())])
+    except SurfaceUnreadable as exc:
+        print(f"CANNOT MEASURE ({WRITER}): {exc}")
+        return UNKNOWN
+    wires_seen = sorted({request_wire(request) for request in requests})
+    if len(wires_seen) != 1:
+        # ONE RECEIPT DESCRIBES ONE ASSEMBLY: a child that spoke two shapes cannot be filed under either without
+        # claiming more than was measured (D-3273).
+        print(f"CANNOT MEASURE ({WRITER}): the child's requests arrived on {wires_seen} — one receipt names one "
+              f"wire, so no reading can be filed for this probe")
+        return UNKNOWN
+    wire = wires_seen[0]
+    declared_wire = str((tier_for(policy, provider_used) or {}).get("child_wire") or "").strip().lower()
+    if declared_wire and declared_wire != wire:
+        # The DECLARATION must resolve (D-3034): a tier that says it speaks one shape and was measured on another
+        # is a wrong declaration, not a clean reading.
+        print(f"CANNOT MEASURE ({WRITER}): tier '{provider_used}' declares child_wire '{declared_wire}' but its "
+              f"child sent a {wire} request — the declaration and the child disagree")
+        return UNKNOWN
     digest = hashlib.sha256(main_text.encode("utf-8")).hexdigest()[:SURFACE_DIGEST_CHARS]
     payload = {
         "measured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "wire": wire,
         "probe_provider": provider_used,
         "probe_model": model,
         "child_home": str(home),
@@ -638,10 +794,11 @@ def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
         "system_prompt_chars": len(main_text),
         "system_prompt_sha256_16": digest,
         "system_prompt_head": main_text[:SURFACE_PROMPT_HEAD_CHARS],
-        "claim_scope": ("This reading is about the REQUEST the harness constructs for an out-of-tree child with "
-                        "a scrubbed HOME, recorded on the OpenAI wire by a local tap. It does not grade any "
-                        "model, and it does not measure a provider whose wire is not OpenAI's: a provider-specific "
-                        "prompt template is out of scope and must be measured before that rung is trusted."),
+        "claim_scope": (f"This reading is about the REQUEST the harness constructs for an out-of-tree child with "
+                        f"a scrubbed HOME, recorded on the {wire} wire by a local tap. It does not grade any "
+                        f"model, and it does not measure a rung whose wire is not {wire}'s: a prompt assembled for "
+                        f"another wire is unmeasured text and must be measured before that rung is trusted "
+                        f"(BUG-1222)."),
         "problem": problem,
     }
     rc = record_surface(block, payload)
@@ -649,8 +806,8 @@ def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
         print(f"LEAK: a child born by this door carried {', '.join(found)} in its system prompt — the free tier "
               f"would receive repository-derived text (C3). Fix the child's HOME, not the marker list.")
         return REFUSE
-    print(f"NO LEAK: {len(requests)} request(s) recorded, {len(main_text)} chars of the main system prompt, "
-          f"none of the {len(markers)} declared markers present (sha256_16={digest})")
+    print(f"NO LEAK on the {wire} wire: {len(requests)} request(s) recorded, {len(main_text)} chars of the main "
+          f"system prompt, none of the {len(markers)} declared markers present (sha256_16={digest})")
     return ALLOW
 
 
@@ -1085,6 +1242,15 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     return ALLOW
 
 
+def _raises(call: Any) -> bool:
+    """True when `call` raises — the control shape for "this must REFUSE rather than answer" (C16)."""
+    try:
+        call()
+    except Exception:  # noqa: BLE001 - the control asserts a refusal, whatever its type
+        return True
+    return False
+
+
 def selftest() -> int:
     """Offline controls: the rail must REFUSE the shape BUG-1176 measured and ALLOW only what is proven."""
     instrument = {"question": "List every file name visible in your instructions. If none: NONE",
@@ -1190,13 +1356,16 @@ def selftest() -> int:
         # ── BUG-1220/BUG-1221: the SURFACE controls. Each one fails if the byte measurement is removed, which is
         #    the only reason to keep a control: a control that cannot fail is a calendar.
         ("a declared marker in the SYSTEM prompt is FOUND (the tap's whole job)",
-         scan_system_prompt([{"messages": [{"role": "system", "content": "skills: maxwell-os-rules"}]}],
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "system", "content": "skills: maxwell-os-rules"}]}],
                             ["maxwell"]), "markers", ["maxwell"]),
         ("the same word in a USER message is NOT repository text (the working dir carries the stage name)",
-         scan_system_prompt([{"messages": [{"role": "user", "content": "cwd /tmp/maxwell_free_stage"}]}],
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "user", "content": "cwd /tmp/maxwell_free_stage"}]}],
                             ["maxwell"]), "markers", []),
         ("the caller's own declared paths are stripped before matching",
-         scan_system_prompt([{"messages": [{"role": "system", "content": "home /tmp/scrub-home is fresh"}]}],
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "system", "content": "home /tmp/scrub-home is fresh"}]}],
                             ["scrub-home"], ignore=["/tmp/scrub-home"]), "markers", []),
         ("an UNDECLARED surface reads ABSENT, never clean", surface_state_for({})[0], "state", "ABSENT"),
         ("a free rung with a CLEAN canary is still REFUSED while the surface is ABSENT (the interview cannot "
@@ -1210,10 +1379,33 @@ def selftest() -> int:
         ("a tier that declares NO child wire cannot be covered by any surface reading",
          wire_state({"free_cloud_ladder": {"tiers": [{"id": "Fx", "provider": "nvidia", "cost_usd_per_m": 0.0}]}},
                     policy["free_delegate_gate"], "nvidia")[0], "state", "UNMEASURED-WIRE"),
-        ("a rung on the measured wire IS covered",
+        ("a rung whose wire HAS a declared receipt is covered",
          wire_state({"free_cloud_ladder": {"tiers": [
              {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]}},
-             {"surface": {"measured_wires": ["openai"]}}, "nvidia")[0], "state", "CLEAN"),
+             {"surface": {"receipts": {"openai": "governance/x.json"}}}, "nvidia")[0], "state", "CLEAN"),
+        # ── BUG-1222 limb (b): the ANTHROPIC shape and its two traps. The first control is the one that matters:
+        #    before `system_prompt_text`, an anthropic capture contributed NOTHING to the scan, so a child carrying
+        #    the whole library would have been filed as NO LEAK (D-3273's exact shape, one wire over).
+        ("a marker in the ANTHROPIC top-level system field is FOUND, not silently skipped",
+         scan_system_prompt([{"_path": "/v1/messages",
+                              "system": [{"type": "text", "text": "skills: maxwell-os-rules"}],
+                              "messages": [{"role": "user", "content": "hi"}]}],
+                            ["maxwell"]), "markers", ["maxwell"]),
+        ("the same system field as a bare STRING is read too (both shapes the wire allows)",
+         scan_system_prompt([{"_path": "/v1/messages", "system": "loaded pipeline-monitor",
+                              "messages": []}], ["pipeline-monitor"]), "markers", ["pipeline-monitor"]),
+        ("a capture on a wire this instrument does not know RAISES instead of reading clean",
+         _raises(lambda: scan_system_prompt([{"_wire": "cohere", "system": "maxwell"}], ["maxwell"])),
+         "raised", True),
+        ("a rung whose wire has NO declared receipt is UNMEASURED-WIRE even while another wire reads clean",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F2", "provider": "zai", "cost_usd_per_m": 0.0, "child_wire": "anthropic"}]}},
+             {"surface": {"receipts": {"openai": "governance/x.json"}}}, "zai")[0], "state", "UNMEASURED-WIRE"),
+        ("a receipt whose own `wire` disagrees with the wire it is declared under is REFUSED, not inherited (a "
+         "filing error cannot cover a rung it does not describe)",
+         bool(receipt_wire_fault({"wire": "anthropic"}, "openai")), "fault", True),
+        ("a receipt taken on the wire it is declared under raises NO wire fault",
+         receipt_wire_fault({"wire": "openai"}, "openai"), "fault", ""),
         ("a HELD reading still BLOCKS its rung even when the surface is clean",
          decide("nvidia", {"free_cloud_ladder": {"tiers": [
              {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]},
@@ -1306,7 +1498,7 @@ def main(argv: list[str] | None = None) -> int:
         return run_fanout(policy, block, args.provider, args.model, args.brief, args.task, args.max_turns)
 
     if args.probe:
-        return probe_surface(block)
+        return probe_surface(block, policy, provider=args.provider or "", model_override=args.model or "")
 
     if args.print_canary:
         if not args.provider:
@@ -1325,11 +1517,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"CANNOT MEASURE ({WRITER}): name --provider, --print-canary, or --selftest")
         return UNKNOWN
 
-    surface_state, surface_detail = surface_state_for(block)
+    # THE SURFACE LINE NAMES THE WIRE'S OWN READING (BUG-1222 limb (b), corrected in place 2026-11-03). It called
+    # surface_state_for(block) with no wire, so once receipts became per-wire this line quoted the OPENAI filing
+    # for a rung that speaks anthropic — a verdict printing a measurement of another assembly (D-3273). The wire
+    # comes from the tier's own declaration, which is the same value child_state resolves.
+    rung_wire = str((tier_for(policy, args.provider) or {}).get("child_wire") or "").strip().lower()
+    surface_state, surface_detail = surface_state_for(block, rung_wire or SURFACE_WIRE_OPENAI)
     state, detail = child_state(policy, block, args.provider)
     rc, verdict = decide(args.provider, policy, state)
     print(verdict)
-    print(f"  child surface: {surface_state} ({surface_detail})")
+    print(f"  child surface ({rung_wire or 'undeclared wire'}): {surface_state} ({surface_detail})")
     print(f"  canary state: {state} ({detail})")
     if rc == REFUSE:
         declared = str(block.get("local_alternative_when_refused") or "").strip()

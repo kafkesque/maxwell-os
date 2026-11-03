@@ -31866,3 +31866,43 @@ symlinks from the scrub home changed NOTHING: a fresh probe recorded the SAME ma
 (`sha256_16=6ebf47c7bb2bb4a4`, 1595 chars, 2 requests, 0 of 6 declared markers). So those links bought neither the
 credential nor a single byte of the prompt — they were pure cost, and a cost that had also produced an undeclared
 client binding. The door's `--selftest` stayed at 50/50 across the change.
+### BUG-1222 LIMB (b) — CLOSED 2026-11-03: THE INSTRUMENT STANDS ON THE ANTHROPIC WIRE
+
+Limb (b) read: *"the tap only stood on the OpenAI wire"*, which made `zai` UNMEASURED-WIRE and therefore REFUSED —
+an honest refusal, but one that left a whole free rung undelegatable for want of a measurement nobody could take.
+
+**MEASURED BEFORE WRITING ANYTHING.** A `zai` child, scrubbed HOME, pointed at a local tap over `ZAI_BASE_URL`
+with `ZHIPU_API_KEY` (NOT `ZAI_API_KEY` — the first attempt died on *"missing required key ZHIPU_API_KEY"*, and an
+env overlay that guesses is a door that cannot open): `POST /v1/messages`, 1546-1695 bytes of instructions in a
+**top-level `system`** field (a list of `{type, text}` blocks), `stream: true`, `thinking`, `tools`.
+
+**THREE CONSEQUENCES, AND THE SECOND ONE MATTERED MOST.**
+
+1. `scripts/prompt_tap.py` answers both shapes (including the Anthropic event stream: `message_start` ->
+   `content_block_start/delta/stop` -> `message_delta` -> `message_stop`) and records `_wire` with every capture.
+   MEASURED: 5 identical requests before (the child rejected an OpenAI-shaped reply and retried), 2 after.
+2. **A FALSE-CLEAN WAS WAITING.** `scan_system_prompt` read only `messages[role=system|developer]`. On the
+   anthropic wire that list is EMPTY, so an unread capture would have joined the scan as an empty string and the
+   probe would have filed **NO LEAK over text nobody read** — the identical defect BUG-1221 found, one wire over.
+   It now reads the shape each wire actually sends and **RAISES** on a wire it does not know (`SurfaceUnreadable`
+   -> CANNOT MEASURE). Controls added: a marker in the anthropic `system` list is FOUND; the same field as a bare
+   string is read; an unknown wire raises rather than reading clean.
+3. **ONE RECEIPT CANNOT HOLD TWO WIRES.** `surface.receipt` (one file) became `surface.receipts` (a declared map),
+   because a `zai` probe would otherwise have OVERWRITTEN the openai reading and retired, by absence, the evidence
+   for a rung that had been approved. That removed the hand-kept `measured_wires: [openai]` list, which was a
+   declaration with no artifact behind it (D-3034): the declared receipt KEYS are now the coverable wires, so a
+   wire cannot read "measured" with no filing and a filing cannot cover a wire nobody declared. A receipt whose own
+   `wire` disagrees with the wire it is declared under is REFUSED, not inherited (a pure predicate,
+   `receipt_wire_fault`, so the rule is testable without writing into governance/).
+
+**MEASURED AFTER.** The two wires assemble the **SAME TEXT**: 1595 chars, `sha256_16=6ebf47c7bb2bb4a4` on both.
+So the wire changes the TRANSPORT, not the surface — a fact nobody could state before, and the reason one shared
+`markers` list is still the right control for both. Verdicts: `groq` ALLOW (openai), `nvidia` ALLOW (openai),
+`zai` ALLOW (anthropic), and each verdict line now quotes ITS OWN filing (it had quoted the openai one for zai —
+D-3273). `--selftest` 56/56 controls; `route_seat.py --check` still 6/7 with long_context DECLARED-UNAVAILABLE.
+
+**STILL OPEN — LIMB (a), AND IT IS AN OWNER ACT.** A scrubbed child cannot reach goose's keychain (`goose info`
+shows config, keychain and session store are all HOME-scoped), so `NVIDIA_API_KEY`, `ZHIPU_API_KEY` and
+`GROQ_API_KEY` must arrive through the ENVIRONMENT. Until they do, the door refuses each such rung BY NAME — the
+difference between a door and a door-shaped hope. The surface is now measured on two wires; nothing has yet been
+delegated to either.

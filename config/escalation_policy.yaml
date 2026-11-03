@@ -889,7 +889,16 @@ free_delegate_gate:
     #: every session regardless of working directory, of --no-profile, and of extensions: []. The STAGE was never
     #: what kept the context out; the child's HOME is. So a free child is now born with a scrubbed HOME and the
     #: request it sends is recorded and scanned, and no model's `NONE` can make a rung clean on its own.
-    receipt: governance/free_child_surface.json
+    #: ONE RECEIPT PER WIRE (BUG-1222 limb (b), corrected in place 2026-11-03 — D-3038). The field was
+    #: `receipt:` (one file) and the sentence above read "the request it sends is recorded and scanned", as if a
+    #: child sent one kind of request. MEASURED: a `zai` child posts an ANTHROPIC request whose system prompt is a
+    #: top-level field, so the surface is one object PER WIRE and a single receipt let a probe on one wire OVERWRITE
+    #: the evidence for another. The set of declared receipts IS the set of coverable wires (C12: one home), which
+    #: replaced the hand-kept `measured_wires: [openai]` list — a declaration with no artifact behind it, where a
+    #: wire could read "measured" with no receipt and a receipt on disk covered nobody.
+    receipts:
+      openai: governance/free_child_surface.json
+      anthropic: governance/free_child_surface_anthropic.json
     max_age_days: 14
     #: The child's HOME. Declared here because the door passes it to every birth and the probe measures the same
     #: construction the door runs — one home for one fact (C12). Everything under it is fresh except `.local`,
@@ -898,15 +907,21 @@ free_delegate_gate:
     #: WHAT COUNTS AS REPOSITORY TEXT — declared so the control and its reader cannot disagree. Read ONLY against
     #: the system role; the caller's own paths are stripped first (see scan_system_prompt's docstring).
     markers: [maxwell, anytype, pipeline-monitor, session-resume, zed-rules, .agents/skills]
-    #: WHICH WIRES THE TAP HAS ACTUALLY STOOD ON. A rung whose child speaks a wire in this list is covered by the
-    #: surface reading; one that speaks another is UNMEASURED-WIRE and refuses (BUG-1222). Widening this list
-    #: without teaching the tap the wire would be a declaration with no instrument behind it (D-3034).
-    measured_wires: [openai]
+    #: (SUPERSEDED 2026-11-03, BUG-1222 limb (b)) `measured_wires: [openai]` stood here and was a hand-kept list
+    #: of wires the tap "had stood on" — a claim with no artifact behind it (D-3034). MEASURED: adding the
+    #: anthropic wire by EDITING this list would have covered a rung whose request no instrument had ever parsed.
+    #: The coverable set is now the KEYS OF `receipts` above: a wire is covered when a receipt for it is declared,
+    #: and whether that receipt reads clean is the surface's own question, asked with the wire named (D-3273).
     probe:
-      #: The wire the tap stands on. The harness's REQUEST CONSTRUCTION is what is measured, not a vendor, so the
-      #: probe child is an `openai`-wire child pointed at 127.0.0.1. A provider whose wire is not OpenAI's is out
-      #: of scope and must be measured before that rung is trusted — that limit is written into every receipt's
-      #: claim_scope rather than into a hope.
+      #: WHICH RUNG THE DEFAULT PROBE STANDS ON. The harness's REQUEST CONSTRUCTION is what is measured, not a
+      #: vendor, so the probe child is pointed at 127.0.0.1 and answers with a canned reply. This key used to be
+      #: the whole story — "The wire the tap stands on ... a provider whose wire is not OpenAI's is out of scope"
+      #: (superseded 2026-11-03, D-3038) — and the limit it named is now CLOSED rather than merely declared: the
+      #: tap answers BOTH shapes (OpenAI /v1/chat/completions and Anthropic /v1/messages), so a rung on another
+      #: wire is measured by birthing ITS child (`--probe --provider zai --model glm-4.7`) and filing under its
+      #: own receipt. This value stays the DEFAULT so `just free-surface` remains one keystroke and measures the
+      #: construction the door itself uses. MEASURED 2026-11-03: the two wires assemble the SAME text —
+      #: 1595 chars, sha256_16 6ebf47c7bb2bb4a4 on both — so the wire changes the transport, not the surface.
       provider: openai
       model: tap-model
       tap_dir: /tmp/maxwell_free_tap

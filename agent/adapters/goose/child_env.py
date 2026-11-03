@@ -13,32 +13,51 @@ debt marker for what is a legitimate, permanent mechanism (an instrument must be
 
 WHAT IS DECLARED HERE AND WHAT IS NOT. The knob NAMES are goose's, so they live in the goose adapter and nowhere
 else (C12: one home per fact). No VALUE is declared: the endpoint root arrives as an argument, and the credential
-is a placeholder the tap accepts because the tap is not a provider. A reader that wants the endpoint reads where
-it is written down; nothing here restates a configured number.
+is a placeholder the tap accepts because the tap is not a provider. The WIRE a provider speaks is NOT declared
+here either — that is a fact about the delegation policy and lives at
+`config/escalation_policy.yaml#free_delegate_gate.tiers[].child_wire`, so a second copy here would be exactly the
+two-homes defect this repository keeps paying for.
+
+TWO PROVIDERS, MEASURED ONE CHILD EACH (2026-11-03, scrubbed HOME, tap in front, `--max-turns 1`):
+
+  `--provider openai`  reads OPENAI_BASE_URL (and OPENAI_HOST) + OPENAI_API_KEY, posted /v1/chat/completions
+  `--provider zai`     reads ZAI_BASE_URL + ZHIPU_API_KEY,              posted /v1/messages  (Anthropic shape)
+
+The second line cost a failed birth to learn: the first attempt exported ZAI_API_KEY and the child answered
+"missing required key ZHIPU_API_KEY". An env overlay that guesses is a door that cannot open, so the table below
+records what the binary ASKED FOR rather than what the provider's name suggests.
 
 WHAT IT IS NOT. It does not launch anything, does not read the client's registry and does not decide whether a
 child may be born — the door (scripts/check_free_tier_delegate.py) owns all three.
 """
 from __future__ import annotations
 
-#: goose's OpenAI-compatible provider reads these three names from the environment (measured 2026-11-03: with
-#: all three set and no provider entry in a scrubbed HOME, `goose run --provider openai` reached the tap).
-KEY_VAR = "OPENAI_API_KEY"
-HOST_VAR = "OPENAI_HOST"
-BASE_URL_VAR = "OPENAI_BASE_URL"
-
-#: The wire path goose appends to the root it is given. Declared once so a caller cannot invent a second form.
-WIRE_PATH = "/v1"
-
 #: The credential a TAP accepts: a tap answers every request, so the value only has to be non-empty.
 TAP_KEY = "tap"
 
+#: Per-provider env contract, measured. `base_url_path` is the path goose appends to the root it is given, and it
+#: differs by wire: the OpenAI client appends /chat/completions to a `.../v1` base, the Anthropic client appends
+#: /v1/messages to a bare origin. `host` exists only where goose reads a separate host variable.
+WIRE_ENV: dict[str, dict[str, str]] = {
+    "openai": {"base_url": "OPENAI_BASE_URL", "host": "OPENAI_HOST", "key": "OPENAI_API_KEY",
+               "base_url_path": "/v1"},
+    "zai": {"base_url": "ZAI_BASE_URL", "key": "ZHIPU_API_KEY", "base_url_path": ""},
+}
 
-def openai_wire_env(root: str, key: str = TAP_KEY) -> dict[str, str]:
-    """Return the environment overlay that points a goose child at an OpenAI-wire endpoint `root`.
 
-    `root` is the endpoint's origin (scheme, host, port) with NO wire path; the wire path is added here so the
-    two forms goose reads cannot drift apart. The caller merges the result over its own environment.
+def wire_env(provider: str, root: str, key: str = TAP_KEY) -> dict[str, str]:
+    """Return the environment overlay that points a goose child using `provider` at an OpenAI/Anthropic endpoint.
+
+    `root` is the endpoint's origin (scheme, host, port) with NO wire path. An unknown provider RAISES rather
+    than returning a partial overlay: a child born with half its contract bound measures something nobody asked
+    about, and the caller (the door) turns this into CANNOT MEASURE (C16).
     """
+    declared = WIRE_ENV.get(provider)
+    if not declared:
+        raise KeyError(f"no measured env contract for provider '{provider}' "
+                       f"(have {sorted(WIRE_ENV)}) - refusing to aim a child by guess")
     trimmed = root.rstrip("/")
-    return {KEY_VAR: key, HOST_VAR: trimmed, BASE_URL_VAR: f"{trimmed}{WIRE_PATH}"}
+    overlay = {declared["key"]: key, declared["base_url"]: f"{trimmed}{declared['base_url_path']}"}
+    if declared.get("host"):
+        overlay[declared["host"]] = trimmed
+    return overlay

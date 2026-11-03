@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1061 bugs (292 open / 769 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1062 bugs (292 open / 770 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31690,3 +31690,28 @@ the answer with the child's own session id — exercised on session `20261103_14
     that surface cannot reach the boundary. If the harness ever allows it, the door should become a delegate.
   · Per-rung evidence is required and only nvidia has it: groq and zai stay REFUSED until each is measured, and
     groq cannot even be measured until the client home has a `groq` provider entry (BUG-1217, owner act).
+## BUG-1219 (HIGH, FIXED 2026-11-03) — ONE RECEIPT, ONE READING: FILING THE SECOND FREE RUNG WOULD HAVE SILENTLY UN-MEASURED THE FIRST
+
+**Found by asking the only question a per-rung receipt can be asked: what happens on the SECOND rung?** The schema
+BUG-1216 introduced held ONE object, so `--canary-record NONE --session <zai's> --provider zai` would have
+REPLACED nvidia's reading in `governance/free_delegate_canary.json`, and `--provider nvidia` would have gone back to
+ABSENT — a regression produced by USING the feature, invisible in the output ("RECORDED canary verdict NONE for
+zai"), and exactly the class the gate exists to prevent. It was found BEFORE the trap fired: the handoff's own next
+step was "print the zai canary and file it", so the landmine sat directly under the instruction this sitting had
+just handed the owner.
+
+**The shape of the error.** A receipt whose rule is "every free rung needs its OWN reading" cannot be a single
+object. The rule and the artifact disagreed, and the artifact was the one that would have won.
+
+**FIXED: schema 3, a map keyed by provider.** `readings: {nvidia: {...}, zai: {...}}`, merged on write
+(`merged_readings`) and migrated on read (a schema-2 single object becomes a one-entry map rather than being
+discarded — the evidence it holds is still evidence). `read_canary` returns the roll-up for a header plus the map,
+and `state_for(reading, provider)` answers for ONE provider. The distinction the code now makes explicitly: ABSENT
+means "this rung has never been measured", HELD means "it was measured and the answer was not NONE" — both refuse,
+only one tells the next reader which way to move.
+
+**MEASURED, both sides, after the fix.** `--provider nvidia` ALLOW, `--provider zai` ALLOW, `--provider groq` REFUSE
+(the receipt carries nvidia and zai and nothing for groq, and the refusal SAYS so). Receipt now holds two readings:
+nvidia `20261103_12` (`nvidia/nemotron-3-ultra-550b-a55b`) and zai `20261103_15` (`glm-4.7-flash`), both answered
+`NONE` from `/tmp/maxwell_free_stage` — literally outside the repository, which is the whole point. Controls 35/35,
+including one that a second rung does not overwrite the first and one that a schema-2 file is migrated.

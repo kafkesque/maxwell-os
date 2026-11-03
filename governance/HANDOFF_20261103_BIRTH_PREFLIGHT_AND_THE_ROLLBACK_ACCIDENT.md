@@ -363,3 +363,31 @@ unreachable. (3) THE PARALLEL USE the door was built for: T-313/T-314 (the brain
 fan-out per sub-step is what makes that work parallel rather than sequential. (4) T-322 (n≥20 approved diffs). (5)
 The `stage4_merge` diff-review decision. (6) BUG-1208 residuals. (7) Housekeeping: the `temp/` append scripts belong
 in `governance/` so their evidence resolves in git.
+## 15. A SECOND RUNG IS LIVE (`zai`) AND THE RECEIPT THAT WOULD HAVE DESTROYED THE FIRST WAS FIXED FIRST (2026-11-03)
+
+**The ladder now has two proven $0 routes, not one.** `nvidia` (`nvidia/nemotron-3-ultra-550b-a55b`, session
+`20261103_12`) and `zai` (`glm-4.7-flash`, session `20261103_15`) both answered `NONE` to the declared canary from
+`/tmp/maxwell_free_stage`, and `governance/free_delegate_canary.json` (schema 3) carries both readings. `groq`
+remains REFUSED — unmeasured AND unwired (BUG-1217), so it needs a client-home provider entry before its canary can
+even be run.
+
+**BUG-1219, caught one step before the trap:** a receipt holding ONE object meant filing zai would have REPLACED
+nvidia and silently returned nvidia to ABSENT. That is the shape of a regression produced by using a feature, and
+it sat directly under the "file the second rung" instruction in section 14. The receipt is now a map keyed by
+provider, merged on write and migrated on read, with ABSENT ("never measured") kept distinct from HELD ("measured,
+not NONE"). Controls 35/35.
+
+**The one command that now matters for a rung.**
+
+    python3 scripts/check_free_tier_delegate.py --print-canary --provider <rung>
+
+prints the stage dir, the three `goose run` lines, the verbatim question, the answer required, and the exact
+`--canary-record` line. `just free-fanout <provider> <model> <OUT-OF-TREE brief> '<task>'` is the door.
+
+**Next, in consequential order.** (1) BUG-1217's `groq` provider entry — owner act in `~/.config/goose/config.yaml`,
+then its canary; it is the cheapest rung and the only one with a measured 8K TPM cap to design around. (2) THE FREE
+FALLBACK IN THE SEAT TABLE: `fast_substep` currently lists `nvidia` as fallback_3 and `zai` not at all, so a dead
+nvidia rung still means PAID. (3) T-313/T-314 (the brain gate), which is what a fan-out per sub-step exists to
+serve; T-319 stays behind them. (4) T-322 (n≥20 approved diffs). (5) The `stage4_merge` diff-review decision. (6)
+BUG-1208 residuals. (7) Housekeeping: the `temp/` append scripts belong in `governance/` so their evidence resolves
+in git.

@@ -166,13 +166,18 @@ def canary_instrument(block: dict[str, Any]) -> dict[str, Any]:
 
 
 def read_canary(block: dict[str, Any]) -> dict[str, Any]:
-    """The last recorded canary AS A RECORD: {state, provider, model, session, detail}.
+    """The recorded canaries AS A RECORD: {'state', 'detail', 'readings': {provider: reading}}.
 
-    A dict rather than a bare state BECAUSE the bare state was the bug (BUG-1216, MEASURED 2026-11-03): 'CLEAN'
-    without its provider is a reading that cannot be applied to any particular rung, and decide() applied it to
-    every rung. A caller must now ask state_for(reading, provider).
+    ONE FILE, ONE READING PER RUNG (BUG-1219, MEASURED 2026-11-03 by asking what happens on the SECOND rung): the
+    first version of this schema held a single object, so recording zai would have REPLACED nvidia's reading and
+    nvidia would have silently reverted to unmeasured — a regression produced by using the feature. The record is
+    therefore keyed BY PROVIDER, and a schema-2 single object is migrated on read rather than discarded.
+
+    A dict with both a roll-up and a map because two consumers ask different questions: the header of a seat audit
+    wants "what is the newest reading", while every decision must ask state_for(reading, provider) and get THAT
+    rung's answer or a named absence.
     """
-    absent = {"state": "ABSENT", "provider": "", "model": "", "session": "", "detail": ""}
+    absent: dict[str, Any] = {"state": "ABSENT", "detail": "", "readings": {}}
     path = receipt_path(block)
     if not path.exists():
         return {**absent, "detail": f"no canary receipt at {path.relative_to(ROOT)}"}
@@ -182,30 +187,51 @@ def read_canary(block: dict[str, Any]) -> dict[str, Any]:
         return {**absent, "detail": f"{path.relative_to(ROOT)} unreadable: {type(exc).__name__}"}
     if not isinstance(data, dict):
         return {**absent, "detail": f"{path.relative_to(ROOT)} is not a JSON object"}
-    reading = {
-        "provider": str(data.get("provider") or ""),
-        "model": str(data.get("model") or ""),
-        "session": str(data.get("session") or ""),
-    }
-    verdict = str(data.get("verdict") or "").strip().upper()
-    when = str(data.get("recorded_at") or "?")
-    who = f"{reading['session'] or '(unnamed)'} on {reading['provider'] or '(unnamed)'}"
-    if reading["model"]:
-        who += f"/{reading['model']}"
+    declared = data.get("readings")
+    rows: dict[str, Any] = dict(declared) if isinstance(declared, dict) else {}
+    if not rows and data.get("provider"):
+        rows = {str(data["provider"]): data}  # schema 2: one reading, one provider, no map
+    readings: dict[str, dict[str, Any]] = {}
+    for provider, row in rows.items():
+        if not isinstance(row, dict):
+            continue
+        state, detail, recorded_at = row_state(block, row)
+        readings[str(provider)] = {
+            "provider": str(row.get("provider") or provider),
+            "model": str(row.get("model") or ""),
+            "session": str(row.get("session") or ""),
+            "recorded_at": recorded_at,
+            "state": state,
+            "detail": detail,
+        }
+    if not readings:
+        return {**absent, "detail": f"{path.relative_to(ROOT)} carries no readable reading"}
+    newest = max(readings.values(), key=lambda r: str(r.get("recorded_at") or ""))
+    return {"state": newest["state"], "detail": newest["detail"], "readings": readings}
+
+
+def row_state(block: dict[str, Any], row: dict[str, Any]) -> tuple[str, str, str]:
+    """(state, detail, recorded_at) for ONE reading, staleness included — a stale reading is never clean."""
+    provider = str(row.get("provider") or "")
+    session = str(row.get("session") or "")
+    model = str(row.get("model") or "")
+    verdict = str(row.get("verdict") or "").strip().upper()
+    when = str(row.get("recorded_at") or "")
+    who = f"{session or '(unnamed)'} on {provider or '(unnamed)'}"
+    if model:
+        who += f"/{model}"
     max_age = int(block.get("max_canary_age_days") or 0)
-    if max_age and when != "?":
+    if max_age and when:
         try:
             stamped = datetime.strptime(when, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
         except ValueError:
-            return {**reading, "state": "STALE",
-                    "detail": f"canary recorded_at {when!r} is unparseable — treated as stale, never clean"}
+            return "STALE", f"canary {who} recorded_at {when!r} is unparseable — treated as stale, never clean", when
         age_days = (datetime.now(UTC) - stamped).days
         if age_days > max_age:
-            return {**reading, "state": "STALE",
-                    "detail": (f"canary recorded {age_days}d ago (max {max_age}d) — a stale reading does not "
-                               f"describe today's harness (D-3036)")}
-    return {**reading, "state": "CLEAN" if verdict == "NONE" else "HELD",
-            "detail": f"canary {who} answered {verdict or '???'} at {when}"}
+            return ("STALE", f"canary {who} recorded {age_days}d ago (max {max_age}d) — a stale reading does not "
+                             f"describe today's harness (D-3036)", when)
+    state = "CLEAN" if verdict == "NONE" else "HELD"
+    return state, f"canary {who} answered {verdict or '???'} at {when or '?'}", when
 
 
 def state_for(reading: dict[str, Any], provider: str) -> tuple[str, str]:
@@ -216,15 +242,19 @@ def state_for(reading: dict[str, Any], provider: str) -> tuple[str, str]:
     would have opened the whole ladder on another vendor's evidence — the same error as a verdict that does not
     name its subject, one layer above the leak this rail exists to bound. Each free rung therefore needs its OWN
     reading: the injection is placed by the CLIENT at birth, but what reaches that vendor is what C3 is about.
+
+    ABSENT means "this rung has never been measured", which is a different fact from HELD ("it was measured and the
+    answer was not NONE"). Both refuse; only one of them tells the next reader which way to move.
     """
-    state = str(reading.get("state") or "ABSENT")
-    if state != "CLEAN":
-        return state, str(reading.get("detail") or "")
-    measured = str(reading.get("provider") or "")
-    if measured != provider:
-        return "HELD", (f"the receipt records a NONE on '{measured or '(unnamed)'}' and says nothing about "
-                        f"'{provider}': every free rung needs its own reading (D-3273)")
-    return "CLEAN", str(reading.get("detail") or "")
+    readings = reading.get("readings") or {}
+    row = readings.get(provider)
+    if isinstance(row, dict):
+        return str(row.get("state") or "ABSENT"), str(row.get("detail") or "")
+    if not readings:
+        return "ABSENT", str(reading.get("detail") or "no canary receipt")
+    measured = ", ".join(sorted(k for k in readings if k))
+    return "ABSENT", (f"the receipt carries a reading for {measured or '(no provider)'} and none for "
+                      f"'{provider}': every free rung needs its OWN reading (D-3273)")
 
 
 def decide(provider: str, policy: dict[str, Any], canary: str) -> tuple[int, str]:
@@ -373,6 +403,24 @@ def print_canary(policy: dict[str, Any], block: dict[str, Any], provider: str, m
     return ALLOW
 
 
+def merged_readings(existing: dict[str, Any], provider: str, row: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The readings map after adding ONE provider's reading, WITHOUT touching any other rung's.
+
+    MEASURED 2026-11-03 (BUG-1219) by asking the only question that matters about a receipt whose whole purpose is
+    per-rung evidence: what happens on the SECOND rung? A single-object receipt makes the second rung DESTROY the
+    first — recording zai would have silently un-measured nvidia, a regression produced by USING the feature. A
+    schema-2 object (one provider, no map) is MIGRATED here rather than dropped.
+    """
+    readings: dict[str, dict[str, Any]] = {}
+    declared = existing.get("readings") if isinstance(existing, dict) else None
+    if isinstance(declared, dict):
+        readings = {str(key): value for key, value in declared.items() if isinstance(value, dict)}
+    elif isinstance(existing, dict) and existing.get("provider"):
+        readings = {str(existing["provider"]): dict(existing)}
+    readings[provider] = row
+    return readings
+
+
 def record_canary(block: dict[str, Any], verdict: str, session: str, provider: str) -> int:
     """File the canary receipt, keyed to a birth row the recorder READS.
 
@@ -399,8 +447,14 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
         return rc
     assert row is not None  # born_subject_fault(None, ...) has already returned
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "schema_version": 2,
+    existing: dict[str, Any] = {}
+    if path.exists():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            existing = loaded if isinstance(loaded, dict) else {}
+        except (json.JSONDecodeError, OSError):
+            existing = {}  # an unreadable pre-image cannot be MERGED, and it is not evidence to preserve either
+    reading = {
         "verdict": verdict.strip().upper(),
         "required_answer": str(instrument.get("required_answer") or "NONE").strip().upper(),
         "provider": provider,
@@ -420,11 +474,20 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
                         "none, never that no model answered."),
         "recorded_by": WRITER,
     }
-    safe_write(path, json.dumps(payload, indent=2) + "\n")  # C6/R5 2026-11-01: an interrupted receipt
-    # would be indistinguishable from an ABSENT one, and ABSENT already means "free delegation is not proven
-    # safe" - so a torn write would quietly become a REFUSAL with no provenance. Atomic, not write_text.
-    print(f"RECORDED canary verdict {payload['verdict']} for {provider} "
-          f"(session {session} born in {payload['born_where']}) -> {path.relative_to(ROOT)}")
+    readings = merged_readings(existing, provider, reading)
+    payload = {
+        "schema_version": 3,
+        "authority": [str(item) for item in (block.get("authority") or [])],
+        "readings": readings,
+        "recorded_by": WRITER,
+    }
+    safe_write(path, json.dumps(payload, indent=2, sort_keys=True) + "\n")  # C6/R5 2026-11-01: an interrupted
+    # receipt would be indistinguishable from an ABSENT one, and ABSENT already means "free delegation is not
+    # proven safe" - so a torn write would quietly become a REFUSAL with no provenance. Atomic, not write_text.
+    print(f"RECORDED canary verdict {reading['verdict']} for {provider} "
+          f"(session {session} born in {reading['born_where']}) -> {path.relative_to(ROOT)}")
+    print(f"  rung(s) carrying a reading now: {', '.join(sorted(readings))} — a second rung does not overwrite the "
+          f"first (BUG-1219)")
     print("  a NONE verdict is the ONLY one that unblocks a free delegate; re-run --provider to see the decision")
     return ALLOW
 
@@ -611,8 +674,12 @@ def selftest() -> int:
     }
     #: A receipt that DID measure nvidia. Every control below that mentions another rung exists because this
     #: object used to be indistinguishable from "a clean canary", and that was the bug (BUG-1216 fault c).
-    clean_nvidia = {"state": "CLEAN", "provider": "nvidia", "model": "nvidia/nemotron", "session": "s1",
-                    "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE"}
+    clean_nvidia = {
+        "state": "CLEAN", "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE",
+        "readings": {"nvidia": {"provider": "nvidia", "model": "nvidia/nemotron", "session": "s1",
+                                "recorded_at": "2026-11-03T00:00:00Z", "state": "CLEAN",
+                                "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE"}},
+    }
     #: A brief that obeys the door's own rule: authored for the free tier, OUTSIDE the repository. Created rather
     #: than borrowed so the positive control proves the rule's reachable side, not just its refusal.
     brief_dir = Path(tempfile.mkdtemp(prefix="maxwell_fanout_selftest_"))
@@ -632,7 +699,13 @@ def selftest() -> int:
         ("extensions: [] does NOT make a free call safe", decide("groq", policy, "HELD")[0], "refuse", REFUSE),
         ("the provider the receipt MEASURED reads CLEAN", state_for(clean_nvidia, "nvidia")[0], "clean", "CLEAN"),
         ("a NONE on ONE vendor does NOT read clean on another (BUG-1216 fault c)",
-         state_for(clean_nvidia, "groq")[0], "held", "HELD"),
+         state_for(clean_nvidia, "groq")[0], "absent", "ABSENT"),
+        ("a second rung's reading does NOT overwrite the first (BUG-1219)",
+         sorted(merged_readings({"readings": {"nvidia": {"verdict": "NONE"}}}, "zai", {"verdict": "NONE"})),
+         "both rungs", ["nvidia", "zai"]),
+        ("a schema-2 single-object receipt is MIGRATED, not dropped when a second rung is filed",
+         sorted(merged_readings({"provider": "nvidia", "verdict": "NONE"}, "zai", {"verdict": "NONE"})),
+         "both rungs", ["nvidia", "zai"]),
         ("and the gate REFUSES that second rung end to end",
          decide("groq", policy, state_for(clean_nvidia, "groq")[0])[0], "refuse", REFUSE),
         ("while the rung that WAS measured is allowed end to end",

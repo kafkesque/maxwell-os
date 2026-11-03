@@ -647,6 +647,17 @@ unrouted:
   #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
   #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
+  #: BUG-1228 (2026-11-03, the sitting that brought F1/F2 online): the free fan-out ledger filed a child that
+  #: answered NOTHING as `rc: ALLOW` with `problem: ""`, and reuses the GATE's success word for the RUN's outcome.
+  #: It carries no route because its TITLE names no artifact — the register holds a bug as a FINDING (see
+  #: bug_is_a_finding above) — and its REMEDY, though designed in the entry, creates artifacts that do not exist
+  #: yet: an `answer_state` enum and a turn-end reader in the door. An artifact that does not exist owns nothing
+  #: (D-3034), so there is nothing for a capability to own until the patch lands. The escape is the rail's own
+  #: vocabulary, not a convenience: the moment the enum and its controls land, BUG-1228 routes through
+  #: scripts/check_free_tier_delegate.py and this line must be RETIRED in the same sitting, or fault (v) will read
+  #: it as STALE and fault (vii) as INERT. Debt returns to the declared ceiling of 60 because the ITEM is
+  #: dispositioned, never because the number moved (D-3023).
+  BUG-1228: bug_is_a_finding
   #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
   #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
   #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does

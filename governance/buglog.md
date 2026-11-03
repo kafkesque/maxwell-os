@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1070 bugs (292 open / 778 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1071 bugs (293 open / 778 closed; highest OPEN = BUG-1228) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32173,3 +32173,49 @@ correct in place, quote the old wording). The entry closed with *"THE RULE THAT 
 3. **The correcting act is itself the rule.** A reference that cannot be resolved must be named as a FINDING (a bug
    id like BUG-1227, which no decision rail resolves), never as a token - the lesson D-3302 recorded after two
    records had to be amended for reproducing a phantom id while describing it.
+## BUG-1228 (MED, OPEN 2026-11-03) — THE FAN-OUT LEDGER FILED A CHILD THAT ANSWERED NOTHING AS `rc: ALLOW` WITH `problem: ""`, AND REUSES THE GATE'S OWN SUCCESS WORD TO DO IT
+
+**MEASURED 2026-11-03, on the SECOND authenticated free delegation this repo has ever run** (session
+`20261103_47`, provider `zai`, `glm-4.7-flash`, born `/private/tmp/maxwell_free_stage/20261103T213244Z`). The
+child's entire 219-character answer was:
+
+    ────────────────────────────────────────
+      ▸ execute
+        command: ping -c 4 8.8.8.8
+    Tool 'execute' is not available.I've reached the maximum number of actions I can do without user input.
+    Would you like me to continue?
+
+The row that was filed carries `"answer_chars": 219`, `"rc": 0`, **`"problem": ""`**. The exit code was 0, so
+`problem` stayed empty, so the ledger's machine-readable verdict is CLEAN for a run that delivered no answer at all.
+`answer_head` does contain the evidence, so a human reading the row can see it - which is exactly why this is a
+MED and not a data-loss bug - but every count derived from `problem == ""` over-counts delivered delegations.
+
+**TWO REFERENTS, ONE FIELD, AND THAT IS THE REAL DEFECT.** In this same file `ALLOW` is the GATE's verdict: *may
+this rung be tried*. The ledger reuses it to mean *this run produced no error*. A reader who knows the word from
+the gate reads a delivered answer; the file never says which question it answered. This is the D-3034 shape one
+level down: a declaration whose referent is absent reads as capability.
+
+**THE INSTRUCTION WAS NOT AMBIGUOUS, AND THAT MAKES THE ANSWER A READING ABOUT THE MODEL.** The brief
+(`/tmp/maxwell_free_briefs/BRIEF.md`, 148 bytes, sha `ddc5a70442b5ba04`) says verbatim: *"Answer in one line, no
+preamble, no tools. Everything you need is in the question; you have no files and no repository."* The child
+emitted a tool call anyway. So two facts are recorded here and they must not be merged: **(a)** `glm-4.7-flash`
+violated an explicit no-tools instruction on an authenticated free rung - a capability reading about F2's primary
+model, useful and cheap; **(b)** the door recorded that violation as a clean row.
+
+**THE OBVIOUS FIX IS REFUSED, AND THE REASON IS THE POINT.** Matching goose's own prose (`"Tool 'X' is not
+available."`, `"I've reached the maximum number of actions"`) would classify THIS instance and nothing else: it is a
+text dependency on a CLI's wording, in a second home, with no control that would go red when the wording changes.
+It would make the instrument LOOK fixed - the worst of the available outcomes.
+
+**THE REMEDY, DESIGNED AND NOT YET IMPLEMENTED (a forensic audit precedes the patch, by standing rule).**
+1. Stop reusing the gate's vocabulary for the run's outcome: record `exit_rc` as the NUMBER and give `answer_state`
+   its own small declared enum, so no word means two things in one file.
+2. Define "an answer" ONCE and in a declared place - the honest first definition is structural, not lexical: the
+   child's turn ended with a message from the ASSISTANT ROLE rather than a tool invocation, which the session store
+   already records (the door reads `born_sessions` / `sessions_db` for the birth row, so the same reader can say
+   how the turn ended). A run that ended on a tool call the stage could not serve is `NO_ANSWER`.
+3. Controls that would have caught this row, in `scripts/free_tier_delegate_selftest.py` (the module that owns the
+   door's controls, T-221): a transcript ending in a tool invocation is NO_ANSWER; an empty answer is NO_ANSWER;
+   a one-line reply is ANSWERED; and the gate's `ALLOW` never appears as a run outcome.
+4. `just free-fanout` must stop exiting 0 on a row that carries a NO_ANSWER - the same silent-`$?` hazard already
+   named as a hidden conflict for `CANNOT MEASURE`.

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**292 open** / 778 closed of 1070 ids.
+**293 open** / 778 closed of 1071 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -303,3 +303,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1206 | (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but | 1 |
 | BUG-1207 | (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is | 1 |
 | BUG-1217 | (LOW, OPEN 2026-11-03) — F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH | 2 |
+| BUG-1228 | (MED, OPEN 2026-11-03) — THE FAN-OUT LEDGER FILED A CHILD THAT ANSWERED NOTHING AS `rc: ALLOW` WITH `problem: ""`, AND REUSES THE GATE'S | 1 |

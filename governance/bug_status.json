@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1070,
-  "open_n": 292,
+  "total_ids": 1071,
+  "open_n": 293,
   "closed_n": 778,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2902,6 +2902,15 @@
         "config/goose/config.yaml",
         "scripts/check_free_tier_delegate.py",
         "scripts/route_seat.py"
+      ]
+    },
+    {
+      "id": "BUG-1228",
+      "title": "(MED, OPEN 2026-11-03) \u2014 THE FAN-OUT LEDGER FILED A CHILD THAT ANSWERED NOTHING AS `rc: ALLOW` WITH `problem: \"\"`, AND REUSES THE GATE'S",
+      "events": 1,
+      "artifacts": [
+        "scripts/free_tier_delegate_selftest.py",
+        "tmp/maxwell_free_briefs/BRIEF.md"
       ]
     }
   ],

@@ -2907,9 +2907,12 @@
     {
       "id": "BUG-1222",
       "title": "(HIGH, OPEN 2026-11-03) \u2014 A SCRUBBED CHILD CANNOT AUTHENTICATE FROM THE CLIENT'S KEYCHAIN, AND THE SURFACE INSTRUMENT HAS ONLY STOOD ON ONE",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "prompt_tap.py"
+        "config/escalation_policy.yaml",
+        "prompt_tap.py",
+        "scripts/check_free_tier_delegate.py",
+        "scripts/prompt_tap.py"
       ]
     }
   ],

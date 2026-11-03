@@ -650,7 +650,34 @@ role_assignment:
   #: outlives its cause is the D-3034 shape inverted - it reads to the next reader as a capability that is not
   #: missing. The two clauses still open (no goose entry for openrouter; no 1M-context paid route) are tracked
   #: where they already live and no longer gate a seat.
-  unavailable: []
+  #: RESTORED 2026-11-03 (BUG-1220), same day it was retired — and the retirement is quoted because it is the
+  #: evidence: it said "the canary DID read NONE on nvidia (session 20261103_12 ...) so route_seat.py --check now
+  #: prints long_context as FREE-OK". That reading is now VOID: it was taken on a child born with the CLIENT's own
+  #: HOME, whose system prompt carried four Maxwell skill names and a `load_skill` tool (BUG-1220), so it described
+  #: a surface the door never sends. With the reading void, long_context's only links are two nvidia free links in
+  #: FREE-HELD and an openrouter link that is unwired — no executable link, measured by scripts/route_seat.py
+  #: --check. A seat nobody can serve is DECLARED, not left as a permanent red (D-3038/D-3101), and its re-opening
+  #: clause is a measurement this repo can actually make.
+  unavailable:
+  - seat: long_context
+    measured_on: '2026-11-03'
+    reason: >-
+      every declared link is HELD or absent. The two nvidia free links read FREE-HELD because the canary reading
+      they rested on was taken by an instrument that could not see the surface (VOID, BUG-1220); openrouter is
+      UNWIRED (goose has no provider entry); and no paid route is declared for this seat. A seat with no
+      executable link is declared, never silently routed.
+    workaround_until_then: >-
+      long-context work runs on the CONDUCTOR seat it is already on, chunked to the local ceiling, or on the
+      declared PAID provider (custom_deepseek) as an OWNER-COST decision — D-3284/D-3285 forbid a LOCAL conductor
+      and forbid this repo from claiming "the host is already local".
+    becomes_available_when_any:
+      - 'a free rung is measured clean BY BYTES on its own wire AND a child born by the door can authenticate to
+        it (check_free_tier_delegate.py --probe + --provider both ALLOW, BUG-1220/BUG-1222)'
+      - 'a paid link is declared for this seat (an owner cost decision, not a routing default)'
+      - 'the local ceiling is raised by a measurement that this repo can cite'
+  unavailable_note: >-
+    the row above is the SAME seat the 2026-11-03 retirement removed; it came back the moment its cause came back.
+    That is not churn, it is the declaration tracking its evidence (D-3038).
 
 free_tier_census:
   authority: [D-3109, D-3273, D-3161, D-3038, D-3034]

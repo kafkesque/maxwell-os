@@ -31831,3 +31831,18 @@ groq`, name `Product names listed`). So the rung was reachable all along; what w
 process that births the child, which is exactly the constraint BUG-1222 item 1 generalises. Closing as a
 misdiagnosis: the artifact this repo needed was not a client-home provider entry but a **scrubbed-HOME door that
 names its credential**.
+## BUG-1222 (HIGH, OPEN 2026-11-03) — ROUTE AND DISPOSITION (the routing-debt rail refused the item without one)
+
+**Route: `provider_bounds`** — the capability that owns what may cross a provider boundary at all. The two
+remediations are artifacts that capability already owns or must grow:
+- item (1), authentication: `python3 scripts/check_free_tier_delegate.py --probe` + `--fanout` (lane `free-surface`
+  and lane `free-fanout`), whose `fanout_plan()` already REFUSES a rung whose declared `api_key_env` the process
+  lacks. What remains is an OPERATOR act outside this repo: export `NVIDIA_API_KEY` / `ZHIPU_API_KEY` beside the
+  `GROQ_API_KEY` already exported in `~/.zshrc`.
+- item (2), wire coverage: `scripts/prompt_tap.py` must learn the anthropic message shape, then
+  `config/escalation_policy.yaml#free_delegate_gate.surface.measured_wires` gains `anthropic` and `--probe` is
+  re-run. Until then `F2_zai_glm_flash` stays UNMEASURED-WIRE and its seat link stays FREE-HELD.
+
+**Disposition of the ceiling:** the routing debt is SHRINK-ONLY at 60 and this item took it to 61; the route above
+returns it to 60. The ceiling is NOT raised — a ceiling that moves to accommodate a new item is not a ceiling
+(D-3023).

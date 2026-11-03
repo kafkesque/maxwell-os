@@ -26,8 +26,10 @@ WHAT IT ACTUALLY MEASURES, AND WHAT IT ONLY READS (D-3273 — a verdict may not 
 STATES (each is a refusal or an admission, never a silence):
   LOCAL       the seat resolves to a model the host serves itself — always executable, cost 0
   PAID        the seat resolves to a declared paid provider whose key resolves — executable, costs money
-  FREE-OK     a free provider, wired AND the canary reads clean — executable
-  FREE-HELD   a free provider, but the canary is absent/injected — REFUSED by check_free_tier_delegate.py
+  FREE-OK     a free provider, wired AND the child surface measured clean — executable
+  FREE-HELD   a free provider, wired, but its reading is not CLEAN (ABSENT, VOID, HELD or STALE) — REFUSED by
+              check_free_tier_delegate.py; VOID means the reading was taken by an instrument that could not see
+              the surface (BUG-1220)
   UNWIRED     the seat names a provider that goose has no registry entry for — the link does not exist
   OWNER-OWED  the provider exists but the account/key is blocked by an owner console act (e.g. Alibaba)
   UNKNOWN     the resolver cannot decide — an answerable third state, never a guess
@@ -178,8 +180,12 @@ def classify(provider: str | None, policy: dict, registry: dict, canary: str) ->
             return "UNWIRED", f"goose has no provider entry for '{provider}' — the link does not exist"
         if tier.get("cost_usd_per_m") == 0.0:
             if canary == "CLEAN":
-                return "FREE-OK", f"wired{alias}, and the canary reads NONE"
-            return "FREE-HELD", f"wired{alias}, but free delegation is HELD: the canary does not read NONE (BUG-1176)"
+                return "FREE-OK", f"wired{alias}, and the CHILD SURFACE is measured clean on this wire"
+            # D-3038 2026-11-03: this sentence read "the canary does not read NONE (BUG-1176)" while the actual
+            # state had become VOID — a reading taken on a child carrying the client's own skill library. "Does
+            # not read NONE" is true of VOID and tells the reader nothing about WHY, so the state is named.
+            return "FREE-HELD", (f"wired{alias}, but free delegation is HELD: the free child reads {canary or 'ABSENT'} "
+                                 f"— not CLEAN, so check_free_tier_delegate.py refuses it (BUG-1220/BUG-1176)")
     if any(m in provider for m in PAID_MARKERS):
         if resolved is not None:
             return "PAID", f"declared paid provider{alias}: executable, and the only cloud route for proprietary material"

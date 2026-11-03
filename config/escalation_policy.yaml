@@ -31,6 +31,11 @@ activation:
   flipped_by: "owner 2026-11-01" # owner word + date (the act that flipped it)
   preconditions_met:             # what used to be named as blocking activation, RE-MEASURED 2026-11-01 (BUG-1161)
     secret_present: true         # DEEPSEEK_API_KEY lives in goose's keychain secret store and authenticates. NOT a blocker.
+                                 # ⚠️ DUE A RE-MEASUREMENT (BUG-1227, 2026-11-03): the STORE carrier was measured that
+                                 # day holding values that DO NOT authenticate for NVIDIA_API_KEY (403) and
+                                 # ZHIPU_API_KEY (401), so "in the store" is no longer evidence that the name
+                                 # authenticates. THIS claim itself was NOT re-measured - it is a dated reading,
+                                 # not a standing fact (D-3273), and the carrier is named here because it was not.
     route_resolves: true         # session 20261101_4 answered CLOUD_ROUTE_OK -> @temp/cloud_route_probe_20261101.json
     route_auditable: false       # OWED: the provider DEFINITION home was NOT locatable by inspection (BUG-1162).
                                  # This does not block activation — the id RESOLVES and goose is fail-closed on
@@ -256,8 +261,13 @@ free_cloud_ladder:
       #: covered by a surface reading taken on ITS wire. `unmeasured` is a legal value and it REFUSES: a rung
       #: the instrument cannot see is not a rung that passed.
       child_wire: openai
-      secret_present: true          # MEASURED 2026-11-01: added to goose's keychain store, authenticates,
-                                    # and answered a valid tool call on all three ids below
+      secret_present: true          # ⚠️ CARRIER = goose's secret STORE (2026-11-01) and THIS FIELD HAS NO READER
+                                    # (BUG-1227). The door does not read it: it reads ${GROQ_API_KEY} from the
+                                    # ENVIRONMENT, which is the carrier that WINS for a scrubbed child (measured
+                                    # two-sided 2026-11-03). The 2026-11-01 claim - store carries it, authenticates,
+                                    # answered a tool call on all three ids - is about the STORE and was NOT
+                                    # re-measured after the 2026-11-03 rotation, so it is dated evidence, not a
+                                    # standing fact. The store is under suspicion for the other two names below.
       cost_usd_per_m: 0.0
       # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
       #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
@@ -321,6 +331,12 @@ free_cloud_ladder:
       #: credential in ITS OWN environment and names the variable (or the placeholder) when it cannot use it. The
       #: store keeps its own reading; the DOOR's reading is the environment, and only that one gates a run.
       secret_present: true          # about the STORE (2026-11-01). The door's own reading is ${NVIDIA_API_KEY}.
+                                    # ⚠️ MEASURED 2026-11-03 (BUG-1227), and it RETIRES the store reading for this
+                                    # name: the STORE's value answers 403 {"detail":"Authorization failed"} while
+                                    # the ENVIRONMENT's value answers 200 with an 8,160-byte /v1/models catalogue.
+                                    # The field has no reader; the door reads the environment, and the environment
+                                    # won that measurement. An INTERACTIVE goose session reads the store and is
+                                    # therefore carrying a dead credential — owner-owed (a GUI act).
       cost_usd_per_m: 0.0
       # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
       # a valid tool call. The ORDER below is that census, fastest-that-is-strong first. Every id carries the
@@ -398,7 +414,12 @@ free_cloud_ladder:
       #: than trusted on another wire's evidence (BUG-1222, D-3273). Remedy: teach scripts/prompt_tap.py the
       #: anthropic message shape (/v1/messages + event stream), add 'anthropic' to surface.measured_wires, re-probe.
       child_wire: anthropic
-      secret_present: true
+      secret_present: true          # CARRIER = THE ENVIRONMENT (${ZHIPU_API_KEY}), MEASURED 2026-11-03: the value
+                                    # in goose's STORE for this name does NOT authenticate (401 "身份验证失败。",
+                                    # filed session 20261103_44) while the environment's does (200 on glm-4.5-flash
+                                    # AND glm-4.7-flash, same wire). No reader reads this field; the door reads the
+                                    # environment (BUG-1227). The free tier's own 1302 rate limit is a separate,
+                                    # DECLARED breaker and not an auth failure.
       cost_usd_per_m: 0.0
       # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the
       # stronger model and its refusal costs only ~0.35 s (a 429 comes back on connect, not after a generation),

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1069 bugs (293 open / 776 closed; highest OPEN = BUG-1222) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1070 bugs (292 open / 778 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32095,3 +32095,81 @@ rail that DECIDES other people's files under an instrument it does not name. Onl
 
 **Verified.** `--selftest` 22/22 controls; ruff clean under BOTH builds (0.15.17 and 0.17.3); the gate re-reviewed
 itself — gpt-oss-20b-MXFP4-Q8 APPROVE at sha256_16 093999f46a906e64.
+## BUG-1222 (HIGH, FIXED 2026-11-03) — LIMB (a) IS SATISFIED BY MEASUREMENT: THE OWNER'S KEYS ANSWER BOTH VENDORS, AND THE DOOR BIRTHED AN AUTHENTICATED CHILD ON F1
+
+**THE OWNER ACT LANDED, AND IT WAS NOT THE CODE THAT WAS BLOCKING.** Limb (a) was "a scrubbed child cannot reach
+goose's keychain, so NVIDIA_API_KEY / ZHIPU_API_KEY must arrive through the ENVIRONMENT". They now do, and the
+proof is a filed delegation rather than an intention:
+
+- `--fanout --provider nvidia` → **rc 0**, session `20261103_45`, `nvidia/nemotron-3-ultra-550b-a55b`, born
+  `/private/tmp/maxwell_free_stage/20261103T211533Z`, answer `pong`, row filed in
+  `governance/free_delegate_fanout.jsonl`. **This is the first authenticated F1 delegation in this repo's history.**
+- `--fanout --provider zai` authenticated and was then refused by the FREE TIER'S OWN RATE LIMIT —
+  `[1302][Rate limit reached for requests]`. That is a CONTENDED breaker (the rung answered), not an auth
+  failure and not a dead route. Independently measured at the wire: `glm-4.5-flash` and `glm-4.7-flash` both
+  returned **HTTP 200** on `api.z.ai/api/anthropic/v1/messages` minutes later, so F2 is credential-live and
+  contention-shaped exactly as its `breakers:` list already declared.
+
+**SCOPE OF THE CLAIM (D-3273).** What was measured: both rungs authenticate from the environment, F1 delivers a
+complete answer, F2's ids answer on their own anthropic wire. What was NOT measured and is NOT claimed: a
+sustained F2 throughput rate, or any quality claim about a free tier's output on OUR material — C3 keeps repo
+content off free tiers, so quality there is unmeasurable by construction.
+## BUG-1227 (HIGH, FIXED 2026-11-03) — THE INSTRUCTION THAT CARRIED THE CREDENTIAL WAS WRITE-ONCE, SO THE OWNER'S KEYS WERE DISCARDED AND TWO VENDOR REFUSALS WERE BLAMED ON KEYS THAT WERE NEVER USED
+
+**THE DEFECT WAS IN THE INSTRUCTION, NOT IN THE KEYS.** Last sitting I handed the owner this line, twice:
+
+    grep -q '^export NVIDIA_API_KEY=' ~/.zshrc || printf 'export NVIDIA_API_KEY="<key>"\n' >> ~/.zshrc
+
+The `||` makes it **write-once**. `temp/keychain_to_zshrc.py` had already appended those two lines from goose's
+secret store while it was waiting on the macOS ACL dialog — so when the owner pasted a live credential, the guard
+found a line, skipped the write, and **exited 0**. The command printed nothing, therefore it looked like success,
+and the owner reported "I followed your instructions". The keys the door actually used were the STORE's.
+
+**MEASUREMENT (fingerprints, no value printed).** The two carriers held DIFFERENT values of the SAME LENGTH:
+
+    NVIDIA_API_KEY   pasted sha8=cbdc6a50   zshrc(store) sha8=1c2b233c   both 70 chars
+    ZHIPU_API_KEY    pasted sha8=38d0be89   zshrc(store) sha8=2f6bee33   both 49 chars
+
+So the two failures of 2026-11-03 21:0x were both the STORE's values, and both were misread as "the owner's keys
+are bad":
+
+    NVIDIA  403 Forbidden  {"status":403,"title":"Forbidden","detail":"Authorization failed"}
+    ZAI     401 Unauthorized  {"error":{"message":"身份验证失败。"}}   (filed: session 20261103_44, rc 2, model glm-4.7-flash)
+
+and the SAME requests with the OWNER's values:
+
+    NVIDIA  GET /v1/models -> 200, 8160 bytes of catalogue (authenticated AND entitled)
+    ZAI     POST /api/anthropic/v1/messages -> 529 code 1305 overloaded (authenticated; contended), then 200 on
+            glm-4.5-flash and 200 on glm-4.7-flash
+
+**SECOND FINDING, RECORDED AND OWNER-OWED.** goose's secret store holds values for NVIDIA_API_KEY and
+ZHIPU_API_KEY that DO NOT AUTHENTICATE (403 / 401, measured above). The free-tier door is unaffected because the
+ENVIRONMENT WINS for a scrubbed child (measured two-sided 2026-11-03), but an INTERACTIVE goose session reads the
+store, so that path is carrying two dead credentials. Refreshing the store is a GUI act (goose's secrets editor);
+nothing in the tree can do it, and no rail should pretend otherwise.
+
+**THE RULE THAT COMES OUT OF IT (D-3300).** An instruction that can silently no-op cannot report that it did
+nothing. A manual instruction therefore ends in a VERIFICATION THAT COMPARES FINGERPRINTS — the live value's
+sha256 prefix against the intended value's — never in a write plus an exit code. `||`-guarded appends are banned
+from owner instructions: on the second run they are a no-op that looks like success, which is the D-2957 shape one
+level up (absent is not zero; here, SKIPPED IS NOT APPLIED).
+
+**FIX.** Both lines rewritten in place in `~/.zshrc` (atomic: temp → fsync → os.replace, mode 0600 preserved,
+pre-image backed up as `~/.zshrc.bak-20261103-221518-ownerkeys`), read back and fingerprinted afterwards. No repo
+code changed: the door was already correct, which is why it refused to guess.
+### BUG-1227 CORRECTION (2026-11-03) — the id cited in the entry above was WRONG, and the rule's home is not the decision register
+
+Two corrections to the entry above, both mine, made in the same sitting before anything consumed them (D-3038:
+correct in place, quote the old wording). The entry closed with *"THE RULE THAT COMES OUT OF IT (D-3300)"*.
+
+1. **D-3300 ALREADY EXISTS** — it is the burial/absence decision (BUG-1189/D-3289), not an id this sitting minted.
+   The next free id was D-3304 and this sitting minted NONE, on purpose: `config/decisions.yaml` has a documented
+   history of a hand-write breaking it (BUG-1149: a writer dumped it at width 120 to append two records) and there
+   is no sanctioned append CLI for it, so writing one by hand to hold a rule would have been the wrong act twice -
+   wrong home, unproven writer.
+2. **THE RULE'S HOME IS `governance/AGENT_RULES.md`**, appended the same minute: it binds how the AGENT hands the
+   OWNER an instruction, which is operating behaviour, not architecture. A decision record's subject is what the
+   SYSTEM is; this rule's subject is what I am allowed to ask the owner to type.
+3. **The correcting act is itself the rule.** A reference that cannot be resolved must be named as a FINDING (a bug
+   id like BUG-1227, which no decision rail resolves), never as a token - the lesson D-3302 recorded after two
+   records had to be amended for reproducing a phantom id while describing it.

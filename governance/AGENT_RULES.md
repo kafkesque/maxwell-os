@@ -416,3 +416,29 @@ protected file; the correction itself is already made here.
   working engine, and the guard was already built for it. `pipeline/com.maxwell.omlx-engine.plist` also gains
   `StartInterval 300` so the guard is re-asked every 5 minutes; deploying a LaunchAgent stays a SYSTEM act
   (`bash pipeline/install_omlx_engine_agent.sh --confirm`), which is why boot step 3 exists at all.
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     OWNER-INSTRUCTION RULE ADDED 2026-11-03 (BUG-1227): AN INSTRUCTION THAT CAN SILENTLY NO-OP
+     CANNOT REPORT THAT IT DID NOTHING. Appended (append_only per D824) - same mechanism as above.
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **MANUAL INSTRUCTIONS END IN VERIFICATION, NEVER IN A WRITE** (BUG-1227, MEASURED 2026-11-03). The line
+  `grep -q '^export NVIDIA_API_KEY=' ~/.zshrc || printf ... >> ~/.zshrc` was handed to the owner twice and was a
+  NO-OP both times, because `temp/keychain_to_zshrc.py` had already created the line: it exited 0, printed
+  nothing, and the two vendor refusals that followed (NVIDIA 403 "Authorization failed", ZAI 401 "身份验证失败")
+  were reported as the owner's keys being bad. Fingerprints settled it: the pasted and the resident values had the
+  SAME length and DIFFERENT sha256 prefixes (nvapi 70 chars, cbdc6a50 vs 1c2b233c; zhipu 49 chars, 38d0be89 vs
+  2f6bee33), and only the owner's values answer (NVIDIA /v1/models 200 with an 8,160-byte catalogue; ZAI 200 on
+  glm-4.5-flash and glm-4.7-flash). Every owner instruction I write therefore obeys three clauses:
+
+  1. **NO `||`-GUARDED APPEND and no `>>` into a file the owner may already have edited.** Read the file, write the
+     intended value UNCONDITIONALLY, read it back.
+  2. **THE LAST LINE IS A FINGERPRINT COMPARISON, not an exit code.** Print `sha256(value)[:8]` of the LIVE value
+     beside the sha8 of the INTENDED one; `identical=True` is the only success word. Silence is not success.
+  3. **A CREDENTIAL CLAIM NAMES ITS CARRIER AND ITS DATE** — `${VAR}` in the environment, goose's secret store, or
+     a file — because two carriers can hold different values of one name, and the ENVIRONMENT is the one that wins
+     for a scrubbed child (measured two-sided 2026-11-03). The store's values for NVIDIA_API_KEY and ZHIPU_API_KEY
+     did not authenticate that day: the door was right to read the environment, and the store is owner-owed.
+
+  The failure this prevents is not a typo. It is an owner who did exactly what was asked, a command that said
+  nothing, and an agent that reported the vendor's refusal as the owner's mistake (D-2957 one level up: SKIPPED IS
+  NOT APPLIED).

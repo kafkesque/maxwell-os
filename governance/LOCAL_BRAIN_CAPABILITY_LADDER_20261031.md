@@ -354,3 +354,50 @@ echo block — a target that is byte-identical on every arm, so a corrupted read
 read 579 chars on all 3 widths at both sizes: no quality difference was
 DETECTED. It is bounded by the declared 128-token output budget, so it sees an early divergence and cannot see a
 late one — a fuller quality reading needs a longer budget, which is a different fixture.
+---
+
+## 9. SEAT → FIXTURE CENSUS (ADDED 2026-11-03) — T-313 IS A MAPPING PLUS FOUR FIXTURES, NOT A HARNESS BUILD
+
+> **What this section corrects, in the ladder's own words.** §2's compound-reliability row reads *"no local
+> time-horizon reading exists; per-step error is unmeasured for any role"*, and §4 reads *"currently unmeasured,
+> because no fixture measures success rate at a fixed budget per task class"*. BOTH STAND AS WRITTEN — the first is
+> about per-step error across a long horizon, the second about success at a fixed budget per class. What neither
+> may be read as, and what the next session would have read them as, is **"no seat has a graded, receipted operating
+> point"**. Two do. Measured by reading the seats and their receipts on 2026-11-03, not by assuming.
+
+| seat (config/escalation_policy.yaml#role_assignment) | the ACT | what is actually MEASURED today | where | what is MISSING |
+|---|---|---|---|---|
+| `conductor` | holds the plan, the registers, a multi-step session | a FIELD reading, not a fixture: 3.81 h of local engine wall clock over 245 completions and 0 commits (D-3284 §1) | decisions.yaml#D-3284 | no bounded fixture for "did the plan advance", and every fixture run here costs money because the seat is PAID |
+| `fast_substep` | one bounded agentic hop on PUBLIC material | T-199 loop battery: 4 fixtures × 8 LOCAL models (tool discipline, per-turn budget 90 s) + latency on the free ids | governance/evidence/LOOP_BATTERY_20261025.json | a SUCCESS-RATE fixture for the act on the FREE ids — and it cannot be built from our material (C3) |
+| `deep_analysis` | strategic reasoning over PUBLIC material | reachability + latency only: the ladder probe asks for a REAL tool call (cloud_route_health) | governance/cloud_route_health.jsonl | any quality reading — impossible without a public analogue of the act |
+| `long_context` | one analysis over more than 132K tokens | accuracy at **16K only**: lc_reasoning_16k gpt-oss 6/6, gemma-4-E4B and Qwen3-Coder 0.0 (BUG-832); TTFT at 26K (D-3199) | governance/ + config/agent_context.yaml | **the axis has no resolution ABOVE 16K while the seat is DEFINED above 132K.** The seat's own boundary is unmeasured |
+| `r5_review_and_classification` | the R5 generator/verifier split + S4 discipline classification | a graded operating point: pass, acc 0.9167, margin +0.4167, false_approve 0.0000 | config/escalation_policy.yaml#seats[*].primary; bench rows in governance/ | the seat row does NOT name its receipt, and a second seat quotes the SAME three numbers — see the open question below |
+| `summarisation_with_source` | summarise WITH the source text in context | a DRIFT eval 0.80/0.80/0.85 that seated gemma-4-E4B (D-3176) | decisions.yaml#D-3176 | drift is not fidelity: nothing measures whether the summary keeps what the source said |
+| `probe_and_measurement` | measure the engine | LOCAL-only, by declaration | seats[*].primary | nothing — a delegated probe would be a probe reporting on its own route |
+
+**THE OPEN QUESTION THIS TABLE CANNOT SETTLE (named, not guessed — D-3273).** `r5_review_and_classification` and the
+`brain`/plan seat in `config/model_assignments.yaml#harness_roles` cite **the same three numbers** (acc 0.9167,
+margin +0.4167, false_approve 0.0000 / 0.0). They may be two different instruments that coincide, or one citation
+borrowing the other's receipt. They are NOT the same file: the review bench is `governance/R5_VERDICT_BENCH_20261026.jsonl`
+while the plan gate is reported through `tools/model_eval_suite.py#plan_quality_gate` into `governance/bench_preflight_*.json`.
+Settling it is one comparison of two receipts and it must happen BEFORE either number is quoted again — a seat that
+cites a number it cannot resolve to a cell is the D-3034 shape (a declaration whose referent is absent reads as
+capability).
+
+**WHAT T-313 THEREFORE IS (the correction to its own framing).** The harness is NOT missing and must not be rebuilt:
+`tools/model_eval_suite.py` already keys every cell on `cfg_fp` + instrument fingerprint, declares its own
+truncation-retry budget rather than letting the budget manufacture a capability verdict (BUG-262/BUG-263), carries a
+grader-IDENTITY fingerprint (BUG-1123), resumes from done-keys, and ships an **abstain suite of 108 items** — refusal
+is already a first-class output at the item level. So T-313 is three things, in this order:
+
+1. **A MAPPING, not code**: a declared `class → suite → seat → receipt` table, so a seat can never again cite a
+   number whose cell cannot be found. (The table above is its first draft.)
+2. **A RESOLUTION FIX on the axis that is already defined**: a long-context fixture at the seat's own boundary
+   (>132K, not 16K), because a seat defined at 132K and measured at 16K is measured in the wrong regime.
+3. **FOUR PUBLIC-ANALOGUE fixtures** for the free seats, built to the rule that follows.
+
+**THE SCOPE RULE THAT MAKES (3) LEGAL (C3 outranks C1, D-3273).** A free tier may carry only non-proprietary
+material, so a free seat's fixture must be a **PUBLIC ANALOGUE of the act** — a public document for
+summarisation_with_source, a public record set for classification, a public corpus for long_context — and the
+verdict it produces is *parity on the public analogue of the class*, **never** parity on our material. A receipt that
+does not say which of the two it measured is a receipt that will be quoted as the wrong one.

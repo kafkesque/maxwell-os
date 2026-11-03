@@ -577,23 +577,31 @@ reasons:
 #: that is not in the vocabulary above and refuses an entry for an item that is no longer open (a stale reason is the
 #: same defect as a stale declaration, D-405).
 unrouted:
-  #: BUG-1162/1165/1166/1169/1170/1171/1172/1174 (2026-11-01, the free-route sitting): each names an instrument that
-  #: DOES NOT EXIST YET (scripts/check_free_tier_delegate.py, a session-birth preflight, a burn-rate preflight over
-  #: usage_ledger, a configured-vs-ladder join, a per-provider effort home, a sovereignty preflight), so the graph
-  #: cannot route it to a capability: `outcome()` joins the artifacts an item NAMES, and an artifact that does not
-  #: exist owns nothing (D-3034). They are declared `bug_is_a_finding` — the rail's own vocabulary for a finding whose
-  #: work is not yet a work item — NOT a convenience: the moment any of those instruments lands, its id routes and the
-  #: escape becomes INERT, which fault (vii) refuses. The routing debt (69 measured) therefore returns to the declared
-  #: ceiling of 61 WITHOUT the ceiling being raised (D-3023: declare the route or disposition the item, never move the
-  #: number the reader is told to move).
+  #: BUG-1162/1165/1166/1169/1170/1172 (2026-11-01, the free-route sitting): each names an instrument that
+  #: DOES NOT EXIST YET (scripts/check_free_tier_delegate.py, a session-birth preflight, a configured-vs-ladder
+  #: join, a per-provider effort home, a sovereignty preflight), so the graph cannot route it to a capability:
+  #: `outcome()` joins the artifacts an item NAMES, and an artifact that does not exist owns nothing (D-3034). They
+  #: are declared `bug_is_a_finding` — the rail's own vocabulary for a finding whose work is not yet a work item —
+  #: NOT a convenience: the moment any of those instruments lands, its id routes and the escape becomes INERT, which
+  #: fault (vii) refuses. The routing debt (69 measured) therefore returns to the declared ceiling WITHOUT the
+  #: ceiling being raised (D-3023: declare the route or disposition the item, never move the number the reader is
+  #: told to move).
+  #: RETIRED 2026-11-03, by the rule this block states: BUG-1171 leaves because its defect died (FIXED — the burn
+  #: reading landed at pipeline/delegation_economy.py --burn, fault (v) then read the declaration as STALE), and
+  #: BUG-1174 leaves because its corrected evidence now NAMES owning artifacts, so the graph routes it and fault
+  #: (vii) read the escape as INERT. A reason may not outlive the defect it excused (D-3034).
   BUG-1162: bug_is_a_finding
   BUG-1165: bug_is_a_finding
   BUG-1166: bug_is_a_finding
   BUG-1169: bug_is_a_finding
   BUG-1170: bug_is_a_finding
-  BUG-1171: bug_is_a_finding
   BUG-1172: bug_is_a_finding
-  BUG-1174: bug_is_a_finding
+  #: BUG-1208 (2026-11-03, found by the burn reading's first live run): `route_graph_incomplete` is the PRECISE
+  #: reason, not the escape — the item names `scripts/cloud_balance.py`, an artifact that EXISTS and that NO declared
+  #: capability owns (MEASURED: zero occurrences of `cloud_balance` in this file), so there is a missing ROUTE rather
+  #: than prose that cannot be routed. Dispositioned here so the debt returns to the declared ceiling; the day a
+  #: capability declares that artifact the entry becomes INERT and fault (vii) will demand its retirement.
+  BUG-1208: route_graph_incomplete
   #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
   #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
   #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does

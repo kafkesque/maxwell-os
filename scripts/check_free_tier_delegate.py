@@ -431,7 +431,17 @@ def scan_system_prompt(requests: list[dict[str, Any]], markers: list[str],
 
 
 def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
-    """File ONE surface reading. Append-only in spirit: a later reading supersedes, and nothing is deleted."""
+    """File ONE surface reading — and do NOT rewrite the receipt when the surface has not moved.
+
+    WHY IDEMPOTENCE IS A CORRECTNESS RULE HERE, NOT A TIDINESS PREFERENCE. `just free-surface` is an operator lane
+    an operator runs to CHECK something, and a check that rewrites a tracked file every time makes the worktree
+    dirty on every use — the BUG-563 shape (a tree that can never be clean) arriving through a lane rather than
+    through a missing grant. So a probe whose comparable reading is identical (digest, markers, probe identity,
+    counts) leaves the filed receipt alone, timestamp included. The one exception is age: a receipt older than
+    max_age_days IS rewritten even when nothing moved, because a reading nobody has re-taken in a fortnight is the
+    staleness the age rule exists to catch (D-3036), and a rule that could never refresh itself would be a gate
+    stuck red forever (D-3101).
+    """
     try:
         path = surface_receipt_path(block)
     except SystemExit as exc:
@@ -443,7 +453,40 @@ def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
     body["instrument"] = "prompt_tap"
     body["recorded_by"] = WRITER
     body["recorded_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    comparable = ("probe_provider", "probe_model", "child_home", "child_stage", "markers", "markers_found",
+                  "requests_recorded", "system_prompt_chars", "system_prompt_sha256_16")
+    if path.is_file():
+        try:
+            previous = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            previous = {}
+        if isinstance(previous, dict) and all(previous.get(k) == body.get(k) for k in comparable):
+            when = str(previous.get("measured_at") or "")
+            max_age = float(surface_block(block).get("max_age_days") or 0) or 14.0
+            fresh_enough = False
+            if when:
+                try:
+                    age_days = (datetime.now(UTC) - datetime.fromisoformat(
+                        when.replace("Z", "+00:00"))).total_seconds() / 86400.0
+                    fresh_enough = age_days <= max_age
+                except ValueError:
+                    fresh_enough = False
+            if fresh_enough:
+                print(f"SURFACE UNCHANGED -> {path.relative_to(ROOT)}: the filed reading still describes this "
+                      f"child (sha256_16={body.get('system_prompt_sha256_16')}, measured {when}); not rewritten")
+                return ALLOW if not body.get("markers_found") else REFUSE
     safe_write(path, json.dumps(body, indent=2, sort_keys=True) + "\n")
+    # READ THE FILING BACK (R5 2026-11-03, the same rule the fan-out ledger learned in BUG-1218): a filing that
+    # contradicts its own artifact is CANNOT MEASURE, never a write that "should" have worked.
+    try:
+        filed = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        print(f"CANNOT MEASURE ({WRITER}): the surface receipt could not be read back ({exc})")
+        return UNKNOWN
+    drifted = [k for k in comparable if filed.get(k) != body.get(k)]
+    if drifted:
+        print(f"CANNOT MEASURE ({WRITER}): the filed receipt disagrees with what was written ({', '.join(drifted)})")
+        return UNKNOWN
     print(f"SURFACE RECORDED -> {path.relative_to(ROOT)}: "
           f"{('markers ' + ', '.join(body.get('markers_found') or [])) if body.get('markers_found') else 'no declared marker in the system prompt'}")
     return ALLOW if not body.get("markers_found") else REFUSE

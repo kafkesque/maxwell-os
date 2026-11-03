@@ -347,7 +347,20 @@ def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
     if "at" not in (cfg.get("ledger_fields") or {}):
         raise SystemExit("FATAL: burn needs ledger_fields.at — a rate that cannot date a row is a level, not a "
                          "slope (D-2957)")
-    return block
+    #: A declared POINTER is followed to its one home (C12/D-2646), the same shape `ratio.min_calls` uses: the
+    #: staleness ceiling belongs to the instrument that TAKES the readings. A pointer that does not resolve is
+    #: FATAL, never a literal string a comparison would silently coerce (C16).
+    resolved = dict(block)
+    for key in BURN_KEYS:
+        if isinstance(resolved[key], str) and resolved[key].startswith("@"):
+            resolved[key] = resolve(resolved[key])
+    try:
+        for key in ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours"):
+            resolved[key] = float(resolved[key])
+    except (TypeError, ValueError) as exc:
+        raise SystemExit(f"FATAL: burn.{key} does not resolve to a number ({exc}) — a floor nobody can compare "
+                         f"is not a floor (C16)") from exc
+    return resolved
 
 
 def capacity_reading(now: float | None = None) -> dict[str, Any]:
@@ -441,8 +454,8 @@ def burn_reading(inner: dict[str, Any], capacity: dict[str, Any], block: dict[st
         why_no_rate = (f"{inner['cost_unknown']} row(s) in the window carry no cost — an unrecorded cost is "
                        f"UNKNOWN, never zero (D-2957)")
     elif inner["calls"] < int(block["min_rows_in_window"]):
-        why_no_rate = (f"{inner['calls']} dated row(s) in the {block['window_hours']}h window < the declared "
-                       f"floor of {block['min_rows_in_window']} — one point is a level, not a slope")
+        why_no_rate = (f"{inner['calls']} dated row(s) in the {block['window_hours']:g}h window < the declared "
+                       f"floor of {block['min_rows_in_window']:g} — one point is a level, not a slope")
     elif not inner["active_hours"]:
         why_no_rate = ("every row in the window sits on the same second, so the span is zero — a rate taken "
                        "over no time would be an invention, not a measurement")
@@ -477,7 +490,7 @@ def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[st
             "the last balance reading carries no usable timestamp — a capacity of UNKNOWN AGE is not a reading"]
     if age > float(block["max_balance_age_hours"]):
         return RC_UNMEASURED, "UNVERIFIED", [
-            f"the last balance reading is {age:.1f} h old > the declared {block['max_balance_age_hours']} h — "
+            f"the last balance reading is {age:.1f} h old > the declared {block['max_balance_age_hours']:g} h — "
             f"capacity is UNVERIFIED (refresh: scripts/cloud_balance.py --record)"]
     if reading["rate_usd_per_hour"] is None:
         return RC_UNMEASURED, "UNMEASURED", [reading["why_no_rate"]]
@@ -489,7 +502,7 @@ def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[st
         return RC_UNMEASURED, "UNMEASURED", ["the runway could not be derived from a measured rate"]
     if runway < floor:
         reasons.append(f"runway {runway:,.1f} h < the declared floor of {floor:,.1f} h "
-                       f"({block['min_runway_windows']} x {block['window_hours']}h window): at the measured "
+                       f"({block['min_runway_windows']:g} x {block['window_hours']:g}h window): at the measured "
                        f"{reading['rate_usd_per_hour']:,.4f} USD/h the account empties inside one window, and "
                        f"the CEILING is no longer the binding constraint")
         return RC_BREACH, "BREACH", reasons
@@ -500,7 +513,7 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
                 block: dict[str, Any], state: str, reasons: list[str], rc: int) -> None:
     """The reading, with every quantity labelled by what measured it (D-3273)."""
     print(f"session burn — RATE from the harness ledger, CAPACITY from the provider balance "
-          f"(window {block['window_hours']}h)")
+          f"(window {block['window_hours']:g}h)")
     print(f"  rows in window     {inner['calls']:>10,}  ({inner['cost_rows']:,} carry a cost, "
           f"{inner['cost_unknown']:,} UNKNOWN, {inner['undated']:,} undated and excluded from the window)")
     print(f"  cost in window  {inner['cost_usd']:>13,.4f} USD  (the ledger's own per-call cost — an ESTIMATE; "
@@ -527,7 +540,7 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
         # is the size of what it may be missing. Named, never subtracted: an estimate over an estimate is a
         # fourth quantity, and this instrument prints three.
         print(f"                  {'^ UPPER BOUND':>13}  spend after the last reading is INVISIBLE to a delta; "
-              f"the ledger estimates {inner['cost_usd']:,.4f} USD in the last {block['window_hours']}h, which "
+              f"the ledger estimates {inner['cost_usd']:,.4f} USD in the last {block['window_hours']:g}h, which "
               f"may all have left since")
     runway = reading["runway_hours"]
     print(f"  runway          {('%.1f h' % runway) if runway is not None else 'UNMEASURED':>13}"
@@ -983,11 +996,30 @@ def _selftest() -> int:
     # BUG-1171, the same discipline one level down: the burn WINDOW and its FLOOR are declared in the one
     # home, and this module may name neither. The needle is `key: value` / `key = value`, because a bare
     # number is indistinguishable from arithmetic in any file — what a copied DEFAULT looks like is a binding.
-    burn_declared = (yaml.safe_load(cfg_text) or {}).get("burn", {}) if cfg_text else {}
-    burn_needles = [rf"{key}\s*[:=]\s*{re.escape(str(burn_declared[key]))}\b"
+    #
+    # AUDIT 2026-11-03 (found before any reviewer saw it): the needles used to be built from the RAW yaml block,
+    # and `burn.max_balance_age_hours` became a POINTER on the same day — so its needle turned into
+    # `...: @config/escalation_policy.yaml#...`, a string this module can never contain. The control still PASSED
+    # and had stopped looking: a copy of 12 written into this file would have gone undetected (the BUG-1180 shape,
+    # a green control over a question it no longer asks). The needles are therefore derived from the RESOLVED
+    # values — through `burn_config`, the very function that follows pointers — and formatted `:g`, which is how
+    # the module prints them. `\b` is deliberately loose (it also catches 12.5): this control is allowed to err
+    # RED on an odd literal, never GREEN on a copied default.
+    try:
+        burn_declared = burn_config(yaml.safe_load(cfg_text) or {}) if cfg_text else {}
+    except SystemExit:
+        burn_declared = {}
+    burn_needles = [rf"{key}\s*[:=]\s*{re.escape(format(float(burn_declared[key]), 'g'))}\b"
                     for key in BURN_KEYS if key in burn_declared]
     checks.append(("the_burn_reader_names_no_window_and_no_floor_of_its_own_C12",
                    len(burn_needles) == len(BURN_KEYS) and not any(re.search(n, src) for n in burn_needles)))
+    # THE CONTROL OF THE CONTROL (audit 2026-11-03): a needle nothing can match is a green light with the bulb
+    # removed. Each needle is fired at a source that DOES carry the copied value, so the control proves it can
+    # still SEE one — a pointer, a `:g` format or a renamed key cannot quietly disarm it a second time.
+    copied = src + "".join(f"\nburn_copy_{key} = {format(float(burn_declared[key]), 'g')}"
+                           for key in BURN_KEYS if key in burn_declared)
+    checks.append(("the_burn_needle_STILL_FIRES_on_a_copied_default_of_every_key",
+                   len(burn_needles) == len(BURN_KEYS) and all(re.search(n, copied) for n in burn_needles)))
     checks.append(("the_module_reuses_the_ONE_pointer_resolver_C21",
                    "from pipeline.harness_env import resolve" in src))
     try:

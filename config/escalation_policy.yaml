@@ -125,7 +125,7 @@ pricing:
   rule: off_peak_only              # an escalation OUTSIDE peak needs nothing; INSIDE peak it is default-DENY
   spend_instrument:                # THE ANSWER TO "the ceiling is arithmetic on a vendor table, not on a bill"
     reader: scripts/cloud_balance.py     # one reader, one verb pair (--record / --check)
-    endpoint: https://api.deepseek.com/user/balance   # MEASURED 2026-11-01: HTTP 200, authoritative balance    ledger: governance/cloud_balance_ledger.jsonl     # append-only rows of (ts, currency, balance)
+    endpoint: https://api.deepseek.com/user/balance   # MEASURED 2026-11-01: HTTP 200, authoritative balance
     ledger: governance/cloud_balance_ledger.jsonl     # append-only rows of (ts, currency, balance)
     method: >-
       Spend is the SUM OF NEGATIVE DELTAS between consecutive ledger rows inside the window, and a TOP-UP is a
@@ -140,6 +140,18 @@ pricing:
       account: secrets               # must name the store it looks in, not the one it assumes)
       field: DEEPSEEK_API_KEY
     ceiling_home: '@config/delegation_economy.yaml#ceiling.cloud_cost_usd'
+    #: BUG-1208 — HOW OLD A READING MAY BE BEFORE IT STOPS DECIDING ANYTHING, and the ONE home of that number.
+    #: A balance is a SAMPLE and spend is the sum of NEGATIVE DELTAS between samples, so money that left after the
+    #: newest row is not a delta, it is a GAP: `spent` is a LOWER bound and `balance` an UPPER bound for as long as
+    #: the gap is open. MEASURED 2026-11-03 on this account: a 46.2 h old reading said 10.05 USD where 5.33
+    #: existed (1.89x), and `--check` returned rc 0 over it. Past this age the reading is reported as BOUNDED and
+    #: the verdict is 2 (cannot decide) — never 0, because a green verdict about money nobody measured is the
+    #: D-3273 failure this ceiling exists to stop. THE NUMBER: the fastest burst this account has MEASURED is
+    #: 4.93 USD in 24 h, so half a day of staleness hides at most half of the worst day known — the most error a
+    #: multi-hour sitting's preflight can absorb. Taking a reading is ONE HTTP GET, so the remedy is always
+    #: cheaper than the ignorance. Read by `pipeline/delegation_economy.py --burn` through the pointer at
+    #: config/delegation_economy.yaml#burn.max_balance_age_hours (one home, two readers — C12/D-2646).
+    max_reading_age_hours: 12
   balance_read_20261101:             # the reading taken when the instrument was built; a RECEIPT, not a forecast
     total_balance_usd: 0.45
     granted_balance_usd: 0.00

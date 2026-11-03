@@ -30,11 +30,14 @@ sits permanently red is the D-3101 anti-pattern, and a gate that invents a zero 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
+import io
 import json
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -49,7 +52,7 @@ SURFACE_REL = "config/escalation_policy.yaml"
 PRICING_KEY = "pricing"
 INSTRUMENT_KEY = "spend_instrument"
 REQUIRED_KEYS: tuple[str, ...] = ("reader", "endpoint", "ledger", "method", "fail_mode", "secret_store",
-                                  "ceiling_home")
+                                  "ceiling_home", "max_reading_age_hours")
 ROW_SCHEMA = "1"
 REF_RE = re.compile(r"^@?(?P<path>[^#]+)#(?P<dotted>.+)$")
 MONTHLY_WINDOW = "calendar_month"
@@ -205,6 +208,33 @@ def verdict(measured: dict[str, Any], ceiling: float) -> int:
     return VERDICT_BREACH if measured["spent_usd"] >= float(ceiling) else VERDICT_OK
 
 
+def reading_age_hours(measured: dict[str, Any], now: dt.datetime) -> float | None:
+    """How old the newest reading is, in hours — None when it cannot be dated (a fault, never 'fresh').
+
+    PURE, so a control's answer is known rather than clock-dependent.
+    """
+    last = measured.get("last")
+    if not last:
+        return None
+    stamp = _parse_ts(str(last.get("taken_utc") or ""))
+    return None if stamp is None else (now - stamp).total_seconds() / 3600.0
+
+
+def resolve_state(state: int, age: float | None, max_age: float) -> int:
+    """A GREEN verdict may not survive an UNBOUNDED reading (BUG-1208) — PURE, and the whole of the repair.
+
+    MEASURED 2026-11-03 on this account: a balance reading 46.2 h old said 10.05 USD where 5.33 existed, because
+    spend is the sum of NEGATIVE DELTAS between readings and money that left after the newest row is a GAP, not a
+    delta. `spent` is therefore a LOWER bound and `balance` an UPPER bound while the gap is open — so rc 0 over it
+    is a verdict claiming more than the instrument measured (D-3273). The asymmetry is deliberate: a measured
+    BREACH (1) is NOT downgraded, because money that provably left is spent whether or not the reading is fresh;
+    only the GREEN reading depends on the balance being current.
+    """
+    if state == VERDICT_OK and (age is None or age > float(max_age)):
+        return VERDICT_UNKNOWN
+    return state
+
+
 def spendable(measured: dict[str, Any], ceiling: float) -> dict[str, Any]:
     """How much can ACTUALLY be spent now — the smaller of the ceiling's headroom and the balance held.
 
@@ -238,24 +268,46 @@ def do_record(block: dict[str, Any]) -> int:
     return VERDICT_OK
 
 
-def do_check(block: dict[str, Any]) -> int:
-    """Derive the month's spend from the ledger alone, and compare it with the ceiling it points at."""
+def do_check(block: dict[str, Any], now: dt.datetime | None = None) -> int:
+    """Derive the month's spend from the ledger alone, and compare it with the ceiling it points at.
+
+    `now` is injectable so a control can render this function's OWN OUTPUT (labels, staleness line, rc) at a known
+    instant: every BUG-1208 control that tested a PURE helper still passed while the labels below were unreachable
+    (declared 2026-11-03 by audit), so the wiring needs an answer that is known, not a clock.
+    """
     ledger = Path(__file__).resolve().parents[1] / str(block["ledger"])
     ceiling = _as_float(resolve_ref(str(block["ceiling_home"])))
     if ceiling is None:
         raise SystemExit("FATAL (" + WRITER + "): " + str(block["ceiling_home"]) + " is not a number")
-    now = dt.datetime.now(dt.UTC)
+    now = now or dt.datetime.now(dt.UTC)
     measured = spend_in_window(read_ledger(ledger), month_start(now))
-    state = verdict(measured, ceiling)
+    #: TWO readings, kept apart because they are measured by TWO things (D-3273): the MONEY comes from the ledger's
+    #: deltas alone, the STATE is that money reading BOUNDED BY THE AGE of the sample it is derived from. Folding
+    #: them into one name is how BUG-1208 read as green: `verdict()` was the whole answer, so a month derived from a
+    #: 46.2 h old balance printed rc 0.
+    money = verdict(measured, ceiling)
+    max_age = _as_float(block.get("max_reading_age_hours"))
+    if max_age is None:
+        raise SystemExit("FATAL (" + WRITER + "): max_reading_age_hours is not a number — a reading with no age "
+                         "ceiling is read as fresh forever, which is BUG-1208 (C16)")
+    age = reading_age_hours(measured, now)
+    #: `spend_in_window` keeps ONLY rows it can date, so a derivable month always yields a number here; the
+    #: `age is None` arm stays as the fail-closed guard for a PURE helper whose contract could change (C16).
+    bounded = age is None or age > float(max_age)
+    state = resolve_state(money, age, float(max_age))
     print("cloud spend — MEASURED from " + str(block["ledger"]) + " (window " + MONTHLY_WINDOW
           + ", since " + month_start(now).date().isoformat() + ")")
-    if state == VERDICT_UNKNOWN:
+    if money == VERDICT_UNKNOWN:
+        #: The ONE reason the money lines are withheld: there is no DELTA to report yet. Deliberately keyed on the
+        #: money reading and not on `state`, so a stale-but-measured month still prints its (bounded) numbers.
         print("  UNKNOWN: " + str(measured["rows"]) + " reading(s) in the window — spend needs TWO (a delta needs "
               "a before and an after). Take one with --record; this is loud, NOT red (BUG-457).")
         if measured["last"] is not None:
             print("  current balance " + str(measured["last"]["total_balance"]) + " " + str(measured["last"]["currency"]))
         return state
-    print("  spent      {:>10,.4f} USD".format(measured["spent_usd"]))
+    print("  spent      {:>10,.4f} USD{}".format(
+        measured["spent_usd"],
+        "  LOWER BOUND — spend since the newest reading is not a delta (BUG-1208)" if bounded else ""))
     print("  topped up  {:>10,.4f} USD (a TOP-UP is not negative spend; it is reported, never subtracted)"
           .format(measured["topped_up_usd"]))
     print("  ceiling    {:>10,.4f} USD  ({})".format(ceiling, block["ceiling_home"]))
@@ -265,7 +317,10 @@ def do_check(block: dict[str, Any]) -> int:
         print(f"  balance    {0.0:>10,.4f} USD  NO READING — capacity is UNVERIFIED (take one with --record)"
               )
     else:
-        print("  balance    {:>10,.4f} USD  what the account actually HOLDS".format(capacity["balance"]))
+        print("  balance    {:>10,.4f} USD  {}".format(
+            capacity["balance"],
+            "UPPER BOUND — spend after the newest reading is invisible to a delta (BUG-1208)"
+            if bounded else "what the account actually HOLDS"))
     print("  spendable  {:>10,.4f} USD  smaller of the two — BOUND BY: {}".format(
         capacity["spendable"], capacity["binding"]))
     if capacity["binding"] == "balance":
@@ -276,12 +331,15 @@ def do_check(block: dict[str, Any]) -> int:
               "inside it".format(measured["boundary_usd"]))
         print("             ^ that amount straddles two months and is COUNTED IN NEITHER: it is named, not "
               "guessed (D-3273). A --record on the 1st closes the gap.")
-    age = None
-    if measured["last"] is not None:
-        last = _parse_ts(str(measured["last"].get("taken_utc") or ""))
-        age = None if last is None else round((now - last).total_seconds() / 3600.0, 1)
     if age is not None:
-        print(f"  staleness  {age:>10,.1f} h since the last reading (take one with --record)")
+        print(f"  staleness  {age:>10,.1f} h since the last reading (declared ceiling "
+              f"{max_age:g} h; take one with --record)")
+    if state == VERDICT_UNKNOWN:
+        #: Reachable ONLY as a GREEN reading downgraded by age (a delta-less month returned above, a BREACH is
+        #: never downgraded) — so this line always names the bound the staleness opened.
+        print("  !! UNVERIFIED — the newest reading is " + ("undateable" if age is None else f"{age:.1f} h old")
+              + f", past the declared {max_age:g} h ceiling: `spent` is a LOWER bound and `balance` an UPPER "
+              "bound, so no GREEN verdict can be given (BUG-1208/D-3273). Take one with --record.")
     if state == VERDICT_BREACH:
         print("  !! CEILING REACHED — a ceiling is a GATE, not a budget: raising it is an OWNER word with a reason")
     return state
@@ -332,8 +390,6 @@ def selftest() -> int:
     control("instrument_declares_reader", str(instrument()["reader"]), WRITER,
             "the declared reader IS this file (a meter that names another script is a second home)")
     control("money_parse_refuses_junk", _as_float("abc"), None, "junk is None, never 0.0")
-
-    control("money_parse_refuses_junk", _as_float("abc"), None, "junk is None, never 0.0")
     balance_binds = spendable({"rows": 2, "spent_usd": 0.07,
                                "last": {"total_balance": "0.37"}}, 50.0)
     control("balance_binds_capacity", round(balance_binds["spendable"], 4), 0.37,
@@ -349,6 +405,73 @@ def selftest() -> int:
     unread = spendable({"rows": 2, "spent_usd": 1.0, "last": None}, 50.0)
     control("no_balance_reading_is_unverified", unread["binding"].endswith("unverified)"),
             True, "an absent balance must say UNVERIFIED rather than silently claim the ceiling")
+
+    # ── BUG-1208: A GREEN VERDICT MAY NOT SURVIVE AN UNBOUNDED READING ─────────────────────────────
+    # Each control is a way that statement could be false again: a stale reading read as fresh, an undateable
+    # stamp read as fresh, a measured BREACH downgraded to "cannot decide" (which would hide money already gone),
+    # or an age ceiling that nobody declared and the reader therefore invented.
+    def stamp(hours_ago: float) -> dict[str, Any]:
+        return {"taken_utc": (now - dt.timedelta(hours=hours_ago)).isoformat().replace("+00:00", "Z"),
+                "total_balance": 10.0}
+
+    control("a_fresh_reading_keeps_its_green_verdict",
+            resolve_state(VERDICT_OK, reading_age_hours({"last": stamp(0.5)}, now), 12.0), VERDICT_OK,
+            "a reading inside the declared age still decides")
+    control("a_stale_reading_cannot_keep_a_GREEN_verdict",
+            resolve_state(VERDICT_OK, reading_age_hours({"last": stamp(46.2)}, now), 12.0), VERDICT_UNKNOWN,
+            "MEASURED 2026-11-03: 46.2 h old said 10.05 USD where 5.33 existed, and rc was 0 (BUG-1208)")
+    control("a_measured_BREACH_is_not_downgraded_by_staleness",
+            resolve_state(VERDICT_BREACH, reading_age_hours({"last": stamp(100.0)}, now), 12.0), VERDICT_BREACH,
+            "money that provably left is spent whether or not the reading is fresh")
+    control("an_undateable_reading_is_never_fresh",
+            resolve_state(VERDICT_OK, reading_age_hours({"last": {"taken_utc": "not-a-stamp"}}, now), 12.0),
+            VERDICT_UNKNOWN, "an absent stamp is not a zero age")
+    control("the_age_ceiling_is_declared_and_read_from_its_one_home",
+            _as_float(instrument().get("max_reading_age_hours")) is not None, True,
+            "the ceiling is in pricing.spend_instrument, not restated in this file (C12/D-2646)")
+
+    # ── THE WIRING (found by audit 2026-11-03, BEFORE any reviewer saw the repair) ────────────────────
+    # Every control above tests a PURE helper, and every one of them passed while the labels those helpers feed
+    # were UNREACHABLE in `do_check`: the pre-existing `if state == VERDICT_UNKNOWN` branch returned before them,
+    # so a 46.2 h old reading would have printed the "spend needs TWO readings" text instead of its bounds. A pure
+    # function cannot be wrong about a line nobody prints. These controls RENDER `do_check` and read its output,
+    # so "labels its spend LOWER BOUND" is an answer this file gives rather than a claim about a helper.
+    def rendered(rows: list[dict[str, Any]], max_age: float = 12.0) -> tuple[int, str]:
+        """Run `do_check` against a temp ledger at the fixture instant; return (rc, stdout)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            led = Path(tmp) / "ledger.jsonl"
+            led.write_text("\n".join(json.dumps(r, sort_keys=True) for r in rows) + "\n", encoding="utf-8")
+            block = {"ledger": str(led), "max_reading_age_hours": max_age,
+                     "ceiling_home": str(instrument()["ceiling_home"])}
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = do_check(block, now=now)
+            return rc, buf.getvalue()
+
+    def bal(hours_ago: float, amount: float) -> dict[str, Any]:
+        return {"taken_utc": (now - dt.timedelta(hours=hours_ago)).isoformat().replace("+00:00", "Z"),
+                "total_balance": amount, "currency": "USD"}
+
+    # The fixture's spend is 0.05 USD: inside any plausible ceiling, and the ceiling itself is READ from its one
+    # home (never restated here) so this control cannot pin a number of its own (C12).
+    stale_rc, stale_out = rendered([bal(48.0, 10.10), bal(46.2, 10.05)])
+    control("a_STALE_run_returns_2_and_still_PRINTS_its_numbers", stale_rc, VERDICT_UNKNOWN,
+            "the numbers are the best measurement available; the VERDICT is what staleness withholds (BUG-1208)")
+    control("the_LOWER_bound_label_is_REACHABLE", "LOWER BOUND" in stale_out, True,
+            "spend since the newest reading is a gap, and the label that says so is printed, not dead code")
+    control("the_UPPER_bound_label_is_REACHABLE", "UPPER BOUND" in stale_out, True,
+            "the balance is an upper bound for the same reason — and 'HOLDS' must NOT be claimed here")
+    control("a_stale_run_names_the_age_and_the_declared_ceiling",
+            ("46.2 h old" in stale_out, "declared 12 h ceiling" in stale_out), (True, True),
+            "a bound is useful only with the age that opened it and the ceiling that age is judged against")
+    fresh_rc, fresh_out = rendered([bal(2.0, 10.10), bal(0.5, 10.05)])
+    control("a_FRESH_run_keeps_rc_0_and_claims_no_bound",
+            (fresh_rc, "LOWER BOUND" in fresh_out, "UPPER BOUND" in fresh_out), (VERDICT_OK, False, False),
+            "labeling a current reading as a bound would make the labels meaningless")
+    breach_rc, breach_out = rendered([bal(48.0, 100.10), bal(46.2, 10.05)])
+    control("a_STALE_BREACH_stays_rc_1_and_never_becomes_cannot_decide",
+            (breach_rc, "CEILING REACHED" in breach_out), (VERDICT_BREACH, True),
+            "90.05 USD of provable spend does not become invisible because the sample is old")
 
     print(("OK " if not failed else "FAILED ") + str(passed) + "/" + str(passed + len(failed))
           + " known-answer controls (" + WRITER + ")")

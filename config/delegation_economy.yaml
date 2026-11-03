@@ -234,9 +234,8 @@ burn:
   #: second home for the other. 1 = "the money left must buy one more window of the rate just measured";
   #: below that the CEILING stops being the binding constraint and the BALANCE does.
   min_runway_windows: 1
-  #: A capacity reading older than this makes `spendable` UNVERIFIED (rc 2 — loud, never a pass). Chosen
-  #: against the fastest burst this account has MEASURED ($4.93 in 24 h, 2026-11-01): half a day of
-  #: staleness can hide half of a day's worst-known spend, which is the largest error a preflight for a
-  #: multi-hour sitting can absorb. Taking a reading costs one HTTP GET (`scripts/cloud_balance.py
-  #: --record`), so the remedy is always cheaper than the ignorance.
-  max_balance_age_hours: 12
+  #: A capacity reading older than this makes `spendable` UNVERIFIED (rc 2 — loud, never a pass). A POINTER, not a
+  #: value: the staleness ceiling belongs to the instrument that TAKES the readings, so it is declared once in
+  #: `pricing.spend_instrument` and read from there (C12/D-2646) — the same shape `ratio.min_calls` already uses.
+  #: MEASURED before it was one home (BUG-1208): a 46.2 h old balance read 10.05 USD where 5.33 existed.
+  max_balance_age_hours: '@config/escalation_policy.yaml#pricing.spend_instrument.max_reading_age_hours'

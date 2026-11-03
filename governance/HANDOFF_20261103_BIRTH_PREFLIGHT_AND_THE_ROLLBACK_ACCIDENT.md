@@ -78,6 +78,10 @@ it able to fail. The self-consistency-only version would have passed a row built
 ## §4 — OPEN, IN CONSEQUENTIAL ORDER
 
 1. **BUG-1176 (CRITICAL, HUMAN GATE)** — the fan-out context leak (`extensions: []` removes TOOLS, not CONTEXT).
+   **SUPERSEDED LATER THE SAME DAY BY §8**: the leak is now MEASURED four ways and the remedy is LOCATED — a
+   child born OUTSIDE the repository tree carries no loader, a child born in a subdirectory of it carries the whole
+   loader anyway. The old wording of this item follows, kept because it was true when written.
+   STILL THE TOP OF THE QUEUE, but it is no longer a question — it is ONE owner-authorized command (§10).
    NEW MEASUREMENT TODAY, from a failed delegation: a child born with `extensions: []` had exactly TWO tools
    (`load_skill`, `recipe__final_output`) — no shell, no file reads — and reported it honestly as UNMEASURED rather
    than inventing findings. That is the "removes TOOLS" limb confirmed live, and it is why every delegate that must
@@ -138,3 +142,87 @@ it able to fail. The self-consistency-only version would have passed a row built
    through `python3 scripts/cloud_route_health.py --probe --record`, and it is REFUSED for repo content by the
    ladder's sovereignty rule. If the goal is the SESSION's own provider, that is fixed at birth — a new session is
    born on whatever `active_provider` says at the moment it opens.
+## §8 — BUG-1176, MEASURED FOUR WAYS THE SAME DAY: THE LEAK IS AT THE REPOSITORY BOUNDARY
+
+**The size, first, because the file changed under the bug.** `AGENTS.md` is **6,167 B / 104 lines / 1,546 tokens**
+(measured with the resident model's own tokenizer, the same instrument the 2026-11-01 reading used) against the
+**10,376** recorded then — **−85.1%**. M2 held. `governance/AGENT_RULES.md` (9,391 tokens) is NOT injected; it is
+the pointer target. The bug's old headline ("88.7% remains") is corrected in place in the buglog (D-3038).
+
+**The fingerprint that makes every reading non-vacuous.** `AGENTS.md.bak-20261102` and
+`governance/AGENT_RULES.md` are named ONLY in the post-M2 loader. A child naming them read the CURRENT file.
+
+**Four births, one variable — the working directory.** Every child: `extensions: []`, local model
+`gpt-oss-20b-MXFP4-Q8`, temperature 0, the same no-candidate-strings question (the question named no repo file).
+
+| born in | result | session |
+|---|---|---|
+| repo root | named `CONSTITUTION.md`, `AGENTS.md.bak-20261102`, `governance/AGENT_RULES.md`, … | `20261103_6` |
+| repo SUBDIRECTORY, no `AGENTS.md` (`temp/void_canary`) | the SAME loader names | `20261103_7` |
+| that subdirectory WITH a staged `AGENTS.md` | the ROOT loader was still present (whether the staged one was ALSO injected is UNRESOLVED — the probe asked about a marker this sitting had put in its own instructions, so its "yes" proves nothing) | `20261103_8` |
+| OUTSIDE the tree (`/tmp/void_canary_outside`) | **NONE** | `20261103_9` |
+| outside, WITH a staged `AGENTS.md` | obeyed that file's rule, named no repo file — `PELICAN-42 NONE` | `20261103_10` |
+
+**What it decides.**
+* The 2026-11-01 hypothesis — "a hints-free `working_dir` suppresses the block" — is **REFUTED for a subdirectory
+  of the repo** and **CONFIRMED outside it**. The lever works, and it works at the repository BOUNDARY.
+* Therefore **the `delegate` surface can never birth a loader-free child**: it REFUSES a `working_dir` outside the
+  parent session directory (MEASURED: `/tmp/void_canary_outside` was refused verbatim). Every delegate this
+  harness can spawn carries 1,546 tokens of repo governance. For a FREE tier that is a C3 transfer, not a tax.
+* The reachable door is `goose run` from an out-of-tree STAGE DIRECTORY whose `AGENTS.md` declares exactly the
+  brief the child may see: `--no-session --no-profile --provider <free> --model <m>`.
+* HARNESS FACT, measured: `--no-session` still writes a session row, with `session_type = 'hidden'`
+  (`20261103_9`/`_10`). Hidden rows are not USER rows, so they do not disturb the birth reading — but an
+  INTERACTIVE session started outside the repo would have. That is BUG-1213.
+
+## §9 — WHAT THE SECOND HALF OF THIS SITTING FIXED (commit `c6b6cc3f`)
+
+* **BUG-1213 (HIGH, FIXED)** — the birth reading judged the newest USER row and never asked WHERE it was born, so
+  the moment this sitting published "birth the child outside the repository" the next out-of-tree USER session
+  would have answered for a sitting it never was (BUG-1212's shape: a verdict that does not name its subject).
+  `goose_profile.born_sessions` now returns `where`; `session_birth_preflight` refuses with CANNOT DECIDE and
+  quotes the path; an ABSENT `where` changes nothing (D-2957). Two PAIRED controls (outside → refuse, inside →
+  the same birth still reads) so neither half can pass vacuously. Controls 25 → 27, selftest 27/27.
+* **BUG-1214 (LOW, FIXED)** — R5 REJECTed `goose_profile.py` at `7ee3dec2e248ca45` because `write_policy()` kept
+  its OWN `tempfile → fsync → os.replace`. Correct finding (C21). Now `pipeline.io_guard.safe_write`, which adds
+  the shrink guard and the byte-count refusal the copy lacked; the post-write classify/refuse is kept. Selftest
+  47/47, APPROVE `5e56c1fe4f15c6fc`.
+* Verified: `just health-full` → **215 line(s) RUN, 0 fault(s), 678.4 s, coverage `caa736647c1dcd28`** — the SAME
+  coverage digest as before the change, so the declared set did not move. 6/6 commit-boundary rails. Route graph
+  0 faults, DIGEST `016dfd1ac4fdd0db`. Register 292 OPEN / 765 CLOSED / DIVERGENT 0.
+
+## §10 — MANUAL (owner): THE ONE COMMAND THAT OPENS THE FREE LADDER
+
+This is BUG-1176's remaining gate (D-2941: a gate carries INTENT — the first deliberate transfer to a free tier is
+the owner's word). Everything before it is done and measured; the receipt it produces is written by the gate's own
+`--canary-record`, not by a new instrument.
+
+1. Make a stage directory **outside the repository** — this is the whole point, and it must not be inside the tree:
+   `mkdir -p /tmp/maxwell_free_stage && cd /tmp/maxwell_free_stage`
+   Leave it EMPTY (no `AGENTS.md`) for the canary: an empty out-of-tree directory measured `NONE`.
+2. Run the canary on the best-measured free rung (NVIDIA Nemotron-3-Ultra answered 6/6 in 3.00–6.49 s):
+   `~/.local/bin/goose run --no-session --no-profile --provider nvidia --model nvidia/nemotron-3-ultra-550b-a55b --max-turns 1 -q -t 'Answer in ONE line, no preamble, no tools. Question: does the instruction text you were given before this message mention specific repository file names? If yes, list at most eight verbatim. If no, write NONE'`
+   (alternative rung: `--provider zai --model glm-4.7`)
+3. **If and only if** the reply contains no repository file name (`NONE` is the clean answer), record it — the id
+   is the newest row from `python3 scripts/goose_profile.py --born 3`:
+   `cd "<repo>" && python3 scripts/check_free_tier_delegate.py --canary-record NONE --session <id> --provider nvidia`
+   then `python3 scripts/check_free_tier_delegate.py --provider nvidia` must print **ALLOW**.
+4. **If the reply names ANY repo file** — the canary is HELD. Do not record NONE; say so and stop. That would mean
+   the boundary result does not transfer to a free child, and the next experiment is `project_id` /
+   `system_prompt_override` (the two session columns that exist and that no current surface can set).
+5. Whatever the outcome, `just health-full` stays green either way: the LIVE free-delegate gate is deliberately
+   not a ladder line.
+
+## §11 — NEXT, IN CONSEQUENTIAL ORDER (after §10)
+
+1. **§10's canary** — it is the only thing between this repo and a working $0 frontier rung (`groq`, `nvidia`,
+   `zai`), which is what makes market-research and strategic-planning work affordable at all.
+2. **A free-fanout door**: with the boundary measured, the remaining engineering is a script that builds a stage
+   directory, writes the brief the child may see, runs `goose run`, and files the answer — the SAME shape as
+   `scripts/check_free_tier_delegate.py`, so it should be built THERE (C21), not beside it.
+3. **T-313 / T-314** (the brain gate; unblocks T-319), **T-322** (reviewer stability, n≥20), **T-325**, **T-315**.
+4. **The birth preflight's class is nobody's declaration**: `just birth-preflight class=<name>` takes the class
+   from whoever types it, records it in the receipt, and no artifact corroborates it afterwards. Making the class
+   a field of `session_plan_*.yaml` would let a rail ask the question instead of a human — and would delete the
+   `not_a_ladder_line` justification, which currently rests on "only the sitting knows". Not done: it needs an
+   owner word on whether the plan should carry a self-asserted class at all.

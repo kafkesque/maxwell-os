@@ -46,6 +46,10 @@ ledger_fields:
   cost: cost
   cost_source: cost_source
   at: created_timestamp
+  #: BUG-1171: the column that says WHICH sitting a row belongs to. The RATE decides a runway, and a runway is
+  #: an account quantity — but "which session is spending it" is the question a reader asks next, and it is
+  #: answerable from the ledger's own column rather than by inference (read by `--burn` only).
+  session: session_id
 
 #: A row is LOCAL iff its model is in the engine's OWN registry (the join IS the measurement —
 #: no list of local models is written down here). A row that names a declared cloud FAMILY is
@@ -197,3 +201,42 @@ escalation:
 ratio:
   min_calls: '@config/agent_context.yaml#cache_accounting.min_calls_for_a_ratio'
   local_share_advisory_only: true   # reported; it is not a gate until a route registry exists
+
+#: ─────────────────────────────────────────────────────────────────────────────────────────────
+#: THE BURN READING (BUG-1171) — a rate, a runway, and the word for which of the three quantities
+#: above is actually binding. Read by `pipeline/delegation_economy.py --burn` (the SAME ledger and the
+#: SAME ceiling as `--check`, because a second reader of a second ledger would be a second economy).
+#:
+#: WHY IT EXISTS, MEASURED. The only cloud-spend gate this repo has reads a CALENDAR MONTH off the
+#: provider BALANCE, and both are LATE: a month window cannot see a day (MEASURED 2026-11-01: $4.93 in
+#: ONE day — 2,137 calls, 206.4 M input tokens — against a $50/month ceiling that read green), and a
+#: balance delta can only report money that has already left. At the measured 0.15 USD/h a session can
+#: exhaust the account between two readings while every instrument in the tree reads green. That is the
+#: C16 shape: the failure is SILENT UNTIL IT IS TOTAL.
+#:
+#: WHAT EACH NUMBER MEASURES — never collapsed into one word (D-3273: a verdict may not claim more than
+#: its instrument measured). The RATE is the harness ledger's per-call `cost` over a window: it is an
+#: ESTIMATE, and the only place a per-hour number can come from, because the authoritative balance is
+#: sampled (a delta needs two readings, hours apart). The CAPACITY is the measured provider balance,
+#: authoritative and STALE-BY-CONSTRUCTION. The RUNWAY is the ratio of the two, so it inherits the
+#: estimate's weakness and the balance's age — both are printed beside it, never summarised away.
+burn:
+  authority: [BUG-1171, D-3273, D-3023, C16]
+  #: The window a RATE is measured over. A day, because the failure this reading exists for is a DAY
+  #: (the month window is the defect, not the instrument), and because one sitting is the unit a
+  #: reader plans in.
+  window_hours: 24
+  #: A rate needs TWO dated rows inside the window, exactly as a spend delta needs two balance rows:
+  #: one point is a level, not a slope, and a slope invented from one point is a fabricated measurement.
+  min_rows_in_window: 2
+  #: The runway must buy at least this many WINDOWS at the measured rate. Declared as a multiple of the
+  #: window rather than as an hour count, so the floor moves with the window and neither number is a
+  #: second home for the other. 1 = "the money left must buy one more window of the rate just measured";
+  #: below that the CEILING stops being the binding constraint and the BALANCE does.
+  min_runway_windows: 1
+  #: A capacity reading older than this makes `spendable` UNVERIFIED (rc 2 — loud, never a pass). Chosen
+  #: against the fastest burst this account has MEASURED ($4.93 in 24 h, 2026-11-01): half a day of
+  #: staleness can hide half of a day's worst-known spend, which is the largest error a preflight for a
+  #: multi-hour sitting can absorb. Taking a reading costs one HTTP GET (`scripts/cloud_balance.py
+  #: --record`), so the remedy is always cheaper than the ignorance.
+  max_balance_age_hours: 12

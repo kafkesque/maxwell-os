@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1050 bugs (294 open / 756 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1051 bugs (294 open / 757 closed; highest OPEN = BUG-1208) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31025,3 +31025,81 @@ done here: naming a writer of record is an ownership decision about the ROUTING 
 sitting whose subject was the generated face would be the scope creep this repository's proportionality rule
 (D-3274) refuses. It is logged now so the next sitting starts from a measurement rather than a rediscovery.
 
+## BUG-1208 (HIGH, OPEN 2026-11-03) — `spendable` IS AN UPPER BOUND WHEN THE BALANCE READING IS STALE, and `--check` prints it as what the account HOLDS
+
+**FOUND BY, NOT ARGUED.** The new burn reading (`pipeline/delegation_economy.py --burn`, BUG-1171) was run against
+this machine's own ledgers as its first live act. It printed, in one screen: **3.2448 USD** of cloud cost in the
+trailing 24 h (`usage_ledger`, 1,920 costed rows, 0.1352 USD/h) beside **balance 10.0500 USD / spendable 10.0500
+USD** — and then refused to project, because that balance reading is **46.2 h old**. The two numbers cannot both
+be descriptions of the same moment.
+
+**THE ARITHMETIC, MEASURED.** `governance/cloud_balance_ledger.jsonl` holds 8 rows: 0.44 -> 0.30 USD across
+2026-11-01T11:36Z..12:23Z, then **10.05 USD at 2026-11-01T14:43Z (a 9.75 top-up) and NOTHING SINCE**.
+`scripts/cloud_balance.py --check` therefore reports `spent 0.1400 USD` and `balance 10.0500 USD` for 2026-11-03.
+Both are correct about the rows they read and **both describe 2026-11-01**. Everything the harness has spent since
+that top-up — the ledger's own estimate for the last 24 h is 3.2448 USD — is invisible to the ledger the balance
+is derived from, because spend is computed as the sum of NEGATIVE DELTAS BETWEEN CONSECUTIVE ROWS: money that left
+after the last row is not a delta, it is a gap.
+
+**WHY IT IS A BUG AND NOT A STALENESS NOTE.** `--check` already prints `staleness 46.1 h`, but staleness does not
+reach the VERDICT: it returns rc 0, and the line above the number says `balance … what the account actually HOLDS`.
+A reading 46 h old cannot say what the account holds now. MEASURED on this machine, the overstatement is up to
+**32% of the whole balance** (3.2448 of 10.0500), and `spendable` is the number a preflight, the runway projection,
+and the owner's own reading all rest on. This is D-3273's exact class — the proxy (a balance reading) was measured
+correctly and the verdict claimed more than the proxy can carry — and it is BUG-1171's failure mode one layer down:
+the burn reading was built to refuse this, and the instrument it reads from did not.
+
+**WHY HIGH AND NOT CRITICAL.** The failure is SOFT. A provider refuses a request it cannot be paid for (HTTP 402),
+so this defect cannot spend money that does not exist; what it can do is approve a multi-hour sitting that dies
+mid-act on an empty balance, which costs wall-clock and a restart, not data. Severity follows the consequence, not
+the surprise.
+
+**THE FIX DIRECTION (not done here, and deliberately).** (1) The VERDICT must carry the direction of the error:
+`spent` is a LOWER bound and `balance` an UPPER bound whenever the newest reading predates the window being asked
+about, and `--check` should say so on the same line as the number it qualifies — a bounded quantity printed beside
+its bound, never instead of it. (2) The staleness ceiling is already DECLARED for the burn reading
+(`config/delegation_economy.yaml#burn.max_balance_age_hours`); `--check` should read THAT value rather than
+restating one (C12/D-2646) and return the tri-state it already has (2 = cannot decide) instead of rc 0. (3)
+Taking a reading is one HTTP GET (`--record`), which is why the honest remedy is cheap: the defect is that the tree
+did not ASK, not that it could not answer. NOT done in this sitting: it touches the money gate's verdict policy,
+which is a change to what the owner is told, and D-3274 refuses folding that into the sitting that measured it.
+
+**WHAT THIS ENTRY MAY NOT CLAIM (D-3273).** It does not claim the balance is wrong, nor that 3.2448 USD has
+actually left the account: the ledger's `cost_source` is `estimated` for every one of those rows, so 3.2448 is an
+estimate of spend, not a bill. What is MEASURED is the AGE of the only authoritative reading (46.2 h) and the
+DIRECTION of the two errors. The burn reading now refuses to project on it (rc 2, UNVERIFIED); `--check` still
+prints rc 0 with the same stale number, and that asymmetry is the defect.
+## BUG-1171 (HIGH, FIXED 2026-11-03) — a SESSION's own burn rate is now READ, against the measured spendable, and it named a defect the day it first ran
+
+**THE REMEDY, AND ITS HOME.** `pipeline/delegation_economy.py --burn` — a MODE of the economy instrument, not a
+new script (C12/C21: one reader for the ledger, one home for the ceilings, no second economy). It reads the harness
+ledger's per-call `cost` over a DECLARED window, projects a rate over the ACTIVE span (first row -> last row, never
+the idle-diluted elapsed span, because an optimistic runway is the one error this is for), names which SESSION
+carries the cost, and holds the result against `spendable` — the smaller of ceiling headroom and provider balance,
+read from `scripts/cloud_balance.py::spendable`, which exists precisely because a preflight once printed 49.93 USD
+of "remaining" against an account holding 0.37.
+
+**FOUR NUMBERS, NEVER ONE (D-3273).** The RATE is the ledger's per-call estimate; the CAPACITY is the provider's
+balance (authoritative, and stale by construction); the RUNWAY is their ratio, inheriting both weaknesses; the AGE
+of the balance reading is printed beside them. Every threshold is declared in
+`config/delegation_economy.yaml#burn` — window 24 h, floor 2 dated rows, runway floor 1 window, balance age 12 h —
+and a control reads this module's own bytes to prove none of them is restated in code.
+
+**TRI-STATE, FAIL-CLOSED (BUG-457).** 1 = the measured runway is below the declared floor (the account empties
+inside one window, so the CEILING has stopped being the binding constraint); 2 = UNVERIFIED/UNMEASURED, when there
+is no balance reading, or one older than the declared age, or fewer dated rows than a slope needs; 0 = within the
+floor. A measured ZERO is a PASS and is named as one — no cloud cost in the window is a fact, not an absence.
+
+**REACHABILITY, STATED HONESTLY.** `just burn-check` is the preflight, and its `--selftest` (20 controls) is the
+ladder line, because a LIVE reading that asserts on a stale balance would go RED on correct behaviour and spend the
+rail's authority (D-3283/BUG-1180). So a sitting still has to RUN it. The instrument that removes that discipline is
+the SESSION-BIRTH preflight, which BUG-1174 carries and which is still OPEN; this entry does not claim it.
+
+**THE FIRST LIVE READING FOUND A BUG (D-2660).** Run against this machine's own ledgers, it printed 3.2576 USD in
+the trailing 24 h beside a balance reading 46.2 h old — and refused to project. That refusal is BUG-1208, which
+records the asymmetry it exposed: `scripts/cloud_balance.py --check` returns rc 0 with the same stale number.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does not claim the rate is the BILL: every row it sums carries
+`cost_source: estimated`. It does not claim the $50/month ceiling is safe or unsafe. And it does not claim any
+routing changed on the strength of a burn reading — allocation is decided by reliability per wall-minute (D-3284),
+and cost is what that decision is then held against.

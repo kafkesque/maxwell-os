@@ -21,9 +21,18 @@ declares — no list of local models is written down anywhere.
 rc: 0 within every ceiling | 1 a ceiling is EXCEEDED (a budget breach — the only fatal reading)
     2 UNMEASURED (no ledger, or an empty one) — loud, NOT fatal (BUG-457)
 
+`--burn` answers the question `--check` structurally cannot: what THIS session is spending per hour and how
+long the money lasts. Its rc is the same tri-state and for the same reason — 1 when the measured runway is
+below the declared floor (the account empties inside one window), 2 when the capacity cannot be trusted (no
+balance reading, or one older than the declared age) or the rate cannot be taken (fewer dated rows than
+declared). A stale balance is reported as an UPPER BOUND, never as a fact: a delta cannot see money that left
+after the last reading (BUG-1171 / D-3273).
+
 Usage: python3 pipeline/delegation_economy.py            # the reading
        python3 pipeline/delegation_economy.py --check     # the gate
+       python3 pipeline/delegation_economy.py --burn      # BUG-1171: the session's own RATE and RUNWAY
        python3 pipeline/delegation_economy.py --json
+       python3 pipeline/delegation_economy.py --burn --json
        python3 pipeline/delegation_economy.py --selftest
 """
 from __future__ import annotations
@@ -34,6 +43,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 import time
@@ -175,7 +185,7 @@ def window_since(days: int, now: float | None = None, unit: str = "rolling") -> 
     return n - float(days) * 86400.0
 
 
-def split_window(rows: list[dict[str, Any]], days: int,
+def split_window(rows: list[dict[str, Any]], days: float,
                  now: float | None = None, unit: str = "rolling") -> tuple[list[dict[str, Any]], int]:
     """(rows inside the window, count of UNDATED rows). An undated row is never silently dropped.
 
@@ -311,6 +321,220 @@ def report_text(summary: dict[str, Any], cfg: dict[str, Any]) -> str:
     lines.append("an escalation carries a reason: " + ", ".join(cfg["escalation"]["reasons"])
                  if "escalation" in cfg else "an escalation carries a reason (none declared)")
     return "\n".join(lines)
+
+
+#: The keys `burn` must declare. A rate with no window, or a floor with no number, is not a reading.
+BURN_KEYS = ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours")
+
+
+def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The declared `burn` block, VALIDATED — an absent or partial block is FATAL, never defaulted (C12/C16).
+
+    WHY A SEPARATE READER AND NOT A `load_config` REQUIREMENT. `load_config`'s key contract is the one
+    `--check` and `--json` were written against, and widening it would make a missing BURN declaration break
+    the CEILING gate — a new question taking an old reader down with it. The block is therefore required by
+    the mode that reads it, and by nothing else. That is also C12: the numbers live in config, so this
+    function may name only the SHAPE it needs, never a value.
+    """
+    block = cfg.get("burn")
+    if not isinstance(block, dict) or not block:
+        raise SystemExit("FATAL: config/delegation_economy.yaml declares no 'burn' block — a burn reading with "
+                         "no declared window or floor is a number nobody can review (C12/BUG-1171)")
+    missing = [key for key in BURN_KEYS if key not in block]
+    if missing:
+        raise SystemExit(f"FATAL: burn.{missing[0]} is not declared — a rate with no window, or a floor with no "
+                         f"number, is not a reading (C12/C16)")
+    if "at" not in (cfg.get("ledger_fields") or {}):
+        raise SystemExit("FATAL: burn needs ledger_fields.at — a rate that cannot date a row is a level, not a "
+                         "slope (D-2957)")
+    return block
+
+
+def capacity_reading(now: float | None = None) -> dict[str, Any]:
+    """CAPACITY: what can actually be spent, from the ONE balance instrument — never `ceiling - spent`.
+
+    WHY IT IMPORTS `scripts/cloud_balance.py` RATHER THAN RECOMPUTING. `spendable()` exists because
+    MEASURED 2026-11-01 a preflight printed 49.93 USD of "remaining" against an account holding 0.37 — two
+    quantities collapsed into one word, the wrong one printed, the error 135x. A second derivation here
+    would be a second chance to make the same mistake (C21/C12): the balance ledger, its window and the
+    spendable rule are READ from their one reader.
+
+    `now` is injectable so a control's answer is known rather than clock-dependent.
+    """
+    from scripts.cloud_balance import (instrument, month_start, read_ledger, resolve_ref,  # noqa: PLC0415
+                                       spend_in_window, spendable)
+
+    block = instrument()
+    ledger = ROOT / str(block["ledger"])
+    ceiling = float(resolve_ref(str(block["ceiling_home"])))
+    now_dt = (datetime.datetime.fromtimestamp(now, datetime.UTC) if now is not None
+              else datetime.datetime.now(datetime.UTC))
+    measured = spend_in_window(read_ledger(ledger), month_start(now_dt))
+    cap = spendable(measured, ceiling)
+    age: float | None = None
+    last = (measured.get("last") or {}).get("taken_utc")
+    if last:
+        try:
+            stamp = datetime.datetime.fromisoformat(str(last).replace("Z", "+00:00"))
+            age = (now_dt - stamp).total_seconds() / 3600.0
+        except ValueError:
+            age = None
+    return {"spendable": cap["spendable"], "binding": cap["binding"], "balance": cap["balance"],
+            "remaining_ceiling": cap["remaining_ceiling"], "readings_in_month": measured["rows"],
+            "spent_usd": measured["spent_usd"], "age_hours": age, "ceiling": ceiling,
+            "ledger": str(block["ledger"])}
+
+
+def burn_window(rows: list[dict[str, Any]], window_hours: float,
+                now: float | None = None) -> dict[str, Any]:
+    """The rows inside the window, their cost, and the two spans a rate can be taken over.
+
+    TWO SPANS, BECAUSE THEY ANSWER DIFFERENT QUESTIONS. `active_hours` is first-row -> last-row: the span the
+    work actually occupied. `elapsed_hours` is first-row -> now: the same span plus whatever idle time
+    followed. A projection down the ELAPSED rate is optimistic by exactly the idle time, and an optimistic
+    runway is the one error this reading exists to prevent — so the rate PROJECTS from the active span and
+    the elapsed one is printed beside it (D-3273: name what the number measured).
+
+    The window arithmetic is `split_window`'s, not a second copy of it: one home for "undated is never
+    silently dropped" (D-2957).
+    """
+    clock = time.time() if now is None else now
+    inside, undated = split_window(rows, float(window_hours) / 24.0, clock)
+    cost, cost_rows, cost_unknown, calls = 0.0, 0, 0, 0
+    stamps: list[float] = []
+    by_session: dict[str, dict[str, float]] = {}
+    for row in inside:
+        calls += 1
+        value = row.get("cost")
+        if value is None:
+            cost_unknown += 1
+        else:
+            cost += float(value)
+            cost_rows += 1
+            # WHICH SITTING: the ledger's own column, never inferred from the model name. A row with no session
+            # is grouped under a named absence rather than dropped (D-2957).
+            bucket = by_session.setdefault(str(row.get("session") or "(no session recorded)"),
+                                           {"cost_usd": 0.0, "calls": 0})
+            bucket["cost_usd"] += float(value)
+            bucket["calls"] += 1
+        stamps.append(float(row["at"]))
+    first = min(stamps) if stamps else None
+    last = max(stamps) if stamps else None
+    return {"calls": calls, "cost_usd": cost, "cost_rows": cost_rows, "cost_unknown": cost_unknown,
+            "undated": undated, "first_at": first, "last_at": last,
+            "active_hours": (last - first) / 3600.0 if first is not None and last is not None else None,
+            "elapsed_hours": (clock - first) / 3600.0 if first is not None else None,
+            "by_session": sorted(by_session.items(), key=lambda kv: -kv[1]["cost_usd"])}
+
+
+def burn_reading(inner: dict[str, Any], capacity: dict[str, Any], block: dict[str, Any],
+                 now: float | None = None) -> dict[str, Any]:
+    """The rate, the runway, and WHY each is absent when it is absent — PURE, so a control is exact.
+
+    The three quantities are never collapsed: a RATE (estimated, from the ledger), a CAPACITY (measured, from
+    the provider, stale by construction) and a RUNWAY (their ratio, inheriting both weaknesses).
+    """
+    clock = time.time() if now is None else now
+    rate: float | None = None
+    why_no_rate = ""
+    if inner["cost_unknown"] and not inner["cost_rows"]:
+        why_no_rate = (f"{inner['cost_unknown']} row(s) in the window carry no cost — an unrecorded cost is "
+                       f"UNKNOWN, never zero (D-2957)")
+    elif inner["calls"] < int(block["min_rows_in_window"]):
+        why_no_rate = (f"{inner['calls']} dated row(s) in the {block['window_hours']}h window < the declared "
+                       f"floor of {block['min_rows_in_window']} — one point is a level, not a slope")
+    elif not inner["active_hours"]:
+        why_no_rate = ("every row in the window sits on the same second, so the span is zero — a rate taken "
+                       "over no time would be an invention, not a measurement")
+    else:
+        rate = inner["cost_usd"] / float(inner["active_hours"])
+    runway: float | None = None
+    if rate:
+        runway = float(capacity["spendable"]) / rate
+    return {"rate_usd_per_hour": rate, "runway_hours": runway, "why_no_rate": why_no_rate,
+            "active_hours": inner["active_hours"], "elapsed_hours": inner["elapsed_hours"],
+            "as_of": clock}
+
+
+def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[str, Any]
+               ) -> tuple[int, str, list[str]]:
+    """(rc, STATE, reasons) — tri-state, in the order the facts bind. Fail-closed: unproven is never a pass.
+
+    1. CAPACITY FIRST. If the balance cannot be trusted (no reading, or older than the declared age) then no
+       runway exists to compare, and a verdict about money that has not been measured would be exactly the
+       D-3273 failure this instrument was built after.
+    2. Then the RATE. A rate that cannot be taken is UNMEASURED, never a zero.
+    3. A measured ZERO is a PASS and is named as one: no cloud cost in the window is not an absence.
+    """
+    reasons: list[str] = []
+    age = capacity.get("age_hours")
+    if capacity.get("balance") is None:
+        return RC_UNMEASURED, "UNVERIFIED", [
+            "no BALANCE reading in this calendar month — capacity is unverified, so no runway can be claimed "
+            "(take one with scripts/cloud_balance.py --record)"]
+    if age is None:
+        return RC_UNMEASURED, "UNVERIFIED", [
+            "the last balance reading carries no usable timestamp — a capacity of UNKNOWN AGE is not a reading"]
+    if age > float(block["max_balance_age_hours"]):
+        return RC_UNMEASURED, "UNVERIFIED", [
+            f"the last balance reading is {age:.1f} h old > the declared {block['max_balance_age_hours']} h — "
+            f"capacity is UNVERIFIED (refresh: scripts/cloud_balance.py --record)"]
+    if reading["rate_usd_per_hour"] is None:
+        return RC_UNMEASURED, "UNMEASURED", [reading["why_no_rate"]]
+    if reading["rate_usd_per_hour"] == 0.0:
+        return RC_OK, "NO-COST", ["zero cloud cost in the window — a measured zero, not an absent reading"]
+    floor = float(block["window_hours"]) * float(block["min_runway_windows"])
+    runway = reading["runway_hours"]
+    if runway is None:
+        return RC_UNMEASURED, "UNMEASURED", ["the runway could not be derived from a measured rate"]
+    if runway < floor:
+        reasons.append(f"runway {runway:,.1f} h < the declared floor of {floor:,.1f} h "
+                       f"({block['min_runway_windows']} x {block['window_hours']}h window): at the measured "
+                       f"{reading['rate_usd_per_hour']:,.4f} USD/h the account empties inside one window, and "
+                       f"the CEILING is no longer the binding constraint")
+        return RC_BREACH, "BREACH", reasons
+    return RC_OK, "OK", reasons
+
+
+def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[str, Any],
+                block: dict[str, Any], state: str, reasons: list[str], rc: int) -> None:
+    """The reading, with every quantity labelled by what measured it (D-3273)."""
+    print(f"session burn — RATE from the harness ledger, CAPACITY from the provider balance "
+          f"(window {block['window_hours']}h)")
+    print(f"  rows in window     {inner['calls']:>10,}  ({inner['cost_rows']:,} carry a cost, "
+          f"{inner['cost_unknown']:,} UNKNOWN, {inner['undated']:,} undated and excluded from the window)")
+    print(f"  cost in window  {inner['cost_usd']:>13,.4f} USD  (the ledger's own per-call cost — an ESTIMATE; "
+          f"the authoritative spend is the balance delta below)")
+    for name, bucket in (inner.get("by_session") or [])[:3]:
+        print(f"    {name:<22}{bucket['cost_usd']:>9,.4f} USD  {bucket['calls']:>6,} calls")
+    active, elapsed = reading["active_hours"], reading["elapsed_hours"]
+    print(f"  span            {('%.2f h active' % active) if active is not None else 'unknown':>13}"
+          f"  ({('%.2f h elapsed' % elapsed) if elapsed is not None else 'unknown'} since the first row)")
+    rate = reading["rate_usd_per_hour"]
+    print(f"  rate            {('%.4f USD/h' % rate) if rate is not None else 'UNMEASURED':>13}"
+          f"  ^ taken over the ACTIVE span: a projection down the elapsed rate would be optimistic by the idle "
+          f"time")
+    print(f"  spent (month)   {capacity['spent_usd']:>13,.4f} USD  (balance deltas, {capacity['ledger']})")
+    print(f"  balance         {capacity['balance']:>13,.4f} USD" if capacity["balance"] is not None
+          else f"  balance         {'NO READING':>13}")
+    print(f"  spendable       {capacity['spendable']:>13,.4f} USD  smaller of ceiling headroom and balance — "
+          f"BOUND BY: {capacity['binding']}")
+    print(f"  balance age     {capacity['age_hours']:>13,.1f} h" if capacity["age_hours"] is not None
+          else f"  balance age     {'UNKNOWN':>13}")
+    if capacity["age_hours"] is not None and capacity["age_hours"] > float(block["max_balance_age_hours"]):
+        # D-3273, the direction of the error: a balance DELTA cannot see money that left after the last
+        # reading, so a stale `spendable` is an UPPER bound — and the ledger's own estimate for the window
+        # is the size of what it may be missing. Named, never subtracted: an estimate over an estimate is a
+        # fourth quantity, and this instrument prints three.
+        print(f"                  {'^ UPPER BOUND':>13}  spend after the last reading is INVISIBLE to a delta; "
+              f"the ledger estimates {inner['cost_usd']:,.4f} USD in the last {block['window_hours']}h, which "
+              f"may all have left since")
+    runway = reading["runway_hours"]
+    print(f"  runway          {('%.1f h' % runway) if runway is not None else 'UNMEASURED':>13}"
+          f"  = spendable / rate; it inherits the rate's estimate and the balance's age")
+    print(f"  VERDICT         {state:>13}  rc {rc}")
+    for line in reasons:
+        print(f"    {line}")
 
 
 def measure(config_path: pathlib.Path = CONFIG, *, ledger: pathlib.Path | None = None,
@@ -635,6 +859,105 @@ def _selftest() -> int:
                        and abs(cost_of(rd5["lifetime"]) - 2.5) < 1e-9
                        and abs(cost_of(rd5["window"]) - 0.5) < 1e-9))
 
+        # ── BUG-1171 CONTROLS: THE BURN READING ────────────────────────────────────────────────────
+        # The bug is "nothing surfaces a SESSION's own burn rate, and the ceiling only notices after the
+        # money is gone". Each control below is a way that statement could be false again: a rate invented
+        # from one point, a row smuggled in from outside the window, an unknown cost read as zero, a
+        # capacity of unknown age read as verified, or a runway below the declared floor read as a pass.
+        BURN = {"window_hours": 48, "min_rows_in_window": 3, "min_runway_windows": 2,
+                "max_balance_age_hours": 99}
+        CAP = {"spendable": 200.0, "binding": "balance", "balance": 200.0, "remaining_ceiling": 300.0,
+               "readings_in_month": 2, "spent_usd": 0.14, "age_hours": 1.0, "ceiling": 400.0,
+               "ledger": "governance/cloud_balance_ledger.jsonl"}
+
+        def brow(hours_ago: float | None, cost: float | None) -> dict[str, Any]:
+            """A row in the shape `read_rows` YIELDS (role names, not column names) at a KNOWN distance
+            from the fixed clock. None = undated, which is a state the window must report, not swallow."""
+            return {"model": "deepseek-v4-pro", "cost": cost, "cost_source": "estimated",
+                    "at": None if hours_ago is None else NOW - hours_ago * 3600}
+
+        three_rows = [brow(30, 2.0), brow(28, 1.0), brow(26, 1.0)]
+        inner1 = burn_window(three_rows, BURN["window_hours"], NOW)
+        rd1b = burn_reading(inner1, CAP, BURN, NOW)
+        checks.append(("a_burn_rate_is_cost_over_the_ACTIVE_span_of_its_rows",
+                       abs(float(rd1b["rate_usd_per_hour"]) - 4.0 / 4.0) < 1e-9
+                       and abs(float(rd1b["active_hours"]) - 4.0) < 1e-9))
+
+        inner2 = burn_window(three_rows + [brow(60, 100.0)], BURN["window_hours"], NOW)
+        rd2b = burn_reading(inner2, CAP, BURN, NOW)
+        checks.append(("a_row_before_the_window_contributes_nothing_to_the_rate",
+                       abs(inner2["cost_usd"] - 4.0) < 1e-9
+                       and abs(float(rd2b["rate_usd_per_hour"]) - 1.0) < 1e-9))
+
+        rd3b = burn_reading(burn_window([brow(0, 1.0)], BURN["window_hours"], NOW), CAP, BURN, NOW)
+        checks.append(("a_single_dated_row_is_UNMEASURED_never_a_zero_rate",
+                       rd3b["rate_usd_per_hour"] is None
+                       and burn_state(rd3b, CAP, BURN)[0] == RC_UNMEASURED))
+
+        inner4 = burn_window(three_rows + [brow(None, 100.0)], BURN["window_hours"], NOW)
+        rd4b = burn_reading(inner4, CAP, BURN, NOW)
+        checks.append(("an_undated_row_is_reported_and_never_smuggled_into_the_rate",
+                       inner4["undated"] == 1 and abs(inner4["cost_usd"] - 4.0) < 1e-9
+                       and abs(float(rd4b["rate_usd_per_hour"]) - 1.0) < 1e-9))
+
+        inner5 = burn_window(three_rows + [brow(27, None)], BURN["window_hours"], NOW)
+        rd5b = burn_reading(inner5, CAP, BURN, NOW)
+        checks.append(("a_row_with_no_cost_is_UNKNOWN_and_never_a_measured_zero",
+                       inner5["cost_unknown"] == 1 and inner5["cost_rows"] == 3
+                       and abs(float(rd5b["rate_usd_per_hour"]) - 1.0) < 1e-9))
+
+        checks.append(("runway_is_spendable_over_the_measured_rate",
+                       abs(float(rd1b["runway_hours"]) - 200.0 / 1.0) < 1e-9
+                       and burn_state(rd1b, CAP, BURN)[0] == RC_OK))
+
+        sess_inner = burn_window([dict(brow(6, 1.0), session="s_a"),
+                                  dict(brow(4, 1.0), session="s_a"),
+                                  brow(2, 0.5)], BURN["window_hours"], NOW)
+        named = dict(sess_inner["by_session"])
+        checks.append(("the_window_names_which_SESSION_carries_the_cost_and_names_the_absence",
+                       sess_inner["by_session"][0][0] == "s_a"
+                       and abs(named["s_a"]["cost_usd"] - 2.0) < 1e-9
+                       and abs(named["(no session recorded)"]["cost_usd"] - 0.5) < 1e-9))
+
+        stale = dict(CAP, age_hours=100.0)
+        checks.append(("a_balance_reading_older_than_the_declared_age_is_UNVERIFIED_never_a_pass",
+                       burn_state(rd1b, stale, BURN)[0] == RC_UNMEASURED
+                       and burn_state(rd1b, stale, BURN)[1] == "UNVERIFIED"))
+        checks.append(("a_balance_reading_with_NO_timestamp_is_UNVERIFIED_never_a_pass",
+                       burn_state(rd1b, dict(CAP, age_hours=None), BURN)[0] == RC_UNMEASURED))
+        checks.append(("a_balance_reading_that_DOES_NOT_EXIST_is_UNVERIFIED_never_a_pass",
+                       burn_state(rd1b, dict(CAP, balance=None), BURN)[0] == RC_UNMEASURED
+                       and burn_state(rd1b, dict(CAP, balance=None), BURN)[1] == "UNVERIFIED"))
+
+        broke = dict(CAP, spendable=40.0)
+        st_broke = burn_state(burn_reading(inner1, broke, BURN, NOW), broke, BURN)
+        checks.append(("a_runway_below_the_declared_floor_is_a_BREACH_that_names_both_numbers",
+                       st_broke[0] == RC_BREACH and "runway" in st_broke[2][0]
+                       and "floor" in st_broke[2][0]))
+
+        zero_inner = burn_window([brow(6, 0.0), brow(4, 0.0), brow(2, 0.0)], BURN["window_hours"], NOW)
+        zero_rd = burn_reading(zero_inner, CAP, BURN, NOW)
+        checks.append(("a_measured_ZERO_burn_reads_NO_COST_and_is_not_an_absence",
+                       zero_rd["rate_usd_per_hour"] == 0.0 and zero_rd["runway_hours"] is None
+                       and burn_state(zero_rd, CAP, BURN)[0] == RC_OK
+                       and burn_state(zero_rd, CAP, BURN)[1] == "NO-COST"))
+
+        # THE SHIPPED JOIN: burn_report reads a ledger AND a capacity through the same path --burn takes.
+        jdb = _synth(tmp / "burn", [dict(model="deepseek-v4-pro", input_tokens=1000, output_tokens=10,
+                                         cache_read_tokens=900, cost=2.0, cost_source="estimated",
+                                         created_timestamp=int(NOW - h * 3600)) for h in (5, 3, 1)])
+        jdoc = json.loads(json.dumps(base))
+        jdoc["burn"] = BURN
+        jdoc["ledger_fields"] = dict(base["ledger_fields"], at="created_timestamp")
+        jdoc["homes"] = dict(base["homes"], ledger=f"{jdb}#usage_ledger")
+        jpath = tmp / "burn.yaml"
+        jpath.write_text(yaml.safe_dump(jdoc), encoding='utf-8')
+        jrc, jpay, _jcap = burn_report(load_config(jpath), now=NOW,
+                                      capacity=dict(CAP, spendable=300.0, balance=300.0))
+        checks.append(("the_shipped_join_reads_a_ledger_and_a_capacity_together",
+                       jrc == RC_OK and jpay["state"] == "OK"
+                       and abs(float(jpay["reading"]["rate_usd_per_hour"]) - 6.0 / 4.0) < 1e-9))
+
     # C12, proved by reading the module's own bytes: the needles are DERIVED from the config, so a
     # ceiling copied into this file would be caught instead of declared.
     declared = (yaml.safe_load(cfg_text) or {}).get("ceiling", {}) if cfg_text else {}
@@ -657,6 +980,14 @@ def _selftest() -> int:
         baseline = declared["measured_20261101_month"]
     checks.append(("every_ceiling_sits_at_or_above_its_measured_baseline",
                    all(k in baseline and float(declared[k]) >= float(baseline[k]) for k in keys)))
+    # BUG-1171, the same discipline one level down: the burn WINDOW and its FLOOR are declared in the one
+    # home, and this module may name neither. The needle is `key: value` / `key = value`, because a bare
+    # number is indistinguishable from arithmetic in any file — what a copied DEFAULT looks like is a binding.
+    burn_declared = (yaml.safe_load(cfg_text) or {}).get("burn", {}) if cfg_text else {}
+    burn_needles = [rf"{key}\s*[:=]\s*{re.escape(str(burn_declared[key]))}\b"
+                    for key in BURN_KEYS if key in burn_declared]
+    checks.append(("the_burn_reader_names_no_window_and_no_floor_of_its_own_C12",
+                   len(burn_needles) == len(BURN_KEYS) and not any(re.search(n, src) for n in burn_needles)))
     checks.append(("the_module_reuses_the_ONE_pointer_resolver_C21",
                    "from pipeline.harness_env import resolve" in src))
     try:
@@ -676,10 +1007,36 @@ def _selftest() -> int:
     return RC_OK if not bad else RC_BREACH
 
 
+def burn_report(cfg: dict[str, Any], *, now: float | None = None,
+                ledger: pathlib.Path | None = None, capacity: dict[str, Any] | None = None
+                ) -> tuple[int, dict[str, Any], dict[str, Any]]:
+    """ONE burn reading: (rc, the reading, the capacity it was taken against). Used by --burn and by nothing else.
+
+    `ledger`/`capacity` are injectable so a control exercises THIS function rather than a copy of it — the
+    same discipline `measure()` already uses for the ceiling gate.
+    """
+    block = burn_config(cfg)
+    if ledger is None:
+        db, table = ledger_home(cfg)
+    else:
+        db, table = pathlib.Path(ledger), ledger_home(cfg)[1]
+    rows = read_rows(db, table, cfg["ledger_fields"])
+    if rows is None:
+        print(f"UNMEASURED burn: no ledger at {db} — absent is not zero (D-2957)")
+        return RC_UNMEASURED, {}, {}
+    cap = capacity_reading(now) if capacity is None else capacity
+    inner = burn_window(rows, float(block["window_hours"]), now)
+    reading = burn_reading(inner, cap, block, now)
+    rc, state, reasons = burn_state(reading, cap, block)
+    return rc, {"inner": inner, "reading": reading, "state": state, "reasons": reasons}, cap
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Entry point: the reading, the gate, the JSON form, the controls."""
+    """Entry point: the reading, the gate, the burn, the JSON form, the controls."""
     ap = argparse.ArgumentParser(description="The delegation economy, measured (D-3023).")
     ap.add_argument("--check", action="store_true", help="the gate: rc 1 when a ceiling is exceeded")
+    ap.add_argument("--burn", action="store_true",
+                    help="BUG-1171: the session's own burn rate and runway, against the measured spendable")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
@@ -687,6 +1044,22 @@ def main(argv: list[str] | None = None) -> int:
         return _selftest()
     try:
         cfg = load_config()
+    except SystemExit as exc:
+        print(str(exc))
+        return RC_BREACH
+    if args.burn:
+        try:
+            rc, payload, cap = burn_report(cfg)
+        except SystemExit as exc:
+            print(str(exc))
+            return RC_BREACH
+        if args.json:
+            print(json.dumps({"burn": payload, "capacity": cap}, indent=1, default=str))
+        elif payload:
+            report_burn(payload["inner"], payload["reading"], cap, burn_config(cfg),
+                        payload["state"], payload["reasons"], rc)
+        return rc
+    try:
         readings = read_economy(cfg)
     except SystemExit as exc:
         print(str(exc))

@@ -80,7 +80,7 @@ layers:
     fatal: true
     optional: false
   - name: lint
-    why: the repo's ruff config is the arbiter of undefined names / unused imports; loud but NOT fatal (the review may be about exactly the line ruff flags)
+    why: the repo's ruff config is the arbiter of undefined names / unused imports; loud but NOT fatal (the review may be about exactly the line ruff flags). WHICH ruff decides is declared, not inherited — every `python3` layer runs under config/pipeline_config.yaml#run.python_bin, and a pin that does not resolve reads UNMEASURED rather than silently borrowing the caller's interpreter (BUG-1225 — two ruff builds disagreed on one file, so the verdict was a property of the shell)
     applies: ["*.py"]
     argv: ["python3", "-m", "ruff", "check", "--output-format=concise", "--no-cache", "{file}"]
     fatal: false

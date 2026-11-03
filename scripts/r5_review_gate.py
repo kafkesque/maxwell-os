@@ -47,6 +47,10 @@ STATUS_FINDINGS: str = "FINDINGS"
 STATUS_FAIL: str = "FAIL"
 STATUS_NA: str = "N/A"
 STATUS_SKIPPED: str = "SKIPPED"
+#: NOT a verdict about the code: the layer could not be RUN under a declared instrument. It is loud and
+#: never fatal (BUG-457 assigns 2 to "unmeasured"), and it exists so that "we could not say" can never
+#: be printed as "we said OK" (BUG-1225).
+STATUS_UNMEASURED: str = "UNMEASURED"
 VERDICT_LAYER_FAIL: str = "LAYER_FAIL"
 VERDICT_BY_RC: dict = {0: "APPROVE", 1: "REJECT", 2: "INDECISIVE"}
 VERDICT_NO_VERDICT: str = "INDECISIVE"
@@ -121,6 +125,75 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
+PIN_CONFIG: Path = REPO / "config" / "pipeline_config.yaml"
+PIN_KEY: str = "run.python_bin"
+_PIN: dict = {}
+
+
+def _read_pin(config: Path) -> tuple[str, str]:
+    """(absolute interpreter, why-it-is-absent) read from the ONE key that owns it."""
+    try:
+        declared = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as exc:
+        return "", f"{config.relative_to(REPO)} is unreadable ({type(exc).__name__})"
+    value = str(((declared.get("run") or {}).get(PIN_KEY.split(".", 1)[1])) or "").strip()
+    if not value:
+        return "", f"{config.relative_to(REPO)}#{PIN_KEY} declares no value"
+    path = Path(value).expanduser()
+    if not path.is_file():
+        return "", f"{config.relative_to(REPO)}#{PIN_KEY} names {value!r}, which is not a file"
+    return str(path), ""
+
+
+def python_pin(config: Path = PIN_CONFIG) -> tuple[str, str]:
+    """(pin, why) for the interpreter a bare `python3` layer must run under — the DECLARED one.
+
+    MEASURED 2026-11-03 (BUG-1225): this gate ALREADY substituted an interpreter for a bare `python3`, and what it
+    substituted was `sys.executable` — whatever `python3` happened to START the gate. That moved the ambiguity up a
+    level instead of removing it. On this host the ambient `python3` has been seen as
+    /opt/homebrew/opt/python@3.14/bin/python3.14 (ruff 0.17.3: "All checks passed!") and as
+    /Users/barn/miniforge3/bin/python3 (ruff 0.15.17: I001 on the same file), so the lint layer's verdict was a
+    property of the calling shell rather than of the code. The pin is NOT declared here: it is read from the key
+    that already owns it (config/pipeline_config.yaml#run.python_bin — BUG-607's canonical stage interpreter), so
+    there is no second copy to drift (C12).
+    """
+    if config not in _PIN:
+        _PIN[config] = _read_pin(config)
+    return _PIN[config]
+
+
+def resolve_interpreter(argv0: str, pin: str, why: str = "") -> tuple[str, str]:
+    """(the interpreter this argv must run under, fault). PURE, so a control can hold it to account.
+
+    '' fault means the layer may run. A non-empty fault is CANNOT MEASURE (D-3273): a layer may not claim PASS under
+    an interpreter nobody declared, and it may not fall back to the ambient one either — a fallback that works on
+    this host and quietly degrades on the next is the BUG-1000 shape inside the gate (BUG-1065 measured exactly
+    that shape once already).
+    """
+    if argv0 not in ("python3", "python"):
+        return argv0, ""
+    if pin:
+        return pin, ""
+    return "", ("this layer declares a bare '" + argv0 + "' and the declared pin "
+                "(config/pipeline_config.yaml#run.python_bin) " + (why or "is unreadable") +
+                " — the deciding interpreter would be whatever shell started the gate (BUG-1225)")
+
+
+def layer_arbiter() -> dict:
+    """The instrument that will decide the deterministic layers, named — printed AND recorded."""
+    pin, why = python_pin()
+    ruff = "UNMEASURED: the pin did not resolve"
+    if pin:
+        try:
+            proc = subprocess.run([pin, "-m", "ruff", "--version"], capture_output=True, text=True, timeout=120)
+            ruff = (proc.stdout or proc.stderr or "").strip().splitlines()[0] if proc.returncode == 0 else \
+                f"UNMEASURED: rc={proc.returncode}"
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            ruff = f"UNMEASURED: {type(exc).__name__}"
+    return {"python": pin or "UNRESOLVED", "source": f"config/pipeline_config.yaml#{PIN_KEY}",
+            "ruff": ruff, "why": why}
+
+
 def run_layer(layer: dict, target: str) -> dict:
     """Run ONE declared deterministic layer and classify it. Never raises: a layer is data."""
     name: str = layer["name"]
@@ -130,11 +203,17 @@ def run_layer(layer: dict, target: str) -> dict:
     # THE FORM DECLARED IS THE FORM RUN (BUG-842), and a bare `python3` is the AMBIENT one: measured 2026-10-27, a
     # gate started by the repo interpreter still ran its layers under /Library/Developer/CommandLineTools/usr/bin/
     # python3, so `ruff` was absent (layer SKIPPED) and PyYAML was absent (c11_c12 FINDINGS - a repo-wide layer
-    # reporting a defect the reviewed file did not cause). A layer that resolves its own interpreter is the
-    # BUG-1000 shape inside the gate. A model name in argv is substituted with the interpreter that LOADED this
-    # gate, which is by construction the one that has the gate's own dependencies.
+    # reporting a defect the reviewed file did not cause).
+    # CORRECTED IN PLACE 2026-11-03 (BUG-1225, quoting the old wording): this block substituted `sys.executable` —
+    # "the interpreter that LOADED this gate, which is by construction the one that has the gate's own
+    # dependencies". That is true and it is also the defect: the gate inherits an identity from its CALLER, so the
+    # deciding ruff was whichever `python3` the shell resolved, and two of them disagreed on one file. A letter that
+    # differs from the pin now reads UNMEASURED instead of picking a winner.
     if argv and argv[0] in ("python3", "python"):
-        argv[0] = sys.executable
+        pin, why = python_pin()
+        argv[0], fault = resolve_interpreter(argv[0], pin, why)
+        if fault:
+            return {"name": name, "status": STATUS_UNMEASURED, "rc": None, "detail": fault}
     if shutil.which(argv[0]) is None and layer.get("optional"):
         return {"name": name, "status": STATUS_SKIPPED, "rc": None, "detail": argv[0] + " not on PATH"}
     try:
@@ -239,6 +318,9 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         "fatal_layers": fatal,
         "context_files": context_rows,
         "context_supplied": bool(context_rows),
+        # BUG-1225: WHAT decided the deterministic layers, recorded rather than printed, so a
+        # disagreement between two implementations is readable in the artifact that carries the verdict.
+        "layer_arbiter": layer_arbiter(),
     }
     for layer in layers:
         print("  layer  " + layer["name"].ljust(9) + layer["status"].ljust(9)
@@ -369,10 +451,23 @@ def selftest() -> int:
           {n: t["max_source_chars"] for n, t in cfg["tiers"].items()})
     # BUG-1065: a declared `python3` layer must run under the interpreter that LOADED the gate, not the ambient
     # one - measured 2026-10-27, the ambient one had neither ruff nor PyYAML, so two layers were silently degraded.
+    # CORRECTED IN PLACE 2026-11-03 (BUG-1225, quoting the old wording): "runs under the interpreter that loaded the
+    # gate" was held as the control. That is the DEFECT stated as an expectation - the loader is the caller's
+    # choice - so the assertion now names the DECLARED pin, and the two implementations that disagreed on one file
+    # can no longer both be right.
     _probe = run_layer({"name": "interpreter", "applies": ["*"], "fatal": True, "optional": False,
                         "argv": ["python3", "-c", "import sys; print(sys.executable)"]}, "probe.py")
-    check("a bare `python3` layer runs under the interpreter that loaded the gate (BUG-1065)",
-          _probe["status"] == STATUS_PASS and _probe["detail"] == sys.executable, _probe["detail"])
+    _pin, _why = python_pin()
+    check("a bare `python3` layer runs under the DECLARED pin, not under whichever shell started the gate",
+          _probe["status"] == STATUS_PASS and _probe["detail"] == _pin, _probe["detail"])
+    check("the pin resolves from the key that owns it (no second copy to drift, C12)", bool(_pin), _why)
+    check("an ABSENT pin reads UNMEASURED, never PASS and never a silent fallback to the ambient interpreter",
+          resolve_interpreter("python3", "", "not declared")[1] != "",
+          resolve_interpreter("python3", "", "not declared"))
+    check("a layer that is not a python layer is left exactly as declared",
+          resolve_interpreter("/bin/sh", _pin, "")[0] == "/bin/sh", resolve_interpreter("/bin/sh", _pin, ""))
+    check("the arbiter is NAMED with the ruff that will decide, so a version drift is a reading not a mystery",
+          str(layer_arbiter()["ruff"]).startswith("ruff"), layer_arbiter())
     check("layers are declared with a why (no unexplained control)",
           all(str(layer.get("why") or "").strip() for layer in cfg["layers"]), len(cfg["layers"]))
     # BUG-1186, BOTH DIRECTIONS: the verdict's INPUTS are recorded, and an input that is not there REFUSES rather
@@ -414,6 +509,8 @@ def main() -> int:
     if not args.file:
         ap.error("--file is required (or --selftest)")
     cfg: dict = load_config()
+    _arb = layer_arbiter()
+    print("layer arbiter: " + str(_arb["python"]) + " (" + str(_arb["source"]) + ") · " + str(_arb["ruff"]))
     worst: int = cfg["exit"]["approve"]
     for rel in args.file:
         tier_name: str = args.tier or tier_for(rel, cfg)

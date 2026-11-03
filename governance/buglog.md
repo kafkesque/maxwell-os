@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1069 bugs (294 open / 775 closed; highest OPEN = BUG-1225) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1069 bugs (293 open / 776 closed; highest OPEN = BUG-1222) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32059,3 +32059,39 @@ Applied now, backup-first and read back in full before the first byte moved (C6:
 backup `maxwell_omlx.json.bak-20261103-205623-bug1158`): 900 -> 180 — the top of the declared legal band (90..180) and
 the smallest value that clears the 144.1 s cold prefill (32,768 / 227.4 tok/s). Re-read: 7 declared facts, 6 BOUND,
 1 CONFLICT, and the remaining one is `active_provider` — OWNER-OWED by D-3284/D-3285 and deliberately NOT flipped.
+
+## BUG-1225 (MED, FIXED 2026-11-03) — THE R5 LINT ARBITER WAS WHICHEVER `ruff` THE AMBIENT `python3` CARRIED; IT IS NOW THE DECLARED PIN, AND AN UNRESOLVED PIN READS UNMEASURED
+
+**The recorded remedy was CORRECTED IN PLACE (D-3038), and the old wording is quoted because it was the wrong
+repair, not merely a stale one.** It read: *"Declare the lint arbiter in config/r5_review_gate.yaml as an explicit
+interpreter+version (e.g. `arbiter: {python: <absolute path>, ruff: 0.15.17}`), have the layer refuse — CANNOT
+MEASURE, not PASS — when the running ruff is not the declared one."* MEASURED before writing anything: the gate
+**already substituted an interpreter** for a bare `python3` layer — `argv[0] = sys.executable` — and its own control
+asserted that as correct ("a bare `python3` layer runs under the interpreter that LOADED the gate", BUG-1065). So
+the ambiguity was never in the layer; it was one level UP: the gate inherits its identity from whoever started it,
+and that is exactly what the shell decides. Declaring a second interpreter inside the R5 config would have been a
+second home for a fact `config/pipeline_config.yaml#run.python_bin` already owns (C12, BUG-607) and would have left
+the real seam in place.
+
+**The fix.** Every `python3` layer now runs under the DECLARED pin, read from that one key; `resolve_interpreter` is
+a PURE function so a control can hold it to account; a pin that does not resolve returns the new status
+**UNMEASURED** — loud, never fatal (BUG-457's 2), and never PASS — instead of borrowing the ambient interpreter.
+`layer_arbiter()` prints the deciding interpreter AND its `ruff --version` on every run AND records both in the
+receipt, so a version drift is a reading in the artifact rather than the mystery it was.
+
+**Decisive measurement.** Launched under the interpreter that disagreed —
+`/opt/homebrew/opt/python@3.14/bin/python3.14` (ruff 0.17.3, "All checks passed") — the gate now reports
+`layer arbiter: /Users/barn/miniforge3/bin/python3 (config/pipeline_config.yaml#run.python_bin) · ruff 0.15.17` and
+runs the lint layer under it. The two implementations that disagreed on one file can no longer both be right.
+
+**The control was asserting the defect** and is corrected with its old wording quoted: BUG-1065's
+"runs under the interpreter that loaded the gate" became "runs under the DECLARED pin, not under whichever shell
+started the gate", plus three new ones (the pin resolves from its one key; an absent pin reads UNMEASURED; a
+non-python layer is left exactly as declared) and one that names the ruff.
+
+**NOT WIDENED, deliberately.** `sys.executable` appears in ~a dozen other scripts, and there it means "spawn my own
+helper in my own environment", which is a different claim about a different subject. The defect was specific to a
+rail that DECIDES other people's files under an instrument it does not name. Only that instance was changed.
+
+**Verified.** `--selftest` 22/22 controls; ruff clean under BOTH builds (0.15.17 and 0.17.3); the gate re-reviewed
+itself — gpt-oss-20b-MXFP4-Q8 APPROVE at sha256_16 093999f46a906e64.

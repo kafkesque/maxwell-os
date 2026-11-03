@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1069,
-  "open_n": 294,
-  "closed_n": 775,
+  "open_n": 293,
+  "closed_n": 776,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2917,15 +2917,6 @@
         "scripts/check_free_tier_delegate.py",
         "scripts/prompt_tap.py"
       ]
-    },
-    {
-      "id": "BUG-1225",
-      "title": "(MED, OPEN 2026-11-03) \u2014 THE R5 LINT LAYER IS WHATEVER RUFF THE AMBIENT `python3` CARRIES",
-      "events": 1,
-      "artifacts": [
-        "config/r5_review_gate.yaml",
-        "scripts/bug_status.py"
-      ]
     }
   ],
   "closed": [
@@ -3703,6 +3694,7 @@
     "BUG-1221",
     "BUG-1223",
     "BUG-1224",
+    "BUG-1225",
     "BUG-1226"
   ]
 }

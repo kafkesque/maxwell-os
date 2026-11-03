@@ -40,7 +40,9 @@ WRITER = "scripts/bug_status.py"
 # as a subprocess of scripts/check_bug_status.py, whose cwd and sys.path are its own.
 sys.path.insert(0, str(REPO / "scripts"))
 from lib import write_guard  # noqa: E402
-from lib.artifact_tokens import tokens  # noqa: E402  (D-3212: ONE definition of an artifact token, D-2642)
+
+# D-3212: ONE definition of an artifact token, D-2642.
+from lib.artifact_tokens import tokens  # noqa: E402
 
 C15_THRESHOLD = 5
 CLOSE_WORDS = ("RESOLVED", "CLOSED", "FIXED", "INVALID", "RETRACTED", "TOMBSTONED")
@@ -218,8 +220,40 @@ def divergent_statement(body_lines: list[str]) -> tuple[int, str] | None:
     return claim
 
 
+# BUG-1224 (2026-11-03): A PART'S CLOSURE IS NOT THE BUG'S CLOSURE. MEASURED: a note headed
+# `### BUG-1222 LIMB (b) — CLOSED 2026-11-03: ...` closed the WHOLE bug — the third appearance of the class
+# BUG-347 ("PARTIALLY FIXED" read as FIXED) and BUG-429 ("UNRESOLVED" read as RESOLVED) belong to: a status word
+# ANYWHERE in a header decides, so a note ABOUT one part retires the parent. The slot rule (BUG-572) cannot help,
+# because the slot legitimately reads "LIMB (b) — CLOSED 2026-11-03" — the words sit in the position a status
+# belongs.
+#
+# THE SCOPE OF THE FIX IS THE PART OF THE FINDING THAT IS TRUE, and it was narrowed by MEASUREMENT, not by taste.
+# The first draft made every note-KIND word (LIMB, FOLLOW-UP, ROUTE, DISPOSITION, ADDENDUM) a non-event, and the
+# register immediately reported THREE bugs where it had reported one: BUG-308 and BUG-497 came back OPEN, both of
+# them genuinely CLOSED by a header of the form
+#   "## BUG-308 — follow-up (second instance found + fixed 2026-09-20)"
+#   "## BUG-497 follow-up - FIXED 2026-09-25 (D-2640) - ..."
+# Those are claims about the BUG: a follow-up instance of the same defect, fixed, completes it. A PART is a
+# different thing — a proper subset of the bug's scope — so its closure cannot exhaust the bug, and this parser
+# already says so in its own vocabulary: "a partial fix is an OPEN bug with progress attached" (BUG-347).
+# Therefore only PART-naming words are non-events. Nothing else was widened.
+PART_PREFIXES = ("LIMB", "PART", "PHASE", "ITEM", "SUB-ITEM")
+
+
+def names_only_a_part(rest: str) -> bool:
+    """True when a header REST begins by naming a PART of the bug, so it makes no claim about the whole (BUG-1224)."""
+    head = QUOTE_RE.sub(" ", rest).strip().lstrip("\u2014\u2013-: ").upper()
+    return any(head.startswith(word) and
+               (len(head) == len(word) or not head[len(word)].isalnum())
+               for word in PART_PREFIXES)
+
+
 def classify(text: str) -> str:
-    """Classify one header event. Precedence: negated(open) > reopened > partial(open) > closed > open."""
+    """Classify one header event. Precedence: negated(open) > reopened > partial(open) > closed > open.
+
+    A caller that passes a REST naming only a PART gets "noop": a limb note may describe a closure without
+    claiming one (BUG-1224).
+    """
     up = text.upper()
     if any(w in up for w in NEGATED_WORDS):
         return "open"
@@ -261,6 +295,19 @@ SLOT_CASES: tuple[tuple[str, str, str], ...] = (
     ("an_explicit_open_leading_slot_outranks_trailing_prose",
      "(OPEN, 2026-10-04) \u2014 the D2496 gate CANNOT DISTINGUISH a declared failure "
      "(the BUG-609 class, fixed for S2 only)", "open"),
+)
+
+#: BUG-1224's controls: the note-kind words that make no status claim, and the header shapes that must STILL
+#: decide (a status word is legitimate in these positions, and losing them would be worse than the defect).
+NO_EVENT_CASES: tuple[tuple[str, str, bool], ...] = (
+    ("limb_is_a_part", "LIMB (b) - CLOSED 2026-11-03: the anthropic wire", True),
+    ("a_dashed_limb_is_a_part", "\u2014 LIMB 2 (CLOSED 2026-11-03): the wire", True),
+    ("part_is_a_part", "PART (b) - FIXED 2026-11-03: one half landed", True),
+    ("a_status_slot_is_NOT_a_part", "(HIGH, OPEN 2026-11-03) - LIMB (b) is closed; limb (a) is owed", False),
+    ("a_bare_status_is_NOT_a_part", "HIGH, FIXED 2026-09-21", False),
+    ("a_title_that_merely_mentions_a_limb_is_NOT_a_part", "the LIMB parser misread a note", False),
+    ("a_FOLLOW_UP_still_decides_MEASURED_BUG-308", "follow-up (second instance found + fixed 2026-09-20)", False),
+    ("a_FOLLOW_UP_still_decides_MEASURED_BUG-497", "follow-up - FIXED 2026-09-25 (D-2640)", False),
 )
 
 
@@ -344,6 +391,17 @@ def slot_faults() -> list[str]:
     return faults
 
 
+def no_event_faults() -> list[str]:
+    """BUG-1224: a PART decides nothing about the whole; a status word in a status slot still decides everything."""
+    faults: list[str] = []
+    for name, rest, want in NO_EVENT_CASES:
+        got = names_only_a_part(rest)
+        if got != want:
+            faults.append("FAIL selftest/" + name + ": " + repr(rest[:52]) + " reads " + str(got)
+                          + ", expected " + str(want))
+    return faults
+
+
 def self_test() -> int:
     """Assert the classifier's registered edge cases before its output is trusted (BUG-347/BUG-572).
 
@@ -377,6 +435,10 @@ def self_test() -> int:
     if faults:
         raise SystemExit("FAIL-CLOSED (C16): " + faults[0] + " (BUG-572: a status word in a header's TITLE may "
                          "not decide a bug's status)")
+    notes = no_event_faults()
+    if notes:
+        raise SystemExit("FAIL-CLOSED (C16): " + notes[0] + " (BUG-1224: a note ABOUT one limb may not decide "
+                         "the parent bug's status)")
     div = divergence_faults()
     if div:
         raise SystemExit("FAIL-CLOSED (C16): " + div[0] + " (BUG-481: a body paragraph that claims a closure "
@@ -391,7 +453,7 @@ def self_test() -> int:
     fence_scanned = scan(fence_fixture)
     if len(fence_scanned["BUG-900"]["events"]) != 1 or fence_scanned["BUG-900"]["status"] != "closed":
         raise SystemExit("FAIL-CLOSED (BUG-634): a fenced header quoted in a repro was parsed as a status event")
-    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + 3
+    return len(cases) + len(SLOT_CASES) + len(DIVERGENCE_CASES) + len(NO_EVENT_CASES) + 3
 
 
 def scan(text_lines: list[str]) -> dict[str, dict]:
@@ -423,7 +485,7 @@ def scan(text_lines: list[str]) -> dict[str, dict]:
         hdr_lines.append(i)
         rec = bugs.setdefault(bid, {"id": bid, "status": "open", "events": [], "title": _title(rest), "line": i})
         rec["last_event_line"] = i
-        event = classify(status_slot(rest))
+        event = "noop" if names_only_a_part(rest) else classify(status_slot(rest))
         rec["events"].append({"line": i, "event": event, "text": rest[:140]})
         if event == "closed" and rec["status"] == "open":
             rec["status"] = "closed"

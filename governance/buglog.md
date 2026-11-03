@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1066 bugs (293 open / 773 closed; highest OPEN = BUG-1222) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1068 bugs (294 open / 774 closed; highest OPEN = BUG-1225) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -31906,3 +31906,84 @@ shows config, keychain and session store are all HOME-scoped), so `NVIDIA_API_KE
 `GROQ_API_KEY` must arrive through the ENVIRONMENT. Until they do, the door refuses each such rung BY NAME — the
 difference between a door and a door-shaped hope. The surface is now measured on two wires; nothing has yet been
 delegated to either.
+## BUG-1222 (HIGH, OPEN 2026-11-03) — LIMB (b) IS CLOSED; LIMB (a) IS STILL OWED BY THE OWNER
+
+**A CORRECTION OF THE RECORD, NOT A NEW FINDING.** The header above that block — *"BUG-1222 LIMB (b) — CLOSED
+2026-11-03"* — was read by `scripts/bug_status.py` as a STATUS EVENT for BUG-1222 and closed the WHOLE bug. That
+is the BUG-347/BUG-429 degeneracy class a third time: a status word anywhere in a header binds, so a LIMB note
+retired a HIGH bug whose other limb nobody has touched. The bug is OPEN, and the parser is being fixed under
+BUG-1224 so the next limb note cannot do this again.
+
+**WHAT IS ACTUALLY DONE.** Limb (b): the surface instrument stands on the anthropic wire — the tap answers both
+shapes, `scan_system_prompt` reads each wire's real shape (and raises on an unknown one rather than reading clean),
+and each wire has its own receipt. `zai` now ALLOWs on its own filing, and both wires were measured to assemble the
+SAME text (1595 chars, sha256_16 6ebf47c7bb2bb4a4).
+
+**WHAT IS ACTUALLY OPEN — AND IT IS AN OWNER ACT, NOT A CODE TASK.** Limb (a): a scrubbed child cannot reach
+goose's keychain, so `NVIDIA_API_KEY`, `ZHIPU_API_KEY` and `GROQ_API_KEY` must arrive through the ENVIRONMENT
+before the door can birth an AUTHENTICATED free child. Until then `just free-fanout` refuses each such rung BY
+NAME (it prints the variable it needs), which is the intended behaviour: a door that names its missing credential
+is a door, and one that silently births an unauthenticated child is a door-shaped hope.
+## BUG-1224 (HIGH, FIXED 2026-11-03) — A NOTE ABOUT ONE LIMB CLOSED ITS PARENT BUG, AND THE REGISTER BELIEVED IT
+
+FOUND BY ITS OWN DAMAGE, in this sitting. To close BUG-1222's limb (b) I appended a section headed
+`### BUG-1222 LIMB (b) — CLOSED 2026-11-03: the instrument stands on the anthropic wire`. `scripts/bug_status.py`
+folded it as a STATUS EVENT for BUG-1222 and closed the WHOLE bug — whose limb (a) is an untouched OWNER act. The
+same sitting had already written, one bug earlier, that a verdict may not claim more than its instrument measured
+(D-3273); the register then claimed a bug was finished because a sentence about one of its parts contained the
+word CLOSED.
+
+**THE CLASS, NOT THE INSTANCE.** This is BUG-347 (`PARTIALLY FIXED` read as FIXED) and BUG-429 (`UNRESOLVED` read
+as RESOLVED) a third time: a status word ANYWHERE in a header decides the node. The slot rule (BUG-572/BUG-350)
+cannot catch it, because the slot legitimately reads "LIMB (b) — CLOSED 2026-11-03" — the word sits exactly where
+a status belongs. So the defect is not a misread of position; it is a MISSING DISTINCTION between a claim about a
+PART and a claim about the whole.
+
+**THE FIX, NARROWED BY MEASUREMENT RATHER THAN BY TASTE.** A header whose REST begins by naming a part (`LIMB`,
+`PART`, `PHASE`, `ITEM`, `SUB-ITEM`) is now a `noop` event: it records no status change, while still being an
+event for the evidence census, so the text under it stays attached to the id. The parser already carries the rule
+this agrees with — "a partial fix is an OPEN bug with progress attached" (BUG-347).
+
+**WHY IT IS NARROW AND NOT GENERAL. MEASURED, and this is the part that would have been wrong.** The first draft
+also treated `FOLLOW-UP`, `ROUTE`, `DISPOSITION` and `ADDENDUM` as non-events. Re-running the census reported
+THREE bugs where it had reported one: BUG-308 and BUG-497 came back OPEN — both genuinely closed by headers of the
+form `## BUG-308 — follow-up (second instance found + fixed 2026-09-20)` and `## BUG-497 follow-up - FIXED
+2026-09-25 (D-2640)`. Those are claims about the BUG: a follow-up instance of the same defect, fixed, completes
+it. A PART is a proper subset of the bug's scope, so its closure cannot exhaust the bug. The distinction is
+declared in the code (`PART_PREFIXES`) with both measured counter-examples named as controls.
+
+**VERIFIED BY DIFF, NOT BY ASSERTION.** `governance/bug_status.json` before and after: `newly OPEN ['BUG-1222']`,
+`newly closed []` — exactly one id moved, the one that was wrong. Controls 51 -> 53 (a limb, a dashed limb, a part,
+a status slot that must STILL decide, a bare status, a title that merely mentions a limb, and the two FOLLOW-UP
+headers above). `DIVERGENT 0`.
+
+**STILL OWED, AND NAMED SO IT CANNOT BE FORGOTTEN.** The FOLD ITSELF REMAINS ONE-WAY: a `closed` event can be
+undone only by an explicit REOPEN/REGRESS/RECURRED token. That is deliberate (a silent flip back would let anyone
+un-close anything with prose) but it means a FALSE closure needs a human to notice it and write the word. This
+bug's own incident was repaired that way — by removing the false closure from the parser's path, which is the
+stronger repair — and the residual case (a false closure whose header is NOT a part-note) is unaddressed.
+## BUG-1225 (MED, OPEN 2026-11-03) — THE R5 LINT LAYER IS WHATEVER RUFF THE AMBIENT `python3` CARRIES
+
+FOUND BY ACCIDENT, AND ONLY BECAUSE TWO RUNS DISAGREED. `config/r5_review_gate.yaml#lint.argv` is
+`["python3", "-m", "ruff", "check", ...]`, so the arbiter is not a version — it is whatever `python3` resolves to
+in the PATH the gate inherits. MEASURED on this machine, same file, same minute:
+
+| interpreter | ruff | result on `scripts/bug_status.py` |
+| `/Users/barn/miniforge3/bin/python3` | 0.15.17 | `I001 Import block is un-sorted` (rc 1) |
+| `/opt/homebrew/opt/python@3.14/bin/python3.14` | 0.17.3 | `All checks passed!` (rc 0) |
+
+The gate uses the FIRST, so a change-set can be green under an operator's own check and red at the commit
+boundary — or the reverse, which is worse: a file that fails a rule the arbiter enforces would commit with a
+human believing it was checked. This sitting hit it exactly that way (the gate said FINDINGS after a local ruff
+run said PASS), and the fix applied was to satisfy the older arbiter, which is the right direction but not a fix
+of the CAUSE.
+
+**WHY THIS IS THE SAME DISEASE AS BUG-1220 AND NOT A TOOLING NIT.** C12 says one fact, one home. "Which linter
+decides" currently has as many homes as there are python3 installations. The instrument is not declared; it is
+inherited. That is how a rail reports a property of the machine instead of a property of the code.
+
+**THE FIX (NOT TAKEN HERE, DELIBERATELY SCOPED OUT).** Declare the lint arbiter in
+`config/r5_review_gate.yaml` as an explicit interpreter+version (e.g. `arbiter: {python: <absolute path>, ruff:
+0.15.17}`), have the layer refuse — CANNOT MEASURE, not PASS — when the running ruff is not the declared one, and
+add a control. It is a small change to a rail that gates every commit, so it wants its own sitting and its own
+review rather than being smuggled in beside a parser fix.

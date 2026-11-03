@@ -226,3 +226,24 @@ the owner's word). Everything before it is done and measured; the receipt it pro
    a field of `session_plan_*.yaml` would let a rail ask the question instead of a human — and would delete the
    `not_a_ladder_line` justification, which currently rests on "only the sitting knows". Not done: it needs an
    owner word on whether the plan should carry a self-asserted class at all.
+## §12 — THE MAP WAS MISSING A CAPABILITY (BUG-1215, FIXED `043737be`), FOUND BY ASKING IT A QUESTION
+
+Asking `resolve_route.py --route BUG-1172` returned one word — `unowned_artifact` — and the same word came back for
+BUG-1162/1165/1166/1169/1170. Six findings from one sitting, all about providers, money and sovereignty, and not
+one of them routable. The cause was not the findings: an owner existed for NONE of these seven artifacts, MEASURED by
+parsing the registry rather than grepping it (a grep finds a path inside a COMMENT and calls it owned):
+
+`config/escalation_policy.yaml` (the LAW) · `scripts/route_seat.py` · `scripts/check_free_tier_delegate.py` ·
+`scripts/session_birth_preflight.py` · `pipeline/delegation_economy.py` · `scripts/cloud_balance.py` ·
+`scripts/cloud_route_health.py`
+
+`provider_bounds` now owns all seven, because they answer ONE question — the bound on WHERE work may run and WHAT it
+may cost — with three lanes (`burn-check`, `birth-preflight`, `free-delegate-gate`) so the operator-facing commands
+are discoverable. The lane check proved itself immediately: the first draft wrote each command as a bare path and
+the graph refused all three with BUG-842/T-146. Then fault (vii) reported FIVE of the six escapes INERT in the next
+run — BUG-1162, 1166, 1169, 1170, 1172 now route — so they were retired in the block that declared them, and
+BUG-1165 stays because the per-provider effort home it names still does not exist. DIGEST
+`016dfd1ac4fdd0db` -> `e2cd90ae49f94fe9`; debt unchanged at tasks 14/14 and bugs 60/60 (those five were already
+dispositioned, so the number the reader is told to move did not move — D-3023). Whole set after the change:
+**215 line(s) RUN, 0 fault(s), 691.6 s, coverage `caa736647c1dcd28`** — the same coverage digest as before, so the
+declared rail set still did not move.

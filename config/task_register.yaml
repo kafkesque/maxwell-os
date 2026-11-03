@@ -2805,7 +2805,7 @@ tasks:
     and after.'
 - id: T-320
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: ASK WHETHER A FILE THAT MUST BE EDITED IS STILL LEGAL TO COMMIT - a commit boundary only judges what it is given, so an uncommittable file stays green for as long as nobody stages it
   why: 'BUG-1185 MEASURED it: `scripts/recompute_decision_summary.py`, the registry''s only writer, exceeded the R5 source cap of 100,000 B at HEAD (125,592 B) and stayed uncommittable for five days while
@@ -2823,6 +2823,8 @@ tasks:
   gate: The rail must be SEEN to fire on the 2026-11-02 shape (a declared writer over the cap reads RED even when it is absent from the staged set) and STAY QUIET on a writer under it - a control nothing
     runs is a comment (BUG-492). It must read the cap from config/r5_review_gate.yaml and the writers from their declarations, never restating either (C12), and it must name T-221 as the remedy rather than
     proposing a second exemption. It belongs to the commit boundary only if it costs nothing there; otherwise it belongs in `just health`.
+  closed: '2026-11-03'
+  closure_evidence: 'commit 9282a21f; justfile health line check_r5_verdicts.py --census; selftest 18/18; live census: 19 writers, 1 declared debt'
 - id: T-321
   priority: SHOULD
   state: done

@@ -189,6 +189,27 @@ capabilities:
            scripts/rule_content_type_census.py, pipeline/insert_single_concept.py,
            scripts/repair_single_concept_provenance.py, pipeline/backfill_embeddings.py]
 
+  # ── the provider layer: WHERE work may run, at WHAT price, and whether both stayed inside the declared bound ──
+  # WHY ONE CAPABILITY AND NOT SEVEN (MEASURED 2026-11-03). Every open item about a provider resolved to
+  # `unowned_artifact`: these seven artifacts were owned by NO capability, so the route graph could not route a
+  # single one of them and they sat in `unrouted` behind a comment that had gone stale (it still said two of the
+  # instruments "DO NOT EXIST YET" a day after both landed). They are one concern, not seven. The LAW
+  # (escalation_policy.yaml) declares the task classes, the free rungs, the tripwires and the birth; route_seat
+  # tests the SEAT TABLE against it; check_free_tier_delegate tests the SOVEREIGNTY of an outbound fan-out; the
+  # birth preflight tests the BIRTH of a sitting against the class it asserts; delegation_economy prices the burn;
+  # cloud_balance reads the account; cloud_route_health asks whether a rung answers at all. A bug about any of them
+  # is a bug about the bound, and a capability that does not own its own entrypoint cannot route one (D-3288).
+  - id: provider_bounds
+    kind: script
+    entrypoint: python3 scripts/cloud_route_health.py --probe
+    check: python3 scripts/route_seat.py --check
+    receipt: governance/cloud_route_health.jsonl
+    cost_tier: T1
+    owns: [config/escalation_policy.yaml, scripts/route_seat.py, scripts/check_free_tier_delegate.py,
+           scripts/session_birth_preflight.py, pipeline/delegation_economy.py, scripts/cloud_balance.py,
+           scripts/cloud_route_health.py]
+    note: 'the bound on WHERE work may run and WHAT it may cost'
+
   # ── the delegation fleet (D-3020/D-3028) ──
   - id: fanout
     kind: harness_job
@@ -513,6 +534,21 @@ lanes:
     produces: reading
     capability: harness_adapter
     why: 'the ONE thing that touches the live harness home, and it is DRY-RUN by default (backup-first, read-back, --rollback restores). BUG-859: the ladder comment taught `pipeline/apply_provider_flip.py`, a path that stopped existing in T-175/D-3046, so the owner command failed with No such file or directory - a lane is CHECKED against the recipe, so a stale path is a fault here instead of a surprise in the owner hands'
+  - recipe: burn-check
+    cmd: python3 pipeline/delegation_economy.py --burn
+    produces: reading
+    capability: provider_bounds
+    why: 'the burn reading (BUG-1171): RATE | CAPACITY | RUNWAY | AGE are four quantities and are never collapsed into one'
+  - recipe: birth-preflight
+    cmd: python3 scripts/session_birth_preflight.py --class
+    produces: receipt
+    capability: provider_bounds
+    why: 'BUG-1174: what this sitting was BORN on, judged against the class it asserts - the one decision in the turn that makes no announcement'
+  - recipe: free-delegate-gate
+    cmd: python3 scripts/check_free_tier_delegate.py --provider
+    produces: reading
+    capability: provider_bounds
+    why: 'BUG-1172/BUG-1176: the sovereignty gate for an outbound free fan-out; REFUSED while the canary is unclean, ALLOWED only on a NONE reading'
   - recipe: source-names
     cmd: python3 scripts/census_source_names.py --census
     produces: reading
@@ -578,10 +614,11 @@ reasons:
 #: same defect as a stale declaration, D-405).
 unrouted:
   #: BUG-1162/1165/1166/1169/1170/1172 (2026-11-01, the free-route sitting): each names an instrument that
-  #: DOES NOT EXIST YET (scripts/check_free_tier_delegate.py, a session-birth preflight, a configured-vs-ladder
-  #: join, a per-provider effort home, a sovereignty preflight), so the graph cannot route it to a capability:
-  #: `outcome()` joins the artifacts an item NAMES, and an artifact that does not exist owns nothing (D-3034). They
-  #: are declared `bug_is_a_finding` — the rail's own vocabulary for a finding whose work is not yet a work item —
+  #: DID NOT EXIST YET at the moment it was filed (scripts/check_free_tier_delegate.py, a session-birth preflight,
+  #: a configured-vs-ladder join, a per-provider effort home, a sovereignty preflight), so the graph could not route
+  #: it to a capability: `outcome()` joins the artifacts an item NAMES, and an artifact that does not exist owns
+  #: nothing (D-3034). The tense is corrected here because five of them now DO exist (see the RETIREMENT below; the
+  #: original wording, kept for the record, was "DOES NOT EXIST YET"). They were declared `bug_is_a_finding` — the rail's own vocabulary for a finding whose work is not yet a work item —
   #: NOT a convenience: the moment any of those instruments lands, its id routes and the escape becomes INERT, which
   #: fault (vii) refuses. The routing debt (69 measured) therefore returns to the declared ceiling WITHOUT the
   #: ceiling being raised (D-3023: declare the route or disposition the item, never move the number the reader is
@@ -594,12 +631,12 @@ unrouted:
   #: the repair landed (9f2f41f7 + c9348c53 — `resolve_state()` refuses a GREEN verdict over a reading older than
   #: the declared ceiling), and fault (v) then read this line as STALE on the next run. Dispositioning a bug is not
   #: a place to park it: the moment it is FIXED the escape must go, or the graph carries a reason nobody can act on.
-  BUG-1162: bug_is_a_finding
+  #: RETIRED 2026-11-03, by the rule this block states (D-3034): five of the six left together the moment
+  #: `provider_bounds` was DECLARED. A capability now OWNS the instrument each of them names, `outcome()` routes
+  #: them, and fault (vii) refused all five escapes as INERT in the very next run - BUG-1162, BUG-1166, BUG-1169,
+  #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
+  #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
-  BUG-1166: bug_is_a_finding
-  BUG-1169: bug_is_a_finding
-  BUG-1170: bug_is_a_finding
-  BUG-1172: bug_is_a_finding
   #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
   #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
   #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does

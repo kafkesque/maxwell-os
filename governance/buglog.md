@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1057 bugs (292 open / 765 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1058 bugs (292 open / 766 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31491,3 +31491,39 @@ adopted policy that silently loses extensions would otherwise read as a clean ad
 count is not the byte count offered. The verify-then-refuse below it is KEPT and still runs AFTER the write,
 because only the written file can answer whether the adoption resolved. `goose_profile.py --selftest` stays
 **47/47**; re-review **APPROVE `5e56c1fe4f15c6fc`**.
+## BUG-1215 (MED, FIXED 2026-11-03) — THE PROVIDER LAYER WAS OWNED BY NO CAPABILITY, SO SEVEN INSTRUMENTS WERE INVISIBLE TO THE MAP AND EVERY PROVIDER FINDING READ `unowned_artifact`
+
+**Found by asking the map a question it could not answer.** `scripts/resolve_route.py --route BUG-1172` printed
+one word: `unowned_artifact`. The same word came back for BUG-1162, 1165, 1166, 1169 and 1170 — six findings made
+in one sitting, all about providers, money and sovereignty, none routable. The cause was not the findings: it was
+that `config/capability_registry.yaml` gave an owner to NONE of these seven artifacts, MEASURED by parsing the
+registry rather than by grepping it (a grep finds a path in a COMMENT and calls it owned — the file's own
+"DOES NOT EXIST YET" note made `check_free_tier_delegate.py` look owned):
+
+  `config/escalation_policy.yaml` — the LAW: task classes, free rungs, tripwires, birth
+  `scripts/route_seat.py` — does the SEAT TABLE obey the law's invariants?
+  `scripts/check_free_tier_delegate.py` — may this fan-out carry this material to a free tier?
+  `scripts/session_birth_preflight.py` — was this sitting BORN on a tier its asserted class permits?
+  `pipeline/delegation_economy.py` — what is the burn: RATE | CAPACITY | RUNWAY | AGE
+  `scripts/cloud_balance.py` — what does the account actually hold?
+  `scripts/cloud_route_health.py` — does the rung answer at all?
+
+**Why it is a defect and not bookkeeping.** The graph routes by JOINING an item's named artifacts to a capability's
+`owns` list. An instrument nobody owns is invisible to that join, so the work of fixing it can never be routed, and
+the item sits in `unrouted` behind a reason whose justification quietly decayed: the note in `unrouted:` still said
+two of the instruments "DO NOT EXIST YET" a day after both had landed and gone green. That is the D-3034 shape at
+scale — a declaration whose referent moved — and D-3288's: a capability that does not own its own entrypoint.
+
+**Repair: ONE capability, seven artifacts.** `provider_bounds` (kind `script`, entrypoint
+`python3 scripts/cloud_route_health.py --probe`, check `python3 scripts/route_seat.py --check`, receipt
+`governance/cloud_route_health.jsonl`, cost tier T1) now owns all seven, because they answer ONE question — the
+bound on WHERE work may run and WHAT it may cost. Three lanes (`burn-check`, `birth-preflight`,
+`free-delegate-gate`) make the operator-facing commands discoverable, and the reader CHECKED all three: the first
+draft wrote each as a bare path and the graph refused all three with BUG-842/T-146 ("declare the interpreter form
+or make the file executable"), which is the lane check working exactly as designed.
+
+**The rule then fired without being asked.** Fault (vii) reported FIVE of the six escapes as INERT in the next run
+(BUG-1162, 1166, 1169, 1170, 1172 — they now route), so they were retired in the block that declared them, and
+BUG-1165 stays because it names a per-provider effort home that still does not exist. DIGEST moved
+`016dfd1ac4fdd0db` -> `e2cd90ae49f94fe9`; routing debt unchanged at tasks 14/14, bugs 60/60 (those five were
+already dispositioned, so the number the reader is told to move did not move — D-3023). Route graph: **0 faults**.

@@ -861,14 +861,6 @@ unrouted:
   #: given a home rather than a comment: T-326 declares the two capabilities this graph lacks (the retrieval lane and
   #: the task register). Fault (vii) will refuse this line the day one of them owns the artifacts.
   BUG-1202: route_graph_incomplete
-  #: BUG-1205 (2026-11-02). A decision that cites a phantom id closes a FOUR-RULE loop: the citation rail is fatal,
-  #: the registry is append-only, a licence must NAME its subject, and `--mint` refuses the licence because it
-  #: validates the WHOLE post-image while attributing the fault to the appended record. Every exit changes a RULE (the
-  #: scope of a fatal rail, a self-licence exemption, the citation check moving to the DOOR, or a declared
-  #: citation-debt pin) - which is why the honest class is `owner_gate` and not `route_graph_incomplete`: there is no
-  #: missing artifact route to declare, there is a rule to choose. `bug_is_a_finding` would be wrong in the other
-  #: direction: this one has three concrete remedies and an owner, not just an observation.
-  BUG-1205: owner_gate
   #: BUG-1203 (2026-11-02) needed NO disposition in the end, and the way it stopped needing one is the point: the
   #: finding's subject is scripts/recompute_decision_summary.py, and once that script was added to
   #: `decision_mint.owns` the item ROUTED. An artifact owned by no capability makes every finding that names it read

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1048,
-  "open_n": 295,
-  "closed_n": 753,
+  "open_n": 294,
+  "closed_n": 754,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2924,15 +2924,6 @@
       ]
     },
     {
-      "id": "BUG-1203",
-      "title": "(LOW, OPEN 2026-11-02) \u2014 THE MINT IS THE OTHER DOOR TO A NON-CANONICAL REGISTRY, AND IT COST A SECOND LICENSED ACT TO CLOSE",
-      "events": 1,
-      "artifacts": [
-        "recompute_decision_summary.py",
-        "temp/mint_d3300.py"
-      ]
-    },
-    {
       "id": "BUG-1204",
       "title": "(MED, OPEN 2026-11-02) \u2014 PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS",
       "events": 1,
@@ -3696,6 +3687,7 @@
     "BUG-1197",
     "BUG-1198",
     "BUG-1200",
+    "BUG-1203",
     "BUG-1205"
   ]
 }

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (295 open / 753 closed; highest OPEN = BUG-1204) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (294 open / 754 closed; highest OPEN = BUG-1204) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1398 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 434 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1398, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -30704,6 +30704,31 @@ is enforced at the CHECK door and at the AMEND door, and not at the door that wr
 `canonical_text` whenever the document declares a style — a change to the guard every writer depends on, which needs
 its own controls and its own receipt (it would have refused this append and 40 historical ones at write time, which is
 the point but must be measured, not assumed).
+
+## BUG-1203 (LOW, FIXED 2026-11-03) — THE OTHER DOOR IS CLOSED: the shared guard now refuses a checked-registry write that is not its own canonical rendering
+
+**RE-MEASURED 2026-11-03 against the code.** The repair this block's "NOT FIXED HERE" deferred — make the shared
+guard hold an opinion about the declared emitter — landed in `475f69f7` with controls. `write_guard.write_document`
+now runs `checked_style_faults(path, text)` AFTER the prefix check (`scripts/lib/write_guard.py:719`) and, for every
+path named by `config/artifact_ownership.yaml#document_style.checked` (the ONE list `--check-style` enforces), refuses
+a write whose bytes are not the document's own `canonical_text` (declared width + `default_flow_style=false`), naming
+the repair route in the message instead of guessing (`scripts/recompute_decision_summary.py --mint` /
+`--restore-rendering`; `write_guard.py:579-615`).
+
+**SCOPE, stated so the fix is not over-read.** The refusal is scoped to CHECKED registries, not "every document that
+declares a style": a document that declares a style but is NOT in the checked list has no canonical-rendering rail
+reading it, so refusing it at write time would be a rule with no reader (the D-3034 shape). For checked artifacts the
+three doors the block named are now the same door — the WRITE door, the CHECK door and the AMEND door all refuse the
+same non-canonical bytes.
+
+**CONTROLS.** `write_guard.py --selftest` runs 20/20 invariants green, including the three BUG-1203 controls
+(`write_guard.py:1093-1102`): `a_hand_authored_append_to_a_checked_registry_is_refused`,
+`a_canonical_write_to_a_checked_registry_is_silent`, and `a_write_to_an_unchecked_path_is_not_style_gated`. The exact
+failure that cost the extra licensed act — a hand-authored record written through `write_document` at a checked path
+— is now refused at write time for `config/decisions.yaml`.
+
+**DISPOSITION.** FIXED. The "other door" to a non-canonical registry is closed for the artifacts the style rail
+actually reads. (The phantom-citation remnant this block shared with BUG-1205 is BUG-1202's, not this bug's.)
 
 ## BUG-1204 (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS TRUTH
 

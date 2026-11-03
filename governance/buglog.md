@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1054 bugs (292 open / 762 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1055 bugs (292 open / 763 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31351,3 +31351,45 @@ WHY IT MATTERED IMMEDIATELY: a birth-check that read (1) as (2) would report the
 and then "fix" it by pointing the conductor at a local model — the exact assignment D-3284 exists to prevent. The
 instrument built in the same sitting therefore does NOT machine-read `proprietary` at all: where a FREE birth of a
 session-hosting class cannot be decided from machine-readable text, it returns 2 and says so.
+## BUG-1212 (HIGH, FIXED 2026-11-03) — the whole-set receipt named no interpreter, so the same 215 declaring lines were GREEN and FATAL and nothing recorded which was which
+
+FOUND BY RUNNING THE LADDER, WHICH IS WHY IT IS FIXED RATHER THAN ARGUED ABOUT. `just health-full` on the committed
+tree returned ONE fault after 674.6 s: `scripts/check_tests.py --check` refused with
+
+  FAIL-CLOSED (C16): the interpreter running this rail cannot import pytest, so the suite cannot be read AT ALL
+
+Two things were true at once and the receipt could not tell them apart.
+
+  (a) THE RAIL IS CORRECT TO REFUSE. It reads `sys.executable` on purpose (BUG-1094/BUG-1000: a rail that cannot
+      name its own interpreter reports whichever subject PATH hands it), so an interpreter without pytest is a fact
+      about the INTERPRETER and never a verdict about tests/.
+  (b) THE RECEIPT RECORDED NOTHING ABOUT IT. `temp/ladder_receipt.json` carried head, fingerprint, per-line
+      seconds, faults and worktree state — and no interpreter. MEASURED today on this machine, same commit, same 215
+      lines: under /opt/homebrew/bin/python3.14 the ladder is rc=1 (no pytest, no datasket, so two stage2 minhash
+      tests also error), and under the shell's DEFAULT python3 (/Users/barn/miniforge3/bin/python3, 3.13.12, which
+      carries yaml + pytest + datasketch + numpy) the same lines are rc=0 after the census rebaseline below. A green
+      receipt from 0.4 h earlier was therefore UNREPRODUCIBLE: the one field that distinguished the two runs was
+      absent, and a verdict that does not say what produced it is wider than its instrument (D-3273).
+
+FIXED. `scan_payload` now records `interpreter: {path, version}` — the SUBJECT of the verdict — and a control
+(`the_receipt_NAMES_the_interpreter_that_produced_it`) fails if either field is empty, so the field cannot silently
+vanish. R5 deep APPROVE `a088423f6efebd0d`; ladder controls 47 -> 48.
+
+SECOND LIMB — THE INSTRUCTION WAS PART OF THE DEFECT. The previous handoff's resume block began
+`export PATH="/opt/homebrew/bin:$PATH"`, a workaround from when the default `python3` was /usr/bin/python3 3.9.6
+(no PyYAML). On THIS machine the default is already the provisioned interpreter, so that line does not repair the
+environment — it REPLACES a complete one with an incomplete one, turning a green ladder red at the first rail that
+needs pytest. Corrected in the handoff: run `just health-*` with the shell's default `python3`; if an interpreter
+genuinely lacks a dependency, install it for THAT interpreter (as `ruff` and `pytest` were installed for 3.14) or
+name the interpreter — never prepend a different one and call the result a measurement.
+
+THIRD LIMB — THE CENSUS MOVED, CORRECTLY, AND THE RAIL SAID WHICH WAY. Adding `scripts/session_birth_preflight.py`
+made the config-defaults census stale by exactly one module (695 -> 696) while the ceilings did NOT move
+(300 shadowed-declared / 3 undeclared), i.e. the new module added no default-argument debt. The rail's own
+prescription was followed rather than the ceiling: `--record` (not `--rebaseline`), because `counts.modules` is a
+MEASURED field and D-2642 forbids hand-editing one. The rebaseline path was tried FIRST and refused with the right
+reason ("re-run with --record"), which is the rail working as designed.
+
+WHAT THIS BUG DOES NOT CLAIM. It does not claim the 3.14 environment should be complete, or that 3.13 is canonical —
+it claims the receipt now states which interpreter produced a verdict, so the next reader can tell a code
+regression from an environment one without re-running anything.

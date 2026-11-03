@@ -376,6 +376,12 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
         "ladder": ladder,
         "recipe": recipe,
         "state": state,
+        # WHICH INTERPRETER PRODUCED THE VERDICT (BUG-1212, MEASURED 2026-11-03). The same 215 declaring lines read
+        # GREEN under one `python3` and rc=1 under another, because scripts/check_tests.py fails closed when the
+        # RUNNING interpreter cannot import pytest and that rail uses `sys.executable` on purpose. The receipt
+        # recorded neither, so the two runs were indistinguishable and the green one could not be reproduced: a
+        # verdict that does not say what produced it is wider than its instrument (D-3273). This is the SUBJECT.
+        "interpreter": {"path": sys.executable, "version": sys.version.split()[0]},
         "line_count": len(lines),
         "line_set_fingerprint": line_set_fingerprint(recipe, lines),
         "worst_rc": worst,
@@ -1131,6 +1137,14 @@ def selftest() -> int:
           "MEASURED on this clone: an inherited empty GIT_INDEX_FILE made the same command answer 3973 lines "
           "against 0, which would have marked EVERY scan un-attributable - the reading is taken through THIS "
           "repository or not at all (the live leg is vacuous only where git cannot answer, which head_sha() names)")
+    probe = scan_payload("probe", ["echo A"], EXIT_CLEAN, [], 0.1, ladder="health", opening={}, head_at_end="h",
+                         worktree={}, now=datetime.now(UTC), state="finished")
+    subject = probe.get("interpreter") or {}
+    check("the_receipt_NAMES_the_interpreter_that_produced_it",
+          bool(subject.get("path")) and bool(subject.get("version")),
+          "BUG-1212: the same declaring lines can read GREEN under one `python3` and FATAL under another (a rail "
+          "that cannot import pytest fails closed), so a receipt naming no interpreter cannot be reproduced - the "
+          "subject of the verdict was unrecorded (D-3273)")
     print("ladder controls: " + str(ok) + "/" + str(ok + fail) + " known-answer control(s) fire")
     return EXIT_FATAL if fail else EXIT_CLEAN
 

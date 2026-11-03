@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (294 open / 754 closed; highest OPEN = BUG-1204) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1050 bugs (294 open / 756 closed; highest OPEN = BUG-1207) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1398 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 434 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1398, D-2987/BUG-765)
 >
@@ -30888,3 +30888,140 @@ its source and no record ever names it) or, if a record must name the phantom, a
 **DISPOSITION.** Nothing here is FIXED because nothing here was broken in the way the block claimed: the gate was
 correct, the message was correct, and the repair routes were reachable once the phantom token stopped being
 re-quoted. INVALID, closed in favour of BUG-1202 (the phantom declaration route) and BUG-1203 (the ungated writer).
+
+## BUG-1117 UPDATE 2026-11-03 — LIMB 1'S DEFECT IS NOW REMEDIED RATHER THAN DECLARED: the zero-reader exemption is RETIRED, the face has a real consumer on the health ladder, and limbs 2 and 3 are untouched
+
+**WHAT CHANGED, AND WHY IT IS NOT A RE-CLOSE OF LIMB 1.** The 2026-10-31 update closed limb 1 by making the
+emptiness HONEST — `config/model_roles.yaml` was `consumers: []` + `exempt_reason`, measured rather than implied.
+That was the right declaration of a bad state, and the same block called the exemption "a DEBT with a clock on it,
+not a safety property". The clock has now been called: `config/declaration_consumers.yaml` declares
+`consumers: [scripts/check_seat_claim.py]`, and that script runs on the `health` ladder, contesting the stored
+claim against a side-effect-free re-derivation from the receipts (commit `d2dc9715`). The face is READ. Limb 1's
+DEFECT — "the role table is a face with no reader" — is therefore REMEDIED, not merely declared.
+
+**WHAT DOES NOT CHANGE, AND THIS IS THE CLAUSE THAT SURVIVES.** It still carries **NO ROUTE**.
+`config/model_assignments.yaml#harness_roles` remains the routing home, and the face must never be cited as the
+route that carries a role. A READER is not a ROUTE: the rail exists so the face can be WRONG OUT LOUD, not so it
+can be obeyed. The 2026-10-30 near-miss (a mint plus a `--write` queued to flip brain/plan/analyze while
+`AGENT_LOOP_SHORT` stayed gpt-oss) is still the reason that clause is load-bearing.
+
+**STILL OPEN IN THIS ENTRY.** Limb 2 (route the ratified plan seat — owner word, Route A/B) and limb 3
+(co-residency in the resolver's objective, unblocked by BUG-1118). This update does not touch either.
+
+
+## BUG-1148 (MED, FIXED 2026-11-03) — THE GENERATED FACE NOW HAS A RAIL THAT RE-DERIVES IT AND CONTESTS IT: 0 equal / 1 contradicted / 2 cannot measure, and it cost the ledger NOTHING to ask
+
+**THE REMEDY THIS ENTRY NAMED IS THE REMEDY THAT LANDED.** "A face check over `config/model_roles.yaml` against
+`hardware_calibrate --json`, i.e. the same treatment the other four faces get." It is
+`scripts/check_seat_claim.py`, on the `health` ladder as
+`python3 scripts/check_seat_claim.py --check || [ $? -eq 2 ]`, and it fires on exactly the defect this entry
+measured two seat-generations of drift with no rail noticing.
+
+**ONE REFINEMENT, STATED BECAUSE IT IS A DEVIATION FROM THE WORD "against `hardware_calibrate --json`".** The
+plain `--json` face is NOT read-only: `main()` takes a ceiling reading on every run, which samples the engine pool
+twice, sleeps `second_sample_gap_s` and APPENDS a row to `governance/ceiling_readings.jsonl`. A ladder line built on
+it would run many times a day, minting a row per question and shifting the very window each answer is computed
+from — a rail that perturbs its own subject. So `hardware_calibrate.py --check` was added: it REPLAYS the receipt
+through the identical selector (`calib_reading.replay_budget`: `_observed_range` -> `_planning_stats` ->
+`_planning_basis`) and writes nothing. PROVED, not asserted: 86 rows before, 86 after, 0.57 s, and `--check`
+refuses to combine with `--write|--record|--bandwidth` (C16). The selector is shared, so a replay and a measuring
+act can differ only in whether a NEW sample exists — never in how a sample is judged.
+
+**TWO TIERS, BECAUSE A RAIL THAT REDDENS ON A READING TEACHES ITS READER TO IGNORE IT.** CLAIM fields (`model`,
+`source`, and the identity stamp `chip`/`ram_gb`/`engine_version`) are FATAL. STANDING fields (`status`, `value`,
+`n_readings`, `gate`, and the environment readings `os`/`disk_free_gb`/`wired_limit_gb`/`bf16_native`/
+`perf_cores`) are NOTES. A median rate and a free-disk figure MOVE when a measurement lands; they are readings, not
+claims. The distinction is not cosmetic — it is what made the FIRST live run legible: six notes about moved rates,
+and exactly ONE fault, the one that mattered.
+
+**THE LIVE RECEIPT (MEASURED 2026-11-03, before the re-cut).** rc=1, one fault:
+`hardware.engine_version reads '0.7.3rc1' in the face, '0.7.3' live — the claim was cut under a DIFFERENT ruler
+(a receipt is keyed to chip + engine version)`. That is BUG-1201's exact shape sitting in the repository, invisible
+until this rail existed. The face was then re-cut through its declared writer (`--write`): engine `0.7.3rc1` ->
+`0.7.3`, rates re-medianed from the 0.7.3 receipts, **NO SEAT MOVED** — all six role->model pairs identical — which
+is why it is a regeneration and not a seat change needing a licence. Re-contested: rc=0.
+
+**CONTROLS (10/10), in BOTH directions.** It fires on a stale seat, a dead seat (the face seats a model where the
+receipts seat nothing), a seat the resolver derives and the face never names, and a re-stamped ruler; and it stays
+QUIET on a moved rate, on a moved free-disk reading, and on an UNCALIBRATED seat both answers agree on (which
+exits 2 — loud, never a quiet green). R5 deep review: APPROVE on all three scripts in `d2dc9715`.
+
+
+## BUG-1201 (HIGH, FIXED 2026-11-03) — BOTH LIMBS LANDED: the reading layer NAMES what it discards by engine version, AND the seat claim built on that evidence now has a witness
+
+**LIMB (a) — landed `6f099e79`, recorded `0a5800e7`.** `calib_reading.receipts()` reports the discarded rows as
+`other_engine_version` + `dropped_engine_versions` (plus `other_chip`), so an upgrade reads as **INVALIDATION**
+(which versions, how many) and never ABSENCE ("nobody measured this box"). The remedy was RUN and VERIFIED:
+`receipts_used = 18`, `receipts_dropped = 62` by engine version (`0.7.3.dev2: 19`, `0.7.3rc1: 43`),
+`other_chip = 0`, and all six roles resolve MEASURED (n=3) under `0.7.3`.
+
+**LIMB (b) — landed `d2dc9715`.** The boundary rail that contests the generated seat claim exists:
+`scripts/check_seat_claim.py` on the `health` ladder. It is the reader `config/model_roles.yaml` never had, and it
+contests the claim against `hardware_calibrate.py --check --json` — the side-effect-free re-derivation added in the
+same commit, so the rail appends no ceiling receipt and the evidence base is not polluted by being asked about.
+
+**WHY THAT CLOSES THIS BUG AND NOT ONLY BUG-1148.** This entry's subject is an engine upgrade that emptied the
+population while the message blamed the models. Limb (a) fixed the MESSAGE. Limb (b) fixed the SILENCE AFTER IT:
+on 2026-11-03 the face still stamped `engine_version: 0.7.3rc1` while the engine read `0.7.3`, and the new rail
+returned rc=1 naming exactly that — the post-upgrade state now has a witness instead of a stale face. Both limbs
+were required for the upgrade to read as an invalidation END TO END: named in the reading layer, and contested at
+the boundary where a claim is published.
+
+**FIXED, not PARTIAL.** The PARTIAL block of `0a5800e7` is superseded here; its "WHAT REMAINS OPEN — limb (b)"
+section is discharged by `d2dc9715`. Nothing in this entry remains owed.
+
+
+## BUG-1206 (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but `priority`/`mover`, so two OPEN tasks still assert the false half of a claim this sitting retired
+
+**FOUND 2026-11-03** by the zero-reader census that preceded `d2dc9715`. Two **OPEN** tasks state, in the present
+tense, that the generated face has no code reader:
+- `config/task_register.yaml#T-314.why` — "Second half: `roles.brain` in the resolver is a ZERO-READER generated
+  face (BUG-1117) while the session brain that actually routes is `config/model_assignments.yaml#harness_roles`".
+- `config/task_register.yaml#T-319.evidence` — "Zero CODE readers: BUG-1148 records the face as
+  declared-with-zero-readers."
+
+Both are FALSE since `d2dc9715`: `scripts/check_seat_claim.py` reads the face on the `health` ladder. The
+surviving half of each sentence ("nothing ROUTES off it") is still true — a reader is not a route — so only the
+parenthetical has decayed, which is exactly the kind of half-decay a reader trusts and a rail does not see.
+
+**WHY IT COULD NOT BE REPAIRED IN THAT COMMIT — AND WHY THAT IS THE DEFECT.** `scripts/task_register.py:223-229`
+refuses any attribute cell other than `priority` and `mover` ("... is not an attribute cell - only priority, mover
+may be re-assigned"), and `scripts/lib/write_guard.py#document_prefix_faults` honours the declared writer **by
+IDENTITY** ("THE DECLARED WRITER OF RECORD IS THE ONE IDENTITY ALLOWED TO SPLICE"), so a `temp/` script is refused
+too — correctly, because that bypass is the BUG-478 shape. The register therefore has a correction route for two
+cells and **NONE for the prose that carries its evidence**. Correcting it by hand would be the unattributable
+splice the guard exists to stop.
+
+**THE CLASS.** D-405 inverted: a register that can be APPENDED to but never CORRECTED accumulates claims whose
+referents have moved, and each one reads as current because the entry is still open. `governance/buglog.md`
+already solves this shape one level up (a closure/supersession block is APPENDED, the original is never edited);
+the task register has no equivalent.
+
+**REMEDIES, neither taken here (D-3274 proportionality: this is a writer/cell change, not a data repair).**
+(a) `--correct CELL=VALUE --because ...` on the declared writer, so the repair runs through the identity that is
+allowed to splice; or (b) a supersession-note mechanism the reader folds, mirroring the buglog convention. Until
+one lands, the two cells above stay false and are named HERE so no session quotes them as current.
+
+
+## BUG-1207 (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is absent from `config/artifact_ownership.yaml`
+
+**FOUND 2026-11-03** while establishing exactly what a "reader, not a route" rail may and may not claim. The rail
+retires the zero-reader exemption on the GENERATED face, and the sentence that survives every rewrite is "the
+routing home stays `config/model_assignments.yaml#harness_roles`". Measured: `grep -c 'model_assignments.yaml:'
+config/artifact_ownership.yaml` -> **0**. The file that ROUTES has no mutability class, no writer of record and no
+unreconciled_reason; the file that merely RENDERS a reading now has all three.
+
+**WHY IT IS HIGH AND NOT LOW.** This is precisely the D-401 hole BUG-1117 limb 1(b) closed for the generated face:
+an artifact with no writer of record can be rewritten with nothing attributing the act, and
+`scripts/lib/write_guard.py --audit` cannot police a writer it cannot see. The hole sits on the more load-bearing of
+the two files. MEASURED 2026-11-03: `config/model_assignments.yaml#roles.routing_home`… the `basis:` cell of the
+brain seat is a long prose claim about a measurement, a resolver verdict and a zero-reader exemption — three
+referents in one cell, and no declared owner to correct any of them (see BUG-1206 for the same shape one register
+over).
+
+**WHAT IS OWED.** An `artifact_ownership.yaml` entry (mutability + `writer_of_record` + `unreconciled_reason`),
+routed through the guard in the SAME change, exactly as BUG-1117 limb 1(b) did for `config/model_roles.yaml`. NOT
+done here: naming a writer of record is an ownership decision about the ROUTING HOME, and choosing it inside a
+sitting whose subject was the generated face would be the scope creep this repository's proportionality rule
+(D-3274) refuses. It is logged now so the next sitting starts from a measurement rather than a rediscovery.
+

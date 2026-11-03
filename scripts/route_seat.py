@@ -5,8 +5,14 @@ WHY THIS SCRIPT EXISTS (A1/A3, 2026-11-01). `config/escalation_policy.yaml` decl
 `role_assignment.seats` — seven seats, each with a primary and up to three fallbacks — and a `free_quota` block.
 MEASURED at the time of writing: `grep -rn "role_assignment|free_quota"` over `*.py/*.sh`/justfile returned
 ZERO consumers, so the whole table was a RATIFIED PROPOSAL with nothing executing it, the same shape as
-BUG-1148 (`config/model_roles.yaml`, declared GENERATED FACE WITH ZERO READERS). A declaration whose referent
+BUG-1148 (`config/model_roles.yaml`, then a GENERATED FACE WITH ZERO READERS). A declaration whose referent
 is absent (D-3034) reads as a capability and behaves as a wish. This script is the consumer.
+
+⚠ THAT ANALOGY IS NOW HISTORY, AND IT IS KEPT AS HISTORY RATHER THAN DELETED (D-3038: a stale promise in a comment
+is how a later reader rebuilds a model a measurement already refuted). `config/model_roles.yaml` is no longer
+reader-less: `scripts/check_seat_claim.py` contests it on the `health` ladder against a side-effect-free
+re-derivation (BUG-1148 FIXED 2026-11-03, `d2dc9715`). What survives is the part that matters here — the generated
+face still carries NO ROUTE, and neither does its reader. A READER is not a ROUTE.
 
 WHAT IT ACTUALLY MEASURES, AND WHAT IT ONLY READS (D-3273 — a verdict may not claim more than its instrument):
 

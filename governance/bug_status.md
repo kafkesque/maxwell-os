@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**294 open** / 754 closed of 1048 ids.
+**294 open** / 756 closed of 1050 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -278,7 +278,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1133 | (MED, OPEN 2026-10-31) - `~/.omlx/drafts` holds real model bytes and is NOT in the delete-safety roots, so the four-axis gate answers "not | 1 |
 | BUG-1136 | (MED, OPEN 2026-10-31) - a rail verdict may promote a PROXY measurement to a fact about the subject, and nothing in the working rules names | 1 |
 | BUG-1141 | (HIGH, OPEN 2026-10-31) — THE RESOLVER SEATS THREE ROLES FROM A GATE ROW IT CANNOT RE-DERIVE: the bench it reads carries no | 1 |
-| BUG-1148 | (MED, OPEN 2026-10-31) — A GENERATED FACE THAT NOTHING RE-DERIVES SILENTLY DISAGREED WITH ITS OWN SOURCE | 1 |
 | BUG-1150 | (MED, OPEN 2026-10-31) — THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL | 1 |
 | BUG-1152 | (MED, OPEN 2026-10-31) — THE EMBEDDING FUNCTION HAS NO DECLARED IDENTITY, SO A BACKEND SWAP CHANGES SEMANTICS IN SILENCE | 1 |
 | BUG-1153 | (HIGH, OPEN 2026-10-31) — THE REGISTRY'S DECLARED WRITER IS FROZEN BY ITS OWN REVIEW CAP, AND IT STILL TYPES THE EMITTER WIDTH BUG-1149 WAS | 1 |
@@ -302,6 +301,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1190 | (LOW, OPEN 2026-11-02) — THE FILE THAT DECIDES WHICH RAILS RUN CANNOT BE REVIEWED AT ALL: the justfile is 3,324 chars past the reviewer's | 1 |
 | BUG-1195 | (MED, OPEN 2026-11-02) — THE INSTRUMENT DOES NOT REACH THE REGIME THAT FAILED: the reviewer's worst observed failure is a 62,743-character | 1 |
 | BUG-1199 | (MED, OPEN 2026-11-02) — ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on | 1 |
-| BUG-1201 | (HIGH, OPEN 2026-11-02) — AN ENGINE UPGRADE EMPTIED THE ENTIRE CALIBRATION POPULATION AND THE MESSAGE BLAMED THE MODELS | 2 |
 | BUG-1202 | (MED, OPEN 2026-11-02) — A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE | 1 |
 | BUG-1204 | (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS | 1 |
+| BUG-1206 | (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but | 1 |
+| BUG-1207 | (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is | 1 |

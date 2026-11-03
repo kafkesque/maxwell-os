@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1048,
+  "total_ids": 1050,
   "open_n": 294,
-  "closed_n": 754,
+  "closed_n": 756,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2623,16 +2623,6 @@
       ]
     },
     {
-      "id": "BUG-1148",
-      "title": "(MED, OPEN 2026-10-31) \u2014 A GENERATED FACE THAT NOTHING RE-DERIVES SILENTLY DISAGREED WITH ITS OWN SOURCE",
-      "events": 1,
-      "artifacts": [
-        "config/model_roles.yaml",
-        "hardware_calibrate.py",
-        "scripts/hardware_calibrate.py"
-      ]
-    },
-    {
       "id": "BUG-1150",
       "title": "(MED, OPEN 2026-10-31) \u2014 THE REGISTER OF RECORD FOR TASKS HAS NO OWNERSHIP DECLARATION AT ALL",
       "events": 1,
@@ -2901,20 +2891,6 @@
       ]
     },
     {
-      "id": "BUG-1201",
-      "title": "(HIGH, OPEN 2026-11-02) \u2014 AN ENGINE UPGRADE EMPTIED THE ENTIRE CALIBRATION POPULATION AND THE MESSAGE BLAMED THE MODELS",
-      "events": 2,
-      "artifacts": [
-        "config/model_assignments.yaml",
-        "config/model_roles.yaml",
-        "governance/calibration_receipts.jsonl",
-        "governance/r5_review_gate.jsonl",
-        "governance/r5_reviews.jsonl",
-        "hardware_calibrate.py",
-        "scripts/hardware_calibrate.py"
-      ]
-    },
-    {
       "id": "BUG-1202",
       "title": "(MED, OPEN 2026-11-02) \u2014 A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE",
       "events": 1,
@@ -2933,6 +2909,32 @@
         "config/decisions.yaml",
         "config/decisions_policy.yaml",
         "scripts/recompute_decision_summary.py"
+      ]
+    },
+    {
+      "id": "BUG-1206",
+      "title": "(MED, OPEN 2026-11-03) \u2014 A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but",
+      "events": 1,
+      "artifacts": [
+        "config/model_assignments.yaml",
+        "config/task_register.yaml",
+        "governance/buglog.md",
+        "scripts/check_seat_claim.py",
+        "scripts/lib/write_guard.py",
+        "scripts/task_register.py"
+      ]
+    },
+    {
+      "id": "BUG-1207",
+      "title": "(HIGH, OPEN 2026-11-03) \u2014 THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is",
+      "events": 1,
+      "artifacts": [
+        "artifact_ownership.yaml",
+        "config/artifact_ownership.yaml",
+        "config/model_assignments.yaml",
+        "config/model_roles.yaml",
+        "model_assignments.yaml",
+        "scripts/lib/write_guard.py"
       ]
     }
   ],
@@ -3660,6 +3662,7 @@
     "BUG-1145",
     "BUG-1146",
     "BUG-1147",
+    "BUG-1148",
     "BUG-1149",
     "BUG-1151",
     "BUG-1155",
@@ -3689,6 +3692,7 @@
     "BUG-1197",
     "BUG-1198",
     "BUG-1200",
+    "BUG-1201",
     "BUG-1203",
     "BUG-1205"
   ]

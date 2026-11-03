@@ -338,8 +338,9 @@ def do_check(block: dict[str, Any], now: dt.datetime | None = None) -> int:
         #: Reachable ONLY as a GREEN reading downgraded by age (a delta-less month returned above, a BREACH is
         #: never downgraded) — so this line always names the bound the staleness opened.
         print("  !! UNVERIFIED — the newest reading is " + ("undateable" if age is None else f"{age:.1f} h old")
-              + f", past the declared {max_age:g} h ceiling: `spent` is a LOWER bound and `balance` an UPPER "
-              "bound, so no GREEN verdict can be given (BUG-1208/D-3273). Take one with --record.")
+              + f", past the declared {max_age:g} h ceiling: `spent` is a LOWER bound, so `ceiling rem`, `balance` "
+              "and `spendable` are UPPER bounds and every runway derived from them is too — no GREEN verdict can "
+              "be given (BUG-1208/D-3273). Take one with --record.")
     if state == VERDICT_BREACH:
         print("  !! CEILING REACHED — a ceiling is a GATE, not a budget: raising it is an OWNER word with a reason")
     return state
@@ -464,6 +465,9 @@ def selftest() -> int:
     control("a_stale_run_names_the_age_and_the_declared_ceiling",
             ("46.2 h old" in stale_out, "declared 12 h ceiling" in stale_out), (True, True),
             "a bound is useful only with the age that opened it and the ceiling that age is judged against")
+    control("a_stale_run_names_the_DERIVED_bound_too",
+            "`spendable` are UPPER bounds" in stale_out, True,
+            "`ceiling rem` and `spendable` are computed FROM the bounds, so they inherit the direction (D-3273)")
     fresh_rc, fresh_out = rendered([bal(2.0, 10.10), bal(0.5, 10.05)])
     control("a_FRESH_run_keeps_rc_0_and_claims_no_bound",
             (fresh_rc, "LOWER BOUND" in fresh_out, "UPPER BOUND" in fresh_out), (VERDICT_OK, False, False),

@@ -34,11 +34,18 @@ task: >-
   orchestrator, judge it AS an orchestrator; judge what it would be used for ONLY when its own docstring claims that
   use. The deterministic layers listed in the evidence file have ALREADY proved syntax, lint and the C11/C12
   contract - do not re-report those. A write the file performs by CALLING one of the repo's own atomic-write
-  helpers, pipeline.io_guard.safe_write or pipeline.io_guard.safe_write_jsonl, IS ALREADY VERIFIED - the helper
-  writes a temp file in the destination directory, fsyncs, replaces atomically and REFUSES a byte count that does
-  not match - so do not reject that call site for a missing read-back and do not ask the caller to repeat a
-  contract its callee keeps. A write that does NOT go through such a helper and does not verify itself is a real
-  defect and must be reported. (This clause answers BUG-1073, where the reviewer rejected a correct
+  helpers IS ALREADY VERIFIED - the helper writes a temp file in the destination directory, fsyncs, replaces
+  atomically and REFUSES a byte count that does not match (pipeline.io_guard.safe_write,
+  pipeline.io_guard.safe_write_jsonl, and scripts/lib/write_guard.py's write_document and append_lines, the last of
+  which composes pre-image + suffix, fsyncs, replaces, then RE-READS the artifact and raises unless suffix_faults()
+  proves the pre-image is untouched and the suffix is exactly what was offered) - so do not reject that call site
+  for a missing read-back and do not ask the caller to repeat a contract its callee keeps. THAT LIST IS A CLASS,
+  NOT A CENSUS (BUG-1209, MEASURED 2026-11-03): an enumerated helper list goes stale the moment another one lands,
+  and a reviewer that then answers INSUFFICIENT over a call site it cannot open has asked the CALLER for a contract
+  the CALLEE keeps - which deadlocks the commit rail for every file that writes through the newcomer, exactly as a
+  missing line in this paragraph cost cloud_balance.py's own verdict three UNPARSED replies. If the helper you
+  cannot see is one of the two modules above, its contract is stated HERE and the call site is verified. A write
+  that does NOT go through such a helper and does not verify itself is a real defect and must be reported. (This clause answers BUG-1073, where the reviewer rejected a correct
   io_guard.safe_write call site and cost two files a rewrite cycle.)
   WHAT write_guard.write_document ACTUALLY GUARANTEES (corrected 2026-11-02, BUG-1193/D-3294). It does MORE than
   the sentence above says, and the omission cost four verdicts. After the replace it RE-READS the file and RAISES

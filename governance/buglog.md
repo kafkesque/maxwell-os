@@ -31846,3 +31846,23 @@ remediations are artifacts that capability already owns or must grow:
 **Disposition of the ceiling:** the routing debt is SHRINK-ONLY at 60 and this item took it to 61; the route above
 returns it to 60. The ceiling is NOT raised — a ceiling that moves to accommodate a new item is not a ceiling
 (D-3023).
+### BUG-1220 FOLLOW-UP (2026-11-03) — the fix's OWN coupling, caught by the surface rail and ROUTED
+
+The byte tap made the door set goose's environment knobs AT THE CALL SITE: `OPENAI_API_KEY`, `OPENAI_HOST` and
+`OPENAI_BASE_URL` as literals inside `scripts/check_free_tier_delegate.py`. `scripts/check_agent_surface.py` R2
+refused the commit — *"BINDS a client and is neither inside a declared adapter root nor in the register"* — which
+is the correct reading: the coupling had not been removed, only moved out of the client's HOME and into a rail
+script. `config/agent_surface.yaml#adapter` had already stated the rule ("a harness-specific file, path, provider
+binding or env var belongs here or nowhere", D-3037).
+
+**FIX — routed, not registered.** `agent/adapters/goose/child_env.py` now holds the three NAME constants, the wire
+path and `openai_wire_env(root, key)`, and the door imports it. Why not the alternative (declare the site `owed`
+against a row): a permanent instrument aiming its subject is a mechanism, not a debt, and the register's ONE spare
+slot (5 of 6, D-3023 shrink-only) should not be spent on a coupling that need not exist. MEASURED after: binding
+register 5 site(s) of 6, hits-inside-a-declared-root 1 -> 2, `check_agent_surface.py` live rc=0 and selftest 21/21.
+
+**MEASURED, and it settles a claim the whole fix rested on.** Removing the `config.yaml` / `custom_providers`
+symlinks from the scrub home changed NOTHING: a fresh probe recorded the SAME main-prompt digest
+(`sha256_16=6ebf47c7bb2bb4a4`, 1595 chars, 2 requests, 0 of 6 declared markers). So those links bought neither the
+credential nor a single byte of the prompt — they were pure cost, and a cost that had also produced an undeclared
+client binding. The door's `--selftest` stayed at 50/50 across the change.

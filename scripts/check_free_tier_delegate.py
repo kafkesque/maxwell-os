@@ -68,6 +68,11 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# D-3037/T-169: the names that aim a goose child at an OpenAI-wire endpoint are HARNESS vocabulary, so they live
+# in the adapter root and are READ here. Writing them at this call site was an undeclared client binding that
+# scripts/check_agent_surface.py R2 refused (BUG-1220); this import is the routing it asked for.
+from agent.adapters.goose.child_env import openai_wire_env  # noqa: E402
+
 # C6: tempfile -> fsync -> os.replace, so an interrupted canary receipt cannot tear
 from pipeline.io_guard import safe_write  # noqa: E402
 
@@ -324,31 +329,24 @@ def scrub_home(block: dict[str, Any], root: Path = ROOT) -> Path:
     `~/.local/share/goose/sessions/sessions.db` — under HOME. An empty HOME therefore makes the child
     unrecordable, and a record nobody can read is not a record (D-2957).
 
-    WHAT IS LINKED AND WHY IT IS NOT THE SAME FACT. The session store (`.local`) is linked so the birth row is
-    readable; the provider home (`.config/goose/config.yaml` and `custom_providers`) is linked so the child can
-    authenticate, MEASURED 2026-11-03: with nothing linked, `--provider nvidia` answered "missing required key
-    NVIDIA_API_KEY" — a child that cannot authenticate measures nothing about a free rung. The SKILL and RECIPE
-    homes (`.agents`, `.config/goose/skills`, `.config/goose/recipes`) are deliberately absent: those are the leak,
-    and the surface probe re-measures the result each time rather than trusting this comment.
+    WHAT IS LINKED AND WHY IT IS THE MINIMUM. Only the session store (`.local`) is linked, so the child's birth
+    row lands in the store the receipt reads back — a record nobody can read is not a record (D-2957). Everything
+    else is fresh: no config, no providers, no skills, no recipes. MEASURED 2026-11-03: linking the client's
+    `config.yaml` and `custom_providers` did NOT restore authentication (a scrubbed child still answered "missing
+    required key NVIDIA_API_KEY"), so those links bought nothing and cost a real client-home binding — which
+    scripts/check_agent_surface.py refused, rightly (BUG-845: an undeclared binding is how a swap becomes
+    archaeology). Removing them did not even change the prompt: the re-probe on the reduced home recorded the
+    SAME main-prompt digest (sha256_16 6ebf47c7bb2bb4a4, 1595 chars, 2026-11-03). The credential therefore reaches the child ONLY through the environment, which is what
+    fanout_plan() enforces by name (BUG-1222).
     """
     rc, declared, why = declared_scrub_home(block, root)
     if rc != ALLOW:
         raise SystemExit(f"{WRITER}: {why}")
     home = Path(declared)
     home.mkdir(parents=True, exist_ok=True)
-    real = Path.home()
-    links = {
-        home / ".local": real / ".local",
-        home / ".config" / "goose" / "config.yaml": real / ".config" / "goose" / "config.yaml",
-        home / ".config" / "goose" / "custom_providers": real / ".config" / "goose" / "custom_providers",
-    }
-    for link, target in links.items():
-        if link.exists() or link.is_symlink():
-            continue
-        if not target.exists():
-            continue
-        link.parent.mkdir(parents=True, exist_ok=True)
-        link.symlink_to(target, target_is_directory=target.is_dir())
+    store = home / ".local"
+    if not store.exists() and not store.is_symlink():
+        store.symlink_to(Path.home() / ".local", target_is_directory=True)
     return home
 
 
@@ -580,9 +578,7 @@ def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
             print(f"CANNOT MEASURE ({WRITER}): the tap announced no port (said {line!r})")
             return UNKNOWN
         port = int(match.group(1))
-        env = {**os.environ, "HOME": str(home), "OPENAI_API_KEY": "tap",
-               "OPENAI_HOST": f"http://127.0.0.1:{port}",
-               "OPENAI_BASE_URL": f"http://127.0.0.1:{port}/v1"}
+        env = {**os.environ, "HOME": str(home), **openai_wire_env(f"http://127.0.0.1:{port}")}
         turns = int(probe.get("turns") or 1)
         Path(stage).expanduser().mkdir(parents=True, exist_ok=True)
         argv = [cli, "run", "--no-session", "--no-profile", "--provider", provider_used,

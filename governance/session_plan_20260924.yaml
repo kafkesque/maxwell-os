@@ -543,6 +543,12 @@ may_touch:
 #: BUG-1220/BUG-1221 (2026-11-03): the surface instrument and its receipt. Both are created by the gate this
 #: sitting repairs; the probe is the only writer of the receipt, so a second home for either would fork the fact.
 - governance/free_child_surface.json
+#: BUG-1220's ROUTING (2026-11-03): the three names that aim a goose child at an OpenAI-wire endpoint stood at the
+#: CALL SITE in a rail script, which scripts/check_agent_surface.py R2 refused as an undeclared client binding
+#: (the harness-specific env var rule, D-3037). The remedy that rail names FIRST is to move the binding into the
+#: declared adapter root — so the names live in ONE adapter module, hits-inside-a-root goes 1 -> 2, and the
+#: binding register returns to 5 of its 6 permitted sites. See the widening_log entry for this same change-set.
+- agent/adapters/goose/child_env.py
 - governance/HANDOFF_20261101D_SESSION_START.md
 #: M2 OF HANDOFF G (2026-11-02): the loader slimming's TWO artifacts. `governance/AGENT_RULES.md` is the
 #: canonical full-rules file the slim `AGENTS.md` POINTS AT (D-3034: the pointer must RESOLVE, and a resolution
@@ -2264,8 +2270,10 @@ widening_log:
       answers with a canned reply, so the question "what does a free child actually receive?" is answered by bytes
       instead of by a model''s account of itself. Declared at
       config/escalation_policy.yaml#free_delegate_gate.surface and started only by check_free_tier_delegate.py
-      --probe. It is a leaf: it imports nothing from this repo, so it can be started by anything that can start
-      python3, and it never reaches the network.
+      --probe. It writes through the repository''s ONE atomic writer, pipeline.io_guard.safe_write (C6/C21): the
+      first draft carried a LOCAL tempfile+fsync+os.replace helper, and R5 rejected it for that reason alone —
+      a second atomic writer is the duplication C21 forbids, and a fresh one carries no read-back guarantee. It
+      serves only on loopback and never reaches the network.
   - pattern: governance/free_child_surface.json
     why: >-
       THE SURFACE RECEIPT: the markers that were searched for, the number of requests recorded, the main system
@@ -2275,3 +2283,21 @@ widening_log:
       a receipt older than max_age_days reads STALE, never clean.
   may_touch_untouched: false
   will_not_touch_untouched: true
+- date: '2026-11-03'
+  session: BUG-1220 routing — the client-env names move into the adapter root
+  actor: assistant
+  owner_ack: 'the same standing instruction for this sitting ("continue with the next critical step ... don''t stop until you need human in the loop ... update and synch gov dependencies"). This is not a widening of SCOPE: it is the ROUTING the surface rail itself prescribes, applied to a defect the previous change-set introduced. One named path, created by this fix; nothing else becomes committable.'
+  addendum: 'THE RAIL CAUGHT A COUPLING THIS SITTING CREATED. Adding the byte tap (BUG-1220) made the door set goose''s own environment knobs at the CALL SITE — OPENAI_API_KEY / OPENAI_HOST / OPENAI_BASE_URL, written as literals in scripts/check_free_tier_delegate.py — and scripts/check_agent_surface.py R2 refused the commit: "BINDS a client and is neither inside a declared adapter root nor in the register". config/agent_surface.yaml#adapter already states the rule: "a harness-specific file, path, provider binding or env var belongs here or nowhere". That rail names the remedy FIRST as "move the binding into the adapter root" and only second as "declare the site"; I took the first, because a permanent instrument aiming its subject is a mechanism and not a debt, and because declaring it would have spent the register''s ONE spare slot (5 of 6) on a coupling that need not exist. MEASURED after the routing: the register is back to 5 of 6 sites, hits-inside-a-declared-root went 1 -> 2, check_agent_surface reads rc=0 and its selftest 21/21.'
+  additions:
+  - pattern: agent/adapters/goose/child_env.py
+    why: >-
+      THE ONE HOME of "how a goose child is pointed at an OpenAI-compatible endpoint by environment" (D-3037).
+      Three knob NAMES — the harness''s vocabulary, not the core''s — plus the wire path, and openai_wire_env(root,
+      key) returning the overlay a caller merges over its own environment. No VALUE is declared: the endpoint
+      arrives as an argument and the credential is the tap''s placeholder, because a tap answers every request. It
+      launches nothing, reads no client registry and decides nothing about who may be born — the door owns all
+      three. The identical three names previously stood in a rail script, which is exactly the coupling this
+      surface exists to make visible.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: 'ALSO CORRECTED IN PLACE (D-3038) inside this same change-set: the scripts/prompt_tap.py row claimed the instrument "imports nothing from this repo" and is "a leaf". That was true of the first draft and FALSE once R5 rejected the locally-defined atomic writer and the script was switched to pipeline.io_guard.safe_write — the row now quotes that rejection and states the import. A plan row describing a file it no longer describes is the D-3034 shape one level out.'

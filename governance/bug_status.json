@@ -2903,11 +2903,13 @@
     {
       "id": "BUG-1201",
       "title": "(HIGH, OPEN 2026-11-02) \u2014 AN ENGINE UPGRADE EMPTIED THE ENTIRE CALIBRATION POPULATION AND THE MESSAGE BLAMED THE MODELS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/model_assignments.yaml",
         "config/model_roles.yaml",
         "governance/calibration_receipts.jsonl",
+        "governance/r5_review_gate.jsonl",
+        "governance/r5_reviews.jsonl",
         "hardware_calibrate.py",
         "scripts/hardware_calibrate.py"
       ]

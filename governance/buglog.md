@@ -30660,6 +30660,29 @@ decision, not a generated-file refresh. **NOT FIXED HERE**: the visibility fix (
 engine version) touches the ONE reading layer both gates share, and it belongs in its own act with controls; this
 sitting's scope was the graph. Filed with the measurement so the next act starts from evidence.
 
+## BUG-1201 (HIGH, PARTIAL 2026-11-03) — LIMB (a) LANDED (6f099e79): the reading layer names what it discards BY ENGINE VERSION; limb (b), the boundary rail that contests the seat claim, is what remains OPEN
+
+**RE-MEASURED 2026-11-03 against the code.** The "visibility fix" this block's "NOT FIXED HERE" deferred — report the
+dropped population BY ENGINE VERSION, so an upgrade reads as INVALIDATION not absence — landed in `6f099e79` with
+controls. `calib_reading.receipts()` now reports the discarded rows as `other_engine_version` +
+`dropped_engine_versions` (plus `other_chip`), and `hardware_calibrate.py` prints the warning to stderr naming the
+count and the versions. Both files passed the R5 deep-review gate (D-2962) with verdict APPROVE (ledger
+`governance/r5_reviews.jsonl` / `governance/r5_review_gate.jsonl`; sha256_16 `9a1d1408891a15b2` /
+`20fbec2ca8a7a064`). `hardware_calibrate.py --selftest` runs 25/25 green, including the new control "the reading
+layer NAMES what it discards BY ENGINE VERSION so an upgrade reads as invalidation, not absence".
+
+**THE REMEDY WAS RUN AND VERIFIED, not just prescribed.** The copy-pasteable refill loop above was executed: the
+engine now reads `0.7.3`, `receipts_used = 18`, `receipts_dropped = 62` by engine version (`0.7.3.dev2: 19`,
+`0.7.3rc1: 43`), `other_chip = 0`; all six roles now resolve MEASURED (n=3) under `0.7.3`. The
+`config/model_roles.yaml` face was deliberately NOT re-written (`--write` withheld) because no seat MOVED — a seat
+change needs a licence and a decision, not a generated-file refresh.
+
+**WHAT REMAINS OPEN — limb (b), the boundary rail.** Nothing on the ladder invokes `hardware_calibrate.py`
+(`grep -n hardware_calibrate justfile` → 0), so the generated seat claim (`config/model_roles.yaml`, the resolver's
+output face) still has no machine reader that contests it against the measured receipts — BUG-1117's zero-reader
+exemption, with a live evidence base underneath it and no witness. The boundary rail is its own act with its own
+controls.
+
 ## BUG-1202 (MED, OPEN 2026-11-02) — A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE DETECTED NOR CORRECTED
 
 **MEASURED.** T-107's `source:` lists `D-2537`. The register carries NO record under either spelling

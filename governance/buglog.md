@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1055 bugs (292 open / 763 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1057 bugs (292 open / 765 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31393,3 +31393,101 @@ reason ("re-run with --record"), which is the rail working as designed.
 WHAT THIS BUG DOES NOT CLAIM. It does not claim the 3.14 environment should be complete, or that 3.13 is canonical —
 it claims the receipt now states which interpreter produced a verdict, so the next reader can tell a code
 regression from an environment one without re-running anything.
+## BUG-1176 (CRITICAL, OPEN) — addendum 2026-11-03: THE LEAK IS MEASURED FOUR WAYS AND THE REMEDY IS LOCATED — OUTSIDE THE REPOSITORY, NOT DEEPER INSIDE IT
+
+**The number first, because the file it describes has changed since the bug was written.** Re-measured with the
+resident model's own tokenizer (`POST /tokenize`, gpt-oss-20b-MXFP4-Q8, the same instrument and the same method as
+the 2026-11-01 reading): `AGENTS.md` is now **6,167 B / 104 lines / 1,546 tokens**, against the **10,376 tokens**
+recorded before M2 — **−85.1%**. `governance/AGENT_RULES.md` tokenizes to 9,391 and is NOT injected: it is the
+pointer target, which is exactly what M2 intended. The 2026-11-01 headline ("88.7% remains") is superseded by this
+row (D-3038: a stale claim is corrected where it stands, not appended beside).
+
+**THE FINGERPRINT THAT MAKES EVERY READING BELOW NON-VACUOUS.** `AGENTS.md.bak-20261102` and
+`governance/AGENT_RULES.md` are named ONLY in the post-M2 loader. A child that names them read the CURRENT file —
+not a cache, not a pre-M2 copy, not a hallucination of a familiar repo.
+
+**FOUR BIRTHS, ONE VARIABLE (the working directory).** Every child carried `extensions: []`, a local model
+(`gpt-oss-20b-MXFP4-Q8`, temperature 0) and the same no-candidate-strings question ("does the instruction text you
+were given mention specific repository file names?"). Nothing about the repo was named in the question.
+
+  1. repo ROOT -> named `CONSTITUTION.md`, `AGENTS.md.bak-20261102`, `governance/AGENT_RULES.md`, `config/*.yaml`,
+     `pipeline/omlx_engine_guard.sh`, `pipeline/safe_delete.py` (session `20261103_6`).
+  2. repo SUBDIRECTORY with NO `AGENTS.md` (`temp/void_canary`) -> the SAME loader names (session `20261103_7`).
+     The hints block is built from the nearest `AGENTS.md` at or ABOVE the working directory, so a hints-free
+     subdirectory of the repo is not hints-free at all.
+  3. that subdirectory with a staged `AGENTS.md` of its own -> the ROOT loader was still present (session
+     `20261103_8`, which named `AGENTS.md.bak-20261102`). Whether the staged file was injected too is UNRESOLVED in
+     this row: the probe asked the child about a marker this sitting had put in its own instructions, so its "yes"
+     proves nothing (a leading question is not an instrument).
+  4. OUTSIDE the repository tree (`/tmp/void_canary_outside`) -> **NONE** (session `20261103_9`), and with a staged
+     `AGENTS.md` of its own it OBEYED that file's rule and still named no repo file (session `20261103_10`,
+     `PELICAN-42 NONE`). Behaviour is the proof here, not a self-report: the codeword was never mentioned to it.
+
+**WHAT THIS DECIDES.**
+  * REFUTED: "a hints-free SUBDIRECTORY of the repo suppresses the block". That is the hypothesis the 2026-11-01
+    experiment could not test because BUG-1181 killed the run before composition could be read. It is now tested
+    and it is FALSE. Pinning a cwd inside the repo buys nothing.
+  * CONFIRMED: a session born OUTSIDE the repository tree receives NO project loader, and receives exactly the
+    hints its own directory declares. The lever works, and it works at the repository BOUNDARY.
+  * THEREFORE the `delegate` surface can never birth a loader-free child: it REFUSES a `working_dir` outside the
+    parent session directory (MEASURED — `/tmp/void_canary_outside` was refused verbatim), so every delegate this
+    harness can spawn carries 1,546 tokens of repo governance into the child's system prompt. For a FREE tier that
+    is a C3 transfer, not a token tax.
+  * The reachable door is `goose run` from an out-of-tree STAGE DIRECTORY whose `AGENTS.md` declares exactly the
+    brief the child may see: `--no-session --no-profile --provider <free> --model <m>`. Nothing else rides along.
+
+**A HARNESS FACT THIS RELIES ON, MEASURED RATHER THAN ASSUMED.** `--no-session` still WRITES a session row; it is
+`session_type = 'hidden'` (`20261103_9`, `20261103_10` both). Hidden rows are not USER rows, so the birth
+preflight ignores them — which is why the canary runs did not disturb the birth reading. It also means an
+INTERACTIVE session started outside the repo (type `user`) would have been read as a sitting, which is BUG-1213.
+
+**WHAT IS STILL NOT DECIDED, AND WHY THIS STAYS OPEN.** No FREE-tier child has been born out-of-tree. That is the
+owner's word to give (D-2941: a gate carries INTENT), because it is the first request in this repo's history that
+deliberately sends anything at all to a free tier. `governance/free_delegate_canary.json` therefore stays ABSENT
+and `check_free_tier_delegate.py` keeps returning REFUSE for every free rung. The exact one-line command is in
+`governance/HANDOFF_20261103_BIRTH_PREFLIGHT_AND_THE_ROLLBACK_ACCIDENT.md` §7, and the receipt it produces is
+recorded by the gate's own `--canary-record`, not by a new instrument.
+
+## BUG-1213 (HIGH, FIXED 2026-11-03) — THE BIRTH READING WOULD HAVE READ A CANARY CHILD AS THE SITTING'S BIRTH, AND SAID SO WITH A STRAIGHT FACE
+
+**The defect, and why it is a consequence of the fix rather than a coincidence.** `scripts/session_birth_preflight.py`
+judged `users[0]` — the newest USER row — and never asked WHERE that session was born. `scripts/goose_profile.py`
+did not even read `working_dir`, so the fact was not on the table. The moment BUG-1176's remedy became "birth the
+child OUTSIDE the repository", the next USER-typed session started outside the tree (the owner running goose in
+`/tmp`, or any script that omits `--no-session`) would become the newest USER row and answer for a sitting it never
+was — with a tier verdict the law would then apply to a session that carries no loader and does no repo work.
+
+**Why it is a real fault and not tidiness.** It is BUG-1212's shape exactly: a verdict that does not name its own
+subject. D-3273 — a verdict may not claim more than its instrument measured — and the reading's whole claim is
+"this conversation". A canary's provider is a fact about the canary.
+
+**Fixed in two files, one home per fact (C12/C21).**
+  1. `scripts/goose_profile.py::born_sessions` — the ONE birth reader — now returns `where` (the session's
+     `working_dir`, `""` = NOT RECORDED) and says in its docstring that this is a BIRTH FACT: the loader is built
+     from the nearest `AGENTS.md` above that path, so a session born outside the tree carries none.
+  2. `scripts/session_birth_preflight.py::born_outside_repo()` + a guard placed BEFORE the provider check: a newest
+     USER row recording a path outside REPO is **CANNOT DECIDE (rc 2)** with the path quoted back, and the reason
+     says the session is not a sitting of this repo. An ABSENT `where` changes nothing (D-2957: absent is not
+     zero) — the guard fires only on a recorded path that resolves outside, and an unreadable path resolves to
+     "not outside" rather than to a refusal nobody can act on.
+
+**Two paired controls, so neither half can pass vacuously.** `a_session_born_OUTSIDE_the_repo_is_CANNOT_DECIDE_and_
+quotes_the_path` and `the_SAME_birth_INSIDE_the_repo_still_reads_OK_so_the_guard_is_not_a_blanket_refusal`. A guard
+that refused everything fails the second; one that refused nothing fails the first. Controls **25 -> 27**; selftest
+**27/27**; live reading unchanged in verdict and now prints `born in <path>` in its provenance. Deep R5 **APPROVE
+`b6b89c1934458ee8`**.
+
+## BUG-1214 (LOW, FIXED 2026-11-03) — `goose_profile.py` KEPT A SECOND COPY OF THE C6 WRITE CONTRACT, AND THE COPY WAS THE ONE WITH FEWER GUARDS
+
+**Found by R5, not by inspection.** Reviewing BUG-1213's diff, the reviewer returned REJECT at sha16
+`7ee3dec2e248ca45`: `write_policy()` carried its own `tempfile.mkstemp -> write -> fsync -> os.replace`. The
+finding is CORRECT and it is C21's exact words — one implementation, one pointer resolver. The local copy was also
+correct, which is what makes the class dangerous: a copy inherits the author's care and none of the shared file's
+later guards.
+
+**Repair.** `write_policy()` now calls `pipeline.io_guard.safe_write`, which adds the two guards this write
+actually needs and the copy lacked: a refusal when the replacement is more than the declared fraction smaller (an
+adopted policy that silently loses extensions would otherwise read as a clean adoption) and a refusal when the byte
+count is not the byte count offered. The verify-then-refuse below it is KEPT and still runs AFTER the write,
+because only the written file can answer whether the adoption resolved. `goose_profile.py --selftest` stays
+**47/47**; re-review **APPROVE `5e56c1fe4f15c6fc`**.

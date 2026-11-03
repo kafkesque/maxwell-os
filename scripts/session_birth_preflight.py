@@ -351,11 +351,19 @@ def do_check(class_name: str, *, law: dict[str, Any], tiers: dict[str, Any], row
     session = str(newest.get("id") or "?")
     provider = str(newest.get("provider") or "").strip()
     created = str(newest.get("created") or "?")
+    where = str(newest.get("where") or "").strip()
     provenance = f"session {session} at {created}"
+    if where:
+        provenance += f", born in {where}"
     if ahead:
         provenance += (f"; {ahead} newer row(s) sit above it, and a sub-agent is born on the provider its own "
                        f"delegate call names")
     out.append(_row("born on", provider or "(NOT RECORDED)", provenance))
+    if born_outside_repo(where):
+        out.append(f"  !! CANNOT DECIDE — the newest USER session was born OUTSIDE this repository ({where}): it "
+                   f"carries no project loader (MEASURED, BUG-1176/BUG-1213), so it is not a sitting of this repo "
+                   f"and its provider cannot answer for one. A canary or a scratch run is not a birth reading.")
+        return EXIT_CANNOT_DECIDE, out
     if not provider:
         out.append("  !! CANNOT DECIDE — the newest USER session records NO provider: absent is not LOCAL, and this "
                    "row is the only evidence of what the conversation costs (D-2957)")
@@ -508,9 +516,40 @@ FIXTURE_BURN = (0, {"reading": {"rate_usd_per_hour": 1.5, "runway_hours": 4.0, "
 FIXTURE_BURN_UNMEASURED = (2, {}, {})
 
 
-def _rows(provider: str, kind: str = "user") -> list[dict[str, Any]]:
-    """One fixture session row born on `provider`."""
-    return [{"id": "fixture_session", "type": kind, "provider": provider, "created": "2026-01-01 00:00:00"}]
+def _rows(provider: str, kind: str = "user", where: str | None = None) -> list[dict[str, Any]]:
+    """One fixture session row born on `provider`, optionally recording WHERE it was born."""
+    row: dict[str, Any] = {"id": "fixture_session", "type": kind, "provider": provider,
+                           "created": "2026-01-01 00:00:00"}
+    if where is not None:
+        row["where"] = where
+    return [row]
+
+
+def born_outside_repo(where: str) -> bool:
+    """True only when a session RECORDS a birth directory that resolves outside this repository.
+
+    WHY THIS IS A REFUSAL AND NOT A SKIP (BUG-1213, MEASURED 2026-11-03). The harness builds its project-hints
+    block from the nearest AGENTS.md at or above the session's working directory. MEASURED four ways the same day:
+    a child born in the repo root, and a child born in a hints-free SUBDIRECTORY of the repo, both reproduced the
+    root loader's own post-restructure filenames (`AGENTS.md.bak-20261102`, `governance/AGENT_RULES.md`); a child
+    born in /tmp named NOTHING; and a child born there obeyed a staged AGENTS.md of its own. So a session born
+    outside the repository carries NO project loader - it is a canary or a scratch run, never a sitting of this
+    OS, and its provider cannot answer for one. The absent case is NOT swept in with it: D-2957 says absent is not
+    zero, so an unrecorded birth directory leaves the reading exactly as it was.
+
+    Args:
+        where: the session's recorded working directory ("" = NOT RECORDED).
+
+    Returns:
+        True when the path is readable AND lies outside REPO; False when it is inside, unrecorded or unreadable.
+    """
+    if not where:
+        return False
+    try:
+        candidate = pathlib.Path(where).expanduser().resolve()
+    except (OSError, RuntimeError):
+        return False
+    return not candidate.is_relative_to(REPO)
 
 
 def selftest() -> int:
@@ -583,6 +622,19 @@ def selftest() -> int:
     checks.append(("a_row_recording_NO_provider_is_CANNOT_DECIDE",
                    do_check("fixture_host_class", law=FIXTURE_LAW, tiers=FIXTURE_TIERS, rows=_rows(""),
                             burn=FIXTURE_BURN)[0] == EXIT_CANNOT_DECIDE))
+
+    # BUG-1213: the birth reading names its SUBJECT. A session born outside the repository carries no loader, so
+    # its provider cannot answer for a sitting — and the control is PAIRED with the same birth inside the repo, so
+    # a guard that refused everything (or nothing) fails one half of the pair.
+    rc_out, text_out = do_check("fixture_host_class", law=FIXTURE_LAW, tiers=FIXTURE_TIERS,
+                                rows=_rows(FIXTURE_TIERS["paid"], where="/tmp/fixture_outside"),
+                                burn=FIXTURE_BURN)
+    checks.append(("a_session_born_OUTSIDE_the_repo_is_CANNOT_DECIDE_and_quotes_the_path",
+                   rc_out == EXIT_CANNOT_DECIDE and "/tmp/fixture_outside" in "\n".join(text_out)))
+    checks.append(("the_SAME_birth_INSIDE_the_repo_still_reads_OK_so_the_guard_is_not_a_blanket_refusal",
+                   do_check("fixture_host_class", law=FIXTURE_LAW, tiers=FIXTURE_TIERS,
+                            rows=_rows(FIXTURE_TIERS["paid"], where=str(REPO)), burn=FIXTURE_BURN)[0]
+                   == EXIT_OK))
     checks.append(("a_PAID_birth_on_an_UNMEASURED_burn_is_not_green",
                    verdict("fixture_host_class", FIXTURE_TIERS["paid"], burn=FIXTURE_BURN_UNMEASURED)[0]
                    == EXIT_CANNOT_DECIDE))

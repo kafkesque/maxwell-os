@@ -401,8 +401,13 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
         limit: how many of the newest sessions to read.
 
     Returns:
-        One row per session: id, created, name, type, surface (None = NOT RECORDED), provider ("" = NOT RECORDED)
-        and the raw extension count.
+        One row per session: id, created, name, type, surface (None = NOT RECORDED), provider ("" = NOT RECORDED),
+        where (the working directory it was BORN in, "" = NOT RECORDED) and the raw extension count.
+
+        `where` is a BIRTH FACT, not decoration (BUG-1176/BUG-1213, MEASURED 2026-11-03): the harness builds its
+        project-hints block from the nearest AGENTS.md at or above the working directory, so a session born OUTSIDE
+        the repository carries no project loader and is not a sitting of this repo. A reader that omits the
+        working directory cannot tell those two subjects apart.
 
     Raises:
         SystemExit: when the store is absent - a reading of nothing is not a reading.
@@ -415,11 +420,11 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
         cur = conn.execute(
-            "select id, created_at, name, session_type, extension_data, provider_name from sessions "
-            "order by created_at desc, id desc limit ?",
+            "select id, created_at, name, session_type, extension_data, provider_name, working_dir "
+            "from sessions order by created_at desc, id desc limit ?",
             (int(limit),),
         )
-        for sid, created, name, stype, blob, provider in cur.fetchall():
+        for sid, created, name, stype, blob, provider, where in cur.fetchall():
             surface: list[str] | None = None
             try:
                 data = json.loads(blob or "{}")
@@ -438,6 +443,7 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
                     "type": str(stype or ""),
                     "surface": surface,
                     "provider": str(provider or ""),
+                    "where": str(where or ""),
                 }
             )
     finally:
@@ -877,7 +883,15 @@ def adopt_text(text: str, names: list[str], config: dict[str, Any], today: str) 
 
 
 def write_policy(text: str) -> None:
-    """Replace the policy file crash-safely (C6: tempfile -> fsync -> os.replace).
+    """Replace the policy file through the repository's ONE atomic-write helper (C6 + C21).
+
+    WHY NOT A LOCAL tempfile -> fsync -> os.replace (R5 review 2026-11-03, REJECT at sha16 7ee3dec2e248ca45).
+    The sequence was correct and still a defect: it was a SECOND implementation of the same contract, and a copy
+    does not inherit the guards the shared one carries. `pipeline.io_guard.safe_write` adds the two guards this
+    write actually needs and the local copy lacked: it refuses a replacement more than the declared fraction
+    smaller (an adopted policy that silently loses extensions reads as a clean adoption), and it refuses a byte
+    count that does not match what it was offered. The verify-then-decide below is kept and still runs AFTER the
+    write, because only the written file can answer whether the adoption resolved.
 
     Args:
         text: the bytes to write.
@@ -885,16 +899,10 @@ def write_policy(text: str) -> None:
     Raises:
         SystemExit: when the written file does not parse, or an adopted name does not resolve to QUARANTINE.
     """
-    fd, tmp = tempfile.mkstemp(dir=str(POLICY.parent), prefix=".extension_profiles.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(text)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp, POLICY)
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+    sys.path.insert(0, str(REPO))
+    from pipeline.io_guard import safe_write
+
+    safe_write(POLICY, text)
     classes, faults = classify(_yaml(POLICY))
     if faults:
         raise SystemExit(f"FATAL: the adopted file reports {len(faults)} fault(s): {faults} - the write is REFUSED")

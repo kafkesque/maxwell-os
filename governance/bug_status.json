@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1055,
+  "total_ids": 1057,
   "open_n": 292,
-  "closed_n": 763,
+  "closed_n": 765,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2791,7 +2791,7 @@
     {
       "id": "BUG-1176",
       "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
-      "events": 4,
+      "events": 5,
       "artifacts": [
         "AGENTS.md",
         "AGENT_RULES.md",
@@ -2806,6 +2806,7 @@
         "governance/AGENT_RULES.md",
         "governance/CONTEXT_INDEX.md",
         "governance/FORENSIC_AUDIT_20260917.md",
+        "governance/HANDOFF_20261103_BIRTH_PREFLIGHT_AND_THE_ROLLBACK_ACCIDENT.md",
         "governance/MARKET_RESEARCH_20260917.md",
         "governance/PRIORITY_DECISION_20260917.md",
         "governance/SEQUENCE_STATUS_20260917.md",
@@ -2813,7 +2814,9 @@
         "governance/free_delegate_canary.json",
         "omlx_engine_guard.sh",
         "omlx_watchdog.py",
-        "pipeline/doc_guard.py"
+        "pipeline/doc_guard.py",
+        "pipeline/omlx_engine_guard.sh",
+        "pipeline/safe_delete.py"
       ]
     },
     {
@@ -3684,6 +3687,8 @@
     "BUG-1209",
     "BUG-1210",
     "BUG-1211",
-    "BUG-1212"
+    "BUG-1212",
+    "BUG-1213",
+    "BUG-1214"
   ]
 }

@@ -27,12 +27,13 @@ The second line cost a failed birth to learn: the first attempt exported ZAI_API
 "missing required key ZHIPU_API_KEY". An env overlay that guesses is a door that cannot open, so the table below
 records what the binary ASKED FOR rather than what the provider's name suggests.
 
-PRECEDENCE, MEASURED 2026-11-03 (one call, two-sided, no model asked anything it could not answer): the ENVIRONMENT
-WINS over the client's own secret store. A child born with a DELIBERATELY INVALID ${GROQ_API_KEY} answered the
-vendor's 401 "Invalid API Key"; the same child with the variable unset reached the network only because something
-else supplied a credential. That is what makes an overlay authoritative — and it is why the door refuses to birth
-a child when the variable it declares is absent or is the instruction's placeholder: the value it hands over is
-the value that gets used.
+THE ENVIRONMENT IS THE ONLY CREDENTIAL A SCRUBBED CHILD USES, and that is a reading, not a preference. MEASURED
+2026-11-03, two sides of the same question, no model asked anything it could not answer:
+  variable PRESENT and DELIBERATELY INVALID -> the request reaches the vendor, which answers 401 "Invalid API Key"
+  variable ABSENT (`env -i`, scrubbed HOME)  -> goose stops BEFORE the network: "missing required key NVIDIA_API_KEY"
+So the value this module overlays is the value that gets used, and an absent one does not fall back to the client's
+own store. That is what makes an overlay authoritative — and why the door refuses to birth a child whose declared
+variable is absent, empty, or is the instruction's own placeholder.
 
 WHAT IT IS NOT. It does not launch anything, does not read the client's registry and does not decide whether a
 child may be born — the door (scripts/check_free_tier_delegate.py) owns all three.

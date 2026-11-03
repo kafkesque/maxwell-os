@@ -1160,9 +1160,10 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
         return UNKNOWN, ["CANNOT MEASURE: no max_turns declared for the child"], {}
     auth_env = str(tier.get("api_key_env") or "").strip()
     if auth_env and not os.environ.get(auth_env):
-        # MEASURED 2026-11-03 (BUG-1222): a child born with the scrubbed HOME cannot read the client's keychain —
-        # `--provider nvidia` answered "missing required key NVIDIA_API_KEY" — so the door needs the credential in
-        # ITS OWN environment. Refusing here is the difference between a door and a door-shaped hope.
+        # MEASURED 2026-11-03 (BUG-1222): with no credential in its environment, a child born with the scrubbed
+        # HOME stops BEFORE the network ("missing required key NVIDIA_API_KEY") — it does NOT fall back to the
+        # client's store. So the door needs the credential in ITS OWN environment. Refusing here is the difference
+        # between a door and a door-shaped hope.
         return REFUSE, [f"REFUSED: '{provider}' authenticates from ${auth_env} and this process does not carry "
                         f"it, so the child would be born unable to authenticate (BUG-1222). Export {auth_env} in "
                         f"this shell, then re-run: nothing else about the door changes."], {}

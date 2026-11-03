@@ -511,9 +511,20 @@ free_quota:
 
 # ── THE ROLE ASSIGNMENT (which model plays which seat, with a named fallback at every hop) ──────────────
 # SOVEREIGNTY DECIDES THE ROUTE; CAPABILITY ONLY DECIDES THE MODEL INSIDE AN ALLOWED ROUTE (C3 > C1).
-# `proprietary: true` means the role touches repo content, owner data or a working-context dump, and such a
-# role has NO cloud hop at all — free or paid-by-contract is irrelevant, the answer is LOCAL. A free tier is
-# assumed to RETAIN and may TRAIN on its inputs, and no free tier here publishes a no-training guarantee.
+# `proprietary: true` means the role touches repo content, owner data or a working-context dump. It carries TWO
+# consequences, and only ONE of them is a cloud ban:
+#   (1) NO FREE HOP, EVER — a free tier is assumed to RETAIN and may TRAIN on its inputs, and no free tier here
+#       publishes a no-training guarantee (C3 outranks C1).
+#   (2) WHETHER THE MATERIAL MAY LEAVE THE MACHINE AT ALL is a per-seat fact declared by that seat's own primary
+#       and `no_local_fallback` — NOT by this flag.
+# CORRECTED 2026-11-02 (D-3038, superseding the 2026-11-01 wording). This paragraph used to read "such a role has
+# NO cloud hop at all — free or paid-by-contract is irrelevant, the answer is LOCAL", which CONTRADICTED the
+# conductor seat declared twelve lines below it: `proprietary: true` with a PAID primary. Two readings of one flag
+# in one file is how a later reader builds the wrong join — and a birth-check that machine-read (1) as (2) would
+# report the RATIFIED configuration as a fault. D-3284 settled the fact instead: a LOCAL conductor is a FAULT
+# (seat_invariants.S2) because a sitting hosted locally MEASURED 3.81 h of engine wall clock over 245 completions
+# for 0 commits. The paid host is not an exception to C3; it is the route C3 permits when the contract forbids
+# retention — which is exactly what the seat's own inline comment says.
 role_assignment:
   authority: [D-2549, D-2962, D-3058, D-3109, D-3161, C3, R5]
   measured_on: '2026-11-01'
@@ -762,6 +773,29 @@ task_class_routing:
     class does NOT default to the paid route. It takes F1 -> F2 -> F3, and it may take F1/F2 ONLY when the
     material is non-proprietary (free_cloud_ladder.sovereignty_rule). "Eligible to leave the machine" and
     "allowed to reach a free tier" are two different permissions; this note is where they meet.
+
+# ── THE BIRTH PREFLIGHT (BUG-1174) ───────────────────────────────────────────────────────────────────
+# THE QUESTION NO OTHER INSTRUMENT ANSWERS. task_class_routing says what may ESCALATE; check_harness_homes says
+# whether the HOME matches its declaration; route_seat --check says whether the SEAT TABLE obeys its invariants.
+# None of them reads the provider a SESSION was actually born on against the class the sitting asserts — and a
+# session keeps the provider it is born with, so that one unexamined decision prices every turn after it
+# (MEASURED 2026-10-29: 2,137 calls / 206.4 M input tokens / 4.93 USD on the ESCALATION provider).
+birth_preflight:
+  authority: [BUG-1174, D-3023, D-3284, D-3285, D-3273, C3, C16]
+  instrument: scripts/session_birth_preflight.py
+  ledger: '@governance/session_birth_preflight.jsonl'
+  because: >-
+    BIRTH IS A DECISION, AND IT IS THE ONE DECISION IN THE TURN WITH NO ANNOUNCEMENT. The same shape made
+    `just health-boot` whole-set (BUG-1157) and the engine guard (BUG-1160): a step everyone performs and nobody
+    reads. This block declares the instrument and where its receipts live. It re-declares NO class, NO provider id
+    and NO threshold, because all three already have homes the instrument reads (task_class_routing,
+    engine.yaml#harnesses, free_cloud_ladder) — a copy here would be the second home that stays true for a week.
+    A receipt row records what a sitting ASSERTED and what it was BORN on, so the next reader inherits a
+    measurement instead of an assumption.
+  not_a_ladder_line: >-
+    it needs the CLASS the sitting asserts, which only the sitting knows. A rail that guessed one would be
+    inventing the value it exists to check (D-3034), so the invocation is `just birth-preflight class=<name>` and
+    the whole-set scan keeps the declaration-side questions it can actually answer.
 
 # ── THE FIVE TRIPWIRES (each POINTS at its instrument; none re-declares a number) ────────────────────
 tripwires:

@@ -311,6 +311,9 @@ economy-json:
 burn-check:
     @python3 pipeline/delegation_economy.py --burn || [ $? -eq 2 ]
 
+birth-preflight class="orchestration":               # BUG-1174: THE BIRTH READING - what this sitting was actually BORN on, whether the class it asserts permits that tier, and what the tier costs per hour. Appends a receipt row. 1 BREACH (a local_mandatory class born off LOCAL, or a session-hosting class born LOCAL) | 2 CANNOT DECIDE (no USER row, undeclared provider, unmeasured burn)
+    @python3 scripts/session_birth_preflight.py --class {{class}} --record || [ $? -eq 2 ]
+
 preflight:
     @echo "=== Maxwell OS Preflight ==="
     @python3 scripts/check_repo_integrity.py || [ $? -eq 2 ]   # RAIL 0 also gates a RUN: a conflicted/git-renamed tree must not be the tree a batch writes from (BUG-400/BUG-500)

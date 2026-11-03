@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1052,
-  "open_n": 293,
-  "closed_n": 759,
+  "total_ids": 1054,
+  "open_n": 292,
+  "closed_n": 762,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2789,17 +2789,6 @@
       ]
     },
     {
-      "id": "BUG-1174",
-      "title": "(HIGH, OPEN 2026-11-01) \u2014 the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at",
-      "events": 2,
-      "artifacts": [
-        "config/engine.yaml",
-        "config/escalation_policy.yaml",
-        "pipeline/delegation_economy.py",
-        "scripts/goose_profile.py"
-      ]
-    },
-    {
       "id": "BUG-1176",
       "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
       "events": 4,
@@ -3668,6 +3657,7 @@
     "BUG-1168",
     "BUG-1171",
     "BUG-1173",
+    "BUG-1174",
     "BUG-1175",
     "BUG-1177",
     "BUG-1180",
@@ -3691,6 +3681,8 @@
     "BUG-1203",
     "BUG-1205",
     "BUG-1208",
-    "BUG-1209"
+    "BUG-1209",
+    "BUG-1210",
+    "BUG-1211"
   ]
 }

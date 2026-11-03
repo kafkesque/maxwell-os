@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1052 bugs (293 open / 759 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1054 bugs (292 open / 762 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -31245,3 +31245,109 @@ head is trusted as a whole reply). Capture the entire reply for the UNPARSED cla
 reader, then ask whether the stop is model-side (a harmony/EOS token at that point) or client-side. Until then the
 workaround is the one this sitting used: keep the REVIEWED bytes, and record the unlanded refinement where it can be
 read rather than forcing it through an instrument that cannot decide.
+## BUG-1174 (HIGH, FIXED 2026-11-03) — THE BIRTH PREFLIGHT EXISTS: the provider a session was BORN on is now read against the class the sitting asserts, and priced
+
+THE GAP, AS IT STOOD AT 14:59 THIS MORNING. `config/escalation_policy.yaml#task_class_routing` governed what may
+ESCALATE; `scripts/check_harness_homes.py` compared the client HOME against its declaration (and had been reading
+rc 2 on `active_provider` for days); `scripts/route_seat.py --check` audited the SEAT TABLE against
+`seat_invariants`. None of the three read the provider a session was ACTUALLY BORN WITH against the class the
+sitting asserts — and a session keeps the provider it is born with, so that one unexamined decision prices every
+turn after it.
+
+WHAT WAS BUILT. `scripts/session_birth_preflight.py` (+ `just birth-preflight class=<name>`), 25 known-answer
+controls, deep-tier R5 APPROVE `f16a70b859596cac`. It COMPOSES the readers that already exist rather than adding a
+fourth answer: the birth fact from `scripts/goose_profile.py` (born_sessions/sessions_db/engine_providers — the ONE
+birth reader, whose PROVIDER_SCAN_DEPTH and SESSION_TYPE_USER it imports rather than restates), the burn from
+`pipeline/delegation_economy.py#burn_report` (the ONE burn reader), and the law from
+`task_class_routing` + `role_assignment.seat_invariants`. The tier is a DECLARATION reading (harness provider =
+LOCAL, escalation provider = PAID, free ladder = FREE) and never a base_url sniff; a provider in none of the three
+is UNDECLARED and returns 2, because an undeclared route is not a paid one (D-3034).
+
+THE LAW IT ENFORCES IS TWO-SIDED, which is why it is not a nag. A `local_mandatory` class born off LOCAL is the
+BUG-1174 cost hole (rc 1). A session-hosting class (`conductor_seat`) born LOCAL is the D-3284 §3 / seat_invariants
+S2 fault (rc 1) — and the S2 flag is READ, not assumed: a control flips `local_may_host_a_session` to true and
+requires the identical birth to read OK, so a verdict that ignored the flag fails. A PAID birth that matches its
+class is rc 0 only when its cost is MEASURED, and it prints an ACKNOWLEDGE line naming the rate and runway: the
+paid birth is now a stated act instead of an inherited default.
+
+MEASURED ON THE LIVE TREE, twice, in the same minute:
+  class=orchestration -> born custom_deepseek, tier PAID, requirement NOT_LOCAL, 0.1411 USD/h, runway 36.9 h,
+                         0.1 h balance age, VERDICT OK (the ratified configuration, D-3284 §2), rc 0
+  class=delegation     -> the SAME birth, requirement LOCAL, VERDICT BREACH, rc 1 — "every turn since birth billed
+                         on the class the contract calls local"
+That pair is the instrument's whole point: the same fact is correct for one class and a fault for the other, and
+until today nothing in the tree could say which class it was looking at.
+
+WHAT IT MAY NOT CLAIM (D-3273). It does not verify that a provider the declaration calls LOCAL is in fact served on
+this machine (that is check_harness_homes' counter witness), and it does not claim a correct birth is a correct
+sitting. It also names its own blind spot in the output: the newest USER row may be the PREVIOUS sitting if the
+harness has not yet materialised this one, so the born-on line reports how many newer sub-agent rows sit above the
+row it read ("4 newer row(s) sit above it, and a sub-agent is born on the provider its own delegate call names").
+
+ONE REVIEW ITERATION IS PART OF THE RECORD. The first submission returned INSUFFICIENT asking the CALLER to read
+back the ledger it appends to — a ground the reviewer question explicitly rules out ("do not ask the caller to
+repeat a contract its callee keeps", BUG-1209). The remedy was not to argue: `receipt_faults()` now reads the last
+line back and proves the row on disk carries the verdict this run returned, with THREE controls that make the
+check able to fail (unparseable, differing row, self-consistent row carrying the wrong verdict). The lesson is
+recorded in the handoff: when the ask is a REAL check, adding it is cheaper than contesting it — and the
+self-consistency-only version would have passed a row that was built wrongly and written faithfully.
+
+## BUG-1210 (MEDIUM, FIXED 2026-11-03) — `--rollback` was a ONE-WAY DOOR: it overwrote the live home and kept no copy of what it replaced
+
+FOUND BY ACCIDENT, WHICH IS THE ONLY REASON IT IS IN THE RECORD. At 14:51 the owner ran
+`agent/adapters/goose/apply_provider_flip.py --rollback` instead of the intended boot sequence. The measured result
+was harmless in CONTENT — the live `~/.config/goose/config.yaml` is byte-identical to
+`config.yaml.bak.20261031214611` (sha256 `e085b01e...6b733b`), no governed write had run since 2026-10-31 21:46 (no
+backup carries a 2026-11-03 stamp), and a session keeps the provider it was born with, so nothing in flight moved.
+The DEFECT the accident exposed is not that:
+
+  1. `rollback()` called `_write()` WITHOUT `_backup()` first. The bytes it replaced exist nowhere on disk. The
+     module has promised backup-first since it was written and the promise covered `--apply` and not the revert, so
+     the recovery command was strictly less reversible than the thing it recovers from. FIXED: the pre-image is
+     saved first, which also makes a SECOND `--rollback` the undo of the first.
+  2. `_backup()`'s per-SECOND stamp could collide, and `dst.write_bytes()` would then SILENTLY overwrite the
+     pre-image the previous write had just promised to keep. FIXED: exclusive create (`"xb"`), so the kernel
+     decides the race instead of an `exists()` check two writers can both pass.
+  3. A backup truncated by a crash between create and fsync would be selected by `_newest_backup` and INSTALLED
+     with an OK. FIXED at the reader: `rollback` refuses a backup it cannot parse and leaves the home untouched.
+  4. A MISSING home was unrecoverable (`cfg.read_bytes()` raised before the restore). FIXED: nothing to save is a
+     note, never a refusal — a rollback is exactly the command an owner reaches for when the home is broken.
+  5. THE CLAIM WAS WIDER THAN THE GLOB. "Restores the newest backup" really meant "the newest file matching ONE of
+     the THREE naming shapes that sit beside the measured home" (13 files: `.bak.<stamp>`, `.bak-<stamp>`,
+     `.bak_<stamp>`). The pattern deliberately stays exact — a wider glob would let this writer restore a file
+     another tool produced under different semantics — but the refusal now NAMES the pattern, and the ordering's
+     dependence on mtime (a movable filesystem attribute) is recorded as a named risk rather than a property.
+
+CONTROLS 8 -> 11, and two of the three are the kind that were MISSING rather than wrong: `stamp` is injectable so
+the collision guard is exercised WITHOUT waiting for two writes to land in the same second (the timing-dependent
+version passed whether the guard ran or not — BUG-1180), and a truncated backup is constructed on a fixture and
+must be REFUSED. FIXED in the same pass: the module's own atomic write was replaced by
+`pipeline.io_guard.safe_write` after R5 REJECTED the duplicate implementation ("its own `_write` helper rather
+than the repository-wide, verified atomic-write helper") — that finding was correct, and `may_shrink` is the one
+deliberate seam, because a generation restore may legitimately install a smaller home.
+
+## BUG-1211 (MEDIUM, FIXED 2026-11-03) — `proprietary` carried TWO meanings in one file, and the second one contradicted the seat declared twelve lines below it
+
+FOUND WHILE DESIGNING THE BIRTH PREFLIGHT, by trying to machine-read the flag and discovering it could not be read
+consistently. `config/escalation_policy.yaml#role_assignment` opened with:
+
+  "`proprietary: true` means the role touches repo content, owner data or a working-context dump, and such a role
+   has NO cloud hop at all — free or paid-by-contract is irrelevant, the answer is LOCAL."
+
+and twelve lines below it the CONDUCTOR seat declared `proprietary: true` with `primary: PAID custom_deepseek`.
+Both sentences are in force, they disagree, and the seat's own inline comment already read the flag the OTHER way
+("the context IS the repo, so no free tier may carry it"). A declaration that says two things about one flag is
+not a documentation defect: any instrument built on it inherits whichever reading its author happened to see.
+
+WHICH READING IS TRUE was already settled by measurement, not by preference: D-3284 (2026-11-02) ratified the PAID
+conductor after a sitting hosted locally MEASURED 3.81 h of engine wall clock over 245 completions for 0 commits,
+on GEOMETRY and LIFECYCLE. The header sentence predates that ratification by one day. FIXED in place (D-3038) by
+splitting the flag's two consequences and naming what supersedes what: `proprietary` means (1) NO FREE HOP, EVER
+(C3 outranks C1), and (2) whether the material may leave the machine AT ALL is a per-seat fact declared by that
+seat's `primary` and `no_local_fallback` — NOT by this flag. The correction block quotes the old wording so a later
+reader can see what changed and why.
+
+WHY IT MATTERED IMMEDIATELY: a birth-check that read (1) as (2) would report the RATIFIED configuration as a fault
+and then "fix" it by pointing the conductor at a local model — the exact assignment D-3284 exists to prevent. The
+instrument built in the same sitting therefore does NOT machine-read `proprietary` at all: where a FREE birth of a
+session-hosting class cannot be decided from machine-readable text, it returns 2 and says so.

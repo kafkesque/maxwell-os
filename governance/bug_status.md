@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**293 open** / 759 closed of 1052 ids.
+**292 open** / 762 closed of 1054 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -292,7 +292,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1169 | (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty | 1 |
 | BUG-1170 | (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED | 1 |
 | BUG-1172 | (HIGH, OPEN 2026-11-01) — a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act | 1 |
-| BUG-1174 | (HIGH, OPEN 2026-11-01) — the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at | 2 |
 | BUG-1176 | (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system | 4 |
 | BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 |
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |

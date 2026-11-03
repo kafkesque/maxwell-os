@@ -3,8 +3,9 @@
 
 Implements the D-3023/D-3024 provider inversion in the SAFE order. There is no silent partial write: every edit
 is a REGEX substitution that must match exactly ONCE, the file is backed up before the first write, the written
-file is READ BACK (parsed) to prove the assignment is in effect, and `--rollback` restores the newest backup.
-Default is `--dry-run` (no writes).
+file is READ BACK (parsed) to prove the assignment is in effect, and `--rollback` restores the newest backup THIS
+WRITER made — saving the bytes it replaces first, so the revert is itself reversible (BUG-1210). Default is
+`--dry-run` (no writes).
 
 THREE FACTS ABOUT THIS WRITER, MEASURED 2026-10-16 (T-174/T-175, BUG-850/BUG-851/BUG-852):
 
@@ -79,6 +80,9 @@ CONTROL_LABELS = (
     "a_rollback_restores_the_bytes_the_edit_replaced",
     "the_writer_restates_no_provider_or_model_name_of_its_own",
     "the_written_file_is_read_back_and_the_assignment_is_in_effect",
+    "a_rollback_SAVES_the_bytes_it_replaces_so_the_door_is_not_one_way",
+    "a_second_backup_with_the_SAME_stamp_does_not_destroy_the_first",
+    "a_TRUNCATED_backup_is_REFUSED_before_the_home_is_touched",
 )
 
 
@@ -189,34 +193,72 @@ def classify(
 
 
 def _newest_backup(cfg: Path) -> Path | None:
-    """Return the newest config.yaml.bak.* beside `cfg`, or None."""
+    """Return the newest backup THIS WRITER's own naming scheme produced beside `cfg`, or None.
+
+    THE CLAIM IS ONLY AS WIDE AS THE INSTRUMENT (BUG-1210/D-3273). "The newest backup beside the home" is not
+    something a glob can mean: thirteen files sat beside the measured home on 2026-11-03 in THREE naming shapes
+    (`config.yaml.bak.<stamp>`, `config.yaml.bak-<stamp>` and `config.yaml.bak_<stamp>`), and only one shape is
+    this writer's. Widening the pattern would let it restore a file some other tool produced under different
+    semantics — a worse failure than refusing — so the pattern stays exact and the refusal names it.
+
+    ORDER IS BY mtime, which is a filesystem attribute and therefore movable (a copy, an `mv`, a sync client).
+    The measured case agreed with the stamp in the name, so this is a NAMED RISK rather than a fixed defect: if a
+    backup is ever renamed, its name says one thing and this ordering says another.
+    """
     backups = sorted(
         cfg.parent.glob(f"{cfg.name}.bak.*"), key=lambda p: p.stat().st_mtime, reverse=True
     )
     return backups[0] if backups else None
 
 
-def _backup(cfg: Path) -> Path:
-    """Copy the current config to a timestamped .bak and return its path."""
-    stamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    dst = cfg.parent / f"{cfg.name}.bak.{stamp}"
-    dst.write_bytes(cfg.read_bytes())
-    return dst
+def _backup(cfg: Path, stamp: str | None = None) -> Path:
+    """Copy the current config to a timestamped .bak and return its path.
 
+    A NAME COLLISION IS RESOLVED, NEVER OVERWRITTEN (BUG-1210). The stamp is per-second, so two writes inside one
+    second — an operator retry, a loop, a control doing rollback twice — would reuse the filename and SILENTLY
+    destroy the pre-image the first write had just promised to keep. The create is therefore EXCLUSIVE (`"xb"`):
+    the kernel decides the race, not a `exists()` check that two writers can both pass.
 
-def _write(cfg: Path, content: str) -> None:
-    """tempfile -> fsync -> os.replace (C6 crash-safe write)."""
-    fd, tmp = tempfile.mkstemp(dir=str(cfg.parent), prefix=f"{cfg.name}.tmp.")
-    try:
-        with os.fdopen(fd, "w") as handle:
-            handle.write(content)
+    `stamp` is injectable so a control can force the same second without waiting for one (the same seam
+    `burn_report` uses for `now`). The residual window — a process that dies between create and fsync leaving a
+    truncated file under a valid name — is closed by the READER, not here: `rollback` refuses a backup it cannot
+    parse, so a truncated copy can never be installed and reported OK.
+    """
+    cfg_bytes = cfg.read_bytes()  # an unreadable home raises here, before anything is written
+    label = stamp or datetime.now().strftime("%Y%m%d%H%M%S")
+    attempt = 0
+    while True:
+        attempt += 1
+        suffix = "" if attempt == 1 else f".{attempt}"
+        dst = cfg.parent / f"{cfg.name}.bak.{label}{suffix}"
+        try:
+            handle = open(dst, "xb")
+        except FileExistsError:
+            continue
+        with handle:
+            handle.write(cfg_bytes)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(tmp, cfg)
-    except BaseException:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-        raise
+        return dst
+
+
+def _write(cfg: Path, content: str, *, may_shrink: bool = False) -> None:
+    """Write the home ATOMICALLY through the repository's ONE atomic-write helper (C6/C21).
+
+    THIS FILE USED TO IMPLEMENT ITS OWN tempfile -> fsync -> os.replace. R5 review 2026-11-03 rejected that, and
+    correctly: a second implementation of the repo's atomic-write contract is a second home for a fact
+    scripts/lib/write_guard.py and pipeline/io_guard.py already own, and the next fix to either would leave this
+    copy silently behind. `safe_write` writes a temp file in the destination directory, fsyncs, replaces atomically
+    and REFUSES a byte count that does not match, so the caller does not re-implement the verification.
+
+    `may_shrink` exists because that helper's shrink guard is RIGHT for an edit and WRONG for a generation restore:
+    a rollback deliberately installs an older, possibly smaller home, and a guard that refused it would make the
+    recovery command fail exactly when it is needed. ONLY `rollback` passes it.
+    """
+    sys.path.insert(0, str(REPO))
+    from pipeline.io_guard import safe_write
+
+    safe_write(cfg, content, shrink_guard=not may_shrink)
 
 
 def verify(cfg: Path, applied: list[tuple[str, str, str]]) -> list[str]:
@@ -277,7 +319,7 @@ def apply_edits(
     if not cfg.exists():
         print(f"FATAL: {cfg} does not exist.", file=sys.stderr)
         return 1
-    content = cfg.read_text()
+    content = cfg.read_text(encoding="utf-8")
     pending, problems = classify(content, edits)
     for problem in problems:
         print(f"FATAL: {problem}. Refusing to write.", file=sys.stderr)
@@ -298,7 +340,12 @@ def apply_edits(
     for label, pattern, replacement in pending:
         content = re.sub(pattern, replacement, content, count=1)
         print(f"applied: {label}")
-    _write(cfg, content)
+    try:
+        _write(cfg, content)
+    except (OSError, ValueError) as exc:
+        print(f"FATAL (write): {type(exc).__name__}: {exc}\nthe backup is intact: python3 "
+              f"{Path(__file__).name} --rollback", file=sys.stderr)
+        return 1
     reading = verify(cfg, pending)
     if expect_binding:
         reading += binding_faults(cfg, *pointers())
@@ -312,14 +359,47 @@ def apply_edits(
 
 
 def rollback(cfg: Path | None = None) -> int:
-    """Restore the newest backup beside `cfg`."""
+    """Restore the newest backup beside `cfg` — SAVING the bytes it replaces first (BUG-1210).
+
+    A REVERT THAT DESTROYS WHAT IT REVERTS IS A ONE-WAY DOOR. MEASURED 2026-11-03: `--rollback` overwrote the live
+    home and left no copy of what had been there, so the state the owner was actually in exists nowhere on disk and
+    the rollback cannot itself be rolled back. The module has promised backup-first since it was written; the
+    promise covered `--apply` and not this.
+
+    A BACKUP THAT DOES NOT PARSE IS REFUSED. A truncated file under a valid backup name is possible (a crash between
+    create and fsync); installing it and printing OK would turn a recovery command into an outage, so the backup is
+    read and parsed BEFORE the home is touched.
+
+    A MISSING HOME IS RESTORABLE. There is nothing to save when nothing is there, and a rollback is exactly the
+    command an owner reaches for when the home is broken or gone — so its absence is a note, never a refusal.
+    """
     cfg = cfg or declared_home()
     backup = _newest_backup(cfg)
     if backup is None:
-        print(f"FATAL: no backup beside {cfg} to roll back to.", file=sys.stderr)
+        print(f"FATAL: no backup shaped {cfg.name}.bak.* beside {cfg} to roll back to.", file=sys.stderr)
         return 1
-    _write(cfg, backup.read_text())
-    print(f"OK: restored {cfg} from {backup.name}.")
+    try:
+        content = backup.read_text(encoding="utf-8")
+        import yaml
+
+        yaml.safe_load(content)
+    except Exception as exc:  # noqa: BLE001 — an unparseable backup is a refusal, not a warning
+        print(f"FATAL: the newest backup {backup.name} does not parse ({type(exc).__name__}: {exc}) — refusing to "
+              f"install it. The home has NOT been touched.", file=sys.stderr)
+        return 1
+    saved: Path | None = None
+    if cfg.exists():
+        saved = _backup(cfg)
+    else:
+        print(f"note: {cfg} does not exist, so there is nothing to save before restoring it", file=sys.stderr)
+    try:
+        _write(cfg, content, may_shrink=True)
+    except (OSError, ValueError) as exc:
+        print(f"FATAL: the restore did not complete ({type(exc).__name__}: {exc}) — the pre-image backup beside "
+              f"the home is still intact", file=sys.stderr)
+        return 1
+    tail = f" The bytes it replaced are saved as {saved.name}." if saved else ""
+    print(f"OK: restored {cfg} from {backup.name}.{tail}")
     return 0
 
 
@@ -450,10 +530,34 @@ def selftest() -> int:
             cfg, [("flip the provider", r"(?m)^active_provider: .+$", "active_provider: vendor_b")]
         ):
             mark(CONTROL_LABELS[7], "an edit that is NOT in effect passed the generic read-back")
-        if not verify(
-            cfg, [("flip the provider", r"(?m)^active_provider: .+$", "active_provider: vendor_b")]
-        ):
-            mark(CONTROL_LABELS[7], "an edit that is NOT in effect passed the generic read-back")
+
+        # BUG-1210: THE DOOR MUST NOT BE ONE-WAY. The rollback above replaced the APPLIED state (`text`); it must
+        # have SAVED those bytes, and a SECOND rollback must therefore put them back. Without this control the
+        # writer would keep promising "backup first" over a revert that destroys what it reverts.
+        if not any(p.read_text(encoding="utf-8") == text for p in Path(tmp).glob("config.yaml.bak.*")):
+            mark(CONTROL_LABELS[8], "the rollback destroyed the bytes it replaced - no backup holds them")
+        elif rollback(cfg=cfg) != 0 or cfg.read_text(encoding="utf-8") != text:
+            mark(CONTROL_LABELS[8], "a SECOND rollback did not undo the first - the door is still one-way")
+
+        # THE COLLISION GUARD, EXERCISED DETERMINISTICALLY. `stamp` is injectable precisely so this control does not
+        # depend on two writes landing in the same wall-clock second: the timing-dependent version passed whether the
+        # guard ran or not, which is BUG-1180 (a control with the bulb removed).
+        first = _backup(cfg, stamp="20260101000000")
+        second = _backup(cfg, stamp="20260101000000")
+        if first == second or not first.exists() or not second.exists():
+            mark(CONTROL_LABELS[9], f"one stamp produced {first.name} twice instead of two separate files")
+        elif first.read_bytes() != second.read_bytes():
+            mark(CONTROL_LABELS[9], "the second backup does not hold the same bytes as the first")
+
+        # A TRUNCATED BACKUP MUST NEVER BE INSTALLED. A crash between create and fsync leaves a valid-NAME file with
+        # half the bytes; installing it and printing OK would turn the recovery command into an outage.
+        corrupt = Path(tmp) / "corrupt.yaml"
+        corrupt.write_text(body, encoding="utf-8")
+        (Path(tmp) / "corrupt.yaml.bak.20260101000001").write_text("active_provider: [unclosed\n", encoding="utf-8")
+        if rollback(cfg=corrupt) == 0:
+            mark(CONTROL_LABELS[10], "a backup that does not parse was installed")
+        elif corrupt.read_text(encoding="utf-8") != body:
+            mark(CONTROL_LABELS[10], "a refused rollback still touched the home")
 
     failed = {label for label, _ in failures}
     for label in CONTROL_LABELS:

@@ -566,6 +566,10 @@ may_touch:
 - scripts/lib/decisions/route_prose.py
 - scripts/lib/decisions/route_spelling.py
 - scripts/lib/decisions/vocabulary.py
+#: BUG-1174 (2026-11-03): the birth preflight's append-only receipt ledger. NAMED, not globbed — the plan's own
+#: rule, and adding a second receipt ledger must stay a deliberate edit. It is the one artifact that makes a
+#: session's BIRTH an auditable act instead of an unexamined default.
+- governance/session_birth_preflight.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2200,3 +2204,17 @@ widening_log:
     committable: `scripts/*.py` already granted all ten. config/decisions.yaml, config/rail_mutations.yaml,
     config/derivations.yaml, config/capability_registry.yaml, governance/buglog.md and governance/session_plan_*.yaml
     are already inside may_touch, so the D-3287/D-3288 acts need no further widening.
+- date: '2026-11-03'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner". A widening of FORM only: one RECEIPT path that a newly landed instrument writes, so the plan stays the single home of what may be written instead of writing first and widening after. Nothing outside that path becomes committable.'
+  addendum: 'BUG-1174 FIXED. The birth preflight (scripts/session_birth_preflight.py, deep-tier R5 APPROVE f16a70b859596cac) answers the one question no existing instrument asked: which provider the newest USER session was BORN on, against the class the sitting asserts. It writes one receipt row per reading to governance/session_birth_preflight.jsonl so a later sitting inherits a MEASUREMENT of the birth rather than an assumption. The script needed no grant (scripts/*.py covers it); RAIL 5 named this receipt path and nothing else. config/escalation_policy.yaml#birth_preflight declares the ledger, the instrument and the reason, in the same shape free_cloud_ladder already uses.'
+  additions:
+  - pattern: governance/session_birth_preflight.jsonl
+    why: >-
+      the birth preflight's append-only receipt ledger: one row per reading recording the class asserted, the
+      session, the provider, the tier it occupies, the verdict rc, the declared tier mapping and the burn figures
+      it was judged under. Declared in config/escalation_policy.yaml#birth_preflight.ledger and written through
+      scripts/lib/write_guard.py#append_lines, which re-reads the row and refuses a suffix that is not exactly what
+      was offered; the caller then re-reads the last line and checks it carries the verdict it returned.
+  may_touch_untouched: false
+  will_not_touch_untouched: true

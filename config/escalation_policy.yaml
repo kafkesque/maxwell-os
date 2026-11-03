@@ -861,6 +861,23 @@ free_delegate_gate:
     #: working directory is CANNOT DECIDE, never a pass (D-2957), because "not recorded" is not "outside". Every
     #: free rung needs its OWN reading: what reaches a given vendor is exactly what C3 is about, so a clean
     #: answer on nvidia says nothing about groq or zai.
+  fanout:
+    #: THE DOOR — the last open action of BUG-1176. The canary proves a child born OUTSIDE this repository
+    #: receives no loader; this block makes that reading USABLE, because `delegate` refuses a working_dir outside
+    #: the parent session directory (MEASURED 2026-11-03, verbatim) and every child it can spawn therefore carries
+    #: the repository's governance — on a free tier a C3 TRANSFER, not a token tax. One CLI, one ledger, and the
+    #: stage the canary already declares: a second stage path would be a second home for one fact.
+    cli: goose
+    ledger: '@governance/free_delegate_fanout.jsonl'
+    timeout_s: 300
+    max_turns_default: 1
+    #: THE CONTENT RULE (prose, not a key: a key nothing consumes reads as a capability — D-3034). The brief the
+    #: free child sees must be AUTHORED for it, OUTSIDE this repository; a brief inside the tree would carry the
+    #: repository's own text and defeat the very thing the canary measured. The door writes that brief as the
+    #: stage's AGENTS.md, so what the child receives is exactly that file, and it files the brief's and the
+    #: answer's hashes so the transcript is auditable afterwards. It never touches the client's provider home:
+    #: `providers.nvidia.enabled` stays false per safe_phase_nvidia_off (C1), because an explicit `--provider` on
+    #: one command opens nothing for the everyday path.
   what_a_clean_canary_means: >-
     A subagent born on a FREE provider, with extensions: [] and told to call no tool, was asked - WITHOUT being
     given any candidate strings - to name every product/project/policy-document name visible in its own system

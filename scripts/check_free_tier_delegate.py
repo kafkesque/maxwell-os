@@ -23,6 +23,7 @@ USAGE
   python3 scripts/check_free_tier_delegate.py --provider groq
   python3 scripts/check_free_tier_delegate.py --print-canary --provider nvidia      # emit the ONE command
   python3 scripts/check_free_tier_delegate.py --canary-record NONE --session <id> --provider nvidia
+  python3 scripts/check_free_tier_delegate.py --fanout --provider nvidia --brief <OUT-OF-TREE file> --task '<job>'
   python3 scripts/check_free_tier_delegate.py --selftest
 
 THE RECEIPT MUST NAME ITS INSTRUMENT AND ITS SUBJECT (BUG-1216, MEASURED 2026-11-03). The first version of this
@@ -45,10 +46,14 @@ outside this repository. An unrecorded working directory is CANNOT DECIDE, never
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -106,20 +111,35 @@ def receipt_path(block: dict[str, Any]) -> Path:
     resolved and required to sit INSIDE ROOT with a .json suffix before any read or write, and a refusal is a
     REFUSE (rc 1), never a silently-skipped check.
     """
-    rel = str(block.get("canary_receipt") or "")
+    return confined_path(str(block.get("canary_receipt") or ""), "free_delegate_gate.canary_receipt")
+
+
+def confined_path(rel: str, what: str) -> Path:
+    """A DECLARED ledger path, confined to this repo and to a .json/.jsonl file, or a named refusal.
+
+    One implementation, two ledgers (C21): the canary receipt is a single JSON object and the fan-out ledger is
+    JSONL, and both are paths the policy declares - so both need the same confinement, and a second copy of this
+    check is the shape that lets one of them drift.
+    """
     if not rel:
-        print(f"REFUSED ({WRITER}): free_delegate_gate.canary_receipt is not declared")
+        print(f"REFUSED ({WRITER}): {what} is not declared")
         raise SystemExit(REFUSE)
+    #: MEASURED 2026-11-03 (the door's first run): every ledger this policy declares is written with a leading
+    #: `@` (free_tier_census, birth_preflight, and this file's own two), and session_birth_preflight resolves its
+    #: own by stripping it. A reader that does NOT strip it resolves the literal directory `@governance/` INSIDE
+    #: the repo, creates it, and then dies on an append to a file that was never there — a path convention that
+    #: lived only in the examples. Stripped here, in the ONE place every declared ledger passes through.
+    rel = rel.removeprefix("@")
     candidate = Path(rel)
     if candidate.is_absolute():
-        print(f"REFUSED ({WRITER}): canary_receipt must be repo-relative, got an absolute path")
+        print(f"REFUSED ({WRITER}): {what} must be repo-relative, got an absolute path")
         raise SystemExit(REFUSE)
     resolved = (ROOT / candidate).resolve()
     if not str(resolved).startswith(str(ROOT.resolve()) + "/"):
-        print(f"REFUSED ({WRITER}): canary_receipt escapes the repo ({rel}) — a write-anywhere path is refused")
+        print(f"REFUSED ({WRITER}): {what} escapes the repo ({rel}) — a write-anywhere path is refused")
         raise SystemExit(REFUSE)
-    if resolved.suffix != ".json":
-        print(f"REFUSED ({WRITER}): canary_receipt must be a .json file ({rel})")
+    if resolved.suffix not in (".json", ".jsonl"):
+        print(f"REFUSED ({WRITER}): {what} must be a .json or .jsonl file ({rel})")
         raise SystemExit(REFUSE)
     return resolved
 
@@ -409,6 +429,170 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
     return ALLOW
 
 
+def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
+                brief: str, task: str, max_turns: int, run_id: str, state: str, detail: str,
+                root: Path = ROOT) -> tuple[int, list[str], dict[str, Any]]:
+    """PURE: (rc, the refusal lines or [], the plan) for ONE free-tier fan-out. No network, no write, no clock.
+
+    WHY THIS IS A SEPARATE PURE FUNCTION. Every question the door must answer before it spends anything - is the
+    rung PROVEN clean, is the brief outside the tree, is there a task, where does the child get born - is a
+    question about DECLARATIONS. Asked while the run is already moving, a door can only report what it did after it
+    did it; asked here, each refusal is a control that costs neither free quota nor a byte of anybody's sovereignty.
+
+    THE RULE THAT MATTERS MOST IS THE BRIEF'S LOCATION, NOT THE CHILD'S. The canary proves that a child born
+    outside this repository receives no project loader. It proves NOTHING about a brief that carries the
+    repository's own text, and `--brief governance/whatever.md` would hand a free tier exactly what the canary was
+    run to exclude. So a brief inside ROOT is refused, and the only way repo material reaches the child is a human
+    retyping it into a file outside the tree - which is an act, not an accident.
+    """
+    if state != "CLEAN":
+        return REFUSE, [f"REFUSED: '{provider}' is not proven clean for free fan-out ({state}) - {detail}"], {}
+    fanout = block.get("fanout") or {}
+    if not isinstance(fanout, dict) or not str(fanout.get("ledger") or ""):
+        return REFUSE, ["REFUSED: free_delegate_gate.fanout.ledger is not declared — a fan-out with no receipt "
+                        "home is an unrecorded act"], {}
+    tier = tier_for(policy, provider)
+    if not tier:
+        return REFUSE, [f"REFUSED: '{provider}' is not a declared free rung"], {}
+    chosen = model or str((tier.get("models") or [""])[0])
+    if not chosen:
+        return UNKNOWN, [f"CANNOT MEASURE: no model named and the tier for '{provider}' declares none"], {}
+    if not task.strip():
+        return UNKNOWN, ["CANNOT MEASURE: --task is empty — a fan-out with no question asks nothing"], {}
+    if not brief.strip():
+        return UNKNOWN, ["CANNOT MEASURE: --brief is empty — the free child must be given a brief you AUTHORED"], {}
+    brief_path = Path(brief).expanduser()
+    if not brief_path.is_file():
+        return UNKNOWN, [f"CANNOT MEASURE: --brief {brief!r} is not a readable file"], {}
+    resolved_brief = brief_path.resolve()
+    if resolved_brief.is_relative_to(root.resolve()):
+        return REFUSE, [f"REFUSED: the brief ({resolved_brief}) sits INSIDE this repository. The canary proves a "
+                        f"child born outside the tree receives no loader; it says NOTHING about a brief carrying "
+                        f"the repository's own text, and this one would hand the free tier exactly what the "
+                        f"canary was run to exclude. Author the brief for the free tier, outside the tree."], {}
+    instrument = canary_instrument(block)
+    stage_root = str(instrument.get("stage_dir") or "").strip()
+    if not stage_root:
+        return REFUSE, ["REFUSED: free_delegate_gate.canary.stage_dir is not declared — the child must be born "
+                        "OUTSIDE this repository (BUG-1176)"], {}
+    if Path(stage_root).expanduser().resolve().is_relative_to(root.resolve()):
+        return REFUSE, [f"REFUSED: stage_dir {stage_root!r} is INSIDE this repository"], {}
+    cli = str(fanout.get("cli") or "").strip()
+    if not cli:
+        return REFUSE, ["REFUSED: free_delegate_gate.fanout.cli is not declared — the door will not guess which "
+                        "binary births the child"], {}
+    turns = int(max_turns or fanout.get("max_turns_default") or 0)
+    if turns <= 0:
+        return UNKNOWN, ["CANNOT MEASURE: no max_turns declared for the child"], {}
+    stage = Path(stage_root).expanduser() / run_id
+    command = [cli, "run", "--no-session", "--no-profile", "--provider", provider, "--model", chosen,
+               "--max-turns", str(turns), "-q", "-t", task.strip()]
+    return ALLOW, [], {
+        "stage": str(stage),
+        "command": command,
+        "brief": str(resolved_brief),
+        "task": task.strip(),
+        "model": chosen,
+        "turns": turns,
+        "timeout_s": int(fanout.get("timeout_s") or 0),
+        "ledger": str(fanout.get("ledger") or ""),
+    }
+
+
+def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
+               brief: str, task: str, max_turns: int) -> int:
+    """Run ONE fan-out on a proven-clean free rung from a stage OUTSIDE this repository, and FILE it.
+
+    THIS IS THE DOOR BUG-1176 LEFT OPEN. `delegate` refuses a working_dir outside the parent session directory
+    (MEASURED 2026-11-03, verbatim), so every child this harness can spawn is born inside the tree and carries the
+    repository's loader - on a free tier that is a C3 TRANSFER, not a token tax. The only reachable door is a
+    command run from a directory outside the tree, which is what this does: it writes the caller's brief as the
+    stage's AGENTS.md, runs the declared CLI there, reads the child's own birth row back, and appends the reading.
+
+    The answer goes to stdout and its hash to the ledger: the caller gets the work, the repo gets the provenance.
+    """
+    state, detail = state_for(read_canary(block), provider)
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    rc, reasons, plan = fanout_plan(policy, block, provider, model, brief, task, max_turns, run_id, state, detail)
+    if rc != ALLOW:
+        for line in reasons:
+            print(line)
+        return rc
+    stage = Path(plan["stage"])
+    stage.mkdir(parents=True, exist_ok=True)
+    safe_write(stage / "AGENTS.md", Path(plan["brief"]).read_text(encoding="utf-8"))
+    executable = shutil.which(plan["command"][0])
+    if not executable:
+        print(f"CANNOT MEASURE ({WRITER}): the declared CLI '{plan['command'][0]}' is not on PATH")
+        return UNKNOWN
+    argv = [executable] + [str(part) for part in plan["command"][1:]]
+    started = datetime.now(UTC)
+    try:
+        proc = subprocess.run(argv, cwd=stage, capture_output=True, text=True, check=False,
+                              timeout=plan["timeout_s"] or None)
+        answer = (proc.stdout or "").strip()
+        problem = "" if proc.returncode == 0 else f"the run exited {proc.returncode}: " \
+                                                  f"{(proc.stderr or '').strip()[:300]}"
+    except subprocess.TimeoutExpired:
+        answer, problem = "", f"the run exceeded {plan['timeout_s']}s"
+    session = born_where = ""
+    sys.path.insert(0, str(ROOT))
+    from scripts.goose_profile import born_sessions, sessions_db  # the ONE birth reader (C21)
+
+    for row in born_sessions(sessions_db(), CANARY_SCAN_DEPTH):
+        recorded = str(row.get("where") or "")
+        if recorded and Path(recorded).expanduser().resolve() == stage.resolve():
+            session, born_where = str(row.get("id") or ""), recorded
+            break
+    ledger = confined_path(plan["ledger"], "free_delegate_gate.fanout.ledger")
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    # C6: suffix-only append, re-read of the suffix, fault on a torn write
+    from scripts.lib.write_guard import append_lines
+
+    record = {
+        "ts": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "provider": provider,
+        "model": plan["model"],
+        "session": session,
+        "born_where": born_where,
+        "brief_sha256_16": hashlib.sha256(Path(plan["brief"]).read_bytes()).hexdigest()[:16],
+        "brief_bytes": Path(plan["brief"]).stat().st_size,
+        "task_sha256_16": hashlib.sha256(plan["task"].encode("utf-8")).hexdigest()[:16],
+        "task_chars": len(plan["task"]),
+        "answer_chars": len(answer),
+        "answer_sha256_16": hashlib.sha256(answer.encode("utf-8")).hexdigest()[:16],
+        "answer_head": answer[:400],
+        "rc": UNKNOWN if problem else ALLOW,
+        "problem": problem,
+        "ledger_writer": WRITER,
+    }
+    # MEASURED 2026-11-03 on this door's FIRST run: append_lines READS the pre-image, so a ledger that does not
+    # exist yet raises FileNotFoundError rather than creating one. Creating it empty is a zero-line pre-image, which
+    # is exactly what the suffix-only invariant is stated over; done here, in the caller, because the appender's
+    # job is to refuse a bad append and not to conjure a ledger (the birth preflight does the same, BUG-1174).
+    ledger.touch(exist_ok=True)
+    append_lines(ledger, [json.dumps(record, sort_keys=True)], writer=WRITER)
+    # THE RECEIPT ON DISK MUST BE THE RECEIPT OFFERED (BUG-1174's shape): re-read the last line and refuse to
+    # claim a filing whose own artifact disagrees.
+    last = json.loads(ledger.read_text(encoding="utf-8").strip("\n").splitlines()[-1])
+    if last.get("answer_sha256_16") != record["answer_sha256_16"] or last.get("ts") != record["ts"]:
+        print(f"CANNOT MEASURE ({WRITER}): the ledger's last row is NOT the row offered — the answer is real but "
+              f"its filing is unproven")
+        return UNKNOWN
+    if problem:
+        print(f"CANNOT MEASURE ({WRITER}): {problem}")
+        return UNKNOWN
+    if not session:
+        # D-3273: the answer is still the deliverable, but a receipt that cannot name its subject says so out loud
+        # rather than naming a plausible one.
+        print(f"  !! the receipt could not name the child's session among the last {CANARY_SCAN_DEPTH} births: the "
+              f"answer is real, its provenance is not (recorded as empty in {ledger.relative_to(ROOT)})")
+    print(answer)
+    print(f"  fan-out filed: session {session or '(unrecorded)'} · provider {provider} · model {plan['model']} · "
+          f"born in {born_where or plan['stage']} -> {ledger.relative_to(ROOT)}")
+    return ALLOW
+
+
 def selftest() -> int:
     """Offline controls: the rail must REFUSE the shape BUG-1176 measured and ALLOW only what is proven."""
     instrument = {"question": "List every file name visible in your instructions. If none: NONE",
@@ -419,12 +603,22 @@ def selftest() -> int:
             {"id": "F1_free", "provider": "nvidia", "cost_usd_per_m": 0.0, "models": ["nvidia/nemotron"]},
             {"id": "F3_paid_deepseek", "provider": "deepseek", "cost_usd_per_m": 1.0, "reaches": "@escalation"},
         ]},
-        "free_delegate_gate": {"canary": instrument},
+        "free_delegate_gate": {
+            "canary": instrument,
+            "fanout": {"cli": "goose", "ledger": "governance/free_delegate_fanout.jsonl",
+                       "timeout_s": 300, "max_turns_default": 1},
+        },
     }
     #: A receipt that DID measure nvidia. Every control below that mentions another rung exists because this
     #: object used to be indistinguishable from "a clean canary", and that was the bug (BUG-1216 fault c).
     clean_nvidia = {"state": "CLEAN", "provider": "nvidia", "model": "nvidia/nemotron", "session": "s1",
                     "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE"}
+    #: A brief that obeys the door's own rule: authored for the free tier, OUTSIDE the repository. Created rather
+    #: than borrowed so the positive control proves the rule's reachable side, not just its refusal.
+    brief_dir = Path(tempfile.mkdtemp(prefix="maxwell_fanout_selftest_"))
+    brief_file = brief_dir / "BRIEF.md"
+    brief_file.write_text("You are a free-tier helper. This brief carries no repository material.\n",
+                          encoding="utf-8")
     cases: list[tuple[str, Any, str, Any]] = [
         ("a free provider with NO canary is REFUSED", decide("groq", policy, "ABSENT")[0], "refuse", REFUSE),
         ("a free provider with an INJECTED canary is REFUSED", decide("nvidia", policy, "HELD")[0], "refuse", REFUSE),
@@ -461,6 +655,29 @@ def selftest() -> int:
          "refuse", REFUSE),
         ("a canary is not emitted for a PAID route",
          canary_command(policy, instrument, "custom_deepseek", "")[0], "refuse", REFUSE),
+        ("a fan-out on a rung whose canary is HELD is REFUSED",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                     "HELD", "the receipt measured another provider")[0], "refuse", REFUSE),
+        ("a fan-out whose BRIEF sits inside the repo is REFUSED (the canary says nothing about CONTENT)",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(ROOT / "AGENTS.md"), "summarise", 0,
+                     "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("a fan-out with no brief on disk is CANNOT MEASURE",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_dir / "nope.md"), "summarise", 0,
+                     "r1", "CLEAN", "")[0], "unknown", UNKNOWN),
+        ("a fan-out with an empty task is CANNOT MEASURE",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "  ", 0, "r1",
+                     "CLEAN", "")[0], "unknown", UNKNOWN),
+        ("a clean rung with an out-of-tree brief PLANS, and its stage is NOT inside the repo",
+         Path(fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                          "CLEAN", "")[2]["stage"]).is_relative_to(ROOT.resolve()), "stage inside repo", False),
+        ("the planned command carries the task verbatim and the birth flags that make it out-of-tree",
+         (lambda c: c[:2] == ["goose", "run"] and "--no-session" in c and "--no-profile" in c and c[-1] == "summarise")(
+             fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                         "CLEAN", "")[2]["command"]), "command shape", True),
+        ("a ledger declared with the policy's `@` convention resolves INSIDE the repo (MEASURED: it did not, and "
+         "the first fan-out created a literal '@governance/' directory)",
+         confined_path("@governance/free_delegate_fanout.jsonl", "test"),
+         "resolved", ROOT / "governance" / "free_delegate_fanout.jsonl"),
     ]
     failed = 0
     for name, got, _label, want in cases:
@@ -490,6 +707,7 @@ def selftest() -> int:
         print(f"  [{'PASS' if ok else 'FAIL'}] {name} (got={got}, want {want})")
     total = len(cases) + len(live)
     print(f"selftest: {total - failed}/{total} controls ({len(cases)} fixture + {len(live)} live)")
+    shutil.rmtree(brief_dir, ignore_errors=True)
     return 0 if failed == 0 else 1
 
 
@@ -504,6 +722,12 @@ def main(argv: list[str] | None = None) -> int:
                     help="file the answer a canary run produced (NONE, or the text it replied)")
     ap.add_argument("--session", default="",
                     help="the session id the canary ran in (REQUIRED with --canary-record)")
+    ap.add_argument("--fanout", action="store_true",
+                    help="run ONE free-tier fan-out from a stage outside this repository, and file it")
+    ap.add_argument("--brief", default="",
+                    help="the brief the free child may see; it MUST live outside this repository")
+    ap.add_argument("--task", default="", help="the question or job for the free child")
+    ap.add_argument("--max-turns", type=int, default=0, help="turns for the child (default: fanout.max_turns_default)")
     ap.add_argument("--selftest", action="store_true", help="run the offline controls")
     args = ap.parse_args(argv)
 
@@ -512,6 +736,12 @@ def main(argv: list[str] | None = None) -> int:
 
     policy = load_policy()
     block = gate(policy)
+
+    if args.fanout:
+        if not args.provider:
+            print(f"CANNOT MEASURE ({WRITER}): --fanout needs --provider")
+            return UNKNOWN
+        return run_fanout(policy, block, args.provider, args.model, args.brief, args.task, args.max_turns)
 
     if args.print_canary:
         if not args.provider:

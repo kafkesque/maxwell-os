@@ -549,6 +549,11 @@ lanes:
     produces: reading
     capability: provider_bounds
     why: 'BUG-1172/BUG-1176: the sovereignty gate for an outbound free fan-out; REFUSED while the canary is unclean, ALLOWED only on a NONE reading'
+  - recipe: free-fanout
+    cmd: python3 scripts/check_free_tier_delegate.py --fanout
+    produces: reading
+    capability: provider_bounds
+    why: 'BUG-1176''s door: ONE free-tier call born OUTSIDE this repository (the canary proves such a child receives no loader), briefed by a file the caller AUTHORED out of tree, filed to governance/free_delegate_fanout.jsonl with the child''s own session id'
   - recipe: source-names
     cmd: python3 scripts/census_source_names.py --census
     produces: reading

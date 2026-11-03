@@ -314,3 +314,52 @@ from the store. It belongs INSIDE `check_free_tier_delegate.py` (C21) and its fi
 carrying repo paths is refused, not just a loader. (2) BUG-1217: the `groq` provider entry (owner, client home).
 (3) T-313/T-314, the brain gate, then T-319. (4) T-322 (n≥20 approved diffs). (5) The `stage4_merge` diff-review
 decision. (6) BUG-1208 residuals.
+## 14. THE DOOR: `just free-fanout` — the first time this repo has ever put a task on a free tier and got an answer back (2026-11-03)
+
+**Why it had to be a script.** `delegate` refuses a `working_dir` outside the parent session directory (MEASURED
+2026-11-03, verbatim), so every child this harness can spawn is born inside the tree and carries the repository's
+governance — which on a vendor that may RETAIN and TRAIN is a C3 transfer, not a token tax. The only reachable door
+is a command run from a directory outside the tree. That is what `check_free_tier_delegate.py --fanout` is, built
+INSIDE the gate (C21) rather than beside it.
+
+**THE MANUAL PROCEDURE — one line, nothing to edit.**
+
+    just free-fanout nvidia nvidia/nemotron-3-ultra-550b-a55b /tmp/maxwell_free_briefs/BRIEF.md 'your one-line job here'
+
+The brief file must live OUTSIDE this repository and must be written FOR the free tier: it becomes the stage's
+`AGENTS.md`, i.e. the entire context the child receives. Prepare one once:
+
+    mkdir -p /tmp/maxwell_free_briefs
+    printf '%s\n' 'You are a free-tier helper. Answer in one line, no preamble, no tools.' > /tmp/maxwell_free_briefs/BRIEF.md
+
+**What it refuses, before spending anything.** A rung whose canary is not CLEAN for THAT provider; a brief inside
+this repository (the canary proves nothing about a brief's CONTENT — a brief taken from the tree would hand the
+vendor exactly what the canary was run to exclude); a stage dir inside the repo; an empty task; a missing CLI; a
+ledger it cannot confine to the repo. rc 0 ALLOW · 1 REFUSE · 2 CANNOT MEASURE.
+
+**The first real call.** Session `20261103_14`, `nvidia/nemotron-3-ultra-550b-a55b`, born in
+`/private/tmp/maxwell_free_stage/20261103T161732Z`, whose only file was the 148-byte `AGENTS.md` brief. Asked what
+makes a filesystem write crash-safe it answered correctly in one line, and the receipt is in
+`governance/free_delegate_fanout.jsonl` with the brief's, the task's and the answer's hashes plus the child's own
+session id — read back from the harness store, not asserted.
+
+**Two defects the first run found that 33 controls could not (BUG-1218).** The declared ledger uses the policy's
+`@path` convention and the reader did not strip it: it created a literal `@governance/` directory inside the repo
+and then died on the append. And `append_lines` READS the pre-image, so a ledger that does not exist yet must be
+`touch`ed by the caller. Both were invisible to a control suite that asks only "is this refused" — a suite proves
+the shape of a boundary, never that the boundary can be crossed. The complement is now in the code: the ledger's
+last row is re-read and compared to the row offered.
+
+**BUG-1176 IS CLOSED, with its residue declared.** M2 slimmed the loader to 1,546 tokens; the canary is filable and
+filed; the door exists and has been walked through. What is NOT fixed, and is now declared instead of forgotten: an
+in-tree birth still carries the loader (harness design), `delegate` still cannot reach the boundary, and only
+`nvidia` has a reading — `groq` and `zai` stay REFUSED, and `groq` cannot even be measured until the client home has
+a provider entry for it (BUG-1217).
+
+**Next, in consequential order.** (1) A SECOND RUNG: `--print-canary --provider zai`, run its three lines, file it —
+that turns `zai/glm-4.7` into a second $0 route and gives `fast_substep` a free fallback that is not nvidia. (2)
+BUG-1217's `groq` provider entry (owner, client home) — it is the cheapest rung in the ladder and currently
+unreachable. (3) THE PARALLEL USE the door was built for: T-313/T-314 (the brain gate) still gate T-319, and a
+fan-out per sub-step is what makes that work parallel rather than sequential. (4) T-322 (n≥20 approved diffs). (5)
+The `stage4_merge` diff-review decision. (6) BUG-1208 residuals. (7) Housekeeping: the `temp/` append scripts belong
+in `governance/` so their evidence resolves in git.

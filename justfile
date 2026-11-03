@@ -811,3 +811,10 @@ route-check:
 free-delegate-gate provider:
     python3 scripts/check_free_tier_delegate.py --selftest
     python3 scripts/check_free_tier_delegate.py --provider {{provider}}
+
+# BUG-1176's DOOR (2026-11-03) — ONE free-tier call, born OUTSIDE this repository, briefed by a file YOU authored
+# out of tree and filed to governance/free_delegate_fanout.jsonl with the child's own session id read back from the
+# harness store. It refuses unless the gate ALLOWs, so run `free-delegate-gate <provider>` first and expect a rung
+# whose canary reads NONE for THAT provider (a clean reading on nvidia says nothing about groq).
+free-fanout provider model brief task:
+    @python3 scripts/check_free_tier_delegate.py --fanout --provider {{provider}} --model "{{model}}" --brief "{{brief}}" --task "{{task}}" || [ $? -eq 2 ]

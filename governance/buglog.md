@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1060 bugs (293 open / 767 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1061 bugs (292 open / 769 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-1176 · 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -31641,3 +31641,52 @@ IN THIS REPO CAN USE IT: `delegate` refuses a `working_dir` outside the parent s
 repo governance — which on a free tier is a C3 transfer, not a token tax. The next step is the FREE-FANOUT DOOR:
 a runner that stages a brief outside the tree, runs `goose run --no-session --no-profile`, and files the answer
 with the session id read back from the harness store. It is bounded here, not fixed.
+## BUG-1218 (LOW, FIXED 2026-11-03) — THE DOOR'S FIRST REAL RUN FOUND TWO DEFECTS THAT 33 CONTROLS COULD NOT, IN TWELVE SECONDS
+
+**Found by walking through the door instead of testing it.** `just free-fanout nvidia ... --brief
+/tmp/maxwell_free_briefs/BRIEF.md` crashed twice before it answered anything:
+
+1. `free_delegate_gate.fanout.ledger` was declared as `@governance/free_delegate_fanout.jsonl` — the convention
+   every ledger in this policy already uses (`free_tier_census`, `birth_preflight`) — and the reader did NOT strip
+   the `@`. It resolved the literal directory `@governance/` INSIDE the repo, created it, and then died reading a
+   pre-image that was never there. A path convention that lived only in the examples, in three places at once.
+   FIXED in `confined_path`, the ONE place every declared ledger passes through, and the stray `@governance/`
+   directory the failure created was removed.
+2. `append_lines` READS the pre-image (that is how the suffix-only invariant is stated), so a ledger that does not
+   exist yet raises `FileNotFoundError` instead of creating one. FIXED by `touch(exist_ok=True)` in the caller,
+   which is exactly what `session_birth_preflight.py` does — a zero-line pre-image is what the invariant is over.
+
+**The lesson is about what controls prove.** All 33 selftest controls passed before this run, because they all ask
+"is this REFUSED" — and the door's refusals were perfect. A control suite proves the shape of a boundary and
+nothing about whether the boundary can be CROSSED. The complement is now in the code as well: the ledger's last row
+is re-read and compared to the row offered, so a fan-out cannot report a filing its own artifact contradicts.
+
+**And then it worked, on the free rung, for the first time in this repo's history:** the door staged the brief as
+the stage's only file (`AGENTS.md`, 148 B), ran `goose run --no-session --no-profile` from
+`/private/tmp/maxwell_free_stage/20261103T161732Z`, and the child answered the crash-safety question correctly
+(session `20261103_14`, receipt in `governance/free_delegate_fanout.jsonl` with the brief's, task's and answer's
+hashes). What the child received is EXACTLY the 148-byte brief: no loader, no repository, no tools.
+## BUG-1176 (CRITICAL, FIXED 2026-11-03) — CLOSED WHERE IT WAS MEASURED, WITH ITS RESIDUE DECLARED RATHER THAN FORGOTTEN
+
+**The claim this bug made is answered on both sides.** "A free child is born with the whole project loader in its
+system prompt [and] `extensions: []` governs the TOOL surface and nothing about the CONTEXT surface": MEASURED
+2026-11-01 (a child listed AGENTS.md, CONSTITUTION.md, governance/CONTEXT_INDEX.md, .env, agent/session_seed.yaml
+and every skill name), then measured FOUR more ways on 2026-11-03 with one variable — and the lever is the
+REPOSITORY BOUNDARY, not depth inside it. A child born at the repo root or in a hint-free repo subdirectory names
+the loader; a child born outside the tree names `NONE`, and a child born outside with a staged `AGENTS.md` obeys
+that file and still names no repo file.
+
+**Three things changed, in this order.** M2 slimmed the loader (10,376 -> 1,546 tokens, -85.1%, owner word
+2026-11-02) so that what crosses the boundary is small. The canary was made FILABLE (BUG-1216: an instrument in one
+home, a subject read from the harness store, one reading per rung) — `governance/free_delegate_canary.json` now
+records session `20261103_12` on nvidia answering NONE from outside the tree. And the DOOR was built (BUG-1218):
+`just free-fanout`, which stages a caller-authored brief outside the repository, runs the child there, and files
+the answer with the child's own session id — exercised on session `20261103_14`.
+
+**The residue, declared rather than hidden (D-3034):**
+  · An IN-TREE birth still carries the loader, by harness design. That is now a DECLARED property with a declared
+    workaround (birth outside the tree), not an unexamined default.
+  · `delegate` still refuses a `working_dir` outside the parent session (MEASURED); the door is a script because
+    that surface cannot reach the boundary. If the harness ever allows it, the door should become a delegate.
+  · Per-rung evidence is required and only nvidia has it: groq and zai stay REFUSED until each is measured, and
+    groq cannot even be measured until the client home has a `groq` provider entry (BUG-1217, owner act).

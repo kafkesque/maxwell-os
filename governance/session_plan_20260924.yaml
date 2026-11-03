@@ -575,6 +575,9 @@ may_touch:
 #: artifact that proves a free child receives no project loader, and scripts/check_free_tier_delegate.py refuses
 #: to write it unless the reading names a session the harness store shows was born OUTSIDE this repository.
 - governance/free_delegate_canary.json
+#: BUG-1176's DOOR (2026-11-03): the free fan-out LEDGER. Named for the same reason: every byte this repo sends to
+#: a free tier is an act C3 has to be able to audit afterwards, and an unrecorded call is exactly that — unrecorded.
+- governance/free_delegate_fanout.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2236,5 +2239,13 @@ widening_log:
       canary_receipt and read by two consumers (check_free_tier_delegate.py decides with it, route_seat.py grades
       every free seat link with it) through ONE reader, because the two private copies is what let one clean
       reading imply three.
+  - pattern: governance/free_delegate_fanout.jsonl
+    why: >-
+      the free fan-out LEDGER: one JSONL row per free-tier call, recording the provider, the model, the child's OWN
+      session id and birth directory (read back from the harness store, not asserted), the brief's, the task's and
+      the answer's hashes, the answer's first 400 characters and the rc. Declared at
+      config/escalation_policy.yaml#free_delegate_gate.fanout.ledger and appended through
+      scripts/lib/write_guard.py#append_lines, which re-reads the suffix. It exists so that every byte this repo
+      sends to a vendor that may RETAIN and TRAIN is auditable afterwards without depending on a chat window.
   may_touch_untouched: false
   will_not_touch_untouched: true

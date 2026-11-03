@@ -11,7 +11,7 @@
   ],
   "child_home": "/tmp/maxwell_free_child_home",
   "child_stage": "/tmp/maxwell_free_stage",
-  "claim_scope": "This reading is about the REQUEST the harness constructs for an out-of-tree child with a scrubbed HOME, recorded on the OpenAI wire by a local tap. It does not grade any model, and it does not measure a provider whose wire is not OpenAI's: a provider-specific prompt template is out of scope and must be measured before that rung is trusted.",
+  "claim_scope": "This reading is about the REQUEST the harness constructs for an out-of-tree child with a scrubbed HOME, recorded on the openai wire by a local tap. It does not grade any model, and it does not measure a rung whose wire is not openai's: a prompt assembled for another wire is unmeasured text and must be measured before that rung is trusted (BUG-1222).",
   "instrument": "prompt_tap",
   "markers": [
     "maxwell",
@@ -22,15 +22,16 @@
     ".agents/skills"
   ],
   "markers_found": [],
-  "measured_at": "2026-11-03T17:38:47Z",
+  "measured_at": "2026-11-03T19:45:21Z",
   "probe_model": "tap-model",
   "probe_provider": "openai",
   "problem": "",
-  "recorded_at": "2026-11-03T17:38:47Z",
+  "recorded_at": "2026-11-03T19:45:21Z",
   "recorded_by": "check_free_tier_delegate.py",
   "requests_recorded": 2,
   "schema_version": 1,
   "system_prompt_chars": 1595,
   "system_prompt_head": "You are a general-purpose AI agent called goose, created by AAIF (Agentic AI Foundation).\ngoose is being developed as an open-source software project.\n\n# Turn Context\n\nEach turn may include a `<turn-c",
-  "system_prompt_sha256_16": "6ebf47c7bb2bb4a4"
+  "system_prompt_sha256_16": "6ebf47c7bb2bb4a4",
+  "wire": "openai"
 }

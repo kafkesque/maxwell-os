@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1068,
+  "total_ids": 1069,
   "open_n": 294,
-  "closed_n": 774,
+  "closed_n": 775,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2907,9 +2907,10 @@
     {
       "id": "BUG-1222",
       "title": "(HIGH, OPEN 2026-11-03) \u2014 A SCRUBBED CHILD CANNOT AUTHENTICATE FROM THE CLIENT'S KEYCHAIN, AND THE SURFACE INSTRUMENT HAS ONLY STOOD ON ONE",
-      "events": 4,
+      "events": 5,
       "artifacts": [
         "config/escalation_policy.yaml",
+        "governance/free_delegate_fanout.jsonl",
         "prompt_tap.py",
         "route_seat.py",
         "scripts/bug_status.py",
@@ -3701,6 +3702,7 @@
     "BUG-1220",
     "BUG-1221",
     "BUG-1223",
-    "BUG-1224"
+    "BUG-1224",
+    "BUG-1226"
   ]
 }

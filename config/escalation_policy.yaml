@@ -312,7 +312,15 @@ free_cloud_ladder:
       base_url: https://integrate.api.nvidia.com/v1
       api_key_env: NVIDIA_API_KEY
       child_wire: openai        # see F0: the surface instrument measured this wire
-      secret_present: true          # MEASURED 2026-11-01: present in goose's keychain store and authenticates
+      #: CORRECTED IN PLACE 2026-11-03 (D-3038, quoting the old wording): "present in goose's keychain store and
+      #: authenticates" was a 2026-11-01 reading and it does NOT carry to this door's subject. MEASURED 2026-11-03,
+      #: two-sided: (a) a child born with the scrubbed HOME and NO ${NVIDIA_API_KEY} fails BEFORE the network —
+      #: "Error missing required key NVIDIA_API_KEY"; (b) the run the owner actually made answered 401 "Invalid
+      #: unsecured/JWS/JWE header: Invalid JSON object", i.e. a credential WAS present that this door neither
+      #: supplied nor can read. So a store reading is not evidence about the child, and the door now requires the
+      #: credential in ITS OWN environment and names the variable (or the placeholder) when it cannot use it. The
+      #: store keeps its own reading; the DOOR's reading is the environment, and only that one gates a run.
+      secret_present: true          # about the STORE (2026-11-01). The door's own reading is ${NVIDIA_API_KEY}.
       cost_usd_per_m: 0.0
       # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
       # a valid tool call. The ORDER below is that census, fastest-that-is-strong first. Every id carries the

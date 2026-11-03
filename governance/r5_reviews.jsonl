@@ -487,3 +487,5 @@
 {"generated": "2026-11-03T20:12:54", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/bug_status.py", "sha256_16": "78a6d6dc9aac9dc8"}
 {"generated": "2026-11-03T20:26:16", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/prompt_tap.py", "sha256_16": "54ecb2e420a160ee"}
 {"generated": "2026-11-03T20:28:21", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_free_tier_delegate.py", "sha256_16": "ccf7c6dace9739f7"}
+{"generated": "2026-11-03T21:01:41", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/free_tier_delegate_selftest.py", "sha256_16": "0beedd809bb45960"}
+{"generated": "2026-11-03T21:03:29", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_free_tier_delegate.py", "sha256_16": "663293830cdf9707"}

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1068 bugs (294 open / 774 closed; highest OPEN = BUG-1225) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1069 bugs (294 open / 775 closed; highest OPEN = BUG-1225) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
@@ -31987,3 +31987,75 @@ inherited. That is how a rail reports a property of the machine instead of a pro
 0.15.17}`), have the layer refuse — CANNOT MEASURE, not PASS — when the running ruff is not the declared one, and
 add a control. It is a small change to a rail that gates every commit, so it wants its own sitting and its own
 review rather than being smuggled in beside a parser fix.
+
+## BUG-1226 (MED, FIXED 2026-11-03) — A PLACEHOLDER IS NOT A CREDENTIAL: THE DOOR SHIPPED THE INSTRUCTION'S OWN TEXT TO THE VENDOR, AND THE VENDOR'S 401 READ LIKE A DEAD ROUTE
+
+**What was measured (the owner's run, 2026-11-03 19:45Z).** The owner pasted the handoff's instruction block into a
+shell, and the block contained, as literal text, `export NVIDIA_API_KEY="<from build.nvidia.com>"`. So the variable
+was PRESENT and held the INSTRUCTION'S PLACEHOLDER. `check_free_tier_delegate.py --fanout` asks only whether the
+variable is present (BUG-1222's guard), passed the value to the child, the child sent it as a bearer token, and NVIDIA
+answered 401 "Invalid unsecured/JWS/JWE header: Invalid JSON object". The door filed CANNOT MEASURE quoting the
+vendor — a sentence that reads as a dead ROUTE and stands three steps from the actual cause.
+
+**The diagnosis rests on two measurements, not on the transcript.**
+| variable | what the child did |
+| absent (env -i, scrubbed HOME) | failed BEFORE the network: "Error missing required key NVIDIA_API_KEY" |
+| present and DELIBERATELY INVALID | reached the vendor: 401 "Invalid API Key" |
+
+The second line is also the PRECEDENCE reading: THE ENVIRONMENT WINS over the client's secret store (recorded in
+`agent/adapters/goose/child_env.py`, the one home of the measured env contract). That is what makes an overlay
+authoritative — and why a door must refuse rather than hand over a value it cannot vouch for.
+
+**The fix.** A SHAPE test, never a strength test: `credential_fault(value)` refuses an empty value, the emitted
+blocks' own angle-bracket form, and four placeholder words — and it refuses BY NAME. `fanout_plan` keeps its presence
+guard and adds the shape guard; `canary_command` now emits a self-guarding line (`: "${VAR:?...}"`), because a pasted
+block is what actually reaches a shell. No rule here claims a key is WEAK; only that this text cannot be one.
+
+**The fix's own coupling, and how it was paid.** The guard took the door to 103,984 chars, past the R5 reviewer's
+declared source cap (100,000, anchored to a MEASURED context limit) — HEAD was already at 98,530, so the wall was
+1.4 KB away and ANY substantive edit would have hit it. `scripts/check_r5_verdicts.py` answered "OVERSIZED ... no
+whole-file APPROVE is possible (BUG-746)"; that cap is SHRINK-ONLY for a declared writer (D-3023) and `writer_census
+.debt` may only shrink, so no exemption was available and none was invented. The rail's own remedy was taken — split
+into R5-reviewable modules (T-221) — with the CONTROLS as the seam: door 103,984 -> 85,820 chars,
+`scripts/free_tier_delegate_selftest.py` 21,647, each APPROVEd WHOLE (door sha256_16 663293830cdf9707, controls
+0beedd809bb45960). The import in the door is LAZY because the controls module imports it; both are built before
+either asks.
+
+**Verified.** `--selftest` 61/61 controls (54 fixture + 7 live; five of them new, including the placeholder case end
+to end); the refusal is reproduced LIVE from the exact value the owner pasted; the three free rungs still read ALLOW
+with each line quoting its own wire; ruff clean under BOTH observed versions (0.15.17 and 0.17.3 — their
+disagreement is BUG-1225 and is untouched here).
+
+**What this does NOT fix.** Whether a credential is VALID. Only the vendor can say, so the door names presence and
+shape and leaves 401 as the only reading of validity.
+
+### BUG-1222 LIMB (a) — STILL OPEN: the door now NAMES what it needs, and one rung is authenticated end to end (2026-11-03)
+
+Limb (a) is the OWNER's act: a child born with the scrubbed HOME carries no credential of its own, so one must be
+handed to it by environment. MEASURED on the owner's own attempt this sitting — absent: the child cannot
+authenticate; present-but-placeholder: the child ships the instruction to the vendor (BUG-1226, now refused by name).
+
+CLOSED IN PART BY EVIDENCE, NOT BY PROMISE. `GROQ_API_KEY` was rotated in `~/.zshrc` (sha8 254ddd36 -> 51dca2eb; the
+old value was the one printed into a transcript, so the rotation the handoff owed is done rather than pending), and
+the FIRST AUTHENTICATED free delegation in this repository ran: `just free-fanout groq openai/gpt-oss-20b ...`, born
+out of tree in /private/tmp/maxwell_free_stage/20261103T195638Z, filed as session 20261103_42 in
+governance/free_delegate_fanout.jsonl.
+
+STILL OWED BY THE OWNER, because no code can supply what only the account holder holds: `export NVIDIA_API_KEY=...`
+(build.nvidia.com) and `export ZHIPU_API_KEY=...` (z.ai) — ZHIPU, not ZAI, because that is the name the binary asks
+for (measured: a birth with ZAI_API_KEY answered "missing required key ZHIPU_API_KEY"). Until then the door REFUSES
+F1/F2 BY NAME instead of spending a network call to learn what it already knows.
+
+### BUG-1158 LIMB (b) — the home half of the declared fix had never been applied; it is BOUND now (2026-11-03)
+
+BUG-1158's fix had two halves and only one was ever applied. `config/agent_surface.yaml` declares
+`request_timeout_seconds: 180` with `request_timeout_home: ~/.config/goose/custom_providers/maxwell_omlx.json
+#timeout_seconds` — the DECLARATION was written, the HOME still said 900, and `scripts/check_harness_homes.py` read
+`CONFLICT harness_request_timeout — the home says '900', the declaration says '180'`. rc 2 is loud and NOT fatal
+(BUG-457), which is exactly why it could sit there: a visible fact that blocks nothing (D-3101's shape, seen from the
+other side).
+
+Applied now, backup-first and read back in full before the first byte moved (C6: tempfile -> fsync -> os.replace;
+backup `maxwell_omlx.json.bak-20261103-205623-bug1158`): 900 -> 180 — the top of the declared legal band (90..180) and
+the smallest value that clears the 144.1 s cold prefill (32,768 / 227.4 tok/s). Re-read: 7 declared facts, 6 BOUND,
+1 CONFLICT, and the remaining one is `active_provider` — OWNER-OWED by D-3284/D-3285 and deliberately NOT flipped.

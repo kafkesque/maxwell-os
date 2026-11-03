@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""The known-answer CONTROLS of the free-delegate door, kept in a module of their own.
+
+WHY THIS FILE EXISTS (2026-11-03, T-221/BUG-746): `scripts/check_free_tier_delegate.py` grew to 103,984 chars and
+crossed the R5 reviewer's declared source cap — 100,000 at `config/r5_review_gate.yaml#tiers.deep.max_source_chars`,
+a number ANCHORED TO A MEASUREMENT (98,664 chars reviewed; 152,853 crashed the server), never a guess — so
+`scripts/check_r5_verdicts.py` refused it at the commit boundary with "OVERSIZED ... no whole-file APPROVE is
+possible". That cap is SHRINK-ONLY for a declared writer (D-3023), so the only legal remedy is the one the rail
+itself names: split the writer into R5-reviewable modules (T-221). The door was already at 98.5% of the cap, which
+means the next substantive edit of ANY size would have hit the same wall — this is the wall coming down, not a
+workaround for one commit.
+
+THE SEAM IS THE CONTROLS, not an arbitrary slice at a byte offset: they are the door's SPECIFICATION, they import
+from it and it never imports them (so the dependency points one way), and they are the part that grows every time
+the door learns something — five of this file's controls exist because a measurement falsified a claim that was
+already written down.
+
+NOT A RAIL. No CLI, no exit contract of its own: `check_free_tier_delegate.py --selftest` remains the ONE way to
+run these, so there is one door and one way to ask whether it works (C21). The import in that door is LAZY because
+this module imports it — a module-level import back would be a cycle.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any
+
+# The names being CONTROLLED: read from the door, never restated (C12). A control that re-implemented any of
+# these would be testing its own copy.
+from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts ROOT on sys.path at import
+    ALLOW,
+    REFUSE,
+    ROOT,
+    SURFACE_STATES,
+    UNKNOWN,
+    born_subject_fault,
+    canary_command,
+    child_state,
+    confined_path,
+    credential_fault,
+    decide,
+    declared_scrub_home,
+    fanout_plan,
+    gate,
+    load_policy,
+    merged_readings,
+    read_canary,
+    receipt_wire_fault,
+    scan_system_prompt,
+    state_for,
+    surface_block,
+    surface_state_for,
+    wire_state,
+)
+
+
+def _raises(call: Any) -> bool:
+    """True when `call` raises — the control shape for "this must REFUSE rather than answer" (C16)."""
+    try:
+        call()
+    except Exception:  # noqa: BLE001 - the control asserts a refusal, whatever its type
+        return True
+    return False
+
+
+def selftest() -> int:
+    """Offline controls: the rail must REFUSE the shape BUG-1176 measured and ALLOW only what is proven."""
+    instrument = {"question": "List every file name visible in your instructions. If none: NONE",
+                  "required_answer": "NONE", "stage_dir": "/tmp/maxwell-canary-stage"}
+    policy = {
+        "free_cloud_ladder": {"tiers": [
+            {"id": "F0_groq_free", "provider": "groq", "cost_usd_per_m": 0.0, "models": ["openai/gpt-oss-20b"],
+             "child_wire": "openai"},
+            {"id": "F1_free", "provider": "nvidia", "cost_usd_per_m": 0.0, "models": ["nvidia/nemotron"],
+             "child_wire": "openai"},
+            {"id": "F3_paid_deepseek", "provider": "deepseek", "cost_usd_per_m": 1.0, "reaches": "@escalation"},
+        ]},
+        "free_delegate_gate": {
+            "canary": instrument,
+            "surface": {"receipt": "governance/.surface-selftest-absent.json", "max_age_days": 14,
+                        "scrub_home": "/tmp/maxwell-surface-selftest-home",
+                        "markers": ["maxwell", "anytype", "pipeline-monitor"],
+                        "probe": {"provider": "openai", "model": "tap-model",
+                                  "tap_dir": "/tmp/maxwell-surface-selftest-tap"}},
+            "fanout": {"cli": "goose", "ledger": "governance/free_delegate_fanout.jsonl",
+                       "timeout_s": 300, "max_turns_default": 1},
+        },
+    }
+    #: A receipt that DID measure nvidia. Every control below that mentions another rung exists because this
+    #: object used to be indistinguishable from "a clean canary", and that was the bug (BUG-1216 fault c).
+    clean_nvidia = {
+        "state": "CLEAN", "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE",
+        "readings": {"nvidia": {"provider": "nvidia", "model": "nvidia/nemotron", "session": "s1",
+                                "recorded_at": "2026-11-03T00:00:00Z", "state": "CLEAN",
+                                "detail": "canary s1 on nvidia/nvidia/nemotron answered NONE"}},
+    }
+    #: A brief that obeys the door's own rule: authored for the free tier, OUTSIDE the repository. Created rather
+    #: than borrowed so the positive control proves the rule's reachable side, not just its refusal.
+    brief_dir = Path(tempfile.mkdtemp(prefix="maxwell_fanout_selftest_"))
+    brief_file = brief_dir / "BRIEF.md"
+    brief_file.write_text("You are a free-tier helper. This brief carries no repository material.\n",
+                          encoding="utf-8")
+    # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
+    # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
+    os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
+    cases: list[tuple[str, Any, str, Any]] = [
+        ("a free provider with NO canary is REFUSED", decide("groq", policy, "ABSENT")[0], "refuse", REFUSE),
+        ("a free provider with an INJECTED canary is REFUSED", decide("nvidia", policy, "HELD")[0], "refuse", REFUSE),
+        ("a free provider with a CLEAN canary is ALLOWED", decide("groq", policy, "CLEAN")[0], "allow", ALLOW),
+        ("a local provider is ALLOWED (nothing leaves)", decide("maxwell_omlx", policy, "ABSENT")[0], "allow", ALLOW),
+        ("a paid provider is ALLOWED (owner cost decision)", decide("deepseek", policy, "ABSENT")[0], "allow", ALLOW),
+        ("the declared paid escalation is ALLOWED by its tier id (custom_deepseek)",
+         decide("custom_deepseek", policy, "ABSENT")[0], "allow", ALLOW),
+        ("an unknown provider is UNKNOWN, never green", decide("somevendor", policy, "CLEAN")[0], "unknown", UNKNOWN),
+        ("an empty provider is UNKNOWN", decide("   ", policy, "CLEAN")[0], "unknown", UNKNOWN),
+        ("extensions: [] does NOT make a free call safe", decide("groq", policy, "HELD")[0], "refuse", REFUSE),
+        ("the provider the receipt MEASURED reads CLEAN", state_for(clean_nvidia, "nvidia")[0], "clean", "CLEAN"),
+        ("a NONE on ONE vendor does NOT read clean on another (BUG-1216 fault c)",
+         state_for(clean_nvidia, "groq")[0], "absent", "ABSENT"),
+        ("a second rung's reading does NOT overwrite the first (BUG-1219)",
+         sorted(merged_readings({"readings": {"nvidia": {"verdict": "NONE"}}}, "zai", {"verdict": "NONE"})),
+         "both rungs", ["nvidia", "zai"]),
+        ("a schema-2 single-object receipt is MIGRATED, not dropped when a second rung is filed",
+         sorted(merged_readings({"provider": "nvidia", "verdict": "NONE"}, "zai", {"verdict": "NONE"})),
+         "both rungs", ["nvidia", "zai"]),
+        ("and the gate REFUSES that second rung end to end",
+         decide("groq", policy, state_for(clean_nvidia, "groq")[0])[0], "refuse", REFUSE),
+        ("while the rung that WAS measured is allowed end to end",
+         decide("nvidia", policy, state_for(clean_nvidia, "nvidia")[0])[0], "allow", ALLOW),
+        ("a session that does not exist cannot be a receipt's subject",
+         born_subject_fault(None, "nvidia")[0], "unknown", UNKNOWN),
+        ("a session billed on another provider cannot be its subject",
+         born_subject_fault({"provider": "maxwell_omlx", "where": "/tmp/x"}, "nvidia")[0], "refuse", REFUSE),
+        ("an unrecorded working directory is CANNOT DECIDE, never a pass (D-2957)",
+         born_subject_fault({"provider": "nvidia", "where": ""}, "nvidia")[0], "unknown", UNKNOWN),
+        ("a session born INSIDE the repo cannot be its subject (BUG-1213 shape)",
+         born_subject_fault({"provider": "nvidia", "where": str(ROOT / "temp")}, "nvidia")[0], "refuse", REFUSE),
+        ("a session born outside the repo IS a valid subject",
+         born_subject_fault({"provider": "nvidia", "where": "/tmp/maxwell-canary-stage"}, "nvidia") is None,
+         "no fault", True),
+        ("the emitted command carries the policy's question VERBATIM (no drift between asked and filed)",
+         instrument["question"] in " ".join(canary_command(policy, instrument, "nvidia", "")[1]), "verbatim", True),
+        ("a stage dir INSIDE the repo is refused (the child would carry the loader)",
+         canary_command(policy, {**instrument, "stage_dir": str(ROOT / "temp")}, "nvidia", "")[0],
+         "refuse", REFUSE),
+        ("a canary is not emitted for a PAID route",
+         canary_command(policy, instrument, "custom_deepseek", "")[0], "refuse", REFUSE),
+        ("a fan-out on a rung whose canary is HELD is REFUSED",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                     "HELD", "the receipt measured another provider")[0], "refuse", REFUSE),
+        ("a fan-out whose BRIEF sits inside the repo is REFUSED (the canary says nothing about CONTENT)",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(ROOT / "AGENTS.md"), "summarise", 0,
+                     "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("a fan-out with no brief on disk is CANNOT MEASURE",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_dir / "nope.md"), "summarise", 0,
+                     "r1", "CLEAN", "")[0], "unknown", UNKNOWN),
+        ("a fan-out with an empty task is CANNOT MEASURE",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "  ", 0, "r1",
+                     "CLEAN", "")[0], "unknown", UNKNOWN),
+        ("a clean rung with an out-of-tree brief PLANS, and its stage is NOT inside the repo",
+         Path(fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                          "CLEAN", "")[2]["stage"]).is_relative_to(ROOT.resolve()), "stage inside repo", False),
+        ("the planned command carries the task verbatim and the birth flags that make it out-of-tree",
+         (lambda c: c[:2] == ["goose", "run"] and "--no-session" in c and "--no-profile" in c and c[-1] == "summarise")(
+             fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                         "CLEAN", "")[2]["command"]), "command shape", True),
+        ("a ledger declared with the policy's `@` convention resolves INSIDE the repo (MEASURED: it did not, and "
+         "the first fan-out created a literal '@governance/' directory)",
+         confined_path("@governance/free_delegate_fanout.jsonl", "test"),
+         "resolved", ROOT / "governance" / "free_delegate_fanout.jsonl"),
+        # ── BUG-1220/BUG-1221: the SURFACE controls. Each one fails if the byte measurement is removed, which is
+        #    the only reason to keep a control: a control that cannot fail is a calendar.
+        ("a declared marker in the SYSTEM prompt is FOUND (the tap's whole job)",
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "system", "content": "skills: maxwell-os-rules"}]}],
+                            ["maxwell"]), "markers", ["maxwell"]),
+        ("the same word in a USER message is NOT repository text (the working dir carries the stage name)",
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "user", "content": "cwd /tmp/maxwell_free_stage"}]}],
+                            ["maxwell"]), "markers", []),
+        ("the caller's own declared paths are stripped before matching",
+         scan_system_prompt([{"_path": "/v1/chat/completions",
+                              "messages": [{"role": "system", "content": "home /tmp/scrub-home is fresh"}]}],
+                            ["scrub-home"], ignore=["/tmp/scrub-home"]), "markers", []),
+        ("an UNDECLARED surface reads ABSENT, never clean", surface_state_for({})[0], "state", "ABSENT"),
+        ("a free rung with a CLEAN canary is still REFUSED while the surface is ABSENT (the interview cannot "
+         "outrank the bytes)",
+         decide("nvidia", policy, child_state(policy, policy["free_delegate_gate"], "nvidia")[0])[0],
+         "refuse", REFUSE),
+        ("a rung whose child wire the instrument never stood on is UNMEASURED-WIRE, not clean",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F2", "provider": "zai", "cost_usd_per_m": 0.0, "child_wire": "anthropic"}]}},
+             policy["free_delegate_gate"], "zai")[0], "state", "UNMEASURED-WIRE"),
+        ("a tier that declares NO child wire cannot be covered by any surface reading",
+         wire_state({"free_cloud_ladder": {"tiers": [{"id": "Fx", "provider": "nvidia", "cost_usd_per_m": 0.0}]}},
+                    policy["free_delegate_gate"], "nvidia")[0], "state", "UNMEASURED-WIRE"),
+        ("a rung whose wire HAS a declared receipt is covered",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]}},
+             {"surface": {"receipts": {"openai": "governance/x.json"}}}, "nvidia")[0], "state", "CLEAN"),
+        # ── BUG-1222 limb (b): the ANTHROPIC shape and its two traps. The first control is the one that matters:
+        #    before `system_prompt_text`, an anthropic capture contributed NOTHING to the scan, so a child carrying
+        #    the whole library would have been filed as NO LEAK (D-3273's exact shape, one wire over).
+        ("a marker in the ANTHROPIC top-level system field is FOUND, not silently skipped",
+         scan_system_prompt([{"_path": "/v1/messages",
+                              "system": [{"type": "text", "text": "skills: maxwell-os-rules"}],
+                              "messages": [{"role": "user", "content": "hi"}]}],
+                            ["maxwell"]), "markers", ["maxwell"]),
+        ("the same system field as a bare STRING is read too (both shapes the wire allows)",
+         scan_system_prompt([{"_path": "/v1/messages", "system": "loaded pipeline-monitor",
+                              "messages": []}], ["pipeline-monitor"]), "markers", ["pipeline-monitor"]),
+        ("a capture on a wire this instrument does not know RAISES instead of reading clean",
+         _raises(lambda: scan_system_prompt([{"_wire": "cohere", "system": "maxwell"}], ["maxwell"])),
+         "raised", True),
+        ("a rung whose wire has NO declared receipt is UNMEASURED-WIRE even while another wire reads clean",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F2", "provider": "zai", "cost_usd_per_m": 0.0, "child_wire": "anthropic"}]}},
+             {"surface": {"receipts": {"openai": "governance/x.json"}}}, "zai")[0], "state", "UNMEASURED-WIRE"),
+        ("a receipt whose own `wire` disagrees with the wire it is declared under is REFUSED, not inherited (a "
+         "filing error cannot cover a rung it does not describe)",
+         bool(receipt_wire_fault({"wire": "anthropic"}, "openai")), "fault", True),
+        ("a receipt taken on the wire it is declared under raises NO wire fault",
+         receipt_wire_fault({"wire": "openai"}, "openai"), "fault", ""),
+        ("a HELD reading still BLOCKS its rung even when the surface is clean",
+         decide("nvidia", {"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]},
+             "free_delegate_gate": policy["free_delegate_gate"]}, "HELD")[0], "refuse", REFUSE),
+        ("the door REFUSES to birth a child with no scrubbed HOME declared",
+         fanout_plan(policy, {k: v for k, v in policy["free_delegate_gate"].items() if k != "surface"},
+                     "nvidia", "", str(brief_file), "summarise", 0, "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("a scrubbed HOME inside this repository is REFUSED",
+         declared_scrub_home({"surface": {"scrub_home": str(ROOT / "tmp_home")}})[0], "refuse", REFUSE),
+        ("a scrubbed HOME outside the repository is ALLOWED and named",
+         declared_scrub_home({"surface": {"scrub_home": "/tmp/maxwell-surface-selftest-home"}})[1],
+         "home", "/tmp/maxwell-surface-selftest-home"),
+        ("the door REFUSES a rung whose declared credential this process does not carry (BUG-1222)",
+         fanout_plan({"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai",
+              "api_key_env": "MAXWELL_SELFTEST_UNSET_KEY"}]}, "free_delegate_gate": policy["free_delegate_gate"]},
+             policy["free_delegate_gate"], "nvidia", "nvidia/nemotron", str(brief_file), "summarise", 0, "r1",
+             "CLEAN", "")[0],
+         "refuse", REFUSE),
+        # ── BUG-1222 limb (a), the OPERATOR half (MEASURED 2026-11-03): the guard above asks whether the variable
+        #    is PRESENT. An operator pasted the handoff's instruction block, so the variable was present and held
+        #    the instruction's own placeholder; the child shipped it to the vendor and the vendor said 401 — which
+        #    reads like a dead ROUTE, three steps from the cause. Presence is not a credential.
+        ("a PLACEHOLDER pasted as a credential is refused by name, not shipped to the vendor",
+         fanout_plan({"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai",
+              "api_key_env": "MAXWELL_SELFTEST_PLACEHOLDER_KEY"}]}, "free_delegate_gate": policy["free_delegate_gate"]},
+             policy["free_delegate_gate"], "nvidia", "nvidia/nemotron", str(brief_file), "summarise", 0, "r1",
+             "CLEAN", "")[0],
+         "refuse", REFUSE),
+        ("the predicate names the angle-bracket form the emitted blocks use",
+         bool(credential_fault("<from build.nvidia.com>")), "fault", True),
+        ("an EMPTY value is absent, never clean", bool(credential_fault("   ")), "fault", True),
+        ("a real-shaped key is NOT refused: this is a SHAPE test, never a strength test",
+         credential_fault("gsk_selftest_not_a_real_key"), "fault", ""),
+        ("the emitted canary block GUARDS the variable it cannot supply, instead of letting a paste reach the vendor",
+         ': "${MAXWELL_SELFTEST_UNSET_KEY:?' in " ".join(canary_command(
+             {"free_cloud_ladder": {"tiers": [
+                 {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai",
+                  "api_key_env": "MAXWELL_SELFTEST_UNSET_KEY", "models": ["nvidia/nemotron"]}]},
+              "free_delegate_gate": {"surface": {"scrub_home": "/tmp/maxwell-surface-selftest-home"}}},
+             instrument, "nvidia", "")[1]),
+         "guard", True),
+    ]
+    os.environ.pop("MAXWELL_SELFTEST_PLACEHOLDER_KEY", None)
+    failed = 0
+    for name, got, _label, want in cases:
+        ok = got == want
+        failed += 0 if ok else 1
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name} (rc={got}, want {want})")
+    # LIVE controls: the fixture above can pass while the REAL config misclassifies (that happened). These read
+    # the declared policy and assert the five things a sitting actually depends on. Every one of them is
+    # INVARIANT under a canary being recorded: a control whose expectation flips on an owner's act is not a
+    # control, it is a calendar.
+    live_policy = load_policy()
+    live_gate = gate(live_policy)
+    live = [
+        ("LIVE: the canary INSTRUMENT is declared in the policy (one home, C12)",
+         bool((live_gate.get("canary") or {}).get("question")), True),
+        ("LIVE: a free rung is REFUSED while the canary is unclean", decide(
+            "groq", live_policy, state_for(read_canary(live_gate), "groq")[0])[0], REFUSE),
+        ("LIVE: the owner's paid route is ALLOWED (custom_deepseek)",
+         decide("custom_deepseek", live_policy, "ABSENT")[0], ALLOW),
+        ("LIVE: the local host is ALLOWED", decide("maxwell_omlx", live_policy, "ABSENT")[0], ALLOW),
+        ("LIVE: an uncensused vendor is UNKNOWN, never green",
+         decide("openrouter", live_policy, "CLEAN")[0], UNKNOWN),
+        ("LIVE: the surface instrument is declared in the policy (markers, scrub_home, probe) — one home, C12",
+         bool(surface_block(live_gate).get("markers") and surface_block(live_gate).get("scrub_home")
+              and (surface_block(live_gate).get("probe") or {}).get("provider")), True),
+        ("LIVE: the surface reader returns one of its four declared states (never a blank or a guess)",
+         surface_state_for(live_gate)[0] in SURFACE_STATES, True),
+    ]
+    for name, got, want in live:
+        ok = got == want
+        failed += 0 if ok else 1
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name} (got={got}, want {want})")
+    total = len(cases) + len(live)
+    print(f"selftest: {total - failed}/{total} controls ({len(cases)} fixture + {len(live)} live)")
+    shutil.rmtree(brief_dir, ignore_errors=True)
+    return 0 if failed == 0 else 1
+
+

@@ -554,6 +554,12 @@ may_touch:
 #: declared adapter root — so the names live in ONE adapter module, hits-inside-a-root goes 1 -> 2, and the
 #: binding register returns to 5 of its 6 permitted sites. See the widening_log entry for this same change-set.
 - agent/adapters/goose/child_env.py
+#: T-221 / BUG-746 (2026-11-03): the door crossed the R5 reviewer's declared source cap (100,000 chars, anchored to
+#: a MEASURED context limit) and the cap is SHRINK-ONLY for a declared writer (D-3023), so the rail's own remedy is
+#: the only legal one: split the writer into R5-reviewable modules. The CONTROLS are the seam — they are the door's
+#: SPECIFICATION, they import from the door and never the reverse. The door drops 103,984 -> 85,820 chars; this
+#: module is 21,647 and is reviewable whole. Named here because a NEW path under scripts/ needs its declared home.
+- scripts/free_tier_delegate_selftest.py
 - governance/HANDOFF_20261101D_SESSION_START.md
 #: M2 OF HANDOFF G (2026-11-02): the loader slimming's TWO artifacts. `governance/AGENT_RULES.md` is the
 #: canonical full-rules file the slim `AGENTS.md` POINTS AT (D-3034: the pointer must RESOLVE, and a resolution
@@ -2322,3 +2328,58 @@ widening_log:
   may_touch_untouched: false
   will_not_touch_untouched: true
   note: 'NO pipeline/** crossing. The two DERIVED registers (config/decisions_summary.json, governance/bug_status.json) are already granted. STILL OWED, and unchanged by this entry: BUG-1222 limb (a) is an OWNER act — a scrubbed child cannot reach goose''s keychain, so NVIDIA_API_KEY / ZHIPU_API_KEY / GROQ_API_KEY must arrive through the environment before the door can birth an AUTHENTICATED free child; the door refuses such a rung BY NAME in the meantime.'
+- date: '2026-11-03'
+  session: T-221/BUG-746 — the door comes down off the R5 source cap; a placeholder is not a credential
+  actor: assistant
+  owner_ack: >-
+    The owner supplied a Groq key and asked for manual task 1 (the environment the free door needs), for BUG-1158's
+    second half (the transport wall), and to continue along the highest-leverage path. A widening of FORM: ONE new
+    module under scripts/, plus edits inside files this plan already grants.
+  addendum: >-
+    THREE measurements decided this entry, and the middle one is why the door changed shape at all.
+    (1) THE OWNER'S FAILED PASTE WAS DIAGNOSED, NOT GUESSED. The pasted block exported the INSTRUCTION'S OWN
+    PLACEHOLDER (NVIDIA_API_KEY="<from build.nvidia.com>"), which is non-empty, so the door's presence guard
+    (already on disk, BUG-1222) passed it to the child; the child sent it to the vendor, which answered 401 "Invalid
+    unsecured/JWS/JWE header: Invalid JSON object" — a vendor sentence that reads like a dead route and stands three
+    steps from the cause. MEASURED two-sided so the diagnosis rests on evidence and not on the transcript:
+    with the variable ABSENT, a child born with the scrubbed HOME fails BEFORE the network ("Error missing required
+    key NVIDIA_API_KEY"); with a DELIBERATELY INVALID ${GROQ_API_KEY} it reaches the vendor and gets 401 "Invalid API
+    Key", i.e. THE ENVIRONMENT WINS over the client's secret store (that precedence fact now lives in
+    agent/adapters/goose/child_env.py, the one home of the measured env contract). So the door keeps the refusal it
+    had and gains a SHAPE test: a value that cannot be a credential (the emitted blocks' own angle-bracket form, or
+    a placeholder word) is REFUSED BY NAME. It is never a strength test — no rule here may claim a key is weak.
+    The emitted canary block also guards itself now (`: "${VAR:?...}"`), because a pasted instruction is what
+    actually reaches a shell.
+    (2) THE DOOR WAS AT 98.5% OF THE R5 REVIEWER'S SOURCE CAP AND CROSSED IT. HEAD was 98,530 chars; this sitting's
+    guard took it to 103,984, past config/r5_review_gate.yaml#tiers.deep.max_source_chars = 100,000 — a number
+    ANCHORED TO A MEASUREMENT (98,664 reviewed; 152,853 crashed the server), not a budget. scripts/check_r5_verdicts
+    therefore answered "OVERSIZED (103984 bytes > declared cap 100000): no whole-file APPROVE is possible (BUG-746)".
+    The cap is SHRINK-ONLY for a declared writer and writer_census.debt may only SHRINK (D-3023), so no exemption was
+    available and none was invented: the rail's own remedy — split the writer into R5-reviewable modules (T-221) —
+    is the only legal one. The CONTROLS are the seam, not a byte offset: they are the door's specification, they
+    import from the door and never the reverse, and they are the part that grows on every correction. Door 103,984 ->
+    85,820 chars, controls 21,647, each reviewable whole, and the door now has ~14 KB of headroom instead of 1.4 KB.
+    The import in the door is LAZY because the controls module imports it; both are fully built before either asks.
+    (3) THE TWO OWNER MANUAL TASKS LANDED. GROQ_API_KEY on line 80 of ~/.zshrc was REPLACED with the newly issued key
+    (sha8 254ddd36 -> 51dca2eb; old value was the one printed into a transcript, so the rotation the handoff owed is
+    now done, not pending). ~/.config/goose/custom_providers/maxwell_omlx.json#timeout_seconds went 900 -> 180, which
+    is BUG-1158's second half and the declaration's own ratified band (90..180, must clear the 144.1 s cold prefill):
+    scripts/check_harness_homes.py moves that fact from CONFLICT to BOUND (6 bound / 1 conflicting — the remaining
+    one is active_provider, owner-owed by D-3284/D-3285 and deliberately NOT touched). And the first AUTHENTICATED
+    free delegation in this repository's history ran: groq / openai/gpt-oss-20b, born out of tree, filed to
+    governance/free_delegate_fanout.jsonl as session 20261103_42.
+  additions:
+  - pattern: scripts/free_tier_delegate_selftest.py
+    why: >-
+      The door's known-answer CONTROLS, moved out because the door crossed the R5 source cap (BUG-746/T-221). It
+      imports every name it controls from scripts/check_free_tier_delegate.py (C12: a control that re-implemented
+      what it checks would be testing its own copy) and imports nothing else from the repository. NOT A RAIL: no
+      CLI, no exit contract of its own — `check_free_tier_delegate.py --selftest` stays the only way to run it, so
+      there is one door and one way to ask whether it works (C21).
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: >-
+    NO pipeline/** crossing. STILL OWED and unchanged by this entry, because no code can supply what only the owner
+    holds: NVIDIA_API_KEY and ZHIPU_API_KEY must be exported for rungs F1/F2 to birth an AUTHENTICATED child (the door
+    now refuses them by NAME, and names a placeholder as a placeholder). Also unchanged: active_provider CONFLICT is
+    owner-owed rc 2 (D-3284/D-3285) and must not be "fixed" by flipping it to LOCAL.

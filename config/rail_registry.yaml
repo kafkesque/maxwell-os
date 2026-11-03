@@ -504,6 +504,7 @@ families:
     - scripts/agent_context_probe.py
     - scripts/check_agent_surface.py
     - scripts/check_harness_homes.py
+    - scripts/check_seat_claim.py
     - scripts/check_free_tier_delegate.py
     - scripts/delegate_journal.py
     - scripts/engine_residency_preflight.py

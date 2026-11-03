@@ -22,13 +22,21 @@ C12: every value (paths, thresholds, objectives, probe sizes) comes from config/
 names no host, port, threshold, role or model.
 
 Usage:
-    python3 scripts/hardware_calibrate.py                     # detect + predict + assign (read only)
+    python3 scripts/hardware_calibrate.py                     # detect + predict + assign (takes ONE ceiling reading)
     python3 scripts/hardware_calibrate.py --json              # machine-readable
+    python3 scripts/hardware_calibrate.py --check             # re-derive from EXISTING receipts, write NOTHING
     python3 scripts/hardware_calibrate.py --write             # emit config/model_roles.yaml
     python3 scripts/hardware_calibrate.py --bandwidth         # re-measure streaming bandwidth
     python3 scripts/hardware_calibrate.py --selftest          # offline known-answer controls
 
 Exit: 0 all roles resolved | 2 at least one role UNCALIBRATED (unmeasured, by design) | 1 the probe itself failed
+      (--check reports THE SAME tri-state over a replayed budget; it adds no codes of its own)
+
+NOT READ-ONLY, AND SAID SO (MEASURED 2026-11-03). This block used to call the bare run "read only". It is not:
+every run takes a ceiling reading, which sleeps the declared gap and APPENDS a row to the receipt. That is correct
+for a MEASURING act and wrong for a RAIL, so `--check` exists as the side-effect-free face (BUG-1148) and the
+sentence above is corrected rather than left as a comfortable falsehood (D-3273: a verdict may not claim more than
+its instrument measures - including about itself).
 """
 
 from __future__ import annotations
@@ -78,6 +86,7 @@ from lib.calib_reading import (  # noqa: E402
     population,
     predict_decode,
     receipts,
+    replay_budget,
     unmeasured_remedy,
 )
 
@@ -1587,11 +1596,100 @@ def selftest() -> int:
     return OK
 
 
+def replay_report(cfg: dict[str, Any], hardware: dict[str, Any], as_json: bool) -> int:
+    """BUG-1148 / BUG-1201 limb (b): re-derive every seat WITHOUT sampling, and return the resolver's tri-state.
+
+    THE SIDE EFFECT A CHECK MAY NOT HAVE. `main()` takes a ceiling reading on every run — it samples the engine
+    pool twice, sleeps the declared gap and APPENDS a row to `governance/ceiling_readings.jsonl`. That is right
+    for a measuring act and wrong for a rail: a rail runs many times a day, so a sampling check would mint a row
+    per question and each row would shift the very window the answer is computed from. This branch REPLAYS the
+    receipt (`calib_reading.replay_budget`) and writes NOTHING — no receipt, no face, no bandwidth probe.
+
+    WHY IT RE-DERIVES INSTEAD OF ONLY READING. A check that merely re-reads the stored face answers "is the file
+    parseable". The defect (BUG-1148) is that the stored face may disagree with its own source, so the check must
+    produce an independent answer to disagree WITH. The reader that contests the stored claim against this output
+    is `scripts/check_seat_claim.py`; this function is the derivation it consumes, so the derivation itself has
+    ONE home rather than a copy in the rail.
+
+    EXIT: 0 every role resolves MEASURED | 1 the probe itself failed (raised, as everywhere else in this file) |
+    2 a role is UNCALIBRATED or the budget cannot be planned — "cannot measure", which is loud and never green
+    (BUG-457).
+    """
+    budget = replay_budget(cfg, hardware)
+    planning = budget["planning"]
+    row_report: dict[str, Any] = {}
+    rows = receipts(cfg, hardware, row_report)
+    gate_rows = gates(cfg, row_report)
+    # allow_predicted=False is a RULE and not a value: a roofline PREDICTION may prune a candidate and may never
+    # fill a seat (D-3036), so the one command most likely to be run unattended must never be the place where a
+    # prediction quietly becomes a seat.
+    roles, _table = resolve(
+        cfg, hardware, float(budget["planning_gb"]), None, rows, gate_rows, False
+    )
+    uncalibrated = sorted(role for role, verdict in roles.items() if verdict.get("source") == "UNCALIBRATED")
+    rc = UNCALIBRATED if (uncalibrated or not planning.get("stable")) else OK
+    report = {
+        "rc": rc,
+        "replayed": True,
+        "hardware": hardware,
+        "planning": planning,
+        "planning_gb": budget["planning_gb"],
+        "planning_source": budget["source"],
+        "planning_at": budget["at"],
+        "planning_readings": budget["n_readings"],
+        "planning_range_gb": budget["range_gb"],
+        "malformed_ceiling_rows": budget["malformed_rows"],
+        "roles": roles,
+        "uncalibrated": uncalibrated,
+        "receipts_used": len(rows),
+        # BUG-1201 limb a, carried into the check face: an engine upgrade must read as INVALIDATION with its
+        # versions named, never as ABSENCE, whichever face asked.
+        "receipts_dropped": {
+            "other_chip": row_report.get("other_chip", 0),
+            "other_engine_version": row_report.get("other_engine_version", 0),
+            "by_engine_version": row_report.get("dropped_engine_versions", {}),
+        },
+    }
+    if as_json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return rc
+    print(
+        f"seat replay: NO SAMPLE TAKEN — {budget['n_readings']} reading(s) replayed from {budget['receipt']}"
+    )
+    print(
+        f"  hardware  {hardware['chip']} / {hardware['ram_gb']} GiB / engine {hardware['engine_version']}"
+    )
+    print(
+        f"  planning  {budget['planning_gb']} GiB ({planning['code']}: {planning['quiet_n']} quiet of "
+        f"{planning['min_quiet']} required, stable={planning['stable']})"
+    )
+    for role in sorted(roles):
+        verdict = roles[role]
+        model = str(verdict.get("model") or "UNCALIBRATED")
+        print(
+            f"  {role:10s} {model:44s} {str(verdict.get('source')):12s} {verdict.get('status') or ''}".rstrip()
+        )
+    if rc == OK:
+        print(f"VERDICT every seat re-derives MEASURED ({len(roles)}/{len(roles)} role(s))")
+    else:
+        print(
+            f"VERDICT not every seat re-derives MEASURED: {len(uncalibrated)} UNCALIBRATED "
+            f"({', '.join(uncalibrated) or 'none'}), planning stable={planning.get('stable')}"
+        )
+    return rc
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Personal calibration: detect, predict, and assign roles from receipts"
     )
     ap.add_argument("--json", action="store_true", help="emit the machine-readable report")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="re-derive every seat from the EXISTING receipts and write NOTHING (a rail's read-only face; "
+        "tri-state exit, BUG-1148)",
+    )
     ap.add_argument("--write", action="store_true", help="write config/model_roles.yaml")
     ap.add_argument(
         "--bandwidth", action="store_true", help="re-measure streaming bandwidth (needs MLX)"
@@ -1620,6 +1718,24 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = _cfg()
     hardware = detect(cfg)
+    if args.check:
+        # A check that also measured, wrote or re-probed would be a measuring act answering to a check's name
+        # (C16): the combination is refused BEFORE anything is read, so the refusal cannot leave a side effect.
+        combined = [
+            flag
+            for flag, on in (
+                ("--write", args.write),
+                ("--record", args.record is not None),
+                ("--bandwidth", args.bandwidth),
+            )
+            if on
+        ]
+        if combined:
+            raise SystemExit(
+                "FAIL-CLOSED (hardware-calibrate): --check samples nothing, measures nothing and writes nothing, "
+                f"so it cannot be combined with {' | '.join(combined)} (C16). Run --check alone."
+            )
+        return replay_report(cfg, hardware, args.json)
     ceiling = ceiling_reading(cfg, hardware)
     # PLAN ON THE LOW END. A role assignment that holds only at the top of a moving range is an assignment that
     # silently rewrites itself when another application holds RAM, so the resolver is given the LOWEST ceiling

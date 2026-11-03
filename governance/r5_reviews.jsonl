@@ -439,3 +439,6 @@
 {"generated": "2026-11-03T11:27:54", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/write_guard.py", "sha256_16": "3d07ba34d79d3fc8"}
 {"generated": "2026-11-03T11:57:16", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/calib_reading.py", "sha256_16": "9a1d1408891a15b2"}
 {"generated": "2026-11-03T11:59:30", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "20fbec2ca8a7a064"}
+{"generated": "2026-11-03T12:43:38", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_seat_claim.py", "sha256_16": "8c080de4165b824f"}
+{"generated": "2026-11-03T12:44:29", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/calib_reading.py", "sha256_16": "2a76f97794852844"}
+{"generated": "2026-11-03T12:46:41", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/hardware_calibrate.py", "sha256_16": "062cd3c713a03fe8"}

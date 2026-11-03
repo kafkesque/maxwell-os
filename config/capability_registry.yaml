@@ -99,6 +99,7 @@ capabilities:
     - scripts/check_menu_reclass_gate.py
     - scripts/check_register_divergence.py
     - scripts/check_serving_gate.py
+    - scripts/check_seat_claim.py
     - scripts/check_session_plan.py
     - scripts/check_silent_repair.py
     - scripts/check_stale_toolcall_rows.py

@@ -128,12 +128,18 @@ artifacts:
       content is a RUN-TIME READING (decode tps, the dynamic ceiling, measured residency), and a declaration
       cannot predict a reading - a reconciliation would have to pin a model name that the next --write may
       legitimately change, which is a second home for a fact (D-3034). What IS declared here is OWNERSHIP.
-      config/declaration_consumers.yaml declares the same path with `consumers: []` + exempt_reason because
-      nothing in the tree reads it: it is a FACE, never a route. MEASURED 2026-10-31 the two declarations must
-      be read together, because the face on disk is STALE against the live resolver (it reads brain=gpt-oss /
-      plan=Qwen3.8-27B-MTP4 / analyze=gpt-oss while the resolver resolves all three to Qwen3.6-35B-A3B-6bit).
-      That drift is harmless ONLY while the zero-reader declaration holds, and it is the receipt that the
-      "generated face with no reader" exemption is a DEBT rather than a safety property.
+      READER, NOT ROUTE (superseding the 2026-10-31 paragraph, BUG-1148 / BUG-1201 limb b). This note used to
+      say config/declaration_consumers.yaml declares the path with `consumers: []` + exempt_reason "because
+      nothing in the tree reads it: it is a FACE, never a route", and that the STALE face on disk (brain=gpt-oss /
+      plan=Qwen3.8-27B-MTP4 / analyze=gpt-oss) was "harmless ONLY while the zero-reader declaration holds". Both
+      sentences are now FALSE in one half and were the DEBT in the other: nothing reads it -> `scripts/
+      check_seat_claim.py` reads it, on the health ladder (0 equal / 1 contradicted / 2 cannot measure); and
+      "harmless while zero-reader holds" was never a safety property, because the exemption is exactly what made
+      two seat-generations of drift invisible. The face on disk was re-cut 2026-11-03 (`--write`, engine stamp
+      0.7.3rc1 -> 0.7.3, rates re-medianed from the 0.7.3 receipts; NO seat moved, which is why this was a
+      regeneration and not a seat change needing a licence). The surviving half is the important one and it is
+      unchanged: it carries NO ROUTE - the routing home stays config/model_assignments.yaml#harness_roles, and a
+      reader is not a route.
   MASTER-TASK-REGISTER.md:
     mutability: derived_regenerable
     writer_of_record: scripts/gov_sync.py

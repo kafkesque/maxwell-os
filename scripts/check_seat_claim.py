@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""check_seat_claim.py — the generated seat claim has a READER: contest `config/model_roles.yaml` against the
+receipts it was derived from (BUG-1148, BUG-1201 limb b, BUG-1117 limb 1a).
+
+THE CLASS, NOT THE INSTANCE (BUG-562's rule applied to a FACE). A generated document with no code reader cannot
+be contradicted, so its drift is invisible: nothing breaks, so nothing complains. MEASURED 2026-10-31 (BUG-1148):
+`config/model_roles.yaml` read brain=`gpt-oss-20b-MXFP4-Q8` while the resolver reading the SAME registers minutes
+later said `Qwen3.6-35B-A3B-6bit` — the face a reader is most likely to open when asking "what is the brain" was
+two seat-generations stale, and `check_governance_faces` covers the FOUR derived faces, this one not among them.
+BUG-1201 limb (b) reached the same gap from the calibration side: an engine upgrade invalidated the whole
+receipt population and NOTHING contested the seat claim built on it.
+
+WHAT THIS RAIL IS. It reads the claim, obtains an INDEPENDENT re-derivation, and reports the disagreement. The
+derivation is not taken here: `scripts/hardware_calibrate.py --check --json` publishes it, and that path REPLAYS
+the existing ceiling receipt instead of sampling (`lib.calib_reading.replay_budget`) — a rail must be idempotent
+and may never mint evidence by asking a question. So the derivation has ONE home and this file has none.
+
+WHAT IT IS NOT. It carries NO ROUTE, and it never will: `config/model_assignments.yaml#harness_roles` stays the
+routing home, and a face must never be cited as the route that carries a role (BUG-1117's surviving clause). A
+READER is not a ROUTE. This rail exists so the face can be WRONG OUT LOUD, not so it can be obeyed.
+
+TWO TIERS, because a rail that reddens on a reading teaches its reader to ignore it.
+  CLAIM   (`model`, `source`, and the identity stamp `chip`/`ram_gb`/`engine_version`) — FATAL. A disagreement
+          means the face names a seat the receipts do not support, or speaks under a different RULER (a receipt is
+          keyed to chip + engine version, so a claim stamped with another version was cut under another ruler).
+  STANDING (`status`, `value`, `n_readings`, `gate`; and the ENVIRONMENT readings `os`, `disk_free_gb`,
+          `wired_limit_gb`, `bf16_native`, `perf_cores`) — a NOTE, never fatal. A median rate, a sample size and a
+          free-disk figure MOVE when a new measurement lands; they are readings, not claims. Re-cutting the face
+          is still the right act, and the note says so without pretending a seat is wrong.
+
+EXIT (BUG-457 tri-state, the ladder's own contract):
+  0  the face EQUALS its derivation on every claim field, and every role is seated
+  1  the face CONTRADICTS its receipts — a stale seat, a dead seat (the face seats a model where nothing measured
+     qualifies), a seat the resolver derives and the face never names, or a claim cut under a different ruler
+  2  CANNOT MEASURE — the declaration or the face is unreadable, the resolver could not re-derive, or the seat is
+     genuinely UNCALIBRATED in BOTH answers. Loud, never a quiet green (BUG-457); it is not a fault, because a
+     fresh box has nothing measured yet and an uncalibrated seat it advertises is a truth, not a lie.
+
+C12: the claim's path is READ from `config/hardware_profile.yaml#out`, never re-typed — that key is the ONE home
+the writer itself reads, so a literal here would be the one-home rule broken in the file that reads it (the
+2026-11-01 defect recorded for this exact path in `scripts/route_seat.py`, D-3042).
+
+Usage: python3 scripts/check_seat_claim.py [--check] [--json] [--selftest]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE = ROOT / "config" / "hardware_profile.yaml"
+RESOLVER = ROOT / "scripts" / "hardware_calibrate.py"
+
+RC_OK, RC_FAULT, RC_LOUD = 0, 1, 2
+
+#: what the DERIVATION said, which decides the exit code together with the faults.
+DERIVED = "DERIVED"
+DERIVED_UNCALIBRATED = "UNCALIBRATED"
+DERIVE_FAILED = "FAILED"
+
+#: fields whose disagreement means THE FACE LIES ABOUT A SEAT. `model` is the seat itself; `source` is whether
+#: the seat rests on a reading at all, so a face saying MEASURED where the resolver says UNCALIBRATED promises
+#: work nothing measured can do.
+CLAIM_FIELDS = ("model", "source")
+#: fields that MOVE when a new measurement lands: reported, never fatal.
+STANDING_FIELDS = ("status", "value", "n_readings", "gate")
+#: the IDENTITY part of the hardware stamp — the machine and the RULER, both of which a receipt is keyed to.
+IDENTITY_FIELDS = ("chip", "ram_gb", "engine_version")
+#: the ENVIRONMENT part: free disk moves every minute and an OS update moves the string, so contesting these
+#: would redden the rail for reasons no seat depends on.
+ENV_FIELDS = ("os", "disk_free_gb", "wired_limit_gb", "bf16_native", "perf_cores")
+
+
+def claim_path() -> Path:
+    """The generated face's path, READ from its declaration — never re-typed (C12/D-3042).
+
+    `config/hardware_profile.yaml#out` is the ONE home: the writer (`scripts/hardware_calibrate.py --write`) reads
+    the same key, so a second literal here would be a second home for one value. A missing declaration is LOUD
+    (rc 2) rather than a default, because "the path is undeclared" and "the claim agrees" are different answers.
+    """
+    if not PROFILE.is_file():
+        print(f"CANNOT MEASURE: {PROFILE} is absent — the claim's path is undeclared, so there is none to contest")
+        raise SystemExit(RC_LOUD)
+    try:
+        cfg = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        print(f"CANNOT MEASURE: {PROFILE} is unreadable ({exc}) — an unparseable declaration is not an absent one")
+        raise SystemExit(RC_LOUD) from exc
+    if not isinstance(cfg, dict) or not cfg.get("out"):
+        print(f"CANNOT MEASURE: {PROFILE} declares no `out` — the claim has no declared home (C16)")
+        raise SystemExit(RC_LOUD)
+    return ROOT / str(cfg["out"])
+
+
+def load_claim(path: Path) -> dict[str, Any]:
+    """The stored claim. ABSENT or UNPARSEABLE is LOUD (rc 2): neither is evidence that the claim is right."""
+    if not path.is_file():
+        print(f"CANNOT MEASURE: {path} does not exist — no claim has been cut on this host yet")
+        raise SystemExit(RC_LOUD)
+    try:
+        claim = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        print(f"CANNOT MEASURE: {path} is not parseable ({exc}) — a corrupt face is not a claim to contest")
+        raise SystemExit(RC_LOUD) from exc
+    if not isinstance(claim, dict) or not isinstance(claim.get("roles"), dict):
+        print(f"CANNOT MEASURE: {path} carries no `roles` mapping — nothing to contest (C16)")
+        raise SystemExit(RC_LOUD)
+    return claim
+
+
+def derive() -> tuple[str, dict[str, Any], str]:
+    """Ask the resolver for a side-effect-free re-derivation: (state, payload, detail).
+
+    `sys.executable`, not a `python3` literal: the interpreter that runs the rail is the interpreter that runs the
+    resolver, so a venv or a pinned build cannot silently disagree with itself. `--check` replays the receipt and
+    writes nothing, which is why a ladder line may run this as often as it likes.
+    """
+    try:
+        run = subprocess.run(
+            [sys.executable, str(RESOLVER), "--check", "--json"],
+            capture_output=True,
+            text=True,
+            cwd=str(ROOT),
+        )
+    except OSError as exc:
+        return DERIVE_FAILED, {}, f"the resolver could not be started ({exc})"
+    if run.returncode not in (RC_OK, RC_LOUD):
+        # rc 1 is the resolver's own "the probe itself failed" - it is NOT evidence the claim is wrong, so it is
+        # reported as CANNOT MEASURE and never converted into a fault, and its stderr is carried out (C16).
+        detail = (run.stderr or run.stdout or "").strip().splitlines()
+        return DERIVE_FAILED, {}, " ".join(detail[-1:]) or f"the resolver exited {run.returncode}"
+    try:
+        payload = json.loads(run.stdout)
+    except json.JSONDecodeError:
+        return DERIVE_FAILED, {}, "the resolver's --json face was not parseable — nothing to contest"
+    state = DERIVED_UNCALIBRATED if run.returncode == RC_LOUD else DERIVED
+    detail = run.stderr.strip()
+    return state, payload, detail
+
+
+def compare(claim: dict[str, Any], derived: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Contest a claim against a derivation: (faults, notes). PURE, so the controls can drive it directly.
+
+    The split is the design: a fault says A SEAT IS WRONG, a note says A READING HAS MOVED. Mixing the two is how
+    a rail becomes noise, and noise is how a real fault gets walked past.
+    """
+    faults: list[str] = []
+    notes: list[str] = []
+    claimed_roles = claim.get("roles") or {}
+    derived_roles = derived.get("roles") or {}
+    for role in sorted(set(claimed_roles) | set(derived_roles)):
+        if role not in claimed_roles:
+            faults.append(
+                f"role {role!r} is DERIVED but ABSENT from the face — a seat the face does not name"
+            )
+            continue
+        if role not in derived_roles:
+            faults.append(
+                f"role {role!r} is in the face but the resolver declares no such role — "
+                "a seat nothing can serve"
+            )
+            continue
+        claimed, fresh = claimed_roles[role] or {}, derived_roles[role] or {}
+        for field in CLAIM_FIELDS:
+            if claimed.get(field) != fresh.get(field):
+                faults.append(
+                    f"role {role!r}: {field} reads {claimed.get(field)!r} in the face, "
+                    f"{fresh.get(field)!r} from the receipts"
+                )
+        for field in STANDING_FIELDS:
+            if claimed.get(field) != fresh.get(field):
+                notes.append(
+                    f"role {role!r}: {field} reads {claimed.get(field)!r} in the face, "
+                    f"{fresh.get(field)!r} from the receipts"
+                )
+    claimed_hw = claim.get("hardware") or {}
+    derived_hw = derived.get("hardware") or {}
+    for field in IDENTITY_FIELDS:
+        if claimed_hw.get(field) != derived_hw.get(field):
+            faults.append(
+                f"hardware.{field} reads {claimed_hw.get(field)!r} in the face, {derived_hw.get(field)!r} live — "
+                "the claim was cut under a DIFFERENT ruler (a receipt is keyed to chip + engine version)"
+            )
+    for field in ENV_FIELDS:
+        if claimed_hw.get(field) != derived_hw.get(field):
+            notes.append(
+                f"hardware.{field} reads {claimed_hw.get(field)!r} in the face, {derived_hw.get(field)!r} live "
+                "(an environment reading: not contested)"
+            )
+    return faults, notes
+
+
+def exit_code(faults: list[str], state: str) -> int:
+    """The tri-state from the two answers that decide it: contradiction is FATAL, cannot-measure is LOUD."""
+    if state == DERIVE_FAILED:
+        return RC_LOUD
+    if faults:
+        return RC_FAULT
+    return RC_LOUD if state == DERIVED_UNCALIBRATED else RC_OK
+
+
+def _fixture() -> tuple[dict[str, Any], dict[str, Any]]:
+    """A claim and a derivation that AGREE, in the shape the resolver actually emits."""
+    roles = {
+        "brain": {"model": "m-brain", "source": "MEASURED", "status": "PROVISIONAL", "value": 55.0,
+                  "n_readings": 3, "gate": None},
+        "review": {"model": "m-review", "source": "MEASURED", "status": "QUALIFIED", "value": 0.34,
+                   "n_readings": 3, "gate": True},
+    }
+    hardware = {"chip": "chip-x", "ram_gb": 64.0, "engine_version": "1.0", "os": "os-a",
+                "disk_free_gb": 117.3, "wired_limit_gb": 0.0, "bf16_native": False, "perf_cores": "8"}
+    base = {"hardware": dict(hardware), "roles": {r: dict(v) for r, v in roles.items()}}
+    return json.loads(json.dumps(base)), json.loads(json.dumps(base))
+
+
+def controls() -> list[tuple[str, bool]]:
+    """Known-answer controls (BUG-492/D-3036): a rail never seen to answer is a comment.
+
+    Each control is a SYNTHETIC pair whose verdict is known by construction, and BOTH directions are proved — the
+    rail must FIRE on the defect and stay QUIET on the correct claim. A control set that only shows greens is a
+    rubber stamp.
+    """
+    out: list[tuple[str, bool]] = []
+
+    claim, fresh = _fixture()
+    out.append(("a face that EQUALS its derivation is quiet in both directions", compare(claim, fresh) == ([], [])))
+
+    claim, fresh = _fixture()
+    fresh["roles"]["brain"]["model"] = "m-other"
+    faults, _notes = compare(claim, fresh)
+    out.append((
+        "the BUG-1148 shape: a STALE SEAT is a fault, and it NAMES the role",
+        len(faults) == 1 and "brain" in faults[0] and "model" in faults[0],
+    ))
+
+    claim, fresh = _fixture()
+    fresh["hardware"]["engine_version"] = "1.1"
+    faults, notes = compare(claim, fresh)
+    out.append((
+        "the BUG-1201 shape: an ENGINE UPGRADE re-stamps the ruler and is a fault, never a note",
+        len(faults) == 1 and "engine_version" in faults[0] and notes == [],
+    ))
+
+    claim, fresh = _fixture()
+    fresh["roles"]["brain"] = {"model": None, "source": "UNCALIBRATED"}
+    faults, _notes = compare(claim, fresh)
+    out.append((
+        "a DEAD SEAT is a fault: the face seats a model where the receipts seat NOTHING",
+        any("model" in f and "brain" in f for f in faults) and any("source" in f for f in faults),
+    ))
+
+    claim, fresh = _fixture()
+    del claim["roles"]["review"]
+    faults, _notes = compare(claim, fresh)
+    out.append((
+        "a seat the resolver DERIVES and the face never names is a fault",
+        len(faults) == 1 and "review" in faults[0] and "ABSENT" in faults[0],
+    ))
+
+    claim, fresh = _fixture()
+    fresh["roles"]["brain"]["value"] = 51.2
+    fresh["roles"]["brain"]["n_readings"] = 4
+    faults, notes = compare(claim, fresh)
+    out.append((
+        "a rate that moved with a new measurement is a NOTE, never a fault (a reading is not a claim)",
+        faults == [] and len(notes) == 2,
+    ))
+
+    claim, fresh = _fixture()
+    fresh["hardware"]["disk_free_gb"] = 91.0
+    fresh["hardware"]["os"] = "os-b"
+    faults, notes = compare(claim, fresh)
+    out.append((
+        "free disk and the OS string are ENVIRONMENT readings: notes, never faults",
+        faults == [] and len(notes) == 2,
+    ))
+
+    agreed_uncalibrated = {"model": None, "source": "UNCALIBRATED"}
+    claim, fresh = _fixture()
+    claim["roles"]["brain"] = dict(agreed_uncalibrated)
+    fresh["roles"]["brain"] = dict(agreed_uncalibrated)
+    out.append((
+        "UNCALIBRATED agreed by BOTH is not a fault — it is an uncalibrated seat, and the EXIT says LOUD",
+        compare(claim, fresh)[0] == []
+        and exit_code([], DERIVED_UNCALIBRATED) == RC_LOUD
+        and exit_code([], DERIVED) == RC_OK,
+    ))
+
+    claim, fresh = _fixture()
+    fresh["roles"]["brain"]["model"] = "m-other"
+    out.append((
+        "a contradiction outranks cannot-measure: a fault is rc 1 even when the resolver also reported one",
+        exit_code(["x"], DERIVED_UNCALIBRATED) == RC_FAULT,
+    ))
+
+    out.append((
+        "a resolver that could not re-derive is LOUD (rc 2), never a fault and never a green",
+        exit_code([], DERIVE_FAILED) == RC_LOUD,
+    ))
+    return out
+
+
+def selftest() -> int:
+    """The known-answer controls only: no claim is read and no resolver is run."""
+    out = controls()
+    for name, ok in out:
+        print(("  PASS  " if ok else "  FAIL  ") + name)
+    fired = sum(1 for _, ok in out if ok)
+    print(f"selftest: {fired}/{len(out)} control(s) answered as declared")
+    return RC_OK if fired == len(out) else RC_FAULT
+
+
+def audit(as_json: bool) -> int:
+    """Contest the stored claim against a re-derivation and return the tri-state."""
+    path = claim_path()
+    claim = load_claim(path)
+    state, derived, detail = derive()
+    faults: list[str] = []
+    notes: list[str] = []
+    if state != DERIVE_FAILED:
+        faults, notes = compare(claim, derived)
+    rc = exit_code(faults, state)
+    if as_json:
+        print(
+            json.dumps(
+                {"rc": rc, "state": state, "claim": str(path), "detail": detail,
+                 "faults": faults, "notes": notes, "derived": derived},
+                indent=2,
+                sort_keys=True,
+            )
+        )
+        return rc
+    print(f"seat claim: {path}")
+    if state == DERIVE_FAILED:
+        print(f"  !! the resolver could not re-derive: {detail}")
+    else:
+        claimed_hw, derived_hw = claim.get("hardware") or {}, derived.get("hardware") or {}
+        print(f"  claim     {claimed_hw.get('chip')} / {claimed_hw.get('ram_gb')} GiB / "
+              f"engine {claimed_hw.get('engine_version')}")
+        print(f"  derived   {derived_hw.get('chip')} / {derived_hw.get('ram_gb')} GiB / "
+              f"engine {derived_hw.get('engine_version')}")
+        print(f"  planning  {derived.get('planning_gb')} GiB replayed from "
+              f"{derived.get('planning_readings')} reading(s), NO SAMPLE TAKEN")
+        if detail:
+            # the resolver's own warnings (a dropped receipt population, a malformed row) are carried, not
+            # swallowed: a rail that hides its instrument's complaints reports a cleanliness it never measured.
+            print(f"  --  resolver said: {detail}")
+    for note in notes:
+        print(f"  ~   {note}")
+    for fault in faults:
+        print(f"  !!  {fault}")
+    if rc == RC_OK:
+        print(f"VERDICT the seat claim EQUALS its derivation ({len(derived.get('roles') or {})} role(s), "
+              "no contradiction)")
+    elif rc == RC_FAULT:
+        print(f"VERDICT the seat claim CONTRADICTS its receipts ({len(faults)} fault(s)) — re-cut it, do not "
+              "hand-edit it: python3 scripts/hardware_calibrate.py --write")
+    else:
+        print("VERDICT cannot measure — loud, NOT a pass (BUG-457): " + (detail or "the seat is UNCALIBRATED in "
+              "both answers, or the budget cannot be planned"))
+    return rc
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
+    ap.add_argument("--check", action="store_true", help="contest the claim; tri-state exit (default)")
+    ap.add_argument("--json", action="store_true", help="machine-readable receipt, carrying its own rc")
+    ap.add_argument("--selftest", action="store_true", help="the rail's own known-answer controls (D-3036)")
+    args = ap.parse_args(argv)
+    if args.selftest and args.check:
+        raise SystemExit("FAIL-CLOSED (seat-claim): exactly ONE of --check | --selftest is required (C16)")
+    return selftest() if args.selftest else audit(args.json)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

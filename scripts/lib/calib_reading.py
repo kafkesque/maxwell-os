@@ -336,6 +336,77 @@ def _planning_basis(
     }
 
 
+def replay_budget(cfg: dict[str, Any], hardware: dict[str, Any]) -> dict[str, Any]:
+    """The planning budget WITHOUT sampling: the same window and the same rules, and NO new reading (BUG-1148).
+
+    WHY THIS EXISTS. `ceiling_reading` is a MEASURING act: it reads the engine pool TWICE, sleeps
+    `second_sample_gap_s`, and APPENDS a row to the receipt. That is right for a run that is about to decide a
+    seat, and wrong for a RAIL, because a rail must be idempotent and may never mint evidence by asking a
+    question. MEASURED 2026-11-03: the governed ladder runs its lines many times a day, so a sampling check would
+    append a row per question AND each appended row moves the very window the answer is computed from.
+
+    WHAT IT REPLAYS, AND WHY THAT IS NOT A SECOND RULE. It runs the identical selector as the measuring path
+    (`_observed_range` -> `_planning_stats` -> `_planning_basis`) over the rows ALREADY in the receipt, and uses
+    the LAST row as the current reading. So a replay and a measuring act can differ only in whether a NEW sample
+    exists - never in how a sample is judged - and the returned `source` names which of the two ran.
+
+    WHAT IT REFUSES. It does not fall back to a fresh engine read when the receipt is empty: an absent population
+    is REPORTED (`code: NO-RECEIPT`, `stable: False`), because a check that samples to answer is a measuring act
+    wearing a check's name. A row it cannot parse is COUNTED (`malformed_rows`), never silently dropped (C16).
+    """
+    spec = cfg["memory"].get("ceiling_readings") or {}
+    receipt = ROOT / str(spec["receipt"]) if spec.get("receipt") else None
+    window = int(spec.get("report_window_n") or 0)
+    min_quiet = int(spec.get("min_quiet_samples") or 0)
+    rows: list[dict[str, Any]] = []
+    malformed = 0
+    if receipt is not None and receipt.is_file():
+        for line in receipt.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                malformed += 1
+    stats = _planning_stats(rows, window, min_quiet)
+    last = rows[-1] if rows else {}
+    current = last.get("final_ceiling_gb")
+    if isinstance(current, (int, float)) and not isinstance(current, bool):
+        planning = _planning_basis(cfg, stats, float(current), last.get("quiet") is True)
+        gb: float | None = round(float(current), 1)
+    else:
+        fallback = round(
+            float(hardware["ram_gb"]) - float(cfg["memory"]["fallback_reserve_gb"]), 1
+        )
+        planning = {
+            "gb": effective_budget(cfg, fallback),
+            "basis_gb": fallback,
+            "code": "NO-RECEIPT",
+            "quiet_n": 0,
+            "min_quiet": min_quiet,
+            "stable": False,
+            "excluded": stats.get("excluded") or {},
+            "range_gb": (None, None),
+        }
+        gb = None
+    return {
+        "gb": gb,
+        "source": "replayed from " + str(spec.get("receipt")) + " (no sample taken: a check may not mint one)",
+        "at": last.get("at"),
+        "planning": planning,
+        "planning_gb": planning["gb"],
+        "gb_second": None,
+        "range_gb": (stats["lo"], stats["hi"]) if stats["lo"] is not None else None,
+        "n_readings": stats["n"],
+        "receipt": str(spec.get("receipt")) if spec.get("receipt") else None,
+        "resident_gb": last.get("resident_gb"),
+        "loaded": None,
+        "quiet": last.get("quiet"),
+        "replayed": True,
+        "malformed_rows": malformed,
+    }
+
+
 def planning_text(planning: dict[str, Any]) -> str:
     """The face of the planning budget: WHICH samples decided it, and what was excluded and why (BUG-1142).
 

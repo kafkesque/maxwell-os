@@ -126,14 +126,21 @@ declarations:
     three readers of `roles:`. A reader list that omitted the extracted module would be a declaration missing a
     reader, which is the drift this join exists to catch.
 - declaration: config/model_roles.yaml
-  consumers: []
-  exempt_reason: >-
-    GENERATED FACE WITH ZERO READERS, declared empty rather than implied (BUG-1117). Written by
-    scripts/hardware_calibrate.py --write and read by NOTHING in the tree (`grep -rl model_roles.yaml
-    --include=*.py . | grep -v hardware_calibrate` -> no output). Its only consumer is a human reading the
-    resolver's verdict, so it is exempt from the consumer join by DESIGN and must never be cited as the route
-    that carries a role. The 2026-10-30 near-miss: a mint plus a --write were queued to flip brain/plan/analyze
-    to Qwen3.6, and both would have landed against this unread face while AGENT_LOOP_SHORT stayed gpt-oss.
+  consumers: [scripts/check_seat_claim.py]
+  decisions: [BUG-1117, BUG-1148, BUG-1201]
+  why: >-
+    RETIRED 2026-11-03 (BUG-1148 / BUG-1201 limb b / BUG-1117 limb 1a): this declaration read `consumers: []`
+    with the reason "GENERATED FACE WITH ZERO READERS ... read by NOTHING in the tree (`grep -rl model_roles.yaml
+    --include=*.py . | grep -v hardware_calibrate` -> no output)". That was true, and it was the defect: a face
+    with no reader cannot be CONTRADICTED, so MEASURED 2026-10-31 the face named brain=gpt-oss-20b-MXFP4-Q8 while
+    the resolver reading the same registers said Qwen3.6-35B-A3B-6bit — and on 2026-11-03 it still stamped engine
+    0.7.3rc1 while the engine read 0.7.3. Nothing complained either time. The reader now exists:
+    `scripts/check_seat_claim.py` on the health ladder contests the stored claim against a side-effect-free
+    re-derivation (`scripts/hardware_calibrate.py --check --json`), 0 equal / 1 contradicted / 2 cannot measure.
+    WHAT DOES NOT CHANGE: it carries NO ROUTE. The routing home stays `config/model_assignments.yaml#harness_roles`
+    and this face must never be cited as the route that carries a role — a READER is not a ROUTE. The 2026-10-30
+    near-miss still stands as history: a mint plus a --write were queued to flip brain/plan/analyze to Qwen3.6,
+    and both would have landed against this face while AGENT_LOOP_SHORT stayed gpt-oss.
 - declaration: config/eval_integrity.yaml
   consumers: [scripts/audit_eval_integrity.py, scripts/drift_gate.py, tools/model_eval_suite.py]
   decisions: [D-3265, BUG-1122, BUG-1123]

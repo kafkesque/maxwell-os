@@ -2791,9 +2791,12 @@
     {
       "id": "BUG-1174",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 the routing contract governs ESCALATION, never SESSION BIRTH, so the highest-volume class in this repo bills at",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "config/escalation_policy.yaml"
+        "config/engine.yaml",
+        "config/escalation_policy.yaml",
+        "pipeline/delegation_economy.py",
+        "scripts/goose_profile.py"
       ]
     },
     {

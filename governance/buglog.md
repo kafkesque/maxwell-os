@@ -31103,3 +31103,32 @@ records the asymmetry it exposed: `scripts/cloud_balance.py --check` returns rc 
 `cost_source: estimated`. It does not claim the $50/month ceiling is safe or unsafe. And it does not claim any
 routing changed on the strength of a burn reading — allocation is decided by reliability per wall-minute (D-3284),
 and cost is what that decision is then held against.
+## BUG-1174 (HIGH, OPEN 2026-11-03) — PREMISE CORRECTED, DEFECT STANDS: the routing contract names a `conductor_seat` class now, so the gap left is the MISSING BIRTH PREFLIGHT and nothing else
+
+**WHY THIS PARAGRAPH EXISTS (D-3038).** The entry above was filed 2026-11-01 against a policy that listed
+`orchestration` in `task_class_routing.local_mandatory`. MEASURED at HEAD 2026-11-03:
+`config/escalation_policy.yaml#task_class_routing.local_mandatory` reads **[tactical_decision, execution,
+delegation, code_generation, code_review, classification, summarization_with_source]** — `orchestration` is NOT in
+it — and the same block declares `conductor_seat` as PAID-ONLY with the amendment recorded as D-3285 (2026-11-02).
+So the sentence "the highest-volume class in this repo bills at cloud rates while the policy declares it local" is
+now FALSE as written: the policy declares that class PAID, on purpose, and D-3284 measured why.
+
+**WHAT THAT MEANS FOR THE BUG.** The finding is not withdrawn, it is NARROWED. The diagnosis — *the routing contract
+governs ESCALATION and cannot see what a SESSION is, because a session keeps the provider it was born with* —
+remains exactly true and is unaddressed by the amendment: nothing in the tree reads a provider at birth, compares it
+against the class the sitting asserts, or records the choice. A reader who took the 2026-11-01 arithmetic at face
+value would now think the remedy is "make the session local", which D-3284/D-3285 make a FAULT (seat invariant S2:
+`local_may_host_a_session: false`). The residual defect is therefore **the missing preflight**: a paid birth is
+CORRECT for a conductor sitting, and it is currently indistinguishable from an accidental one.
+
+**THE PREFLIGHT, AND WHAT IT WOULD READ.** One deterministic call before a sitting, joining three facts that already
+have homes: the provider the session will be BORN on (config/engine.yaml#harnesses.goose_provider_id, and the
+harness's own birth record per `scripts/goose_profile.py --born`), the class the sitting expects
+(`task_class_routing`), and what the choice costs per hour (`pipeline/delegation_economy.py --burn`, landed
+2026-11-03). It returns the SAME tri-state everything else does: 0 the birth matches the class, 1 a LOCAL birth of a
+`conductor_seat` class (a seat-invariant fault, D-3284 S2), 2 cannot decide. NOT built here: it is a NEW instrument
+with its own controls, and this sitting's subject was the burn reading.
+
+**WHAT THIS PARAGRAPH MAY NOT CLAIM (D-3273).** It does not claim the cost problem is solved, and it does not
+re-open a debate D-3284 already settled. It claims only the measurement: the policy text the original entry quotes
+is no longer the policy's text.

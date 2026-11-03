@@ -37,6 +37,9 @@ CONTRACT (stated because a reading layer with an implicit contract is read two w
   * a ROW that cannot be parsed is COUNTED and REPORTED through the caller's report dict, never silently dropped:
     MEASURED 2026-10-31, both loops below used `except JSONDecodeError: continue`, so a corrupt line shrank a
     population with no trace - the same shape as a verdict claiming more than its instrument measured (D-3273);
+  * a ROW from a DIFFERENT chip or engine version is ALSO COUNTED and NAMED (not silently dropped), so an engine
+    upgrade that empties the population reads as INVALIDATION — which versions, how many — and never ABSENCE
+    (BUG-1201 limb a);
   * every WRITE is the one sanctioned append (`_append_jsonl` -> pipeline/io_guard.safe_write_jsonl: tempfile,
     fsync, byte-count verify, os.replace). No other function in this module mutates anything.
 """
@@ -390,12 +393,14 @@ def ceiling_text(reading: dict[str, Any]) -> str:
 
 
 def receipts(cfg: dict[str, Any], hardware: dict[str, Any],
-             report: dict[str, int] | None = None) -> list[dict[str, Any]]:
+             report: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Measured receipts that belong to THIS hardware and THIS engine version (never pooled across them).
 
     A row that cannot be parsed is COUNTED into `report` and named by the caller (C16). It is not raised: one
     corrupt historical line must not stop a resolver, but a population that silently shrinks is a number nobody
-    can size either.
+    can size either. A row from a DIFFERENT chip or engine version is ALSO counted and named — an engine upgrade
+    that empties the population must read as INVALIDATION (every receipt under a previous ruler), not ABSENCE
+    (BUG-1201 limb a), so the caller can say WHICH versions the discarded rows were taken under.
     """
     path = ROOT / str(cfg["receipts"])
     rows: list[dict[str, Any]] = []
@@ -411,10 +416,20 @@ def receipts(cfg: dict[str, Any], hardware: dict[str, Any],
             if report is not None:
                 report["malformed_rows"] = report.get("malformed_rows", 0) + 1
             continue
-        same_chip = (row.get("hardware") or {}).get("chip") == hardware["chip"]
-        same_engine = (row.get("engine") or {}).get("version") == hardware["engine_version"]
-        if same_chip and same_engine:
-            rows.append(row)
+        chip = (row.get("hardware") or {}).get("chip")
+        if chip != hardware["chip"]:
+            if report is not None:
+                report["other_chip"] = report.get("other_chip", 0) + 1
+            continue
+        version = (row.get("engine") or {}).get("version")
+        if version != hardware["engine_version"]:
+            if report is not None:
+                report["other_engine_version"] = report.get("other_engine_version", 0) + 1
+                by_version = report.setdefault("dropped_engine_versions", {})
+                key = str(version) if version else "NOT RECORDED"
+                by_version[key] = by_version.get(key, 0) + 1
+            continue
+        rows.append(row)
     return rows
 
 
@@ -486,7 +501,7 @@ def unmeasured_remedy(cfg: dict[str, Any], model: str) -> str:
             + f"` — {need} reading(s) under {fixture} is what this seat requires")
 
 
-def gates(cfg: dict[str, Any], report: dict[str, int] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
+def gates(cfg: dict[str, Any], report: dict[str, Any] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
     """Latest verdict per (GATE, model) - the gate's own artifact, never a re-derivation.
 
     BUG-1063 limb 1: this used to key on MODEL alone, so with two gates in one artifact a `plan_quality`

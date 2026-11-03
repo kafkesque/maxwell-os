@@ -1526,8 +1526,49 @@ def selftest() -> int:
     remedy = unmeasured_remedy(cfg, "SomeModel")
     assert "hardware_calibrate.py --record" in remedy and "SomeModel" in remedy, remedy
     assert remedy.count("SomeModel") == int(cfg["min_readings_per_candidate"]), remedy
+    # CONTROL (BUG-1201 limb a): the READING layer must NAME what it discards BY ENGINE VERSION — an engine
+    # upgrade that empties the population must read as INVALIDATION (which versions, how many), not absence.
+    # Four directions: a matching row survives; a different-version row is counted with its version NAMED; a
+    # different-chip row is counted separately; a malformed row is counted as malformed. None of them raises.
+    with tempfile.TemporaryDirectory() as tmp:
+        jr = Path(tmp) / "receipts.jsonl"
+        jr.write_text(
+            "\n".join(
+                [
+                    json.dumps(
+                        {
+                            "model": "m",
+                            "hardware": {"chip": "Apple M1 Max"},
+                            "engine": {"version": "0.7.3"},
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "model": "m",
+                            "hardware": {"chip": "Apple M1 Max"},
+                            "engine": {"version": "0.7.3rc1"},
+                        }
+                    ),
+                    json.dumps(
+                        {"model": "m", "hardware": {"chip": "M3 Ultra"}, "engine": {"version": "0.7.3"}}
+                    ),
+                    "{not json",
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        rpt: dict[str, Any] = {}
+        kept = receipts(
+            {"receipts": str(jr)}, {"chip": "Apple M1 Max", "engine_version": "0.7.3"}, rpt
+        )
+        assert len(kept) == 1, f"only the matching row must survive: {kept}"
+        assert rpt.get("other_chip") == 1, rpt
+        assert rpt.get("other_engine_version") == 1, rpt
+        assert rpt.get("dropped_engine_versions") == {"0.7.3rc1": 1}, rpt
+        assert rpt.get("malformed_rows") == 1, rpt
     print(
-        "ok hardware-calibrate --selftest: 24/24 controls green (roofline arithmetic, efficiency applied, "
+        "ok hardware-calibrate --selftest: 25/25 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
         "row never resolves another gate, a legacy row resolves its DECLARED default, a prediction never "
         "confers eligibility, a moving ceiling prints its clock and range, a stable one is not dressed in a "
@@ -1540,7 +1581,8 @@ def selftest() -> int:
         "the population selector keeps ONE fixture and ONE prompt size and NAMES what it dropped while a "
         "remedy names the command and the count that clears it, while "
         "honouring one below it, and a Qwen candidate that passes r5_review is BARRED from the review seat "
-        "while a cross-lineage one is not, and a contaminated ceiling sample (a measuring act, a load, a moving pool or a duplicated instant) can never lower the planning budget while a quiet window still plans on its LOW end)"
+        "while a cross-lineage one is not, and a contaminated ceiling sample (a measuring act, a load, a moving pool or a duplicated instant) can never lower the planning budget while a quiet window still plans on its LOW end, "
+        "and the reading layer NAMES what it discards BY ENGINE VERSION so an upgrade reads as invalidation, not absence)"
     )
     return OK
 
@@ -1603,12 +1645,30 @@ def main(argv: list[str] | None = None) -> int:
         record(cfg, hardware, fits, budget_gb, args.engine)
     #: C16 — an unreadable ROW must be NAMED, not swallowed. MEASURED 2026-10-31: both readers dropped a corrupt
     #: line with a bare `continue`, so a population could shrink with no trace at all.
-    row_report: dict[str, int] = {}
+    row_report: dict[str, Any] = {}
     rows = receipts(cfg, hardware, row_report)
     if row_report.get("malformed_rows"):
         print(
             f"WARNING: {row_report['malformed_rows']} unreadable row(s) in {cfg['receipts']} were SKIPPED - "
             "the population below is smaller than the journal, and that is why (C16)",
+            file=sys.stderr,
+        )
+    # BUG-1201 limb a: an engine upgrade DROPS every receipt taken under a previous ruler, and the strictness is
+    # deliberate — what was missing is the NAME. A reader must see INVALIDATION (every receipt under an older
+    # version) and not ABSENCE ("nobody measured this box"), so the dropped population is named BY ENGINE VERSION.
+    if row_report.get("other_engine_version"):
+        by_version = row_report.get("dropped_engine_versions") or {}
+        summary = ", ".join(f"{n}× {v}" for v, n in sorted(by_version.items()))
+        print(
+            f"WARNING: {row_report['other_engine_version']} receipt(s) were DROPPED as INVALIDATED — taken under "
+            f"engine version(s) [{summary}], not the current {hardware['engine_version']}. "
+            "This is INVALIDATION, not absence (BUG-1201).",
+            file=sys.stderr,
+        )
+    if row_report.get("other_chip"):
+        print(
+            f"WARNING: {row_report['other_chip']} receipt(s) from a DIFFERENT chip were skipped - "
+            f"the journal spans more than {hardware['chip']}, and a cross-chip rate is not this rate (BUG-1201).",
             file=sys.stderr,
         )
     gate_rows = gates(cfg, row_report)
@@ -1655,6 +1715,13 @@ def main(argv: list[str] | None = None) -> int:
         },
         "ungated_faults": ungated_faults(cfg),
         "receipts_used": len(rows),
+        # BUG-1201 limb a: the population that was discarded BY ENGINE VERSION, so an upgrade reads as
+        # invalidation (a named, dated ruler change) rather than absence — the machine face of the warning above.
+        "receipts_dropped": {
+            "other_chip": row_report.get("other_chip", 0),
+            "other_engine_version": row_report.get("other_engine_version", 0),
+            "by_engine_version": row_report.get("dropped_engine_versions", {}),
+        },
     }
     refused_write = False
     if args.write:

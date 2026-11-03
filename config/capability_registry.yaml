@@ -590,18 +590,16 @@ unrouted:
   #: reading landed at pipeline/delegation_economy.py --burn, fault (v) then read the declaration as STALE), and
   #: BUG-1174 leaves because its corrected evidence now NAMES owning artifacts, so the graph routes it and fault
   #: (vii) read the escape as INERT. A reason may not outlive the defect it excused (D-3034).
+  #: BUG-1208 leaves the SAME day it arrived, for the same reason: it was dispositioned here while its defect stood,
+  #: the repair landed (9f2f41f7 + c9348c53 — `resolve_state()` refuses a GREEN verdict over a reading older than
+  #: the declared ceiling), and fault (v) then read this line as STALE on the next run. Dispositioning a bug is not
+  #: a place to park it: the moment it is FIXED the escape must go, or the graph carries a reason nobody can act on.
   BUG-1162: bug_is_a_finding
   BUG-1165: bug_is_a_finding
   BUG-1166: bug_is_a_finding
   BUG-1169: bug_is_a_finding
   BUG-1170: bug_is_a_finding
   BUG-1172: bug_is_a_finding
-  #: BUG-1208 (2026-11-03, found by the burn reading's first live run): `route_graph_incomplete` is the PRECISE
-  #: reason, not the escape — the item names `scripts/cloud_balance.py`, an artifact that EXISTS and that NO declared
-  #: capability owns (MEASURED: zero occurrences of `cloud_balance` in this file), so there is a missing ROUTE rather
-  #: than prose that cannot be routed. Dispositioned here so the debt returns to the declared ceiling; the day a
-  #: capability declares that artifact the entry becomes INERT and fault (vii) will demand its retirement.
-  BUG-1208: route_graph_incomplete
   #: BUG-1178 (2026-11-01, the audit of session 20261101_3): a finding with NO delivered instrument, naming an
   #: artifact no declared capability owns — `~/.agents/skills/**`, which is OUTSIDE the repository, where no repo
   #: capability can own anything by construction, plus the proposed `config/agent_write_surface.yaml`, which does

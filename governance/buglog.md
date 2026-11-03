@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1051 bugs (294 open / 757 closed; highest OPEN = BUG-1208) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1052 bugs (293 open / 759 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -31160,3 +31160,88 @@ estimated` as a word — one window is one window — it gives the next reader a
 above is still OPEN, `--check` still returns rc 0, and the remedy (a verdict that carries the DIRECTION of its own
 error, reading the declared staleness ceiling instead of restating one) is still owed. What changed is that the
 overstatement is MEASURED at 1.89x on this account on this day, instead of inferred from a ledger's estimate.
+## BUG-1208 (HIGH, FIXED 2026-11-03) — a stale balance can no longer read GREEN, and the audit that landed the repair caught TWO controls that had stopped looking
+
+**WHAT LANDED** (9f2f41f7, then c9348c53). `scripts/cloud_balance.py` keeps TWO readings apart because two things
+measure them (D-3273): `verdict()` is the MONEY, from the ledger's deltas alone; `resolve_state()` is the STATE,
+that money reading bounded by the AGE of the sample it is derived from. Only a GREEN verdict is downgraded — a
+measured BREACH stays 1, because money that provably left is spent whether or not the sample is fresh, and hiding
+it would withhold the one thing the instrument exists to say. An UNDATEABLE reading is never fresh (D-2957). The
+staleness ceiling has ONE home (`config/escalation_policy.yaml#pricing.spend_instrument.max_reading_age_hours`, 12 h)
+and `--burn` reads it through a pointer, resolved by the ONE pointer resolver (C21/D-2646).
+
+**DEMONSTRATED ON THE REAL LEDGER, NOT ON A FIXTURE.** The same 9 rows of `governance/cloud_balance_ledger.jsonl`,
+rendered at two instants: at the newest row it reads `rc 0`, 0.1 h old. At +46.2 h it reads **rc 2**, `spent ...
+LOWER BOUND`, `balance ... UPPER BOUND`, `staleness 46.2 h ... (declared ceiling 12 h)` and one line naming the
+inheritance: `ceiling rem`, `balance`, `spendable` and every runway derived from them are UPPER bounds. A bound
+without the age that opened it is not usable, so the age and the ceiling it is judged against print with it.
+
+**THE FIRST THING THE AUDIT CAUGHT, BEFORE ANY REVIEWER SAW IT — THE LABELS WERE UNREACHABLE.** The pre-existing
+`if state == VERDICT_UNKNOWN` branch returned before the money lines, so a stale run would have printed "spend needs
+TWO readings" (the wrong diagnosis) and never its bounds: every one of the 30 controls passed while the repair's
+whole user-visible payoff was dead code (C19). `do_check()` now takes an injectable `now`, and six controls RENDER
+it and read its own lines (stale / fresh / stale-breach). A pure helper cannot be wrong about a line nobody prints.
+
+**THE SECOND — A C12 CONTROL HAD STOPPED LOOKING.** `burn.max_balance_age_hours` became a POINTER in the same
+sitting while `the_burn_reader_names_no_window_and_no_floor_of_its_own_C12` still built its needles from the RAW
+yaml block, so that key's needle became a string the module can never contain: the control stayed GREEN and would
+not have seen `12` copied into the module (the BUG-1180 shape, a green control over a question it no longer asks).
+Needles now come from the RESOLVED values, formatted `:g` as the module prints them, and a new control FIRES each
+needle at a source that DOES carry the copied default — the control of the control.
+
+**WHAT IS STILL OWED (named, not waived).** (1) NOTHING TAKES A READING AUTOMATICALLY: `--check` returns 2 until a
+human runs `--record`, and the remedy is one HTTP GET; automating that is the same birth-preflight gap BUG-1174
+still names. (2) The DERIVED quantities carry the bound in the verdict paragraph and in the declaration's rationale,
+not stamped on each of their own lines — an intermediate version did stamp them and could not be reviewed at all
+(BUG-1209). (3) The month-BOUNDARY gap (`boundary_usd`, BUG-1167) is still named-not-attributed: unchanged here.
+
+**WHAT THIS ENTRY MAY NOT CLAIM (D-3273).** It does not claim spend is measured: `spent` is still a delta of
+samples and, while the gap is open, a LOWER bound. It claims exactly this: the verdict no longer reads 0 over a
+reading the instrument cannot date, the direction of the error is printed where the numbers are, and the two
+controls that had silently stopped looking look again.
+## BUG-1209 (HIGH, FIXED 2026-11-03) — THE R5 REVIEWER QUESTION ENUMERATED ITS HELPERS, so a deep-tier file could become UNCOMMITTABLE by a prose edit
+
+**HOW IT WAS FOUND.** Not by looking for it: by trying to land BUG-1208's last refinement. `scripts/cloud_balance.py`
+at `sha256_16 f66aa2ffa95ed251` — the APPROVEd `c4adbddc` plus ONE print-string and ONE control — returned
+**UNPARSED three times, budgets 2600 / 5000 / 2600**, with the reply cut at exactly **480 characters** every time,
+mid-identifier. Restoring those two lines (`c4adbddc`) and re-running returned APPROVE. Same engine, same reviewer,
+minutes apart.
+
+**WHY THAT IS A RAIL DEFECT AND NOT A FILE DEFECT.** (a) A bigger budget changed nothing, so it was not the
+truncation the tier's `max_tokens` exists to prevent. (b) The visible prefix was a well-formed
+`{"verdict":"INSUFFICIENT","concerns":["Unable to confirm that the write operation performed by append_lines is
+indeed atomic and self-verifying without inspecting the implementation of scripts.lib.` — the reviewer was reaching
+for a CALLEE it had not been given, and its own system prompt tells it to answer INSUFFICIENT when the question
+cannot be decided from the source alone, so the reply was honest. (c) `scripts/check_r5_verdicts.py --staged`
+refuses a commit without an APPROVE: a deep-tier file had become uncommittable by a prose edit, with no edit that
+could satisfy the rail — the D-3101 shape (a gate stuck red forever) arriving through the reviewer instead of a
+threshold.
+
+**THE CAUSE WAS IN THE QUESTION.** `config/r5_review_gate.yaml#task` already answers exactly that question for
+`pipeline.io_guard.safe_write`, `safe_write_jsonl` and `scripts/lib/write_guard.py`'s `write_document` (BUG-1073,
+BUG-1193/D-3294): a write that CALLS one of the repo's own atomic helpers is ALREADY VERIFIED. `append_lines` was
+not in that list — and it proves the most of any of them: pre-image + suffix composed, fsync, `os.replace`, then a
+RE-READ whose `suffix_faults()` raises unless the pre-image is untouched and the suffix is exactly what was offered
+(scripts/lib/write_guard.py:466-485).
+
+**THE RECEIPT IS A CONTROLLED A/B.** Same file bytes (`f66aa2ff`), same reviewer, same engine, no other change:
+three UNPARSED before the task text named `append_lines`, APPROVE immediately after. The enumerated LIST was
+deciding, not the file — and enumeration is the recurring defect (BUG-1073, BUG-1193, BUG-1186, this), so the clause
+is now also stated as a CLASS rule: an enumerated helper list goes stale the moment another one lands, and if the
+callee is one of those two modules its contract is stated HERE and the call site is verified. The next new helper
+cannot reopen it.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does NOT diagnose the truncation mechanism: the reply was cut at a fixed 480
+characters for an unanswerable concern, and a larger budget did not change the cut, so the stop is NOT explained by
+the token budget and the cause (model-side stop token, or a client-side read cut) is still unidentified. What is
+measured is the TRIGGER and the REMEDY. It also does not claim the reviewer is unstable in general: `delegation_
+economy.py` (331d798a) and `cloud_balance.py` (c4adbddc, twice) all returned APPROVE in the same sitting. The three
+UNPARSED entries STAY in `governance/r5_reviews.jsonl`: they are receipts for bytes that were withdrawn, and the
+truncated reply is the only record of what the reviewer was reaching for.
+
+**NEXT STEP IF IT RECURS.** `scripts/r5_code_review.py` returns the reply only as `raw_head`/`raw_len` (here 480
+and 480 — the head WAS the whole reply, so nothing was lost this time; the next occurrence must confirm that before a
+head is trusted as a whole reply). Capture the entire reply for the UNPARSED class before touching the model or the
+reader, then ask whether the stop is model-side (a harmony/EOS token at that point) or client-side. Until then the
+workaround is the one this sitting used: keep the REVIEWED bytes, and record the unlanded refinement where it can be
+read rather than forcing it through an instrument that cannot decide.

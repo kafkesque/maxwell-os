@@ -204,4 +204,20 @@ bench:
     tools/model_eval_suite.py reviewing_verdict_gate + _report_reviewer_gate, which uses ONLY the current
     fixture's ids (never pools fixture versions).
 
+# ── WRITER CENSUS (T-320, BUG-1185) — the writers that MUST be edited, judged BEFORE anyone stages them ────────
+# `--staged` (the commit boundary) only sees what it is given, so a writer already over the cap stays green for as
+# long as nobody stages it (BUG-1185: scripts/recompute_decision_summary.py sat at 125,592 B > the 100,000 cap for
+# five days while 133 commits landed around it). `--census` reads EVERY declared writer (artifact_ownership
+# writer_of_record + decisions_policy routes), keeps the DEEP-tier ones, and compares TRACKED size at HEAD to
+# tiers.deep.max_source_chars — the SAME cap, never restated (C12). `debt` is SHRINK-ONLY: a path may be REMOVED
+# once split (T-221), never ADDED without a new decision (raising the pin is a decision, not an edit, D-2644/D-3023).
+writer_census:
+  direction: shrink_only
+  debt:
+    # 152,966 B at HEAD > 100,000. A declared pipeline writer under an owner-gated exemption (BUG-487) whose
+    # whole-file APPROVE is impossible (BUG-746); the diff-review route is the known open non-intersection
+    # (buglog 29510+). Retire by SPLIT (T-221), not by a cap raise — the dissolution test returns HTTP 400 at size.
+    - pipeline/stage4_merge.py
+  remedy: 'T-221: split the writer into R5-reviewable modules; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
+
 exit: {approve: 0, fail: 1, indecisive: 2}

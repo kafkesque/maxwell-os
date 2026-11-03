@@ -22,8 +22,20 @@ OVERSIZED FILES. A deep-tier file whose size exceeds the declared tier cap (max_
 whole-file APPROVE (the gate refuses to send it, BUG-746), so it is REFUSED with a message naming the declared
 remedy (T-221: split it into R5-reviewable modules), never silently passed.
 
-EXIT: 0 every reviewable deep-tier staged file carries an APPROVE from the deep reviewer | 1 at least one lacks
-it, is oversized, or the config/git state is unreadable (refuse the commit, fail closed, C16).
+THE CENSUS (T-320, BUG-1185). `--staged` judges only what it is GIVEN: an uncommittable writer stays green for as
+long as nobody stages it. `--census` closes that gap with ZERO model calls - it reads EVERY declared writer (the
+`writer_of_record` set in config/artifact_ownership.yaml plus the script named by every route in
+config/decisions_policy.yaml), keeps the DEEP-tier ones, and compares each file's TRACKED blob size (at HEAD) to the
+SAME declared cap. The already-open over-cap writers are declared as SHRINK-ONLY debt in
+config/r5_review_gate.yaml#writer_census, so the rail is GREEN on history nobody changed and RED the moment a NEW
+writer crosses the cap - the exact shape BUG-1185 took for five days (`scripts/recompute_decision_summary.py` read
+125,592 B at HEAD against the 100,000 cap while 133 commits landed around it). The remedy it names is the ONE the
+dissolution test proved (T-221: split, never a cap raise). It belongs in `just health`, not the commit boundary,
+because it costs a `git cat-file` per writer.
+
+EXIT: 0 every reviewable deep-tier staged file carries an APPROVE from the deep reviewer (--staged), or no
+undeclared writer exceeds the cap (--census) | 1 at least one lacks the APPROVE, is oversized, is an UNDECLARED
+over-cap writer, or the config/git state is unreadable (fail closed, C16).
 --selftest: known-answer controls, no git, no LLM, no network (BUG-492).
 """
 from __future__ import annotations
@@ -31,6 +43,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -99,6 +112,104 @@ def staged_blob(rel: str) -> bytes:
         raise SystemExit("FAIL-CLOSED: git cat-file blob :" + rel + " failed: "
                          + (proc.stderr or b"").decode(errors="replace").strip())
     return proc.stdout
+
+
+def tracked_size(rel: str) -> int | None:
+    """The TRACKED blob size of a path at HEAD (git cat-file -s), or None when the path is not tracked.
+
+    The census reads the COMMITTED size, never the worktree: the defect BUG-1185 measured is a writer already over
+    the cap AT HEAD, so every future edit is blocked no matter how small - a fact about HEAD, not about the edit. A
+    staged, not-yet-committed growth is `--staged`'s job; the two modes cover both ends.
+    """
+    proc = subprocess.run(["git", "cat-file", "-s", "HEAD:" + rel], capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None
+    try:
+        return int(proc.stdout.strip())
+    except ValueError:
+        return None
+
+
+def _route_scripts(node: object, out: set[str]) -> None:
+    """Collect the `.py` writer a route names, walking every `*route:` value in a parsed policy document tree."""
+    if isinstance(node, dict):
+        for key, val in node.items():
+            if isinstance(val, str) and str(key).endswith("route"):
+                m = re.search(r"[A-Za-z0-9_./-]+\.py", val)
+                if m:
+                    out.add(m.group(0))
+            else:
+                _route_scripts(val, out)
+    elif isinstance(node, list):
+        for val in node:
+            _route_scripts(val, out)
+
+
+def declared_writers() -> list[str]:
+    """Every repo path a registry names as a writer: artifact_ownership#writer_of_record + decisions_policy routes.
+
+    Read from the declarations, never restated (C12): a writer added to either registry is railed tomorrow with NO
+    edit here. A value that is not a real file (e.g. `manual-blinded-coder-run`) is skipped, never guessed at.
+    """
+    import yaml  # noqa: PLC0415 - a repo requirement, imported where it is used
+
+    paths: set[str] = set()
+    ao = REPO / "config" / "artifact_ownership.yaml"
+    if ao.is_file():
+        doc: dict = yaml.safe_load(ao.read_text(encoding="utf-8")) or {}
+        for spec in (doc.get("artifacts") or {}).values():
+            rel = str((spec or {}).get("writer_of_record") or "").strip()
+            if rel and (REPO / rel).is_file():
+                paths.add(rel)
+    dp = REPO / "config" / "decisions_policy.yaml"
+    if dp.is_file():
+        doc = yaml.safe_load(dp.read_text(encoding="utf-8")) or {}
+        _route_scripts(doc, paths)
+    return sorted(p for p in paths if (REPO / p).is_file())
+
+
+def census_verdict(over: set[str], debt: set[str]) -> tuple[int, list[str], list[str]]:
+    """Pure decision shared by the live census and its controls: (rc, grew, shrank) from over-cap set vs debt.
+
+    Debt that GREW is fatal (a NEW uncommittable writer); debt that SHRANK is loud but NOT fatal (the pin may be
+    tightened, and a rail never punishes a repair).
+    """
+    grew = sorted(over - debt)
+    shrank = sorted(debt - over)
+    return (1 if grew else 0), grew, shrank
+
+
+def check_census() -> int:
+    """T-320: every declared DEEP-tier writer's TRACKED size must be <= the cap, except declared shrink-only debt."""
+    cfg = load_config()
+    cap: int = int(cfg["tiers"]["deep"]["max_source_chars"])
+    block: dict = cfg.get("writer_census") or {}
+    debt: set[str] = {str(x) for x in (block.get("debt") or [])}
+    remedy: str = str(block.get("remedy") or "split it into R5-reviewable modules (T-221); never raise the cap")
+    sizes: dict[str, int] = {}
+    over: set[str] = set()
+    for rel in declared_writers():
+        if tier_for(rel, cfg) != "deep":
+            continue
+        n = tracked_size(rel)
+        if n is None:
+            continue
+        sizes[rel] = n
+        if n > cap:
+            over.add(rel)
+    rc, grew, shrank = census_verdict(over, debt)
+    if rc != 0:
+        print("FAIL writer census (T-320): " + str(len(grew)) + " declared writer(s) are OVER the " + str(cap)
+              + "-byte cap and are NOT declared debt - a file that MUST be edited is not legal to commit:")
+        for rel in grew:
+            print("  - " + rel + "  " + str(sizes.get(rel, 0)) + " bytes > " + str(cap) + "  -> " + remedy)
+        return 1
+    if shrank:
+        print("  NOTE writer census: the declared debt SHRANK (shrink-only pin may be tightened): "
+              + ", ".join(shrank))
+    print("ok writer census: " + str(len(over)) + " over-cap declared writer(s), all declared debt"
+          + ((" (" + ", ".join(sorted(over)) + ")") if over else ""))
+    return 0
 
 
 def check_staged() -> int:
@@ -190,6 +301,21 @@ def selftest() -> int:
           classify("scripts/a.py", "d9", 100000, 100000, appr) != "oversized",
           classify("scripts/a.py", "d9", 100000, 100000, appr))
 
+    # T-320 CENSUS CONTROLS: the shrink-only debt decision, in BOTH directions (a rail never seen to refuse is a
+    # comment, BUG-492). The 2026-11-02 shape: a NEW over-cap writer against a pin that declared only the pre-existing
+    # debt must read RED even though the file was never staged.
+    rc, grew, shrank = census_verdict({"scripts/recompute_decision_summary.py"}, {"pipeline/stage4_merge.py"})
+    check("a NEW over-cap writer reads RED even when absent from the staged set (T-320/BUG-1185)",
+          rc == 1 and grew == ["scripts/recompute_decision_summary.py"], (rc, grew, shrank))
+    rc, grew, shrank = census_verdict({"pipeline/stage4_merge.py"}, {"pipeline/stage4_merge.py"})
+    check("the SAME over-cap writer declared as debt stays GREEN (the rail cannot go red on history)",
+          rc == 0 and not grew, (rc, grew, shrank))
+    rc, grew, shrank = census_verdict(set(), {"pipeline/stage4_merge.py"})
+    check("debt that SHRANK is loud and NOT fatal (a repair is never punished)",
+          rc == 0 and shrank == ["pipeline/stage4_merge.py"], (rc, grew, shrank))
+    rc = census_verdict({"scripts/x.py"}, set())[0]
+    check("an over-cap writer with NO declared pin reads RED (fail closed, never silently green)", rc == 1, rc)
+
     print("  controls " + str(sum(results)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1
 
@@ -197,12 +323,16 @@ def selftest() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--staged", action="store_true", help="the commit-boundary reading (staged deep-tier files)")
+    ap.add_argument("--census", action="store_true",
+                    help="T-320: the WHOLE declared-writer set vs the cap (catches an uncommittable writer nobody staged)")
     ap.add_argument("--selftest", action="store_true", help="known-answer controls, no git, no LLM")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    if args.census:
+        return check_census()
     if not args.staged:
-        ap.error("one of --staged or --selftest is required")
+        ap.error("one of --staged, --census or --selftest is required")
     return check_staged()
 
 

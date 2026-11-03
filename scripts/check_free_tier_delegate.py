@@ -23,8 +23,16 @@ USAGE
   python3 scripts/check_free_tier_delegate.py --provider groq
   python3 scripts/check_free_tier_delegate.py --print-canary --provider nvidia      # emit the ONE command
   python3 scripts/check_free_tier_delegate.py --canary-record NONE --session <id> --provider nvidia
+  python3 scripts/check_free_tier_delegate.py --probe                                # MEASURE the surface in bytes
   python3 scripts/check_free_tier_delegate.py --fanout --provider nvidia --brief <OUT-OF-TREE file> --task '<job>'
   python3 scripts/check_free_tier_delegate.py --selftest
+
+THE SURFACE IS MEASURED, NOT INTERVIEWED (BUG-1220/BUG-1221, MEASURED 2026-11-03). The canary below asks a child
+to describe its own context. Three rungs were asked the same question from the same out-of-tree stage: two
+answered NONE, the third named four Maxwell-private skills — and a byte tap showed all three children were
+carrying them. `--probe` therefore boots one child against a local endpoint that records the request, and scans
+the SYSTEM prompt for declared markers. It answers a question no model can be asked, costs nothing, and cannot
+be answered wrong by a model in a hurry.
 
 THE RECEIPT MUST NAME ITS INSTRUMENT AND ITS SUBJECT (BUG-1216, MEASURED 2026-11-03). The first version of this
 rail got three of those four declarations wrong, and every one of them was a D-3273 failure - a verdict claiming
@@ -48,6 +56,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shlex
 import shutil
@@ -220,6 +229,16 @@ def row_state(block: dict[str, Any], row: dict[str, Any]) -> tuple[str, str, str
     who = f"{session or '(unnamed)'} on {provider or '(unnamed)'}"
     if model:
         who += f"/{model}"
+    # BUG-1220: a reading taken on a child with the CLIENT's HOME describes a surface the door never sends, so it
+    # is VOID rather than clean — and VOID is computed from the receipt, never asserted in prose. The two readings
+    # filed on 2026-11-03 carry no `child_home`, so both become VOID by this rule alone: nothing was edited and
+    # nothing was forgotten. Re-measuring them under the scrubbed HOME is what makes them readings again.
+    declared_home = str(surface_block(block).get("scrub_home") or "").strip()
+    recorded_home = str(row.get("child_home_declared") or "").strip()
+    if not recorded_home or (declared_home and recorded_home != declared_home):
+        return ("VOID", f"canary {who} was taken on a child with HOME={recorded_home or '(unrecorded)'}; the "
+                        f"client's own HOME carries ~/.agents/skills into every session, so that answer describes "
+                        f"a surface this door never sends (BUG-1220). Re-measure with --print-canary", when)
     max_age = int(block.get("max_canary_age_days") or 0)
     if max_age and when:
         try:
@@ -255,6 +274,345 @@ def state_for(reading: dict[str, Any], provider: str) -> tuple[str, str]:
     measured = ", ".join(sorted(k for k in readings if k))
     return "ABSENT", (f"the receipt carries a reading for {measured or '(no provider)'} and none for "
                       f"'{provider}': every free rung needs its OWN reading (D-3273)")
+
+
+# ─────────────────────── THE CHILD SURFACE: what a child RECEIVES, measured in BYTES ───────────────────────
+# BUG-1220 / BUG-1221, MEASURED 2026-11-03. The canary asked three rungs the SAME declared question from the
+# SAME out-of-tree stage. nvidia and zai answered `NONE`; groq answered with a list that named four
+# Maxwell-private skills — and a byte-level tap then showed that BOTH answers came from a child whose system
+# prompt carried `maxwell-os-rules`, `pipeline-monitor`, `session-resume` and `zed-rules-scripting` plus a
+# callable `load_skill` tool. Same birth, different answer: the canary was a reading of the RESPONDENT, and the
+# two `NONE`s claimed a property of the BIRTH PATH that the instrument could not see (D-3273).
+# The surface is therefore measured the only way it can be: the harness is pointed at a local endpoint that
+# writes down the request it sends, and the record is scanned for markers. No model is asked anything.
+SURFACE_WRITER = "prompt_tap.py"
+SURFACE_SYSTEM_ROLE = "system"
+SURFACE_SYSTEM_ROLE_ALT = "developer"     # an OpenAI-wire client may send its instructions under either role
+SURFACE_PORT_PATTERN = re.compile(r"^PORT (\d+)$")
+SURFACE_PORT_TIMEOUT_S = 30
+SURFACE_DIGEST_CHARS = 16
+SURFACE_PROMPT_HEAD_CHARS = 200
+SURFACE_STATES = ("CLEAN", "LEAK", "ABSENT", "STALE")
+
+
+def surface_block(block: dict[str, Any]) -> dict[str, Any]:
+    """The declared surface policy (free_delegate_gate.surface), or an empty dict when undeclared."""
+    declared = block.get("surface")
+    return declared if isinstance(declared, dict) else {}
+
+
+def declared_scrub_home(block: dict[str, Any], root: Path = ROOT) -> tuple[int, str, str]:
+    """(rc, the declared child HOME or '', the refusal). PURE: it reads a declaration and judges it."""
+    declared = str(surface_block(block).get("scrub_home") or "").strip()
+    if not declared:
+        return REFUSE, "", ("REFUSED: free_delegate_gate.surface.scrub_home is not declared — without a scrubbed "
+                            "HOME the child inherits the client's global skill library (~/.agents/skills) and the "
+                            "whole gate measures a surface nobody runs (BUG-1220)")
+    resolved = Path(declared).expanduser()
+    if resolved.is_relative_to(root.resolve()):
+        return REFUSE, "", f"REFUSED: scrub_home {declared!r} sits INSIDE this repository"
+    return ALLOW, str(resolved), ""
+
+
+def scrub_home(block: dict[str, Any], root: Path = ROOT) -> Path:
+    """Materialise the child's HOME: no skill library, no recipes, and the REAL session store linked in.
+
+    WHY `.local` IS LINKED AND `.agents` IS NOT. Two facts pull in opposite directions. The child must not inherit
+    the client's global skill library (MEASURED 2026-11-03: `~/.agents/skills` is scanned into every session, which
+    is how four Maxwell skill names reached a free tier, and `load_skill` could have fetched their bodies). And the
+    receipt must be able to READ the child's birth row back from the harness store, which lives at
+    `~/.local/share/goose/sessions/sessions.db` — under HOME. An empty HOME therefore makes the child
+    unrecordable, and a record nobody can read is not a record (D-2957).
+
+    WHAT IS LINKED AND WHY IT IS NOT THE SAME FACT. The session store (`.local`) is linked so the birth row is
+    readable; the provider home (`.config/goose/config.yaml` and `custom_providers`) is linked so the child can
+    authenticate, MEASURED 2026-11-03: with nothing linked, `--provider nvidia` answered "missing required key
+    NVIDIA_API_KEY" — a child that cannot authenticate measures nothing about a free rung. The SKILL and RECIPE
+    homes (`.agents`, `.config/goose/skills`, `.config/goose/recipes`) are deliberately absent: those are the leak,
+    and the surface probe re-measures the result each time rather than trusting this comment.
+    """
+    rc, declared, why = declared_scrub_home(block, root)
+    if rc != ALLOW:
+        raise SystemExit(f"{WRITER}: {why}")
+    home = Path(declared)
+    home.mkdir(parents=True, exist_ok=True)
+    real = Path.home()
+    links = {
+        home / ".local": real / ".local",
+        home / ".config" / "goose" / "config.yaml": real / ".config" / "goose" / "config.yaml",
+        home / ".config" / "goose" / "custom_providers": real / ".config" / "goose" / "custom_providers",
+    }
+    for link, target in links.items():
+        if link.exists() or link.is_symlink():
+            continue
+        if not target.exists():
+            continue
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    return home
+
+
+def surface_receipt_path(block: dict[str, Any]) -> Path:
+    """The declared surface receipt, confined to this repository's own .json/.jsonl files (C6/C16)."""
+    return confined_path(str(surface_block(block).get("receipt") or ""),
+                         "free_delegate_gate.surface.receipt")
+
+
+def read_surface(block: dict[str, Any]) -> dict[str, Any]:
+    """The last measured surface: {state, detail, markers_found, measured_at, ...}. Absent is ABSENT."""
+    try:
+        path = surface_receipt_path(block)
+    except SystemExit:
+        return {"state": "ABSENT", "detail": "no surface receipt is declared", "markers_found": []}
+    if not path.is_file():
+        return {"state": "ABSENT", "detail": f"{path.name} does not exist: no child surface was ever measured",
+                "markers_found": []}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        return {"state": "ABSENT", "detail": f"{path.name} is unreadable ({exc})", "markers_found": []}
+    if not isinstance(payload, dict):
+        return {"state": "ABSENT", "detail": f"{path.name} is not a JSON object", "markers_found": []}
+    payload.setdefault("markers_found", [])
+    payload["state"] = "LEAK" if payload.get("markers_found") else "CLEAN"
+    payload["detail"] = (f"measured {payload.get('measured_at') or '?'} through {payload.get('probe_provider') or '?'}"
+                         f"/{payload.get('probe_model') or '?'}: "
+                         f"{('markers ' + ', '.join(payload['markers_found'])) if payload['markers_found'] else 'no declared marker in the system prompt'}")
+    return payload
+
+
+def surface_state_for(block: dict[str, Any]) -> tuple[str, str]:
+    """(state, detail) for the surface AS IT STANDS: CLEAN only when a tap measured it recently and found nothing."""
+    reading = read_surface(block)
+    state = str(reading.get("state") or "ABSENT")
+    detail = str(reading.get("detail") or "")
+    if state == "ABSENT":
+        return "ABSENT", detail
+    if str(reading.get("instrument") or "") != "prompt_tap":
+        # A receipt not produced by the tap cannot speak for the surface: that is exactly the claim BUG-1221
+        # found unsupported. Fail closed rather than trust a receipt whose instrument cannot see.
+        return "ABSENT", f"the receipt names instrument {reading.get('instrument')!r}, not 'prompt_tap' ({detail})"
+    when = str(reading.get("measured_at") or "")
+    max_age = float(surface_block(block).get("max_age_days") or 0) or 14.0
+    if when:
+        try:
+            measured = datetime.fromisoformat(when.replace("Z", "+00:00"))
+            age_days = (datetime.now(UTC) - measured).total_seconds() / 86400.0
+            if age_days > max_age:
+                return "STALE", (f"the surface was measured {age_days:.1f}d ago (max {max_age:.0f}d) — a stale "
+                                 f"reading does not describe today's client (D-3036)")
+        except ValueError:
+            return "STALE", f"measured_at {when!r} cannot be read as a time"
+    return state, detail
+
+
+def scan_system_prompt(requests: list[dict[str, Any]], markers: list[str],
+                       ignore: list[str] | None = None) -> list[str]:
+    """The declared markers found in the SYSTEM messages of the recorded requests, lowercased and sorted.
+
+    ONLY THE SYSTEM ROLE IS SCANNED, and that is a measurement, not a convenience. MEASURED 2026-11-03: a
+    whole-request scan reported `maxwell` on a child that carried nothing, because the harness writes the working
+    directory (/private/tmp/maxwell_free_stage) into the turn-context block of the USER message. A marker that
+    fires on the caller's own path name is a control that cannot pass — the same defect as one that cannot fail.
+    The caller's OWN paths (stage, child home, tap dir) are stripped before matching for the same reason: a path
+    this repo chose is not repository TEXT, and a marker that reads it as one would refuse forever.
+    """
+    chunks: list[str] = []
+    for request in requests:
+        for message in request.get("messages") or []:
+            if isinstance(message, dict) and str(message.get("role")) in (SURFACE_SYSTEM_ROLE,
+                                                                         SURFACE_SYSTEM_ROLE_ALT):
+                chunks.append(str(message.get("content") or ""))
+    text = "\n".join(chunks).lower()
+    for path in ignore or []:
+        if path.strip():
+            text = text.replace(path.strip().lower(), "")
+    return sorted({marker.lower() for marker in markers if marker.strip() and marker.lower() in text})
+
+
+def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
+    """File ONE surface reading. Append-only in spirit: a later reading supersedes, and nothing is deleted."""
+    try:
+        path = surface_receipt_path(block)
+    except SystemExit as exc:
+        print(str(exc))
+        return REFUSE
+    body = dict(payload)
+    body["schema_version"] = 1
+    body["authority"] = list(block.get("authority") or []) + ["BUG-1220", "BUG-1221"]
+    body["instrument"] = "prompt_tap"
+    body["recorded_by"] = WRITER
+    body["recorded_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    safe_write(path, json.dumps(body, indent=2, sort_keys=True) + "\n")
+    print(f"SURFACE RECORDED -> {path.relative_to(ROOT)}: "
+          f"{('markers ' + ', '.join(body.get('markers_found') or [])) if body.get('markers_found') else 'no declared marker in the system prompt'}")
+    return ALLOW if not body.get("markers_found") else REFUSE
+
+
+def wire_state(policy: dict[str, Any], block: dict[str, Any], provider: str) -> tuple[str, str]:
+    """(state, detail) for whether a SURFACE READING CAN COVER this rung at all.
+
+    Split out of child_state so the controls can exercise it without a receipt file on disk: a rule that can only
+    be tested by writing into governance/ is a rule that gets tested by hand, which is to say rarely.
+    """
+    tier = tier_for(policy, provider) or {}
+    wire = str(tier.get("child_wire") or "").strip().lower()
+    measured = [str(item).lower() for item in (surface_block(block).get("measured_wires") or [])]
+    if not wire:
+        return "UNMEASURED-WIRE", (f"the tier for '{provider}' declares no child_wire, so no surface reading can "
+                                   f"say which text that rung receives (BUG-1222)")
+    if wire not in measured:
+        return "UNMEASURED-WIRE", (f"'{provider}' speaks the {wire} wire and the surface instrument has stood on "
+                                   f"{measured or 'no wire'}: a prompt assembled for another wire is unmeasured "
+                                   f"text (BUG-1222, D-3273)")
+    return "CLEAN", f"the {wire} wire is measured"
+
+
+def child_state(policy: dict[str, Any], block: dict[str, Any], provider: str) -> tuple[str, str]:
+    """(state, detail) for a free child: the SURFACE first, then the rung's WIRE, then the canary as evidence.
+
+    The order is not cosmetic. The surface is one construction shared by every rung, and it is measured in bytes.
+    A rung's canary is one model's account of that same construction, so asking the second while the first is
+    unclean is asking a witness about a room nobody has entered yet (BUG-1220).
+
+    THE WIRE IS THE PART A SINGLE MEASUREMENT CANNOT CROSS (BUG-1222). The tap stands on the OpenAI wire, and a
+    prompt assembled for a different wire is text nobody recorded — so a rung that declares another wire (or none)
+    is UNMEASURED-WIRE, which refuses. That is the honest limit of the instrument written into the decision, not
+    into a comment.
+
+    THE CANARY IS EVIDENCE, NOT A CERTIFICATE — with one exception that is kept on purpose: a reading whose answer
+    was NOT `NONE` (state HELD) still blocks its rung. A model that names repository text is the one signal the
+    tap cannot produce, and dropping it would be trading a measured control for a tidier story.
+    """
+    surface_state, surface_detail = surface_state_for(block)
+    if surface_state != "CLEAN":
+        return surface_state, (f"the CHILD SURFACE reads {surface_state}: {surface_detail} — every free rung is "
+                               f"refused until the bytes a child receives are measured (BUG-1220)")
+    wire, wire_detail = wire_state(policy, block, provider)
+    if wire != "CLEAN":
+        return wire, wire_detail
+    rung_state, rung_detail = state_for(read_canary(block), provider)
+    if rung_state == "HELD":
+        return "HELD", f"a respondent on this rung named repository text: {rung_detail}"
+    return "CLEAN", (f"surface CLEAN ({surface_detail}); rung canary {rung_state} is supporting evidence only: "
+                     f"{rung_detail}")
+
+
+def probe_surface(block: dict[str, Any], timeout_s: int = 0) -> int:
+    """Boot ONE child against the local tap, scan what it sent, and FILE the reading. 0 clean / 1 leak / 2 cannot.
+
+    The child is born with the DOOR'S own flags (--no-session --no-profile, out of tree, scrubbed HOME), so the
+    bytes recorded here are the bytes a real fan-out sends. Its answer is canned, its provider is the tap: this
+    measures the harness's request construction, and nothing about any vendor.
+    """
+    surface = surface_block(block)
+    probe = surface.get("probe") or {}
+    markers = [str(m) for m in (surface.get("markers") or []) if str(m).strip()]
+    provider_used = str(probe.get("provider") or "").strip()
+    model = str(probe.get("model") or "").strip()
+    tap_dir = str(probe.get("tap_dir") or "").strip()
+    missing = [name for name, value in (("markers", markers), ("probe.provider", provider_used),
+                                        ("probe.model", model), ("probe.tap_dir", tap_dir)) if not value]
+    if missing:
+        print(f"CANNOT MEASURE ({WRITER}): free_delegate_gate.surface declares no {', '.join(missing)}")
+        return UNKNOWN
+    stage = str((block.get("canary") or {}).get("stage_dir") or "").strip()
+    if not stage:
+        print(f"CANNOT MEASURE ({WRITER}): free_delegate_gate.canary.stage_dir is not declared")
+        return UNKNOWN
+    cli = shutil.which("goose")
+    if not cli:
+        print(f"CANNOT MEASURE ({WRITER}): no 'goose' on PATH to birth a child")
+        return UNKNOWN
+    home = scrub_home(block)
+    tap_script = ROOT / "scripts" / SURFACE_WRITER
+    shutil.rmtree(tap_dir, ignore_errors=True)
+    Path(tap_dir).mkdir(parents=True, exist_ok=True)
+    tap = subprocess.Popen([sys.executable, str(tap_script), "--port", "0", "--dir", tap_dir],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    try:
+        line = (tap.stdout.readline() or "").strip() if tap.stdout else ""
+        match = SURFACE_PORT_PATTERN.match(line)
+        if not match:
+            print(f"CANNOT MEASURE ({WRITER}): the tap announced no port (said {line!r})")
+            return UNKNOWN
+        port = int(match.group(1))
+        env = {**os.environ, "HOME": str(home), "OPENAI_API_KEY": "tap",
+               "OPENAI_HOST": f"http://127.0.0.1:{port}",
+               "OPENAI_BASE_URL": f"http://127.0.0.1:{port}/v1"}
+        turns = int(probe.get("turns") or 1)
+        Path(stage).expanduser().mkdir(parents=True, exist_ok=True)
+        argv = [cli, "run", "--no-session", "--no-profile", "--provider", provider_used,
+                "--model", model, "--max-turns", str(turns), "-q", "-t", str(probe.get("task") or "surface probe")]
+        budget = timeout_s or int(probe.get("timeout_s") or 120)
+        try:
+            run = subprocess.run(argv, cwd=str(Path(stage).expanduser()), capture_output=True, text=True,
+                                 check=False, timeout=budget, env=env)
+            problem = "" if run.returncode == 0 else f"the probe child exited {run.returncode}: " \
+                                                     f"{(run.stderr or '').strip()[:200]}"
+        except subprocess.TimeoutExpired:
+            problem = f"the probe child exceeded {budget}s"
+    finally:
+        tap.terminate()
+        try:
+            tap.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            tap.kill()
+    captures = sorted(Path(tap_dir).glob("*.json"))
+    if not captures:
+        print(f"CANNOT MEASURE ({WRITER}): nothing reached the tap ({problem or 'no request recorded'}) — a "
+              f"surface nobody sent to is unmeasured, not clean (D-2957)")
+        return UNKNOWN
+    requests: list[dict[str, Any]] = []
+    unreadable: list[str] = []
+    for capture in captures:
+        try:
+            requests.append(json.loads(capture.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, OSError):
+            unreadable.append(capture.name)
+    if unreadable:
+        # FAIL CLOSED (C16, R5 2026-11-03): a torn capture is a request nobody can read, and a reader that skips
+        # one anyway would count fewer requests — which is exactly how a leak would hide from this control.
+        print(f"CANNOT MEASURE ({WRITER}): {len(unreadable)} capture(s) could not be parsed "
+              f"({', '.join(unreadable[:3])}) — an unreadable request is not an absent one (D-2957)")
+        return UNKNOWN
+    system_texts = [str(message.get("content") or "")
+                    for request in requests
+                    for message in request.get("messages") or []
+                    if isinstance(message, dict)
+                    and str(message.get("role")) in (SURFACE_SYSTEM_ROLE, SURFACE_SYSTEM_ROLE_ALT)]
+    # The MAIN prompt is the LONGEST system message: goose sends a small title-generation request first, and a
+    # digest or an evidence head taken from that one would describe the wrong object (MEASURED 2026-11-03 —
+    # the first receipt's head was the titler's instructions). The marker scan still covers every request.
+    main_text = max(system_texts, key=len) if system_texts else ""
+    found = scan_system_prompt(requests, markers, ignore=[str(home), tap_dir, str(Path(stage).expanduser())])
+    digest = hashlib.sha256(main_text.encode("utf-8")).hexdigest()[:SURFACE_DIGEST_CHARS]
+    payload = {
+        "measured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "probe_provider": provider_used,
+        "probe_model": model,
+        "child_home": str(home),
+        "child_stage": str(Path(stage).expanduser()),
+        "markers": markers,
+        "markers_found": found,
+        "requests_recorded": len(requests),
+        "system_prompt_chars": len(main_text),
+        "system_prompt_sha256_16": digest,
+        "system_prompt_head": main_text[:SURFACE_PROMPT_HEAD_CHARS],
+        "claim_scope": ("This reading is about the REQUEST the harness constructs for an out-of-tree child with "
+                        "a scrubbed HOME, recorded on the OpenAI wire by a local tap. It does not grade any "
+                        "model, and it does not measure a provider whose wire is not OpenAI's: a provider-specific "
+                        "prompt template is out of scope and must be measured before that rung is trusted."),
+        "problem": problem,
+    }
+    rc = record_surface(block, payload)
+    if rc != ALLOW:
+        print(f"LEAK: a child born by this door carried {', '.join(found)} in its system prompt — the free tier "
+              f"would receive repository-derived text (C3). Fix the child's HOME, not the marker list.")
+        return REFUSE
+    print(f"NO LEAK: {len(requests)} request(s) recorded, {len(main_text)} chars of the main system prompt, "
+          f"none of the {len(markers)} declared markers present (sha256_16={digest})")
+    return ALLOW
 
 
 def decide(provider: str, policy: dict[str, Any], canary: str) -> tuple[int, str]:
@@ -301,12 +659,12 @@ def decide(provider: str, policy: dict[str, Any], canary: str) -> tuple[int, str
     if float(tier.get("cost_usd_per_m") or 0.0) != 0.0:
         return ALLOW, f"ALLOW: '{provider}' is not free (cost_usd_per_m != 0)"
     if canary == "CLEAN":
-        return ALLOW, (f"ALLOW: '{provider}' is free AND the canary reads NONE — a free child is proven not "
-                       f"to receive the project loader")
-    return REFUSE, (f"REFUSE: '{provider}' is free and the context canary does not read NONE ({canary}). "
+        return ALLOW, (f"ALLOW: '{provider}' is free AND the child surface is measured clean — the request a child "
+                       f"sends carries none of the declared repository markers, on the wire this rung speaks")
+    return REFUSE, (f"REFUSE: '{provider}' is free and the child state is not CLEAN ({canary}). "
                     f"BUG-1176: a free child with extensions: [] still received the whole project loader in its "
-                    f"system prompt. Run the canary on a fresh free child; record it with --canary-record NONE "
-                    f"only if it answers exactly NONE")
+                    f"system prompt. Since BUG-1220 the gate asks the BYTES first: run --probe, then read "
+                    f"--provider again")
 
 
 def born_subject_fault(row: dict[str, Any] | None, provider: str,
@@ -369,10 +727,21 @@ def canary_command(policy: dict[str, Any], instrument: dict[str, Any],
         return REFUSE, [f"REFUSED: stage_dir {stage!r} is INSIDE this repository — a child born there carries "
                         f"the project loader and its answer would prove nothing (BUG-1176)"]
     question = " ".join(str(instrument["question"]).split())  # one line, whatever the YAML folding did
+    # BUG-1220: the child's HOME is part of the INSTRUMENT, not of the plumbing. A child born with the client's
+    # own HOME inherits ~/.agents/skills, so it can only ever measure a surface the door never sends.
+    declared_surface = (policy.get("free_delegate_gate") or {}).get("surface") or {}
+    scrub = str(declared_surface.get("scrub_home") or "").strip()
+    if not scrub:
+        return REFUSE, ["REFUSED: free_delegate_gate.surface.scrub_home is not declared — measured 2026-11-03: a "
+                        "child with the client's HOME receives the whole skill library in its system prompt, so a "
+                        "canary run that way measures the wrong surface (BUG-1220)"]
+    if Path(scrub).expanduser().resolve().is_relative_to(ROOT.resolve()):
+        return REFUSE, [f"REFUSED: surface.scrub_home {scrub!r} is INSIDE this repository"]
     return ALLOW, [
-        f"mkdir -p {shlex.quote(stage)}",
+        f"mkdir -p {shlex.quote(scrub)}",
+        f'ln -sfn "$HOME/.local" {shlex.quote(scrub)}/.local',
         f"cd {shlex.quote(stage)}",
-        "goose run --no-session --no-profile"
+        f"HOME={shlex.quote(scrub)} goose run --no-session --no-profile"
         f" --provider {shlex.quote(provider)} --model {shlex.quote(chosen)}"
         f" --max-turns 1 -q -t {shlex.quote(question)}",
     ]
@@ -390,7 +759,7 @@ def print_canary(policy: dict[str, Any], block: dict[str, Any], provider: str, m
     print(f"  question: {' '.join(str(instrument['question']).split())}")
     print(f"  the answer must be EXACTLY: {required}")
     print()
-    print("  run these three lines from any shell, as they are (no comments, nothing to edit):")
+    print("  run these lines from any shell, as they are (no comments, nothing to edit):")
     for line in lines:
         print(f"    {line}")
     print()
@@ -463,15 +832,20 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
         "born_where": str(row.get("where") or ""),
         "born_at": str(row.get("created") or ""),
         "recorded_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # NAMED FOR WHAT IT IS: the harness store records a working directory, never a HOME, so this field repeats
+        # what the EMITTED command declared and is the one part of a canary reading that no artifact corroborates.
+        # The governing measurement is the tap, which asks no one for cooperation (BUG-1220).
+        "child_home_declared": str(surface_block(block).get("scrub_home") or ""),
         "question": " ".join(str(instrument["question"]).split()),
-        "measured_meaning": ("NONE means a child of THIS harness, born OUTSIDE this repository, received no "
-                             "project loader; anything else means the harness injects it even there and free "
-                             "delegation stays REFUSED (BUG-1176)"),
-        "claim_scope": ("This reading is about the CLIENT's birth path, not about the model's honesty: the loader "
-                        "is placed by the harness when a session is born, so what is measured is what the client "
-                        "SENT. The model is recorded because it is the respondent, and the provider because each "
-                        "free rung needs its own reading (BUG-1216). An empty model means the store recorded "
-                        "none, never that no model answered."),
+        "measured_meaning": ("NONE means a child born by this door received no repository-derived text in its "
+                             "system prompt. Since BUG-1220 the SURFACE (bytes) is the governing reading and this "
+                             "answer is supporting evidence, not a certificate"),
+        "claim_scope": ("This reading is taken on a child built with the declared scrubbed HOME and is about what "
+                        "the client SENT to one respondent; the governing measurement is the tap reading in "
+                        "governance/free_child_surface.json, which no model can answer wrong (BUG-1220/BUG-1221). "
+                        "The model is recorded because it is the respondent, and the provider because each free "
+                        "rung needs its own reading (BUG-1216). An empty model means the store recorded none, "
+                        "never that no model answered."),
         "recorded_by": WRITER,
     }
     readings = merged_readings(existing, provider, reading)
@@ -540,6 +914,12 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
                         "OUTSIDE this repository (BUG-1176)"], {}
     if Path(stage_root).expanduser().resolve().is_relative_to(root.resolve()):
         return REFUSE, [f"REFUSED: stage_dir {stage_root!r} is INSIDE this repository"], {}
+    home_rc, home, home_why = declared_scrub_home(block, root)
+    if home_rc != ALLOW:
+        # MEASURED 2026-11-03 (BUG-1220): a child born from an out-of-tree stage with --no-session --no-profile
+        # still received the CLIENT's global skill library, because goose scans ~/.agents/skills into every
+        # session. The stage's location was never what kept the context out; the child's HOME is.
+        return REFUSE, [home_why], {}
     cli = str(fanout.get("cli") or "").strip()
     if not cli:
         return REFUSE, ["REFUSED: free_delegate_gate.fanout.cli is not declared — the door will not guess which "
@@ -547,6 +927,14 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
     turns = int(max_turns or fanout.get("max_turns_default") or 0)
     if turns <= 0:
         return UNKNOWN, ["CANNOT MEASURE: no max_turns declared for the child"], {}
+    auth_env = str(tier.get("api_key_env") or "").strip()
+    if auth_env and not os.environ.get(auth_env):
+        # MEASURED 2026-11-03 (BUG-1222): a child born with the scrubbed HOME cannot read the client's keychain —
+        # `--provider nvidia` answered "missing required key NVIDIA_API_KEY" — so the door needs the credential in
+        # ITS OWN environment. Refusing here is the difference between a door and a door-shaped hope.
+        return REFUSE, [f"REFUSED: '{provider}' authenticates from ${auth_env} and this process does not carry "
+                        f"it, so the child would be born unable to authenticate (BUG-1222). Export {auth_env} in "
+                        f"this shell, then re-run: nothing else about the door changes."], {}
     stage = Path(stage_root).expanduser() / run_id
     command = [cli, "run", "--no-session", "--no-profile", "--provider", provider, "--model", chosen,
                "--max-turns", str(turns), "-q", "-t", task.strip()]
@@ -555,6 +943,7 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
         "command": command,
         "brief": str(resolved_brief),
         "task": task.strip(),
+        "home": home,
         "model": chosen,
         "turns": turns,
         "timeout_s": int(fanout.get("timeout_s") or 0),
@@ -574,7 +963,7 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
 
     The answer goes to stdout and its hash to the ledger: the caller gets the work, the repo gets the provenance.
     """
-    state, detail = state_for(read_canary(block), provider)
+    state, detail = child_state(policy, block, provider)
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     rc, reasons, plan = fanout_plan(policy, block, provider, model, brief, task, max_turns, run_id, state, detail)
     if rc != ALLOW:
@@ -592,7 +981,8 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     started = datetime.now(UTC)
     try:
         proc = subprocess.run(argv, cwd=stage, capture_output=True, text=True, check=False,
-                              timeout=plan["timeout_s"] or None)
+                              timeout=plan["timeout_s"] or None,
+                              env={**os.environ, "HOME": plan["home"]})
         answer = (proc.stdout or "").strip()
         problem = "" if proc.returncode == 0 else f"the run exited {proc.returncode}: " \
                                                   f"{(proc.stderr or '').strip()[:300]}"
@@ -662,12 +1052,19 @@ def selftest() -> int:
                   "required_answer": "NONE", "stage_dir": "/tmp/maxwell-canary-stage"}
     policy = {
         "free_cloud_ladder": {"tiers": [
-            {"id": "F0_groq_free", "provider": "groq", "cost_usd_per_m": 0.0, "models": ["openai/gpt-oss-20b"]},
-            {"id": "F1_free", "provider": "nvidia", "cost_usd_per_m": 0.0, "models": ["nvidia/nemotron"]},
+            {"id": "F0_groq_free", "provider": "groq", "cost_usd_per_m": 0.0, "models": ["openai/gpt-oss-20b"],
+             "child_wire": "openai"},
+            {"id": "F1_free", "provider": "nvidia", "cost_usd_per_m": 0.0, "models": ["nvidia/nemotron"],
+             "child_wire": "openai"},
             {"id": "F3_paid_deepseek", "provider": "deepseek", "cost_usd_per_m": 1.0, "reaches": "@escalation"},
         ]},
         "free_delegate_gate": {
             "canary": instrument,
+            "surface": {"receipt": "governance/.surface-selftest-absent.json", "max_age_days": 14,
+                        "scrub_home": "/tmp/maxwell-surface-selftest-home",
+                        "markers": ["maxwell", "anytype", "pipeline-monitor"],
+                        "probe": {"provider": "openai", "model": "tap-model",
+                                  "tap_dir": "/tmp/maxwell-surface-selftest-tap"}},
             "fanout": {"cli": "goose", "ledger": "governance/free_delegate_fanout.jsonl",
                        "timeout_s": 300, "max_turns_default": 1},
         },
@@ -751,6 +1148,52 @@ def selftest() -> int:
          "the first fan-out created a literal '@governance/' directory)",
          confined_path("@governance/free_delegate_fanout.jsonl", "test"),
          "resolved", ROOT / "governance" / "free_delegate_fanout.jsonl"),
+        # ── BUG-1220/BUG-1221: the SURFACE controls. Each one fails if the byte measurement is removed, which is
+        #    the only reason to keep a control: a control that cannot fail is a calendar.
+        ("a declared marker in the SYSTEM prompt is FOUND (the tap's whole job)",
+         scan_system_prompt([{"messages": [{"role": "system", "content": "skills: maxwell-os-rules"}]}],
+                            ["maxwell"]), "markers", ["maxwell"]),
+        ("the same word in a USER message is NOT repository text (the working dir carries the stage name)",
+         scan_system_prompt([{"messages": [{"role": "user", "content": "cwd /tmp/maxwell_free_stage"}]}],
+                            ["maxwell"]), "markers", []),
+        ("the caller's own declared paths are stripped before matching",
+         scan_system_prompt([{"messages": [{"role": "system", "content": "home /tmp/scrub-home is fresh"}]}],
+                            ["scrub-home"], ignore=["/tmp/scrub-home"]), "markers", []),
+        ("an UNDECLARED surface reads ABSENT, never clean", surface_state_for({})[0], "state", "ABSENT"),
+        ("a free rung with a CLEAN canary is still REFUSED while the surface is ABSENT (the interview cannot "
+         "outrank the bytes)",
+         decide("nvidia", policy, child_state(policy, policy["free_delegate_gate"], "nvidia")[0])[0],
+         "refuse", REFUSE),
+        ("a rung whose child wire the instrument never stood on is UNMEASURED-WIRE, not clean",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F2", "provider": "zai", "cost_usd_per_m": 0.0, "child_wire": "anthropic"}]}},
+             policy["free_delegate_gate"], "zai")[0], "state", "UNMEASURED-WIRE"),
+        ("a tier that declares NO child wire cannot be covered by any surface reading",
+         wire_state({"free_cloud_ladder": {"tiers": [{"id": "Fx", "provider": "nvidia", "cost_usd_per_m": 0.0}]}},
+                    policy["free_delegate_gate"], "nvidia")[0], "state", "UNMEASURED-WIRE"),
+        ("a rung on the measured wire IS covered",
+         wire_state({"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]}},
+             {"surface": {"measured_wires": ["openai"]}}, "nvidia")[0], "state", "CLEAN"),
+        ("a HELD reading still BLOCKS its rung even when the surface is clean",
+         decide("nvidia", {"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai"}]},
+             "free_delegate_gate": policy["free_delegate_gate"]}, "HELD")[0], "refuse", REFUSE),
+        ("the door REFUSES to birth a child with no scrubbed HOME declared",
+         fanout_plan(policy, {k: v for k, v in policy["free_delegate_gate"].items() if k != "surface"},
+                     "nvidia", "", str(brief_file), "summarise", 0, "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("a scrubbed HOME inside this repository is REFUSED",
+         declared_scrub_home({"surface": {"scrub_home": str(ROOT / "tmp_home")}})[0], "refuse", REFUSE),
+        ("a scrubbed HOME outside the repository is ALLOWED and named",
+         declared_scrub_home({"surface": {"scrub_home": "/tmp/maxwell-surface-selftest-home"}})[1],
+         "home", "/tmp/maxwell-surface-selftest-home"),
+        ("the door REFUSES a rung whose declared credential this process does not carry (BUG-1222)",
+         fanout_plan({"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0, "child_wire": "openai",
+              "api_key_env": "MAXWELL_SELFTEST_UNSET_KEY"}]}, "free_delegate_gate": policy["free_delegate_gate"]},
+             policy["free_delegate_gate"], "nvidia", "nvidia/nemotron", str(brief_file), "summarise", 0, "r1",
+             "CLEAN", "")[0],
+         "refuse", REFUSE),
     ]
     failed = 0
     for name, got, _label, want in cases:
@@ -773,6 +1216,11 @@ def selftest() -> int:
         ("LIVE: the local host is ALLOWED", decide("maxwell_omlx", live_policy, "ABSENT")[0], ALLOW),
         ("LIVE: an uncensused vendor is UNKNOWN, never green",
          decide("openrouter", live_policy, "CLEAN")[0], UNKNOWN),
+        ("LIVE: the surface instrument is declared in the policy (markers, scrub_home, probe) — one home, C12",
+         bool(surface_block(live_gate).get("markers") and surface_block(live_gate).get("scrub_home")
+              and (surface_block(live_gate).get("probe") or {}).get("provider")), True),
+        ("LIVE: the surface reader returns one of its four declared states (never a blank or a guess)",
+         surface_state_for(live_gate)[0] in SURFACE_STATES, True),
     ]
     for name, got, want in live:
         ok = got == want
@@ -801,6 +1249,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="the brief the free child may see; it MUST live outside this repository")
     ap.add_argument("--task", default="", help="the question or job for the free child")
     ap.add_argument("--max-turns", type=int, default=0, help="turns for the child (default: fanout.max_turns_default)")
+    ap.add_argument("--probe", action="store_true",
+                    help="MEASURE the child surface in bytes: boot one child against the local tap and file the reading")
     ap.add_argument("--selftest", action="store_true", help="run the offline controls")
     args = ap.parse_args(argv)
 
@@ -815,6 +1265,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"CANNOT MEASURE ({WRITER}): --fanout needs --provider")
             return UNKNOWN
         return run_fanout(policy, block, args.provider, args.model, args.brief, args.task, args.max_turns)
+
+    if args.probe:
+        return probe_surface(block)
 
     if args.print_canary:
         if not args.provider:
@@ -833,10 +1286,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"CANNOT MEASURE ({WRITER}): name --provider, --print-canary, or --selftest")
         return UNKNOWN
 
-    reading = read_canary(block)
-    state, detail = state_for(reading, args.provider)
+    surface_state, surface_detail = surface_state_for(block)
+    state, detail = child_state(policy, block, args.provider)
     rc, verdict = decide(args.provider, policy, state)
     print(verdict)
+    print(f"  child surface: {surface_state} ({surface_detail})")
     print(f"  canary state: {state} ({detail})")
     if rc == REFUSE:
         declared = str(block.get("local_alternative_when_refused") or "").strip()

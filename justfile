@@ -818,3 +818,9 @@ free-delegate-gate provider:
 # whose canary reads NONE for THAT provider (a clean reading on nvidia says nothing about groq).
 free-fanout provider model brief task:
     @python3 scripts/check_free_tier_delegate.py --fanout --provider {{provider}} --model "{{model}}" --brief "{{brief}}" --task "{{task}}" || [ $? -eq 2 ]
+
+# BUG-1220/BUG-1221: the SURFACE. Boots one child against a local endpoint that records the request it sends and
+# scans the system prompt for declared markers. No model is asked anything, nothing leaves the machine, nothing
+# costs anything — and it is the reading every free-rung verdict now rests on.
+free-surface:
+    @python3 scripts/check_free_tier_delegate.py --probe || [ $? -eq 2 ]

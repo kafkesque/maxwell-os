@@ -539,6 +539,10 @@ may_touch:
 - temp/append_buglog_1176.py
 - scripts/route_seat.py
 - scripts/check_free_tier_delegate.py
+- scripts/prompt_tap.py
+#: BUG-1220/BUG-1221 (2026-11-03): the surface instrument and its receipt. Both are created by the gate this
+#: sitting repairs; the probe is the only writer of the receipt, so a second home for either would fork the fact.
+- governance/free_child_surface.json
 - governance/HANDOFF_20261101D_SESSION_START.md
 #: M2 OF HANDOFF G (2026-11-02): the loader slimming's TWO artifacts. `governance/AGENT_RULES.md` is the
 #: canonical full-rules file the slim `AGENTS.md` POINTS AT (D-3034: the pointer must RESOLVE, and a resolution
@@ -2247,5 +2251,27 @@ widening_log:
       config/escalation_policy.yaml#free_delegate_gate.fanout.ledger and appended through
       scripts/lib/write_guard.py#append_lines, which re-reads the suffix. It exists so that every byte this repo
       sends to a vendor that may RETAIN and TRAIN is auditable afterwards without depending on a chat window.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-03'
+  actor: assistant
+  owner_ack: 'the same standing instruction for this sitting ("continue with the next critical step ... don''t stop until you need human in the loop ... update and synch gov dependencies"). A widening of FORM, not of scope: one new INSTRUMENT and one new RECEIPT, both created by the gate this sitting repairs, added to the plan as named paths rather than globbed.'
+  addendum: 'BUG-1220 (CRITICAL) / BUG-1221 (HIGH) / BUG-1222 (HIGH). MEASURED 2026-11-03 with a local byte tap: a goose child born OUTSIDE this repository with --no-session --no-profile and extensions: [] still receives the CLIENT''s global skill library from ~/.agents/skills — four Maxwell-private skill names plus a callable load_skill tool — because that library is scanned into every session regardless of working directory or profile. Two canary readings filed earlier the same day therefore claimed a clean surface they had never measured, and one rung answered the identical question with the leak visible. The remedy is two new artifacts: scripts/prompt_tap.py (the instrument that records the request the harness sends, so no model is asked about its own prompt) and governance/free_child_surface.json (its receipt: markers declared, requests recorded, the system-prompt digest, and the claim''s scope). RAIL 5 named these two paths and nothing else.'
+  additions:
+  - pattern: scripts/prompt_tap.py
+    why: >-
+      THE SURFACE INSTRUMENT. A stdlib OpenAI-wire endpoint that writes down the exact request a child sends and
+      answers with a canned reply, so the question "what does a free child actually receive?" is answered by bytes
+      instead of by a model''s account of itself. Declared at
+      config/escalation_policy.yaml#free_delegate_gate.surface and started only by check_free_tier_delegate.py
+      --probe. It is a leaf: it imports nothing from this repo, so it can be started by anything that can start
+      python3, and it never reaches the network.
+  - pattern: governance/free_child_surface.json
+    why: >-
+      THE SURFACE RECEIPT: the markers that were searched for, the number of requests recorded, the main system
+      prompt''s sha256_16 and first 200 characters, the scrubbed HOME and stage the child was born with, and a
+      claim_scope naming what the instrument did NOT measure (a provider whose wire is not OpenAI''s). Read by
+      check_free_tier_delegate.py through ONE reader (surface_state_for) and composed into every free-rung verdict;
+      a receipt older than max_age_days reads STALE, never clean.
   may_touch_untouched: false
   will_not_touch_untouched: true

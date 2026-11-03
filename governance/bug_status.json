@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1062,
-  "open_n": 292,
-  "closed_n": 770,
+  "total_ids": 1066,
+  "open_n": 293,
+  "closed_n": 773,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2895,13 +2895,21 @@
     {
       "id": "BUG-1217",
       "title": "(LOW, OPEN 2026-11-03) \u2014 F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/agent_surface.yaml",
         "config/escalation_policy.yaml",
         "config/goose/config.yaml",
         "scripts/check_free_tier_delegate.py",
         "scripts/route_seat.py"
+      ]
+    },
+    {
+      "id": "BUG-1222",
+      "title": "(HIGH, OPEN 2026-11-03) \u2014 A SCRUBBED CHILD CANNOT AUTHENTICATE FROM THE CLIENT'S KEYCHAIN, AND THE SURFACE INSTRUMENT HAS ONLY STOOD ON ONE",
+      "events": 1,
+      "artifacts": [
+        "prompt_tap.py"
       ]
     }
   ],
@@ -3675,6 +3683,9 @@
     "BUG-1215",
     "BUG-1216",
     "BUG-1218",
-    "BUG-1219"
+    "BUG-1219",
+    "BUG-1220",
+    "BUG-1221",
+    "BUG-1223"
   ]
 }

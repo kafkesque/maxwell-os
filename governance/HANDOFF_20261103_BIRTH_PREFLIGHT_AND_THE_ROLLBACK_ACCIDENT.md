@@ -391,3 +391,77 @@ nvidia rung still means PAID. (3) T-313/T-314 (the brain gate), which is what a 
 serve; T-319 stays behind them. (4) T-322 (n≥20 approved diffs). (5) The `stage4_merge` diff-review decision. (6)
 BUG-1208 residuals. (7) Housekeeping: the `temp/` append scripts belong in `governance/` so their evidence resolves
 in git.
+## 16. THE THIRD RUNG TOLD THE TRUTH: `--no-profile` NEVER REMOVED THE SKILLS, AND THE CANARY WAS INTERVIEWING A WITNESS (2026-11-03)
+
+### 16.1 What the owner's run actually produced
+
+The emitted `groq` canary was run and answered, instead of `NONE`:
+
+    goose, AAIF, goose-doc-guide, maxwell-os-rules, pipeline-monitor, session-resume, web-search, zed-rules-scripting
+
+Three rungs, one declared question, one declared stage, one declared birth path: `nvidia` said `NONE`, `zai` said
+`NONE`, `groq` named four Maxwell-private skills. The question was not the variable. The model was.
+
+### 16.2 The measurement that ended the argument
+
+`scripts/prompt_tap.py` is a local OpenAI-wire endpoint that records the request the harness sends and answers with
+a canned reply. No model is asked anything, so no model can be wrong. The same child construction was booted twice:
+
+| child HOME | what its system prompt carried |
+|---|---|
+| the client's real HOME | goose-doc-guide, **maxwell-os-rules**, **pipeline-monitor**, **session-resume**, web-search, **zed-rules-scripting**, and the tool `load_skill` |
+| a scrubbed HOME | goose-doc-guide, web-search (goose's builtins only), and the tool `load_skill` |
+
+`goose skills list` names the home of the fact: `~/.agents/skills/` (global) — 1199 + 3612 + 1264 + 1425 content
+tokens of Maxwell material — is scanned into **every** session. `--no-profile` and `extensions: []` govern the
+extension surface and never this one. So BUG-1176's closing premise ("a child born outside receives no loader") was
+false as written: the STAGE was never the boundary. The child's **HOME** is.
+
+### 16.3 What is now true, and what it costs
+
+- `just free-surface` (= `check_free_tier_delegate.py --probe`) boots one child at the tap, scans ONLY the system
+  role for declared markers, and files `governance/free_child_surface.json`. Current reading: **NO LEAK**, 2
+  requests, 1595 chars, sha256_16 `6ebf47c7bb2bb4a4` — and the digest does not change when the client
+  `config.yaml` is linked in or left out, which locates the leak precisely in the skill library.
+- Every free verdict is now `child_state = surface → wire → canary-as-evidence`. `groq` ALLOW, `nvidia` ALLOW
+  (both OpenAI-wire), `zai` REFUSE as **UNMEASURED-WIRE** (its `anthropic_base_url` line says why). The two `NONE`
+  readings filed earlier are **VOID**, computed from the receipt itself (they carry no `child_home_declared`) —
+  nothing was edited to retire them.
+- **The door needs a credential in ITS OWN environment.** MEASURED: a scrubbed child answers `missing required key
+  NVIDIA_API_KEY`, and copying the whole client config in does not help — goose's secrets are reachable only from
+  the client's own HOME. `fanout_plan` now REFUSES a rung whose declared `api_key_env` the process lacks, and names
+  the variable.
+
+### 16.4 THE OPERATOR BLOCK (unchanged goal, corrected procedure)
+
+    # 1. the surface (no key, no network, no cost — run this after ANY change to the door)
+    just free-surface
+
+    # 2. a rung's verdict
+    python3 scripts/check_free_tier_delegate.py --provider groq
+
+    # 3. to make the DOOR able to birth a real child on a rung, the provider's key must be in THIS shell
+    export NVIDIA_API_KEY=...        # groq already has GROQ_API_KEY exported in ~/.zshrc
+    just free-fanout nvidia nvidia/nemotron-3-ultra-550b-a55b /tmp/maxwell_free_briefs/BRIEF.md 'your one-line job'
+
+    # 4. OPTIONAL, evidence only (it no longer unblocks anything): the interview canary, now emitted WITH the
+    #    scrubbed HOME so it measures the same construction the door uses
+    python3 scripts/check_free_tier_delegate.py --print-canary --provider groq
+
+**SECURITY NOTE, stated plainly:** while checking whether the `groq` provider entry existed, the value of
+`GROQ_API_KEY` was printed into a shell transcript by a masking pattern that did not match a quoted value. Treat
+that key as exposed: rotate it at the Groq console, then update `~/.zshrc`. The key was in the owner's own
+`~/.zshrc`, nothing left the machine, and no free-tier call used it after that point except the one canary.
+
+### 16.5 Next, in consequential order
+
+1. **BUG-1222 (a)** — `export NVIDIA_API_KEY` (and `ZHIPU_API_KEY`) so the door can birth a real child on a free
+   rung at all. Nothing in the tree can do this; it is one line in `~/.zshrc`.
+2. **BUG-1222 (b)** — teach `prompt_tap.py` the anthropic message shape (`/v1/messages` + event stream), add
+   `anthropic` to `surface.measured_wires`, re-probe: that closes `zai` on its OWN wire instead of on a hope.
+3. **T-313 / T-314** — the brain gate: a per-task-class fixture suite with deterministic grading. A fan-out per
+   sub-step is what the door exists to serve, and the door now has a measured surface to serve it on.
+4. **The `~/.agents/skills` question** — that library is the owner's, shared with other agents. For free rungs the
+   scrub home makes it unreachable; for LOCAL and PAID rungs it is a feature, not a leak. Decide whether it should
+   stay global or move to per-project roots (`.agents/skills` in a project is also scanned).
+5. **T-322** — R5 reviewer stability at n>=20 approved diffs (still 4 more datapoints, still no n>=20).

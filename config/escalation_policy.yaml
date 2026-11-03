@@ -252,6 +252,10 @@ free_cloud_ladder:
       provider: groq
       base_url: https://api.groq.com/openai/v1
       api_key_env: GROQ_API_KEY
+      #: THE WIRE A CHILD SPEAKS (BUG-1222). The surface instrument stands on one wire, so a rung is only
+      #: covered by a surface reading taken on ITS wire. `unmeasured` is a legal value and it REFUSES: a rung
+      #: the instrument cannot see is not a rung that passed.
+      child_wire: openai
       secret_present: true          # MEASURED 2026-11-01: added to goose's keychain store, authenticates,
                                     # and answered a valid tool call on all three ids below
       cost_usd_per_m: 0.0
@@ -307,6 +311,7 @@ free_cloud_ladder:
       provider: nvidia
       base_url: https://integrate.api.nvidia.com/v1
       api_key_env: NVIDIA_API_KEY
+      child_wire: openai        # see F0: the surface instrument measured this wire
       secret_present: true          # MEASURED 2026-11-01: present in goose's keychain store and authenticates
       cost_usd_per_m: 0.0
       # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
@@ -380,6 +385,11 @@ free_cloud_ladder:
       base_url: https://api.z.ai/api/paas/v4
       anthropic_base_url: https://api.z.ai/api/anthropic     # the form goose's `zai` provider declares (ZAI_BASE_URL)
       api_key_env: ZHIPU_API_KEY
+      #: A CHILD ON THIS RUNG SPEAKS THE ANTHROPIC WIRE (the line above is the form goose's provider declares), and
+      #: the surface instrument measured only the OpenAI wire — so this rung is REFUSED as UNMEASURED-WIRE rather
+      #: than trusted on another wire's evidence (BUG-1222, D-3273). Remedy: teach scripts/prompt_tap.py the
+      #: anthropic message shape (/v1/messages + event stream), add 'anthropic' to surface.measured_wires, re-probe.
+      child_wire: anthropic
       secret_present: true
       cost_usd_per_m: 0.0
       # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the
@@ -843,8 +853,44 @@ free_delegate_gate:
   # a canary is a reading, not a property (D-3036): a clean answer from an older harness build does
   # not describe today's harness, so a stale receipt is treated as ABSENT rather than clean
   max_canary_age_days: 14
+  surface:
+    #: THE GOVERNING INSTRUMENT (BUG-1220 / BUG-1221, MEASURED 2026-11-03). The canary below INTERVIEWS a child;
+    #: this MEASURES one. Three rungs were asked the same declared question from the same out-of-tree stage and
+    #: returned two different classes of answer — and a byte-level tap then showed that EVERY one of those
+    #: children carried `maxwell-os-rules`, `pipeline-monitor`, `session-resume`, `zed-rules-scripting` and a
+    #: callable `load_skill` tool, because goose scans the CLIENT's global skill library (~/.agents/skills) into
+    #: every session regardless of working directory, of --no-profile, and of extensions: []. The STAGE was never
+    #: what kept the context out; the child's HOME is. So a free child is now born with a scrubbed HOME and the
+    #: request it sends is recorded and scanned, and no model's `NONE` can make a rung clean on its own.
+    receipt: governance/free_child_surface.json
+    max_age_days: 14
+    #: The child's HOME. Declared here because the door passes it to every birth and the probe measures the same
+    #: construction the door runs — one home for one fact (C12). Everything under it is fresh except `.local`,
+    #: which the rail links to the real one so the birth row still lands in the store the receipt reads back.
+    scrub_home: /tmp/maxwell_free_child_home
+    #: WHAT COUNTS AS REPOSITORY TEXT — declared so the control and its reader cannot disagree. Read ONLY against
+    #: the system role; the caller's own paths are stripped first (see scan_system_prompt's docstring).
+    markers: [maxwell, anytype, pipeline-monitor, session-resume, zed-rules, .agents/skills]
+    #: WHICH WIRES THE TAP HAS ACTUALLY STOOD ON. A rung whose child speaks a wire in this list is covered by the
+    #: surface reading; one that speaks another is UNMEASURED-WIRE and refuses (BUG-1222). Widening this list
+    #: without teaching the tap the wire would be a declaration with no instrument behind it (D-3034).
+    measured_wires: [openai]
+    probe:
+      #: The wire the tap stands on. The harness's REQUEST CONSTRUCTION is what is measured, not a vendor, so the
+      #: probe child is an `openai`-wire child pointed at 127.0.0.1. A provider whose wire is not OpenAI's is out
+      #: of scope and must be measured before that rung is trusted — that limit is written into every receipt's
+      #: claim_scope rather than into a hope.
+      provider: openai
+      model: tap-model
+      tap_dir: /tmp/maxwell_free_tap
+      timeout_s: 120
+      turns: 1
+      task: surface probe
   canary:
-    #: THE INSTRUMENT — one home (C12, BUG-1216). `--print-canary` EMITS this question and `--canary-record`
+    #: THE SECOND INSTRUMENT — demoted 2026-11-03 (BUG-1221). This comment used to read "THE INSTRUMENT - one
+    #: home (C12, BUG-1216)", and the wording is kept here because the demotion is the finding: an interview
+    #: cannot measure a surface, and three rungs proved it in one sitting. What still holds is the ORIGINAL
+    #: C12/BUG-1216 point: `--print-canary` EMITS this question and `--canary-record`
     #: files THIS question, so the wording that was asked and the wording a receipt claims cannot drift apart
     #: (D-3273). MEASURED 2026-11-03: the receipt used to file a hardcoded 2026-11-01 wording that no run had
     #: ever used, and one clean receipt opened ALL THREE free rungs because nothing compared its provider to

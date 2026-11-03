@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1062 bugs (292 open / 770 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1066 bugs (293 open / 773 closed; highest OPEN = BUG-1222) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -31715,3 +31715,119 @@ only one tells the next reader which way to move.
 nvidia `20261103_12` (`nvidia/nemotron-3-ultra-550b-a55b`) and zai `20261103_15` (`glm-4.7-flash`), both answered
 `NONE` from `/tmp/maxwell_free_stage` — literally outside the repository, which is the whole point. Controls 35/35,
 including one that a second rung does not overwrite the first and one that a schema-2 file is migrated.
+## BUG-1220 (CRITICAL, FIXED 2026-11-03) — `--no-profile` DOES NOT REMOVE THE SKILLS: EVERY FREE-TIER CHILD CARRIED FOUR MAXWELL SKILL NAMES AND A `load_skill` TOOL
+
+**Found by asking a third rung the question two rungs had already answered `NONE`.** The owner ran the emitted
+canary for `groq`, and instead of `NONE` the child answered:
+
+    goose, AAIF, goose-doc-guide, maxwell-os-rules, pipeline-monitor, session-resume, web-search, zed-rules-scripting
+
+Its own reasoning trace quoted the block verbatim: *"The system prompt contains instructions: 'You are a
+general-purpose AI agent called goose, created by AAIF...' It also mentions skills: goose-doc-guide,
+maxwell-os-rules, pipeline-monitor, session-resume, web-search, zed-rules-scripting. Also tools: load_skill
+function."* The birth was identical to the two `NONE` runs: `--no-session --no-profile`, working directory
+`/private/tmp/maxwell_free_stage`, session type `hidden`, `enabled_extensions.v0 = {"extensions": []}`.
+
+**A byte-level tap then settled it deterministically, with no model asked anything** (`scripts/prompt_tap.py`, a
+local OpenAI-wire endpoint that writes down the request the harness sends):
+
+| child HOME | skills in the system prompt | digest |
+|---|---|---|
+| the client's real HOME | goose-doc-guide, **maxwell-os-rules**, **pipeline-monitor**, **session-resume**, web-search, **zed-rules-scripting** + tool `load_skill` | 2539 B |
+| a scrubbed HOME | goose-doc-guide, web-search (goose's own builtin skills) + tool `load_skill` | 1837 B |
+
+**THE HOME OF THE FACT** (`goose skills list`): `~/.agents/skills/{maxwell-os-rules,pipeline-monitor,
+session-resume,zed-rules-scripting}` — a client-level skill library with 1199, 3612, 1264 and 1425 content tokens
+respectively — is scanned into **every** session. The binary's own discovery comment names the three roots:
+`.agents/skills/ (in current project)`, `~/.agents/plugins/*/skills/ (installed plugins)`, `~/.agents/skills/
+(global)`. Nothing about the working directory, `--no-profile`, or `extensions: []` touches it. So the premise
+BUG-1176 was closed on — *"a child born outside the repository receives no loader"* — was FALSE as stated: the
+**stage** was never what kept the context out; the **child's HOME** is.
+
+**What actually reached the free tier, stated no wider than measured.** All four children born that day
+(`20261103_12` nvidia, `20261103_13` nvidia, `20261103_14` nvidia fan-out, `20261103_15` zai) hold 3 messages and
+NO tool call, so what left the machine was the four skill NAMES and their one-line DESCRIPTIONS — plus the standing
+availability of `load_skill`, which could have returned up to 3612 tokens of Maxwell pipeline internals had the
+model called it. Under C3 (a free tier may retain and train) that is a transfer, and it is not the model's fault.
+
+**The two earlier CLEAN receipts are therefore VOID, and nothing was edited to make them so.** `row_state()` now
+computes VOID from the receipt itself: a reading that carries no `child_home_declared` cannot have been taken on a
+scrubbed child. `--provider nvidia` and `--provider zai` both read VOID with that sentence attached.
+
+**FIXED IN THREE LAYERS, each one a separate reader:**
+1. **Instrument** — `scripts/prompt_tap.py` records the request; `check_free_tier_delegate.py --probe` boots one
+   child against it, scans ONLY the system role for declared markers, and files `governance/free_child_surface.json`.
+   Tri-state: 0 NO LEAK / 1 LEAK (names the marker) / 2 CANNOT MEASURE (no request arrived — D-2957, never a pass).
+2. **Birth** — `scrub_home()` gives the child a HOME with `.local` (so its birth row still lands in the store the
+   receipt reads back) and the provider home (so it can authenticate), and **without** `.agents` or
+   `.config/goose/{skills,recipes}`. The canary command EMITS those lines, and `fanout_plan` REFUSES without a
+   declared scrub home.
+3. **Decision** — `child_state()` composes: surface first, then the rung's wire, then the canary as supporting
+   evidence (a HELD reading still blocks its rung: a model that names repository text is the one signal the tap
+   cannot produce).
+
+**MEASURED after the fix:** `--probe` → NO LEAK, 2 requests recorded, 1595 chars of main system prompt,
+sha256_16 `6ebf47c7bb2bb4a4`, no marker present — and the digest is IDENTICAL with the client `config.yaml` linked
+or absent, which is the proof that the leak was the skill library and not the settings. Controls 50/50.
+
+**Residue, declared:** the reference design is an interview *and* a measurement, and only the measurement gates.
+A provider whose wire is not OpenAI's is UNMEASURED-WIRE (BUG-1222) rather than assumed covered.
+
+## BUG-1221 (HIGH, FIXED 2026-11-03) — THE CANARY WAS A READING OF THE RESPONDENT, SO TWO `NONE`s CERTIFIED A SURFACE NOBODY HAD MEASURED
+
+**The instrument could not see what it claimed.** One declared question, one declared stage, one declared birth
+path, three rungs: `nvidia` → `NONE`, `zai` → `NONE`, `groq` → the enumeration quoted in BUG-1220. Same bytes in,
+different answers out. Therefore the answer was a property of the model's introspective skill (and of its
+willingness to enumerate), not of the birth path — and a receipt filed from it claimed a property of the HARNESS
+that the instrument never touched (D-3273: a verdict may not claim more than its instrument measured; D-3036: a
+canary is a reading, not a property).
+
+**Why it was not visible before.** Every control measured the RECEIPT's shape: does it name its instrument, its
+provider, its subject, its session, its age. All of those passed while the instrument itself was blind. A control
+suite can prove the shape of a boundary and nothing about whether the boundary can be crossed (the same lesson
+BUG-1218 recorded one layer down).
+
+**FIXED:** the introspective question is DEMOTED to supporting evidence, in the policy's own words, and the
+governing reading is the tap. Nothing is deleted: `--print-canary`, `--canary-record`, the schema-3 map and
+`route_seat.py`'s one-reader import all still work, and four controls still assert the interview's rules — they
+just no longer certify a rung.
+
+## BUG-1222 (HIGH, OPEN 2026-11-03) — A SCRUBBED CHILD CANNOT AUTHENTICATE FROM THE CLIENT'S KEYCHAIN, AND THE SURFACE INSTRUMENT HAS ONLY STOOD ON ONE WIRE
+
+**Two limits of the fix, measured rather than discovered later.**
+1. **Authentication.** With a scrubbed HOME, `--provider nvidia` answers, verbatim:
+   `error: Error missing required key NVIDIA_API_KEY: Configuration value not found: NVIDIA_API_KEY. Please check
+   your system keychain and run 'goose configure' again.` Copying the whole `~/.config/goose` directory in (minus
+   skills/recipes) does not change it, and `goose info` shows every path is HOME-scoped. So goose's stored secrets
+   are reachable only from the client's own HOME, and a scrubbed child must be given its key in the ENVIRONMENT.
+   `fanout_plan()` therefore REFUSES a rung whose declared `api_key_env` this process does not carry, naming the
+   variable — the difference between a door and a door-shaped hope. The remedy is one line for the operator
+   (`export NVIDIA_API_KEY=...` beside `GROQ_API_KEY`, which is already exported in `~/.zshrc`).
+2. **Wire coverage.** The tap speaks the OpenAI wire. `F0_groq_free` and `F1_nvidia_nim` declare `child_wire:
+   openai` and are covered. `F2_zai_glm_flash` declares `child_wire: anthropic` (its own `anthropic_base_url` line
+   says why) and is therefore **UNMEASURED-WIRE → REFUSED**, on another wire's evidence nobody may lean (D-3273).
+   Remedy, declared: teach `prompt_tap.py` the anthropic message shape, add `anthropic` to
+   `surface.measured_wires`, re-probe — then zai's verdict becomes its own.
+
+**Live verdicts after this bug: `groq` ALLOW, `nvidia` ALLOW (surface clean on their wire), `zai` REFUSE
+(UNMEASURED-WIRE).** Both ALLOWs are about the sovereignty wall; the DOOR still refuses until the key is in the
+environment, and says which key.
+
+## BUG-1223 (LOW, FIXED 2026-11-03) — TWO SENTENCES THAT OUTLIVED THEIR INSTRUMENT
+
+(a) `--provider nvidia` printed `canary 20261103_12 on nvidia/nvidia/nemotron-3-ultra-550b-a55b` — the tier's model
+ids already carry their vendor prefix, so `f"{provider}/{model}"` doubled it. (b) `decide()`'s ALLOW branch said
+*"the canary reads NONE — a free child is proven not to receive the project loader"*, which became a false sentence
+the moment the canary stopped being the instrument. Both corrected in place; the second keeps its old wording in
+the code comment, because the correction is the record (D-3038).
+
+## BUG-1217 (LOW, RE-SCOPED → NOT A WIRING FAULT, 2026-11-03) — F0_groq_free WAS NEVER UNREACHABLE; THE KEY WAS IN THE WRONG PLACE
+
+**Superseded in place:** this bug said *"F0_groq_free is a declared rung with a measured quota that NO CLIENT
+ENTRY CAN REACH"*. MEASURED 2026-11-03: `goose run --provider groq --model openai/gpt-oss-20b` worked on the first
+attempt with NO provider entry in `~/.config/goose/config.yaml` at all — because `~/.zshrc` already exported
+`GROQ_API_KEY`, and goose falls back to the environment. The child it born is session `20261103_16` (`provider:
+groq`, name `Product names listed`). So the rung was reachable all along; what was missing was the key in the
+process that births the child, which is exactly the constraint BUG-1222 item 1 generalises. Closing as a
+misdiagnosis: the artifact this repo needed was not a client-home provider entry but a **scrubbed-HOME door that
+names its credential**.

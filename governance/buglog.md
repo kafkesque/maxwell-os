@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (296 open / 752 closed; highest OPEN = BUG-1205) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1398 decisions (census stamp ecd500c4f3e43694, 2026-11-03) · 1048 bugs (295 open / 753 closed; highest OPEN = BUG-1204) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1398 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 434 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1398, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 70 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 69 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -30802,3 +30802,41 @@ have prevented the state entirely (this is BUG-1188's door-versus-check question
 **NOT FIXED HERE.** Every option above changes a rule that other rails depend on, and this sitting was already
 carrying a graph repair; the loop is filed with its exact reproduction so the next act starts from evidence rather
 than from the story.
+
+
+## BUG-1205 (HIGH, INVALID 2026-11-03) — THE DEADLOCK IS DISSOLVED: the mint gate validates ONLY the record it appends and named the culprit correctly, so the four-rule loop was the `write_guard` door (BUG-1203) plus a verbatim quotation
+
+**RE-MEASURED 2026-11-03 against the code, not the story.** The block above states, as rule 4: "`--mint` validates
+the WHOLE post-image and attributes the failure to the record being appended", and under "THE MESSAGE
+MISATTRIBUTION IS ITS OWN DEFECT": "D3301 cites D2537 is FALSE as written". **Both are false.**
+
+The mint gate's citation clause is `citation_self_problems(record, decisions)` in `scripts/lib/decisions/route_mint.py`
+(CLAUSE 6 of `mint_validate`). It calls `citation_problems([record], block)` — the ONE record being appended — and
+builds `allow_ids` from the already-minted set so the question it asks is "does THIS record cite an id that resolves
+to nothing?", never "is the register clean?" (the second question is the rail's, and asking it at the door would make
+every mint refuse while any earlier record carried a defect). Two known-answer probes on a clean tree confirmed it:
+
+1. a record naming only `D3300` (minted) fires NO citation problem — no "whole post-image" scan runs;
+2. a record naming the phantom `D2537` is refused with "D9991 cites D2537" — attributed to the record being appended.
+
+**The refusal "D3301 cites D2537" was CORRECT.** D-3301's clause 5 quoted the gate's own error message VERBATIM,
+which reproduced the token `D2537` inside D-3301. The gate named the record that carried the token. There was no
+misattribution. The remedy it printed ("correct the token, or mint the record it names") was unreachable only
+because the operator kept quoting the defect — "quoting a defect reproduces it" (already recorded in the block above).
+
+**What actually happened, in order:** (1) D-3300 was written through `write_guard.write_document` directly, NOT
+through `--mint`, so the citation door never saw it and its residual clause carried `D2537` into the register — this
+is BUG-1203, the "other door" to a non-canonical registry; (2) the ladder's fatal citation rail then refused the
+register, correctly; (3) the repair licence D-3301 quoted the rail's message verbatim, reproducing `D2537`, and the
+door refused it, correctly. **No rule of the four is wrong, and none is in deadlock** — the loop was two bypasses of
+the one door (an ungated writer, and a quotation of the gate's own words), not a structural knot.
+
+**THE GENUINE REMNANT IS OWNED ELSEWHERE.** The one real edge this block surfaced — a decision that must NAME a
+phantom id in order to declare it a phantom (the `D2537` of BUG-1202's T-107 `source:`) is refused by the door — is
+BUG-1202's, not this bug's: its exits are a declared correction route for `source:` (so the phantom is repaired at
+its source and no record ever names it) or, if a record must name the phantom, adding the id to
+`config/decisions_policy.yaml#citation.allow_ids` under a licence before minting. The "other door" is BUG-1203.
+
+**DISPOSITION.** Nothing here is FIXED because nothing here was broken in the way the block claimed: the gate was
+correct, the message was correct, and the repair routes were reachable once the phantom token stopped being
+re-quoted. INVALID, closed in favour of BUG-1202 (the phantom declaration route) and BUG-1203 (the ungated writer).

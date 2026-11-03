@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**296 open** / 752 closed of 1048 ids.
+**295 open** / 753 closed of 1048 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -306,4 +306,3 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1202 | (MED, OPEN 2026-11-02) — A TASK ROW'S `source:` IS FROZEN **AND** UNRAILED, SO A CITATION TO A DECISION THAT DOES NOT EXIST CAN NEITHER BE | 1 |
 | BUG-1203 | (LOW, OPEN 2026-11-02) — THE MINT IS THE OTHER DOOR TO A NON-CANONICAL REGISTRY, AND IT COST A SECOND LICENSED ACT TO CLOSE | 1 |
 | BUG-1204 | (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS | 1 |
-| BUG-1205 | (HIGH, OPEN 2026-11-02) — A DECISION THAT CITES A PHANTOM ID CLOSES A FOUR-RULE LOOP: the mint gate refuses the licence that would repair | 1 |

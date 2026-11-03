@@ -576,6 +576,47 @@ def style_faults(path: Path) -> list[str]:
             + "re-write it through write_guard.canonical_text, never through a hand-chosen emitter width"]
 
 
+def checked_style_faults(path: Path, text: str, checked: list[str] | None = None) -> list[str]:
+    """A document the style rail CHECKS must be written as its own canonical rendering (BUG-1203).
+
+    WHY (D-3280/BUG-1203). `write_document` proves the bytes on disk are the bytes it was GIVEN, never that they
+    are the emitter's: it re-reads and compares to `text`, but `text` itself may be a hand-authored append that
+    is not the document's own `canonical_text`. For the registries named by
+    config/artifact_ownership.yaml#document_style.checked (the ONE list `--check-style` enforces), the canonical
+    rendering is the single legal byte form, so a write that is not its own canonical rendering is REFUSED at the
+    one writer every route funnels through - not left to a ladder rail that runs minutes later and after the
+    bytes are already published (a door is a repair route; a scan is a favour, C27/D-2655).
+
+    The repair route is the message, never a guess: write through `write_guard.canonical_text`
+    (scripts/recompute_decision_summary.py --mint / --restore-rendering), never a hand-chosen emitter width.
+    A path outside the tree, or a document with no declared style, is not checked (it is a fixture).
+    """
+    import yaml
+    if checked is None:
+        try:
+            checked = [str(c) for c in (document_style().get("checked") or [])]
+        except WriteRefused:
+            return []  # no declared style -> nothing is checked (a fixture, not a styled registry)
+    try:
+        rel = path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return []  # outside the tree: a fixture, never a checked registry
+    if rel not in [str(c) for c in checked]:
+        return []
+    try:
+        want = canonical_text(yaml.safe_load(text))
+    except yaml.YAMLError as exc:
+        return [_label(path) + ": not parseable as YAML (" + str(exc).splitlines()[0] + "), so it cannot equal "
+                "its canonical rendering (width " + str(document_style()["yaml_width"]) + ")"]
+    if text != want:
+        return [_label(path) + ": the written bytes are NOT the file's own canonical rendering (width "
+                + str(document_style()["yaml_width"]) + "), so this hand-authored append would make the registry "
+                "unequal to itself from the FIRST byte it lands (BUG-1203/BUG-1149); write it through "
+                "write_guard.canonical_text - scripts/recompute_decision_summary.py --mint / --restore-rendering "
+                "- never a hand-chosen emitter width"]
+    return []
+
+
 def document_prefix_faults(pre: bytes, post: bytes, spec: dict, writer: str = "") -> list[str]:
     """An artifact declared append_only may only be EXTENDED - measured on its RECORDS, not on its bytes.
 
@@ -673,6 +714,14 @@ def write_document(path: Path, text: str, *, writer: str, owned_keys: set[str],
     if prefix_faults:
         print("REFUSED document write to " + _label(path) + " by " + writer)
         for fault in prefix_faults:
+            print("  !! " + fault)
+        raise WriteRefused(1)
+    #: BUG-1203: a CHECKED registry must land as its own canonical rendering. Checked AFTER the prefix check so a
+    #: rewrite of published records (the append_only offence) is reported first; both are doors, and both refuse.
+    canon_faults = checked_style_faults(path, text)
+    if canon_faults:
+        print("REFUSED document write to " + _label(path) + " by " + writer)
+        for fault in canon_faults:
             print("  !! " + fault)
         raise WriteRefused(1)
     backup_path: Path | None = _backup(path, writer) if backup else None
@@ -1041,6 +1090,16 @@ def selftest() -> int:
             ("canonical_text_applies_the_DECLARED_width", ("\n    " in _canon) and (max(len(q) for q in _canon.splitlines()) > 40), True),
             ("a_canonically_rendered_document_has_no_style_fault", style_faults(_good), []),
             ("a_re-wrapped_document_is_a_named_style_fault", bool(style_faults(_bad)), True),
+            #: BUG-1203 controls: a CHECKED registry must be written as its own canonical rendering. A non-canonical
+            #: text at a checked path is refused; the same text at an unchecked path is silent; a canonical text at
+            #: a checked path is silent. The checked list is passed explicitly so the control never reads the real
+            #: declaration (and never touches the real file - it only re-renders the given bytes).
+            ("a_hand_authored_append_to_a_checked_registry_is_refused",
+             bool(checked_style_faults(REPO / "config" / "decisions.yaml", yaml.safe_dump(_doc, sort_keys=False, allow_unicode=True, width=40), checked=["config/decisions.yaml"])), True),
+            ("a_canonical_write_to_a_checked_registry_is_silent",
+             checked_style_faults(REPO / "config" / "decisions.yaml", _canon, checked=["config/decisions.yaml"]), []),
+            ("a_write_to_an_unchecked_path_is_not_style_gated",
+             checked_style_faults(REPO / "config" / "decisions.yaml", yaml.safe_dump(_doc, sort_keys=False, allow_unicode=True, width=40), checked=["config/task_register.yaml"]), []),
             ("an_append_only_document_may_be_extended", document_prefix_faults(_pre, _pre + b"- id: B\n", {"mutability": "append_only"}), []),
             ("a_re-rendered_append_only_document_is_refused",
              bool(document_prefix_faults(_pre, b"- id: A\n  note: " + b"q" * 10 + b"\n", {"mutability": "append_only"})), True),

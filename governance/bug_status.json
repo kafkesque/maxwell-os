@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1048,
-  "open_n": 296,
-  "closed_n": 752,
+  "open_n": 295,
+  "closed_n": 753,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2941,12 +2941,6 @@
         "config/decisions_policy.yaml",
         "scripts/recompute_decision_summary.py"
       ]
-    },
-    {
-      "id": "BUG-1205",
-      "title": "(HIGH, OPEN 2026-11-02) \u2014 A DECISION THAT CITES A PHANTOM ID CLOSES A FOUR-RULE LOOP: the mint gate refuses the licence that would repair",
-      "events": 1,
-      "artifacts": []
     }
   ],
   "closed": [
@@ -3701,6 +3695,7 @@
     "BUG-1196",
     "BUG-1197",
     "BUG-1198",
-    "BUG-1200"
+    "BUG-1200",
+    "BUG-1205"
   ]
 }

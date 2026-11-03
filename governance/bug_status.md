@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**292 open** / 766 closed of 1058 ids.
+**293 open** / 767 closed of 1060 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -292,7 +292,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1169 | (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty | 1 |
 | BUG-1170 | (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED | 1 |
 | BUG-1172 | (HIGH, OPEN 2026-11-01) — a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act | 1 |
-| BUG-1176 | (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system | 5 |
+| BUG-1176 | (CRITICAL, OPEN 2026-11-01) — `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system | 6 |
 | BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 |
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |
 | BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 1 |
@@ -303,3 +303,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1204 | (MED, OPEN 2026-11-02) — PROSE INSIDE AN append_only FILE CANNOT BE CORRECTED, SO A DATED MEASUREMENT'S UNDATED CONCLUSION OUTLIVES ITS | 1 |
 | BUG-1206 | (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but | 1 |
 | BUG-1207 | (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is | 1 |
+| BUG-1217 | (LOW, OPEN 2026-11-03) — F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH | 1 |

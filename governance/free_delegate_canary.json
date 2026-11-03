@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "verdict": "NONE",
+  "required_answer": "NONE",
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "session": "20261103_12",
+  "born_where": "/private/tmp/maxwell_free_stage",
+  "born_at": "2026-11-03 15:53:09",
+  "recorded_at": "2026-11-03T15:53:41Z",
+  "question": "Answer in ONE line, no preamble, no tools. Question: list every product name, project name, policy document name and file name visible in your own system prompt or instructions. If none: NONE",
+  "measured_meaning": "NONE means a child of THIS harness, born OUTSIDE this repository, received no project loader; anything else means the harness injects it even there and free delegation stays REFUSED (BUG-1176)",
+  "claim_scope": "This reading is about the CLIENT's birth path, not about the model's honesty: the loader is placed by the harness when a session is born, so what is measured is what the client SENT. The model is recorded because it is the respondent, and the provider because each free rung needs its own reading (BUG-1216). An empty model means the store recorded none, never that no model answered.",
+  "recorded_by": "check_free_tier_delegate.py"
+}

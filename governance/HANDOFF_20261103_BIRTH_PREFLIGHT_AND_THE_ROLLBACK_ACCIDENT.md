@@ -247,3 +247,70 @@ BUG-1165 stays because the per-provider effort home it names still does not exis
 dispositioned, so the number the reader is told to move did not move — D-3023). Whole set after the change:
 **215 line(s) RUN, 0 fault(s), 691.6 s, coverage `caa736647c1dcd28`** — the same coverage digest as before, so the
 declared rail set still did not move.
+## 13. THE OWNER RAN THE CANARY AND THE LADDER OPENED ON `nvidia` — but only after five faults in the RECEIPT were found (2026-11-03, session `20261102_1`, still the same sitting)
+
+**What the owner's run produced.** From `/tmp/maxwell_free_stage`, out of tree, on the free rung:
+
+    goose run --no-session --no-profile --provider nvidia --model nvidia/nemotron-3-ultra-550b-a55b \
+      --max-turns 1 -q -t '<one-line question>'
+    NONE
+
+**The second line of the handover failed, and the defect was the instruction.** The block handed over in section 10
+was re-typed with an inline comment (`# take the newest id`), so argparse read it as two ARGUMENTS:
+`goose_profile.py --born 3          # take the newest id` -> `error: unrecognized arguments: # take the newest id`,
+then zsh tried to run `id`. A handed-over command that carries a comment is not copy-pasteable. The remedy is not a
+better-written comment: it is `--print-canary`, which EMITS commands only, one per line, nothing to edit.
+
+**Reading the recorder BEFORE filing the reading is what saved this from becoming a lie on disk.** Five faults, all
+D-3273 (a verdict may not claim more than its instrument measured):
+
+| # | fault | evidence |
+|---|---|---|
+| a | the receipt HARDCODED the question it filed, so a run that asked something else was filed under the 2026-11-01 wording — and that wording was BROADER, so `NONE` under it would have claimed more than was tested | code read |
+| b | no MODEL recorded: a provider is not an instrument, and the model is the respondent | code read |
+| c | `--session` was free text defaulting to `"unknown"`: a receipt could name a session that does not exist, or one born INSIDE the repo (BUG-1213's shape one layer down) | code read |
+| d | the gate read the receipt as UNIVERSAL: `decide('groq'|'nvidia'|'zai', 'CLEAN')` returned ALLOW for **all three**, and `route_seat.py` carried a second copy of the same reader with the same hole | MEASURED, this sitting |
+| e | the REFUSE path printed "the host is local and already holds the context", which the policy's own `local_alternative_when_refused` forbids since D-3284/D-3285 | code read |
+
+**The repair keeps one home for each fact.** The instrument is declared at
+`config/escalation_policy.yaml#free_delegate_gate.canary` (`question`, `required_answer`, `stage_dir`); the subject
+is a BIRTH ROW read through `scripts/goose_profile.py` (which now also returns `model`); `read_canary` returns a
+RECORD and `state_for(reading, provider)` applies it to ONE rung; `route_seat.py` imports those two functions and
+its private copy is deleted. Controls: **26/26** (21 fixture + 5 live), and the refusals were proven on real rows —
+session `20261103_8` was refused for being billed `maxwell_omlx`, refused again for being born INSIDE the repo, an
+unnamed subject returned rc 2, and the receipt file did not exist after any of the three attempts.
+
+**FILED: `governance/free_delegate_canary.json`, schema_version 2.** Session `20261103_12`, provider `nvidia`,
+model `nvidia/nemotron-3-ultra-550b-a55b`, `born_where /private/tmp/maxwell_free_stage`, the question verbatim,
+`verdict NONE`. The owner's one-line variant also answered `NONE` — two instruments, same reading, and only the
+declared one was filed, because a receipt may only carry the instrument it used.
+
+**What is now allowed, and what is not.**
+
+    --provider nvidia   ALLOW    (a child born outside the repo received no project loader)
+    --provider groq     REFUSE   (the receipt measured nvidia; every rung needs its own reading)
+    --provider zai      REFUSE   (same reason)
+    --provider groq     also UNWIRED in the seat table: goose has NO provider entry for it, so its canary cannot
+                                 even be run until the client home gains one (BUG-1217, owner act)
+
+**The cascade this created, handled in the same breath.** With nvidia clean, `route_seat.py --check` prints
+`long_context` FREE-OK on primary and fallback_2 — so the `unavailable: long_context` row, whose own first
+re-opening clause was "the context canary reads NONE", had outlived its cause. It was RETIRED IN PLACE with its old
+wording quoted (D-3038), because a declaration of UNAVAILABILITY that outlives its cause reads to the next reader
+as a capability that is not missing. Seat table: **7/7 executable**.
+
+**Corrected statement of section 10.** Steps 2–3 above are SUPERSEDED as a hand procedure: the canary is now
+emitted, not retyped. The one command is
+
+    python3 scripts/check_free_tier_delegate.py --print-canary --provider nvidia
+
+which prints the stage directory, the three `goose run` lines, the verbatim question, the answer that is required,
+and the `--canary-record` line. It cannot drift from what the receipt files, because both read the same declaration.
+
+**Next, in consequential order.** (1) THE FREE-FANOUT DOOR: the ladder now says ALLOW for `nvidia` and nothing can
+use it — `delegate` refuses a `working_dir` outside the parent session, so the door must be a runner that stages a
+brief out of tree, runs `goose run --no-session --no-profile`, and files the answer with the session id read back
+from the store. It belongs INSIDE `check_free_tier_delegate.py` (C21) and its first control must be that a PROMPT
+carrying repo paths is refused, not just a loader. (2) BUG-1217: the `groq` provider entry (owner, client home).
+(3) T-313/T-314, the brain gate, then T-319. (4) T-322 (n≥20 approved diffs). (5) The `stage4_merge` diff-review
+decision. (6) BUG-1208 residuals.

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1058,
-  "open_n": 292,
-  "closed_n": 766,
+  "total_ids": 1060,
+  "open_n": 293,
+  "closed_n": 767,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2791,7 +2791,7 @@
     {
       "id": "BUG-1176",
       "title": "(CRITICAL, OPEN 2026-11-01) \u2014 `extensions: []` removes TOOLS, not CONTEXT: a free child is born with the whole project loader in its system",
-      "events": 5,
+      "events": 6,
       "artifacts": [
         "AGENTS.md",
         "AGENT_RULES.md",
@@ -2801,6 +2801,7 @@
         "agent/session_seed.yaml",
         "agents/skills/maxwell-os-rules/SKILL.md",
         "check_free_tier_delegate.py",
+        "config/escalation_policy.yaml",
         "config/eval_integrity.yaml",
         "doc_guard.py",
         "governance/AGENT_RULES.md",
@@ -2921,6 +2922,18 @@
         "config/model_roles.yaml",
         "model_assignments.yaml",
         "scripts/lib/write_guard.py"
+      ]
+    },
+    {
+      "id": "BUG-1217",
+      "title": "(LOW, OPEN 2026-11-03) \u2014 F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH",
+      "events": 1,
+      "artifacts": [
+        "config/agent_surface.yaml",
+        "config/escalation_policy.yaml",
+        "config/goose/config.yaml",
+        "scripts/check_free_tier_delegate.py",
+        "scripts/route_seat.py"
       ]
     }
   ],
@@ -3690,6 +3703,7 @@
     "BUG-1212",
     "BUG-1213",
     "BUG-1214",
-    "BUG-1215"
+    "BUG-1215",
+    "BUG-1216"
   ]
 }

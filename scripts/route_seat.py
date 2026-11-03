@@ -52,7 +52,6 @@ EXIT (BUG-457 tri-state, the ladder's own contract):
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -65,6 +64,12 @@ WRITER = "route_seat.py"
 
 LOCAL_MARKERS = ("local",)
 PAID_MARKERS = ("deepseek",)
+
+sys.path.insert(0, str(ROOT))
+# C21 / BUG-1216: the canary has ONE reader. This file carried its own copy of canary_state(), and BOTH copies
+# read a receipt's verdict without its PROVIDER — so a clean canary on one free rung marked every free link
+# FREE-OK, which is what the audit below would have printed to the next reader. One receipt, one reader.
+from scripts.check_free_tier_delegate import read_canary, state_for  # noqa: E402
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -131,25 +136,6 @@ def first_provider(text: str, vocabulary: list[str]) -> tuple[str, int] | tuple[
         if idx and idx.start() < best[1]:
             best = (name, idx.start())
     return (best[0], best[1]) if best[0] else (None, -1)
-
-
-def canary_state(policy: dict[str, Any]) -> tuple[str, str]:
-    """Read the free-delegation canary receipt: ('CLEAN'|'HELD'|'ABSENT', detail)."""
-    gate = policy.get("free_delegate_gate") or {}
-    rel = gate.get("canary_receipt")
-    if not rel:
-        return "ABSENT", "free_delegate_gate.canary_receipt is not declared"
-    path = ROOT / str(rel)
-    if not path.exists():
-        return "ABSENT", f"no canary receipt at {rel} — free delegation is 'not proven safe' (fail-closed)"
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
-        return "ABSENT", f"{rel} is unreadable: {type(exc).__name__}"
-    verdict = str(data.get("verdict") or "").strip().upper()
-    if verdict == "NONE":
-        return "CLEAN", f"canary {data.get('session', '?')} answered NONE on {data.get('provider', '?')}"
-    return "HELD", f"canary verdict {verdict or '???'} on {data.get('provider', '?')}"
 
 
 def tier_for(policy: dict[str, Any], provider: str) -> dict[str, Any]:
@@ -312,7 +298,8 @@ def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
     if not seats:
         print(f"FATAL ({WRITER}): role_assignment.seats is empty — nothing to resolve")
         return 2
-    canary, canary_detail = canary_state(policy)
+    reading = read_canary(policy.get("free_delegate_gate") or {})
+    canary, canary_detail = str(reading.get("state") or "ABSENT"), str(reading.get("detail") or "")
     vocab = provider_vocabulary(policy, registry)
 
     print(f"{WRITER}: active_provider={active or '?'} · providers declared={len(registry)} · canary={canary}")
@@ -335,7 +322,9 @@ def audit(policy: dict[str, Any], registry: dict[str, Any], active: str) -> int:
         states: list[tuple[str, str, str]] = []
         for field, sentence, _ in seat_chain(seat):
             provider, _pos = first_provider(sentence, vocab)
-            state, reason = classify(provider, policy, registry, canary)
+            # BUG-1216: the receipt is asked about THIS provider. Reading it once for the whole table is what
+            # let one clean canary mark every free link FREE-OK.
+            state, reason = classify(provider, policy, registry, state_for(reading, str(provider or ""))[0])
             states.append((field, f"{state}:{provider}", reason))
         by_role[role] = states
         ok = [s for s in states if s[1].split(":")[0] in ("LOCAL", "PAID", "FREE-OK")]
@@ -396,14 +385,14 @@ def show_seat(policy: dict[str, Any], registry: dict[str, Any], name: str) -> in
               + ", ".join(str(s.get('role')) for s in seats))
         return 2
     seat = match[0]
-    canary, _ = canary_state(policy)
+    reading = read_canary(policy.get("free_delegate_gate") or {})
     vocab = provider_vocabulary(policy, registry)
     print(f"seat: {name}")
     print(f"  what: {seat.get('what')}")
     print(f"  proprietary material allowed? {seat.get('proprietary')}")
     for field, sentence, _ in seat_chain(seat):
         provider, _pos = first_provider(sentence, vocab)
-        state, reason = classify(provider, policy, registry, canary)
+        state, reason = classify(provider, policy, registry, state_for(reading, str(provider or ""))[0])
         print(f"  {field:20s} -> {state:10s} ({provider or '?'})")
         print(f"      declared: {sentence}")
         print(f"      state   : {reason}")

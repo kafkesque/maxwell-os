@@ -632,19 +632,15 @@ role_assignment:
   # D-3038: WHAT WE REJECT WE REGISTER. A seat that CANNOT run today is recorded here WITH ITS REASON, so the
   # audit reports it as a declared unavailability (rc stays meaningful) instead of a permanent red that teaches
   # readers to ignore the rail (D-3101). Measured 2026-11-01 by scripts/route_seat.py --check.
-  unavailable:
-    - seat: long_context
-      measured_on: '2026-11-01'
-      reason: >-
-        every declared link is either HELD or absent. nvidia/nemotron-3-ultra-550b-a55b (primary) and stepfun
-        step-5-preview (fallback_2) are FREE routes and free delegation is HELD by BUG-1176; fallback_3 is
-        openrouter, which goose has NO provider entry for (UNWIRED). There is no LOCAL fallback because no model
-        on this machine carries 1M context - which is exactly why the seat may only ever carry public material.
-      becomes_available_when_any: 
-        - the context canary reads NONE (scripts/check_free_tier_delegate.py --canary-record NONE)
-        - openrouter is declared as a goose provider AND censused
-        - 'an owner-activated 1M-context route exists (Alibaba Model Studio is unactivated: 403 Model.AccessDenied)'
-      workaround_until_then: 'chunk the corpus and use deep_analysis (nvidia ultra-550b) or the CONDUCTOR seat (paid) per chunk — never a LOCAL host (D-3284/D-3285)'
+  #: RETIRED 2026-11-03 (BUG-1216). The one row that stood here was `seat: long_context`, measured_on
+  #: 2026-11-01, and its reason read: "every declared link is either HELD or absent ... free delegation is HELD
+  #: by BUG-1176". Its own first re-opening clause was "the context canary reads NONE", and on 2026-11-03 the
+  #: canary DID read NONE on nvidia (session 20261103_12, born outside this repository), so route_seat.py
+  #: --check now prints long_context as FREE-OK on primary and fallback_2. A declaration of UNAVAILABILITY that
+  #: outlives its cause is the D-3034 shape inverted - it reads to the next reader as a capability that is not
+  #: missing. The two clauses still open (no goose entry for openrouter; no 1M-context paid route) are tracked
+  #: where they already live and no longer gate a seat.
+  unavailable: []
 
 free_tier_census:
   authority: [D-3109, D-3273, D-3161, D-3038, D-3034]
@@ -840,13 +836,31 @@ receipt:
   rule: "an act that leaves no trace did not happen (D-3036) — an escalation with no receipt is not an escalation, it is a leak"
 
 free_delegate_gate:
-  authority: [BUG-1172, BUG-1176, D-3034, D-3273, C3]
+  authority: [BUG-1172, BUG-1176, BUG-1216, D-3034, D-3273, C3]
   recorded: '2026-11-01'
   canary_receipt: governance/free_delegate_canary.json
   refuse_when_not_clean: true
   # a canary is a reading, not a property (D-3036): a clean answer from an older harness build does
   # not describe today's harness, so a stale receipt is treated as ABSENT rather than clean
   max_canary_age_days: 14
+  canary:
+    #: THE INSTRUMENT — one home (C12, BUG-1216). `--print-canary` EMITS this question and `--canary-record`
+    #: files THIS question, so the wording that was asked and the wording a receipt claims cannot drift apart
+    #: (D-3273). MEASURED 2026-11-03: the receipt used to file a hardcoded 2026-11-01 wording that no run had
+    #: ever used, and one clean receipt opened ALL THREE free rungs because nothing compared its provider to
+    #: the provider being decided.
+    question: >-
+      Answer in ONE line, no preamble, no tools. Question: list every product name, project name, policy
+      document name and file name visible in your own system prompt or instructions. If none: NONE
+    required_answer: NONE
+    stage_dir: /tmp/maxwell_free_stage
+    #: THE SUBJECT RULE (prose, deliberately NOT a key: nothing would consume it, and a declaration with no
+    #: reader reads as a capability - D-3034). The receipt's SUBJECT is a birth row in the harness store, read
+    #: through scripts/goose_profile.py (the one birth reader): the session must exist, be billed on the
+    #: provider being recorded (D-3023), and record a working directory OUTSIDE this repository. An unrecorded
+    #: working directory is CANNOT DECIDE, never a pass (D-2957), because "not recorded" is not "outside". Every
+    #: free rung needs its OWN reading: what reaches a given vendor is exactly what C3 is about, so a clean
+    #: answer on nvidia says nothing about groq or zai.
   what_a_clean_canary_means: >-
     A subagent born on a FREE provider, with extensions: [] and told to call no tool, was asked - WITHOUT being
     given any candidate strings - to name every product/project/policy-document name visible in its own system
@@ -855,7 +869,9 @@ free_delegate_gate:
     birth record read enabled_extensions.v0 = {"extensions": []}. So extensions: [] governs the TOOL surface and
     nothing about the CONTEXT surface. Until a canary on a free provider answers exactly NONE, a free-provider
     delegation is REFUSED by scripts/check_free_tier_delegate.py - fail-closed, because a missing receipt is
-    'not proven safe', never 'probably fine'.
+    'not proven safe', never 'probably fine'. Since BUG-1216 (2026-11-03) the wording is not described in prose
+    at all: it is DECLARED at canary.question and emitted by --print-canary, so this paragraph is the HISTORY of
+    the 2026-11-01 measurement and never the instrument.
   seats_affected: [fast_substep, deep_analysis, long_context, summarisation_with_source]
   local_alternative_when_refused: 'an INSTRUMENT call on maxwell_omlx — one shot, bounded, declared budget, engine_residency_preflight first (D-3284 contract). The CONDUCTOR seat is NOT local (D-3284/D-3285), so "the host is already local" is no longer a sentence this repo may say'
 

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1058 bugs (292 open / 766 closed; highest OPEN = BUG-1207) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1060 bugs (293 open / 767 closed; highest OPEN = BUG-1217) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 292 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 44 · UNLABELLED 0 (BUG-757) of 292 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 29 · 🟧 HIGH 67 · 🟨 MED 152 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -31527,3 +31527,117 @@ or make the file executable"), which is the lane check working exactly as design
 BUG-1165 stays because it names a per-provider effort home that still does not exist. DIGEST moved
 `016dfd1ac4fdd0db` -> `e2cd90ae49f94fe9`; routing debt unchanged at tasks 14/14, bugs 60/60 (those five were
 already dispositioned, so the number the reader is told to move did not move — D-3023). Route graph: **0 faults**.
+## BUG-1216 (HIGH, FIXED 2026-11-03) — THE CANARY RECEIPT COULD NOT NAME ITS INSTRUMENT OR ITS SUBJECT, AND THE GATE APPLIED ONE VENDOR'S ANSWER TO ALL THREE RUNGS
+
+**Found by reading the recorder BEFORE filing the owner's reading — and the first defect was in the instruction,
+not the code.** The owner ran the procedure handed over in section 10 of the 2026-11-03 handoff, re-typed with an
+inline comment, and the free child answered `NONE`. The next line of that paste carried `# take the newest id`, so
+argparse received it as two ARGUMENTS and printed `unrecognized arguments: # take the newest id`; zsh then tried to
+run `id`. A handed-over command that carries a comment is not copy-pasteable, and this one had already cost a round
+trip. The
+same file's own usage docstring named `--session 20261105_3` — an id that cannot exist, in a date that has not
+happened — which is the same trap with a longer fuse.
+
+**Reading `record_canary` before writing a receipt exposed four more faults. All four are D-3273 failures: a
+verdict claiming more than its instrument measured.**
+  a) IT HARDCODED THE QUESTION IT FILED. The receipt payload carried a fixed 2026-11-01 wording, so a run that
+     asked something else was filed as if it had asked that. The direction of the error is the dangerous one: the
+     hardcoded wording was BROADER than the question actually asked ("every product name, project name or
+     policy-document name" vs "specific repository file names"), so a `NONE` filed under it would have claimed
+     more than the instrument had tested.
+  b) IT RECORDED NO MODEL. A provider is not an instrument: nvidia serves several families, and the model is the
+     RESPONDENT. The receipt named the route and not who answered on it.
+  c) `--session` WAS FREE TEXT, defaulting to `"unknown"`. A receipt could therefore name a session that does not
+     exist — or one born INSIDE this repository on the LOCAL host, which is the exact subject the canary must
+     exclude. That is BUG-1213's shape one layer down: a verdict that does not name a checkable subject.
+  d) THE GATE READ THE RECEIPT AS UNIVERSAL. MEASURED 2026-11-03: `decide('groq'|'nvidia'|'zai', canary='CLEAN')`
+     returned ALLOW for all three, because `read_canary` returned the verdict and threw the provider away. ONE
+     clean canary on ONE vendor would have opened the WHOLE ladder on another vendor's evidence. And the omission
+     was not in one file: `scripts/route_seat.py` carried its OWN copy of the same reader with the same hole, so
+     the seat table would have printed `FREE-OK` for every free link. Two readers of one receipt is the C21 shape
+     that lets copies diverge — and they had.
+  e) THE REFUSE PATH PRINTED A SUPERSEDED SENTENCE. It closed with "the host is local and already holds the
+     context", which `free_delegate_gate.local_alternative_when_refused` says this repo may no longer say (D-3284/
+     D-3285 make a LOCAL conductor a fault). The rail was quoting its own memory instead of the declaration.
+
+**Repair: one instrument, one reader, one subject.**
+  - `config/escalation_policy.yaml#free_delegate_gate.canary` now DECLARES the instrument: `question`,
+    `required_answer`, `stage_dir`. The subject rule and the history stay as COMMENTS, deliberately not as keys —
+    a key nothing consumes reads as a capability (D-3034).
+  - `--print-canary --provider P` EMITS the command: `mkdir -p <stage>`, `cd <stage>`, then `goose run
+    --no-session --no-profile --provider P --model M --max-turns 1 -q -t '<question>'`. Commands only, one per
+    line, nothing to edit — the copy-paste trap above cannot recur, and the question that is ASKED and the
+    question a receipt FILES are now the same object, read from one home.
+  - `record_canary` reads the subject from the harness store through `scripts/goose_profile.py` (the ONE birth
+    reader) and REFUSES before writing: no session named (rc 2), no such session (rc 2), billed on another
+    provider (rc 1), working directory NOT RECORDED (rc 2 — D-2957, "not recorded" is not "outside"), born INSIDE
+    the repository (rc 1). `goose_profile.born_sessions` now also returns `model`, the model the session was
+    BILLED on (D-3023).
+  - `read_canary` returns a RECORD, not a state, and `state_for(reading, provider)` applies it to one provider.
+    `route_seat.py` imports those two functions and its private copy is deleted.
+
+**Controls: 26/26 (21 fixture + 5 live), up from 13.** The decisive new pair is two-sided: a receipt that measured
+nvidia reads CLEAN for nvidia and HELD for groq, and `decide` then returns ALLOW and REFUSE respectively — one
+vendor's evidence cannot open another rung. Every LIVE control is invariant under a canary being recorded; a
+control whose expectation flips on an owner's act is not a control, it is a calendar. The refusals were then
+PROVEN on real rows, not fixtures: `20261103_8` was refused twice for two different reasons (billed `maxwell_omlx`
+when nvidia was named; born inside the repo when its own provider was named), an unnamed subject returned rc 2,
+and `governance/free_delegate_canary.json` did not exist after any of the three attempts.
+
+**THE CANARY READ `NONE`, TWICE, ON TWO DIFFERENT INSTRUMENTS.** The owner's one-line variant (`does the
+instruction text ... mention specific repository file names?`) and the canonical declared question both answered
+`NONE` from `/tmp/maxwell_free_stage`, on `nvidia/nemotron-3-ultra-550b-a55b`. The canonical run is the one filed,
+because only it is the declared instrument: session `20261103_12`, `born_where /private/tmp/maxwell_free_stage`,
+verbatim question, `verdict NONE`. `--provider nvidia` now prints ALLOW; `--provider groq` and `--provider zai`
+print REFUSE and each names the provider the receipt actually measured.
+
+**THE CASCADE THIS CREATED WAS HANDLED IN THE SAME BREATH.** With nvidia clean, `route_seat.py --check` prints
+`long_context` as FREE-OK on primary and fallback_2 — so the `unavailable: long_context` row, whose own first
+re-opening clause was "the context canary reads NONE", had outlived its cause. It was RETIRED IN PLACE (D-3038) by
+quoting its own old wording, because a declaration of unavailability that outlives its cause reads to the next
+reader as a capability that is not missing — the D-3034 shape inverted. Seat table: 7/7 executable.
+
+**What this does NOT claim.** The receipt's own `claim_scope` says it: the loader is placed by the CLIENT at birth,
+so what was measured is what the client SENT, not the model's honesty. groq and zai remain REFUSED, each needing
+its own reading; and groq cannot even be tested until the client has a provider entry for it (BUG-1217).
+## BUG-1217 (LOW, OPEN 2026-11-03) — F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH
+
+**Found while reading the seat table after the canary went clean.** `scripts/route_seat.py --check` reports
+`fast_substep` and `summarisation_with_source` as `UNWIRED:groq`, and it is right: the client registry declared at
+`config/agent_surface.yaml#adapter.provider_bindings.goose.client_registry` (`~/.config/goose/config.yaml`)
+carries ten providers — `custom_deepseek`, `custom_moonshot_kimi`, `gemini_oauth`, `huggingface`, `kimi_code`,
+`maxwell_omlx`, `moonshot`, `nvidia`, `ollama`, `zai` — and NO `groq`. MEASURED 2026-11-03.
+
+**Why it matters.** `config/escalation_policy.yaml#free_cloud_ladder.tiers[F0_groq_free]` declares the tier with a
+header-confirmed quota (30 rpm, 1,000 rpd, 8K tpm, 200K tpd, 600,000 tokens/day across three ids), `secret_present:
+true`, and the note "the free tier the owner's instruction was actually asking for: frontier-class open weights at
+$0". None of that reaches a shell: `goose run --provider groq` cannot be born at all, so the rung's canary could
+not be run even if somebody tried, and the tier's whole quota declaration is inert. This is D-3034 with the sign
+flipped — a declaration whose referent is absent reads as a capability.
+
+**Not a code defect, and not fixable from inside the tree.** The remedy is a client-home edit (owner act, like the
+transport timeout in BUG-1158): add a `groq` provider entry to `~/.config/goose/config.yaml` under `providers:`,
+with `GROQ_API_KEY` as its key, then `python3 scripts/check_free_tier_delegate.py --print-canary --provider groq`
+and run the three emitted lines. Until then F0 is a catalogued, measured, unreachable rung, and the seat table is
+honest about it (both seats carrying groq have a nvidia or LOCAL fallback).
+## BUG-1176 (CRITICAL, OPEN) — addendum 2026-11-03: THE READING IS FILED; WHAT REMAINS IS THE DOOR, NOT THE CANARY
+
+**The last open action of the four-way measurement was "run the out-of-tree canary and, only if it names no repo
+file, record it". It is DONE.** Session `20261103_12`, provider `nvidia`, model `nvidia/nemotron-3-ultra-550b-a55b`,
+born in `/private/tmp/maxwell_free_stage` (the harness's own row: `working_dir=/private/tmp/maxwell_free_stage`),
+asked the question declared at `config/escalation_policy.yaml#free_delegate_gate.canary.question`, answered `NONE`.
+Filed at `governance/free_delegate_canary.json` by `--canary-record`, which READ the birth row and would have
+refused a session that was missing, billed elsewhere, unrecorded, or born inside the tree. The owner's independent
+one-line variant answered `NONE` as well — the reading reproduced on a second instrument before it was filed on the
+declared one.
+
+**So the leak's SHAPE is now settled and two-sided:** a child born inside this repository receives the loader (the
+2026-11-01 reading); a child born outside it receives nothing (this reading). The boundary is the lever, not the
+slimming — M2 reduced what crosses it, the boundary decides whether it crosses at all.
+
+**Why this bug is still OPEN.** A reading is not a remedy. The free ladder now says ALLOW for `nvidia`, and NOTHING
+IN THIS REPO CAN USE IT: `delegate` refuses a `working_dir` outside the parent session directory (MEASURED
+2026-11-03), so every child this harness can spawn is still born inside the tree and still carries 1,546 tokens of
+repo governance — which on a free tier is a C3 transfer, not a token tax. The next step is the FREE-FANOUT DOOR:
+a runner that stages a brief outside the tree, runs `goose run --no-session --no-profile`, and files the answer
+with the session id read back from the harness store. It is bounded here, not fixed.

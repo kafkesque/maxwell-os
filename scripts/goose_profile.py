@@ -402,7 +402,8 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
 
     Returns:
         One row per session: id, created, name, type, surface (None = NOT RECORDED), provider ("" = NOT RECORDED),
-        where (the working directory it was BORN in, "" = NOT RECORDED) and the raw extension count.
+        where (the working directory it was BORN in, "" = NOT RECORDED) and model (the model it was BILLED on,
+        "" = NOT RECORDED) and the raw extension count.
 
         `where` is a BIRTH FACT, not decoration (BUG-1176/BUG-1213, MEASURED 2026-11-03): the harness builds its
         project-hints block from the nearest AGENTS.md at or above the working directory, so a session born OUTSIDE
@@ -420,11 +421,11 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
         cur = conn.execute(
-            "select id, created_at, name, session_type, extension_data, provider_name, working_dir "
-            "from sessions order by created_at desc, id desc limit ?",
+            "select id, created_at, name, session_type, extension_data, provider_name, working_dir, "
+            "model_config_json from sessions order by created_at desc, id desc limit ?",
             (int(limit),),
         )
-        for sid, created, name, stype, blob, provider, where in cur.fetchall():
+        for sid, created, name, stype, blob, provider, where, model_blob in cur.fetchall():
             surface: list[str] | None = None
             try:
                 data = json.loads(blob or "{}")
@@ -435,6 +436,13 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
                 surface = [
                     str(e.get("name") if isinstance(e, dict) else e) for e in entry["extensions"]
                 ]
+            model = ""
+            try:
+                cfg = json.loads(model_blob or "{}")
+            except (json.JSONDecodeError, TypeError):
+                cfg = {}
+            if isinstance(cfg, dict):
+                model = str(cfg.get("model_name") or "")
             rows.append(
                 {
                     "id": str(sid),
@@ -444,6 +452,7 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
                     "surface": surface,
                     "provider": str(provider or ""),
                     "where": str(where or ""),
+                    "model": str(model or ""),
                 }
             )
     finally:

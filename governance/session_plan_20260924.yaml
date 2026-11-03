@@ -570,6 +570,11 @@ may_touch:
 #: rule, and adding a second receipt ledger must stay a deliberate edit. It is the one artifact that makes a
 #: session's BIRTH an auditable act instead of an unexamined default.
 - governance/session_birth_preflight.jsonl
+#: BUG-1216 (2026-11-03): the free-delegate canary RECEIPT. NAMED for the same reason as the ledger above, and
+#: declared twice already — config/escalation_policy.yaml#free_delegate_gate.canary_receipt names it as the one
+#: artifact that proves a free child receives no project loader, and scripts/check_free_tier_delegate.py refuses
+#: to write it unless the reading names a session the harness store shows was born OUTSIDE this repository.
+- governance/free_delegate_canary.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2216,5 +2221,20 @@ widening_log:
       it was judged under. Declared in config/escalation_policy.yaml#birth_preflight.ledger and written through
       scripts/lib/write_guard.py#append_lines, which re-reads the row and refuses a suffix that is not exactly what
       was offered; the caller then re-reads the last line and checks it carries the verdict it returned.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-03'
+  actor: assistant
+  owner_ack: 'the same standing instruction for this sitting, and the owner''s own run of the canary: "I ran your manual instruction and this what I got: NONE". A widening of FORM, not of scope: one RECEIPT path that an existing rail writes, added BEFORE the file was written rather than after, so the plan stays the single home of what may be written.'
+  addendum: 'BUG-1216 FIXED. The free-delegate gate could file a receipt that named neither its instrument (the question was hardcoded in the writer) nor its subject (--session was free text defaulting to "unknown") and both readers applied one vendor''s verdict to every free rung — MEASURED: decide(groq|nvidia|zai, CLEAN) returned ALLOW for all three. The instrument now lives at config/escalation_policy.yaml#free_delegate_gate.canary and is EMITTED by --print-canary; the subject is read from the harness store through scripts/goose_profile.py, which refuses a session that is missing, billed elsewhere, unrecorded, or born inside the tree. The receipt this sitting filed (session 20261103_12, nvidia, born in /private/tmp/maxwell_free_stage, verdict NONE) is the first artifact in this repo''s history that unblocks a free-tier route, so its path is named here rather than globbed. RAIL 5 named this one path and nothing else.'
+  additions:
+  - pattern: governance/free_delegate_canary.json
+    why: >-
+      the free-delegate canary receipt: the answer a child born OUTSIDE this repository gave to the declared
+      question, plus the birth facts that make the answer checkable — provider, model, session, born_where, the
+      verbatim question and the claim's scope. Declared at config/escalation_policy.yaml#free_delegate_gate.
+      canary_receipt and read by two consumers (check_free_tier_delegate.py decides with it, route_seat.py grades
+      every free seat link with it) through ONE reader, because the two private copies is what let one clean
+      reading imply three.
   may_touch_untouched: false
   will_not_touch_untouched: true

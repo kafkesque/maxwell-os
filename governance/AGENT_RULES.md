@@ -560,3 +560,19 @@ protected file; the correction itself is already made here.
   highest id the log names must reach the register's highest. Its first live run refused a commit for a minted
   D-3305 that never reached the face. Two habits follow: read the id from the register, and when a bug proposes a
   rail, check that the rail's assertion FAILS on the bug's own case before writing it.
+
+- **A FIX IS VERIFIED WHERE IT RUNS, NOT WHERE IT WAS WRITTEN** (BUG-1240's follow-up, MEASURED 2026-11-04). Twenty-two
+  files gained `from scripts.lib.write_guard import temp_beside`; the smoke test ran `python3 -c "import ..."` from the
+  repository root, where `''` on `sys.path` makes the package resolve, and passed 21/21. The health ladder runs each
+  door as a FILE — `python3 scripts/x.py` puts `scripts/` on `sys.path`, not the root — and SIX of them died at import
+  the moment the ladder opened them. So: (i) prove an import from a NEUTRAL cwd (`cd /tmp`, load the module by path),
+  because the root is the one directory where the mistake is invisible; (ii) a door that needs the root inserts it
+  before the import and annotates `# noqa: E402` with the reason (the repo's own idiom); (iii) a module with relative
+  imports (`pipeline/acquisition/mirrors.py`) cannot be run as a file at all, so it is not a door and its importer
+  supplies the path; (iv) after any change to a ladder subject, run the LADDER (`just health-full`), because the rails
+  that would have caught this are the ones the change touched.
+  ALSO MEASURED, and it cost two false REDs in one scan: **run the ladder with the SYSTEM directories on `PATH`**
+  (`/usr/sbin:/sbin` included). Without them `lsof` does not resolve, `guard_stacks_single_source.py` reads "no
+  listener (server down)" for servers that are up, and `check_seat_claim.py` reads the live hardware as NOT RECORDED.
+  A fault is re-run by hand before it is believed — 8 reported faults were 3 real and 2 measurement artifacts, and the
+  artifact count would have doubled had each been "fixed" instead of re-measured.

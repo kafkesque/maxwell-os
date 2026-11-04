@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1089 bugs (294 open / 795 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1089 bugs (293 open / 796 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32983,3 +32983,51 @@ call in the window has a receipt, 1 a free call with no receipt (an out-of-door 
 content), 2 cannot measure (no ledger row for door children, unreadable store, window undeclared). Offline
 `--selftest` on the ladder, live reading on demand — never a live line, for the reason D-3283 records (a rail that
 fails on correct behaviour spends its own authority).
+
+## BUG-1169 (MED, FIXED 2026-11-04) — PREMISE CORRECTED, DEFECT CLOSED: the client's provider flags are now JOINED to the homes that can speak for each one, and the join found the id that was actually unwatched
+
+**THE PREMISE MOVED, MEASURED BEFORE ANYTHING WAS BUILT (D-3273).** The entry above was filed 2026-11-01 against
+`~/.config/goose/config.yaml#providers` reading `configured: true` for moonshot/custom_moonshot_kimi/kimi_code,
+huggingface, nvidia, zai, gemini_oauth, ollama while three of those ids were one dead referent. RE-MEASURED
+2026-11-04 at HEAD 57a881ff:
+  providers declared     10  ·  enabled 3  ·  disabled 7  ·  `configured: true` on 10 of 10
+  enabled set            maxwell_omlx, custom_deepseek, ollama   (the sovereign triad minus identity slots)
+  the six ids this bug named  ALL read `enabled: false` — the "three fallbacks that are one dead account" is no
+                              longer a routing claim anyone can make from this file
+  ladder rungs among them     nvidia (F1_nvidia_nim), zai (F2_zai_glm_flash) — both cost 0.0
+So the SPECIFIC defect is gone and the CLASS is not: nothing still joined the flags to anything, and a reader had
+no mechanical way to tell a declared route from a stored credential.
+
+**AND TWO FACTS THE FLAGS CANNOT CARRY, BOTH MEASURED THIS SITTING.** (1) `configured: true` is a CONSTANT — it
+survives disablement on every id — so it can never be a capability reading; treating it as one is the original
+error, and it is now printed as a NOTE rather than assumed away. (2) `enabled: false` is NOT unreachability:
+nvidia and zai read disabled and BOTH ANSWERED in this sitting's three-vendor wave (sessions 20261104_22/23,
+`391` for 17×23), because an explicit `--provider` overrides the client's default set. A check built on the
+assumption that `enabled: false` means dead would have reported two LIVE rungs as unavailable — a rail failing on
+correct behaviour, D-3273's shape.
+
+**THE REMEDY, AND ITS HOME (C21: no new script).** `scripts/route_seat.py` already loads the client's registry
+(from the DECLARED path `config/agent_surface.yaml#adapter.provider_bindings.goose.client_registry`), the ladder
+and the canary — it was one join away from answering this bug. Added:
+  - `provider_home()` — PURE, per provider: LOCAL-IDENTITY (the surface's `goose.provider`), ESCALATION-IDENTITY
+    (`config/engine.yaml#harnesses.*_provider_id`), LADDER-FREE / LADDER-PAID (by DECLARED cost, never by name),
+    or UNWATCHED. It answers "does any home here hold a claim about this id", never "is this vendor healthy".
+  - `provider_report()` — printed by `--check` (a ladder line) and callable alone as `--providers`. It does NOT
+    touch the rc, and that is a decision, not an oversight: enabling or disabling a client provider is an OWNER
+    ACT (this bug's own word, OWNER-OWED), and a rail that turned red on an owner decision would spend its
+    authority on the owner's configuration instead of on defects (D-3273/BUG-1136).
+  - four known-answer controls in the conformance set (10/10 fired) — one asserts a declared id RESOLVES, one
+    asserts an ENABLED id with no home does NOT get a home for being enabled.
+
+**THE LIVE READING FOUND THE ONE THAT WAS ACTUALLY UNWATCHED.** `ollama` is ENABLED in the client and has no home
+in this repository at all: no ladder tier, no engine identity slot, no receipt, no seat. Every other enabled id
+resolves to a declared home. That is now named on every `route-check` as OWNER-OWED, with the two legitimate
+exits (declare it, or disable it). Nothing in this entry changes the client config — that file is the owner's, and
+editing it from here would be the unowned act this bug is about.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does not claim any provider was re-measured for HEALTH: the join reads
+DECLARATIONS plus this sitting's two live answers, and `scripts/cloud_route_health.py` remains the instrument that
+grades a rung. It does not claim the dead accounts are gone — moonshot/huggingface still hold `configured: true`
+with no balance; they are simply no longer ENABLED, so no reader can mistake them for a route. And it does not
+claim `route-check` now fails on an unwatched provider: it NAMES it, because the act that would fix it is the
+owner's.

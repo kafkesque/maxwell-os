@@ -62,6 +62,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "escalation_policy.yaml"
 SURFACE = ROOT / "config" / "agent_surface.yaml"
+ENGINE = ROOT / "config" / "engine.yaml"
 WRITER = "route_seat.py"
 
 LOCAL_MARKERS = ("local",)
@@ -265,6 +266,70 @@ def conformance_faults(policy: dict[str, Any], states: dict[str, list[tuple[str,
     return faults
 
 
+def provider_home(name: str, policy: dict, surface: dict, engine: dict) -> tuple[str, str]:
+    """WHICH HOME speaks for ONE provider the CLIENT declares — the join BUG-1169 asked for, and nothing more.
+
+    MEASURED 2026-11-04, and it is why this function exists in the SHAPE it has. The client's registry carried
+    `configured: true` on TEN of ten ids, including the seven it had DISABLED, so a flag that survives disablement
+    cannot be a capability reading — it records that a credential was once stored, not that a vendor answers.
+    `enabled: true` is not reachability either: nvidia and zai read `enabled: false` and BOTH ANSWERED this sitting
+    (sessions 20261104_22/23), because an explicit `--provider` overrides the client's default set. So this join
+    never grades a provider by its flags. It answers the only mechanical question left: does any home in this
+    repository hold a claim about it?
+
+    THE STATES ARE ABOUT HOMES, NOT HEALTH (D-3273). A provider with a home is one an instrument can SPEAK about;
+    a provider with no home is one where nothing would notice if it died. That distinction is the defect BUG-1169
+    names ("a future reader can believe it has three fallbacks when it has none"), and it is invisible to every
+    reading that starts from the flag.
+    """
+    bindings = ((surface.get("adapter") or {}).get("provider_bindings") or {}).get("goose") or {}
+    harnesses = (engine.get("harnesses") or {})
+    if name and name == str(bindings.get("provider") or "").strip():
+        return "LOCAL-IDENTITY", "agent_surface.yaml#adapter.provider_bindings.goose.provider"
+    if name and name in (str(harnesses.get("goose_provider_id") or "").strip(),
+                         str(harnesses.get("escalation_provider_id") or "").strip()):
+        return "ESCALATION-IDENTITY", "config/engine.yaml#harnesses.*_provider_id"
+    tier = tier_for(policy, name) or {}
+    if tier:
+        cost = tier.get("cost_usd_per_m")
+        kind = "LADDER-FREE" if cost == 0.0 else "LADDER-PAID"
+        return kind, f"ladder tier {tier.get('id')} (cost {cost} USD/M tok)"
+    return "UNWATCHED", "no home in this repository holds a claim about it — nothing here would notice if it died"
+
+
+def provider_report(policy: dict, registry: dict, active: str) -> int:
+    """Print the client's provider set joined to the homes that can speak for each one. NEVER changes the rc.
+
+    WHY IT CANNOT FAIL THE LADDER, stated so a future reader does not "fix" it into a rail. Enabling or disabling
+    a client provider is an OWNER ACT, not a repository fault (BUG-1169's own word: OWNER-OWED), and a rail that
+    turned red on an owner decision would spend its authority on the owner's configuration instead of on defects
+    (D-3273/BUG-1136). The finding this prints — a provider ENABLED with no home — is loud in exactly the place a
+    reader looks when they are about to trust a fallback.
+    """
+    surface = load_yaml(SURFACE)
+    engine = load_yaml(ENGINE)
+    enabled = [name for name, entry in registry.items() if (entry or {}).get("enabled")]
+    configured = [name for name, entry in registry.items() if (entry or {}).get("configured")]
+    print()
+    print(f"client providers: {len(registry)} declared · {len(enabled)} enabled · {len(configured)} configured "
+          f"· active_provider={active or '?'}")
+    if configured and len(configured) == len(registry):
+        print("  NOTE: `configured:` is true on EVERY id, so it is not evidence of anything — it survives "
+              "disablement (BUG-1169, MEASURED 2026-11-04)")
+    for name in sorted(registry, key=lambda n: (not (registry[n] or {}).get("enabled"), n)):
+        entry = registry.get(name) or {}
+        home, why = provider_home(name, policy, surface, engine)
+        flag = "enabled " if entry.get("enabled") else "disabled"
+        mark = "" if home != "UNWATCHED" else "  <- enabled and UNWATCHED" if entry.get("enabled") else ""
+        print(f"  {name:22s} {flag}  {home:18s} {why}{mark}")
+    unwatched_enabled = [n for n in enabled if provider_home(n, policy, surface, engine)[0] == "UNWATCHED"]
+    if unwatched_enabled:
+        print(f"  OWNER-OWED: {', '.join(sorted(unwatched_enabled))} is ENABLED in the client and no home here "
+              f"measures it. Either declare it (a ladder tier, or an identity slot) or disable it — a route with "
+              f"no home is a capability a reader can only take on faith")
+    return 0
+
+
 def conformance_controls() -> list[tuple[str, bool]]:
     """Known-answer controls for the conformance check (BUG-492/D-3036): a probe never seen to answer is a comment.
 
@@ -295,6 +360,20 @@ def conformance_controls() -> list[tuple[str, bool]]:
          conformance_faults(plain, {}) == []),
         ("local_may_host_a_session: true LICENSES a local host, so the check is read from the declaration",
          conformance_faults(table([local_seat], ["conductor"], True), local_states) == []),
+        # ── BUG-1169: the provider join. Each control is a HOME question, never a health question, and the pair
+        #    matters: one asserts a declared id RESOLVES, the other asserts an undeclared one does not get a home
+        #    by being enabled (a flag that could manufacture a home would reintroduce the defect).
+        ("a provider named by the surface's goose.provider resolves to LOCAL-IDENTITY",
+         provider_home("maxwell_omlx", {}, {"adapter": {"provider_bindings": {"goose": {"provider": "maxwell_omlx"}}}},
+                       {})[0] == "LOCAL-IDENTITY"),
+        ("a provider named by engine.yaml's escalation slot resolves to ESCALATION-IDENTITY",
+         provider_home("custom_deepseek", {}, {},
+                       {"harnesses": {"escalation_provider_id": "custom_deepseek"}})[0] == "ESCALATION-IDENTITY"),
+        ("a provider with no home is UNWATCHED even when the client ENABLES it (a flag cannot buy a home)",
+         provider_home("ollama", {}, {}, {})[0] == "UNWATCHED"),
+        ("a ladder rung resolves by its DECLARED cost, not by its name",
+         provider_home("nvidia", {"free_cloud_ladder": {"tiers": [
+             {"id": "F1", "provider": "nvidia", "cost_usd_per_m": 0.0}]}}, {}, {})[0] == "LADDER-FREE"),
     ]
 
 
@@ -418,6 +497,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--selftest", action="store_true",
                     help="the conformance check's KNOWN-ANSWER controls, no policy read (D-3285/BUG-492)")
     ap.add_argument("--seat", metavar="ROLE", help="resolve one seat by role name")
+    ap.add_argument("--providers", action="store_true",
+                    help="print the client's provider set joined to the homes that can speak for each (BUG-1169)")
     args = ap.parse_args(argv)
 
     controls = conformance_controls()
@@ -429,6 +510,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if fired == len(controls) else 1
 
     policy = load_yaml(POLICY)
+    if args.providers:
+        active, registry = goose_registry()
+        return provider_report(policy, registry, active)
     if args.seat:
         active, registry = goose_registry()
         return show_seat(policy, registry, args.seat)
@@ -445,7 +529,11 @@ def main(argv: list[str] | None = None) -> int:
                   f"unreadable, so this is NOT a quiet pass (D-3273)")
             return 2
         active, registry = goose_registry()
-        return audit(policy, registry, active)
+        rc = audit(policy, registry, active)
+        # BUG-1169: the client's own provider flags joined to the homes that can speak for each one. Printed,
+        # never merged into the rc: see provider_report's docstring for why an owner act is not a fault.
+        provider_report(policy, registry, active)
+        return rc
     return 2
 
 

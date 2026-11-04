@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1089,
-  "open_n": 294,
-  "closed_n": 795,
+  "open_n": 293,
+  "closed_n": 796,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2760,17 +2760,6 @@
       ]
     },
     {
-      "id": "BUG-1169",
-      "title": "(MED, OPEN 2026-11-01) \u2014 `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty",
-      "events": 1,
-      "artifacts": [
-        "config/escalation_policy.yaml",
-        "config/goose/config.yaml",
-        "governance/cloud_route_health.jsonl",
-        "scripts/cloud_route_health.py"
-      ]
-    },
-    {
       "id": "BUG-1178",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL",
       "events": 1,
@@ -3684,6 +3673,7 @@
     "BUG-1164",
     "BUG-1167",
     "BUG-1168",
+    "BUG-1169",
     "BUG-1170",
     "BUG-1171",
     "BUG-1172",

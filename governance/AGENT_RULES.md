@@ -510,3 +510,20 @@ protected file; the correction itself is already made here.
   remembering: prose is not the seam, it is the padding. The cap's own remedy is a split, and the honest seam is the
   part that is PURE by construction (no network, no write, no clock): `scripts/lib/free_fanout_plan.py`, re-exported by
   the door so every caller still names one door. Measure the headroom BEFORE writing, not after the rail refuses.
+
+- **A CITATION MUST RESOLVE TO A CELL, AND A CELL MUST NAME ITS INSTRUMENT** (BUG-1245, MEASURED 2026-11-04).
+  Ladder §10 found the R5 seat's headline triple (`0.9167 / +0.4167 / 0.0000`) pointing at ONE receipt row that
+  carried no `cfg_fp`, no instrument fingerprint and no `rate_unit`; the same model on the identifiable cell
+  reads `0.8750 / +0.3750 / 0.0833`, and for the unidentifiable one nobody can say whether that one-item gap is
+  the model or the grader. Hence, in escalating strictness: (i) a seat cites a CELL — receipt, gate, model, ts —
+  never a bare number, because a number three unrelated measurements can produce identifies none of them (the
+  identical triple also sits on `plan_quality` for two other models); (ii) a cell is citable only when BOTH
+  identity keys are present (`cfg_fp` AND `instrument_sha256_16`) and, for a NON-ZERO rate, `rate_unit`
+  too — a ZERO rate is unit-invariant (0/24 == 0/12) and needs no unit, which is arithmetic, not a loophole;
+  (iii) an identity that was never captured is a STATE (`ABSENT_BY_VINTAGE`, with the boundary measured from
+  the receipt's own append order) and NEVER a back-filled value, because inventing a fingerprint is the exact
+  failure the fingerprint exists to prevent (D-3273); (iv) the cell keeps its place in the receipt (R-D410) and
+  a stamped cell NAMES the identifiable SUCCESSOR so a reader is routed, not merely warned; (v) the schema
+  arrives in STAGES, so a cell with one key is `PARTIAL`, never `ABSENT` — the first version of this state
+  machine understated 5 half-identified rows, and a state that understates the record is a state that lies.
+  Census it leaves behind: 4 of 36 gate cells in this tree can name their instrument.

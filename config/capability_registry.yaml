@@ -256,8 +256,14 @@ capabilities:
     check: python3 scripts/hardware_calibrate.py --selftest
     receipt: config/hardware_profile.yaml
     cost_tier: T0
+    #: T-313 increment 1 (D-3305, BUG-1245, 2026-11-04): the loop's last step had NO OWNER - a receipt can be
+    #: produced and still be CITED wrongly, because nothing joined "the number a seat quotes" to "the cell that
+    #: produced it". config/seat_receipts.yaml + scripts/check_seat_receipts.py are that join: the declaration
+    #: names the cell, the reader resolves it and refuses a claim that disagrees with it. Same loop, one more
+    #: gate - not a new surface.
     owns: [tools/model_eval_suite.py, tools/eval_grading.py, tools/bench_preflight.py,
-           scripts/hardware_calibrate.py, scripts/lib/calib_reading.py, config/hardware_profile.yaml]
+           scripts/hardware_calibrate.py, scripts/lib/calib_reading.py, config/hardware_profile.yaml,
+           scripts/check_seat_receipts.py, config/seat_receipts.yaml, governance/bench_identity_stamp.jsonl]
   - id: harness_adapter
     kind: harness_job
     entrypoint: python3 pipeline/harness_env.py --print

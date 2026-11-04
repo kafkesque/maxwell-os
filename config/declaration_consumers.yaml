@@ -153,3 +153,11 @@ declarations:
     landed in the same change). The three are listed together because they read one file, not because they are
     interchangeable: withholding drift_gate.py would leave the brain's third gate UNREAD, which is exactly the
     BUG-562 shape this registry exists to refuse.
+- declaration: config/seat_receipts.yaml
+  consumers: [scripts/check_seat_receipts.py]
+  decisions: [D-3305, BUG-1245]
+  why: >-
+    the seat-to-receipt mapping is read by exactly ONE module (scripts/check_seat_receipts.py), which resolves
+    each declared cell, stamps the identity census and refuses a citation that disagrees with its cell. The
+    BUG-562 shape is the whole point of declaring the edge here: a mapping that landed without its reader
+    would be a declaration of the FIX with nothing enforcing it - D-3034's exact failure, one layer up.

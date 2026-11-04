@@ -437,3 +437,38 @@ supports, and (b) declare `class -> suite -> seat -> receipt` so no seat can cit
 **RETIRED BY THIS SECTION:** §9's "THE OPEN QUESTION" paragraph. **NOT RETIRED:** §9's conclusion that T-313 is a
 mapping plus four fixtures rather than a harness build — that stands, with the addition that one fixture in the set is
 this R5 bench, which needs a re-stamp rather than a rebuild.
+
+## 11. THE §5 "OPERATING POINT" TRIPLE WAS AN IDENTITY-LESS CELL (ADDED 2026-11-04; BUG-1245, D-3305) — T-313 INCREMENT 1 IS LANDED
+
+**§5 P4 READ, VERBATIM:** "**MEASURED anchor**: one gate with a *measured* operating point beats any unbounded model.
+A brain that answers everything is the slop" — and its parenthetical evidence was `false_approve 0.0000 at acc 0.9167`.
+§2 named the same pair (`gpt-oss-20b acc 0.9167, false-approve 0.0000; gemma REFUSED at 0.1250 false-approve`). §10
+already proved the triple has exactly ONE receipt row. What §10 could not yet say, and what this section records, is
+that **the row names no instrument**: `governance/r5_review_gate_bench.jsonl` ts `2026-10-27T10:03:35` carries no
+`cfg_fp`, no `instrument_sha256_16`, no fixture hash and no `rate_unit`, and neither do its 24 per-item rows in
+`governance/model_eval_checkpoint.jsonl`. The identity was never captured, so it cannot be recovered (D-3273).
+
+**THE SAME MODEL ON THE CELL THAT IS IDENTIFIED** (ts `2026-11-02T23:04:09`, n=48, `cfg_fp=0691c43a1e3311f9`,
+`instrument=dada1ebeaee387ed`, `rate_unit=of_gold_items`) reads **acc 0.8750 / margin +0.3750 / false_approve 0.0833**
+— one item, and unanswered. Two consequences the ladder must carry rather than absorb:
+
+- **`false_approve` is 0.0833, not 0.0000, on the current instrument.** That is 1 of 12 REJECT-gold items and the
+  declared ceiling is 0.10, so the seat has ONE abstention of headroom, not an unbounded margin (BUG-1194: 12 gold
+  items make the resolution 1/12 = 0.0833). A reader that quotes 0.0000 is quoting a number nobody can re-measure.
+- **The seat does not move and no floor moves (D-3023).** The incumbent still PASSES (0.375 >= 0.15 AND 0.0833 <= 0.10).
+  What moved is the RECEIPT the decision rests on, which is the one thing that had to move.
+
+**WHAT T-313 INCREMENT 1 NOW IS ON DISK.** `config/seat_receipts.yaml` declares `class -> suite -> seat -> receipt`
+for all eight seats of §9 — including the six with NO receipt, printed as `FIELD_READING`, `LOOP_BATTERY`,
+`REACHABILITY_ONLY`, `WRONG_REGIME`, `DRIFT_ONLY`, `NOT_APPLICABLE` so absence is named instead of inferred.
+`scripts/check_seat_receipts.py --check` resolves each seat's cell by the cell's own identity, reads the seat's own
+prose for `field=value` claims, and REFUSES a claim that disagrees with the cell. `--stamp` writes the census, and the
+census is the finding this section leaves for the next session: of **36** summary rows across the two trusted gate
+receipts, **4 are RESOLVED, 10 PARTIAL, 22 ABSENT_BY_VINTAGE** — 11 % of this tree's gate evidence can name the
+instrument that produced it. Both cells a seat actually cites are RESOLVED, and that is the only reason §9's table can
+stand at all.
+
+**NOT RETIRED BY THIS SECTION:** §9's conclusion holds with one addition — T-313 is a MAPPING plus FOUR FIXTURES, and
+increment 1 was the mapping plus a reader. **STILL OPEN:** increment 2 (a long-context fixture at the seat's OWN
+boundary, >132K, because `long_context` is declared above 132K and measured at 16K) and increment 3 (four
+PUBLIC-ANALOGUE fixtures for the free seats, C3).

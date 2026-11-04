@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1400 decisions (census stamp 6f07a344f48361a0, 2026-11-04) · 1087 bugs (297 open / 790 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (297 open / 791 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1400 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 436 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1400, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1401 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 437 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1401, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 156 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
 >
@@ -32693,3 +32693,59 @@ offered: a flag that READS as a mute but is not one would be this same bug weari
 the mute is a separate act with its own measurement.
 **STATUS** FIXED. The defect that remains open is BUG-1244's class-C item: nothing yet stops the tool from being
 offered, so every fan-out pays one wasted turn when a model chooses it — visible now instead of silent.
+
+## BUG-1245 (MED, FIXED 2026-11-04) — THE R5 SEAT'S HEADLINE READING WAS AN IDENTITY-LESS CELL, AND NOTHING IN THE TREE COULD TELL A CITATION FROM A COINCIDENCE
+
+**What was wrong.** `config/escalation_policy.yaml#role_assignment.seats[r5_review_and_classification].primary`
+read `pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000, the ONLY measured gate passer`. That triple has
+exactly one receipt row — `governance/r5_review_gate_bench.jsonl` ts `2026-10-27T10:03:35` — and MEASURED
+2026-11-04 that row carries **no `cfg_fp`, no `instrument_sha256_16`, no fixture hash and no `rate_unit`**. Its
+own 24 per-item rows in `governance/model_eval_checkpoint.jsonl` (ids `rvv3-*`) carry none either, so the
+identity was never captured: it does not exist on disk to be recovered. The SAME model on the cell that IS
+identified (`ts 2026-11-02T23:04:09`, n=48, `cfg_fp=0691c43a1e3311f9`, `instrument=dada1ebeaee387ed`,
+`rate_unit=of_gold_items`) reads **acc 0.8750 / margin +0.3750 / false_approve 0.0833**. The gap is ONE item,
+and for the identity-less cell nobody can say whether it is the model or the grader — which is exactly what
+`cfg_fp`/`ifp` exist to settle.
+
+**Why it is a bug and not a preference.** D-3034: a declaration whose referent cannot be resolved reads as a
+capability. The seat did not merely quote an old number; it quoted a number whose instrument is unnameable, and
+the tree had no reader that could tell. THREE faces carried the same triple (`#role_assignment.seats[...]
+.primary`, `#audit_cadence.tiers[A0_local_r5_per_file].why`, `config/hardware_profile.yaml#models
+[Qwen3.6-35B-A3B-6bit].why`), a fourth quoted it as the "operating point" the whole ladder rests on
+(`governance/LOCAL_BRAIN_CAPABILITY_LADDER_20261031.md` §5 P4) — and `false_approve 0.0000` was being read as
+a rubber-stamp rate of zero when the identified cell's rate is 0.0833, i.e. one abstention from the declared
+0.10 ceiling (BUG-1194's resolution limit: 1/12).
+
+**MEASURED census (the number this bug leaves behind).** `scripts/check_seat_receipts.py --stamp` stamped all
+36 summary rows of the two trusted gate receipts into `governance/bench_identity_stamp.jsonl`:
+`ABSENT_BY_VINTAGE 22 / PARTIAL 10 / RESOLVED 4`. **Only 4 of 36 gate cells (11 %) can name their instrument.**
+Both cells a seat actually cites are RESOLVED, which is the only reason the seats below can be ALLOWED at all.
+
+**The fix (three parts, no floor moved — D-3023).** (1) `config/seat_receipts.yaml` is the ONE home of
+`class -> suite -> seat -> receipt`: every seat of the ladder's §9 census, including the six with NO receipt,
+whose absence is now PRINTED (`FIELD_READING`, `LOOP_BATTERY`, `REACHABILITY_ONLY`, `WRONG_REGIME`,
+`DRIFT_ONLY`, `NOT_APPLICABLE`) instead of inferred. (2) `scripts/check_seat_receipts.py` is the READER: it
+resolves each seat's cell by the cell's OWN recorded identity, then reads the seat's own prose for
+`field=value` claims and REFUSES when a claim disagrees with the cell, when the cell is not RESOLVED, or when a
+non-zero rate is cited from a cell that declares no `rate_unit`. `--stamp` records the ABSENCE as a state with
+the MEASURED vintage boundary and the identifiable SUCCESSOR cell — the fingerprint is never invented (D-3273),
+and the historical rows are never deleted (R-D410). (3) The three faces were corrected IN PLACE with the
+superseded wording QUOTED (D-3038) and now point at the cell; the decision does not move (the seat still
+PASSES: 0.375 >= 0.15, 0.0833 <= 0.10).
+
+**A second defect found by the reader on its first run.** `config/model_assignments.yaml
+#harness_roles.PLANNER_STRATEGY.basis` bound the key name `n` to 24 GATE items and, twenty words later, to 3
+SPEED samples — one key name, two populations (BUG-1198's class). The reader cannot compare either against the
+cell, so it now NAMES that state instead of guessing; both `n=3` occurrences were renamed to "3 speed
+samples"/"3 speed rows" without changing a single reading.
+
+**ROUTE.** `scripts/check_seat_receipts.py` (owned by the `provider_bounds` capability, together with
+`config/seat_receipts.yaml`); enforced on the health ladder as `just seat-receipts`.
+
+**Controls.** `--selftest` 21/21 known-answer: vintage boundary; ABSENT_BY_VINTAGE vs PARTIAL vs
+ABSENT_AFTER_BOUNDARY (the staged-schema case the first version got WRONG and understated); the harness's own
+`legacy` token reading as absent; MISSING vs AMBIGUOUS selectors; the `acc=` alias; a claim the cell does not
+hold refused; two roundings agreeing inside tolerance; a 15-char fingerprint prefix refused; a zero rate being
+unit-invariant while a non-zero rate is not; a sentence-final period not being part of a value; one key name
+with two populations named rather than compared. Live: REFUSED on three claims before the correction, ALLOW on
+all 8 seats after (DIGEST f255453b3882d3b8).

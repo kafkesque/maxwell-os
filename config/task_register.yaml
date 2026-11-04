@@ -2677,6 +2677,12 @@ tasks:
   - D-3205
   - D-3198
   - D-3239
+  result: 'INCREMENT 1 LANDED 2026-11-04 (BUG-1245/D-3305): the MAPPING exists and has a READER. config/seat_receipts.yaml declares class -> suite -> seat -> receipt for all 8 seats of the ladder §9 census,
+    and scripts/check_seat_receipts.py resolves each seat''s cell by the cell''s OWN recorded identity and REFUSES a quoted number that disagrees with it (21/21 known-answer controls; live: refused three
+    claims before the correction, 0 of 8 seats refused after, DIGEST f255453b3882d3b8; on the health ladder as two lines). MEASURED defect it found: the R5 seat quoted acc 0.9167 / margin +0.4167 / false_approve
+    0.0000 from a cell carrying NO cfg_fp, NO instrument fingerprint and NO rate_unit, while the same model on the identified cell reads 0.8750 / +0.3750 / 0.0833 - one item, and nobody could say whether
+    it was the model or the grader. Seat unchanged, no floor moved (the incumbent still PASSES). Census the stamp leaves behind: of 36 gate cells across the two trusted receipts, 4 RESOLVED / 10 PARTIAL
+    / 22 ABSENT_BY_VINTAGE. STILL OPEN: increment 2 (a long-context fixture above 132K, the seat''s own boundary) and increment 3 (four PUBLIC-ANALOGUE fixtures for the free seats, C3).'
 - id: T-314
   priority: MUST
   state: open

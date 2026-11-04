@@ -632,8 +632,21 @@ role_assignment:
     - role: r5_review_and_classification
       what: 'the generator/verifier split (R5) and S4 discipline classification — over REPO CODE'
       proprietary: true
-      primary: 'LOCAL gpt-oss-20b-MXFP4-Q8 — pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000, the
-                ONLY measured gate passer (D-3176/D-3168)'
+      #: CORRECTED IN PLACE 2026-11-04 (BUG-1245 / D-3305; D-3038: the superseded wording is QUOTED, not
+      #: deleted). It read: 'pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000, the ONLY measured gate
+      #: passer'. MEASURED, and this is the whole of BUG-1245: that triple's cell (r5_review_gate_bench ts
+      #: 2026-10-27T10:03:35) carries NO cfg_fp, NO instrument fingerprint and NO rate unit - it is the vintage
+      #: that PREDATES the identity schema - while the SAME model on the cell that IS identifiable reads acc
+      #: 0.8750 / margin 0.3750 / false_approve 0.0833. The seat still PASSES (margin 0.375 >= 0.15 and
+      #: false_approve 0.0833 <= 0.10), so NO decision moves and no floor is touched (D-3023); what moves is the
+      #: RECEIPT the decision rests on. The numbers below are verified against that cell by
+      #: scripts/check_seat_receipts.py --check, which REFUSES this row if any of them drifts.
+      primary: 'LOCAL gpt-oss-20b-MXFP4-Q8 — pass=True acc=0.875 margin=+0.375 false_approve=0.0833, the
+                ONLY measured gate passer (D-3176/D-3168). Cell: config/seat_receipts.yaml
+                #seats[r5_review_and_classification] -> governance/r5_review_gate_bench.jsonl ts
+                2026-11-02T23:04:09, n=48, cfg_fp=0691c43a1e3311f9, instrument=dada1ebeaee387ed,
+                rate_unit=of_gold_items. The 0.9167/0.0000 pair that stood here is HISTORY and is still on the
+                receipt: it cannot be compared, because its row names no instrument (D-3273).'
       fallback_2: 'NONE. gemma-4-E4B was MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10, and 0.1250
                    is OF_ALL_ITEMS - 0.2500 over the 12 REJECT-gold items in the DECLARED unit, BUG-1198). A
                    cloud reviewer cannot see the repo without exporting it — a sovereignty breach, not a swap.'
@@ -1128,7 +1141,11 @@ audit_cadence:
       who: LOCAL gpt-oss-20b-MXFP4-Q8
       when: every file that will be committed
       enforced_by: scripts/check_r5_verdicts.py --staged
-      why: 'the only measured gate passer (acc 0.9167, false_approve 0.0000); non-swappable'
+      #: CORRECTED IN PLACE 2026-11-04 (BUG-1245/D-3305): it read 'acc 0.9167, false_approve 0.0000' - the
+      #: identity-less cell, second face of the same triple. Now the identified cell, same cell as the seat row
+      #: (one home: config/seat_receipts.yaml). Verified by scripts/check_seat_receipts.py --check.
+      why: 'the only measured gate passer (acc=0.875 false_approve=0.0833 on the identified cell, cfg_fp
+        0691c43a1e3311f9); non-swappable'
     - id: A1_delegate_journal_audit
       who: LOCAL gpt-oss-20b-MXFP4-Q8
       when: every 5 delegate runs

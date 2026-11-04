@@ -26936,3 +26936,50 @@ decisions:
     WALL 17.77 s against SERIAL 27.98 s, 1.57x. A one-and-a-half fold speed-up on DELIBERATION is the measured prize; it is not claimed for implementation, which stays local.'
   - 'WHAT THIS DECISION DOES NOT CLAIM: that three free calls are three times cheaper than one - they are $0 either way - nor that a free answer is a measurement. A free child''s answer is a HYPOTHESIS
     this repo then verifies locally (generator != verifier, R5). The prize is wall time on questions that have to be asked more than once.'
+- id: D-3305
+  date: '2026-11-04'
+  state: RESOLVED
+  category: GOVERNANCE / EVALUATION IDENTITY / D-3034 (C12, C16, C21, D-2957, D-3023, D-3034, D-3038, D-3273, D-3295, BUG-1112, BUG-1123, BUG-1194, BUG-1198, BUG-1245)
+  title: A SEAT CITES A RECEIPT CELL, AND A CELL MUST NAME ITS INSTRUMENT - the seat-to-receipt mapping is declared, the identity stamp records the ABSENCE rather than inventing a fingerprint, and only
+    4 of 36 gate cells in this tree can name the instrument that produced them
+  bugs:
+  - BUG-1245
+  files:
+  - config/seat_receipts.yaml
+  - scripts/check_seat_receipts.py
+  - governance/bench_identity_stamp.jsonl
+  - config/escalation_policy.yaml
+  - config/model_assignments.yaml
+  - config/hardware_profile.yaml
+  - config/declaration_consumers.yaml
+  - config/capability_registry.yaml
+  - justfile
+  - governance/AGENT_RULES.md
+  - governance/buglog.md
+  decision: 'T-313 increment 1 is a MAPPING plus a READER, not a harness build, and it is now landed (BUG-1245, MEASURED 2026-11-04). THE DEFECT: the R5 review seat''s headline reading - `pass=True acc=0.9167
+    margin=+0.4167 false_approve=0.0000` - resolved to exactly ONE receipt row (governance/r5_review_gate_bench.jsonl ts 2026-10-27T10:03:35), and that row carries NO cfg_fp, NO instrument_sha256_16, NO
+    fixture hash and NO rate_unit; its own 24 per-item rows carry none either, so the identity was never captured and does not exist on disk. The SAME model on the cell that IS identified (ts 2026-11-02T23:04:09,
+    n=48, cfg_fp=0691c43a1e3311f9, instrument=dada1ebeaee387ed, rate_unit=of_gold_items) reads acc 0.8750 / margin +0.3750 / false_approve 0.0833. The gap is ONE ITEM, and for the unidentifiable cell nobody
+    can say whether it is the model or the grader - which is the whole reason cfg_fp and the instrument fingerprint exist (BUG-1112, BUG-1123). Three config faces carried the triple and a fourth (the ladder''s
+    §5 P4) called it "our operating point"; `false_approve 0.0000` was being read as a rubber-stamp rate of zero while the identified cell''s rate is 0.0833, one abstention from the declared 0.10 ceiling
+    (BUG-1194''s 1/12 resolution limit). THE RULE, in four clauses. (1) A seat cites a CELL - receipt, gate, model, ts - never a bare number: the identical triple also sits on plan_quality for two other
+    models, so a number three unrelated measurements can produce identifies none of them. (2) A cell is citable only when BOTH identity keys are present AND, for a NON-ZERO rate, rate_unit too; a ZERO rate
+    is unit-invariant (0/24 == 0/12) and needs no unit, which is arithmetic rather than a loophole. (3) An identity that was never captured is a STATE (ABSENT_BY_VINTAGE, with the boundary MEASURED from
+    the receipt''s own append order), never a back-filled value (D-3273), and the schema arrives in STAGES so a cell carrying ONE key is PARTIAL, never ABSENT (D-2957 - a state that understates the record
+    is a state that lies). (4) The stamped cell keeps its place in the receipt (R-D410) and NAMES its identifiable SUCCESSOR, so a reader is routed rather than warned. THE LANDING. config/seat_receipts.yaml
+    is the ONE home of `class -> suite -> seat -> receipt` and declares every seat of the ladder''s §9 census, including the six with NO receipt, whose absence is now PRINTED (FIELD_READING, LOOP_BATTERY,
+    REACHABILITY_ONLY, WRONG_REGIME, DRIFT_ONLY, NOT_APPLICABLE) instead of inferred. scripts/check_seat_receipts.py is the reader: it resolves each cell by the cell''s OWN recorded identity, reads the
+    SEAT''S OWN PROSE for `field=value` claims (so there is never a second copy of a number to drift), and refuses when a claim disagrees with the cell, when the cell is not RESOLVED, when a non-zero rate
+    is cited with no declared unit, or when one key name carries two populations. --stamp writes governance/bench_identity_stamp.jsonl, whose census is the finding this decision leaves behind: ABSENT_BY_VINTAGE
+    22 / PARTIAL 10 / RESOLVED 4 of 36 cells across the two trusted gate receipts - only 11 percent of this tree''s gate evidence can name the instrument that produced it. Both cells a seat actually cites
+    are RESOLVED, which is the only reason the seats can be ALLOWED at all. WHAT DID NOT MOVE, and had to be shown not to move (D-3023). No floor, ceiling or threshold changed; the reviewer seat still PASSES
+    (0.375 >= 0.15 AND 0.0833 <= 0.10) and NO model changed seat. The three config faces were corrected IN PLACE with the superseded wording QUOTED (D-3038) and now point at the cell, and the ladder''s
+    dated census carries a correction banner rather than twelve rewritten readings - a dated census is answered by naming what superseded it, not by editing its numbers. A SECOND DEFECT THE READER FOUND
+    ON ITS FIRST RUN (recorded, not silently repaired): model_assignments .yaml#harness_roles.PLANNER_STRATEGY.basis bound the key name `n` to 24 GATE items and, twenty words later, to 3 SPEED samples -
+    one key name, two populations (BUG-1198''s class). The reader names that state instead of guessing which population a bare key means, and both occurrences were renamed to "3 speed samples" / "3 speed
+    rows" with NO reading changed. WHAT THIS DOES NOT COVER (scope is part of the declaration, D-3034): (a) the r5_review_gate.yaml promotion prose stays as written - it already labels its own 0.9167 as
+    HISTORY beside the operative 0.8750, so a reader verifies nothing there rather than pretending to; (b) a number in a file no seat declares is invisible to this reader and is NOT claimed to be receipted;
+    (c) this reader decides whether a claim RESOLVES - it never decides which model holds a seat. CONTROLS: --selftest 21/21 known-answer (vintage boundary; ABSENT_BY_VINTAGE vs PARTIAL vs ABSENT_AFTER_BOUNDARY;
+    the harness''s own `legacy` token; MISSING vs AMBIGUOUS selectors; the `acc=` alias; a claim the cell does not hold; two roundings inside tolerance; a 15-char fingerprint prefix refused; a zero rate
+    unit-invariant while a non-zero rate is not; a sentence-final period not part of a value; one key name with two populations). Live before the correction: REFUSED on three claims; after: all 8 seats
+    ALLOW, DIGEST f255453b3882d3b8.'

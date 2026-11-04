@@ -599,6 +599,13 @@ may_touch:
 #: BUG-1176's DOOR (2026-11-03): the free fan-out LEDGER. Named for the same reason: every byte this repo sends to
 #: a free tier is an act C3 has to be able to audit afterwards, and an unrecorded call is exactly that — unrecorded.
 - governance/free_delegate_fanout.jsonl
+#: T-313 INCREMENT 1 (2026-11-04, D-3305/BUG-1245): the seat-to-receipt mapping, its reader, and the identity STAMP
+#: ledger. NAMED, not globbed - and the stamp is a separate path from either bench receipt on purpose: a bench row is
+#: a MEASUREMENT and a stamp is not, so putting the stamp inside a bench file would be a non-measurement in a
+#: measurement ledger (and back-filling a fingerprint into the historical row is exactly what D-3273 forbids).
+- config/seat_receipts.yaml
+- scripts/check_seat_receipts.py
+- governance/bench_identity_stamp.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2383,3 +2390,34 @@ widening_log:
     holds: NVIDIA_API_KEY and ZHIPU_API_KEY must be exported for rungs F1/F2 to birth an AUTHENTICATED child (the door
     now refuses them by NAME, and names a placeholder as a placeholder). Also unchanged: active_provider CONFLICT is
     owner-owed rc 2 (D-3284/D-3285) and must not be "fixed" by flipping it to LOCAL.
+- date: '2026-11-04'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step (task, bug or decision) ... and update and synchronise gov dependencies in the agreed clean structural organized manner". This entry grants the paths a MUST-priority task''s increment needs; it widens FORM, not scope.'
+  additions:
+  - pattern: config/seat_receipts.yaml
+    why: >-
+      T-313 increment 1 (D-3305, BUG-1245): the ONE home of `class -> suite -> seat -> receipt`. It declares every
+      seat of the ladder's §9 census - including the six with NO receipt, whose absence is PRINTED rather than
+      inferred - and the policy a reader enforces (which identity keys a citable cell must carry, how a claim is
+      extracted from a seat's own prose, what tolerance separates two roundings of one number, and which keys are
+      compared exactly). Without it the fix would be a rule stated in prose, which is the shape BUG-1245 records.
+  - pattern: scripts/check_seat_receipts.py
+    why: >-
+      The READER. One door, four modes: `--check` is the rail on the health ladder, `--stamp` writes the identity
+      census, `--resolve` prints a seat's cell as JSON for a citation, `--selftest` runs 21 known-answer controls
+      with no repo state read. It is the consumer that makes config/seat_receipts.yaml a declaration rather than a
+      wish (D-3034), and it is registered in config/declaration_consumers.yaml so the two cannot land apart.
+  - pattern: governance/bench_identity_stamp.jsonl
+    why: >-
+      The stamp home: one append-only record per (receipt, gate, model, ts) cell, carrying the identity state, the
+      MEASURED vintage boundary, and the identifiable SUCCESSOR. It is its own ledger because a bench row is a
+      MEASUREMENT and a stamp is not - mixing them would put a non-measurement into a measurement ledger, and
+      back-filling a fingerprint into the historical row would be the exact claim D-3273 forbids.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: >-
+    NO pipeline/** crossing and no floor moved (D-3023): the reviewer seat still PASSES on the identified cell
+    (margin 0.375 >= 0.15, false_approve 0.0833 <= 0.10) and no model changed seat. Three config faces were
+    corrected IN PLACE with the superseded wording QUOTED (D-3038). STILL OPEN on T-313 and NOT started here:
+    increment 2 (a long-context fixture above 132K - the seat's own boundary) and increment 3 (four
+    PUBLIC-ANALOGUE fixtures for the free seats, C3).

@@ -308,7 +308,9 @@ candidates:
   moe_active_fraction: 0.086
   why: '35B total / ~3B active MoE, 262144 canonical ctx. MEASURED 2026-10-30 WITH
     verifier.thinking_off_models applied: R5 review gate PASS acc=0.9583 margin=+0.4583
-    false_approve=0.0 unparsed=0 (gpt-oss 0.9167/+0.4167/unparsed=0); plan_quality gate
+    false_approve=0.0 unparsed=0 (gpt-oss acc=0.875 unparsed=0 on the IDENTIFIED cell - the 0.9167/0.0000
+    pair that stood here belongs to a row carrying no instrument fingerprint, BUG-1245; cell:
+    config/seat_receipts.yaml#seats[r5_review_and_classification]); plan_quality gate
     PASS acc=0.9167 margin=+0.4167 unparsed=0 (gpt-oss 0.7083/+0.2083/unparsed=2);
     toolcalling VALID 0.750 n=20 (gpt-oss NO_JSON = structurally blocked, see BUG below).
     The same-day plan_quality 0.3333 REFUSED with 16/24 unparsed was measured with thinking

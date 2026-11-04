@@ -1,0 +1,191 @@
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# T-313 INCREMENT 1 — THE SEAT → RECEIPT MAPPING (created 2026-11-04; BUG-1245, D-3305)
+#
+# WHY THIS FILE EXISTS. The ladder's §10 recorded the defect exactly: a seat quoted
+# `acc 0.9167 / margin +0.4167 / false_approve 0.0000` and that triple had ONE receipt row, which carried
+# NO cfg_fp, NO instrument fingerprint, NO fixture hash and NO rate unit. The sibling cells written two days
+# later carry all of them. So the number a SEAT rested on was a number nobody could identify, and when the
+# instrument was finally identified the same model read 0.8750 / 0.0833 — a one-item difference whose cause
+# (model or grader?) is UNKNOWABLE for the unstamped cell. D-3034 applied to a citation: a declaration whose
+# referent cannot be resolved reads as a capability.
+#
+# WHAT THIS FILE IS, AND WHAT IT DELIBERATELY IS NOT (T-313's own correction of its framing, §9/§10).
+#   IS:      one declared `class -> suite -> seat -> receipt` table, and the policy the reader enforces.
+#   IS NOT:  a second copy of any measurement, a rebuild of the harness, or a re-run of any model.
+#            The numbers stay in the receipt. A seat names a CELL; the reader resolves it.
+#
+# THE RULE (D-3305). A seat may cite a cell only when the cell answers BOTH identity questions:
+#   (1) IDENTITY — which instrument produced it: `cfg_fp` (generation-config identity, BUG-1112/BUG-1141)
+#       AND `instrument_sha256_16` (material + grader identity, BUG-1123).
+#   (2) UNIT — what population each rate was divided by (`rate_unit`, BUG-1194/D-3295). A rate with no
+#       declared unit is OF_ALL_ITEMS by record, so it is NOT comparable with a row that declares one.
+# An identity-less cell is not deleted (R-D410) and not back-stamped (D-3273: a verdict may not claim more
+# than its instrument measured — the historical fingerprint does not exist, so inventing one would be the
+# exact failure this file exists to prevent). It is STAMPED as absent, and it becomes citable only as HISTORY.
+#
+# THE ONE DEGENERATE CASE, DECLARED RATHER THAN HIDDEN: a ZERO rate is unit-invariant (0/24 == 0/12), so a
+# cite whose value is 0.0000 does not need the unit to be identified. A NON-ZERO rate does. That single
+# arithmetic fact is why `unit_required_when: nonzero` exists instead of a blanket rule that would refuse
+# an actually-fine citation and train the operator to ignore this reader.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+schema_version: "1.0"
+decision: D-3305
+bug: BUG-1245
+task: T-313
+last_updated: "2026-11-04"
+
+policy:
+  # The stamp's OWN identity. A repaired state machine must be able to RE-OBSERVE rather than be blocked by the
+  # records its predecessor wrote - MEASURED 2026-11-04, when the only remedy for a wrong census was deleting a
+  # ledger, which an append-only artifact must never invite. Bump this when the states or their computation change.
+  stamp_version: 1
+  # ── identity: the two keys a cell must CARRY to be identified ────────────────────────────────────────────
+  identity_keys: [cfg_fp, instrument_sha256_16]
+  # A cell is RESOLVED only when EVERY identity key is present and non-placeholder.
+  resolved_state: RESOLVED
+  # Present-but-incomplete: one identity key recorded, the other not (a lever-carrying config with an
+  # unknown grader, or the reverse). Named so it can never be read as resolved.
+  partial_state: PARTIAL
+  # Neither key recorded, and the vintage's own per-item witness rows carry neither: the identity was never
+  # captured. This is a DECLARED ABSENCE (D-2957: absent is not zero), never a default and never a guess.
+  absent_state: ABSENT_BY_VINTAGE
+  # All keys absent on a cell written AFTER the schema existed - impossible by construction, so its appearance
+  # is a FINDING (a writer that dropped the identity), never a historical case to be waved through.
+  absent_after_state: ABSENT_AFTER_BOUNDARY
+  # More than one row matches the selector, or none: the citation does not resolve to a cell at all.
+  ambiguous_state: AMBIGUOUS
+  missing_state: MISSING
+  citable_identity_states: [RESOLVED]
+  # ── unit: what each rate was divided by ─────────────────────────────────────────────────────────────────
+  unit_key: rate_unit
+  unit_required_for: [false_approve, false_reject, false_insufficient]
+  unit_required_when: nonzero
+  # ── claim extraction: a seat's prose is read for `field=value` claims and every one is checked ──────────
+  claim_keys:
+    acc: accuracy
+    accuracy: accuracy
+    margin: margin
+    false_approve: false_approve
+    false_reject: false_reject
+    false_insufficient: false_insufficient
+    unparsed: unparsed
+    n: n
+    pass: pass
+    cfg_fp: cfg_fp
+    instrument: instrument_sha256_16
+    instrument_sha256_16: instrument_sha256_16
+    rate_unit: rate_unit
+  claim_pattern: '(?<![A-Za-z0-9_])(acc|accuracy|margin|false_approve|false_reject|false_insufficient|unparsed|n|pass|cfg_fp|instrument|instrument_sha256_16|rate_unit)=([^\s,;()]+)'
+  # A fingerprint is compared EXACTLY (a 16-char prefix is a value, not a verification — pin_audit's lesson);
+  # a rate is compared inside this tolerance, because two roundings of 21/24 differ in the 4th decimal.
+  fingerprint_keys: [cfg_fp, instrument_sha256_16]
+  # A sentence-final period is not part of a value: `rate_unit=of_gold_items.` reads as `of_gold_items`. MEASURED
+  # 2026-11-04 - the first corrected row failed on the full stop, which is the definition of a false RED.
+  claim_value_strip: ".,;:" 
+  value_tolerance: 0.001
+  # ── the two exit meanings this reader owns (BUG-1228 vocabulary) ────────────────────────────────────────
+  advisory_states: [NO_CLAIM]
+  history_only_field: history_cite
+  #
+  # WHAT THIS READER DOES NOT READ — scope is part of the declaration (D-3034). Named so that a future
+  # session cannot read this file's green as "every number in the tree is now receipted".
+  #   (a) PROSE FACES declared `history_cite: true` below are NOT verified: they quote a SUPERSEDED vintage on
+  #       purpose and say so in their own text. Reporting them as verified would be the D-3034 error inverted.
+  #   (b) A number that appears in a file not named under any seat is invisible to this reader. It is not
+  #       claimed to be receipted.
+  #   (c) This reader does not decide WHICH model holds a seat. It decides whether the claim a seat makes
+  #       about its current holder RESOLVES to a cell.
+
+# ── the receipts this tree trusts, and the checkpoint their per-item rows live in ───────────────────────────
+receipts:
+  r5_review_gate_bench:
+    path: governance/r5_review_gate_bench.jsonl
+    checkpoint: governance/model_eval_checkpoint.jsonl
+    gate: r5_review
+    suite: reviewing_verdict
+  plan_quality_gate_bench:
+    path: governance/plan_quality_gate_bench.jsonl
+    checkpoint: governance/model_eval_checkpoint.jsonl
+    gate: plan_quality
+    suite: plan_quality
+# The stamp home: one append-only record per (receipt, gate, model, ts) cell. Its own file, because a bench
+# row is a MEASUREMENT and a stamp is not — mixing them would put a non-measurement into a measurement ledger.
+stamp_ledger: governance/bench_identity_stamp.jsonl
+
+# ── class -> suite -> seat -> receipt ─────────────────────────────────────────────────────────────────────
+# Every seat of the ladder's §9 census is declared, including the ones with NO receipt: an omitted seat reads
+# as a seat with nothing to declare, and "no instrument exists" is itself a state worth printing.
+seats:
+  - role: r5_review_and_classification
+    class: review_and_classification
+    receipt: r5_review_gate_bench
+    # The cell is selected by its OWN recorded identity, never by "the latest row" (a selector that floats is
+    # a selector that silently re-points a seat when a probing run appends a row).
+    select: {gate: r5_review, suite: reviewing_verdict, model: gpt-oss-20b-MXFP4-Q8, ts: "2026-11-02T23:04:09"}
+    # BOTH faces that quote this seat's triple. The first is the seat row; the second is the audit tier that
+    # ENFORCES the seat (A0_local_r5_per_file), which quoted the same three numbers with no receipt. Two faces,
+    # one cell - so a correction can never land on one and miss the other.
+    claim_sources:
+      - file: config/escalation_policy.yaml
+        list: role_assignment.seats
+        match: {role: r5_review_and_classification}
+        field: primary
+      - file: config/escalation_policy.yaml
+        list: audit_cadence.tiers
+        match: {id: A0_local_r5_per_file}
+        field: why
+
+  - role: PLANNER_STRATEGY
+    class: plan_and_analysis
+    note: >-
+      the brain/plan/analyze seat. It is declared here under its harness_roles name because that is the
+      routing literal (BUG-1117: the generated roles face has no reader), and its numbers live in
+      `basis` prose — which is exactly the shape this reader exists to check.
+    receipt: plan_quality_gate_bench
+    select: {gate: plan_quality, suite: plan_quality, model: Qwen3.6-35B-A3B-6bit, ts: "2026-10-31T16:23:07"}
+    claim_sources:
+      - file: config/model_assignments.yaml
+        list: harness_roles
+        key: PLANNER_STRATEGY
+        field: basis
+
+  # ── seats with NO graded receipt. Declared, so the absence is PRINTED rather than inferred. ──────────────
+  - role: conductor
+    class: multi_step_session
+    evidence: FIELD_READING
+    note: >-
+      D-3284 §1: 3.81 h of local engine wall clock over 245 completions and 0 commits. A field reading is
+      not a fixture: it measures that the engine ran, not that the plan advanced. No bounded fixture exists,
+      and every fixture run on this seat costs money because the seat is PAID.
+  - role: fast_substep
+    class: bounded_agentic_hop
+    evidence: LOOP_BATTERY
+    note: >-
+      T-199 loop battery, 4 fixtures x 8 LOCAL models (governance/evidence/LOOP_BATTERY_20261025.json).
+      It measures tool discipline, not success rate at a fixed budget — and a success-rate fixture cannot be
+      built from our material for the FREE ids (C3).
+  - role: deep_analysis
+    class: strategic_reasoning
+    evidence: REACHABILITY_ONLY
+    note: >-
+      cloud_route_health probes reachability and latency. There is no quality reading, because a quality
+      reading needs a public analogue of the act and none exists yet (T-313 increment 3).
+  - role: long_context
+    class: one_analysis_over_132k
+    evidence: WRONG_REGIME
+    note: >-
+      MEASURED AT 16K ONLY (lc_reasoning_16k: gpt-oss 6/6, gemma-4-E4B 0.0, Qwen3-Coder 0.0 — BUG-832)
+      while the seat is DEFINED above 132K. A seat measured below its own floor is measured in a different
+      regime; this is T-313 increment 2 and it is NOT closed by any receipt on disk.
+  - role: summarisation_with_source
+    class: summarise_with_source_in_context
+    evidence: DRIFT_ONLY
+    note: >-
+      a DRIFT eval (0.80/0.80/0.85) seated gemma-4-E4B (D-3176). Drift is not fidelity: nothing on disk
+      measures whether the summary KEEPS what the source said.
+  - role: probe_and_measurement
+    class: measure_the_engine
+    evidence: NOT_APPLICABLE
+    note: >-
+      LOCAL-ONLY by declaration. A delegated probe would be a probe reporting on the route it used, so a
+      receipt here would be a receipt about the wrong instrument.

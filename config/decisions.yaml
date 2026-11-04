@@ -27114,3 +27114,144 @@ decisions:
     single-span amendment of D-3306''s prose carried by the next registry write (D-2972 licence).
 
     '
+- id: D-3309
+  state: ACTIVE
+  date: '2026-11-04'
+  by: assistant
+  category: GOVERNANCE RECONCILIATION / REGISTER TRUTH (D-3308, D-3273, D-2972, BUG-1169, BUG-222)
+  title: 'RECONCILIATION - D-3308''s BUG-1169 clause (still owed, so BUG-1169 stays OPEN) is CLOSED by f924d25b, and
+
+    D-3308''s BUG-1165 clause remains TRUE; BUG-222 is re-scoped in the buglog from a provider accusation to an
+
+    UNDECLARED SITTING CLASS'
+  bugs:
+  - BUG-1169
+  - BUG-1165
+  - BUG-222
+  files:
+  - config/decisions.yaml
+  - governance/buglog.md
+  does_not_supersede:
+  - D-3308
+  - D-3306
+  - D-3307
+  decision: 'RECONCILIATION 2026-11-04 (assistant-authored, factual correction only; no owner ruling is touched).
+
+
+    CLAUSE ONE - D-3308 IS STALE ON EXACTLY ONE OF ITS TWO BUGS, AND STALE IN THE EXPENSIVE DIRECTION. D-3308
+
+    records BUG-1169''s configured-flag join-check as "STILL OWED, so BUG-1169 also stays OPEN". It was owed at
+
+    16:0x and it landed at f924d25b: scripts/route_seat.py gained provider_home() (a PURE function joining a
+
+    client provider id to the home that can speak for it: LOCAL-IDENTITY, ESCALATION-IDENTITY, LADDER-FREE,
+
+    LADDER-PAID, UNWATCHED), provider_report(), a --providers flag and four conformance controls; R5 APPROVE at
+
+    sha256_16=10fc2f1193882a72. The join then produced two measured facts the client''s flags cannot carry -
+
+    `configured: true` is a CONSTANT on 10 of 10 ids and survives disablement, and `enabled: false` is NOT
+
+    unreachability (nvidia and zai read disabled and both answered) - and named the id that was genuinely
+
+    unwatched (ollama: enabled, no home anywhere in this repository). BUG-1169 is therefore FIXED, and D-3308''s
+
+    sentence must be read as superseded BY THE FIX rather than by a later decision.
+
+
+    WHY THAT IS A CORRECTION AND NOT HOUSEKEEPING (D-3273 clause 3, read in both directions). The rule says a
+
+    verdict may not claim more than its instrument measured. A decision that claims LESS than the tree contains
+
+    does the same damage from the other side: "still owed" sends the next reader to REBUILD a join that exists,
+
+    and the rebuild is where a second implementation of one question is born. Under the one-home rule (D-2646) a
+
+    stale "owed" is a defect in the register, not a note in it.
+
+
+    CLAUSE TWO - D-3308''S OTHER BUG IS UNCHANGED. BUG-1165 stays OPEN exactly as D-3308 says: GOOSE_THINKING_EFFORT
+
+    is one global knob and no per-provider thinking home exists, so config/escalation_policy.yaml#thinking_off is
+
+    a DECLARATION and not an enforcement. Nothing in this record narrows, widens or re-litigates it.
+
+
+    CLAUSE THREE - BUG-222 IS RE-SCOPED IN THE BUGLOG, NOT CLOSED HERE, AND D-3307 IS WHY THAT IS A CORRECTION
+
+    RATHER THAN A REPEAT. D-3307 (owner-approved re-scope, same day) already records that "the paid host as active
+
+    CONDUCTOR is the declared, three-way, non-collapsing split with a seat invariant (D-3285 S2), NOT a
+
+    re-occurrence of the silent drift BUG-222 recorded". That sentence is in force - and the bug was still counted
+
+    🟥 CRITICAL OPEN, because a decision''s reconciliation is a DECISION and NOTHING JOINS A DECISION TO A BUG''S
+
+    STATUS. The census therefore carried a reconciled accusation as live work. Its 2026-09-04 reading also answered
+
+    a class-dependent question with a global verdict: BUG-1174''s birth preflight measured the SAME birth twice in
+
+    one minute and produced two CORRECT answers from it (class=orchestration OK at rc 0; class=delegation BREACH at
+
+    rc 1), and D-3284 §2 ratifies the conductor seat as PAID. So the global claim is a breach for every
+
+    local_mandatory class and a ratified configuration for the conductor seat. The residue that keeps BUG-222 OPEN
+
+    and CRITICAL is named in the buglog: nothing records the CLASS a sitting asserts, so `just birth-preflight
+
+    class=<name>` can only be run by hand.
+
+
+    THE STRUCTURAL FINDING THIS RECORD CARRIES. A decision that reconciles a bug must carry that bug''s DISPOSITION,
+
+    or the reconciliation is prose the machine cannot read - the BUG-481/BUG-571 shape (a closure written in a body,
+
+    invisible to a header-only parser) one register over, and the reason the owner could read "reconciled" in
+
+    D-3307 and "CRITICAL OPEN" in the face on the same day without either being wrong. This record does not build
+
+    the joiner; it names the gap and leaves the bug OPEN for its own, different residue.
+
+
+    THIS RECORD MAY NOT CLAIM: that any provider was re-measured for health (the join reads declarations plus that
+
+    sitting''s live answers; scripts/cloud_route_health.py remains the health instrument); that BUG-222 is closed;
+
+    or that D-3306''s owner declaration is amended in any way - it is not.
+
+    '
+- id: D-3310
+  state: PROPOSED
+  date: '2026-11-04'
+  by: assistant
+  category: THROUGHPUT / VERIFICATION PARALLELISM (P5, D-3036, D-3058, D-3101, BUG-224, BUG-793, BUG-1247)
+  title: 'PROPOSED - R5 review concurrency 1 to 2, ON MEASUREMENT: the deterministic layers are 1.24 s of a 35-120 s
+
+    tail, the local engine BATCHES two long prompts into 7.24 s wall, and the receipt appender became atomic
+
+    first (BUG-1247) - so the only thing still holding verification serial is the owner''s word'
+  bugs:
+  - BUG-1247
+  files:
+  - config/escalation_policy.yaml
+  - config/r5_review_gate.yaml
+  - scripts/r5_review_gate.py
+  does_not_supersede:
+  - D-3036
+  - D-3058
+  - D-3101
+  decision: "PROPOSAL 2026-11-04 (assistant-authored; P5 remains IN FORCE until the owner's word, because the seriality of\nVERIFICATION is owner authority under D-3036/D-3058/D-3101 and not a code default).\n\
+    \nTHE MEASUREMENT THE QUESTION NEEDED, TAKEN BEFORE ANY CODE MOVED.\n  1. THE TAIL IS THE REVIEWER, NOT THE GATE. scripts/r5_review_gate.py --file scripts/lib/free_fanout_plan.py\n     --no-llm costs\
+    \ 1.24 s wall for all three deterministic layers (syntax, lint, c11_c12). A full gate run on\n     the same file costs 35-120 s. So 96-99% of the tail is one model call, and no amount of gate tuning\n\
+    \     touches it.\n  2. THE ENGINE IS NOT A MUTEX, WHICH IS WHAT P5's SERIALITY WAS ASSUMING. Probed on the reviewer's own call\n     path (tools/model_eval_suite.call, model gpt-oss-20b-MXFP4-Q8):\
+    \ ONE call 3.52 s wall; TWO CONCURRENT calls\n     4.51 s wall, both answered in 4.51 s (ratio 1.28) - i.e. two reviews cost 1.28x one, not 2x. At depth, two\n     ~55,000-character prompts were answered\
+    \ in 7.24 s wall (2 x ~3.6 s), which is not reachable serially.\n  3. WHAT READING (2) MAY NOT BE USED FOR. The single reading in the at-depth probe was 59.38 s because it was\n     COLD (model load\
+    \ plus uncached prefill, BUG-793's 39 tok/s prefill); the pair ran WARM. So the probe proves\n     BATCHING, not a speedup FACTOR, and no throughput multiplier may be quoted from it. A cold/warm-balanced\n\
+    \     repeat over the real review corpus is the measurement still owed before any target is declared.\n\nTHE PREREQUISITE THAT WAS MISSING AND IS NOW IN PLACE. A second reviewer in flight is only safe\
+    \ if the journals\nsurvive two writers. BUG-1247 (FIXED 2026-11-04) found the gate's receipt appender with a docstring claiming\nfsync over a body that flushed a buffer, and a record larger than the\
+    \ 8 KiB buffer emitted as more than one\nwrite() syscall - i.e. two reviewers could interleave inside one line. It now appends through\npipeline.io_guard.PrincipleJournal (O_APPEND + looped os.write\
+    \ + fsync), the same appender the verdict journal\nalready used.\n\nWHAT IS PROPOSED, NOT DECIDED. concurrency 2 (not 3) for scripts/r5_review_gate.py, declared in\nconfig/r5_review_gate.yaml beside\
+    \ the tiers - never hardcoded (C12) - with a memory gate reusing the declared\nmin_free_gb rather than a new constant, and a MIXED result still reported as CANNOT MEASURE rather than as the\nmajority's\
+    \ answer (BUG-1228). Two is proposed because the measured ratio is 1.28 at two and unmeasured at\nthree, and because the second child is what turns a serial tail into a pipeline; a third buys a ratio\
+    \ nobody\nhas measured while it doubles KV pressure on a 68.7 GB host whose active+inactive pages are already ~51 GB.\n\nTHIS RECORD MAY NOT CLAIM that R5 is concurrent, that P5 is amended, or that\
+    \ a specific number of minutes will\nbe saved. It records a measurement, a prerequisite and a question whose owner is the owner.\n"

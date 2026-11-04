@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1089 bugs (293 open / 796 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1406 decisions (census stamp f5a915ef1bcac72d, 2026-11-04) · 1090 bugs (293 open / 797 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1406 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1406, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
@@ -61,7 +61,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
@@ -33031,3 +33031,78 @@ grades a rung. It does not claim the dead accounts are gone — moonshot/hugging
 with no balance; they are simply no longer ENABLED, so no reader can mistake them for a route. And it does not
 claim `route-check` now fails on an unwatched provider: it NAMES it, because the act that would fix it is the
 owner's.
+## BUG-1247 (MED, FIXED 2026-11-04) — the R5 gate's receipt appender promised fsync and flushed a buffer, so the durability it claimed was exactly the window it left open — and it was the last thing standing between the review tail and a second reviewer in flight
+
+FOUND BY MEASURING THE TAIL INSTEAD OF ESTIMATING IT, while answering the owner's question about R5 concurrency.
+Two readings, same sitting, on this machine: the DETERMINISTIC layers for scripts/lib/free_fanout_plan.py cost
+1.24 s wall (syntax + lint + c11_c12, all free), and a full gate run costs 35-120 s — so 96-99% of the tail is the
+reviewer, not the gate. That makes concurrency the only lever, which makes the JOURNALS load-bearing, which is
+where the defect was.
+
+THE DEFECT. `scripts/r5_review_gate.py#append_jsonl` opened the receipt journal with `path.open("a")` on a
+BUFFERED text handle, wrote one line and `flush()`ed — under a docstring that said "Append ONE receipt line
+(fsync'd)". (i) A flush hands bytes to the kernel; a crash before writeback loses the row, so the claim was wider
+than the instrument by exactly the window it named (C6/C16). (ii) A record larger than the 8 KiB buffer is emitted
+as more than one `write()` syscall, so two reviewers running at once can INTERLEAVE inside a single line and leave
+one unparseable row where two good ones were meant to be — a receipt that is evidence only while the tail stays
+serial, and P5's seriality was doing that work silently.
+
+THE FIX IS A DELETION, NOT A THIRD APPENDER (D-2646). `pipeline.io_guard.PrincipleJournal` is the repo's verified
+one — O_APPEND, a looped `os.write` that RAISES on a short append (BUG-188 class), `os.fsync` before returning
+(D2177) — and it is ALREADY what `scripts/r5_code_review.py` writes the VERDICT journal with. The two halves of one
+gate receipt now share one appender instead of two of different strength sitting in the same directory. The import
+is DEFERRED into the call site on purpose: `pipeline.*` is importable only once REPO (derived from `__file__`, never
+the cwd) is on `sys.path`, and the first version put it at module level — ruff refused the block order, correctly,
+and the seam moved instead of the rule being suppressed.
+
+VERIFIED: the roundtrip appends two records and parses both back; the gate's own deterministic layers PASS on
+itself; and the live review of this file (deep tier, gpt-oss-20b-MXFP4-Q8, sha256_16=c4f74a8a4edb67a8) is APPROVE —
+a run that wrote its own receipt THROUGH the new path, so the fix is witnessed by the run that certified it.
+
+WHAT THIS ENTRY MAY NOT CLAIM: it does not make R5 concurrent. P5 keeps verification serial until the owner's word
+(D-3036/D-3058/D-3101); this removes the APPENDER as a reason the word cannot be given (see D-3310).
+
+## BUG-222 (CRITICAL, OPEN 2026-11-04) — PREMISE RE-SCOPED: the client is still BORN on custom_deepseek, and the defect was never the provider — it is that a sitting never DECLARES its class, so the two-sided law exists and is read by hand
+
+WHY THE REGISTER STILL SAYS OPEN, answered first because it was asked. `scripts/bug_status.py` reads a bug's state
+from its HEADING EVENTS and the LAST one wins; BUG-222 has exactly ONE event, the 2026-09-04 stub, and no second
+event was ever written for it. An unclosed stub therefore reads OPEN forever whether or not anyone worked on it —
+and here the reason no closure event exists is that the bug is not closed: MEASURED 2026-11-04,
+`~/.config/goose/config.yaml:312` reads `active_provider: custom_deepseek`, the literal claim in the title. The
+register is not stale; it is correct.
+
+WHAT WAS WRONG WITH THE 2026-09-04 READING. It answered a CLASS-DEPENDENT question with a GLOBAL verdict ("remote
+CLOUD → C1 + C3 violation BY DESIGN; fix = set active_provider=maxwell_omlx"). Both halves of that have moved:
+  - D-3284 §2 RATIFIED a PAID birth for the CONDUCTOR seat. A paid seat is a STATED act with a named rate and
+    runway, not an inherited default — D-3306's three-way provider declaration, and the owner's to change.
+  - BUG-1174's fix made the judgement TWO-SIDED and measured both sides in one minute: the SAME birth read
+    class=orchestration → PAID, requirement NOT_LOCAL, VERDICT OK, rc 0; class=delegation → requirement LOCAL,
+    VERDICT BREACH, rc 1. One fact, two CORRECT answers, decided by the class the SITTING asserts.
+So "active_provider=custom_deepseek is a C1/C3 violation" is now a CATEGORY ERROR as a global claim: it is a breach
+for every local_mandatory class and a ratified configuration for the conductor seat. C1 is a claim about the
+marginal cost of GENERATION, and D-3273 already settled that a paid seat is stated, not inherited.
+
+D-3307 ALREADY DISCHARGED THE ACCUSATION, AND THE REGISTER NEVER HEARD IT — which is why the owner is right to
+expect this bug closed. D-3307 (owner-approved re-scope, 2026-11-04) records: "the paid host as active CONDUCTOR is
+the declared, three-way, non-collapsing split with a seat invariant (D-3285 S2), NOT a re-occurrence of the silent
+drift BUG-222 recorded". That sentence is in force. What it did NOT do was give this register a STATUS EVENT: a
+decision's reconciliation is a DECISION, and NOTHING JOINS A DECISION TO A BUG'S STATUS, so the census went on
+counting a reconciled accusation as 🟥 CRITICAL while 1089 other ids competed for the same number. The lesson is
+structural and cheap to state — a decision that reconciles a bug must carry that bug's DISPOSITION, or the
+reconciliation is prose the machine cannot read. That is the BUG-481/BUG-571 shape (a closure written in the body,
+invisible to a header-only parser) one register over, and it is why this entry is a status EVENT rather than
+another paragraph.
+
+THE RESIDUE, WHICH IS WHY THIS BUG STAYS OPEN AND STAYS CRITICAL. `just birth-preflight class=<name>` exists
+(justfile:317) and appears in NO ladder line — MEASURED: `grep -n birth justfile` returns the recipe and `born`,
+nothing else. That is NOT an oversight a line would fix: the preflight's entire input is an ASSERTION (which class
+this sitting is) and a ladder line has no way to assert one. Nothing in this repository records the class a sitting
+declares, so the two-sided law can only be read by whoever remembers to type the argument — the D-2665 class (i)
+"a rail NOTHING RUNS", the same shape BUG-1246 filed for the free lane one day later. The fix is a DECLARATION at
+session birth (a class ON the sitting), not another gate: a gate that GUESSED the class would go RED on correct
+behaviour, which is exactly the refusal D-3283/BUG-1136 already recorded for the free lane.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the conductor seat is wrong (D-3284 §2 owns that), does not
+re-rate the severity (a status EVENT cannot rewrite the first heading the census reads), and does not claim the
+preflight is unbuilt — it is built, R5-APPROVEd and measured. What is missing is the DECLARATION it reads.
+

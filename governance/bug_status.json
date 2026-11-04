@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1089,
+  "total_ids": 1090,
   "open_n": 293,
-  "closed_n": 796,
+  "closed_n": 797,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -49,8 +49,11 @@
     {
       "id": "BUG-222",
       "title": "(CRITICAL, OPEN, 2026-09-04) \u2014 goose runtime drift: active_provider=custom_deepseek (C1/C3 violation)",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "config/goose/config.yaml",
+        "scripts/bug_status.py"
+      ]
     },
     {
       "id": "BUG-223",
@@ -3735,6 +3738,7 @@
     "BUG-1242",
     "BUG-1243",
     "BUG-1244",
-    "BUG-1245"
+    "BUG-1245",
+    "BUG-1247"
   ]
 }

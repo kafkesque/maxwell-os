@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1089 bugs (293 open / 796 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1406 decisions (census stamp f5a915ef1bcac72d, 2026-11-04) · 1090 bugs (293 open / 797 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1406 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1406, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
 >
@@ -66,7 +66,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
@@ -6098,3 +6098,25 @@ and names its identifiable successor. T-313 increments 2 and 3 are NOT started �
 **Register authority: `config/decisions.yaml#D-3308` (state ACTIVE).** Assistant-authored factual correction; the owner's three-way provider declaration in D-3306 is untouched.
 
 **THE DECISION.** D-3306's clause on BUG-1165 read "is the flash/pro distinction made executable", which overstates the measured state (D-3273 clause 3). What IS executable is the flash/pro MODEL choice (deepseek-flash default, deepseek-v4-pro strategic/deep only). What is NOT executable is the thinking on/off lever BUG-1165 names: GOOSE_THINKING_EFFORT is a single global knob and no per-provider thinking home exists, so config/escalation_policy.yaml#thinking_off is a DECLARATION, not an enforcement — BUG-1165 stays OPEN. BUG-1169's configured-flag join-check (compare goose's configured/enabled flags against the free_cloud_ladder) is STILL OWED, so BUG-1169 also stays OPEN. This record ACKNOWLEDGES D-3306 (does_not_supersede) and licenses the single-span amendment of D-3306's prose.
+## D-3309 — RECONCILIATION: D-3308's BUG-1169 clause ("still owed, stays OPEN") is CLOSED by f924d25b, D-3308's BUG-1165 clause stands, and BUG-222 is re-scoped because a decision's reconciliation never reached the register (2026-11-04)
+
+**Register authority: `config/decisions.yaml#D-3309` (state ACTIVE).** Assistant-authored factual correction; no owner ruling is touched.
+
+**THE DECISION.** (1) **BUG-1169 is FIXED, not owed** — `scripts/route_seat.py` gained the pure `provider_home()` join (LOCAL-IDENTITY | ESCALATION-IDENTITY | LADDER-FREE | LADDER-PAID | UNWATCHED), `provider_report()`, a `--providers` flag and four conformance controls at f924d25b (R5 APPROVE, sha256_16=10fc2f1193882a72). D-3308's "STILL OWED, so BUG-1169 also stays OPEN" is superseded BY THE FIX rather than by a later decision: a decision that claims LESS than the tree contains sends the next reader to rebuild a join that exists, and the rebuild is where a second implementation of one question is born (D-2646, D-3273 read in both directions). (2) **BUG-1165 is unchanged and stays OPEN** exactly as D-3308 says: GOOSE_THINKING_EFFORT is one global knob and `escalation_policy.yaml#thinking_off` remains a DECLARATION. (3) **BUG-222 is RE-SCOPED in the buglog, not closed** — D-3307 already discharged the accusation ("NOT a re-occurrence of the silent drift BUG-222 recorded") and the bug was still counted 🟥 CRITICAL OPEN, because **nothing joins a decision to a bug's status**.
+
+**THE STRUCTURAL FINDING.** A decision that reconciles a bug must carry that bug's DISPOSITION, or the reconciliation is prose the machine cannot read — the BUG-481/BUG-571 shape (a closure written in a body, invisible to a header-only parser) one register over. The residue keeping BUG-222 OPEN and CRITICAL is different and real: nothing records the CLASS a sitting asserts, so `just birth-preflight class=<name>` can only be run by hand.
+
+**Supersedes** nothing. Acknowledges D-3306, D-3307 and D-3308 as the in-force owners of what it corrects.
+
+## D-3310 — PROPOSED: R5 review concurrency 1 → 2 on measurement — the deterministic layers are 1.24 s of a 35–120 s tail, the engine BATCHES two long prompts into 7.24 s wall, and the receipt appender became atomic first (BUG-1247) (2026-11-04)
+
+**Register authority: `config/decisions.yaml#D-3310` (state PROPOSED — P5 remains IN FORCE until the owner's word; the seriality of VERIFICATION is owner authority under D-3036/D-3058/D-3101, not a code default).**
+
+**THE MEASUREMENT.** (a) `r5_review_gate.py --no-llm` costs **1.24 s** for all three deterministic layers; a full run on the same file costs **35–120 s** — 96–99% of the tail is ONE model call, so gate tuning cannot touch it. (b) Probed on the reviewer's own call path (`model_eval_suite.call`, gpt-oss-20b-MXFP4-Q8): one call **3.52 s**, two concurrent **4.51 s** wall with both answered (ratio **1.28**); at depth two ~55,000-character prompts answered in **7.24 s** wall, which is unreachable serially. The engine is NOT a mutex — which is what P5's seriality was implicitly assuming. (c) **What (b) may not be used for:** the single reading in the at-depth probe was 59.38 s because it was COLD (model load + uncached prefill, BUG-793); the pair ran warm. The probe proves BATCHING, not a speedup factor.
+
+**THE PREREQUISITE THAT WAS MISSING.** A second reviewer in flight is safe only if the journals survive two writers. BUG-1247 (FIXED 2026-11-04) found the gate's receipt appender promising fsync over a buffered `flush()`, with records larger than the 8 KiB buffer emitted as several `write()` syscalls — i.e. two reviewers could interleave inside one line. It now appends through `pipeline.io_guard.PrincipleJournal` (O_APPEND + looped `os.write` + fsync), the same appender the verdict journal already used.
+
+**PROPOSED, NOT DECIDED.** Concurrency **2** (not 3), declared in `config/r5_review_gate.yaml` beside the tiers (never hardcoded, C12), gated on the already-declared `min_free_gb`, with a mixed result still reported as CANNOT MEASURE (BUG-1228). Two because the ratio is measured at two and unmeasured at three, and a third doubles KV pressure on a 68.7 GB host already holding ~51 GB of active+inactive pages.
+
+**NOT CLAIMED:** that R5 is concurrent, that P5 is amended, or that a specific number of minutes will be saved. A cold/warm-balanced repeat over the real review corpus is the measurement still owed.
+

@@ -233,11 +233,31 @@ def run_layer(layer: dict, target: str) -> dict:
 
 
 def append_jsonl(path: Path, record: dict) -> None:
-    """Append ONE receipt line (fsync'd). The receipt is evidence, so it is appended, never rewritten."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, sort_keys=True) + chr(10))
-        fh.flush()
+    """Append ONE receipt line through the repository's ONE appender (D-2646).
+
+    CORRECTED IN PLACE 2026-11-04 (BUG-1247) - the previous body was WEAKER THAN ITS OWN DOCSTRING, which is
+    the slop class this repo files rather than tolerates. It claimed "fsync'd" and wrote through a BUFFERED
+    text handle that only `flush()`ed: a flush hands bytes to the kernel and a crash before the kernel's own
+    writeback loses the row, so the durability the docstring promised was exactly the window it left open. The
+    concurrency half is worse and was the reason to look: a record larger than the 8 KiB buffer is emitted as
+    more than one `write()` syscall, so two reviewers running at once can INTERLEAVE inside a single line and
+    produce one unparseable row instead of two good ones - a receipt that is evidence only until the review
+    tail is parallelised.
+
+    The fix is not a third appender. `pipeline.io_guard.PrincipleJournal` is the repo's verified one
+    (O_APPEND, looped `os.write` that raises on a short append, `os.fsync` before returning, D2177), and it is
+    ALREADY what `scripts/r5_code_review.py` writes the VERDICT journal with - so the two halves of one gate
+    receipt now share one implementation instead of two of different strength sitting in the same directory.
+
+    The import is DEFERRED to the call site on purpose: `pipeline.*` is importable only once REPO is on
+    sys.path, and REPO is derived from __file__ at module load - a top-level import here would either need the
+    cwd to be the repo root or an E402 suppression, and both are ways of making the script's correctness depend
+    on how it was invoked. Ruff is right to refuse that block order; the seam moves instead of the rule.
+    """
+    sys.path.insert(0, str(REPO))
+    from pipeline.io_guard import PrincipleJournal
+
+    PrincipleJournal(path).append(record)
 
 
 def evidence_file(rel: str, layers: list, cfg: dict) -> Path:

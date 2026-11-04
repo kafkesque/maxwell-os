@@ -27370,3 +27370,119 @@ decisions:
     '
   rationale: the lane was starved, not blocked; the sovereignty rule forbids repo content and was left untouched; widening the SEND side without an account of what left would have made the free lane an
     unverifiable amplifier, so the receipt bind and the provenance row landed WITH it
+- id: D-3313
+  state: ACTIVE
+  date: '2026-11-04'
+  by: 'assistant (owner word 2026-11-04: ''make fucking sure that computer dont log out when the process is running!!!!'')'
+  category: HARNESS RELIABILITY / LONG-RUN INTEGRITY (C12, C16, D-2680, D-2983, D-3273, BUG-759)
+  title: 'OWNER WORD 2026-11-04 - the whole-set ladder HOLDS A POWER ASSERTION for its own duration: a suspended scan is a verdict with a hole in it, and the receipt cannot see the hole'
+  bugs:
+  - BUG-1255
+  files:
+  - config/rail_registry.yaml
+  - scripts/run_ladder.py
+  decision: 'OWNER WORD 2026-11-04: "make fucking sure that computer dont log out when the process is running!!!!"
+
+
+    The owner is asking for a GUARANTEE, not a habit. A whole-set scan MEASURED 730.2 s on this host, and a Mac that idle-sleeps mid-scan does not stop the scan - it SUSPENDS it: app timers, the local engine
+    and the worktree all drift, and the remaining rails resume minutes or hours later against a different machine than the one the first rails measured. The receipt cannot see this: `elapsed_seconds` counts
+    the suspended time as if it were cost, `head_at_start`/`head_at_end` agree, and the verdict reads exactly like an unbroken one. That is the D-3273 shape - a verdict wider than its instrument.
+
+
+    The defect this closes is BUG-1255: the receipt could not see that the machine slept mid-scan.
+
+
+    So the HOLD lives where every scan passes: scripts/run_ladder.py#scan. It starts the assertion before the first rail and ends it after the last. The command, its flags and its wait flag are DECLARED
+    in config/rail_registry.yaml#keep_awake (C12: no flag spelled in code, and `keep_awake` was added to the registry''s own closed key census). The assertion expires with THIS pid (`-w <pid>`) rather than
+    in a cleanup step, because a killed process tree does not run its `finally` (MEASURED 2026-11-04 on the D-3312 sitting''s stale mint lock) - an assertion released only in `finally` can pin a display
+    awake for the rest of the day, which is the same class of defect in the other direction.
+
+
+    A host that declares no command, or whose command cannot start, PRINTS that no assertion is held and still runs the ladder: `keep_awake.absence: note` is the declared disposition (C16 - loud, never
+    silent, never fatal). A rail that refuses to measure because it cannot guarantee perfect conditions is worse than one that measures and says what it could not guarantee.
+
+
+    SCOPE, stated so this is not over-read: this covers every run that goes through `run_ladder.py --collect` - `just health`, `just health-full`, `just health-deep`. It does NOT cover a bench, a calibration
+    or any other long run launched by hand; those still need `caffeinate -dimsu` at the call site, and that instruction is in the manual steps below rather than claimed as covered.'
+  measured: '2026-11-04, on this host (M1 Max / 64 GB / macOS 27.0.1), $0.00:
+
+    - `just health-full` COMPLETED at 21:56: 218 declaring line(s), 0 fault(s), 730.2 s, worst rc=0 - i.e. a scan is long enough to matter and long enough to be suspended.
+
+    - the assertion is real and does not leak: `power_assertion()` started `caffeinate -dimsu -w <pid>` (child pid observed by `ps`), `release_power_assertion()` ended it, and `pgrep -fl caffeinate` afterwards
+    returned NOTHING.
+
+    - the declaration is read, not restated: the HELD line printed the argv built from config/rail_registry.yaml#keep_awake (`caffeinate -dimsu -w 79201`).
+
+    - the absence path is exercised by a control, not asserted: an absent command returns (None, a NOTE naming that NO assertion is held) instead of raising.
+
+    - `check_rail_registry.py` still reports the schema CLOSED at 12 declared top-level keys, so `keep_awake` is a declared member and not a stray.'
+  verification: 'python3 scripts/run_ladder.py --selftest          # 50/50 known-answer controls (2 new, both directions)
+
+    python3 scripts/check_rail_registry.py            # the registry''s own schema is closed at 12 keys
+
+    python3 scripts/check_rail_families.py            # 135 subjects, 13 families, partition green
+
+    ruff check scripts/run_ladder.py                  # All checks passed'
+  rationale: 'The owner asked for a guarantee about the machine, and the only mechanical place to put it is the runner that all 218 lines pass through - a manual instruction is a habit, and a habit is exactly
+    what failed here in a different form earlier the same evening. Putting the flags in the registry keeps C12 (no value in code) and keeps the degradation DECLARED: on a host without the command the ladder
+    still measures and says what it could not hold. The alternative - making an unheld assertion FATAL - would trade a rare suspended scan for a guaranteed refusal to measure, which is the worse failure.'
+- id: D-3314
+  state: ACTIVE
+  date: '2026-11-04'
+  by: 'assistant (owner question 2026-11-04: ''should I update omlx 0.7.4 dev if yes prepare the relevant dependencies and files'')'
+  category: LOCAL ENGINE / VERSION ADOPTION (C1, C2, D-3034, D-3036, D-3102, D-3179, BUG-746)
+  title: oMLX 0.7.4.dev1 EXAMINED AND DEFERRED - every headline gain is quoted on hardware this host does not have, or for models it does not serve; the trigger that would change the verdict is named
+  bugs:
+  - BUG-1256
+  files:
+  - config/rail_registry.yaml
+  - config/model_roles.yaml
+  - config/engine.yaml
+  decision: "The defect this closes is BUG-1256: five upstream builds in eleven days, and no standing verdict, so the same analysis was re-performed per release.\n\nANSWER: NO - do not install oMLX 0.7.4.dev1\
+    \ on this host today. Nothing is prepared because nothing is owed: the upgrade kit already exists (owner-held rollback bundle, `hardware_calibrate.py --write`, the calendar-keyed receipts, `check_seat_claim`),\
+    \ and the only new artifact this question needs is THIS record, so the question is not re-argued from scratch next time.\n\nTHE EVIDENCE, per claimed item, against THIS host (Apple M1 Max / 64 GB /\
+    \ macOS 27.0.1 / single Mac / engine 0.7.3 / portfolio: gpt-oss-20b-MXFP4-Q8, Qwen3.6-35B-A3B-oQ4e-mtp, Qwen3.8-27B-MLX-4bit, Qwen3.8-27B-MTP4, gemma-4-E4B-it-MLX-4bit, Phi-4-mini-instruct-8bit):\n\
+    \  (1) Prefill Accelerator - needs TWO Macs of a specific pairing; this is ONE. Not applicable.\n  (2) Faster DeepSeek V4.1 prefill (+43-48%), INT8 Activation Prefill on M5, cold shader cache +269%\
+    \ - quoted on M5 Max / M5 Ultra / M3 Ultra. This host is an M1 Max with bf16 not native. Not measurable here.\n  (3) Faster Qwen3.8 Flash-Next FP16 kernels - the portfolio's Qwen3.8 seats are 4-bit\
+    \ MLX / MTP4, not FP16 Flash-Next. Not applicable.\n  (4) 6-row 8-bit batched decode (+16%) - 6 concurrent requests on oQ8e; this host serves single-shot 4-bit. Not applicable.\n  (5) Ming TTS, LFM3\
+    \ RoPE, omlx launch codex/copilot, web-UI/German/Japanese - outside what Maxwell OS uses (headless single-shot through our own CLI).\n  (6) The two items that DO touch this host are small and are recorded\
+    \ so a later decision is not a re-discovery: the first plain-text request after a model load no longer builds the grammar compiler (`-0.31-0.37 s`), and a memory refusal now says how much oMLX itself\
+    \ uses (diagnostic value for the memory-gate family, BUG-1248/BUG-1251 - but our gate is ours, not the engine's message).\n\nTHE COST OF TAKING IT, stated before the act: every calibration receipt is\
+    \ keyed to engine version, so a minor bump makes all six role assignments UNCALIBRATED until re-measured. That was MEASURED at the 0.7.3rc1 upgrade: 19 receipts @ 0.7.3.dev2, then 15 fresh receipts\
+    \ @ 0.7.3rc1, six roles UNCALIBRATED in between, and the measured decode delta was +2.4 / -3.7 / -3.3 %. Paying a full re-baseline for a ONE-DAY-OLD dev build of a NEW minor, in exchange for gains quoted\
+    \ on hardware we do not own, is the definition of a blind upgrade (D-3034/D-3036): the 0.7.1->0.7.2 examination was DEFERRED on exactly this rule.\n\nTHE TRIGGER THAT WOULD REVERSE THIS - so DEFER is\
+    \ a decision and not a shrug:\n  (a) a release note (any channel) naming a change to a path THIS portfolio uses - MXFP4/oQ4e decode, 4-bit single-shot first-request latency, or the M1 prefill route\
+    \ the 0.7.3 line already had; or\n  (b) 0.7.4 reaches release (not dev/rc) AND an upstream issue fixes a defect we have actually hit; or\n  (c) a planned second Mac (Prefill Accelerator then becomes\
+    \ the only item on the list that could pay).\n\nMANUAL PROCEDURE WHEN THE TRIGGER FIRES (owner acts; every step is reversible):\n  1. cp -R /Applications/oMLX.app /Applications/oMLX-0.7.3.app      #\
+    \ the rollback bundle, kept out of the way\n  2. install the new bundle; `omlx --version` and read Info.plist CFBundleVersion into the receipt.\n  3. python3 scripts/hardware_calibrate.py --write  \
+    \                 # roles go UNCALIBRATED by key, by design\n  4. python3 scripts/check_seat_claim.py                             # must read rc=0 (the ruler rail)\n  5. A/B the SAME fixture on the\
+    \ SAME prompt at both bundles; record decode + prefill + first-request ms.\n  6. mint the decision with those numbers, or roll back by restoring the bundle in step 1.\nDo NOT hand-edit config/model_roles.yaml:\
+    \ it is generated, and its declared writer is the calibrator."
+  measured: '2026-11-04, read from the vendor''s own release body and this host''s own files, $0.00 (no download, no install):
+
+    - installed: /Applications/oMLX.app CFBundleShortVersionString 0.7.3 / CFBundleVersion 3574; only ONE oMLX bundle in /Applications.
+
+    - upstream (GitHub releases API, jundot/omlx): v0.7.4.dev1 published 2026-11-04, assets oMLX-0.7.4.dev1-macos{15-sequoia,26-27}.dmg + cp311/312/313 wheels; its own banner says ''This is a development
+    release ... If you need a stable release, please use oMLX 0.7.3''.
+
+    - the installed engine is already RECEIPTED at 0.7.3: config/model_roles.yaml#hardware.engine_version is 0.7.3 with rates re-medianed from the 0.7.3 receipts (commit d2dc9715, MEASURED 2026-11-03),
+    and scripts/check_seat_claim.py exists precisely so a re-stamped ruler cannot pass unseen again.
+
+    - the 0.7.3.dev2 -> 0.7.3rc1 upgrade is the cost precedent: 19 receipts @ dev2, 15 @ rc1, six roles UNCALIBRATED in between, decode delta +2.4 / -3.7 / -3.3 % (D at ''oMLX 0.7.3rc1 is INSTALLED and
+    re-baselined'').
+
+    - A HYPOTHESIS I FORMED AND THEN DISPROVED rather than filed: I expected to find that the 0.7.3 install had left no trace at all. It did - the re-cut and the re-median are in d2dc9715 with its own measurements,
+    and no register record was needed for a version bump whose ruler the calibrator keys on. Nothing is filed as a bug on this.'
+  verification: 'The measurement is reproducible without installing anything:
+
+    curl -s https://api.github.com/repos/jundot/omlx/releases?per_page=6 | python3 -c ''import json,sys; [print(r["tag_name"], r["published_at"]) for r in json.load(sys.stdin)]''
+
+    curl -s https://api.github.com/repos/jundot/omlx/releases/tags/v0.7.4.dev1 | python3 -c ''import json,sys; print(json.load(sys.stdin)["body"])''
+
+    defaults read /Applications/oMLX.app/Contents/Info.plist CFBundleShortVersionString   # 0.7.3
+
+    python3 scripts/check_seat_claim.py                                                  # rc=0 = the seat claim agrees with its own receipts at THIS engine version'
+  rationale: 'The house rule this register already established is that an engine upgrade is a MEASURED upgrade, never a reflex: 0.7.1rc1 was A/B-adopted with a receipt, 0.7.2 was examined and DEFERRED with
+    a named trigger, and 0.7.3rc1 was taken knowing it would UNCALIBRATE every role. Applying that rule to 0.7.4.dev1 gives DEFER without ambiguity: a one-day-old dev build of a new minor, whose headline
+    gains are quoted on M3/M5 hardware and for models this host does not serve, against a full re-baseline cost on a $0-local lane whose whole value is that its numbers are receipts. The version question
+    also has a standing ANSWER SHAPE now: the trigger and the six-step procedure live in this record, so the next time it is asked the answer is a reading, not a conversation.'

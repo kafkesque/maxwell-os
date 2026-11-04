@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1097,
+  "total_ids": 1099,
   "open_n": 296,
-  "closed_n": 801,
+  "closed_n": 803,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -3780,6 +3780,8 @@
     "BUG-1249",
     "BUG-1250",
     "BUG-1252",
-    "BUG-1253"
+    "BUG-1253",
+    "BUG-1255",
+    "BUG-1256"
   ]
 }

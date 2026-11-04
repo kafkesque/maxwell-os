@@ -298,6 +298,73 @@ def receipt_path() -> pathlib.Path:
     return REPO / str(receipt_declaration()["path"])
 
 
+def keep_awake_declaration() -> dict:
+    """How a scan holds the machine awake, read from config/rail_registry.yaml#keep_awake (D-3313).
+
+    A whole-set scan MEASURED 730.2 s on this host. A Mac that idle-sleeps mid-scan does not fail it: it SUSPENDS
+    it, and the remaining rails resume against a clock, an engine and a worktree that all moved - a verdict with a
+    hole in it that the receipt cannot see (D-3273). So the flags are DECLARED here and never spelled in this file
+    (C12). A host whose registry predates the block gets an EMPTY declaration, which is reported as a NOTE rather
+    than filled with a default: an assertion nobody declared is not an assertion this collector may claim.
+    """
+    if not CFG.is_file():
+        return {}
+    doc = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
+    block = doc.get("keep_awake")
+    return block if isinstance(block, dict) else {}
+
+
+def power_assertion(command: str | None = None, flags: list[str] | None = None,
+                    absence: str = "note") -> tuple[object | None, str]:
+    """Hold the machine awake for as long as THIS process lives; return (handle, a line to print).
+
+    The release is the process's own exit (`-w <pid>`), not a cleanup step: MEASURED 2026-11-04, a killed
+    process tree does not run its `finally`, so an assertion released only in `finally` can leak and pin the
+    display awake for the rest of the day. A command that is not present is a DECLARED degradation: the returned
+    line says the scan could not hold the line, so the risk is loud and never a silent absence (C16).
+
+    Args:
+        command: the executable to hold the assertion with. None/"" means the registry declared none.
+        flags: the flags to pass it. Never defaulted here.
+        absence: the declared disposition when the command is missing or undeclared ("note" | "fatal").
+
+    Returns:
+        (handle, message): the child to release at the end, or None, plus the one line the caller prints.
+    """
+    declared_flags = list(flags or [])
+    wait_flag = "-w"
+    block = keep_awake_declaration()
+    if command is None and block:
+        command = str(block.get("command") or "")
+        declared_flags = [str(f) for f in (block.get("flags") or [])]
+        wait_flag = str(block.get("wait_flag") or "")
+    if not command or not declared_flags or not wait_flag:
+        state = "fatal" if absence == "fatal" else "note"
+        return None, ("FAIL-CLOSED (C16): a scan that cannot hold a power assertion may be SUSPENDED mid-verdict, "
+                      "and config/rail_registry.yaml#keep_awake declares no command/flags/wait_flag (D-3313)"
+                      if state == "fatal" else
+                      "note ladder scan: NO power assertion held - config/rail_registry.yaml#keep_awake declares "
+                      "none, so an idle sleep could suspend this scan mid-verdict (D-3313)")
+    argv = [command, *declared_flags, wait_flag, str(os.getpid())]
+    try:
+        handle = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as exc:
+        return None, ("note ladder scan: " + command + " could not start (" + type(exc).__name__ + ") - this scan "
+                      "holds NO power assertion, so an idle sleep could suspend it mid-verdict (D-3313)")
+    return handle, ("ladder scan: power assertion HELD (" + " ".join(argv) + ") - the scan cannot be suspended by "
+                    "idle sleep (D-3313)")
+
+
+def release_power_assertion(handle: object | None) -> None:
+    """End the assertion at the END of a scan; a handle that is already gone is not an error (the scan still ran)."""
+    if handle is None:
+        return
+    try:
+        handle.terminate()  # type: ignore[attr-defined]
+    except OSError:
+        return
+
+
 def ladder_text() -> str:
     """The declared ladder's BYTES - the ruler a whole-set verdict is a verdict about (D-404)."""
     ladder, _recipes = declared()
@@ -819,7 +886,12 @@ def scan(recipe: str) -> int:
           + str(len((opening.get("worktree") or {}).get("untracked") or [])) + " untracked file(s); the receipt "
           "records BOTH ends (BUG-1010)", flush=True)
     t0 = time.monotonic()
-    worst, faults, timings = run_lines(lines)
+    awake, awake_line = power_assertion()
+    print(awake_line, flush=True)
+    try:
+        worst, faults, timings = run_lines(lines)
+    finally:
+        release_power_assertion(awake)
     elapsed = time.monotonic() - t0
     recorded = record_scan(recipe, lines, worst, faults, elapsed, opening=opening, timings=timings)
     print("ladder receipt: RECORDED " + str(len(lines)) + " declaring line(s), worst rc=" + str(worst) + " -> "
@@ -1145,6 +1217,19 @@ def selftest() -> int:
           "BUG-1212: the same declaring lines can read GREEN under one `python3` and FATAL under another (a rail "
           "that cannot import pytest fails closed), so a receipt naming no interpreter cannot be reproduced - the "
           "subject of the verdict was unrecorded (D-3273)")
+    held, held_line = power_assertion()
+    check("the_scan_HOLDS_a_power_assertion_and_its_declaration_is_read_from_the_registry",
+          held is not None and "HELD" in held_line and "caffeinate" in held_line,
+          "D-3313: a whole-set scan measured 730.2 s here, and a Mac that idle-sleeps mid-scan SUSPENDS it - the "
+          "rails then resume against a clock, an engine and a worktree that all moved, which is a verdict with a "
+          "hole in it the receipt cannot see. The assertion is started with the declared command+flags and expires "
+          "with THIS pid (-w), so a killed process cannot leak it")
+    release_power_assertion(held)
+    missing, missing_line = power_assertion(command="no-such-instrument-declared-here", flags=["-dimsu"])
+    check("an_ABSENT_assertion_command_is_DECLARED_and_LOUD_never_silent",
+          missing is None and "NO power assertion" in missing_line,
+          "C16: a host without the declared command still runs the ladder, but the scan SAYS it could not hold "
+          "the line - a silent absence would read exactly like a held assertion")
     print("ladder controls: " + str(ok) + "/" + str(ok + fail) + " known-answer control(s) fire")
     return EXIT_FATAL if fail else EXIT_CLEAN
 

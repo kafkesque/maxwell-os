@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1408 decisions (census stamp 0b7b7d7ac7a1722d, 2026-11-04) · 1097 bugs (296 open / 801 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1099 bugs (296 open / 803 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1408 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 688 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1408, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1410 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 690 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1410, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -33334,3 +33334,58 @@ WHAT THE REPAIR MAY NOT CLAIM. It merged nothing, edited nothing and re-ordered 
 
 THE HARNESS FACT STANDING BEHIND IT, unchanged and now paid for: this shell tool executed a non-idempotent command TWICE within a single call, so every ledger append, mint and commit must be re-runnable OR must prove its own effect afterwards, and a marker read is not proof unless the read and the append share a lock.
 
+## BUG-1255 (MED, FIXED 2026-11-04) — A SUSPENDED SCAN IS A VERDICT WITH A HOLE THE RECEIPT CANNOT SEE
+
+WHAT WAS MEASURED. `just health-full` on this host takes 730.2 s over 218 declaring lines. A Mac that
+idle-sleeps in that window does not STOP the scan - it SUSPENDS it, and the remaining rails resume against a
+clock, a local engine and a worktree that have all moved. `scripts/run_ladder.py` recorded such a run as a
+single unbroken measurement: `elapsed_seconds` counts suspended time as if it were cost, `head_at_start` and
+`head_at_end` agree, and nothing in the receipt can say the machine went to sleep. The verdict is therefore
+WIDER THAN ITS INSTRUMENT (D-3273) in a way no reader could detect.
+
+WHY IT IS A BUG AND NOT A PREFERENCE. The owner's word (2026-11-04) was a guarantee request, not a habit
+request: verification that can be silently interrupted is verification whose green means less than it says.
+The class is not hypothetical for this repo - BUG-1010 already had to make a scan RECORD that it finished,
+because a killed or detached scan left a receipt that looked like a verdict.
+
+FIXED. `scripts/run_ladder.py#scan` now holds a power assertion for the duration of every scan, with the
+command, flags and wait flag DECLARED at `config/rail_registry.yaml#keep_awake` (C12; `keep_awake` was added
+to that file's closed key census, which is how a stray top-level declaration would be caught). The assertion
+expires with the scan's own pid (`-w <pid>`) instead of a `finally`, because MEASURED 2026-11-04 a killed
+process tree does not run its cleanup - an assertion released only in `finally` can leak and pin the machine
+awake for the rest of the day. A host whose registry declares no command, or whose command cannot start,
+PRINTS that no assertion is held and still runs the ladder: `absence: note` is the declared disposition, so a
+suspended-scan risk is loud and never silent (C16), and a rail that refuses to measure is not the remedy.
+
+CONTROLS (both directions, BUG-492). `run_ladder.py --selftest` grew 48 -> 50: one control starts the real
+assertion from the declared block and asserts the HELD line names the declared argv, one drives an ABSENT
+command and asserts a NOTE rather than an exception. MEASURED live: `caffeinate -dimsu -w <pid>` observed as a
+child, released cleanly, `pgrep -fl caffeinate` afterwards empty.
+
+WHAT THIS DOES NOT COVER, stated so the guarantee is not over-read: only runs that pass through
+`run_ladder.py --collect` (`just health` / `health-full` / `health-deep`). A bench, a calibration or any other
+long run launched by hand still needs `caffeinate -dimsu` at its call site.
+
+## BUG-1256 (LOW, FIXED 2026-11-04) — AN ENGINE-VERSION QUESTION WITH NO STANDING VERDICT RESTARTS THE ARGUMENT EVERY RELEASE
+
+WHAT WAS MEASURED. Upstream published FIVE engine builds in ELEVEN days on one line alone: v0.7.3.dev1
+(2026-10-24), v0.7.3.dev2 (10-25), v0.7.3rc1 (10-27), v0.7.3 (10-31), v0.7.4.dev1 (11-04). Each one can
+arrive as an owner question - 'should I update?' - and each time the answer had to be rebuilt from scratch:
+read the release body, map every claim onto hardware this host does not have, cost the re-baseline, and then
+decide. The register holds the VERDICTS (D-3120 deferred 0.7.2, D-3179 took 0.7.3rc1, D-3182 recorded the
+install) but no single record states the RULE, the TRIGGER and the PROCEDURE, so the reasoning is
+re-discovered per release and the cost is paid in tokens instead of being read.
+
+WHY IT IS A BUG AND NOT A TASK. A question with no standing verdict is answered by whoever is asked, which is
+the definition of drift for a register whose whole value is that a decision is a reading rather than a
+recollection (D-3034/D-3036). The failure is not that a bad version was taken - it is that the SAME analysis
+would have to be re-performed, differently, next week.
+
+FIXED. D-3314 records the standing verdict for oMLX 0.7.4.dev1 (DEFER), the three-part TRIGGER that would
+reverse it, the six-step manual upgrade procedure with its rollback, and what the record may not claim (the
+vendor's figures are CLAIMED on M3/M5 hardware; none of them is a receipt on this M1 Max).
+
+WHAT IT MAY NOT CLAIM. It does not make an upgrade cheaper, and it does not authorise one: it makes the
+QUESTION cheap to re-ask and the ANSWER auditable when a trigger fires. A future release whose notes touch a
+path this portfolio uses still requires its own measured decision (D-3179's shape), not an invocation of this
+one.

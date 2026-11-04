@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1408 decisions (census stamp 0b7b7d7ac7a1722d, 2026-11-04) · 1097 bugs (296 open / 801 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1099 bugs (296 open / 803 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1408 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 688 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1408, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1410 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 690 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1410, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -6177,4 +6177,47 @@ floor, the identity floor does not catch a MODIFIED copy, the receipt is an acco
 kinds enumeration is a second representation of the sovereignty rule's four words (a fifth word there would be
 invisible to the rail), `require_shape` still records rather than requires, and the free lane's reliability
 prior remains unmeasured: one document, one rung, one question.
+
+## D-3313 — the LADDER HOLDS A POWER ASSERTION (2026-11-04)
+
+OWNER WORD 2026-11-04: "make fucking sure that computer dont log out when the process is running!!!!" — a
+request for a GUARANTEE, not a habit. A whole-set scan MEASURED 730.2 s here, and a Mac that idle-sleeps
+mid-scan does not stop the scan: it SUSPENDS it, so the remaining rails resume against a clock, a local engine
+and a worktree that have all moved. The receipt could not see it — `elapsed_seconds` counted suspended time as
+cost, both ends of the HEAD reading agreed, and the verdict read exactly like an unbroken one (BUG-1255). The
+hold therefore lives where every scan passes, `scripts/run_ladder.py#scan`, with the command, its flags and its
+wait flag DECLARED at `config/rail_registry.yaml#keep_awake` (C12; the key was added to that file's closed
+census, which is how a stray top-level declaration is caught). The assertion EXPIRES with the scan's own pid
+(`-w <pid>`) rather than in a `finally`, because MEASURED the same evening a killed process tree does not run
+its cleanup — a `finally`-only release can leak and pin the machine awake for the rest of the day. A host that
+declares no command, or whose command cannot start, PRINTS that no assertion is held and still measures:
+`absence: note` is the declared disposition, so the risk is loud and never silent (C16). Controls 48 -> 50,
+both directions: the real assertion is started and its HELD line names the declared argv, and an ABSENT command
+yields a NOTE rather than an exception. `pgrep -fl caffeinate` after release: empty. SCOPE, stated so it is not
+over-read: every run through `run_ladder.py --collect` (`just health`, `health-full`, `health-deep`); a bench or
+a calibration launched by hand still needs `caffeinate -dimsu` at its call site.
+
+## D-3314 — oMLX 0.7.4.dev1 EXAMINED AND DEFERRED (2026-11-04)
+
+ANSWER TO THE OWNER'S QUESTION: no — do not install oMLX 0.7.4.dev1 on this host today, and nothing needs
+preparing, because the upgrade kit already exists and the cost is the reason to wait. Upstream published
+v0.7.4.dev1 on 2026-11-04 (its own banner: "This is a development release ... use oMLX 0.7.3"); this host
+runs 0.7.3 (CFBundleVersion 3574), and its seat claim is already re-medianed on 0.7.3 receipts (d2dc9715).
+Every headline gain is quoted on hardware this host does not have or for models it does not serve: the Prefill
+Accelerator needs TWO Macs, the DeepSeek V4.1 / Qwen3.8 Flash-Next FP16 / INT8-prefill numbers are M3 Ultra,
+M5 Max and M5 Ultra, the 6-row batched decode is oQ8e with six concurrent requests against our single-shot
+4-bit seats, and Ming TTS / LFM3 / web-UI work is outside a headless CLI lane. The two items that DO touch us
+are small and are recorded so a later decision is not a re-discovery: the first plain-text request after a model
+load no longer builds the grammar compiler (−0.31–0.37 s), and a memory refusal now names how much oMLX itself
+uses. Against that, the price is measured and known: every calibration receipt is keyed to engine version, so a
+bump makes all six role assignments UNCALIBRATED until re-measured — which at 0.7.3rc1 cost 15 fresh receipts
+in exchange for +2.4 / −3.7 / −3.3 % decode. Paying a full re-baseline for a one-day-old dev build of a new
+minor is the blind upgrade D-3034/D-3036 forbids, and the same rule DEFERRED 0.7.2 (D-3120). THE VERDICT IS
+DEFER, NOT A SHRUG: the record names the three-part trigger that reverses it (a note touching MXFP4/oQ4e decode,
+4-bit single-shot first-request latency or the M1 prefill route we already have; 0.7.4 reaching release with a
+fix for a defect we hit; or a planned second Mac) and the six-step reversible procedure for the day it fires
+(rollback bundle first, `hardware_calibrate.py --write`, `check_seat_claim.py` rc=0, A/B on the same fixture,
+then a measured decision). WHAT IT MAY NOT CLAIM: the vendor's figures are CLAIMED on other silicon — none of
+them is a receipt here — and this record authorises no upgrade. It closes BUG-1256: five upstream builds in
+eleven days, each re-argued from scratch because no record stated the rule, the trigger or the procedure.
 

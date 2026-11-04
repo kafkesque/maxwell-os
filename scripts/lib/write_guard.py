@@ -39,6 +39,15 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:  # C26: POSIX takes flock, Windows takes msvcrt. Both are ADVISORY, which is the declared rule (RC-1/D-401).
+    import fcntl as _FCNTL
+except ImportError:  # pragma: no cover - Windows
+    _FCNTL = None
+try:  # pragma: no cover - POSIX
+    import msvcrt as _MSCRT
+except ImportError:
+    _MSCRT = None
+
 REPO = Path(__file__).resolve().parents[2]
 BACKUP_DIR = REPO / "backups"
 JOURNAL = REPO / "governance" / "MUTATION_JOURNAL.jsonl"
@@ -82,8 +91,62 @@ def _receipt_path(path: Path, *, journal: bool) -> Path:
 
 
 def _stamp() -> str:
-    """Return a filesystem-safe UTC timestamp for backup names and journal records."""
-    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    """Return a filesystem-safe UTC timestamp for backup names and journal records.
+
+    MICROSECONDS, NOT SECONDS (BUG-1237, MEASURED 2026-11-04). A pre-image's NAME is its identity: two
+    pre-images taken inside the same second resolved to ONE path, so the second write_bytes silently REPLACED
+    the first - the rollback copy R-D410 exists to keep, destroyed by the act of keeping another. A
+    second-resolution clock cannot tell two writes apart; a microsecond one can, and it still sorts as text.
+    """
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+LOCK_DIR = REPO / "temp" / "locks"
+
+
+@contextlib.contextmanager
+def ledger_lock(path: Path):
+    """Hold an EXCLUSIVE cross-process lock on an artifact for one whole READ-MODIFY-REPLACE (BUG-1234).
+
+    WHY THE LOCK LIVES HERE AND NOT IN THE CALLER. append_lines/append_rows READ the pre-image, COMPOSE
+    pre+suffix, and os.replace the result over the artifact. Two processes that interleave those steps each
+    compose from a pre-image the other has already superseded, so the second replace DROPS the first writer's
+    rows - and BOTH writers' suffix_faults() still pass, because each compares its own on-disk result against
+    its own declared suffix. MEASURED 2026-11-04: with this lock removed, invariant 21's control loses rows;
+    with it in place, it loses none. A lost ledger line is the one failure this module exists to prevent, and
+    a caller that must REMEMBER a lock is a caller that will forget it, so the lock is taken inside the two
+    append APIs and this function is the ONE shape for it (D-3034).
+
+    THE KEY IS THE RESOLVED PATH, NOT THE ARTIFACT. The lock cannot be taken on the artifact itself: os.replace
+    swaps its inode, so a lock held on the pre-image inode excludes nobody from the post-image one. The sidecar
+    is named by a digest of the resolved path under temp/locks - the SAME key and directory that
+    scripts/lib/doc_append.py#locked already uses, so two mechanisms locking one ledger cannot disagree.
+
+    ADVISORY, therefore binding only on writers that come through this module - which IS the declared rule for
+    any artifact holding cells you do not own (RC-1/D-401). The OS releases it if the process dies mid-write.
+    """
+    LOCK_DIR.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha256(str(Path(path).resolve()).encode("utf-8")).hexdigest()[:16]
+    handle = (LOCK_DIR / f"{key}.lock").open("a+b")
+    try:
+        if _FCNTL is not None:
+            _FCNTL.flock(handle.fileno(), _FCNTL.LOCK_EX)
+        elif _MSCRT is not None:  # pragma: no cover - Windows
+            if handle.tell() == 0:
+                handle.write(b"\0")
+                handle.flush()
+            handle.seek(0)
+            _MSCRT.locking(handle.fileno(), _MSCRT.LK_LOCK, 1)
+        try:
+            yield
+        finally:
+            if _FCNTL is not None:
+                _FCNTL.flock(handle.fileno(), _FCNTL.LOCK_UN)
+            elif _MSCRT is not None:  # pragma: no cover - Windows
+                handle.seek(0)
+                _MSCRT.locking(handle.fileno(), _MSCRT.LK_UNLCK, 1)
+    finally:
+        handle.close()
 
 
 def _sha16(path: Path) -> str:
@@ -324,50 +387,54 @@ def write_rows(path: Path, rows: list[dict[str, str]], *, owned_keys: set[str], 
     Raises WriteRefused (a SystemExit subclass) on any offence - nothing is written.
     """
     path = _receipt_path(path, journal=journal)
-    before = read_rows(path, encoding)
-    merged: list[dict[str, str]] = []
-    if mode == "merge" and owned_keys != {OWNED_ANY}:
-        b_by_id = {r[id_column]: r for r in before}
-        for rec in rows:
-            base = dict(b_by_id.get(rec.get(id_column, ""), {}))
-            base.update({k: v for k, v in rec.items() if k in owned_keys or k not in base})
-            merged.append(base)
-    else:
-        merged = [dict(r) for r in rows]
+    # THE LOCK SPANS THE READ, THE COMPOSE, THE REPLACE AND THE RE-READ (BUG-1234, MEASURED 2026-11-04): every
+    # step that can observe the artifact must observe ONE generation of it, or the verification below certifies a
+    # write that another process has already overwritten.
+    with ledger_lock(path):
+        before = read_rows(path, encoding)
+        merged: list[dict[str, str]] = []
+        if mode == "merge" and owned_keys != {OWNED_ANY}:
+            b_by_id = {r[id_column]: r for r in before}
+            for rec in rows:
+                base = dict(b_by_id.get(rec.get(id_column, ""), {}))
+                base.update({k: v for k, v in rec.items() if k in owned_keys or k not in base})
+                merged.append(base)
+        else:
+            merged = [dict(r) for r in rows]
 
-    _require_id_column(columns or (list(merged[0]) if merged else []), id_column, path, writer)
+        _require_id_column(columns or (list(merged[0]) if merged else []), id_column, path, writer)
 
-    offences = supplied_offences(rows, before, owned_keys, id_column)
-    touched, structural = plan(before, merged, owned_keys, id_column)
-    offences = offences + structural
-    if offences:
-        print(f"REFUSED write to {_label(path)} by {writer}")
-        for o in offences:
-            print(f"  !! {o}")
-        print("  the ownership set is in config/artifact_ownership.yaml; a writer may not change a cell "
-              "it does not own (D-401). Nothing was written.")
-        raise WriteRefused(1)
+        offences = supplied_offences(rows, before, owned_keys, id_column)
+        touched, structural = plan(before, merged, owned_keys, id_column)
+        offences = offences + structural
+        if offences:
+            print(f"REFUSED write to {_label(path)} by {writer}")
+            for o in offences:
+                print(f"  !! {o}")
+            print("  the ownership set is in config/artifact_ownership.yaml; a writer may not change a cell "
+                  "it does not own (D-401). Nothing was written.")
+            raise WriteRefused(1)
 
-    if journal:
-        JOURNAL.parent.mkdir(parents=True, exist_ok=True)
-    backup_path: Path | None = _backup(path, writer) if backup else None
+        if journal:
+            JOURNAL.parent.mkdir(parents=True, exist_ok=True)
+        backup_path: Path | None = _backup(path, writer) if backup else None
 
-    # measured BEFORE the write: a receipt that records the post-image as the pre-image audits nothing (BUG-491 class)
-    pre16 = _sha16(backup_path) if backup_path else _sha16(path)
-    fieldnames = columns or (list(merged[0]) if merged else [])
-    _write_csv_atomic(path, merged, fieldnames, encoding=encoding, lineterminator=lineterminator)
+        # measured BEFORE the write: a receipt that records the post-image as the pre-image audits nothing (BUG-491 class)
+        pre16 = _sha16(backup_path) if backup_path else _sha16(path)
+        fieldnames = columns or (list(merged[0]) if merged else [])
+        _write_csv_atomic(path, merged, fieldnames, encoding=encoding, lineterminator=lineterminator)
 
-    after = read_rows(path, encoding)
-    residual, offences2 = plan(merged, after, {OWNED_ANY}, id_column)
-    if offences2:
-        raise WriteRefused(f"FAIL-CLOSED: post-write verification failed for {path}: {offences2}")
+        after = read_rows(path, encoding)
+        residual, offences2 = plan(merged, after, {OWNED_ANY}, id_column)
+        if offences2:
+            raise WriteRefused(f"FAIL-CLOSED: post-write verification failed for {path}: {offences2}")
 
-    rep = WriteReport(path=str(path), writer=writer, mode=mode, owned_keys=sorted(owned_keys),
-                      touched=sorted(touched), rows=len(after), pre_sha16=pre16, post_sha16=_sha16(path),
-                      backup=str(backup_path) if backup_path else None)
-    if journal:
-        rep.record()
-    return rep
+        rep = WriteReport(path=str(path), writer=writer, mode=mode, owned_keys=sorted(owned_keys),
+                          touched=sorted(touched), rows=len(after), pre_sha16=pre16, post_sha16=_sha16(path),
+                          backup=str(backup_path) if backup_path else None)
+        if journal:
+            rep.record()
+        return rep
 
 
 def append_rows(path: Path, rows: list[dict[str, str]], *, owned_keys: set[str], writer: str,
@@ -446,49 +513,53 @@ def append_lines(path: Path, lines: list[str], *, writer: str, encoding: str = "
     exists to preserve, and the receipt still records the digest it replaced.
     """
     path = _receipt_path(path, journal=journal)
-    pre = path.read_bytes()
-    if pre and not pre.endswith((b"\n", b"\r")):
-        print("REFUSED append to " + _label(path) + " by " + writer)
-        print("  !! the ledger does not END with a line terminator, so an append would JOIN its last line - repair "
-              "the artifact, never the appender (C16). Nothing was written.")
-        raise WriteRefused(1)
-    if not lines:
-        print("REFUSED append to " + _label(path) + " by " + writer)
-        print("  !! no lines were declared: an append with nothing to add cannot leave a receipt that says "
-              "anything (C16). Nothing was written.")
-        raise WriteRefused(1)
-    for ln in lines:
-        if "\n" in ln or "\r" in ln:
+    # THE LOCK SPANS THE READ, THE COMPOSE, THE REPLACE AND THE RE-READ (BUG-1234, MEASURED 2026-11-04): every
+    # step that can observe the artifact must observe ONE generation of it, or the verification below certifies a
+    # write that another process has already overwritten.
+    with ledger_lock(path):
+        pre = path.read_bytes()
+        if pre and not pre.endswith((b"\n", b"\r")):
             print("REFUSED append to " + _label(path) + " by " + writer)
-            print("  !! a 'line' carries its own terminator " + repr(ln) + " - a terminator smuggled inside a line "
-                  "is a rewrite of the ledger's convention wearing an append's clothes (C16). Nothing was written.")
+            print("  !! the ledger does not END with a line terminator, so an append would JOIN its last line - repair "
+                  "the artifact, never the appender (C16). Nothing was written.")
             raise WriteRefused(1)
-    suffix = "".join(ln + lineterminator for ln in lines).encode(encoding)
-    pre16 = _sha16(path)
-    backup_path: Path | None = _backup(path, writer) if backup else None
-    if journal:
-        JOURNAL.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(pre + suffix)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, path)
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-    on_disk = path.read_bytes()
-    faults = suffix_faults(pre, on_disk, suffix)
-    if faults:
-        raise WriteRefused("FAIL-CLOSED: append_lines post-write verification failed for " + str(path) + ": "
-                           + str(faults))
-    rep = WriteReport(path=str(path), writer=writer, mode="append_lines", owned_keys=[], touched=[], added=len(lines),
-                      rows=len(on_disk.decode(encoding, "replace").splitlines()), kind="lines",
-                      backup=str(backup_path) if backup_path else None, pre_sha16=pre16, post_sha16=_sha16(path))
-    if journal:
-        rep.record()
-    return rep
+        if not lines:
+            print("REFUSED append to " + _label(path) + " by " + writer)
+            print("  !! no lines were declared: an append with nothing to add cannot leave a receipt that says "
+                  "anything (C16). Nothing was written.")
+            raise WriteRefused(1)
+        for ln in lines:
+            if "\n" in ln or "\r" in ln:
+                print("REFUSED append to " + _label(path) + " by " + writer)
+                print("  !! a 'line' carries its own terminator " + repr(ln) + " - a terminator smuggled inside a line "
+                      "is a rewrite of the ledger's convention wearing an append's clothes (C16). Nothing was written.")
+                raise WriteRefused(1)
+        suffix = "".join(ln + lineterminator for ln in lines).encode(encoding)
+        pre16 = _sha16(path)
+        backup_path: Path | None = _backup(path, writer) if backup else None
+        if journal:
+            JOURNAL.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".wg_", suffix=path.suffix)
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(pre + suffix)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        on_disk = path.read_bytes()
+        faults = suffix_faults(pre, on_disk, suffix)
+        if faults:
+            raise WriteRefused("FAIL-CLOSED: append_lines post-write verification failed for " + str(path) + ": "
+                               + str(faults))
+        rep = WriteReport(path=str(path), writer=writer, mode="append_lines", owned_keys=[], touched=[], added=len(lines),
+                          rows=len(on_disk.decode(encoding, "replace").splitlines()), kind="lines",
+                          backup=str(backup_path) if backup_path else None, pre_sha16=pre16, post_sha16=_sha16(path))
+        if journal:
+            rep.record()
+        return rep
 
 
 def _artifact_spec(path: Path) -> dict:
@@ -1153,6 +1224,52 @@ def selftest() -> int:
         assert _was_refused and _owned.read_bytes() == _before, \
             "a refused append_only regeneration still mutated the file"
         print("ok   selftest/a_refused_append_only_regeneration_writes_nothing")
+        # 21. TWO PROCESSES APPENDING AT ONCE MUST BOTH LAND - and this control proves it can TELL (BUG-1234,
+        #     MEASURED 2026-11-04). The same workload runs twice over one ledger: once through append_lines, once
+        #     through a deliberate UNLOCKED reimplementation of read-compose-replace. The unlocked run is the NULL
+        #     BASELINE (D-3273): if it loses NOTHING, the workload never entered the race and the locked pass
+        #     certifies nothing - so the control answers UNMEASURED (2) instead of ok. Without the lock the locked
+        #     run loses rows; that is the reading this control exists to keep honest.
+        _race_src = _tmpdir / "race_worker.py"
+        _race_src.write_text(
+            "import os, sys\n"
+            "sys.path.insert(0, " + repr(str(REPO)) + ")\n"
+            "from pathlib import Path\n"
+            "from scripts.lib.write_guard import append_lines\n"
+            "p, tag, n, unlocked = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), sys.argv[4] == '1'\n"
+            "for i in range(n):\n"
+            "    line = tag + '-' + str(i)\n"
+            "    if unlocked:\n"
+            "        tmp = p.with_name(p.name + '.race' + tag + str(i))\n"
+            "        tmp.write_bytes(p.read_bytes() + (line + chr(10)).encode())\n"
+            "        os.replace(tmp, p)\n"
+            "    else:\n"
+            "        append_lines(p, [line], writer='selftest-race', journal=False)\n",
+            encoding="utf-8")
+        _conc = _tmpdir / "concurrent.jsonl"
+        _workers, _per_worker = 4, 25
+
+        def _run_race(unlocked: bool) -> int:
+            """Run the declared number of writer PROCESSES over one ledger; return the rows that survived."""
+            import subprocess as _sp
+            _conc.write_text("", encoding="utf-8")
+            _procs = [_sp.Popen([_sys.executable, str(_race_src), str(_conc), "w" + str(k), str(_per_worker),
+                                 "1" if unlocked else "0"], stdout=_sp.DEVNULL, stderr=_sp.PIPE, text=True)
+                      for k in range(_workers)]
+            _errs = [prc.communicate()[1] for prc in _procs]
+            assert all(prc.returncode == 0 for prc in _procs), _errs
+            return len([ln for ln in _conc.read_text(encoding="utf-8").splitlines() if ln.strip()])
+
+        _rows_locked, _rows_unlocked = _run_race(False), _run_race(True)
+        assert _rows_locked == _workers * _per_worker, \
+            "the LOCKED append path lost rows: " + str(_rows_locked) + "/" + str(_workers * _per_worker)
+        if _rows_unlocked == _workers * _per_worker:
+            print("??   selftest/concurrent_append_is_mutually_exclusive: UNMEASURED - the UNLOCKED baseline lost "
+                  "nothing, so this run never entered the race and the locked pass above proves nothing")
+            return 2
+        print("ok   selftest/concurrent_append_is_mutually_exclusive (locked " + str(_rows_locked) + "/"
+              + str(_workers * _per_worker) + ", unlocked baseline " + str(_rows_unlocked) + "/"
+              + str(_workers * _per_worker) + " - the baseline is what makes the pass mean something)")
     _inv, _ref = _selftest_counts()
     print("ok write_guard selftest: " + str(_inv) + " invariants hold (own-cell edit lands, foreign-cell edit refused, row-count "
           "change refused, OWNED_ANY honoured, cell-scoped DOCUMENT write refused, document pre-image receipted, a "

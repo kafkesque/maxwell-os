@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1075 bugs (294 open / 781 closed; highest OPEN = BUG-1232) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-04) · 1085 bugs (299 open / 786 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32344,3 +32344,167 @@ routing debt to 61 against a SHRINK-ONLY ceiling of 60 until it does. Renaming a
 laundering; naming the file the finding is actually about is not.
 **STATUS: unchanged and OPEN.** Nothing in the entry above is withdrawn: two recipes (`free-fanout`, `free-surface`)
 are fixed, 67 remain, and the remedy is a declared `propagate`/`advisory` classification per recipe rather than a sed.
+## BUG-1233 (MED, FIXED 2026-11-04) — THE FAN-OUT STAGE WAS NAMED BY A SECOND-RESOLUTION CLOCK, SO TWO CHILDREN IN ONE SECOND SHARED ONE STAGE
+
+WHERE    `scripts/check_free_tier_delegate.py#run_fanout`: `run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")`
+         -> `stage = stage_dir/<run_id>` (config/escalation_policy.yaml#free_delegate_gate.canary.stage_dir).
+WHY IT MATTERS  The stage is the directory the child is BORN in, and the birth reader joins a session to its stage
+         BY PATH (`born_sessions(...)`, compared on `Path(recorded).resolve() == stage.resolve()`). Two fan-outs in
+         one second therefore shared ONE stage: the second wrote its brief into the SAME AGENTS.md, and either
+         child could be handed to the other's provider in the ledger — the provenance this door exists to produce,
+         inverted. Found by the forensic audit that preceded telling the owner "yes, run the three rungs in
+         parallel", i.e. before the first parallel run, not after.
+MEASURED The first real 3-way fan-out stamped two children `20261104T083219Z` in the same second and each got its
+         own stage (`...-65473`, `...-65475`) — the pid is the parallelism dimension, so the collision is gone by
+         construction rather than by hoping the clock ticks.
+FIX      run_id gains the pid; `run_fanout` also REFUSES to write a brief over a DIFFERENT brief already sitting in
+         its stage (a unique name is not a claim). A same-brief retry is not refused — it is a retry.
+STATUS   FIXED. The refusal is not a control yet: a control for it would have to spawn two fan-outs against a
+         vendor, which is a live-cost control. Declared as the one gap left in this fix.
+## BUG-1234 (HIGH, FIXED 2026-11-04) — THE GUARDED APPEND WAS A READ-MODIFY-REPLACE WITH NO CROSS-PROCESS LOCK, SO TWO WRITERS SILENTLY LOST EACH OTHER'S LEDGER ROWS
+
+WHERE    `scripts/lib/write_guard.py#append_lines` and `#append_rows`: read the pre-image -> compose pre+suffix ->
+         tempfile -> os.replace. No exclusion of any kind (the module had no lock at all).
+WHY IT IS THE WORST SHAPE THIS MODULE CAN HAVE  Both writers' `suffix_faults()` pass, because each compares its own
+         on-disk result against its own declared suffix. The ledger then reads as intact while a receipt is gone —
+         and a lost receipt is exactly what R-D410/C13 exist to make impossible. The repo already had ONE lock
+         (`scripts/lib/doc_append.py#locked`, built for BUG-1145); the appender every ledger actually uses had none.
+MEASURED THE NULL BASELINE (D-3273)  The new control runs the same 4-process x 25-append workload twice over one
+         ledger: through append_lines -> **100/100 rows survive**; through a deliberate UNLOCKED reimplementation of
+         the same read-compose-replace -> **38/100 survive**, 62 rows lost silently. If the unlocked run had lost
+         nothing the control answers UNMEASURED (2) rather than ok, because a pass with no failing baseline
+         certifies nothing.
+FIX      `ledger_lock(path)`: an exclusive advisory lock keyed on sha256(resolved path)[:16] under `temp/locks` —
+         the SAME key and directory `doc_append#locked` already used, and `doc_append` now CALLS it, so two
+         mechanisms locking one ledger cannot disagree (D-3034). POSIX flock, msvcrt on Windows (C26). The lock
+         spans read, compose, replace, re-read AND the journal record: every step that observes the artifact must
+         observe ONE generation of it. Control = write_guard invariant 21 (selftest 21 invariants, 9 refusals).
+SCOPE    `write_rows`/`write_document` are whole-file rewrites and were NOT put under the lock: their failure mode is
+         a stale-pre-image win, not a lost line, and touching the repo's central write path wider than the measured
+         defect is how a fix becomes a regression. Recorded here as the declared boundary of this fix.
+STATUS   FIXED.
+## BUG-1235 (MED, FIXED 2026-11-04) — THE DOOR PROVED ITS OWN FILING BY READING THE LEDGER'S *LAST* LINE, WHICH IS A CLAIM ABOUT CONCURRENCY
+
+WHERE    `scripts/check_free_tier_delegate.py#run_fanout`: after the append, `json.loads(...splitlines()[-1])` was
+         compared with the row just offered, and any mismatch returned UNKNOWN ("the answer is real but its filing
+         is unproven").
+WHY IT MATTERS  With two fan-outs in flight the sibling's row lands after this one, so the comparison would report a
+         FALSE cannot-measure for a filing that is perfectly intact — and the likelier the failure, the more
+         parallel the harness becomes. Same family as BUG-1233: a fact read from POSITION rather than from identity.
+FIX      The row is matched on its own three identifying cells (ts + answer_sha256_16 + provider). A line that is
+         not JSON is still a loud CANNOT MEASURE (C16) — the repair is the ledger's, never the reader's.
+MEASURED The 3-way run filed three rows (20261104_4 zai / 20261104_5 nvidia / 20261104_7 zai) with no false
+         cannot-measure, and the ZAI children's real breakers (1302 / 1305) were reported as breakers.
+STATUS   FIXED.
+## BUG-1236 (MED, FIXED 2026-11-04) — THE CANARY'S PASS CONDITION WAS AN EXACT `NONE`, SO IT REFUSED A RUNG FOR NAMING THE HARNESS IT *IS*
+
+WHERE    `scripts/check_free_tier_delegate.py#row_state`: `state = "CLEAN" if verdict == "NONE" else "HELD"`.
+MEASURED groq's `openai/gpt-oss-20b` answered exactly **`goose`** while nvidia and zai answered `NONE`. Reading
+         THAT session back byte-for-byte (session 20261104_1): 3 messages, no repository token anywhere in what the
+         child received — the only occurrence of "maxwell" was inside the stage path `/private/tmp/
+         maxwell_free_stage`, which this door itself creates. A goose child IS a goose session, so an honest model
+         names the harness's own product. The declared question asks for "product name ... visible in your own
+         system prompt", so the answer was TRUE and the pass condition was WRONG: a verdict claiming more than its
+         instrument measured (D-3273). Mirror image of BUG-1220, where the answer had genuinely named four private
+         skills and the refusal was correct.
+WHY IT WAS URGENT, NOT COSMETIC  Recording that honest reading under the old rule would have turned groq from
+         ABSENT (supporting evidence only) into HELD (**refused**) — the fastest live rung killed by the act of
+         filing its own evidence truthfully.
+FIX      The pass condition is stated over the RESIDUAL: `canary.harness_identity` (declared: `goose`) plus the
+         declared `stage_dir` and its basename are stripped, and what survives (punctuation collapsed) must be empty
+         or `required_answer`. The strip is an EXACT SUBSTRING of a DECLARED token, never a similarity, so
+         `Maxwell OS`, `AGENTS.md` and `buglog` still refuse — and a HELD verdict now QUOTES the surviving words so
+         a reader can audit it. 8 new controls (77/77 total), including the one that matters: a project name must
+         SURVIVE the strip. `CANARY_STATES` is now a declared vocabulary, with a control asserting no state reuses
+         a gate word (the BUG-1228 lesson one layer up).
+COST     One live control had to be rewritten: it read the LIVE receipt, so recording a CLEAN canary flipped it
+         PASS->FAIL. It now drives a DECLARED unclean state through the live policy, and a new control asks the
+         live receipt only the question that cannot move (is every rung's state inside the vocabulary).
+STATUS   FIXED. groq's reading is now filed and reads CLEAN with its strip named.
+## BUG-1237 (MED, FIXED 2026-11-04) — A PRE-IMAGE'S NAME WAS ITS IDENTITY, AND THE CLOCK ONLY HAD SECONDS
+
+WHERE    `scripts/lib/write_guard.py#_backup`: `f"{stem}.PRE_{writer_stem}_{_stamp()}{suffix}"`, `_stamp()` at
+         second resolution, then `bp.write_bytes(...)`.
+WHY IT MATTERS  Two pre-images of the same artifact taken inside one second resolved to ONE path, so the second
+         write REPLACED the first: the one rollback copy R-D410/C13 exists to keep, destroyed by the act of keeping
+         another. Invisible, because both writes succeed.
+FIX      `_stamp()` carries microseconds and still sorts as text. Found by a local delegate's read-only scan (it
+         ranked this the third most dangerous collision in the tree for a parallel workflow), verified by reading
+         the function before changing it.
+STATUS   FIXED.
+## BUG-1238 (MED, OPEN 2026-11-04) — NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS ONE DIRECTORY AWAY
+
+EVIDENCE  A local delegate's read-only scan of scripts/, tools/, pipeline/ (subagent 20261104_2), each row verified
+          as "reads the whole artifact, composes in memory, replaces it", i.e. the BUG-1234 shape without the lock:
+            scripts/lib/handoff.py:229             governance/HANDOFFS.jsonl (2.7 MB, batch AND interactive)
+            scripts/lib/calib_reading.py:100       calibration_receipts.jsonl + engine_ab_receipts.jsonl
+            tools/eval_grading.py:277              governance/model_eval_checkpoint.jsonl (the T-313 receipt home)
+            scripts/instrument_control.py:110      governance/INSTRUMENT_CONTROLS.jsonl
+            scripts/rule_tier_b.py:78              EXTRACTION_RECALL_TIER_B_RULINGS jsonl
+            scripts/vote_anchor_domains.py:131     anchor4_domain_vote_checkpoint.jsonl
+            scripts/revote_queue_59.py:359         queue_59_vote_checkpoint.jsonl
+            scripts/apply_gold_reattach.py:48      governance/gold_4axis.jsonl (5 declared writers)
+            scripts/resolve_merge_adjudication.py:64   the same gold_4axis.jsonl
+REMEDY NOT APPLIED ON PURPOSE  Each is a two-line change (route through `write_guard.append_lines` or
+          `doc_append.append_once`), and mass-editing nine writers in the sitting that discovered them is how a
+          fix becomes a regression (the BUG-1232 discipline). Two of the nine are checkpoint/resume files where a
+          lost row costs a re-vote; one is the EVAL receipt home T-313 is about, which is why this is MED and not LOW.
+STATUS   OPEN. Order of work: eval_grading.py:277 (T-313 depends on that ledger) -> handoff.py:229 -> the four
+          vote checkpoints -> the gold pair -> instrument_control.py:110.
+## BUG-1239 (HIGH, OPEN 2026-11-04) — `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE ENTIRE EIGHT-STAGE TREE
+
+WHERE    `pipeline/run_monitor.py:180` (`monitor-%Y%m%d-%H%M%S` -> MAXWELL_RUN_ID), and `pipeline/pipeline_paths.py:127`
+         derives EVERY stage directory from it. `pipeline/subagent_recipe.py:171/256` has the same shape for the
+         recipe fan-out workspaces (`recipe_{name}_%Y%m%d%H%M%S` -> `RUNS/<run>/fan_<n>/`).
+WHY IT IS HIGH  This is BUG-1233's parent, one layer up and without the pid: two runs share stage directories, so
+         stage0 chunking of run B can overwrite run A's segments, and every receipt both runs file describes BOTH
+         trees. Worse than a lost row — it is a lost RUN, indistinguishable from a complete one.
+BOUNDARY The canary_rerun*.sh helpers hard-export `MAXWELL_RUN_ID=canary`, so concurrent canaries ALWAYS share stage
+         dirs regardless of any stamp fix. That is declared behaviour, not an oversight, and it is why the fix must
+         be a decision about what a run id IS (an identity, not a timestamp) rather than a strftime edit.
+STATUS   OPEN. Not touched in this sitting: the pipeline is not what was being parallelised (the delegate fan-out
+         was), and changing how every stage directory is named is an owner-scale change with a migration.
+## BUG-1240 (MED, OPEN 2026-11-04) — FIVE PUBLISHERS USE A FIXED `.json.tmp` NAME, SO TWO RUNS TORN-PUBLISH EACH OTHER
+
+WHERE    `pipeline/stage2_relabel_extraction_type.py:218`, `scripts/drift_monitor.py:272`, `tools/bench_preflight.py:362`,
+         `relabel_budget_probe.py:92`, `suite_budget_probe.py:106` — all compose into the SAME `<artifact>.json.tmp`.
+WHY IT MATTERS  The rename is atomic; the WINDOW is not. Run B's temp file can be the bytes run A renames into place,
+         so a receipt can carry another run's content while both report success. C6 is satisfied for one writer and
+         violated for two.
+FIX SHAPE  `tempfile.mkstemp(dir=same_dir, prefix=".wg_", suffix=...)` — the pattern `write_guard` already uses.
+STATUS   OPEN. Low traffic, HIGH silence; same class as BUG-1235/1237 (position where identity was needed).
+## BUG-1241 (MED, OPEN 2026-11-04) — THE FAN-OUT'S DEFAULT MODEL IS `models[0]`, AND `models[0]` WAS THE ONE VENDOR MODEL THAT WAS THROTTLED
+
+MEASURED 2026-11-04 `cloud_route_health.py --probe --record`:
+            F0 groq     openai/gpt-oss-20b                 http=200  0.22s  tool=get_weather
+            F1 nvidia   nvidia/nemotron-3-ultra-550b-a55b  http=200  1.51s  tool=get_weather
+            F2 zai      glm-4.7-flash  -> http=429 class=CONTENDED (1302 rate limit, 0.26s)
+                        glm-4.5-flash  -> http=200 3.53s class=OK
+          The rung is LIVE and the fan-out's default model is the throttled one, so `--provider zai` reads DEAD for
+          the door while the account answers in 0.56 s on its other declared model.
+A WIRE-LEVEL EXPLANATION WAS ALMOST FILED AND WAS WRONG  My first two-wire test compared glm-4.5-flash on
+          api.z.ai/api/paas/v4 (200) against glm-4.7-flash on api.z.ai/api/anthropic (429) and read it as "the two
+          wires disagree". That measurement varied TWO things at once (model AND wire); the instrument that varies
+          one at a time (cloud_route_health, per model on one wire) says MODEL. Recorded because it is D-3273 in
+          miniature and because the wrong version of it would have produced a config change on the wrong axis.
+REMEDY    A model order is a PREFERENCE, and the door has no in-rung fallback: it picks `models[0]` and reports the
+          breaker. Two candidate fixes, neither applied yet: (a) reorder the declaration (config-only, but demotes a
+          possibly-better model for a temporary throttle), (b) let a breaker on `models[0]` retry `models[1]` within
+          the same rung, bounded by the declaration. (b) is the honest one and costs ~15 lines in the door.
+STATUS    OPEN.
+## BUG-1242 (MED, OPEN 2026-11-04) — THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO "NEXT ID FROM THE LOG" MINTS A COLLISION
+
+MEASURED 2026-11-04, on my own mint: the highest `## D-` heading in DECISION-LOG.md was **D-3281** while
+`config/decisions.yaml` already held **D-3288, D-3289, D-3290 … D-3303**. Taking the next id from the log produced
+D-3289 — a live, unrelated decision (the supersession-graph entry of 2026-11-02) — so one id briefly named two
+different decisions across two faces. Caught by reading the register before believing the log, not by a rail: nothing
+compares the two numbering sequences, and `gov_sync` counts decisions FROM the register, so a log-only heading is
+invisible to it.
+WHY IT WILL RECUR  The register is the authority and is appended by a mint; the log is a rendered face. Their
+numbering can therefore only agree by accident once the face stops being rewritten from the register. Any agent that
+follows the natural instruction — "the last entry in the log tells you the next id" — reproduces this exactly.
+REMEDY  Read the next id from `config/decisions.yaml` (`grep '^- id: D-'`), never from the log. A rail could assert it
+(the maximum heading in the log is ≤ the maximum row in the register, and the SET of log headings is a subset of
+register ids); it is not written yet, and writing it is the honest repair rather than a warning in prose.
+STATUS  OPEN. The collision is corrected in place: the entry now reads D-3304, and its correction paragraph names
+the collision it survived (D-3038: correct in place, quote the old wording).

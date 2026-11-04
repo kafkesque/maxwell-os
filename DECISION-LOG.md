@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-03) · 1075 bugs (294 open / 781 closed; highest OPEN = BUG-1232) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-04) · 1085 bugs (299 open / 786 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6008,3 +6008,42 @@ OWNER word (D-3104). The gap between the resolver's reading and the harness bind
 
 **Mint-time correction, kept rather than tidied.** This row first declared that no gate had been run on the
 artifact. It was FALSE — I had counted the LINES naming it in the bench (1) instead of the receipt's `n` (24).
+## D-3304 — PARALLEL FREE FAN-OUT IS ONE CHILD PER VENDOR, PLANNED AND FILED BY ONE DOOR (2026-11-04)
+
+**Mint-time correction, kept rather than tidied (BUG-1242).** This entry was first written as **D-3289**, taken from
+the highest `## D-` heading in THIS file (D-3281). It collided: `config/decisions.yaml` already holds D-3289 (the
+supersession-graph decision of 2026-11-02), because the log's headings lag the register by seven ids. The next id is
+therefore read from the REGISTER (`config/decisions.yaml`, max D-3303 before this entry), never from the log — and
+the register row for D-3304 is **OWED**, not hand-written (BUG-1149: hand-writing that file breaks it; it declares
+`mutability: append_only` and its row must be minted, not spliced).
+
+**Owner ask.** "Can we now use those 3 API keys in parallel for debug sessions and implement tasks in parallel to
+fasten the workload reliably?" Answered by measurement before anything was built: F0 groq, F1 nvidia and F2 zai are
+live (200 on a key-checked completion path, each with a deliberately bogus key run first as the baseline), and the
+three concurrent calls completed in 4.16 s against 5.17 s serial on a trivial prompt.
+
+**THE DECISION.** Parallel free fan-out is (a) ONE child per VENDOR — a second child on one rung spends the same
+quota for the same wall clock, and it is the shape that races one rate limit; (b) planned, refused/allowed, run and
+FILED by the ONE door (`check_free_tier_delegate.py --fanout`), with `scripts/free_fanout_parallel.py` as a
+SCHEDULER that owns only "how many in flight" and "join the exit codes". No second gate, no second ledger: a caller
+that reaches a vendor this door would refuse cannot exist (C21/D-3034); (c) reported as ALLOW only when EVERY child
+was ALLOWED and ANSWERED — a mixed fan-out is CANNOT MEASURE, never the majority's answer, because a single number
+over disagreeing children is a lie about the other two (BUG-1228's vocabulary, joined).
+
+**The C3 boundary, stated as a limit rather than a caveat.** A free child may only be briefed by a file AUTHORED
+OUTSIDE the tree, so free tiers can DELIBERATE (a question, a design review, a hypothesis) and CANNOT IMPLEMENT this
+repository. Implementation parallelism stays local. This is not a policy preference: the brief rule is what makes
+the canary's reading apply at all, and a free-tier "implementer" would be a C3 transfer wearing a scheduler.
+
+**MEASURED end to end, the first parallel run (2026-11-04T08:32Z).** groq answered in 1.37 s (self-identifying score
+cell: bind the provenance tuple into the cell, refuse a write without it), nvidia in 17.75 s (same shape, with a
+content-addressed provenance struct and a JSONL where the schema mandates both halves), zai returned a real breaker
+(1302, then 1305) and the run correctly reported CANNOT MEASURE — WALL 17.77 s vs SERIAL 27.98 s, 1.57x. The four
+defects that would have made that run lie or collide were found and fixed BEFORE it ran: BUG-1233 (shared stage),
+BUG-1234 (lost ledger rows), BUG-1235 (filing proved by position), BUG-1236 (the canary refusing a rung for naming
+the harness it is).
+
+**What this does NOT settle.** BUG-1241: the door has no in-rung model fallback, so F2 read DEAD while `glm-4.5-flash`
+answered in 3.53 s and the default `glm-4.7-flash` was throttled. BUG-1239/BUG-1240: the same collision class in the
+PIPELINE's run id and temp publishers is untouched, so "parallel" is now honest for delegates and still unsafe for
+two pipeline runs in one second.

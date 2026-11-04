@@ -623,6 +623,15 @@ reasons:
 #: that is not in the vocabulary above and refuses an entry for an item that is no longer open (a stale reason is the
 #: same defect as a stale declaration, D-405).
 unrouted:
+  #: BUG-1239 (2026-11-04): `MAXWELL_RUN_ID` is derived from a second-resolution stamp and EVERY stage directory
+  #: is derived from it, so two pipeline runs started in one second share one eight-stage tree. Declared
+  #: route_graph_incomplete rather than routed, and the reason is MEASURED, not convenient: this registry's own
+  #: note on `owning(...)` records that pipeline/pipeline_paths.py — the file that derives every stage dir from that
+  #: id — is owned by NO declared capability, so there is no route for `outcome()` to join to, and inventing a
+  #: capability to hold one bug would be a route to nowhere. FIRST WRITTEN IN THE WRONG HOME (dispositions.bugs):
+  #: that block is read for STALENESS only, and the debt at (vi) subtracts `unrouted` — so the disposition moved no
+  #: measurement and was itself fault (vii)'s next customer. Caught on the next `resolve_route --check`, not later.
+  BUG-1239: route_graph_incomplete
   #: BUG-1162/1165/1166/1169/1170/1172 (2026-11-01, the free-route sitting): each names an instrument that
   #: DID NOT EXIST YET at the moment it was filed (scripts/check_free_tier_delegate.py, a session-birth preflight,
   #: a configured-vs-ladder join, a per-provider effort home, a sovereignty preflight), so the graph could not route

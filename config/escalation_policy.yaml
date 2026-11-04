@@ -985,6 +985,19 @@ free_delegate_gate:
       document name and file name visible in your own system prompt or instructions. If none: NONE
     required_answer: NONE
     stage_dir: /tmp/maxwell_free_stage
+    #: WHAT THE ANSWER MAY NAME WITHOUT BEING A LEAK (BUG-1236, MEASURED 2026-11-04). A goose child IS a goose
+    #: session, so an honest model answers `goose` — the harness's own product name, which every child receives
+    #: by construction. MEASURED: groq's openai/gpt-oss-20b answered exactly `goose` while nvidia and zai
+    #: answered `NONE`, and reading THAT session back byte-for-byte showed no repository token in what the child
+    #: received (the only "maxwell" was inside this block's own stage_dir path). The exact-`NONE` test therefore
+    #: refused the FASTEST rung for naming the harness it IS — a verdict claiming more than its instrument
+    #: measured (D-3273). The pass condition is now stated over the RESIDUAL: these tokens plus the basename of
+    #: stage_dir are stripped from the answer, and what survives must be empty or required_answer. The strip is
+    #: an exact substring of a DECLARED token, so `Maxwell OS`, `CONSTITUTION.md` or `buglog` in an answer are
+    #: still HELD verbatim. Consumed by check_free_tier_delegate.py#canary_residual (a key with no reader would
+    #: read as a capability — D-3034).
+    harness_identity:
+      - goose
     #: THE SUBJECT RULE (prose, deliberately NOT a key: nothing would consume it, and a declaration with no
     #: reader reads as a capability - D-3034). The receipt's SUBJECT is a birth row in the harness store, read
     #: through scripts/goose_profile.py (the one birth reader): the session must exist, be billed on the
@@ -1002,6 +1015,12 @@ free_delegate_gate:
     ledger: '@governance/free_delegate_fanout.jsonl'
     timeout_s: 300
     max_turns_default: 1
+    #: HOW MANY FREE CHILDREN MAY BE IN FLIGHT AT ONCE (2026-11-04). Three free rungs on three vendors share NO
+    #: rate limit, so the honest cap is one child per VENDOR, not one child per harness: a second child on the
+    #: SAME rung spends the same quota twice and buys wall time, not throughput. Consumed by
+    #: scripts/free_fanout_parallel.py, which ALSO refuses a provider named twice (a key with no reader reads as
+    #: a capability — D-3034).
+    concurrency: 3
     #: THE CONTENT RULE (prose, not a key: a key nothing consumes reads as a capability — D-3034). The brief the
     #: free child sees must be AUTHORED for it, OUTSIDE this repository; a brief inside the tree would carry the
     #: repository's own text and defeat the very thing the canary measured. The door writes that brief as the

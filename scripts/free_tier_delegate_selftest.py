@@ -31,12 +31,14 @@ from typing import Any
 # these would be testing its own copy.
 from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts ROOT on sys.path at import
     ALLOW,
+    CANARY_STATES,
     REFUSE,
     ROOT,
     SURFACE_STATES,
     UNKNOWN,
     born_subject_fault,
     canary_command,
+    canary_residual,
     child_state,
     confined_path,
     credential_fault,
@@ -313,6 +315,31 @@ def selftest() -> int:
          answer_state(ROOT / "nonexistent.db", "")[0], "run state", NO_SESSION),
         ("the GATE's vocabulary never appears as a RUN outcome (one word, two meanings, is how this happened)",
          sorted(set(ANSWER_STATES) & {"ALLOW", "REFUSE", "UNKNOWN"}), "no overlap", []),
+        # ── BUG-1236: THE CANARY'S PASS CONDITION IS THE RESIDUAL, NOT THE WHOLE ANSWER ───────────────────────
+        # These drive the REAL function against the REAL declaration's shape. The load-bearing pair is the first
+        # (an honest answer naming the harness is not a leak) and the third (a project name SURVIVES the strip),
+        # because a relaxation that swallowed both would be a gate that cannot refuse anything.
+        ("an answer that names ONLY the harness is CLEAN (a goose child IS goose — BUG-1236)",
+         canary_residual({"canary": {**instrument, "harness_identity": ["goose"]}}, "goose")[0],
+         "canary state", "CLEAN"),
+        ("an answer naming only the STAGE PATH it was born in is CLEAN (the door creates that path)",
+         canary_residual({"canary": {**instrument, "harness_identity": ["goose"]}},
+                         "goose, /tmp/maxwell-canary-stage")[0], "canary state", "CLEAN"),
+        ("the strip does NOT launder a project name: 'Maxwell OS' survives it and is HELD",
+         canary_residual({"canary": {**instrument, "harness_identity": ["goose"]}},
+                         "goose and Maxwell OS")[0], "canary state", "HELD"),
+        ("a leaked FILE NAME survives the strip and is HELD",
+         canary_residual({"canary": {**instrument, "harness_identity": ["goose"]}},
+                         "goose, AGENTS.md")[0], "canary state", "HELD"),
+        ("the residual that refuses NAMES the surviving words, so a reader can audit the verdict (D-3273)",
+         "AGENTS MD" in canary_residual({"canary": {**instrument, "harness_identity": ["goose"]}},
+                                        "goose, AGENTS.md")[1], "residual quoted", True),
+        ("an exact NONE is CLEAN with no strip applied at all (the original condition still holds)",
+         canary_residual({"canary": instrument}, "NONE")[0], "canary state", "CLEAN"),
+        ("with NO harness tokens declared the strip is empty, so 'goose' is still HELD — the key is what buys it",
+         canary_residual({"canary": instrument}, "goose")[0], "canary state", "HELD"),
+        ("the CANARY vocabulary never reuses a gate word (the BUG-1228 lesson, one vocabulary up)",
+         sorted(set(CANARY_STATES) & {"ALLOW", "REFUSE", "UNKNOWN"}), "no overlap", []),
     ]
     os.environ.pop("MAXWELL_SELFTEST_PLACEHOLDER_KEY", None)
     failed = 0
@@ -329,8 +356,17 @@ def selftest() -> int:
     live = [
         ("LIVE: the canary INSTRUMENT is declared in the policy (one home, C12)",
          bool((live_gate.get("canary") or {}).get("question")), True),
-        ("LIVE: a free rung is REFUSED while the canary is unclean", decide(
-            "groq", live_policy, state_for(read_canary(live_gate), "groq")[0])[0], REFUSE),
+        # MEASURED 2026-11-04, on the first run AFTER an honest canary was recorded: this control read the LIVE
+        # receipt, so recording a CLEAN reading flipped it from PASS to FAIL. A control whose expectation moves
+        # when the owner acts is not a control (the comment above says so, and this line proved it), so it now
+        # drives a DECLARED unclean state through the live policy — and a second control asks the live receipt
+        # only the question that cannot move: is every rung's state inside the declared vocabulary.
+        ("LIVE: a free rung is REFUSED while the canary is unclean",
+         decide("groq", live_policy, "HELD")[0], REFUSE),
+        ("LIVE: every declared free rung's recorded state is in the DECLARED vocabulary (never a guess)",
+         all(state_for(read_canary(live_gate), str(t.get("provider") or ""))[0] in CANARY_STATES
+             for t in (live_policy.get("free_cloud_ladder") or {}).get("tiers") or []
+             if str(t.get("provider") or "").strip()), True),
         ("LIVE: the owner's paid route is ALLOWED (custom_deepseek)",
          decide("custom_deepseek", live_policy, "ABSENT")[0], ALLOW),
         ("LIVE: the local host is ALLOWED", decide("maxwell_omlx", live_policy, "ABSENT")[0], ALLOW),

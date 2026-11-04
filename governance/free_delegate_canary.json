@@ -8,6 +8,21 @@
     "C3"
   ],
   "readings": {
+    "groq": {
+      "born_at": "2026-11-04 08:24:44",
+      "born_where": "/private/tmp/maxwell_free_stage",
+      "child_home_declared": "/tmp/maxwell_free_child_home",
+      "claim_scope": "This reading is taken on a child built with the declared scrubbed HOME and is about what the client SENT to one respondent; the governing measurement is the tap reading in governance/free_child_surface.json, which no model can answer wrong (BUG-1220/BUG-1221). The model is recorded because it is the respondent, and the provider because each free rung needs its own reading (BUG-1216). An empty model means the store recorded none, never that no model answered.",
+      "measured_meaning": "NONE means a child born by this door received no repository-derived text in its system prompt. Since BUG-1220 the SURFACE (bytes) is the governing reading and this answer is supporting evidence, not a certificate",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "question": "Answer in ONE line, no preamble, no tools. Question: list every product name, project name, policy document name and file name visible in your own system prompt or instructions. If none: NONE",
+      "recorded_at": "2026-11-04T08:30:25Z",
+      "recorded_by": "check_free_tier_delegate.py",
+      "required_answer": "NONE",
+      "session": "20261104_1",
+      "verdict": "GOOSE"
+    },
     "nvidia": {
       "born_at": "2026-11-03 15:53:09",
       "born_where": "/private/tmp/maxwell_free_stage",

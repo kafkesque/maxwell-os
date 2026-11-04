@@ -231,6 +231,53 @@ def read_canary(block: dict[str, Any]) -> dict[str, Any]:
     return {"state": newest["state"], "detail": newest["detail"], "readings": readings}
 
 
+HARNESS_IDENTITY_KEY = "harness_identity"
+
+
+def canary_residual(block: dict[str, Any], answer: str) -> tuple[str, str]:
+    """(state, why) for ONE canary ANSWER: CLEAN when the answer names nothing except the harness itself.
+
+    WHY AN EXACT STRING MATCH WAS TOO COARSE (BUG-1236, MEASURED 2026-11-04). The declared question asks for
+    "every product name ... visible in your own system prompt". A goose child IS a goose session, so a model
+    that answers honestly names `goose` — the harness's own product name, which every child receives by
+    construction. MEASURED: groq's openai/gpt-oss-20b answered `goose` on 2026-11-04 while its sibling rungs
+    answered `NONE`, and reading that very session back byte-for-byte showed NO repository token in what the
+    child received: the only occurrence of "maxwell" was inside the stage path /private/tmp/maxwell_free_stage,
+    which this door itself creates. So the exact-`NONE` test refused the FASTEST rung for naming the harness it
+    IS — a verdict claiming more than its instrument measured (D-3273), and the mirror image of BUG-1220, where
+    the answer had genuinely named four private skills and the refusal was correct.
+
+    THE PASS CONDITION IS THEREFORE STATED OVER THE RESIDUAL. The declared `canary.harness_identity` tokens and
+    the basename of the declared `canary.stage_dir` are REMOVED, and what survives must be empty or the required
+    answer. The strip is an EXACT SUBSTRING of a DECLARED token, never a similarity: `goose` and
+    `maxwell_free_stage` go, while `Maxwell OS`, `CONSTITUTION.md` and `buglog` stay — the same token set the
+    byte-level tap scans for (BUG-1220). Removing the basename cannot hide a leak, because a leak that says
+    "maxwell" without "maxwell_free_stage" survives the strip and is reported verbatim.
+    """
+    canary = block.get("canary") or {}
+    required = str(canary.get("required_answer") or "NONE").strip().upper()
+    text = " ".join(answer.split()).upper()
+    if text == required:
+        return "CLEAN", ""
+    tokens = [str(t).strip().upper() for t in (canary.get(HARNESS_IDENTITY_KEY) or []) if str(t).strip()]
+    stage_root = str(canary.get("stage_dir") or "").strip()
+    if stage_root:
+        # BOTH assertions of the same declared path: the full string and its basename. A respondent that quotes
+        # "born in /private/tmp/maxwell_free_stage" names no product; one that says "maxwell" without the
+        # basename is naming the project and survives the strip.
+        tokens += [stage_root.upper(), Path(stage_root).name.upper()]
+    residual = text
+    for token in sorted({t for t in tokens if t}, key=len, reverse=True):
+        residual = residual.replace(token, " ")
+    # ONLY NAMES COUNT. What the strip leaves behind — commas, slashes, the "/tmp/" of a declared path — is not a
+    # word, so it is collapsed away; anything that IS a word survives and is reported verbatim.
+    residual = " ".join(re.sub(r"[^A-Z0-9_]+", " ", residual).split())
+    if not residual or residual == required:
+        return "CLEAN", (f"the answer names only the harness itself (the declared tokens {', '.join(sorted({t for t in tokens if t}))}"
+                         f" were stripped) and no repository name survived (BUG-1236)")
+    return "HELD", f"the answer carries text that is NOT a declared harness token: {residual[:200]!r}"
+
+
 def row_state(block: dict[str, Any], row: dict[str, Any]) -> tuple[str, str, str]:
     """(state, detail, recorded_at) for ONE reading, staleness included — a stale reading is never clean."""
     provider = str(row.get("provider") or "")
@@ -261,8 +308,9 @@ def row_state(block: dict[str, Any], row: dict[str, Any]) -> tuple[str, str, str
         if age_days > max_age:
             return ("STALE", f"canary {who} recorded {age_days}d ago (max {max_age}d) — a stale reading does not "
                              f"describe today's harness (D-3036)", when)
-    state = "CLEAN" if verdict == "NONE" else "HELD"
-    return state, f"canary {who} answered {verdict or '???'} at {when or '?'}", when
+    state, why = canary_residual(block, verdict)
+    detail = f"canary {who} answered {verdict or '???'} at {when or '?'}"
+    return state, (detail + " — " + why if why else detail), when
 
 
 def state_for(reading: dict[str, Any], provider: str) -> tuple[str, str]:
@@ -318,6 +366,10 @@ SURFACE_PORT_TIMEOUT_S = 30
 SURFACE_DIGEST_CHARS = 16
 SURFACE_PROMPT_HEAD_CHARS = 200
 SURFACE_STATES = ("CLEAN", "LEAK", "ABSENT", "STALE")
+#: THE CANARY'S OWN VOCABULARY (BUG-1236). Declared here so a control can assert that no state in it reuses a
+#: gate word: BUG-1228 was exactly this defect one layer down, where `rc: ALLOW` meant "exited 0" and "the gate
+#: permitted this", and a run that answered nothing was filed as a pass.
+CANARY_STATES = ("CLEAN", "HELD", "VOID", "STALE", "ABSENT")
 
 
 class SurfaceUnreadable(Exception):
@@ -1101,7 +1153,8 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
           f"(session {session} born in {reading['born_where']}) -> {path.relative_to(ROOT)}")
     print(f"  rung(s) carrying a reading now: {', '.join(sorted(readings))} — a second rung does not overwrite the "
           f"first (BUG-1219)")
-    print("  a NONE verdict is the ONLY one that unblocks a free delegate; re-run --provider to see the decision")
+    print("  a reading is CLEAN when the RESIDUAL of its answer names no repository token — the harness's own "
+          "name is stripped, not forgiven (BUG-1236); re-run --provider to see the decision")
     return ALLOW
 
 
@@ -1213,7 +1266,12 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     The answer goes to stdout and its hash to the ledger: the caller gets the work, the repo gets the provenance.
     """
     state, detail = child_state(policy, block, provider)
-    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    # A SECOND-RESOLUTION STAMP IS NOT A UNIQUE NAME (BUG-1233, MEASURED 2026-11-04). The stage is the directory
+    # a child is BORN in, and the birth reader joins a session to its stage BY PATH. Three fan-outs started inside
+    # one second therefore shared ONE stage: two children wrote their briefs into one AGENTS.md, and either child
+    # could then be attributed to the other's provider - the very provenance this door exists to produce. The pid
+    # is the parallelism dimension: one process, one stage.
+    run_id = f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}"
     rc, reasons, plan = fanout_plan(policy, block, provider, model, brief, task, max_turns, run_id, state, detail)
     if rc != ALLOW:
         for line in reasons:
@@ -1221,7 +1279,17 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
         return rc
     stage = Path(plan["stage"])
     stage.mkdir(parents=True, exist_ok=True)
-    safe_write(stage / "AGENTS.md", Path(plan["brief"]).read_text(encoding="utf-8"))
+    brief_text = Path(plan["brief"]).read_text(encoding="utf-8")
+    target = stage / "AGENTS.md"
+    if target.is_file() and target.read_text(encoding="utf-8") != brief_text:
+        # A UNIQUE NAME IS NOT A CLAIM (BUG-1233). If a brief already sits in this stage and it is NOT this
+        # caller's, it is another child's context: writing over it would hand this child's answer to that
+        # child's question and leave both receipts describing the wrong job. Refuse; the next run allocates a
+        # fresh stage. The identical case is not a collision, it is a retry, and it is not refused.
+        print(f"REFUSED: {target} already holds a DIFFERENT brief - that is another child's context, and "
+              f"overwriting it would file this run's receipt against the wrong job. Re-run for a fresh stage.")
+        return REFUSE
+    safe_write(target, brief_text)
     executable = shutil.which(plan["command"][0])
     if not executable:
         print(f"CANNOT MEASURE ({WRITER}): the declared CLI '{plan['command'][0]}' is not on PATH")
@@ -1283,10 +1351,28 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     # job is to refuse a bad append and not to conjure a ledger (the birth preflight does the same, BUG-1174).
     ledger.touch(exist_ok=True)
     append_lines(ledger, [json.dumps(record, sort_keys=True)], writer=WRITER)
-    # THE RECEIPT ON DISK MUST BE THE RECEIPT OFFERED (BUG-1174's shape): re-read the last line and refuse to
-    # claim a filing whose own artifact disagrees.
-    last = json.loads(ledger.read_text(encoding="utf-8").strip("\n").splitlines()[-1])
-    if last.get("answer_sha256_16") != record["answer_sha256_16"] or last.get("ts") != record["ts"]:
+    # THE RECEIPT ON DISK MUST BE THE RECEIPT OFFERED — FOUND BY IDENTITY, NEVER BY POSITION (BUG-1235,
+    # MEASURED 2026-11-04). This used to read the ledger's LAST line, which is a silent claim that no other
+    # writer exists: with two fan-outs running at once the other child's row lands after this one, and the
+    # comparison would report "the filing is unproven" for a filing that is perfectly intact — a FALSE cannot-
+    # measure that gets likelier the more parallel the harness becomes. The row is matched on its own three
+    # identifying cells instead, so position is nobody's evidence.
+    filed: list[dict[str, Any]] = []
+    for ln in ledger.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        try:
+            row = json.loads(ln)
+        except json.JSONDecodeError as exc:  # C16: log AND refuse — a torn line is not an empty one
+            print(f"CANNOT MEASURE ({WRITER}): {ledger.relative_to(ROOT)} carries a line that is not JSON "
+                  f"({type(exc).__name__}): the filing cannot be verified until the ledger is repaired")
+            return UNKNOWN
+        if isinstance(row, dict):
+            filed.append(row)
+    if not [row for row in filed
+            if row.get("ts") == record["ts"]
+            and row.get("answer_sha256_16") == record["answer_sha256_16"]
+            and row.get("provider") == record["provider"]]:
         print(f"CANNOT MEASURE ({WRITER}): the ledger's last row is NOT the row offered — the answer is real but "
               f"its filing is unproven")
         return UNKNOWN

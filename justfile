@@ -822,6 +822,18 @@ free-delegate-gate provider:
 free-fanout provider model brief task:
     @python3 scripts/check_free_tier_delegate.py --fanout --provider {{provider}} --model "{{model}}" --brief "{{brief}}" --task "{{task}}"
 
+# SEVERAL VENDORS AT ONCE (2026-11-04). Same door per child — planned, refused/allowed, run and FILED by
+# check_free_tier_delegate.py — plus a scheduler that decides how many are in flight and joins their exit codes.
+# One child per VENDOR only: a second child on one rung spends the same quota for the same wall clock.
+#: ⚠️ NO `|| true`, NO `|| [ $? -eq 2 ]` (BUG-1228/BUG-1232): the scheduler's verdict IS its exit code — 0 all
+#: children answered, 1 all refused, 2 a MIXED or unmeasurable fan-out, which must never read as the majority.
+free-parallel providers brief task:
+    @python3 scripts/free_fanout_parallel.py --providers "{{providers}}" --brief "{{brief}}" --task "{{task}}"
+
+#: the offline controls of the scheduler above: 11 known-answer checks, no network, no spend
+free-parallel-selftest:
+    @python3 scripts/free_fanout_parallel.py --selftest
+
 # BUG-1220/BUG-1221: the SURFACE. Boots one child against a local endpoint that records the request it sends and
 # scans the system prompt for declared markers. No model is asked anything, nothing leaves the machine, nothing
 # costs anything — and it is the reading every free-rung verdict now rests on.

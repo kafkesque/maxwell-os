@@ -15,8 +15,6 @@ ONE HOME: the atomic write itself is `pipeline.io_guard.safe_write`, never a sec
 """
 from __future__ import annotations
 
-import fcntl
-import hashlib
 import pathlib
 import sys
 from collections.abc import Iterator
@@ -39,16 +37,14 @@ def locked(path: pathlib.Path | str) -> Iterator[None]:
     document's ABSOLUTE path so two processes agree without a registry, and the lock is stable across the
     os.replace that the write performs.
     """
-    lock_dir = pathlib.Path(__file__).resolve().parents[2] / "temp" / "locks"
-    lock_dir.mkdir(parents=True, exist_ok=True)
-    name = hashlib.sha256(str(pathlib.Path(path).resolve()).encode("utf-8")).hexdigest()[:16]
-    handle = (lock_dir / f"{name}.lock").open("a+", encoding="utf-8")
-    try:
-        fcntl.flock(handle, fcntl.LOCK_EX)
+    # ONE LOCK SHAPE FOR EVERY LEDGER (BUG-1234, MEASURED 2026-11-04). This function WAS the repo's only lock,
+    # and the read-modify-replace inside write_guard.append_lines/append_rows had none - so an appender routed
+    # through the guard and one routed through here could still drop each other's rows. Both now take
+    # write_guard.ledger_lock: same directory, same digest key, therefore literally the SAME lock. The import is
+    # deferred so this module's pipeline edge stays the only module-load-time dependency.
+    from scripts.lib.write_guard import ledger_lock
+    with ledger_lock(pathlib.Path(path)):
         yield
-    finally:
-        fcntl.flock(handle, fcntl.LOCK_UN)
-        handle.close()
 
 
 def append_once(

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1075,
-  "open_n": 294,
-  "closed_n": 781,
+  "total_ids": 1085,
+  "open_n": 299,
+  "closed_n": 786,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2921,6 +2921,73 @@
         "config/capability_registry.yaml",
         "scripts/resolve_route.py"
       ]
+    },
+    {
+      "id": "BUG-1238",
+      "title": "(MED, OPEN 2026-11-04) \u2014 NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS",
+      "events": 1,
+      "artifacts": [
+        "anchor4_domain_vote_checkpoint.jsonl",
+        "calibration_receipts.jsonl",
+        "engine_ab_receipts.jsonl",
+        "eval_grading.py",
+        "gold_4axis.jsonl",
+        "governance/HANDOFFS.jsonl",
+        "governance/INSTRUMENT_CONTROLS.jsonl",
+        "governance/gold_4axis.jsonl",
+        "governance/model_eval_checkpoint.jsonl",
+        "handoff.py",
+        "instrument_control.py",
+        "queue_59_vote_checkpoint.jsonl",
+        "scripts/apply_gold_reattach.py",
+        "scripts/instrument_control.py",
+        "scripts/lib/calib_reading.py",
+        "scripts/lib/handoff.py",
+        "scripts/resolve_merge_adjudication.py",
+        "scripts/revote_queue_59.py",
+        "scripts/rule_tier_b.py",
+        "scripts/vote_anchor_domains.py",
+        "tools/eval_grading.py"
+      ]
+    },
+    {
+      "id": "BUG-1239",
+      "title": "(HIGH, OPEN 2026-11-04) \u2014 `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE",
+      "events": 1,
+      "artifacts": [
+        "pipeline/pipeline_paths.py",
+        "pipeline/run_monitor.py",
+        "pipeline/subagent_recipe.py"
+      ]
+    },
+    {
+      "id": "BUG-1240",
+      "title": "(MED, OPEN 2026-11-04) \u2014 FIVE PUBLISHERS USE A FIXED `.json.tmp` NAME, SO TWO RUNS TORN-PUBLISH EACH OTHER",
+      "events": 1,
+      "artifacts": [
+        "pipeline/stage2_relabel_extraction_type.py",
+        "relabel_budget_probe.py",
+        "scripts/drift_monitor.py",
+        "suite_budget_probe.py",
+        "tools/bench_preflight.py"
+      ]
+    },
+    {
+      "id": "BUG-1241",
+      "title": "(MED, OPEN 2026-11-04) \u2014 THE FAN-OUT'S DEFAULT MODEL IS `models[0]`, AND `models[0]` WAS THE ONE VENDOR MODEL THAT WAS THROTTLED",
+      "events": 1,
+      "artifacts": [
+        "cloud_route_health.py"
+      ]
+    },
+    {
+      "id": "BUG-1242",
+      "title": "(MED, OPEN 2026-11-04) \u2014 THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO \"NEXT ID FROM THE LOG\" MINTS A COLLISION",
+      "events": 1,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "config/decisions.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3704,6 +3771,11 @@
     "BUG-1227",
     "BUG-1228",
     "BUG-1229",
-    "BUG-1230"
+    "BUG-1230",
+    "BUG-1233",
+    "BUG-1234",
+    "BUG-1235",
+    "BUG-1236",
+    "BUG-1237"
   ]
 }

@@ -459,3 +459,25 @@ protected file; the correction itself is already made here.
   recorded as proof that a key authenticated and could never have failed. Before quoting any pass, run the same call
   with a deliberately invalid key: if it also passes, the instrument is measuring nothing (D-3273).
 
+- **A LEDGER APPEND IS A READ-MODIFY-REPLACE, SO IT NEEDS A CROSS-PROCESS LOCK — AND ITS CONTROL NEEDS A
+  NULL BASELINE** (BUG-1234, MEASURED 2026-11-04). `write_guard.append_lines/append_rows` composed `pre + suffix`
+  and `os.replace`d it with no exclusion at all: two writers each composed from a pre-image the other had already
+  superseded, so the second replace silently DROPPED the first's rows while BOTH writers' `suffix_faults()` passed —
+  each compared its own result with its own suffix. MEASURED: 4 processes x 25 appends -> **38/100 rows survive**
+  unlocked, **100/100** through the lock. Any append control that cannot show its own failing baseline has proven
+  nothing (D-3273), so the control answers UNMEASURED when the unlocked run loses no rows. The ONE lock shape is
+  `write_guard.ledger_lock(path)` keyed on sha256(resolved path) under `temp/locks`; `doc_append#locked` calls it.
+- **A NAME DERIVED FROM A SECOND-RESOLUTION CLOCK IS NOT A UNIQUE NAME, AND A NAME IS NOT A CLAIM** (BUG-1233,
+  BUG-1237, MEASURED 2026-11-04). Two fan-outs started in the same second shared ONE stage directory, so two
+  children wrote their briefs into one `AGENTS.md` and the birth reader — which joins a session to its stage BY PATH
+  — could attribute either child to the other's provider; and two pre-images of one artifact in one second resolved
+  to one path, so the second write DESTROYED the rollback copy the first existed to keep. The parallelism dimension
+  belongs IN the name (pid for a process, microseconds for a clock), and a stage that already holds a DIFFERENT
+  brief is refused rather than overwritten. Still open under this rule: `MAXWELL_RUN_ID` (BUG-1239) and five fixed
+  `.json.tmp` publishers (BUG-1240).
+- **A VERDICT FOUND BY POSITION IS A CLAIM ABOUT CONCURRENCY; FIND IT BY IDENTITY** (BUG-1235, MEASURED
+  2026-11-04). The door proved its own filing by comparing the ledger's LAST line with the row it had just offered —
+  so a sibling's row landing after it turned a perfectly intact filing into a FALSE cannot-measure, and the failure
+  got likelier the more parallel the harness became. Match the row on its own identifying cells (ts + answer hash +
+  subject). The same shape, one layer up: BUG-1241 nearly became "the two wires disagree" because the measurement
+  varied model AND wire at once.

@@ -481,3 +481,11 @@ protected file; the correction itself is already made here.
   got likelier the more parallel the harness became. Match the row on its own identifying cells (ts + answer hash +
   subject). The same shape, one layer up: BUG-1241 nearly became "the two wires disagree" because the measurement
   varied model AND wire at once.
+- **NEVER ASK THE OWNER TO RE-MINT OR RE-PASTE A CREDENTIAL THAT MEASURES LIVE** (2026-11-04, owner word:
+  "if it worked I wont giv again new keY"). MEASURED twice in one sitting on a key-checked completion path with a
+  deliberately bogus key as the baseline: F0 groq 200 in 0.12 s, F1 nvidia 200 in 4.16 s, F2 zai 200 in 0.89 s. The
+  repo's own question was never "does the key work" — it was "an older value of one vendor key still authenticates
+  after the carrier moved", which is a RESIDUAL EXPOSURE and a VENDOR-CONSOLE act, i.e. an OWNER DECISION. Rotation
+  cannot be performed from here, so an entry that stays OPEN can only ask the owner again for something they already
+  declined. Record the residual and the date, name the carrier, and re-measure — never re-ask. BUG-1231 is CLOSED on
+  exactly this reasoning, with the residual kept in the text rather than tidied away.

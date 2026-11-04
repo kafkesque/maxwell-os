@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**299 open** / 786 closed of 1085 ids.
+**298 open** / 787 closed of 1085 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -303,7 +303,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1206 | (MED, OPEN 2026-11-03) — A REGISTER THAT CANNOT CORRECT ITS OWN PROSE: `config/task_register.yaml` refuses every cell but | 1 |
 | BUG-1207 | (HIGH, OPEN 2026-11-03) — THE ROUTING HOME HAS NO OWNER: `config/model_assignments.yaml` is the file that actually carries a role and it is | 1 |
 | BUG-1217 | (LOW, OPEN 2026-11-03) — F0_groq_free IS A DECLARED RUNG WITH A MEASURED QUOTA THAT NO CLIENT ENTRY CAN REACH | 2 |
-| BUG-1231 | (MED, OPEN 2026-11-03) — "ROTATED" IN THIS REPO MEANS THE CARRIER WAS UPDATED; NO VENDOR KEY HAS EVER BEEN REVOKED, AND THREE OF THEM HAVE | 1 |
 | BUG-1232 | (MED, OPEN 2026-11-03) — 67 RECIPES END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY "CANNOT MEASURE" EXIT 0 | 2 |
 | BUG-1238 | (MED, OPEN 2026-11-04) — NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS | 1 |
 | BUG-1239 | (HIGH, OPEN 2026-11-04) — `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE | 1 |

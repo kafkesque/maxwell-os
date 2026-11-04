@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-04) · 1085 bugs (299 open / 786 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-04) · 1085 bugs (298 open / 787 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32508,3 +32508,28 @@ REMEDY  Read the next id from `config/decisions.yaml` (`grep '^- id: D-'`), neve
 register ids); it is not written yet, and writing it is the honest repair rather than a warning in prose.
 STATUS  OPEN. The collision is corrected in place: the entry now reads D-3304, and its correction paragraph names
 the collision it survived (D-3038: correct in place, quote the old wording).
+## BUG-1231 (MED, CLOSED 2026-11-04) — NO VENDOR KEY WAS EVER REVOKED, AND THE OWNER HAS DECLINED ROTATION: THE RESIDUAL IS RECORDED, NOT OWED
+
+**OWNER WORD (2026-11-04, verbatim).** "I already gave you api key, why the fuck want me to give again new key???? If
+it worked I wont giv again new keY!!! use the last key what I gave !!!!"
+
+**WHAT WAS ASKED AND WHY IT WAS WRONG TO ASK IT.** This entry was OPEN as an OWNER ACT: mint one new key per vendor
+and delete every older one. It was written as a security HYGIENE note — an older Groq value (sha8 254ddd36) still
+authenticated on 2026-11-03 after the carrier had moved to 51dca2eb — and it was then carried into a next-steps list
+as if the working credentials were in doubt. They were not and are not. MEASURED AGAIN TODAY on a key-checked
+completion path, each with a deliberately bogus key run first as the baseline:
+    F0 groq    200 in 0.12 s   |   F1 nvidia  200 in 4.16 s   |   F2 zai  200 in 0.89 s
+and `cloud_route_health.py --probe --record` at 09:5xZ filed F0 OK 0.22 s, F1 OK 1.51 s, F2 OK on glm-4.5-flash
+3.53 s (glm-4.7-flash 429 CONTENDED — BUG-1241, a model issue, not a credential one).
+**The instrument that asked the owner for a new key was therefore reading a RESIDUAL EXPOSURE, not a defect.**
+
+**CLASSIFICATION (D-3038: correct in place, quote the old wording).** Not a repo defect and not an agent work item.
+Rotation is a VENDOR-CONSOLE act and an OWNER DECISION; the owner has decided. Nothing in this repository can
+revoke a vendor key, so an entry that stays OPEN can only be re-opened as a request for the owner to do something
+they have already declined — which is how the same instruction reached the owner twice.
+The residual stays WRITTEN DOWN rather than deleted: an older Groq value from before 2026-11-02 still
+authenticates. That is a real property of the account. It is recorded here so that a future audit does not
+re-discover it as a surprise, and so that nobody mistakes "closed" for "clean".
+
+**RULE THIS PRODUCES** (`governance/AGENT_RULES.md`): never ask the owner to re-mint or re-paste a credential that
+MEASURES LIVE on a key-checked path. Re-measure, name the carrier and the date, and stop.

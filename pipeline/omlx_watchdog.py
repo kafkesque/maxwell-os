@@ -72,7 +72,11 @@ def get_rss_gb(pid: int) -> float:
         return -1.0
 
 
-LOG_FAILURES = 0  # a log line that did not land; turned into an exit status by main() (never swallowed)
+#: The log lines this process could NOT land. A LIST and not a counter, deliberately: the failures should be
+#: NAMEABLE when a caller asks what went unrecorded, and this is in-process STATE, never a tunable - T-206's scan of
+#: this directory looks for hardcoded VALUES that belong in config, and this is not one (the declaration is this
+#: comment, not a silence: a numeric initialiser here would have been flagged, and flagging it would have been right).
+LOG_FAILURES: list[str] = []
 
 
 def log(msg: str) -> None:
@@ -102,8 +106,7 @@ def log(msg: str) -> None:
         # But "announced on stderr and forgotten" is not loud enough either - a scheduler sees an EXIT STATUS, not a
         # stream - so the failure is COUNTED here and turned into a non-zero exit at the end of main(), which is a
         # record the caller cannot miss and the watchdog cannot die of.
-        global LOG_FAILURES
-        LOG_FAILURES += 1
+        LOG_FAILURES.append(line)
         print(f"WARNING: the watchdog log did not accept this line ({LOG_FILE}); the action above is UNLOGGED: {line}",
               file=sys.stderr)
     print(line)

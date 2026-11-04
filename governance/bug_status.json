@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1092,
-  "open_n": 294,
-  "closed_n": 798,
+  "total_ids": 1094,
+  "open_n": 295,
+  "closed_n": 799,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2950,6 +2950,12 @@
         "config/r5_review_gate.yaml",
         "pipeline/memory_guard.py"
       ]
+    },
+    {
+      "id": "BUG-1251",
+      "title": "(LOW, OPEN 2026-11-04) \u2014 THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one",
+      "events": 1,
+      "artifacts": []
     }
   ],
   "closed": [
@@ -3750,6 +3756,7 @@
     "BUG-1244",
     "BUG-1245",
     "BUG-1247",
-    "BUG-1249"
+    "BUG-1249",
+    "BUG-1250"
   ]
 }

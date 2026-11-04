@@ -571,3 +571,4 @@
 {"generated": "2026-11-04T19:18:47", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_review_gate.py", "sha256_16": "c4f74a8a4edb67a8"}
 {"generated": "2026-11-04T20:15:38", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_review_gate.py", "sha256_16": "1e2a365e4f12fc49"}
 {"generated": "2026-11-04T20:15:53", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_r5_verdicts.py", "sha256_16": "1a8f47c6b10510c4"}
+{"generated": "2026-11-04T20:22:20", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/handoff.py", "sha256_16": "770ff1a94be84630"}

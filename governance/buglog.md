@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1092 bugs (294 open / 798 closed; highest OPEN = BUG-1248) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1094 bugs (295 open / 799 closed; highest OPEN = BUG-1251) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1407 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 687 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1407, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 294 open.
+> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 295 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33150,4 +33150,52 @@ NOT FIXED HERE, deliberately. Moving the floor to ONE declared home changes what
 guard and the new gate all read, i.e. it touches every caller at once and belongs to its own decision. What is
 owed: one declared key with its reader, the just line reading it instead of 6, and the bench floor RENAMED so
 that `min_free_gb` stops naming two quantities.
+
+
+## BUG-1250 (LOW, FIXED 2026-11-04) — THE PRINTED REMEDY AND THE GUARDIAN DISAGREED: `--set-state` told the next reader to re-cut a receipt that `handoff.py --rebaseline` refuses, correctly, so a CORRECT refusal read exactly like a failure
+
+MEASURED, live, in the sitting that adopted D-3311. `--set-state D-3310 SUPERSEDED` printed the obligation
+(D-2971/D-2972): "(1) COMMIT this edit; (2) re-cut the receipt over the COMMITTED bytes ...; (3) verify". Step 2
+then answered FAIL-CLOSED: "refusing to re-baseline config/decisions.yaml: the receipted bytes are still a
+APPENDED of the live file, so nothing was rewritten and there is nothing to re-baseline".
+
+BOTH FACES WERE RIGHT AND THEY DISAGREED, which is the whole bug. The splice (PROPOSED -> SUPERSEDED) landed on a
+record that sits BEYOND the receipted prefix - the receipt was last cut over 2,395,484 B while the registry now
+runs past 2,409,177 B - so the receipt's own claim ("the bytes I vouched for are unchanged") still holds and there
+is genuinely nothing to re-baseline. The guardian measures exactly that and refuses to move a baseline nobody
+measured a break in (D-2642), which is the right call. The WRITER printed the remedy UNCONDITIONALLY, because it
+does not know the receipt's byte extent, so the common case in a working session (append, then splice one of the
+appended records) produced a FAIL-CLOSED that reads like a broken rail. Cost of the misreading: one agent
+investigating a correct refusal, and the risk that the NEXT one treats it as a rail failure and re-baselines by
+force.
+
+FIX (prose, in the ONE home the text is declared - D-274a): `handoff.rebaseline_next_steps` now names the branch
+in the obligation it prints - IF STEP 2 ANSWERS 'appended of the live file', THAT REFUSAL IS CORRECT and the
+discharge is the ATTRIBUTION printed above, joined by CONTENT and never by recency. No behaviour changed: the
+guardian's refusal, its exit code and its message are untouched, because the refusal was never the defect.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the receipt obligation is unnecessary, and it does not claim the
+registry's bytes were unaccounted for - the write was journalled (MUTATION_JOURNAL post-image
+f087b8e7eb631309 -> 04a1f2d455e6cd91) and `check_registry_receipt.py --staged` proved the staged bytes ARE that
+post-image. The prefix rule was never violated; only the INSTRUCTION was ambiguous.
+
+## BUG-1251 (LOW, OPEN 2026-11-04) — THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one sitting with no declaration changing
+
+MEASURED three times in twenty minutes on one host, all with the same declaration (D-3311:
+`concurrency.reviewers_in_flight: 2`, `min_free_gb: 8.0`): 20:14 headroom OK (two reviewers ran together, 101.8 s
+wall); 20:21 DEGRADED (one reviewer, serial) - the reading was under the floor; 20:26 OK again
+(`_free_memory_gb()` = 18.7 GB free+inactive+purgeable). Nothing in the declaration moved between the three
+readings.
+
+WHY THIS IS A FINDING AND NOT NOISE. The gate is SAFE in every branch - it only ever NARROWS, never widens past
+the host - so no run was wrong. The defect is in what a reader may INFER: "concurrency is 2" is really "up to 2",
+and a throughput number quoted from a run without its width is a number whose denominator is unknown. That is the
+BUG-1198 shape (a rate without its population) applied to wall clock.
+
+ALREADY MITIGATED, NOT FIXED. Every receipt carries a `concurrency` row (requested, effective, memory_ok, the
+floor), so which width a verdict ran at is now readable afterwards - that is the field the reading needs and it
+landed with D-3311. What is NOT decided is whether the sample should be taken at SUBMISSION instead of before the
+batch, whether `available` (psutil) is a better instrument than free+inactive+purgeable, or whether the engine's
+own reported headroom should be the floor's arbiter. Those are three different instruments with three different
+error modes, so this stays OPEN as a decision rather than an edit.
 

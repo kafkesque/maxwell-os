@@ -687,7 +687,12 @@ def rebaseline_next_steps(artifact: str, because: str) -> str:
     return ("NEXT (the receipt obligation, D-2971/D-2972): (1) COMMIT this edit; (2) re-cut the receipt over the "
             "COMMITTED bytes with the rewrite NAMED - python3 scripts/lib/handoff.py --rebaseline " + artifact
             + " --because " + because + " --commit <sha> --apply; (3) python3 scripts/verify_handoffs.py --check."
-            " The two steps cannot be fused: a receipt taken over a dirty worktree is UNREVISIONED (BUG-559)")
+            " The two steps cannot be fused: a receipt taken over a dirty worktree is UNREVISIONED (BUG-559)."
+            " AND IF STEP (2) ANSWERS 'the receipted bytes are still a APPENDED of the live file', THAT REFUSAL IS"
+            " CORRECT and nothing is owed: the splice landed BEYOND the receipted prefix, so the claim the receipt"
+            " makes - 'the bytes I vouched for are unchanged' - still holds, and the discharge is the ATTRIBUTION"
+            " printed above, which is joined by CONTENT and never by recency (BUG-1250: this branch is named in the"
+            " obligation because the guardian's refusal, correct as it is, reads exactly like a failure)")
 
 
 def artifact_of(path: str) -> str:

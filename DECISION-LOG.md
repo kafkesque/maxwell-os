@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1100 bugs (297 open / 803 closed; highest OPEN = BUG-1257) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (298 open / 803 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1410 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 690 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1410, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1412 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 692 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1412, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6220,4 +6220,69 @@ fix for a defect we hit; or a planned second Mac) and the six-step reversible pr
 then a measured decision). WHAT IT MAY NOT CLAIM: the vendor's figures are CLAIMED on other silicon — none of
 them is a receipt here — and this record authorises no upgrade. It closes BUG-1256: five upstream builds in
 eleven days, each re-argued from scratch because no record stated the rule, the trigger or the procedure.
+
+## D-3315 — the scan's own BY-PRODUCTS are declared and ACCOUNTED (2026-11-04)
+
+**State:** ACTIVE | **Fixes:** BUG-1257 (HIGH) | **Files:** `config/rail_registry.yaml`, `scripts/run_ladder.py`
+
+A whole-set scan may now be read as a verdict about the commit it names even when the scan ITSELF rewrote a
+TRACKED file — provided that file is a DECLARED by-product in `config/rail_registry.yaml#ladder_receipt.
+by_products` and the receipt carries that file's own `pre/post sha256_16`. Everything else in the attribution
+rule (BUG-1010/D-3152 clause 2) is unchanged: an UNDECLARED tracked difference at either end still makes the
+record un-attributable, HEAD moving mid-scan still does, and a record naming no commit still does.
+
+**Why it was needed (measured twice, 2026-11-04):** both green whole-set scans (730.2 s and 721.2 s, worst
+rc=0, 0 faults) were IMMEDIATELY unreadable — `--receipt-check` rc=2, `1 TRACKED file(s) differed from
+<HEAD> when it ENDED (governance/MUTATION_JOURNAL.jsonl)` — because the ladder's own `--selftest` lines
+exercise governed writers and EVERY governed write appends a receipt row through `write_guard`. The journal is
+dirtied BY CONSTRUCTION, and the refusal's remedy (‘re-measure on a clean tree’) was unachievable: a
+clean-tree scan writes the same row before it ends. `just health-boot` therefore FAILED on a clean tree.
+
+**How it is kept honest.** (a) The declaration is the ONE home (C12): no exemption list lives in the comparison
+function. (b) ACCOUNTED, NOT EXCUSED (D-3273): digests are taken BEFORE the first rail (a close-time digest
+would hash the state the scan created and report pre == post about every by-product) and again after the last,
+and the verdict sentence names the pair. (c) The exemption is STAMPED BY THE PRODUCER, never inferred by the
+reader: `by_products` defaults to EMPTY = the pre-decision rule, and the stored receipt from 56a2a794 still
+answers rc=2 (clause 3 firing liv). (d) No glob, no directory, no untracked path (D-3191): a control asserts
+every declared path is NAMED and TRACKED, because an untracked path can never gate so declaring it would read
+as coverage while changing nothing.
+
+**Controls:** 53/53 (50 before). +3: a declared by-product makes the scan attributable AND is accounted with
+its digest pair / a by-product does NOT launder an undeclared tracked change / every declared by-product is a
+NAMED TRACKED file with a reason.
+
+## D-3316 — Maxwell OS STAYS on the PAIRS rung; fan-out is licensed ONLY over independent verification (2026-11-04)
+
+**State:** ACTIVE | **Files:** `governance/NOT-YET-EVALUATED-RESEARCH.md` | **Files a finding:** BUG-1258
+
+The topology is FIXED at ‘pairs’, and the pair is separated by MODEL FAMILY (R5: Generator ≠
+Verifier), not by persona. Licensed and nothing else: (a) FAN-OUT over work that is genuinely INDEPENDENT —
+disjoint rail families, disjoint pipeline stages, one deterministic verdict each; (b) no new coordination
+layer, because the one Maxwell has (MUTATION_JOURNAL + session_plan/may_touch + the ladder receipt) is the
+substrate every rung above ‘one agent’ depends on, and it must certify itself first (D-3315).
+
+**The evidence, and its standing.** OpenAI's ‘What Comes After Loops’ ladder (one agent → fan-out
+→ effort scaling → pairs → manager thread → long-lived leads → swarms), reported via
+`youtube.com/watch?v=yrRpnx_iugY`, plus Anthropic's multi-agent-research-system post. Every figure is CLAIMED
+BY THE VIDEO, not measured here; the talk itself and Anthropic's ‘Patterns and Problems’ post were NOT
+read. The record therefore adopts a POSITION, not a performance claim (D-3273).
+
+**Refused as policy:** a persona org chart for the core loop (the source's own reproduction: 50 Minecraft agents
+built ‘elaborate bureaucracy with permits, ledgers and distinct roles’ and starved; a 15–20
+persona factory ‘spent more time messaging each other about the rules’ than working — the shape of
+Maxwell's maximally-coupled core loop); long-lived peer leads; open-ended swarms over coupled work; and ANY rule
+that lets a model shrink WHICH rails run (e2e's own security note: a fork's diff ‘could talk the model into
+leaving tests out’). Cost is dialled by EFFORT (R5 width, concurrency, retries), never coverage — which
+is the boundary D-3310/BUG-1254/BUG-1251 have been circling.
+
+**Licensed as a candidate, not a budget:** the one ratio that points the other way — parallel fan-out found
+21 vulnerabilities for 6.5M tokens, a coordinating swarm 266 for 27M (4.1× tokens, 12.7× findings) —
+because coordination pays in proportion to INDEPENDENCE, and Maxwell's verification surface is that shape. It
+must be bought against a measured baseline on ONE rail family or ONE bug-bash before it is generalised.
+
+**The rule it adopts (BUG-1258):** a rail whose justification is a capability claim must NAME that claim in its
+own declaration, and re-test it when the engine or served model set changes; retiring a rail is a DECISION with
+a fixture, never an edit, and ‘the model is better now’ is not an instrument. The mechanism lands with
+the first rail that declares an assumption (a schema key with no consumer is not a rule, BUG-548) —
+cheapest candidate being the R5 width claim already owed by BUG-1254/D-3310.
 

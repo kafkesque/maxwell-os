@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1100 bugs (297 open / 803 closed; highest OPEN = BUG-1257) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (298 open / 803 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1410 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 690 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1410, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1412 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 692 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1412, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33455,3 +33455,59 @@ UNCHANGED: the three candidate remedies, their costs, and the fact that choosing
 rather than an edit (see the bug body: the by-product set must be DECLARED, or an exception in a comparison
 function becomes a permission nobody reads).
 
+## BUG-1258 (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST
+
+**FOUND** 2026-11-04, reading OpenAI's "What Comes After Loops" ladder (via `youtube.com/watch?v=yrRpnx_iugY`)
+alongside Anthropic's multi-agent material. The load-bearing sentence in the source set is not about agents at all:
+
+> "every component in a harness encodes an assumption about what the model can't do on its own, and those
+> assumptions are worth stress testing, both because they may be inaccurate, and both because they can quickly go
+> stale as models improve."
+
+**THE DEFECT.** Maxwell OS is, in the precise sense of that sentence, a large harness. Every load-bearing rail is a
+statement about a capability the model does not have:
+
+* R5 (Generator ≠ Verifier) exists because a generator cannot be trusted to verify its own output — and a
+  same-family verifier is one opinion wearing two hats;
+* S5's fail-closed DeBERTa NLI (D2298) exists because a verifier can be wrong in ONE direction and an unverified
+  claim must not commit;
+* the ladder's prefix rule (D-2680) exists because an agent RUNS a prefix and REPORTS it as the whole set;
+* the receipt/attribution rules (BUG-1010, D-3152) exist because an agent will read a green line over a red code;
+* BUG-1174's birth reading exists because a sitting will not volunteer the class it was born in.
+
+NONE of those declarations records WHICH capability it assumes absent, and NOTHING re-tests the assumption when the
+engine or the model changes. The consequences are not hypothetical, they are the two failure modes this repo has
+already paid for:
+
+1. **A rail becomes bureaucracy nobody can defend or retire.** The source set measures what happens to a harness of
+   unexamined assumptions: a persona factory and 50 Minecraft agents both built "elaborate bureaucracy with
+   permits, ledgers and distinct roles", then "spent more time messaging each other about the rules and systems
+   that they had in place rather than actually getting any work done". A rail whose justification is a
+   capability claim nobody re-measured is that bureaucracy in its most respectable form.
+2. **The retirement argument is unwinnable, so it is never had.** "The model is better now, drop the verifier" is
+   the same shape as BUG-1256 ("an engine-version question with no standing verdict restarts the argument every
+   release"): with no declared referent, neither side can be refuted. The source is explicit that the answer is a
+   MEASUREMENT, not a vibe — and equally explicit that getting better does not automatically mean verifying
+   less: "it's quite likely that as models get better, then you have to verify less … but it may also be the
+   case that as models get better, you take on more ambitious work, which means that you have to verify more."
+
+**WHAT IT MAY NOT BE FIXED BY.** (a) Deleting rails because a newer model "feels" stronger — D-3273: a verdict
+may not be wider than its instrument, and "the model is better" is not an instrument. (b) A schema key with no
+consumer — a declaration nobody reads is not a rule (BUG-548's own doctrine), which is why the mechanism is
+NOT being added tonight. (c) A second version-keyed registry beside `config/model_roles.yaml` — the identity
+comparison ALREADY EXISTS at `scripts/check_seat_claim.py` (`chip`/`ram_gb`/`engine_version` CLAIM vs DERIVED,
+with a known-answer control at line 243), so a new home would be D-2642's second-home defect.
+
+**THE SHAPE OF THE REMEDY (D-3316 adopts the rule; the mechanism lands with the first rail that needs it).**
+1. A rail whose justification is a capability claim NAMES that claim in its own declaration (registry/rail docstring),
+   in the form "assumes ABSENT: <capability>, evidenced by <receipt>" — so the assumption set is enumerable and
+   reviewable instead of implicit.
+2. When the engine version or the served model set changes, the enumerated set is a WORKLIST, not an argument: each
+   entry is re-tested against one fixture, and the outcome is one of three written verdicts — STILL ABSENT (rail
+   stays), NO LONGER ABSENT (rail retired BY a decision), CANNOT DECIDE (rail stays, loudly).
+3. The retirement itself is a DECISION with the fixture and its digest, because removing a rail is removing a
+   guard: it may never be an edit.
+
+**STATUS: OPEN.** Not fixed tonight by design — the rule rides with D-3316 and the mechanism waits for its first
+declared assumption. Cheap first candidate when it lands: the R5 width question (BUG-1254/D-3310), which is already
+a capability claim ("a second reviewer adds lift at this width") with an owed measurement.

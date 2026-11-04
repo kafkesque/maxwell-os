@@ -48,6 +48,35 @@ ladder_receipt:
   recipe: health                 # the recipe the record is a verdict ABOUT
   max_age_hours: 72              # beyond this budget the record is UNKNOWN (owner-owed, loud): evidence ages out
 
+  #: D-3315 / BUG-1257 (2026-11-04) - THE SCAN'S OWN BY-PRODUCTS, DECLARED. `attribution()` refuses a record in
+  #: which a TRACKED file differed from HEAD when the scan ENDED, and that rule is right: something the scan ran
+  #: rewrote the tree it was measuring. But MEASURED 2026-11-04 (twice: 730.2 s and 721.2 s, worst rc=0, 0 faults)
+  #: every green whole-set scan was IMMEDIATELY unreadable, because the ladder's own `--selftest` lines exercise
+  #: governed writers and EVERY governed write appends one receipt row to governance/MUTATION_JOURNAL.jsonl
+  #: through scripts/lib/write_guard.py. So the journal is dirtied BY CONSTRUCTION, and the refusal's remedy
+  #: ("re-measure on a clean tree") was unachievable: a clean-tree scan writes the same row before it ends.
+  #:
+  #: WHY A DECLARATION AND NOT A CODE EXCEPTION. An exception inside the comparison function is a rule nobody
+  #: reads (C12); a declaration is reviewable, and it cannot widen by accident. The rule that stays intact:
+  #:   * every TRACKED path NOT named here still gates EXACTLY as before - the fail-closed direction is untouched;
+  #:   * each named path is ACCOUNTED, not excused: the receipt carries its own pre/post sha256_16, so the reader
+  #:     sees WHICH rows the scan added rather than being told that dirtiness is fine (D-3273: a verdict may not
+  #:     be wider than its instrument);
+  #:   * NAMED paths only - no glob, no directory (D-3191). A pattern would let a future writer in without anyone
+  #:     writing its name down, which is how a by-product set becomes a hole;
+  #:   * a declared path must be TRACKED (a control asserts it). An untracked path can never gate, so declaring it
+  #:     would read as coverage while changing nothing - the vacuity D-3152 clause 4 exists to catch.
+  #: Adding a row here REQUIRES a measurement that names the writer which dirties it during a scan; a speculative
+  #: declaration is how this list would turn into a licence.
+  by_products:
+    - path: governance/MUTATION_JOURNAL.jsonl
+      why: >-
+        The ledger that records EVERY governed write (write_guard.write_document / append_lines). Any rail whose
+        --selftest exercises a writer appends exactly one receipt row, so a scan that proves its own remedies work
+        must dirty this file. MEASURED 2026-11-04: the green run's only tracked difference was one row added by
+        scripts/derive_brief.py during its selftest (stamp 20261104T212027020525Z, pre e3b0c44298fc1c14 ->
+        post d8ce9f4b49e272ca).
+
 #: D-3313 (2026-11-04, owner word: "make fucking sure that computer dont log out when the process is running").
 #: A whole-set scan MEASURED 730.2 s on this host, and a Mac that idle-sleeps mid-scan does not stop the scan - it
 #: SUSPENDS it: the rails resume minutes or hours later against a clock, an engine and a worktree that all moved.

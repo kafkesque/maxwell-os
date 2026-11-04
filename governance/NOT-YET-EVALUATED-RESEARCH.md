@@ -1926,3 +1926,108 @@ R-34 is the experiment that measures whether the one model we DO trust to judge 
 | **R-36** | **route → verify → escalate-on-failure** ("escalation ladder", source #3) | a cheaper first attempt with a named fallback | **REFERENCE** | `config/escalation_policy.yaml` already declares this. Adopting the repo's version would be a second home for one rule (D-3034). |
 | **R-37** | **three ideas from the dsh domain model**: (a) a *Trigger* is idempotent — "accepting a Trigger twice creates one Ticket"; (b) a *Mandate* records the **Policy version** it was granted under, and a later Policy change is delivered to a live Ticket but does **not** revoke it; (c) the Policy block is **placed LAST in the prompt so a policy change leaves the preceding prompt text unchanged** (a cache-prefix rule stated as architecture). | (a) closes a real hazard: the buglog append has **no idempotence key**, so a re-run append driver double-appends; (b) a decision could record the register version it was minted against; (c) external corroboration of the standing "stable prompt prefix" lever | **REFERENCE (a = name the hazard; b/c = no work)** | (a) is worth a bug row when a second append driver is written; (b) is close to what `supersedes:` + the anti-self-sabotage check already do, and adding a version field would be a second spelling of "in force"; (c) confirms a lever already agreed — do not re-propose. |
 | **R-38** | **the "super-agent doubles efficiency" class of claim** | nothing | **REJECT (as claimed)** | Its own deep-dive (source #7) traces it to one internal anecdote, and the comparison it rests on had helpers throughout. Registered so no future sitting quotes the number as a receipt (D-3038). |
+## 2026-11-04 — THE LADDER LADDER (OpenAI "What Comes After Loops" + tester-army/e2e): WHAT MAXWELL OS ADAPTS, WHAT IT REFUSES, AND WHY THE NEXT RUNG IS NOT AN ORG CHART
+
+> **Owner question (2026-11-04):** read `youtube.com/watch?v=yrRpnx_iugY` and `github.com/tester-army/e2e`,
+> research the fields they name, and say what Maxwell OS should adapt — then continue the critical path.
+> **What was actually read (D-3273: the referent, not the recollection):** the full video transcript (29,951
+> chars); the e2e repository README; `e2e.com/docs/decision-models`, `/docs/filters`, `/docs/quickstart`;
+> Anthropic's `engineering/multi-agent-research-system`. **What was NOT read:** the OpenAI DevDay talk itself and
+> Anthropic's "Patterns and Problems in Emerging Multi-Agent Systems" post, both of which exist in this write-up
+> only as the VIDEO's report of them. Every figure below is therefore **CLAIMED-BY-THE-VIDEO**, not measured here,
+> and the one figure this repo must not quote as its own is the vendor ladder's ordering. Maxwell OS has no
+> receipt for any of it; what it has is a decision about where its OWN workload sits on it (D-3316).
+
+### 1. THE LADDER, AS THE VIDEO STATES IT
+
+`one agent (goal + self-check)` → `fan-out` → `effort scaling` → `pairs` → `manager thread` →
+`long-lived leads` → `swarms`. The thesis: each lower rung is progressively ABSORBED INTO THE MODEL. Loops
+(`/goal`, Ralph) are gone because models now self-continue; spec→ticket decomposition is obsolete because
+compaction works; a separate reviewer MAY be next. What survives is COORDINATION, and coordination is where the
+measured failures are.
+
+### 2. THE ONE MEASURED DATUM THAT DECIDES MAXWELL'S POSITION
+
+The video reports an Anthropic comparison whose shape matters far more than its numbers:
+
+| Shape | Findings | Tokens | Ratios |
+|---|---|---|---|
+| parallel fan-out (no coordination) | 21 vulnerabilities | 6.5 M | 1× tokens |
+| coordinating agent swarm | 266 vulnerabilities | 27 M | 4.1× tokens, **12.7× findings** |
+
+And the mirror image, reported in the same video: 50 agents set an OPEN-ENDED goal in Minecraft built
+"elaborate bureaucracy with permits, ledgers and distinct roles", rationed food, and starved; the video's author
+reports his own 15–20 persona software factory doing the SAME THING — active for hours, then "they spent
+more time messaging each other about the rules and systems they had in place rather than actually getting any
+work done". Anthropic's own diagnosis is the load-bearing sentence: agents work when they treat each other as
+TOOLS (well-defined inputs and outputs) and stumble when they treat each other as PEERS with their own goals.
+
+**CLASSIFIED (this is the finding, not the story):** coordination pays in proportion to how INDEPENDENT the work
+is. Vulnerability hunting is independent — one agent's finding does not change another's search space —
+so 4× the tokens buys 12× the findings. Civilisation-building is tangled, so the same mechanism buys
+stagnation. **A swarm is not a bigger agent; it is a bet on independence, and the bet is only won where the work
+decomposes without a shared mutable state.**
+
+### 3. WHAT THIS MEANS FOR MAXWELL OS — POSITION, NOT ASPIRATION
+
+Maxwell OS is ALREADY at the **pairs** rung, with one deliberate strengthening the video does not have: the pair
+is separated by MODEL FAMILY, not by persona (R5, Generator ≠ Verifier), because a second persona on the same
+weights is one opinion wearing two hats. Everything below that rung is already absorbed here too — the 8-stage
+pipeline does not decompose a spec into tickets, it declares STAGES with schemas and receipts (that is not the
+obsolete pattern: those stages exist for AUDITABILITY, not to fit a context window, so the video's advice to stop
+decomposing does not reach them — and this distinction is the thing to check before anyone "simplifies" the
+pipeline on the strength of a YouTube video).
+
+What the ladder says about the NEXT rung is the actionable part, and it says something uncomfortable:
+
+* **`long-lived leads` / `swarms` over Maxwell's core work would be a DOWNGRADE.** The core work — reconcile
+  the registers, mint a decision, extend a rail — is maximally TANGLED: every act writes the same append-only
+  files. That is the Minecraft shape. A persona org chart here would build exactly the bureaucracy the video
+  measured, and Maxwell already has a governance layer that generates rules faster than any persona could.
+* **`swarms` over Maxwell's VERIFICATION surface is the one rung that pays**, because that surface is the
+  independent shape: 218 declaring lines, 135 rail subjects in 13 families, an audit corpus, a bug register with
+  ~300 open findings. Bug-bashing across DISJOINT rail families or DISJOINT pipeline stages is independent work
+  with a deterministic verdict at the end of each.
+* **The precondition is the thing Maxwell already has and already broke.** The video's swarm design works because
+  "the team leads could talk to each other … the whole point here was to basically stop duplicate work" —
+  a SHARED WORK LOG. Maxwell's shared work log is `governance/MUTATION_JOURNAL.jsonl` + the session plan +
+  `may_touch`. **BUG-1257 was a defect in exactly that substrate**: every green whole-set scan was un-attributable
+  because the rails' own selftests append to the journal. So the market research and the local bug register agree
+  on the priority, independently: the coordination substrate is load-bearing for every rung above "one agent", and
+  ours could not certify itself. That is why BUG-1257 outranks every fan-out experiment.
+
+### 4. R-22 … R-27 — THE FIELDS THE VIDEO NAMES, CLASSIFIED
+
+| ID | Field / artefact | What it is | Verdict |
+|---|---|---|---|
+| **R-22** | **Agent-orchestration topology** (the ladder; the orchestration-framework market: graph/workflow orchestrators, role-based "crew" frameworks, peer-to-peer agent protocols, tool-protocol layers) | The market is converging on "agent as tool call" + a supervisor graph, and is still failing at "agent as peer" (the video's own reproduction). | ✅ **ADAPT ONE RUNG ONLY: fan-out over INDEPENDENT verification work.** ❌ **REFUSE personas, long-lived leads and open-ended swarms** for Maxwell's core loop (evidence: §2). Frameworks: refused as before — C2 vendor lock-in, D2010's class; Maxwell's orchestrator is a 218-line declared rail set, which is smaller than any framework's config. |
+| **R-23** | **Record-and-replay agentic testing** (`tester-army/e2e`: "an agent step that a later assertion verifies records its actions, and the next run replays them with no model calls until the app changes") | The single most transferable idea in the repo. The agent's trajectory is only TRUSTED once an assertion verifies it; after that the trajectory is DATA, not inference. | 📚 **REFERENCE — pattern, not tool.** e2e is TypeScript/Node over Playwright with hosted browser/device integrations and telemetry: it would be a second stack, a cloud dependency and a C3 violation. But the DISCIPLINE is exactly D-3036 ("an act that leaves no trace did not happen") one step further: **a verified act should be REPLAYED, not re-derived.** Where Maxwell already does this: the decision register (a decided question is not re-argued), the ladder receipt (a measured scan is not re-run inside its age budget), the calibration receipts. Where it does NOT: session-to-session work is re-derived from the files every time because no *invalidation key* says what would make a replay wrong. **The missing mechanism already exists in ONE place** — `scripts/check_seat_claim.py` compares a CLAIM's `engine_version`/`chip`/`ram_gb` identity against the DERIVED one and faults on a disagreement — so the honest conclusion is **NO NEW SURFACE**: a future decision that rests on a measurement should CITE that rail instead of restating a trigger in prose. |
+| **R-24** | **Test-impact / selective verification** (`decisionFilter()`: run only the tests a PR can affect; skip when BOTH the test and its setup rate under 20% likely affected; **"tests the model can't judge RUN"**; when every call fails, **run every test**) | The commercial face of test-impact analysis, with the safety disciplines spelled out. | 🔒 **REFUSE FOR COVERAGE, ADAPT FOR EFFORT — and the refusal is a SECURITY rule, not a taste.** e2e's own docs: "Never pass it on `pull_request_target`: that run holds your secrets, and **a fork's diff could talk the model into leaving tests out**." A model that can be argued into skipping a check is an ATTACK SURFACE, and Maxwell's gates guard a register, not a UI. So: **no model may ever shrink WHICH rails run.** What may shrink is REVIEW EFFORT (R5 width, concurrency, retries) — which is precisely the open question in D-3310 / BUG-1254 / BUG-1251, and this gives that question its boundary: the dial is effort, never coverage. e2e's fail-closed defaults ("can't judge → run", "every call failed → run everything") are the same shape as Maxwell's UNKNOWN → OWNER-OWED, independently arrived at. |
+| **R-25** | **Decision-model executors / bounded action spaces** (`@e2e-dev/decision`: for each action the model "picks an operation, then an element … **It never writes free text**"; a separate small text model writes field values; "the runner still authorizes every action") | Constrained decoding, productised: the model chooses from an ENUMERATED set instead of emitting free-form commands. | 📚 **REFERENCE — and it CLOSES a question this register left open.** R-14 (Flint) was refused partly because "tool calls fail without a constrained-decoding grammar (41/85 failed … 0/50 after adding a grammar) — mlx-lm/oMLX has no grammar path". e2e's answer is the same idea WITHOUT a grammar engine: shrink what the model may say to a choice over enumerated operations. Maxwell's rails are already this shape (a verdict is OWNED/UNKNOWN/CLEAN over a declared line), which is why they do not drift. **Actionable residue, cheap:** any generation step that emits a STRUCTURED verdict should emit a choice over declared names, never free text — and the `free_delegate_brief` channel's declared marker scan is the existing precedent. |
+| **R-26** | **Capability-edge verification & harness-assumption decay** — "every component in a harness encodes an assumption about what the model can't do on its own, and those assumptions are worth stress testing, both because they may be inaccurate, and both because they can **quickly go stale as models improve**" | The strongest governance sentence in the source set. | ⚠️ **ADOPT AS A RULE, AND IT FILES A BUG (BUG-1258).** Maxwell's whole rail layer is a set of such assumptions — R5 exists because a generator cannot be trusted to verify itself; S5 is fail-closed because NLI can be wrong in one direction; the ladder gates because an agent will miscount. **None of those declarations records WHICH capability it assumes absent, and nothing re-tests it when the engine or model changes** — which is BUG-1256's shape ("an engine-version question with no standing verdict restarts the argument every release") applied to the rail layer itself. The remedy is deliberately NOT a new mechanism tonight: the rule is that a rail whose justification is a capability claim must NAME that claim in its declaration, and the mechanism lands with the first rail that needs it (a schema key with no consumer is not a rule, BUG-548). |
+| **R-27** | **Shared work log / coordination substrate** as the precondition for every rung above `pairs` | The video: leads "all … aligned in a shared work log … see the overall goal, see what's in progress, who's doing what". | ✅ **ALREADY ADOPTED (D-2983 lineage) — and it was the thing that failed.** `MUTATION_JOURNAL.jsonl` + `session_plan#may_touch` + the ladder receipt ARE this substrate. BUG-1257 (HIGH) is a defect in it, which is why it was fixed before any fan-out experiment (D-3315). **The external validation is the point: Maxwell did not over-build a coordination layer; it built the one the whole market says is load-bearing.** |
+
+### 5. WHAT MAXWELL OS MUST **NOT** TAKE FROM THIS (registered so it is not re-proposed)
+
+1. **A persona org chart** (tester/builder/verifier/designer/ops … 15–20 roles). Measured collapse, twice, in
+   the source itself. Maxwell's separation is by MODEL FAMILY (R5) and by RAIL, not by job title.
+2. **A model-decided coverage shrink** (R-24). Attack surface; refused as policy, not tuned as a parameter.
+3. **A second test stack** (e2e/Playwright/Node). The transferable content is the discipline (R-23/R-24/R-25),
+   already expressible in the rails Maxwell has.
+4. **Free-text verdicts from an agent** (R-25). A choice over declared names, or nothing.
+5. **"Models got better, so delete the verifier."** The video is honest that this is a *stress test*, not a
+   default: "it's quite likely that as models get better, then you have to verify less … but it may also be
+   the case that as models get better, you take on more ambitious work, which means that you have to verify more."
+   Removing a rail requires a MEASUREMENT that its assumption is now false (BUG-1258), never a vibe.
+
+### 6. PRIORITY (consequential, not thematic)
+
+1. **P1 — the coordination substrate must certify itself**: BUG-1257 → D-3315 (done: declared by-product
+   set + per-file pre/post digests, 53/53 controls). Everything on rungs ≥ `fan-out` depends on it.
+2. **P1 — write the position down**: D-3316 (ladder position, the one adopted rung, the five refusals).
+   A position that lives only in a chat log is re-argued every release (BUG-1256's shape).
+3. **P2 — the capability-edge audit** (BUG-1258): make a rail's assumed-absent capability visible, then
+   re-test ONE of them against the served models before touching any other.
+4. **P3 — fan-out over independent verification work**, bought only against a measured baseline (one rail
+   family, one bug-bash, same tokens): the 12.7×/4.1× ratio is CLAIMED on vulnerability hunting by a
+   vendor's unreleased models, never measured here. **Do not budget on it (D-3273).**

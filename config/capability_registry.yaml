@@ -112,8 +112,8 @@ capabilities:
     check: python3 scripts/check_governance_faces.py
     receipt: DECISION-LOG.md
     cost_tier: T0
-    owns: [config/gov_sync.yaml, DECISION-LOG.md, MASTER-TASK-REGISTER.md, governance/buglog.md]
-    note: 'the four USER-FACING faces are one capability: they are re-cut from one register and one reader (D-2981)'
+    owns: [config/gov_sync.yaml, DECISION-LOG.md, MASTER-TASK-REGISTER.md, governance/buglog.md, scripts/lib/write_guard.py, governance/MUTATION_JOURNAL.jsonl]
+    note: 'the four USER-FACING faces are one capability: they are re-cut from one register and one reader (D-2981). D-3315 (2026-11-04) added the MECHANISM that writes them - scripts/lib/write_guard.py - and its receipt LEDGER governance/MUTATION_JOURNAL.jsonl, because MEASURED that day the ledger had NO owning capability at all while EVERY governed write appends to it: an artifact that records the integrity of all four faces was itself unrouted, so a defect in it (BUG-1257) could only be expressed as routing debt.'
   - id: decision_mint
     kind: script
     entrypoint: python3 scripts/recompute_decision_summary.py --mint

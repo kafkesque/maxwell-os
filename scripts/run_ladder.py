@@ -298,6 +298,74 @@ def receipt_path() -> pathlib.Path:
     return REPO / str(receipt_declaration()["path"])
 
 
+def file_sha16(path: pathlib.Path) -> str:
+    """The first 16 hex chars of a file's sha256, or "absent" when it is not there (BUG-1257).
+
+    THE SAME SPELLING as scripts/lib/write_guard.sha16, deliberately: the receipt's by-product rows sit beside
+    write_guard's own `pre_sha16`/`post_sha16` journal fields, and two spellings of "the digest of these bytes"
+    would make a reader compare a truncated hex to a full one. A missing file is named, never hashed as empty -
+    "absent" and "empty" are different states and E3B0C44298FC1C14 is a real digest.
+    """
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    except OSError:
+        return "absent"
+
+
+def by_products_declaration() -> list[dict]:
+    """The TRACKED paths this scan's own rails may legitimately rewrite, as DECLARED in the rail registry (D-3315).
+
+    An ABSENT key returns an EMPTY list, which is the pre-D-3315 rule exactly: nothing is excused, and every
+    tracked difference at the close still gates. This is the one place a code default would be fatal, so it is
+    named here rather than left implicit - the default IS the fail-closed rule, not a convenience.
+
+    Each row must NAME a path and say WHY, and no row may be a pattern: a glob or a directory would let a future
+    writer dirty the tree without anyone writing its name down - a by-product set that grows by itself (D-3191).
+    """
+    block = receipt_declaration().get("by_products")
+    if block is None:
+        return []
+    if not isinstance(block, list):
+        raise SystemExit("FAIL-CLOSED (C16): config/rail_registry.yaml#ladder_receipt.by_products is not a list - "
+                         "a by-product set must be an explicit, reviewable set of NAMED paths (D-3315)")
+    declared_rows: list[dict] = []
+    for position, row in enumerate(block):
+        if not isinstance(row, dict):
+            raise SystemExit("FAIL-CLOSED (C16): by_products[" + str(position) + "] is not a mapping - every "
+                             "by-product must carry its path AND the reason it is a by-product (D-3315)")
+        path = str(row.get("path") or "").strip()
+        why = str(row.get("why") or "").strip()
+        if not path or not why:
+            raise SystemExit("FAIL-CLOSED (C16): by_products[" + str(position) + "] declares no "
+                             + ("path" if not path else "why") + " - a by-product with no reason is an exception "
+                             "nobody reads, and a by-product with no path excuses nothing (D-3315)")
+        if any(ch in path for ch in "*?[") or path.endswith("/"):
+            raise SystemExit("FAIL-CLOSED (C16): by_products declares the PATTERN '" + path + "' - a by-product "
+                             "must be ONE NAMED file (D-3191): a glob would let a future writer dirty the tree "
+                             "without anyone declaring it")
+        declared_rows.append({"path": path, "why": why})
+    return declared_rows
+
+
+def by_product_ledger(opening: dict) -> list[dict]:
+    """Each declared by-product ACCOUNTED for this scan: its declared reason, and its own before/after digest.
+
+    The point of the digest pair is that the receipt does not say "dirtiness here is fine" - it says WHICH bytes
+    changed (D-3273: the record may not be wider than the instrument). `changed` is derived, never assumed, and a
+    declared path that did NOT move is still reported, because "declared but untouched" and "declared and
+    rewritten" are different facts about the run.
+    """
+    before = opening.get("by_products") if isinstance(opening.get("by_products"), dict) else {}
+    ledger: list[dict] = []
+    for row in by_products_declaration():
+        path = row["path"]
+        post = file_sha16(REPO / path)
+        pre = str(before.get(path) or "absent")
+        ledger.append({"path": path, "why": row["why"], "pre_sha16": pre, "post_sha16": post,
+                       "changed": pre != post})
+    return ledger
+
+
 def keep_awake_declaration() -> dict:
     """How a scan holds the machine awake, read from config/rail_registry.yaml#keep_awake (D-3313).
 
@@ -421,7 +489,8 @@ def age_hours(measured_at: Any, now: datetime) -> float | None:
 
 def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[Fault], elapsed: float | None, *,
                  ladder: str, opening: dict, head_at_end: str, worktree: dict, now: datetime, state: str,
-                 timings: list[tuple[str, float]] | None = None) -> dict:
+                 timings: list[tuple[str, float]] | None = None,
+                 by_products: list[dict] | None = None) -> dict:
     """What ONE scan measured, as a record: the verdict, its coverage, ITS BYTES, its cost and its moments.
 
     PURE, so a control can drive it without running a ladder. The record IS the measurement - a receipt that can
@@ -433,6 +502,12 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
     from the close, and `state` says whether the run FINISHED: a record that cannot say it finished is not a
     verdict, whatever else it carries. `timings` is OPTIONAL: a caller that did not measure per-line cost records
     an EMPTY `line_seconds` list rather than inventing a cost it never took (C12/D-2644).
+
+    `by_products` is OPTIONAL and EMPTY by default, which is the pre-D-3315 rule (D-3315/BUG-1257): the record
+    carries the ledger of DECLARED by-products this scan may rewrite, each with its own before/after digest, and
+    `worktree.modified_at_end` stays COMPLETE. The record reports everything git saw; `attribution()` is the one
+    place that decides which of those differences may be read as a by-product. A record that pre-filtered its own
+    dirtiness would be reporting its defence instead of its state.
     """
     opened = opening.get("worktree") or {}
     untracked_at_start = [str(p) for p in (opened.get("untracked") or [])]
@@ -468,6 +543,8 @@ def scan_payload(recipe: str, lines: list[str], worst: int | None, faults: list[
             # UNTRACKED AT END minus UNTRACKED AT START: these are the scan's own OUTPUTS (a rail mints an
             # evidence file), and they are kept apart from the opening reading on purpose - see attribution().
             "minted_during_scan": [p for p in untracked_at_end if p not in untracked_at_start],
+            # D-3315/BUG-1257: the DECLARED by-products, each ACCOUNTED (pre/post digest) rather than excused.
+            "by_products": [dict(row) for row in (by_products or [])],
         },
     }
 
@@ -561,10 +638,16 @@ def worktree_state(environ: dict[str, str] | None = None) -> dict[str, list[str]
 
 
 def snapshot(now: datetime | None = None, environ: dict[str, str] | None = None) -> dict:
-    """The state a scan is a measurement OF, read ONCE at its OPENING: the moment, the commit, the worktree."""
+    """The state a scan is a measurement OF, read ONCE at its OPENING: the moment, the commit, the worktree.
+
+    Each DECLARED by-product's digest is taken here as well (D-3315), because a by-product's "before" can only be
+    read before the first rail runs: taking it at the close would hash the state the scan itself created and
+    report `pre == post` about every by-product, which is the one reading that makes the accounting worthless.
+    """
     return {"started_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"),
             "head": head_sha(environ),
-            "worktree": worktree_state(environ)}
+            "worktree": worktree_state(environ),
+            "by_products": {row["path"]: file_sha16(REPO / row["path"]) for row in by_products_declaration()}}
 
 
 def attribution(payload: dict) -> str:
@@ -582,6 +665,13 @@ def attribution(payload: dict) -> str:
     gating on the record's own outputs - would mark every scan that mints an evidence file un-attributable, so the
     rule would be bypassed (D-3151). Both readings therefore TRAVEL in the record and are reported by
     uncommitted_note(); neither turns the verdict.
+
+    A DECLARED BY-PRODUCT (D-3315/BUG-1257) is the same shape one rung down and is handled the same way: it is
+    EXCLUDED from the gating set and REPORTED with its own pre/post digest. The exclusion is narrow by
+    construction - the set is read off the record, every path in it is named in config/rail_registry.yaml, and
+    anything not named still gates. MEASURED 2026-11-04: without this, EVERY green whole-set scan was
+    un-attributable, because the rails' own selftests append a receipt row to governance/MUTATION_JOURNAL.jsonl;
+    the refusal then printed a remedy ("re-measure on a clean tree") that no clean-tree scan can satisfy.
     """
     start = str(payload.get("head_at_start") or "")
     end = str(payload.get("head_at_end") or "")
@@ -592,8 +682,9 @@ def attribution(payload: dict) -> str:
         return ("HEAD MOVED while the rails ran (" + start + " -> " + end + "), so the bytes measured are neither "
                 "commit's - the scan spans a commit and no single byte set")
     worktree = payload.get("worktree") or {}
+    excused = {str(row.get("path") or "") for row in (worktree.get("by_products") or []) if isinstance(row, dict)}
     for field, when in (("modified_at_start", "when the scan BEGAN"), ("modified_at_end", "when it ENDED")):
-        dirty = [str(p) for p in (worktree.get(field) or [])]
+        dirty = [str(p) for p in (worktree.get(field) or []) if str(p) not in excused]
         if dirty:
             named = ", ".join(dirty[:PATHS_NAMED])
             if len(dirty) > PATHS_NAMED:
@@ -609,12 +700,21 @@ def uncommitted_note(payload: dict) -> str:
     `minted_during_scan` is the scan's own output and `untracked_at_start` is state the run inherited; both are
     counted here so a reader can see that a green verdict was taken on an impure tree WITHOUT the rule turning
     every artefact-producing scan un-attributable.
+
+    A declared by-product that MOVED is named here WITH its digest pair (D-3315/BUG-1257). This line is what makes
+    the exclusion falsifiable: a reader who doubts the accounting can re-hash the file and compare, and a by-product
+    that was declared but did NOT move is left out of the note rather than reported as if it had been touched.
     """
     worktree = payload.get("worktree") or {}
     before = len(worktree.get("untracked_at_start") or [])
     minted = len(worktree.get("minted_during_scan") or [])
+    moved = [row for row in (worktree.get("by_products") or []) if isinstance(row, dict) and row.get("changed")]
+    products = ([] if not moved else
+                [str(len(moved)) + " declared by-product(s) changed (" + ", ".join(
+                    str(row.get("path")) + " " + str(row.get("pre_sha16")) + "->" + str(row.get("post_sha16"))
+                    for row in moved) + ")"])
     parts = ([] if not before else [str(before) + " file(s) untracked at start"]) \
-        + ([] if not minted else [str(minted) + " minted during the scan"])
+        + ([] if not minted else [str(minted) + " minted during the scan"]) + products
     return ("; " + ", ".join(parts)) if parts else ""
 
 
@@ -714,7 +814,8 @@ def record_scan(recipe: str, lines: list[str], worst: int, faults: list[Fault], 
     ladder, _recipes = declared()
     payload = scan_payload(recipe, lines, worst, faults, elapsed, ladder=ladder, opening=opening,
                            head_at_end=head_sha(environ), worktree=worktree_state(environ),
-                           now=datetime.now(UTC), state="finished", timings=timings or [])
+                           now=datetime.now(UTC), state="finished", timings=timings or [],
+                           by_products=by_product_ledger(opening))
     return write_record(payload)
 
 
@@ -1153,6 +1254,38 @@ def selftest() -> int:
           rc == EXIT_CLEAN and "1 minted during the scan" in message,
           "D-3151: gating on the record's OWN OUTPUTS would mark every scan that mints an evidence file "
           "un-attributable, and a rule that costs that much is a rule that gets bypassed - so it is REPORTED")
+    # ---- D-3315/BUG-1257: the DECLARED by-product set, and the two directions that must BOTH hold
+    declared_rows = by_products_declaration()
+    tracked_and_named = bool(declared_rows) and all(
+        "/" in row["path"] and not any(ch in row["path"] for ch in "*?[") and row["why"]
+        and subprocess.run(["git", "ls-files", "--error-unmatch", row["path"]], cwd=str(REPO),
+                           capture_output=True, text=True, env=cleared()).returncode == 0
+        for row in declared_rows)
+    check("every_declared_by_product_is_a_NAMED_TRACKED_file_with_a_reason",
+          tracked_and_named,
+          "D-3315: a by-product row must NAME one tracked file and say WHY (no glob, no directory - D-3191), "
+          "because a PATTERN would let a future writer dirty the tree without anyone declaring it, and an "
+          "UNTRACKED path can never gate, so declaring it would read as coverage while changing nothing")
+    product_path = str(declared_rows[0]["path"]) if declared_rows else "governance/MUTATION_JOURNAL.jsonl"
+    accounted = record(worktree={"modified": [product_path], "untracked": []})
+    accounted["worktree"]["by_products"] = [{"path": product_path, "why": "control", "pre_sha16": "aaaa1111aaaa1111",
+                                             "post_sha16": "bbbb2222bbbb2222", "changed": True}]
+    rc, message = receipt_verdict(accounted, coverage, len(got), recipe="probe", now=moment, max_age_hours=72)
+    check("a_DECLARED_by_product_makes_the_scan_attributable_AND_is_ACCOUNTED_with_its_digest_pair",
+          rc == EXIT_CLEAN and "aaaa1111aaaa1111->bbbb2222bbbb2222" in message,
+          "BUG-1257's MEASURED case: the rails' own selftests append a receipt row to "
+          "governance/MUTATION_JOURNAL.jsonl, so EVERY green whole-set scan was un-attributable by construction "
+          "and the remedy printed ('re-measure on a clean tree') was unachievable. The exclusion is not a shrug: "
+          "the pre/post digest pair travels in the verdict sentence so the reader can re-hash and check")
+    mixed = record(worktree={"modified": ["scripts/check_x.py", product_path], "untracked": []})
+    mixed["worktree"]["by_products"] = [{"path": product_path, "why": "control", "pre_sha16": "aaaa1111aaaa1111",
+                                         "post_sha16": "bbbb2222bbbb2222", "changed": True}]
+    rc, message = receipt_verdict(mixed, coverage, len(got), recipe="probe", now=moment, max_age_hours=72)
+    check("a_by_product_does_NOT_launder_an_UNDECLARED_tracked_change",
+          rc == EXIT_OWED and "check_x.py" in message and product_path not in message,
+          "the fail-closed direction is UNTOUCHED: one declared by-product excuses exactly one path, so a scan "
+          "that also rewrote a rail still may not be read as a verdict - and the verdict names ONLY the "
+          "undeclared path, so the reader is not sent to audit the file the declaration already accounts for")
     inherited = record(opening={"started_at": "2026-10-13T11:51:00+00:00", "head": "abc1234",
                                 "worktree": {"modified": [], "untracked": ["notes.py"]}},
                        worktree={"modified": [], "untracked": ["notes.py", "art.json"]})

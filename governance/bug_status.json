@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1100,
-  "open_n": 297,
+  "total_ids": 1101,
+  "open_n": 298,
   "closed_n": 803,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2987,6 +2987,15 @@
         "scripts/bug_status.py",
         "scripts/derive_brief.py",
         "scripts/gov_sync.py"
+      ]
+    },
+    {
+      "id": "BUG-1258",
+      "title": "(MED, OPEN 2026-11-04) \u2014 A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST",
+      "events": 1,
+      "artifacts": [
+        "config/model_roles.yaml",
+        "scripts/check_seat_claim.py"
       ]
     }
   ],

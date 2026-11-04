@@ -27486,3 +27486,81 @@ decisions:
     a named trigger, and 0.7.3rc1 was taken knowing it would UNCALIBRATE every role. Applying that rule to 0.7.4.dev1 gives DEFER without ambiguity: a one-day-old dev build of a new minor, whose headline
     gains are quoted on M3/M5 hardware and for models this host does not serve, against a full re-baseline cost on a $0-local lane whose whole value is that its numbers are receipts. The version question
     also has a standing ANSWER SHAPE now: the trigger and the six-step procedure live in this record, so the next time it is asked the answer is a reading, not a conversation.'
+- id: D-3315
+  state: ACTIVE
+  category: HARNESS RELIABILITY / RECEIPT ATTRIBUTION (C12, C16, D-3151, D-3152, D-3273, BUG-1010)
+  title: THE SCAN'S OWN BY-PRODUCTS ARE DECLARED AND ACCOUNTED - a green whole-set scan can now be read as a verdict about its own commit
+  decision: 'A whole-set scan MAY be read as a verdict about the commit it names even when the scan itself rewrote a TRACKED file, PROVIDED that file is a DECLARED by-product in config/rail_registry.yaml#ladder_receipt.by_products
+    AND the receipt carries that file''s own pre/post sha256_16. Everything else about the attribution rule (BUG-1010 / D-3152 clause 2) is UNCHANGED: an UNDECLARED tracked difference at either end still
+    makes the record un-attributable, HEAD moving mid-scan still makes it un-attributable, and a record naming no commit is still un-attributable. The declaration is the ONE home (C12): the comparison function
+    contains no exemption list, so the set is reviewable and cannot widen by accident.'
+  clauses:
+  - '1. MEASURED, TWICE. BUG-1257: two green whole-set scans (730.2 s and 721.2 s, worst rc=0, 0 faults) were IMMEDIATELY unreadable - `--receipt-check` rc=2, `1 TRACKED file(s) differed from <HEAD> when
+    it ENDED (governance/MUTATION_JOURNAL.jsonl)` - because the ladder''s own `--selftest` lines exercise governed writers and EVERY governed write appends a receipt row through scripts/lib/write_guard.py.
+    The journal is dirtied BY CONSTRUCTION, and the remedy the refusal printed (''re-measure on a clean tree'') was unachievable: a clean-tree scan writes the same row before it ends. `just health-boot`
+    therefore FAILED on a clean tree, and UNKNOWN at session start is the one state a sitting may not begin in (D-2983).'
+  - '2. ACCOUNTED, NOT EXCUSED (D-3273). `snapshot()` takes each declared by-product''s digest BEFORE the first rail (taking it at the close would hash the state the scan created and report pre == post
+    about every by-product), `by_product_ledger()` takes it again after the last, and the verdict sentence NAMES the pair: `1 declared by-product(s) changed (governance/MUTATION_JOURNAL.jsonl <pre>-><post>)`.
+    A reader who doubts the accounting can re-hash the file and check. The record stays COMPLETE: `modified_at_end` is what git saw, and attribution() is the one place that decides.'
+  - '3. THE EXEMPTION IS STAMPED BY THE PRODUCER, NEVER INFERRED BY THE READER. `by_products` defaults to an EMPTY list, which is the pre-D-3315 rule exactly, so a receipt written before this decision keeps
+    the strict reading: MEASURED 2026-11-04, the stored receipt from 56a2a794 still answers rc=2. No old green survives the change by silence - the same doctrine as the ''cannot say it FINISHED'' control.'
+  - 4. NO GLOB, NO DIRECTORY, NO UNTRACKED PATH (D-3191). by_products_declaration() REFUSES a pattern, and a control asserts every declared path is TRACKED - an untracked path can never gate, so declaring
+    it would read as coverage while changing nothing (the vacuity D-3152 clause 4 exists to catch). Adding a row requires a measurement naming the writer that dirties it during a scan.
+  - 5. THE DECLARATION COSTS NOTHING WHEN IT IS NOT NEEDED. An absent key returns no by-products and the rule behaves exactly as before; the load is fail-closed on a malformed block (not a list, a row with
+    no path, a row with no reason) rather than silently empty. The default IS the strict rule, named in code as such, not a convenience.
+  bugs:
+  - BUG-1257
+  files:
+  - config/rail_registry.yaml
+  - scripts/run_ladder.py
+  created: '2026-11-04'
+  by: 'assistant (owner word 2026-11-04: ''examine if there are any potential current hidden conflict with the proposed path that can create future tax, cascading inconveniences'' - BUG-1257 IS that conflict:
+    every green scan voided its own receipt, so the session-start gate could not be satisfied by any amount of re-measuring)'
+  measured: 'controls: `scripts/run_ladder.py --selftest` 53/53 (50 before; +3: a declared by-product makes the scan attributable AND is accounted with its digest pair / a by-product does NOT launder an
+    undeclared tracked change / every declared by-product is a NAMED TRACKED file with a reason). Live: the stored pre-decision receipt (no by_products field) still answers --receipt-check rc=2, which is
+    clause 3 firing. The proof leg is a fresh whole-set scan on a CLEAN tree answering rc=0 - recorded as the closure receipt on BUG-1257 rather than asserted here.'
+  verification: python3 scripts/run_ladder.py --selftest (53/53) && python3 scripts/run_ladder.py --receipt-check (rc must be 0 on a clean tree AFTER a post-decision scan)
+- id: D-3316
+  state: ACTIVE
+  category: AGENT TOPOLOGY / ORCHESTRATION DOCTRINE (C21, C25, R5, D-3273, BUG-1256, BUG-1258)
+  title: 'MAXWELL OS STAYS ON THE PAIRS RUNG: persona org charts, long-lived leads and open-ended swarms are REFUSED on external evidence, and fan-out is licensed ONLY over independent verification work'
+  decision: 'Maxwell OS''s agent topology is FIXED at ''pairs'', and its pair is separated by MODEL FAMILY (R5: Generator != Verifier), not by persona. Two additions are licensed and nothing else: (a) FAN-OUT
+    over work that is genuinely INDEPENDENT - disjoint rail families, disjoint pipeline stages, one finding per agent with a deterministic verdict each - and (b) no new coordination layer, because the one
+    Maxwell has (MUTATION_JOURNAL + session_plan/may_touch + the ladder receipt) is the substrate every rung above ''one agent'' depends on and it must certify itself first (D-3315). REFUSED as policy,
+    not as taste: a persona org chart for the core loop; long-lived peer leads; open-ended swarms over coupled work; and ANY rule that lets a model shrink WHICH rails run. It also files BUG-1258, the harness-assumption
+    defect this position exposed: a rail that exists because a model could not do something has no declared referent and nothing re-tests it when the engine or model changes.'
+  clauses:
+  - 1. THE SOURCE AND ITS STANDING. OpenAI's 'What Comes After Loops' ladder (one agent -> fan-out -> effort scaling -> pairs -> manager thread -> long-lived leads -> swarms) reported via youtube.com/watch?v=yrRpnx_iugY,
+    plus Anthropic's multi-agent-research-system post. Every figure is CLAIMED BY THE VIDEO, not measured here; the talk itself and Anthropic's 'Patterns and Problems in Emerging Multi-Agent Systems' post
+    were NOT read. This decision therefore adopts a POSITION, not a performance claim (D-3273).
+  - '2. WHY ''PAIRS'' AND NOT FURTHER: the video''s own measured failures. A 50-agent Minecraft run built ''elaborate bureaucracy with permits, ledgers, and distinct roles'' and starved; the author''s 15-20
+    persona software factory did the same and ''spent more time messaging each other about the rules and systems that they had in place rather than actually getting any work done''. Anthropic''s diagnosis:
+    agents work when they treat each other as TOOLS and stumble when they treat each other as PEERS. Maxwell''s core loop is maximally TANGLED (every act writes the same append-only registers), which is
+    precisely the shape that measured failure - and Maxwell already generates rules faster than any persona could.'
+  - '3. WHY FAN-OUT *IS* LICENSED ON VERIFICATION: the one ratio that points the other way. Parallel fan-out found 21 vulnerabilities for 6.5M tokens; a coordinating swarm found 266 for 27M - 4.1x the tokens
+    for 12.7x the findings. Coordination pays in proportion to INDEPENDENCE, and Maxwell''s verification surface is the independent shape it owns: 218 declaring lines, 135 rail subjects in 13 families,
+    a ~300-open bug register. Adopted as a CANDIDATE, never as a budget: it must be bought against a measured baseline on ONE rail family or ONE bug-bash before it is generalised.'
+  - '4. NO MODEL MAY SHRINK COVERAGE (the security clause). e2e''s own docs on selective testing: ''Never pass it on pull_request_target ... a fork''s diff could talk the model into leaving tests out.''
+    A model that can be argued into skipping a check is an ATTACK SURFACE. Maxwell''s dial for cost is EFFORT (R5 width, concurrency, retries) and it is NEVER coverage - which is the boundary D-3310/BUG-1254/BUG-1251
+    have been circling. Fail-closed defaults are the same shape independently arrived at: ''tests the model can''t judge RUN''; when every call fails, run everything.'
+  - '5. THE HARNESS-ASSUMPTION RULE (BUG-1258). ''Every component in a harness encodes an assumption about what the model can''t do on its own ... those assumptions can quickly go stale.'' A rail whose
+    justification is a capability claim must NAME that claim in its own declaration, and re-test it when the engine or the served model set changes. Retiring a rail is a DECISION with a fixture, never an
+    edit, and ''the model is better now'' is not an instrument (D-3273). The mechanism is deliberately NOT built here: a schema key with no consumer is not a rule (BUG-548), so it lands with the first rail
+    that declares an assumption - cheapest candidate being the R5 width claim already owed by BUG-1254/D-3310.'
+  - '6. WHAT IS NOT TAKEN FROM THE SOURCE, so it is not re-proposed: a persona org chart; a second test stack (e2e is TypeScript/Node over Playwright with hosted browsers and telemetry - C3 and D2010''s
+    class); free-text verdicts from an agent (a choice over DECLARED names, or nothing - which is why the rails do not drift, and why R-14/Flint failed on unconstrained tool calls); and ''verify less because
+    models got better'' as a default (the same source says better models may mean MORE verification, because the work gets more ambitious).'
+  bugs:
+  - BUG-1258
+  files:
+  - governance/NOT-YET-EVALUATED-RESEARCH.md
+  created: '2026-11-04'
+  by: 'assistant (owner word 2026-11-04: read the video and the repository, do in-depth market research on the fields they name for the whole of Maxwell OS, and give a senior recommendation)'
+  measured: registered as R-22..R-27 in governance/NOT-YET-EVALUATED-RESEARCH.md with what was READ and what was NOT (the DevDay talk and Anthropic's Patterns-and-Problems post are known only through the
+    video). No figure in this record is a measurement taken on this host; the record is a POSITION with its evidence named.
+  related:
+  - D-3315
+  - D-3313
+  - D-3314
+  verification: 'the decision is violated if: a persona/role org chart is added for the core loop; any rule lets a model decide which rails run; a rail is retired without a fixture and a decision; or the
+    references list R-22..R-27 is silently dropped from the research register'

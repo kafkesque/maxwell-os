@@ -207,7 +207,15 @@ capabilities:
     cost_tier: T1
     owns: [config/escalation_policy.yaml, scripts/route_seat.py, scripts/check_free_tier_delegate.py,
            scripts/session_birth_preflight.py, pipeline/delegation_economy.py, scripts/cloud_balance.py,
-           scripts/cloud_route_health.py]
+           scripts/cloud_route_health.py,
+           #: ADDED 2026-11-04 (BUG-1246): the door was owned and its three companions were not, so a bug ABOUT
+           #: them resolved to no capability at all — BUG-1246 was filed with this list already stale and the
+           #: route graph caught it (routing debt 61 vs ceiling 60) on the next health run. The planner is the
+           #: door's pure half (T-221), the controls module is its specification, the scheduler is P4's
+           #: `enforced_by`, and the LEDGER is the receipt the whole concern files into: four artifacts of ONE
+           #: bound, which is the same argument this capability's own note already makes.
+           scripts/lib/free_fanout_plan.py, scripts/free_tier_delegate_selftest.py,
+           scripts/free_fanout_parallel.py, governance/free_delegate_fanout.jsonl]
     note: 'the bound on WHERE work may run and WHAT it may cost'
 
   # ── the delegation fleet (D-3020/D-3028) ──

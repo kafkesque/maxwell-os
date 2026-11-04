@@ -150,11 +150,16 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
     # THE TWO THINGS THAT LEAVE: the brief is written into the stage as AGENTS.md, and the task goes on the child's
     # command line. Both are scanned; neither is printed back (a refusal that echoes the leak into a terminal log
     # is a second export, so it names the MARKERS and stops there).
+    #: STRICT DECODE, ON PURPOSE (C16/check_silent_repair, MEASURED 2026-11-04). `errors="replace"` was the first
+    #: version and the silent-repair rail refused it: a decoding fault would be REPAIRED into U+FFFD and the scan
+    #: would then report a clean brief over bytes it never actually read — the "clean verdict over text nobody
+    #: checked" this function exists to prevent, arriving through the reader instead of through the marker list. An
+    #: undecodable brief is UNREADABLE, and unreadable is CANNOT MEASURE (D-2957), never a quiet pass.
     try:
-        payload_text = f"{brief_path.read_text(encoding='utf-8', errors='replace')}\n{task}"
-    except OSError as exc:
-        return UNKNOWN, [f"CANNOT MEASURE: the brief {brief!r} cannot be read ({exc}) — an unread brief cannot be "
-                         f"scanned, and an unscanned brief is not a clean one (D-2957)"], {}
+        payload_text = f"{brief_path.read_text(encoding='utf-8')}\n{task}"
+    except (OSError, UnicodeDecodeError) as exc:
+        return UNKNOWN, [f"CANNOT MEASURE: the brief {brief!r} cannot be read as UTF-8 text ({exc}) — an unread "
+                         f"brief cannot be scanned, and an unscanned brief is not a clean one (D-2957)"], {}
     found = markers_in_text(payload_text, markers, ignore=[str(resolved_brief), stage_root, home])
     if found:
         return REFUSE, [f"REFUSED: the brief/task for '{provider}' carries declared proprietary marker(s) "

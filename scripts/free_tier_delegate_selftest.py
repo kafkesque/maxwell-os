@@ -136,6 +136,10 @@ def selftest() -> int:
     #: the door had until 2026-11-04; its BYTES do not — which is the case a location check can never see.
     dirty_brief = brief_dir / "BRIEF_DIRTY.md"
     dirty_brief.write_text("Summarise what follows. The repository under test is maxwell os 2.0.\n", encoding="utf-8")
+    #: C16/check_silent_repair: a brief whose bytes are not text. The first version of the scan decoded with
+    #: errors="replace", which turns this into a CLEAN scan over mojibake — a pass over bytes nobody read.
+    binary_brief = brief_dir / "BRIEF_BINARY.md"
+    binary_brief.write_bytes(b"\xff\xfe\x00maxwell\x80\x81")
     # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
     # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
     os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
@@ -212,6 +216,10 @@ def selftest() -> int:
          "forever)",
          markers_in_text("stage /tmp/maxwell_free_stage carries nothing", ["maxwell"],
                          ignore=["/tmp/maxwell_free_stage"]), "found", []),
+        ("a brief that is NOT UTF-8 text is CANNOT MEASURE — a replacement decode would report a CLEAN scan over "
+         "bytes nobody read (C16)",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(binary_brief), "summarise", 0, "r1",
+                     "CLEAN", "")[0], "unknown", UNKNOWN),
         ("a fan-out with no brief on disk is CANNOT MEASURE",
          fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_dir / "nope.md"), "summarise", 0,
                      "r1", "CLEAN", "")[0], "unknown", UNKNOWN),

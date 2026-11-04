@@ -3,7 +3,7 @@
   <head>
     <title>Maxwell OS — Pipeline Technology Feeds</title>
     <dateCreated>2026-07-16T07:59:00Z</dateCreated>
-    <dateModified>2026-10-26T19:40:00Z</dateModified>
+    <dateModified>2026-11-04T16:20:00Z</dateModified>
     <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists.</description>
   </head>
   <body>
@@ -48,6 +48,17 @@
                description="General developer tooling"/>
       <outline type="rss" text="Prompt Engineering" xmlUrl="https://github.com/topics/prompt-engineering" 
                description="Prompt engineering frameworks and tools"/>
+      <!-- 2026-11-04 (owner request, cross-examination of software-factory / anti-slop literature).
+           Reference-class rule (D-3161) still applies: a topic feed is mined EXHAUSTIVELY and a vendor
+           throughput claim is a HYPOTHESIS until a device-matched receipt exists. These three feed the
+           ORCHESTRATION (factory scaffold) and ANTI-SLOP (drift/verbosity rail) axes, not the pipeline
+           retrieval axis. -->
+      <outline type="rss" text="Orchestration" xmlUrl="https://github.com/topics/orchestration" 
+               description="Agent/task orchestration frameworks, workflow engines, multi-agent scaffolds"/>
+      <outline type="rss" text="Anti-Slop" xmlUrl="https://github.com/topics/anti-slop" 
+               description="Anti-slop tooling: filters and rails against generic AI-shaped output (drift/verbosity countermeasures)"/>
+      <outline type="rss" text="AI Slop" xmlUrl="https://github.com/topics/ai-slop" 
+               description="AI slop detection and countermeasures (sibling topic to anti-slop)"/>
       <!-- 2026-10-14 (owner request). E2E / AGENTIC TESTING - the harness axis. Read for the VERIFICATION side of
            this repo (rails, goldens, mutation tests), not for web QA: "an agent drives a system toward a goal, then
            an assertion decides whether it got there" IS the shape of a rail that must be SEEN to fire (BUG-492),

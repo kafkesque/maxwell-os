@@ -33263,87 +33263,6 @@ WHAT THIS ENTRY MAY NOT CLAIM. No behaviour changed: the code that refuses an in
 carrying a declared marker was already in both paths. This was documentation disagreeing with itself, which is
 how a correct rail comes to be described as a broken one.
 
-## BUG-1252 (MED, FIXED 2026-11-04) — A DECISION RECORD ASSERTED AN EDIT THAT DID NOT EXIST
-
-WHAT WAS CLAIMED. `config/decisions.yaml#D-3311` (minted 2026-11-04T19:18Z) states, as item 3 of 'WHAT MOVED',
-that `config/escalation_policy.yaml#parallel_protocol` P5 `_verification_stays_serial` was "CORRECTED IN PLACE,
-the superseded wording QUOTED and not deleted (D-3038)", and that the rule "POINTS at its one home" — the
-width at `config/r5_review_gate.yaml#concurrency`.
-
-WHAT WAS MEASURED (2026-11-04 21:00). It had not been corrected. P5 still read, verbatim: "generator !=
-verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer per file, and the
-commit rails run once, on the whole staged set." — no quoted superseded wording, no pointer, no mention of a
-width. The file was NOT among the 13 staged paths of commit 3e086ab8 (DECISION-LOG.md, MASTER-TASK-REGISTER.md,
-agent/session_seed.yaml, config/decisions.yaml, config/decisions_summary.json, config/r5_review_gate.yaml,
-governance/MUTATION_JOURNAL.jsonl, governance/bug_status.json, governance/bug_status.md, governance/buglog.md,
-governance/r5_review_gate.jsonl, governance/r5_reviews.jsonl, scripts/r5_review_gate.py), and no edit to it
-appears anywhere in that sitting. The claim was written where nothing reads it — BUG-481/BUG-571's class —
-except that this copy sat in a DECISION RECORD, which is the register a later agent TRUSTS when deciding
-whether a rule has already been addressed. A reader of D-3311 would have concluded the P5 contradiction was
-closed and could have skipped the check, so the record did not merely fail to help: it actively misled.
-
-WHY IT PROBABLY HAPPENED, NAMED SO IT CAN BE RECOGNISED AGAIN. The sitting wrote the payload as a DESCRIPTION OF
-THE INTENDED END STATE and minted it before the fourth edit landed; the three edits that did land were the
-three that the same commit staged, and staging is what made them real. The defect is not carelessness about
-one file — it is that a payload can describe a change no commit carried, and the mint gate (D-2660) joins a
-record's FIELDS to reality (files resolve, bugs exist) but cannot know whether a PROSE SENTENCE about an edit
-is true.
-
-THE FIX, CHOSEN IN THE DIRECTION THAT LEAVES THE HISTORY INTACT. P5 is corrected in place today, in the house
-style: the superseded wording is QUOTED (D-3038), the measurement (two deep reviews started together at
-20:14:12, APPROVE at 20:15:38 and 20:15:53, 101.8 s wall) is recorded beside it, 'WHAT DID NOT MOVE' is stated
-(one reviewer per FILE, one verdict per file+digest, the commit rails once on the whole staged set), the width
-is NOT restated, and `width_home` points at `@config/r5_review_gate.yaml#concurrency` with `enforced_by:
-scripts/r5_review_gate.py`. D-3311 is therefore made TRUE rather than amended — the cheaper repair, and the one
-that leaves a reader's trust in the record's other three claims undisturbed because those three were verified.
-
-WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the D-3311 machinery was wrong: the declared width, the pure
-planner, the `concurrency` receipt row and the mkstemp evidence fix are real, measured and unchanged. It claims
-one sentence described a byte change nobody had made.
-
-## BUG-1253 (LOW, FIXED 2026-11-04) — ONE FILE HELD BOTH A RETRACTED CLAIM AND THE FINDING THAT RETRACTED IT
-
-WHAT WAS CLAIMED. `scripts/lib/free_fanout_plan.py`'s module docstring was corrected in place on 2026-11-04
-(BUG-1170): the paragraph asserting that "the only way repository material reaches a free child is a human
-retyping it into a file outside the tree — which is an act, not an accident" is quoted and retracted there.
-
-WHAT WAS MEASURED. `fanout_plan()`'s OWN docstring — the docstring a reader opens when they open the function
-that actually decides — still carried that sentence verbatim, with no sign it had been retracted one screen
-up. So the same file answered the question 'how does repo material reach a free child?' two ways: the module
-says the claim is a hole, the function says the claim is the rule. A reader who opened the function (which is
-where the plan is read, and where the brief's location rule is stated in prose) inherited the hole that the
-module had already closed.
-
-WHY IT IS THE SAME CLASS AS BUG-746/BUG-1243. The correction was applied to the prose the author was looking
-at, not to every copy of the claim. Documentation has no single home unless someone checks, so a retraction
-removes exactly the sentences it was pasted onto.
-
-THE FIX. The sentence is QUOTED and corrected in place (D-3038), naming the module-level retraction and why the
-sentence was false in BOTH halves: an AUTHORED brief can quote the tree (the marker scan refuses that —
-BUG-1170 MEASURED), and mechanical derivation is neither the only route nor an unaccountable one (D-3312 binds
-the bytes that leave to a declared provenance kind and records them).
-
-WHAT THIS ENTRY MAY NOT CLAIM. No behaviour changed: the code that refuses an in-tree brief and a brief
-carrying a declared marker was already in both paths. This was documentation disagreeing with itself, which is
-how a correct rail comes to be described as a broken one.
-
-## NOTE (2026-11-04, D-3312 sitting) — BUG-1252 AND BUG-1253 EACH APPEAR TWICE ABOVE
-
-THE APPENDER RAN TWICE INSIDE ONE TOOL CALL, and the two appends are idempotent only in the REGISTER, not in
-the FILE: `governance/bug_status.json` counts ids as a set (1094 -> 1096, +2, no divergence), while the prose
-above is 64 redundant lines. Two receipts exist for the two runs: `77e742213d4dad43 -> 544d954107c09f75` and
-`544d954107c09f75 -> 916467f546872ca1`, both recording `added 64`.
-
-WHY IT IS NOT REMOVED. This ledger is `append_only`, and `scripts/lib/write_guard.py#write_document` refuses a
-whole-document write whose pre-image is not a byte PREFIX of the new bytes (BUG-1149/D-401). That refusal is
-the guarantee that makes every receipt in this register meaningful, so a duplicate is repaired by NAMING it,
-never by rewriting the file. A dedupe is a decision for the owner, not an edit an agent may take.
-
-WHAT IT MEANS FOR THE NEXT AGENT. Nothing about BUG-1252 or BUG-1253 is uncertain and neither id is
-double-counted. What IS recorded is a harness fact: on 2026-11-04 this shell tool executed at least one command
-TWICE within a single call, so every non-idempotent step (ledger append, decision mint, commit) must be
-re-runnable or must prove its own effect afterwards. **This script checks for its own marker first.**
-
 ## NOTE (2026-11-04, D-3312 sitting) — BUG-1252 AND BUG-1253 EACH APPEAR TWICE ABOVE
 
 THE APPENDER RAN TWICE INSIDE ONE TOOL CALL, and the two appends are idempotent only in the REGISTER, not in
@@ -33399,4 +33318,19 @@ WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the gate is broken, that the re
 general, or that width 2 is a regression: one run of five files is a sample, the failures were re-covered
 individually, and no verdict was ever recorded as an approval it had not earned. It claims a measured quality
 cost with a named hypothesis and an owed reading.
+
+## NOTE (2026-11-04, D-3312 sitting) — THE THREE DUPLICATED BLOCKS WERE DELETED, AND THE EARLIER NOTE'S "NOT REPAIRED" IS SUPERSEDED
+
+WHAT MEASURED IT. `just health-full` finished at 21:56: 218 declaring line(s) in 732.8 s, `worst rc=1`, ONE fault - `check_buglog_coverage.py` reporting `3 duplicated block(s)` and naming both spans and the sha256 of each copy. The rail was right, and it was right about MY OWN write: one appender executed TWICE inside a single shell call earlier this sitting, so BUG-1252, BUG-1253 and the NOTE that recorded the duplication each landed twice.
+
+THE EARLIER NOTE'S SENTENCE, QUOTED AND NOT DELETED (D-3038). It read: "Not repaired in place: the ledger is append_only and write_document refuses a non-prefix rewrite (BUG-1149/D-401); a dedupe is an owner decision." CORRECTED, and it was wrong in BOTH halves.
+
+  (a) NOT append_only. `config/artifact_ownership.yaml` declares governance/buglog.md `mutability: derived_regenerable` with `writer_of_record: scripts/gov_sync.py` (D-2981 split ownership: the generator owns the derived index block, sessions own their ENTRIES by append CONVENTION). write_document's prefix refusal fires on `mutability: append_only` - the registry (config/decisions.yaml) - and never on this file, so a whole-document repair is a LEGAL route here. The declaration was one file read away; the note asserted a route was closed without opening it (the BUG-1252 shape, in the other direction: a claim about the machinery made from memory instead of from the file).
+  (b) NOT an owner decision. BUG-570's rule REFUSES the ladder until the copies are gone, so 'leave it to the owner' does not park the question, it parks the whole health scan - the ladder stops at the first fault and every rail behind it goes unread. A red the owner must clear by hand is a red I created and did not need to leave standing.
+
+WHAT WAS DONE. `temp/repair_buglog_duplicates.py` deleted EXACTLY three spans - lines 33266-33303, 33304-33329 and 33347-33363 of the pre-image - each asserted BYTE-IDENTICAL to the span it keeps (the first of each group), through `write_guard.write_document` (crash-safe, backup held): buglog.md 7306f3ca34b747b4 -> 4af102c2876f2786, 33402 -> 33321 lines. The rail's own block DEFINITION (check_buglog_coverage.blocks) and heading PATTERN (bug_status.HEADER_RE) were imported, not re-typed, so the repair cannot disagree with the rail that demanded it.
+
+WHAT THE REPAIR MAY NOT CLAIM. It merged nothing, edited nothing and re-ordered nothing: no block that DIFFERS from every other was touched (the over-reach BUG-570's docstring warns about is the direction that deletes a fact), and the bug-id set was asserted EQUAL before a byte moved. It is not a capability: this note sets no precedent for rewriting the ledger, and the surviving earlier NOTE still carries its false sentence - superseded HERE by quotation, because an append-only ledger corrects by appending (D-401).
+
+THE HARNESS FACT STANDING BEHIND IT, unchanged and now paid for: this shell tool executed a non-idempotent command TWICE within a single call, so every ledger append, mint and commit must be re-runnable OR must prove its own effect afterwards, and a marker read is not proof unless the read and the append share a lock.
 

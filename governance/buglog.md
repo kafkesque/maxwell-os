@@ -33428,3 +33428,30 @@ EVIDENCE THE CLASS IS ALREADY PAID FOR: the first green run of this sitting (21:
 journal in a separate quiet commit, which HID the fact that the receipt had been void the moment it was
 written. Nothing was wrong with the scan; what was wrong was that its green could not be cited.
 
+## ADDENDUM (2026-11-04, D-3313 sitting) — BUG-1257 ESCALATED MED -> HIGH: the session-start gate FAILS
+
+MEASURED AFTER FILING, which is why the severity moved. `just health-boot` - the session-start reading BUG-1157
+built so a session cannot start blind - was run on a CLEAN tree at cc5e49c9 and FAILED:
+  `ladder receipt: ... 1 TRACKED file(s) differed from 56a2a794 when it ENDED (governance/MUTATION_JOURNAL
+   .jsonl) ...` and `error: Recipe 'health-boot' failed on line 296 with exit code 1`.
+The recipe is `--receipt-check || [ $? -eq 1 ]`: rc 1 (a red RECORDED) is deliberately tolerated, rc 2 (UNKNOWN)
+is not. So the reader answered UNKNOWN - and UNKNOWN at session start is the one state the contract says a
+session may not begin in (D-2983/BUG-1157). The gate is therefore RED on a clean tree, after a green run, with
+no user act in between.
+
+THE WRITER EVIDENCE, so the fix does not start from a hypothesis. The rows added to that journal around a scan
+name their writers in the rows themselves: rails that write governed state through write_guard
+(`scripts/bug_status.py`, `scripts/gov_sync.py`) and instruments run BY the ladder's own selftest lines
+(`scripts/derive_brief.py`). The journal is a TRACKED file that the ladder's own rails append to, so the
+attribution rule (BUG-1010/D-3152 clause 2) marks the run un-attributable by construction, not by accident.
+
+WHAT THE MED -> HIGH MOVE MEANS, stated so it is not read as a mood. Severity follows BLAST RADIUS, and the
+radius here is the session-start gate itself: every green whole-set run leaves the NEXT session unable to
+read it as a verdict, and the remedy printed in the message ('re-measure on a clean tree') is unachievable by
+construction - a clean-tree scan writes the same journal before it ends. A remedy that cannot be executed is
+worse than no remedy, because it reads as instruction.
+
+UNCHANGED: the three candidate remedies, their costs, and the fact that choosing among them is a DECISION
+rather than an edit (see the bug body: the by-product set must be DECLARED, or an exception in a comparison
+function becomes a permission nobody reads).
+

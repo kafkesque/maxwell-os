@@ -2,8 +2,8 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1099,
-  "open_n": 296,
+  "total_ids": 1100,
+  "open_n": 297,
   "closed_n": 803,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2976,6 +2976,14 @@
         "scripts/lib/free_fanout_plan.py",
         "scripts/r5_review_gate.py",
         "temp/repair_buglog_duplicates.py"
+      ]
+    },
+    {
+      "id": "BUG-1257",
+      "title": "(MED, OPEN 2026-11-04) \u2014 A GREEN SCAN CAN NEVER BE READ AS A VERDICT ABOUT ITS OWN COMMIT",
+      "events": 1,
+      "artifacts": [
+        "governance/MUTATION_JOURNAL.jsonl"
       ]
     }
   ],

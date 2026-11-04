@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1099 bugs (296 open / 803 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1410 decisions (census stamp 3f83fadfaf98788e, 2026-11-04) · 1100 bugs (297 open / 803 closed; highest OPEN = BUG-1257) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1410 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 690 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1410, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33389,3 +33389,42 @@ WHAT IT MAY NOT CLAIM. It does not make an upgrade cheaper, and it does not auth
 QUESTION cheap to re-ask and the ANSWER auditable when a trigger fires. A future release whose notes touch a
 path this portfolio uses still requires its own measured decision (D-3179's shape), not an invocation of this
 one.
+## BUG-1257 (MED, OPEN 2026-11-04) — A GREEN SCAN CAN NEVER BE READ AS A VERDICT ABOUT ITS OWN COMMIT
+
+WHAT WAS MEASURED, twice in one sitting. Both whole-set runs ended GREEN - `218 line(s) RUN, 0 fault(s),
+730.2 s` and `721.2 s`, `worst rc=0` - and in BOTH cases the very next reading of the record was:
+  `ladder receipt: ... 1 TRACKED file(s) differed from <HEAD> when it ENDED
+   (governance/MUTATION_JOURNAL.jsonl), so the scan ran code that commit does not contain`  -> rc=2.
+The offending file is `governance/MUTATION_JOURNAL.jsonl`, and the thing that dirtied it is THE SCAN ITSELF:
+the rails write governed-write receipts into that journal as they run. So the attribution rule (BUG-1010 /
+D-3152 clause 2) marks the run un-attributable BY CONSTRUCTION, on a clean tree, every time.
+
+WHY THIS IS NOT COSMETIC. `--receipt-check` is the session-start gate (BUG-1157: `just health-boot` reads the
+last whole-set verdict instead of re-running 730 s of rails). Its contract is 0 = measured green, 1 = red
+RECORDED (read it, work anyway), 2 = UNKNOWN (FATAL, because not-knowing is the one state a session may not
+start in). The cycle is therefore: run the green scan -> the scan's own journal write makes it un-attributable
+-> `just health-boot` cannot say the tree is green -> commit the journal (which moves HEAD again) -> the next
+scan writes it again. The gate that exists to remove blindness is permanently one self-inflicted write away
+from refusing to open.
+
+WHAT IT MAY NOT BE FIXED BY (each named, because each is available and each is wrong).
+  (a) Dropping `governance/MUTATION_JOURNAL.jsonl` from git. It is the audit trail of governed writes;
+      untracking it converts a tracked receipt into a local file nobody can diff (BUG-530's class).
+  (b) Widening the attribution rule to ignore 'declared append-only journals'. That is the honest shape but it
+      must be DECLARED, not coded as an exception: an ignore list that lives in a comparison function is a rule
+      nobody reads, and the next journal added to the tree would need a code edit (C12).
+  (c) Stamping the journal's own pre/post digest into the receipt so the difference is ACCOUNTED rather than
+      excused. This is the strongest of the three, because it keeps the verdict exact ('these bytes differed,
+      and here is what they are, and the difference is this run's own journalled writes') instead of erasing
+      the observation - and it needs the same declared home as (b) to name WHICH writes are a scan by-product.
+
+THE DECISION THIS OWES, not taken here: which of (b) and (c) becomes the rule, and in which declared file the
+by-product set lives. It is a DECISION and not an edit because the same mechanism decides whether ANY writer
+that runs during a scan may be excluded - including one that is not a scan by-product, which is exactly how an
+attribution rule becomes a permission (BUG-1228's lesson one vocabulary up: an exception nobody reads is not a
+rule).
+
+EVIDENCE THE CLASS IS ALREADY PAID FOR: the first green run of this sitting (21:56) was committed with its
+journal in a separate quiet commit, which HID the fact that the receipt had been void the moment it was
+written. Nothing was wrong with the scan; what was wrong was that its green could not be cited.
+

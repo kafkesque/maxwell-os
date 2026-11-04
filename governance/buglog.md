@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1399 decisions (census stamp 9b7ee9cc78c9fbfe, 2026-11-04) · 1085 bugs (298 open / 787 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1400 decisions (census stamp 6f07a344f48361a0, 2026-11-04) · 1087 bugs (298 open / 789 closed; highest OPEN = BUG-1244) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1399 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 435 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1399, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1400 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 436 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1400, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 69 · 🟨 MED 156 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32533,3 +32533,132 @@ re-discover it as a surprise, and so that nobody mistakes "closed" for "clean".
 
 **RULE THIS PRODUCES** (`governance/AGENT_RULES.md`): never ask the owner to re-mint or re-paste a credential that
 MEASURES LIVE on a key-checked path. Re-measure, name the carrier and the date, and stop.
+## BUG-1241 (MED, FIXED 2026-11-04) — THE IN-RUNG MODEL ORDER FINALLY HAS A READER, AND IT WAS MEASURED FIRING ON THE FIRST THREE-WAY WAVE
+
+**WHAT WAS WRONG (restated as the class, not the symptom).** Each rung's `breakers` had declared "step to the next
+MODEL on this tier" since 2026-11-01 and NOTHING READ IT: the door took `models[0]` and reported whatever came back.
+A declaration with no reader reads as a capability (D-3034) — this one read as a capability the door did not have.
+
+**THE FIX IS A READER, NOT A FEATURE.** `model_attempts()` walks a rung's DECLARED `models` list and `breaker_mark()`
+matches a fault against the DECLARED `free_delegate_gate.fanout.model_fallback.stderr_marks` (two entries, both
+copied verbatim from real ledger rows: "rate limit", "temporarily overloaded"). The attempt bound IS the rung's own
+list, so no attempt budget is declared anywhere (a second number would be a second home, C12). `--model` PINS one
+model and never falls back — a caller's claim is not walked past. TWO HALF-CONDITIONS must hold before a retry: the
+attempt produced NO ANSWER **and** its fault text carries a mark; retrying a run that ANSWERED is answer-shopping (a
+second draw from one question), not resilience. Each ATTEMPT owns its own out-of-tree stage (`<run>-a<idx>`), because
+the birth reader joins a session to a stage BY PATH and two models in one stage could have their answers swapped —
+BUG-1233's shape, one layer inside the door. Each attempt files its OWN row with `attempt` + `attempt_budget`, and
+the BUG-1235 identity match gained `attempt` (two attempts in one second can share a timestamp AND the hash of an
+EMPTY answer — the three-cell identity would collide exactly when a fallback ran).
+
+**MEASURED, 2026-11-04T09:00Z, THE FIRST THREE-WAY WAVE AFTER THE FIX** (`just free-parallel groq,nvidia,zai`, wall
+29.69 s vs serial 51.83 s = 1.75x, VERDICT ALLOW: all 3 allowed and answered):
+    groq     openai/gpt-oss-20b              attempt 0/3  exit 0  ANSWERED  578 chars
+    nvidia   nvidia/nemotron-3-ultra-550b    attempt 0/7  exit 0  ANSWERED  613 chars
+    zai      glm-4.7-flash                   attempt 0/2  exit 1  NO_ANSWER_EMPTY — [1305] "temporarily overloaded"
+    zai      glm-4.5-flash                   attempt 1/2  exit 0  ANSWERED  2303 chars
+The zai step is the reading that did not exist before: the exact 1305 text that used to end a run now STEPPED TO THE
+NEXT MODEL and answered. A rung that is CONTENDED and a rung that is GONE were being reported as one thing; they are
+now two, and the exhausted case says "all N declared model(s) recorded a DECLARED breaker — the RUNG is contended".
+
+**CONTROLS: 87/87 (75 fixture + 12 live)**, up from 77. Six new fixture controls and four new live ones; the
+load-bearing pair is "a rung's declared order IS the ladder" and "a CONTENT failure carries no mark, so it never
+falls back", plus two LIVE controls that drive the REAL declaration with the REAL measured breaker texts.
+
+**THE COST OF THE FIX WAS A SEAM, AND IT WAS PAID IN THE SAME SITTING.** Adding this behaviour pushed
+`scripts/check_free_tier_delegate.py` to 102,015 chars — over the R5 reviewer's 100,000-char SOURCE CAP, which is
+SHRINK-ONLY (BUG-746/T-221). Prose trimming was tried first and did NOT fit (100,419). So the cap's own remedy was
+taken: the PURE planner (no network, no write, no clock) moved to `scripts/lib/free_fanout_plan.py` and is re-exported
+by the door, so the CLI, the controls module and every caller still name ONE door. Door 93,914 -> 94,880 chars (the
+whole fallback cost 966 bytes of net growth), planner module 8,548. OWED: the door is still at 95 % of the cap, so the
+NEXT behaviour fix to it needs the SECOND seam (the surface instrument: probe/scan/record_surface), which is a
+separate sitting's work and must not be discovered by a failing rail again.
+
+**STATUS** FIXED. Closing evidence: the live rows above, the 87/87 controls, and the door's own selftest exit 0.
+## BUG-1243 (MED, FIXED 2026-11-04) — THE FREE WAVE'S WIDTH WAS DECLARED IN THREE PLACES, AND THE TWO COPIES HAD NO READER
+
+**MEASURED WHILE FIXING BUG-1241, before any code changed.** `config/escalation_policy.yaml` declared the width of a
+free fan-out three times: `parallel_protocol.caps.free_provider_fanout_max: 0`,
+`parallel_protocol.free_provider_fanout_max_when_canary_clean: 1`, and (live, consumed)
+`free_delegate_gate.fanout.concurrency: 3`. The two in `parallel_protocol` have ZERO python readers — D-3283 already
+records `parallel_protocol` as UNENFORCED, and `caps` was not counted as a control by anything.
+
+**WHY THAT IS A DEFECT AND NOT TIDINESS.** A reader could cite "cap 1" to refuse a three-vendor wave that the only
+enforcer (`scripts/free_fanout_parallel.py`) allows, or cite "3" to argue a cap had been widened. Both sentences would
+be made of declared text. This is the C12 failure inside one file: two homes for one fact, one of them unread — and
+the unread one is the one a human quotes, because prose is easier to cite than code.
+
+**THE CORRECTION DID NOT MOVE THE CEILING, IT CHANGED ITS ADDRESS (D-3023 respected).** P4 already declared the real
+rule ("a wider wave goes to a DIFFERENT provider"), so 3 = one child per declared rung was never a widening: it was
+the same ceiling stated per VENDOR instead of per harness. P4's superseded wording is QUOTED in place (D-3038), the
+rule now names `enforced_by: scripts/free_fanout_parallel.py` and `ceiling_home:
+free_delegate_gate.fanout.concurrency`, and the two unreferenced numbers in `caps` are SUPERSEDED in place with the old
+lines quoted. The LOCAL caps (`read_only_fanout_max`, `write_fanout_max`) stay, because P3's memory gate is their
+reader, and they remain recorded as UNENFORCED rather than counted as controls (D-3283).
+**STATUS** FIXED. Receipts: `parallel_protocol.rules[P4]` and `caps` reparse clean; the door selftest's live control
+"the fallback declares NO attempt bound of its own" pins the same discipline for the new key.
+## BUG-1244 (HIGH, OPEN 2026-11-04) — A FREE CHILD CAN SPEND ITS TURN ON THE HARNESS'S OWN SKILL LIBRARY, AND THE DOOR FILES THAT AS ANSWERED
+
+**MEASURED 2026-11-04T09:00:54Z, on the first three-way wave after BUG-1241 was fixed.** The zai child (glm-4.5-flash,
+the FALLBACK attempt) was filed as `exit_rc: 0, answer_state: ANSWERED, answer_chars: 2303`. Its answer BEGINS:
+
+    ▸ load_skill
+      name: web-search
+    # Loaded Skill: web-search (builtin skill)
+    Search the web and extract page content using DuckDuckGo (no API key required), Tavily, or SearXNG. ...
+
+So the child called a `load_skill` TOOL and its answer IS the skill text — not an answer to the task it was given.
+
+**WHY NOTHING CAUGHT IT, AND WHY THAT IS THE FINDING (two separate instruments, two separate gaps).**
+  1. `answer_state` is CORRECT. Its contract (BUG-1228) is "how the TURN ended", and this turn ended in a text block.
+     It was never a word about whether the text answers the QUESTION. A verdict about a RUN is not a verdict about a
+     TASK, and the door's ALLOW inherited the confusion.
+  2. The SURFACE instrument cannot see it either. `--probe` measures ONE request at birth; `load_skill` is a SECOND
+     request the tap never stood on, and the declared markers (`maxwell, anytype, pipeline-monitor, session-resume,
+     zed-rules, .agents/skills`) are a HAND-KEPT SAMPLE of the client's library.
+  3. `--no-profile` is ALREADY passed ("Don't load your default extensions, only use CLI-specified extensions") and the
+     tool is still there, so `load_skill` is not an extension that a flag can remove: it is a builtin capability of the
+     harness the child is.
+  4. The scrubbed HOME is intact and irrelevant here: `/tmp/maxwell_free_child_home` holds only `.config` and `.local`
+     (no `.agents`), so the skill did not come from a file the scrub could have removed.
+
+**WHAT IS AND IS NOT TRANSFERRED.** The text is the harness's own builtin skill (generic, non-proprietary), so this is
+NOT a C3 breach of repository material. It IS an undeclared transfer of client context to a free tier, and it pollutes
+the reading: a wave can read "3 of 3 answered" while one child answered a different question.
+
+**CANDIDATE REMEDIES (neither applied — filed, not rushed).**
+  (a) INSTRUMENT: read the attempt's session for a `load_skill` tool call and give the run-outcome vocabulary a state
+      for "the turn's text is a TOOL RESULT, not an answer" (the `NO_ANSWER_TOOL` family, one layer down). Cost: the
+      session reader must expose tool NAMES; a string match on the answer is slop and must not be the mechanism.
+  (b) ENFORCEMENT: an extension/tool allowlist for the fan-out child, declared beside `fanout.cli`, refused when the
+      client offers more — needs a measurement of what goose will actually honour before it is declared, because a
+      flag that reads as a mute but is not one would be this same bug wearing a fix.
+  (c) VOCABULARY: add `load_skill` to the surface markers so at least a probe can SEE it — cheap, but it only makes the
+      existing sample longer; (a) is the one that restores the claim.
+**ROUTE.** The defect lives in scripts/check_free_tier_delegate.py — the door that decides, runs and FILES a free
+fan-out — and that artifact is owned by the `provider_bounds` capability, so this item routes rather than needing an
+escape. Named here because the first version of this entry named only `load_skill` and a /tmp path, so the route graph
+could find no artifact to join and the routing debt grew 60 -> 61 on the very next `resolve_route --check`: an entry
+that does not name the artifact it lives in is unroutable by construction (D-3034).
+**STATUS** OPEN. Filed with the receipt quoted above rather than tidied away, because the next sitting must not learn
+this from a confident "3 of 3 answered".
+## BUG-1238 (MED, OPEN 2026-11-04 — ITEM 1 OF 9 DONE) — THE UNLOCKED READ-MODIFY-REPLACE APPENDERS, ROUTED ONE AT A TIME
+
+**ITEM 1 DONE: `tools/eval_grading.py#_append_jsonl`.** It was the declared DEPENDENCY of the T-313 provenance stamp,
+which is why it went first. The superseded behaviour is quoted in the docstring (D-3038): it read every row, SKIPPED
+the ones it could not decode or parse, appended the record and rewrote the whole file through `safe_write_jsonl`. That
+is BUG-1234's shape with two extra faults of its own — no cross-process exclusion, and SILENT ROW LOSS, because
+re-emitting only the parseable rows is a rewrite wearing an append's clothes (C16). It now calls
+`write_guard.append_lines`, which states the only property an appender needs (the pre-image is intact and everything
+after it is exactly what was declared) inside the one shared lock, and REFUSES loudly on a non-terminated tail instead
+of discarding it.
+
+**MEASURED, not asserted:** four concurrent processes x 25 appends into ONE journal through `_append_jsonl` ->
+**100/100 rows on disk, 100 unique, tail terminated**. (The UNLOCKED baseline for that lock is already measured in
+`write_guard`'s own control: 38/100 survive — the baseline is what makes the 100/100 mean something, D-3273.)
+
+**REMAINING 8, IN THE DECLARED ORDER** (unchanged from the filing, and deliberately NOT mass-edited):
+`scripts/lib/handoff.py:229` -> `scripts/lib/calib_reading.py:100` -> `scripts/instrument_control.py:110` -> the four
+vote checkpoints (`rule_tier_b.py:78`, `vote_anchor_domains.py:131`, `revote_queue_59.py:359`,
+`build_depth_vote_set.py:353`) -> the gold_4axis pair (`apply_gold_reattach.py:48`, `resolve_merge_adjudication.py:64`).
+**STATUS** OPEN, 1 of 9.

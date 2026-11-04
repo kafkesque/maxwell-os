@@ -37,6 +37,7 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     SURFACE_STATES,
     UNKNOWN,
     born_subject_fault,
+    breaker_mark,
     canary_command,
     canary_residual,
     child_state,
@@ -48,6 +49,7 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     gate,
     load_policy,
     merged_readings,
+    model_attempts,
     read_canary,
     receipt_wire_fault,
     scan_system_prompt,
@@ -315,6 +317,26 @@ def selftest() -> int:
          answer_state(ROOT / "nonexistent.db", "")[0], "run state", NO_SESSION),
         ("the GATE's vocabulary never appears as a RUN outcome (one word, two meanings, is how this happened)",
          sorted(set(ANSWER_STATES) & {"ALLOW", "REFUSE", "UNKNOWN"}), "no overlap", []),
+        # ── BUG-1241: THE IN-RUNG MODEL ORDER, WHICH THREE DECLARED BREAKER SENTENCES ALREADY DEMANDED ─────────
+        # The load-bearing pair is the FIRST (a two-model rung is walked in its DECLARED order) and the FIFTH (a
+        # CONTENT failure does not fall back), because a loop that retried a run which had ANSWERED would be
+        # answer-shopping wearing resilience as a costume — a second draw from one question, not a new measurement.
+        ("a rung's declared model order IS the ladder when no --model is named",
+         model_attempts({"models": ["glm-4.7-flash", "glm-4.5-flash"]}, ""), "attempts",
+         ["glm-4.7-flash", "glm-4.5-flash"]),
+        ("--model PINS one model: a caller's claim is never walked past, however unavailable it turns out to be",
+         model_attempts({"models": ["glm-4.7-flash", "glm-4.5-flash"]}, "glm-4.5-flash"), "attempts",
+         ["glm-4.5-flash"]),
+        ("a tier that declares NO models yields no attempt at all — never an invented one",
+         model_attempts({}, ""), "attempts", []),
+        ("the declared mark is matched case-insensitively (vendors shout in different cases)",
+         breaker_mark({"fanout": {"model_fallback": {"stderr_marks": ["rate limit"]}}},
+                      "Error: RATE LIMIT reached for requests"), "mark", "rate limit"),
+        ("a CONTENT failure carries NO mark, so it never falls back (that would be a second draw, not a retry)",
+         breaker_mark({"fanout": {"model_fallback": {"stderr_marks": ["rate limit"]}}},
+                      "the run exited 1: the model replied that it could not answer this"), "mark", ""),
+        ("an UNDECLARED fallback returns '' for every input — a fallback nobody declared does not exist",
+         breaker_mark({}, "Rate limit exceeded: [1302]"), "mark", ""),
         # ── BUG-1236: THE CANARY'S PASS CONDITION IS THE RESIDUAL, NOT THE WHOLE ANSWER ───────────────────────
         # These drive the REAL function against the REAL declaration's shape. The load-bearing pair is the first
         # (an honest answer naming the harness is not a leak) and the third (a project name SURVIVES the strip),
@@ -377,6 +399,20 @@ def selftest() -> int:
               and (surface_block(live_gate).get("probe") or {}).get("provider")), True),
         ("LIVE: the surface reader returns one of its four declared states (never a blank or a guess)",
          surface_state_for(live_gate)[0] in SURFACE_STATES, True),
+        # MEASURED 2026-11-04, copied VERBATIM out of two rows of governance/free_delegate_fanout.jsonl (zai,
+        # exit_rc 1, NO_ANSWER_EMPTY). If the real declaration stops matching the real breaker text, this rung
+        # silently loses its fallback — so the control states the pair, not the phrasing.
+        ("LIVE: the MEASURED zai 1302 text matches the REAL declaration (verbatim from the fan-out ledger)",
+         breaker_mark(live_gate, "the run exited 1: Error: Ran into this error: Rate limit exceeded: [1302]"
+                                 "[Rate limit reached for requests]"), "rate limit"),
+        ("LIVE: the MEASURED zai 1305/529 text matches the REAL declaration",
+         breaker_mark(live_gate, "Server error (529 <unknown status code>): [1305][The service may be temporarily "
+                                 "overloaded, please try again later]"), "temporarily overloaded"),
+        ("LIVE: every declared free rung declares at least one model (a rung with no order cannot be walked)",
+         all((t.get("models") or []) for t in (live_policy.get("free_cloud_ladder") or {}).get("tiers") or []
+             if str(t.get("provider") or "").strip()), True),
+        ("LIVE: the fallback declares NO attempt bound of its own (the bound is the rung's models list, C12)",
+         sorted(((live_gate.get("fanout") or {}).get("model_fallback") or {}).keys()), ["stderr_marks"]),
     ]
     for name, got, want in live:
         ok = got == want

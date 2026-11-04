@@ -145,6 +145,13 @@ def grade_code(pred: str, tests: list[str]) -> tuple[bool, str]:
     return run_code_tests(src, tests)
 
 
+#: The characters an end-of-text checker strips before comparing. DEFINED ABOVE ITS ONLY READER because the R5
+#: reviewer read the previous order as a forward reference (a real, if latent, defect: a module-level name
+#: resolved at CALL time is fine right up until something calls the function during import). Corrected in the
+#: sitting that touched this file, not deferred.
+char_quote = "\"'"
+
+
 def grade_ifeval(pred: str, instruction_ids: list[str], kwargs: list[Any]) -> tuple[bool, str]:
     """Grade instruction-following with rule-based checks (IFEval-style)."""
     fails: list[str] = []
@@ -189,10 +196,6 @@ def grade_ifeval(pred: str, instruction_ids: list[str], kwargs: list[Any]) -> tu
             if isinstance(want, int) and got != want:
                 fails.append("bullets " + str(got) + "!=" + str(want))
     return (not fails), ("ok" if not fails else ";".join(fails[:3]))
-
-
-char_quote = "\"'"
-
 
 
 # -- Stability (self-agreement) suite: the same 10 discipline-classification items x 3 reps. --
@@ -257,36 +260,36 @@ def _load_jsonl(name: str) -> list[dict]:
 
 
 def _append_jsonl(path: Path, record: dict) -> None:
-    """Append one JSON record to a JSONL journal through the atomic writer (C6/R5).
+    """Append one JSON record to a JSONL journal through the ONE guarded appender (C6/R5, BUG-1238).
 
-    The checkpoint (``CKPT``) and receipt files are append-only journals. A plain
-    ``open(..., "a")`` is not crash-safe: a torn write corrupts the tail and there is
-    no read-back, which the R5 deep reviewer rejected (D-2962). This reads the existing
-    rows, appends the new one, and rewrites through ``pipeline.io_guard.safe_write_jsonl``
-    (tempfile -> fsync -> os.replace, with byte-count AND record-count verification).
-    The read-back skips blank/malformed lines exactly as ``_done_keys`` and the run
-    reader already do, so resume semantics are unchanged. Decoding is STRICT (C16: no
-    reader may silently repair bytes) — a torn multibyte tail is detected and skipped,
-    never repaired with replacement characters. The shrink guard never fires here
-    because the journal only grows.
+    WHAT THIS FUNCTION USED TO BE, QUOTED (D-3038): "This reads the existing rows, appends the new one, and rewrites
+    through ``pipeline.io_guard.safe_write_jsonl`` ... The read-back skips blank/malformed lines exactly as
+    ``_done_keys`` and the run reader already do." That is a READ-MODIFY-REPLACE with no cross-process exclusion,
+    which is BUG-1234 measured: two writers in one second each composed from their own pre-image, the second
+    os.replace dropped the first's rows, and BOTH writers' own byte/record checks passed because each verified only
+    the bytes it had composed (38/100 rows survived the unlocked shape). It also DROPPED every torn or malformed
+    line it met, since re-emitting only the rows it could parse is a rewrite wearing an append's clothes — silent
+    row loss in a journal whose whole contract is append-only (C16).
+
+    WHAT REPLACES IT. write_guard.append_lines states the only property an appender needs — the bytes that were
+    there are STILL there, and everything after them is exactly what this writer declared — inside a cross-process
+    lock that spans the read, the compose, the replace and the re-read (one lock shape for every ledger, BUG-1234).
+    It refuses LOUDLY and writes NOTHING when the existing tail is not line-terminated, so a torn tail is now
+    REPAIRED by a person rather than silently discarded by a reader: the old behaviour turned one corrupt byte into
+    the permanent loss of every row after it. The record is one line by construction (json.dumps never emits a
+    literal newline), which is the entire input this appender takes.
     """
-    from pipeline.io_guard import safe_write_jsonl  # fail-loud: atomic write is not optional
+    from scripts.lib.write_guard import (
+        append_lines,  # fail-loud: the guarded appender is not optional
+    )
 
-    rows: list[dict] = []
-    if path.exists():
-        for raw in path.read_bytes().splitlines():
-            if not raw.strip():
-                continue
-            try:
-                line = raw.decode("utf-8")
-            except UnicodeDecodeError:
-                continue  # torn multibyte tail from a pre-fix run; never re-emit it
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue  # torn/malformed tail from a pre-fix run; never re-emit it
-    rows.append(record)
-    safe_write_jsonl(path, rows)
+    line = json.dumps(record)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # A zero-byte pre-image is what the suffix-only invariant is stated over, and creating the ledger is the
+    # CALLER's act: append_lines refuses a bad append, it does not conjure a journal (the free-fan-out door's own
+    # ledger does the same, for the same reason — BUG-1174).
+    path.touch(exist_ok=True)
+    append_lines(path, [line], writer="tools/eval_grading.py:_append_jsonl")
 
 
 def _usable_numeric_gold(answer: object) -> bool:

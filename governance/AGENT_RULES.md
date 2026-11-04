@@ -489,3 +489,24 @@ protected file; the correction itself is already made here.
   cannot be performed from here, so an entry that stays OPEN can only ask the owner again for something they already
   declined. Record the residual and the date, name the carrier, and re-measure — never re-ask. BUG-1231 is CLOSED on
   exactly this reasoning, with the residual kept in the text rather than tidied away.
+- **A DECLARED RULE WITH NO READER IS A PREFERENCE, AND IT IS READ AS A CAPABILITY** (BUG-1241, MEASURED
+  2026-11-04). Three rung `breakers` blocks had declared "step to the next MODEL on this tier" since 2026-11-01 and the
+  door executed it ZERO times — it read `models[0]` and reported the breaker, so `--provider zai` said DEAD while the
+  same account answered on its other declared model in 3.53 s. When a config block states a rule in prose, ask which
+  function reads it. "Nothing reads it yet" is the finding; the fix is a reader, not a new declaration.
+- **A RETRY MAY NOT BE A SECOND DRAW FROM THE SAME QUESTION** (BUG-1241). A model fallback fires on TWO
+  half-conditions together: the attempt produced NO ANSWER **and** its fault text carries a mark the rung DECLARES.
+  Retrying a run that answered is answer-shopping — drawing again from one question and keeping the draw you like —
+  and no mark can justify it. An unlisted fault does not fall back either: stepping past a fault nobody declared is a
+  guess wearing a retry's clothes.
+- **A VERDICT ABOUT A RUN IS NOT A VERDICT ABOUT THE TASK** (BUG-1244, MEASURED 2026-11-04, first three-way wave).
+  `answer_state: ANSWERED` says the TURN ended in a text block; it says nothing about the text answering the question.
+  MEASURED: a free child called a builtin `load_skill` tool and its 2,303-char "answer" WAS the skill dump — filed
+  honestly and read as success. Whenever a harness word is promoted into a claim about work, name the two subjects
+  separately; when they are the same word, the promotion has already happened.
+- **WHEN A FILE HITS A SHRINK-ONLY SOURCE CAP, THE CAP IS TELLING YOU WHERE THE SEAM IS** (BUG-1241/T-221, 2026-11-04).
+  `scripts/check_free_tier_delegate.py` went from 93,914 to 102,015 chars with a needed behaviour fix, against a
+  100,000 cap that may not move. Trimming the comments first did NOT fit (100,419) — and that attempt is worth
+  remembering: prose is not the seam, it is the padding. The cap's own remedy is a split, and the honest seam is the
+  part that is PURE by construction (no network, no write, no clock): `scripts/lib/free_fanout_plan.py`, re-exported by
+  the door so every caller still names one door. Measure the headroom BEFORE writing, not after the rail refuses.

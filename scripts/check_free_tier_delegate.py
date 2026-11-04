@@ -79,6 +79,12 @@ from agent.adapters.goose.child_env import wire_env  # noqa: E402
 # C6: tempfile -> fsync -> os.replace, so an interrupted canary receipt cannot tear
 from pipeline.io_guard import safe_write  # noqa: E402
 
+# THE PLANNER LIVES IN ITS OWN MODULE (T-221/BUG-746 seam, 2026-11-04) AND IS RE-EXPORTED HERE, so the CLI, the
+# controls module and every caller keep naming ONE door (C21). MEASURED: this rail sat at 94,066 of the reviewer's
+# 100,000-char SHRINK-ONLY cap, so BUG-1241's fallback could not be added to it and the cap's own remedy is a split;
+# the pure planner touches no network, no write and no clock, which is what makes it the seam that costs nothing.
+from scripts.lib.free_fanout_plan import fanout_plan  # noqa: E402,F401
+
 # BUG-1228: the RUN's outcome vocabulary, read from its one home. A run that ended on a tool call the stage could
 # not serve is NO_ANSWER_TOOL, and no word in that enum is the gate's.
 from scripts.lib.session_turns import ANSWERED, answer_state  # noqa: E402
@@ -1158,103 +1164,49 @@ def record_canary(block: dict[str, Any], verdict: str, session: str, provider: s
     return ALLOW
 
 
-def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
-                brief: str, task: str, max_turns: int, run_id: str, state: str, detail: str,
-                root: Path = ROOT) -> tuple[int, list[str], dict[str, Any]]:
-    """PURE: (rc, the refusal lines or [], the plan) for ONE free-tier fan-out. No network, no write, no clock.
+#: THE PLANNER MOVED (T-221/BUG-746 seam, 2026-11-04): the PURE fan-out plan now lives in
+#: scripts/lib/free_fanout_plan.py and is imported at the TOP of this module, so the refusal it returns and the
+#: name every caller uses are unchanged. This rail had 6 KB of room under the R5 source cap and BUG-1241's fix
+#: needed more than that; the cap's own remedy is a split, and a pure planner is the seam that costs nothing.
+def model_attempts(tier: dict[str, Any], requested: str) -> list[str]:
+    """PURE: the ordered models ONE fan-out may try on ONE rung, bounded by what the rung declares (BUG-1241).
 
-    WHY THIS IS A SEPARATE PURE FUNCTION. Every question the door must answer before it spends anything - is the
-    rung PROVEN clean, is the brief outside the tree, is there a task, where does the child get born - is a
-    question about DECLARATIONS. Asked while the run is already moving, a door can only report what it did after it
-    did it; asked here, each refusal is a control that costs neither free quota nor a byte of anybody's sovereignty.
+    A MODEL ORDER WAS ALREADY A PREFERENCE AND NOTHING READ IT: every rung's `breakers` has declared "step to the
+    next MODEL on this tier" since 2026-11-01 and the door read `models[0]` only, so three sentences had no reader
+    and read as capabilities (D-3034). The measurement, the two rejected remedies and the wire-vs-model misdiagnosis
+    this rests on are in governance/buglog.md#BUG-1241; the code keeps only the rule.
 
-    THE RULE THAT MATTERS MOST IS THE BRIEF'S LOCATION, NOT THE CHILD'S. The canary proves that a child born
-    outside this repository receives no project loader. It proves NOTHING about a brief that carries the
-    repository's own text, and `--brief governance/whatever.md` would hand a free tier exactly what the canary was
-    run to exclude. So a brief inside ROOT is refused, and the only way repo material reaches the child is a human
-    retyping it into a file outside the tree - which is an act, not an accident.
+    `--model` PINS EXACTLY ONE MODEL AND DOES NOT FALL BACK: a caller who names a model has made a claim about the
+    run, and walking past it would file an answer against a model that did not produce it. Without `--model` the
+    rung's declared order IS the ladder, and that declaration is the bound — never an invented attempt budget.
     """
-    if state != "CLEAN":
-        return REFUSE, [f"REFUSED: '{provider}' is not proven clean for free fan-out ({state}) - {detail}"], {}
-    fanout = block.get("fanout") or {}
-    if not isinstance(fanout, dict) or not str(fanout.get("ledger") or ""):
-        return REFUSE, ["REFUSED: free_delegate_gate.fanout.ledger is not declared — a fan-out with no receipt "
-                        "home is an unrecorded act"], {}
-    tier = tier_for(policy, provider)
-    if not tier:
-        return REFUSE, [f"REFUSED: '{provider}' is not a declared free rung"], {}
-    chosen = model or str((tier.get("models") or [""])[0])
-    if not chosen:
-        return UNKNOWN, [f"CANNOT MEASURE: no model named and the tier for '{provider}' declares none"], {}
-    if not task.strip():
-        return UNKNOWN, ["CANNOT MEASURE: --task is empty — a fan-out with no question asks nothing"], {}
-    if not brief.strip():
-        return UNKNOWN, ["CANNOT MEASURE: --brief is empty — the free child must be given a brief you AUTHORED"], {}
-    brief_path = Path(brief).expanduser()
-    if not brief_path.is_file():
-        return UNKNOWN, [f"CANNOT MEASURE: --brief {brief!r} is not a readable file"], {}
-    resolved_brief = brief_path.resolve()
-    if resolved_brief.is_relative_to(root.resolve()):
-        return REFUSE, [f"REFUSED: the brief ({resolved_brief}) sits INSIDE this repository. The canary proves a "
-                        f"child born outside the tree receives no loader; it says NOTHING about a brief carrying "
-                        f"the repository's own text, and this one would hand the free tier exactly what the "
-                        f"canary was run to exclude. Author the brief for the free tier, outside the tree."], {}
-    instrument = canary_instrument(block)
-    stage_root = str(instrument.get("stage_dir") or "").strip()
-    if not stage_root:
-        return REFUSE, ["REFUSED: free_delegate_gate.canary.stage_dir is not declared — the child must be born "
-                        "OUTSIDE this repository (BUG-1176)"], {}
-    if Path(stage_root).expanduser().resolve().is_relative_to(root.resolve()):
-        return REFUSE, [f"REFUSED: stage_dir {stage_root!r} is INSIDE this repository"], {}
-    home_rc, home, home_why = declared_scrub_home(block, root)
-    if home_rc != ALLOW:
-        # MEASURED 2026-11-03 (BUG-1220): a child born from an out-of-tree stage with --no-session --no-profile
-        # still received the CLIENT's global skill library, because goose scans ~/.agents/skills into every
-        # session. The stage's location was never what kept the context out; the child's HOME is.
-        return REFUSE, [home_why], {}
-    cli = str(fanout.get("cli") or "").strip()
-    if not cli:
-        return REFUSE, ["REFUSED: free_delegate_gate.fanout.cli is not declared — the door will not guess which "
-                        "binary births the child"], {}
-    turns = int(max_turns or fanout.get("max_turns_default") or 0)
-    if turns <= 0:
-        return UNKNOWN, ["CANNOT MEASURE: no max_turns declared for the child"], {}
-    auth_env = str(tier.get("api_key_env") or "").strip()
-    if auth_env and not os.environ.get(auth_env):
-        # MEASURED 2026-11-03 (BUG-1222): with no credential in its environment, a child born with the scrubbed
-        # HOME stops BEFORE the network ("missing required key NVIDIA_API_KEY") — it does NOT fall back to the
-        # client's store. So the door needs the credential in ITS OWN environment. Refusing here is the difference
-        # between a door and a door-shaped hope.
-        return REFUSE, [f"REFUSED: '{provider}' authenticates from ${auth_env} and this process does not carry "
-                        f"it, so the child would be born unable to authenticate (BUG-1222). Export {auth_env} in "
-                        f"this shell, then re-run: nothing else about the door changes."], {}
-    if auth_env:
-        # The variable being PRESENT is half the question (MEASURED 2026-11-03: it was present and held the
-        # instruction's own placeholder, which the child shipped to the vendor and came back 401). Same refusal,
-        # named for what was actually read.
-        fault = credential_fault(os.environ.get(auth_env, ""))
-        if fault:
-            return REFUSE, [f"REFUSED: '{provider}' authenticates from ${auth_env} and {fault}, so the child "
-                            f"would be born unable to authenticate (BUG-1222). Set {auth_env} to the real value "
-                            f"in this shell, then re-run: nothing else about the door changes."], {}
-    stage = Path(stage_root).expanduser() / run_id
-    command = [cli, "run", "--no-session", "--no-profile", "--provider", provider, "--model", chosen,
-               "--max-turns", str(turns), "-q", "-t", task.strip()]
-    return ALLOW, [], {
-        "stage": str(stage),
-        "command": command,
-        "brief": str(resolved_brief),
-        "task": task.strip(),
-        "home": home,
-        "model": chosen,
-        "turns": turns,
-        "timeout_s": int(fanout.get("timeout_s") or 0),
-        "ledger": str(fanout.get("ledger") or ""),
-    }
+    declared = [str(m).strip() for m in (tier.get("models") or []) if str(m).strip()]
+    if str(requested or "").strip():
+        return [str(requested).strip()]
+    return declared
 
 
-def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
-               brief: str, task: str, max_turns: int) -> int:
+def breaker_mark(block: dict[str, Any], fault_text: str) -> str:
+    """PURE: the DECLARED stderr mark this child's failure carries, or '' (BUG-1241).
+
+    THE SURFACE IS CHILD STDERR, NOT THE HTTP PROBE (D-3273): cloud_route_health classifies its OWN probe's status,
+    this reads what a child prints when goose's transport refuses. The vocabulary is declared in one home
+    (free_delegate_gate.fanout.model_fallback.stderr_marks) and holds only phrases a VENDOR emits verbatim. So an
+    UNLISTED fault does NOT fall back — a guess dressed as a retry is how a misconfigured rung reads "contended" —
+    and an undeclared model_fallback returns '' for every input, because a fallback nobody declared does not exist.
+    """
+    marks = (((block.get("fanout") or {}).get("model_fallback") or {}).get("stderr_marks") or [])
+    text = (fault_text or "").lower()
+    for mark in marks:
+        needle = str(mark).strip().lower()
+        if needle and needle in text:
+            return needle
+    return ""
+
+
+def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
+                    brief: str, task: str, max_turns: int, run_base: str, attempt: int,
+                    attempt_budget: int, state: str, detail: str) -> tuple[int, str]:
     """Run ONE fan-out on a proven-clean free rung from a stage OUTSIDE this repository, and FILE it.
 
     THIS IS THE DOOR BUG-1176 LEFT OPEN. `delegate` refuses a working_dir outside the parent session directory
@@ -1264,19 +1216,25 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     stage's AGENTS.md, runs the declared CLI there, reads the child's own birth row back, and appends the reading.
 
     The answer goes to stdout and its hash to the ledger: the caller gets the work, the repo gets the provenance.
+
+    THIS IS ONE ATTEMPT, NOT ONE FAN-OUT (BUG-1241): run_fanout() walks the declared model order and calls this
+    once per model, so it returns (rc, breaker) and owns ONE stage named for its attempt — the birth reader joins a
+    session to its stage BY PATH, so two models sharing a stage could have either answer attributed to the other
+    (BUG-1233's shape, one layer inside the door).
     """
-    state, detail = child_state(policy, block, provider)
     # A SECOND-RESOLUTION STAMP IS NOT A UNIQUE NAME (BUG-1233, MEASURED 2026-11-04). The stage is the directory
     # a child is BORN in, and the birth reader joins a session to its stage BY PATH. Three fan-outs started inside
     # one second therefore shared ONE stage: two children wrote their briefs into one AGENTS.md, and either child
     # could then be attributed to the other's provider - the very provenance this door exists to produce. The pid
-    # is the parallelism dimension: one process, one stage.
-    run_id = f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}"
+    # is the parallelism dimension: one process, one stage. The ATTEMPT is the second dimension (BUG-1241): the
+    # stamp and the pid are resolved ONCE per fan-out (run_base) and each attempt appends its own index, so a
+    # fallback can never overwrite the stage of the model it stepped away from.
+    run_id = f"{run_base}-a{attempt}"
     rc, reasons, plan = fanout_plan(policy, block, provider, model, brief, task, max_turns, run_id, state, detail)
     if rc != ALLOW:
         for line in reasons:
             print(line)
-        return rc
+        return rc, ""
     stage = Path(plan["stage"])
     stage.mkdir(parents=True, exist_ok=True)
     brief_text = Path(plan["brief"]).read_text(encoding="utf-8")
@@ -1288,12 +1246,12 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
         # fresh stage. The identical case is not a collision, it is a retry, and it is not refused.
         print(f"REFUSED: {target} already holds a DIFFERENT brief - that is another child's context, and "
               f"overwriting it would file this run's receipt against the wrong job. Re-run for a fresh stage.")
-        return REFUSE
+        return REFUSE, ""
     safe_write(target, brief_text)
     executable = shutil.which(plan["command"][0])
     if not executable:
         print(f"CANNOT MEASURE ({WRITER}): the declared CLI '{plan['command'][0]}' is not on PATH")
-        return UNKNOWN
+        return UNKNOWN, ""
     argv = [executable] + [str(part) for part in plan["command"][1:]]
     started = datetime.now(UTC)
     #: THE PROCESS'S OWN EXIT CODE, AS A NUMBER (BUG-1228). It used to be folded into a word borrowed from the gate
@@ -1330,6 +1288,10 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
         "ts": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "provider": provider,
         "model": plan["model"],
+        # WHICH ATTEMPT THIS ROW IS (BUG-1241): a fallback writes MORE THAN ONE ROW per fan-out, so a reader
+        # assuming one row per run would report a rung as having answered twice. attempt 0 is the first model.
+        "attempt": attempt,
+        "attempt_budget": attempt_budget,
         "session": session,
         "born_where": born_where,
         "brief_sha256_16": hashlib.sha256(Path(plan["brief"]).read_bytes()).hexdigest()[:16],
@@ -1372,13 +1334,20 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     if not [row for row in filed
             if row.get("ts") == record["ts"]
             and row.get("answer_sha256_16") == record["answer_sha256_16"]
-            and row.get("provider") == record["provider"]]:
+            and row.get("provider") == record["provider"]
+            # AND THE ATTEMPT: two attempts in one second can share a timestamp AND the hash of an EMPTY answer,
+            # so the three-cell identity would collide exactly when a fallback ran (BUG-1241).
+            and row.get("attempt") == record["attempt"]]:
         print(f"CANNOT MEASURE ({WRITER}): the ledger's last row is NOT the row offered — the answer is real but "
               f"its filing is unproven")
-        return UNKNOWN
+        return UNKNOWN, ""
+    # THE FALLBACK HAS TWO HALF-CONDITIONS AND BOTH MUST HOLD (BUG-1241): this attempt produced NO ANSWER **and**
+    # its own fault text carries a mark the rung's declaration lists. A run that ANSWERED is never retried, however
+    # loudly its transport complained — that would be answer-shopping, not a step to the next model.
+    mark = breaker_mark(block, problem) if answer_verdict != ANSWERED else ""
     if problem:
         print(f"CANNOT MEASURE ({WRITER}): {problem}")
-        return UNKNOWN
+        return UNKNOWN, mark
     if answer_verdict != ANSWERED:
         # BUG-1228: THE ROW IS FILED AND THE CALLER IS TOLD THE TRUTH. The answer text still reaches stdout, because
         # a caller may want to see what came back; the EXIT CODE does not, because "the process exited 0" was being
@@ -1389,11 +1358,50 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
               f"— exit 2 so no caller can read this as a pass")
         if answer:
             print(answer)
-        return UNKNOWN
+        return UNKNOWN, mark
     print(answer)
     print(f"  fan-out filed: session {session or '(unrecorded)'} · provider {provider} · model {plan['model']} · "
           f"born in {born_where or plan['stage']} -> {ledger.relative_to(ROOT)}")
-    return ALLOW
+    return ALLOW, ""
+
+
+def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
+               brief: str, task: str, max_turns: int) -> int:
+    """Run ONE free-tier fan-out, walking the rung's DECLARED model order, and file every attempt (BUG-1241).
+
+    WHY A LOOP AND NOT A SECOND DOOR. The remedy BUG-1241 recorded as the honest one is not new policy: it is
+    three sentences the ladder has declared since 2026-11-01 and that nothing read (see model_attempts). Making them
+    executable adds NO second gate, NO second ledger and NO second refusal — every attempt still goes through
+    fanout_plan (which refuses identically for every model), is born in its own out-of-tree stage and files its own
+    row. The loop owns exactly one thing (which model is asked next) and its bound is the rung's declared model
+    list, so a wider wave, a bigger budget or a second provider cannot be reached from here. A breaker on EVERY
+    declared model is reported as "the RUNG is contended" — a different and stronger claim than "models[0] was
+    throttled", which is what the reading used to say.
+    """
+    state, detail = child_state(policy, block, provider)
+    attempts = model_attempts(tier_for(policy, provider) or {}, model)
+    if not attempts:
+        print(f"CANNOT MEASURE ({WRITER}): '{provider}' declares no models, so there is no order to walk")
+        return UNKNOWN
+    run_base = f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}"
+    rc = UNKNOWN
+    for attempt, candidate in enumerate(attempts):
+        rc, breaker = _attempt_fanout(policy, block, provider, candidate, brief, task, max_turns,
+                                      run_base, attempt, len(attempts), state, detail)
+        if rc == ALLOW:
+            return ALLOW
+        if rc == REFUSE or not breaker:
+            # A REFUSAL IS NOT ABOUT THE MODEL (the brief, the stage, the credential or the canary): asking the next
+            # model the same question would produce the same refusal, and pretending otherwise would spend a run to
+            # re-learn it. An UNKNOWN with no declared mark is likewise not a step-to-the-next-model fault.
+            return rc
+        if attempt + 1 < len(attempts):
+            print(f"  '{candidate}' recorded a DECLARED breaker ({breaker}) — stepping to "
+                  f"'{attempts[attempt + 1]}' on the same rung, bounded by the declaration (BUG-1241)")
+            continue
+        print(f"CANNOT MEASURE ({WRITER}): all {len(attempts)} declared model(s) on '{provider}' recorded a DECLARED "
+              f"breaker — the RUNG is contended, which is a different reading from one model being throttled")
+    return rc
 
 
 def selftest() -> int:

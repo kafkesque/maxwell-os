@@ -26890,3 +26890,49 @@ decisions:
     14 homes / 21 edges resolve. R5 deep review APPROVE on all three scripts (gpt-oss-20b-MXFP4-Q8).'
   consequence: 'The generated seat claim can no longer disagree with its own source in silence: the next engine upgrade, the next seat change and the next hand-edit all reach a rail that says so in one
     line. The cost is one ladder line that replays a 23-row receipt in 0.57 s and writes nothing.'
+- id: D-3304
+  date: '2026-11-04'
+  state: RESOLVED
+  category: GOVERNANCE / PARALLELISM / C3 (C3, C6, C12, C21, R5, D-3034, D-3273, BUG-1176, BUG-1228)
+  title: PARALLEL FREE FAN-OUT IS ONE CHILD PER VENDOR, PLANNED AND FILED BY ONE DOOR - and the free tiers may DELIBERATE, they never IMPLEMENT this repository
+  bugs:
+  - BUG-1233
+  - BUG-1234
+  - BUG-1235
+  - BUG-1236
+  - BUG-1237
+  files:
+  - scripts/free_fanout_parallel.py
+  - scripts/check_free_tier_delegate.py
+  - scripts/lib/free_fanout_plan.py
+  - scripts/lib/write_guard.py
+  - scripts/lib/doc_append.py
+  - config/escalation_policy.yaml
+  - governance/free_delegate_fanout.jsonl
+  - governance/AGENT_RULES.md
+  - justfile
+  decision: 'THE THREE FREE RUNGS MAY BE ASKED AT ONCE, ONE CHILD PER VENDOR, AND THE WIDTH IS DECLARED IN ONE PLACE AND ENFORCED BY ONE ENFORCER.
+
+    scripts/free_fanout_parallel.py owns exactly two things - how many children are in flight and how their exit codes join - and every child is still PLANNED, REFUSED, RUN and FILED by the one door (check_free_tier_delegate.py)
+    as a subprocess: no second gate, no second ledger, no second refusal. The declared cap is free_delegate_gate.fanout.concurrency (3 = one per declared rung) and the scheduler REFUSES a provider named
+    twice and a wave wider than that number instead of silently clamping it. A MIXED fan-out - children that do not agree - is reported as CANNOT MEASURE, never as the majority answer, because five BUG-1235-shaped
+    defects showed how a verdict assembled from position rather than identity invents agreement. THE BOUNDARY IS A LIMIT AND NOT A CAVEAT: the brief a free child receives must be AUTHORED outside this repository
+    (C3), so the free tiers can DELIBERATE (design reviews, hypotheses, debug reasoning) and CANNOT IMPLEMENT this repo - implementation parallelism stays LOCAL, one writer per file (P2).'
+  clauses:
+  - 'WHY ONE CHILD PER VENDOR AND NOT ONE PER HARNESS: F0''s own header reading is 8,000 TPM per model per ORGANISATION, so three children on ONE rung share one bucket and breach it, while three children
+    on three vendors share nothing. The number therefore lives in free_delegate_gate.fanout.concurrency and NOWHERE ELSE (BUG-1243 retired the second and third copies a reader could quote without an enforcer
+    behind them). A cap with no reader is a number a human argues with (D-3034).'
+  - 'FOUR WAYS THE FIRST PARALLEL RUN COULD HAVE LIED, CLOSED BEFORE IT RAN (the pre-flight forensic audit, and the reason this decision is dated after the defects rather than before them): BUG-1233, a
+    stage named from a second-resolution stamp shared inside one second, so two children could be attributed to each other''s provider - the pid is the parallelism dimension; BUG-1234, append_lines/append_rows
+    were an UNLOCKED read-modify-replace, measured by its own NULL BASELINE at 38/100 rows surviving unlocked against 100/100 through the lock; BUG-1235, the door proved its own filing by reading the ledger''s
+    LAST line, a claim about concurrency that gets falser the more parallel the harness becomes - it now matches by identity (ts + answer_sha256_16 + provider); BUG-1237, pre-image names collided inside
+    one second and a second backup could destroy the only rollback copy. BUG-1236 belongs to the same sitting for the same reason: the canary REFUSED the fastest rung for naming the harness it is, a verdict
+    claiming more than its instrument measured (D-3273).'
+  - 'A LEDGER APPEND NEEDS A CROSS-PROCESS LOCK, AND ITS CONTROL NEEDS A NULL BASELINE (BUG-1234, now a standing rule in governance/AGENT_RULES.md). A concurrency control that cannot show its own UNLOCKED
+    shape LOSING rows is answering UNMEASURED (2), not PASS: measured, the unlocked reimplementation lost 62 of 100 rows while both writers'' own suffix checks passed, because each writer verified only
+    the bytes it had composed.'
+  - 'THE FIRST LIVE THREE-WAY READING, 2026-11-04T08:32Z, verbatim from governance/free_delegate_fanout.jsonl: groq 1.37 s ANSWERED, nvidia 17.75 s ANSWERED (the two independently prescribed the same shape
+    for T-313: bind the provenance tuple into the score cell and refuse a write without it), zai NO_ANSWER_EMPTY on 1302 then 1305 -> the run correctly reported CANNOT MEASURE rather than two-of-three.
+    WALL 17.77 s against SERIAL 27.98 s, 1.57x. A one-and-a-half fold speed-up on DELIBERATION is the measured prize; it is not claimed for implementation, which stays local.'
+  - 'WHAT THIS DECISION DOES NOT CLAIM: that three free calls are three times cheaper than one - they are $0 either way - nor that a free answer is a measurement. A free child''s answer is a HYPOTHESIS
+    this repo then verifies locally (generator != verifier, R5). The prize is wall time on questions that have to be asked more than once.'

@@ -1015,6 +1015,26 @@ free_delegate_gate:
     ledger: '@governance/free_delegate_fanout.jsonl'
     timeout_s: 300
     max_turns_default: 1
+    #: THE IN-RUNG MODEL ORDER, MADE EXECUTABLE (BUG-1241, 2026-11-04). Each rung's `breakers` has declared "step to
+    #: the next MODEL on this tier" since 2026-11-01 (F0: a 429 spends one model's INDEPENDENT bucket; F1: a 404
+    #: means not-enabled-for-this-account; F2: 1305 is CONTENDED, not denied) and NOTHING READ IT — the door took
+    #: `models[0]` and reported whatever came back, so three sentences read as capabilities (D-3034). MEASURED
+    #: 2026-11-04: `--provider zai` read DEAD on glm-4.7-flash (429/1302, then 1305/529) while the SAME account
+    #: answered glm-4.5-flash in 3.53 s. Consumed by check_free_tier_delegate.py#breaker_mark via the pure
+    #: planner's caller; the ATTEMPT BOUND is each rung's own `models` list, so no number is declared here — a key
+    #: that restated it would be a second home for the ceiling (C12).
+    #: THE MARKS ARE THE CHILD-STDERR SURFACE, NOT THE HTTP PROBE SURFACE (D-3273): cloud_route_health classifies
+    #: its OWN probe's status; this list is matched against the text a CHILD prints when goose's transport refuses.
+    #: Both entries below are VERBATIM from real rows in governance/free_delegate_fanout.jsonl (zai, 2026-11-04:
+    #: "Rate limit exceeded: [1302][Rate limit reached for requests]" and "Server error (529 ...):
+    #: [1305][The service may be temporarily overloaded...]"). A fault a vendor emits that is NOT listed here does
+    #: NOT fall back — fail-closed, because stepping past an undeclared fault is a guess wearing a retry's clothes.
+    #: AND A FALLBACK FIRES ONLY WHEN THE ATTEMPT PRODUCED NO ANSWER **AND** ITS TEXT CARRIES A MARK: retrying a run
+    #: that ANSWERED is answer-shopping (a second draw from one question), which no mark can justify.
+    model_fallback:
+      stderr_marks:
+        - rate limit
+        - temporarily overloaded
     #: HOW MANY FREE CHILDREN MAY BE IN FLIGHT AT ONCE (2026-11-04). Three free rungs on three vendors share NO
     #: rate limit, so the honest cap is one child per VENDOR, not one child per harness: a second child on the
     #: SAME rung spends the same quota twice and buys wall time, not throughput. Consumed by
@@ -1063,10 +1083,25 @@ parallel_protocol:
         read /health before a local fan-out and refuse to widen when engine headroom is under the declared floor
         (memory_guard min_free_gb 8). Concurrent local delegates each carry their own context.
     - id: P4_free_fanout_is_quota_bound
+      #: CORRECTED IN PLACE 2026-11-04 (BUG-1243, D-3038: the superseded wording is QUOTED, not deleted). It read:
+      #: "Parallel free fan-out is cap 0 while the canary is unclean (BUG-1176) and cap 1 after it is clean; a wider
+      #: wave goes to a DIFFERENT provider, never to a trimmed prompt." THAT SENTENCE NAMED A CAP WITH NO READER AND
+      #: A SECOND HOME: the cap a wave is actually held to is free_delegate_gate.fanout.concurrency, consumed by
+      #: scripts/free_fanout_parallel.py (which refuses a provider named twice and refuses a wave wider than the
+      #: declared number). MEASURED: this block's own `caps` numbers had ZERO python readers (D-3283 records
+      #: parallel_protocol as UNENFORCED), so a reader could cite "cap 1" to refuse a three-vendor wave that the
+      #: enforcer allows — two faces of one fact, one of them unread. The ceiling did NOT move; its address did.
       rule: >-
-        a free rung's 8,000 TPM is per model per organisation, so three parallel children each near the prompt cap
-        BREACH it. Parallel free fan-out is cap 0 while the canary is unclean (BUG-1176) and cap 1 after it is
-        clean; a wider wave goes to a DIFFERENT provider, never to a trimmed prompt.
+        a free rung's 8,000 TPM is per model per ORGANISATION, so three children on ONE rung share one bucket and
+        BREACH it. The cap is therefore per VENDOR, not per harness: at most ONE free child in flight per declared
+        rung, and a wider wave is a wave over a DIFFERENT provider — never a trimmed prompt. It is 0 while the
+        canary is unclean (BUG-1176) and 1 per rung once it is clean.
+      enforced_by: scripts/free_fanout_parallel.py
+      ceiling_home: free_delegate_gate.fanout.concurrency   # ONE home for the width (C12); deliberately NOT an
+                                                            # '@' reference, because that prefix means "a path in this
+                                                            # repo" and a dotted key is not a path. A number repeated
+                                                            # here would be a second home, and the unread copy is the
+                                                            # one a reader quotes.
     - id: P5_verification_stays_serial
       rule: >-
         generator != verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer
@@ -1075,8 +1110,14 @@ parallel_protocol:
       rule: >-
         every fan-out is declared in governance/delegate_journal.jsonl (start --purpose --model --may-write
         --budget-s, then end --state --artifact). An artifact claimed but not left is a NAMED fault (D-3036).
-  caps: {read_only_fanout_max: 3, write_fanout_max: 2, free_provider_fanout_max: 0}
-  free_provider_fanout_max_when_canary_clean: 1
+  #: SUPERSEDED 2026-11-04 (BUG-1243): these two lines read
+  #:     caps: {read_only_fanout_max: 3, write_fanout_max: 2, free_provider_fanout_max: 0}
+  #:     free_provider_fanout_max_when_canary_clean: 1
+  #: so the free wave's width was declared in THREE places (here, one line down, and the door's own live
+  #: concurrency) and the two here had no reader at all. A ceiling with no reader is a number a human argues with
+  #: (D-3034). The free width is now the door's declared concurrency and nothing else; the LOCAL caps stay because
+  #: P3's memory gate is their reader, and they are recorded as UNENFORCED rather than counted as controls (D-3283).
+  caps: {read_only_fanout_max: 3, write_fanout_max: 2}
 
 audit_cadence:
   authority: [R5, D-2962, D-3036, D-3109]

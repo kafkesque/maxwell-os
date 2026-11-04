@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1085,
+  "total_ids": 1087,
   "open_n": 298,
-  "closed_n": 787,
+  "closed_n": 789,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2916,9 +2916,11 @@
     {
       "id": "BUG-1238",
       "title": "(MED, OPEN 2026-11-04) \u2014 NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "anchor4_domain_vote_checkpoint.jsonl",
+        "apply_gold_reattach.py",
+        "build_depth_vote_set.py",
         "calibration_receipts.jsonl",
         "engine_ab_receipts.jsonl",
         "eval_grading.py",
@@ -2930,6 +2932,9 @@
         "handoff.py",
         "instrument_control.py",
         "queue_59_vote_checkpoint.jsonl",
+        "resolve_merge_adjudication.py",
+        "revote_queue_59.py",
+        "rule_tier_b.py",
         "scripts/apply_gold_reattach.py",
         "scripts/instrument_control.py",
         "scripts/lib/calib_reading.py",
@@ -2938,7 +2943,8 @@
         "scripts/revote_queue_59.py",
         "scripts/rule_tier_b.py",
         "scripts/vote_anchor_domains.py",
-        "tools/eval_grading.py"
+        "tools/eval_grading.py",
+        "vote_anchor_domains.py"
       ]
     },
     {
@@ -2964,20 +2970,20 @@
       ]
     },
     {
-      "id": "BUG-1241",
-      "title": "(MED, OPEN 2026-11-04) \u2014 THE FAN-OUT'S DEFAULT MODEL IS `models[0]`, AND `models[0]` WAS THE ONE VENDOR MODEL THAT WAS THROTTLED",
-      "events": 1,
-      "artifacts": [
-        "cloud_route_health.py"
-      ]
-    },
-    {
       "id": "BUG-1242",
       "title": "(MED, OPEN 2026-11-04) \u2014 THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO \"NEXT ID FROM THE LOG\" MINTS A COLLISION",
       "events": 1,
       "artifacts": [
         "DECISION-LOG.md",
         "config/decisions.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1244",
+      "title": "(HIGH, OPEN 2026-11-04) \u2014 A FREE CHILD CAN SPEND ITS TURN ON THE HARNESS'S OWN SKILL LIBRARY, AND THE DOOR FILES THAT AS ANSWERED",
+      "events": 1,
+      "artifacts": [
+        "scripts/check_free_tier_delegate.py"
       ]
     }
   ],
@@ -3768,6 +3774,8 @@
     "BUG-1234",
     "BUG-1235",
     "BUG-1236",
-    "BUG-1237"
+    "BUG-1237",
+    "BUG-1241",
+    "BUG-1243"
   ]
 }

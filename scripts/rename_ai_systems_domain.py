@@ -24,7 +24,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from scripts.lib.write_guard import temp_beside
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `scripts.lib.*` must resolve however this door is invoked (BUG-1240)
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 OLD = "ai systems"
 NEW = "ml systems & infrastructure"

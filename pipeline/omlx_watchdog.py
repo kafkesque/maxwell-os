@@ -29,7 +29,8 @@ import sys
 import time
 from pathlib import Path
 
-from scripts.lib.write_guard import temp_beside
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `scripts.lib.*` must resolve however this door is invoked (BUG-1240)
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 # ── Config (env overridable) ──────────────────────────────────────────
 OMLX_BIN = os.environ.get("OMLX_BIN", "/Applications/oMLX.app/Contents/MacOS/omlx-cli")
@@ -71,6 +72,9 @@ def get_rss_gb(pid: int) -> float:
         return -1.0
 
 
+LOG_FAILURES = 0  # a log line that did not land; turned into an exit status by main() (never swallowed)
+
+
 def log(msg: str) -> None:
     """Append timestamped message to the watchdog log, and READ BACK the line that was appended.
 
@@ -93,6 +97,13 @@ def log(msg: str) -> None:
         back.seek(max(0, size - (len(line) + 2)))
         landed = back.read().endswith(line + "\n")
     if not landed:
+        # NOT SILENT, AND NOT FATAL EITHER (R5 review of BUG-1240, second reading). This process exists to keep the
+        # model server ALIVE; killing it because a log could not be written would trade the mission for the receipt.
+        # But "announced on stderr and forgotten" is not loud enough either - a scheduler sees an EXIT STATUS, not a
+        # stream - so the failure is COUNTED here and turned into a non-zero exit at the end of main(), which is a
+        # record the caller cannot miss and the watchdog cannot die of.
+        global LOG_FAILURES
+        LOG_FAILURES += 1
         print(f"WARNING: the watchdog log did not accept this line ({LOG_FILE}); the action above is UNLOGGED: {line}",
               file=sys.stderr)
     print(line)
@@ -207,6 +218,9 @@ def check_and_restart() -> int:
         reason = f"RSS {rss_gb:.1f}GB exceeds absolute threshold {RSS_THRESHOLD_GB}GB"
 
     if should_restart:
+        # THE LOG LINE COMES BEFORE THE ACT, DELIBERATELY (R5 review of BUG-1240): the restart below is the one
+        # irreversible step in this file, so its RECORD is written first. A state write that refuses afterwards
+        # therefore loses the trend, never the fact that a restart happened.
         log(f"WARNING: {reason}. Restarting OMLX...")
         kill_omlx(pid)
         time.sleep(3)
@@ -270,10 +284,10 @@ def main():
         log(f"PID {args.pid} RSS {rss:.1f}GB OK")
     elif args.pre_stage:
         rc = check_and_restart()
-        sys.exit(rc)
+        sys.exit(rc if not LOG_FAILURES else 2)
     else:
         rc = check_and_restart()
-        sys.exit(rc)
+        sys.exit(rc if not LOG_FAILURES else 2)
 
 
 if __name__ == "__main__":

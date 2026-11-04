@@ -49,7 +49,8 @@ from typing import Any
 
 import yaml
 
-from scripts.lib.write_guard import temp_beside
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `scripts.lib.*` must resolve however this door is invoked (BUG-1240)
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RULINGS_REL = "config/relabel_rulings.yaml"

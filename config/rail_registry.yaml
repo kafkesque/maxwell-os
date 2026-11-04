@@ -505,6 +505,10 @@ families:
     - scripts/check_agent_surface.py
     - scripts/check_harness_homes.py
     - scripts/check_seat_claim.py
+    #: T-313 increment 1 / BUG-1245 (2026-11-04): the seat's CITED CELL vs the receipt that produced it - the same
+    #: species as check_seat_claim.py one level down. That rail contests the FACE against its derivation; this one
+    #: contests a SEAT'S OWN PROSE against the cell it names, and refuses a citation whose instrument is unrecorded.
+    - scripts/check_seat_receipts.py
     - scripts/check_free_tier_delegate.py
     - scripts/delegate_journal.py
     - scripts/engine_residency_preflight.py

@@ -27,14 +27,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
+import os
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
-from scripts.lib.write_guard import temp_beside
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `scripts.lib.*` must resolve however this door is invoked (BUG-1240)
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 # The script lives in scripts/ but imports pipeline.* (omlx_call). Make the project root importable
 # regardless of CWD / invocation dir (same guard the proven build_depth_vote_set.py uses).
@@ -370,18 +373,50 @@ def _model_short(model: str) -> str:
     return model.replace("-", "_").replace(".", "").replace(" ", "_")
 
 
+def _write_csv_verified(path: str, header: list[str], body: list[list[Any]]) -> None:
+    """temp_beside -> write -> fsync -> replace -> READ BACK, for every CSV this script publishes (C6 + C16).
+
+    WHY (R5 review of BUG-1240, 2026-11-04). Both CSV writers used `open(path, "w")`, which TRUNCATES the live
+    artifact before the first row is written: a crash mid-loop leaves a half-written sheet that a reader cannot tell
+    from a complete one. The repair is the same one the rest of this tree uses - a unique temp beside the destination,
+    then one atomic replace - plus the read-back the reviewer asked for, because the replace proves the NAME moved
+    and says nothing about the BYTES.
+
+    The comparison is made with `newline=""` on BOTH sides: csv writes \r\n, and a default-mode read translates it
+    to \n, so a naive `read_text()` comparison would fire on a CORRECT write (the same trap the diagnostic
+    checkpoint hit with `default=str`).
+    """
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    buffer = io.StringIO(newline="")
+    w = csv.writer(buffer)
+    w.writerow(header)
+    for row in body:
+        w.writerow(row)
+    text = buffer.getvalue()
+    tmp = temp_beside(dest)
+    with open(tmp, "w", newline="", encoding="utf-8") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, dest)
+    with open(dest, newline="", encoding="utf-8") as back:
+        landed = back.read()
+    if landed != text:
+        raise RuntimeError(f"{dest}: the CSV on disk does not match what was written ({len(landed)} vs "
+                           f"{len(text)} char(s)) - a sheet that cannot be read back must not be reported as "
+                           f"published (C16)")
+
+
 def write_csv(path: str, rows: list[dict[str, Any]], models: list[str]) -> None:
     header = ["source_id", "name", "concept_key", "agreement",
               *[_model_short(m) for m in models], "match", "none"]
-    with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(header)
-        for r in rows:
-            w.writerow([
-                r["source_id"], r["name"], r["concept_key"], r["agreement"],
-                *[f"{r['votes'][m].get('verdict', 'ERR')}({r['votes'][m].get('confidence', '')})" for m in models],
-                r["match"], r["none"],
-            ])
+    body = [[
+        r["source_id"], r["name"], r["concept_key"], r["agreement"],
+        *[f"{r['votes'][m].get('verdict', 'ERR')}({r['votes'][m].get('confidence', '')})" for m in models],
+        r["match"], r["none"],
+    ] for r in rows]
+    _write_csv_verified(path, header, body)
 
 
 def write_disagree_csv(path: str, rows: list[dict[str, Any]], models: list[str], cfg: dict[str, Any]) -> None:
@@ -391,21 +426,20 @@ def write_disagree_csv(path: str, rows: list[dict[str, Any]], models: list[str],
               *[_model_short(m) for m in models],
               "closest_fb_id", "closest_fb_name", "closest_fb_definition", "closest_fb_application",
               "candidate_definition", "candidate_application", "reading_kind", "reading"]
-    with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(header)
-        for r in rows:
-            top = r["store_best"][0] if r["store_best"] else {}
-            fb_id = top.get("fb_id", "")
-            d = detail.get(fb_id, {})
-            w.writerow([
-                r["source_id"], r["name"], r["concept_key"], r["agreement"], r["match"], r["none"],
-                *[f"{r['votes'][m].get('verdict', 'ERR')}({r['votes'][m].get('confidence', '')})" for m in models],
-                fb_id, d.get("name", top.get("name", "")),
-                d.get("definition", ""), d.get("application", ""),
-                first_defined(r["votes"], "definition"), first_defined(r["votes"], "application"),
-                r["reading_kind"], r["reading"],
-            ])
+    body = []
+    for r in rows:
+        top = r["store_best"][0] if r["store_best"] else {}
+        fb_id = top.get("fb_id", "")
+        d = detail.get(fb_id, {})
+        body.append([
+            r["source_id"], r["name"], r["concept_key"], r["agreement"], r["match"], r["none"],
+            *[f"{r['votes'][m].get('verdict', 'ERR')}({r['votes'][m].get('confidence', '')})" for m in models],
+            fb_id, d.get("name", top.get("name", "")),
+            d.get("definition", ""), d.get("application", ""),
+            first_defined(r["votes"], "definition"), first_defined(r["votes"], "application"),
+            r["reading_kind"], r["reading"],
+        ])
+    _write_csv_verified(path, header, body)
 
 
 def write_envelope(path: str, cfg: dict[str, Any], rows: list[dict[str, Any]]) -> None:
@@ -422,9 +456,19 @@ def write_envelope(path: str, cfg: dict[str, Any], rows: list[dict[str, Any]]) -
     }
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(envelope, indent=1, ensure_ascii=False)
     tmp = temp_beside(p)
-    tmp.write_text(json.dumps(envelope, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(text, encoding="utf-8")
     tmp.replace(p)
+    # READ BACK (C16; R5 review of BUG-1240, 2026-11-04): the envelope is ADVISORY EVIDENCE, and evidence that cannot
+    # see itself on disk is a claim about a file nobody checked. Compared as TEXT against the string that produced it,
+    # so a re-serialisation difference cannot be mistaken for a write failure.
+    with open(p, encoding="utf-8") as back:
+        landed = back.read()
+    if landed != text:
+        raise RuntimeError(f"{p}: the advisory envelope on disk does not match what was written "
+                           f"({len(landed)} vs {len(text)} char(s)) - refusing to report evidence that is not there "
+                           f"(C16)")
 
 
 def _selftest() -> int:

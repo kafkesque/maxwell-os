@@ -49,7 +49,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from scripts.lib.write_guard import temp_beside
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `scripts.lib.*` must resolve however this door is invoked (BUG-1240)
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 REPO: Path = Path(__file__).resolve().parents[1]
 TOOLS: Path = REPO / "tools"

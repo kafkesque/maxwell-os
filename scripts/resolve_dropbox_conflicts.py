@@ -31,6 +31,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts.lib.write_guard import temp_beside
+
 NL = chr(10)
 ROOT = Path(__file__).resolve().parent.parent
 POLICY = ROOT / "config" / "conflict_policy.yaml"
@@ -71,13 +73,22 @@ def merge_file(ours: bytes, base: bytes, theirs: bytes) -> tuple[int, bytes]:
 
 
 def atomic_write(path: Path, data: bytes) -> None:
-    """tempfile -> fsync -> os.replace (C6): a merge that dies may not leave half a file."""
-    tmp = path.with_name(path.name + ".tmp")
+    """tempfile -> fsync -> os.replace, then READ BACK and compare (C6 + C16; R5 review of BUG-1240, 2026-11-04).
+
+    The rename is atomic; the CONTENT is only whatever the write actually managed to place. A merge result that is
+    truncated on disk is worse than a merge that failed, because the next session reads it as resolved - so the
+    bytes that landed are compared against the bytes this call was given, and a disagreement stops the run.
+    """
+    tmp = temp_beside(path)
     with open(tmp, "wb") as fh:
         fh.write(data)
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, path)
+    landed = path.read_bytes()
+    if landed != data:
+        raise RuntimeError(f"{path}: the merged bytes on disk do not match what was written "
+                           f"({len(landed)} vs {len(data)} byte(s)) - refusing to treat this file as resolved (C16)")
 
 
 def archive_copy(copy: Path, archive: Path) -> None:
@@ -86,7 +97,16 @@ def archive_copy(copy: Path, archive: Path) -> None:
     dest = archive / copy.name
     if dest.exists():
         dest = archive / (copy.name + "." + sha16(copy.read_bytes()))
+    expected = sha16(copy.read_bytes())  # the bytes that must survive the move
     shutil.move(str(copy), str(dest))
+    # A MOVE IS TWO STEPS AND A CRASH BETWEEN THEM LOSES A FILE (C16; R5 review of BUG-1240): the copy must exist in
+    # the archive with the SAME bytes and must no longer sit in the tree, or this run reports a resolution it did not
+    # perform. "Never deleted, always recoverable" is a claim about bytes, so it is measured in bytes.
+    if not dest.exists() or sha16(dest.read_bytes()) != expected:
+        raise RuntimeError(f"{dest}: the archived sibling does not carry the bytes it was moved with - the copy is "
+                           f"NOT recoverable and this resolution must not be reported ({copy})")
+    if copy.exists():
+        raise RuntimeError(f"{copy}: the resolved sibling is still in the tree after being archived to {dest}")
 
 
 def resolve(policy: dict, apply: bool) -> list[tuple[str, str, str, str]]:
@@ -131,7 +151,19 @@ def resolve(policy: dict, apply: bool) -> list[tuple[str, str, str, str]]:
             rows.append((lrel, "RESTORE-FROM-INDEX", "conflicted == index: recovery is lossless",
                          "restored" if apply else "would-restore"))
             if apply:
-                subprocess.run(["git", "checkout", "--", lrel], cwd=str(ROOT))
+                # THE RESTORE IS CHECKED, NOT ASSUMED (C16; R5 review of BUG-1240, 2026-11-04). The row below says
+                # "restored", which is a claim about the LIVE file - and an unchecked `git checkout` can leave it
+                # exactly as it was. So the outcome is measured twice: the command's own verdict, and the bytes it
+                # was supposed to place (the copy equals the index blob by the test above).
+                done = subprocess.run(["git", "checkout", "--", lrel], cwd=str(ROOT), capture_output=True, text=True)
+                if done.returncode != 0:
+                    raise RuntimeError(f"git checkout -- {lrel} failed (rc={done.returncode}): "
+                                       f"{done.stderr.strip()} - the live file is NOT restored, so the conflicted "
+                                       f"copy must not be archived and the row must not read 'restored'")
+                if sha16(live.read_bytes()) != sha16(cb):
+                    raise RuntimeError(f"{lrel}: git reported success but the live file does not carry the indexed "
+                                       f"bytes - refusing to report RESTORE-FROM-INDEX for a file that was not "
+                                       f"restored")
                 archive_copy(copy, archive)
             continue
         if head is not None and sha16(cb) == sha16(head):

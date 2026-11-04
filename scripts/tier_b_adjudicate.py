@@ -34,6 +34,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from scripts.lib.write_guard import temp_beside
+
 # The script lives in scripts/ but imports pipeline.* (omlx_call). Make the project root importable
 # regardless of CWD / invocation dir (same guard the proven build_depth_vote_set.py uses).
 ROOT = Path(__file__).resolve().parent.parent
@@ -420,7 +422,7 @@ def write_envelope(path: str, cfg: dict[str, Any], rows: list[dict[str, Any]]) -
     }
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = temp_beside(p)
     tmp.write_text(json.dumps(envelope, indent=1, ensure_ascii=False), encoding="utf-8")
     tmp.replace(p)
 

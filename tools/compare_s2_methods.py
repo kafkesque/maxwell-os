@@ -21,6 +21,7 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 # ── Imports after path setup ──────────────────────────────────────────
 import dspy
@@ -494,7 +495,7 @@ if __name__ == "__main__":
     # Save results BEFORE printing (crash-safe: print bugs must never lose data — C6)
     out_path = PROJECT_ROOT / "governance" / "s2_comparison_results.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = out_path.with_suffix(".json.tmp")
+    tmp_path = temp_beside(out_path)
     with open(tmp_path, "w", encoding='utf-8') as f:
         json.dump(results, f, indent=2, default=str)
     tmp_path.replace(out_path)

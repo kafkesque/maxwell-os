@@ -49,6 +49,7 @@ if str(ROOT) not in sys.path:
 
 from pipeline.omlx_call import call_omlx_json
 from scripts.lib import artifact_encoding  # noqa: E402 - D-2646: the decode rule has ONE home
+from scripts.lib.write_guard import temp_beside
 
 CONFIG_PATH = ROOT / "config" / "anchor_family.yaml"
 
@@ -364,7 +365,7 @@ def main() -> int:
     cols = ["bucket", "item_id", "ruler_name", "content_cos", "name_cos",
             "verdict_a", "fb_a", "conf_a", "verdict_b", "fb_b", "conf_b",
             "suggested_fb_id", "suggested_note", "owner_ruling_fb_id", "owner_ruling_note"]
-    tmp = out_path.with_suffix(out_path.suffix + ".tmp")
+    tmp = temp_beside(out_path)
     with tmp.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

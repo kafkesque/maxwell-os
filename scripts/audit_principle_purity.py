@@ -31,6 +31,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from scripts.lib.write_guard import temp_beside
 
 # ── Named signal patterns (audit tool; not pipeline logic, so kept here) ──
 # DEFINITIONAL: the definition asserts "X is / describes / involves / refers to"
@@ -177,7 +178,7 @@ def main() -> int:
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_path.with_suffix(out_path.suffix + ".tmp")
+    tmp = temp_beside(out_path)
     tmp.write_text(json.dumps(out, indent=2), encoding="utf-8")
     tmp.replace(out_path)  # atomic
 

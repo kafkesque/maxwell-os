@@ -52,6 +52,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.lib.write_guard import temp_beside
 
 from pipeline.pipeline_paths import CANONICAL_RUN, DB_PATH  # noqa: E402
 
@@ -239,7 +240,7 @@ def _apply(db_path: Path) -> int:
         "timestamp_utc": datetime.now(UTC).isoformat(),
     }
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
-    tmp = RECEIPT.with_suffix(".json.tmp")
+    tmp = temp_beside(RECEIPT)
     tmp.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     tmp.replace(RECEIPT)
     print(f"{PREFIX}: {changed} rows rewritten; receipt: {RECEIPT}")

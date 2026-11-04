@@ -49,6 +49,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.lib.write_guard import temp_beside
 
 from pipeline.content_types import EXTRACTION_TYPES
 from pipeline.io_guard import load_jsonl, safe_write
@@ -216,7 +217,7 @@ def _write_run_report(summary: dict, report_dir: str) -> Path:
     out_dir = Path(report_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / ("relabel_report_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
-    tmp = path.with_suffix(".json.tmp")
+    tmp = temp_beside(path)
     tmp.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
     os.replace(tmp, path)
     return path

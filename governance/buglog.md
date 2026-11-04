@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (297 open / 791 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (296 open / 792 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1401 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 437 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1401, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 156 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 155 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32464,7 +32464,7 @@ BOUNDARY The canary_rerun*.sh helpers hard-export `MAXWELL_RUN_ID=canary`, so co
          be a decision about what a run id IS (an identity, not a timestamp) rather than a strftime edit.
 STATUS   OPEN. Not touched in this sitting: the pipeline is not what was being parallelised (the delegate fan-out
          was), and changing how every stage directory is named is an owner-scale change with a migration.
-## BUG-1240 (MED, OPEN 2026-11-04) — FIVE PUBLISHERS USE A FIXED `.json.tmp` NAME, SO TWO RUNS TORN-PUBLISH EACH OTHER
+## BUG-1240 (MED, SUPERSEDED-BY-THE-FIXED-ENTRY-BELOW 2026-11-04) — FIVE PUBLISHERS USE A FIXED `.json.tmp` NAME, SO TWO RUNS TORN-PUBLISH EACH OTHER
 
 WHERE    `pipeline/stage2_relabel_extraction_type.py:218`, `scripts/drift_monitor.py:272`, `tools/bench_preflight.py:362`,
          `relabel_budget_probe.py:92`, `suite_budget_probe.py:106` — all compose into the SAME `<artifact>.json.tmp`.
@@ -32749,3 +32749,99 @@ hold refused; two roundings agreeing inside tolerance; a 15-char fingerprint pre
 unit-invariant while a non-zero rate is not; a sentence-final period not being part of a value; one key name
 with two populations named rather than compared. Live: REFUSED on three claims before the correction, ALLOW on
 all 8 seats after (DIGEST f255453b3882d3b8).
+
+## BUG-1240 (MED, FIXED 2026-11-04) — THE TEAR-PUBLISH CLASS WAS 22 SITES, NOT 5, AND THE CENSUS ITSELF WAS THE FIRST BUG
+
+**IT READ, VERBATIM (D-3038: quoted, never deleted):** "WHERE `pipeline/stage2_relabel_extraction_type.py:218`,
+`scripts/drift_monitor.py:272`, `tools/bench_preflight.py:362`, `relabel_budget_probe.py:92`,
+`suite_budget_probe.py:106` — all compose into the SAME `<artifact>.json.tmp`. … STATUS OPEN. Low traffic, HIGH
+silence; same class as BUG-1235/1237 (position where identity was needed)." **THE CENSUS WAS FIVE AND THE CLASS WAS
+TWENTY-TWO.** MEASURED 2026-11-04 by walking `pipeline/` `scripts/` `tools/` with `ast` at HEAD
+(703 modules): **22 SITES in 21 modules**, every one of them renaming the temp into place — the tear-publish shape,
+not merely a stray file. A bug whose own WHERE list is a sample is a bug that will be declared fixed five sites
+early; that is why the remedy is a reader and not an edit. **THIS PARAGRAPH FIRST SAID "28 modules derived a temp
+name from a destination, 22 of them immediately os.replace()d it into place" — the 28 was a hand count that no
+instrument reproduced, and it is corrected here rather than left standing beside a number that can be re-derived**
+(D-3038; the first draft of the FIX's own docstring said "twenty-three writers", which is the same defect one layer
+down — a census written from memory instead of from the reader).
+
+**THE NULL BASELINE, MEASURED BEFORE THE FIX AND COMMITTED SO IT CAN BE RE-MEASURED**
+(`scripts/audit_temp_publish_race.py`, 8 processes, ONE destination, one variable varied — the temp name): the fixed
+shape produced **1 distinct temp path for 8 writers**; `write_guard.temp_beside` produced **8/8**. So the window is
+real and it is not a theory: with the old shape, run B's temp file IS the bytes run A renames onto the destination,
+and a receipt can carry another run's content while BOTH processes report success. The script exits 2 CANNOT
+MEASURE when the OLD arm does not collide — and that third state earned its keep immediately: the first committed
+version computed the destination at import time, so under `spawn` (macOS's default) every child got a FRESH scratch
+directory, the "shared destination" arm stopped sharing one, and it reported 8/8. CANNOT MEASURE caught an
+instrument that had measured nothing; a two-state (green/red) script would have printed "the fix is unique" and
+been believed.
+
+**5 OF THE 22 SITES STILL CARRY THE OTHER HALF** — `--census-temp-sites` prints them by name, and the census is the
+instrument, not a memory: `stage2_relabel_extraction_type.py:220`, `drift_monitor.py:274`,
+`relabel_budget_probe.py:94`, `suite_budget_probe.py:108`, `bench_preflight.py:366` build their DESTINATION from a
+second-resolution `strftime`, so two runs in one second share the destination and the second overwrites the first.
+That is BUG-1239's class (a timestamp is not an identity) and it is NOT repaired here. **THIS PARAGRAPH FIRST SAID
+"16 of the 22 sites" — traceable to no instrument: an earlier scratch census counted a clock ANYWHERE in the
+enclosing function (11 hits, including `"validated_at": now()` payload fields) and a second one followed only ONE
+branch of the definition chain (4 hits, missing `stamp = now().strftime(...)` feeding `path`). The published
+number is the third instrument's, breadth-first over every identifier, and each of the five sites was read by
+hand before it was published** (D-3273: a verdict may not claim more than its instrument measured; D-3038: the
+superseded numbers are quoted, not deleted).
+
+**THE FIX (C6/C12/C21: one home).** `scripts/lib/write_guard.py::temp_beside(destination)` is now the ONE place a
+temporary-beside name is chosen: `tempfile.mkstemp` in the DESTINATION's own directory, prefix `.<name>.`, so the
+name is unique per PROCESS and the rename onto the destination stays atomic. All 22 sites call it and nothing else
+about them changed — same write, same `os.replace`, same directory, one different name. Four files needed their
+import placed by hand after a multi-line import block; every touched module was then syntax-checked AND
+import-smoked (21 of 21 import; `tools/compare_s2_methods.py` fails only on the third-party `dspy`, which is absent
+from this environment and is NOT a regression), and `scripts/relabel_budget_probe.py::write_report` was run
+end-to-end to prove a patched writer still publishes a parseable artifact.
+
+**THE RAIL, SO THE CLASS CANNOT REGROW.** `python3 scripts/lib/write_guard.py --check-temp-names` (on the health
+ladder) parses every module in the three roots and reports a destination-derived temp name carrying a CONSTANT
+`.tmp`. It is SELF-CONTROLLED on every run — it must fire on `with_suffix(".json.tmp")` and on `str-path + ".tmp"`
+and stay quiet on `temp_beside(...)` — because a detector that only ever ran on a clean tree reports "0 faults" for
+a regex that matches nothing (BUG-492). TWO EXEMPTIONS ARE MEASURED, NOT ASSUMED: the first version of this
+detector reported 39 faults, of which **17 were `tempfile.mkstemp(suffix=path.suffix + ".tmp")`** — entirely safe,
+since mkstemp appends its own randomness — and refusing that shape would have been a false RED that spends the
+rail's authority. The detector was corrected before it was ever landed, which is the difference between a rail and
+a comment.
+
+**TWO MORE DEFECTS FOUND IN THE RAIL ON ITS SECOND READ, BOTH FIXED BEFORE THE COMMIT.** (1) **It counted SHAPES,
+not SITES**: a site written `path.with_suffix(path.suffix + ".tmp")` composes BOTH a `with_suffix(...)` and a
+`str-path + ".tmp"`, and the detector appended a fault for each, so at HEAD it reported **30 faults for 22 sites** —
+the BUG-1198 shape (one number carrying two populations) inside the very rail written to retire such numbers. It
+now reports one entry per line, naming every shape composed. (2) **It could not tell a control from a defect**: the
+null baseline must CONTAIN the bad shape, so the rail first flagged `scripts/audit_temp_publish_race.py` — the
+script that proves the bug. The remedy is not to let the control dodge the detector (that teaches people to hide
+the shape); it is a LINE-LEVEL `# noqa: BUG1240 - <reason>` that is PRINTED on every run and does nothing without
+a reason. Both behaviours are now controls of the rail itself: the exemption must silence a marked line and must
+NOT silence a bare marker.
+
+**AND THE CLASS IS COUNTED IN TWO PLACES ON PURPOSE.** `--check-temp-names` is the RAIL (0 expected, on the health
+ladder); `--census-temp-sites` is the REPORT (always exit 0, never on the ladder) that prints all 22 sites, which
+5 still share a destination, and whether each publishes by `replace`. A report that turned RED would be a second
+rail with an unowned threshold, and an unowned threshold is a threshold that gets waived.
+
+**WHAT THE REVIEW CHANGED, AND WHY IT IS IN THIS COMMIT RATHER THAN THE NEXT ONE.** The R5 reviewer was given
+the scope in a context file that said, in effect, "everything else in these files is byte-identical to HEAD". It
+read the whole file anyway — correctly — and refused six of them for a defect this commit did not introduce and did
+not claim to fix: **the writer publishes and never looks.** Two were REJECTs (`rename_ai_systems_domain.py` rewrote
+a JSONL corpus with no read-back; `resolve_dropbox_conflicts.py`'s `atomic_write` and `archive_copy`, and later its
+unchecked `git checkout --`), three INSUFFICIENT (`omlx_watchdog.py` log + state, `bench_preflight.py` artifact +
+"latest" pointer, and this bug's own null-baseline script). Each was answered by ADDING the read-back at the site
+(C16: a write that cannot see itself afterwards is a failed write), because the alternative — arguing that a
+pre-existing gap is out of scope — is how a review rule gets spent on jurisdiction instead of on the defect. Six
+writers now verify what they publish: `pipeline/run_diagnostic.py` (round-tripped comparison, since `default=str`
+makes a naive one fire on a CORRECT write), `pipeline/omlx_watchdog.py`, `scripts/rename_ai_systems_domain.py`,
+`scripts/resolve_dropbox_conflicts.py`, `tools/bench_preflight.py`, and `scripts/audit_temp_publish_race.py`.
+
+**STILL OPEN AND NAMED RATHER THAN IMPLIED:** (a) BUG-1239 — two runs in the same second still write the same
+DESTINATION; a unique temp name fixes the torn read, not the overwrite; (b) the sibling class in BUG-1238 (unlocked
+read-modify-replace appenders), items 2–9, untouched here; (c) **PUBLICATION VERIFICATION IS A CLASS, NOT SIX
+EDITS** — the remaining writers in this commit publish without reading back, and `temp_beside` cannot verify
+anything (it only chooses a name). The honest remedy is a sibling helper in the SAME home (write → replace → read
+back), decided once, rather than a fourth hand-written read-back; that decision is NOT taken here, and this entry
+does not pretend the six fixes make the class closed. Note also what the evidence says about the reviewer: it
+approved fifteen files that carry the same gap and refused six, so its rule was applied UNEVENLY — which makes "the
+review passed" evidence about a file, never about a class.

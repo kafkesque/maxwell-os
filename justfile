@@ -24,6 +24,7 @@ health:
     @{{just_executable()}} --list >/dev/null || { echo "FAIL the justfile does not parse - the health rail cannot verify itself"; exit 1; }   # BUG-1003 (2026-10-25): the self-check shells the RUNNING binary, never a bare `just` resolved by PATH. MEASURED: from a shell whose PATH lacks homebrew (`PATH=/usr/bin:/bin:/usr/sbin:/sbin`) this line printed "FAIL justfile does not parse" while the justfile parsed perfectly - a false verdict about the FILE produced by a fact about the SHELL (BUG-375/BUG-1001 class), and the one bare tool name D-3145's python3 pin did not cover. `just_executable()` names the binary already running, so there is no second home for the path (C12/D-3136)
     python3 scripts/guard_stacks_single_source.py || exit 1
     python3 scripts/lib/write_guard.py --check-style || exit 1   # BUG-1188 limb (b)/T-324: THE DECLARED EMITTER IS A RAIL, not an instrument somebody remembers. MEASURED 2026-11-02, twice in one day, both times by hand: the mint rendered at a hardcoded width=110 and the amendment route spliced an author's quoting, and each left the registry unequal to its own canonical rendering while every OTHER rail stayed green (a byte drift is invisible to a reader that parses). 2 s, 0 model calls, and it is the precondition of every "the diff is the proof" claim this repo makes
+    python3 scripts/lib/write_guard.py --check-temp-names || exit 1   # BUG-1240: no module may DERIVE a temp name from its destination with a constant '.tmp'. MEASURED 2026-11-04 with 8 processes on one destination: the fixed shape produced 1 distinct temp path for 8 writers, write_guard.temp_beside produced 8 - and the bug's own census named 5 sites while the scan found 22, which is why this is a reader and not a one-off edit. Two exemptions are MEASURED, not assumed: a name handed to tempfile.mkstemp as its prefix/suffix is safe (the first version of this detector reported 39 faults, 17 of them that shape - a false RED spends the rail's authority), and a destination-derived name carrying no CONSTANT '.tmp' is not judged here. Self-controlled on every run: the detector must fire on two known-bad sources and stay quiet on the good one (BUG-492)
     python3 scripts/task_register.py --check || exit 1   # T-324/T-321: the OTHER register's structural rules were proved by a route with 21 controls and invoked by NOBODY. A register that moves every other row (142 rows, 69 done) cannot be policed only by the session that happens to write it
     python3 scripts/task_register.py --selftest || exit 1   # T-324: and the route's own known-answer controls run on every health scan, because a control nothing runs is a comment (BUG-492) - the 6 pre-existing closure-receipt gaps are PRINTED by --check and tolerated BY DECLARATION, never silently
     python3 scripts/check_supersession_graph.py --selftest || exit 1   # T-324 (4 of 4)/BUG-1189: the graph invariant's own known-answer controls, in BOTH directions (a prose `supersedes:`, an unresolvable edge, a self-edge, a cycle built from two keys, a note too short to be a statement, and the NON-EDGE - an acknowledgement of an unrelated decision, of a retirement, of nothing, or of the record's own id, plus the control that two records acknowledging EACH OTHER form NO cycle), because a rail never seen to refuse is a comment (BUG-492)
@@ -850,3 +851,15 @@ seat-receipts:
 
 seat-receipts-selftest:
     @python3 scripts/check_seat_receipts.py --selftest
+
+# BUG-1240's RESIDUE: which temp names still share a DESTINATION because the destination is clock-built (BUG-1239's
+# half of the class). A REPORT, never a rail - it always exits 0, because a report that turned RED would be a second
+# rail with an unowned threshold, and an unowned threshold is one that gets waived.
+temp-census:
+    @python3 scripts/lib/write_guard.py --census-temp-sites
+
+# BUG-1240's NULL BASELINE: 8 processes against ONE destination, one variable varied (the temp name). The fixed
+# shape must collide (1 distinct path) and `temp_beside` must not (8/8); exit 2 CANNOT MEASURE when the control arm
+# fails to collide, so a serialised run cannot be read as a pass (D-3273).
+temp-race:
+    @python3 scripts/audit_temp_publish_race.py

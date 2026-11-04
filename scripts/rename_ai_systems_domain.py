@@ -24,6 +24,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from scripts.lib.write_guard import temp_beside
+
 OLD = "ai systems"
 NEW = "ml systems & infrastructure"
 
@@ -73,13 +75,23 @@ def main() -> int:
             records.append(r)
 
     # Crash-safe write (C6)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = temp_beside(path)
     with open(tmp, "w", encoding="utf-8") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
+    # READ BACK (C16; R5 review of BUG-1240, 2026-11-04): the rewrite is atomic in its RENAME, not in its CONTENT -
+    # a short write or a truncated record would be discovered by the next reader, not by this run. The expectation is
+    # derived from the bytes this run meant to write, and compared as RECORDS rather than as text so a difference is
+    # named instead of merely detected.
+    with open(path, encoding="utf-8") as back:
+        written = [json.loads(line) for line in back if line.strip()]
+    if written != records:
+        raise RuntimeError(f"{path}: the renamed corpus does not match what this run wrote "
+                           f"({len(written)} record(s) on disk vs {len(records)}) - refusing to report a rename "
+                           f"that is not there (C16)")
 
     print(f"✅ renamed {OLD!r} → {NEW!r} in {changed}/{len(records)} records")
     if changed == 0:

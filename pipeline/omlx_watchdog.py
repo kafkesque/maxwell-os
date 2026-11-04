@@ -29,6 +29,8 @@ import sys
 import time
 from pathlib import Path
 
+from scripts.lib.write_guard import temp_beside
+
 # ── Config (env overridable) ──────────────────────────────────────────
 OMLX_BIN = os.environ.get("OMLX_BIN", "/Applications/oMLX.app/Contents/MacOS/omlx-cli")
 OMLX_PORT = int(os.environ.get("OMLX_PORT", "11435"))
@@ -70,12 +72,29 @@ def get_rss_gb(pid: int) -> float:
 
 
 def log(msg: str) -> None:
-    """Append timestamped message to watchdog log."""
+    """Append timestamped message to the watchdog log, and READ BACK the line that was appended.
+
+    WHY THE READ-BACK (R5 review of BUG-1240, 2026-11-04; C16 - no silent errors). A watchdog that reports a restart
+    it did not log is a watchdog whose history disagrees with its actions, and an append that fails silently is
+    exactly the failure a log exists to make impossible. The verification is deliberately NON-FATAL: this process
+    exists to keep the model server alive, so a log that cannot be written is ANNOUNCED on stderr and the check
+    continues - but it is never assumed to have worked.
+    """
     timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
     line = f"[{timestamp}] {msg}"
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG_FILE, "a", encoding='utf-8') as f:
         f.write(line + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    with open(LOG_FILE, encoding='utf-8') as back:
+        back.seek(0, os.SEEK_END)
+        size = back.tell()
+        back.seek(max(0, size - (len(line) + 2)))
+        landed = back.read().endswith(line + "\n")
+    if not landed:
+        print(f"WARNING: the watchdog log did not accept this line ({LOG_FILE}); the action above is UNLOGGED: {line}",
+              file=sys.stderr)
     print(line)
 
 
@@ -128,10 +147,20 @@ def _load_state() -> dict:
     return {"last_rss_gb": 0.0, "restart_count": 0, "last_restart_at": None}
 
 def _save_state(state: dict) -> None:
-    """Save watchdog state atomically."""
-    tmp = STATE_FILE.with_suffix(".tmp")
+    """Save watchdog state atomically, then READ IT BACK and refuse to continue if the bytes disagree.
+
+    The state carries the RSS TREND and the restart count, so a state file that does not match what this run meant to
+    write is worse than no state file: the next check would act on a trend nobody measured (C16, and the same
+    read-back BUG-1240's review added to pipeline/run_diagnostic.py's checkpoint).
+    """
+    tmp = temp_beside(STATE_FILE)
     tmp.write_text(json.dumps(state, indent=2), encoding='utf-8')
     tmp.replace(STATE_FILE)
+    with open(STATE_FILE, encoding='utf-8') as back:
+        written = json.load(back)
+    if written != state:
+        raise RuntimeError(f"watchdog state read-back DISAGREES with what was written: {STATE_FILE} - refusing to "
+                           f"continue on a trend nobody measured (C16)")
 
 def _reset_state() -> None:
     """Reset trend tracking state (after manual OMLX restart)."""

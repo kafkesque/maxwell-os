@@ -527,3 +527,26 @@ protected file; the correction itself is already made here.
   arrives in STAGES, so a cell with one key is `PARTIAL`, never `ABSENT` — the first version of this state
   machine understated 5 half-identified rows, and a state that understates the record is a state that lies.
   Census it leaves behind: 4 of 36 gate cells in this tree can name their instrument.
+
+- **A TEMP NAME MAY NOT BE DERIVED FROM ITS DESTINATION, AND A CONTROL MUST BE ABLE TO CONTAIN THE DEFECT**
+  (BUG-1240, MEASURED 2026-11-04). Twenty-two sites composed a temp name FROM the destination with a constant
+  suffix (`path.with_suffix(".json.tmp")`, `str(path) + ".tmp"`, `path.with_name(name + ".tmp")`) and then renamed
+  it into place. The rename is atomic and the WINDOW is not: two runs share the name, run B's temp file can be the
+  very bytes run A publishes, and an artifact carries another run's content while BOTH processes report success.
+  Hence: (i) a temporary-beside name is chosen in exactly ONE place, `write_guard.temp_beside()` (`mkstemp` in the
+  destination's own directory), because "we remembered to make it unique" is not a property a 22-site class can
+  hold; (ii) the rail that guards the class must be able to FIRE — self-controlled on every run, since a detector
+  that only ever saw a clean tree reports "0 faults" for a pattern that matches nothing (BUG-492); (iii) its
+  exemptions are MEASURED, not assumed (`mkstemp(suffix=dest.suffix + ".tmp")` is safe — mkstemp adds randomness —
+  and refusing that shape would have been a false RED that spends the rail's authority); (iv) a rail must be able
+  to tell a CONTROL from a defect or it teaches people to hide the shape it exists to find — the null baseline
+  must CONTAIN the bad shape, so a line may declare itself with `# noqa: BUG1240 - <reason>`, and a bare marker is
+  not a reason; (v) count SITES, never shapes: `path.with_suffix(path.suffix + ".tmp")` composes two shapes and the
+  first version of the detector reported 30 faults for 22 sites — the BUG-1198 defect (one number, two
+  populations) inside the very rail written to retire such numbers; (vi) a cited measurement lives in the TREE, not
+  in gitignored `temp/` — a number whose instrument cannot be re-run is a claim, and this one's first committed
+  instrument computed its destination at import time, so under `spawn` no two children shared one and the control
+  arm passed for the wrong reason (only the third exit state, CANNOT MEASURE, caught it).
+  Census it leaves behind: 22 sites in 21 modules are fixed; **5 still build their DESTINATION from a
+  second-resolution timestamp** (two runs in one second overwrite each other — BUG-1239, OPEN), and
+  `just temp-census` prints them by name.

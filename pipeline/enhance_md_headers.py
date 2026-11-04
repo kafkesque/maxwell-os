@@ -31,6 +31,7 @@ from pipeline.pipeline_paths import (
     SOURCE_EPUB_DIR,
     SOURCE_PDF_DIR,
 )
+from scripts.lib.write_guard import temp_beside
 
 # ── Regex heuristic patterns ──
 # Each pattern: (regex, header_prefix) — if line matches, prefix it with ##
@@ -207,7 +208,7 @@ def enhance_book(md_path: Path, dry_run: bool = False, force_llm: bool = False) 
 
     if not dry_run and regex_added > 0:
         # Crash-safe write
-        tmp_path = md_path.with_suffix('.tmp')
+        tmp_path = temp_beside(md_path)
         tmp_path.write_text(enhanced_text, encoding='utf-8')
         tmp_path.replace(md_path)
 

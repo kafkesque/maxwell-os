@@ -41,6 +41,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 import requests  # noqa: E402
 
@@ -88,7 +89,7 @@ def find_model_block(settings: dict, model: str) -> dict:
 
 def crash_safe_write(path: Path, data: dict) -> None:
     """Crash-safe JSON write: tempfile -> fsync -> os.replace (C6)."""
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = temp_beside(path)
     with open(tmp, "w", encoding='utf-8') as f:
         json.dump(data, f, indent=1)
         f.flush()
@@ -225,7 +226,7 @@ def measure_batch(model: str, label: str, max_tokens: int, n_prompts: int, timeo
         with open(results_path, encoding='utf-8') as f:
             existing = [json.loads(l) for l in f if l.strip()]
     existing.extend(rows)
-    tmp = results_path.with_suffix(results_path.suffix + ".tmp")
+    tmp = temp_beside(results_path)
     with open(tmp, "w", encoding='utf-8') as f:
         for r in existing:
             f.write(json.dumps(r) + "\n")

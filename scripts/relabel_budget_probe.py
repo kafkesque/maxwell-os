@@ -25,6 +25,7 @@ from typing import Any
 
 REPO: Path = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 from pipeline.omlx_call import call_omlx, parse_json_robust  # noqa: E402
 from pipeline.pipeline_paths import (  # noqa: E402
@@ -90,7 +91,7 @@ def write_report(payload: dict[str, Any]) -> Path:
     """Persist the probe artifact atomically (M2: evidence is a file, not a log line)."""
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     path = REPORT_DIR / ("relabel_budget_probe_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
-    tmp = path.with_suffix(".json.tmp")
+    tmp = temp_beside(path)
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     os.replace(tmp, path)
     return path

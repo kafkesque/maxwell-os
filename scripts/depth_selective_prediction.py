@@ -12,6 +12,7 @@ import torch
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'scripts'))
 import eval_depth_classifier as edc
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 from transformers import AutoTokenizer
 EVAL=Path(os.environ.get('DEPTH_V2_TEST', ROOT/'governance'/'depth_v2_test.yaml'))
 CKPTS=[('v2 (D2610 reliable-pair labels)', ROOT/'knowledge pipeline'/'classifier_depth_core'),
@@ -46,7 +47,7 @@ def main() -> int:
         for c in curve:
             print(f"   coverage {c['coverage']:.0%} (n={c['n']:3d}) accuracy {c['accuracy']:.3f}")
     dest=ROOT/'governance'/'depth_selective_prediction.json'
-    tmp=dest.with_suffix('.json.tmp'); tmp.write_text(json.dumps(out,indent=2), encoding='utf-8'); os.replace(tmp,dest)
+    tmp=temp_beside(dest); tmp.write_text(json.dumps(out,indent=2), encoding='utf-8'); os.replace(tmp,dest)
     print('wrote',dest)
     return 0
 if __name__=='__main__': raise SystemExit(main())

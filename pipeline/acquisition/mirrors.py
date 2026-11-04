@@ -17,6 +17,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from scripts.lib.write_guard import temp_beside
+
 from . import net
 from .config import ROOT, AcquisitionError
 
@@ -72,7 +74,7 @@ def _write_cache(cfg: dict[str, Any], family: str, domains: list[str], rejected:
         "domains": domains,
         "rejected": rejected,
     }
-    temporary = path.with_suffix(".tmp")
+    temporary = temp_beside(path)
     temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 

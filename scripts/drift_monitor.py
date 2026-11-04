@@ -23,6 +23,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any
+from scripts.lib.write_guard import temp_beside
 
 REPO: Path = Path(__file__).resolve().parents[1]
 CRITERIA: Path = REPO / "governance" / "p0_p1_criteria.yaml"
@@ -270,7 +271,7 @@ def main() -> int:
     print("  " + str(len(rows)) + " criteria | OK " + str(len(rows) - n_drift - n_warn)
           + " | DRIFT " + str(n_drift) + " | WARN " + str(n_warn))
     out = REPO / "governance" / ("drift_report_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
-    tmp = out.with_suffix(".json.tmp")
+    tmp = temp_beside(out)
     tmp.write_text(json.dumps({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "criteria": str(path),
                                "n_drift": n_drift, "n_warn": n_warn, "rows": rows}, indent=2), encoding="utf-8")
     os.replace(tmp, out)

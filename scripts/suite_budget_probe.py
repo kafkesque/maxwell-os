@@ -23,6 +23,7 @@ from typing import Any
 REPO: Path = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 from model_eval_suite import SUITES, call  # noqa: E402
 
@@ -104,7 +105,7 @@ def main() -> int:
                "budget_dependent": bool(best)}
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     path = REPORT_DIR / ("suite_budget_probe_" + args.suite + "_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
-    tmp = path.with_suffix(".json.tmp")
+    tmp = temp_beside(path)
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     os.replace(tmp, path)
     print("  artifact: " + str(path.relative_to(REPO)))

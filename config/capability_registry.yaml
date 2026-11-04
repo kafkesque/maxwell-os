@@ -261,9 +261,13 @@ capabilities:
     #: produced it". config/seat_receipts.yaml + scripts/check_seat_receipts.py are that join: the declaration
     #: names the cell, the reader resolves it and refuses a claim that disagrees with it. Same loop, one more
     #: gate - not a new surface.
+    #: BUG-1240 (2026-11-04): the loop's MEASUREMENT can also be its own null baseline - 8 processes against one
+    #: destination, one variable varied (the temp name), so "the fixed shape collides" is a reproduced number and
+    #: not a theory. Owned here because it measures instruments, which is this capability's whole subject.
     owns: [tools/model_eval_suite.py, tools/eval_grading.py, tools/bench_preflight.py,
            scripts/hardware_calibrate.py, scripts/lib/calib_reading.py, config/hardware_profile.yaml,
-           scripts/check_seat_receipts.py, config/seat_receipts.yaml, governance/bench_identity_stamp.jsonl]
+           scripts/check_seat_receipts.py, config/seat_receipts.yaml, governance/bench_identity_stamp.jsonl,
+           scripts/audit_temp_publish_race.py]
   - id: harness_adapter
     kind: harness_job
     entrypoint: python3 pipeline/harness_env.py --print

@@ -49,6 +49,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from scripts.lib.write_guard import temp_beside
+
 REPO: Path = Path(__file__).resolve().parents[1]
 TOOLS: Path = REPO / "tools"
 for _p in (str(REPO), str(TOOLS)):
@@ -356,17 +358,30 @@ def probe_cell(cfg: dict[str, Any], model: str, suite: str, item: dict[str, Any]
 
 
 def write_artifact(cfg: dict[str, Any], payload: dict[str, Any]) -> Path:
-    """Persist the gate artifact (atomic-ish) plus a stable 'latest' pointer for the audit."""
+    """Persist the gate artifact plus a stable 'latest' pointer, and READ BOTH BACK (C6 + C16).
+
+    WHY THE READ-BACK (R5 review of BUG-1240, 2026-11-04). `temp_beside` makes the NAME unique; it verifies nothing
+    about the bytes, so a truncated artifact would be discovered by whichever gate read it next, not by the run that
+    wrote it. The 'latest' pointer is written WITHOUT a temp file - it is a one-shot pointer, and a torn pointer is
+    recoverable by re-reading the dated artifact beside it - but it is verified too, because the audit trail is the
+    pointer's whole purpose.
+    """
     outdir = REPO / cfg["artifacts"]["dir"]
     outdir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = outdir / ("bench_preflight_" + stamp + ".json")
     text = json.dumps(payload, indent=2, sort_keys=True)
-    tmp = path.with_suffix(".json.tmp")
+    tmp = temp_beside(path)
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
     latest = outdir / cfg["artifacts"]["latest_name"]
     latest.write_text(text, encoding="utf-8")
+    for written in (path, latest):
+        landed = written.read_text(encoding="utf-8")
+        if landed != text:
+            raise RuntimeError(f"{written}: the preflight artifact on disk does not match what was written "
+                               f"({len(landed)} vs {len(text)} char(s)) - a gate that cannot publish its own "
+                               f"receipt must not report a verdict (C16)")
     return path
 
 

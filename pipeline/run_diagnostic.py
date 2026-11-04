@@ -37,6 +37,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 os.chdir(str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
 from pipeline.io_guard import safe_write, safe_write_jsonl  # D2487: atomic writes
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 # ── Load pipeline config for defaults (before Maxwell imports) ─────────
 import yaml as _yaml
@@ -248,12 +249,23 @@ def _save_diag_state(state: dict) -> None:
     import json as _json
     import os as _os2
     _path = _get_diag_state_path()
-    tmp = str(_path) + ".tmp"
+    tmp = str(temp_beside(_path))
     with open(tmp, "w", encoding='utf-8') as f:
         _json.dump(state, f, indent=2, default=str)
         f.flush()
         _os2.fsync(f.fileno())
     _os2.replace(tmp, str(_path))
+    # R5 reviewer, 2026-11-04: the write was atomic and never READ BACK, so a corrupt or truncated state file
+    # would be discovered by the NEXT run rather than by this one. C16's rule is that a write which cannot see
+    # itself afterwards is a failed write, and this is the function that publishes the diagnostic checkpoint.
+    # Compared against the ROUND-TRIPPED form, not against `state` itself: `_json.dump(..., default=str)` turns a
+    # non-serialisable value into its own repr, so `load() != state` would fire on a CORRECT write. The expected
+    # value is derived from the same call that produced the bytes (D-3273: compare like with like).
+    _expected = _json.loads(_json.dumps(state, default=str))
+    with open(_path, encoding='utf-8') as _back:
+        if _json.load(_back) != _expected:
+            raise RuntimeError(f"diag state read-back DISAGREES with what was written: {_path} - refusing to "
+                               f"continue a diagnostic run on a checkpoint that does not match (C16)")
 
 # Resolve the REAL S1.5 and S1 checkpoint paths using the default run_id
 _REAL_S15_CHECKPOINT = S15_DIR / _DEFAULT_RUN_ID / "checkpoint.jsonl"

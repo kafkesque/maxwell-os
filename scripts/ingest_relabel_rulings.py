@@ -49,6 +49,8 @@ from typing import Any
 
 import yaml
 
+from scripts.lib.write_guard import temp_beside
+
 ROOT = Path(__file__).resolve().parents[1]
 RULINGS_REL = "config/relabel_rulings.yaml"
 TAXONOMY_REL = "config/taxonomy.yaml"
@@ -295,7 +297,7 @@ def apply_rulings(policy: dict[str, Any], *, root: Path | None = None, packet_re
     backups.mkdir(exist_ok=True)
     backup = backups / f"{target.name}.PRE_relabel_ingest_{dt.datetime.now().strftime('%Y%m%dT%H%M%S')}"
     shutil.copy2(target, backup)
-    tmp = target.with_suffix(target.suffix + ".tmp")
+    tmp = temp_beside(target)
     tmp.write_text(body, encoding="utf-8")
     tmp.replace(target)  # C6: tempfile -> replace inside the same directory
     print(f"  backup {backup.name}")

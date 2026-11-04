@@ -606,6 +606,12 @@ may_touch:
 - config/seat_receipts.yaml
 - scripts/check_seat_receipts.py
 - governance/bench_identity_stamp.jsonl
+#: BUG-1240 (2026-11-04): the class's NULL BASELINE, kept runnable. NAMED, not globbed - and named at all only
+#: because a cited measurement must be re-runnable: the number it produces ("1 distinct temp path for 8 writers"
+#: against "8/8") is cited by write_guard.temp_beside and by BUG-1240, and its first committed form was WRONG in a
+#: way only a third exit state could catch (the destination was computed at import time, so under `spawn` no two
+#: children shared one). A number whose instrument lives in gitignored temp/ is a claim, not evidence (D-3273).
+- scripts/audit_temp_publish_race.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2421,3 +2427,22 @@ widening_log:
     corrected IN PLACE with the superseded wording QUOTED (D-3038). STILL OPEN on T-313 and NOT started here:
     increment 2 (a long-context fixture above 132K - the seat's own boundary) and increment 3 (four
     PUBLIC-ANALOGUE fixtures for the free seats, C3).
+- date: '2026-11-04'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step (task, bug or decision) ... and update and synchronise gov dependencies in the agreed clean structural organized manner". This entry grants the ONE path a closed bug''s committed evidence needs; it widens FORM, not scope.'
+  additions:
+  - pattern: scripts/audit_temp_publish_race.py
+    why: >-
+      BUG-1240's null baseline, moved out of gitignored temp/ into the tree. The bug entry, and
+      write_guard.temp_beside's own docstring, both cite its measurement ("1 distinct temp path for 8 writers" for
+      the fixed name, "8/8" for temp_beside) - and a cited number whose instrument cannot be run is a claim, not
+      evidence (D-3273). It is an INSTRUMENT, not a rail: it spawns 8 processes, exits 0/1/2 (2 = CANNOT MEASURE when
+      its control arm fails to collide), and is deliberately NOT on the health ladder.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: >-
+    NO pipeline/** crossing. The 22 patched writers needed no new grant - each path was already committable - so the
+    widening is exactly one file, which is what an instrument should cost. NOT repaired here and named in the bug:
+    BUG-1239's half of the class (5 of the 22 sites build their DESTINATION from a second-resolution timestamp, so
+    two runs in one second still overwrite each other) and BUG-1238 items 2-9 (unlocked read-modify-replace
+    appenders).

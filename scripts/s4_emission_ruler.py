@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE temp-name home (C6)
 
 import yaml  # noqa: E402
 
@@ -108,7 +109,7 @@ def main() -> int:
            "summaries": {arm: summarise(recs, arm) for arm in cfg["arms"]},
            "rows": recs}
     dest = ROOT / cfg["output"]
-    tmp = dest.with_suffix(".tmp")
+    tmp = temp_beside(dest)
     tmp.write_text(json.dumps(out, indent=1), encoding="utf-8")
     tmp.replace(dest)
     for arm, s in out["summaries"].items():

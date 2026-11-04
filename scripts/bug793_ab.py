@@ -51,6 +51,7 @@ from scripts.measure_prefill import (  # noqa: E402  — the importable instrume
     engine_endpoint,
     measure,
 )
+from scripts.lib.write_guard import temp_beside  # noqa: E402
 
 OK, UNMEASURED, FATAL = 0, 2, 1
 
@@ -91,7 +92,7 @@ def load_settings(path: pathlib.Path) -> dict:
 
 
 def save_settings(path: pathlib.Path, doc: dict) -> None:
-    tmp = path.with_suffix(".json.tmp")
+    tmp = temp_beside(path)
     tmp.write_text(json.dumps(doc, indent=2) + "\n", encoding='utf-8')
     tmp.replace(path)                             # atomic enough for the server's reload-on-launch
 

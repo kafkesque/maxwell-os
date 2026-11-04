@@ -14,8 +14,8 @@ made whole-set for.
 WHAT IT MEASURES, AND WHAT IT MAY NOT CLAIM (D-3273 — a verdict may not claim more than its instrument).
   MEASURED: which provider the newest USER session was actually BORN on, read from the harness's own store
     through scripts/goose_profile.py (the ONE birth reader — this file never opens that store itself); the TIER
-    that provider occupies, READ from three declarations and never sniffed
-    (config/engine.yaml#harnesses.goose_provider_id, its escalation_provider_id, and
+    that provider occupies, READ from the declarations and never sniffed
+    (config/engine.yaml#harnesses.local_provider_id, goose_provider_id and escalation_provider_id, and
     config/escalation_policy.yaml#free_cloud_ladder); the REQUIREMENT the asserted class implies, READ from
     task_class_routing and role_assignment.seat_invariants; and the session's own burn, through
     pipeline/delegation_economy.py's burn_report (the ONE burn reader).
@@ -34,8 +34,8 @@ checked the first side would report the ratified configuration as a fault — wh
 scripts/route_seat.py made on 2026-11-02 and now has a control against.
 
 STATES (each is an answer, never a silence):
-  LOCAL        the born provider IS the declared harness provider
-  PAID         the born provider IS the declared escalation provider
+  LOCAL        the born provider IS the declared local instrument (local_provider_id)
+  PAID         the born provider IS the declared conductor (goose_provider_id)
   FREE         the born provider IS a tier of the free ladder
   UNDECLARED   none of the three — an undeclared route is not "probably paid" (D-3034)
 
@@ -146,9 +146,10 @@ def law_of(policy: dict[str, Any]) -> dict[str, Any]:
 def tiers_of(policy: dict[str, Any]) -> dict[str, Any]:
     """The three declared provider tiers: LOCAL, PAID, and every FREE tier id.
 
-    THE TIER IS A DECLARATION READING, NOT A SNIFF. engine.yaml names the harness provider (the local engine) and
-    the escalation provider (the paid host); the free ladder owns the free ids. A base_url is never examined —
-    "looks local" is not a declaration, and a provider this instrument has to guess about is UNDECLARED.
+    THE TIER IS A DECLARATION READING, NOT A SNIFF. engine.yaml names the local instrument (local_provider_id)
+    and the conductor (goose_provider_id — the paid host that owns the session); the free ladder owns the free
+    ids. A base_url is never examined — "looks local" is not a declaration, and a provider this instrument has to
+    guess about is UNDECLARED.
 
     Args:
         policy: the parsed config/escalation_policy.yaml.
@@ -160,9 +161,13 @@ def tiers_of(policy: dict[str, Any]) -> dict[str, Any]:
         SystemExit: when the harness declaration or the free ladder cannot supply its ids.
     """
     sys.path.insert(0, str(REPO))
-    from scripts.goose_profile import engine_providers  # the ONE home of the two provider ids
+    from scripts.goose_profile import engine_providers  # the ONE home of the three provider ids
 
-    local, paid = engine_providers()
+    local, conductor, _ = engine_providers()
+    # D-3284/D-3285: LOCAL is the instrument (local_provider_id); PAID is the CONDUCTOR (goose_provider_id), the
+    # seat that hosts the session. escalation_provider_id is the SAME paid host whose MODEL is chosen per class by
+    # escalation_policy.yaml#model_choice, so it is not a distinct tier — model-choice, not provider-identity.
+    paid = conductor
     ladder = policy.get("free_cloud_ladder") or {}
     free_costs: dict[str, float] = {}
     for tier in ladder.get("tiers") or []:

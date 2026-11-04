@@ -60,7 +60,11 @@ AGENT_CONTEXT = REPO / "config/agent_context.yaml"
 
 #: WHAT THIS WRITER MAY SET — declared once, as POINTERS into the homes that own the facts (C12). A provider or
 #: model name written here would be a second copy that silently disagrees the moment the declaration moves.
+#: D-3284/D-3285: the model PIN anchors the LOCAL INSTRUMENT (local_provider_id), while the active_provider FLIP
+#: targets the CONDUCTOR (goose_provider_id). Two distinct pointers, one per fact — the pre-3284 writer used one
+#: pointer for both and would have pinned the conductor's model to the local agent-loop model.
 PROVIDER_POINTER = "@config/engine.yaml#harnesses.goose_provider_id"
+LOCAL_PROVIDER_POINTER = "@config/engine.yaml#harnesses.local_provider_id"
 AGENT_MODEL_POINTER = "@config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT.model"
 #: THE TWO SAFE-PHASE VALUES ARE POINTERS, NOT CONSTANTS (T-135/BUG-854, MEASURED 2026-10-16). They used to be
 #: this writer's own policy - the C12 defect one layer below the one T-175 fixed: the writer had stopped
@@ -108,14 +112,18 @@ def declared_home(env: dict[str, str] | None = None) -> Path:
     return Path(str(home)).expanduser()
 
 
-def pointers() -> tuple[str, str]:
-    """(provider id, agent-loop model) resolved from their declared homes — never restated (C12)."""
+def pointers() -> tuple[str, str, str]:
+    """(local instrument, conductor, agent-loop model) resolved from their declared homes — never restated (C12).
+
+    D-3284/D-3285: the local instrument and the conductor are DIFFERENT facts, so both ids resolve here; the pin
+    targets the local instrument and the active_provider flip targets the conductor.
+    """
     sys.path.insert(0, str(REPO))
     from pipeline.harness_env import (
         resolve,  # the ONE pointer resolver (D-2646: never re-implement)
     )
 
-    return resolve(PROVIDER_POINTER), resolve(AGENT_MODEL_POINTER)
+    return resolve(LOCAL_PROVIDER_POINTER), resolve(PROVIDER_POINTER), resolve(AGENT_MODEL_POINTER)
 
 
 def safe_value(pointer: str) -> str:
@@ -131,24 +139,25 @@ def safe_value(pointer: str) -> str:
     return resolve(pointer)
 
 
-def declared_edits(provider: str, model: str) -> list[tuple[str, str, str, str]]:
+def declared_edits(local: str, conductor: str, model: str) -> list[tuple[str, str, str, str]]:
     """The edit list: (label, pattern, replacement, phase).
 
     The OLD side of an edit is a PATTERN, so the value being replaced is read from the file rather than copied
     into this script; the NEW side is the DECLARED value. Neither side is this writer's own policy any more: the
-    "flip" values resolve through pointers() and the "now" values through safe_value() (T-135/BUG-854).
+    "flip" values resolve through pointers() and the "now" values through safe_value() (T-135/BUG-854). The pin
+    targets the LOCAL instrument and the active_provider flip targets the CONDUCTOR (D-3284/D-3285).
     """
     return [
         (
-            f"pin {provider}.model to the declared agent_loop model",
-            rf"(?m)^(  {re.escape(provider)}:\n(?:    [^\n]*\n)*?    model: )\S+$",
+            f"pin {local}.model to the declared agent_loop model",
+            rf"(?m)^(  {re.escape(local)}:\n(?:    [^\n]*\n)*?    model: )\S+$",
             rf"\g<1>{model}",
             "flip",
         ),
         (
-            f"flip active_provider to the declared provider ({provider})",
+            f"flip active_provider to the declared conductor ({conductor})",
             r"(?m)^active_provider: .+$",
-            f"active_provider: {provider}",
+            f"active_provider: {conductor}",
             "flip",
         ),
         (
@@ -287,8 +296,12 @@ def verify(cfg: Path, applied: list[tuple[str, str, str]]) -> list[str]:
     return faults
 
 
-def binding_faults(cfg: Path, provider: str, model: str) -> list[str]:
-    """The strong reading for the FLIP phase: the home must say the DECLARED provider and agent-loop model."""
+def binding_faults(cfg: Path, local: str, conductor: str, model: str) -> list[str]:
+    """The strong reading for the FLIP phase: the home must say the DECLARED conductor and local agent-loop model.
+
+    D-3284/D-3285: two DIFFERENT facts — active_provider must be the conductor (goose_provider_id), while the
+    model PIN is on the local instrument (local_provider_id).
+    """
     import yaml
 
     try:
@@ -296,14 +309,14 @@ def binding_faults(cfg: Path, provider: str, model: str) -> list[str]:
     except Exception as exc:  # noqa: BLE001
         return [f"the written home does not parse as YAML ({type(exc).__name__}: {exc})"]
     faults: list[str] = []
-    if str(doc.get("active_provider")) != provider:
+    if str(doc.get("active_provider")) != conductor:
         faults.append(
-            f"active_provider is {doc.get('active_provider')!r}, not the declared {provider!r}"
+            f"active_provider is {doc.get('active_provider')!r}, not the declared conductor {conductor!r}"
         )
-    pinned = str(((doc.get("providers") or {}).get(provider) or {}).get("model") or "")
+    pinned = str(((doc.get("providers") or {}).get(local) or {}).get("model") or "")
     if pinned != model:
         faults.append(
-            f"providers.{provider}.model is {pinned!r}, not the declared agent-loop model {model!r}"
+            f"providers.{local}.model is {pinned!r}, not the declared agent-loop model {model!r}"
         )
     return faults
 
@@ -405,10 +418,9 @@ def rollback(cfg: Path | None = None) -> int:
 
 def _warn_flip() -> None:
     print(
-        "NOTE: the FLIP phase binds the everyday path to the engine that owns the models (T-174, owner word "
-        "2026-10-16). What REMAINS open is T-137: the agent-loop model PIN and the tiered-cache A/B, which "
-        "protect the per-turn BUDGET rather than the binding. Roll back in one command: "
-        "--rollback.",
+        "NOTE: the FLIP phase pins the LOCAL instrument's model to the declared agent-loop model and flips "
+        "active_provider to the declared CONDUCTOR (D-3284/D-3285, owner word 2026-11-04). Roll back in one "
+        "command: --rollback.",
         file=sys.stderr,
     )
 
@@ -471,12 +483,12 @@ def selftest() -> int:
             mark(CONTROL_LABELS[5], "a rollback with no backup beside the home did not refuse")
 
         own = Path(__file__).read_text(encoding="utf-8")
-        live_provider, live_model = (
+        live_local, live_conductor, live_model = (
             pointers()
         )  # the DECLARED facts, never a name written into this control
         leaks = [
             name
-            for name in (live_provider, live_model)
+            for name in (live_local, live_conductor, live_model)
             if re.search(rf"['\"]{re.escape(name)}", own)
         ]
         if leaks:
@@ -485,6 +497,7 @@ def selftest() -> int:
             )
         for pointer in (
             PROVIDER_POINTER,
+            LOCAL_PROVIDER_POINTER,
             AGENT_MODEL_POINTER,
             SAFE_NVIDIA_POINTER,
             SAFE_EFFORT_POINTER,
@@ -507,18 +520,36 @@ def selftest() -> int:
             "active_provider: vendor_b\nproviders:\n  vendor_b:\n    model: wrong-model\n",
             encoding="utf-8",
         )
-        if not binding_faults(pinned, "vendor_b", "right-model"):
+        if not binding_faults(pinned, "vendor_b", "vendor_b", "right-model"):
             mark(CONTROL_LABELS[7], "an assignment that is NOT in effect passed the read-back")
         pinned.write_text(
             "active_provider: vendor_b\nproviders:\n  vendor_b:\n    model: right-model\n",
             encoding="utf-8",
         )
-        if binding_faults(pinned, "vendor_b", "right-model"):
+        if binding_faults(pinned, "vendor_b", "vendor_b", "right-model"):
             mark(CONTROL_LABELS[7], "a correct assignment was reported as not in effect")
         broken = Path(tmp) / "broken.yaml"
         broken.write_text("active_provider: [unclosed\n", encoding="utf-8")
-        if not binding_faults(broken, "vendor_b", "right-model"):
+        if not binding_faults(broken, "vendor_b", "vendor_b", "right-model"):
             mark(CONTROL_LABELS[7], "an unparseable home passed the read-back")
+
+        # D-3284/D-3285: the LOCAL pin and the CONDUCTOR active are DIFFERENT keys. The writer must read the
+        # pin from the local instrument and the active from the conductor — the pre-3284 writer used one id for
+        # both and would have pinned the conductor's model to the local agent-loop model.
+        split = Path(tmp) / "split.yaml"
+        split.write_text(
+            "active_provider: vendor_b\nproviders:\n  vendor_a:\n    model: wrong-model\n",
+            encoding="utf-8",
+        )
+        if not binding_faults(split, "vendor_a", "vendor_b", "right-model"):
+            mark(CONTROL_LABELS[7], "a LOCAL pin that differs from the CONDUCTOR active is not read from the "
+                                   "local instrument's key")
+        split.write_text(
+            "active_provider: vendor_b\nproviders:\n  vendor_a:\n    model: right-model\n",
+            encoding="utf-8",
+        )
+        if binding_faults(split, "vendor_a", "vendor_b", "right-model"):
+            mark(CONTROL_LABELS[7], "a correct split (local pin + conductor active) was reported as not in effect")
         in_effect = Path(tmp) / "in_effect.yaml"
         in_effect.write_text("active_provider: vendor_b\n", encoding="utf-8")
         if verify(

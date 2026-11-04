@@ -473,27 +473,36 @@ SESSION_TYPE_USER = "user"
 PROVIDER_SCAN_DEPTH = 24
 
 
-def engine_providers() -> tuple[str, str]:
-    """Read the two provider ids config/engine.yaml declares: the ACTIVE one and the escalation one.
+def engine_providers() -> tuple[str, str, str]:
+    """Read the three provider ids config/engine.yaml declares: the LOCAL instrument, the ACTIVE conductor and the
+    escalation route.
+
+    D-3284/D-3285: the local model is an INSTRUMENT, never a conductor, so engine.yaml carries THREE ids now —
+    `local_provider_id` (the machine the agent loop runs on), `goose_provider_id` (the conductor, the paid host
+    that owns the session) and `escalation_provider_id` (the route the conductor takes when it escalates: the SAME
+    paid host, whose MODEL is chosen per class by escalation_policy.yaml#model_choice — model-choice, not
+    provider-identity).
 
     Returns:
-        (active, escalation).
+        (local, active, escalation).
 
     Raises:
-        SystemExit: when either id is absent - a sovereignty rail with no referent is a comment (D-3034).
+        SystemExit: when any id is absent - a sovereignty rail with no referent is a comment (D-3034).
     """
     harnesses = _yaml(ENGINE).get("harnesses") or {}
+    local = str(harnesses.get("local_provider_id") or "").strip()
     active = str(harnesses.get("goose_provider_id") or "").strip()
     escalation = str(harnesses.get("escalation_provider_id") or "").strip()
-    missing = [k for k, v in (("goose_provider_id", active), ("escalation_provider_id", escalation)) if not v]
+    missing = [k for k, v in (("local_provider_id", local), ("goose_provider_id", active),
+                              ("escalation_provider_id", escalation)) if not v]
     if missing:
         raise SystemExit(f"FATAL: {ENGINE.name}#harnesses.{missing[0]} is not declared - the provider rule has no "
                          f"referent, so it cannot be enforced")
-    return active, escalation
+    return local, active, escalation
 
 
-def session_provider_drift(rows: list[dict[str, Any]], active: str, escalation: str) -> list[str]:
-    """Which USER session was born on a provider the engine does not declare as the ACTIVE one (D-3023).
+def session_provider_drift(rows: list[dict[str, Any]], local: str, active: str, escalation: str) -> list[str]:
+    """Which USER session was born on a provider the engine does not declare as the ACTIVE conductor (D-3023/D-3285).
 
     THE SUBJECT IS THE NEWEST `session_type == "user"` ROW, never the newest row. A sub-agent is born on the
     provider its delegate call names, so a rail that read the newest row would report a LOCAL delegate as the
@@ -502,11 +511,12 @@ def session_provider_drift(rows: list[dict[str, Any]], active: str, escalation: 
 
     Args:
         rows: born_sessions output, newest first.
-        active: engine.yaml#harnesses.goose_provider_id.
-        escalation: engine.yaml#harnesses.escalation_provider_id.
+        local: engine.yaml#harnesses.local_provider_id — the instrument, which may NOT host a session (S2, D-3284).
+        active: engine.yaml#harnesses.goose_provider_id — the conductor.
+        escalation: engine.yaml#harnesses.escalation_provider_id — the escalation route.
 
     Returns:
-        One line per reason the conversation's provider is not the declared active one. EMPTY means it is.
+        One line per reason the conversation's provider is not the declared conductor. EMPTY means it is.
     """
     users = [r for r in rows if str(r.get("type") or "").strip().lower() == SESSION_TYPE_USER]
     if not users:
@@ -520,12 +530,16 @@ def session_provider_drift(rows: list[dict[str, Any]], active: str, escalation: 
                 f"evidence of what the conversation costs"]
     if born == active:
         return []
+    if born == local:
+        return [f"USER session {sid} was born on the LOCAL instrument {born} while {ENGINE.name}"
+                f"#harnesses.goose_provider_id (the conductor) is {active} - D-3284/D-3285 S2 forbids a local host, "
+                f"and a local birth is indistinguishable from an accidental one, so it must be named"]
     if born == escalation:
         return [f"USER session {sid} was born on the ESCALATION provider {born} while {ENGINE.name}"
                 f"#harnesses.goose_provider_id is {active} - D-3023 allows escalation, never SILENTLY: this "
                 f"conversation is billed upstream, and DELEGATE-001's reasoning_content defect applies to it"]
-    return [f"USER session {sid} was born on {born}, neither the active provider {active} nor the declared escalation "
-            f"{escalation} - an undeclared route (D-3034)"]
+    return [f"USER session {sid} was born on {born}, neither the conductor {active}, the local instrument {local} "
+            f"nor the declared escalation {escalation} - an undeclared route (D-3034)"]
 
 
 def profile_of(surface_keys: set[str], policy: dict[str, Any], classes: dict[str, str]) -> list[str]:
@@ -1136,25 +1150,32 @@ def _selftest() -> int:
 
     # BUG-1029: the provider rail's controls, and the FIRST of them is the trap the bug was found through - the
     # newest row is a SUB-AGENT on the local engine, so a newest-row reading answers "local" while the
-    # conversation is billed upstream.
-    _local, _esc = "maxwell_omlx", "custom_deepseek"
-    _cloud_user = {"id": "s2", "type": "user", "provider": _esc}
+    # conversation is billed upstream. D-3284/D-3285: the ids are FIXTURES (distinct so each branch is testable),
+    # never the live declaration - a name written here would be a second home for it (C12).
+    _local, _conductor, _esc = "fixture-local", "fixture-conductor", "fixture-escalation"
+    _conductor_user = {"id": "s2", "type": "user", "provider": _conductor}
+    _escalation_user = {"id": "s4", "type": "user", "provider": _esc}
     _local_user = {"id": "s1", "type": "user", "provider": _local}
     _delegate_row = {"id": "s3", "type": "sub_agent", "provider": _local}
-    controls.append(("a USER session born on the declared ACTIVE provider is not drift",
-                     session_provider_drift([_local_user], _local, _esc) == []))
+    controls.append(("a USER session born on the declared CONDUCTOR provider is not drift",
+                     session_provider_drift([_conductor_user], _local, _conductor, _esc) == []))
+    controls.append(("a USER session born on the LOCAL instrument is drift and names S2",
+                     len(session_provider_drift([_local_user], _local, _conductor, _esc)) == 1
+                     and "S2" in session_provider_drift([_local_user], _local, _conductor, _esc)[0]))
     controls.append(("a USER session born on the ESCALATION provider is OWNER-OWED and names D-3023",
-                     len(session_provider_drift([_cloud_user], _local, _esc)) == 1
-                     and "D-3023" in session_provider_drift([_cloud_user], _local, _esc)[0]))
-    controls.append(("a NEWER sub-agent row on the local engine does NOT hide a cloud USER session",
-                     len(session_provider_drift([_delegate_row, _delegate_row, _cloud_user], _local, _esc)) == 1))
+                     len(session_provider_drift([_escalation_user], _local, _conductor, _esc)) == 1
+                     and "D-3023" in session_provider_drift([_escalation_user], _local, _conductor, _esc)[0]))
+    controls.append(("a NEWER sub-agent row on the local instrument does NOT hide an escalation USER session",
+                     len(session_provider_drift([_delegate_row, _delegate_row, _escalation_user],
+                                                _local, _conductor, _esc)) == 1))
     controls.append(("a USER session with NO provider recorded is drift, never read as local",
-                     len(session_provider_drift([{"id": "s4", "type": "user", "provider": ""}], _local, _esc)) == 1))
+                     len(session_provider_drift([{"id": "s5", "type": "user", "provider": ""}],
+                                                _local, _conductor, _esc)) == 1))
     controls.append(("no USER row at all is drift - nothing to read is not a pass",
-                     len(session_provider_drift([_delegate_row], _local, _esc)) == 1))
-    controls.append(("a provider that is neither declared route is drift, not a third answer",
-                     len(session_provider_drift([{"id": "s5", "type": "user", "provider": "some_cloud"}],
-                                                _local, _esc)) == 1))
+                     len(session_provider_drift([_delegate_row], _local, _conductor, _esc)) == 1))
+    controls.append(("a provider that is no declared route is drift, not a third answer",
+                     len(session_provider_drift([{"id": "s6", "type": "user", "provider": "some_cloud"}],
+                                                _local, _conductor, _esc)) == 1))
 
     for label, ok in controls:
         print(f"  {'ok  ' if ok else 'FAIL'} {label}")
@@ -1261,8 +1282,9 @@ def main(argv: list[str] | None = None) -> int:
     rc, faults, drift, pending = check(policy, config)
     provider_drift: list[str] = []
     try:
-        active, escalation = engine_providers()
-        provider_drift = session_provider_drift(born_sessions(sessions_db(), PROVIDER_SCAN_DEPTH), active, escalation)
+        local, active, escalation = engine_providers()
+        provider_drift = session_provider_drift(born_sessions(sessions_db(), PROVIDER_SCAN_DEPTH), local, active,
+                                                escalation)
     except SystemExit as exc:
         provider_drift = [f"the provider reading could not be taken: {exc}"]
         active = "?"

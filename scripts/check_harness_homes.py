@@ -101,13 +101,16 @@ def resolve_pointer(ref: str) -> str:
 
 
 def key_path(template: str, doc: dict[str, Any]) -> str:
-    """Resolve the `<provider>` / `<escalation_provider>` tokens in a declared key path from engine.yaml.
+    """Resolve the `<provider>` / `<local_provider>` / `<escalation_provider>` tokens in a declared key path.
 
     The tokens exist so this config never has to restate a provider name to point at a provider's block: the
-    provider ids live in config/engine.yaml#harnesses, which is the home that owns them (C12).
+    provider ids live in config/engine.yaml#harnesses, which is the home that owns them (C12). `<provider>` is the
+    conductor (goose_provider_id), `<local_provider>` is the instrument (local_provider_id, D-3284) and
+    `<escalation_provider>` is the escalation route.
     """
     tokens = {
         "provider": str(declared(doc, "harnesses", "goose_provider_id")),
+        "local_provider": str(declared(doc, "harnesses", "local_provider_id")),
         "escalation_provider": str(declared(doc, "harnesses", "escalation_provider_id")),
     }
     resolved = template
@@ -314,7 +317,8 @@ def selftest() -> int:
         # here would match itself and the control could never pass (the same self-reference the surface rail
         # caught). A declared provider name QUOTED in this rail's code would be a second home for it (C12).
         engine = load(_PROJECT_ROOT / "config/engine.yaml")
-        for literal in (str(engine["harnesses"]["goose_provider_id"]),
+        for literal in (str(engine["harnesses"]["local_provider_id"]),
+                        str(engine["harnesses"]["goose_provider_id"]),
                         str(engine["harnesses"]["escalation_provider_id"])):
             if re.search(rf"['\"]{re.escape(literal)}", code):
                 mark(CONTROL_LABELS[6], f"the rail quotes the declared provider {literal!r} in code")

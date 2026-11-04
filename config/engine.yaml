@@ -74,10 +74,16 @@ engine:
 # "omlx launch list" 2026-10-15. installed=true means the CLI exists on this machine.
 harnesses:
   measured_at: "2026-10-15"
-  # Which goose provider id IS this engine. goose's own config enables several providers
-  # (maxwell_omlx, custom_deepseek, nvidia, ollama) and a DECLARED provider is not a BOUND one:
-  # measured 2026-10-15, goose run -t answered without the local engine's request counter moving.
-  goose_provider_id: maxwell_omlx
+  # WHICH GOOSE PROVIDER ID IS THE LOCAL INSTRUMENT (D-3284/D-3285, amended 2026-11-04). The local engine
+  # (maxwell_omlx) is an INSTRUMENT, never a CONDUCTOR: it serves the verifier, one-shot workers and every
+  # bounded local call. goose's own config enables several providers (maxwell_omlx, custom_deepseek, nvidia,
+  # ollama) and a DECLARED provider is not a BOUND one (measured 2026-10-15, goose run -t answered without the
+  # local engine's request counter moving) - this id is READ BACK from the client home, never asserted here.
+  local_provider_id: maxwell_omlx
+  # WHICH GOOSE PROVIDER ID IS THE CONDUCTOR (D-3284/D-3285, amended 2026-11-04). The CONDUCTOR is the paid host
+  # that holds a long multi-step sitting - the plan and the bill. This is what the client home binds as its ACTIVE
+  # provider (config/agent_context.yaml#home_facts.active_provider reads it back).
+  goose_provider_id: custom_deepseek
   # WHICH CLIENT IS THE DEFAULT ONE (T-175/D-3046). The engine WIRES nine other tools to itself
   # (harnesses.tools, measured by `omlx launch list`); the client this repository runs by default is NOT one of
   # them - MEASURED 2026-10-16, `omlx launch list` names claude/codex/opencode/openclaw/hermes/pi/copilot/dsh
@@ -88,11 +94,12 @@ harnesses:
   default_harness: goose
   # WHICH PROVIDER KEY IS THE ESCALATION (T-174/D-3044). D-3023 says a cloud token is an ESCALATION, not a
   # fallback; this names WHICH provider that is, so the distinction can be READ BACK from the client home
-  # (scripts/check_harness_homes.py) instead of asserted here: the escalation must stay reachable and must
-  # never be the ACTIVE provider, and the run that takes it says in its own words why the local route
-  # cannot answer.
+  # (scripts/check_harness_homes.py) instead of asserted here. Under D-3284/D-3285 the paid host is ALSO the
+  # conductor, so the escalation route and the conductor route are the SAME provider in DIFFERENT roles: the
+  # route must stay reachable, and the run that takes it says in its own words why the local route cannot
+  # answer and leaves a receipt (D-3036).
   escalation_provider_id: custom_deepseek
-  escalation_rule: 'allowed, never the active provider, never silent: governed by D-3023'
+  escalation_rule: 'model-choice, not provider-identity (D-3284/D-3285, owner word 2026-11-04): deepseek-flash is the default escalation; deepseek-v4-pro only for the strategic/deep class - the paid host is the conductor, so "never the active provider" no longer names a distinct route'
   launch_by: "omlx launch TOOL - the engine's own wiring module sets the env (C12: never hand-write it)"
   tools:
     claude:    {display: "Claude Code",      installed: true}

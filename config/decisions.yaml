@@ -20678,7 +20678,8 @@ decisions:
       0 tool calls, gemma read=1 lookup=0)'
     lc_reasoning: 'governance/model_eval_checkpoint.jsonl: gpt-oss-20b-MXFP4-Q8 lcr-0..5 all ok, exact (452,392,605,419,618,366) at ctx_tokens 16000'
 - id: D-3104
-  state: RESOLVED
+  state: SUPERSEDED
+  superseded_by: D-3306
   clause_superseded_by: D-3113
   date: '2026-10-19'
   by: owner
@@ -24102,7 +24103,8 @@ decisions:
   - governance/evidence/HARMONY_RED_LOOP_20261027_ALLOWANCE_2970_REPLAY.json
   supersedes: []
 - id: D-3204
-  state: ACTIVE
+  state: SUPERSEDED
+  superseded_by: D-3306
   date: '2026-10-27'
   by: assistant
   category: PROVIDER ROUTING / SOVEREIGNTY (C1, C3, C21, C22, D-3023, D-3044, D-3104, D-3157, DELEGATE-001, BUG-222, BUG-1084)
@@ -26983,3 +26985,54 @@ decisions:
     the harness''s own `legacy` token; MISSING vs AMBIGUOUS selectors; the `acc=` alias; a claim the cell does not hold; two roundings inside tolerance; a 15-char fingerprint prefix refused; a zero rate
     unit-invariant while a non-zero rate is not; a sentence-final period not part of a value; one key name with two populations). Live before the correction: REFUSED on three claims; after: all 8 seats
     ALLOW, DIGEST f255453b3882d3b8.'
+- id: D-3306
+  date: '2026-11-04'
+  state: RATIFIED
+  category: PROVIDER ROUTING / ESCALATION MODEL / HARNESS DECLARATION (C1, C3, C12, C21, C22, D-3023, D-3044, D-3284, D-3285, BUG-1165, BUG-1169)
+  title: THE PROVIDER DECLARATION IS THREE-WAY AND NON-COLLAPSING - local_provider_id is the INSTRUMENT, goose_provider_id is the CONDUCTOR, escalation_provider_id is a MODEL-CHOICE route on the same paid
+    host, and deepseek-flash is the default escalation with deepseek-v4-pro on-demand only
+  bugs:
+  - BUG-1165
+  - BUG-1169
+  files:
+  - config/engine.yaml
+  - config/agent_context.yaml
+  - config/harness_policy.yaml
+  - config/escalation_policy.yaml
+  - config/model_assignments.yaml
+  - scripts/goose_profile.py
+  - scripts/session_birth_preflight.py
+  - scripts/check_harness_homes.py
+  - agent/adapters/goose/apply_provider_flip.py
+  supersedes:
+  - D-3104
+  - D-3204
+  decision: 'OWNER WORD 2026-11-04, RATIFIED HERE: deepseek-flash is the DEFAULT escalation model; deepseek-v4-pro is NOT a default and is switched on only for this strategic session (on-demand, the strategic/deep
+    class).
+
+
+    This completes the three-way, NON-COLLAPSING provider declaration that D-3284 and D-3285 made law (the local model is an INSTRUMENT, the paid host is the CONDUCTOR) but that no consumer had yet split
+    without merging two ids into one. config/engine.yaml#harnesses now declares three distinct ids: local_provider_id maxwell_omlx (the LOCAL INSTRUMENT, running the agent-loop model gpt-oss-20b-MXFP4-Q8),
+    goose_provider_id custom_deepseek (the paid CONDUCTOR, hosting the session), and escalation_provider_id custom_deepseek (the escalation ROUTE, which is MODEL-CHOICE on the same paid host, never a distinct
+    provider identity).
+
+
+    The tier reading is three-way. scripts/goose_profile.py engine_providers() returns (local, active, escalation); scripts/session_birth_preflight.py tiers_of() sets LOCAL = local_provider_id and PAID
+    = goose_provider_id (the conductor), so a USER session born on the local instrument is drift naming the S2 invariant, a session born on the escalation route names D-3023, and a session born on the conductor
+    is not drift. scripts/check_harness_homes.py key_path() consumes all three ids and refuses unknown angle tokens; agent/adapters/goose/apply_provider_flip.py splits the two flips (pin the local instrument
+    model, flip active_provider to the conductor); config/agent_context.yaml#home_facts re-anchors harness_model_pin to providers.<local_provider>.model so the agent-loop pin reads the stable local instrument
+    instead of the conductor model.
+
+
+    THIS RECORD SUPERSEDES D-3104 and D-3204, whose active=local / escalation=cloud and custom_deepseek-is-escalation-only-and-never-active clauses are the reverse of the D-3284/D-3285 owner word: the conductor
+    IS the active provider now, and the local model is an INSTRUMENT, not a host.
+
+
+    BUG-1165 (thinking effort is a global harness knob, so a cheap escalation cannot turn reasoning off) is the flash/pro distinction made executable: thinking stays ON only for the strategic/deep class
+    on deepseek-v4-pro and OFF for cheap_default_escalation on deepseek-flash. BUG-1169 (configured: true is a declaration that does not resolve; three of six cloud provider ids point at a dead or empty
+    account) is why the three ids are DECLARED in engine.yaml rather than left to a configured flag.
+
+
+    NOT CLAIMED, and left as named follow-up rather than silently rewritten: D-3205 and D-3208 still carry the pre-D-3284 point-in-time premise that maxwell_omlx is active_provider and custom_deepseek is
+    escalation-only; re-scoping them to the conductor model is a separate owner-lane act. C1 is neither repealed nor re-read here, and the pipeline generative workload stays local and untouched, exactly
+    as D-3284 clause 5 stated.'

@@ -82,39 +82,47 @@ home_facts:
   # MEASURED 2026-10-15: the home read custom_deepseek while BUG-243 (CLOSED) rested on
   # 'active_provider=maxwell_omlx' and D-295 recorded the same remedy. MEASURED 2026-10-16 (T-174): a
   # headless run answered without the engine counter moving, which is the consequence of this fact.
+  # SUPERSEDED SEMANTIC (D-3284/D-3285, owner word 2026-11-04): goose_provider_id is now the CONDUCTOR
+  # (custom_deepseek), not the local engine — the home's active_provider must equal the conductor.
   - id: active_provider
     home: harness_config
     key: active_provider
     must_equal: '@config/engine.yaml#harnesses.goose_provider_id'
-    decided_by: [D-295, D-3023, D-3044]
+    decided_by: [D-295, D-3023, D-3044, D-3284, D-3285]
     row: T-174
     because: >-
       the everyday path (an app launch that never passes through pipeline/harness_env.py) must bind the
-      engine that owns the models; a harness home that says otherwise is a session that can leave the
-      machine while every declaration in this repository looks right.
+      CONDUCTOR the declaration names (goose_provider_id) — the conductor hosts the session, so a harness
+      home whose active_provider differs is a session that left the declared route while every declaration
+      in this repository looks right.
   # The model the client serves for the agent loop is a ROLE that config/model_assignments.yaml owns
   # (harness_roles.AGENT_LOOP_SHORT: the only served model measured routable for an interactive loop).
+  # D-3284/D-3285 (owner word 2026-11-04): the pin anchors the LOCAL INSTRUMENT (<local_provider>), never the
+  # conductor — the conductor's MODEL is a governed choice (escalation_policy.yaml#model_choice: deepseek-flash
+  # default, deepseek-v4-pro only for the strategic/deep class), not a pin.
   - id: harness_model_pin
     home: harness_config
-    key: 'providers.<provider>.model'
+    key: 'providers.<local_provider>.model'
     must_equal: '@config/model_assignments.yaml#harness_roles.AGENT_LOOP_SHORT.model'
-    decided_by: [D-3044]
+    decided_by: [D-3044, D-3284, D-3285]
     row: T-174
     because: >-
       a client pinned to a model the role does not name runs the agent loop on the role's KNOWN worst
-      axis (MEASURED: the coder model collapses over a long context, DELEGATE-002).
-  # The escalation route must stay REACHABLE and must never be the ACTIVE provider: one fact says which
-  # provider is the exception (engine.yaml#harnesses), this one says it is still enabled in the client.
+      axis (MEASURED: the coder model collapses over a long context, DELEGATE-002). The pin is on the LOCAL
+      instrument; the conductor's model is chosen per class, not pinned.
+  # The escalation route must stay REACHABLE. D-3284/D-3285: escalation is MODEL-CHOICE on the SAME paid host as
+  # the conductor (goose_provider_id == escalation_provider_id), so "never the active provider" no longer names a
+  # distinct route — this fact now reads only that the escalation route is still ENABLED in the client.
   - id: escalation_provider_reachable
     home: harness_config
     key: 'providers.<escalation_provider>.enabled'
     must_equal: true
-    decided_by: [D-3023, D-3044]
+    decided_by: [D-3023, D-3044, D-3284, D-3285]
     row: T-174
     because: >-
       D-3023: a cloud token is an ESCALATION, so the route is kept enabled (an escalation that cannot be
-      taken is not one) while fact #1 keeps it out of the default. Removing it would make the escalation
-      impossible; leaving it ACTIVE is what T-174 fixed.
+      taken is not one). Removing it would make the escalation impossible; the MODEL chosen per class is
+      governed by escalation_policy.yaml#model_choice, not by this fact.
   # ── BUG-854/T-135: the two knobs the safe phase binds, read back from the SAME home the writer writes. Before
   # these facts the two values were readable ONLY from the script that wrote them - a declaration nothing compares
   # is a claim (D-3034), so each knob now has a home_fact and scripts/check_harness_homes.py reads it back.

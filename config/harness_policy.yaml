@@ -123,13 +123,13 @@ harness_matrix:
       kind: cli_plus_desktop_app
       headless: 'goose run -t <text> | --recipe <name> — MEASURED 2026-10-15: ~28 s, rc 0'
       local_engine: >-
-        DECLARED and enabled (config/engine.yaml#harnesses.goose_provider_id: maxwell_omlx) but NOT BOUND in the
-        process that runs the harness: GOOSE_PROVIDER is unset and active_provider is custom_deepseek, so an
-        UNWRAPPED run leaves the machine. THE RAIL ALREADY MEASURES IT: `python3 pipeline/harness_contract.py`
-        reads rc 2 (OWNER-OWED) with all three GOOSE_* names UNBOUND and names the consequence (a cloud price tier is
-        the fallback default). The declared remedy is to wrap the launch (pipeline/harness_env.py --exec, D-3000) —
-        the same lesson as T-132 one layer out. See BUG-849 (the consequence is unmonitored) and T-174 (the everyday
-        path must USE the wrapper).
+        D-3284/D-3285 (owner word 2026-11-04): goose_provider_id is now the CONDUCTOR (custom_deepseek) and the
+        local model is a SEPARATE id (local_provider_id: maxwell_omlx) — an INSTRUMENT, never a conductor. The
+        home's active_provider matching the conductor is therefore CORRECT, not the reversal this block once
+        measured (when goose_provider_id still named maxwell_omlx). The agent-loop model
+        (harness_roles.AGENT_LOOP_SHORT) still runs on the LOCAL instrument, bound by the harness_model_pin
+        home_fact; an unwrapped launch that fails to bind that instrument is the remaining hazard
+        (pipeline/harness_env.py --exec, D-3000 — see BUG-849 and T-174).
       mcp: 'MEASURED: 27 extensions declared in the live ~/.config/goose/config.yaml, incl. skills, developer, orchestrator, scheduler, analyze, docguard, summon'
       agent_surfaces: 'recipes + subrecipes, the delegate (subagent) tool, SKILL.md skills, sessions/boot rules'
       verdict: DEFAULT

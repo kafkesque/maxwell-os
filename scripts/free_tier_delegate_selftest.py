@@ -45,9 +45,11 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     credential_fault,
     decide,
     declared_scrub_home,
+    declared_sovereignty_markers,
     fanout_plan,
     gate,
     load_policy,
+    markers_in_text,
     merged_readings,
     model_attempts,
     read_canary,
@@ -130,6 +132,10 @@ def selftest() -> int:
     brief_file = brief_dir / "BRIEF.md"
     brief_file.write_text("You are a free-tier helper. This brief carries no repository material.\n",
                           encoding="utf-8")
+    #: BUG-1170: a brief that is OUTSIDE the tree and CARRIES the project anyway. Its ADDRESS obeys the only rule
+    #: the door had until 2026-11-04; its BYTES do not — which is the case a location check can never see.
+    dirty_brief = brief_dir / "BRIEF_DIRTY.md"
+    dirty_brief.write_text("Summarise what follows. The repository under test is maxwell os 2.0.\n", encoding="utf-8")
     # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
     # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
     os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
@@ -181,6 +187,31 @@ def selftest() -> int:
         ("a fan-out whose BRIEF sits inside the repo is REFUSED (the canary says nothing about CONTENT)",
          fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(ROOT / "AGENTS.md"), "summarise", 0,
                      "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        # ── BUG-1170 (2026-11-04): the brief's BYTES, not only its ADDRESS. Each control fails if the marker
+        #    preflight is removed, which is the only reason to keep a control (a control that cannot fail is a
+        #    calendar). The set is READ from the fixture's declaration, so a control cannot test a copy of it.
+        ("a brief OUTSIDE the tree that CARRIES a declared marker is REFUSED (the address is not the bytes)",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(dirty_brief), "summarise", 0, "r1",
+                     "CLEAN", "")[0], "refuse", REFUSE),
+        ("the TASK is scanned too: it is what goes on the child's own command line",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise maxwell", 0,
+                     "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("the refusal names the MARKERS and does not reprint the matched text (a refusal that quotes a leak is a "
+         "second export)",
+         [line for line in fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(dirty_brief),
+                                       "summarise", 0, "r1", "CLEAN", "")[1] if "maxwell os 2.0" in line],
+         "lines quoting the brief", []),
+        ("the marker set is READ from the declaration, never restated in the door",
+         declared_sovereignty_markers(policy["free_delegate_gate"]), "markers", ["anytype", "maxwell",
+                                                                                "pipeline-monitor"]),
+        ("an UNDECLARED marker set is REFUSED, never scanned as 'zero markers, therefore clean'",
+         fanout_plan(policy, {k: v for k, v in policy["free_delegate_gate"].items()
+                              if k != "surface"} | {"surface": {"scrub_home": "/tmp/maxwell-surface-selftest-home"}},
+                     "nvidia", "", str(brief_file), "summarise", 0, "r1", "CLEAN", "")[0], "refuse", REFUSE),
+        ("the caller's OWN path is stripped before matching (a marker that fires on a repo-chosen path refuses "
+         "forever)",
+         markers_in_text("stage /tmp/maxwell_free_stage carries nothing", ["maxwell"],
+                         ignore=["/tmp/maxwell_free_stage"]), "found", []),
         ("a fan-out with no brief on disk is CANNOT MEASURE",
          fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_dir / "nope.md"), "summarise", 0,
                      "r1", "CLEAN", "")[0], "unknown", UNKNOWN),

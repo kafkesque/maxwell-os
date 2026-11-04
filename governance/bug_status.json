@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1088,
+  "total_ids": 1089,
   "open_n": 294,
-  "closed_n": 794,
+  "closed_n": 795,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2771,15 +2771,6 @@
       ]
     },
     {
-      "id": "BUG-1170",
-      "title": "(MED, OPEN 2026-11-01) \u2014 the free-cloud sovereignty rule is DECLARED but UNENFORCED",
-      "events": 1,
-      "artifacts": [
-        "config/escalation_policy.yaml",
-        "scripts/cloud_route_health.py"
-      ]
-    },
-    {
       "id": "BUG-1178",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL",
       "events": 1,
@@ -2946,6 +2937,16 @@
         "pipeline/pipeline_paths.py",
         "pipeline/run_monitor.py",
         "pipeline/subagent_recipe.py"
+      ]
+    },
+    {
+      "id": "BUG-1246",
+      "title": "(MED, OPEN 2026-11-04) \u2014 the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so",
+      "events": 1,
+      "artifacts": [
+        "governance/free_delegate_fanout.jsonl",
+        "scripts/free_tier_delegate_selftest.py",
+        "scripts/lib/free_fanout_plan.py"
       ]
     }
   ],
@@ -3683,6 +3684,7 @@
     "BUG-1164",
     "BUG-1167",
     "BUG-1168",
+    "BUG-1170",
     "BUG-1171",
     "BUG-1172",
     "BUG-1173",

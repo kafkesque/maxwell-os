@@ -562,3 +562,6 @@
 {"generated": "2026-11-04T16:08:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_harness_homes.py", "sha256_16": "1022c75ddf83f9ed"}
 {"generated": "2026-11-04T16:10:06", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/goose_profile.py", "sha256_16": "647eea63c675a065"}
 {"generated": "2026-11-04T16:11:08", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/session_birth_preflight.py", "sha256_16": "e7a4145ff7869c37"}
+{"generated": "2026-11-04T18:19:00", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/free_fanout_plan.py", "sha256_16": "66e64720de95c5a2"}
+{"generated": "2026-11-04T18:19:53", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/free_tier_delegate_selftest.py", "sha256_16": "256e24b65dc7b304"}
+{"generated": "2026-11-04T18:21:56", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_free_tier_delegate.py", "sha256_16": "72e4f848a9991ce5"}

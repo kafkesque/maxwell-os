@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**294 open** / 794 closed of 1088 ids.
+**294 open** / 795 closed of 1089 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -290,7 +290,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1165 | (MED, OPEN 2026-11-01) — thinking effort is a GLOBAL harness knob, so a cheap escalation cannot turn reasoning off | 1 |
 | BUG-1166 | (LOW, OPEN 2026-11-01) — the provider started billing for server-side Search & Fetch per request on 2026-10-31T16:00Z, and whether this | 1 |
 | BUG-1169 | (MED, OPEN 2026-11-01) — `configured: true` is a declaration that does not resolve: 3 of 6 cloud provider ids point at a dead or empty | 1 |
-| BUG-1170 | (MED, OPEN 2026-11-01) — the free-cloud sovereignty rule is DECLARED but UNENFORCED | 1 |
 | BUG-1178 | (HIGH, OPEN 2026-11-01) — AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL | 1 |
 | BUG-1179 | (HIGH, OPEN 2026-11-01) — THE CONTEXT WINDOW IS A TASK-SHAPING CONSTRAINT: a 125,592-byte input cost 19 compactions, half the brain's | 1 |
 | BUG-1181 | (HIGH, OPEN 2026-11-01) — AN UNLOAD OF ANY RESIDENT MODEL STOPS THE SCHEDULER THAT EVERY OTHER RESIDENT MODEL IS USING, so the caller sees | 1 |
@@ -305,3 +304,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1232 | (MED, OPEN 2026-11-03) — 67 RECIPES END IN `|| [ $? -eq 2 ]`, SO 67 WAYS TO SAY "CANNOT MEASURE" EXIT 0 | 2 |
 | BUG-1238 | (MED, OPEN 2026-11-04) — NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS | 2 |
 | BUG-1239 | (HIGH, OPEN 2026-11-04) — `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE | 1 |
+| BUG-1246 | (MED, OPEN 2026-11-04) — the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so | 1 |

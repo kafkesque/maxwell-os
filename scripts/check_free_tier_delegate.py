@@ -83,7 +83,13 @@ from pipeline.io_guard import safe_write  # noqa: E402
 # controls module and every caller keep naming ONE door (C21). MEASURED: this rail sat at 94,066 of the reviewer's
 # 100,000-char SHRINK-ONLY cap, so BUG-1241's fallback could not be added to it and the cap's own remedy is a split;
 # the pure planner touches no network, no write and no clock, which is what makes it the seam that costs nothing.
-from scripts.lib.free_fanout_plan import fanout_plan  # noqa: E402,F401
+# the planner's two PURE text/declaration readers are imported too, so the surface scan (this file) and the brief
+# preflight (that file) match markers with ONE matcher and read the marker SET from one declaration (BUG-1170).
+from scripts.lib.free_fanout_plan import (  # noqa: E402,F401
+    declared_sovereignty_markers,
+    fanout_plan,
+    markers_in_text,
+)
 
 # BUG-1228: the RUN's outcome vocabulary, read from its one home. A run that ended on a tool call the stage could
 # not serve is NO_ANSWER_TOOL, and no word in that enum is the gate's.
@@ -617,11 +623,10 @@ def scan_system_prompt(requests: list[dict[str, Any]], markers: list[str],
                                     f"knows {list(SURFACE_WIRES)} (BUG-1222) — an unread capture is not a clean "
                                     f"surface")
         chunks.append(text)
-    text = "\n".join(chunks).lower()
-    for path in ignore or []:
-        if path.strip():
-            text = text.replace(path.strip().lower(), "")
-    return sorted({marker.lower() for marker in markers if marker.strip() and marker.lower() in text})
+    # ONE MATCHER (BUG-1170): the brief preflight in scripts/lib/free_fanout_plan.py strips the caller's own paths
+    # and matches markers by the same rule this scan needs, so the two surfaces cannot drift apart with only one of
+    # them under review.
+    return markers_in_text("\n".join(chunks), markers, ignore)
 
 
 def record_surface(block: dict[str, Any], payload: dict[str, Any]) -> int:
@@ -768,7 +773,7 @@ def probe_surface(block: dict[str, Any], policy: dict[str, Any], timeout_s: int 
     """
     surface = surface_block(block)
     probe = surface.get("probe") or {}
-    markers = [str(m) for m in (surface.get("markers") or []) if str(m).strip()]
+    markers = declared_sovereignty_markers(block)
     provider_used = (provider or str(probe.get("provider") or "")).strip()
     model = (model_override or str(probe.get("model") or "")).strip()
     tap_dir = str(probe.get("tap_dir") or "").strip()

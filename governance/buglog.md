@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1088 bugs (294 open / 794 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1089 bugs (294 open / 795 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
 >
@@ -32905,3 +32905,81 @@ SYMPTOM" section said was missing.
 shape this door refuses: `born_subject_fault` refuses a canary subject born inside the repository (BUG-1176/
 BUG-1213), and D-3304 restricts free children to out-of-tree briefs. Explicit-payload scripts (urllib/curl, no
 harness prompt) remain the safe shape for a vendor reach that is not a delegation.
+
+## BUG-1170 (MED, FIXED 2026-11-04) — the sovereignty rule now has an executable reader on the ONE path that is instrumented: the BRIEF and the TASK are scanned against the marker set the surface probe already declares
+
+**WHAT WAS BUILT, AND WHERE.** `scripts/lib/free_fanout_plan.py::fanout_plan` — the PURE planner every free fan-out
+passes through before anything is spent — now scans the two things that actually leave this machine: the brief's
+TEXT (the door writes it into the stage as the child's AGENTS.md) and the TASK (which goes on the child's own
+command line). The marker set is READ from `config/escalation_policy.yaml#free_delegate_gate.surface.markers` — the
+SAME list the prompt tap scans a child's SYSTEM prompt for — because the two are ONE predicate, "a project-
+identifying string must never reach a free tier", violated in two places. One declaration, one matcher (C12/C21):
+`markers_in_text` is that matcher, and `scan_system_prompt` now DELEGATES to it instead of carrying its own copy,
+so the two surfaces cannot drift apart while only one of them is under review.
+
+**WHY THE LOCATION RULE WAS NOT THE RULE.** The door refused `--brief governance/whatever.md` and its own header
+said the rest: "the only way repository material reaches a free child is a human retyping it into a file outside
+the tree — which is an act, not an accident." THAT SENTENCE WAS THE HOLE IT DESCRIBED. It makes the export
+DELIBERATE; it does not make it IMPOSSIBLE, and "a human will be careful" is the weakest possible enforcement —
+the class this repo refuses everywhere else (D-3034). A brief authored at /tmp that quotes a config value, a repo
+path or an owner identifier leaves with the same bytes as one read from the tree; only its ADDRESS changed, and
+the address was the only thing measured.
+
+**FAIL-CLOSED, IN THE VOCABULARY THIS DOOR ALREADY USES.** An UNDECLARED or empty marker set is REFUSE, never
+"zero markers found, therefore clean" (a scan with nothing to scan FOR reports every brief clean over text nobody
+checked). An unreadable brief is UNKNOWN (D-2957: absent is not clean). A hit is REFUSE naming the MATCHED MARKERS
+and deliberately NOT reprinting the matched text — a refusal that quotes the leak into a terminal log is a second
+export. The three callers' own repo-chosen paths (the resolved brief path, the declared stage dir, the scrubbed
+HOME) are stripped before matching, for the reason `scan_system_prompt`'s docstring already records: a marker that
+fires on a path THIS REPO CHOSE refuses forever, the twin defect of a control that cannot fail.
+
+**MEASURED, 2026-11-04 (session sitting at HEAD 480e51ba+).**
+  offline   `check_free_tier_delegate.py --selftest` → 97/97 controls (85 fixture + 12 live), 6 of them new;
+            `free_fanout_parallel.py --selftest` → 11/11. Each new control fails if the preflight is removed.
+  refusal   a brief OUTSIDE the tree carrying one declared marker (`/tmp/wave_brief_dirty.md`) → REFUSED before a
+            child was born, so no quota and no byte left the machine. rc 1.
+  positive  the clean control brief → ALLOW end to end, session 20261104_24, `openai/gpt-oss-20b`, rc 0 — the
+            preflight does not refuse the reachable side (the control that keeps this from being a wall).
+  wave      `--providers groq,nvidia,zai` → sessions 20261104_20/22/23 all ANSWERED `391` (17×23), verdict ALLOW,
+            per-child 1.55 / 3.06 / 14.73 s, WALL 14.73 s vs SERIAL 19.34 s = 1.31×; the zai child hit a DECLARED
+            breaker (1305 "temporarily overloaded") and stepped glm-4.7-flash → glm-4.5-flash, still answered.
+            That is the reliability evidence for the lane this bug was guarding.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** (1) It is a FLOOR, never a boundary: matching is lexical, so a PARAPHRASE that
+names no declared marker passes — the silent case is what this removes, not the semantic one, and no future reader
+may cite this entry as "content is filtered". (2) The marker LIST is unchanged and its WIDTH is a policy decision
+(BUG-1170's prose named "repo paths, owner identifiers, config values"; the twelve declared strings are project
+names, and adding path- or identifier-shaped markers is the owner's call, not a code fix). (3) It covers the
+FAN-OUT path only: a free-tier call made by hand (`goose run --provider groq` outside the door) is still possible
+and still unrecorded — that is BUG-1246, filed in this same pass, and this entry does not close it. (4) It changes
+NO routing and no tier: allocation is still decided by reliability per wall-minute (D-3284) and the free lane is
+still competency-only, never a cost lever (D-3273).
+
+## BUG-1246 (MED, OPEN 2026-11-04) — the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so a free call made outside the door leaves no track this repository can read
+
+**MEASURED AT HEAD.** `governance/free_delegate_fanout.jsonl` (24 rows) has exactly ONE reader in the tree:
+`scripts/free_tier_delegate_selftest.py`, and it reads a fixture built to look like a row, not the file. No rail,
+no report, no counter, no join. `scripts/lib/free_fanout_plan.py` refuses everything it can SEE before a child is
+born; nothing reads what it did not see. BUG-1172 measured 13 free calls going out on 2026-11-01 before the door
+existed, and the correct reading of today's tree is not "the door prevents a repeat" but "nothing would SAY if it
+happened again" — which is the same shape as BUG-1148 (a generated face with zero readers), inverted: here the
+LEDGER has no reader, so it can only ever count the calls the door made, and the count reads as the whole truth.
+
+**WHY THIS IS THE RESIDUAL OF BUG-1170, NOT A DUPLICATE OF IT.** That bug's subject was whether a free tier can
+RECEIVE repository material through the door; it is now interlocked (BUG-1170 FIXED, same pass). This bug's subject
+is whether an act can happen that the door never saw. They are different questions with different instruments, and
+collapsing them is how a gate gets credited with a coverage it does not have.
+
+**WHY THE OBVIOUS RECONCILER IS A HYPOTHESIS AND NOT YET A FIX.** The reconciler that a reader will reach for joins
+the harness's own `usage_ledger` — which DOES record free calls with `cost 0.0` (BUG-1172's receipt: `20261101_15 |
+nvidia/nemotron-3-ultra-550b-a55b | 3 calls | 17,610 tokens | cost 0.0`) — against the fan-out ledger, and reports
+any free-provider row with no matching receipt. That works only if a child born `--no-session --no-profile` (which
+is EVERY door child) writes a ledger row at all, and whether it does is UNMEASURED. If it does not, the join is
+blind in precisely the place it is needed and would report a clean reconciliation over a population it cannot
+see — D-3273's exact failure, one instrument up. So the FIRST step is the measurement, not the rail.
+
+**NEXT INSTRUMENT (named, not built — C27).** A reconciliation reading with the door's own tri-state: 0 every free
+call in the window has a receipt, 1 a free call with no receipt (an out-of-door export: name the session, never the
+content), 2 cannot measure (no ledger row for door children, unreadable store, window undeclared). Offline
+`--selftest` on the ladder, live reading on demand — never a live line, for the reason D-3283 records (a rail that
+fails on correct behaviour spends its own authority).

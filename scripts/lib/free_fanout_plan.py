@@ -8,11 +8,21 @@ is the part of the door that is PURE by construction: no network, no write, no c
 decides is a question about DECLARATIONS, so every refusal here is a control that costs neither free quota nor a
 byte of anybody's sovereignty.
 
-THE RULE IT ENFORCES IS THE BRIEF'S LOCATION, NOT THE CHILD'S. The canary proves a child born OUTSIDE this
-repository receives no project loader; it proves NOTHING about a brief carrying the repository's own text, and
---brief governance/whatever.md would hand a free tier exactly what the canary was run to exclude (C3). So a brief
-inside ROOT is REFUSED, and the only way repository material reaches a free child is a human retyping it into a
-file outside the tree — which is an act, not an accident.
+THE RULE IT ENFORCES IS THE BRIEF'S LOCATION **AND ITS CONTENT** (BUG-1170, 2026-11-04). The canary proves a
+child born OUTSIDE this repository receives no project loader; it proves NOTHING about a brief carrying the
+repository's own text, and --brief governance/whatever.md would hand a free tier exactly what the canary was run to
+exclude (C3). So a brief inside ROOT is REFUSED.
+
+#: CORRECTED IN PLACE 2026-11-04 (BUG-1170): this paragraph used to END at the line above, and it read: "the only
+#: way repository material reaches a free child is a human retyping it into a file outside the tree — which is an
+#: act, not an accident." THAT SENTENCE WAS THE HOLE IT DESCRIBED. The location rule makes the export DELIBERATE;
+#: it does not make it IMPOSSIBLE, and "an act, not an accident" is a description of a human discipline, which is
+#: exactly what this repository refuses to count as a control (D-3034). A brief authored at /tmp that quotes a
+#: config value, a repo path or an owner identifier leaves the machine with the same bytes as one read from the
+#: tree; only its ADDRESS changed. The preflight below therefore scans the two things that actually leave — the
+#: BRIEF's text and the TASK (which goes on the child's command line) — against the marker set the surface probe
+#: already declares, and REFUSES by name. It is a FLOOR: a paraphrase that names no declared marker passes, and
+#: this module may not claim otherwise. What it removes is the SILENT case.
 
 ONE HOME: the door imports this and re-exports fanout_plan, so the CLI, the controls module and every caller keep
 naming ONE door (C21), while a reader reviewing the plan reviews ~100 lines instead of ~1,500.
@@ -24,6 +34,47 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def surface_declarations(block: dict[str, Any]) -> dict[str, Any]:
+    """`free_delegate_gate.surface` as a dict, or {} when undeclared. PURE, and the ONE read of that block here.
+
+    It is spelled locally rather than imported from the door so this module stays import-free at module level (the
+    door imports THIS module at the top; a top-level import back would be a cycle). The access is two lines of
+    `.get`, not a policy: the DECLARATION still lives in exactly one place, config/escalation_policy.yaml.
+    """
+    declared = block.get("surface")
+    return declared if isinstance(declared, dict) else {}
+
+
+def declared_sovereignty_markers(block: dict[str, Any]) -> list[str]:
+    """The DECLARED proprietary-marker set (free_delegate_gate.surface.markers), lowercased, sorted, de-duplicated.
+
+    ONE LIST, TWO SURFACES (BUG-1170). The same strings answer two questions that are one predicate — "a
+    project-identifying string must never reach a free tier": does the CLIENT's system prompt carry the project
+    into a free child (the prompt tap's scan), and does the BRIEF carry it out (this module's preflight). Two
+    places the predicate can be violated, so they share one declaration and one matcher (C12/C21): a second list
+    is a second answer, and the unread copy is the one a reader cites.
+    """
+    return sorted({str(marker).strip().lower() for marker in (surface_declarations(block).get("markers") or [])
+                   if str(marker).strip()})
+
+
+def markers_in_text(text: str, markers: list[str], ignore: list[str] | None = None) -> list[str]:
+    """The declared markers present in `text`, lowercased and sorted; the caller's OWN paths are stripped first.
+
+    THE STRIPPING IS A MEASUREMENT, NOT A COURTESY — it is carried over verbatim from `scan_system_prompt`, whose
+    docstring records why (MEASURED 2026-11-03): the harness writes the working directory
+    (/private/tmp/maxwell_free_stage) into what a child sees, so a marker that fires on a path THIS REPO CHOSE
+    refuses forever — the twin defect of a control that cannot fail. After stripping, what is left is text the
+    caller authored, which is the only text this preflight has an opinion about.
+    """
+    haystack = str(text or "").lower()
+    for path in ignore or []:
+        if str(path).strip():
+            haystack = haystack.replace(str(path).strip().lower(), "")
+    wanted = {marker.strip().lower() for marker in markers if str(marker).strip()}
+    return sorted(marker for marker in wanted if marker in haystack)
 
 
 def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
@@ -91,6 +142,27 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
         # still received the CLIENT's global skill library, because goose scans ~/.agents/skills into every
         # session. The stage's location was never what kept the context out; the child's HOME is.
         return REFUSE, [home_why], {}
+    markers = declared_sovereignty_markers(block)
+    if not markers:
+        return REFUSE, ["REFUSED: free_delegate_gate.surface.markers is not declared — the sovereignty preflight "
+                        "would have nothing to scan FOR, and a scan with an empty marker set reports every brief "
+                        "clean over text nobody checked (BUG-1170)"], {}
+    # THE TWO THINGS THAT LEAVE: the brief is written into the stage as AGENTS.md, and the task goes on the child's
+    # command line. Both are scanned; neither is printed back (a refusal that echoes the leak into a terminal log
+    # is a second export, so it names the MARKERS and stops there).
+    try:
+        payload_text = f"{brief_path.read_text(encoding='utf-8', errors='replace')}\n{task}"
+    except OSError as exc:
+        return UNKNOWN, [f"CANNOT MEASURE: the brief {brief!r} cannot be read ({exc}) — an unread brief cannot be "
+                         f"scanned, and an unscanned brief is not a clean one (D-2957)"], {}
+    found = markers_in_text(payload_text, markers, ignore=[str(resolved_brief), stage_root, home])
+    if found:
+        return REFUSE, [f"REFUSED: the brief/task for '{provider}' carries declared proprietary marker(s) "
+                        f"{', '.join(found)}. A free tier is assumed to RETAIN and may TRAIN on its inputs, so it "
+                        f"may carry only non-proprietary material (C3 outranks C1) — and a brief's ADDRESS says "
+                        f"nothing about its BYTES. Rewrite the brief so it names no project, path or identifier, "
+                        f"or send this job to a LOCAL or PAID route. The matched text is NOT reprinted here: a "
+                        f"refusal that quotes the leak is a second export"], {}
     cli = str(fanout.get("cli") or "").strip()
     if not cli:
         return REFUSE, ["REFUSED: free_delegate_gate.fanout.cli is not declared — the door will not guess which "

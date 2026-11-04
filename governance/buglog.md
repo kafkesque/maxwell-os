@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (298 open / 803 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (297 open / 804 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1412 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 692 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1412, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33511,3 +33511,54 @@ with a known-answer control at line 243), so a new home would be D-2642's second
 **STATUS: OPEN.** Not fixed tonight by design — the rule rides with D-3316 and the mechanism waits for its first
 declared assumption. Cheap first candidate when it lands: the R5 width question (BUG-1254/D-3310), which is already
 a capability claim ("a second reviewer adds lift at this width") with an owed measurement.
+## BUG-1257 (HIGH, FIXED 2026-11-04) — A GREEN SCAN CAN NOW BE READ AS A VERDICT ABOUT ITS OWN COMMIT
+
+**CLOSED BY** D-3315 (declared by-product set + per-file pre/post digest accounting). **PROVEN END TO END, on the
+clean tree at `bfef9a49`, 2026-11-04:**
+
+```
+ladder scan: opened at head bfef9a49 with 0 tracked change(s) and 0 untracked file(s)
+ladder scan: power assertion HELD (caffeinate -dimsu -w 93594)
+ok ladder scan: 218 line(s) RUN, 0 fault(s), 711.0s
+ladder receipt: the whole ladder `just health` was MEASURED GREEN under exactly this 218 declaring line(s) 0.1h
+  ago (fingerprint 6c6d0e671f6657ad, head bfef9a49; 1 declared by-product(s) changed
+  (governance/MUTATION_JOURNAL.jsonl a8c97f5cd0db5a87->b63fd2f51ec6e438))     <- --receipt-check rc=0
+just health-boot -> rc=0
+pgrep -fl caffeinate -> (none)
+```
+
+Before D-3315 the same shape answered `rc=2` TWICE (730.2 s and 721.2 s, both `worst rc=0`, both `1 TRACKED
+file(s) differed from <HEAD> when it ENDED (governance/MUTATION_JOURNAL.jsonl)`), and `just health-boot` failed on a
+clean tree — a sitting could not start.
+
+**WHAT THE DEFECT ACTUALLY WAS, stated so the class is recognisable.** The attribution rule (BUG-1010 / D-3152
+clause 2) refuses any record in which a TRACKED file differed at the close, and that rule is RIGHT: something the
+scan ran rewrote the tree it was measuring. The defect was not the rule, it was that the rule had no way to
+distinguish "a rail rewrote a RAIL" from "a rail spent its own receipt". Every governed write appends a row to
+`governance/MUTATION_JOURNAL.jsonl` through `write_guard`, so a scan that exercises its writers' selftests dirties
+the journal BY CONSTRUCTION, and the remedy the refusal printed — "re-measure on a clean tree" — was
+UNACHIEVABLE: a clean-tree scan writes the same row before it ends. **A refusal whose remedy cannot be performed by
+any action available to the reader is not a gate; it is a wall, and walls get climbed or ignored (D-3151's own
+argument one step further).**
+
+**WHAT THE FIX IS NOT.** Not an exception list inside the comparison function (a rule nobody reads, C12). Not
+untracking the journal (it is the audit trail of every governed write — BUG-530's class). Not a widened
+attribution rule ("ignore declared journals") — that would be a rule with no referent, since nothing would say
+WHICH journal, and the next writer would be excused without anyone naming it (D-3191).
+
+**THE PATTERN THIS LEAVES BEHIND (reusable, and the reason this entry is long).** When a gate must distinguish dirt
+a producer is ALLOWED to make from dirt that invalidates the reading:
+1. declare the allowance in its ONE reviewable home (a config block, NAMED paths, no globs);
+2. have the PRODUCER stamp what it accounted for into the record (here: pre/post `sha256_16`), so the reader can
+   re-hash and check — the difference is ACCOUNTED, not excused (D-3273);
+3. default the declaration to EMPTY, which is the old strict rule, so no earlier record is retroactively laundered
+   (MEASURED: the stored pre-decision receipt from 56a2a794 still answers rc=2);
+4. add a control in BOTH directions — a declared by-product must NOT gate, and an undeclared tracked change must
+   STILL gate even when a by-product also changed (53/53 controls).
+
+**RESIDUAL, recorded rather than hidden.** (a) The route-graph debt sits exactly at its shrink-only ceiling (60/60),
+so the next unrouted open bug reds the ladder until it is routed or dispositioned — and a `unrouted:` entry for
+an item that later CLOSES becomes fault (v) STALE, so the disposition must be removed when the bug closes. That trap
+is the reason BUG-1257 was ROUTED (by giving `governance/MUTATION_JOURNAL.jsonl` and `scripts/lib/write_guard.py` an
+owning capability) instead of dispositioned. (b) Any FUTURE tracked file that a rail's selftest rewrites will red
+the scan again — deliberately: the declaration costs one measured sentence, and a silent widening is worse.

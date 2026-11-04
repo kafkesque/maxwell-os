@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**298 open** / 803 closed of 1101 ids.
+**297 open** / 804 closed of 1101 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -307,5 +307,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1248 | (LOW, OPEN 2026-11-04) — THE PIPELINE MEMORY FLOOR IS A CODE DEFAULT WITH A SECOND VALUE ON THE JUST LINE, so a third consumer had to | 1 |
 | BUG-1251 | (LOW, OPEN 2026-11-04) — THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one | 1 |
 | BUG-1254 | (MED, OPEN 2026-11-04) — THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY | 1 |
-| BUG-1257 | (MED, OPEN 2026-11-04) — A GREEN SCAN CAN NEVER BE READ AS A VERDICT ABOUT ITS OWN COMMIT | 1 |
 | BUG-1258 | (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST | 1 |

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1406 decisions (census stamp 37ace0faa61eb3ed, 2026-11-04) · 1090 bugs (293 open / 797 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1092 bugs (294 open / 798 closed; highest OPEN = BUG-1248) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **83** of 1406 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1406, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1407 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 687 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1407, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -61,7 +61,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
@@ -33105,4 +33105,49 @@ behaviour, which is exactly the refusal D-3283/BUG-1136 already recorded for the
 WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the conductor seat is wrong (D-3284 §2 owns that), does not
 re-rate the severity (a status EVENT cannot rewrite the first heading the census reads), and does not claim the
 preflight is unbuilt — it is built, R5-APPROVEd and measured. What is missing is the DECLARATION it reads.
+
+
+## BUG-1249 (MED, FIXED 2026-11-04) — THE R5 EVIDENCE FILE WAS NAMED FROM ITS SUBJECT AND NEVER FROM ITS RUN: two gates over one path shared one file, so a receipt could vouch for bytes another run wrote
+
+FOUND while implementing D-3311 (R5 review concurrency 1 -> 2) - i.e. BEFORE the width existed, which is the
+only correct time to look. `evidence_file()` wrote `$TMPDIR/r5_gate_evidence_<rel>.txt`, a name DERIVED FROM ITS
+SUBJECT with no run identity, and the caller then recorded `{path, sha256_16, bytes}` on the receipt. Two gates
+over the SAME rel - a rail and an agent, two sessions, a census run over a file someone is staging - wrote ONE
+path, and whichever receipt looked last vouched for bytes it may never have been shown.
+
+WHY IT IS THE BUG-1186 CLASS AND NOT A COSMETIC TEMP NAME. BUG-1186 established that a receipt whose recorded
+INPUTS cannot be re-read is a receipt that cannot be discounted: the context digest is the one field a later
+reader needs in order to DISTRUST a verdict, which makes it the worst field to let belong to another run. The
+width did not create this; it made it reachable inside ONE process, which is precisely what a concurrency
+decision is obliged to check before it is adopted (D-3273: measure before you build).
+
+FIX (two lines, no new mechanism): `tempfile.mkstemp(prefix=..., suffix=".txt")` makes the name collision-proof
+BY CONSTRUCTION rather than by a convention nobody enforces, and the bytes are written through the fd mkstemp
+returned (`os.fdopen`), so the name is created by the same call that fills it. The path is still recorded on the
+receipt; the file still lives in the temp dir, because it is regenerated per run and must not become a repo
+artifact. MEASURED after the fix: a two-file deep run wrote two receipts whose evidence paths are distinct.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim any verdict was ever WRONG: no receipt has been found pointing
+at another run's evidence, and none can be - nothing kept the two byte streams to compare. It is filed as a
+reachable defect, repaired ahead of the width that would have multiplied it.
+
+## BUG-1248 (LOW, OPEN 2026-11-04) — THE PIPELINE MEMORY FLOOR IS A CODE DEFAULT WITH A SECOND VALUE ON THE JUST LINE, so a third consumer had to restate it to declare its own condition
+
+FOUND while implementing D-3311. The floor that decides whether this host may run OMLX work at all exists as
+`pipeline/memory_guard.py:54` `min_free_gb: float = 8.0` (a CODE default, not config), `justfile:349`
+`--min-gb 6` (a SECOND value for the SAME job, held in the caller), and `config/bench_preflight.yaml:20`
+`min_free_gb: 15` (a DIFFERENT job - a full bench - so that one is not a duplicate; it is the same NAME used for
+a different quantity, which is worse for a reader). D-3311 needed a floor for its own condition and had nowhere
+to read one from, so it declared 8.0 in `config/r5_review_gate.yaml#concurrency.min_free_gb` beside the width and
+NAMED the duplication in the comment rather than hiding it.
+
+WHY THIS IS THE C12 SHAPE AND NOT BUREAUCRACY. C12 says a value that CAN be declared MUST be. The failure mode
+is not the byte, it is that a reader who asks "what is the memory floor" gets 6 or 8 depending on which face
+they read, and a rail built on 8 would REFUSE a host the pipeline's own reader admits at 7.9. That is the
+BUG-1243 shape one file over: a number declared in three places, two of them unread.
+
+NOT FIXED HERE, deliberately. Moving the floor to ONE declared home changes what the just line, the pipeline
+guard and the new gate all read, i.e. it touches every caller at once and belongs to its own decision. What is
+owed: one declared key with its reader, the just line reading it instead of 6, and the bench floor RENAMED so
+that `min_free_gb` stops naming two quantities.
 

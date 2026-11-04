@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1406 decisions (census stamp 37ace0faa61eb3ed, 2026-11-04) · 1090 bugs (293 open / 797 closed; highest OPEN = BUG-1246) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1092 bugs (294 open / 798 closed; highest OPEN = BUG-1248) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **83** of 1406 — 🔴 open 33 · 🔵 proposed 27 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 686 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1406, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1407 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 687 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1407, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 293 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 293 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -66,7 +66,7 @@
 > | D273h | OPEN | LABEL QUALITY / MEASUREMEN | Cross the ruler strata with status and always report both frames (D-273h) |
 > | D273g | OPEN | RETRIEVAL / ONTOLOGY | A chunk/evidence leg IS worth it -- at step 8, and only after the filters constrain (D-273g) |
 >
-> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
 <!-- GOV-INDEX:END -->
@@ -6120,3 +6120,22 @@ and names its identifiable successor. T-313 increments 2 and 3 are NOT started �
 
 **NOT CLAIMED:** that R5 is concurrent, that P5 is amended, or that a specific number of minutes will be saved. A cold/warm-balanced repeat over the real review corpus is the measurement still owed.
 
+
+## D-3311 — OWNER WORD: R5 review concurrency IS 2 — declared in one home, enforced by a pure planner, recorded on every receipt (2026-11-04)
+
+The owner exercised the authority P5 reserved (D-3036/D-3058/D-3101: the seriality of verification is the owner's,
+not a code default) and set the width to 2 files in flight. D-3310's measurement and refusals are adopted in full;
+D-3310 carries SUPERSEDED only because a PROPOSED record cannot become the live seat of a decision without a
+licence that names it (D-2972), and this record is that licence. Widened in `config/r5_review_gate.yaml#concurrency`
+(the ONE home of the width: reviewers_in_flight 2, min_free_gb 8.0), enforced by `scripts/r5_review_gate.py` —
+`declared_width` (refuses a non-integer width, a width below 1, and a widening block with no floor), `plan_width`
+(pure: never wider than the declaration, the work, or the host) and `gate_many` (bounded pool, WORST exit code — a
+mixed run is INDECISIVE, BUG-1228). P5 was CORRECTED IN PLACE with its superseded wording QUOTED (D-3038) and now
+POINTS at the width instead of restating it (the BUG-1243 shape). Every receipt carries a `concurrency` row, so a
+verdict reached at width 2 is distinguishable after the fact from a serial one. MEASURED ON THE PRODUCTION PATH
+(first live two-file deep run, 2026-11-04 20:14): both reviewers started at the same second, verdicts landed 15 s
+apart, wall 101.8 s for two complete deep reviews against a ~187 s serial sum — a property of THIS PAIR, not a
+factor; the corpus repeat stays owed and a third child stays unmeasured. BUG-1249 FIXED (the evidence file was
+named from its subject and never from its run, so two gates over one file shared one path and a receipt could
+vouch for another run's bytes); BUG-1248 FILED (the memory floor is a code default with a second value on the just
+line — this record restates 8.0 beside its own condition and names the duplication rather than hiding it).

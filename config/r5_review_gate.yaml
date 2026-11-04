@@ -163,6 +163,36 @@ tier_by_path:
   - {match: "pipeline/*", tier: deep}
   - {match: "tools/*", tier: deep}
 
+# ── REVIEW CONCURRENCY (D-3311, owner word 2026-11-04; the proposal is D-3310) ───────────────────────────────────
+# P5 of config/escalation_policy.yaml#parallel_protocol said verification stays SERIAL. The owner EXERCISED that
+# authority (D-3036/D-3058/D-3101 reserve the seriality of verification to the owner, never to a code default) and
+# set the width to 2. THE MEASUREMENT THAT BOUGHT IT, 2026-11-04: the deterministic layers are 1.24 s of a 35-120 s
+# gate, so 96-99% of the tail is ONE model call per file; the local engine does not serialise two of them (single
+# 3.52 s vs pair 4.51 s wall = 1.28x; at the reviewer's REAL size, two ~55k-char prompts returned in 7.24 s wall).
+# WHAT THE MEASUREMENT DOES NOT SAY, stated because it was nearly read as more: the at-depth single reading was
+# 59.38 s because it was COLD, so the probe proves BATCHING (one prefill serving two prompts), never a speedup
+# factor. A third child would buy an unmeasured ratio and double the KV pressure again, which is why the value is 2
+# and not 3.
+# WHAT DOES NOT MOVE, and this is the whole condition: ONE reviewer per FILE, one verdict per file+digest, and the
+# commit rails once on the whole staged set. Two reviewers on ONE artifact would be parallel APPROVAL, which R5
+# forbids; two FILES in flight is parallel REVIEW, which R5 does not.
+concurrency:
+  reviewers_in_flight: 2
+  #: THE MEMORY GATE IS THE CONDITION, NOT A SECOND OPINION (D-3311). A second reviewer doubles the KV footprint, so
+  #: a host that cannot afford the pipeline cannot afford two reviewers. When the host is below this floor the gate
+  #: runs SERIAL and SAYS SO on the receipt - it does not refuse, and it does not widen anyway (BUG-457: unmeasured
+  #: is not green, and neither is unmeasured-is-refuse when a serial run is perfectly safe).
+  #: 8.0 is the SAME floor pipeline/memory_guard.py already refuses the pipeline at, and it is REUSED through
+  #: check_memory() rather than re-implemented. It is RESTATED here because that floor is a CODE DEFAULT and this
+  #: gate reads YAML (C12): the duplication is NAMED below rather than hidden, and moving the floor to ONE declared
+  #: home is BUG-1248's job, not this decision's.
+  min_free_gb: 8.0
+  #: WHERE THE WIDTH IS ENFORCED: scripts/r5_review_gate.py#plan_width (pure planner) + gate_many (bounded pool).
+  #: One home per number (C12): config/escalation_policy.yaml#parallel_protocol P5 POINTS HERE and states no width
+  #: of its own, because a number with two homes is a number a reader can quote against itself (the BUG-1243 shape).
+  enforced_by: scripts/r5_review_gate.py
+  governed_by: [D-3311, D-3310, D-3036, D-3058, D-3101, R5]
+
 # THE MEASUREMENT THAT DECIDES A REVIEWER PROMOTION (OWED - BUG-738). A survey is not a measurement (D-2956);
 # D2556's 5-bug snippet is a smoke test, not a ranking.
 bench:

@@ -23,17 +23,30 @@ USAGE
   python3 scripts/r5_review_gate.py --selftest                            # known-answer controls, no LLM, no network
 Exit: 0 all deterministic pass and the reviewer APPROVEd | 1 a fatal layer failed or the reviewer REJECTed |
       2 the reviewer was indecisive (INSUFFICIENT / UNPARSED) - LOUD, and never readable as approval.
+
+CONCURRENCY (D-3311, owner word 2026-11-04; the proposal is D-3310). Several --file arguments are gated with at
+most `concurrency.reviewers_in_flight` reviewer calls IN FLIGHT, because MEASURED 2026-11-04 the deterministic
+layers are 1.24 s of a 35-120 s gate - 96-99% of the tail is ONE model call - and the local engine does not
+serialise two of them (two ~55k-char prompts returned in 7.24 s wall). WHAT DOES NOT MOVE: one reviewer per FILE
+and one verdict per file+digest (two reviewers on ONE artifact would be parallel APPROVAL, which R5 forbids -
+parallel REVIEW of two files is not that), and the commit rails run once on the whole staged set (P5). The width
+is PLANNED by plan_width() and RECORDED on every receipt, so a verdict produced at width 2 is distinguishable
+from a serial one after the fact; a host below the declared memory floor DEGRADES to serial and says so, rather
+than refusing the gate or widening past what it can hold (the BUG-457 rule: unmeasured is not green).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -55,6 +68,21 @@ VERDICT_LAYER_FAIL: str = "LAYER_FAIL"
 VERDICT_BY_RC: dict = {0: "APPROVE", 1: "REJECT", 2: "INDECISIVE"}
 VERDICT_NO_VERDICT: str = "INDECISIVE"
 VERDICT_SIZE_GUARD: str = "INDECISIVE(SIZE_GUARD)"
+
+#: D-3311: at a width above 1 two workers write into ONE stdout, so a line is emitted under a lock and TAGGED with
+#: the file its worker is gating. The tag is per-THREAD, so the call sites inside gate_one are still the plain
+#: lines they always were (`print(x)` -> `_emit(x)`) and the width-1 path prints the same tag: one format, so a
+#: serial log and a concurrent log are read the same way and no reader has to know which one produced it.
+_EMIT_LOCK = threading.Lock()
+_EMIT_TAG = threading.local()
+
+
+def _emit(*parts: object) -> None:
+    """Emit ONE whole stdout line, tagged with this thread's file, under a lock (D-3311)."""
+    tag: str = str(getattr(_EMIT_TAG, "tag", ""))
+    line: str = "".join(str(part) for part in parts)
+    with _EMIT_LOCK:
+        print((tag + line) if tag else line)
 
 
 def verdict_of(rc: int, journal_gained_verdict: bool) -> str:
@@ -272,8 +300,18 @@ def evidence_file(rel: str, layers: list, cfg: dict) -> Path:
     lines.append("")
     lines.append("Reviewer question: " + str(cfg["task"]).strip())
     lines.append("Your job is the RESIDUE: semantics, safety, irreversibility, silent failure, self-verification.")
-    handle = Path(tempfile.gettempdir()) / ("r5_gate_evidence_" + rel.replace("/", "_") + ".txt")
-    handle.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+    #: The evidence file is UNIQUE PER RUN (D-3311). It used to be "$TMPDIR/r5_gate_evidence_<rel>.txt" - a name
+    #: DERIVED FROM ITS SUBJECT with no run identity - so two gates over the same file (a rail and an agent, two
+    #: sessions, or the census over a file someone is staging) wrote ONE path and each receipt recorded the digest
+    #: of whichever bytes were there when it looked. That is the BUG-1186 defect one step further out: a receipt
+    #: whose recorded INPUTS can be another run's is a receipt that cannot be re-read. mkstemp makes the name
+    #: collision-proof BY CONSTRUCTION rather than by a convention nobody enforces; the path is still recorded in
+    #: the receipt, and still lives in the temp dir because it is regenerated per run and must not become a repo
+    #: artifact.
+    fd, name = tempfile.mkstemp(prefix="r5_gate_evidence_" + rel.replace("/", "_") + ".", suffix=".txt")
+    handle = Path(name)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        stream.write(chr(10).join(lines) + chr(10))
     return handle
 
 
@@ -313,8 +351,73 @@ def context_census(paths: list) -> tuple[list, list]:
     return rows, faults
 
 
-def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int) -> dict:
-    """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed."""
+def declared_width(cfg: dict) -> tuple[int, float]:
+    """(declared reviewers-in-flight, memory floor) read from the ONE block that owns them (C12, D-3311).
+
+    AN UNDECLARED WIDTH IS SERIAL. That is the only default this gate may take, because it is the SAFE direction:
+    a missing key must never be read as "widen". A declared width WITHOUT a memory floor REFUSES instead, because
+    a gate that widens without a floor is exactly what the decision refused - the floor is the condition, not a
+    second opinion about it.
+    """
+    block: dict = cfg.get("concurrency") or {}
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED: config/r5_review_gate.yaml#concurrency must be a mapping, not "
+                         + type(block).__name__)
+    if "reviewers_in_flight" not in block:
+        return 1, 0.0
+    try:
+        declared: int = int(block["reviewers_in_flight"])
+    except (TypeError, ValueError):
+        raise SystemExit("FAIL-CLOSED: concurrency.reviewers_in_flight is not an integer: "
+                         + repr(block["reviewers_in_flight"])) from None
+    if declared < 1:
+        raise SystemExit("FAIL-CLOSED: concurrency.reviewers_in_flight is " + str(declared)
+                         + " - a width of 0 spawns no reviewer, and a negative width is a typo, never a policy")
+    if declared == 1:
+        return 1, 0.0
+    try:
+        floor: float = float(block.get("min_free_gb"))
+    except (TypeError, ValueError):
+        raise SystemExit("FAIL-CLOSED: concurrency declares " + str(declared) + " reviewer(s) in flight and NO "
+                         "usable concurrency.min_free_gb - a widening gate without a memory floor is what D-3310 "
+                         "refused") from None
+    return declared, floor
+
+
+def memory_headroom_ok(min_free_gb: float) -> bool:
+    """Whether this host can hold a SECOND reviewer right now - the repo's ONE memory check, never a copy of it.
+
+    The import is DEFERRED to the call site on purpose (the same seam as append_jsonl below): `pipeline.*` is
+    importable only once REPO is on sys.path, and REPO is derived from __file__ at module load.
+    """
+    sys.path.insert(0, str(REPO))
+    from pipeline.memory_guard import check_memory
+
+    return bool(check_memory(min_free_gb=min_free_gb, verbose=False))
+
+
+def plan_width(n_files: int, declared: int, memory_ok: bool) -> int:
+    """How many reviewer calls may be IN FLIGHT for this run. PURE: no state, no I/O, so it is controllable.
+
+    Every rule SHRINKS the width, and there are only three of them: never wider than the declaration, never wider
+    than the WORK (an idle reviewer is a spawned process that reviews nothing), and never wider than the host can
+    hold. A width computed any other way would be a number a reader argues with (D-3034).
+    """
+    if n_files < 1 or declared < 1:
+        return 0
+    width: int = min(int(declared), int(n_files))
+    if width > 1 and not memory_ok:
+        width = 1
+    return max(1, width)
+
+
+def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, max_tokens: int,
+             conc: dict | None = None) -> dict:
+    """Run the layers for ONE file, then invoke the declared reviewer unless a fatal layer failed.
+
+    `conc` is the PLANNED width this run is executing under (D-3311). It is recorded on the receipt and changes no
+    decision: a verdict is about the FILE, never about how many files were in flight beside it.
+    """
     path: Path = (REPO / rel).resolve()
     if not path.exists():
         raise SystemExit("FAIL-CLOSED: no such file: " + rel)
@@ -336,6 +439,11 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         "reviewer": cfg["tiers"][tier_name]["reviewer"],
         "layers": layers,
         "fatal_layers": fatal,
+        #: D-3311: HOW this verdict was produced, recorded rather than assumed. A verdict reached at width 2 must be
+        #: distinguishable after the fact from one reached serially, or a quality regression has no field to land in
+        #: and the only witness would be a human's memory of how they invoked the gate.
+        "concurrency": dict(conc or {"requested": 1, "effective": 1, "files_in_run": 1, "min_free_gb": 0.0,
+                                     "memory_ok": True, "why": "gate_one called directly (serial)"}),
         "context_files": context_rows,
         "context_supplied": bool(context_rows),
         # BUG-1225: WHAT decided the deterministic layers, recorded rather than printed, so a
@@ -343,21 +451,21 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         "layer_arbiter": layer_arbiter(),
     }
     for layer in layers:
-        print("  layer  " + layer["name"].ljust(9) + layer["status"].ljust(9)
+        _emit("  layer  " + layer["name"].ljust(9) + layer["status"].ljust(9)
               + ("rc=" + str(layer["rc"]) if layer["rc"] is not None else "")
               + ("  " + layer["detail"][:110] if layer.get("detail") else ""))
     if fatal:
         record["verdict"] = VERDICT_LAYER_FAIL
         record["verdict_exit"] = cfg["exit"]["fail"]
         append_jsonl(REPO / cfg["receipt"], record)
-        print("  VERDICT  " + VERDICT_LAYER_FAIL + " (fatal layer: " + ", ".join(fatal)
+        _emit("  VERDICT  " + VERDICT_LAYER_FAIL + " (fatal layer: " + ", ".join(fatal)
               + ") - no verdict recorded, the file is not reviewable until it compiles and satisfies C11/C12")
         return record
     if no_llm:
         record["verdict"] = "LAYERS_ONLY"
         record["verdict_exit"] = cfg["exit"]["approve"]
         append_jsonl(REPO / cfg["receipt"], record)
-        print("  VERDICT  LAYERS_ONLY (--no-llm: the reviewer was not invoked, this is NOT an approval of the code)")
+        _emit("  VERDICT  LAYERS_ONLY (--no-llm: the reviewer was not invoked, this is NOT an approval of the code)")
         return record
     # BUG-746 (deterministic, 0 model calls): a source too large for the reviewer's context is REFUSED HERE rather
     # than sent. MEASURED 2026-10-12: 98,664 chars returned a verdict (pipeline/stage6_commit.py, APPROVE) while
@@ -373,7 +481,7 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
         record["verdict_exit"] = cfg["exit"]["indecisive"]
         record["size_guard"] = {"source_chars": source_chars, "max_source_chars": cap}
         append_jsonl(REPO / cfg["receipt"], record)
-        print("  VERDICT  " + VERDICT_SIZE_GUARD + " (0 model calls): " + str(source_chars) + " chars exceeds the"
+        _emit("  VERDICT  " + VERDICT_SIZE_GUARD + " (0 model calls): " + str(source_chars) + " chars exceeds the"
               " declared cap " + str(cap) + " for tier '" + tier_name + "'. NO verdict was recorded: this source"
               " cannot be sent to " + str(cfg["tiers"][tier_name]["reviewer"]) + " without the model returning"
               " HTTP 400, and a crash is not a decision. Review the CHANGE (its diff) instead of the whole file.")
@@ -395,10 +503,10 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     ]
     for extra in context:
         reviewer_argv += ["--context-file", str(extra)]
-    print("  reviewer " + str(cfg["tiers"][tier_name]["reviewer"]) + "  budget " + str(max_tokens) + " tokens")
+    _emit("  reviewer " + str(cfg["tiers"][tier_name]["reviewer"]) + "  budget " + str(max_tokens) + " tokens")
     proc = subprocess.run(reviewer_argv, cwd=str(REPO), capture_output=True, text=True, timeout=1800)
     for line in (proc.stdout or "").strip().splitlines():
-        print("  " + line)
+        _emit("  " + line)
     # BUG-746: a VERDICT exists only if the reviewer WROTE one for this file+digest - never because a process
     # exited 0 or 1. A crash, a timeout or an empty stdout must not be readable as a decision in either direction.
     gained: bool = journal_has_verdict(REPO / cfg["verdict_journal"], rel, str(record["sha256_16"]))
@@ -411,14 +519,47 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     record["verdict_journal"] = cfg["verdict_journal"]
     if not gained:
         for line in (proc.stderr or "").strip().splitlines()[-6:]:
-            print("  reviewer stderr: " + line[:200])
+            _emit("  reviewer stderr: " + line[:200])
         record["reviewer_stderr_tail"] = (proc.stderr or "").strip().splitlines()[-1:] or []
-        print("  NOTICE (C16): the reviewer recorded NO verdict for this file+digest, so this is INDECISIVE - an"
+        _emit("  NOTICE (C16): the reviewer recorded NO verdict for this file+digest, so this is INDECISIVE - an"
               " exit code says how the process ENDED, not what it decided. A crash must never be read as a"
               " rejection (BUG-746).")
     append_jsonl(REPO / cfg["receipt"], record)
-    print("  receipt  " + cfg["receipt"] + " (append-only)")
+    _emit("  receipt  " + cfg["receipt"] + " (append-only)")
     return record
+
+
+def gate_many(rels: list, cfg: dict, *, no_llm: bool = False, context: list | None = None,
+              max_tokens: int | None = None, tier: str | None = None, width: int = 1,
+              conc: dict | None = None) -> int:
+    """Gate every file EXACTLY ONCE and return the WORST exit code, with at most `width` reviewers in flight.
+
+    THE WORST, never the first and never the majority's (BUG-1228's lesson, one register over): a run that mixes an
+    APPROVE with an INDECISIVE is INDECISIVE, and a run is never readable as an approve because SOME of its files
+    were clean. Order is not preserved on purpose - the RECEIPTS carry the per-file verdicts, and the exit code
+    carries the only aggregate this gate is allowed to make.
+    """
+    context = list(context or [])
+    worst: int = int(cfg["exit"]["approve"])
+
+    def one(rel: str) -> dict:
+        _EMIT_TAG.tag = "[" + rel + "] "
+        tier_name: str = tier or tier_for(rel, cfg)
+        if tier_name not in cfg["tiers"]:
+            raise SystemExit("FAIL-CLOSED: undeclared tier: " + tier_name)
+        budget: int = max_tokens or int(cfg["tiers"][tier_name]["max_tokens"])
+        _emit("tier=" + tier_name)
+        return gate_one(rel, cfg, tier_name, no_llm, context, budget, conc)
+
+    if width <= 1 or len(rels) <= 1:
+        for rel in rels:
+            worst = max(worst, int(one(rel).get("verdict_exit") or 0))
+        return worst
+    with ThreadPoolExecutor(max_workers=int(width)) as pool:
+        futures = [pool.submit(one, rel) for rel in rels]
+        for future in futures:
+            worst = max(worst, int(future.result().get("verdict_exit") or 0))
+    return worst
 
 
 def selftest() -> int:
@@ -508,6 +649,68 @@ def selftest() -> int:
     ctx_missing, missing_faults = context_census([str(tmp / "does_not_exist.md")])
     check("a declared context input that does NOT exist is a FAULT, never a silent omission (C16)",
           ctx_missing == [] and len(missing_faults) == 1, len(missing_faults))
+
+    # ── D-3311 CONCURRENCY: the width is PLANNED (pure, so it is controllable) and the SCHEDULER is SEEN to
+    # honour it. The scheduler controls STUB gate_one, so they cost no model call and write no receipt; what they
+    # assert is the property a width above 1 could break - that every file is gated exactly ONCE, and that the
+    # width is a CEILING rather than an average.
+    def raises(fn) -> bool:
+        try:
+            fn()
+        except SystemExit:
+            return True
+        return False
+
+    check("the width never exceeds the DECLARED ceiling (2 declared over 5 files -> 2)",
+          plan_width(5, 2, True) == 2, plan_width(5, 2, True))
+    check("the width never exceeds the WORK (2 declared over 1 file -> 1: no idle reviewer is spawned)",
+          plan_width(1, 2, True) == 1, plan_width(1, 2, True))
+    check("the MEMORY gate can only SHRINK the width (no headroom -> 1), never widen it",
+          plan_width(5, 2, False) == 1, plan_width(5, 2, False))
+    check("a serial declaration stays serial whatever the memory reading says (a floor may not start a fan-out)",
+          plan_width(5, 1, True) == 1 and plan_width(5, 1, False) == 1,
+          [plan_width(5, 1, True), plan_width(5, 1, False)])
+    check("an UNDECLARED width is serial, never an invented one (the safe direction is the only default)",
+          declared_width({})[0] == 1, declared_width({})[0])
+    check("a declared width that is not an integer REFUSES the gate",
+          raises(lambda: declared_width({"concurrency": {"reviewers_in_flight": "two"}})), "refused")
+    check("a WIDENING block with no memory floor REFUSES (the floor is the condition, not a second opinion)",
+          raises(lambda: declared_width({"concurrency": {"reviewers_in_flight": 2}})), "refused")
+    check("a width of 0 or below REFUSES (a typo is never a policy)",
+          raises(lambda: declared_width({"concurrency": {"reviewers_in_flight": 0}})), "refused")
+
+    observed: dict = {"in_flight": 0, "max": 0, "calls": {}}
+    observe_lock = threading.Lock()
+
+    def stub(rel: str, *_args, **_kwargs) -> dict:
+        with observe_lock:
+            observed["calls"][rel] = observed["calls"].get(rel, 0) + 1
+            observed["in_flight"] += 1
+            observed["max"] = max(observed["max"], observed["in_flight"])
+        time.sleep(0.15)
+        with observe_lock:
+            observed["in_flight"] -= 1
+        return {"verdict_exit": 0}
+
+    real_gate_one = globals()["gate_one"]
+    try:
+        globals()["gate_one"] = stub
+        gate_many(["a.py", "b.py", "c.py", "d.py"], cfg, no_llm=True, width=2, conc={"effective": 2})
+    finally:
+        globals()["gate_one"] = real_gate_one
+    check("width 2 over 4 files gates each file EXACTLY once and never has 3 in flight",
+          observed["max"] == 2 and sorted(observed["calls"]) == ["a.py", "b.py", "c.py", "d.py"]
+          and all(count == 1 for count in observed["calls"].values()),
+          {"max_in_flight": observed["max"], "calls": observed["calls"]})
+
+    exits: dict = {"a.py": 0, "b.py": 2}
+    try:
+        globals()["gate_one"] = lambda rel, *_a, **_k: {"verdict_exit": exits[rel]}
+        mixed: int = gate_many(["a.py", "b.py"], cfg, no_llm=True, width=2, conc={"effective": 2})
+    finally:
+        globals()["gate_one"] = real_gate_one
+    check("a MIXED run reports the WORST exit (2), never the majority's and never the first (BUG-1228)",
+          mixed == 2, mixed)
     shutil.rmtree(tmp, ignore_errors=True)
     print("  controls " + str(sum(1 for r in results if r)) + "/" + str(len(results)) + " held")
     return 0 if all(results) else 1
@@ -531,16 +734,26 @@ def main() -> int:
     cfg: dict = load_config()
     _arb = layer_arbiter()
     print("layer arbiter: " + str(_arb["python"]) + " (" + str(_arb["source"]) + ") · " + str(_arb["ruff"]))
-    worst: int = cfg["exit"]["approve"]
-    for rel in args.file:
-        tier_name: str = args.tier or tier_for(rel, cfg)
-        if tier_name not in cfg["tiers"]:
-            raise SystemExit("FAIL-CLOSED: undeclared tier: " + tier_name)
-        max_tokens: int = args.max_tokens or int(cfg["tiers"][tier_name]["max_tokens"])
-        print("== " + rel + "  tier=" + tier_name)
-        record: dict = gate_one(rel, cfg, tier_name, args.no_llm, args.context_file, max_tokens)
-        worst = max(worst, int(record.get("verdict_exit") or 0))
-    return worst
+    declared, floor = declared_width(cfg)
+    headroom: bool = memory_headroom_ok(floor) if declared > 1 else True
+    width: int = plan_width(len(args.file), declared, headroom)
+    conc: dict = {
+        "requested": declared,
+        "effective": width,
+        "files_in_run": len(args.file),
+        "min_free_gb": floor,
+        "memory_ok": headroom,
+        "why": ("declared in config/r5_review_gate.yaml#concurrency (D-3311)"
+                if declared > 1 else "serial: no width declared"),
+    }
+    if width > 1:
+        _emit("concurrency " + str(width) + " reviewer(s) in flight (declared " + str(declared) + " over "
+              + str(len(args.file)) + " file(s); memory floor " + str(floor) + " GB, headroom ok)")
+    elif declared > 1:
+        _emit("concurrency 1: DEGRADED from the declared " + str(declared) + " - this host is under the declared "
+              + str(floor) + " GB memory floor, so the gate runs SERIAL rather than wider than the host can hold")
+    return gate_many(args.file, cfg, no_llm=args.no_llm, context=args.context_file, max_tokens=args.max_tokens,
+                     tier=args.tier, width=width, conc=conc)
 
 
 if __name__ == "__main__":

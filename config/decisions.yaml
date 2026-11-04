@@ -27221,7 +27221,8 @@ decisions:
 
     '
 - id: D-3310
-  state: PROPOSED
+  state: SUPERSEDED
+  superseded_by: D-3311
   date: '2026-11-04'
   by: assistant
   category: THROUGHPUT / VERIFICATION PARALLELISM (P5, D-3036, D-3058, D-3101, BUG-224, BUG-793, BUG-1247)
@@ -27251,3 +27252,41 @@ decisions:
     \ answer (BUG-1228). Two is proposed because the measured ratio is 1.28 at two and unmeasured at\nthree, and because the second child is what turns a serial tail into a pipeline; a third buys a ratio\
     \ nobody\nhas measured while it doubles KV pressure on a 68.7 GB host whose active+inactive pages are already ~51 GB.\n\nTHIS RECORD MAY NOT CLAIM that R5 is concurrent, that P5 is amended, or that\
     \ a specific number of minutes will\nbe saved. It records a measurement, a prerequisite and a question whose owner is the owner.\n"
+- id: D-3311
+  state: ACTIVE
+  date: '2026-11-04'
+  by: assistant (owner word 2026-11-04)
+  category: THROUGHPUT / VERIFICATION PARALLELISM (P5, D-3310, D-3036, D-3058, D-3101, R5, C12, BUG-1247, BUG-1248, BUG-1249)
+  title: 'OWNER WORD 2026-11-04 - R5 review concurrency IS 2: the width is DECLARED in one home and enforced by a pure planner, the receipt now records how it ran, and the memory floor DEGRADES the gate
+    to serial instead of refusing it'
+  bugs:
+  - BUG-1247
+  - BUG-1248
+  - BUG-1249
+  files:
+  - config/r5_review_gate.yaml
+  - scripts/r5_review_gate.py
+  - config/escalation_policy.yaml
+  decision: "ADOPTED 2026-11-04 on the owner's word, which is the authority P5 reserved. D-3310 proposed; this record is the\ndecision and the implementation, and it is the LICENCE that lets D-3310 be moved\
+    \ out of the PROPOSED state\n(D-2972: an order must SPEAK the record it moves). NOTHING IN D-3310 IS WITHDRAWN - its measurement, its\nprerequisite and its refusals are adopted in full; D-3310 carries\
+    \ the SUPERSEDED state only because a PROPOSED\nrecord cannot become the live seat of a decision without a licence that names it, and the register's route for\nthat is a successor.\n\nWHAT MOVED, IN\
+    \ FOUR PLACES AND ONE HOME PER VALUE.\n1. config/r5_review_gate.yaml#concurrency - reviewers_in_flight 2 and min_free_gb 8.0, with the measurement, the\n   condition and the two things that do NOT move\
+    \ written beside them. This block is the ONE home of the width.\n2. scripts/r5_review_gate.py - declared_width() reads that block and REFUSES a width that is not an integer, a\n   width below 1, and\
+    \ a widening block with no floor; plan_width() is a PURE planner (never wider than the\n   declaration, never wider than the work, never wider than the host can hold); gate_many() runs a bounded pool\n\
+    \   and returns the WORST exit code, because a mixed run is INDECISIVE and never the majority's answer\n   (BUG-1228's lesson one register over); memory_headroom_ok() REUSES pipeline.memory_guard.check_memory\
+    \ rather\n   than restating a floor. Every receipt now carries a `concurrency` row, so a verdict reached at width 2 is\n   distinguishable after the fact from a serial one - without that field a quality\
+    \ regression would have no\n   place to land and the only witness would be a human's memory of how they invoked the gate.\n3. config/escalation_policy.yaml#parallel_protocol P5 - CORRECTED IN PLACE,\
+    \ the superseded wording QUOTED and not\n   deleted (D-3038), and rewritten to state what P5 was always about: one reviewer per FILE and one verdict per\n   file+digest, with the commit rails once on\
+    \ the whole staged set. The width is NOT restated there; the rule\n   POINTS at its one home, because a width with two homes is a width a reader can quote against itself (the\n   BUG-1243 shape one\
+    \ day earlier).\n4. scripts/r5_review_gate.py#evidence_file - the reviewer's evidence file was named from its SUBJECT and never\n   from its RUN, so two gates over one file shared one path and each\
+    \ receipt recorded the digest of whichever\n   bytes were there when it looked (BUG-1249, FIXED here). tempfile.mkstemp now makes the name collision-proof\n   by construction. The width did not create\
+    \ that defect; it made it reachable inside ONE process, which is what\n   a concurrency decision is obliged to check BEFORE it is adopted.\n\nTHE MEASUREMENT ON THE PRODUCTION PATH (not the probe).\
+    \ 2026-11-04 20:14, the first live two-file deep run:\nboth gate_one records are stamped 20:14:12 (the two reviewers STARTED together), the verdict lines landed at\n20:15:38 and 20:15:53, and the wall\
+    \ clock for two complete deep reviews was 101.8 s. The serial sum of the same\ntwo calls is ~187 s, so this pair cost ~0.54 of its serial cost. THAT NUMBER BELONGS TO THIS PAIR AND IS NOT A\nFACTOR:\
+    \ D-3310's owed reading - a cold/warm-balanced repeat over the real review corpus - is still owed, and a\nthird child remains unmeasured, which is why the declared width is 2 and not 3.\n\nTHE CONDITION,\
+    \ AND WHY IT DEGRADES INSTEAD OF REFUSING. A second reviewer doubles the KV footprint, so the gate\nasks pipeline/memory_guard.check_memory before it widens and runs SERIAL below the floor. Refusing\
+    \ would be\nwrong (a serial run is perfectly safe) and widening anyway would be the BUG-457 error in the other direction:\nunmeasured is not green. The receipt says which happened, because a degraded\
+    \ run that reported itself as\nconcurrent would be a false measurement of the very thing this record is about.\n\nWHAT THIS RECORD MAY NOT CLAIM. It does not claim a speedup factor, does not amend the\
+    \ seriality of the COMMIT\nRAILS (they still run once, on the whole staged set), does not allow two reviewers on ONE artifact (that is\nparallel APPROVAL, which R5 forbids), and does not fix BUG-1248\
+    \ - the memory floor still lives as a code default\nwith a second value on the just line; this record RESTATES 8.0 beside its own condition and NAMES the\nduplication rather than hiding it, because\
+    \ moving that floor to one declared home touches every caller and is\nits own decision."

@@ -304,6 +304,12 @@ may_touch:
 #: governance/*.jsonl is deliberately not a pattern, and the widening_log entry that explains this grant
 #: is a RECORD - BUG-548 says the record is not the rule, so the rule lives here.
 - governance/plan_quality_gate_bench.jsonl
+#: D-3312 (2026-11-04): the INDEX LEDGER of the derived-brief channel — one row per derivation/seal, naming what
+#: LEFT the machine, under which declared kind, at what size, and with which receipt. It is the one artifact that
+#: answers "what did the free tier actually see", and it is append-only, so it is granted as ONE NAMED path and not
+#: as a glob: governance/*.jsonl stays deliberately un-patterned (D-3191), because a glob here would make every
+#: future journal committable by accident.
+- governance/free_delegate_brief.jsonl
 - governance/r2_definition_nli_*
 - governance/s4_review_queue.*
 - governance/OWNER_GATE_BUG528_20261003.md
@@ -2446,3 +2452,35 @@ widening_log:
     BUG-1239's half of the class (5 of the 22 sites build their DESTINATION from a second-resolution timestamp, so
     two runs in one second still overwrite each other) and BUG-1238 items 2-9 (unlocked read-modify-replace
     appenders).
+- date: '2026-11-04'
+  actor: assistant
+  owner_ack: 'OWNER WORD 2026-11-04: "ok I approve your recommendation widen the derived brief channel" - the exemption from the no-repo-access rule was REFUSED and the CHANNEL was widened instead. This entry grants the ONE path a widened channel''s account needs; it widens FORM, not scope.'
+  additions:
+  - pattern: governance/free_delegate_brief.jsonl
+    why: >-
+      D-3312's index ledger: one append-only row per derivation or seal, carrying the destination, its
+      sha256_16 and byte count, the declared provenance KIND, whether the kind is an ASSERTION
+      (hand_authored) rather than a checkable fact, the sources with their own digests and sizes, the markers
+      declared and found, and the receipt's digest. It is its own ledger because the RECEIPT is a per-run
+      artifact that lives beside a brief in /tmp and may vanish, while the INDEX is the durable record that
+      something left and what it was - a receipt with nowhere to be found would leave the lane unauditable by
+      the very artifact that made it auditable. NAMED, not a glob: governance/*.jsonl stays deliberately
+      un-patterned (D-3191), or every future journal becomes committable by accident (BUG-548's direction of
+      failure - a record that is not a rule).
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+  note: >-
+    NO pipeline/** crossing and no boundary moved. The sovereignty rule (config/escalation_policy.yaml
+    free_cloud_ladder.sovereignty_rule) still forbids repo content, owner data, secrets and a full
+    working-context dump outright; what this act widened is what may be SENT LAWFULLY (a DECLARED enumeration
+    of public-material kinds plus three floors - location, content, identity) and the ACCOUNT of what left (a
+    receipt that binds the bytes to a kind, plus a provenance row on every fan-out ledger row). Every other
+    path this change-set touched was already committable: scripts/*.py covers scripts/derive_brief.py,
+    scripts/lib/brief_derive.py, scripts/lib/free_fanout_plan.py, scripts/check_free_tier_delegate.py and
+    scripts/free_tier_delegate_selftest.py (the lib/ files match the existing scripts/lib grant - if the rail
+    disagrees it refuses and names the path, which is how this entry found the one gap it fixes), config/*.yaml
+    covers config/escalation_policy.yaml and config/decisions.yaml, tests/** covers
+    tests/test_brief_derive.py, and the faces (DECISION-LOG.md, MASTER-TASK-REGISTER.md,
+    governance/buglog.md, agent/session_seed.yaml, governance/bug_status.json|md) are re-cut by gov_sync.py,
+    the ONE writer D-2981 declares. temp/ scratch files (append_buglog_1254.py, mint_d3312_once.py,
+    build_d3312.py) are gitignored and NEVER staged.

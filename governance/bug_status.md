@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**298 open** / 789 closed of 1087 ids.
+**297 open** / 790 closed of 1087 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -308,4 +308,3 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1239 | (HIGH, OPEN 2026-11-04) — `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE | 1 |
 | BUG-1240 | (MED, OPEN 2026-11-04) — FIVE PUBLISHERS USE A FIXED `.json.tmp` NAME, SO TWO RUNS TORN-PUBLISH EACH OTHER | 1 |
 | BUG-1242 | (MED, OPEN 2026-11-04) — THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO "NEXT ID FROM THE LOG" MINTS A COLLISION | 1 |
-| BUG-1244 | (HIGH, OPEN 2026-11-04) — A FREE CHILD CAN SPEND ITS TURN ON THE HARNESS'S OWN SKILL LIBRARY, AND THE DOOR FILES THAT AS ANSWERED | 1 |

@@ -122,6 +122,50 @@ def classify(messages: list[tuple[str, list[dict[str, Any]]]]) -> tuple[str, str
     return ANSWERED, f"the last assistant text carries {len(assistant_texts[-1])} char(s)"
 
 
+def tool_calls(db: pathlib.Path, session_id: str) -> list[str]:
+    """The NAMES of the tool calls one session issued, in transcript order (BUG-1244, MEASURED 2026-11-04).
+
+    WHY THIS IS A SEPARATE READING AND NOT A NEW STATE IN classify(). classify() answers ONE question: how the
+    TURN ended. That question is not "did the text answer the TASK", and folding the second into the first would
+    change the meaning of every receipt that already carries an ANSWERED row (cloud_route_health's tool probe is
+    ANSWERED *because* it called get_weather). So the vocabulary keeps its own question, and a caller that needs
+    the second one COMPOSES: scripts/check_free_tier_delegate.py reads the state, reads this, and refuses the pair.
+
+    MEASURED WHY IT IS NEEDED: a free child (zai, glm-4.5-flash) issued ONE call - load_skill - and its
+    2,303-char "answer" was the skill body the call returned, filed as ANSWERED. The turn DID end in text and the
+    call WAS served, so classify() is right; what was wrong is that a fan-out door reads ANSWERED as "the child
+    answered the brief". A door may only say that when the turn spent itself on the brief.
+
+    Args:
+        db: the session store (scripts/goose_profile.py#sessions_db is the ONE resolver of this path).
+        session_id: the child's session id, or "" when the birth row could not name it.
+
+    Returns:
+        Tool names in call order; [] for a session that issued none OR could not be read. An empty list is
+        therefore "no evidence of a tool call", never "proved clean" - and the door treats it exactly that way.
+    """
+    if not str(session_id).strip() or not db.exists():
+        return []
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        rows = conn.execute(
+            "select role, content_json from messages where session_id = ? order by timestamp, id",
+            (str(session_id),),
+        ).fetchall()
+    finally:
+        conn.close()
+    names: list[str] = []
+    for _role, blob in rows:
+        for block in _blocks(blob):
+            if block.get("type") != BLOCK_REQUEST:
+                continue
+            call = block.get("toolCall") or {}
+            value = call.get("value") if isinstance(call, dict) else None
+            name = (value or {}).get("name") if isinstance(value, dict) else None
+            names.append(str(name or "(unnamed)"))
+    return names
+
+
 def answer_state(db: pathlib.Path, session_id: str) -> tuple[str, str]:
     """Read one session's outcome from the harness session store.
 

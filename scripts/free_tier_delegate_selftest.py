@@ -56,6 +56,7 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     state_for,
     surface_block,
     surface_state_for,
+    tool_use_fault,
     wire_state,
 )
 
@@ -337,6 +338,17 @@ def selftest() -> int:
                       "the run exited 1: the model replied that it could not answer this"), "mark", ""),
         ("an UNDECLARED fallback returns '' for every input — a fallback nobody declared does not exist",
          breaker_mark({}, "Rate limit exceeded: [1302]"), "mark", ""),
+        # ── BUG-1244: A VERDICT ABOUT THE RUN IS NOT A VERDICT ABOUT THE TASK ─────────────────────────────────
+        # The load-bearing pair is the FIRST (the exact shape that was filed as success) and the SECOND (a clean
+        # turn is not objected to), because a rule that fired on every turn would just relabel the whole ladder.
+        ("a turn that ANSWERED while issuing a tool call is a NAMED fault, not a pass (the MEASURED load_skill row)",
+         bool(tool_use_fault(ANSWERED, ["load_skill"])), "a fault is raised", True),
+        ("a turn that ANSWERED and issued NO tool call is not objected to (the rule must not fire on everything)",
+         tool_use_fault(ANSWERED, []), "no fault", ""),
+        ("a turn that produced no answer needs no SECOND objection (it is already NO_ANSWER_*)",
+         tool_use_fault(NO_ANSWER_EMPTY, ["load_skill"]), "no fault", ""),
+        ("the fault NAMES the tool it objects to, so a reader can audit it without re-opening the session",
+         "load_skill" in tool_use_fault(ANSWERED, ["load_skill"]), "tool named", True),
         # ── BUG-1236: THE CANARY'S PASS CONDITION IS THE RESIDUAL, NOT THE WHOLE ANSWER ───────────────────────
         # These drive the REAL function against the REAL declaration's shape. The load-bearing pair is the first
         # (an honest answer naming the harness is not a leak) and the third (a project name SURVIVES the strip),

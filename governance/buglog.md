@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1400 decisions (census stamp 6f07a344f48361a0, 2026-11-04) · 1087 bugs (298 open / 789 closed; highest OPEN = BUG-1244) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1400 decisions (census stamp 6f07a344f48361a0, 2026-11-04) · 1087 bugs (297 open / 790 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1400 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 436 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1400, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 69 · 🟨 MED 156 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 156 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32662,3 +32662,34 @@ of discarding it.
 vote checkpoints (`rule_tier_b.py:78`, `vote_anchor_domains.py:131`, `revote_queue_59.py:359`,
 `build_depth_vote_set.py:353`) -> the gold_4axis pair (`apply_gold_reattach.py:48`, `resolve_merge_adjudication.py:64`).
 **STATUS** OPEN, 1 of 9.
+## BUG-1244 (HIGH, FIXED 2026-11-04) — THE DOOR NOW REFUSES A TURN THAT SPENT ITSELF ON A TOOL, AND THE GUARD WAS MEASURED NOT FIRING ON CLEAN TURNS
+
+**THE FIX IS A COMPOSITION, NOT A NEW WORD.** `scripts/lib/session_turns.py` gained `tool_calls(db, session)` — the
+NAMES of the tool calls one session issued — and `classify()` was NOT touched. That separation is the whole point:
+`classify` answers "how did the TURN end", and every receipt that already carries ANSWERED (cloud_route_health's tool
+probe is ANSWERED *because* it called get_weather) keeps its meaning. The door composes the two readings in a PURE
+function, `tool_use_fault(answer_verdict, tools)`, which returns a NAMED fault only for the PAIR — ANSWERED **and** a
+tool call — because a turn with a tool and no text is already NO_ANSWER_TOOL / NO_ANSWER_EMPTY, and a turn with no
+tool call has nothing to object to. The fault is UNKNOWN (2), never REFUSE: the run happened, and what cannot be
+measured is whether it answered the TASK.
+
+**MEASURED, three readings, before and after:**
+  1. THE DEFECT, read back from the session store (not from the answer text): zai attempt 1 `glm-4.5-flash`,
+     toolRequests=1 (load_skill), assistantTexts=2 -> filed ANSWERED, 2,303 chars of skill body.
+  2. THE DISCRIMINATION, same query, the same wave's other children: nvidia toolRequests=0 assistantTexts=1;
+     zai attempt 0 toolRequests=0 assistantTexts=0 (already NO_ANSWER_EMPTY). So the rule flags EXACTLY one row of
+     three — it is a reading, not a blanket relabelling.
+  3. THE FALSE-POSITIVE CHECK, a second live three-way wave 2026-11-04T09:11Z after the fix: all three ALLOWED and
+     ANSWERED with no tool call issued (groq 1.78 s, nvidia 12.92 s on the rung's first model, zai 30.49 s on
+     glm-4.7-flash — the throttled model answering on attempt 0 this time), WALL 30.5 s vs SERIAL 45.19 s = 1.48x.
+     A guard that fired on clean turns would have turned this into three CANNOT MEASURE; it did not.
+Controls: the door is 91/91 (79 fixture + 12 live, up from 87), including a control that the fault NAMES the tool it
+objects to. The ledger row now carries `tools_used`, so a later reader can see what the turn spent itself on without
+re-opening the session store.
+
+**WHAT IS STILL OWED, AND WHY IT IS NOT THIS ENTRY'S JOB.** Remedy (b) from the filing — an extension/tool allowlist
+for the fan-out child — is NOT applied, because goose's `--no-profile` is already passed and the tool is still
+offered: a flag that READS as a mute but is not one would be this same bug wearing a fix. The reader is now honest;
+the mute is a separate act with its own measurement.
+**STATUS** FIXED. The defect that remains open is BUG-1244's class-C item: nothing yet stops the tool from being
+offered, so every fan-out pays one wasted turn when a model chooses it — visible now instead of silent.

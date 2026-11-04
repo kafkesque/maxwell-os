@@ -87,7 +87,7 @@ from scripts.lib.free_fanout_plan import fanout_plan  # noqa: E402,F401
 
 # BUG-1228: the RUN's outcome vocabulary, read from its one home. A run that ended on a tool call the stage could
 # not serve is NO_ANSWER_TOOL, and no word in that enum is the gate's.
-from scripts.lib.session_turns import ANSWERED, answer_state  # noqa: E402
+from scripts.lib.session_turns import ANSWERED, answer_state, tool_calls  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "escalation_policy.yaml"
@@ -1204,6 +1204,28 @@ def breaker_mark(block: dict[str, Any], fault_text: str) -> str:
     return ""
 
 
+def tool_use_fault(answer_verdict: str, tools: list[str]) -> str:
+    """PURE: the named fault when a turn that ANSWERED also issued tool calls, else '' (BUG-1244).
+
+    A FREE CHILD IS HANDED A BRIEF, NOT A TOOLBOX, and the door's ALLOW is a claim about the TASK. MEASURED
+    2026-11-04T09:00:54Z: a zai child issued ONE call (load_skill) and its 2,303-char "answer" was the skill body the
+    call returned — filed exit_rc 0, ANSWERED. answer_state was not wrong (the turn did end in text); it was being
+    read as a claim it never made (D-3273). This is the composition, not a new word: the vocabulary keeps its own
+    question and the door refuses the PAIR.
+
+    THE CONJUNCTION IS DELIBERATE IN BOTH DIRECTIONS. A turn that issued a tool and produced no text is already
+    NO_ANSWER_TOOL / NO_ANSWER_EMPTY, so it needs no second objection; a turn that issued no tool call has nothing to
+    object to. Only ANSWERED-with-a-tool-call is the reading this adds, and it is answerable from the session store
+    the door already opens for the birth row - no new instrument, no new receipt.
+    """
+    if answer_verdict != ANSWERED or not tools:
+        return ""
+    named = ", ".join(sorted({str(t) for t in tools})[:4])
+    return (f"the turn ANSWERED with {len(tools)} tool call(s) issued ({named}) — the text may be a TOOL RESULT "
+            f"rather than an answer to the brief (BUG-1244: a load_skill call whose result WAS the 'answer'). A "
+            f"fan-out child is given a brief, not a toolbox, so this run cannot be read as answering the task")
+
+
 def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, model: str,
                     brief: str, task: str, max_turns: int, run_base: str, attempt: int,
                     attempt_budget: int, state: str, detail: str) -> tuple[int, str]:
@@ -1281,6 +1303,9 @@ def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str
     # HOW THE TURN ENDED, read STRUCTURALLY from the session store this door already opens for the birth row
     # (BUG-1228). The process's exit code cannot answer this: the child that answered nothing exited 0.
     answer_verdict, answer_detail = answer_state(sessions_db(), session)
+    # WHAT THE TURN SPENT ITSELF ON (BUG-1244): a second reading of the SAME store, composed with the state rather
+    # than folded into it, so no receipt that already means "the turn ended in text" changes meaning.
+    tools_used = tool_calls(sessions_db(), session)
     # C6: suffix-only append, re-read of the suffix, fault on a torn write
     from scripts.lib.write_guard import append_lines
 
@@ -1288,6 +1313,7 @@ def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str
         "ts": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "provider": provider,
         "model": plan["model"],
+        "tools_used": tools_used,
         # WHICH ATTEMPT THIS ROW IS (BUG-1241): a fallback writes MORE THAN ONE ROW per fan-out, so a reader
         # assuming one row per run would report a rung as having answered twice. attempt 0 is the first model.
         "attempt": attempt,
@@ -1359,6 +1385,14 @@ def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str
         if answer:
             print(answer)
         return UNKNOWN, mark
+    tool_fault = tool_use_fault(answer_verdict, tools_used)
+    if tool_fault:
+        print(f"CANNOT MEASURE ({WRITER}): {tool_fault}")
+        print(f"  the row IS filed in {ledger.relative_to(ROOT)} with answer_state={answer_verdict} and "
+              f"tools_used={sorted(set(tools_used))} — exit 2 so no caller can read this as a pass")
+        if answer:
+            print(answer)
+        return UNKNOWN, ""
     print(answer)
     print(f"  fan-out filed: session {session or '(unrecorded)'} · provider {provider} · model {plan['model']} · "
           f"born in {born_where or plan['stage']} -> {ledger.relative_to(ROOT)}")

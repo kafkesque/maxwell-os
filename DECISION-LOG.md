@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1402 decisions (census stamp 0ec76b13b23dc457, 2026-11-04) · 1088 bugs (295 open / 793 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1088 bugs (294 open / 794 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1402 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 684 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 22 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1402, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6076,3 +6076,25 @@ was never captured is a STATE, never a back-filled value (D-3273).
 **What it does NOT settle.** The absence is recorded, not repaired: the historical cell keeps its place (R-D410)
 and names its identifiable successor. T-313 increments 2 and 3 are NOT started — a long-context fixture above 132K
 (the seat's own boundary) and four PUBLIC-ANALOGUE fixtures for the free seats (C3).
+
+## D-3306 — THE PROVIDER DECLARATION IS THREE-WAY AND NON-COLLAPSING: local_provider_id is the INSTRUMENT, goose_provider_id is the CONDUCTOR, escalation_provider_id is a MODEL-CHOICE route on the same paid host (2026-11-04)
+
+**Register authority: `config/decisions.yaml#D-3306` (state RATIFIED).** Owner word 2026-11-04, ratified: deepseek-flash is the DEFAULT escalation model; deepseek-v4-pro is NOT a default and is switched on only for the strategic/deep class (on-demand).
+
+**THE DECISION.** Completes the three-way, NON-COLLAPSING provider declaration that D-3284/D-3285 made law (the local model is an INSTRUMENT, the paid host is the CONDUCTOR) but no consumer had split without merging two ids into one. `config/engine.yaml#harnesses` declares three distinct ids: `local_provider_id maxwell_omlx` (the local INSTRUMENT, gpt-oss-20b-MXFP4-Q8), `goose_provider_id custom_deepseek` (the paid CONDUCTOR hosting the session), and `escalation_provider_id custom_deepseek` (the escalation ROUTE — MODEL-CHOICE on the same paid host, never a distinct provider identity).
+
+**Supersedes** D-3104 and D-3204, whose active=local / escalation=cloud and custom_deepseek-is-escalation-only clauses are the reverse of the D-3284/D-3285 owner word.
+
+**NOT CLAIMED (named follow-up, later executed by D-3307):** re-scoping D-3205 and D-3208 off their pre-D-3284 premise is a separate owner-lane act, not silently rewritten here. C1 is neither repealed nor re-read; the pipeline generative workload stays local.
+
+## D-3307 — OWNER-APPROVED RE-SCOPE: D-3205's local-only HOST gate is retired to an INSTRUMENT-fitness gate, and D-3208's fixer loop is re-cited to the instrument law, not the superseded D-3204 (2026-11-04)
+
+**Register authority: `config/decisions.yaml#D-3307` (state ACTIVE).** The owner-lane act D-3306 named but did not execute.
+
+**THE DECISION.** (1) **D-3205 (LOCAL-ONLY HOST GATE) is SUPERSEDED** — its question, "when is it safe to switch to maxwell_omlx as the HOST", is answered by D-3284/D-3306: the local model is never the host, it is the INSTRUMENT, and the paid host is the CONDUCTOR. Escalation conditions G6/G7 (which cited the now-superseded D-3204) resolve to D-3306's three-way declaration; instrument-fitness conditions G1-G5 remain receivable facts about the local instrument and are NOT re-decided here. (2) **D-3208 (FIXER LOOP) is AMENDED, not superseded** — clause 5's "an EXPLICIT model (D-3204)" re-points to D-3284/D-3306; the loop still runs serial on the local INSTRUMENT with an explicit model, one bug per instance, consistent with D-3284's invocation contract. (3) **BUG-222 is reconciled** — the paid host as active CONDUCTOR is the declared, three-way, non-collapsing split with a seat invariant (D-3285 S2), NOT a re-occurrence of the silent drift BUG-222 recorded.
+
+## D-3308 — RECONCILIATION: D-3306's BUG-1165 clause overstates "made executable" — the flash/pro MODEL choice is executable, but the thinking on/off lever has no enforcement home and BUG-1169's join-check is still owed, so both bugs stay OPEN (2026-11-04)
+
+**Register authority: `config/decisions.yaml#D-3308` (state ACTIVE).** Assistant-authored factual correction; the owner's three-way provider declaration in D-3306 is untouched.
+
+**THE DECISION.** D-3306's clause on BUG-1165 read "is the flash/pro distinction made executable", which overstates the measured state (D-3273 clause 3). What IS executable is the flash/pro MODEL choice (deepseek-flash default, deepseek-v4-pro strategic/deep only). What is NOT executable is the thinking on/off lever BUG-1165 names: GOOSE_THINKING_EFFORT is a single global knob and no per-provider thinking home exists, so config/escalation_policy.yaml#thinking_off is a DECLARATION, not an enforcement — BUG-1165 stays OPEN. BUG-1169's configured-flag join-check (compare goose's configured/enabled flags against the free_cloud_ladder) is STILL OWED, so BUG-1169 also stays OPEN. This record ACKNOWLEDGES D-3306 (does_not_supersede) and licenses the single-span amendment of D-3306's prose.

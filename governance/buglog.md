@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1402 decisions (census stamp 0ec76b13b23dc457, 2026-11-04) · 1088 bugs (295 open / 793 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1404 decisions (census stamp 8e345f8250a0d2fa, 2026-11-04) · 1088 bugs (294 open / 794 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1402 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 684 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 22 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1402, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1404 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 23 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1404, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
+> Open BUGS by severity (population = the census's 294 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 294 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32881,3 +32881,27 @@ RED at the boundary rather than a collision in the next session.
 that a minted decision's face agrees with its row FIELD BY FIELD — only that its id is present and that the face has
 caught up with the newest record. And the lag belongs to whoever mints without rendering: the remedy is the append,
 never a moving threshold.
+
+### BUG-1172 — CLOSED 2026-11-04: the leak is now bounded by a mechanism (the surface tap + the gate), not by a habit
+
+**The body above is stale in two spots and both are now superseded by what exists.** (a) "Instrument to build:
+scripts/check_free_tier_delegate.py" — it EXISTS and passes `--selftest` (91/91 controls, 79 fixture + 12 live,
+2026-11-04). (b) "refuse EVERY free-provider delegation ... until context suppression is proven" — the proof now
+exists, so the interim refusal is retired.
+
+**The context suppression is proven IN BYTES, not argued.** `prompt_tap` records the exact request a
+scrubbed-HOME (`/tmp/maxwell_free_child_home`), out-of-tree child sends. Both declared receipts read CLEAN:
+`governance/free_child_surface.json` (markers_found [], sha256_16 6ebf47c7bb2bb4a4, wire openai) and
+`governance/free_child_surface_anthropic.json` (wire anthropic). A free child is briefed only from a file authored
+OUTSIDE the tree (D-3304), so it can DELIBERATE and cannot IMPLEMENT this repo — the C3 boundary stated as a limit.
+
+**What closes it.** `scripts/check_free_tier_delegate.py --provider <p>` ALLOWs a free rung only when (a) the
+measured child surface on that rung's wire is CLEAN and (b) the canary names nothing but the harness (a HELD,
+VOID, STALE or ABSENT reading refuses) — the canary is supporting evidence, the surface is the governing receipt
+(D-3273/BUG-1220/BUG-1221). This is a mechanism, not a habit, which is the exact thing BUG-1172's "CLASS, NOT
+SYMPTOM" section said was missing.
+
+**Residual, named not hidden.** The `delegate` tool's in-repo shape (working_dir inside the tree) remains the
+shape this door refuses: `born_subject_fault` refuses a canary subject born inside the repository (BUG-1176/
+BUG-1213), and D-3304 restricts free children to out-of-tree briefs. Explicit-payload scripts (urllib/curl, no
+harness prompt) remain the safe shape for a vendor reach that is not a delegation.

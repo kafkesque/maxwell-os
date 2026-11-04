@@ -24187,7 +24187,8 @@ decisions:
   - config/model_assignments.yaml
   supersedes: []
 - id: D-3205
-  state: ACTIVE
+  state: SUPERSEDED
+  superseded_by: D-3307
   by: assistant
   category: READINESS / SOVEREIGNTY GATE (C1, C3, C22, D-3023, D-3104, D-3204, BUG-222, BUG-1083, BUG-1084, BUG-1085, BUG-1087, BUG-1088, BUG-951, T-217)
   title: LOCAL-ONLY IS A NAMED GATE, NOT A BUG COUNT - the switch is judged on whether this lane's failure modes are DETECTED and BOUNDED at the real context size, never on whether the whole OS is bug-free
@@ -24338,8 +24339,8 @@ decisions:
     \ the highest-yield act is not fixing more bugs, it is CONVERTING a prose bug\ninto an instrumented one - cheaper than the blind fix it replaces, and it makes every future fix on that surface\nrefutable.\n\
     \n(4) \"FIX EVERYTHING WITHOUT CREATING NEW BUGS\" IS REFUSED AS A TARGET (D-3038). No method can verify a behaviour\nchange on a surface with no instrument; the honest substitute is to instrument FIRST,\
     \ then change. What IS\nachievable, and is what this decision adopts: a fixer loop over the 54, in severity order where severity exists\n(BUG-757: 125 open bugs carry no severity token, so the order\
-    \ is by instrument-availability and blast radius until\nthat register gap is closed).\n\n(5) HOW THE LOOP RUNS. Provider `maxwell_omlx` with an EXPLICIT model (D-3204) - a cloud completion writes no\
-    \ engine\nlog and is UNMEASURABLE BY CONSTRUCTION; SERIAL, one model resident (single-flight, BUG-950 mechanism A); one bug\nper loop instance; the journal declared before it starts and closed with\
+    \ is by instrument-availability and blast radius until\nthat register gap is closed).\n\n(5) HOW THE LOOP RUNS. Provider `maxwell_omlx` with an EXPLICIT model (D-3284, D-3306) - a cloud completion writes\
+    \ no engine\nlog and is UNMEASURABLE BY CONSTRUCTION; SERIAL, one model resident (single-flight, BUG-950 mechanism A); one bug\nper loop instance; the journal declared before it starts and closed with\
     \ its artifact (D-3036/BUG-844)."
   rejected:
   - option: run the loop over all 269 open bugs and let it propose fixes
@@ -27028,11 +27029,88 @@ decisions:
     IS the active provider now, and the local model is an INSTRUMENT, not a host.
 
 
-    BUG-1165 (thinking effort is a global harness knob, so a cheap escalation cannot turn reasoning off) is the flash/pro distinction made executable: thinking stays ON only for the strategic/deep class
-    on deepseek-v4-pro and OFF for cheap_default_escalation on deepseek-flash. BUG-1169 (configured: true is a declaration that does not resolve; three of six cloud provider ids point at a dead or empty
-    account) is why the three ids are DECLARED in engine.yaml rather than left to a configured flag.
+    BUG-1165 (thinking effort is a global harness knob, so a cheap escalation cannot turn reasoning off) is NAMED, not made executable: the flash/pro MODEL choice is executable here (deepseek-flash default,
+    deepseek-v4-pro strategic/deep only), but the thinking on/off lever (ON for strategic/deep on pro, OFF for cheap_default_escalation on flash) still has no per-provider enforcement home (GOOSE_THINKING_EFFORT
+    is a global knob), so BUG-1165 stays OPEN for that residual. BUG-1169 (configured: true is a declaration that does not resolve; three of six cloud provider ids point at a dead or empty account) is why
+    the three ids are DECLARED in engine.yaml rather than left to a configured flag.
 
 
     NOT CLAIMED, and left as named follow-up rather than silently rewritten: D-3205 and D-3208 still carry the pre-D-3284 point-in-time premise that maxwell_omlx is active_provider and custom_deepseek is
     escalation-only; re-scoping them to the conductor model is a separate owner-lane act. C1 is neither repealed nor re-read here, and the pipeline generative workload stays local and untouched, exactly
     as D-3284 clause 5 stated.'
+- id: D-3307
+  state: ACTIVE
+  date: '2026-11-04'
+  by: assistant
+  category: PROVIDER ROUTING / READINESS GATE RE-SCOPE (D-3284, D-3285, D-3306, D-3205, D-3208, C1, C3, C12)
+  title: OWNER-APPROVED RE-SCOPE - D-3205's local-only HOST gate is retired to an INSTRUMENT-fitness gate, and D-3208's fixer loop is re-cited to the instrument law, not the superseded D-3204
+  bugs:
+  - BUG-222
+  files:
+  - config/decisions.yaml
+  - config/escalation_policy.yaml
+  supersedes:
+  - D-3205
+  decision: 'OWNER-APPROVED 2026-11-04. D-3306 RATIFIED the three-way provider declaration (local = INSTRUMENT, paid = CONDUCTOR) and named, but explicitly did not execute, the re-scope of D-3205 and D-3208,
+    which still carry the pre-D-3284 premise that maxwell_omlx is active_provider and custom_deepseek is escalation-only. This record is that owner-lane act.
+
+    (1) D-3205 (LOCAL-ONLY HOST GATE) is SUPERSEDED. Its question - when it is safe to switch to maxwell_omlx as the HOST - is answered by D-3284 and D-3306: the local model is never the host; it is the
+    INSTRUMENT (gpt-oss-20b-MXFP4-Q8), and the CONDUCTOR is the paid host (custom_deepseek). The escalation conditions G6 and G7, which cited the now-superseded D-3204, are resolved by D-3306''s three-way
+    declaration. The instrument-fitness conditions G1-G5 (suite red, allowance, wall, emission gate at real context, role-to-model binding) remain receivable facts about the local INSTRUMENT and are NOT
+    re-decided here.
+
+    (2) D-3208 (FIXER LOOP) is AMENDED, not superseded. Its clause 5 cites D-3204 for "an EXPLICIT model"; D-3204 is superseded by D-3306. The loop still runs on the local INSTRUMENT (maxwell_omlx) with
+    an explicit model, serial, one bug per instance - that substance survives and is consistent with D-3284''s invocation contract - so the citation is re-pointed to D-3284 and D-3306, and the rest of D-3208
+    stands.
+
+    (3) BUG-222 (the 2026 drift in which active_provider HAD silently become custom_deepseek) is reconciled: D-3306 re-ratifies the paid host as the active CONDUCTOR, which is NOT a re-occurrence of BUG-222''s
+    drift - that was a silent config flip, whereas this is the declared, three-way, non-collapsing split with a seat invariant (D-3285 S2) that forbids a local conductor.
+
+    '
+- id: D-3308
+  state: ACTIVE
+  date: '2026-11-04'
+  by: assistant
+  category: GOVERNANCE RECONCILIATION / DECISION PROSE CORRECTION (D-3273, D-2972, D-3306, BUG-1165, BUG-1169)
+  title: RECONCILIATION - D-3306's BUG-1165 clause overstates 'made executable'; the flash/pro MODEL choice is executable but the thinking on/off lever has no per-provider enforcement home, and BUG-1169's
+    configured-flag join-check is still owed, so both bugs stay OPEN
+  bugs:
+  - BUG-1165
+  - BUG-1169
+  files:
+  - config/decisions.yaml
+  - config/escalation_policy.yaml
+  - config/engine.yaml
+  does_not_supersede:
+  - D-3306
+  decision: 'RECONCILIATION 2026-11-04 (assistant-authored, factual correction only - the owner''s three-way provider
+
+    declaration in D-3306 is untouched). D-3306''s clause on BUG-1165 reads "is the flash/pro distinction made
+
+    executable", which overstates the measured state (D-3273 clause 3: a verdict must not claim more than its
+
+    instrument measured). What IS executable is the flash/pro MODEL choice (deepseek-flash default, deepseek-v4-pro
+
+    strategic/deep only, config/engine.yaml#harnesses.escalation_rule). What is NOT executable is the thinking
+
+    on/off lever BUG-1165 names: GOOSE_THINKING_EFFORT is a single global knob (config/agent_context.yaml) and no
+
+    per-provider thinking home exists yet, so the rule in config/escalation_policy.yaml#thinking_off is a
+
+    DECLARATION, not an enforcement. BUG-1165 therefore stays OPEN for that residual, and this record amends
+
+    D-3306''s prose to say so.
+
+
+    BUG-1169 is cited by D-3306 as the reason the three harness ids are DECLARED in engine.yaml rather than left to
+
+    a configured flag - that sentence is accurate as motivation. Its configured-flag join-check (compare goose''s own
+
+    configured/enabled flags against the free_cloud_ladder) is STILL OWED, so BUG-1169 also stays OPEN.
+
+
+    This record supersedes nothing; it ACKNOWLEDGES D-3306 as the in-force owner of both bugs and orders the
+
+    single-span amendment of D-3306''s prose carried by the next registry write (D-2972 licence).
+
+    '

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1088,
-  "open_n": 295,
-  "closed_n": 793,
+  "open_n": 294,
+  "closed_n": 794,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2780,15 +2780,6 @@
       ]
     },
     {
-      "id": "BUG-1172",
-      "title": "(HIGH, OPEN 2026-11-01) \u2014 a FREE-TIER DELEGATE leaks sovereignty BY CONSTRUCTION, and the act that proved the $0 hybrid is the same act",
-      "events": 1,
-      "artifacts": [
-        "config/escalation_policy.yaml",
-        "scripts/check_free_tier_delegate.py"
-      ]
-    },
-    {
       "id": "BUG-1178",
       "title": "(HIGH, OPEN 2026-11-01) \u2014 AN AGENT'S MOST DANGEROUS WRITE IS OUTSIDE THE HORIZON OF EVERY RAIL",
       "events": 1,
@@ -3693,6 +3684,7 @@
     "BUG-1167",
     "BUG-1168",
     "BUG-1171",
+    "BUG-1172",
     "BUG-1173",
     "BUG-1174",
     "BUG-1175",

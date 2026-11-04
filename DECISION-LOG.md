@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1094 bugs (295 open / 799 closed; highest OPEN = BUG-1251) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1408 decisions (census stamp 0b7b7d7ac7a1722d, 2026-11-04) · 1097 bugs (296 open / 801 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1407 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 687 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1407, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1408 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 688 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1408, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 295 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6139,3 +6139,42 @@ factor; the corpus repeat stays owed and a third child stays unmeasured. BUG-124
 named from its subject and never from its run, so two gates over one file shared one path and a receipt could
 vouch for another run's bytes); BUG-1248 FILED (the memory floor is a code default with a second value on the just
 line — this record restates 8.0 beside its own condition and names the duplication rather than hiding it).
+## D-3312 — OWNER WORD: the DERIVED-BRIEF channel is WIDENED (2026-11-04)
+
+The owner refused the exemption and approved the widening: the "no repo access" rule for a cloud LLM is an
+ASSET BOUNDARY, not a speed limit — the only boundary here whose breach is irreversible — and a cloud child is
+unverifiable by construction, which is the premise R5's generator != verifier design rests on. What was actually
+wrong with the free lane was that it was STARVED, not blocked: MEASURED before this record, 29 rows in
+`governance/free_delegate_fanout.jsonl`, briefs of 276 B and answers of 3 characters. The law (`free_cloud_ladder
+.sovereignty_rule`) forbids repo content on a free tier outright, so the widening is on the SEND side only: a
+brief may now be DERIVED from public material at a size a child can work on, and every brief leaves with a
+receipt that binds its bytes to a declared provenance kind. Declared once at
+`config/escalation_policy.yaml#free_delegate_gate.brief` (kinds, sections, caps, receipts index, require_receipt
+true, require_shape false, enforced_by, instrument) — the list a RAIL reads, which the prose paragraph could not
+be. `scripts/lib/brief_derive.py` holds the three floors, each naming its own instrument: LOCATION (in-tree
+source or destination refused — necessary, not sufficient: the address is not the bytes, BUG-1170), CONTENT
+(sources, task and the composed brief scanned against the declared marker set with the SAME matcher the surface
+probe uses — a FLOOR, and it claims no more), IDENTITY (a source whose git blob id is a tracked blob IS that
+tracked file under another address, so a copy in /tmp is caught exactly). `scripts/derive_brief.py` is the only
+CLI (compose / seal / verify / selftest) and appends one row per derivation to the declared index, so a receipt
+that lived in /tmp and vanished still has a row naming what left. The door's PURE planner consults the channel
+BEFORE anything is spent and every fan-out row now carries `brief_provenance` — which bytes left, under which
+kind, or ABSENT when the switch allows an unsealed brief. The fanout CONTENT RULE was corrected in place
+(D-3038: quoted, not deleted): it said the brief must be AUTHORED, which named the wrong invariant — an authored
+brief can quote the tree and hand-retyping is what starved the channel. MEASURED ON THE PRODUCTION PATH
+(2026-11-04): the standard library's public `textwrap.py` (19,958 B) composed to a 20,522 B brief, 4/4 sections,
+0 markers, 0 B dropped; groq/openai-gpt-oss-20b ANSWERED in 1,208 chars, materially correct, with
+`brief_provenance {state SEALED, kind public_documentation, assertion false, sources_n 1}` — 74x the brief and
+400x the answer the lane had ever produced, attributable item by item. The identity floor was measured LIVE:
+tracked `pipeline/io_guard.py`, 0 declared markers, copied to /tmp, REFUSED by blob 58a7da5d55e65315. Also
+measured: unsealed brief REFUSED (rc 1, remedy printed), misbound receipt REFUSED (rc 1, BUG-1249's shape one
+layer up), `--verify` AGREE then DISAGREE after a one-line edit. Controls: derive_brief --selftest 22/22,
+free-delegate --selftest 103/103 (was 98, +5), tests/test_brief_derive.py 11 passed. BUG-1170 remains fixed;
+BUG-1252 FIXED (D-3311's P5 claim described an edit no commit carried — P5 is now corrected in place, so the
+record is TRUE rather than amended) and BUG-1253 FIXED (one file held both a retracted claim and the finding
+that retracted it). WHAT THIS RECORD MAY NOT CLAIM: that a brief is non-proprietary — the marker scan is a
+floor, the identity floor does not catch a MODIFIED copy, the receipt is an account rather than a proof, the
+kinds enumeration is a second representation of the sovereignty rule's four words (a fifth word there would be
+invisible to the rail), `require_shape` still records rather than requires, and the free lane's reliability
+prior remains unmeasured: one document, one rung, one question.
+

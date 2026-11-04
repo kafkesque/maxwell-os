@@ -1327,6 +1327,9 @@ def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str
         "born_where": born_where,
         "brief_sha256_16": hashlib.sha256(Path(plan["brief"]).read_bytes()).hexdigest()[:16],
         "brief_bytes": Path(plan["brief"]).stat().st_size,
+        # D-3312: WHAT LEFT, under which declared provenance kind — or ABSENT when the channel's switch allows an
+        # unsealed brief. A row that says "allowed" and nothing about the brief's account is the BUG-1198 shape.
+        "brief_provenance": plan.get("brief_provenance") or {},
         "task_sha256_16": hashlib.sha256(plan["task"].encode("utf-8")).hexdigest()[:16],
         "task_chars": len(plan["task"]),
         "answer_chars": len(answer),

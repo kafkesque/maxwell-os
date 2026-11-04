@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**295 open** / 799 closed of 1094 ids.
+**296 open** / 801 closed of 1097 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -306,3 +306,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1246 | (MED, OPEN 2026-11-04) — the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so | 1 |
 | BUG-1248 | (LOW, OPEN 2026-11-04) — THE PIPELINE MEMORY FLOOR IS A CODE DEFAULT WITH A SECOND VALUE ON THE JUST LINE, so a third consumer had to | 1 |
 | BUG-1251 | (LOW, OPEN 2026-11-04) — THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one | 1 |
+| BUG-1254 | (MED, OPEN 2026-11-04) — THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY | 1 |

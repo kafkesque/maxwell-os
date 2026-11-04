@@ -35,6 +35,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 
+#: THE ACCOUNT OF WHAT LEFT (D-3312). The marker scan above asks "does this brief NAME a declared marker"; that is a
+#: floor over bytes nobody accounted for, and a brief can be an export of public documentation or an export of the
+#: repository in the author's own words while answering that question identically. The receipt binds the bytes to a
+#: declared provenance kind, and free_delegate_gate.brief decides whether its ABSENCE is a refusal. Imported at
+#: module level because this module is the pure planner and `brief_derive` imports nothing from the door.
+from scripts.lib.brief_derive import ALLOW as BRIEF_ALLOW  # noqa: E402
+from scripts.lib.brief_derive import provenance  # noqa: E402
+
 
 def surface_declarations(block: dict[str, Any]) -> dict[str, Any]:
     """`free_delegate_gate.surface` as a dict, or {} when undeclared. PURE, and the ONE read of that block here.
@@ -87,12 +95,19 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
     question about DECLARATIONS. Asked while the run is already moving, a door can only report what it did after it
     did it; asked here, each refusal is a control that costs neither free quota nor a byte of anybody's sovereignty.
 
-    THE RULE THAT MATTERS MOST IS THE BRIEF'S LOCATION, NOT THE CHILD'S. The canary proves that a child born
-    outside this repository receives no project loader. It proves NOTHING about a brief that carries the
+    THE RULE THAT MATTERS MOST IS THE BRIEF'S CONTENT, NOT THE CHILD'S LOCATION. The canary proves that a child
+    born outside this repository receives no project loader. It proves NOTHING about a brief that carries the
     repository's own text, and `--brief governance/whatever.md` would hand a free tier exactly what the canary was
-    run to exclude. So a brief inside ROOT is refused, and the only way repo material reaches the child is a human
-    retyping it into a file outside the tree - which is an act, not an accident.
+    run to exclude. So a brief inside ROOT is refused - and that is one floor of three, never the whole rule.
+    #: CORRECTED IN PLACE 2026-11-04 (D-3312; D-3038: the superseded wording is QUOTED, not deleted). This
+    #: paragraph used to END with: "the only way repo material reaches the child is a human retyping it into a file
+    #: outside the tree - which is an act, not an accident." THE MODULE DOCSTRING ABOVE RETRACTED THAT SENTENCE
+    #: (BUG-1170) AND THIS COPY KEPT IT, so one file carried both the finding and the claim the finding refuted,
+    #: and a reader who opened the function without the module inherited the hole. None of it held: an AUTHORED
+    #: brief can quote the tree (the marker scan refuses that now), and mechanical derivation was neither the only
+    #: route nor an unaccountable one (scripts/lib/brief_derive.py binds the bytes that leave to a declared kind).
     """
+
     # THE CYCLE IS BROKEN LAZILY (the same seam the controls module uses): this module is imported BY the
     # door, so it may not import the door at module level. Every name below is a PURE declaration reader.
     from scripts.check_free_tier_delegate import (
@@ -168,6 +183,14 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
                         f"nothing about its BYTES. Rewrite the brief so it names no project, path or identifier, "
                         f"or send this job to a LOCAL or PAID route. The matched text is NOT reprinted here: a "
                         f"refusal that quotes the leak is a second export"], {}
+    # WHAT LEFT, NOT ONLY WHAT IT NAMED (D-3312). The scan above cannot tell an export of public documentation from
+    # an export of the repository in the author's own words: a paraphrase names no marker and passes it. The receipt
+    # answers the other question — which BYTES went, under which declared provenance kind — and the channel declares
+    # whether a brief without one may leave at all. Read HERE, before anything is spent, so an inconsistent receipt
+    # is a refusal rather than a row discovered afterwards; the caller files the record on the ledger.
+    channel_rc, channel_reasons, provenance_record = provenance(block, resolved_brief, markers)
+    if channel_rc != BRIEF_ALLOW:
+        return channel_rc, channel_reasons, {}
     cli = str(fanout.get("cli") or "").strip()
     if not cli:
         return REFUSE, ["REFUSED: free_delegate_gate.fanout.cli is not declared — the door will not guess which "
@@ -206,4 +229,8 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
         "turns": turns,
         "timeout_s": int(fanout.get("timeout_s") or 0),
         "ledger": str(fanout.get("ledger") or ""),
+        # THE CHANNEL'S OWN ROW ON THE FAN-OUT RECEIPT (D-3312): state SEALED with kind/assertion/sizes, or ABSENT
+        # when the switch allows an unsealed brief. A verdict that says "allowed" while saying nothing about what
+        # left is the receipt BUG-1198 named — a number without a denominator.
+        "brief_provenance": provenance_record,
     }

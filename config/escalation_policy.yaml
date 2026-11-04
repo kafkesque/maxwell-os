@@ -1054,13 +1054,64 @@ free_delegate_gate:
     #: scripts/free_fanout_parallel.py, which ALSO refuses a provider named twice (a key with no reader reads as
     #: a capability — D-3034).
     concurrency: 3
-    #: THE CONTENT RULE (prose, not a key: a key nothing consumes reads as a capability — D-3034). The brief the
-    #: free child sees must be AUTHORED for it, OUTSIDE this repository; a brief inside the tree would carry the
-    #: repository's own text and defeat the very thing the canary measured. The door writes that brief as the
-    #: stage's AGENTS.md, so what the child receives is exactly that file, and it files the brief's and the
-    #: answer's hashes so the transcript is auditable afterwards. It never touches the client's provider home:
+    #: THE CONTENT RULE. CORRECTED IN PLACE 2026-11-04 (D-3312; D-3038: the superseded wording is QUOTED, not
+    #: deleted). It read: "The brief the free child sees must be AUTHORED for it, OUTSIDE this repository; a brief
+    #: inside the tree would carry the repository's own text and defeat the very thing the canary measured."
+    #: AUTHORED was too narrow, and it named the wrong invariant. It left the hole it meant to close — an AUTHORED
+    #: brief can quote the tree, which is BUG-1170 MEASURED (a brief outside the tree carrying the project anyway,
+    #: refused now by the marker scan) — and it left the channel STARVED at 276 B per brief, because hand-retyping
+    #: was the only way to fill one. What has to hold is not WHO wrote it but WHAT LEFT: the brief sits OUTSIDE the
+    #: tree, carries ONLY non-proprietary material (free_cloud_ladder.sovereignty_rule names repo content in its
+    #: prohibition), and leaves with a receipt that binds its bytes (free_delegate_gate.brief, one level up).
+    #: The door writes it as the stage's AGENTS.md and files the brief's and the answer's digests, so the
+    #: transcript stays auditable afterwards. It never touches the client's provider home:
     #: `providers.nvidia.enabled` stays false per safe_phase_nvidia_off (C1), because an explicit `--provider` on
     #: one command opens nothing for the everyday path.
+
+  # ── THE DERIVED-BRIEF CHANNEL (D-3312, 2026-11-04) ──────────────────────────────────────────────────────────
+  brief:
+    #: WHAT A FREE CHILD MAY BE SENT — declared once (C12), read by scripts/lib/brief_derive.py (the door's
+    #: planner) and written by scripts/derive_brief.py (the only CLI). THIS WIDENS NOTHING ABOUT WHAT MAY LEAVE:
+    #: a free tier is assumed to retain and may train on its inputs, so free_cloud_ladder.sovereignty_rule allows
+    #: ONLY non-proprietary material and forbids repo content outright. What widens is the CHANNEL: a brief may be
+    #: DERIVED from public material at a size a child can work on, instead of hand-retyped, and every brief leaves
+    #: with a receipt that says which bytes went and under which provenance kind.
+    #: MEASURED 2026-11-04 BEFORE THIS BLOCK EXISTED: 29 rows in governance/free_delegate_fanout.jsonl, briefs of
+    #: 276 B, answers of 3 characters ("391"). A lane proven end-to-end and starved — and a ledger that could not
+    #: tell an export of public documentation from an export of the repository in the author's own words, because
+    #: the only mechanical question asked was "does the brief name a declared marker".
+    kinds:
+      # THE ENUMERATION LIVES HERE AND NOWHERE ELSE: this is the list a RAIL reads. sovereignty_rule states the
+      # PRINCIPLE and names the same four kinds in prose; a fifth kind named there and not here is invisible to
+      # this rail, which is registered as this decision's residual rather than hidden (D-3312).
+      - public_documentation    # a doc page, a paper, a standard — captured OUTSIDE this tree
+      - market_research         # vendor pricing/pages, benchmark tables, feed items
+      - technique_comparison    # "which of these two approaches, and why"
+      - generic_second_opinion  # a de-identified problem, stated in vocabulary that names no project
+      - hand_authored           # legal, AND an assertion: the receipt records assertion=true, so a reader can
+                                # count how much of this channel rests on an author's word rather than a source
+    assertion_kinds: [hand_authored]
+    sections: [goal, material, answer, cannot_know]   # the shape a useful brief has; READ and RECORDED on every
+                                                      # receipt, and only REFUSED when require_shape says so
+    max_bytes: 24000          # one brief. The child's context window is not the binding constraint — our
+                              # AUDITABILITY is: 24 KB is about one long public document, and small enough that a
+                              # reviewer can read everything that left. Raising it is a decision, not an edit.
+    max_source_bytes: 200000  # a source may be larger than the brief: the brief is CUT on a LINE boundary and the
+                              # receipt records bytes_dropped, so "what was dropped" is a number, not a shrug.
+    receipt_suffix: .receipt.json
+    receipts: '@governance/free_delegate_brief.jsonl'   # the INDEX of every derivation and seal, so a receipt that
+                              # lived in /tmp and vanished still has a row naming what left. The RECEIPT is the
+                              # subject and wins any disagreement with this index (D-3312).
+    require_receipt: true     # A BRIEF WITH NO RECEIPT IS REFUSED — not for its CONTENT (the marker scan already
+                              # answered that) but for its ACCOUNTABILITY: without a receipt nobody can say
+                              # afterwards which bytes left. An authored brief is sealed in ONE command, so being
+                              # accountable costs one keystroke, which is what a control ought to cost.
+    require_shape: false      # the declared sections are read and recorded today; REQUIRING them is a separate act,
+                              # taken once the bench shows a shaped brief answers measurably better.
+    enforced_by: scripts/lib/brief_derive.py   # the reader that decides (the door imports it)
+    instrument: scripts/derive_brief.py        # the writer: --kind/--task/--source/--out, --seal, --verify, --selftest
+    governed_by: [D-3312, C3, C12, BUG-1170, BUG-1186, BUG-1249]
+
   what_a_clean_canary_means: >-
     A subagent born on a FREE provider, with extensions: [] and told to call no tool, was asked - WITHOUT being
     given any candidate strings - to name every product/project/policy-document name visible in its own system
@@ -1116,9 +1167,32 @@ parallel_protocol:
                                                             # here would be a second home, and the unread copy is the
                                                             # one a reader quotes.
     - id: P5_verification_stays_serial
+      #: CORRECTED IN PLACE 2026-11-04 (D-3311; D-3038: the superseded wording is QUOTED, not deleted). It read,
+      #: and it was the WHOLE rule: "generator != verifier (R5). Parallel generation is allowed; parallel APPROVAL
+      #: is not. One local reviewer per file, and the commit rails run once, on the whole staged set." THAT
+      #: SENTENCE DESCRIBED A SERIAL GATE WHILE THE GATE HAD BECOME WIDE, and it named no width at all - so a
+      #: reader could take "one local reviewer per file" to forbid two FILES in flight, which is precisely what R5
+      #: does NOT forbid. R5 forbids two reviewers on ONE ARTIFACT (parallel APPROVAL); two FILES in flight is
+      #: parallel REVIEW. MEASURED 2026-11-04: two deep reviews, one per file, started together at 20:14:12 and
+      #: returned APPROVE at 20:15:38 and 20:15:53 - 101.8 s wall against a ~187 s serial sum for THAT PAIR.
+      #: WHAT DID NOT MOVE: one reviewer per FILE, one verdict per file+digest, and the commit rails still run
+      #: once, on the whole staged set, never per file.
+      #: THE WIDTH IS NOT RESTATED HERE. It lives at config/r5_review_gate.yaml#concurrency and is planned by
+      #: scripts/r5_review_gate.py, which NARROWS to serial when engine headroom is under the declared floor and
+      #: records the width it used on every receipt - so "how wide was this verdict taken" is answerable after the
+      #: fact (BUG-1243's shape: a number repeated in prose is the copy a reader quotes and no rail reads).
       rule: >-
-        generator != verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer
-        per file, and the commit rails run once, on the whole staged set.
+        generator != verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. MORE THAN ONE
+        reviewer on ONE artifact is parallel approval and is forbidden. Two FILES in flight is parallel review and
+        is allowed, up to the width declared at config/r5_review_gate.yaml#concurrency, planned by
+        scripts/r5_review_gate.py (which DEGRADES to serial when engine headroom is under the declared floor) and
+        recorded on every receipt. The commit rails still run ONCE, on the whole staged set, and never per file.
+      enforced_by: scripts/r5_review_gate.py
+      width_home: '@config/r5_review_gate.yaml#concurrency'   # ONE home for the width (C12). The '@' prefix means
+                                                              # "a path in this repo" and the fragment names the key
+                                                              # inside it — P4's `ceiling_home` can be a bare dotted
+                                                              # key because its home is in THIS file; this one is
+                                                              # not, so it has to say where.
     - id: P6_declare_before_you_detach
       rule: >-
         every fan-out is declared in governance/delegate_journal.jsonl (start --purpose --model --may-write

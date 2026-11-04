@@ -27290,3 +27290,83 @@ decisions:
     \ seriality of the COMMIT\nRAILS (they still run once, on the whole staged set), does not allow two reviewers on ONE artifact (that is\nparallel APPROVAL, which R5 forbids), and does not fix BUG-1248\
     \ - the memory floor still lives as a code default\nwith a second value on the just line; this record RESTATES 8.0 beside its own condition and NAMES the\nduplication rather than hiding it, because\
     \ moving that floor to one declared home touches every caller and is\nits own decision."
+- id: D-3312
+  state: ACTIVE
+  date: '2026-11-04'
+  by: 'assistant (owner word 2026-11-04: ''ok I approve your recommendation widen the derived brief channel'')'
+  category: SOVEREIGNTY / FREE-TIER CHANNEL (C3, C12, D-3311, D-3284, D-3285, BUG-1170, BUG-1186, BUG-1249, BUG-1252, BUG-1253)
+  title: 'OWNER WORD 2026-11-04 - the DERIVED-BRIEF channel is WIDENED: a brief may be DERIVED from public material at a useful size, every brief leaves with a receipt that binds its bytes to a declared
+    provenance kind, and the asset boundary does NOT move'
+  bugs:
+  - BUG-1170
+  - BUG-1252
+  - BUG-1253
+  files:
+  - config/escalation_policy.yaml
+  - scripts/lib/brief_derive.py
+  - scripts/derive_brief.py
+  - scripts/lib/free_fanout_plan.py
+  - scripts/check_free_tier_delegate.py
+  - scripts/free_tier_delegate_selftest.py
+  - tests/test_brief_derive.py
+  decision: "OWNER WORD 2026-11-04: \"ok I approve your recommendation widen the derived brief channel\". This record is that\nwidening, and its whole point is that the ASSET BOUNDARY DOES NOT MOVE while\
+    \ the channel stops being starved.\n\nTHE QUESTION BEHIND IT. The owner asked whether the \"no repo access\" rule for cloud LLMs should be EXEMPTED to\nspeed progress. The answer given was NO, on three\
+    \ grounds, and this record is the constructive half of that\nanswer: (a) the rule is not a speed limit but an ASSET BOUNDARY, and it is the only boundary here whose breach is\nirreversible - no undo,\
+    \ no receipt, no re-derivation, and the cheapest attack is a well-meaning brief; (b) a cloud\nchild is unverifiable by construction (not replayable, weights unreadable, its output enters as prose no\
+    \ rail can\ncontest), which is the premise R5's generator != verifier design rests on; (c) the rule no longer costs repo work\nanything, because the LOCAL engine carries the parallelism the cloud lane\
+    \ was wanted for (D-3311: two deep\nreviews, 101.8 s wall against a ~187 s serial sum). So the exemption was refused and the CHANNEL was widened\ninstead. MEASURED 2026-11-04, before this change: governance/free_delegate_fanout.jsonl\
+    \ held 29 rows, its briefs\nwere 276 B, and its answers were 3 characters (\"391\"). The lane was not blocked; it was STARVED, and its ledger\ncould not tell an export of public documentation from an\
+    \ export of this repository in the author's own words.\n\nWHAT THE LAW ALREADY SAID, AND WHY IT GOVERNS THE DESIGN. config/escalation_policy.yaml\n#free_cloud_ladder.sovereignty_rule: a free tier is\
+    \ assumed to RETAIN and may TRAIN on its inputs, so it \"may\ntherefore carry ONLY non-proprietary material: public documentation, market research, technique comparisons,\ngeneric second opinions. It\
+    \ may NOT carry repo content, owner data, secrets, or a full working-context dump.\" A\nderived brief therefore may NEVER be a slice of this repository, and this decision does not make one legal. What\n\
+    it widens is WHAT MAY BE SENT LEGALLY at a size a child can work on, plus the ACCOUNT of what left.\n\nWHAT MOVED, IN FIVE PLACES AND ONE HOME PER VALUE.\n1. config/escalation_policy.yaml#free_delegate_gate.brief\
+    \ - the channel's OWN declaration: kinds (the four the\n   sovereignty rule names, plus hand_authored which is legal and recorded as an ASSERTION), assertion_kinds,\n   sections (goal/material/answer/cannot_know),\
+    \ max_bytes 24000, max_source_bytes 200000, receipt_suffix,\n   receipts (the index ledger), require_receipt true, require_shape false, enforced_by, instrument, governed_by.\n   This is the ONE home\
+    \ of the enumeration: it is the list a RAIL reads, which the prose paragraph could not be.\n2. scripts/lib/brief_derive.py (NEW) - the three floors, each naming its own instrument: LOCATION (a source\
+    \ or\n   destination inside this repository is refused - necessary, not sufficient, because the address is not the\n   bytes, BUG-1170 measured); CONTENT (sources, task and the composed brief scanned\
+    \ against the DECLARED marker\n   set with the SAME matcher the surface probe uses - a FLOOR, and it may not claim more); IDENTITY (a source\n   whose git BLOB ID equals a tracked blob IS that tracked\
+    \ file under another address - `git hash-object`\n   compares content, so a copy in /tmp is caught exactly rather than approximately). Plus provenance(): the\n   receipt-bind that a brief must satisfy\
+    \ before it may leave.\n3. scripts/derive_brief.py (NEW) - the only CLI: --kind/--task/--source/--out composes a brief from PUBLIC\n   material; --seal writes the receipt for a brief the owner AUTHORED;\
+    \ --verify re-checks a receipt against the\n   bytes that exist now; --selftest runs 22 known-answer controls. Every derivation and seal appends one row to\n   the declared index ledger, so a receipt\
+    \ that lived in /tmp and vanished still has a row naming what left.\n4. scripts/lib/free_fanout_plan.py - the PURE planner now consults the channel BEFORE anything is spent, and a\n   brief with no\
+    \ receipt (while require_receipt is true) or with a receipt that describes different bytes is\n   REFUSED. Its function docstring also stops carrying the sentence its own module docstring had retracted\n\
+    \   (BUG-1253). The door gains ONE record key, \"brief_provenance\", so every fan-out row now says which bytes left\n   under which declared kind, or ABSENT when the switch allows an unsealed brief.\n\
+    5. The CONTENT RULE in free_delegate_gate.fanout is corrected in place (D-3038: quoted, not deleted). It read\n   \"The brief the free child sees must be AUTHORED for it, OUTSIDE this repository\".\
+    \ AUTHORED named the wrong\n   invariant: it left the hole it meant to close (an authored brief can quote the tree - BUG-1170) and it left\n   the channel starved, because hand-retyping was the only\
+    \ way to fill one. What has to hold is not WHO wrote it\n   but WHAT LEFT.\n\nWHAT DID NOT MOVE. The sovereignty rule, the marker scan, the out-of-tree stage, the scrubbed HOME, the canary,\nthe credential\
+    \ guards, the one-child-per-vendor ceiling, and the prohibition on repo content. A free tier still\ncarries only non-proprietary material. The widening is bounded by VERIFIABILITY, not by appetite:\
+    \ the channel may\ngrow to what a reviewer can read and a receipt can bind, and no further.\n\nTHE MEASUREMENT ON THE PRODUCTION PATH (not a fixture). Source: the Python standard library's textwrap.py\
+    \ (public,\nPSF-licensed), captured outside the tree at /tmp/public/textwrap.py, 19,958 B. Composed brief: 20,522 B, 4/4\ndeclared sections, 0 declared markers, 0 B dropped. Fan-out on groq / openai-gpt-oss-20b:\
+    \ ANSWERED, 1,208 chars,\nand the answer is materially correct (it names width/initial_indent/expand_indent/expand_tabs/drop_whitespace/\nmax_lines/placeholder and two behaviours it does not guarantee).\
+    \ The ledger row carries brief_provenance\n{state SEALED, kind public_documentation, assertion false, sources_n 1, sources_bytes 19958}. THAT IS 74x THE\nBRIEF AND 400x THE ANSWER the lane had ever\
+    \ produced, and the composition is attributable item by item.\n\nTHE CONTROL THAT MATTERS MOST WAS MEASURED LIVE, not asserted. pipeline/io_guard.py is tracked, contains NO\ndeclared marker (verified:\
+    \ 0 matches), and was copied to /tmp/public/io_guard-copy.py: the deriver REFUSED it by\nblob identity (58a7da5d55e65315) with \"Its address is outside the tree and its BYTES are the repository's -\
+    \ the\nlocation floor cannot see that, the identity floor can\". Also measured live: an UNSELED brief is REFUSED (rc 1)\nwith the one-command remedy printed; a MISBOUND receipt (a receipt naming another\
+    \ destination) is REFUSED (rc 1)\nin BUG-1249's own words one layer up; --verify AGREES on an untouched pair and DISAGREES after a one-line edit.\n\nWHAT THIS RECORD MAY NOT CLAIM, EACH NAMED RATHER\
+    \ THAN HIDDEN.\n(a) The marker scan is a FLOOR: a paraphrase that names no declared marker passes it. The identity floor closes\n    the BYTE-IDENTICAL copy, not a MODIFIED one.\n(b) The receipt is\
+    \ an ACCOUNT, not a proof of provenance: it binds the bytes that left and the kind the author\n    asserted. `derive_brief.py --verify` can re-derive while the source still exists; after that, the receipt\
+    \ is\n    the record and the index row is the trail.\n(c) The kinds enumeration is a second REPRESENTATION of the four words in the sovereignty_rule prose. A fifth kind\n    named in that prose and\
+    \ not in this list would be invisible to the rail - registered here as the residual of\n    the deduplication, not as a claim of one home.\n(d) require_shape is FALSE: the declared sections are read\
+    \ and recorded on every receipt, not required. Turning it\n    on is a separate act, to be taken when the bench shows a shaped brief answers measurably better.\n(e) No speed or reliability claim: the\
+    \ free lane's prior is still unmeasured. What was measured is one document,\n    one rung, one question.\n(f) The lane's cost is still $0 and its quota is still shared per vendor; nothing here changes\
+    \ free_delegate_gate\n    .fanout.concurrency or P4.\n"
+  measured: "2026-11-04, on the production path, $0.00:\n- BEFORE (governance/free_delegate_fanout.jsonl, 29 rows): brief_bytes 276, answer_chars 3 (\"391\").\n- derive_brief.py --kind public_documentation\
+    \ --source /tmp/public/textwrap.py (19,958 B) --out /tmp/briefs/\n  textwrap-wrapping.md -> SEALED bytes_out 20522 of 24000, sources 1, bytes_dropped 0, sections 4/4,\n  markers_found [], sha256_16\
+    \ e6ca5b70b63392a0; index row appended to governance/free_delegate_brief.jsonl.\n- check_free_tier_delegate.py --fanout --provider groq --brief /tmp/briefs/textwrap-wrapping.md ->\n  ANSWERED, 1,208\
+    \ chars, session 20261104_26, model openai/gpt-oss-20b, brief_provenance\n  {state SEALED, kind public_documentation, assertion false, sources_n 1, sources_bytes 19958,\n   receipt_sha256_16 e75c88d4a7509744}.\n\
+    - REFUSALS measured live, each rc 1: an unsealed brief (no sidecar) with require_receipt true; a receipt naming\n  another destination; a copy of tracked pipeline/io_guard.py at /tmp (blob 58a7da5d55e65315,\
+    \ 0 declared\n  markers, refused by CONTENT IDENTITY).\n- derive_brief.py --verify on the untouched pair -> AGREE, rc 0.\n- Controls: derive_brief.py --selftest 22/22; check_free_tier_delegate.py --selftest\
+    \ 103/103 (was 98, +5);\n  tests/test_brief_derive.py 11 passed; ruff clean on all six touched paths.\n"
+  verification: 'python3 scripts/derive_brief.py --selftest                      # 22/22 known-answer controls
+
+    python3 scripts/check_free_tier_delegate.py --selftest          # 103/103 (91 fixture + 12 live)
+
+    python3 -m pytest tests/test_brief_derive.py -q                 # 11 passed
+
+    python3 scripts/derive_brief.py --verify <brief>.receipt.json   # AGREE while the bytes and sources hold
+
+    python3 scripts/check_free_tier_delegate.py --provider groq     # ALLOW (the channel is open, not widened open)
+
+    '
+  rationale: the lane was starved, not blocked; the sovereignty rule forbids repo content and was left untouched; widening the SEND side without an account of what left would have made the free lane an
+    unverifiable amplifier, so the receipt bind and the provenance row landed WITH it

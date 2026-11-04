@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1407 decisions (census stamp 2bfc81cee7c71727, 2026-11-04) · 1094 bugs (295 open / 799 closed; highest OPEN = BUG-1251) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1408 decisions (census stamp 0b7b7d7ac7a1722d, 2026-11-04) · 1097 bugs (296 open / 801 closed; highest OPEN = BUG-1254) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1407 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 687 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1407, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1408 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 688 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1408, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 153 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 295 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 154 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33198,4 +33198,205 @@ landed with D-3311. What is NOT decided is whether the sample should be taken at
 batch, whether `available` (psutil) is a better instrument than free+inactive+purgeable, or whether the engine's
 own reported headroom should be the floor's arbiter. Those are three different instruments with three different
 error modes, so this stays OPEN as a decision rather than an edit.
+
+## BUG-1252 (MED, FIXED 2026-11-04) — A DECISION RECORD ASSERTED AN EDIT THAT DID NOT EXIST
+
+WHAT WAS CLAIMED. `config/decisions.yaml#D-3311` (minted 2026-11-04T19:18Z) states, as item 3 of 'WHAT MOVED',
+that `config/escalation_policy.yaml#parallel_protocol` P5 `_verification_stays_serial` was "CORRECTED IN PLACE,
+the superseded wording QUOTED and not deleted (D-3038)", and that the rule "POINTS at its one home" — the
+width at `config/r5_review_gate.yaml#concurrency`.
+
+WHAT WAS MEASURED (2026-11-04 21:00). It had not been corrected. P5 still read, verbatim: "generator !=
+verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer per file, and the
+commit rails run once, on the whole staged set." — no quoted superseded wording, no pointer, no mention of a
+width. The file was NOT among the 13 staged paths of commit 3e086ab8 (DECISION-LOG.md, MASTER-TASK-REGISTER.md,
+agent/session_seed.yaml, config/decisions.yaml, config/decisions_summary.json, config/r5_review_gate.yaml,
+governance/MUTATION_JOURNAL.jsonl, governance/bug_status.json, governance/bug_status.md, governance/buglog.md,
+governance/r5_review_gate.jsonl, governance/r5_reviews.jsonl, scripts/r5_review_gate.py), and no edit to it
+appears anywhere in that sitting. The claim was written where nothing reads it — BUG-481/BUG-571's class —
+except that this copy sat in a DECISION RECORD, which is the register a later agent TRUSTS when deciding
+whether a rule has already been addressed. A reader of D-3311 would have concluded the P5 contradiction was
+closed and could have skipped the check, so the record did not merely fail to help: it actively misled.
+
+WHY IT PROBABLY HAPPENED, NAMED SO IT CAN BE RECOGNISED AGAIN. The sitting wrote the payload as a DESCRIPTION OF
+THE INTENDED END STATE and minted it before the fourth edit landed; the three edits that did land were the
+three that the same commit staged, and staging is what made them real. The defect is not carelessness about
+one file — it is that a payload can describe a change no commit carried, and the mint gate (D-2660) joins a
+record's FIELDS to reality (files resolve, bugs exist) but cannot know whether a PROSE SENTENCE about an edit
+is true.
+
+THE FIX, CHOSEN IN THE DIRECTION THAT LEAVES THE HISTORY INTACT. P5 is corrected in place today, in the house
+style: the superseded wording is QUOTED (D-3038), the measurement (two deep reviews started together at
+20:14:12, APPROVE at 20:15:38 and 20:15:53, 101.8 s wall) is recorded beside it, 'WHAT DID NOT MOVE' is stated
+(one reviewer per FILE, one verdict per file+digest, the commit rails once on the whole staged set), the width
+is NOT restated, and `width_home` points at `@config/r5_review_gate.yaml#concurrency` with `enforced_by:
+scripts/r5_review_gate.py`. D-3311 is therefore made TRUE rather than amended — the cheaper repair, and the one
+that leaves a reader's trust in the record's other three claims undisturbed because those three were verified.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the D-3311 machinery was wrong: the declared width, the pure
+planner, the `concurrency` receipt row and the mkstemp evidence fix are real, measured and unchanged. It claims
+one sentence described a byte change nobody had made.
+
+## BUG-1253 (LOW, FIXED 2026-11-04) — ONE FILE HELD BOTH A RETRACTED CLAIM AND THE FINDING THAT RETRACTED IT
+
+WHAT WAS CLAIMED. `scripts/lib/free_fanout_plan.py`'s module docstring was corrected in place on 2026-11-04
+(BUG-1170): the paragraph asserting that "the only way repository material reaches a free child is a human
+retyping it into a file outside the tree — which is an act, not an accident" is quoted and retracted there.
+
+WHAT WAS MEASURED. `fanout_plan()`'s OWN docstring — the docstring a reader opens when they open the function
+that actually decides — still carried that sentence verbatim, with no sign it had been retracted one screen
+up. So the same file answered the question 'how does repo material reach a free child?' two ways: the module
+says the claim is a hole, the function says the claim is the rule. A reader who opened the function (which is
+where the plan is read, and where the brief's location rule is stated in prose) inherited the hole that the
+module had already closed.
+
+WHY IT IS THE SAME CLASS AS BUG-746/BUG-1243. The correction was applied to the prose the author was looking
+at, not to every copy of the claim. Documentation has no single home unless someone checks, so a retraction
+removes exactly the sentences it was pasted onto.
+
+THE FIX. The sentence is QUOTED and corrected in place (D-3038), naming the module-level retraction and why the
+sentence was false in BOTH halves: an AUTHORED brief can quote the tree (the marker scan refuses that —
+BUG-1170 MEASURED), and mechanical derivation is neither the only route nor an unaccountable one (D-3312 binds
+the bytes that leave to a declared provenance kind and records them).
+
+WHAT THIS ENTRY MAY NOT CLAIM. No behaviour changed: the code that refuses an in-tree brief and a brief
+carrying a declared marker was already in both paths. This was documentation disagreeing with itself, which is
+how a correct rail comes to be described as a broken one.
+
+## BUG-1252 (MED, FIXED 2026-11-04) — A DECISION RECORD ASSERTED AN EDIT THAT DID NOT EXIST
+
+WHAT WAS CLAIMED. `config/decisions.yaml#D-3311` (minted 2026-11-04T19:18Z) states, as item 3 of 'WHAT MOVED',
+that `config/escalation_policy.yaml#parallel_protocol` P5 `_verification_stays_serial` was "CORRECTED IN PLACE,
+the superseded wording QUOTED and not deleted (D-3038)", and that the rule "POINTS at its one home" — the
+width at `config/r5_review_gate.yaml#concurrency`.
+
+WHAT WAS MEASURED (2026-11-04 21:00). It had not been corrected. P5 still read, verbatim: "generator !=
+verifier (R5). Parallel generation is allowed; parallel APPROVAL is not. One local reviewer per file, and the
+commit rails run once, on the whole staged set." — no quoted superseded wording, no pointer, no mention of a
+width. The file was NOT among the 13 staged paths of commit 3e086ab8 (DECISION-LOG.md, MASTER-TASK-REGISTER.md,
+agent/session_seed.yaml, config/decisions.yaml, config/decisions_summary.json, config/r5_review_gate.yaml,
+governance/MUTATION_JOURNAL.jsonl, governance/bug_status.json, governance/bug_status.md, governance/buglog.md,
+governance/r5_review_gate.jsonl, governance/r5_reviews.jsonl, scripts/r5_review_gate.py), and no edit to it
+appears anywhere in that sitting. The claim was written where nothing reads it — BUG-481/BUG-571's class —
+except that this copy sat in a DECISION RECORD, which is the register a later agent TRUSTS when deciding
+whether a rule has already been addressed. A reader of D-3311 would have concluded the P5 contradiction was
+closed and could have skipped the check, so the record did not merely fail to help: it actively misled.
+
+WHY IT PROBABLY HAPPENED, NAMED SO IT CAN BE RECOGNISED AGAIN. The sitting wrote the payload as a DESCRIPTION OF
+THE INTENDED END STATE and minted it before the fourth edit landed; the three edits that did land were the
+three that the same commit staged, and staging is what made them real. The defect is not carelessness about
+one file — it is that a payload can describe a change no commit carried, and the mint gate (D-2660) joins a
+record's FIELDS to reality (files resolve, bugs exist) but cannot know whether a PROSE SENTENCE about an edit
+is true.
+
+THE FIX, CHOSEN IN THE DIRECTION THAT LEAVES THE HISTORY INTACT. P5 is corrected in place today, in the house
+style: the superseded wording is QUOTED (D-3038), the measurement (two deep reviews started together at
+20:14:12, APPROVE at 20:15:38 and 20:15:53, 101.8 s wall) is recorded beside it, 'WHAT DID NOT MOVE' is stated
+(one reviewer per FILE, one verdict per file+digest, the commit rails once on the whole staged set), the width
+is NOT restated, and `width_home` points at `@config/r5_review_gate.yaml#concurrency` with `enforced_by:
+scripts/r5_review_gate.py`. D-3311 is therefore made TRUE rather than amended — the cheaper repair, and the one
+that leaves a reader's trust in the record's other three claims undisturbed because those three were verified.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the D-3311 machinery was wrong: the declared width, the pure
+planner, the `concurrency` receipt row and the mkstemp evidence fix are real, measured and unchanged. It claims
+one sentence described a byte change nobody had made.
+
+## BUG-1253 (LOW, FIXED 2026-11-04) — ONE FILE HELD BOTH A RETRACTED CLAIM AND THE FINDING THAT RETRACTED IT
+
+WHAT WAS CLAIMED. `scripts/lib/free_fanout_plan.py`'s module docstring was corrected in place on 2026-11-04
+(BUG-1170): the paragraph asserting that "the only way repository material reaches a free child is a human
+retyping it into a file outside the tree — which is an act, not an accident" is quoted and retracted there.
+
+WHAT WAS MEASURED. `fanout_plan()`'s OWN docstring — the docstring a reader opens when they open the function
+that actually decides — still carried that sentence verbatim, with no sign it had been retracted one screen
+up. So the same file answered the question 'how does repo material reach a free child?' two ways: the module
+says the claim is a hole, the function says the claim is the rule. A reader who opened the function (which is
+where the plan is read, and where the brief's location rule is stated in prose) inherited the hole that the
+module had already closed.
+
+WHY IT IS THE SAME CLASS AS BUG-746/BUG-1243. The correction was applied to the prose the author was looking
+at, not to every copy of the claim. Documentation has no single home unless someone checks, so a retraction
+removes exactly the sentences it was pasted onto.
+
+THE FIX. The sentence is QUOTED and corrected in place (D-3038), naming the module-level retraction and why the
+sentence was false in BOTH halves: an AUTHORED brief can quote the tree (the marker scan refuses that —
+BUG-1170 MEASURED), and mechanical derivation is neither the only route nor an unaccountable one (D-3312 binds
+the bytes that leave to a declared provenance kind and records them).
+
+WHAT THIS ENTRY MAY NOT CLAIM. No behaviour changed: the code that refuses an in-tree brief and a brief
+carrying a declared marker was already in both paths. This was documentation disagreeing with itself, which is
+how a correct rail comes to be described as a broken one.
+
+## NOTE (2026-11-04, D-3312 sitting) — BUG-1252 AND BUG-1253 EACH APPEAR TWICE ABOVE
+
+THE APPENDER RAN TWICE INSIDE ONE TOOL CALL, and the two appends are idempotent only in the REGISTER, not in
+the FILE: `governance/bug_status.json` counts ids as a set (1094 -> 1096, +2, no divergence), while the prose
+above is 64 redundant lines. Two receipts exist for the two runs: `77e742213d4dad43 -> 544d954107c09f75` and
+`544d954107c09f75 -> 916467f546872ca1`, both recording `added 64`.
+
+WHY IT IS NOT REMOVED. This ledger is `append_only`, and `scripts/lib/write_guard.py#write_document` refuses a
+whole-document write whose pre-image is not a byte PREFIX of the new bytes (BUG-1149/D-401). That refusal is
+the guarantee that makes every receipt in this register meaningful, so a duplicate is repaired by NAMING it,
+never by rewriting the file. A dedupe is a decision for the owner, not an edit an agent may take.
+
+WHAT IT MEANS FOR THE NEXT AGENT. Nothing about BUG-1252 or BUG-1253 is uncertain and neither id is
+double-counted. What IS recorded is a harness fact: on 2026-11-04 this shell tool executed at least one command
+TWICE within a single call, so every non-idempotent step (ledger append, decision mint, commit) must be
+re-runnable or must prove its own effect afterwards. **This script checks for its own marker first.**
+
+## NOTE (2026-11-04, D-3312 sitting) — BUG-1252 AND BUG-1253 EACH APPEAR TWICE ABOVE
+
+THE APPENDER RAN TWICE INSIDE ONE TOOL CALL, and the two appends are idempotent only in the REGISTER, not in
+the FILE: `governance/bug_status.json` counts ids as a set (1094 -> 1096, +2, no divergence), while the prose
+above is 64 redundant lines. Two receipts exist for the two runs: `77e742213d4dad43 -> 544d954107c09f75` and
+`544d954107c09f75 -> 916467f546872ca1`, both recording `added 64`.
+
+WHY IT IS NOT REMOVED. This ledger is `append_only`, and `scripts/lib/write_guard.py#write_document` refuses a
+whole-document write whose pre-image is not a byte PREFIX of the new bytes (BUG-1149/D-401). That refusal is
+the guarantee that makes every receipt in this register meaningful, so a duplicate is repaired by NAMING it,
+never by rewriting the file. A dedupe is a decision for the owner, not an edit an agent may take.
+
+WHAT IT MEANS FOR THE NEXT AGENT. Nothing about BUG-1252 or BUG-1253 is uncertain and neither id is
+double-counted. What IS recorded is a harness fact: on 2026-11-04 this shell tool executed at least one command
+TWICE within a single call, so every non-idempotent step (ledger append, decision mint, commit) must be
+re-runnable or must prove its own effect afterwards. **This script checks for its own marker first.**
+
+## BUG-1254 (MED, OPEN 2026-11-04) — THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY
+
+WHAT WAS MEASURED. 2026-11-04 21:27-21:33, one `scripts/r5_review_gate.py` invocation over FIVE deep-tier
+files, at the width D-3311 declares (`concurrency.reviewers_in_flight = 2`, `memory_ok` true, the receipt row
+records `requested 2 / effective 2 / files_in_run 5`):
+  scripts/lib/free_fanout_plan.py        APPROVE
+  scripts/lib/brief_derive.py            APPROVE
+  scripts/free_tier_delegate_selftest.py APPROVE
+  scripts/derive_brief.py                INDECISIVE  (UNPARSED)
+  scripts/check_free_tier_delegate.py    INDECISIVE  (UNPARSED)
+Re-run SERIALLY, one `--file` per invocation, at the SAME declared budget (2600 tokens) and the SAME digests
+(2fcd42c113f433a1 and 9f90aa90e014ef88), BOTH returned APPROVE. So 2 of 5 verdicts were lost at width 2 and
+neither was lost at width 1.
+
+IT IS NOT A SIZE STORY, WHICH IS THE USEFUL PART. The 30 KB file approved and the 24 KB file did not, so
+truncation-by-cap (the mode that made 7 of 43 historical verdicts un-parsed) is not the explanation here;
+contention on the single local engine is. That distinction matters because the two hypotheses have opposite
+remedies: a truncation story is answered by a bigger budget, a contention story is answered by a narrower
+width or a retry rule.
+
+WHAT IT COST, AND WHAT IT DID NOT COST. It cost wall-clock, twice: an INDECISIVE verdict is not an approval,
+so the two files had to be re-gated (~2x60 s). It did NOT cost correctness: the gate returns the WORST exit
+code (BUG-1228), so `INDECISIVE` never reads as approval, and the commit rail refused the five-file set until
+both re-runs landed. That is the tri-state doing exactly what it was built for.
+
+WHY THIS IS FILED RATHER THAN FIXED HERE. `config/escalation_policy.yaml#parallel_protocol.owner_intent` is
+explicit: "Parallelism is wanted ONLY where it cannot cost quality, accuracy or drift." A width that can cost
+2 of 5 verdicts is therefore not wrong by measurement yet - it is UNMEASURED at n=1 sitting - and the choice
+between the three remedies is a decision, not an edit: (a) keep width 2 and accept that INDECISIVE-at-width
+is normal, with the retry as the cost; (b) bind the width to the budget (a wider run needs a larger declared
+budget, so a verdict cannot be starved by its neighbour); (c) declare width 1 for the DEEP tier and keep 2 for
+the fast tier, where output is smaller. D-3310's owed cold/warm-balanced corpus repeat is the reading that
+would decide between them, and it is still owed.
+
+WHAT THIS ENTRY MAY NOT CLAIM. It does not claim the gate is broken, that the reviewer is worse under load in
+general, or that width 2 is a regression: one run of five files is a sample, the failures were re-covered
+individually, and no verdict was ever recorded as an approval it had not earned. It claims a measured quality
+cost with a named hypothesis and an owed reading.
 

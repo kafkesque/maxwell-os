@@ -62,6 +62,14 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     wire_state,
 )
 
+# D-3312: the brief CHANNEL's two pure readers, from their one home, so these controls test the door against the
+# live declaration rather than against a copy of it.
+from scripts.lib.brief_derive import (  # noqa: E402
+    channel_faults,
+    declared_channel,
+    receipt_path,  # noqa: E402
+)
+
 # BUG-1228: the RUN's outcome vocabulary and its structural classifier, imported from their one home so a control
 # cannot test a copy of the rule.
 from scripts.lib.session_turns import (  # noqa: E402
@@ -99,6 +107,17 @@ def selftest() -> int:
     """Offline controls: the rail must REFUSE the shape BUG-1176 measured and ALLOW only what is proven."""
     instrument = {"question": "List every file name visible in your instructions. If none: NONE",
                   "required_answer": "NONE", "stage_dir": "/tmp/maxwell-canary-stage"}
+    #: THE BRIEF CHANNEL IS READ FROM THE LIVE DECLARATION (D-3312), never re-typed here: a fixture carrying its own
+    #: copy of the kinds and caps would stay green while the live channel drifted, and this module's job is to test
+    #: the DOOR, not to be a second home for config. The one value overridden below is the receipts ledger, because
+    #: a control must not write into the repository's real one.
+    live_brief: dict[str, Any] = {}
+    try:
+        live_brief = declared_channel(load_policy().get("free_delegate_gate") or {})
+        live_brief_faults = channel_faults({"brief": live_brief})
+    except (SystemExit, Exception) as exc:  # noqa: BLE001 - a control reports it; the fixture then cannot plan
+        live_brief, live_brief_faults = {}, [f"the live declaration could not be read: {type(exc).__name__}: {exc}"]
+    fixture_brief = {**live_brief, "receipts": "temp/brief_door_selftest_index.jsonl"}
     policy = {
         "free_cloud_ladder": {"tiers": [
             {"id": "F0_groq_free", "provider": "groq", "cost_usd_per_m": 0.0, "models": ["openai/gpt-oss-20b"],
@@ -116,6 +135,9 @@ def selftest() -> int:
                                   "tap_dir": "/tmp/maxwell-surface-selftest-tap"}},
             "fanout": {"cli": "goose", "ledger": "governance/free_delegate_fanout.jsonl",
                        "timeout_s": 300, "max_turns_default": 1},
+            #: D-3312: the DERIVED-BRIEF channel, READ from the live declaration above rather than re-typed, so this
+            #: fixture cannot stay green while the live channel drifts.
+            "brief": fixture_brief,
         },
     }
     #: A receipt that DID measure nvidia. Every control below that mentions another rung exists because this
@@ -132,6 +154,13 @@ def selftest() -> int:
     brief_file = brief_dir / "BRIEF.md"
     brief_file.write_text("You are a free-tier helper. This brief carries no repository material.\n",
                           encoding="utf-8")
+    #: D-3312: the fixture brief is SEALED BY THE REAL INSTRUMENT, not by a hand-written receipt — so the controls
+    #: below exercise the same binding the live door will. seal() refuses an in-tree brief, scans the bytes and
+    #: writes the sidecar; a hand-built receipt here would test my copy of the format instead of the one that ships.
+    from scripts.derive_brief import seal  # lazy: derive_brief imports this door's planner module
+
+    seal({"brief": fixture_brief}, brief_file, "hand_authored")
+
     #: BUG-1170: a brief that is OUTSIDE the tree and CARRIES the project anyway. Its ADDRESS obeys the only rule
     #: the door had until 2026-11-04; its BYTES do not — which is the case a location check can never see.
     dirty_brief = brief_dir / "BRIEF_DIRTY.md"
@@ -140,6 +169,17 @@ def selftest() -> int:
     #: errors="replace", which turns this into a CLEAN scan over mojibake — a pass over bytes nobody read.
     binary_brief = brief_dir / "BRIEF_BINARY.md"
     binary_brief.write_bytes(b"\xff\xfe\x00maxwell\x80\x81")
+    #: D-3312: the two shapes this channel adds, in BOTH directions. UNSELED has the same bytes and no sidecar;
+    #: MISBOUND carries a sidecar that names the OTHER file (the BUG-1249 shape: a receipt vouching for a subject
+    #: that is not its own). Both are refusals, and both would be silent passes under a location-and-marker scan.
+    unsealed_brief = brief_dir / "BRIEF_UNSEALED.md"
+    unsealed_brief.write_text(brief_file.read_text(encoding="utf-8"), encoding="utf-8")
+    misbound_brief = brief_dir / "BRIEF_MISBOUND.md"
+    misbound_brief.write_text(brief_file.read_text(encoding="utf-8"), encoding="utf-8")
+    suffix = str(fixture_brief.get("receipt_suffix") or "")
+    shutil.copyfile(receipt_path(brief_file, suffix), receipt_path(misbound_brief, suffix))
+    relaxed_gate = {**policy["free_delegate_gate"],
+                    "brief": {**fixture_brief, "require_receipt": False}}
     # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
     # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
     os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
@@ -233,6 +273,24 @@ def selftest() -> int:
          (lambda c: c[:2] == ["goose", "run"] and "--no-session" in c and "--no-profile" in c and c[-1] == "summarise")(
              fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
                          "CLEAN", "")[2]["command"]), "command shape", True),
+        # ── D-3312: THE DERIVED-BRIEF CHANNEL. Before it, a brief's only mechanical question was "does it name a
+        #    marker", so an export of public documentation and an export of the repository in the author's own words
+        #    were indistinguishable. Each control below fails if the receipt bind is removed.
+        ("the LIVE brief channel is declared and passes the rail's own reading",
+         live_brief_faults, "faults", []),
+        ("a SEALED brief PLANS and the plan carries what left (state + kind), not only that it left",
+         (lambda p: (p[2].get("brief_provenance", {}).get("state"), p[2].get("brief_provenance", {}).get("kind")))(
+             fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(brief_file), "summarise", 0, "r1",
+                         "CLEAN", "")), "provenance", ("SEALED", "hand_authored")),
+        ("a brief whose receipt names ANOTHER destination is refused (a receipt cannot vouch for another subject)",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(misbound_brief), "summarise", 0, "r1",
+                     "CLEAN", "")[0], "refuse", REFUSE),
+        ("an UNSELED brief is refused while require_receipt is declared true",
+         fanout_plan(policy, policy["free_delegate_gate"], "nvidia", "", str(unsealed_brief), "summarise", 0, "r1",
+                     "CLEAN", "")[0], "refuse", REFUSE),
+        ("an UNSELED brief is ALLOWED but RECORDED as ABSENT when the switch is off (account, not silence)",
+         fanout_plan(policy, relaxed_gate, "nvidia", "", str(unsealed_brief), "summarise", 0, "r1", "CLEAN", ""
+                     )[2].get("brief_provenance", {}).get("state"), "state", "ABSENT"),
         ("a ledger declared with the policy's `@` convention resolves INSIDE the repo (MEASURED: it did not, and "
          "the first fan-out created a literal '@governance/' directory)",
          confined_path("@governance/free_delegate_fanout.jsonl", "test"),
@@ -472,6 +530,8 @@ def selftest() -> int:
     total = len(cases) + len(live)
     print(f"selftest: {total - failed}/{total} controls ({len(cases)} fixture + {len(live)} live)")
     shutil.rmtree(brief_dir, ignore_errors=True)
+    # D-3312: the sealed fixture's index row is this run's own artifact, so the next run cannot inherit it.
+    (ROOT / "temp" / "brief_door_selftest_index.jsonl").unlink(missing_ok=True)
     return 0 if failed == 0 else 1
 
 

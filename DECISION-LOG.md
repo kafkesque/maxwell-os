@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (296 open / 792 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (295 open / 793 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1401 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 437 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1401, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 155 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6047,3 +6047,32 @@ the harness it is).
 answered in 3.53 s and the default `glm-4.7-flash` was throttled. BUG-1239/BUG-1240: the same collision class in the
 PIPELINE's run id and temp publishers is untouched, so "parallel" is now honest for delegates and still unsafe for
 two pipeline runs in one second.
+
+## D-3305 — A SEAT CITES A RECEIPT CELL, AND A CELL MUST NAME ITS INSTRUMENT (2026-11-04)
+
+**Appended by BUG-1242's remedy, and the entry is the reason the remedy exists.** This decision was MINTED into
+`config/decisions.yaml` (D-3305, state RESOLVED, the register's highest id) and never appended here, so the log's
+highest heading stayed D-3304 and the face LAGGED by one. Nothing fired: `check_decision_membership.py` joins
+MEMBERSHIP (every id this file names does exist) and `gov_sync` compares COUNTS in headers (1401 either way). The
+lag was found by the rail written for it — `lag_problems()` — on its first live run, which is the point of writing
+the rail before the next agent mints a collision with it.
+
+**THE DECISION (register: `config/decisions.yaml#D-3305`; the register row is the authority, this is its face).**
+T-313 increment 1 is a MAPPING plus a READER, not a harness build. The R5 review seat's headline reading
+(`pass=True acc=0.9167 margin=+0.4167 false_approve=0.0000`) resolves to exactly ONE receipt row
+(`governance/r5_review_gate_bench.jsonl` ts `2026-10-27T10:03:35`) and that row carries no `cfg_fp`, no
+`instrument_sha256_16` and no `rate_unit` — so nobody can say whether its one-item gap is the model or the grader.
+The SAME model on the cell that IS identified reads `acc 0.8750 / margin +0.3750 / false_approve 0.0833`
+(`cfg_fp 0691c43a1e3311f9`, `instrument dada1ebeaee387ed`, `rate_unit=of_gold_items`): the seat still PASSES and NO
+floor, ceiling or threshold moves (D-3023) — what moves is the RECEIPT the decision rests on.
+
+**What is now built.** `config/seat_receipts.yaml` declares `class -> suite -> seat -> receipt` for all eight seats,
+INCLUDING the six with no receipt (their absence is PRINTED, never inferred), and `scripts/check_seat_receipts.py`
+is the reader: `--check` (the rail), `--stamp` (the identity census), `--resolve` (a seat's cell as JSON) and 21
+known-answer controls. `governance/bench_identity_stamp.jsonl` records the census: **4 of 36 gate cells in this tree
+can name the instrument that produced them** (ABSENT_BY_VINTAGE 22, PARTIAL 10, RESOLVED 4), and an identity that
+was never captured is a STATE, never a back-filled value (D-3273).
+
+**What it does NOT settle.** The absence is recorded, not repaired: the historical cell keeps its place (R-D410)
+and names its identifiable successor. T-313 increments 2 and 3 are NOT started — a long-context fixture above 132K
+(the seat's own boundary) and four PUBLIC-ANALOGUE fixtures for the free seats (C3).

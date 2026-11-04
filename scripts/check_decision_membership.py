@@ -233,6 +233,43 @@ def header_problems(log_text: str, rules: dict | None = None) -> list[str]:
     return problems
 
 
+def lag_problems(named: list[str], records: list, log_rel: str) -> list[str]:
+    """BUG-1242: the highest id the log NAMES must REACH the register's highest, or the log reads as FREE.
+
+    MEASURED 2026-11-04, on a mint of this agent's own (the bug's birthday). The log's highest heading read D-3281
+    while config/decisions.yaml already held D-3288...D-3303, so "take the next id from the last log entry" minted
+    D-3289 - a live, unrelated decision. Two faces then named two different decisions D-3289, and NOTHING fired:
+    `faults()` joins MEMBERSHIP (a lagging log names only ids that exist, so every one of them is fine) and gov_sync
+    compares COUNTS in headers (1401 either way). A LAG is invisible to both, which is why the join has to be about
+    the ORDER of the two sequences and not only their membership.
+
+    The direction stays DECLARED where it can be: the log is a TIERED face, so it may omit hundreds of records -
+    MEASURED 448 absent today - and this asserts nothing about them. What it does assert is the one property a
+    reader RELIES on: the newest thing the register knows is named here. A mint that does not APPEND is therefore a
+    RED on the next commit rather than a collision on the next agent.
+    """
+    top = set(top_level_ids(records))
+    if not top:
+        return []
+
+    def number(ident: str) -> int:
+        digits = re.sub(r"\D", "", ident)
+        return int(digits) if digits else -1
+
+    register_max = max(top, key=number)
+    present = [ident for ident in named if ident in top]
+    if not present:
+        return [log_rel + " names no id that the register carries at TOP LEVEL, while the register's highest is "
+                + register_max + " - a face that names nothing cannot tell a reader which ids are taken (BUG-1242)"]
+    log_max = max(present, key=number)
+    if number(log_max) < number(register_max):
+        return ["the register's newest record " + register_max + " is NOT named in " + log_rel + " (the highest id it "
+                "names is " + log_max + ") - an agent that reads the next id from this face mints " + register_max
+                + ", which is LIVE: the log LAGS, and a lag is a collision waiting for the next agent (BUG-1242). "
+                "Remedy: read the next id from config/decisions.yaml, and APPEND the missing entry here"]
+    return []
+
+
 def controls() -> list[tuple[str, bool]]:
     """Known-answer controls (BUG-492): a join nobody has seen fire is a comment. Synthetic, never the live tree."""
     recs = [{"id": "D-9001"}, {"id": "D-9002"}, {"id": "D-9003"}]
@@ -252,6 +289,15 @@ def controls() -> list[tuple[str, bool]]:
          bool(faults(["D9001"], recs, ["D637"]))),
         ("an id named TWICE in the log is NOT a fault - the log repeats an id across its tiers",
          not faults(["D9001", "D9001"], recs, [])),
+        # BUG-1242: membership cannot see a LAG, so the ORDER of the two sequences is a join of its own.
+        ("a log that names the register's HIGHEST id is quiet (the face has caught up)",
+         not lag_problems(["D9001", "D9003"], recs, "LOG")),
+        ("a log ONE id behind the register fires - the exact shape that minted a live id twice (BUG-1242)",
+         bool(lag_problems(["D9001", "D9002"], recs, "LOG"))),
+        ("a log behind by many fires the same way (a lag is a lag, not a tolerance)",
+         bool(lag_problems(["D9001"], recs, "LOG"))),
+        ("a log that names NO record id at all fires - it cannot say which ids are taken",
+         bool(lag_problems([], recs, "LOG"))),
         ("named_ids reads the D2552 TABLE ROW and the historical HEADING, and normalises both spellings",
          named_ids("| D-9001 | OPEN | x |\n## 2026-09-27 - D9002 does a thing\n",
                    [r"^\|\s*(D-?\d+[a-z]?)\s*\|", r"^#{1,4}[^\n]*?\b(D-?\d+[a-z]?)\b"]) == ["D9001", "D9002"]),
@@ -366,7 +412,8 @@ def main(argv: list[str]) -> int:
     named = named_ids(log_path.read_text(encoding="utf-8"), [str(p) for p in block["id_patterns"]])
     pinned = [normalized_id({"id": p}) for p in (block.get("legacy_orphan_ids") or [])]
     top = set(top_level_ids(records))
-    found = faults(named, records, pinned) + header_problems(log_path.read_text(encoding="utf-8"))
+    found = (faults(named, records, pinned) + header_problems(log_path.read_text(encoding="utf-8"))
+             + lag_problems(named, records, str(block["log"])))
     if found:
         print("FAIL " + NAME + ": " + str(len(found)) + " fault(s):")
         for problem in found:

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (296 open / 792 closed; highest OPEN = BUG-1242) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1401 decisions (census stamp 1213f3b204236f9c, 2026-11-04) · 1088 bugs (295 open / 793 closed; highest OPEN = BUG-1239) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1401 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 685 · ⚖ ratified 155 | closed: ✅ resolved 437 · ⚪ superseded 20 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1401, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 155 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 295 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 68 · 🟨 MED 154 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 295 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -32492,7 +32492,7 @@ REMEDY    A model order is a PREFERENCE, and the door has no in-rung fallback: i
           possibly-better model for a temporary throttle), (b) let a breaker on `models[0]` retry `models[1]` within
           the same rung, bounded by the declaration. (b) is the honest one and costs ~15 lines in the door.
 STATUS    OPEN.
-## BUG-1242 (MED, OPEN 2026-11-04) — THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO "NEXT ID FROM THE LOG" MINTS A COLLISION
+## BUG-1242 (MED, SUPERSEDED-BY-THE-FIXED-ENTRY-BELOW 2026-11-04) — THE DECISION LOG'S HEADING IDS LAG THE REGISTER BY SEVEN, SO "NEXT ID FROM THE LOG" MINTS A COLLISION
 
 MEASURED 2026-11-04, on my own mint: the highest `## D-` heading in DECISION-LOG.md was **D-3281** while
 `config/decisions.yaml` already held **D-3288, D-3289, D-3290 … D-3303**. Taking the next id from the log produced
@@ -32845,3 +32845,39 @@ back), decided once, rather than a fourth hand-written read-back; that decision 
 does not pretend the six fixes make the class closed. Note also what the evidence says about the reviewer: it
 approved fifteen files that carry the same gap and refused six, so its rule was applied UNEVENLY — which makes "the
 review passed" evidence about a file, never about a class.
+
+## BUG-1242 (MED, FIXED 2026-11-04) — THE LOG LAGGED THE REGISTER AND NO JOIN COULD SEE A LAG, SO THE JOIN IS NOW ORDERED
+
+**IT READ, VERBATIM (D-3038: quoted, never deleted):** "MEASURED 2026-11-04, on my own mint: the highest `## D-`
+heading in DECISION-LOG.md was **D-3281** while `config/decisions.yaml` already held **D-3288, D-3289, D-3290 …
+D-3303**. Taking the next id from the log produced D-3289 — a live, unrelated decision … REMEDY Read the next id
+from `config/decisions.yaml` … A rail could assert it (the maximum heading in the log is ≤ the maximum row in the
+register, and the SET of log headings is a subset of register ids); **it is not written yet**, and writing it is the
+honest repair rather than a warning in prose."
+
+**THE PROSE WARNING WAS WRONG ABOUT WHICH ASSERTION WAS MISSING, AND THAT IS THE FINDING.**
+`scripts/check_decision_membership.py` already existed and already asserted the direction the bug proposed: every id
+NAMED in the log must name a TOP-LEVEL record. That assertion is SATISFIED by a lagging log — every id the log names
+really exists — which is why the bug recurred with a rail apparently in place. The missing join was not MEMBERSHIP but
+ORDER: the highest id the log names must REACH the highest id the register carries. Measured on the rail's first live
+run: log max D-3304, register max D-3305, and the rail refused the work — a decision MINTED into the register and
+never APPENDED to the face. (The bug's own suggested shape — "the set of headings is a subset of register ids" — would
+have been a weaker, always-satisfiable statement: a rail that a lag passes says nothing about the defect.)
+
+**THE FIX (C12: the ONE home already existed).** `lag_problems()` in the SAME script — no second rail, no second
+opinion about what "the log" is. It stays DECLARED where it can: the log is a TIERED face and may omit hundreds of
+records (MEASURED 448 absent today), so nothing is asserted about those; what is asserted is the one property a
+reader RELIES on — the newest thing the register KNOWS is named in this file. Four known-answer controls ship with it
+(a caught-up log is quiet; one id behind fires; many behind fires; a log naming no record id fires), because the join
+is only worth having if it is seen to fire (BUG-492).
+
+**THE REMEDY FOR THE LAG IT FOUND, MEASURED RATHER THAN ASSUMED.** `DECISION-LOG.md` gained the D-3305 entry by
+APPEND (never a splice — the file is append-only, and the entry names why it exists at all), and the rail then read
+437 named ids with the register's highest among them. The face is a RENDER of the register and the register remains
+the authority: the next id is read from `config/decisions.yaml`, and this rail is what makes forgetting to append a
+RED at the boundary rather than a collision in the next session.
+
+**STILL OPEN AND NAMED:** the check compares only the log against the register, by ID ORDER. Nothing here asserts
+that a minted decision's face agrees with its row FIELD BY FIELD — only that its id is present and that the face has
+caught up with the newest record. And the lag belongs to whoever mints without rendering: the remedy is the append,
+never a moving threshold.

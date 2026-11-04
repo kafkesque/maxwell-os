@@ -550,3 +550,13 @@ protected file; the correction itself is already made here.
   Census it leaves behind: 22 sites in 21 modules are fixed; **5 still build their DESTINATION from a
   second-resolution timestamp** (two runs in one second overwrite each other — BUG-1239, OPEN), and
   `just temp-census` prints them by name.
+
+- **AN ID IS MINTED FROM THE REGISTER, AND THE FACE MUST REACH IT** (BUG-1242, FIXED 2026-11-04). The next free id is
+  read from `config/decisions.yaml` (`grep '^- id: D-'`), NEVER from the last entry of `DECISION-LOG.md`: the register
+  is appended by a mint and the log is its rendered face, so the two agree only if every mint also renders. This
+  already bit once — a mint taken from the log produced D-3289 while the register held it, so one id named two
+  different decisions across two faces. And the rail that was supposed to catch it asserted the WRONG property:
+  membership ("every id the log names exists") is SATISFIED by a lagging log, so the join had to be ORDER — the
+  highest id the log names must reach the register's highest. Its first live run refused a commit for a minted
+  D-3305 that never reached the face. Two habits follow: read the id from the register, and when a bug proposes a
+  rail, check that the rail's assertion FAILS on the bug's own case before writing it.

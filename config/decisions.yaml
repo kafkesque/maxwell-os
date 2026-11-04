@@ -27236,10 +27236,6 @@ decisions:
   - config/escalation_policy.yaml
   - config/r5_review_gate.yaml
   - scripts/r5_review_gate.py
-  does_not_supersede:
-  - D-3036
-  - D-3058
-  - D-3101
   decision: "PROPOSAL 2026-11-04 (assistant-authored; P5 remains IN FORCE until the owner's word, because the seriality of\nVERIFICATION is owner authority under D-3036/D-3058/D-3101 and not a code default).\n\
     \nTHE MEASUREMENT THE QUESTION NEEDED, TAKEN BEFORE ANY CODE MOVED.\n  1. THE TAIL IS THE REVIEWER, NOT THE GATE. scripts/r5_review_gate.py --file scripts/lib/free_fanout_plan.py\n     --no-llm costs\
     \ 1.24 s wall for all three deterministic layers (syntax, lint, c11_c12). A full gate run on\n     the same file costs 35-120 s. So 96-99% of the tail is one model call, and no amount of gate tuning\n\

@@ -1550,3 +1550,24 @@ contradiction. The analyzer's two-home fallback must not become the design. (2) 
 question**: 92 RAG candidates, 2 with bodies, all UNJUDGED — the analyzer can read them but has almost nothing it was
 allowed to read. (3) The retention pruner, still declared and unbuilt, now with the citation rule it must honour.
 (4) Google CSE as D-3337's named fallback needs an `auth_param` clause the register does not have.
+## 2026-11-05 (late) — the candidate row is a sighting, and the lane now has a SECOND question it can actually read
+
+| superseded claim | now |
+|---|---|
+| "a candidate row's `resolve_state`/`ref` are live state" | **they are BRIEF-TIME CLAIMS** (D-3344, T-333). MEASURED: 42 of 75 rows read `not_attempted` while their bytes were stored and judged. The cells were never wrong; they answer a different question. |
+| "the analyzer's two-leg fallback is a stopgap until the ledger is fixed" | **the fallback is GONE** — `research_judgement.body_ref` is the ONE reader, three legs, MEASURED over 167 rows: row ref 7 / verdict refs 50 / store index 54, with 4 answered ONLY by the index. A fallback one module knows about becomes the design; a reader every module calls cannot. |
+| "a resolution ledger would clean this up" (T-333 route B) | **refused on evidence**: a new ledger begins empty and can only be backfilled by INFERENCE over the two ledgers that already hold the facts (D-3273). |
+| "the prune plan protects what a decision cites" | **it protects what a decision OR a standing verdict cites** (BUG-1296): the declaration said so since D-3342 clause 7 and the reader implemented only the narrow half — 13 verdict-cited bodies were one prune away from deletion. `retention_state` now REQUIRES its protection set and has no default. |
+| "the reading receipt's counts are measured" | **they were the model's assertion** (BUG-1298). The receipt now carries `counts_asserted` and `counts_measured`; a reading may not restate a count in prose. |
+| "the evidence score can choose which candidates to resolve next" | **NO — and this was the trap in the owner-approved plan.** MEASURED: semantic is scored on the BODY, so among the 90 unread candidates of the second question every component is constant and the score is identical (0.383) — "top 40 by evidence score" would have selected 40 ids in hex order. **The score ranks a READING'S TABLE; the RESOLVER's spend order is the brief's declared round-robin rank**, which is what the pass walks. |
+| "the second question is unread" | **40 of its candidates are judged** and 24 of the top 40 rows in its table carry a stored body (was 2 of 92). A verified reading exists (receipt `governance/evidence/research_readings.jsonl`, table `eebd21cb2a622975`, instrument `gpt-oss-20b-MXFP4-Q8` writing / `gemma-4-E4B-it-MLX-4bit` verifying). |
+| "R5 INSUFFICIENT means the reviewer disagrees" | **it can mean the answer was TRUNCATED** — the second question's first reading was refused as "no JSON object" when the transport reported `finish_reason: length`. The budgets are now declared (`analysis.reading.analyst_max_tokens` 2600, `verifier_max_tokens` 800) and a refusal carries the transport's own facts. |
+
+**WHAT IS OWED NEXT, in order.** (1) **T-334**: declare WHEN the lane must be asked — the lane is a standing
+instrument, not one-shot market research, but nothing yet declares the condition under which a task or decision whose
+own layers cannot ground it is *required* to fire a brief, so today the ask is an act of memory. (2) **BUG-1297**: a
+re-resolve rewrites `meta.json#fetched_at` while the index row keeps the first fetch (8 of 99 refs disagree) — a
+semantic choice, deliberately not settled as a side effect. (3) The rest of the second question's candidates (52 still
+unjudged) once the store's headroom is measured again: 106 refs / 21.3 MB of the declared 33.5 MB ceiling, still with
+NO pruner built. (4) Google CSE as D-3337's fallback still needs the `auth_param` clause the register lacks.
+

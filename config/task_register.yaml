@@ -3189,3 +3189,17 @@ tasks:
     later acts, never a fault, because a fault would teach the next session to stop resolving bodies. The same rule read from the other end found BUG-1296 (the prune plan protected decision citations only,
     13 verdict-cited bodies away from deletion) and it is fixed in the same act: retention_state now REQUIRES its protection set and has no default. 7 new controls in scripts/research_ref.py --selftest
     (81/81 pass); R5 APPROVE on all four changed modules; BUG-1295 FIXED, BUG-1296 FIXED, BUG-1297 OPEN (deliberately: it is a semantic choice of the same kind and must not be settled as a side effect).'
+- id: T-334
+  priority: SHOULD
+  mover: pipeline
+  title: DECLARE WHEN THE LANE MUST BE ASKED - the research lane answers a QUESTION on demand, but nothing declares the condition under which a task or a decision whose own layers cannot ground it is REQUIRED
+    to fire a brief, so the ask stays ad hoc and the lane reads as one-shot research
+  source:
+  - D-3330
+  - D-3343
+  - D-3344
+  gate: 'A DECISION, not a prompt tweak. Name the TRIGGER as a measurable predicate over readings this OS already computes - e.g. a retrieval top-k cosine below the declared tau_cosine, a stage5 verify
+    refusal, or an advisory question with no citable row - and declare (a) WHICH reader decides that the local layers are insufficient, (b) WHO may fire a brief and the per-question cap, (c) the spend it
+    may take from the door quota and the store ceiling, and (d) what the output may NEVER do: a reading is evidence FOR a decision, never a verdict, and no brief may lift a human gate. Without it the lane
+    is a capability a session has to remember, which is how a standing instrument becomes occasional research.'
+  state: open

@@ -510,6 +510,7 @@ families:
     - scripts/check_r5_verdicts.py
     - scripts/check_verification_sequence.py
     - scripts/r5_review_gate.py
+    - scripts/r5_width_reading.py
     - scripts/resolve_route.py
     - scripts/tier_b_evidence.py
   #: F7 RETRIEVAL GOLDENS, EVAL LEAKAGE & MENU AXES - the ruler is not leaked, stale or silently re-anchored.

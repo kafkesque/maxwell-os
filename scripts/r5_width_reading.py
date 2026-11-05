@@ -282,12 +282,12 @@ def measure(doc: dict[str, Any]) -> dict[str, Any]:
         "cold": [{"file": run["files"][0], "wall_s": run["wall_s"]} for run in warm],
         "invocations": [{k: v for k, v in run.items() if k != "rows"} | brief(run) for run in invocations],
         "readings": readings,
-        "summary": summary,
+        "reading_summary": summary,
         "may_not_claim": doc.get("may_not_claim"),
     }
 
 
-def recompute(receipt: pathlib.Path, doc: dict[str, Any]) -> dict[str, Any]:
+def rederive_from_receipt(receipt: pathlib.Path, doc: dict[str, Any]) -> dict[str, Any]:
     """Re-derive the readings from an ALREADY RECORDED reading - no model call, no new measurement.
 
     WHY THIS EXISTS (MEASURED 2026-11-05, its own first run). The instrument shipped with a divisor bug: it divided a
@@ -326,7 +326,10 @@ def recompute(receipt: pathlib.Path, doc: dict[str, Any]) -> dict[str, Any]:
     headline = "NO MEASURED LIFT" if measured and not lifts else ("LIFT" if measured and len(lifts) == len(measured)
                                                                 else "MIXED (not every pair cleared the threshold)")
     recorded["readings"] = readings
-    recorded["summary"] = {
+    # THE PRE-RENAME KEY IS DROPPED, not left beside the new one: two summary keys in one receipt is the
+    # two-homes shape the rename existed to avoid (D-2646).
+    recorded.pop("summary", None)
+    recorded["reading_summary"] = {
         "pairs_measured": len(measured),
         "pairs_total": len(readings),
         "cache_matched_ratio_median": sorted(ratios)[len(ratios) // 2] if ratios else None,
@@ -437,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         receipt = pathlib.Path(args.recompute)
         if not receipt.is_absolute():
             receipt = ROOT / receipt
-        reading = recompute(receipt, doc)
+        reading = rederive_from_receipt(receipt, doc)
     else:
         reading = measure(doc)
 
@@ -456,7 +459,7 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     safe_write(out, json.dumps(reading, indent=1) + "\n", force_shrink=bool(args.recompute))
 
-    summary = reading["summary"]
+    summary = reading["reading_summary"]
     shown = out.relative_to(ROOT).as_posix() if out.is_relative_to(ROOT) else str(out)
     print("\nreading: " + shown)
     for row in reading["readings"]:

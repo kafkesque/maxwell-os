@@ -50,6 +50,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/lib/brief_derive.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -72,6 +81,15 @@
      "file": "scripts/check_r5_verdicts.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_r5_verdicts.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   },
@@ -96,6 +114,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_rail_registry.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -118,6 +145,15 @@
      "file": "scripts/derive_brief.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/derive_brief.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   },
@@ -142,6 +178,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/session_birth_preflight.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -164,6 +209,15 @@
      "file": "scripts/lib/handoff.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/lib/handoff.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   },
@@ -196,6 +250,22 @@
      "verdict": "APPROVE",
      "effective": 2
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_r5_verdicts.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
+    },
+    {
+     "file": "scripts/lib/brief_derive.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
+    }
    ]
   },
   {
@@ -226,6 +296,22 @@
      "file": "scripts/derive_brief.py",
      "verdict": "APPROVE",
      "effective": 2
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_rail_registry.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
+    },
+    {
+     "file": "scripts/derive_brief.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
     }
    ]
   },
@@ -258,6 +344,22 @@
      "verdict": "APPROVE",
      "effective": 2
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/session_birth_preflight.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
+    },
+    {
+     "file": "scripts/lib/handoff.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 2
+     }
+    }
    ]
   },
   {
@@ -280,6 +382,15 @@
      "file": "scripts/session_birth_preflight.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/session_birth_preflight.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   },
@@ -304,6 +415,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/lib/handoff.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -326,6 +446,15 @@
      "file": "scripts/check_rail_registry.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_rail_registry.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   },
@@ -350,6 +479,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/derive_brief.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -373,6 +511,15 @@
      "verdict": "APPROVE",
      "effective": 1
     }
+   ],
+   "rows": [
+    {
+     "file": "scripts/lib/brief_derive.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
+    }
    ]
   },
   {
@@ -395,6 +542,15 @@
      "file": "scripts/check_r5_verdicts.py",
      "verdict": "APPROVE",
      "effective": 1
+    }
+   ],
+   "rows": [
+    {
+     "file": "scripts/check_r5_verdicts.py",
+     "verdict": "APPROVE",
+     "concurrency": {
+      "effective": 1
+     }
     }
    ]
   }
@@ -518,7 +674,8 @@
    ]
   }
  ],
- "summary": {
+ "may_not_claim": "a speedup factor transferable to another corpus, host or model; anything about width 3; that a degraded (effective 1) concurrent run measured concurrency; that the cold-reference ratio is a width effect.",
+ "reading_summary": {
   "pairs_measured": 3,
   "pairs_total": 3,
   "cache_matched_ratio_median": 0.984,
@@ -527,7 +684,8 @@
   "cold_reference_ratio_median": 1.032,
   "pairs_clearing_threshold": 0,
   "pairs_with_verdict_parity": 3,
-  "headline": "NO MEASURED LIFT"
+  "headline": "NO MEASURED LIFT",
+  "rederived_by": "scripts/r5_width_reading.py --recompute"
  },
- "may_not_claim": "a speedup factor transferable to another corpus, host or model; anything about width 3; that a degraded (effective 1) concurrent run measured concurrency; that the cold-reference ratio is a width effect."
+ "rederived": "2026-11-05T11:28:01"
 }

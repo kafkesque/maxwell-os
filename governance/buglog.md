@@ -34020,3 +34020,27 @@ is the defect BUG-1199 already named.
 file level), or that the four draws prove a rate (n=4 in one sitting is evidence of INSTABILITY, which is BUG-1199's
 claim, not of a probability). It does not claim the R5 rail should stop being fatal: a fatal file-level verdict is
 correct for a NEW file and wrong for a DIFF.
+
+## BUG-1251 (LOW, CLOSED 2026-11-05) — ADDENDUM: CLOSING AN ITEM LEAVES ITS DISPOSITION BEHIND, AND THE ROUTE GRAPH IS THE READER THAT CATCHES IT
+
+**THE CASCADE, MEASURED.** Closing this bug turned the whole-set scan red on a rail that has nothing to do with the
+width: `scripts/resolve_route.py --check` → `(v) STALE unrouted declaration: BUG-1251 is not an open item - the reason
+outlived the item it explained`. The disposition lived in `config/capability_registry.yaml` (`BUG-1251:
+bug_is_a_finding`) and the route graph reads it for STALENESS only. The rail is right and the fix is one deletion — but
+the shape is worth naming because it is the SECOND time in two days: closing BUG-222 left an `unrouted` exemption behind
+and produced the identical line (handoff 2026-11-05C §1.3).
+
+**WHY IT RECURS, AND WHY THAT IS ARGUABLY FINE.** A disposition is a claim ABOUT A LIVE ITEM, so an item that stops
+being live cannot keep one; the register has no way to retract it because the retraction IS the deletion and only the
+closer knows to make it. The alternative — deriving the disposition set from the open set — would make the declaration
+unwritable (a derived list cannot carry a REASON, which is the whole content). So the discipline stands: **closing a bug
+is two acts (the closure event AND the disposition removal), and `resolve_route --check` is the joiner that proves you
+did both** (D-405, one register over).
+
+**DONE HERE.** The disposition was removed and the block now records WHY it is gone (closed, and dissolved by D-3319)
+rather than only that it went; the digest did not move (`cb5a0acc9b74421f`) because a stale disposition was never
+counted in the debt — so a reader cannot detect this class from the number, only from the rail.
+
+**WHAT THIS ADDENDUM MAY NOT CLAIM.** That the cascade was harmless because the rail caught it: it went red AFTER a
+700-second scan and after the closure had been committed, so the cost is a whole-set cycle, not zero. It does not
+re-open the question the bug held.

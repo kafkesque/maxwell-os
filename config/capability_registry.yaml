@@ -655,15 +655,13 @@ unrouted:
   #: that block is read for STALENESS only, and the debt at (vi) subtracts `unrouted` — so the disposition moved no
   #: measurement and was itself fault (vii)'s next customer. Caught on the next `resolve_route --check`, not later.
   BUG-1239: route_graph_incomplete
-  #: BUG-1251 (2026-11-04, filed by the sitting that adopted D-3311): the concurrency memory gate samples a VOLATILE
-  #: quantity, so the declared width flaps between 1 and 2 with no declaration moving. Disposed as
-  #: `bug_is_a_finding` - this registry's DECLARED default for a bug whose title names no capability artifact, and
-  #: the right answer here rather than a convenience: the remedy is a DECISION about WHICH instrument measures
-  #: headroom (a point sample, psutil's `available`, or the engine's own reported headroom), and three instruments
-  #: with three different error modes cannot be joined to a capability that does not exist. The part that CAN be
-  #: routed already landed with D-3311: every receipt carries the `concurrency` row, so which width a verdict ran
-  #: at is readable afterwards.
-  BUG-1251: bug_is_a_finding
+  #: BUG-1251 WAS disposed here as `bug_is_a_finding` on 2026-11-04 - the remedy was a DECISION about WHICH instrument
+  #: measures headroom, and three instruments with three error modes cannot be joined to a capability that did not
+  #: exist. REMOVED 2026-11-05, because the bug is CLOSED and this rail refuses a disposition whose item is no longer
+  #: open ("the reason outlived the item it explained", D-405). The question is DISSOLVED rather than answered:
+  #: D-3319 narrowed the declared width to 1, where `r5_review_gate.py#declared_width` returns `(1, 0.0)` BEFORE the
+  #: memory sample is taken, so the 1-to-2 flap has no boundary to cross. The reasoning stays in the bug register,
+  #: where it can be read beside the closure - not here, where it would be a dead declaration.
   #: BUG-1162/1165/1166/1169/1170/1172 (2026-11-01, the free-route sitting): each names an instrument that
   #: DID NOT EXIST YET at the moment it was filed (scripts/check_free_tier_delegate.py, a session-birth preflight,
   #: a configured-vs-ladder join, a per-provider effort home, a sovereignty preflight), so the graph could not route

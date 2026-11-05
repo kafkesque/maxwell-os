@@ -956,6 +956,15 @@ def candidate_rows(ranked: list[Candidate], *, question: str, query: str, brief:
         where = resolved.get(url) or {}
         stars = candidate.extra.get("stars")
         rows.append({
+            #: R14 APPLIED TO THIS LEDGER, which it was not when the brief first landed (BUG-1281): every persistent
+            #: object is stamped with the schema it was written under, the generator that wrote it and the commit it
+            #: came from. `gen_model` says `none-deterministic` because NO model appears in this act - naming the
+            #: absence is the provenance, and the 75 rows written before this stamp are not rewritten (append-only):
+            #: a row's missing stamp is a fact about WHEN it was cut, and a reader that needs it can see the
+            #: `fetched_at` beside it.
+            "schema_version": "1",
+            "gen_model": "none-deterministic",
+            "pipeline_commit": get_git_commit(),
             "candidate_id": candidate_key(question, url),
             "brief": brief,
             "question": question,
@@ -1401,6 +1410,8 @@ def selftest() -> int:
                           terms=query_terms("Q?"), offered=offered,
                           resolved={canonical_url("https://a.example/x"): {"state": "stored", "ref": "ref:" + "a" * 16},
                                     canonical_url("https://b.example/y"): {"state": "refused", "note": "HTTP 403"}})
+    ok("every candidate row is STAMPED (R14): schema, generator and commit travel with the row",
+       all(row.get("schema_version") and row.get("gen_model") and row.get("pipeline_commit") for row in rows))
     ok("a candidate row carries NO verdict cell - the judgement is another ledger, not another column",
        all(not any(key in row for key in VERDICT_KEYS) for row in rows))
     ok("a row records where its bytes landed, or why they did not",

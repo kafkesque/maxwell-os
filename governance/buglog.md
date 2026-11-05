@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1123 bugs (299 open / 824 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1124 bugs (299 open / 825 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
 >
@@ -34571,3 +34571,25 @@ and D-3333 does: an errata decision that names what was wrong and holds the lice
 **STILL OWED.** `DECISION-LOG.md` carries the false sentence from (1) as prose. It is not rewritten (a published
 narrative is not a cell this repository can splice, and pretending otherwise would be a second false claim); it is
 named, corrected in the decision that ordered it, and the registry - which is the authority - is right.
+## BUG-1281 (MED, FIXED 2026-11-05) - THE BRIEF'S CANDIDATE LEDGER WAS WRITTEN WITHOUT THE R14 STAMP, SO 75 ROWS CANNOT SAY WHICH SCHEMA, WHICH GENERATOR OR WHICH COMMIT CUT THEM
+
+**MEASURED.** Every row of `governance/evidence/research_candidates.jsonl` (75 rows, cut 2026-11-05T16:03:09Z by the
+first real brief) carries `brief, candidate_id, canonical_url, fetched_at, lane, offered_by_doors, query, question,
+rank, ref, resolve_note, resolve_state, source, stars, term_hits, title, url` - and NOT ONE carries `schema_version`,
+`gen_model` or `pipeline_commit`. The run RECEIPT beside it carries all three (`gen_model: none-deterministic`), and so
+does the verdict row that D-3331 introduced, which is what made the gap visible: two ledgers written by the same
+sitting disagreed about whether a row is stamped.
+
+**WHY IT MATTERS MORE THAN IT SOUNDS.** R14 is an iron rule ("every persistent object stamped"), and its purpose is
+exactly the case this ledger is designed for: a candidate row is read weeks later by a judgement or an analyzer, and
+the question "which schema was this row written under, and can a reader of TODAY parse it" has no answer without the
+stamp. `fetched_at` says WHEN. It cannot say WITH WHAT. A row that cannot name its own shape is a row whose reader has
+to guess, and guessing the shape of an append-only ledger is how a field quietly changes meaning across vintages.
+
+**FIX.** `candidate_rows()` stamps `schema_version`, `gen_model` (`none-deterministic` - no model appears in a brief, and
+naming the absence is the provenance) and `pipeline_commit`, with a control that asserts every row carries all three.
+**MEASURED AFTER**: 52/52 controls.
+
+**NOT DONE, DELIBERATELY.** The 75 existing rows are NOT rewritten. The ledger is append-only (R-D410) and a row's
+missing stamp is a true fact about when it was cut; back-filling would be a rewrite of evidence to make a later reader's
+life easier, which is the trade this repository never takes. A reader that needs the vintage reads `fetched_at`.

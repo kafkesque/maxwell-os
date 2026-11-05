@@ -721,6 +721,27 @@ def stop(run_id: str, ws: str) -> int:
 
 
 def selftest() -> int:
+    """Run the runner's known-answer controls against a THROWAWAY runs root (BUG-1270).
+
+    WHY THE ROOT IS TEMPORARY. The controls used to run in `temp/runs/selftest`, a FIXED run id inside the
+    repository - and this repository lives in a synchronised folder (Dropbox). MEASURED 2026-11-05: the sync client
+    wrote 24 "conflicted copy" duplicates into that fixture directory, `shutil.rmtree` at the start could not be
+    relied on to keep them from coming back mid-run, and `refresh()` then read a state file it could not parse and
+    returned the EMPTY record (which carries no `idle_s`), so the harness liveness control died with a KeyError
+    instead of a verdict. A control that CRASHES instead of answering is the one failure mode a known-answer control
+    must never have. Fixtures now live in the OS temp dir, the run id is unique by construction, and the repository
+    tree is never a fixture store.
+    """
+    global RUNS
+    saved = RUNS
+    RUNS = pathlib.Path(tempfile.mkdtemp(prefix="maxwell_research_selftest_"))
+    try:
+        return _selftest_body()
+    finally:
+        RUNS = saved
+
+
+def _selftest_body() -> int:
     """Prove the two properties that failed in production, or fail loudly."""
     checks: list[tuple[str, bool, str]] = []
 

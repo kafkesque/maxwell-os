@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1112 bugs (296 open / 816 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1113 bugs (296 open / 817 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1425 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 705 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1425, D-2987/BUG-765)
 >
@@ -34255,3 +34255,44 @@ declared `--amend` route under D-3329 as its licence.
 entry came from there. That the list is complete: `temp/` is the prefix that BIT, and the rule is now a declared
 list so the next prefix costs one line and no code. That CLAUSE 3 was wrong - it was incomplete, and it now asks
 two questions instead of one.
+## BUG-1270 (HIGH, FIXED 2026-11-05) - THE RUNNER'S KNOWN-ANSWER CONTROLS CRASHED INSTEAD OF ANSWERING, BECAUSE THEIR FIXTURES LIVED INSIDE A SYNCHRONISED FOLDER
+
+**WHAT HAPPENED, MEASURED - and found by the rail added an hour earlier.** BUG-1266 put
+`pipeline/research_run.py --selftest` on the ladder. Running it by hand immediately after produced:
+
+    KeyError: 'idle_s'
+    File "pipeline/research_run.py", line 836, in selftest
+        idle_a = refresh(rnd, "harness")["idle_s"]
+
+`refresh()` returns an EMPTY record (`{"run","ws","state","pid","elapsed_s"}` - no `idle_s`) when the workstream's
+`state.json` is missing or unparseable, so the control that checks the idle signal dies instead of returning a
+verdict. **A crash is the one outcome a known-answer control must never have**: 38 controls exist so that a verdict
+is a fact, and a traceback is neither pass nor fail.
+
+**THE CAUSE WAS THE FIXTURE'S ADDRESS.** The controls ran in `temp/runs/selftest`, a FIXED run id inside the
+repository - and the repository lives in a Dropbox folder. MEASURED at 16:5xZ: **24 "conflicted copy" duplicates**
+inside `temp/runs/selftest/` (`state (Klaus Beyer's conflicted copy 2026-11-05).json`, seven copies of one
+`10_report.md`), because the sync client could not decide which side of a mid-run write was newer. The fixture code
+does `shutil.rmtree(stale)` at the start, which is correct and not sufficient: the client re-materialises its copies
+while the run is in flight, `read_json` then reads a state file it cannot parse, `refresh` returns the EMPTY record,
+and the next line indexes a key the empty record does not carry.
+
+**WHY HIGH.** Two reasons, and the second is the general one. (1) It took out the ONLY known-answer coverage of the
+durable delegation runner, which is the BUG-809 remedy - the thing that survives a session cancellation. (2) The
+pattern is not about Dropbox: **a fixture that lives in the tree is a fixture that any other process in the tree can
+corrupt.** A control whose inputs are shared mutable state is a control that reports on the machine, which is exactly
+what BUG-1266 was about, one layer down.
+
+**FIX.** `selftest()` is now a thin wrapper that points the runner's `RUNS` root at `tempfile.mkdtemp(...)` for the
+duration and restores it in a `finally`; the controls themselves are unchanged. The run id is unique by
+construction, the OS temp dir is outside every sync root, and the repository stops being a fixture store. MEASURED
+AFTER: **38/38, three consecutive runs, rc 0**, and no new directory under `temp/runs/`.
+
+**RESIDUE, NAMED.** Five stale `temp/runs/selftest*` directories remain from before the fix (they are gitignored and
+now unused); deleting them is an owner act - they are not pipeline output, but R-D410 reserves deletion to a declared
+act and nothing here needs them gone. `temp/runs/` also still holds the 2026-10-15 fanout/harness runs, which are
+the evidence for a different record and must not be swept.
+
+**WHAT THIS DOES NOT CLAIM.** That every selftest in this repository has the same defect - this one was found because
+it was put on a ladder and RUN. That a synchronised folder is the problem - it is a perfectly good folder; the
+problem was treating it as scratch space.

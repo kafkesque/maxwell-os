@@ -1,5 +1,5 @@
 # Maxwell OS — Not-Yet-Evaluated Research Opportunities
-> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-10-29 | **Source:** feed.opml + senior RAG developer assessment
+> **Date:** 2026-08-09 (register opened) | **Last synced:** 2026-11-05 | **Source:** feed.opml + senior RAG developer assessment
 > **Status:** A LIVE register: the P1–P3 rows below are candidates, and the DATED sections at the foot are the
 > evaluations that have since been run (D-3038: what we reject we register, with its reason). A row whose
 > "why deferred" has been ANSWERED by a measurement is re-cut in place rather than left standing — see R-12.
@@ -2031,3 +2031,173 @@ What the ladder says about the NEXT rung is the actionable part, and it says som
 4. **P3 — fan-out over independent verification work**, bought only against a measured baseline (one rail
    family, one bug-bash, same tokens): the 12.7×/4.1× ratio is CLAIMED on vulnerability hunting by a
    vendor's unreleased models, never measured here. **Do not budget on it (D-3273).**
+
+---
+
+## EVALUATED 2026-11-05 — the workflow-efficiency audit (owner-asked: "why is Maxwell terribly slow, and why does governance sync reactively?")
+
+**Trigger.** After the width reading landed (D-3318) and a four-step sitting cost ~2 h across four commits, the
+owner asked: (1) why do `buglog ↔ bug_status` and `DECISION-LOG ↔ decisions.yaml` desync and get repaired ad-hoc,
+(2) what else burns tokens/time, (3) is self-learning monitoring this, and (4) re-engineer vs fine-tune. This
+section registers the ANSWERS once, and the candidates they raise. **Live web search was CAPTCHA/robots-blocked at
+evaluation time** (DuckDuckGo/SearXNG = image challenge; Bing/arXiv = robots.txt), so the sweep was re-routed
+through the sources that DID answer: direct docs fetches + the GitHub search API. Evidence tiers as always.
+
+### A. The two desyncs, root-caused (measured this sitting)
+
+1. **DECISION-LOG ↔ decisions.yaml** — `scripts/recompute_decision_summary.py --mint` writes EXACTLY ONE home
+   (config/decisions.yaml + its census). `check_decision_membership.py` (BUG-1242) then REDs because the log's
+   newest named id lags the register's. The narrative heading is PROSE and cannot be derived — gov_sync owns only
+   the GOV-INDEX block, not the `## D-####` narrative — so a decision is TWO acts and the second has no writer.
+   The mint refuses a bad RECORD but does not refuse "narrative not staged beside it", so the lag is caught
+   REACTIVELY by the next ladder, not at mint time. **[D]**
+2. **buglog ↔ bug_status** — `bug_status.py` has no `--check`; freshness is `scripts/check_bug_status.py`
+   (`stale_register_files`). This sitting's desync was not a census lag but BYTE-IDENTICAL DUPLICATE BLOCKS in
+   `governance/buglog.md`, from the harness running every command TWICE (BUG-1145) into an append that held no
+   lock — the same twin-race that made `append_once`'s read-back fail on the BUG-1260 addendum. BUG-570's
+   coverage rail caught the duplicates reactively. **[M]**
+
+**Shared root cause.** The governance write path is FRAGMENTED across ~23 scripts, each owning one artifact and
+each needing a manual trigger, with NO transactional act that writes register + narrative + census + plan
+together and refuses an incomplete bundle at the source instead of REDing at the next ladder. A DERIVED face is
+safe (gov_sync re-derives it); a HAND-WRITTEN prose face is the one that lags, every time.
+
+### B. The time/token tax, ranked by measured impact
+
+1. **Harness double-execution (BUG-1145)** — every shell command runs twice. Doubles every rail's cost and is
+   the proximate cause of both append races. **[M]**
+2. **A full ~688 s ladder per commit**, sequenced so a GREEN ladder exists at each step (4 commits ≈ 4 scans).
+   `health-full` re-runs all ~219 declaring lines regardless of what the commit touched; `health-boot` already
+   skips via a receipt age-budget, so the skip DISCIPLINE exists but is not extended per-rail. **[M]**
+3. **R5 deep-tier review on every staged file** (gpt-oss-20b-MXFP4-Q8, 2600 tok): ~68.8 s cold first touch,
+   ~17.4 s warm — a prefix-cache confound that cost 15 invocations to disentangle from concurrency. **[M]**
+4. **Per-artifact bookkeeping fan-out**: one new file ⇒ session_plan `may_touch` + `widening_log` (two entries
+   that must agree), rail_registry family + guard, config-default census `--record`, DECISION-LOG narrative,
+   decisions.yaml record, handoff — 6–8 acts, each with its own writer. **[D]**
+
+### C. Self-learning: what is and is not monitored
+
+Monitored (deterministic rails): supersession graph, membership, census drift, coverage, live recall
+(`check_bug_recall.py`). NOT monitored: (a) per-sitting time/token budget vs plan, (b) recurrence of root-cause
+FAMILIES across sessions (competitor-sweep row 14, still not built), (c) the double-execution tax as a cost
+signal. Learning is REACTIVE (a rail REDs → the agent patches) rather than PREDICTIVE (name the family at its
+second occurrence).
+
+### D. Candidates raised (tiers by the house rule; cross-examined against the live sources that answered)
+
+| ID | Candidate | What it is | Verdict |
+|---|---|---|---|
+| **R-28** | **Content-addressed ladder skip (effort, never coverage)** | The ladder's ~219 lines re-derive in full every `health-full`; a rail whose inputs (file bytes + config) are unchanged and whose last receipt is within budget should REPLAY its receipt instead of re-deriving. | 📚 **CANDIDATE — the single highest-leverage time cut.** Cross-examined and CONFIRMED by two [D]-verified sources fetched 2026-11-05: Turborepo's "fingerprint inputs → restore outputs from cache" (turbo.build/docs/.../caching, lastUpdated 2026-11-02) and Nx's `nx affected` ("run only the tasks a PR affects; most PRs change a few files, so CI should only run the tasks those files affect" — nx.dev/concepts/affected). The boundary is R-24's rule: **the dial is effort, never coverage** — a rail with NO invalidation key still RUNS (fail-closed), and no model may ever shrink WHICH rails run. |
+| **R-29** | **Transactional governance act** | ONE command that mints a decision AND appends its DECISION-LOG narrative AND re-derives the census, refusing the bundle if any leg is missing. | 📚 **CANDIDATE — closes desync #1 at its source.** Cross-examined and CONFIRMED by ArgoCD's GitOps model ([D] fetched 2026-11-05, argo-cd.readthedocs.io/en/stable/core_concepts): "Target state (desired, from Git) vs Live state; the controller reconciles" — the drift detector is not the goal, RECONCILE-AT-THE-SOURCE is. gov_sync --check IS already the drift detector; the gap is that the mint act does not reconcile all its faces in one transaction. Prose cannot be derived, but the ACT can refuse to mint until the narrative is staged beside it. |
+| **R-30** | **Recurrence / family detection** | A rail that, on the SECOND occurrence of a root-cause shape, names the family (the anti-treadmill lever). | 📚 **CANDIDATE — the "self-learning" gap.** Re-surfaced from competitor-sweep row 14 (unchanged; GitHub API was rate-limited at fetch time, so no new repo citation — carried as [K] until verified). Observed this sitting: the "one logical change ⇒ 6–8 bookkeeping acts" pattern is itself the family to name. |
+
+**Honest limit.** R-28/R-29 are grounded in [D]-verified live docs; R-30 remains [K] (the recurrence-detection
+repo sweep did not complete). The disciplines these instantiate (replay-not-re-derive = R-23, effort-not-coverage
+= R-24, reconcile-at-source = R-29) are ALREADY validated in this register and in the local bug register
+(BUG-1145, BUG-1242, BUG-570) independently — which is the register's own test for a candidate worth the next
+governance sitting.
+
+## RESPONSE 2026-11-05 — STRATEGIC RECOMMENDATIONS (SMART), THE VERIFIED MARKET-RESEARCH ROUTE, AND THE CONSEQUENTIAL NEXT STEPS
+
+This is the answer to the owner's standing demand: recommendations that FIX or explicitly DECIDE NOT TO FIX, not
+issue-naming. Two facts are RE-VERIFIED this sitting before anything is recommended, because §A/B carried a stale
+line I will not repeat.
+
+### 0. Two corrections re-verified before recommending (do not assume)
+
+- **Double-execution is NOT currently reproducing, and BUG-1145 is FIXED.** BUG-1145 (MED, FIXED 2026-10-31) landed
+  `scripts/lib/doc_append.py#append_once` = exclusive `flock` on a SIDECAR + atomic write + read-back assertion. I
+  probed the harness twice this sitting (4 invocations, unique nanosecond markers, appended once each) — single
+  execution, both times. **§B's #1 "tax" is STALE: it was already paid.** The 2026-11-05 "duplicate blocks" were the
+  guard FAIL-CLOSING as designed, not a fresh bug. Any future recommender reading this file must NOT re-propose
+  "fix the double-execution" — it is done; the only residual is the opt-in adopter gap (§7.2).
+- **The market-research route is now VERIFIED, not guessed** (§6). Fetched live this sitting.
+
+### 2. The desync question — FIX the two seams; deliberately DO NOT re-architect the rest
+
+**Verdict: fix is worth it at exactly two seams; the rest is correct as-is and must be left alone.**
+
+- **desync #1 (DECISION-LOG ↔ decisions.yaml) → FIX via R-29.** A decision is TWO acts and the narrative (prose)
+  has no writer, so it lags the register every time. Make the mint act TRANSACTIONAL: refuse to complete unless the
+  narrative is staged beside the record, and re-derive the census in the SAME invocation. This converts the failure
+  mode from "RED at the next ladder + ad-hoc `gov_sync --apply` + re-check" (measured this sitting: a 4-round-trip
+  repair cycle) to "refused at the moment of error" (one act). The narrative stays prose — the act merely refuses to
+  mint without it.
+- **desync #2 (buglog ↔ bug_status) → FIX the one real gap.** The 2026-11-05 desync was BUG-1242 (log heading id
+  lag, FIXED 2026-11-04) plus `append_once` refusing a concurrent twin — neither is a live bug. The real gap is that
+  `bug_status.py` has no `--check` to mirror `check_decision_membership.py`, so bug_status is only caught REACTIVELY
+  by the coverage rail. **Add `bug_status --check`** (a day's work) so both registers are checked at the SAME gate.
+- **JUSTIFIED NOT to fix (register this so it is not re-proposed):** (a) do NOT derive DECISION-LOG prose from the
+  register — the prose is the owner's voice and the "why"; derivation strips exactly what the narrative exists to
+  carry; (b) do NOT merge the ~23 governance scripts into a monolith — one-artifact-per-script is the correct
+  modularity (C21 swappable). The inefficiency is not "too many scripts", it is "no transactional boundary around the
+  multi-artifact act" — which R-29 supplies without touching the modularity.
+
+### 3. Time/token tax — concrete reductions, ordered by measured return
+
+1. **R-28 content-addressed ladder skip (effort, never coverage).** The full ladder (~688 s) re-derives all ~219
+   declaring lines every commit, green at each of 4 commits ≈ 4 scans. Replay a rail's receipt when its inputs (file
+   bytes + config) are unchanged and its receipt is within budget; FAIL-CLOSED to RUN when no invalidation key exists
+   (R-24's boundary). **Target: a no-op commit's ladder < 60 s.** Turborepo/Nx confirmed [D]. Biggest single cut.
+2. **Warm the R5 deep-tier prefix.** 68.8 s cold → 17.4 s warm is a prefix-cache confound, not a concurrency problem
+   (BUG-1254). Pin the shared prompt prefix so every staged-file review runs warm. **Target: ~4× per staged file.**
+   One-line prefix stabilization, immediate.
+3. **R-29 transactional act** collapses the 6–8 bookkeeping acts per logical change (may_touch + widening_log +
+   rail_registry + census `--record` + narrative + record + handoff) into ONE command that writes the bundle and
+   refuses a partial. This is the direct answer to "why did a 4-step task take 2 h".
+4. **Delete the double-execution line item** from any tax ledger — it is fixed and verified absent (§0). Registered
+   so it is not re-proposed from memory.
+
+### 4. Self-learning — what is monitored, and the one change that makes it predictive
+
+- Monitored (deterministic rails, REACTIVE: RED → agent patches): supersession graph, decision membership, census
+  drift, coverage, live recall, write-guard style.
+- NOT monitored: (a) per-sitting time/token budget vs plan; (b) recurrence of root-cause FAMILIES across sessions
+  (competitor-sweep row 14, still unbuilt); (c) the double-exec cost signal (now moot).
+- **The change that makes it predictive: build R-30** — a ledger that keys each root-cause by SHAPE (not instance),
+  and a rail that on the SECOND occurrence names the family, links the fixing decision, and refuses to open a third
+  sibling bug for the same shape. Seed it with the family observed THIS sitting: "one logical change ⇒ N bookkeeping
+  acts that must agree" (the fan-out shape behind BUG-1248's code-default + just-line duplication). Also add (a): a
+  per-sitting time/token budget field in `agent/session_seed.yaml`, diffed against plan at `health-boot`.
+
+### 5. Repetitive patterns — the scaffold to simplify
+
+The recurring pattern is the FAN-OUT: every new persistent object requires may_touch + widening_log (two entries that
+must agree), a rail_registry family + guard, a config-default census `--record`, a DECISION-LOG narrative, a
+decisions.yaml record, and a handoff. Two moves simplify it without losing a rail:
+1. **R-29** makes the governance bundle (record + narrative + census + plan) one transactional act — 6–8 acts → one.
+2. **One-home definitions (BUG-1248 pattern):** stop declaring a value in two places that must agree (code default +
+   just line + consumer restatement); extract to one config home (C12) so the "a third consumer restates it"
+   failure class cannot recur.
+
+### 6. Market research — the VERIFIED route (no more fabricated findings)
+
+Tested live this sitting. Retire the search-engine path; use this order:
+
+| Rank | Source | Status (verified 2026-11-05) | Role |
+|---|---|---|---|
+| 1 | GitHub REST API `search/repositories`, `search/issues` | ✅ returns JSON, unauth (10 req/min) | DISCOVERY (repos/issues/practices) |
+| 2 | Direct fetch to canonical primary URLs — nx.dev, turbo.build, argo-cd.readthedocs.io, arXiv `abs/<id>` | ✅ returns markdown | VERIFICATION |
+| 3 | Crossref API `api.crossref.org/works?query=…` | ⚠️ UNTESTED [K] — do not claim until fetched | peer-reviewed DISCOVERY candidate |
+| ✗ | DuckDuckGo / SearXNG | ❌ CAPTCHA | retired |
+| ✗ | Bing / arXiv `export` API / arXiv `/search` | ❌ robots.txt | retired |
+| ✗ | Semantic Scholar API | ❌ network fail from this env | retired |
+| ✗ | GitHub `search/code` | ❌ 401 (needs token) | add token or skip |
+
+**Peer-reviewed literature honest gap:** arXiv `abs/<id>` works for KNOWN papers, but arXiv's own search and export
+API are robots-blocked, so DISCOVERY of NEW papers is the one hole. Crossref API is the named next candidate; it is
+carried as [K] until a fetch proves it.
+
+### 7. Consequential next steps (highest leverage first; task/bug/decision/research)
+
+1. **R-29 transactional governance act** [decision + code] — closes desync #1, collapses the fan-out, and is the
+   precondition for "the diff is the proof" at mint time. Do FIRST.
+2. **BUG-1145 residual: a reader that REDs any ledger append NOT routed through `append_once`** [bug + guard] —
+   double-exec is environmental and intermittent; the guard is correct but opt-in per script. Make it total.
+3. **R-28 content-addressed ladder skip** [code] — largest measured time cut (~688 s → touched-rails only), fail-closed.
+4. **BUG-1248 + BUG-1251 (one-home definitions)** [bug] — the code-default-with-second-value and
+   volatile-quantity-sampling classes that produced the D-3311/D-3319 width churn. Fix the HOME, not the value.
+5. **BUG-1199 remedies** [bug] — the over-block rate with no ceiling; now decidable under D-3318/D-3319.
+6. **BUG-1246 measurement leg** [bug] — the free-lane audit door, before fan-out.
+7. **BUG-1258 adoption (capability-claim expiry/re-test)** [bug + decision].
+8. **R-30 recurrence/family detection** [code] — the predictive-self-learning lever; seed with the fan-out family.

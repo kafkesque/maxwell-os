@@ -3,7 +3,7 @@ session:
   pipeline_commit: 'v3.0-D2485'
   schema_version: '3.0'
   project_root: knowledge pipeline/
-  status: '2026-11-05 D-2981: the user-facing faces are DERIVED (scripts/gov_sync.py) and joined to the registers. Register: 1414 decisions (82 needing action) / 1104 bugs (297 open) / 71 open tasks (0 OWNER-moved, 71 pipeline). YOURS: nothing. AGENT NEXT: 🔴 T-1 ADOPT llmfit''s 5-level confidence vocabulary in the resolver; 🔴 T-101 HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated); 🟠 T-105 REA tier A/B mining — DEVONthink 3 (related-document ranking) and Curs.'
+  status: '2026-11-05 D-2981: the user-facing faces are DERIVED (scripts/gov_sync.py) and joined to the registers. Register: 1415 decisions (82 needing action) / 1104 bugs (297 open) / 71 open tasks (0 OWNER-moved, 71 pipeline). YOURS: nothing. AGENT NEXT: 🔴 T-1 ADOPT llmfit''s 5-level confidence vocabulary in the resolver; 🔴 T-101 HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated); 🟠 T-105 REA tier A/B mining — DEVONthink 3 (related-document ranking) and Curs.'
 # ── THE SITTING'S OWN DECLARATION (BUG-222 / D-3317) ────────────────────────────────────────────────────────
 # THE ONE FIELD IN THIS FILE THAT IS NOT DERIVED AND NOT A DEFAULT: the class THIS sitting asserts. It is read by
 # `just birth-preflight` (scripts/session_birth_preflight.py) and joined to the newest USER session's own
@@ -14,17 +14,16 @@ session:
 # The home and key names are declared at config/escalation_policy.yaml#birth_preflight.sitting_declaration.
 sitting:
   class: orchestration
-  declared_at: '2026-11-05T08:57:28Z'
+  declared_at: '2026-11-05T12:07:35Z'
   because: >-
-    DECLARED UNDER THE STANDING PROPOSAL, WITH THE DISAGREEMENT RECORDED (handoff 2026-11-04C §6.1). The work of
-    this sitting is conducting: reading four registers, deciding what is next in consequential order, and handing
-    implementation to instruments. That is the conductor seat, and `orchestration` is the class that names it.
-    THE DISAGREEMENT, stated so it cannot be lost: this sitting's dominant ACTIVITY is also `execution` /
-    `code_generation`, and both are `local_mandatory` — under those classes the SAME birth reads BREACH (measured
-    below in this sitting's receipt: class=delegation, requirement LOCAL, VERDICT BREACH, rc 1). So this
-    declaration is not a fact about the provider; it is the owner's answer to "which class is this sitting", and
-    the two-sided law now has a place to record the answer instead of a caller's memory.
-  evidence: 'python3 scripts/session_birth_preflight.py --class orchestration -> OK rc 0; --class delegation -> BREACH rc 1 (MEASURED 2026-11-05 on session 20261105_1 born 2026-11-05 08:46:57 UTC, paid custom_deepseek, 0.2477 USD/h, runway 17.6 h)'
+    RE-DECLARED 2026-11-05 (owner word 2026-11-05, handoff 2026-11-05C §4.4) on a FRESH stamp: this sitting
+    re-asserts class `orchestration` in one act with the moment it was written. The prior declaration
+    (2026-11-05T08:57:28Z) belonged to the previous sitting and is superseded by this one. The work of this
+    sitting is conducting: reading the four registers, taking the two owner-approved manual gates (R5 width remedy
+    (c) — D-3319 — and this re-declaration), and handing implementation to instruments. That is the conductor
+    seat, and `orchestration` is the class that names it. The standing disagreement recorded in the prior
+    declaration (handoff 2026-11-04C §6.1) is unchanged and is preserved in the git history rather than restated.
+  evidence: 'python3 scripts/session_birth_preflight.py -> OK rc 0, expected on this re-declaration (class orchestration, declared_at 2026-11-05T12:07:35Z, joined to the newest USER session created_at). Re-run `just birth-preflight` to record the receipt.'
 
 models:
   generator:

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1414 decisions (census stamp 936da1b380015c8c, 2026-11-05) · 1104 bugs (297 open / 807 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1415 decisions (census stamp e75a5b8f47d0dd30, 2026-11-05) · 1104 bugs (297 open / 807 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1414 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 694 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1414, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1415 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 695 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1415, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
@@ -6415,3 +6415,27 @@ adopted on the owner's word, so `reviewers_in_flight` is NOT touched. BUG-1254's
 for the deep tier is the one the reading points at and the cheapest change on the table; (a) keep width 2 with the retry
 as the accepted cost survives only if a wall-clock-neutral width has some OTHER declared benefit nobody has named;
 (b) bind the width to the budget dies with the performance premise it was answering.
+
+## D-3319 — THE OWNER TAKES REMEDY (c): R5 REVIEW CONCURRENCY NARROWS TO 1 FOR THE DEEP TIER (2026-11-05)
+
+**THE OWNER-OWED ACT, TAKEN.** D-3318 took the reading D-3310 owed, published verdict NO LONGER ABSENT, and NAMED the
+three remedies without taking one — P5 reserves the seriality of VERIFICATION to the owner. This record is that reserved
+act: the owner chose remedy (c), and `config/r5_review_gate.yaml#concurrency.reviewers_in_flight` moves 2 → 1. The
+deep tier's reviewer, budget and floor are untouched; only the in-flight count moves.
+
+**WHY (c) AND NOT (a) OR (b).** `governance/R5_WIDTH_READING_20261105.json` measured cache-matched serial/concurrent
+ratios 0.970 / 0.984 / 1.046 over three real pairs (median 0.984), and no pair cleared the declared 1.3 threshold. The
+engine serializes decode, so a second reviewer in flight is QUEUED, not overlapped — the concurrent wall equals the
+serial sum in every pair. A width that buys no wall clock and carries a measured quality risk (BUG-1254: 2 of 5 lost at
+width 2, neither at width 1) is a quality decision, and the quality points to width 1. Remedy (a) survives only if a
+wall-clock-neutral width has some OTHER declared benefit nobody has named; (b) dies with the performance premise.
+
+**WHAT IS RETIRED AND WHAT IS NOT.** Only D-3311's WIDTH clause is superseded (`supersedes_note: BOUNDED`). D-3311 stays
+in force for the pure planner, the memory-floor degradation, the P5 correction and the BUG-1249 evidence-file fix.
+D-3318 is acknowledged, not superseded: its verdict is the evidence this act consumes.
+
+**WHAT THIS RECORD MAY NOT CLAIM.** It does not claim the width was wrong absolutely; it retires a clause whose
+performance case is absent at equal warmth on this host. It does not claim a fan-out factor and does not touch the commit
+rails. It does not fix BUG-1199: the verdict instability was observed at BOTH widths and cannot be attributed to the
+width — the pooled run remains the honest unit and a decision (handoff 2026-11-05C §5.7). Re-test with
+`just r5-width-reading` on any engine or model change.

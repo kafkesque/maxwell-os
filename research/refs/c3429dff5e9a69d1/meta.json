@@ -1,0 +1,15 @@
+{
+ "bytes": 41031,
+ "content_type": "text/html",
+ "extract_chars": 5049,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T13:52:35Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "RAG survey",
+ "ref": "c3429dff5e9a69d1",
+ "requested_url": "https://arxiv.org/abs/2401.15884",
+ "sha256": "c3429dff5e9a69d10d1c40dd52669ea95e6c82ce3dcb25591f5b581d27e80cef",
+ "source": "arxiv_abs",
+ "url": "https://arxiv.org/abs/2401.15884"
+}

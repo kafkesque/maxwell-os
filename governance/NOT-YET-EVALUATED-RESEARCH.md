@@ -2284,3 +2284,74 @@ and it must be fetched before any candidate cites it.
   in-place routes (`--amend`, `--set-state`, the repair routes) still edit a record without staging prose, so the same
   seam exists one door over. It is not taken here because each route would need its own licence semantics; it is
   recorded so the next R-29 step is known.
+
+## RESPONSE 2026-11-05C — FOUR DOORS WERE RETIRED ON EVIDENCE THAT DOES NOT DESCRIBE THE DOOR
+
+**Written after the owner's question: "market research actually does not work — how do we fix it, without assuming."**
+Every number below is one request per door from this machine, 2026-11-05 13:40Z, `temp/probe_research_doors_20261105.py`
+(31 doors, one attempt each, body-classified so a 200 that is a challenge is not counted as a door).
+
+### 1. The correction — the previous route table was wrong in five of six rows, and wrong in ONE direction
+
+§§3–4 of `RESPONSE 2026-11-05` retired doors. A retirement is the most expensive act in this register: it removes a
+capability permanently and silently, because nothing re-asks a retired question. All four retirements rested on a
+FAILED ATTEMPT, never on a reading of the door.
+
+| the retired claim | what was actually measured today | verdict |
+|---|---|---|
+| ✗ DuckDuckGo / SearXNG — "CAPTCHA" | `html.duckduckgo.com/html/?q=` → **200, 34,662 B, TEN result rows + TEN snippets, 0.84 s, no challenge.** `searx.be/search?format=json` → 200 whose body IS a captcha (public instances disable JSON by config; that is a fact about that instance, not about SearXNG). `lite.duckduckgo.com` → 200 with **zero parseable results** (a 200 is not a result). | **WRONG as generalised.** DDG works on the html path. SearXNG has no local instance (`127.0.0.1:8888` connection refused). |
+| ✗ Bing / arXiv `export` / arXiv `/search` — "robots.txt" | `bing.com/search?q=` → **200, 132,083 B, TEN `b_algo` blocks.** `export.arxiv.org/api/query` → **200 Atom feed, 5,492 B.** | **WRONG.** The robots reading was about a different URL, and is a policy question rather than a reachability one. |
+| ✗ Semantic Scholar — "network fail" | **429** with a body asking for a key or patience. | **WRONG CLASS.** Not a network failure: a rate limit, which is a state. |
+| ✗ GitHub `search/code` — "401, needs token" | **401 confirmed**, and `/rate_limit` still advertises an anonymous `code_search` bucket of 60 — the endpoint is auth-only **by design**. | **RIGHT, wrong alternative.** A token is not the best fix; a shallow local clone + `rg` is (unlimited, offline, and the answer is the source). |
+| ⚠️ Crossref `api.crossref.org/works?query=` — `[K]` untested | **200, 8,853 B, 1.65 s, keyless.** | **CLOSED.** The peer-reviewed DISCOVERY gap is a measurement now, not a hope. |
+| (not previously recorded) | **OpenAlex 429** "Anonymous search is temporarily rate-limited while the search cluster is under …"; **Europe PMC 503**; **DBLP 202 (bot-check)**; **grep.app 429**; **Google Books 429** keyless. | **DEGRADED, and it does not matter** — because the lane, not the door, is the unit. Crossref + arXiv carried the papers lane today; the registry lane answered on npm/crates/HF/HN/SE. |
+
+**The one-directional error is the finding.** Every wrong row erred the same way: a door that failed once was recorded
+as a door that CANNOT work. That converts a transient (a rate limit, a public instance's configuration, a mistyped
+URL) into a permanent capability loss, and the record then teaches the next session not to try. The register now
+carries `measured` per door, `usable` for a door switched off WITH its reading, and one `re_test` — so re-opening a
+question costs one command, not one argument.
+
+### 2. What replaced the prose route
+
+- **`config/research_sources.yaml#discovery_sources`** — 18 doors, each with `lane`, `role` (`discovery` proposes a
+  URL / `authority` is citable / `both`), `access`, `usable`, a `measured` row and a `why`. Paper doors are
+  **pointers** (`from: paper_sources.arxiv`) so an endpoint is declared once (C12).
+- **`scripts/research_ref.py`** — one door, four verbs: `search` (walks the declared doors of the declared lanes),
+  `resolve` (fetch through `pipeline.acquisition.net`, store the bytes under their sha256), `verify` (row ⇄ bytes,
+  both directions, plus an optional re-fetch), `--canary` (one fixed query per lane). 18 known-answer controls.
+- **`ref:<16 hex>`** — the only form in which a decision may rest on an external source. The mint now asks the door's
+  own reader (`route_mint.CLAUSE 7`), so a ref that names no stored bytes is refused **before** the record is written.
+- **The store** — `research/refs/<16 hex>/{body,extract.txt,meta.json}` + an append-only `index.jsonl`, written under
+  the ledger lock. Content-addressed, diffable, auditable with `cat`.
+
+MEASURED, end to end: `search --lanes papers` returned three real 2026 arXiv papers while OpenAlex 429'd in the same
+call and the ladder continued; `resolve` stored `ref:c3429dff5e9a69d1` (arXiv 2401.15884, 41,031 B) and
+`ref:db4fb77cf137be8c` (a GitHub issue, 248,373 B); `verify` → 3 refs, 0 faults; `--canary` → **4/4 lanes answering**.
+
+### 3. What is NOT fixed, and the honest reason
+
+- **A URL is not a stable identity.** MEASURED: the same GitHub issue URL answered twice eight seconds apart with the
+  same 248,373 bytes and a **different sha256** — the page embeds per-request markup. So `ref` proves what was READ
+  at the moment of the claim; it does not promise the source will re-serve it. `verify --re-fetch` therefore reports
+  **RE-SERVED DIFFERENT BYTES** for HTML and **MOVED** for everything else, instead of one word for two findings.
+- **Rung B is unlicensed for automation.** DDG and Bing answer, and both are scraping-shaped. They are `discovery`
+  only, low-rate, never cited — a rung-B hit is a URL to resolve at rung C. A `200` from a search engine is a
+  relevance opinion; MEASURED on the canary, Bing's top hit for "retrieval augmented generation" was a German
+  telecom support thread, which is exactly why a SERP may never be evidence.
+- **No tool solves the last mile.** `trafilatura`/`bs4`/`lxml` are NOT installed; extraction is a 6-line tag strip, so
+  an HTML excerpt is honest-but-rough while the **bytes** remain the authority. Adding a parser is a dependency
+  decision (C28), not a bug fix.
+- **No local SearXNG.** It stays the named upgrade path if `ddg_html` degrades — sovereign, keyless, 261 upstreams —
+  but a daemon on a port is a new failure mode that has to be health-checked, so it is an owner act.
+
+### 4. The recommendation for the advisory path, in one sentence
+
+**Ground answers in identity indexes and archived bytes, never in a SERP**: rung A to find the work (DOI / permalink /
+package / commit), rung B only to discover a URL, rung C to freeze the bytes, and a `ref:` to cite. Cross-examined
+against the two architecture proposals in `temp/claude.md` and `temp/venice.md`: their broker/ladder/canary shape is
+right and is adopted as a **register plus one command**, while their residential proxy pools, rented SearXNG VPS,
+hosted readers (`r.jina.ai`), paywall bypasses and captcha solvers are **refused by the register by name** (C1/C3 —
+each routes the owner's queries and often the owner's text through a third party, and the register already refuses
+`nopecha` and the hosted paywall proxies under D-3038).
+

@@ -623,6 +623,12 @@ may_touch:
 #: make every future reading committable by accident. Recorded in widening_log as `additions[].pattern` AND granted
 #: here, because the checker's own rule is that a record with no consumer is not a rule (BUG-548).
 - governance/R5_WIDTH_READING_20261105.json
+#: D-3324 (2026-11-05): THE RESEARCH REFERENCE STORE. A citation names `ref:<16 hex>`, and the store holds the bytes
+#: behind it at research/refs/<16 hex>/{body, extract.txt, meta.json} plus one append-only index. Granted as a PREFIX
+#: because a store's contents are DATA: a per-file grant would turn every citation into a new red line on the
+#: worktree rail (the BUG-563 shape this file already names for the acquisition artefacts). Nothing outside this
+#: prefix becomes committable.
+- research/refs/*
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2501,5 +2507,18 @@ widening_log:
       summary headline. It is read by two consumers - the `capability_assumption.evidenced_by` it decides and
       scripts/r5_width_reading.py --recompute - and it is the artifact that turns "the model is better now" from an
       argument into a verdict (BUG-1258), which is why its path is named rather than globbed.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-05'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner". A widening of FORM only, declared as the commit rail demanded (it refused the staged set and named the path): one store prefix for evidence a decision cites. Nothing outside that prefix becomes committable.'
+  addendum: 'D-3324 / BUG-1265 - THE RESEARCH REFERENCE STORE. scripts/research_ref.py resolves a URL through pipeline.acquisition.net and stores the bytes under their own sha256; route_mint CLAUSE 7 then refuses a decision whose `research_refs:` names a ref with no stored bytes. The store is a DIRECTORY OF DATA, not an artifact a writer regenerates: each ref is immutable by content address, and its index is append-only under the ledger lock. A per-file grant would make every citation a new worktree rail failure (BUG-563), which is why the prefix is granted once, here, before the bytes were committed.'
+  additions:
+  - pattern: research/refs/*
+    why: >-
+      the reference store: one directory per digest (body + extract + meta) and one append-only index. Read by
+      scripts/research_ref.py#verify, by route_mint's CLAUSE 7 through the door's own reader, and by a human auditing
+      a decision with `cat`. It is the artifact that makes "not made up information" checkable rather than promised,
+      which is why its path is named rather than left to a scratch directory.
   may_touch_untouched: false
   will_not_touch_untouched: true

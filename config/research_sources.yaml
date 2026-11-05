@@ -445,3 +445,292 @@ shadow_sources:
     licence_class: shadow
     measured: {at: '2026-10-17T22:20Z', code: 200, bytes: 207114, note: 'annas-archive FAQ states the bulk route: generated ElasticSearch + MariaDB databases, raw JSON files, and a torrent JSON list — no key, no account.'}
     why: 'THE ARCHITECTURAL ANSWER the owner was actually asking for. Scraping is the slow, fragile, rate-limited path; a torrent of the corpus is the FAST, unattended, parallel one. It is the only route here that gets FASTER with scale instead of hitting a quota, and it is why a paid API key is a convenience, not a capability.'
+
+# ──────────────────────────────────────────────── THE DISCOVERY LAYER (D-3324, measured 2026-11-05) ──────────
+#: WHY THIS SECTION EXISTS, AND WHY IT IS SEPARATE FROM THE FAMILIES ABOVE. Every family above answers "which work
+#: is worth reading" - a question about a SUBJECT. "Market research" asks a different question first: "what exists,
+#: and where is it". That is DISCOVERY, and it had no home in this register - so the doors were argued about in prose
+#: and retired in prose. MEASURED 2026-11-05: `governance/NOT-YET-EVALUATED-RESEARCH.md` had retired FOUR doors on
+#: the strength of a failed ATTEMPT rather than a reading of the door (DuckDuckGo and SearXNG as "CAPTCHA", Bing and
+#: the arXiv export API as "robots.txt"), and three of the four answer 200 with real content from this machine today.
+#: The CAPTCHA was on a PUBLIC SearXNG instance (its owners disable JSON output by configuration, which is a fact
+#: about that instance, never about SearXNG); the robots reading was about a different URL. A door retired on the
+#: wrong evidence costs a capability permanently and silently, which is why every row below carries `measured`.
+#:
+#: TWO ORTHOGONAL FIELDS, and conflating them is how a SERP gets cited as evidence:
+#:   role   - `discovery` proposes a URL (a SERP is an opinion about relevance, never a fact);
+#:            `authority` is citable in its own right (a paper, a repo, a package page);
+#:            `both` is the same source serving both jobs (the arXiv API finds a paper AND is where its id is checked).
+#:   access - `api` / `scrape` are queryable here; `credential` / `browser` / `manual` / `captcha` / `none` are
+#:            REFUSED BY NAME with their reason (a register that silently skips a source reads as "no such source").
+#: A row whose `usable` is false is kept rather than deleted: a door switched off without its reading is a door
+#: nobody can switch back on, and the reading is the only thing that would ever justify the switch.
+#:
+#: THE LADDER IS THREE RUNGS, IN THIS ORDER, AND THE ORDER IS THE POINT:
+#:   A. IDENTITY INDEXES (keyless, structured, 200 today): arxiv_api, crossref, openalex, gh_repos, gh_issues,
+#:      pypi, npm, crates, hf_models, hn_algolia, stackexchange. A hit here carries an ID (DOI, permalink, package
+#:      name, commit) which is what makes it re-findable and re-checkable a year from now.
+#:   B. GENERAL WEB (scrape, ToS-grey, rate-limited): ddg_html, bing_html. DISCOVERY ONLY. A rung-B hit is a URL to
+#:      resolve at rung C, never a citation - and the tool refuses to print one as citable.
+#:   C. RESOLVE + ARCHIVE (`scripts/research_ref.py resolve`): fetch the URL through the lane's one transport, store
+#:      the bytes under their sha256, and hand back `ref:<16 hex>`. That ref is the ONLY form a decision may rest on.
+#: A rung is not a fallback for the rung above it: A answers "which known work", B answers "what is out there",
+#: C answers "what does it actually say". A question that only needs an identity never reaches B.
+discovery_sources:
+  # ── RUNGS A: the identity indexes ────────────────────────────────────────────────────────────────────────────
+  #: The paper doors are POINTERS (`from:`), not copies: `paper_sources.arxiv` already declares the endpoint and the
+  #: access, and a second copy of a URL is two homes for one fact (the BUG-1243 shape). What the pointer adds is the
+  #: ONLY thing that is new here - the discovery ROLE and the lane it may be reached from.
+  arxiv_api:
+    from: paper_sources.arxiv
+    lane: papers
+    role: both
+    why: 'Both jobs at once, and that is why it is rung A: the API is how a paper is FOUND and the abs/ HTML page is
+      what its claim is CHECKED against. One request per 3 s, one connection, registered identity - a mutex, not a
+      bucket (info.arxiv.org/help/api/tou.html). MEASURED 200 twice today: the API feed (5,492 B) and the export host
+      that a previous reading had retired as robots-blocked.'
+  crossref:
+    from: paper_sources.crossref
+    lane: papers
+    role: both
+    why: 'The DOI registry of record: identity, not quality. It is the door that closes the [K] that stood open in
+      NOT-YET-EVALUATED-RESEARCH.md - MEASURED 200 today (8,853 B, 1.65 s), so a peer-reviewed DISCOVERY candidate is
+      no longer a claim nobody made. Also the declared fallback when OpenAlex is rate-limited (config/acquisition.yaml).'
+  openalex:
+    from: paper_sources.openalex
+    lane: papers
+    role: both
+    why: 'The resolver this OS already trusts, and the reason a 429 is a STATE and not a verdict: MEASURED 429 today
+      with the body "Anonymous search is temporarily rate-limited while the search cluster is under ..." - the
+      service saying so itself, identically with and without a polite-pool mailto. The lane degrades to Crossref
+      rather than refusing the question, which is what a ladder is FOR.'
+  gh_repos:
+    lane: code
+    role: both
+    access: api
+    api_url: 'https://api.github.com/search/repositories?q={query}&per_page={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 19926, note: '10 items; unauth limit is 10 requests/min for
+        search and 60/h for core (/rate_limit read today: code_search limit 60, remaining 58). Anonymous is enough for
+        a handful of questions and NOT for a sweep - the number is the budget, not an obstacle.'}
+    why: 'The strongest free signal for "is this real and is it alive": stars, last push, licence, issue count, all
+      machine-readable. `both` because the repository page is itself the citable authority for what a project claims
+      about itself - and `may_not_claim` applies: a star count is adoption, never quality (D-3121).'
+  gh_issues:
+    lane: code
+    role: discovery
+    access: api
+    api_url: 'https://api.github.com/search/issues?q={query}+in:title&per_page={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 28027, note: '10 items; same quota as gh_repos.'}
+    why: 'The only free route to the sentence this OS keeps needing: "we tried that and it did not work". A closed
+      issue with a maintainer answer is evidence about a PRACTICE, which no paper carries. Discovery, not authority:
+      the issue points at the code and the code is what gets resolved.'
+  pypi:
+    lane: registry
+    role: authority
+    access: api
+    api_url: 'https://pypi.org/pypi/{query}/json'
+    auth: none
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 159615, note: 'project ragas; requires an EXACT name. The
+        free-text ladder does not have one, so this door is a RESOLVER: it answers "what does THIS package declare",
+        never "which packages exist". MEASURED as a resolver, 200, 159 KB.'}
+    why: 'A package page is the primary source for its own version, licence, requires-python and dependencies - the
+      facts a decision about adopting a dependency stands on, and authority by construction (it is the publisher
+      speaking). SWITCHED OFF AS A SEARCH DOOR for a measured reason: PyPI retired free-text search from its API, so a
+      query built from a question returns 404 and the lane would carry a permanent note. Use `resolve --url` with the
+      project page; the day PyPI ships a search endpoint this flips back by measurement.'
+  npm:
+    lane: registry
+    role: authority
+    access: api
+    api_url: 'https://registry.npmjs.org/-/v1/search?text={query}&size={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 4347, note: '3 objects, free text.'}
+    why: 'The same job for the JS ecosystem, and the only keyless free-text search among the registries. Recorded
+      beside PyPI because a market-research pass about tooling that only searches one ecosystem is a pass about half
+      a market.'
+  crates:
+    lane: registry
+    role: authority
+    access: api
+    api_url: 'https://crates.io/api/v1/crates?q={query}&per_page={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 3008, note: '3 crates, free text; asks for a User-Agent and
+        gets one.'}
+    why: 'Rust, and the crate page carries downloads/recent-downloads - the closest thing to a usage reading any
+      registry publishes openly.'
+  hf_models:
+    lane: registry
+    role: authority
+    access: api
+    api_url: 'https://huggingface.co/api/models?search={query}&limit={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 1595, note: '3 models; no token required for public search.'}
+    why: 'The primary source for the artefacts this OS actually runs: model id, task, downloads, licence. A model card
+      is a claim by its publisher, so it is authority FOR THAT CLAIM and evidence of nothing else.'
+  hn_algolia:
+    lane: registry
+    role: discovery
+    access: api
+    api_url: 'https://hn.algolia.com/api/v1/search?query={query}&hitsPerPage={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 9203, note: '3 hits, keyless, no challenge, no quota page.'}
+    why: 'Where a practitioner says "we shipped it and it broke". Discovery only, and low authority by construction -
+      its value is that it points at a BLOG or a POST-MORTEM, and that URL is what gets resolved.'
+  stackexchange:
+    lane: registry
+    role: discovery
+    access: api
+    api_url: 'https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={query}&site=stackoverflow&pagesize={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 21032, note: '3 items with answer_count and is_answered.'}
+    why: 'The canonical form of "how do people actually do this". Accepted-answer status is a weak but real quality
+      signal; the answer text is authority for what a practitioner did, never for what is correct.'
+
+  # ── RUNG B: the general web, DISCOVERY ONLY ──────────────────────────────────────────────────────────────────
+  ddg_html:
+    lane: web
+    role: discovery
+    access: scrape
+    api_url: 'https://html.duckduckgo.com/html/?q={query}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 34662, note: 'TEN result rows (class=result__a) and TEN
+        snippets (class=result__snippet) for a software query, 0.84 s, NO challenge. This is the reading that retires
+        the register-wide claim "DuckDuckGo is CAPTCHA-walled": the html endpoint answers, and the earlier failure was
+        a different path (the lite endpoint, and the `ddgs` client library, neither of which is installed here).'}
+    why: 'The only keyless general-web door that is both reachable and parseable today. DISCOVERY ONLY: it is a
+      relevance opinion, unlicensed for automated use, so it is rate-limited by courtesy and never cited - what it
+      produces is a URL, and the URL is what rung C fetches. Its links are wrapped
+      (//duckduckgo.com/l/?uddg=<encoded>); the tool unwraps before storing, so the store holds the SOURCE.'
+  ddg_lite:
+    lane: web
+    role: discovery
+    access: scrape
+    api_url: 'https://lite.duckduckgo.com/lite/?q={query}'
+    auth: none
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 24676, note: '200 with 24,676 B but ZERO links matching the
+        markup it used to serve (<a rel="nofollow" href="http...>): the page answers and carries no result. A 200 is
+        not a result, which is exactly why this field exists.'}
+    why: 'Kept, switched off, WITH its reading: it is the same host as ddg_html and it may come back. Nothing queries
+      it while `usable` is false, and the day it is re-measured the flag flips - a door is not re-added by editing a
+      comment.'
+  bing_html:
+    lane: web
+    role: discovery
+    access: scrape
+    api_url: 'https://www.bing.com/search?q={query}&count={rows}'
+    auth: none
+    usable: true
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 132083, note: 'TEN b_algo blocks, 0.31 s, no challenge and
+        no consent wall - the claim that Bing is robots-refused is not a reading of this endpoint.'}
+    why: 'The independent second opinion on rung B, and independence is the only thing it is for: when DDG and Bing
+      disagree about which pages exist, that disagreement is itself a finding. ToS is the most restrictive of the two
+      (scraping is contrary to the Bing terms), so it is used LAST, at low rate, and only when rung A and ddg_html
+      both missed. Discovery only.'
+  searx_public:
+    lane: web
+    role: discovery
+    access: captcha
+    api_url: 'https://searx.be/search?q={query}&format=json'
+    auth: none
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 11354, note: 'HTTP 200 whose body is a CAPTCHA challenge -
+        public instances disable `format=json` by configuration and challenge non-browser clients. This is the reading
+        that was GENERALISED into "SearXNG is CAPTCHA-walled", which is false about the software and true about every
+        instance this OS does not run.'}
+    why: 'REFUSED AS A LANE and kept as the evidence for what would fix it: a LOCAL SearXNG (see searx_local) is
+      sovereign and keyless, but a PUBLIC one is not your rate limit, not your logging policy and not your uptime -
+      three dependencies bought for a door rung A already covers.'
+  searx_local:
+    lane: web
+    role: discovery
+    access: api
+    api_url: 'http://127.0.0.1:8888/search?q={query}&format=json'
+    auth: none
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 0, bytes: 0, note: 'Connection refused: NO local instance is running on
+        the declared port. Declared rather than imagined, because "we have SearXNG" and "we could have SearXNG" are
+        different claims and only one of them is true today.'}
+    why: 'THE ONE WEB DOOR THAT WOULD BE SOVEREIGN (C1/C3): it runs on this machine, it aggregates 261 upstream
+      services so one engine degrading is invisible, and it needs no key. It is NOT a dependency until it is running,
+      and standing it up is an owner act (a daemon on a port is a new failure mode this OS would have to health-check).
+      Recorded as the named upgrade path if ddg_html degrades, never as a capability this OS has.'
+  gh_code:
+    lane: code
+    role: discovery
+    access: credential
+    api_url: 'https://api.github.com/search/code?q={query}'
+    auth: 'env:GITHUB_TOKEN'
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 401, bytes: 92, note: 'HTTP 401 "Requires authentication" - and this is
+        NOT a wall to route around: code search is auth-only BY DESIGN, while /rate_limit still advertises an
+        anonymous code_search bucket of 60. The 401 is the endpoint being correct, so the earlier entry "add token or
+        skip" was the right instinct with the wrong alternative.'}
+    why: 'REFUSED WITHOUT A TOKEN, and the sovereign alternative is better than the token: `git clone --depth 1` the
+      repositories that matter and `rg` them locally - unlimited, offline after the clone, and the answer is the
+      SOURCE rather than a snippet with no context. A PAT (5000/h) is the right tool for a SWEEP across strangers`
+      repositories; a local clone is the right tool for "how does this project do X", which is the question this OS
+      actually asks. Owner act: one line in .env, never a declared default (C22).'
+  grep_app:
+    lane: code
+    role: discovery
+    access: api
+    api_url: 'https://grep.app/api/search?q={query}'
+    auth: none
+    usable: false
+    measured: {at: '2026-11-05T13:40Z', code: 429, bytes: 0, note: 'Rate-limited from this IP on the first request -
+        a shared free service whose limit is not ours to negotiate. The register recorded 200 on 2026-10-17, so this
+        is the same door DEGRADING between two readings, which is the argument for `remeasured` rows everywhere.'}
+    why: 'The keyless code-search door, and a 429 is a state: it may answer tomorrow. Kept switched off with the
+      reading rather than deleted, and superseded in practice by the local-clone route in gh_code.why.'
+
+#: THE CLAIM THIS ENTIRE LADDER STANDS ON, DECLARED AND READ (BUG-1258's shape, D-3318's mechanism, applied to
+#: research instead of to a reviewer width). The assumption is NOT "the internet is stable" - it is narrower and
+#: falsifiable: that at least one door per lane answers, and that a rung-B hit can be RESOLVED to bytes at rung C.
+#: When that stops being true the ladder silently returns empty results, and an empty result under a confident
+#: question is exactly the slop this store exists to prevent - so the failure is given an instrument instead of a hope.
+capability_assumption:
+  assumes_absent: >-
+    a question whose evidence cannot be reached at all - i.e. the assumption that for every lane this OS needs
+    (papers, code, registry, web) SOME declared door answers, and that a URL proposed by rung B resolves to bytes at
+    rung C. Read in the failing direction on purpose: the rail-like cost of this design is the TOOL, and it is only
+    worth its bytes while the doors answer.
+  evidenced_by: >-
+    MEASURED 2026-11-05 13:40Z, one request per door, 31 doors probed, 21 answering with parseable content: rung A
+    complete (arxiv 200 + crossref 200 + gh_repos 200 + gh_issues 200 + pypi/npm/crates/hf 200 + hn 200 + SE 200);
+    rung B 2 of 4 (ddg_html 200 with 10 rows, bing 200 with 10 blocks; ddg_lite answers 200 with no parseable result,
+    public SearXNG is a challenge); rung C 200 on every resolve attempted. DEGRADED AT THE SAME READING: openalex 429
+    (anonymous search, stated by the service), semantic_scholar 429 (keyless), europepmc 503 (service outage), dblp
+    202 (bot-check page), google_books 429 (keyless quota), grep_app 429. Four of those six were the OS's OWN named
+    lanes in an earlier document, which is why one door per lane is not enough and why the lane, not the door, is the
+    unit of the claim.
+  re_test:
+    instrument: scripts/research_ref.py
+    command: python3 scripts/research_ref.py --check && python3 scripts/research_ref.py search --query "local first rag"
+    cadence: >-
+      before any market-research pass that a decision will rest on, and on any month boundary. The doors that moved
+      between 2026-10-17 and 2026-11-05 (openalex, semantic_scholar, grep_app, europepmc) are the evidence that a
+      reading older than a few weeks is a claim, not a measurement.
+  verdict: PRESENT
+  verdict_detail: >-
+    Every lane has at least one answering door today, and the two lanes that lost doors (code, papers) kept their
+    strongest one. The verdict is deliberately per-LANE and never per-door: a lane answers or it does not, and a
+    report that says "research works" while every registry door is down would be the false-green this block exists
+    to prevent.
+  may_not_claim: >-
+    that a rung-B hit is evidence (it is a relevance opinion); that a 200 is a result (ddg_lite answered 200 with
+    zero parseable rows); that an absent door is a dead capability (ddg_lite, grep_app and searx_local are switched
+    off WITH their readings and can be switched back on by measurement, not by argument); that rung A's coverage
+    implies the general web is covered - a paper index answers "which known work", never "what does this company say
+    about its own product", and that second question is where most market research actually lives.

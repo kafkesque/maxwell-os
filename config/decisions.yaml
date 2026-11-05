@@ -27908,3 +27908,65 @@ decisions:
   - config/bench_preflight.yaml
   - config/pipeline_config.yaml
   - pipeline/memory_guard.py
+- id: D-3324
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: A RESEARCH CITATION NAMES BYTES THIS REPOSITORY HOLDS, AND A DOOR THAT FAILED ONCE IS NOT A DOOR THAT CANNOT WORK
+  decision: 'Market research in this OS had no join between a claim and its evidence, and BUG-1265 measured the cost: five of six retired or degraded routes failed to describe the door that was probed,
+    every wrong row erred in the same direction (a transient promoted to a permanent absence), and a retired door is the most expensive line in a register because nothing ever re-asks a retired question.
+    D-3324 fixes both halves with ONE object. (1) A CITATION IS A REF, NOT A URL. A decision that rests on an external source may cite only `ref:<16 hex>`: the prefix of the sha256 of bytes this repository
+    HOLDS under research/refs/. `scripts/research_ref.py resolve` fetches through pipeline.acquisition.net (the lane''s one transport, C21) and stores body + extract + meta; its index is append-only under
+    the ledger lock. route_mint gained CLAUSE 7, which resolves a record''s `research_refs:` by asking the DOOR''S OWN READER (`research_ref.ref_problems`) rather than re-implementing the check, so the
+    writer of a ref and the gate that accepts a citation of it cannot disagree (the C12 rule CLAUSE 6 already followed for D-tokens). The clause is FORWARD-ONLY BY CONSTRUCTION: a record with no `research_refs:`
+    is untouched, and D-3324''s own payload carries three refs so the clause is exercised by the record that creates it. (2) A DOOR IS MEASURED, NOT BELIEVED. `config/research_sources.yaml#discovery_sources`
+    declares 18 doors on two orthogonal fields - `role` (discovery proposes a URL and can NEVER be cited; authority is citable; both is the same source doing both jobs) and `access` (api/scrape are queryable;
+    credential/browser/manual/captcha/none are refused BY NAME with their reason, because a silently skipped source reads as "no such source"). Every row carries a `measured` reading and a `why`; a door
+    switched off keeps its reading (`usable: false`), because a door switched off without one can never be switched back on. Paper doors are POINTERS (`from: paper_sources.arxiv`) so an endpoint stays declared
+    once (C12 - two homes for one URL is the BUG-1243 shape). (3) THE UNIT OF THE CLAIM IS THE LANE, NEVER THE DOOR. The section carries a capability_assumption block in BUG-1258''s shape: `assumes_absent`
+    = "no lane can be answered at all"; `evidenced_by` = 21 of 31 doors answering at 2026-11-05T13:40Z; `re_test` = `just research-canary`, one fixed query per lane; verdict PRESENT. This is why the same
+    reading''s SIX degradations (OpenAlex 429 anonymous, Semantic Scholar 429 keyless, Europe PMC 503, DBLP 202 bot-check, grep.app 429, Google Books 429) did not cost a capability: Crossref and arXiv carried
+    the papers lane while a door inside it failed, which is what a ladder is for. The design was cross-examined against the two architecture proposals in temp/claude.md and temp/venice.md: their ladder/broker/canary
+    shape is adopted as a REGISTER plus ONE COMMAND, while their residential proxy pools, a rented SearXNG VPS, hosted readers (r.jina.ai), paywall bypasses and captcha solvers are REFUSED BY NAME in the
+    register under C1/C3 and D-3038 - each routes the owner''s queries, and often the owner''s text, through a third party''s retention policy. (4) WHAT IT MAY NOT CLAIM. That a URL is a stable identity:
+    MEASURED, the same GitHub issue answered twice eight seconds apart with the same 248,373 bytes and a DIFFERENT sha256 (per-request markup), so a ref proves what was READ at the moment of the claim and
+    `verify --re-fetch` reports RE-SERVED DIFFERENT BYTES for HTML instead of pretending the source moved. That rung B is licensed for automation (it is not, so DDG and Bing are discovery only). That a
+    search result is evidence: the canary''s Bing top hit for "retrieval augmented generation" was a German telecom support thread - the measured reason a SERP may propose a URL and never be a citation.'
+  bugs:
+  - BUG-1265
+  files:
+  - scripts/research_ref.py
+  - scripts/lib/decisions/route_mint.py
+  - scripts/lib/decisions/controls.py
+  - config/research_sources.yaml
+  - config/acquisition.yaml
+  - justfile
+  - governance/NOT-YET-EVALUATED-RESEARCH.md
+  - research/refs/index.jsonl
+  research_refs:
+  - ref:c3429dff5e9a69d1
+  - ref:6486e8b71fc7d8bf
+  - ref:ba578de13d329a9d
+- id: D-3325
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: A REFERENCE THAT CANNOT BE RESOLVED IS RE-TAKEN, NOT RE-DECLARED
+  decision: 'D-3324 landed a reference store and a mint clause, and then its own citations broke inside the same sitting: the store was rebuilt to exercise the new orphan-repair path, and two of the three
+    refs the record cites were removed with it. That is the defect the clause exists to prevent, committed by the record that creates the clause - a citation of bytes nobody can read, which is indistinguishable
+    from an invented one (BUG-1265). The remedy is the one the store itself defines: re-take the reading (`scripts/research_ref.py resolve` on the two URLs, which is idempotent by content address and therefore
+    honest about a changed body) and CORRECT the record through the declared `--amend` route rather than editing the register by hand. This record is the LICENCE for that amendment (D-2972), and it names
+    its subject D-3324 so the act is attributable. The wider rule it makes explicit: a ref is never re-declared to match a new digest - the store''s ref IS the digest, so a re-declaration would be a citation
+    that agrees with itself and with nothing else. A re-take leaves a NEW ref and a new reading, and the record is amended to name it.'
+  bugs:
+  - BUG-1265
+  does_not_supersede:
+  - D-3324
+  acknowledgement_note: SAME SUBJECT, TWO DIFFERENT ACTS. D-3324 declares the join (a citation names bytes, and the mint resolves it); this record repairs one instance of that join after the bytes behind
+    it were removed, and it licenses the amendment of D-3324's `research_refs` list. It cites the same bug because it is the same defect CLASS seen one level up - the first was doors retired on wrong evidence,
+    this one is a citation whose evidence was deleted by its own author - and two in-force records may share a bug only when one of them ACKNOWLEDGES the other, which this note does.
+  files:
+  - config/decisions.yaml
+  - research/refs/index.jsonl
+  research_refs:
+  - ref:c3429dff5e9a69d1
+  - ref:6486e8b71fc7d8bf
+  - ref:ba578de13d329a9d

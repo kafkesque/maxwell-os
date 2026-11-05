@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1419 decisions (census stamp a49705bba278edd9, 2026-11-05) · 1107 bugs (296 open / 811 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1421 decisions (census stamp a3713335874332a0, 2026-11-05) · 1108 bugs (296 open / 812 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1419 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 699 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1419, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1421 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 701 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1421, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -6558,3 +6558,85 @@ left as a decision because it changes what a verdict MEANS.
 **WHAT THIS RECORD MAY NOT CLAIM.** That the reviewer was wrong about `stress_test.py` at the file level. It claims
 only that a file-level verdict is the wrong instrument for a one-line diff, and that the register may not carry a claim
 the tree does not support.
+## D-3324 — A RESEARCH CITATION NAMES BYTES THIS REPOSITORY HOLDS, AND A DOOR THAT FAILED ONCE IS NOT A DOOR THAT CANNOT WORK (2026-11-05)
+
+The owner asked whether the market-research function actually works, and asked for a fix that does not assume.
+The honest answer was two defects, and the first one was in this repository's own record.
+
+**The record was wrong, and it was wrong in one direction.** `NOT-YET-EVALUATED-RESEARCH.md` had retired four doors —
+DuckDuckGo and SearXNG as "CAPTCHA", Bing and the arXiv `export` API as "robots.txt". MEASURED at 13:40Z with one
+request per door, `html.duckduckgo.com` answers 200 with ten result rows and ten snippets, `bing.com` answers 200 with
+ten `b_algo` blocks, `export.arxiv.org/api/query` answers 200 with an Atom feed, and `api.crossref.org/works?query=`
+— the `[K]` this document had carried as untested — answers 200 in 1.65 s keyless. What was actually true was
+narrower: a PUBLIC SearXNG instance disables JSON by configuration (the challenge is that instance's decision, not
+the software's), DuckDuckGo's `lite` endpoint answers 200 with zero parseable results (a 200 is not a result), and
+GitHub's `search/code` is auth-only **by design** — the 401 was the endpoint being correct all along.
+
+Every wrong row erred the same way: a transient — a rate limit, a mistyped URL, somebody else's configuration — was
+promoted to a permanent absence. That is the expensive direction. A retired door is never re-asked, so the next
+session reads "CAPTCHA, retired" and stops trying; and a sitting that believes it has no web could only quote from
+memory, which is the exact slop this OS refuses. A memory-shaped citation and an invented one are indistinguishable
+to the reader AND to the model that produced it.
+
+**So the fix is not a better search engine.** Five doors degraded in the same reading — OpenAlex 429 on anonymous
+search, Semantic Scholar 429 keyless, Europe PMC 503, DBLP 202, grep.app 429 — and any design that leans on one of
+them inherits that. What the OS was missing is the thing every other register here already has: a JOIN between a
+claim and bytes. A minted decision may not cite a file that does not exist; a route must join an open item; a bug
+must be in the register before a decision cites it. Market-research prose was the one place a URL could be typed.
+
+**What landed.** `research/refs/` holds a reference content-addressed by its own sha256, with the archived body, a
+readable extract, and a meta row; the index is append-only under the ledger lock. `scripts/research_ref.py` is the
+one door: `search` walks the declared doors of the declared lanes, `resolve` fetches and stores, `verify` checks the
+join in both directions, `--canary` asks one fixed question per lane. `route_mint` gained CLAUSE 7 — a record's
+`research_refs:` is resolved by the door's own reader, so the gate and the writer cannot disagree about what
+resolving means. And `config/research_sources.yaml#discovery_sources` declares the 18 doors on the two fields that
+were being conflated: `role` (a SERP proposes a URL; it is never evidence) and `access` (a door that cannot be
+queried is refused by name with its reason, never skipped).
+
+**What the measurement bought, in one line each.** PubMed-shaped thinking does not survive contact with a real page:
+the canary's Bing top hit for "retrieval augmented generation" was a German telecom support thread, which is why
+rung B may only propose. A URL is not an identity: the same GitHub issue answered twice eight seconds apart with the
+same byte count and a different digest, because the page embeds per-request markup — so a ref is a receipt of what
+was READ, and re-fetching HTML can never reproduce it. And a lane, not a door, is the unit of the claim: the papers
+lane answered through Crossref and arXiv while OpenAlex was returning 429 in the same call.
+
+**The refusals are the design.** The two proposals this was cross-examined against are right about shape — a ladder,
+a broker, canaries — and wrong about custody: a residential proxy pool, a rented SearXNG VPS, `r.jina.ai`, a paywall
+bypass and a captcha solver each put the owner's queries and often the owner's text inside somebody else's retention
+policy. The register now refuses them by name, beside the paywall proxies and `nopecha` it already refused, so the
+answer to "why not just buy a proxy" is a line in a file rather than an argument in a sitting.
+
+**The residue, named.** `gh_code` needs a PAT or — better for "how does this project do X" — a shallow clone and
+`rg`. A local SearXNG is the sovereign upgrade path and stays an owner act, because a daemon on a port is a new
+failure mode that would have to be health-checked. No HTML parser is installed, so an excerpt is honest but rough
+while the archived bytes remain the authority. And `ref:` is required on `--mint` only: `--amend`, `--set-state` and
+the repair routes can still edit a record without staging prose, which is the same symmetry gap R-29 left open.
+## D-3325 — A REFERENCE THAT CANNOT BE RESOLVED IS RE-TAKEN, NOT RE-DECLARED (2026-11-05)
+
+The most useful thing about a new rule is the first time it catches its author.
+
+D-3324 says a decision may rest on an external source only by naming `ref:<16 hex>`, the prefix of the sha256 of
+bytes this repository holds, and the mint resolves that name before the record is written. Its own payload cited
+three refs to prove the clause bites. Then, minutes later, the store was rebuilt on purpose — to exercise the
+orphan-repair path the tool had just grown — and two of the three blobs went with it. The record stood in the
+register citing three references of which one could be read. That is the exact defect the decision forbids, written
+by the decision that forbids it.
+
+**The honest remedy was re-taking the readings, not editing the citation.** A ref is not a filename that can be
+re-pointed: the ref *is* the digest, so "correcting" a ref to match a body would be a citation that agrees with
+itself and with nothing else — the self-certifying shape this repository has hunted for a year. So both URLs were
+fetched again through the same door, which is idempotent by content address: identical bytes reproduce the identical
+ref, and different bytes produce a different one and say so. The GitHub issue came back at 248,369 bytes against the
+previous 248,373 — four bytes apart, a different digest — which is the per-request volatility D-3324 already records
+as a property of HTML rather than a fault of the source. Crossref came back clean and was worth keeping in its own
+right: it is the door that closed the `[K]`.
+
+**The correction went through the declared route.** `--amend` refuses a span it cannot find exactly once, refuses a
+splice that does not parse, and refuses a licence that does not name its subject. This record is that licence, and
+it names D-3324. Editing `config/decisions.yaml` by hand would have produced the same bytes and destroyed the only
+property that makes the register worth reading: that every change to it is an act somebody signed.
+
+**What this buys the next session.** A dangling reference now has a known repair path — re-take, then amend with a
+licence — and a known failure mode to avoid: never rebuild an evidence store to test a repair while a record cites
+from it. Both are recorded here rather than in a session transcript, because a rule that survives only in a
+transcript is a rule the next sitting has to rediscover.

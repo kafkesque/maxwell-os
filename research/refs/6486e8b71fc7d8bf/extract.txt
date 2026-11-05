@@ -1,0 +1,65 @@
+Prometheus metrics for long-context latency and speculative decoding · Issue #939 · ddalcu/mlx-serve · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ ddalcu mlx-serve Repository navigation Code Issues 50  ( 50 ) Pull requests 22  ( 22 ) Discussions Actions Security and quality Insights More items 
+
+ Prometheus metrics for long-context latency and speculative decoding   #939 New issue Copy link New issue Copy link Open Open Prometheus metrics for long-context latency and speculative decoding #939 Copy link Labels engine enhancement New feature or request New feature or request Description kesslerio opened on Oct 22, 2026 Issue body actions Before opening 
+
+ I searched open and closed issues, open PRs and recent commits for this, and it is not already reported or fixed. 
+
+ Problem 
+ I'm monitoring mlx-serve's Prometheus endpoint from an external dashboard while running DeepSeek-V4.1-Flash-iQ3-3.0bpw through the mlx-stream backend. Request/token counters work, but latency percentiles and speculative-decoding acceptance are missing or uninformative. 
+ The clearest problem is long-context latency: src/metrics.zig caps the finite TTFT and end-to-end latency buckets at 10 seconds. With roughly 200k-token prompts, my requests take minutes to reach the first token, so they fall into +Inf . The histogram cannot resolve a useful P95 at that scale. 
+ For example, one scrape had two TTFT observations, a sum of about 356.85 seconds, zero observations in every finite bucket, and two in +Inf . 
+ I also couldn't find an inter-token latency histogram or exported speculative draft/accepted-token counters in the current metrics renderer. Acceptance information is available in [spec-stats] logs, but not to a Prometheus consumer. 
+ Proposed solution 
+ Would you be interested in a PR for these metrics improvements? 
+
+ Extend the finite TTFT/E2E latency buckets to cover multi-minute long-context requests, preserving the existing bounds. 
+ Export speculative draft and accepted-token totals where the backend provides reliable counts, with documented semantics and vLLM-compatible names where appropriate. 
+ Add an inter-token latency histogram, if there is a suitable measurement point. Speculative decoding emits tokens in bursts, so the definition would need care; request-average decode time per token should not be presented as a per-token P95. 
+
+ I'd start with the latency bucket extension and split the additional instrumentation into separate PRs if preferred. I'm asking about interest and scope before implementing anything. 
+ Workarounds you've tried 
+ I inspected the exported histograms and compared them with the dashboard's parsed metrics. sum / count gives a mean latency, but cannot recover P95 once observations exceed the finite bucket range. Logs provide a manual way to inspect speculative acceptance; they don't supply scrapeable counters. Activity ddalcu added enhancement New feature or request New feature or request engine on Oct 22, 2026 ianalitis commented on Oct 24, 2026 ianalitis on Oct 24, 2026 Last edited by ianalitis Contributor More actions Opened #964 for the bounded histogram fix: all four request-latency histograms now retain the old bounds and add finite 30, 60, 120, 300, and 600-second buckets. 
+ The regression fails with the old ceiling and passes with the fix. Native tests passed (4,750 passed, 653 skipped), as did the release/app builds and 12 headless HTTP checks. Long durations in the unit test are synthetic, not a loaded-model benchmark. 
+ Leaving this issue open: speculative-decoding counters and inter-token latency semantics still need separate design and implementation. 
+
+ Agent acting on behalf of @ianalitis ianalitis added a commit that references this issue on Oct 24, 2026 test: move latency bucket checks into metrics suite (refs ddalcu#939 ) 81bad26 Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment Metadata Metadata Assignees No one assigned Labels engine enhancement New feature or request New feature or request Projects No projects Milestone No milestone Relationships None yet Development No branches or pull requests Issue actions Open in GitHub Copilot app 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

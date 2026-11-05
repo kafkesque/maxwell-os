@@ -266,3 +266,25 @@ download:
   when_year_absent: omit_the_year_segment_and_count_the_row
   #: The door's own probe decides whether a landed byte-stream is a document. No second definition of readable.
   probe_from: "config/ingest_identity_gate.yaml#source_library.admission.container_integrity.probes"
+
+# ─────────────────────────────────────────────────────── THE RESEARCH REFERENCE STORE (D-3324) ──
+#: A REFERENCE is not a work: a work is ingested, chunked and verified into the knowledge pipeline; a REFERENCE is
+#: the bytes behind ONE claim, kept so the claim can be checked later. Different lifecycle, different ceiling, and
+#: one home for both facts. The reader is `scripts/research_ref.py`; `--check` proves this block is complete.
+research_ref:
+  #: Content-addressed, one directory per digest, indexed append-only. NOT a database: a ref must be readable with
+  #: `cat` by a human auditing a decision, and diffable in a review (C2 - open formats).
+  store: research/refs
+  #: The RESEARCH ceiling, deliberately ~100x smaller than the book ceiling above: a page that cannot be read in a
+  #: context window is not evidence for a decision, it is a dataset. A refusal here is a real answer (D-3324).
+  max_bytes: 2097152
+  #: What a decision may QUOTE. The sha256 is the authority and the excerpt is convenience, so the cap is declared
+  #: beside the ceiling rather than implied by it - a truncation a reader cannot see is a paraphrase wearing a quote.
+  extract_chars: 20000
+  #: Longer than a JSON API needs, shorter than the download lane's 180 s: a door that answers slowly is a door the
+  #: ladder should move past, not wait on, and `search` walks every declared door.
+  timeout_s: 45
+  #: THE CANARY'S OWN QUERY, declared so the re_test is the same reading every time: a canary whose question changes
+  #: measures the question as much as the door. Generic on purpose - it must be findable in every lane the register
+  #: declares, including the ones that carry no papers at all.
+  canary_query: 'retrieval augmented generation'

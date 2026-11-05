@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1419 decisions (census stamp a49705bba278edd9, 2026-11-05) · 1107 bugs (296 open / 811 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1421 decisions (census stamp a3713335874332a0, 2026-11-05) · 1108 bugs (296 open / 812 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1419 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 699 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1419, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1421 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 701 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1421, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -34044,3 +34044,67 @@ counted in the debt — so a reader cannot detect this class from the number, on
 **WHAT THIS ADDENDUM MAY NOT CLAIM.** That the cascade was harmless because the rail caught it: it went red AFTER a
 700-second scan and after the closure had been committed, so the cost is a whole-set cycle, not zero. It does not
 re-open the question the bug held.
+
+## BUG-1265 (HIGH, FIXED 2026-11-05) - A DOOR THAT FAILED ONCE WAS RECORDED AS A DOOR THAT CANNOT WORK, SO FIVE ROUTES WERE RETIRED OR DEGRADED ON EVIDENCE THAT DOES NOT DESCRIBE THE DOOR
+
+**MEASURED 2026-11-05T13:40Z, one request per door, 31 doors, body-classified** (`temp/probe_research_doors_20261105.py`;
+a 200 whose body is a challenge is not counted as a door). The reading was taken because the owner said market research
+"does not work" and asked for a fix that does not assume.
+
+**THE DEFECT, in the register's own words.** `governance/NOT-YET-EVALUATED-RESEARCH.md` §3–4 retired four doors:
+DuckDuckGo and SearXNG as "CAPTCHA", Bing and the arXiv `export` API as "robots.txt". Five of those six rows fail to
+describe the door that was probed:
+
+| retired claim | MEASURED today |
+|---|---|
+| DuckDuckGo - CAPTCHA | `html.duckduckgo.com/html/?q=` 200, 34,662 B, **10 result rows + 10 snippets**, 0.84 s, no challenge |
+| SearXNG - CAPTCHA | TRUE of `searx.be/search?format=json` (200 whose BODY is the captcha: public instances disable JSON by configuration) and FALSE of the software; there is no local instance (`127.0.0.1:8888` refused) |
+| Bing - robots.txt | `bing.com/search?q=` 200, 132,083 B, **10 `b_algo` blocks** |
+| arXiv `export` API - robots.txt | `export.arxiv.org/api/query` 200, **5,492 B Atom feed** |
+| Semantic Scholar - "network fail" | **429** with a body requesting a key or patience - a rate limit, i.e. a STATE, not a transport failure |
+| GitHub `search/code` - 401 | CORRECT: auth-only BY DESIGN (and `/rate_limit` still advertises an anonymous bucket of 60, which is why the number looked like an invitation) |
+| Crossref - `[K]` untested | **200, 8,853 B, 1.65 s, keyless** - the peer-reviewed DISCOVERY gap is a measurement now |
+
+Plus five degradations nothing had recorded: OpenAlex **429** (anonymous search, stated by the service itself),
+Europe PMC **503**, DBLP **202** (bot-check page), grep.app **429**, Google Books **429** keyless.
+
+**WHY IT IS HIGH AND NOT A DOCUMENTATION TIDY-UP.** A retired door is the most expensive line in a register: it removes a
+capability PERMANENTLY and SILENTLY, because nothing ever re-asks a retired question - the next session reads "CAPTCHA,
+retired" and does not probe. Every wrong row erred in the same direction: a transient (a public instance's configuration,
+a mistyped URL, a rate limit) was promoted to a permanent absence. The consequence was concrete and already visible: a
+sitting that needed current evidence recorded itself as having "no general web search" and fell back to memory, which is
+precisely the slop vector - a citation typed from recollection is indistinguishable from an invented one.
+
+**THE MECHANISM (the fix, and it is one home, not four).** The prose route was replaced by a declared one:
+1. `config/research_sources.yaml#discovery_sources` - 18 doors, each with `lane`, `role` (discovery != authority),
+   `access`, `usable`, a `measured` row and a `why`. Paper doors are POINTERS (`from: paper_sources.arxiv`) so an
+   endpoint stays declared once (C12). A switched-off door is kept WITH its reading, because a door switched off
+   without a reason can never be switched back on.
+2. `scripts/research_ref.py` - one door: `search` (rung A identity indexes -> rung B general web), `resolve` (fetch
+   through `pipeline.acquisition.net`, store bytes under their sha256), `verify` (row <-> bytes, both directions),
+   `--canary` (one fixed query per LANE). 18 known-answer controls.
+3. The register's own `capability_assumption` block (BUG-1258's shape, D-3318's mechanism): `assumes_absent` = "no lane
+   can be answered at all", `evidenced_by` = today's 21/31 reading, `re_test` = `just research-canary`, verdict
+   per-LANE and never per-door.
+4. `route_mint.CLAUSE 7` - a decision's `research_refs:` is resolved by the door's OWN reader, so a `ref:` that names
+   no stored bytes is refused before the record is written.
+
+**MEASURED AFTER THE FIX.** `search --lanes papers` returned three real 2026 arXiv papers WHILE OpenAlex 429'd in the
+same call and the ladder continued (a lane, not a door, is the unit); `resolve` stored `ref:c3429dff5e9a69d1`
+(arXiv 2401.15884, 41,031 B) and `ref:db4fb77cf137be8c` (GitHub issue, 248,373 B); `verify` -> 3 refs, 0 faults;
+`--canary` -> **4/4 lanes answering**; `--check` -> 18 doors, 0 faults; `--selftest` -> 18/18 controls.
+A control also caught a real fragility while being written: a fixture path outside the tree made the diagnostic itself
+raise (`relative_to(ROOT)`), i.e. a check that crashes on its own fixture is a check nobody can read.
+
+**WHAT THIS DOES NOT CLAIM.** That a URL is a stable identity - MEASURED, the same GitHub issue URL answered twice
+eight seconds apart with the SAME 248,373 bytes and a DIFFERENT sha256 (per-request markup), so `ref:` proves what was
+READ at the moment of the claim and `verify --re-fetch` reports RE-SERVED DIFFERENT BYTES for HTML instead of
+pretending the source moved. That rung B is licensed for automation (it is not: DDG and Bing are scraping-shaped, so
+they are discovery-only and never cited). That a search result is evidence (the canary's Bing top hit for
+"retrieval augmented generation" was a German telecom support thread).
+
+**STATUS** FIXED. Residue named rather than hidden: `gh_code` needs a PAT or a shallow clone + `rg` (the clone is
+better for "how does this project do X"); a local SearXNG is the sovereign upgrade path and remains an owner act
+(a daemon on a port is a new failure mode to health-check); no HTML parser is installed, so an excerpt is honest but
+rough while the archived bytes are the authority.
+

@@ -713,6 +713,17 @@ research-selftest:
 research-status:
     python3 pipeline/research_run.py status
 
+#: THE RESEARCH REFERENCE DOOR (D-3324). `search` proposes URLs, `resolve` keeps the bytes, `verify` proves they are
+#: still the bytes a claim was made against. A decision cites `ref:<16 hex>`, never a URL typed from memory.
+research-ref *ARGS:
+    python3 scripts/research_ref.py {{ARGS}}
+
+#: THE RESEARCH CANARY - one fixed query per LANE (the unit of the claim, never the door). 2 = a lane is silent, which
+#: is owner-owed and loud: it means a market-research pass today would return empty results under a confident question.
+research-canary:
+    @python3 scripts/research_ref.py --check
+    @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
+
 model-loadability:
     python3 pipeline/model_loadability_probe.py || [ $? -eq 2 ]   # 2 = the engine refused a candidate; 1 = no oracle or an unreadable hub (fatal)
 

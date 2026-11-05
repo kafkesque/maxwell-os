@@ -1,0 +1,15 @@
+{
+ "bytes": 248369,
+ "content_type": "text/html",
+ "extract_chars": 6152,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T13:52:53Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "speculative decoding latency",
+ "ref": "6486e8b71fc7d8bf",
+ "requested_url": "https://github.com/ddalcu/mlx-serve/issues/939",
+ "sha256": "6486e8b71fc7d8bf6c01d5c0ecd168a64e9c7890f66767385c4727e6a5dc0557",
+ "source": "gh_issues",
+ "url": "https://github.com/ddalcu/mlx-serve/issues/939"
+}

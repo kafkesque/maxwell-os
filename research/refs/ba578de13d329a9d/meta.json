@@ -1,0 +1,15 @@
+{
+ "bytes": 8854,
+ "content_type": "application/json",
+ "extract_chars": 8854,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T13:52:54Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "retrieval augmented generation",
+ "ref": "ba578de13d329a9d",
+ "requested_url": "https://api.crossref.org/works?query=retrieval+augmented+generation&rows=2",
+ "sha256": "ba578de13d329a9d18d6ff0e9c9838d2dbdcdec54f56800dbebb407216a73c36",
+ "source": "crossref",
+ "url": "https://api.crossref.org/works?query=retrieval+augmented+generation&rows=2"
+}

@@ -231,7 +231,31 @@ def mint_validate(record: dict, decisions: list, allow_gap: bool = False) -> lis
     # (BUG-1184/C27). Prevention belongs where the bytes enter, and the check is the RAIL'S OWN READER - never a
     # second copy of the grammar, which is the drift this clause would otherwise become (C12).
     problems += citation_self_problems(record, decisions)
+    # CLAUSE 7 - THE RESEARCH REFERENCES IT RESTS ON RESOLVE (D-3324). A decision's prose may quote a web source only
+    # by naming `ref:<16 hex>`, and `research_refs:` is the field that makes that checkable. The clause is
+    # FORWARD-ONLY BY CONSTRUCTION (a record with no such field is untouched), and the reading is asked of the
+    # DOOR'S OWN READER (`research_ref.ref_problems`) so the writer of a ref and the gate that accepts a citation of
+    # it can never disagree - the C12 rule clause 6 already follows for citations.
+    problems += research_ref_problems(record)
     return problems
+
+
+def research_ref_problems(record: dict) -> list[str]:
+    """Every `research_refs:` entry that does not resolve to stored bytes (D-3324).
+
+    WHY THIS IS A CLAUSE AND NOT ADVICE. Every other register in this repository joins a claim to bytes: a cited
+    file must exist at the moment of mint, a route must join an open item, a bug must be in the register before a
+    decision may cite it. Market-research prose was the ONE place a URL could be typed from memory - and a typed URL
+    is indistinguishable from an invented one, to the reader AND to the model that produced it. So a decision that
+    rests on an external source names a ref, and a ref is 16 hex characters of the sha256 of bytes this repository
+    HOLDS. Nothing else is checkable, which is the whole point: verifiability is not a property of a good citation,
+    it is a property of the STORE the citation points at.
+    """
+    refs = record.get("research_refs")
+    if refs is None:
+        return []
+    from research_ref import ref_problems  # the door's own reader (C12: one home, never a second copy)
+    return ["research_refs: " + problem for problem in ref_problems(refs)]
 
 
 def citation_self_problems(record: dict, decisions: list) -> list[str]:

@@ -254,7 +254,9 @@ def research_ref_problems(record: dict) -> list[str]:
     refs = record.get("research_refs")
     if refs is None:
         return []
-    from research_ref import ref_problems  # the door's own reader (C12: one home, never a second copy)
+    from lib.research_refs import (  # the PURE reader the door also imports (C12: one home)
+        ref_problems,
+    )
     return ["research_refs: " + problem for problem in ref_problems(refs)]
 
 

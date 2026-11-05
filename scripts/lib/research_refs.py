@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""research_refs.py - the RESEARCH REFERENCE store's PURE reader: an id, an index, and the join to bytes (D-3324).
+
+WHY THIS MODULE IS SEPARATE FROM THE DOOR (`scripts/research_ref.py`). Three readers need to agree about what
+"resolving a reference" means and NONE of them may fetch anything:
+  * the door writes a ref and verifies one,
+  * the MINT refuses a record whose `research_refs:` names bytes this repository does not hold (CLAUSE 7), and
+  * a control drives the whole thing against a fixture store.
+The mint is the reason the split is not cosmetic: importing the door would drag `pipeline.acquisition.net` (and the
+whole transport) into every mint, and MEASURED 2026-11-05 the mutation gate's fixture copies `scripts/` and `config/`
+but NOT `pipeline/` - so a mint that imported the door turned FOUR baselines red for a missing input and the gate
+blamed the mutations (the BUG-589 shape exactly). A pure reader has no transport to miss.
+
+WHAT IS HERE AND WHAT IS NOT. Here: the token spelling, the id derivation, the index reader, the row ⇄ bytes join,
+and the store's own directory listing. NOT here: any socket, any write, any clock - those belong to the door, which
+is why this module can be handed a temp store by a control and never knows the difference (C21/C12).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+ACQ_CONFIG = ROOT / "config" / "acquisition.yaml"
+
+#: The token a decision uses to cite a stored reference. ONE spelling, exported so the door that WRITES a ref and
+#: the gate that ACCEPTS a citation of it cannot disagree (C12, the BUG-1192 shape applied to a citation).
+REF_PREFIX = "ref:"
+REF_DIGEST_CHARS = 16
+
+#: Every key an index row must carry for the join to be answerable. A row missing one is a row nobody can audit.
+REQUIRED_ROW_KEYS = ("ref", "url", "http_status", "bytes", "sha256", "fetched_at", "source")
+
+
+def settings() -> dict[str, Any]:
+    """The store's declared home and ceilings; REFUSED rather than invented when the block is incomplete (C12)."""
+    document = yaml.safe_load(ACQ_CONFIG.read_text(encoding="utf-8")) or {}
+    block = document.get("research_ref")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED (research_refs): config/acquisition.yaml#research_ref is not declared - a "
+                         "store whose home is a code default is a store each caller invents (C12)")
+    for key in ("store", "max_bytes", "extract_chars", "timeout_s", "canary_query"):
+        if key not in block:
+            raise SystemExit("FAIL-CLOSED (research_refs): config/acquisition.yaml#research_ref." + key
+                             + " is absent - the store cannot run on a value it guessed (C12)")
+    return block
+
+
+def store_dir() -> Path:
+    """The declared store root, resolved against the repository (never CWD-relative)."""
+    return (ROOT / str(settings()["store"])).resolve()
+
+
+def display(path: Path) -> str:
+    """A path as the repository sees it, or absolute when it is a FIXTURE outside the tree.
+
+    A control drives this reader against a temp store, where `.relative_to(ROOT)` raises. Rendering a path must
+    never be the thing that makes a check crash: a diagnostic that throws is a diagnostic nobody can read.
+    """
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def index_path() -> Path:
+    """The append-only ledger of ref rows."""
+    return store_dir() / "index.jsonl"
+
+
+def ref_of(digest: str) -> str:
+    """The ref id of a body: the FIRST 16 hex of its sha256. Content-addressed, so the id IS the evidence."""
+    body = digest.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", body):
+        raise ValueError("a ref id is derived from a 64-hex sha256, got " + repr(digest)[:40])
+    return body[:REF_DIGEST_CHARS]
+
+
+def load_index(path: Path | None = None) -> list[dict[str, Any]]:
+    """Every index row, in file order. A malformed row is a FAULT, never a row to skip (C16)."""
+    target = path or index_path()
+    if not target.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for number, line in enumerate(target.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise SystemExit("FAIL-CLOSED (research_refs): " + target.name + " line " + str(number)
+                             + " is not JSON (" + str(error)[:60] + ") - a store that skips a row cannot answer "
+                               "whether a ref resolves (C16)") from error
+        if not isinstance(row, dict):
+            raise SystemExit("FAIL-CLOSED (research_refs): " + target.name + " line " + str(number)
+                             + " is not a mapping - a ledger of scalars cannot be joined to a decision (C16)")
+        rows.append(row)
+    return rows
+
+
+def problems_for_row(row: dict[str, Any]) -> list[str]:
+    """Every declared key the row is missing AND the byte-identity of what it claims to hold.
+
+    The two questions are asked together on purpose: a row that names a ref but whose body no longer hashes to the
+    recorded digest is a claim whose evidence moved, which is exactly the state a citation must never be in.
+    """
+    problems = ["row " + str(row.get("ref") or "?") + " lacks " + key for key in REQUIRED_ROW_KEYS if key not in row]
+    if problems:
+        return problems
+    ref = str(row["ref"])
+    meta = store_dir() / ref / "meta.json"
+    if not meta.exists():
+        problems.append("ref:" + ref + " is INDEXED but has no store directory (" + display(meta)
+                        + ") - an index row with no bytes is a citation nobody can read")
+        return problems
+    try:
+        held = json.loads(meta.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        problems.append("ref:" + ref + " meta.json is not JSON")
+        return problems
+    if str(held.get("sha256") or "") != str(row.get("sha256") or ""):
+        problems.append("ref:" + ref + " meta.json and the index disagree about sha256 - two homes, one fact")
+    body = store_dir() / ref / "body"
+    if not body.exists() and not held.get("raw_kept"):
+        problems.append("ref:" + ref + " declares raw_kept=false but carries no extract either")
+        return problems
+    if body.exists():
+        digest = hashlib.sha256(body.read_bytes()).hexdigest()
+        if digest != str(row.get("sha256") or ""):
+            problems.append("ref:" + ref + " body no longer hashes to its recorded sha256 - the evidence MOVED, so "
+                            "the citation no longer resolves (re-resolve the URL)")
+    return problems
+
+
+def ref_problems(refs: list[str] | None, *, index: list[dict[str, Any]] | None = None) -> list[str]:
+    """Resolve `ref:<id>` citations against the store - the PURE reader the mint imports (C12, one home).
+
+    Asked by the mint's own gate (route_mint CLAUSE 7) rather than re-implemented there, so the door that WRITES a
+    ref and the gate that ACCEPTS a citation of it can never disagree about what resolving means.
+    """
+    problems: list[str] = []
+    if refs is None:
+        return problems
+    if not isinstance(refs, list):
+        return ["`research_refs:` must be a LIST of ref ids - a scalar cannot be iterated, and a citation set that "
+                "cannot be counted cannot be checked (D-3324)"]
+    rows = index if index is not None else load_index()
+    by_ref = {str(row.get("ref") or ""): row for row in rows}
+    for value in refs:
+        token = str(value).strip()
+        if not token.startswith(REF_PREFIX):
+            problems.append(str(value) + " is not a reference: a research citation is spelled " + REF_PREFIX
+                            + "<16 hex>, the only form this repository can verify (D-3324)")
+            continue
+        ref = token[len(REF_PREFIX):]
+        if not re.fullmatch(r"[0-9a-f]{" + str(REF_DIGEST_CHARS) + "}", ref):
+            problems.append(token + " is not " + str(REF_DIGEST_CHARS) + " lowercase hex - a ref id is the PREFIX of "
+                            "the body's sha256, so a mistyped one names bytes that do not exist (D-3324)")
+            continue
+        row = by_ref.get(ref)
+        if row is None:
+            problems.append(token + " resolves to NO row in " + display(index_path())
+                            + " - a citation is a claim about the store at the moment of mint; resolve the URL "
+                              "first (D-3324)")
+            continue
+        problems += problems_for_row(row)
+    return problems
+
+
+def store_dirs() -> list[str]:
+    """Every ref directory present, so a store can be read without trusting its index (the orphan direction)."""
+    root = store_dir()
+    if not root.exists():
+        return []
+    return sorted(child.name for child in root.iterdir() if child.is_dir() and not child.name.startswith("."))

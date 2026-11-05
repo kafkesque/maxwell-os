@@ -108,6 +108,21 @@ def _parse_json(text: str) -> dict[str, Any]:
     return json.loads(text[start : end + 1])
 
 
+def ask(model: str, system: str, user: str, *, max_tokens: int = 1200) -> str:
+    """THE LANE'S ONE CHAT TRANSPORT, in public (D-3343). `judge_extract` and the analyzer both reach a model through
+    THIS call: a second copy of the request shape would be a second transport with its own temperature, timeout and
+    retry policy, which is the C21 defect the lane has already paid for once in the acquisition layer. `temperature`
+    is 0.0 inside `_call` (R7), so no caller can warm it.
+    """
+    return _call(model, system, user, max_tokens=max_tokens)
+
+
+def parse_json(text: str) -> dict[str, Any]:
+    """The public name of `_parse_json` (D-3343): the analyzer must read a model's JSON through the SAME reader the
+    judge uses, or two readers would disagree about what a valid reply is while both claiming the same grammar."""
+    return _parse_json(text)
+
+
 def judge_extract(question: str, body: str, *, judge: str = JUDGE_MODEL, verifier: str = VERIFIER_MODEL,
                   knobs: dict[str, Any] | None = None) -> dict[str, Any]:
     """Judge one body, verify with a different family, and return {stance, verdict, why, judge, verifier, problems}.

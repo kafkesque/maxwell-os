@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1438 decisions (census stamp 8d994dfbcee6a164, 2026-11-05) · 1137 bugs (298 open / 837 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1439 decisions (census stamp b2ba974f8fb39d4a, 2026-11-05) · 1138 bugs (299 open / 837 closed / 2 held; highest OPEN = BUG-1295) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1438 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 718 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1438, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1439 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 719 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1439, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 160 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -7239,3 +7239,49 @@ WHAT THIS DOES NOT DO. It does not re-judge the existing verdicts, does not make
 fence the BOOK pipeline, which still carries BUG-159's prompt patch — the module is reusable and adopting it there is a
 separate decision with its own corpus, budget and measurement. Saying so is what stops "we fixed prompt injection" from
 being said about a lane that fixed one prompt.
+## D-3343 — THE THIRD ROLE IS A DECLARED VERB: ARITHMETIC JOINS, A MODEL WRITES ONE CITED SENTENCE
+
+The lane had two roles out of three. The researcher enumerates and resolves; the evaluator judges one body against one
+question; nothing joined a question to a READING, so every consumer re-assembled the same judgement set by hand and no
+reading was ever reproducible. T-332 called that missing piece a JOIN rather than a component, and this record builds
+it as one: `scripts/research_analyzer.py` reads the candidate ledger, the verdict ledger and the store, computes an
+evidence score per candidate, ranks them, and hands a model the TABLE - never a page body, never the evaluator's prose
+- to write one short reading whose every claim must carry a `cand:<id>` token that the table contains.
+
+The instrument is the lane's own, named and reused rather than re-declared: `gpt-oss-20b-MXFP4-Q8` writes,
+`gemma-4-E4B-it-MLX-4bit` verifies (different families, both decision-grade, R5), both imported from
+`research_judge_model.py` so the analyzer cannot quietly acquire a second instrument. They are reached through one
+public transport (`ask()`), because a second copy of the request shape would be a second transport with its own
+temperature and retry policy - the C21 defect this lane has already paid for once in the acquisition layer.
+A reading is recorded only when the verifier agrees it follows from the table; otherwise the refusal is printed and
+nothing is written.
+
+THE SCORE WAS CORRECTED BY ITS OWN FIRST OUTPUT, which is the point of building the rule before the reading. The first
+version renormalised the weighted mean over the components a row had, and the first real table showed an UNREAD
+candidate at 0.697 on its title alone, above a candidate with a stored body at 0.655 - a rule that rewarded not having
+read the source. The corrected rule gives an absent component no numerator and keeps its weight in the denominator, so
+absence of evidence counts as absence of evidence: never as quality zero (D-2957) and never as quality one. The table
+prints `cov` beside the score, so a reader can always tell a weak row from an unread one.
+
+THE SAME FIRST RUN EXPOSED WHERE A BODY ACTUALLY LIVES. Five of the 75 candidate rows carry a `ref`; 47 carry one on
+their standing verdict row, because the brief resolves the top N and every later resolution is recorded in the
+judgement ledger. A join that trusted the candidate row would have scored 42 readable bodies as unread, so the verdict
+row is the first fallback and the site says why. The staleness is a real defect in its own right - a cell that reads
+like live state and is in fact a brief-time claim answers a question it does not own - and it is logged as BUG-1295
+with its remedy named as a schema decision rather than repaired in the sitting that found it.
+
+The analyzer's own prompt is fenced. Titles come off the open web into the table, so the table is untrusted text and
+reaches the model through the same envelope D-3342 built for bodies - one boundary for every untrusted prompt in the
+lane, and the receipt records what the fence removed. Citations are then checked MECHANICALLY: an id the table does not
+carry, a row whose stance is `unreadable`, a ref that resolves to nothing, a URL, fewer than three distinct citations,
+more than the declared ceiling, or the fence's own vocabulary in the reading are each a refusal. A reading that pastes
+a link is a summary, and summarising is the one thing this OS does not need more of.
+
+The receipt, `governance/evidence/research_readings.jsonl`, carries the instrument, the embedder's name, the weights,
+the digest of the exact table the model saw (`table_sha16`), how many components were measured, the citations, the
+verifier's verdict and reason, and the envelope's facts. That digest is what makes a reading checkable later: the same
+ledgers and the same rule must produce the same table, or the reading says out loud that it cannot be reproduced.
+
+WHAT THIS DOES NOT DO. It does not judge, does not fetch, does not summarise the open web, and does not decide what
+matters. A reading is evidence FOR a decision and never one itself - which is why its entire output is a receipt row
+and a printed paragraph.

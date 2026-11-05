@@ -28600,3 +28600,62 @@ decisions:
     fenced; zero-width and bidi characters are stripped AND counted and the codepoints are named; newlines and tabs survive; a carriage return is normalised; a body that NAMES the fence is reported, never
     refused (a page may not silence its own reading); an unfenced reading prints `absent` rather than a body that reads as clean. `research_judge_model.py --selftest` ok (two families, both decision-grade,
     R5). `research_ref.py --check` → 19 declared doors, 0 faults. `lint_gate --check` → certified lint 62 <= ceiling 62. Ruff clean on all four touched modules.'
+- id: D-3343
+  state: ACTIVE
+  date: '2026-11-05'
+  category: RESEARCH / ANALYZER INSTRUMENT (T-332, D-3331, D-3334, D-3342, BUG-1295, R5, C12, C21)
+  title: THE THIRD ROLE IS A DECLARED VERB — THE JOIN IS ARITHMETIC OVER STORED ROWS, THE EVIDENCE SCORE IS A DECLARED RULE THAT WAS CORRECTED BY ITS OWN FIRST OUTPUT, AND THE MODEL'S ONLY JOB IS TO WRITE
+    ONE CITED SENTENCE (T-332; BUG-1295)
+  bugs:
+  - BUG-1295
+  files:
+  - scripts/research_analyzer.py
+  - scripts/lib/research_judge_model.py
+  - scripts/lib/research_envelope.py
+  - config/acquisition.yaml
+  - governance/evidence/research_candidates.jsonl
+  - governance/evidence/research_verdicts.jsonl
+  decision: 'TAKEN 2026-11-05 (assistant-authored). T-332''s gate required the instrument to be decided BEFORE any reading existed, because the receipt is append-only and an instrument chosen after its
+    first output is chosen by that output. The module file was created before this record only because the mint''s own clause 3 refuses to cite a path the tree does not carry; NO READING WAS PRODUCED before
+    this record, and the first one is taken after it.
+
+    (1) THE JOIN IS ARITHMETIC AND THE MODEL WRITES THE SENTENCE. `scripts/research_analyzer.py` turns a question into an EVIDENCE TABLE by reading the two ledgers and the store: no model participates in
+    ranking, and every number in the table is recomputable by a reader who trusts nothing in the module. The model is then shown the TABLE - never a page body, never the evaluator''s `why` prose - and writes
+    a reading that must cite `cand:<id>` and `ref:<hex>` tokens. This split is the whole design: a summariser asked "what do these sources say" answers from prose, and prose is exactly what this lane must
+    not add to.
+
+    (2) THE INSTRUMENT IS NAMED AND IT IS THE LANE''S OWN. The writer is `gpt-oss-20b-MXFP4-Q8` and the verifier is `gemma-4-E4B-it-MLX-4bit` - different families, both decision-grade on the local allowlist
+    (R5, D-3336) - and both are IMPORTED from `scripts/lib/research_judge_model.py` rather than re-declared, so the analyzer cannot drift to a second instrument (C12). They are reached through `ask()`,
+    the lane''s ONE chat transport, made public in this act for exactly this reason: a second copy of the request shape would be a second transport with its own temperature, timeout and retry policy (C21),
+    and `temperature` is 0.0 inside it (R7). A reading is written only when the verifier agrees it follows from the table; otherwise the refusal is printed and NOTHING is recorded.
+
+    (3) THE EVIDENCE SCORE IS A DECLARED RULE, AND ITS FIRST OUTPUT CORRECTED IT. Declared in `config/acquisition.yaml#research_ref.analysis`: weights semantic 0.45 / lexical 0.30 / engine_consensus 0.25,
+    a lexical full-mark at 3 term hits, a consensus full-mark at 3 doors, a semantic floor of 0.35, and the junk and uncitable stance vocabularies. MEASURED on the first table this rule printed: the first
+    version RENORMALISED over the components a row had, and an UNREAD candidate scored 0.697 on its title alone while a candidate with a stored body scored 0.655 - a rule that rewarded not having read the
+    source. The corrected rule gives an absent component no numerator and KEEPS its weight in the denominator, so absence of evidence counts as absence of evidence (never as quality zero, D-2957, and never
+    as quality one), and the table prints `cov` so a reader can tell a weak row from an unread one.
+
+    (4) THE BODY''S HOME IS NOT THE CANDIDATE ROW. MEASURED before the join was written: 5 of the 75 candidate rows carry a `ref` while 47 carry one on their STANDING VERDICT row, because the brief resolves
+    the top N and every later resolution lands in the judgement ledger. A join reading only the candidate row would have scored 42 readable bodies as unread, so the verdict row is the FIRST fallback. The
+    staleness itself is BUG-1295 and its remedy is a schema decision, deliberately not taken here.
+
+    (5) THE ANALYZER''S OWN PROMPT IS FENCED. Titles travel from the open web into the table, so the table is untrusted text: it reaches the model through `research_envelope.fence(..., label="EVIDENCE TABLE")`
+    under the same declared budget, which makes D-3342''s envelope the ONE boundary for every untrusted prompt in the lane instead of a bespoke second one here. The receipt carries the envelope''s facts.
+
+    (6) CITATIONS ARE CHECKED MECHANICALLY, NOT REQUESTED POLITELY. `citation_problems` refuses a reading that cites a candidate id the table does not carry, cites a row whose stance is `unreadable` (nothing
+    was read of it, so the citation names nothing, D-3329), cites a ref the table does not carry, contains a URL (a link is what a summary looks like when it wants to pass for a citation), cites fewer distinct
+    candidates than the declared floor of 3, exceeds the declared 1800-char ceiling, or carries the fence vocabulary.
+
+    (7) THE RECEIPT IS APPEND-ONLY AND CARRIES ITS OWN PROVENANCE. `governance/evidence/research_readings.jsonl` gains ONE row per reading: schema_version, gen_model, gen_verifier, pipeline_commit (R14),
+    question, read_at, the instrument (embedder name and weights), `table_sha16` (the digest of the exact input, so a reading can be re-derived or shown to be irreproducible), candidates_total and candidates_in_table,
+    components_measured, citations, refs, verified with the verifier''s reason, the envelope facts, and the unreadable-prior-line count. A reading is a NEW row, never an edit: a reading that cannot be superseded
+    is a reading that has to be right the first time.
+
+    (8) WHAT THIS DOES NOT DO, SAID SO IT CANNOT BE OVER-CLAIMED. It does not judge (the evaluator does), does not fetch or resolve (the researcher does), and does not summarise the open web - a reading
+    cites rows, and a citation is a claim about a stored row. It does not decide what matters: a reading is EVIDENCE FOR a decision and never one itself, which is why its only output is a receipt row and
+    a printed paragraph.'
+  verification: '`research_analyzer.py --selftest` 18/18 controls, including: an absent component contributes nothing and keeps its weight; a row with nothing measured has NO score rather than 0.0; an UNREAD
+    row cannot outrank a row with a readable body (the defect the rule was corrected for); a zero vector is a FAILED embedding, never an unrelated document; a reading citing an unknown id, an uncitable
+    row, an unknown ref, a URL, the fence vocabulary, too few citations or too many characters is REFUSED; a title cannot carry a newline into the table; the table is exactly one line per row plus its header
+    and names `absent` rather than a fabricated 0.000; ties are broken by id so a reading is reproducible. `--table` on the harness question: 75 candidates, 40 shown, components measured {engine_consensus
+    75, lexical 75, semantic 47}, digest 0cb9019d1576161e. `research_judge_model.py --selftest` ok, `research_ref.py --selftest` 74/74, ruff clean, and the R5 deep gate approves every file in this act.'

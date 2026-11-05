@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1438 decisions (census stamp 8d994dfbcee6a164, 2026-11-05) · 1137 bugs (298 open / 837 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1439 decisions (census stamp b2ba974f8fb39d4a, 2026-11-05) · 1138 bugs (299 open / 837 closed / 2 held; highest OPEN = BUG-1295) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1438 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 718 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1438, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1439 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 719 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1439, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 160 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -35022,3 +35022,26 @@ certified lint 62 <= ceiling 62`.
 verdicts, and it does not fence the BOOK pipeline — `pipeline/stage2_extract.py` still carries BUG-159's prompt patch.
 The module is reusable and adopting it there is a separate decision with its own corpus, budget and measurement;
 saying so here is what stops "we fixed prompt injection" from being said about a lane that fixed one prompt.
+## BUG-1295 (MED, OPEN 2026-11-05) — `resolve_state` AND `ref` ON A CANDIDATE ROW GO STALE THE MOMENT A LATER PASS RESOLVES THE BODY, so 42 of 75 rows say `not_attempted` while their bytes are stored and judged (found by T-332's join)
+
+**WHAT HAPPENED.** A candidate row carries `resolve_state` and `ref`, written by `research-brief` at the moment it
+resolved the top N. The judgement pass resolves more bodies later — `research_judge_pass` calls `resolve()` and records
+`refs` on the VERDICT row — and the candidate row is never touched, correctly, because the candidate ledger is
+append-only. MEASURED 2026-11-05 on the harness question: 75 candidate rows, of which `resolve_state` reads
+`stored` 5 / `refused` 1 / `not_attempted` 69, while 47 of those same candidates carry a stored body and a standing
+judgement. So **42 rows claim nobody tried to resolve them while their extract is on disk and a judge has read it**.
+
+**WHY IT IS A BUG AND NOT BOOKKEEPING.** A cell that reads like live state and is in fact a BRIEF-TIME CLAIM is the
+worst kind of cell: it answers a question it does not own. Three readers are already exposed. (1) The analyzer's join
+asked it and scored 42 readable bodies as UNREAD — caught on the first table it printed, and the analyzer now reads
+the verdict row as the first fallback, which is a workaround around a lie rather than a fix of it. (2) A future
+retention pruner deciding what to re-resolve or prune would read `not_attempted` and conclude there was nothing to
+resolve. (3) `research_ref --check` reports store health by ref, so the two faces can disagree without either being
+wrong on its own terms.
+
+**WHAT LANDED, AND WHAT IS STILL OWED.** The analyzer reads BOTH homes and says so at the site
+(`scripts/research_analyzer.py#evidence_rows`), because a join that trusts one ledger is a join that inherits that
+ledger's blind spot. What is OWED and is a DECISION rather than a patch: the candidate row's `resolve_state`/`ref`
+must either be DECLARED as brief-time claims in the schema (so no reader mistakes them for live state) or the ledger
+must gain the row type that records a later resolution. Editing the cell is not an option — the ledger is append-only
+(R-D410) — so this is a schema decision, not a repair, and it is deliberately not taken in the sitting that found it.

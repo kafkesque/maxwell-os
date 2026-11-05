@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1137,
-  "open_n": 298,
+  "total_ids": 1138,
+  "open_n": 299,
   "closed_n": 837,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3018,6 +3018,14 @@
         "route_mint.py",
         "scripts/lib/decisions/route_mint.py",
         "scripts/r5_review_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1295",
+      "title": "(MED, OPEN 2026-11-05) \u2014 `resolve_state` AND `ref` ON A CANDIDATE ROW GO STALE THE MOMENT A LATER PASS RESOLVES THE BODY, so 42 of 75 rows",
+      "events": 1,
+      "artifacts": [
+        "scripts/research_analyzer.py"
       ]
     }
   ],

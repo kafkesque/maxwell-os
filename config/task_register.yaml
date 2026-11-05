@@ -3154,4 +3154,30 @@ tasks:
     (semantic, lexical, engine_consensus plus a junk flag) is the analyzer''s grounding input and must be a DECLARED RULE, never a model verdict. (4) A NEW file scripts/research_analyzer.py, never an append
     to an already-reviewed file: BUG-1264 means the R5 gate hashes the FILE and not the DIFF, so code added to a reviewed file inherits that file''s standing verdict. (5) The reading must cite candidate_id
     and ref: tokens only - a reading that cites prose is a summary, and summarising is the one thing this OS does not need more of.'
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: 'D-3343 (instrument, minted BEFORE the first reading) + D-3342 (the extract envelope prerequisite). scripts/research_analyzer.py: 18/18 controls, R5 APPROVE sha256_16=aaa2e0dc6b127788.
+    The join is arithmetic: --table on the harness question reads 75 candidates, shows 40, components measured {engine_consensus 75, lexical 75, semantic 47}, digest 0cb9019d1576161e, reproducible across
+    two runs. FIRST READING taken after the decision: gpt-oss-20b-MXFP4-Q8 wrote it, gemma-4-E4B-it-MLX-4bit agreed, 5 citations, receipt governance/evidence/research_readings.jsonl carries gen_model, gen_verifier,
+    pipeline_commit, table_sha16, components_measured and the envelope facts. Gate clauses met: (1) instrument decided first; (2) envelope landed first (D-3342); (3) evidence score DECLARED in config/acquisition.yaml#research_ref.analysis,
+    and CORRECTED by its own first output - renormalisation ranked an unread row (0.697) above a read one (0.655), fixed so an absent component keeps its weight and the table prints cov; (4) NEW file, never
+    an append to a reviewed one (BUG-1264); (5) citations are cand:/ref: only and checked mechanically. BUG-1295 logged: the candidate row''s ref cell is stale for 42 of 75 rows, the join reads the verdict
+    row as fallback, and the schema remedy is owed.'
+  closed_by: pipeline
+- id: T-333
+  priority: MUST
+  mover: pipeline
+  title: DECIDE WHAT A CANDIDATE ROW'S `resolve_state` AND `ref` MEAN - a brief-time CLAIM or live STATE - because most rows answer a question they do not own and the join had to route around them
+  source:
+  - BUG-1295
+  - D-3343
+  - T-332
+  gate: 'A DECISION, not a patch: the candidate ledger is append-only (R-D410), so the stale cell cannot be repaired in place. Name one of two routes and land it. (A) DECLARE the cells as BRIEF-TIME claims
+    in the schema and in the provider comment, so every reader knows they describe the brief that wrote them and nothing later; then add the row type that records a LATER resolution (who resolved it, when,
+    with which ref) so a reader has ONE place to ask "is there a body for this candidate" that is true by construction. (B) Give the resolution its own ledger keyed by candidate_id, and make `--check` read
+    the two together. Either route must include a reader with teeth: a rail that counts candidates whose stored body contradicts their `resolve_state`, so the discrepancy can never again be discovered by
+    accident. Do NOT edit existing rows and do NOT make the analyzer''s two-home fallback the permanent answer - a workaround that becomes the design is the drift this register exists to catch.'
+  evidence: 'MEASURED 2026-11-05 (D-3343/T-332): on the harness question, 75 candidate rows read `stored` 5 / `refused` 1 / `not_attempted` 69, while 47 of those candidates carry a stored body and a standing
+    judgement - so 42 rows say nobody tried while a judge has read the bytes. The analyzer''s join reads the verdict row as its first fallback (scripts/research_analyzer.py#evidence_rows) and that fallback
+    is a workaround, named as one.'
   state: open

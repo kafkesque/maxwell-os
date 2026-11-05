@@ -298,6 +298,49 @@ research_ref:
     #: Hex characters in the fence id: 0 < n <= 64 and EVEN (generated from whole bytes). A body cannot guess it, so
     #: it cannot close the block.
     nonce_chars: 16
+  #: THE ANALYZER'S DECLARED RULE (D-3343/T-332). The third role joins a question to a READING, and the rule that
+  #: decides the reading's grounding is a number nobody may tune after seeing an output - so the weights, the junk
+  #: vocabulary and the citation floor are HERE, where a change is a config edit with a diff, not a constant inside
+  #: the module that computes them (C12/C20).
+  analysis:
+    #: The reading's append-only home. One row per reading, never an edit: a reading that cannot be superseded by a
+    #: later one is a reading that has to be right the first time, which no reading is.
+    receipt: governance/evidence/research_readings.jsonl
+    #: HOW MANY CANDIDATES A READING MAY BE SHOWN. The table is ranked by the evidence score, ties broken by
+    #: candidate_id so two runs over the same ledgers produce byte-identical tables (a reading that changes because a
+    #: dict iterated differently is not reproducible).
+    rows_max: 40
+    score:
+      #: THE THREE COMPONENTS AND THEIR WEIGHTS. Semantic outranks lexical because a title that repeats the question's
+      #: words is the WEAKEST kind of match (the off-topic `LlamaTalk` row that carries a term and says nothing), and
+      #: engine_consensus is last because agreement between doors measures how findable a page is, not how relevant.
+      #: Weights are NORMALISED OVER THE COMPONENTS A ROW HAS: a component that could not be measured is reported
+      #: ABSENT and never scored zero (D-2957: absent is not zero, and a zero would silently punish a row for our
+      #: failure to measure it).
+      weights: {semantic: 0.45, lexical: 0.30, engine_consensus: 0.25}
+      #: term_hits at or above this is a full lexical score; below it scores proportionally.
+      lexical_full_hits: 3
+      #: offered_by_doors at or above this is a full consensus score.
+      consensus_full_doors: 3
+      #: BELOW THIS COSINE, SEMANTIC COUNTS AS NOTHING. bge-m3 puts unrelated text far above zero, so an unanchored
+      #: floor would let noise score; the floor is the declared null.
+      semantic_floor: 0.35
+      #: A stance in this list marks the row JUNK: it is KEPT in the table and COUNTED (dropping it would be the
+      #: false-red that costs a real result, BUG-1275's other direction), but the reading may not cite it.
+      junk_stances: [off_subject, unreadable]
+      #: A stance in this list may never be CITED: `unreadable` means no body was read, so a citation of it would be
+      #: a citation of nothing (the D-3329 shape).
+      uncitable_stances: [unreadable]
+    reading:
+      #: The same declared envelope budget, named here because the reading's prompt is a SECOND untrusted-text prompt:
+      #: titles travel from the open web into the table, so the table is fenced like a body (D-3342).
+      budget_chars: 12000
+      #: How many distinct candidate_id tokens a reading must carry. A reading that cites nothing is a summary, and
+      #: summarising is the one thing this OS does not need more of (T-332's own gate, clause 5).
+      min_citations: 3
+      #: The reading's own length ceiling. Long enough for a paragraph per finding, short enough that a reader can
+      #: check every claim against the table above it.
+      max_reading_chars: 1800
   #: HOW MANY EXTRACT CHARS A BODY NEEDS TO SUPPORT A JUDGEMENT (T-331/D-3338). A stored body whose extract is below
   #: this floor is a login wall, a consent wall or a paywall shell - not the source the URL named - so the bulk pass
   #: defers it as `unreadable` by the deterministic rule `extract-thin` rather than asking a judge to classify a wall.

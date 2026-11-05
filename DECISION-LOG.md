@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1415 decisions (census stamp e75a5b8f47d0dd30, 2026-11-05) · 1104 bugs (297 open / 807 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1416 decisions (census stamp 9b6b0cad33344595, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1415 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 695 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1415, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1416 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 696 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1416, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
@@ -6439,3 +6439,32 @@ performance case is absent at equal warmth on this host. It does not claim a fan
 rails. It does not fix BUG-1199: the verdict instability was observed at BOTH widths and cannot be attributed to the
 width — the pooled run remains the honest unit and a decision (handoff 2026-11-05C §5.7). Re-test with
 `just r5-width-reading` on any engine or model change.
+
+## D-3320 — THE BIRTH READING IS A BOOT STEP, NOT A RECIPE NOBODY REMEMBERS (2026-11-05)
+
+**THE HOLE THAT WAS LEFT.** D-3317 gave the sitting's class a home and a date and made `just birth-preflight` carry no
+argument. What it could not do is make anyone ASK. The five-step boot sequence ends at `just health-boot`, and that
+recipe checked only the ladder receipt — so the reading that decides whether this conversation may carry the class it
+asserts ran when a human typed it, and at no other moment. That is the same INVOCATION gap BUG-1157 and BUG-1160 closed
+for the boot receipt and the engine guard: the instrument existed, was correct, was controlled, and nothing ran it.
+
+**WHAT CHANGED, TWO LIMBS.** (1) `justfile#health-boot` now runs the birth reading. rc 1 (BREACH) is FATAL there, on
+purpose: a declared class the birth does not permit is the one thing a sitting has to resolve before it conducts. rc 2
+(CANNOT DECIDE) stays tolerated and loud, because a RESUMED session inherits a stale declaration and re-declaring it is
+that session's next act (handoff 2026-11-05C §4.4). (2) The reading is recorded AT MOST ONCE per identity — the
+declaration plus its verdict, never the clock. The ledger is a TRACKED governance file, so an unconditional append
+would have manufactured a diff at every boot and every resume: the bookkeeping tax this sitting was asked to delete,
+reintroduced by the fix meant to reduce it. Measured: first `just health-boot` records the row; the second prints
+`ALREADY RECORDED (stamp 20261105T123201Z)` and leaves the ledger untouched.
+
+**THE CLASS QUESTION, ANSWERED AND NOT RE-OPENED.** The standing proposal is `orchestration`, and the boot face carries
+it with `declared_at 2026-11-05T12:07:35Z`. Under `seat_invariants.local_may_host_a_session: false`, that class requires
+NOT_LOCAL, and the sitting is born on the declared PAID conductor `custom_deepseek` — the two-sided law is SATISFIED,
+not violated. The recorded disagreement is preserved rather than resolved: this sitting's dominant ACTIVITY is
+`execution` / `code_generation`, both `local_mandatory`, and under those classes the SAME birth reads BREACH. The class
+is the owner's answer about what the sitting IS, not a fact about the provider, and the point of the declaration is that
+the answer now has a place to be recorded and a reading that asks for it.
+
+**WHAT THIS RECORD MAY NOT CLAIM.** It does not enforce the five-step checklist — a sitting that skips the boot
+sequence is still a human act, stated in the handoff. It does not claim `orchestration` is the correct class. It does
+not touch the R5 width, the ladder, or the burn gate.

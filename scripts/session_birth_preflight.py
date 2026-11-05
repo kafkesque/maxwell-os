@@ -654,6 +654,42 @@ def receipt_faults(last_line: str, row: dict[str, Any], rc: int) -> list[str]:
     return faults
 
 
+#: The fields that make two readings THE SAME READING. `stamp` is deliberately absent: it is the moment of the
+#: observation, so including it would make every re-run unique and the dedupe vacuous. `burn_*` are absent for the
+#: same reason the identity is not a re-measurement: this row answers "which class, on which birth, what verdict",
+#: and a later burn reading is a DIFFERENT instrument's receipt (pipeline/delegation_economy.py), not a new birth.
+ROW_IDENTITY = ("session", "class", "class_source", "sitting_declared_at", "verdict_rc")
+
+
+def already_recorded(ledger_text: str, row: dict[str, Any]) -> str:
+    """The stamp of an IDENTICAL reading already in the ledger, or "" when this reading is new.
+
+    WHY THIS EXISTS (BUG-1262). The birth reading became a BOOT step on 2026-11-05 (`just health-boot`), and the
+    ledger is a TRACKED file. An appender that wrote on every invocation would therefore dirty the governance tree
+    at every boot and at every resumed session — a re-run is not a new observation, and creating a diff for it is
+    the "6-8 bookkeeping acts per logical change" pattern this repository is trying to delete. The identity is
+    the DECLARATION plus its VERDICT, never the clock, so a genuinely different reading (a re-declaration, a
+    changed class, a verdict that moved) is always appended.
+
+    Args:
+        ledger_text: the ledger's bytes before the append ("" when it does not exist yet).
+        row: the row this run would append.
+
+    Returns:
+        The matching row's `stamp`, or "" when no row shares this reading's identity.
+    """
+    for line in ledger_text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            on_disk = json.loads(line)
+        except (TypeError, ValueError):
+            continue  # a corrupt line is the write_guard's/reader's fault to report, never grounds to skip
+        if isinstance(on_disk, dict) and all(on_disk.get(key) == row.get(key) for key in ROW_IDENTITY):
+            return str(on_disk.get("stamp") or "")
+    return ""
+
+
 def record(path: pathlib.Path, class_name: str, tiers: dict[str, Any], rows: list[dict[str, Any]],
            burn: tuple[int, dict[str, Any], dict[str, Any]], rc: int, *,
            class_source: str = SOURCE_ARGUMENT, declared_at: str = "") -> int:
@@ -698,6 +734,11 @@ def record(path: pathlib.Path, class_name: str, tiers: dict[str, Any], rows: lis
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch(exist_ok=True)
+        # BUG-1262: a re-run of the SAME reading is not a new observation — see `already_recorded`.
+        prior = already_recorded(path.read_text(encoding="utf-8"), row)
+        if prior:
+            print(f"  ALREADY RECORDED (stamp {prior}) — this reading is on the ledger; no row appended")
+            return EXIT_OK
         append_lines(path, [json.dumps(row, sort_keys=True, default=str)], writer=WRITER)
         lines = path.read_text(encoding="utf-8").strip("\n").splitlines()
     except (Exception, SystemExit) as exc:  # WriteRefused subclasses SystemExit — both are refused writes
@@ -871,6 +912,19 @@ def selftest() -> int:
                    bool(receipt_faults('{"session": "other", "verdict_rc": 0}', offered, 0))))
     checks.append(("the_receipt_read_back_FIRES_when_the_row_matches_itself_but_not_the_RETURNED_verdict",
                    bool(receipt_faults('{"session": "fixture", "verdict_rc": 0}', offered, 1))))
+
+    # BUG-1262: A RE-RUN IS NOT A NEW OBSERVATION. The pair is the control: the same reading must be recognised,
+    # and a reading that differs in ANY identity field must be appended rather than swallowed.
+    same = {"session": "fixture", "class": "host", "class_source": SOURCE_SEED,
+            "sitting_declared_at": "2026-01-01T00:30:00Z", "verdict_rc": 0, "stamp": "20260101T010000Z"}
+    checks.append(("an_IDENTICAL_reading_is_recognised_so_a_re_run_writes_no_row",
+                   already_recorded(json.dumps(same), dict(same, stamp="20260101T020000Z")) == "20260101T010000Z"))
+    checks.append(("a_reading_whose_VERDICT_moved_is_appended_not_swallowed",
+                   already_recorded(json.dumps(same), dict(same, verdict_rc=1)) == ""))
+    checks.append(("a_re_DECLARATION_is_appended_not_swallowed",
+                   already_recorded(json.dumps(same), dict(same, sitting_declared_at="2026-01-01T02:00:00Z")) == ""))
+    checks.append(("a_CORRUPT_line_is_not_grounds_to_skip_a_good_row",
+                   already_recorded("{not json}\n" + json.dumps(same), dict(same, verdict_rc=1)) == ""))
 
     # BUG-222/D-3317: THE DECLARATION IS JOINED TO ITS SUBJECT. The fixture session is born 2026-01-01 00:00:00, so
     # one stamp sits before the birth and one after it, and every control below is a PAIR — a guard that refused

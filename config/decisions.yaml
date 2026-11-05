@@ -27773,3 +27773,42 @@ decisions:
     a decision (handoff 2026-11-05C). The reading is re-testable with `just r5-width-reading` whenever an engine or
 
     model change reopens the premise.'
+- id: D-3320
+  state: ACTIVE
+  date: '2026-11-05'
+  by: assistant (owner instruction 2026-11-05 - declare the sitting class; the last structural hole in session start)
+  category: SESSION BIRTH / BOOT INVOCATION (BUG-1262, BUG-222, BUG-1174, BUG-492, BUG-1157, BUG-1160, D-3317, D-3284, C12, C16)
+  title: THE BIRTH READING IS A BOOT STEP, NOT A RECIPE NOBODY REMEMBERS - `just health-boot` reads the declared class and records it once per reading, so the declaration D-3317 built is actually ASKED
+    at session start
+  decision: 'D-3317 gave the sitting''s class a HOME; it did not give the reading an INVOCATION. The five-step boot sequence calls `just health-boot`, and that recipe checked only the ladder receipt, so
+    the birth reading ran when a human typed it and never otherwise - the INVOCATION gap BUG-1157 and BUG-1160 were made whole-set for. BUG-1262 names that gap; this record closes it with one line and one
+    guard. (1) `justfile#health-boot` runs `python3 scripts/session_birth_preflight.py --record || [ $? -eq 2 ]`: a BREACH (rc 1) is FATAL because a declared class the birth does not permit is the one thing
+    a sitting must resolve before it conducts, while CANNOT DECIDE (rc 2) stays tolerated and LOUD because a resumed session inherits a stale declaration and re-declaring it is the sitting''s next act (handoff
+    §4.4). (2) The reading is recorded AT MOST ONCE per identity, because its ledger is a TRACKED governance file and an unconditional append would manufacture a diff at every boot and every resume - the
+    exact bookkeeping tax this sitting was asked to delete. The identity is the DECLARATION plus its VERDICT (session, class, class_source, sitting_declared_at, verdict_rc), never the clock; a moved verdict,
+    a fresh declaration or a different class/source is always appended.'
+  clauses:
+  - THE READING IS INVOKED, NOT REMEMBERED. Boot step 4 (`just health-boot`) carries the birth reading. A gate nothing runs is a comment (BUG-492), and the boot face is the one place every session is handed.
+  - 'BREACH IS FATAL AT BOOT AND CANNOT-DECIDE IS NOT. The asymmetry is deliberate: rc 1 says the sitting''s own declaration contradicts its own birth, which only the sitting can resolve; rc 2 says the
+    CLASS IS UNKNOWN, which is the correct state of a resumed session before it re-declares.'
+  - 'A RE-RUN IS NOT A NEW OBSERVATION. `already_recorded` compares (session, class, class_source, sitting_declared_at, verdict_rc) and refuses an identical reading with rc 0 and the stamp that already
+    carries it. Nothing is skipped on a corrupt line: the append guard still reports its own bytes.'
+  - 'THE CLASS REMAINS THE SITTING''S ANSWER, NOT THIS RECORD''S. The standing proposal is `orchestration` and the boot face carries it with `declared_at 2026-11-05T12:07:35Z`. The recorded disagreement
+    is preserved, not resolved: this sitting''s dominant ACTIVITY is `execution` / `code_generation`, both `local_mandatory`, and under those classes the SAME birth reads BREACH. Under `orchestration` the
+    two-sided law is SATISFIED, not violated: `role_assignment.seat_invariants.local_may_host_a_session: false` requires NOT_LOCAL, and the sitting is born on the declared PAID conductor `custom_deepseek`
+    (D-3284 §2).'
+  - THIS RECORD DOES NOT ENFORCE THE FIVE-STEP CHECKLIST. It closes the INVOCATION of one step inside `just health-boot` and says nothing about a sitting that skips the boot sequence entirely; that remains
+    a human act and is stated in the handoff.
+  does_not_supersede:
+  - D-3317
+  acknowledgement_note: 'SAME SUBJECT, TWO DIFFERENT ACTS. D-3317 gives the class a HOME on the boot face and reads it; this record makes that reading an INVOCATION at boot and keeps its ledger idempotent.
+    D-3317 is not replaced, not narrowed and not re-read: every one of its clauses (home, recorded source, the three refusals) stays in force, and this record depends on them. It is acknowledged here because
+    both records cite BUG-222 and BUG-1174, and the register refuses a second in-force owner unless the relation is named.'
+  bugs:
+  - BUG-1262
+  - BUG-1174
+  files:
+  - justfile
+  - scripts/session_birth_preflight.py
+  - agent/session_seed.yaml
+  - config/escalation_policy.yaml

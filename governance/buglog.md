@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1415 decisions (census stamp e75a5b8f47d0dd30, 2026-11-05) · 1104 bugs (297 open / 807 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1416 decisions (census stamp 9b6b0cad33344595, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1415 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 695 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1415, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1416 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 696 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1416, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
@@ -33834,3 +33834,42 @@ is a decision rather than an edit - and the file has a selftest that must be ext
 **WHAT THIS ENTRY MAY NOT CLAIM.** That the ladder was ever green for the wrong reason (the two green scans this sitting
 at `62285e0c` and `abd95dd6` both ran under the pin); that the pin is missing (it is declared, and `just` applies it);
 or that Homebrew's interpreter is in any way the supported one.
+## BUG-1262 (LOW, FIXED 2026-11-05) — THE BIRTH READING WAS A GATE NOTHING RAN AT SESSION START, AND ITS TRACKED LEDGER WOULD HAVE DIRTIED THE TREE AT EVERY RE-RUN
+
+**FOUND** while closing the owner's "last structural hole in session start" (2026-11-05, handoff 2026-11-05C §4.4).
+The DECLARATION was closed by D-3317/BUG-222: `agent/session_seed.yaml#sitting.{class,declared_at}` is read, the source
+is recorded, and `just birth-preflight` takes no argument. What was still missing was the INVOCATION half — the same
+shape BUG-1157 (`just health-boot`) and BUG-1160 (the engine guard) were made whole-set for: **the five-step boot
+sequence in `AGENTS.md` does not contain a birth reading**, and `just health-boot` (step 4) checked only the ladder
+receipt. MEASURED: `grep -n birth-preflight justfile` found only the two standalone recipes, and no boot recipe invoked
+either. A reading that exists and is correct, invoked only when a human remembers to type it, is a comment (BUG-492).
+
+**THE SECOND DEFECT, found before the first could be fixed.** `governance/session_birth_preflight.jsonl` is a
+TRACKED governance file (`git ls-files` matches it) and `record()` appended unconditionally. Making the reading a boot
+step would therefore create a new diff at every boot and every resumed session — a re-run of the SAME reading is not a
+new observation, and manufacturing a bookkeeping act for it is precisely the "6-8 acts per logical change" pattern the
+owner asked this sitting to delete. The stamp cannot be the identity (it is the clock); the DECLARATION plus its
+VERDICT can be.
+
+**FIX — two limbs, one file plus one line.**
+1. `scripts/session_birth_preflight.py#already_recorded` + `ROW_IDENTITY = (session, class, class_source,
+   sitting_declared_at, verdict_rc)`: an identical reading is refused with `ALREADY RECORDED (stamp …)` and rc 0, so a
+   re-run writes nothing. A row whose verdict MOVED, whose declaration is FRESH, or whose class/source differs is
+   appended — the dedupe is not a blanket skip. A corrupt line is not grounds to skip a good row (the append guard
+   reports its own bytes).
+2. `justfile#health-boot` runs `python3 scripts/session_birth_preflight.py --record || [ $? -eq 2 ]`. **1 = BREACH is
+   FATAL on purpose** (a declared class the birth does not permit is the one thing a sitting must resolve before it
+   conducts); **2 = CANNOT DECIDE is tolerated and loud**, because a resumed session inherits a stale declaration and
+   re-declaring is its next act.
+
+**PROOF, taken in this sitting.** `python3 scripts/session_birth_preflight.py --selftest` → 41/41 (four new controls:
+identical recognised, verdict-moved appended, re-declaration appended, corrupt line not grounds to skip).
+`just health-boot` first run → `VERDICT OK`, `class_source seed`, `declared 2026-11-05T12:07:35Z`, requirement
+`NOT_LOCAL`, born PAID `custom_deepseek`, `RECORDED -> governance/session_birth_preflight.jsonl`; second run → the same
+reading and `ALREADY RECORDED (stamp 20261105T123201Z)`, no row appended, ledger unchanged after the first.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That the boot sequence is now enforced: the five steps are still a human checklist,
+and this closes the INVOCATION of one step inside `just health-boot`, not the checklist itself. It does not claim
+`orchestration` is the right class for this sitting — that is the owner's answer, recorded in the seed, and the
+disagreement (this sitting's dominant activity is `execution`/`code_generation`, both `local_mandatory`) is preserved
+there rather than resolved here. It does not re-rate the severity.

@@ -295,6 +295,7 @@ health-full:
 #        `just health-full`, which is the measurement this receipt remembers.
 health-boot:
     @python3 scripts/run_ladder.py --receipt-check || [ $? -eq 1 ]
+    @python3 scripts/session_birth_preflight.py --record || [ $? -eq 2 ]   # BUG-1262/D-3320: THE BIRTH READING IS A BOOT STEP, NOT A RECIPE NOBODY REMEMBERS. Boot step 4 is `just health-boot`, and until this line the declaration D-3317 built was read only when a human typed `just birth-preflight` — a gate nothing runs is a comment (BUG-492), which is the same INVOCATION gap BUG-1157/BUG-1160 closed for the receipt and the engine guard. 1 = BREACH is FATAL here on purpose: a declared class the birth does not permit is the one thing a sitting must resolve before it conducts. 2 = CANNOT DECIDE is tolerated and loud (a resumed session inherits a stale declaration; re-declaring is the sitting's next act, per handoff §4.4). The row is idempotent per (session, class, source, declaration, verdict), so a re-run appends nothing and the governance tree stays clean.
 
 # ── One-panel inference stack monitor (D2456): versions + drift + single-source ──
 stacks:

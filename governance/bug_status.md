@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**296 open** / 807 closed of 1103 ids.
+**297 open** / 807 closed of 1104 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -307,3 +307,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1251 | (LOW, OPEN 2026-11-04) — THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one | 1 |
 | BUG-1254 | (MED, OPEN 2026-11-04) — THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY | 2 |
 | BUG-1258 | (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST | 2 |
+| BUG-1261 | (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same | 1 |

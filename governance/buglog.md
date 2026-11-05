@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1414 decisions (census stamp 936da1b380015c8c, 2026-11-05) · 1103 bugs (296 open / 807 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1414 decisions (census stamp 936da1b380015c8c, 2026-11-05) · 1104 bugs (297 open / 807 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1414 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 694 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1414, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33791,3 +33791,46 @@ about R5's instrument that the register should not have to rediscover.
 and the two candidate remedies (a stability suite attached to the reviewer gate; a pooled run as the unit of a verdict)
 are decisions rather than edits. Filed as evidence, with the digests, so the next reader does not have to re-measure
 to believe it.
+## BUG-1261 (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same rails reported THREE red lines under one interpreter and ZERO under the pin
+
+**FOUND** while repairing the three rails the new reading instrument tripped (commit `abd95dd6`). The ladder was
+launched from a shell that had `/opt/homebrew/bin` FIRST in `PATH`, so `python3` was Homebrew's 3.14 rather than
+`config/pipeline_config.yaml#run.python_bin` (`/Users/barn/miniforge3/bin/python3`).
+
+**MEASURED, same tree, same head, minutes apart:**
+  * `PATH="/opt/homebrew/bin:/Users/barn/miniforge3/bin:$PATH" python3 scripts/check_tests.py --check`
+    -> `2 NEW failure(s) outside the declared red set: tests/test_stage2_minhash_resume_collision.py::
+    test_gapped_cache_assigns_collision_free_sig`, `…::test_no_lsh_insert_collision_after_resume_gap`
+    (`ModuleNotFoundError: No module named 'datasketch'`), 591 collected / 588 passed / 2 failed;
+  * `PATH="/Users/barn/miniforge3/bin:/opt/homebrew/bin:$PATH" python3 scripts/check_tests.py --check`
+    -> `ok tests: 591 collected (floor 261), 579 passed, 0 new, 12 skipped`.
+  The two extra failures are not tree defects: `datasketch` is a dependency of the PINNED interpreter and the suite's
+  two resume-collision tests import it inside a helper, so under the unpinned interpreter they RUN and raise instead of
+  being skipped. The 8 further tests that moved from skipped to passed under the unpinned interpreter are the same fact
+  from the other side: the suite's SUBJECT is the interpreter, so its population changes with the shell.
+
+**WHY THIS IS NOT BUG-1094 AGAIN.** BUG-1094 (FIXED 2026-10-27) was the same class one grain down, and its fix was to
+substitute `sys.executable` for a bare `python3` in the rail's DECLARED INVOCATION - which makes the child agree with
+its parent and moves the question up one level, to "which parent". `just` answers it correctly: the justfile's first
+declaration is `export PATH := `sh scripts/resolve_python.sh --dir` + ":" + env_var_or_default("PATH", "")`, and a
+ladder launched through `just` therefore runs the pin. What remains is the DOOR: a rail invoked as
+`python3 scripts/check_tests.py --check` (or any rail run through `pipeline/run_ladder.py` by hand, or a `nohup`
+wrapper that re-exports `PATH` as this sitting's did) inherits whatever the caller had, and reports it as a verdict
+about the tree.
+
+**WHY IT MATTERS MORE THAN A SHELL FOOTGUN.** A false-red generator and a false-green generator are the same defect
+pointing in opposite directions (BUG-1260's phrase): the first trains a reader to skim red lines, the second to trust
+green ones. The rail's own docstring already states the danger for the OTHER direction - "under `just` this rail read
+580 tests and 1 real failure, while from a shell whose `python3` is /usr/bin/python3 the VERY [same command] …" - and
+the repair never reached the rail that consumes it.
+
+**REMEDIES, none taken here.** (a) `scripts/run_ladder.py` resolves the pin itself and exports it to every child, so the
+ladder's population cannot depend on the caller (this is the one that matches D-3145's doctrine that a bare tool name
+is a defect); (b) every rail whose subject is a PYTHON POPULATION refuses to run when `sys.executable` is not the
+declared `run.python_bin` - a refusal, not a warning, because a warning is a line nobody reads; (c) leave it and state
+the manual rule in every handoff (this sitting's does, §3.4). (a) touches the collector every rail goes through, so it
+is a decision rather than an edit - and the file has a selftest that must be extended with it.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That the ladder was ever green for the wrong reason (the two green scans this sitting
+at `62285e0c` and `abd95dd6` both ran under the pin); that the pin is missing (it is declared, and `just` applies it);
+or that Homebrew's interpreter is in any way the supported one.

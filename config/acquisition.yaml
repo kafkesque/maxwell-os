@@ -341,6 +341,14 @@ research_ref:
       #: The reading's own length ceiling. Long enough for a paragraph per finding, short enough that a reader can
       #: check every claim against the table above it.
       max_reading_chars: 1800
+      #: THE TWO TOKEN BUDGETS, declared because a budget too small does not produce a shorter answer - it produces
+      #: NO answer. MEASURED 2026-11-05: the first reading of the second question was REFUSED with "no JSON object in
+      #: model output" and the output was a reasoning preamble cut mid-sentence, i.e. the model spent the whole budget
+      #: thinking. `gpt-oss-20b` writes its scratchpad into the same completion, which is the same fact the R5 gate
+      #: learned at 2600 (its UNPARSED verdicts were TRUNCATIONS, not disagreements). 2600 for the analyst is the
+      #: gate's own measured budget; 800 for the verifier because its answer is one boolean and one short reason.
+      analyst_max_tokens: 2600
+      verifier_max_tokens: 800
   #: HOW MANY EXTRACT CHARS A BODY NEEDS TO SUPPORT A JUDGEMENT (T-331/D-3338). A stored body whose extract is below
   #: this floor is a login wall, a consent wall or a paywall shell - not the source the URL named - so the bulk pass
   #: defers it as `unreadable` by the deterministic rule `extract-thin` rather than asking a judge to classify a wall.

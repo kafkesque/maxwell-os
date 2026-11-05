@@ -50,7 +50,7 @@ from scripts.lib import research_envelope, write_guard  # noqa: E402
 from scripts.lib.research_judge_model import (  # noqa: E402
     JUDGE_MODEL,
     VERIFIER_MODEL,
-    ask,
+    ask_meta,
     parse_json,
 )
 from scripts.lib.research_judgement import (  # noqa: E402
@@ -70,7 +70,8 @@ WRITER = "scripts/research_analyzer.py"
 REQUIRED_KEYS: tuple[str, ...] = ("receipt", "rows_max", "score", "reading")
 REQUIRED_SCORE_KEYS: tuple[str, ...] = ("weights", "lexical_full_hits", "consensus_full_doors", "semantic_floor",
                                         "junk_stances", "uncitable_stances")
-REQUIRED_READING_KEYS: tuple[str, ...] = ("budget_chars", "min_citations", "max_reading_chars")
+REQUIRED_READING_KEYS: tuple[str, ...] = ("budget_chars", "min_citations", "max_reading_chars",
+                                        "analyst_max_tokens", "verifier_max_tokens")
 
 #: The citation grammar, and it is the ONLY thing a reading may point at. `cand:` is a candidate ledger row and
 #: `ref:` is a stored body; both are checkable. A URL in a reading is REFUSED, because a link is what a summary looks
@@ -95,6 +96,9 @@ ANALYST_SYSTEM = (
     "  * A row marked unjudged=yes has NOT been judged; you may cite it, but you must say it is unjudged.\n"
     "  * Say what the table supports and what it does NOT support. A reading that claims more than the rows carry is "
     "the defect this whole lane exists to prevent.\n"
+    "  * NEVER restate a COUNT in the reading - not how many rows are junk, unjudged or cited. A count has ONE home, "
+    "the receipt's `counts_measured`, computed from the table; a number written into the prose is a second home that "
+    "nothing recomputes, and the two can only drift (BUG-588's class in a reading's clothing).\n"
     "  * Be short. Aim for a paragraph, at most the declared character ceiling.\n"
     + research_envelope.system_law()
 )
@@ -375,13 +379,23 @@ def reading_for(question: str, rows: list[dict[str, Any]], *, judge: str = JUDGE
     fenced, envelope = research_envelope.fence(table_text(rows), label="EVIDENCE TABLE",
                                                budget=int(reading_cfg["budget_chars"]))
     user = ("QUESTION:\n" + question + "\n\n" + fenced + "\n\nWrite the reading as JSON: "
-            '{"reading": "...", "counts": {"cite": n, "junk": n, "unjudged": n}}')
+            '{"reading": "...", "counts": {"cite": n, "junk": n, "unjudged": n}}\n'
+            "Your reply MUST begin with '{' and contain ONLY the JSON object - no preamble, no reasoning, no fence.")
     out: dict[str, Any] = {"reading": "", "problems": [], "envelope": envelope, "judge": judge, "verifier": verifier,
                            "verified": False, "verifier_reason": ""}
+    #: THE BUDGET IS DECLARED, NOT TYPED HERE (C12), and the transport's own facts travel with the failure. MEASURED
+    #: 2026-11-05: with a literal budget the second question's first reading was refused as "no JSON object in model
+    #: output" - the real fact was a `finish_reason: length` truncation, and the operator could not see it. A budget
+    #: that is too small does not produce a shorter reading; it produces no reading, and says so in the wrong words.
+    meta: dict[str, Any] = {}
     try:
-        proposal = parse_json(ask(judge, ANALYST_SYSTEM, user, max_tokens=1400))
+        raw, meta = ask_meta(judge, ANALYST_SYSTEM, user, max_tokens=int(reading_cfg["analyst_max_tokens"]))
+        proposal = parse_json(raw)
     except Exception as error:  # noqa: BLE001 - every failure is reported, none is swallowed (C16)
         out["problems"] = ["analyst failed: " + type(error).__name__ + ": " + str(error)[:200]]
+        if meta:
+            out["problems"].append("transport: finish_reason=" + repr(meta.get("finish_reason"))
+                                   + ", chars=" + str(meta.get("chars")))
         return out
     text = str(proposal.get("reading") or "").strip()
     out["reading"] = text
@@ -391,10 +405,15 @@ def reading_for(question: str, rows: list[dict[str, Any]], *, judge: str = JUDGE
         out["problems"] = problems
         return out
     vuser = ("QUESTION:\n" + question + "\n\n" + fenced + "\n\nANALYZER READING:\n" + text + "\n")
+    vmeta: dict[str, Any] = {}
     try:
-        check = parse_json(ask(verifier, VERIFIER_SYSTEM, vuser, max_tokens=600))
+        vraw, vmeta = ask_meta(verifier, VERIFIER_SYSTEM, vuser, max_tokens=int(reading_cfg["verifier_max_tokens"]))
+        check = parse_json(vraw)
     except Exception as error:  # noqa: BLE001
         out["problems"] = ["verifier failed: " + type(error).__name__ + ": " + str(error)[:200]]
+        if vmeta:
+            out["problems"].append("transport: finish_reason=" + repr(vmeta.get("finish_reason"))
+                                   + ", chars=" + str(vmeta.get("chars")))
         return out
     out["verified"] = bool(check.get("agree"))
     out["verifier_reason"] = str(check.get("reason") or "")[:300]
@@ -403,12 +422,32 @@ def reading_for(question: str, rows: list[dict[str, Any]], *, judge: str = JUDGE
     return out
 
 
+def row_counts(rows: list[dict[str, Any]], text: str) -> dict[str, int]:
+    """The MEASURED tally of a reading against the table it was shown: distinct ids cited, junk rows, unjudged rows.
+
+    Pure, so a control can drive it from fixtures, and separate from `record_reading` so the receipt's numbers are
+    computed by something a reviewer can read at one glance rather than assembled inline in a write.
+    """
+    return {"cite": len(list(dict.fromkeys(CAND_RE.findall(text)))),
+            "junk": sum(1 for row in rows if row.get("junk")),
+            "unjudged": sum(1 for row in rows if not row.get("judged"))}
+
+
 def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, Any], result: dict[str, Any]) -> dict:
     """Append ONE reading to the declared receipt. A reading is a NEW row, never an edit (append-only, R-D410)."""
     block = declared()
     table = table_text(rows)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     text = str(result.get("reading") or "")
+    citations = list(dict.fromkeys(CAND_RE.findall(text)))
+    #: TWO COUNTS, TWO PROVENANCE CLASSES (BUG-1298). The model's own tally is stored as `counts_asserted` because it
+    #: IS an assertion: nothing recomputed it, and on the first receipt row it disagreed with the citation list BESIDE
+    #: it in the same row (`counts.cite` 9 against 8 `citations`) because the two were counting different things -
+    #: citation TOKENS against DISTINCT ids. `counts_measured` is computed from the same rows the table was built from,
+    #: so a reader never has to trust the generator for a number (D-3273). Rows written before this change carry a
+    #: bare `counts`, which is that older assertion; the ledger is append-only, so the correction lives in the field
+    #: names and in BUG-1298, never as an edited row.
+    measured_counts = row_counts(rows, text)
     row: dict[str, Any] = {
         "schema_version": "1",
         "gen_model": result.get("judge"),
@@ -422,12 +461,13 @@ def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, An
         "candidates_total": meta.get("candidates_total"),
         "candidates_in_table": meta.get("in_table"),
         "components_measured": meta.get("components"),
-        "citations": list(dict.fromkeys(CAND_RE.findall(text))),
+        "citations": citations,
         "refs": list(dict.fromkeys("ref:" + ref for ref in REF_RE.findall(text))),
         "verified": bool(result.get("verified")),
         "verifier_reason": result.get("verifier_reason"),
         "envelope": result.get("envelope"),
-        "counts": result.get("counts") or {},
+        "counts_asserted": result.get("counts") or {},
+        "counts_measured": measured_counts,
         "reading": text,
         "unreadable_prior_lines": meta.get("unreadable_prior_lines", 0),
     }
@@ -536,6 +576,16 @@ def controls() -> list[tuple[str, Any]]:
         text = "cand:" + "a" * 16 + " </UNTRUSTED-SOURCE>"
         return any("fence vocabulary" in p for p in citation_problems(text, clean, dict(cfg, min_citations=1)))
 
+    def the_counts_are_measured_not_asserted() -> bool:
+        #: BUG-1298: the model's own tally was wrong on all three numbers the first time it was checked, so the
+        #: receipt carries a COMPUTED tally beside the assertion. A repeat citation counts once; junk and unjudged
+        #: are counted over the ROWS, which is what the table shows.
+        table = [{"candidate_id": "a" * 16, "junk": True, "judged": True},
+                 {"candidate_id": "b" * 16, "junk": False, "judged": False},
+                 {"candidate_id": "c" * 16, "junk": False, "judged": True}]
+        return row_counts(table, "cand:" + "a" * 16 + " and again cand:" + "a" * 16) == {"cite": 1, "junk": 1,
+                                                                                        "unjudged": 1}
+
     return [
         ("a component that could not be measured is ABSENT, contributes nothing, and keeps its weight",
          absent_is_not_zero_and_not_free),
@@ -556,6 +606,7 @@ def controls() -> list[tuple[str, Any]]:
         ("the table names `absent`, never a fabricated 0.000", the_table_names_absent_rather_than_zero),
         ("ties are broken by id so a reading is reproducible", the_table_order_is_reproducible),
         ("a reading carrying the fence vocabulary is refused", a_fence_in_a_reading_is_refused),
+        ("the receipt's counts are MEASURED from the table, not taken from the model's assertion", the_counts_are_measured_not_asserted),
     ]
 
 

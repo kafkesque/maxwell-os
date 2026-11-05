@@ -70,8 +70,16 @@ VERIFIER_SYSTEM = (
 )
 
 
-def _call(model: str, system: str, user: str, *, max_tokens: int = 1200, retries: int = 3) -> str:
-    """One chat completion; returns the assistant text. Raises on repeated failure (C16: no silent error)."""
+def _call(model: str, system: str, user: str, *, max_tokens: int = 1200, retries: int = 3,
+          meta: dict[str, Any] | None = None) -> str:
+    """One chat completion; returns the assistant text. Raises on repeated failure (C16: no silent error).
+
+    `meta`, when given, is FILLED IN with what the transport actually measured - `finish_reason` from the response and
+    `chars` of the text returned - so a caller can report WHY an answer was unusable instead of guessing. MEASURED
+    2026-11-05: an analyzer reading was refused as "no JSON object in model output" while the real fact was a
+    `finish_reason: length` truncation, and an operator cannot fix a budget they cannot see. The out-parameter keeps
+    ONE transport (C21): `ask` passes nothing and behaves exactly as before.
+    """
     headers = {"Authorization": f"Bearer {OMLX_API_KEY}", "Content-Type": "application/json"}
     payload = {
         "model": model,
@@ -84,9 +92,13 @@ def _call(model: str, system: str, user: str, *, max_tokens: int = 1200, retries
         try:
             r = requests.post(CHAT_URL, json=payload, headers=headers, timeout=600)
             r.raise_for_status()
-            msg = r.json()["choices"][0]["message"]
+            choice = r.json()["choices"][0]
+            msg = choice["message"]
             text = str(msg.get("content") or msg.get("reasoning_content") or "").strip()
             if text:
+                if meta is not None:
+                    meta["finish_reason"] = str(choice.get("finish_reason") or "")
+                    meta["chars"] = len(text)
                 return text
             last_err = "empty content"
         except Exception as exc:  # noqa: BLE001 - re-raised with context below
@@ -106,6 +118,16 @@ def _parse_json(text: str) -> dict[str, Any]:
     if start == -1 or end == -1 or end <= start:
         raise ValueError(f"no JSON object in model output: {text[:200]!r}")
     return json.loads(text[start : end + 1])
+
+
+def ask_meta(model: str, system: str, user: str, *, max_tokens: int = 1200) -> tuple[str, dict[str, Any]]:
+    """`ask` plus the transport's own facts (`finish_reason`, `chars`) - SAME call, same temperature, same retries.
+
+    This is not a second transport (C21): it is the ONE call with its measurements handed back, for callers that must
+    report why an answer was unusable rather than only that it was.
+    """
+    meta: dict[str, Any] = {}
+    return _call(model, system, user, max_tokens=max_tokens, meta=meta), meta
 
 
 def ask(model: str, system: str, user: str, *, max_tokens: int = 1200) -> str:

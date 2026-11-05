@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1140 bugs (299 open / 839 closed / 2 held; highest OPEN = BUG-1297) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1141 bugs (299 open / 840 closed / 2 held; highest OPEN = BUG-1297) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1440 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 720 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1440, D-2987/BUG-765)
 >
@@ -35126,4 +35126,36 @@ which unions the decision citations with every STANDING verdict's refs (supersed
 refs - their row and extract stay, only the body may go, which is what `latest_wins` means here). The one caller,
 `scripts/research_ref.py#ceiling_check`, loads the verdict ledger and REFUSES to plan a prune if the ledger has an
 unreadable line, because a corrupt judgement ledger cannot decide which bodies are protected.
+
+## BUG-1298 (LOW, FIXED 2026-11-05) — THE READING RECEIPT STORED THE MODEL'S OWN TALLY UNDER THE NAME `counts`, unverified, and the first row disagreed with the `citations` list BESIDE it because the two counted different things (D-3344's sitting)
+
+**WHAT HAPPENED.** `record_reading` wrote `"counts": result.get("counts")` - the model's self-reported
+`{"cite": n, "junk": n, "unjudged": n}` - into a receipt row that ALSO carries `citations`, the list the analyzer
+extracts mechanically. MEASURED on the first row of the second question (`read_at` `2026-11-05T22:41:49Z`, table
+`eebd21cb2a622975`): `counts.cite` read **9** while `citations` held **8** entries. Both are honest under different
+definitions - the model counted citation TOKENS, the analyzer counts DISTINCT candidate ids (which is what
+`min_citations` means) - and nothing in the file said which was which, so the same row answered "how many citations"
+twice.
+
+**A FALSE ACCUSATION, CAUGHT BEFORE IT WAS WRITTEN DOWN.** An audit of that row first concluded the assertion was
+"wrong on all three" numbers, by comparing it against a `--no-semantic` table (`junk` 5, `unjudged` 21). The reading
+was taken WITH the embedder, and that table is a different ranking - 40 rows chosen by a score where 24 carry a body,
+against 14 without it - and it reads `junk` 4, `unjudged` 13, exactly what the model asserted. So the junk and
+unjudged numbers were RIGHT and the discrepancy was the audit's. Recorded here because a superseded measurement left
+standing is the same defect as a superseded decision left standing (BUG-1294's own lesson), and because the next
+sitting must not inherit the wrong story.
+
+**WHAT LANDED.** (1) The receipt now carries TWO fields with their provenance in their names: `counts_asserted` (what
+the model said) and `counts_measured` (`scripts/research_analyzer.py#row_counts`, pure, computed from the rows the
+table was built from). Rows written before this change carry a bare `counts`, which is the older assertion; the
+ledger is append-only and no row was edited. (2) A CONTROL drives `row_counts` from a fixture (a repeated citation
+counts once; junk and unjudged are counted over rows): 19/19 controls pass, and a control that cannot be seen to fire
+is a comment. (3) The analyst's prompt now forbids restating a count in the reading's prose - a count has ONE home,
+the measured tally, and a number in prose is a second home nothing recomputes (BUG-588's class). The reading recorded
+after that rule complies; the two before it did restate counts, and read 2 is superseded by read 3 on the same table
+digest, exactly as `latest_wins` intends.
+
+**WHY IT IS LOW AND NOT NOTHING.** A governance receipt is a thing a decision may cite, so a number in it that no
+instrument produced is a small lie with a long reach. It is LOW because the two mechanisms were both visible in the
+same row - a reader who compared them would see the disagreement - and because no decision has cited a reading yet.
 

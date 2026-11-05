@@ -3029,7 +3029,12 @@ tasks:
     and the two doors lane fields in ONE act, then re-run `--canary` and ONE brief on the standing question and record both receipts - the round-robin order is the thing that changes and it must be measured,
     not argued; (c) a historical candidate row keeps the lane it was found under: the ledger is append-only and `lane: registry` on a 2026-11-05 hn_algolia row is a fact about that run, never a cell to
     rewrite.'
-  state: open
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: 'MEASURED 2026-11-05 after the move: --canary 4/4 LIVE lanes answered ABOUT ''retrieval augmented generation'' (papers 52/55, code names all three, registry 12/13, discourse 9/10), web
+    prints ''parked (D-3335 ...)''; config/research_sources.yaml#lanes declares 5 lanes with a state, scripts/lib/research_lanes.py reads them, and the round-robin order in config/acquisition.yaml#research_ref.brief.lanes
+    is [papers, code, registry, discourse]. T-328(c) is honoured: 75 historical candidate rows keep lane=registry'
+  closed_by: goose
 - id: T-329
   priority: SHOULD
   mover: owner
@@ -3051,4 +3056,62 @@ tasks:
     string (BUG-1273); (c) declare a never-evidence host denylist (login walls, account portals, consent walls) and refuse such a candidate at the BRIEF, where a URL becomes a row - the canary already refuses
     to call it an answer, and the candidate set must not carry it either. THE OWNER-OWED ALTERNATIVE that would retire the whole scrape: a local SearXNG on 127.0.0.1:8888 (door declared, parser written
     and controlled, `usable: false` until a measurement says otherwise).'
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: 'MEASURED 2026-11-05: bing_html HTTP 200 / 97,547 B, title correct, b_content present, ZERO b_algo and ZERO h2 (the same endpoint served 132,083 B with TEN b_algo six hours earlier)
+    - so the readings ''the schema moved'' and ''a regional landing page'' are both refuted and the page is a client-rendered shell. ddg_html 202 no rows; mojeek 200 + <title>Captcha</title>; marginalia
+    200 / 37,837 B / 0 result anchors; searx.be format=json 200 with ''Verifying your browser...''; reddit 403; google CSE 403; brave 422. Parked by D-3335; re-entry is T-330'
+  closed_by: goose
+- id: T-330
+  priority: SHOULD
+  mover: owner
+  title: RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free server-rendered SERP is closed, so the only honest ways back are a keyed API declared with
+    its quota, a headless renderer declared with its cost, or nothing at all; the surviving clause of T-329 travels here
+  source:
+  - BUG-1275
+  - BUG-1277
+  - BUG-1284
+  - D-3335
+  - T-329
+  why: 'D-3335 parked rung B on a measurement rather than on a retreat: bing_html returns the SHELL of the right SERP with its result rows injected client-side, ddg_html answers without rows, mojeek serves
+    a CAPTCHA, marginalia client-renders, a public SearXNG challenges and disables JSON, reddit is OAuth-only, and Google CSE / Brave are key-gated (the dated readings are in `evidence`). Nothing about
+    that is fixable in a parser, and a SELF-INSTALLED SearXNG does not change it either: it re-scrapes the same engines from the same address, so it buys PARSER MAINTENANCE and never ACCESS. That is why
+    the Docker instruction from the previous sitting is withdrawn (BUG-1284) rather than re-issued, and why this task exists instead of an install.'
+  evidence: 'MEASURED 2026-11-05, 18:20-18:35 CET, browser user-agent, query `retrieval augmented generation`: bing_html 200/97,547 B title CORRECT 0 b_algo 0 h2 (six hours earlier: 200/132,083 B, TEN b_algo);
+    ddg_html 202 no rows; mojeek 200 `<title>Captcha</title>`; marginalia 200/37,837 B query-in-title 0 result anchors; searx.be/search?format=json 200 body `Verifying your browser…`; reddit search.json
+    403; googleapis customsearch 403; api.search.brave.com 422. Also measured: SearXNG has NO pyproject.toml (repo root 404s), so `pip`/`uvx` cannot install it as an application, and the PyPI distribution
+    named `seXNG`/`searXNG` 0.1.2 is an unrelated third-party MCP wrapper (danchev/searXNG) - installing it by name yields a service that is not SearXNG. The re-entry itself is an edit to two named artifacts,
+    which is what makes this routable rather than an opinion: config/research_sources.yaml#lanes (the `state` cell, plus the door block the chosen path adds) and scripts/lib/research_lanes.py (the reader
+    that refuses an undeclared state).'
+  gate: 'THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE OR NONE. (a) A KEYED API - Brave Search (free tier, ~2k/month) or a Google CSE key - declared as `access: api` with `auth:
+    key`, its quota written beside it, and its key read from .env (C22: local-first, API opt-in EXPLICIT). This is the only path that is robust AND cheap in engineering: one parser, no service, no CAPTCHA.
+    It must be declared as an API and never dressed as a scrape door. (b) A HEADLESS RENDERER (Playwright/WebKit) for the two endpoints that already answer with a correct shell - declared with its install
+    weight and its wall-clock cost, because it turns every search into a browser launch and that is a real price on an M1 Max. (c) NOTHING - keep the lane parked and let rung A carry identity and discourse,
+    which is what it already does at 4/4. Whatever is chosen: the round-robin consequence must be MEASURED with one brief and the reading recorded, the lane is un-parked by editing its `state` and naming
+    the decision (never by deleting the park), and this task closes only when a canary reading shows the lane answering ABOUT a question. CARRIED FROM T-329 AND STILL UNMET: a declared never-evidence host
+    denylist (login walls, account portals, consent walls) refused at the BRIEF where a URL becomes a candidate row - the canary already refuses to call such a page an answer, and the candidate set must
+    not carry it either. That clause is rung-independent and may be done at any time.'
+  state: open
+- id: T-331
+  priority: MUST
+  mover: pipeline
+  title: THE EVALUATOR'S FIRST REAL JUDGEMENT PASS - 75 candidates are enumerated and ZERO are judged, so the verdict ledger is a declared home with no rows in it and every downstream verb (the analyzer
+    above all) consumes judgements that do not exist
+  source:
+  - D-3331
+  - D-3334
+  - BUG-1279
+  why: 'The three roles are 1.5 of 3: the researcher is BUILT (research-brief enumerates and resolves with no model), the evaluator has an INSTRUMENT and no reading (`research-verdict --state` prints 75
+    unjudged, exit 2, and the ledger file does not exist), and the analyzer is zero lines because a reading is assembled out of judgements and there are none. The order was forced and is now satisfied:
+    the writer had to exist before the first row (D-3331), and the row had to carry BOTH axes before any row existed (D-3334), because the ledger is append-only and a shape fixed after the first pass is
+    permanent. That precondition is met, so the missing piece is no longer design - it is a reading.'
+  evidence: 'MEASURED 2026-11-05: `python3 scripts/research_ref.py research-verdict --state` -> 75 candidate(s) unjudged, exit 2; governance/evidence/research_verdicts.jsonl absent; 5 of the 75 candidates
+    already carry a resolved ref:<16 hex> (spaxe-dev/zen-mcp, ac4b1770 registry, AutoHarness paper b79b244d, shaikhrehan8900/research-harness, d416f37c registry) and term_hits are distributed 3:3, 2:49,
+    1:10, 0:13 - so 13 candidates name NONE of the question and are the honest off_subject rows.'
+  gate: 'JUDGE IN REACH ORDER, AND DO NOT JUDGE WHAT CANNOT BE READ. (1) The five candidates that already carry a ref, each with --stance and an action word that matches its stance - these are the only
+    ones a PROPOSING verdict can rest on, because adapt/reference/reverse_engineer REQUIRE a resolvable ref and the other 70 have none. (2) The 13 candidates with term_hits: 0 are off_subject + reject|defer
+    and need no ref: that is the honest name for a row the doors offered and the question never reached. (3) Everything else needs a body first - resolve, then judge - so the pass is bounded by rung C bytes
+    and the store ceiling (max_refs 250, 34 used). TWO RULES THAT MAKE THIS A READING AND NOT A VIBE: a judgement made from a TITLE is refused by the same standard the analyzer will be held to - if the
+    why cannot name what the source DOES, it is a defer, not a reference; and the judge is NAMED per row, so a model''s pass and a human''s pass are distinguishable forever. R5 applies to whatever generates
+    a judgement from a body: a model reading one document with the text in hand is the extract class, never open-ended research (D-2549/BUG-053), and the verifier must be a DIFFERENT family from the generator.'
   state: open

@@ -57,7 +57,24 @@ REOPEN_WORDS = ("REOPEN", "REGRESSED", "RECURRED")
 # BUG-347 (2026-09-21): "PARTIALLY FIXED" contains the substring FIXED and was classified CLOSED,
 # silently retiring a LIVE bug (BUG-333). A partial fix is an OPEN bug with progress attached.
 PARTIAL_WORDS = ("PARTIAL", "MITIGATED", "IN PROGRESS")
-STATUS_WORDS = CLOSE_WORDS + REOPEN_WORDS + PARTIAL_WORDS
+# BUG-1283 (2026-11-05): `HELD` was a DECLARED state token (`config/gov_sync.yaml#state_tokens`) with NO readable
+# meaning here and NO producer in the log: MEASURED before the fix, 0 of 1124 ids read `held` across 1549 header
+# events, and the single header that ever carried the word (BUG-585, 2026-09-27, "HELD behind the META-LANE
+# FREEZE") was later FIXED, so HELD never once decided a state. Two consequences, both bad: `open_n` could not
+# fall when the owner decided not to do something, and "we decided not to" had no legal spelling at all - the
+# only ways to record a park were a FALSE `FIXED` or a permanent OPEN. HELD is therefore a THIRD state, and its
+# OWN BUCKET rather than a synonym for closed: a held bug is not repaired and must stay visible.
+# WORD-BOUNDED, because "WITHHELD"/"HOUSEHOLD" are prose and a substring rule would retire a live bug (the
+# BUG-429/1032 degeneracy class, third occurrence). Declared before STATUS_WORDS because a state token this
+# parser cannot see in a SLOT is the same defect one line earlier.
+#: BOUNDED ON EVERY SIDE, including the hyphen and the underscore. MEASURED after the first attempt used
+#: `(?<![A-Z])HELD(?![A-Z])`: the live register already writes "declared HELD-OUT from future content_type training",
+#: and `(MED, HELD-OUT ...)`, `(LOW, FREE-HELD)` and `(MED, HELD_OUT)` all read as a PARK under that pattern. A
+#: compound word is prose in the same way WITHHELD is, so the boundary excludes `-` and `_` as well as letters -
+#: the BUG-429/1032 degeneracy class, and the third time this file has had to widen what "a word" means.
+HELD_RE = re.compile(r"(?<![A-Za-z_-])HELD(?![A-Za-z_-])")
+HELD_WORD = "HELD"
+STATUS_WORDS = CLOSE_WORDS + REOPEN_WORDS + PARTIAL_WORDS + (HELD_WORD,)
 # BUG-633 (2026-10-04): "OPEN" is deliberately NOT a close word (an absent close-claim is OPEN, C16
 # fail-safe), but it IS a recognised claim in the LEADING-parenthetical slot: "(OPEN, ...)" is a
 # declaration that the bug is open and must bind before prose fall-through.
@@ -131,9 +148,17 @@ def status_slot(rest: str) -> str:
     trailing = PAREN_RE.findall(rest)
     if trailing:
         cands.append(trailing[-1])
-    for cand in cands:
+    for index, cand in enumerate(cands):
         clean = QUOTE_RE.sub(chr(32), cand).strip()
-        if any(w in clean.upper() for w in STATUS_WORDS):
+        #: BUG-1283: HELD binds in a STRUCTURAL slot - a parenthetical, or the segment a colon delimits - and never in
+        #: the free-prose fallback. MEASURED on the live log: `### BUG-456 (MED) - OPEN - the S4 "rolling" backup HELD 6
+        #: byte-identical ...` carries no status word in its leading paren, so the fall-through candidate is the WHOLE
+        #: title, and a HELD matching anywhere in it retired a live OPEN bug into a park (a title word may not decide a
+        #: state - BUG-350). The FIRST candidate is that wide fallback exactly when no colon delimits the header; the
+        #: parentheticals (index > 0) are always structural, and so is the pre-colon segment when a colon exists.
+        words = (STATUS_WORDS if (sep or index > 0)
+                 else tuple(word for word in STATUS_WORDS if word != HELD_WORD))
+        if any(w in clean.upper() for w in words):
             return clean
     return ""
 
@@ -249,10 +274,14 @@ def names_only_a_part(rest: str) -> bool:
 
 
 def classify(text: str) -> str:
-    """Classify one header event. Precedence: negated(open) > reopened > partial(open) > closed > open.
+    """Classify one header event. Precedence: negated(open) > reopened > partial(open) > closed > held > open.
 
     A caller that passes a REST naming only a PART gets "noop": a limb note may describe a closure without
     claiming one (BUG-1224).
+
+    HELD sits AFTER closed on purpose (BUG-1283): a header that claims both — "(CLOSED 2026-11-05, held since
+    March)" — is describing a closure, and a park may never outrank a repair. It sits BEFORE the fall-through
+    to open because a park is a DECISION and an absent claim is not.
     """
     up = text.upper()
     if any(w in up for w in NEGATED_WORDS):
@@ -263,6 +292,16 @@ def classify(text: str) -> str:
         return "open"
     if any(w in up for w in CLOSE_WORDS):
         return "closed"
+    #: BUG-1283: HELD binds only when it is the FIRST status claim in the slot. A header's slot carries ONE claim and
+    #: then describes it - `(MED) - OPEN - the S4 "rolling" backup HELD 6 byte-identical slots: ...` is an OPEN bug
+    #: whose title happens to use the verb, and reading the later word as the claim parked a live bug (measured on the
+    #: live log, which is what makes this a rule and not a precaution). Any other status token appearing EARLIER owns
+    #: the claim, and since every other token is handled above, an earlier token means the answer is OPEN.
+    found = HELD_RE.search(up)
+    if found:
+        earlier = [up.find(word) for word in STATUS_WORDS + OPEN_WORDS if 0 <= up.find(word) < found.start()]
+        if not earlier:
+            return "held"
     return "open"
 
 
@@ -419,6 +458,23 @@ def self_test() -> int:
         "MED - RESOLVED (cleaned up)": "closed",
         # BUG-1031: a TOMBSTONED verdict in a slot position is terminal (closed), not open.
         "MED - TOMBSTONED 2026-09-25": "closed",
+        # BUG-1283: a park is a THIRD state, and it may never outrank a repair ("CLOSED, held since March"
+        # is a closure being described). The live header that produced this control is BUG-585's.
+        "(LOW - filed 2026-09-27, D-2686 audit, HELD behind the META-LANE FREEZE)": "held",
+        "(HIGH, HELD 2026-11-05 - rung B is parked by decision) - the title": "held",
+        "(MED, CLOSED 2026-11-05, held since March)": "closed",
+        # ...and a word CONTAINING "held" is prose: a substring rule would retire a live bug (BUG-429 class).
+        "(MED, OPEN 2026-11-05 - the assumption was WITHHELD from the model)": "open",
+        # THE LIVE HEADER THAT BROKE THE FIRST ATTEMPT AT THIS RULE, kept verbatim: its leading paren carries no
+        # status word, the colon is inside the title, and "held" sits after an "OPEN" claim - so the verb in the
+        # sentence parked a live bug twice before this control existed. A park must be the FIRST claim in a
+        # structural slot, never a word in a sentence (BUG-350/BUG-1283).
+        "(MED) - OPEN - the S4 \"rolling\" backup held 6 byte-identical slots: one recovery point": "open",
+        # ...and the compound forms the register already writes: a hyphen or an underscore makes it prose too.
+        "(MED, HELD-OUT 2026-09-09) - 150 example ids": "open",
+        "(LOW, FREE-HELD)": "open",
+        # the colon-delimited segment IS a structural slot, so the register's dominant style must park correctly.
+        "MED \u2014 HELD: the vendor has not shipped": "held",
         # BUG-429 shapes, taken from live headers:
         "HIGH, OPEN - UNRESOLVED": "open",
         "MED - UNFIXED 2026-09-24": "open",
@@ -485,18 +541,30 @@ def scan(text_lines: list[str]) -> dict[str, dict]:
         hdr_lines.append(i)
         rec = bugs.setdefault(bid, {"id": bid, "status": "open", "events": [], "title": _title(rest), "line": i})
         rec["last_event_line"] = i
+        #: The FIRST header names the bug (a title is its identity) and the LAST one states its condition. Both are
+        #: carried because the HELD face printed the FIRST under a column labelled "last header" and so asserted the
+        #: very status the register had just denied (MEASURED: BUG-1275's held row read "(HIGH, OPEN 2026-11-05)").
+        rec["last_title"] = _title(rest)
         event = "noop" if names_only_a_part(rest) else classify(status_slot(rest))
         rec["events"].append({"line": i, "event": event, "text": rest[:140]})
-        if event == "closed" and rec["status"] == "open":
+        if event == "closed" and rec["status"] in ("open", "held"):
             rec["status"] = "closed"
         elif event == "reopened":
             rec["status"] = "open"
+        elif event == "held" and rec["status"] == "open":
+            #: BUG-1283: the FOLD needs the third state as much as the classifier does. Without this branch a header
+            #: reading HELD was classified correctly and then DISCARDED - the bug stayed open, so the fix would have
+            #: been a token nobody could observe, which is the defect one layer down from the one it repairs.
+            rec["status"] = "held"
     # BUG-481: a bug counted OPEN whose own last paragraph CLAIMS a closure is DIVERGENT. The state is NOT
     # changed - the header remains the event (D-2642) - so the register cannot silently release a bug that
     # another paragraph calls fixed, and it cannot silently call fixed what no event closed either.
     for rec in bugs.values():
         rec["divergent"] = None
-        if rec["status"] != "open":
+        #: BUG-1283: the probe runs for HELD as well as OPEN. A park is a decision not to WORK, and it may never hide a
+        #: closure claim: a parked bug whose own body says "FIXED" is exactly the disagreement this probe exists to
+        #: surface, and skipping it would have made parking the cheapest way to silence a divergence.
+        if rec["status"] not in ("open", "held"):
             continue
         last = int(rec["last_event_line"])
         nxt = next((h for h in hdr_lines if h > last), len(text_lines) + 1)
@@ -579,10 +647,13 @@ def main() -> int:
     bugs = scan(BUGLOG.read_text(encoding="utf-8").splitlines())
     open_ids = sorted((b for b in bugs.values() if b["status"] == "open"), key=lambda b: int(b["id"][4:]))
     closed_ids = sorted((b for b in bugs.values() if b["status"] == "closed"), key=lambda b: int(b["id"][4:]))
-    divergent = [b for b in open_ids if b.get("divergent")]
-    payload = {"schema_version": "1.1", "source": "governance/buglog.md",
+    # BUG-1283: a THIRD bucket, never folded into either of the other two. `open` + `closed` + `held` == total,
+    # which is the arithmetic a reader can check in one line and the reason the account is auditable at all.
+    held_ids = sorted((b for b in bugs.values() if b["status"] == "held"), key=lambda b: int(b["id"][4:]))
+    divergent = [b for b in bugs.values() if b["status"] in ("open", "held") and b.get("divergent")]
+    payload = {"schema_version": "1.2", "source": "governance/buglog.md",
                "parser": "scripts/bug_status.py", "total_ids": len(bugs), "open_n": len(open_ids),
-               "closed_n": len(closed_ids), "c15_threshold": C15_THRESHOLD,
+               "closed_n": len(closed_ids), "held_n": len(held_ids), "c15_threshold": C15_THRESHOLD,
                "c15_must_append_to_handoffs": len(open_ids) >= C15_THRESHOLD,
                "divergent_n": len(divergent),
                "divergent": [{"id": b["id"], "line": b["divergent"]["line"],
@@ -592,7 +663,8 @@ def main() -> int:
                          # same question of a bug that it already asks of a task (whose six evidence fields it
                          # reads). Absent on purpose for CLOSED ids, which carry no route question.
                          "artifacts": tokens(b.get("evidence", ""))} for b in open_ids],
-               "closed": [b["id"] for b in closed_ids]}
+               "closed": [b["id"] for b in closed_ids],
+               "held": [{"id": b["id"], "title": b["last_title"], "first_title": b["title"]} for b in held_ids]}
     emit(REPO / json_out, json.dumps(payload, indent=2) + "\n")
     rows = ["| id | title (last header) | events |", "|---|---|---|"]
     rows += ["| " + b["id"] + " | " + str(b["title"]) + " | " + str(len(b["events"])) + " |" for b in open_ids]
@@ -603,12 +675,21 @@ def main() -> int:
         div_rows += ["| id | body line | the claim |", "|---|---|---|"]
         div_rows += ["| " + b["id"] + " | " + str(b["divergent"]["line"]) + " | "
                      + str(b["divergent"]["statement"]).replace("|", "\\|") + " |" for b in divergent]
+    held_rows = []
+    if held_ids:
+        held_rows = ["", "**HELD " + str(payload["held_n"]) + "** id(s) the owner has DECIDED not to work now. They are",
+                     "not repaired and not hidden: they leave `open` so the burndown means what it says, and they",
+                     "are listed here so a park is a decision on the record rather than a silence (BUG-1283).", "",
+                     "| id | title (LAST header - the condition it is parked on) |", "|---|---|"]
+        held_rows += ["| " + b["id"] + " | " + str(b["last_title"]) + " |" for b in held_ids]
     head = ["# Bug status index (mechanical, re-derived)", "",
             "Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).", "",
-            "**" + str(payload["open_n"]) + " open** / " + str(payload["closed_n"]) + " closed of " + str(payload["total_ids"]) + " ids.",
+            "**" + str(payload["open_n"]) + " open** / " + str(payload["closed_n"]) + " closed / " + str(payload["held_n"])
+            + " held of " + str(payload["total_ids"]) + " ids.",
             "C15 append-to-handoffs required: **" + str(payload["c15_must_append_to_handoffs"]) + "** (threshold " + str(C15_THRESHOLD) + ")."]
-    emit(REPO / md_out, "\n".join(head + div_rows + rows) + "\n")
-    print("OPEN " + str(payload["open_n"]) + " / CLOSED " + str(payload["closed_n"]) + " of " + str(payload["total_ids"])
+    emit(REPO / md_out, "\n".join(head + div_rows + rows + held_rows) + "\n")
+    print("OPEN " + str(payload["open_n"]) + " / CLOSED " + str(payload["closed_n"]) + " / HELD "
+          + str(payload["held_n"]) + " of " + str(payload["total_ids"])
           + " | DIVERGENT " + str(payload["divergent_n"]))
     print("open ids: " + ", ".join(b["id"] for b in open_ids))
     return 0

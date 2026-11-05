@@ -328,9 +328,14 @@ research_ref:
     #: counts. A brief that recorded only its successes would be the wigolo lesson unlearned - "which doors failed" is
     #: the difference between a reading and a vibe.
     runs: governance/evidence/research_brief_runs.jsonl
-    #: The lanes a brief walks when --lanes is not given. Declared order is also the ROUND-ROBIN order, because the
-    #: first N get resolved and five papers about a code question is one lane answering five times.
-    lanes: [papers, code, registry, web]
+    #: The lanes a brief walks when --lanes is not given, IN ROUND-ROBIN ORDER: the first N candidates get resolved, so
+    #: this list decides what a question is allowed to see first.
+    #: TWO HOMES, TWO DIFFERENT FACTS, and they must not be confused (D-3335): `config/research_sources.yaml#lanes`
+    #: owns MEMBERSHIP and STATE (how many lanes exist, which are live); this line owns ORDER (what the round-robin
+    #: prefers). A lane parked in the register may not appear here - the brief refuses it by name rather than
+    #: walking a door the owner decided against. `web` was removed on 2026-11-05 (D-3335): it is parked, and a
+    #: parked lane that stayed in this list would be walked without ever being asked whether it still works.
+    lanes: [papers, code, registry, discourse]
     #: Candidates asked of each door. A door is a query surface, not a census: 5 is enough to see whether a lane is
     #: alive and few enough that walking four lanes x seven doors stays a courtesy rather than a crawl.
     per_door: 5
@@ -363,6 +368,19 @@ research_ref:
     verdict_requires_ref: [adapt, reference, reverse_engineer]
     verdict_why_min_chars: 24
     verdict_supersession: latest_wins
+    #: THE SECOND AXIS (D-3334), and the reason it exists. `verdict` answers "what will we DO"; it was being asked to
+    #: answer "what IS this" as well, and the two are not the same fact: `reference` meant both "worth citing" and
+    #: "nothing to do". A later reader - the analyzer, which must assemble a reading out of these rows - would have
+    #: had to guess which was meant, on a ledger that is append-only and therefore unfixable. Declared HERE because a
+    #: vocabulary in code is one no reviewer can re-judge, and split NOW because the ledger held ZERO rows: the split
+    #: is free exactly once.
+    #:   evidence    - a stated FACT that bears on the question (a figure, a date, a spec, a result)
+    #:   capability  - something exists and WORKS (a repo, a product, a released model)
+    #:   technique   - a METHOD we could adopt (an approach, an architecture, a procedure)
+    #:   discourse   - a dated OPINION or experience about practice, not a fact-claim
+    #:   off_subject - it does not address the question (the honest name for a row the doors offered and the
+    #:                 question never reached; it is a stated finding, not a failure)
+    verdict_stance_vocabulary: [evidence, capability, technique, discourse, off_subject]
     #: English function words are noise in a title match ("that", "with", "from" appear in any abstract). Declared in
     #: one place so the exclusion is auditable, NOT hidden in the matcher: a vocabulary living in code is a
     #: vocabulary no reviewer can re-judge (C12).

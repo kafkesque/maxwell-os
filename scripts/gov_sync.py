@@ -55,7 +55,7 @@ HIS = ("<!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO
        "rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current "
        "state. -->")
 CENSUS_DEC = re.compile(r"\b\d+ decisions \(census stamp [0-9a-f]+, \d{4}-\d{2}-\d{2}\)")
-CENSUS_BUG = re.compile(r"\b\d+ bugs \(\d+ open / \d+ closed;")
+CENSUS_BUG = re.compile(r"\b\d+ bugs \(\d+ open / \d+ closed(?: / \d+ held)?;")
 # The STAMP-LESS form (a face that restates the decision count without the census stamp - the shape
 # MASTER-TASK-REGISTER.md used before D-2981). It must be owned too, or a history line keeps a stale
 # count that the faces rail still reads.
@@ -220,6 +220,9 @@ def derive(d: dict) -> dict:
         "decisions_total": dec.get("total_decisions", 0), "states": states, "need_action": need_action,
         "stamp": stamp8, "date": today,
         "bugs_total": bugs.get("total_ids", 0), "bugs_open": bugs.get("open_n", 0), "bugs_closed": bugs.get("closed_n", 0),
+        # BUG-1283: a THIRD bucket, carried into every face. A held bug is neither owed nor repaired, and a face
+        # that prints total = open + closed would silently make the three un-reconcilable in the reader's head.
+        "bugs_held": bugs.get("held_n", 0),
         "bugs_divergent": bugs.get("divergent_n", 0), "divergent": bugs.get("divergent") or [],
         "sev": sev, "unlabelled": len(unlab), "open_bugs": open_bugs, "headed_ids": len(open_ids),
         "tasks": live, "rules": rules, "all_tasks": all_tasks, "pri": pri,
@@ -239,7 +242,7 @@ def register_truth(d: dict, x: dict) -> str:
     obligations he had already given the agent, and the agent saw a gate it could never pass.
     """
     return (f"{x['decisions_total']} decisions (census stamp {x['stamp']}, {x['date']}) · "
-            f"{x['bugs_total']} bugs ({x['bugs_open']} open / {x['bugs_closed']} closed; "
+            f"{x['bugs_total']} bugs ({x['bugs_open']} open / {x['bugs_closed']} closed / {x['bugs_held']} held; "
             f"highest OPEN = {str(x['open_bugs'][-1]['id']) if x['open_bugs'] else 'none'}) · "
             f"{x['tasks_total']} open tasks (MUST {x['pri'].get('MUST', 0)} / SHOULD {x['pri'].get('SHOULD', 0)} / "
             f"WORTH {x['pri'].get('WORTH', 0)}; OWNER-moved {len(x['owner_moved'])}, "
@@ -405,7 +408,7 @@ def render_seed_status(d: dict, x: dict) -> str:
                     sorted(x["pipeline_moved"], key=lambda t: str(t.get("id")))[:3]) or "nothing"
     return (f"{x['date']} D-2981: the user-facing faces are DERIVED (scripts/gov_sync.py) and "
             f"joined to the registers. Register: {x['decisions_total']} decisions ({x['need_action']} needing action) / "
-            f"{x['bugs_total']} bugs ({x['bugs_open']} open) / {x['tasks_total']} open tasks "
+            f"{x['bugs_total']} bugs ({x['bugs_open']} open / {x['bugs_held']} held) / {x['tasks_total']} open tasks "
             f"({len(x['owner_moved'])} OWNER-moved, {len(x['pipeline_moved'])} pipeline). "
             f"YOURS: {own}. AGENT NEXT: {nxt}.")
 
@@ -440,7 +443,7 @@ def _recut_census(text: str, truth: str, d: dict, x: dict) -> tuple:
     head, sep, tail = text.partition(HIS)
     dec_sub = f"{x['decisions_total']} decisions (census stamp {x['stamp']}, {x['date']})"
     n0 = len(CENSUS_DEC_BARE.findall(head))
-    bug_sub = f"{x['bugs_total']} bugs ({x['bugs_open']} open / {x['bugs_closed']} closed;"
+    bug_sub = f"{x['bugs_total']} bugs ({x['bugs_open']} open / {x['bugs_closed']} closed / {x['bugs_held']} held;"
     n1 = len(CENSUS_DEC.findall(head))
     n2 = len(CENSUS_BUG.findall(head))
     head = CENSUS_DEC.sub(dec_sub, head)
@@ -786,7 +789,10 @@ def selftest() -> int:
          "decision_closed_states": ["resolved", "superseded", "archived", "rejected"],
          "decision_void_states": ["stale", "revoked", "abandoned"]}
     x = {"decisions_total": 7, "states": {"open": 2, "active": 3, "resolved": 2}, "need_action": 2, "stamp": "deadbeefdeadbeef",
-         "date": "2026-01-02", "bugs_total": 5, "bugs_open": 3, "bugs_closed": 2, "sev": {"CRITICAL": 1, "HIGH": 1, "MED": 0, "LOW": 0},
+         #: 3 open + 2 closed + 1 held == 6, and `bugs_total` is 6 WITH it: the first draft kept the total at 5 and
+         #: asserted the line "5 bugs (3 open / 2 closed / 1 held;", which is the one census the arithmetic this
+         #: control exists to protect can never produce (BUG-1283).
+         "date": "2026-01-02", "bugs_total": 6, "bugs_open": 3, "bugs_closed": 2, "bugs_held": 1, "sev": {"CRITICAL": 1, "HIGH": 1, "MED": 0, "LOW": 0},
          "unlabelled": 1, "open_bugs": [{"id": "BUG-001", "title": "(LOW - OPEN) x"}, {"id": "BUG-003", "title": "(CRITICAL - OPEN) y"}],
          "tasks": [{"id": "T-1", "priority": "MUST", "state": "open", "mover": "pipeline", "title": "t", "evidence": "e"}],
          "rules": [{"id": "R-1", "priority": "MUST", "state": "rule", "mover": "pipeline", "title": "the faces are derived"}],
@@ -798,7 +804,7 @@ def selftest() -> int:
          "tasks_total": 2, "version": "v9.9", "open_states": ["open"]}
     ok = 0
     truth = register_truth(d, x)
-    assert re.search(r"\b5 bugs \(3 open / 2 closed;", truth), "register_truth must satisfy the faces rail regex"
+    assert re.search(r"\b6 bugs \(3 open / 2 closed / 1 held;", truth), "register_truth must satisfy the faces rail regex"
     ok += 1
     blk = render_block(d, x, decs=[{"id": "D-1", "state": "open", "category": "X", "title": "t"}])
     assert IDX_S in blk and IDX_E in blk and "deadbeefdeadbeef" in blk, "block must carry the census stamp"
@@ -828,7 +834,7 @@ def selftest() -> int:
     assert stale != face, "a STALE block must differ from its re-derivation"
     ok += 1
     recut, n = _recut_census("x 99 decisions (census stamp 0000000000000000, 1999-01-01) · 42 bugs (1 open / 41 closed; y", truth, d, x)
-    assert n >= 2 and "deadbeefdeadbeef" in recut and "5 bugs (3 open / 2 closed;" in recut, "census re-cut must own both shapes"
+    assert n >= 2 and "deadbeefdeadbeef" in recut and "6 bugs (3 open / 2 closed / 1 held;" in recut, "census re-cut must own both shapes"
     ok += 1
     # D-2985: the re-cut has a SCOPE - history is never rewritten, not even by the writer that owns the faces.
     scoped, n3 = _recut_census("live 99 decisions (census stamp 27, 1999-01-01)\n" + HIS +

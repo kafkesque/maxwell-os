@@ -13,11 +13,24 @@ pure over rows the caller hands it, which is also why the controls can drive the
 
 from __future__ import annotations
 
-from typing import Any
+import re
+from typing import Any, Protocol
 
 from scripts.lib.research_refs import settings
 
 WRITER = "scripts/lib/research_judgement.py"
+
+
+class CandidateLike(Protocol):
+    """What the matching rules may read of a candidate: three strings, and nothing else.
+
+    Declared as a protocol so these PURE rules never import the transport that builds a Candidate - the same
+    reason `scripts/lib/research_refs.py` exists (BUG-589: a module the mint reads may not drag a socket in).
+    """
+
+    title: str
+    note: str
+    url: str
 
 
 def brief_knobs() -> dict[str, Any]:
@@ -43,9 +56,16 @@ def brief_knobs() -> dict[str, Any]:
 #: FOUND, this ledger records what somebody DECIDED, and the two are separate appends so the hand that grades can
 #: never rewrite the evidence it grades.
 def verdict_knobs() -> dict[str, Any]:
-    """The brief's block plus the judgement's three declared rules, refused rather than invented (C12)."""
+    """The brief's block plus the judgement's declared rules, refused rather than invented (C12).
+
+    FOUR rules, not three: D-3334's second axis (`verdict_stance_vocabulary`) is required here because
+    `verdict_problems` indexes it directly, and a config that predates the key would have raised a bare KeyError from
+    inside the writer - a failure that LOOKS like a bug in the judge rather than what it is, a declaration that was
+    never made. Named here so the message says which key and where (C16: fail closed, and fail by name).
+    """
     block = brief_knobs()
-    missing = [key for key in ("verdict_requires_ref", "verdict_why_min_chars", "verdict_supersession")
+    missing = [key for key in ("verdict_requires_ref", "verdict_why_min_chars", "verdict_supersession",
+                              "verdict_stance_vocabulary")
                if block.get(key) in (None, "", [])]
     if missing:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is missing "
@@ -94,16 +114,23 @@ def standing_verdicts(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 
 def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[str], judge: str, known: set[str],
-                     standing: dict[str, dict[str, Any]], knobs: dict[str, Any]) -> list[str]:
+                     standing: dict[str, dict[str, Any]], knobs: dict[str, Any], stance: str = "") -> list[str]:
     """Everything that makes this judgement INADMISSIBLE, empty when it may be appended (pure: controls drive it).
+
+    TWO ORTHOGONAL AXES, and keeping them apart is the whole of D-3334. `stance` says what the source IS relative to
+    the question; `verdict` says what WE will do about it. Collapsed into one word, `reference` meant both "this is
+    worth citing" and "do nothing" - two unrelated facts carried by one cell - and the analyzer that must build a
+    reading out of these rows would have had to guess which was meant. Both are required, and the pair is REFUSED
+    when it contradicts itself (a source that is OFF-SUBJECT may not be one we propose to adapt).
 
     FOUR ADMISSIBILITY REFUSALS, each with the reason it exists: the candidate must be one this lane actually found
     (a verdict on a URL nobody enumerated is an opinion with no evidence base), the word must be one of the declared
     five (a sixth word is a vocabulary nobody proved), the why must clear the floor (a shrug with a label is not a
-    judgement), and a verdict that PROPOSES WORK must cite a resolvable ref (that is the provenance spine).
+    judgement), and a verdict that PROPOSES WORK must cite a resolvable ref (that is the provenance spine). The
+    stance adds a fifth and a sixth: it must be declared at all, and it must not contradict the action.
 
-    AND A FIFTH RULE THAT IS NOT ADMISSIBILITY: an IDEMPOTENCE guard. The SAME judge re-appending the SAME word, why
-    and refs on the same candidate is refused as ledger inflation - pressing the key twice is not a second opinion.
+    AND A RULE THAT IS NOT ADMISSIBILITY: an IDEMPOTENCE guard. The SAME judge re-appending the SAME word, why and
+    refs on the same candidate is refused as ledger inflation - pressing the key twice is not a second opinion.
     It is deliberately scoped to the same judge: a DIFFERENT judge recording the same verdict is CORROBORATION and is
     allowed (R5 - the generator and the verifier are different hands, and two independent hands agreeing is a fact
     worth having on the record).
@@ -112,6 +139,16 @@ def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[st
     if candidate_id not in known:
         problems.append("no candidate " + repr(candidate_id) + " in " + str(knobs["candidates"])
                         + " - a judgement on something the lane never enumerated is a judgement about nothing")
+    stances = [str(word) for word in knobs["verdict_stance_vocabulary"]]
+    if stance not in stances:
+        problems.append("stance " + repr(stance) + " is outside the declared stance vocabulary " + str(stances)
+                        + " - a judgement must say what the SOURCE IS before it says what we will DO (D-3334);"
+                        + " the two axes were one field until the ledger had zero rows, which was the only free"
+                        + " moment to split them")
+    elif stance == "off_subject" and verdict in [str(word) for word in knobs["verdict_requires_ref"]]:
+        problems.append("stance off_subject with action " + repr(verdict) + " contradicts itself - a source that"
+                        + " does not address the question cannot be one we propose to adapt, reference or"
+                        + " reverse-engineer; the honest action for an off-subject source is reject or defer")
     if verdict not in [str(word) for word in knobs["verdict_vocabulary"]]:
         problems.append("verdict " + repr(verdict) + " is outside the declared vocabulary "
                         + str(list(knobs["verdict_vocabulary"])))
@@ -131,3 +168,83 @@ def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[st
     return problems
 
 
+# ── THE MATCHING RULES (moved here 2026-11-05 to keep the entry point under the R5 100 KB cap; they are PURE
+# text rules that read the SAME declared knobs this module already owns - stopwords and min_term_chars - and
+# they have no socket and no writer, which is this module's whole charter) ──
+#: What a WORD is, in one home (C12). It exists because the two verbs below need the same answer to "does this text
+#: say that word" and they must not answer it differently: a search for the substring `rag` inside `storage` is how a
+#: relevance gate passes a page about databases, so the GATE compares TOKENS (`subject_hits`) while the RANK counts
+#: substrings (`lexical_hits`, where a false positive costs a rank and never a verdict). Two semantics, on purpose,
+#: each declared where it is used.
+TOKEN = re.compile(r"[a-z0-9]+")
+
+def lexical_hits(candidate: CandidateLike, terms: list[str]) -> int:
+    """How many of the question's terms appear in what the door SAID this candidate is (its title and note).
+
+    A COUNT, NOT A SCORE, and it exists because of a MEASURED failure. The first brief this verb ever cut
+    (2026-11-05, question "agent harness that researches a question end to end") resolved three arXiv papers on the
+    ATLAS detector, B_s -> mu mu and binary-neutron-star neutrinos: the arXiv door answered, the round-robin gave the
+    papers lane the first slots, and NOTHING in the ranking knew what the question had asked. A rank that cannot see
+    relevance is a rank that lends lane order the authority of a judgement.
+
+    So the count is computed from the door's own words (no model, no paraphrase, reproducible) and it is recorded on
+    every row: a candidate with 0 is VISIBLE as off-topic instead of being silently first.
+    """
+    text = (candidate.title + " " + candidate.note).lower()
+    return sum(1 for term in terms if term in text)
+
+
+def subject_hits(candidate: CandidateLike, terms: list[str]) -> list[str]:
+    """WHICH of the question's terms this candidate's own words NAME - as TOKENS, and empty when it names none.
+
+    THIS IS A GATE, NOT A RANK, and the difference from `lexical_hits` is deliberate (BUG-1275, T-327 remedy a).
+    A rank may be lenient - a substring hit that is wrong costs one position and the row stays visible with its
+    count. A gate may not: it decides whether a lane may say "ok", so `rag` inside `storage` would let a database
+    page certify a retrieval question. Tokens only, therefore, and the tokens are read from title, note AND url:
+    MEASURED 2026-11-05, the code lane's honest answers (`LightRAG`, `microsoft/graphrag`, `infiniflow/ragflow`)
+    carry no query term in their NAME - they carry it in their description - so a title+url gate would have called
+    the healthiest lane silent, which is a false red and just as poisonous as the false green it replaces. (The audit
+    of this verb then MEASURED that ONE row per door already passes, because `LightRAG`'s own note names all three
+    terms: the note field is what makes this gate correct, and `canary_rows` is headroom, not a necessity.)
+
+    The URL is read as text, not as a host list, because a host can lie about its subject while a slug cannot
+    (`.../learn-retrieval-augmented-generation`).
+    """
+    tokens = set(TOKEN.findall((candidate.title + " " + candidate.note + " " + candidate.url).lower()))
+    return [term for term in terms if term in tokens]
+
+
+def body_mentions_query(body: str, query: str) -> bool:
+    """Does the RESPONSE name any word of the query? FALSE is a reading: the page is not a result page FOR it.
+
+    WHY THE DOOR ASKS THIS (BUG-1277, MEASURED 2026-11-05). `bing_html` answered HTTP 200 with ten `b_algo` blocks
+    and not one of them was about the canary question: the first reading was German telecom forums, the second was
+    Hungarian sports news, and the canary printed both as `ok` because its only question was "did a row come back".
+    A result page ECHOES the query - in its title, its input value, its "results for" line - so the absence of every
+    query term is the response declaring that it is not an answer to this question (a consent wall, a regional
+    portal, a redirect). Dropping the rows and SAYING SO is the difference between a door that is silent and a door
+    that fabricates.
+
+    LENIENT IN ONE DIRECTION ONLY: a query whose terms are all below the declared floor (or all stopwords) cannot be
+    judged, and then the answer is True - this function may refuse to certify a page, never a query.
+
+    The vocabulary it uses is the BRIEF's own (`config/acquisition.yaml#research_ref.brief.stopwords` and
+    `min_term_chars`), because "what counts as a word of the question" with a second home is the drift C12 forbids -
+    and the cost of that coupling is declared here rather than discovered by a caller: the search verb now refuses
+    to run when the brief's vocabulary is absent, which is the same refusal the brief itself makes.
+    """
+    terms = query_terms(query)
+    if not terms:
+        return True
+    tokens = set(TOKEN.findall(body.lower()))
+    return any(term in tokens for term in terms)
+
+
+def query_terms(question: str) -> list[str]:
+    """The question's SEARCHABLE terms: lowercased tokens at or above the declared length floor and outside the
+    declared stopword list. Declared and not inferred (C12) - a relevance count whose vocabulary is a code default is
+    a count every caller reads differently."""
+    knobs = brief_knobs()
+    stop = {str(word).lower() for word in knobs["stopwords"]}
+    return [token for token in TOKEN.findall(question.lower())
+            if len(token) >= int(knobs["min_term_chars"]) and token not in stop]

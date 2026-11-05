@@ -203,7 +203,7 @@ def test_the_census_recut_never_rewrites_history() -> None:
     assert gs and gs.loader
     gs.loader.exec_module(mod)
     x = {"decisions_total": 7, "stamp": "deadbeefdeadbeef", "date": "2026-01-02",
-         "bugs_total": 5, "bugs_open": 3, "bugs_closed": 2}
+         "bugs_total": 5, "bugs_open": 3, "bugs_closed": 2, "bugs_held": 0}
     tail = "SNAPSHOT: 99 decisions (census stamp 27, 1999-01-01) · 42 bugs (1 open / 41 closed;"
     out, n = mod._recut_census("live 99 decisions (census stamp 27, 1999-01-01)\n" + mod.HIS + "\n" + tail, "", {}, x)
     assert n >= 1 and out.endswith(tail), "the history region must survive the re-cut BYTE-IDENTICAL (R-D410)"

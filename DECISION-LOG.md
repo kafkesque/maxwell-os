@@ -13,17 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1124 bugs (299 open / 825 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1128 bugs (298 open / 828 closed / 2 held; highest OPEN = BUG-1285) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1431 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 711 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1431, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-329 | 🟠 SHOULD | RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), s | THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a)  |
+> | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
 > **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -6926,3 +6926,75 @@ mistake. It is named here, corrected in the decision that ordered it, and the re
 The lesson is the one this repository keeps re-learning at higher levels: **a claim and a measurement are two
 different artefacts, and the distance between them is where drift lives.** The audit is now part of the commit
 protocol for changes that touch an instrument, and this decision is the receipt that it was worth the tokens.
+## D-3334 — A JUDGEMENT CARRIES TWO AXES, AND THE SPLIT WAS FREE EXACTLY ONCE
+
+A verdict had one vocabulary and it was answering two questions. The five declared words — adapt, reference,
+reverse_engineer, reject, defer — are all answers to *what will we do about this source*. None of them says *what the
+source is*. So `reference` carried two unrelated facts at once ("worth citing" and "nothing to do"), and `reject` could
+not distinguish a source judged irrelevant from one judged wrong from one that was simply unreadable.
+
+That is a small defect today and a permanent one later, because the rows it produces are the raw material of the
+analyzer — the missing middle of the three roles. An analyzer must assemble a reading, and a reading is made of
+"here is a capability that exists", "here is a technique we could adopt", "here is what practitioners say". Given only
+an action word, it would have had to infer the kind of source from a URL or a title: a model guessing at a taxonomy the
+register had already paid to declare, in the one lane whose whole purpose is that nothing is guessed.
+
+The ledger held **zero rows** at the moment this was fixed. `governance/evidence/research_verdicts.jsonl` had never
+been written, and `research-verdict --state` measured 75 candidates unjudged. That is the only moment the change is
+free: the file is append-only, so a wrong shape is permanent in the one artifact this repository cannot migrate. Had it
+landed after the first pass, 75 judgements in the old shape would have been 75 rows the analyzer could not honestly use,
+and the only repairs available would have been falsifying the ledger or stacking a second judicial layer on top of it.
+
+So `stance` is now declared beside `verdict` and required on every row, and the two axes are coupled by a **refusal**
+rather than a convention: an `off_subject` source may not carry an action that proposes work, because "we should adapt
+something that is not about the question" is precisely the drift the lane exists to prevent.
+
+What the decision deliberately does not do is judge anything. The writer exists, the vocabulary is declared, and the
+ledger is still empty — the first real judgement is the evaluator's own act, and it is the next step rather than this
+record. No model appears anywhere in it: `gen_model: none-deterministic` still names an absence, and the judge is named
+per row in `verdict_by`.
+## D-3335 — A LANE IS A DECLARED OBJECT, AND RUNG B IS PARKED ON A MEASUREMENT
+
+Rung B — the general-web scrape rung — was hollow, and the sitting that kept re-reading it kept misdiagnosing why. The
+register's own note said the schema had moved; an earlier one said Bing had served a regional landing page. Both were
+wrong in the same way, and the answer only appeared once the body was kept.
+
+Measured from this machine with a browser user-agent, on the canary query, in fifteen minutes:
+
+- `bing_html` — HTTP 200, 97,547 bytes, the **correct** title, `b_content` present, and **zero `b_algo` blocks and zero
+  `<h2>`**. Six hours earlier the same endpoint had served 132,083 bytes with ten `b_algo` blocks. The page is the shell
+  of the right SERP with the result rows injected client-side.
+- `ddg_html` — HTTP 202, no rows. `mojeek` — HTTP 200 whose `<title>` is `Captcha`. `marginalia` — HTTP 200, 37,837
+  bytes, the query in its title, zero result anchors. `searx.be?format=json` — HTTP 200 whose body is "Verifying your
+  browser…". `reddit/search.json` — 403. Google CSE 403 and Brave 422: both key-gated.
+
+So nothing in the door is broken, and nothing in the door can be repaired. **The open web stopped serving
+server-rendered result rows to an unauthenticated client**, which is a change in the world rather than a defect in a
+parser. That is the whole of BUG-1275, and it is why the sitting that tried to fix it three times kept finding a
+different wrong page.
+
+Three things follow, and they are one act because each is a lie the other two would otherwise preserve.
+
+**A lane becomes a declared object.** It carried a `state` in the register and is read by
+`scripts/lib/research_lanes.py`; the tuple that used to live in the transport is gone. A lane the owner decides against
+now has a spelling other than deletion — which matters because an absent lane and a lane nobody ever declared read
+identically, and the only artifact that would justify re-entry is the reading that a deletion destroys.
+
+**`web` is parked.** Signed by this decision, printed by name on every canary run, doors and readings left in place. The
+canary's denominator becomes the live lanes, so a park is neither a failure nor a silence.
+
+**`discourse` is declared**, over two doors this repository already owned and had mislabelled: `hn_algolia` and
+`stackexchange` move out of `registry`. Both names become true, which closes the residue of BUG-1278 and the question
+T-328 had been holding open. Measured after the change: 4/4 live lanes answer *about* the canary question, discourse
+9/10 on-subject, registry 12/13, papers 52/55, and the web lane prints `parked`.
+
+The park needed BUG-1283 first, and that ordering is the interesting part. "We decided not to" had no legal spelling in
+this register: `HELD` was declared as a state token, was unreadable by the classifier, and had never once been produced
+by the log. The only ways to record a park were a false `FIXED` or a permanent `OPEN`, and a register whose open count
+can only rise is a register people stop reading. So HELD became a third bucket, and only then could BUG-1275 and
+BUG-1277 be held rather than lied about or left owed: the *claims* they named were repaired, the *conditions* they
+describe are real, and nobody owes work on them.
+
+What it does not do: it deletes no door and retires no reading, it does not decide how rung B comes back — that is T-330,
+and the answer is a key, or a headless renderer, or nothing — and it supersedes no decision. D-3330, D-3332 and D-3333
+all stand.

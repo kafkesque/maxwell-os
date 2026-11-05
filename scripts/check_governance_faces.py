@@ -410,10 +410,28 @@ def bug_closed_set(bug: dict) -> set[int]:
     return out
 
 
-def bug_known_ids(bug: dict) -> set[int]:
-    """Every BUG id the register knows about (open + closed)."""
+def bug_held_set(bug: dict) -> set[int]:
+    """The set of BUG ids the register says are HELD (BUG-1283: a decision not to work, not a repair and not a debt)."""
     out: set[int] = set()
-    for item in list(bug.get("open", [])) + list(bug.get("closed", [])):
+    for item in bug.get("held", []):
+        sid = item.get("id") if isinstance(item, dict) else item
+        m = re.match(r"BUG-(\d+)", str(sid))
+        if m:
+            out.add(int(m.group(1)))
+    return out
+
+
+def bug_known_ids(bug: dict) -> set[int]:
+    """Every BUG id the register CARRIES (open + closed + held).
+
+    BUG-1283: the census gained a THIRD bucket, and a reader that knew only the first two silently lost every parked
+    id - measured at 1125 known against 1127 total once BUG-1275/BUG-1277 were held. The failure mode is the worst
+    one this rail has: a face naming a REAL bug is reported as "the register does not carry it", i.e. a true
+    statement accused of being a fabrication. `held` is therefore part of carried, exactly as it is in
+    `scripts/lib/decisions/route_mint.py#bug_register_ids` (the same fact, two readers, repaired together).
+    """
+    out: set[int] = set()
+    for item in (list(bug.get("open", [])) + list(bug.get("closed", [])) + list(bug.get("held", []))):
         sid = item.get("id") if isinstance(item, dict) else item
         m = re.match(r"BUG-(\d+)", str(sid))
         if m:
@@ -432,7 +450,7 @@ def header_block(path: Path) -> list[str]:
     return out
 
 
-def check_bug_rows(path: Path, closed: set[int], known: set[int]) -> list[str]:
+def check_bug_rows(path: Path, closed: set[int], known: set[int], held: set[int] | None = None) -> list[str]:
     """Every ``| BUG-<id> | <STATUS> |`` row must agree with the register."""
     problems: list[str] = []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -446,7 +464,9 @@ def check_bug_rows(path: Path, closed: set[int], known: set[int]) -> list[str]:
             continue
         if claimed is None:
             continue  # no status word in the cell -> no claim -> nothing to contradict
-        actual = "closed" if bid in closed else "open"
+        #: BUG-1283: HELD is its own answer. Reporting a parked bug as OPEN is the same lie as reporting it missing -
+        #: the claim in the face and the state in the register would disagree while the rail read green.
+        actual = "closed" if bid in closed else ("held" if bid in (held or set()) else "open")
         if claimed != actual:
             problems.append(
                 f"{path.name}:{n} claims BUG-{bid} is {claimed.upper()} but the register says {actual.upper()}")
@@ -922,7 +942,8 @@ def main(argv: list[str] | None = None) -> int:
     states = load_decision_states()
     closed = bug_closed_set(bug)
     known = bug_known_ids(bug)
-    open_ids = known - closed
+    #: BUG-1283: `open` is not "known minus closed" any more - that arithmetic counted every parked id as owed work.
+    open_ids = known - closed - bug_held_set(bug)
     sync_cfg = gov_sync_config()
     owner_moved = owner_moved_count()
     problems: list[str] = list(partition_faults(sync_cfg))
@@ -931,7 +952,7 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{face.name}: missing face (cannot check what is not there)")
             continue
         face_lines = face.read_text(encoding="utf-8").splitlines()
-        problems.extend(check_bug_rows(face, closed, known))
+        problems.extend(check_bug_rows(face, closed, known, bug_held_set(bug)))
         problems.extend(check_header_census(face, bug, dec))
         problems.extend(check_live_census(face, bug, dec))
         problems.extend(history_faults(face, face_lines, states, closed, known))

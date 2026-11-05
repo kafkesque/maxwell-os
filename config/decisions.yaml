@@ -28202,3 +28202,65 @@ decisions:
   - D-3331
   - D-3332
   - D-3330
+- id: D-3334
+  state: ACTIVE
+  category: RESEARCH / VERDICT ONTOLOGY
+  title: A JUDGEMENT CARRIES TWO AXES BECAUSE IT ANSWERS TWO QUESTIONS - what the source IS (stance) and what we will DO (action) - and the split happened while the ledger held zero rows, which is the only
+    moment it was free (BUG-1282)
+  decision: 'THE DEFECT (BUG-1282). The brief declared ONE five-word vocabulary for a verdict - adapt, reference, reverse_engineer, reject, defer - and every word answers "what will WE do". Nothing in a
+    row answered "what IS this". So `reference` meant "worth citing" AND "nothing to do" at once, `reject` could not distinguish irrelevant from wrong from unreadable, and the analyzer that must assemble
+    a reading out of these rows would have had to infer the KIND of source from a URL or a title: a model guessing at a taxonomy the register had already paid to declare. THE SECOND AXIS. `stance` is now
+    REQUIRED and declared in the same file as the vocabulary: evidence (a stated fact that bears on the question), capability (something exists and works), technique (a method we could adopt), discourse
+    (a dated opinion about practice, not a fact-claim), off_subject (it does not address the question - a stated finding, not a failure). The two axes are COUPLED BY A REFUSAL rather than a convention:
+    an off_subject source may not carry an action that proposes work, because "we should adapt something that is not about the question" is the drift this lane exists to prevent. WHY NOW AND NOT LATER.
+    The ledger held ZERO rows at the moment of the split (`governance/evidence/research_verdicts.jsonl` absent, 75 candidates unjudged and measured as such). The file is append-only, so a wrong shape is
+    permanent in the one artifact this repository cannot migrate (R-D410): 75 judgements in the old shape would have been 75 rows the analyzer could not honestly use, and re-judging them would mean either
+    falsifying the ledger or stacking a second judicial layer on it. WHAT THIS DECISION DOES NOT DO. It does not judge a single candidate - the writer exists and the ledger is still empty, deliberately:
+    the first real judgement is the evaluator''s own act and it is the next step, not this record. It does not add a model anywhere: `gen_model: none-deterministic` still names the absence of one, and the
+    JUDGE is named per row in `verdict_by`. It does not touch the action vocabulary, which was already right.'
+  bugs:
+  - BUG-1282
+  files:
+  - config/acquisition.yaml
+  - scripts/research_ref.py
+  - scripts/lib/research_judgement.py
+  - governance/buglog.md
+- id: D-3335
+  state: ACTIVE
+  category: RESEARCH / LANE TAXONOMY
+  title: A LANE IS A DECLARED OBJECT WITH A STATE, AND RUNG B IS PARKED ON A MEASUREMENT RATHER THAN LEFT HOLLOW - every free unauthenticated server-rendered SERP reachable from this machine is closed,
+    captcha'd, client-rendered or key-gated, so a park is the honest record and a parser cannot reopen it (BUG-1275, BUG-1277, BUG-1283, BUG-1284)
+  decision: 'WHAT WAS MEASURED, and it is the reading T-329(a) asked for. From this machine, browser user-agent, canary query "retrieval augmented generation", 18:20-18:35 CET 2026-11-05: ddg_html HTTP
+    202 with no result rows; bing_html HTTP 200 / 97,547 B with a CORRECT title and b_content present but ZERO b_algo blocks and ZERO h2 - the shell of the right SERP with rows injected client-side, where
+    the same endpoint had served 132,083 B and TEN b_algo blocks six hours earlier; mojeek.com HTTP 200 with a `<title>Captcha</title>`; marginalia HTTP 200 / 37,837 B with the query in its title and zero
+    result anchors; searx.be `&format=json` HTTP 200 whose body is "Verifying your browser…"; reddit `search.json` HTTP 403; Google CSE 403 and Brave 422 without a key. THE DIAGNOSIS CHANGES WITH IT. The
+    three previous readings of this lane ("the schema moved", "a regional landing page", "an inline popular-now module") were all wrong in one way: nothing in the DOOR is broken, so nothing in the door
+    can be repaired. The open web stopped serving server-rendered result rows to an unauthenticated client, and that is a change in the world. WHAT THIS DECISION DOES. (1) A LANE becomes a DECLARED OBJECT
+    carrying a `state` in config/research_sources.yaml#lanes, read by scripts/lib/research_lanes.py, replacing the tuple `LANES = ("papers","code","registry","web")` that lived in the transport - so the
+    register can see its own taxonomy and a lane the owner decides against has a spelling other than deletion. (2) `web` is PARKED, signed here, printed by name on every canary run, with its doors and their
+    readings left in place. The canary denominator becomes the LIVE lanes. (3) A fifth lane `discourse` is declared over two doors this repository already owned and had mislabelled: hn_algolia and stackexchange
+    move out of `registry`, which makes both names true - the residue of BUG-1278 and the question T-328 held open. MEASURED after the change: 4/4 LIVE lanes answer ABOUT the canary question, discourse
+    9/10 on-subject, registry 12/13, papers 52/55, code naming all three terms; web prints `parked (D-3335 - declared PARKED, not asked)`. (4) A brief REFUSES a parked lane by name, because a brief writes
+    rows into an append-only ledger and a parked lane''s candidates would rank beside live ones with nothing on the row saying the lane was decided against. WHY THE PARK NEEDED BUG-1283 FIRST. "We decided
+    not to" had no legal spelling: HELD was declared in config/gov_sync.yaml#state_tokens, unreadable by the classifier and never produced by the log, so the only ways to record a park were a false FIXED
+    or a permanent OPEN. That is why HELD becomes a third bucket - and why BUG-1275 and BUG-1277 are now HELD rather than FIXED or OPEN: the claims they name were repaired (D-3332''s canary, the echo guard),
+    the CONDITIONS they describe are real, and nobody owes work on them. WHAT IT DOES NOT DO. It does not delete a door, retire a reading, or decide how rung B comes back: that is T-330, and the answer
+    is a KEY, or a headless renderer, or nothing. It does not touch the platform run: historical candidate rows keep `lane: registry`, because a 2026-11-05 row''s lane is a fact about that run and the ledger
+    is append-only. And it supersedes no decision: D-3330, D-3332 and D-3333 all stand.'
+  bugs:
+  - BUG-1275
+  - BUG-1277
+  - BUG-1283
+  - BUG-1284
+  files:
+  - config/research_sources.yaml
+  - config/acquisition.yaml
+  - scripts/research_ref.py
+  - scripts/lib/research_lanes.py
+  - scripts/bug_status.py
+  - scripts/gov_sync.py
+  - governance/buglog.md
+  does_not_supersede:
+  - D-3330
+  - D-3332
+  - D-3333

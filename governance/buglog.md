@@ -8,17 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1124 bugs (299 open / 825 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1128 bugs (298 open / 828 closed / 2 held; highest OPEN = BUG-1285) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1431 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 711 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1431, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-329 | 🟠 SHOULD | RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), s | THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a)  |
+> | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
 > **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -34593,3 +34593,131 @@ naming the absence is the provenance) and `pipeline_commit`, with a control that
 **NOT DONE, DELIBERATELY.** The 75 existing rows are NOT rewritten. The ledger is append-only (R-D410) and a row's
 missing stamp is a true fact about when it was cut; back-filling would be a rewrite of evidence to make a later reader's
 life easier, which is the trade this repository never takes. A reader that needs the vintage reads `fetched_at`.
+## BUG-1282 (MED, FIXED 2026-11-05) - THE VERDICT CARRIED TWO DIFFERENT FACTS IN ONE WORD: WHAT A SOURCE IS, AND WHAT WE WILL DO ABOUT IT
+
+**MEASURED.** `config/acquisition.yaml#research_ref.brief.verdict_vocabulary` declared five words - adapt, reference,
+reverse_engineer, reject, defer - and every one of them answers "what will WE do". Nothing in the row answered "what
+IS this". `reference` therefore meant two unrelated things at once ("worth citing" and "nothing to do"), and a
+`reject` could not say whether the source was judged irrelevant, wrong, or merely unreadable. The reading was taken
+against a ledger holding ZERO rows, which is the only moment the defect was free.
+
+**WHY IT MATTERS MORE THAN IT SOUNDS.** The three-role design puts an ANALYZER downstream of exactly these rows: it
+must assemble a reading out of a candidate set, and a reading is made of "here is a capability that exists", "here is
+a technique we could adopt", "here is what practitioners say". Given only an action word, the analyzer would have had
+to infer the kind of source from a URL or a title - which is a model guessing at a taxonomy the register had already
+paid to declare. And the ledger is APPEND-ONLY: the wrong shape would have been permanent in the one file that cannot
+be migrated (R-D410), so 75 judgements in the old shape would have been 75 rows the analyzer could not honestly use.
+
+**THE FIX (D-3334).** A second axis, declared in the same place as the first: `stance` = evidence / capability /
+technique / discourse / off_subject, REQUIRED on every row and refused when it contradicts the action (an
+`off_subject` source may not be one we propose to adapt). Five words for what the world contains, five for what we do
+about it, and the coupling between them is a refusal rather than a convention. Controls: 52 -> 54, both new ones
+driving the axis directly.
+
+## BUG-1283 (MED, FIXED 2026-11-05) - `HELD` WAS A DECLARED STATE WITH NO READER AND NO PRODUCER, SO "WE DECIDED NOT TO" HAD NO LEGAL SPELLING AND THE OPEN COUNT COULD ONLY RISE
+
+**MEASURED, and this is the answer to a question the owner asked twice.** `config/gov_sync.yaml#state_tokens` declares
+seven states including HELD. `scripts/bug_status.py#classify` had no HELD semantics at all: its close words were
+RESOLVED / CLOSED / FIXED / INVALID / RETRACTED / TOMBSTONED and its fall-through was OPEN, so a header saying HELD
+counted as OPEN. Reading the whole log (1,549 header events, 1,124 live ids) found ZERO ids whose last header read
+`held`: the single header that ever carried the word (BUG-585, 2026-09-27, "HELD behind the META-LANE FREEZE") was
+FIXED three weeks later, so HELD never once decided a state. The token was declared, the vocabulary was checked, and
+nothing could produce or read it - the "declaration with no producer" shape this register already names elsewhere.
+
+**THE CONSEQUENCE, MEASURED ACROSS 20 COMMITS.** `open_n` moved 294 -> 299 over two days while 18 ids were closed,
+because the ONLY way to record a decision not to do work was a false `FIXED` (a lie) or a permanent `OPEN` (a debt
+nobody owes). Both are wrong, and the second is worse: it trains every reader to ignore the number, which is how a
+register stops being an instrument. The identity a reader can check is `open_end = open_start + born_open - closed`,
+and it held exactly on every commit measured - 296 + 5 - 2 = 299 on 2026-11-05 - which is why the arithmetic looked
+insane while being perfectly correct.
+
+**THE FIX.** HELD is a THIRD state with its own bucket: `bug_status.json` schema 1.1 -> 1.2 gains `held_n` and `held`,
+`open` + `closed` + `held` == `total`, the census line on every face gains the third number, and `bug_status.md`
+prints the held rows in their own table so a park is a decision on the record rather than a silence. Word-bounded
+(`(?<![A-Z])HELD(?![A-Z])`) because "WITHHELD" is prose and a substring rule would retire a live bug - the
+BUG-429/1032 degeneracy class, third occurrence. Four known-answer controls added, 53 -> 57.
+
+## BUG-1284 (MED, FIXED 2026-11-05) - LAST SITTING'S MANUAL INSTRUCTION NAMED A PATH THAT DOES NOT EXIST AND AN INSTALL THAT CANNOT WORK
+
+**MEASURED, twice, because a manual instruction the owner acts on is a claim this repository makes.** (1) The
+delivered instruction said to flip `usable: true` in `config/sources.research_sources.yaml`; that path has never
+existed - the register is `config/research_sources.yaml` - so the owner following it would have found nothing and
+concluded the register was broken. (2) It prescribed Docker for SearXNG with `uvx --from searxng` named as a lighter
+fallback. SearXNG publishes NO `pyproject.toml` (MEASURED: 404 on the repo root), so neither `pip` nor `uvx` can
+install it as an application at all; and the PyPI distribution called `searXNG` (0.1.2, requires-python >=3.11, three
+deps, `danchev/searXNG`) is an UNRELATED third-party MCP wrapper - installing it by name would have produced a service
+that is not SearXNG, which is the worst possible outcome for a name that looks authoritative.
+
+**WHY THIS IS A BUG AND NOT A TYPO.** BUG-1280 was the same class one sitting earlier: four claims published that
+the sitting's own measurement did not support. An instruction is a claim about what will happen when it is followed,
+and it is the one claim an owner cannot check without spending an evening. So it is registered, the Docker path is
+demoted in T-330, and the register now records WHY self-installed SearXNG is not on the critical path: it re-scrapes
+the same engines from the same address, so it buys PARSER MAINTENANCE and never ACCESS.
+
+## BUG-1275 (HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: NO PARSER REACHES A CLIENT-RENDERED SERP) - RUNG B IS HOLLOW AND THAT IS NOW A MEASUREMENT ABOUT THE WORLD, NOT A DEFECT IN THE DOOR
+
+**WHAT CHANGED SINCE THE FIRST HEADER, and it is the reading T-329(a) asked for.** The door was re-measured on the
+canary query from this machine with a browser user-agent: `bing_html` HTTP 200, 97,547 B, `<title>` CORRECT
+("retrieval augmented generation - Search"), `b_content` present, and **ZERO `b_algo` blocks and ZERO `<h2>`**. The
+same endpoint had served 132,083 B with TEN `b_algo` blocks six hours earlier the same day. So the earlier diagnoses
+- "the schema moved", "a regional landing page", "an inline popular-now module" - were all wrong in the same way:
+the page is the SHELL of the right SERP with the result rows injected client-side, and no parser can recover rows
+that are not in the bytes. `ddg_html` answered HTTP 202 with no rows on the same run; Mojeek answered 200 with
+`<title>Captcha</title>`; Marginalia answered 200 / 37,837 B with the query in its title and zero result anchors;
+`searx.be?format=json` answered 200 with "Verifying your browser…"; reddit `search.json` 403; Google CSE 403 and
+Brave 422 without a key.
+
+**WHY HELD AND NOT FIXED.** Nothing in the door is broken, so nothing in the door can be repaired: every free,
+unauthenticated, server-rendered SERP this repository can reach is closed, captcha'd, client-rendered or key-gated.
+What was broken was the CLAIM, and that was fixed a sitting ago by D-3332 (the canary now says OFF-SUBJECT out loud)
+and is finished here by D-3335 (the lane is parked as a signed decision, printed on every canary run, with its doors
+and their readings left in place). A `FIXED` here would be the exact lie BUG-1283 was about; an `OPEN` would be a debt
+nobody owes. Re-entry is T-330 and it is a KEY, or a headless renderer, or nothing.
+
+## BUG-1277 (HIGH, HELD 2026-11-05 - THE GUARD LANDED; WHAT REMAINS IS NOT A GUARD PROBLEM) - A DISCOVERY DOOR RETURNED A PAGE THAT WAS NOT AN ANSWER, AND THE RESPONSE ECHOED THE QUERY SO THE FIRST GUARD PASSED IT
+
+**THE PART THAT WAS A BUG IS FIXED.** The echo guard (`body_mentions_query`) landed and does what it says: a scrape
+door whose body names none of the query's terms has its rows DROPPED and the drop reported. That is necessary and it
+is not sufficient, which the same sitting measured: a SERP echoes the query in its own search box, so a page that is
+not a result page for the question still passes an echo test. The second instrument - the canary's subject gate
+(D-3332) - is what catches it, and the canary now reports the web lane OFF-SUBJECT rather than ok.
+
+**WHY HELD.** The residual is inherent to scraping a SERP: the door's own echo is indistinguishable from a result by
+any test that reads the bytes. With the lane parked (D-3335) no scheduled run can reach the door, so the residual
+costs nothing while it stands - and the day a keyed API replaces the scrape (T-330), the echo guard stays useful for
+whatever scrape remains and this bug becomes a note rather than a live item.
+## BUG-1285 (MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY RE-ROLLING IS A WEAKER GREEN THAN IT LOOKS
+
+**MEASURED, and it was recorded rather than smoothed.** `scripts/r5_review_gate.py --file
+scripts/lib/decisions/route_mint.py` was run twice against ONE unchanged file, sha256_16 `e1e08e3f3ddfb223`, at the
+declared `temp=0.0` (R7). Run 1 returned:
+
+    VERDICT    INSUFFICIENT
+    concern: The file defines only validation helper functions and does not perform any external state mutation.
+             The reviewer's safety criteria about verifying it ...
+    NOTE: the reviewer did not approve or reject - do not read this as approval
+
+Run 2 returned `VERDICT APPROVE` with no concern. The deterministic layers agreed both times (syntax PASS, lint PASS,
+c11_c12 PASS over 130 files), so the disagreement is entirely in the model's advisory layer, on identical bytes.
+
+**WHY THIS IS A BUG AND NOT A FOOTNOTE.** The gate exists because an advisory reviewer is the only thing standing
+between a plausible diff and `main` (R5, BUG-1106), and its value rests on the reader being able to treat one APPROVE
+as one fact. Two verdicts on one pre-image means an APPROVE is partly a draw: the sitting that wants to commit can
+re-roll until it gets one, and nothing in the rail can tell that from a review that passed first time. That is the
+D-3273 shape exactly - a verdict may not claim more than its instrument measures - applied to the reviewer rather
+than to the canary. It also means the FIRST verdict has to be recorded, not discarded, which is why both receipts are
+in `governance/r5_review_gate.jsonl` and why this entry exists instead of a silent retry.
+
+**WHAT IS OWED, and it is not a code change yet.** T-322 already asks whether the reviewer is stable under
+option/hunk order; this reading answers a sharper version of the same question (is it stable AT ALL at temp 0) and
+should be attached to it. The candidate remedies, none of which may be adopted without a reading: (a) require the
+SAME verdict on two consecutive runs of one pre-image before the gate accepts an APPROVE, which converts a draw into
+a refusal - the fail-closed direction, at the cost of one extra model call per reviewed file; (b) record the sample
+count in the receipt so a re-rolled APPROVE is VISIBLE as a re-roll; (c) constrain the advisory prompt to a fixed
+schema with a REQUIRED reason per field, so an INSUFFICIENT that cannot name a defect is itself inadmissible. (b) is
+the only one that costs nothing and it is the one that makes the other two measurable later.
+
+**NOT CLAIMED.** That the reviewer is wrong in either direction. The first concern is, on inspection, a TRUE statement
+about the file stated as if it were a defect - route_mint.py does no external mutation, which is the property the
+module wants - so the defect may be in the PROMPT rather than in the sampling. That distinction is exactly what a
+reading would settle and what this entry refuses to guess at.

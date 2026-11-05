@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**299 open** / 825 closed of 1124 ids.
+**298 open** / 828 closed / 2 held of 1128 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -307,6 +307,14 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1258 | (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST | 2 |
 | BUG-1261 | (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same | 2 |
 | BUG-1264 | (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE | 1 |
-| BUG-1275 | (HIGH, OPEN 2026-11-05) - RUNG B IS HOLLOW: `ddg_html` ANSWERS WITH NO RESULT ROWS AND `bing_html` RETURNS SOMETHING ELSE ENTIRELY, WHILE | 1 |
-| BUG-1277 | (HIGH, PARTIAL 2026-11-05) - A DISCOVERY DOOR RETURNED A PAGE THAT WAS NOT AN ANSWER, AND THE RESPONSE DID ECHO THE QUERY SO THE FIRST | 1 |
 | BUG-1280 | (MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT | 1 |
+| BUG-1285 | (MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY | 1 |
+
+**HELD 2** id(s) the owner has DECIDED not to work now. They are
+not repaired and not hidden: they leave `open` so the burndown means what it says, and they
+are listed here so a park is a decision on the record rather than a silence (BUG-1283).
+
+| id | title (LAST header - the condition it is parked on) |
+|---|---|
+| BUG-1275 | (HIGH, HELD 2026-11-05 - PARKED BY DECISION, NOT REPAIRED: NO PARSER REACHES A CLIENT-RENDERED SERP) - RUNG B IS HOLLOW AND THAT IS NOW A |
+| BUG-1277 | (HIGH, HELD 2026-11-05 - THE GUARD LANDED; WHAT REMAINS IS NOT A GUARD PROBLEM) - A DISCOVERY DOOR RETURNED A PAGE THAT WAS NOT AN ANSWER, |

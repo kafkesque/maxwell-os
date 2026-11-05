@@ -55,9 +55,15 @@ def open_ids(register: dict) -> set[str]:
 
 
 def carried_ids(register: dict) -> set[str]:
-    """Every id the register carries, OPEN or CLOSED: a parked id must EXIST, not necessarily still be open."""
+    """Every id the register carries, OPEN, CLOSED or HELD: a parked id must EXIST, not necessarily still be open.
+
+    BUG-1283: the third bucket exists because "we decided not to work on this" had no legal spelling, and this
+    docstring already said what a park is - "a parked id must EXIST". A carried set built from open+closed alone
+    therefore contradicted its own reason and read a HELD id as an id the register had never carried.
+    """
     out = open_ids(register)
     out |= {str(x.get("id") if isinstance(x, dict) else x) for x in (register.get("closed") or [])}
+    out |= {str(x.get("id") if isinstance(x, dict) else x) for x in (register.get("held") or [])}
     return out
 
 

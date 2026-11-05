@@ -476,6 +476,55 @@ shadow_sources:
 #:      the bytes under their sha256, and hand back `ref:<16 hex>`. That ref is the ONLY form a decision may rest on.
 #: A rung is not a fallback for the rung above it: A answers "which known work", B answers "what is out there",
 #: C answers "what does it actually say". A question that only needs an identity never reaches B.
+
+# ── THE LANES (D-3335) ────────────────────────────────────────────────────────────────────────────────────────
+#: A LANE is the unit a canary judges and a brief round-robins: one KIND of answer, never one tool. It is declared
+#: HERE, as OBJECTS carrying a `state`, for three reasons that are each a defect this register already had:
+#:   * a lane list in CODE is a vocabulary no reviewer can re-judge (C12). Until this block landed the set was a
+#:     tuple in `scripts/research_ref.py` - `LANES = ("papers", "code", "registry", "web")` - so adding a lane was
+#:     an edit to a parser and the register could not see its own taxonomy;
+#:   * a lane DECIDED AGAINST must stay VISIBLE as parked, never fall out of the list: an absent lane and a lane
+#:     nobody declared read identically, which is the fail-closed direction the whole register is written in (C16);
+#:   * a NAME must be true. `registry` held two discourse doors and a Q&A index from the day it was written
+#:     (BUG-1278's residue, T-328), and a lane called `web` was the only lane whose doors had stopped answering.
+#: `live`   - the canary asks it and the brief walks it.
+#: `parked` - neither asked nor walked; its doors keep their own `usable` readings untouched (a park is a decision,
+#:            not a deletion, and the reading is the only thing that would ever justify re-entry); the canary
+#:            PRINTS the park on every run so the absence stays a decision instead of becoming an amnesia.
+lanes:
+  papers:
+    state: live
+    answers: what is KNOWN - a claim with an author, a venue and an identifier
+  code:
+    state: live
+    answers: what is BUILT - an implementation that can be read as a precedent
+  registry:
+    state: live
+    answers: what is SHIPPED - a package with a version, a download count and a maintainer
+  discourse:
+    state: live
+    answers: what PRACTITIONERS SAY - a dated opinion about practice, with a thread to read
+  web:
+    state: parked
+    parked_on: D-3335
+    answers: what is OUT THERE - domains the four lanes above cannot name
+    #: THE READING THAT PARKED IT, and it is a reading rather than a retreat. MEASURED 2026-11-05, 18:20-18:35
+    #: CET, from this machine, browser user-agent, query `retrieval augmented generation`:
+    #:   ddg_html        HTTP 202, no result rows (the 202 has been read as "the schema moved" for two sittings).
+    #:   bing_html       HTTP 200, 97,547 B, `<title>` CORRECT, `b_content` present, and **0 `b_algo` and 0 <h2>**:
+    #:                   the shell of the right page with the results injected client-side. NO PARSER CAN RECOVER
+    #:                   ROWS FROM IT, which is the answer T-329(a) asked for and it is not "a regional page".
+    #:   mojeek.com      HTTP 200 with `<title>Captcha</title>` - a 200 is not an answer.
+    #:   marginalia      HTTP 200, 37,837 B, the query IN the title, 0 result anchors (client-rendered).
+    #:   searx.be        `&format=json` HTTP 200 and the body is `Verifying your browser…` - public instances both
+    #:                   DISABLE json and challenge the client, which is a fact about them, never about SearXNG.
+    #:   reddit          `search.json` HTTP 403 (OAuth-only now). google CSE 403, Brave 422: both are KEY-GATED.
+    #: CONCLUSION, and it is the whole of BUG-1275: rung B did not break, the OPEN WEB stopped serving
+    #: server-rendered results to an unauthenticated client. That is a change in the world, not a defect in the
+    #: door, so no amount of parser work reopens it and the honest move is to park the lane and let a KEYED API be
+    #: the deliberate re-entry (T-330). SELF-INSTALLED SEARXNG DOES NOT CHANGE THIS: it re-scrapes the same engines
+    #: from the same address, so it buys PARSER MAINTENANCE, never ACCESS - which is why it left the critical path.
+
 discovery_sources:
   # ── RUNGS A: the identity indexes ────────────────────────────────────────────────────────────────────────────
   #: WHY THE REGISTRIES ARE `role: both` AND NOT `role: authority` (BUG-1278, MEASURED 2026-11-05). The role field
@@ -583,7 +632,12 @@ discovery_sources:
     why: 'The primary source for the artefacts this OS actually runs: model id, task, downloads, licence. A model card
       is a claim by its publisher, so it is authority FOR THAT CLAIM and evidence of nothing else.'
   hn_algolia:
-    lane: registry
+    #: D-3335: MOVED HERE FROM `registry` (T-328's ruling, measured). A forum index is not a registry: it is
+    #: DISCOURSE, and mixing the two made the `registry` lane's name false while making discourse look like it had
+    #: no home at all. The move is the taxonomy, not a preference - the lane is the KIND of answer ("what do
+    #: practitioners say"), and this door is exactly that. Historical candidate rows keep `lane: registry`: the
+    #: ledger is append-only and a 2026-11-05 row's lane is a fact about that run, never a cell to rewrite.
+    lane: discourse
     role: discovery
     access: api
     api_url: 'https://hn.algolia.com/api/v1/search?query={query}&hitsPerPage={rows}'
@@ -593,7 +647,7 @@ discovery_sources:
     why: 'Where a practitioner says "we shipped it and it broke". Discovery only, and low authority by construction -
       its value is that it points at a BLOG or a POST-MORTEM, and that URL is what gets resolved.'
   stackexchange:
-    lane: registry
+    lane: discourse
     role: discovery
     access: api
     api_url: 'https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={query}&site=stackoverflow&pagesize={rows}'
@@ -611,14 +665,15 @@ discovery_sources:
     api_url: 'https://html.duckduckgo.com/html/?q={query}'
     auth: none
     usable: true
-    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 34662, note: 'TEN result rows (class=result__a) and TEN
-        snippets (class=result__snippet) for a software query, 0.84 s, NO challenge. This is the reading that retires
-        the register-wide claim "DuckDuckGo is CAPTCHA-walled": the html endpoint answers, and the earlier failure was
-        a different path (the lite endpoint, and the `ddgs` client library, neither of which is installed here).'}
-    why: 'The only keyless general-web door that is both reachable and parseable today. DISCOVERY ONLY: it is a
-      relevance opinion, unlicensed for automated use, so it is rate-limited by courtesy and never cited - what it
-      produces is a URL, and the URL is what rung C fetches. Its links are wrapped
-      (//duckduckgo.com/l/?uddg=<encoded>); the tool unwraps before storing, so the store holds the SOURCE.'
+    measured: {at: '2026-11-05T18:28Z', code: 202, bytes: 0, note: 'HTTP 202 with NO result rows. EARLIER THE SAME
+        DAY 13:40Z this endpoint answered 200 / 34,662 B / ten result rows - both readings are kept because the
+        SAME url served both, so the door varies with request context rather than having "broken", and a row that
+        held only one of them could not be re-judged (T-329(a): keep the body).'}
+    why: 'DISCOVERY ONLY: it is a relevance opinion, unlicensed for automated use, so it is rate-limited by courtesy
+      and never cited - what it produces is a URL, and the URL is what rung C fetches. Its links are wrapped
+      (//duckduckgo.com/l/?uddg=<encoded>); the tool unwraps before storing, so the store holds the SOURCE. THE LANE
+      IS PARKED (D-3335), so nothing walks this door on a schedule; it is kept because a park is a decision and a
+      deleted door is a lost measurement.'
   ddg_lite:
     lane: web
     role: discovery
@@ -639,8 +694,11 @@ discovery_sources:
     api_url: 'https://www.bing.com/search?q={query}&count={rows}'
     auth: none
     usable: true
-    measured: {at: '2026-11-05T13:40Z', code: 200, bytes: 132083, note: 'TEN b_algo blocks, 0.31 s, no challenge and
-        no consent wall - the claim that Bing is robots-refused is not a reading of this endpoint.'}
+    measured: {at: '2026-11-05T18:29Z', code: 200, bytes: 97547, note: 'HTTP 200, 97,547 B, `<title>` CORRECT
+        ("retrieval augmented generation - Search"), `b_content` present, and ZERO `b_algo` blocks and ZERO <h2>:
+        the shell of the right page with the result rows injected client-side, so no parser can recover them.
+        EARLIER THE SAME DAY 13:40Z the same endpoint served 132,083 B and TEN `b_algo` blocks. Both readings are
+        kept: they are the answer to T-329(a), and it is neither "the schema moved" nor "a regional landing page".'}
     why: 'The independent second opinion on rung B, and independence is the only thing it is for: when DDG and Bing
       disagree about which pages exist, that disagreement is itself a finding. ToS is the most restrictive of the two
       (scraping is contrary to the Bing terms), so it is used LAST, at low rate, and only when rung A and ddg_html

@@ -45,6 +45,11 @@ def bug_register_ids() -> set[str]:
     doc = json.loads(BUG_REGISTER.read_text(encoding="utf-8"))
     ids = {str(b.get("id")) for b in (doc.get("open") or []) if isinstance(b, dict)}
     ids |= {str(b) for b in (doc.get("closed") or [])}
+    #: BUG-1283: the HELD bucket is a THIRD list, so a register read as open+closed silently lost every parked id -
+    #: MEASURED the moment the bucket was introduced: a decision citing a just-parked bug was refused as "cites bug(s)
+    #: that are NOT in the register", which is the worst shape a reader can take (a real bug reported as a fabrication).
+    #: A parked bug is still a bug this repository carries; it is simply not owed.
+    ids |= {str(b.get("id") if isinstance(b, dict) else b) for b in (doc.get("held") or [])}
     if not ids:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + BUG_REGISTER.relative_to(ROOT).as_posix()
                          + " carries no bug id - an EMPTY register would refuse every honest mint or, worse, "

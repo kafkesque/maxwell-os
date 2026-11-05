@@ -43,7 +43,9 @@ THE THREE ADDRESSES (ontology: a door is classified by ROLE and ACCESS, never by
     name with their reason, because a register that silently skips them reads as "no such source".
 
 USAGE
-    python3 scripts/research_ref.py search  --query Q [--lanes papers,code,registry,web] [--limit N] [--json]
+    python3 scripts/research_ref.py search  --query Q [--lanes papers,code,registry,discourse] [--limit N] [--json]
+        (the declared lanes are read from config/research_sources.yaml#lanes; `web` is PARKED by D-3335 and
+         is refused by research-brief while parked, though an explicit `search --lanes web` still reads it)
     python3 scripts/research_ref.py resolve --url U [--source S] [--query Q] [--json]
     python3 scripts/research_ref.py resolve-top --query Q [--lanes ...] [--n N]
     python3 scripts/research_ref.py research-brief --query Q [--lanes ...] [--per-door N] [--resolve-top N]
@@ -76,14 +78,21 @@ from pipeline.acquisition.config import AcquisitionError, load_config  # noqa: E
 from pipeline.stamp import (  # noqa: E402  (R14: the brief's receipt names the commit it was cut from)
     get_git_commit,
 )
+from scripts.lib import (  # noqa: E402  (lanes = D-3335; write_guard = D-401/I1)
+    research_lanes,
+    write_guard,
+)
 from scripts.lib import (  # noqa: E402
     research_refs as refs,  # the PURE reader the mint shares (see the module docstring)
 )
-from scripts.lib import write_guard  # noqa: E402
 from scripts.lib.research_judgement import (  # noqa: E402 - D-401/I1: same import-order rule as above
     _seq_of,
+    body_mentions_query,
     brief_knobs,
+    lexical_hits,
+    query_terms,
     standing_verdicts,
+    subject_hits,
     verdict_knobs,
     verdict_problems,
 )
@@ -111,7 +120,8 @@ WRITER = "scripts/research_ref.py"
 #: `scripts/lib/research_refs.py`, because the MINT reads it and the mint must not import a transport (BUG-589: the
 #: mutation fixture carries scripts/ and config/ but NOT pipeline/, so a mint that imported this door turned four of
 #: that gate's baselines red for a missing input and the gate blamed the mutations).
-LANES = ("papers", "code", "registry", "web")
+#: LANES and LIVE_LANES are defined BELOW `register()` (line ~211) because they are DERIVED from the declared lane
+#: objects (D-3335) and a module-level read may not precede the reader it calls.
 QUERYABLE_ACCESS = {"api", "scrape"}
 
 @dataclass(frozen=True)
@@ -129,12 +139,6 @@ class Candidate:
 # ── canonicalisation and extraction (pure: the controls drive these without a socket) ──────────────────────────
 TRACKING = re.compile(r"^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid|ref|ref_src)$", re.I)
 
-#: What a WORD is, in one home (C12). It exists because the two verbs below need the same answer to "does this text
-#: say that word" and they must not answer it differently: a search for the substring `rag` inside `storage` is how a
-#: relevance gate passes a page about databases, so the GATE compares TOKENS (`subject_hits`) while the RANK counts
-#: substrings (`lexical_hits`, where a false positive costs a rank and never a verdict). Two semantics, on purpose,
-#: each declared where it is used.
-TOKEN = re.compile(r"[a-z0-9]+")
 
 
 def canonical_url(url: str) -> str:
@@ -206,6 +210,18 @@ def register() -> dict[str, Any]:
                          "the door would be choosing sources it cannot name, which is the prose-list state D-3080 "
                          "replaced with a register (D-3324)")
     return document
+
+
+#: D-3335: the lane set is DECLARED in config/research_sources.yaml#lanes and read by scripts/lib/research_lanes.py.
+#: LIVE_LANES is the canary's denominator and the brief's vocabulary; LANES also holds parked lanes, because an
+#: explicit `search --lanes` is a person asking (a park stops the SCHEDULE) and a park may never be a deletion.
+def _lane_state(lane: str) -> str:
+    """The declared state of one lane: 'live' unless the register says otherwise."""
+    return research_lanes.lane_state(register(), lane)
+
+
+LANES = research_lanes.lanes(register())
+LIVE_LANES = research_lanes.live_lanes(register())
 
 
 def resolve_pointer(document: dict[str, Any], block: dict[str, Any]) -> dict[str, Any]:
@@ -709,7 +725,16 @@ def canary() -> int:
                          "cannot distinguish an answer from noise (C12)")
     silent: list[str] = []
     off_subject: list[str] = []
+    parked: list[str] = []
     for lane in LANES:
+        if _lane_state(lane) != "live":
+            #: A PARK IS NOT A FAILURE AND NOT A SILENCE (D-3335). It is printed on every run so the absence stays a
+            #: decision on the record; it is excluded from the denominator because a lane nobody walks cannot answer.
+            parked.append(lane)
+            block = (register().get("lanes") or {}).get(lane) or {}
+            print("parked  " + lane.ljust(9) + "(" + str(block.get("parked_on") or "no decision named")
+                  + " - declared PARKED, not asked)")
+            continue
         candidates, notes = search(query, [lane], rows)
         matched = [candidate for candidate in candidates if subject_hits(candidate, terms)]
         quiet = len(candidates) - len(matched)
@@ -735,14 +760,16 @@ def canary() -> int:
             print("SILENT  " + lane.ljust(9) + "(no declared door answered)")
             for note in notes:
                 print("       " + note[:180])
-    answered = len(LANES) - len(silent) - len(off_subject)
+    live = len(LIVE_LANES)
+    answered = live - len(silent) - len(off_subject)
+    tail = ("; parked: " + ", ".join(parked)) if parked else ""
     if not silent and not off_subject:
-        print("ok research canary: " + str(answered) + "/" + str(len(LANES)) + " lane(s) answered ABOUT "
-              + repr(query))
+        print("ok research canary: " + str(answered) + "/" + str(live) + " LIVE lane(s) answered ABOUT "
+              + repr(query) + tail)
         return 0
-    print("OWNER-OWED research canary: " + str(answered) + "/" + str(len(LANES)) + " lane(s) answered ABOUT "
+    print("OWNER-OWED research canary: " + str(answered) + "/" + str(live) + " LIVE lane(s) answered ABOUT "
           + repr(query) + " - silent: " + (", ".join(silent) or "none") + "; off-subject: "
-          + (", ".join(off_subject) or "none"))
+          + (", ".join(off_subject) or "none") + tail)
     return 2
 
 
@@ -815,68 +842,6 @@ def jsonl_rows(path: Path) -> tuple[list[dict[str, Any]], int]:
     return rows, unreadable
 
 
-def lexical_hits(candidate: Candidate, terms: list[str]) -> int:
-    """How many of the question's terms appear in what the door SAID this candidate is (its title and note).
-
-    A COUNT, NOT A SCORE, and it exists because of a MEASURED failure. The first brief this verb ever cut
-    (2026-11-05, question "agent harness that researches a question end to end") resolved three arXiv papers on the
-    ATLAS detector, B_s -> mu mu and binary-neutron-star neutrinos: the arXiv door answered, the round-robin gave the
-    papers lane the first slots, and NOTHING in the ranking knew what the question had asked. A rank that cannot see
-    relevance is a rank that lends lane order the authority of a judgement.
-
-    So the count is computed from the door's own words (no model, no paraphrase, reproducible) and it is recorded on
-    every row: a candidate with 0 is VISIBLE as off-topic instead of being silently first.
-    """
-    text = (candidate.title + " " + candidate.note).lower()
-    return sum(1 for term in terms if term in text)
-
-
-def subject_hits(candidate: Candidate, terms: list[str]) -> list[str]:
-    """WHICH of the question's terms this candidate's own words NAME - as TOKENS, and empty when it names none.
-
-    THIS IS A GATE, NOT A RANK, and the difference from `lexical_hits` is deliberate (BUG-1275, T-327 remedy a).
-    A rank may be lenient - a substring hit that is wrong costs one position and the row stays visible with its
-    count. A gate may not: it decides whether a lane may say "ok", so `rag` inside `storage` would let a database
-    page certify a retrieval question. Tokens only, therefore, and the tokens are read from title, note AND url:
-    MEASURED 2026-11-05, the code lane's honest answers (`LightRAG`, `microsoft/graphrag`, `infiniflow/ragflow`)
-    carry no query term in their NAME - they carry it in their description - so a title+url gate would have called
-    the healthiest lane silent, which is a false red and just as poisonous as the false green it replaces. (The audit
-    of this verb then MEASURED that ONE row per door already passes, because `LightRAG`'s own note names all three
-    terms: the note field is what makes this gate correct, and `canary_rows` is headroom, not a necessity.)
-
-    The URL is read as text, not as a host list, because a host can lie about its subject while a slug cannot
-    (`.../learn-retrieval-augmented-generation`).
-    """
-    tokens = set(TOKEN.findall((candidate.title + " " + candidate.note + " " + candidate.url).lower()))
-    return [term for term in terms if term in tokens]
-
-
-def body_mentions_query(body: str, query: str) -> bool:
-    """Does the RESPONSE name any word of the query? FALSE is a reading: the page is not a result page FOR it.
-
-    WHY THE DOOR ASKS THIS (BUG-1277, MEASURED 2026-11-05). `bing_html` answered HTTP 200 with ten `b_algo` blocks
-    and not one of them was about the canary question: the first reading was German telecom forums, the second was
-    Hungarian sports news, and the canary printed both as `ok` because its only question was "did a row come back".
-    A result page ECHOES the query - in its title, its input value, its "results for" line - so the absence of every
-    query term is the response declaring that it is not an answer to this question (a consent wall, a regional
-    portal, a redirect). Dropping the rows and SAYING SO is the difference between a door that is silent and a door
-    that fabricates.
-
-    LENIENT IN ONE DIRECTION ONLY: a query whose terms are all below the declared floor (or all stopwords) cannot be
-    judged, and then the answer is True - this function may refuse to certify a page, never a query.
-
-    The vocabulary it uses is the BRIEF's own (`config/acquisition.yaml#research_ref.brief.stopwords` and
-    `min_term_chars`), because "what counts as a word of the question" with a second home is the drift C12 forbids -
-    and the cost of that coupling is declared here rather than discovered by a caller: the search verb now refuses
-    to run when the brief's vocabulary is absent, which is the same refusal the brief itself makes.
-    """
-    terms = query_terms(query)
-    if not terms:
-        return True
-    tokens = set(TOKEN.findall(body.lower()))
-    return any(term in tokens for term in terms)
-
-
 def rank_candidates(candidates: list[Candidate], lanes: list[str], terms: list[str]) -> list[Candidate]:
     """The consequence order: candidates the question's own words reach FIRST, then round-robin across lanes.
 
@@ -910,16 +875,6 @@ def rank_candidates(candidates: list[Candidate], lanes: list[str], terms: list[s
 
     return (walk([candidate for candidate in candidates if lexical_hits(candidate, terms) > 0])
             + walk([candidate for candidate in candidates if lexical_hits(candidate, terms) == 0]))
-
-
-def query_terms(question: str) -> list[str]:
-    """The question's SEARCHABLE terms: lowercased tokens at or above the declared length floor and outside the
-    declared stopword list. Declared and not inferred (C12) - a relevance count whose vocabulary is a code default is
-    a count every caller reads differently."""
-    knobs = brief_knobs()
-    stop = {str(word).lower() for word in knobs["stopwords"]}
-    return [token for token in TOKEN.findall(question.lower())
-            if len(token) >= int(knobs["min_term_chars"]) and token not in stop]
 
 
 def dedupe(candidates: list[Candidate]) -> tuple[list[Candidate], dict[str, int]]:
@@ -1095,7 +1050,8 @@ def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, reso
     return receipt
 
 
-def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str], by: str) -> dict[str, Any]:
+def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str], by: str,
+                   stance: str) -> dict[str, Any]:
     """Append ONE judgement to the verdicts ledger, or refuse with every reason at once.
 
     WHAT THIS FUNCTION IS NOT: it does not judge. No model is called, no score is computed, no candidate is ranked.
@@ -1109,7 +1065,7 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
     verdicts, verdict_unreadable = jsonl_rows(ROOT / str(knobs["verdicts"]))
     standing = standing_verdicts(verdicts)
     problems = verdict_problems(candidate_id=candidate_id, verdict=verdict, why=why, refs=refs, judge=by,
-                                known=known, standing=standing, knobs=knobs)
+                                known=known, standing=standing, knobs=knobs, stance=stance)
     if refs:
         #: Resolution is a SEPARATE refusal from admissibility: a ref that is spelled right and has no bytes is the
         #: citation-that-names-nothing this repository has already paid for once (D-3329).
@@ -1129,6 +1085,8 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
         #: the audit of this very verb caught before it was committed.
         "verdict_seq": max([_seq_of(prior) for prior in verdicts
                             if str(prior.get("candidate_id")) == candidate_id] or [0]) + 1,
+        #: D-3334: WHAT THE SOURCE IS, beside what we will do. Two axes, one row - see verdict_problems.
+        "stance": stance,
         "verdict": verdict,
         "verdict_by": by,
         "verdict_at": stamp,
@@ -1426,31 +1384,42 @@ def selftest() -> int:
     vknobs = {"candidates": "x", "verdicts": "y", "verdict_vocabulary": ["adapt", "reference", "reverse_engineer",
                                                                         "reject", "defer"],
               "verdict_requires_ref": ["adapt", "reference", "reverse_engineer"], "verdict_why_min_chars": 24,
-              "verdict_supersession": "latest_wins"}
+              "verdict_supersession": "latest_wins",
+              #: D-3334's second axis, carried in the FIXTURE too: a control that omits it would be testing a
+              #: contract that no longer exists, which is the shape of a green that outlived its subject.
+              "verdict_stance_vocabulary": ["evidence", "capability", "technique", "discourse", "off_subject"]}
     long_why = "the README shows a licence and a retraction policy we can reuse directly"
     ok("a judgement on a candidate the lane never enumerated is REFUSED",
        any("no candidate" in problem for problem in
-           verdict_problems(candidate_id="deadbeef", verdict="defer", why=long_why, refs=[], judge="goose",
+           verdict_problems(candidate_id="deadbeef", verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
                             known={"a" * 16},
                             standing={}, knobs=vknobs)))
     ok("a sixth word is not a verdict",
        any("outside the declared vocabulary" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="adopt", why=long_why, refs=["ref:" + "a" * 16], judge="goose",
+           verdict_problems(candidate_id="a" * 16, verdict="adopt", why=long_why, stance="technique", refs=["ref:" + "a" * 16], judge="goose",
                             known={"a" * 16}, standing={}, knobs=vknobs)))
+    ok("a judgement that names no STANCE is refused - what the source IS is not the same fact as what we will DO",
+       any("stance" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+                            known={"a" * 16}, standing={}, knobs=vknobs, stance="")))
+    ok("an OFF-SUBJECT source may not be one we propose to adapt (D-3334: the two axes may not contradict)",
+       any("contradicts itself" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16],
+                            judge="goose", known={"a" * 16}, standing={}, knobs=vknobs, stance="off_subject")))
     ok("a shrug with a label is refused by the declared floor",
        any("floor" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="defer", why="meh", refs=[], judge="goose",
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why="meh", refs=[], judge="goose", stance="discourse",
                             known={"a" * 16},
                             standing={}, knobs=vknobs)))
     ok("a verdict that PROPOSES WORK may not rest on nothing",
        any("PROPOSES WORK" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=[], judge="goose", known={"a" * 16},
+           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=[], stance="technique", judge="goose", known={"a" * 16},
                             standing={}, knobs=vknobs))
-       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
                             known={"a" * 16}, standing={}, knobs=vknobs) == [])
     ok("re-recording the standing judgement is refused as inflation, not accepted as reconfirmation",
        any("already the standing one" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
                             known={"a" * 16},
                             standing={"a" * 16: {"verdict": "defer", "why": long_why, "refs": [],
                                                  "verdict_by": "goose", "verdict_seq": 1,
@@ -1471,7 +1440,7 @@ def selftest() -> int:
     ok("a sequence that is not a number sorts BELOW every readable judgement instead of crashing the reader",
        _seq_of({"verdict_seq": "two"}) == 0 and _seq_of({}) == 0 and _seq_of({"verdict_seq": 7}) == 7)
     ok("a SECOND judge recording the same verdict is corroboration, not inflation (R5: two hands, one fact)",
-       verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16],
+       verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16], stance="technique",
                         judge="qwen", known={"a" * 16},
                         standing={"a" * 16: {"verdict": "adapt", "why": long_why,
                                              "refs": ["ref:" + "a" * 16], "verdict_by": "goose",
@@ -1530,6 +1499,10 @@ def main(argv: list[str] | None = None) -> int:
     verdict_parser.add_argument("--question", default="", help="restrict --state to one question")
     verdict_parser.add_argument("--candidate", default="", help="the candidate_id the brief gave the row")
     verdict_parser.add_argument("--verdict", default="", help="one word from the declared vocabulary")
+    #: D-3334: the SECOND axis. What the SOURCE IS, beside what we will DO. Required, and required on purpose: a
+    #: ledger whose rows cannot say what kind of source they judged cannot be assembled into a reading later.
+    verdict_parser.add_argument("--stance", default="",
+                                help="what the SOURCE IS: evidence / capability / technique / discourse / off_subject")
     verdict_parser.add_argument("--why", default="", help="the reason, above the declared floor")
     verdict_parser.add_argument("--ref", action="append", default=[], help="ref:<16 hex> this judgement rests on")
     verdict_parser.add_argument("--by", default="", help="WHO judges - required: a judgement with no judge is a rumour")
@@ -1611,6 +1584,16 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("FAIL-CLOSED (" + WRITER + "): lane(s) " + ", ".join(unknown) + " are not declared in "
                              + str(list(LANES)) + " - a lane nobody declared has no doors and would read as an empty "
                                "result, which is the shape of a lie")
+        #: D-3335: a PARKED lane is refused BY NAME rather than walked, and only on THIS verb. A brief writes rows
+        #: into an append-only ledger, so a parked lane's candidates would rank beside live ones with nothing on the
+        #: row saying the lane was decided against - the exact shape of the two-sitting green BUG-1278 was. `search`
+        #: still accepts one, because an explicit read is a person asking, not the schedule walking.
+        parked = [lane for lane in lanes if _lane_state(lane) != "live"]
+        if parked:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): lane(s) " + ", ".join(parked) + " are declared PARKED in "
+                             "config/research_sources.yaml#lanes - a brief may not write candidates from a lane the "
+                             "register has decided against; name the decision that un-parks it, or walk the live "
+                             "ones (" + ", ".join(LIVE_LANES) + ")")
         receipt = brief(args.query, lanes,
                         int(args.per_door if args.per_door is not None else knobs["per_door"]),
                         int(args.resolve_top if args.resolve_top is not None else knobs["resolve_top"]),
@@ -1633,13 +1616,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb == "research-verdict":
         if args.state:
             return verdict_state(args.question)
-        if not (args.candidate and args.verdict and args.by):
-            raise SystemExit("FAIL-CLOSED (" + WRITER + "): a judgement needs --candidate, --verdict and --by. A "
+        if not (args.candidate and args.verdict and args.by and args.stance):
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): a judgement needs --candidate, --verdict, --stance and "
+                             "--by. A "
                              "verdict with no judge is a rumour, and one with no candidate names nothing (D-3331)")
         row = record_verdict(candidate_id=args.candidate.strip(), verdict=args.verdict.strip(),
                              why=args.why, refs=[str(ref).strip() for ref in args.ref if str(ref).strip()],
-                             by=args.by.strip())
-        print("RECORDED " + str(row["verdict"]) + "  candidate " + str(row["candidate_id"]) + "  seq "
+                             by=args.by.strip(), stance=args.stance.strip())
+        print("RECORDED " + str(row["stance"]) + "/" + str(row["verdict"]) + "  candidate " + str(row["candidate_id"]) + "  seq "
               + str(row["verdict_seq"]) + "  by " + str(row["verdict_by"]))
         print("  " + str(row["url"])[:100])
         if row["refs"]:

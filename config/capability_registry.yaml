@@ -244,7 +244,15 @@ capabilities:
     check: python3 scripts/research_ref.py --selftest
     receipt: governance/evidence/research_brief_runs.jsonl
     cost_tier: T0
-    owns: [scripts/research_ref.py, config/acquisition.yaml]
+    owns: [scripts/research_ref.py, config/acquisition.yaml, config/research_sources.yaml,
+           scripts/lib/research_lanes.py, scripts/lib/research_judgement.py]
+    #: THE LAST THREE ARE D-3335's OWN CONSEQUENCE, added in the same act that created two of them. A module that
+    #: appears in no `owns:` list is an artifact nobody's routing can see - the D-3288 shape, and the reason the
+    #: route graph reads an unrouted item as debt rather than as a finding about the graph. `research_sources.yaml`
+    #: is the LANE AND DOOR REGISTER this capability reads, which nothing owned until the lanes became declared
+    #: objects; `research_lanes.py` is its reader; `research_judgement.py` is the judgement's pure rules, which the
+    #: brief's own verb writes through. (MEASURED on the audit: without these three, `resolve_route.py --check`
+    #: reported T-330 as `no_artifact_named` and the routing debt read 15 against a shrink-only ceiling of 14.)
   - id: model_sweep
     kind: script
     # T-167/D-3035: the ONE route by which MODEL-STORE bytes leave the disk. It is the census's ACTING half: the
@@ -697,15 +705,18 @@ unrouted:
   #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
   #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
-  #: BUG-1275 (2026-11-05): rung B is hollow - `ddg_html` answers with no result rows and `bing_html` returns German
-  #: telecom forums while the canary reads 4/4. It does not ROUTE, and that is a fact about the rail rather than a
-  #: convenience: the graph joins a bug to a capability through an ARTIFACT ITS TITLE NAMES, and this defect is in what
-  #: a DECLARED DOOR returns and what the CANARY measures - neither is an artifact. The work is not parked here: it is
-  #: a real item in the register that moves work (config/task_register.yaml#T-327, source BUG-1275), which names
-  #: scripts/research_ref.py - owned by `research_brief` - and the three remedies in order. When T-327's first remedy
-  #: lands, this escape becomes INERT and fault (vii) will refuse it on the next run: the disposition leaves with the
-  #: defect, as every one above did (D-3034).
-  BUG-1275: bug_is_a_finding
+  #: RETIRED 2026-11-05, BY ITS OWN PREDICTION - and the original reason is kept verbatim below it, because a
+  #: retirement a reader cannot check is a deletion wearing a date. The prediction was: "When T-327's first remedy
+  #: lands, this escape becomes INERT and fault (v) will refuse it on the next run: the disposition leaves with the
+  #: defect, as every one above did (D-3034)." It landed twice over - the canary's second question (D-3332) and then
+  #: the park (D-3335) - and fault (v) did exactly what it promised: "BUG-1275 is not an open item - the reason
+  #: outlived the item it explained". The item is now HELD rather than FIXED, which is the honest state and was not
+  #: expressible when this disposition was written (BUG-1283 gave it a spelling). ORIGINAL REASON, verbatim: "rung B is
+  #: hollow - `ddg_html` answers with no result rows and `bing_html` returns German telecom forums while the canary
+  #: reads 4/4. It does not ROUTE ... the graph joins a bug to a capability through an ARTIFACT ITS TITLE NAMES, and
+  #: this defect is in what a DECLARED DOOR returns and what the CANARY measures - neither is an artifact. The work is
+  #: not parked here: it is a real item in the register that moves work (config/task_register.yaml#T-327, source
+  #: BUG-1275), which names scripts/research_ref.py - owned by `research_brief` - and the three remedies in order."
   #: RETIRED 2026-11-03, IN THE SAME SITTING AS THE FIX (this is the retirement the block below demanded, and the
   #: block is kept verbatim because the reason it gave is what makes the retirement checkable). BUG-1228's remedy
   #: LANDED as `scripts/lib/session_turns.py#ANSWER_STATES` + `answer_state()`, seven controls in

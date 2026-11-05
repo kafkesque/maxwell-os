@@ -27812,3 +27812,36 @@ decisions:
   - scripts/session_birth_preflight.py
   - agent/session_seed.yaml
   - config/escalation_policy.yaml
+- id: D-3321
+  state: ACTIVE
+  date: '2026-11-05'
+  by: assistant (owner approval 2026-11-05 - R-29 transactional governance act)
+  category: GOVERNANCE / ONE ACT ONE TRANSACTION (R-29, D-3320, D-2660, D-2648, D-2655, D-3034, C6, C12)
+  title: THE MINT IS ONE TRANSACTION - `--narrative <file>` stages the DECISION-LOG block in the same invocation and refuses the record when it is missing, so a decision can no longer land with its prose
+    owed
+  decision: 'The owner approved R-29, and the implementation is deliberately SMALLER than a new command: the act that already had the authority gained its missing leg. `scripts/recompute_decision_summary.py
+    --mint --apply` now REFUSES unless it is handed `--narrative <file>`, validates that block against the register''s own id grammar, and appends it BEFORE the registry moves. Three properties follow and
+    each one is a refusal rather than a promise. (1) THE PROSE CANNOT BE DERIVED, SO THE ACT REFUSES WITHOUT IT. Deriving DECISION-LOG prose would invent the sitting''s voice; the fix is not a generator,
+    it is a transaction (ArgoCD''s reconcile-at-the-source: the drift detector `gov_sync --check` already existed, and what was missing was an act that reconciles all of its faces at once). (2) THE GRAMMAR
+    HAS ONE HOME. The subject set is `config/decisions_policy.yaml#membership.id_patterns` - the SAME declaration `check_decision_membership.py` reads - so the gate that refuses a mint and the rail that
+    reports a lag cannot disagree about what naming an id means. (3) THE FAILURE DIRECTION IS CHOSEN, NOT LEFT TO CHANCE. A narrative whose record never lands is an ORPHAN the membership rail reports; a
+    record whose narrative never lands is a lag the tiered-face header DECLARES and therefore tolerates in silence. This act may leave the loud failure and never the quiet one - the same asymmetry the birth
+    gate (D-3320) uses. A re-run is safe: a block the log already names is not appended twice. This is the remaining half of BUG-1242: its fix made the lag VISIBLE to an ordered join; this act makes the
+    lag UNCREATABLE at the only route that could create it.'
+  clauses:
+  - 'THE RECORD AND ITS BLOCK ARE ONE ACT. `--mint --apply` without `--narrative` is FAIL-CLOSED with the remedy printed. Preview is untouched: it writes nothing, so it owes nothing.'
+  - 'THE BLOCK IS JUDGED ON THREE THINGS ONLY: it names the minted id(s), it names NOTHING ELSE (an extra id would be an ORPHAN), and it is not empty. Whether the prose is TRUE is not this instrument''s
+    verdict (D-3273).'
+  - THE DECLARED RESTORE ROUTE IS EXEMPT BY DECLARATION. `--restore-ids` mints ids whose prose predates the rule; the exemption is visible in the route's own argument, not hidden in a boolean.
+  - THE NARRATIVE IS STAGED BEFORE THE REGISTRY MOVES, and the census is still re-derived in the same invocation, so one command now reconciles record + prose + census. `gov_sync` remains the face re-derivation
+    for the bug registry and the boot face, and remains the drift detector - it is no longer the repair step for this seam.
+  - 'WHAT IS DELIBERATELY NOT BUILT. No new command, no new config file, no new ladder line: a second entry point would be a second home for the same act (C12), and the mint already owned the registry and
+    the census legs.'
+  bugs:
+  - BUG-1242
+  files:
+  - scripts/recompute_decision_summary.py
+  - scripts/lib/decisions/narrative.py
+  - scripts/lib/decisions/controls.py
+  - scripts/lib/decisions/constants.py
+  - config/decisions_policy.yaml

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1416 decisions (census stamp 9b6b0cad33344595, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1417 decisions (census stamp 8793e3f0358bb6c3, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1416 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 696 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1416, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1417 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 697 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1417, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
 >
@@ -6468,3 +6468,34 @@ the answer now has a place to be recorded and a reading that asks for it.
 **WHAT THIS RECORD MAY NOT CLAIM.** It does not enforce the five-step checklist — a sitting that skips the boot
 sequence is still a human act, stated in the handoff. It does not claim `orchestration` is the correct class. It does
 not touch the R5 width, the ladder, or the burn gate.
+
+## D-3321 — THE MINT BECOMES ONE TRANSACTION: A RECORD CAN NO LONGER LAND WITH ITS PROSE OWED (2026-11-05)
+
+**THE SEAM, AND WHY IT WAS STRUCTURAL RATHER THAN A DISCIPLINE PROBLEM.** A decision is two acts — the record in
+`config/decisions.yaml` and the narrative in `DECISION-LOG.md` — and only the record had a WRITER. The register had a
+route, a gate, a receipt and a census; the prose had a reader (`check_decision_membership.py`) and no writer at all.
+So the log lagged by however long the next sitting's memory lasted, and the first instrument that could see it was the
+ladder, after the fact: measured this sitting as a four-round-trip repair (mint → append → `gov_sync --check` RED →
+`--apply` → re-check). The drift DETECTOR existed. What was missing was an act that reconciles at the source.
+
+**WHAT CHANGED, AND IT IS SMALLER THAN A NEW COMMAND.** `--mint --apply` now requires `--narrative <file>`. The block
+is validated against the register's own id grammar (`config/decisions_policy.yaml#membership.id_patterns` — the same
+declaration the membership rail reads, so gate and rail cannot disagree about what naming an id means), it must name
+every id being minted and no other id, and it is appended in the SAME invocation, before the registry moves. The
+census was already re-derived there (D-2655), so one command now reconciles record + prose + census.
+
+**THE ORDER IS A DECISION, NOT AN IMPLEMENTATION DETAIL.** The two failure directions are not symmetric. A narrative
+whose record never lands is an ORPHAN — the membership rail reports it as a fault, loudly, and the fix is one mint. A
+record whose narrative never lands is a lag the tiered-face header DECLARES, and a declared lag is tolerated in
+silence — which is exactly how this seam survived 1,400 records. The act therefore stages the prose first and may
+leave only the loud failure. It is the same asymmetry the birth gate uses: a gate may downgrade a green, never launder
+a breach.
+
+**THE EXEMPTIONS, NAMED.** Preview owes nothing (it writes nothing). `--restore-ids` is exempt by its own argument,
+because it restores ids whose prose predates the rule. A block the log already names is not appended twice, so a
+re-run after a failed registry write is safe rather than doubling the prose.
+
+**WHAT THIS RECORD MAY NOT CLAIM.** It does not make the prose TRUE — it checks that the block names the right id and
+nothing else. It does not retire `gov_sync`: the bug registry and the boot face are still re-derived there, and it
+remains the drift detector. It does not back-fill the 968 records that carry no log entry: that tiering is declared by
+the log's own header, and back-filling it would be prose written by a machine about acts nobody in this sitting took.

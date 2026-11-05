@@ -13,6 +13,7 @@ from __future__ import annotations
 import yaml
 
 from . import WRITES_ALLOWED
+from .narrative import membership_grammar, narrative_leg
 from .constants import DECISIONS_YAML, STATES, WRITER
 from .graph import set_state_plan, state_target_problems, successor_field
 from .registry import licence_names
@@ -24,6 +25,7 @@ from .route_mint import (
     next_free_decision_id,
 )
 from .route_pins import pin_plan
+from .vocabulary import normalized_id as _norm
 from .route_prose import (
     _restore_route,
     amend_admit,
@@ -187,7 +189,7 @@ def mint_controls() -> list[tuple[str, bool]]:
         ("a splice that canonicalises the PINNED cell and NOTHING else is accepted, so the pin may shrink to empty",
          not splice_problems([{"id": "D-9001", "state": "active"}], [{"id": "D-9001", "state": "ACTIVE"}],
                              ["D9001"])),
-    ]
+    ] + narrative_controls()
 
 
 def state_controls() -> list[tuple[str, bool]]:
@@ -559,4 +561,42 @@ def rendering_controls() -> list[tuple[str, bool]]:
          not clean_problems and clean == canonical and rendering_drift(canonical, clean) == 0),
         ("a text that is not the registry is REFUSED and returned untouched - this route serves one artifact",
          bool(shape_problems) and shape.startswith("decisions: 0")),
+    ]
+
+
+def narrative_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for R-29/D-3321: the mint's NARRATIVE leg.
+
+    The grammar is the LIVE membership declaration, never a fixture: a control written against its own copy of
+    `id_patterns` would pass while the gate and the rail disagreed about what an id even looks like (C12/D-2646).
+    """
+    policy = yaml.safe_load((DECISIONS_YAML.parent / "decisions_policy.yaml").read_text(encoding="utf-8")) or {}
+    patterns, _log, problems = membership_grammar(policy)
+    if problems or not patterns:
+        return [("the LIVE membership grammar is readable - a control against an unreadable grammar proves nothing",
+                 False)]
+
+    def leg(block: str, *, ids: list[str] | None = None, log: str = "", apply_now: bool = True,
+            allow_gap: bool = False, path_named: bool = True) -> tuple[list[str], list[str]]:
+        """Run the leg over fixture records whose ids are the ones the block is expected to name."""
+        records = [{"id": value} for value in (ids or ["D-9101"])]
+        return narrative_leg(records, block, patterns=patterns, log_text=log, normalise=_norm,
+                             apply_now=apply_now, allow_gap=allow_gap, path_named=path_named)
+
+    return [
+        ("a block naming the minted id PASSES - a gate that refuses every block proves nothing",
+         leg("## D-9101 - the fixture block" + chr(10) + "body") == ([], ["## D-9101 - the fixture block", "body"])),
+        ("a block naming NO id fires", bool(leg("prose with no heading")[0])),
+        ("a block that omits one of TWO minted ids fires", bool(leg("## D-9101 x", ids=["D-9101", "D-9102"])[0])),
+        ("a block naming an id NOT being minted fires (it would be an ORPHAN) ",
+         bool(leg("## D-9101 x" + chr(10) + "## D-9999 y")[0])),
+        ("an EMPTY block fires", bool(leg("   " + chr(10))[0])),
+        ("an apply naming NO --narrative file is REFUSED (R-29's whole point)",
+         bool(leg("## D-9101 x", path_named=False)[0])),
+        ("a PREVIEW requires no narrative and appends nothing",
+         leg("", apply_now=False) == ([], [])),
+        ("the declared RESTORE route is exempt BY DECLARATION, not by accident",
+         leg("", allow_gap=True) == ([], [])),
+        ("an id the log ALREADY names is not appended twice (a re-run after a failed write is safe)",
+         leg("## D-9101 x", log="## D-9101 - already staged" + chr(10)) == ([], [])),
     ]

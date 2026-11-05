@@ -27,6 +27,11 @@ LICENCE_FLAG: str = "--because"
 #: The route argument whose presence means "write" (preview is the default everywhere in this repo).
 APPLY_FLAG: str = "--apply"
 
+#: R-29/D-3321: the mint's SECOND leg - the path to the DECISION-LOG block that is staged in the same act. One
+#: spelling for the flag, shared by the route and its refusals, so the remedy a reader is handed is a command the
+#: parser accepts (BUG-1192).
+NARRATIVE_FLAG: str = "--narrative"
+
 
 DECISIONS_YAML = ROOT / "config" / "decisions.yaml"
 

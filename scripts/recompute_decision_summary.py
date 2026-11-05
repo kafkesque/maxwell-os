@@ -69,13 +69,13 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lib.write_guard import OWNED_ANY, canonical_text, write_document  # noqa: E402 - D-401/I1 (C6) + C12: the declared emitter
+from lib.write_guard import OWNED_ANY, append_lines, canonical_text, write_document  # noqa: E402 - D-401/I1 (C6) + C12: the declared emitter
 from lib import yaml_guard  # noqa: E402 - D-2648: verify the bytes before writing them
 from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act and the obligation text
 
 # ── the split package (T-221): plans and controls live here, the WRITES do not ──
 from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
+    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, NARRATIVE_FLAG, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     amend_controls, lineage_controls, mint_controls, pin_controls, rename_controls, rendering_controls, state_controls,
@@ -85,6 +85,7 @@ from lib.decisions.graph import set_state_plan  # noqa: E402 - D-401/I1: the pac
 from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     _diff, census_document, census_problems, census_text, licence_names, licence_names_target, recompute, record_problems, registry_shape_problems,
 )
+from lib.decisions.narrative import membership_grammar, narrative_leg  # noqa: E402 - R-29/D-3321: the narrative leg
 from lib.decisions.route_mint import mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_declared import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
@@ -763,11 +764,28 @@ def mint_main(argv: list[str]) -> int:
     as YAML, so the same path accepts JSON (JSON is a subset of YAML).
     """
     allow_gap = "--restore-ids" in argv
-    args = [a for a in argv[1:] if a not in ("--mint", "--apply", "--restore-ids")]
-    unknown = [a for a in argv[1:] if a.startswith("--") and a not in ("--mint", "--apply", "--restore-ids")]
+    #: R-29/D-3321: `--narrative <file>` is the mint's SECOND leg. It takes a VALUE, so it is lifted out of argv
+    #: before the one-value parse below rather than special-cased inside it - the existing arity rule ("exactly one
+    #: record file") stays intact, and a bare `--narrative` with no file is refused instead of read as the record.
+    narrative_path = ""
+    tokens = list(argv[1:])
+    without: list[str] = []
+    i = 0
+    while i < len(tokens):
+        if tokens[i] == NARRATIVE_FLAG:
+            if i + 1 >= len(tokens):
+                raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + NARRATIVE_FLAG + " names no file - the leg is a "
+                                 "PATH to the DECISION-LOG block, never an inline argument (R-29/D-3321)")
+            narrative_path = tokens[i + 1]
+            i += 2
+            continue
+        without.append(tokens[i])
+        i += 1
+    args = [a for a in without if a not in ("--mint", "--apply", "--restore-ids")]
+    unknown = [a for a in without if a.startswith("--") and a not in ("--mint", "--apply", "--restore-ids")]
     if unknown or len(args) != 1:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): usage: --mint <record.yaml|record.json|-> [--apply]"
-                         + " [--restore-ids]"
+                         + " [--restore-ids] [" + NARRATIVE_FLAG + " <block.md>]"
                          + (" - unknown flag(s) " + str(unknown) if unknown else "")
                          + " - one record file, refusing rather than guessing")
     if allow_gap and "--apply" not in argv:
@@ -785,6 +803,25 @@ def mint_main(argv: list[str]) -> int:
         problems += [str(p) for p in mint_validate(record, decisions, allow_gap=allow_gap)]
     if problems:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): the record was NOT written: " + "; ".join(problems))
+
+    #: R-29/D-3321 - THE NARRATIVE LEG, validated BEFORE any byte is written. The grammar is the membership
+    #: declaration's own (`config/decisions_policy.yaml#membership.id_patterns`, the same one the membership rail
+    #: reads), so the gate and the rail cannot disagree about what naming an id means (C12/D-2646).
+    patterns, log_rel, leg_problems = membership_grammar(yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {})
+    if leg_problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + "; ".join(leg_problems))
+    log_path = ROOT / log_rel
+    block_text = ""
+    if narrative_path:
+        source = sys.stdin if narrative_path == "-" else None
+        block_text = (source.read() if source is not None else
+                      Path(narrative_path).read_text(encoding="utf-8"))
+    leg, narrative_lines = narrative_leg(records, block_text, patterns=patterns,
+                                         log_text=log_path.read_text(encoding="utf-8"),
+                                         normalise=normalized_id, apply_now=APPLY_FLAG in argv,
+                                         allow_gap=allow_gap, path_named=bool(narrative_path))
+    if leg:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the record was NOT written: " + "; ".join(leg))
 
     #: THE RENDERING WIDTH IS READ, NEVER RESTATED (C12/C12c). MEASURED 2026-11-02 (BUG-1188): this line rendered
     #: the new record at a HARDCODED width=110 while config/artifact_ownership.yaml#document_style declares 200 -
@@ -822,6 +859,14 @@ def mint_main(argv: list[str]) -> int:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): the minted registry does not re-derive cleanly: "
                          + "; ".join(map(str, post)))
     write_document(DECISIONS_YAML, new_text, writer=WRITER, owned_keys={OWNED_ANY}, backup=True, journal=True)
+    # R-29/D-3321: THE NARRATIVE IS STAGED IN THE SAME INVOCATION, and the ORDER is a decision. The two failure
+    # directions are NOT symmetric: a narrative whose record never lands is an ORPHAN the membership rail reports
+    # as a fault, while a record whose narrative never lands is a lag the tiered-face header DECLARES and therefore
+    # tolerates in silence. This act may leave the loud failure and never the quiet one - the same asymmetry the
+    # birth gate uses. A re-run is safe: `narrative_leg` refuses to append a block the log already names.
+    if narrative_lines:
+        append_lines(log_path, narrative_lines, writer=WRITER, backup=True)
+        print("staged narrative: " + log_rel + " +" + str(len(narrative_lines)) + " line(s)")
     # D-2655: the census is derived from the registry, so a mint that moved the registry MUST carry the census
     # with it in the SAME invocation - otherwise the mint succeeds and leaves the second home describing bytes
     # that no longer exist, and the reader that catches it is the NEXT one (the D-2648 lesson).

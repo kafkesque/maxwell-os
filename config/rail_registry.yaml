@@ -543,6 +543,11 @@ families:
   F9:
     - agent/adapters/goose/apply_provider_flip.py
     - pipeline/delegation_economy.py
+    #: BUG-1276 (2026-11-05): BUG-1266 put `pipeline/research_run.py --selftest` on the ladder and gave it no family, so
+    #: `check_rail_families.py` had been RED since that sitting - the second rail (with the route graph) to go red from
+    #: one fix nobody re-ran. The runner is a HARNESS job: it declares, launches and collects detached workstreams, and
+    #: its invariant is the one this family owns (the machine surface matches its declaration).
+    - pipeline/research_run.py
     - pipeline/engine_boot_report.py
     - pipeline/harness_contract.py
     - pipeline/harness_env.py

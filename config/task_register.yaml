@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-03'
+updated: '2026-11-05'
 tasks:
 - id: T-1
   priority: MUST
@@ -2985,4 +2985,26 @@ tasks:
     faked: `python3 scripts/task_register.py --check` writes nothing (so either its check gains a `--json-out`, or the registry''s receipt slot points at the served artifact and the record SAYS so), while
     the retrieval lane already has a census writer (scripts/check_served_fields.py) whose output would serve. Never invent a receipt to fill a schema slot (D-3034: a declaration with no referent), and never
     raise the routing-debt ceiling to make room - an unrouted item that becomes routed must LOWER the reading, not be absorbed (D-2644/D-3023).'
+  state: open
+- id: T-327
+  priority: SHOULD
+  mover: pipeline
+  title: RUNG B IS HOLLOW AND THE CANARY CALLS IT GREEN - scripts/research_ref.py must assert that a discovery door answered ABOUT the query, not merely that it answered, and must stop ranking a login wall
+    as a candidate
+  source:
+  - BUG-1275
+  - D-3330
+  why: 'MEASURED 2026-11-05, twice, on the query `agent harness researches question end to end`: `ddg_html` answered with a body carrying NO result rows, and `bing_html` returned three German telecom forum
+    pages. On the canary query (`retrieval augmented generation`) the web lane answered `https://accounts.google.com/servicelogin?service=mail` and `just research-canary` printed 4/4. The canary passes
+    because its unit is "the lane ANSWERED"; nothing in it asks whether the answer was about anything. Rung B is the only rung that can find what the identity indexes do not have, so a hollow rung B is
+    not a missing convenience - it makes the market-research lane a papers lane plus four identity indexes in a web costume, and D-3330s candidate set now records the hole (`term_hits: 0`) without closing
+    it.'
+  evidence: 'MEASURED 2026-11-05: research_brief run brief-20261105T160309Z -> 75 candidates, papers 55 / code 5 / registry 5 / web 10, and EVERY web candidate carries term_hits 0; the receipt note reads
+    `ddg_html: answered but the body carried no candidate (the schema may have moved)`. `just research-canary` at the same head: ok web bing_html -> https://accounts.google.com/servicelogin?service=mail,
+    4/4 lanes "answering".'
+  gate: 'THREE REMEDIES, IN THIS ORDER, and the first is the instrument that would have told us a sitting ago: (a) the canary asserts SUBJECT MATCH - at least one declared term of the canary query must
+    appear in a candidate title or URL, and a lane whose best answer does not match reports SILENT rather than ok (D-3273: a verdict may not claim more than its instrument measures); (b) a per-door `query_grammar`
+    declaration in config/research_sources.yaml (keywords / phrases / natural) so the brief stops guessing which shape a door reads - BUG-1273 established that a question is not a query, and this finishes
+    that thought; (c) a declared never-evidence host list (login walls, forum index pages) applied to rung-B candidates before they are ranked, because a sign-in page is not a low-quality source, it is
+    not a source. Do NOT fix this by raising the canary to five lanes or by adding a door: the defect is what the rail MEASURES, not how many rungs exist.'
   state: open

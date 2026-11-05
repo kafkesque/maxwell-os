@@ -54,12 +54,18 @@ def _request(url: str, cfg: dict[str, Any], headers: dict[str, str] | None = Non
 
 
 def read_text(url: str, cfg: dict[str, Any], timeout_s: float | None = None,
-              attempts: int | None = None) -> str:
+              attempts: int | None = None, headers: dict[str, str] | None = None) -> str:
     """Read a URL as text, refusing (never silently returning empty) on any transport failure.
 
     A 5xx carries its REASON in the body and the reason matters: MEASURED 2026-10-17, every LibGen front answered
     `500` with `Could not connect to the database 3306 … max_user_connections (current value: 300)` — a saturated
     mirror, not a blocked client. The body snippet is kept in the refusal so the reading names what happened.
+
+    `headers` exists for ONE fact and it is the door's, not the transport's (D-3341): a KEYED API is asked with the
+    token its own declaration names, in the header its own declaration names (`scripts/lib/research_access.py`
+    resolves both from the register). This function never invents a header, never defaults one, and the token is
+    passed in already resolved — so a transport that reads `.env` would be a second home for a secret, and this one
+    does not.
     """
     connection = cfg.get("download") or {}
     timeout = float(timeout_s or (cfg.get("mirrors") or {}).get("probe_timeout_s", 20))
@@ -71,7 +77,7 @@ def read_text(url: str, cfg: dict[str, Any], timeout_s: float | None = None,
     last: NetworkRefused | None = None
     for attempt in range(attempts):
         try:
-            with urllib.request.urlopen(_request(url, cfg), timeout=timeout) as response:
+            with urllib.request.urlopen(_request(url, cfg, headers), timeout=timeout) as response:
                 charset = response.headers.get_content_charset() or "utf-8"
                 return response.read(4_000_000).decode(charset, errors="replace")
         except urllib.error.HTTPError as error:
@@ -147,6 +153,19 @@ def download(url: str, dest: Path, cfg: dict[str, Any], referer: str | None = No
             raise NetworkRefused(Failure("empty_body", "the server answered with zero bytes", url))
         os.replace(temp_name, dest)
         temp_name = ""
+        #: THE LANDED BYTES ARE MEASURED, NOT ASSUMED (D-3341, answering an R5 concern of 2026-11-05). `os.replace`
+        #: is atomic but it is not a PROMISE about the file that arrives: a short or truncated landing would return a
+        #: digest describing bytes nobody can read. So the size on disk is compared to the size this call wrote - one
+        #: stat, no second read - and a mismatch is a refusal that NAMES the file, never a silent success.
+        landed = dest.stat().st_size
+        if landed != written:
+            raise AcquisitionError(f"the body was written as {written} bytes but {landed} landed at {dest} - a write "
+                                   f"that does not arrive whole is not a write (C6/C16)")
+        #: WHAT THIS FUNCTION DOES NOT PROVE, stated so no caller assumes it: the DIGEST is computed over the bytes as
+        #: they were RECEIVED, and the authority for "the bytes on disk are those bytes" belongs to whoever names them
+        #: - `scripts/research_ref.py#verify_written` re-reads the landed file and removes it when its hash is not the
+        #: name of its directory, because for the research store the digest IS the identity. A second full read here
+        #: would duplicate that proof and double the I/O of every download (C12: one home for the proof).
         return {"path": dest, "bytes": written, "sha256": digest.hexdigest(), "content_type": content_type}
     except urllib.error.HTTPError as error:
         raise NetworkRefused(Failure("http_status", "the server answered with an error", url, f"rc={error.code}")) from error

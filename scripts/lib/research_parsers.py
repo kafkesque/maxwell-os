@@ -319,6 +319,45 @@ def _p_searx(body: str, query: str, source: str, lane: str) -> list[Candidate]:
     return out
 
 
+def _p_brave(body: str, query: str, source: str, lane: str) -> list[Candidate]:
+    """The Brave Search API's JSON: `web.results[]`, each row carrying title, url, description and an `age`.
+
+    MEASURED 2026-11-05 (the sitting the key arrived), canary query `retrieval augmented generation`: 5 rows, 5 of 5
+    naming all three terms, first row `aws.amazon.com/what-is/retrieval-augmented-generation/`. That is the reading
+    that separates this door from the scrape doors beside it in the register: DDG answered a 202 with no rows and
+    `bing_html` answered ten Hungarian legal-document rows for the same query.
+
+    THE SNIPPET IS BOUNDED AND ITS LICENCE POSTURE IS THE DOOR'S, NOT THIS PARSER'S. `description` arrives wrapped in
+    `<strong>` markup, so it is unescaped and tag-stripped exactly as `_p_ddg` does; the row keeps `age` (a freshness
+    signal no other rung-B door gave us) and 160 characters of snippet, which is what the brief's term count reads.
+    Nothing here decides whether a snippet may be CITED - rung B's doctrine does: a discovery row is a URL, never a
+    citation (D-3324/D-3335), and the candidate ledger records identity, not evidence.
+    """
+    import html as html_module
+
+    doc = _json(body)
+    web = doc.get("web") if isinstance(doc, dict) else None
+    items = web.get("results") if isinstance(web, dict) else None
+    if not isinstance(items, list):
+        #: NEVER RAISE ON ODD BYTES - the parser contract of this file (see `_p_searx`): a shape nobody declared is
+        #: an empty result plus the caller's note, never a crashed run.
+        return []
+    out: list[Candidate] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "")
+        title = re.sub(r"\s+", " ", html_module.unescape(ANY_TAG.sub(" ", str(item.get("title") or "")))).strip()
+        if not url.startswith("http") or not title:
+            continue
+        snippet = html_module.unescape(ANY_TAG.sub(" ", str(item.get("description") or "")))
+        snippet = re.sub(r"\s+", " ", snippet).strip()
+        age = str(item.get("age") or "").strip()
+        note = (age + " | " if age else "") + snippet
+        out.append(Candidate(lane, source, title, url, note[:160], {}))
+    return out
+
+
 PARSERS: dict[str, Callable[[str, str, str, str], list[Candidate]]] = {
     "arxiv_api": _p_arxiv,
     "crossref": _p_crossref,
@@ -334,4 +373,5 @@ PARSERS: dict[str, Callable[[str, str, str, str], list[Candidate]]] = {
     "ddg_html": _p_ddg,
     "bing_html": _p_bing,
     "searx_local": _p_searx,
+    "brave_api": _p_brave,
 }

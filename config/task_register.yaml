@@ -3091,7 +3091,16 @@ tasks:
     the decision (never by deleting the park), and this task closes only when a canary reading shows the lane answering ABOUT a question. CARRIED FROM T-329 AND STILL UNMET: a declared never-evidence host
     denylist (login walls, account portals, consent walls) refused at the BRIEF where a URL becomes a candidate row - the canary already refuses to call such a page an answer, and the candidate set must
     not carry it either. That clause is rung-independent and may be done at any time.'
-  state: open
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: 'MEASURED 2026-11-05, the owner''s act then the mechanism. The owner supplied a Brave Search API key (the human gate D-3337 named) and the key was written to .env as BRAVE_API_KEY. THE
+    UN-PARK READING CAME FIRST: with web still declared parked, ''research_ref.py --canary-ask web'' printed ''ok web  brave_api -> https://aws.amazon.com/what-is/retrieval-augmented-generation/  [names:
+    retrieval, augmented, generation]'' and ''1/1 asked lane(s) answered ABOUT retrieval augmented generation''. THEN the state cell moved to live naming D-3341, and ''research_ref.py --canary'' reads 5/5
+    LIVE lanes answered ABOUT the question (papers 52/55 rows naming it, code, registry 12/13, discourse 9/10, web via brave_api). The declaration is access api / auth env:BRAVE_API_KEY / auth_header X-Subscription-Token
+    / quota 2000 per month, counted in governance/evidence/research_door_calls.jsonl. The brief consumes the lane: research-brief on the same question landed 92 deduped rows, 4 from brave_api, every one
+    term_hits 3. The measured vendor header reported ''X-RateLimit-Limit: 50, 0'' and ''Remaining: 49, 0'' across four calls, so the monthly budget is DECLARED rather than read from the header (D-3273).
+    Path (a) of this task''s three was chosen by the owner; (b) headless renderer and (c) nothing were priced and not taken.'
+  closed_by: goose
 - id: T-331
   priority: MUST
   mover: pipeline
@@ -3121,3 +3130,28 @@ tasks:
     and 3 by none-deterministic:extract-thin (the 15 unreadable rows). The 8 cloud deepseek-v4-flash:agent-read rows are superseded by local decision-grade reads (zero evidence-grade standing). The two
     gaps the pass exposed — a sixth stance word `unreadable` and a deterministic `extract_judge_min_chars: 200` floor — are closed and recorded as D-3339/BUG-1290.'
   closed_by: goose
+- id: T-332
+  priority: MUST
+  mover: pipeline
+  title: BUILD THE ANALYZER - the third role, and the only one with ZERO LINES - 92 candidates and 75 judgements exist, and NOTHING joins a question to a reading, so every consumer re-assembles the same
+    judgement set by hand and no reading is ever reproducible
+  source:
+  - D-3331
+  - D-3334
+  - D-3341
+  - T-331
+  why: 'The three roles are 2 of 3. The researcher is BUILT (research-brief enumerates and resolves, no model), the evaluator is BUILT AND HAS A READING (every enumerated candidate on its first question
+    is judged, T-331). The analyzer is zero lines: grep finds no analyzer file, and pipeline/research_run.py is a durable PARALLEL RUNNER (the BUG-809 remedy), not the analyzer DAG. What is missing is a
+    JOIN, not a component - the verdict ledger already carries both axes (stance D-3334 and verdict) and the standing judgement per candidate (latest_wins, D-3331), so the analyzer must DERIVE a reading
+    from rows that exist rather than ask a model what to think.'
+  evidence: 'MEASURED 2026-11-05 (D-3341): research-brief on "retrieval augmented generation" landed 92 deduped candidate rows across 11 doors and 5 live lanes (4 from the keyed brave_api door, every one
+    term_hits 3), and "research-verdict --state" reads 75 judged on the earlier question with ZERO unjudged. The two inputs a JOIN needs both exist and are populated; the second question is entirely UNJUDGED,
+    which is the evaluator''s next pass and not a blocker for building the join. The 13 pre-D-3336 ledger rows carry no judge_kind/judge_grade and their values are DERIVABLE by research_judgement.judge_parts()
+    - the analyzer must DERIVE when the stored field is absent rather than mis-grade them.'
+  gate: 'BUILD THE JOIN AS A DECLARED VERB, NOT AS A PROMPT. (1) A decision first: the instrument (a named LOCAL model, R5 generator-different-from-verifier, and the receipt it writes) - no analyzer code
+    before that decision, because the ledger is append-only and an instrument chosen after the first reading is chosen by its own output. (2) The extract envelope LANDS BEFORE OR WITH IT: an extract.txt
+    is untrusted fetched text, and pasting it into a reading is a prompt-injection surface (MARKET_RESEARCH_20261105 section 7 item 5, ordered fifth there but a PREREQUISITE here). (3) The evidence score
+    (semantic, lexical, engine_consensus plus a junk flag) is the analyzer''s grounding input and must be a DECLARED RULE, never a model verdict. (4) A NEW file scripts/research_analyzer.py, never an append
+    to an already-reviewed file: BUG-1264 means the R5 gate hashes the FILE and not the DIFF, so code added to a reviewed file inherits that file''s standing verdict. (5) The reading must cite candidate_id
+    and ref: tokens only - a reading that cites prose is a summary, and summarising is the one thing this OS does not need more of.'
+  state: open

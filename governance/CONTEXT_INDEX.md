@@ -1501,3 +1501,22 @@ lane failed by **assignment**, not by capability — it is an **instrument**, ne
 declared wall budget outlives any resident UNPINNED model's remaining idle budget. Replayed on the 22:08 state it
 refuses (810 s left against a 900 s budget: the run died at 953.8 s). 7/7 controls, on the ladder by `--selftest`,
 in rail family F9.
+
+## 2026-11-05 (late) — the research lane's owner gate is SPENT: rung B re-enters through a keyed door, and the lane is LIVE
+
+**D-3341** executes **D-3337** (rung B re-enters through a keyed API). The owner supplied a Brave Search key; the key
+lives in `.env` as `BRAVE_API_KEY` and nowhere else (`scripts/lib/operator_env.py` resolves it, nothing prints it).
+
+| superseded claim | now |
+|---|---|
+| "`web` is PARKED (D-3335) and T-330 is OWNER-OWED" | **both closed.** The state cell moved `parked` → `live` naming D-3341, and the move came AFTER an authorising reading taken by the canary verb itself (`--canary-ask web`, new this sitting) while the lane was still parked. `--canary` now reads **5/5 LIVE lanes answered ABOUT** the question |
+| "rung B is dead because the open web stopped serving rows" | **still true of the scrape doors** (kept with their readings, contributing nothing) and irrelevant to the keyed door: `api.search.brave.com` answered 200 / 118,219 B / 5 rows, 5 of 5 naming all three terms |
+| "a quota is read from the vendor's rate-limit header" | **NO — the header is a reading and the config is the budget.** Brave reports `X-RateLimit-Limit: 50, 0` and `Remaining: 49, 0` (50 rps, monthly cell constant at ZERO across four calls), so a header-driven limiter would refuse every call forever. `quota {2000, month, query}` is DECLARED and spend is counted in `governance/evidence/research_door_calls.jsonl` (D-3273) |
+| "the echo guard protects the candidate ledger" | **it protected only the BODY** — BUG-1292: `bing_html` returned 10 rows, 0 naming any term (first: a Hungarian telecom sign-in page), while the page shell carried the query. A row-level clause now drops and names such a set; keyed API doors are outside it by construction |
+| "a park is honoured by every verb" | **it was honoured by two of four** — BUG-1293: `search`/`resolve-top` defaulted to ALL declared lanes, so the no-argument form walked the parked lane. The default is now `LIVE_LANES`; an explicit `--lanes` still asks, with the park printed beside the answer |
+
+**What is owed next, and it is one item:** **T-332 — BUILD THE ANALYZER.** The researcher is built, the evaluator has
+a reading, the analyzer is zero lines, and `pipeline/research_run.py` is a runner, not that DAG. Its gate is a decision
+first (named local model, R5 pairing, receipt), the extract envelope as a PREREQUISITE (untrusted fetched text), the
+evidence score as a declared rule, and a NEW file — BUG-1264 means the R5 gate hashes the FILE, so an append to an
+already-reviewed file inherits that file's verdict.

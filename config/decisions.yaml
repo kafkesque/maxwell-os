@@ -28472,3 +28472,71 @@ decisions:
   - scripts/lib/research_lanes.py
   - scripts/lib/research_parsers.py
   - scripts/research_ref.py
+- id: D-3341
+  state: ACTIVE
+  category: RESEARCH / LANE TAXONOMY
+  title: RUNG B RE-ENTERS THROUGH A DECLARED KEYED DOOR THAT CARRIES ITS OWN QUOTA, AND THE RE-ENTRY IS A READING THE CANARY TOOK BEFORE THE STATE CELL MOVED - Brave answers 5/5 where the scrape doors answered
+    a shell, the budget is DECLARED because the vendor's own header reports zero, and the echo guard now checks the ROWS and not only the body (D-3337 executed, BUG-1292, BUG-1293)
+  decision: "WHAT THIS ACT IS. D-3337 chose a keyed API and named the human gate (the owner obtains the key, writes it to .env,\nthen the canary is re-run). The owner supplied a Brave Search key on 2026-11-05\
+    \ and this is the mechanism that the\ngate was holding: the door is declared, the lane's state cell moves, and the move is justified by a reading taken\nby the SAME verb that parked it.\n\nTHE DECLARATION,\
+    \ WHICH IS THE WHOLE POINT OF \"RE-ENTRY AND NOT A REPAIR\". `config/research_sources.yaml`\n#discovery_sources.brave_api declares lane web, role discovery, access api, auth env:BRAVE_API_KEY with the\
+    \ token's\nheader and format BESIDE it (auth_header: X-Subscription-Token, auth_format: raw), and quota {limit 2000, period\nmonth, unit query}. Every one of those cells is load-bearing:\n  * access\
+    \ api is what makes this a NEW FACT rather than a repaired scrape door - the open web closing to an\n    unauthenticated client says nothing about an API that answers a keyed request (D-3335's diagnosis\
+    \ stands);\n  * auth env:NAME is the spelling of \"the owner opted in\" (C22). The key is resolved by scripts/lib/operator_env.py,\n    the ONE home for \"flag, environment, or the repo's .env\" (D-2646),\
+    \ and never typed into the register, a default,\n    an error message or a log;\n  * auth_header / auth_format exist because WHICH HEADER CARRIES A TOKEN IS THE VENDOR'S FACT. Brave wants the raw\n\
+    \    token in `X-Subscription-Token`; an OpenAI-shaped API wants `Authorization: Bearer`. A header name typed into\n    the transport would be a second home for a vendor's API (C12), so the transport\
+    \ gained ONE parameter\n    (`pipeline/acquisition/net.py#read_text(headers=...)`) and gained no knowledge of any vendor.\n\nTHE ONE READING THAT CHANGED THE DESIGN: THE HEADER IS NOT THE BUDGET. MEASURED\
+    \ 2026-11-05, 22:1x CET, four\nconsecutive calls: `X-RateLimit-Limit: 50, 0` and `X-RateLimit-Remaining: 49, 0`, constant across all four. That is\n50 requests/second and a MONTHLY figure of ZERO. Read\
+    \ as a budget it says \"no allowance left\", and a limiter built\non it would have refused every call forever while the door was in fact answering 5 of 5. So the budget is DECLARED\n(quota.limit, the\
+    \ owner's plan) and the header is recorded in the door's `measured` row as a READING with its date\n- both numbers visible, and the register says which one is the budget (D-3273: nothing may claim more\
+    \ than its\ninstrument measures). The spend is counted from OUR OWN ledger,\n`governance/evidence/research_door_calls.jsonl`, one append per metered call: a ledger and not a counter, because a\ncrash-safe\
+    \ append (C6) cannot lose a spend the way a read-modify-write can, and because `research_access.spent`\nre-buckets every row from its own `at`, so re-declaring the window re-reads history instead of\
+    \ inheriting a stale\nlabel. The ledger is created BEFORE the first spend, never after: a metered query must not be sendable into a\nregister that has nowhere to count it (MEASURED, this bit the first\
+    \ live run).\n\nTHE UN-PARK RULE, EXECUTED LITERALLY. D-3337 wrote: the state cell moves parked -> live ONLY by editing the cell and\nnaming the decision, and ONLY after a canary reading shows the lane\
+    \ answering ABOUT a question. A parked lane is by\nconstruction outside the canary's walk, so without a mechanism that sentence could only be honoured by paraphrasing\na DIFFERENT command's output.\
+    \ The mechanism is `--canary-ask <lane>`: it asks one named lane in the canary's own\nshape, prints the park beside the answer, and counts that lane alone. MEASURED, in this order: with `web` still\n\
+    declared parked, `research_ref.py --canary-ask web` printed `ok web  brave_api ->\nhttps://aws.amazon.com/what-is/retrieval-augmented-generation/  [names: retrieval, augmented, generation]` and\n`1/1\
+    \ asked lane(s) answered ABOUT` - and only then did the state cell move to live with `unparked_by: D-3341`.\nThe park's own reading is kept verbatim in the register beside the new one: a lane that is\
+    \ live because a key\narrived has not un-measured anything.\n\nMEASURED AFTER THE MOVE, and this is the number that ends T-330: `research_ref.py --canary` -> 5/5 LIVE lanes\nanswered ABOUT 'retrieval\
+    \ augmented generation' (papers 52/55 rows naming the question, code, registry 12/13,\ndiscourse 9/10, web via brave_api). The web lane is now the only lane whose carrier is a keyed API, and its scrape\n\
+    doors (ddg_html 202/no rows; bing_html shell) remain declared with their readings and contribute nothing. The\nintegration is proved too, not assumed: `research-brief --query \"retrieval augmented generation\"\
+    ` landed 92 deduped\ncandidate rows, 4 of them from brave_api, every one with term_hits 3.\n\nTWO DEFECTS THIS ACT HAD TO FIX TO BE SAFE, both found by measurement rather than by reading the code.\n\
+    (1) BUG-1292 - THE ECHO GUARD WAS BODY-BLIND. `body_mentions_query` asks whether the RESPONSE names the query, and\nMEASURED 2026-11-05 `bing_html` answered 10 rows whose page DID carry the query (its\
+    \ title, its input value) while\nevery row was about something else - the first was a Hungarian telecom sign-in page, and 0 of 10 rows named any term\nof the question. The body-level guard passed them,\
+    \ so a brief would have ranked ten unrelated pages into an\nappend-only ledger. A second clause now reads the ROWS: a scrape door's set is dropped and NAMED when not one row\nnames the question (\"\
+    the page names the query and NOT ONE ROW does\"), while a partially-naming set keeps every row\nand ranks the silent ones last - an answer that does not echo the question is still an answer, and deletion\
+    \ would\nbe the false red that costs a real result. Keyed API doors are outside this clause on purpose: they answered the\nquery by construction, and the guard stays exactly where the defect was measured.\n\
+    (2) BUG-1293 - A PARK THAT THE DEFAULT WALKED. D-3335 declares `parked` = neither asked nor walked, but `search`\nand `resolve-top` defaulted to `LANES`, which INCLUDES parked lanes: MEASURED 2026-11-05,\
+    \ `search` without\n`--lanes` asked ddg_html and bing_html while `web` was parked. The default is now LIVE_LANES, and an explicit\n`--lanes web` still walks a parked lane WITH the park printed beside\
+    \ the answer - a park stops the SCHEDULE, never\na person asking (D-3335's own sentence, now enforced by the default instead of contradicted by it).\n\nTHE FILE ALSO HAD TO BE SPLIT, which is a consequence\
+    \ and not a preference. Adding this mechanism pushed\n`scripts/research_ref.py` to 105,970 B - past the deep-tier R5 source cap of 100,000 chars. A file over the cap\ncannot be sent to the reviewer\
+    \ at all (VERDICT SIZE_GUARD is not an APPROVE, and the cap exists because 152,853\nchars returned HTTP 400 and was recorded as a REJECT with no verdict), so the choice was to split or to ship a file\n\
+    the commit rail refuses. `scripts/lib/research_doors.py` is the DOOR layer - the register readers, the transport\nconfig, the never-evidence refusal, the row-level echo clause and `search` - moved out\
+    \ WHOLE and unmodified, which\nis the same remedy BUG-1287 and T-221 used twice before. The split is a pure move: 74/74 controls still pass and\nthe canary reads 5/5.\n\nWHAT THIS DOES NOT DO, DECLARED\
+    \ SO NOBODY RE-ARGUES IT. (a) It does not delete the scrape doors or their readings.\n(b) It does not declare Google CSE as a door, although D-3337 names it the fallback: CSE authenticates with a QUERY\n\
+    PARAMETER (`?key=`) plus a second identifier (`cx`), so declaring it would need an `auth_param` clause this register\ndoes not have - a DECLARED GAP rather than a door that reads as if it could be asked,\
+    \ and that clause is the work\nthe day the Brave key is retired. (c) It does not restore rung B's SECOND OPINION: ddg plus bing used to disagree\nwith each other and the disagreement was itself a finding;\
+    \ with one keyed door that independence lives BETWEEN\nrungs (A against B). Recorded as a measured loss, not left to be discovered. (d) It declares no per-second pacing,\nbecause the measured allowance\
+    \ is 50 rps and the lane asks one query per door per run - a sleep there would be\ntheatre. (e) It does not prune or re-judge anything: the 92 new candidate rows are UNJUDGED by construction (a\nbrief\
+    \ stops with every candidate unjudged, D-3330), and the evaluator owns them next.\n\nLINEAGE. D-3341 EXECUTES D-3337 and supersedes nothing. D-3335's park stands as history: the state cell it set is\n\
+    the cell this act moved, and its reading is preserved verbatim beside the new one. D-3340's denylist and D-3339's\n`unreadable`-may-only-defer rule are untouched. D-3337's CARRIED CLAUSE (the never-evidence\
+    \ host denylist, recorded\nthere as \"still unmet\") was already discharged by D-3340 - recorded here so a reader who reaches D-3337 first is\nnot misled, and NOT by editing D-3337, because an append-only\
+    \ register resolves a historical \"unmet\" by\nSUPERSESSION and never by rewriting prose. T-330 closes with this act (its three paths were priced and the owner\npicked (a) by supplying a key); T-329(a)'s\
+    \ \"keep the body\" requirement is satisfied by the door's `measured` row,\nwhich carries BOTH the 202/no-rows and the 200/ten-rows readings from the same endpoint on the same day.\n\nTHE PROOF. `scripts/lib/research_access.py\
+    \ --selftest` runs 24/24 controls (the auth vocabulary refused by name; a\nkeyed door with no key refused with nothing spent; a keyed door with no declared header refused; raw vs bearer; a\nquota missing\
+    \ a term, of zero, or with an undeclared window refused; the three windows bucketing one moment; spend\ncounted in this window only and never across doors; an absent ledger created once then appended\
+    \ through the guard;\na corrupt row a FAULT and not a skip). `scripts/research_ref.py --selftest` runs 74/74, five of them new here (the\nbrave parser reads web.results and strips the vendor's markup;\
+    \ a body with no `web` block yields no candidate and\ndoes not raise; a row with no url is dropped; rows that name the question pass the scrape gate; a page whose rows\nname none is refused at row level).\
+    \ `--check` reads 19 declared doors, 0 faults.\n"
+  bugs:
+  - BUG-1292
+  - BUG-1293
+  files:
+  - config/research_sources.yaml
+  - config/acquisition.yaml
+  - scripts/lib/research_access.py
+  - scripts/lib/research_doors.py
+  - scripts/lib/research_parsers.py
+  - scripts/research_ref.py
+  - pipeline/acquisition/net.py
+  - governance/evidence/research_door_calls.jsonl

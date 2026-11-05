@@ -8,19 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1436 decisions (census stamp 2c55387556eb37f5, 2026-11-05) · 1134 bugs (298 open / 834 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1437 decisions (census stamp 0d6d61ee46f8671e, 2026-11-05) · 1136 bugs (298 open / 836 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1436 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 716 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1436, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1437 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 717 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1437, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
-> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -34932,3 +34931,47 @@ absent → fail-closed; an empty class → fail-closed; a login wall is refused 
 account portal is refused; a non-denied host is kept. The clause this closes is the never-evidence host denylist
 carried by T-329 → T-330 as rung-independent, and it lands without touching the parked rung-B lane (D-3335) or the
 keyed re-entry gate (T-330, still owner-owed).
+
+## BUG-1292 (MED, FIXED 2026-11-05) — THE ECHO GUARD ASKED WHETHER THE PAGE NAMED THE QUERY, SO A PAGE WHOSE ROWS ANSWERED A DIFFERENT QUESTION WALKED INTO THE LEDGER: bing_html returned 10 rows, 0 of them naming any term, and the guard passed them all (D-3341)
+
+**WHAT HAPPENED.** The BUG-1277 guard tests the RESPONSE: `body_mentions_query` asks whether the bytes of the result
+page name any word of the query, on the theory that a result page ECHOES the query in its title, its input value or
+its "results for" line. MEASURED 2026-11-05 22:1x CET, canary query `retrieval augmented generation`: `bing_html`
+answered HTTP 200 / 125,302 B with TEN `b_algo` rows, the first being `Belépés online ügyintézéshez - Telekom` (a
+Hungarian telecom sign-in page), and ZERO of the ten named any term of the question — while `body_mentions_query`
+returned True, because the page shell DOES carry the query. So the body-level test certified a page whose result
+region belongs to a different query, and the candidate set would have taken ten confident rows about Hungarian
+telecom billing into an append-only ledger and ranked them beside real ones. The guard was measuring the wrong
+object: the page was the right page, the ROWS were the wrong rows.
+
+**WHAT LANDED.** A second clause in `scripts/research_ref.py#search`, applied to `access: scrape` doors only: the rows
+are read the same way the canary reads them (`subject_hits` over title, note AND url — the note is load-bearing
+because a real answer may name the question only in its description), and the door's set is DROPPED and NAMED when
+NOT ONE row names the question ("the page names the query and NOT ONE ROW does, so the door answered a different
+question"). A partially-naming set keeps EVERY row and reports the ratio, with the silent ones ranked last: an answer
+that does not echo the question is still an answer, and deleting it would be the false red that costs a real result
+(the BUG-1275 lesson's other direction). Keyed API doors are outside the clause deliberately — they answered the
+query by construction — so the guard sits exactly where the defect was measured and nowhere else.
+
+**THE PROOF, AND IT IS IN PRODUCTION.** `research_ref.py --canary` prints, on every run, `bing_html: DROPPED 10 row(s)
+- the page names the query and NOT ONE ROW does` beside the web lane's `ok` carried by the keyed door; the same note
+appears in the brief's receipt. Five new controls in `--selftest` (74/74) drive the rule from fixtures: rows naming
+the question pass; a page whose rows name none is refused at row level; the brave parser reads `web.results` and
+strips the vendor's markup; a body with no `web` block yields no candidate instead of raising; a row with no url is
+dropped rather than emitted as a citable row.
+
+## BUG-1293 (MED, FIXED 2026-11-05) — A PARKED LANE WAS WALKED BY THE DEFAULT: `search` and `resolve-top` defaulted to EVERY declared lane, so a lane the register had decided against was queried by the schedule's own no-argument form (D-3341)
+
+**WHAT HAPPENED.** D-3335 declares `parked` as "neither asked nor walked", and the canary and the brief honour it. But
+`search`'s and `resolve-top`'s `--lanes` default was `",".join(LANES)` — and `LANES` holds every declared lane,
+parked ones included. MEASURED 2026-11-05: with `web` parked by D-3335, `python3 scripts/research_ref.py search
+--query "retrieval augmented generation"` (no `--lanes`) asked `ddg_html` and `bing_html` and printed their rows. The
+declared state was therefore true of two verbs out of four, and the two that ignored it were the two a person is most
+likely to type. The failure mode is quiet: nothing in the output said "this lane is parked", so the rows read as a
+lane that works.
+
+**WHAT LANDED.** The default is `LIVE_LANES`. An explicit `--lanes web` still walks a parked lane, because D-3335's
+own sentence says a park stops the SCHEDULE and never a person asking — and `search` now PRINTS the park beside the
+answer when a named lane is not live, so an explicit ask cannot be mistaken for a schedule. `--canary-ask <lane>`
+extends the same rule to the canary, which is what let D-3341 take the un-park reading from the verb that parked the
+lane instead of paraphrasing another command.

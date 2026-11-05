@@ -289,6 +289,15 @@ research_ref:
   #: Longer than a JSON API needs, shorter than the download lane's 180 s: a door that answers slowly is a door the
   #: ladder should move past, not wait on, and `search` walks every declared door.
   timeout_s: 45
+  #: THE METERED-CALL LEDGER (D-3341). One row per call to a door that declares a `quota` - what it cost, when, and
+  #: how it ended. THIS IS A LEDGER AND NOT A COUNTER: a counter would be read-modify-written on every query (a
+  #: crash between read and write silently loses a spend) while an append is crash-safe by shape (C6), auditable with
+  #: `cat`, and re-derivable under a re-declared window (`research_access.spent` re-buckets each row from its own
+  #: `at`, so changing `quota.period` re-reads history instead of inheriting a stale label). It lives under
+  #: governance/evidence because the number it produces - "how much of the owner's monthly budget this lane spent" -
+  #: is a claim a decision may cite. Keys are NEVER written here: `operator_env` resolves the token and the row
+  #: records the door, never the secret (C22).
+  door_calls: governance/evidence/research_door_calls.jsonl
   #: THE CANARY'S OWN QUERY, declared so the re_test is the same reading every time: a canary whose question changes
   #: measures the question as much as the door. Generic on purpose - it must be findable in every lane the register
   #: declares, including the ones that carry no papers at all.
@@ -338,9 +347,14 @@ research_ref:
     #: TWO HOMES, TWO DIFFERENT FACTS, and they must not be confused (D-3335): `config/research_sources.yaml#lanes`
     #: owns MEMBERSHIP and STATE (how many lanes exist, which are live); this line owns ORDER (what the round-robin
     #: prefers). A lane parked in the register may not appear here - the brief refuses it by name rather than
-    #: walking a door the owner decided against. `web` was removed on 2026-11-05 (D-3335): it is parked, and a
-    #: parked lane that stayed in this list would be walked without ever being asked whether it still works.
-    lanes: [papers, code, registry, discourse]
+    #: walking a door the owner decided against. `web` was removed on 2026-11-05 (D-3335) while it was parked, and it
+    #: was RE-ADDED the same day by D-3341 when the keyed door answered the canary: the row and the state cell moved
+    #: together, which is the whole test of this rule - an ORDER entry without a live lane walks a door nobody
+    #: re-tested, and a live lane missing from ORDER is a lane the round-robin can never reach.
+    #: IT IS LAST ON PURPOSE: the round-robin resolves the first N, and rung A's identity indexes give an ID that can
+    #: be re-checked a year from now while a web result gives a URL that may not resolve tomorrow - so the discovery
+    #: lane yields its slots to the lanes that answer "which known work" first (per_door/resolve_top bound it anyway).
+    lanes: [papers, code, registry, discourse, web]
     #: Candidates asked of each door. A door is a query surface, not a census: 5 is enough to see whether a lane is
     #: alive and few enough that walking four lanes x seven doors stays a courtesy rather than a crawl.
     per_door: 5

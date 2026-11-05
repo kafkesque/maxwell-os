@@ -1,0 +1,15 @@
+{
+ "bytes": 427608,
+ "content_type": "text/html",
+ "extract_chars": 15763,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T21:18:58Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "20fa53ad7abd92c1",
+ "requested_url": "https://github.com/infiniflow/ragflow",
+ "sha256": "20fa53ad7abd92c1d7e3276280e5012aa5036ac1b03822e7f611dd1dd75bf704",
+ "source": "gh_repos",
+ "url": "https://github.com/infiniflow/ragflow"
+}

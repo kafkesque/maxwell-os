@@ -1,0 +1,5 @@
+{"at": "2026-11-05T21:18:21+00:00", "door": "brave_api", "outcome": "failed", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
+{"at": "2026-11-05T21:18:27+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
+{"at": "2026-11-05T21:18:42+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
+{"at": "2026-11-05T21:18:50+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
+{"at": "2026-11-05T21:23:30+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}

@@ -505,9 +505,17 @@ lanes:
     state: live
     answers: what PRACTITIONERS SAY - a dated opinion about practice, with a thread to read
   web:
-    state: parked
-    parked_on: D-3335
+    state: live
+    #: PARKED -> LIVE THE SAME DAY, AND THE MOVE IS THE WHOLE POINT OF THIS BLOCK (D-3335 -> D-3341). A park is a
+    #: decision, so the re-entry is a decision too: the `state` cell moved and `unparked_by` names the decision that
+    #: moved it. The reading that parked it is kept VERBATIM below - a lane that is live because a key arrived has not
+    #: un-measured anything, and the next reader must be able to see both readings side by side.
+    unparked_by: D-3341
     answers: what is OUT THERE - domains the four lanes above cannot name
+    #: THE READING THAT UN-PARKED IT (D-3341, MEASURED 2026-11-05 22:1x CET, the canary's own query, one keyed door):
+    #: `brave_api` answered HTTP 200 / 118,219 B with FIVE rows and 5 of 5 naming all three terms of the question.
+    #: The un-park rule D-3337 wrote is satisfied literally: the reading came from `--canary-ask web`, the verb that
+    #: parked it, and not from a paraphrase of another command.
     #: THE READING THAT PARKED IT, and it is a reading rather than a retreat. MEASURED 2026-11-05, 18:20-18:35
     #: CET, from this machine, browser user-agent, query `retrieval augmented generation`:
     #:   ddg_html        HTTP 202, no result rows (the 202 has been read as "the schema moved" for two sittings).
@@ -687,6 +695,49 @@ discovery_sources:
       signal; the answer text is authority for what a practitioner did, never for what is correct.'
 
   # ── RUNG B: the general web, DISCOVERY ONLY ──────────────────────────────────────────────────────────────────
+  #: THE KEYED DOOR IS NOW THE LANE'S CARRIER (D-3341, MEASURED 2026-11-05 22:1x CET). Everything below this line was
+  #: the measurement that parked the lane; `brave_api` is the re-entry, and the two are kept together on purpose so a
+  #: reader can see what the lane answers WITH a key beside what it answered WITHOUT one.
+  brave_api:
+    lane: web
+    role: discovery
+    access: api
+    #: THE DECLARATION D-3337 ASKED FOR, and each cell is load-bearing. `access: api` is what makes this a NEW FACT
+    #: rather than a repaired scrape door: the open web closing to unauthenticated clients says nothing about an API
+    #: that answers a keyed request. `auth: env:BRAVE_API_KEY` is the spelling of "the owner opted in" (C22) - the key
+    #: is read from `.env` by scripts/lib/operator_env.py, never typed here and never defaulted.
+    auth: 'env:BRAVE_API_KEY'
+    #: WHICH HEADER CARRIES THE TOKEN IS THE VENDOR'S FACT, so it is declared beside the key instead of being typed
+    #: into the transport (C12). Brave wants the token RAW in `X-Subscription-Token`; an OpenAI-shaped API would
+    #: declare `Authorization` + `auth_format: bearer`, and neither spelling lives in code.
+    auth_header: 'X-Subscription-Token'
+    auth_format: raw
+    api_url: 'https://api.search.brave.com/res/v1/web/search?q={query}&count={rows}'
+    usable: true
+    #: THE QUOTA, DECLARED BESIDE THE DOOR (D-3337). ~2,000 queries/month on the free tier, no card. IT IS NOT READ
+    #: FROM THE VENDOR'S HEADER, and that is a MEASUREMENT rather than a preference: the same responses carried
+    #: `X-RateLimit-Limit: 50, 0` and `X-RateLimit-Remaining: 49, 0` - 50 requests/second and a MONTHLY figure of
+    #: ZERO, constant across four calls. A limiter built on that header would refuse every call forever while the
+    #: door was answering 5/5, so the BUDGET is declared here and scripts/lib/research_access.py counts what WE
+    #: spent in its own ledger (governance/evidence/research_door_calls.jsonl).
+    quota: {limit: 2000, period: month, unit: query, declared_by: 'D-3337'}
+    measured: {at: '2026-11-05T22:1xZ', code: 200, bytes: 118219,
+               limit: 'X-RateLimit-Limit=50, 0 / Remaining=49, 0 / Reset=1, 2170054s',
+               note: 'HTTP 200, gzip 27,283 B -> 118,219 B decompressed, 1.0-1.2 s, FIVE rows and 5 of 5 naming all
+        three terms of the canary question (aws.amazon.com/what-is/retrieval-augmented-generation, ibm.com/think,
+        en.wikipedia.org/wiki/Retrieval-augmented_generation, cloud.google.com/use-cases, blogs.nvidia.com). The
+        per-second allowance reads 50, so no pacing is declared; the monthly cell reads 0 on every call, which is
+        why the budget is DECLARED and the header is recorded as a reading only (D-3273).'}
+    why: 'THE RE-ENTRY (D-3341, T-330 path (a)). One parser, no service to babysit, no CAPTCHA to defeat, no browser
+      to launch per search - the cheapest door that answers the question "what is out there" today. DISCOVERY ONLY,
+      exactly as the scrape doors beside it: what it produces is a URL, and the URL is what rung C fetches, so a
+      snippet is a relevance opinion and never a citation (D-3324/D-3335). THE SECOND OPINION IS LOST WITH THE
+      SCRAPE DOORS: rung B used to be ddg PLUS bing and their disagreement was itself a finding; with one keyed door
+      that independence now lives BETWEEN rungs (A against B) rather than inside rung B - recorded, not discovered
+      later. THE NAMED FALLBACK (D-3337) IS GOOGLE CSE, and it is NOT declared as a door here on purpose: CSE
+      authenticates with a QUERY PARAMETER (`?key=`) plus a second identifier (`cx`), so declaring it would need an
+      `auth_param` clause this register does not have - a declared gap rather than a door that reads as if it could
+      be asked. If this key is ever retired, that clause is the work.'
   ddg_html:
     lane: web
     role: discovery

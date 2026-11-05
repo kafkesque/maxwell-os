@@ -66,22 +66,30 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from pipeline.acquisition import net  # noqa: E402  (the lane's ONE transport, C21)
-from pipeline.acquisition.config import AcquisitionError, load_config  # noqa: E402
+from pipeline.acquisition.config import AcquisitionError  # noqa: E402
 from pipeline.stamp import (  # noqa: E402  (R14: the brief's receipt names the commit it was cut from)
     get_git_commit,
 )
 from scripts.lib import (  # noqa: E402  (lanes = D-3335; write_guard = D-401/I1)
+    research_access,
     research_lanes,
     write_guard,
 )
 from scripts.lib import (  # noqa: E402
     research_refs as refs,  # the PURE reader the mint shares (see the module docstring)
+)
+from scripts.lib.research_doors import (  # noqa: E402 - the DOOR layer, split out under BUG-746/T-221
+    QUERYABLE_ACCESS,
+    _refuse_never_evidence,
+    _rows_name_the_question,
+    register,
+    resolve_pointer,
+    search,
+    transport_cfg,
 )
 from scripts.lib.research_judgement import (  # noqa: E402 - D-401/I1: same import-order rule as above
     _seq_of,
@@ -121,34 +129,19 @@ from scripts.lib.research_refs import (  # noqa: E402
     store_dirs,
 )
 
-REGISTER = ROOT / "config" / "research_sources.yaml"
+#: `REGISTER` now lives in the DOOR layer (`scripts/lib/research_doors.py#REGISTER`) with the readers that use it;
+#: `ACQ_CONFIG` stays here because it is the home of the BRIEF/verdict settings this file composes.
 ACQ_CONFIG = ROOT / "config" / "acquisition.yaml"
 WRITER = "scripts/research_ref.py"
 
-#: The lanes a research pass may reach, and the access vocabulary a door must carry to be QUERYABLE here. The store
-#: itself - the token spelling, the id derivation, the index reader and the row <-> bytes join - lives in
-#: `scripts/lib/research_refs.py`, because the MINT reads it and the mint must not import a transport (BUG-589: the
-#: mutation fixture carries scripts/ and config/ but NOT pipeline/, so a mint that imported this door turned four of
-#: that gate's baselines red for a missing input and the gate blamed the mutations).
-#: LANES and LIVE_LANES are defined BELOW `register()` (line ~211) because they are DERIVED from the declared lane
-#: objects (D-3335) and a module-level read may not precede the reader it calls.
-QUERYABLE_ACCESS = {"api", "scrape"}
+#: The lanes a research pass may reach, and the access vocabulary a door must carry to be QUERYABLE. Both now live
+#: in the DOOR layer (`scripts/lib/research_doors.py`) and are imported above rather than restated here, because a
+#: vocabulary with two homes is the drift C12 forbids. The store itself - the token spelling, the id derivation, the
+#: index reader and the row <-> bytes join - lives in `scripts/lib/research_refs.py`, because the MINT reads it and
+#: the mint must not import a transport (BUG-589: the mutation fixture carries scripts/ and config/ but NOT
+#: pipeline/, so a mint that imported the door turned four of that gate's baselines red for a missing input and the
+#: gate blamed the mutations). LANES and LIVE_LANES are DERIVED from the declared lane objects (D-3335) below.
 
-# ── the register: which doors exist, what they answer, and whether they may be queried ─────────────────────────
-def register() -> dict[str, Any]:
-    """The register, refused unless it carries the discovery section this door reads (D-3034)."""
-    document = yaml.safe_load(REGISTER.read_text(encoding="utf-8")) or {}
-    doors = document.get("discovery_sources")
-    if not isinstance(doors, dict) or not doors:
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/research_sources.yaml#discovery_sources is absent - "
-                         "the door would be choosing sources it cannot name, which is the prose-list state D-3080 "
-                         "replaced with a register (D-3324)")
-    return document
-
-
-#: D-3335: the lane set is DECLARED in config/research_sources.yaml#lanes and read by scripts/lib/research_lanes.py.
-#: LIVE_LANES is the canary's denominator and the brief's vocabulary; LANES also holds parked lanes, because an
-#: explicit `search --lanes` is a person asking (a park stops the SCHEDULE) and a park may never be a deletion.
 def _lane_state(lane: str) -> str:
     """The declared state of one lane: 'live' unless the register says otherwise."""
     return research_lanes.lane_state(register(), lane)
@@ -156,153 +149,6 @@ def _lane_state(lane: str) -> str:
 
 LANES = research_lanes.lanes(register())
 LIVE_LANES = research_lanes.live_lanes(register())
-
-
-def resolve_pointer(document: dict[str, Any], block: dict[str, Any]) -> dict[str, Any]:
-    """Follow `from: <section>.<name>` so a door already declared elsewhere is CITED, never re-typed (C12).
-
-    WHY A POINTER AND NOT A COPY. `paper_sources.arxiv` already declares the arXiv API's URL and its access. A
-    discovery row that re-typed that URL would be two homes for one fact: the day arXiv moves its endpoint, one copy
-    updates and the other silently keeps querying a dead address - the BUG-1243 shape (a declaration a reader can
-    quote against itself). So the discovery row declares only what is NEW about it (its lane, its discovery role,
-    today's reading); everything else is resolved through the pointer.
-    """
-    pointer = str(block.get("from") or "")
-    if not pointer:
-        return block
-    section, _, name = pointer.partition(".")
-    target = ((document.get(section) or {}).get(name)) if section and name else None
-    if not isinstance(target, dict):
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): a door declares `from: " + pointer + "` but the register has "
-                         "no such source - a pointer that resolves to nothing is a door with no address (D-3034)")
-    merged = dict(target)
-    merged.update({k: v for k, v in block.items() if k != "from"})
-    return merged
-
-
-def doors_in(lane: str) -> list[tuple[str, dict[str, Any]]]:
-    """Every declared door that may be queried for `lane`, in register order, with its refusal reason excluded."""
-    document = register()
-    found: list[tuple[str, dict[str, Any]]] = []
-    for name, block in (document.get("discovery_sources") or {}).items():
-        block = resolve_pointer(document, dict(block or {}))
-        if str(block.get("lane") or "") != lane:
-            continue
-        if str(block.get("access") or "") not in QUERYABLE_ACCESS:
-            continue
-        if not block.get("api_url"):
-            continue
-        if block.get("usable") is False:
-            continue
-        if str(block.get("role") or "discovery") not in {"discovery", "both"}:
-            continue
-        found.append((str(name), block))
-    return found
-
-
-def refused_in(lane: str) -> list[tuple[str, str]]:
-    """The doors that exist for this lane and CANNOT be queried, each with the register's own reason (never silent)."""
-    document = register()
-    out: list[tuple[str, str]] = []
-    for name, block in (document.get("discovery_sources") or {}).items():
-        block = resolve_pointer(document, dict(block or {}))
-        if str(block.get("lane") or "") != lane:
-            continue
-        if (str(block.get("access") or "") in QUERYABLE_ACCESS and block.get("api_url")
-                and block.get("usable") is not False
-                and str(block.get("role") or "discovery") in {"discovery", "both"}):
-            continue
-        marker = " [NOT USABLE TODAY]" if block.get("usable") is False else ""
-        out.append((str(name) + marker, str(block.get("why") or block.get("access") or "no access declared")))
-    return out
-
-
-# ── the two verbs that touch a socket ─────────────────────────────────────────────────────────────────────────
-def transport_cfg() -> dict[str, Any]:
-    """The acquisition config with the RESEARCH ceiling applied - one transport, a stricter limit for this object."""
-    cfg = load_config()
-    download = dict(cfg.get("download") or {})
-    download["max_bytes"] = int(settings()["max_bytes"])
-    download["timeout_s"] = int(settings()["timeout_s"])
-    return {**cfg, "download": download}
-
-
-def _refuse_never_evidence(candidates: list[Candidate], hosts: dict[str, list[str]],
-                           door: str) -> tuple[list[Candidate], str]:
-    """Drop never-evidence hosts and return the ONE note that names the refused classes (D-3340, T-329/T-330).
-
-    A login wall, an account portal or a consent interstitial is structurally not a source, so it is refused at the
-    point a URL would become a row - before dedupe, before ranking, before any byte is fetched for it. The note is
-    per-door and counted by class, because ten rows from one door are one finding, not ten.
-    """
-    kept: list[Candidate] = []
-    counts: dict[str, int] = {}
-    for candidate in candidates:
-        cls = never_evidence_class(candidate.url, hosts)
-        if cls:
-            counts[cls] = counts.get(cls, 0) + 1
-        else:
-            kept.append(candidate)
-    if not counts:
-        return candidates, ""
-    detail = ", ".join(cls + "=" + str(n) for cls, n in sorted(counts.items()))
-    return kept, (door + ": REFUSED " + detail + " never-evidence host(s) - a login wall, account portal or consent "
-                  "wall is not citable evidence (D-3340)")
-
-
-def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], list[str]]:
-    """Walk every queryable door in the declared lanes and return candidates plus the refusals that were DECLARED.
-
-    A failing door is reported and the ladder CONTINUES (a transport failure on one source is not a verdict about
-    the query). What is never done is inventing a candidate to fill the row: an empty lane says so.
-    """
-    cfg = transport_cfg()
-    hosts = research_lanes.never_evidence_hosts(register())
-    found: list[Candidate] = []
-    notes: list[str] = []
-    for lane in lanes:
-        doors = doors_in(lane)
-        if not doors:
-            notes.append(lane + ": NO queryable door is declared - "
-                         + ("; ".join(name + " (" + why[:60] + ")" for name, why in refused_in(lane))
-                            or "the register declares none at all"))
-        for name, block in doors:
-            parser = PARSERS.get(name)
-            if parser is None:
-                notes.append(name + ": declared queryable but this door has NO parser - a door the tool cannot read "
-                                   "is a declaration with no consumer (D-3324)")
-                continue
-            url = str(block["api_url"]).format(query=net.quote(query), rows=limit)
-            try:
-                body = net.read_text(url, cfg)
-            except (net.NetworkRefused, AcquisitionError) as error:
-                notes.append(name + ": " + str(error)[:160])
-                continue
-            raw = parser(body, query, name, lane)
-            if not raw:
-                notes.append(name + ": answered but the body carried no candidate (the schema may have moved)")
-                continue
-            candidates, refusal = _refuse_never_evidence(raw, hosts, name)
-            if refusal:
-                notes.append(refusal)
-            if not candidates:
-                continue
-            if str(block.get("access")) == "scrape" and not body_mentions_query(body, query):
-                #: BUG-1277: a SCRAPE door that returns rows while its response never names the query has not
-                #: answered this question - it has answered a question nobody asked (a regional portal, a consent
-                #: wall, a redirect). Dropped and REPORTED, because the alternative is what the register already
-                #: caught: ten confident rows about Hungarian sport, ranked into a brief about retrieval.
-                notes.append(name + ": DROPPED " + str(len(candidates)) + " row(s) - the response never mentions "
-                                   "the query, so it is not a result page for it (BUG-1277)")
-                candidates = []
-            found.extend(candidates)
-    #: NO GLOBAL TRUNCATION (MEASURED 2026-11-05). This used to return `found[: limit * len(lanes)]`, which is a cap
-    #: applied to a CONCATENATION - so the first lane in declared order filled every slot and the lanes after it were
-    #: never even reached: the first brief reported 20 candidates and ALL 20 were papers, which silently defeated the
-    #: round-robin ranking built to stop exactly that. The set is already bounded by the DECLARED product (lanes x
-    #: doors x rows), and every door is asked for `rows={limit}`, so the bound lives where it belongs - in each door's
-    #: own query - and not in a slice that picks a winner by position.
-    return found, notes
 
 
 def verify_written(path: Path, digest: str, size: int) -> None:
@@ -434,7 +280,7 @@ def verify(re_fetch: bool = False, adopt: bool = False) -> list[str]:
 
 
 # ── the register check: a door that cannot answer must say so in its own declaration ──────────────────────────
-def canary() -> int:
+def canary(ask: str = "") -> int:
     """One fixed query per lane: does THIS lane answer, and does what it returns NAME the question?
 
     TWO CLAIMS, AND THE SECOND IS THE LESSON (BUG-1275, T-327 remedy a). This control used to ask one question -
@@ -451,6 +297,12 @@ def canary() -> int:
     one incident away from red - the `registry` lane was exactly that shape until BUG-1278 (three registry doors
     declared `role: authority`, therefore never asked, while a forum index and a Q&A index answered), and the shape is
     one register edit away from returning.
+
+    `ask` NAMES ONE LANE AND ASKS IT WHATEVER ITS DECLARED STATE (D-3337). The un-park rule is "only after a canary
+    reading shows the lane answering ABOUT a question", and a parked lane is by construction outside this walk - so
+    without `ask` the authorising reading would have to come from a DIFFERENT verb and be reported as if it came from
+    this one. When `ask` is given the lane is asked in the same shape, the park is printed beside the answer, and the
+    denominator is that one lane: the reading says exactly what it measured and nothing more.
 
     Exit 0 all lanes answering about the question, 2 otherwise (owner-owed: a decision, not a fault).
     """
@@ -474,11 +326,16 @@ def canary() -> int:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.canary_query yields no "
                          "term above the declared floor - a canary with no vocabulary to check the answer against "
                          "cannot distinguish an answer from noise (C12)")
+    if ask and ask not in LANES:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): --canary-ask " + repr(ask) + " is not a declared lane "
+                         + str(list(LANES)) + " - a lane nobody declared has no doors and would read as an empty "
+                           "answer, which is the shape of a lie")
     silent: list[str] = []
     off_subject: list[str] = []
     parked: list[str] = []
-    for lane in LANES:
-        if _lane_state(lane) != "live":
+    walk = (ask,) if ask else LANES
+    for lane in walk:
+        if _lane_state(lane) != "live" and not ask:
             #: A PARK IS NOT A FAILURE AND NOT A SILENCE (D-3335). It is printed on every run so the absence stays a
             #: decision on the record; it is excluded from the denominator because a lane nobody walks cannot answer.
             parked.append(lane)
@@ -486,6 +343,10 @@ def canary() -> int:
             print("parked  " + lane.ljust(9) + "(" + str(block.get("parked_on") or "no decision named")
                   + " - declared PARKED, not asked)")
             continue
+        if ask and _lane_state(lane) != "live":
+            print("asked   " + lane.ljust(9) + "(" + str(((register().get("lanes") or {}).get(lane) or {})
+                                                         .get("parked_on") or "no decision named")
+                  + " - declared PARKED; asked because --canary-ask named it, which is a PERSON asking)")
         candidates, notes = search(query, [lane], rows)
         matched = [candidate for candidate in candidates if subject_hits(candidate, terms)]
         quiet = len(candidates) - len(matched)
@@ -511,12 +372,12 @@ def canary() -> int:
             print("SILENT  " + lane.ljust(9) + "(no declared door answered)")
             for note in notes:
                 print("       " + note[:180])
-    live = len(LIVE_LANES)
+    live = 1 if ask else len(LIVE_LANES)
     answered = live - len(silent) - len(off_subject)
     tail = ("; parked: " + ", ".join(parked)) if parked else ""
     if not silent and not off_subject:
-        print("ok research canary: " + str(answered) + "/" + str(live) + " LIVE lane(s) answered ABOUT "
-              + repr(query) + tail)
+        print("ok research canary: " + str(answered) + "/" + str(live)
+              + (" asked lane(s) answered ABOUT " if ask else " LIVE lane(s) answered ABOUT ") + repr(query) + tail)
         return 0
     print("OWNER-OWED research canary: " + str(answered) + "/" + str(live) + " LIVE lane(s) answered ABOUT "
           + repr(query) + " - silent: " + (", ".join(silent) or "none") + "; off-subject: "
@@ -996,6 +857,31 @@ def check_register() -> list[str]:
             if block.get("usable") is False and not block.get("why"):
                 problems.append(name + ": is marked not usable but carries no `why` - a door switched off without "
                                        "its reading is a door nobody can switch back on (D-3034)")
+            #: D-3341: the ACCESS clauses of a keyed door, checked HERE so a fault is found by the rail rather than by
+            #: a 401 during a brief. `research_access` refuses these shapes at call time too; the two readers must
+            #: agree, and the only way to make them agree is to ask the same module (C12: one home, two callers).
+            try:
+                scheme, variable = research_access.declared_auth(block)
+                #: A DOOR THAT CANNOT BE ASKED NEEDS NO HEADER. `access: credential`/`browser`/`manual` doors are
+                #: refused by `doors_in` before any request is built, so requiring a header there would be a fault
+                #: reported against a declaration nobody can use - the BUG-589 shape (a gate red for an input it
+                #: never used). The check binds exactly the doors this tool may query.
+                askable = (str(block.get("access") or "") in QUERYABLE_ACCESS
+                           and block.get("usable") is not False and bool(block.get("api_url")))
+                if scheme == "env" and askable:
+                    if not str(block.get("auth_header") or "").strip():
+                        problems.append(name + ": declares `auth: env:" + variable + "` but NO `auth_header` - which "
+                                               "header carries a vendor's token is the vendor's fact and must be "
+                                               "declared beside the key (C12)")
+                    if str(block.get("auth_format") or "raw") not in research_access.AUTH_FORMATS:
+                        problems.append(name + ": auth_format " + repr(block.get("auth_format")) + " is outside "
+                                               + str(list(research_access.AUTH_FORMATS)))
+                quota = research_access.quota_of(block)
+                if quota is not None and not (block.get("measured") or {}).get("limit"):
+                    problems.append(name + ": declares a `quota` but its `measured` row records no reading - a budget "
+                                           "with no instrument beside it is a number nobody can re-take (D-3273)")
+            except SystemExit as refusal:
+                problems.append(name + ": " + str(refusal).split("): ", 1)[-1][:200])
     return problems
 
 
@@ -1046,6 +932,27 @@ def selftest() -> int:
     ok("the brief refuses a wall and keeps the citable page, and the note names BOTH refused classes",
        [c.url for c in kept] == ["https://example.org/p"]
        and "login_walls=1" in note and "consent_walls=1" in note and "ddg_html" in note)
+    # ── the keyed door (D-3341): a vendor's JSON is read, and a page that names the query while NO row does is
+    #    refused rather than ranked (BUG-1292 - the shape measured on bing_html, 10 rows / 0 naming the question) ──
+    brave_body = ("{\"web\": {\"results\": [{\"title\": \"Retrieval-<strong>augmented</strong> generation\", "
+                  "\"url\": \"https://example.org/rag\", \"description\": \"a <strong>survey</strong> of RAG\", "
+                  "\"age\": \"1 week ago\"}]}}")
+    brave_rows = PARSERS["brave_api"](brave_body, "retrieval augmented generation", "brave_api", "web")
+    ok("the brave parser reads web.results and strips the vendor's markup",
+       len(brave_rows) == 1 and brave_rows[0].title == "Retrieval- augmented generation"
+       and "<strong>" not in brave_rows[0].note and "1 week ago" in brave_rows[0].note)
+    ok("a brave body with no `web` block yields NO candidate and does not raise",
+       PARSERS["brave_api"]("{\"type\": \"ErrorResponse\"}", "q", "brave_api", "web") == [])
+    ok("a brave row without a url is dropped, never emitted as a citable row",
+       PARSERS["brave_api"]("{\"web\": {\"results\": [{\"title\": \"t\", \"url\": \"\"}]}}", "q", "brave_api",
+                            "web") == [])
+    scrape_terms = ["retrieval", "augmented", "generation"]
+    ok("rows that name the question pass the scrape gate",
+       len(_rows_name_the_question([Candidate("web", "bing_html", "What is retrieval augmented generation",
+                                              "https://e.org/a", "", {})], scrape_terms)) == 1)
+    ok("a page whose rows name NONE of the question is REFUSED at row level (BUG-1292)",
+       _rows_name_the_question([Candidate("web", "bing_html", "Belépés online ügyintézéshez",
+                                          "https://telekom.hu/login", "", {})], scrape_terms) == [])
     # R14 / BUG-1286: the generation stamp is DERIVED from the named judge, so the first model-written judgement
     # cannot be filed as if no model acted (this ledger is append-only: a wrong stamp is permanent).
     ok("a deterministic judge generates nothing",
@@ -1297,12 +1204,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--check", action="store_true", help="verify every declared discovery door")
     parser.add_argument("--canary", action="store_true", help="one fixed query per lane: does every LANE answer?")
+    #: D-3337's un-park rule, as a MECHANISM: the re-entry reading must come from the canary itself, "ONLY after a
+    #: canary reading shows the lane answering ABOUT a question". A parked lane is never in the canary's own walk, so
+    #: without this flag the reading that authorises the un-park could only be taken by the `search` verb - and then
+    #: "the canary said so" would be a paraphrase of a different command (D-3273: a verdict may not claim more than
+    #: its instrument measured).
+    parser.add_argument("--canary-ask", default="",
+                        help="ask ONE named lane, parked or not, and print the canary's judgement for it alone")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     sub = parser.add_subparsers(dest="verb")
 
     search_parser = sub.add_parser("search", help="walk the declared doors and print citable candidates")
     search_parser.add_argument("--query", required=True)
-    search_parser.add_argument("--lanes", default=",".join(LANES))
+    #: THE DEFAULT IS THE LIVE LANES (D-3335). It used to be `LANES`, which INCLUDES parked ones - so the schedule's
+    #: own default walked a lane the register had decided against (MEASURED 2026-11-05: `search` without `--lanes`
+    #: asked ddg_html and bing_html while `web` was parked). An explicit `--lanes web` is still honoured: a park stops
+    #: the schedule, never a person asking.
+    search_parser.add_argument("--lanes", default=",".join(LIVE_LANES))
     search_parser.add_argument("--limit", type=int, default=5)
 
     resolve_parser = sub.add_parser("resolve", help="fetch one URL into the store and print its ref")
@@ -1313,7 +1231,7 @@ def main(argv: list[str] | None = None) -> int:
 
     top_parser = sub.add_parser("resolve-top", help="search, then resolve the first N candidates")
     top_parser.add_argument("--query", required=True)
-    top_parser.add_argument("--lanes", default=",".join(LANES))
+    top_parser.add_argument("--lanes", default=",".join(LIVE_LANES))
     top_parser.add_argument("--n", type=int, default=1)
 
     verify_parser = sub.add_parser("verify", help="prove every stored ref still resolves")
@@ -1348,8 +1266,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.selftest:
         return selftest()
-    if args.canary:
-        return canary()
+    if args.canary or args.canary_ask:
+        return canary(args.canary_ask)
     if args.check:
         problems = check_register()
         for problem in problems:

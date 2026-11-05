@@ -13,19 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1436 decisions (census stamp 2c55387556eb37f5, 2026-11-05) · 1134 bugs (298 open / 834 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1437 decisions (census stamp 0d6d61ee46f8671e, 2026-11-05) · 1136 bugs (298 open / 836 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1436 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 716 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1436, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1437 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 717 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1437, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
-> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7128,3 +7127,51 @@ The proof: `scripts/research_ref.py --selftest` runs 69/69 controls, six of them
 fail-closed; empty class → fail-closed; a login wall refused and named; a consent wall refused; an account portal
 refused; a non-denied host kept. The reader and the matcher are pure (no network, no model), so the refusal is
 deterministic, not a judgement.
+## D-3341 — RUNG B RE-ENTERS THROUGH A DECLARED KEYED DOOR THAT CARRIES ITS OWN QUOTA
+
+D-3337 chose a keyed API for rung B's re-entry and named the one thing it could not do itself: the owner obtains a
+key. The owner supplied a Brave Search key on 2026-11-05, so this is the mechanism that gate was holding — a declared
+door, a state cell that moves, and a move justified by a reading taken BEFORE it.
+
+`config/research_sources.yaml#discovery_sources.brave_api` declares lane `web`, role `discovery`, `access: api`,
+`auth: env:BRAVE_API_KEY` with the token's header and format BESIDE it (`auth_header: X-Subscription-Token`,
+`auth_format: raw`) and `quota {limit 2000, period month, unit query}`. Each cell is load-bearing: `access: api` makes
+this a NEW FACT rather than a repaired scrape door (the open web closing to unauthenticated clients says nothing about
+an API that answers a keyed request); `auth: env:NAME` is the spelling of "the owner opted in" (C22), resolved by
+`scripts/lib/operator_env.py` and never typed into a register, a default, a log or an error; `auth_header`/`auth_format`
+exist because which header carries a token is the VENDOR's fact — so `pipeline/acquisition/net.py` gained one parameter
+(`read_text(headers=...)`) and no knowledge of any vendor.
+
+The reading that changed the design: THE HEADER IS NOT THE BUDGET. Four consecutive calls returned
+`X-RateLimit-Limit: 50, 0` and `X-RateLimit-Remaining: 49, 0` — 50 requests/second and a MONTHLY figure of zero, every
+time. Read as a budget it says "no allowance left", and a limiter built on it would have refused every call forever
+while the door answered 5 of 5. So the budget is DECLARED (the owner's plan) and the header is recorded in the door's
+`measured` row as a reading with its date; the spend is counted in our own ledger,
+`governance/evidence/research_door_calls.jsonl` — a ledger, not a counter, because a crash-safe append cannot lose a
+spend and `research_access.spent` re-buckets each row from its own `at`, so re-declaring the window re-reads history
+instead of inheriting a stale label. The ledger is created BEFORE the first spend: a metered query must not be
+sendable into a register that has nowhere to count it.
+
+The un-park rule was executed literally, which needed a mechanism. A parked lane is by construction outside the
+canary's walk, so "only after a canary reading shows the lane answering" could otherwise only be honoured by
+paraphrasing a different command. `--canary-ask <lane>` asks one named lane in the canary's own shape, prints the park
+beside the answer and counts that lane alone. MEASURED, in this order: with `web` still declared parked,
+`--canary-ask web` printed `ok web  brave_api -> https://aws.amazon.com/what-is/retrieval-augmented-generation/
+[names: retrieval, augmented, generation]` and `1/1 asked lane(s) answered ABOUT` — and only then did the state cell
+move to `live` naming this decision. `--canary` now reads 5/5 LIVE lanes answered ABOUT the question, and
+`research-brief` on the same question landed 92 deduped rows, 4 of them from the keyed door, every one `term_hits 3`.
+
+Two defects had to be fixed for the lane to be safe, both found by measurement. BUG-1292: the echo guard asked whether
+the PAGE named the query, and `bing_html` returned 10 `b_algo` rows for a page that did carry the query while every
+row was about something else (the first was a Hungarian telecom sign-in page, 0 of 10 named any term) — a row-level
+clause now drops and names such a set, while a partially-naming set keeps every row and ranks the silent ones last.
+BUG-1293: `search` and `resolve-top` defaulted to ALL declared lanes, so the no-argument form walked the parked lane
+(measured, while `web` was parked) — the default is now `LIVE_LANES`, and an explicit `--lanes` still asks, with the
+park printed beside the answer.
+
+Declared, so nobody re-argues it: the scrape doors and their readings stay; Google CSE is NOT declared although D-3337
+names it the fallback, because CSE authenticates with a query parameter (`?key=`) plus a `cx`, which needs an
+`auth_param` clause this register does not have — a declared gap, not a door that reads as if it could be asked. Rung
+B's second opinion (ddg vs bing disagreeing as a finding) is lost to one keyed door and now lives between rungs.
+D-3337's carried denylist clause was already discharged by D-3340 — recorded here rather than by editing an
+append-only record, which resolves a historical "unmet" by SUPERSESSION and never by rewriting prose. T-330 closes.

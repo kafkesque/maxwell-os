@@ -27642,3 +27642,65 @@ decisions:
     (37/37); `python3 scripts/check_rail_registry.py --selftest` (23/23) and `--check` (rc 0, the boundary holds every line including the two prelude lines). OPEN, NAMED: the freshness gate can only be
     re-proven by a LATER sitting — if nobody re-declares, that sitting must read CANNOT DECIDE, and that reading is the one this record cannot produce. ALSO OPEN, BY THE OWNER: whether `orchestration` is
     the right class for a sitting whose dominant activity is execution. The seed carries the disagreement beside the declaration so it is not lost.'
+- id: D-3318
+  state: ACTIVE
+  date: '2026-11-05'
+  category: R5 WIDTH / DECLARED CAPABILITY ASSUMPTION (BUG-1258, BUG-1254, BUG-1199, D-3310, D-3311, D-3273, D-3316, R5, P5)
+  title: THE R5 WIDTH'S CAPABILITY CLAIM IS NOW DECLARED, READ AND RE-TESTABLE — and the reading that was owed finds NO WALL-CLOCK RETURN at equal warmth (cache-matched ratios 0.970 / 0.984 / 1.046 over
+    three real pairs), so the width's case is a QUALITY question that only the owner can decide
+  bugs:
+  - BUG-1258
+  - BUG-1254
+  - BUG-1199
+  does_not_supersede:
+  - D-3316
+  acknowledgement_note: 'SAME BUG, TWO DIFFERENT ACTS, AND NEITHER REPLACES THE OTHER. D-3316 ADOPTED the rule (a rail''s justification must name the capability claim it rests on, and the retirement of
+    a rail is a decision) and explicitly left the mechanism to "the first rail that needs it". This record is that rail''s mechanism, not a re-decision of the rule: D-3316 stays in force and remains the
+    statement the other five rails will be held to.'
+  related_but_not_named: 'D-3310 (PROPOSED, then SUPERSEDED by D-3311) and D-3311 (ACTIVE, the owner''s word that set width 2) are on the same subject and are NOT acknowledged here, for the register''s
+    own two reasons rather than by omission: an acknowledgement of a SUPERSEDED record acknowledges no owner (D-3291), and D-3311 owns BUG-1247/BUG-1248/BUG-1249 and shares no bug with this record, so naming
+    it would be the bookkeeping claim the non-edge rule forbids. NOTHING IN THIS RECORD NARROWS EITHER: `concurrency.reviewers_in_flight` is untouched at 2, and a reading is not a licence.'
+  decision: 'TAKEN 2026-11-05 (assistant-authored; the width itself remains owner authority under P5/D-3311).
+
+    (1) THE MECHANISM LANDED ON ONE RAIL, AS BUG-1258 REQUIRED AND NOWHERE ELSE. `config/r5_review_gate.yaml#capability_assumption` declares, beside the width it justifies: `assumes_absent`, `evidenced_by`,
+    `re_test {instrument, command, cadence}`, `verdict`, `verdict_detail`, `owner_owed`, `may_not_claim`. The DIRECTION is stated in the block and it is the load-bearing design choice: this rail does not
+    exist because a capability is ABSENT (R5 does), it exists because a width was expected to BUY something - so `assumes_absent` names the capability whose absence would justify the width ("a gate as fast
+    at width 1 as at width 2"), which makes BUG-1258''s three words mean the right thing here rather than their opposite.
+
+    (2) THE DECLARATION HAS A CONSUMER WITH TEETH, because BUG-1258''s own remedy forbids a schema key nobody reads (BUG-548). `scripts/r5_review_gate.py#capability_assumption(cfg)` refuses: no block at
+    all; any of the six declared FACTS missing (the key list is one constant, ASSUMPTION_KEYS, so the refusal sentence cannot drift from it); a verdict word outside [''STILL ABSENT'', ''NO LONGER ABSENT'',
+    ''CANNOT DECIDE'']; a `re_test` naming an instrument that does not exist; and a verdict with NO NUMBERS (D-3273). Six known-answer controls, `--selftest` rc 0, and the ladder runs it, so the refusal
+    is SEEN to fire.
+
+    (3) THE RE-TEST INSTRUMENT: `scripts/r5_width_reading.py` + `config/r5_width_reading.yaml`, 11 controls, an `--recompute <receipt>` door (a receipt that cannot be read back is not one), and `just r5-width-reading`
+    as the operator door. It is NOT a lane: the route resolver refused a lane for a command the governed ladder already runs (T-164), so its ownership is the guard class (`scripts/r5_width_reading.py --selftest:
+    fatal`).
+
+    (4) THE VERDICT IS ''NO LONGER ABSENT'', AND THE READING IS `governance/R5_WIDTH_READING_20261105.json`. Three pairs of real deep-tier files (18k / 33k / 57k characters of source), each pair run SERIALLY
+    (one file per invocation, which plan_width can never widen) and CONCURRENTLY (the declared width 2) over the SAME bytes, the cold call separated, the arms crossed against host drift. Result: cache-matched
+    serial/concurrent ratios 0.970, 0.984, 1.046 - median 0.984 - and no pair cleared the declared 1.3 threshold. Eight serial legs ran 10.0-17.7 s; the three concurrent runs 24.5-33.5 s, i.e. the concurrent
+    wall EQUALS the serial SUM of its two subjects in every pair. On this instrument the engine SERIALIZES decode, so a second reviewer in flight is queued, not overlapped: the width buys wall clock only
+    when the comparison is made across different PROMPT-CACHE states.
+
+    (5) THE CONFOUND D-3310 NAMED HAS A SECOND LAYER, AND IT WAS FOUND BY TAKING THE READING. A first pass over the same corpus appeared to show the concurrent condition costing ~0.47 of its serial sum.
+    It was a prefix-cache artifact: the same file costs 68.8 s on its first touch and 17.4 s on its second (scripts/lib/handoff.py, same digest, same tier, same budget), and the concurrent condition had
+    been run BETWEEN a cold serial pass and a warm one. D-3310 refused to quote a factor because one reading was cold and its pair warm; this is the same trap one level down. It is why `config/r5_width_reading.yaml#arms`
+    now DECLARES which serial pass is cache-matched and which is the cold reference, instead of the instrument choosing after the numbers were in.
+
+    (6) WHAT THE RECORD REFUSES TO ATTRIBUTE. A verdict instability was observed at width 2 AND at width 1 in the same sitting (scripts/lib/brief_derive.py and scripts/derive_brief.py each flipped between
+    APPROVE and INSUFFICIENT on an unchanged digest within minutes, at temperature 0.0), so this reading CANNOT attribute verdict loss to the width and says so. BUG-1254''s own five-file reading remains
+    the evidence that a width above 1 costs verdicts; the BUG-1199 event records this reproduction on production files rather than on the fixture bench.
+
+    (7) THE OWNER-OWED ACT, NAMED RATHER THAN TAKEN. P5 reserves the seriality of VERIFICATION to the owner and D-3311 was adopted on the owner''s word, so this record does not narrow the width. BUG-1254''s
+    three remedies are now decidable: (c) width 1 for the DEEP tier is the one the reading points at and the cheapest change on the table; (a) keep width 2 with the retry as the accepted cost survives only
+    if a wall-clock-neutral width has some OTHER declared benefit, which nobody has named; (b) bind the width to the budget dies with the performance premise it was answering.'
+  files:
+  - config/r5_review_gate.yaml
+  - config/r5_width_reading.yaml
+  - config/rail_registry.yaml
+  - config/capability_registry.yaml
+  - scripts/r5_review_gate.py
+  - scripts/r5_width_reading.py
+  - justfile
+  - governance/R5_WIDTH_READING_20261105.json
+  - governance/buglog.md

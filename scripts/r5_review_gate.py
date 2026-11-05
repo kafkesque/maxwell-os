@@ -351,6 +351,52 @@ def context_census(paths: list) -> tuple[list, list]:
     return rows, faults
 
 
+ASSUMPTION_VERDICTS: tuple = ("STILL ABSENT", "NO LONGER ABSENT", "CANNOT DECIDE")
+ASSUMPTION_KEYS: tuple = ("assumes_absent", "evidenced_by", "re_test", "verdict", "verdict_detail",
+                      "may_not_claim")
+
+
+def capability_assumption(cfg: dict) -> tuple[dict, list]:
+    """(block, faults): the capability claim this rail's WIDTH exists to answer, READ rather than assumed (BUG-1258).
+
+    WHY THIS IS HERE AND NOT IN A NEW REGISTRY. BUG-1258's finding is that every load-bearing rail in this repo
+    encodes an assumption about what the model cannot do, that no rail RECORDS which, and that nothing re-tests the
+    assumption when the engine or the served model set changes. D-3316 adopts the rule; the mechanism was to land
+    with the first rail that needs it, and the width is that rail (D-3310/D-3311: the second reviewer in flight is
+    justified by a performance claim nobody had re-measured). The rule's own prohibition decides the home: "a schema
+    key with no consumer is not a rule" - so the declaration lives beside the width it justifies and THIS function is
+    its consumer, refusing a block that is absent, incomplete, worded outside the three declared verdicts, or
+    re-tested by an instrument that does not exist. No second registry: the identity comparison already lives at
+    scripts/check_seat_claim.py, and a new home would be D-2642's second-home defect.
+    """
+    block = cfg.get("capability_assumption")
+    if not isinstance(block, dict) or not block:
+        return {}, ["(assumption) the gate declares NO capability_assumption: the width's justification is then an "
+                    "assumption the register cannot express, which is the whole of BUG-1258 - and a rail whose "
+                    "premise cannot be re-tested cannot be retired by evidence either"]
+    faults: list = []
+    for key in ASSUMPTION_KEYS:
+        if not str(block.get(key) or "").strip():
+            faults.append("(assumption) capability_assumption is missing " + repr(key) + " (BUG-1258: the claim, "
+                          "the receipt it rests on, the command that re-tests it, the verdict, the verdict's OWN "
+                          "numbers, and what it may NOT claim are six different facts - and the six are declared as "
+                          "ASSUMPTION_KEYS rather than listed here a second time, so this sentence cannot drift)")
+    verdict = str(block.get("verdict") or "").strip()
+    if verdict and verdict not in ASSUMPTION_VERDICTS:
+        faults.append("(assumption) verdict " + repr(verdict) + " is outside the three declared words " +
+                      repr(list(ASSUMPTION_VERDICTS)) + " - a fourth word would be a verdict nobody defined")
+    re_test = block.get("re_test") or {}
+    if isinstance(re_test, dict):
+        instrument = str(re_test.get("instrument") or "")
+        if instrument and not (REPO / instrument).is_file():
+            faults.append("(assumption) re_test names " + repr(instrument) + ", which does not exist: a re-test "
+                          "pointing at an absent instrument is a promise nobody can keep (BUG-548)")
+    else:
+        faults.append("(assumption) re_test must DECLARE the instrument and the command (a bare string cannot be "
+                      "checked for existence)")
+    return block, faults
+
+
 def declared_width(cfg: dict) -> tuple[int, float]:
     """(declared reviewers-in-flight, memory floor) read from the ONE block that owns them (C12, D-3311).
 
@@ -678,6 +724,40 @@ def selftest() -> int:
           raises(lambda: declared_width({"concurrency": {"reviewers_in_flight": 2}})), "refused")
     check("a width of 0 or below REFUSES (a typo is never a policy)",
           raises(lambda: declared_width({"concurrency": {"reviewers_in_flight": 0}})), "refused")
+
+    # ── BUG-1258: THE WIDTH'S CAPABILITY CLAIM IS DECLARED AND READ. The three words are the whole vocabulary; the
+    # controls go in BOTH directions (a complete block is silent, each way of lying is reported), because a reader
+    # that fires on everything is as useless as one that fires on nothing (BUG-492).
+    good_block = {"assumes_absent": "an engine that overlaps two decode streams",
+                  "evidenced_by": "governance/R5_WIDTH_READING_20261105.json",
+                  "verdict": "STILL ABSENT",
+                  "verdict_detail": "three pairs, ratios 0.97-1.05, no threshold cleared",
+                  "may_not_claim": "a factor transferable to another corpus",
+                  "re_test": {"instrument": "scripts/r5_width_reading.py",
+                              "command": "python3 scripts/r5_width_reading.py"}}
+    check("a COMPLETE capability_assumption is silent (the rule is not a refusal of every declaration)",
+          capability_assumption({**cfg, "capability_assumption": good_block})[1] == [],
+          capability_assumption({**cfg, "capability_assumption": good_block})[1])
+    no_block = capability_assumption({k: v for k, v in cfg.items() if k != "capability_assumption"})[1]
+    check("a gate with NO capability_assumption reports it (BUG-1258's defect, as a control)",
+          len([f for f in no_block if "declares NO capability_assumption" in f]) == 1, no_block)
+    bad_word = capability_assumption({**cfg, "capability_assumption":
+                                      {**good_block, "verdict": "PROBABLY FINE"}})[1]
+    check("a verdict word OUTSIDE the three declared ones is refused",
+          len([f for f in bad_word if "outside the three declared words" in f]) == 1, bad_word)
+    no_instrument = capability_assumption({**cfg, "capability_assumption":
+                                           {**good_block, "re_test": {"instrument": "scripts/nope.py",
+                                                                      "command": "python3 scripts/nope.py"}}})[1]
+    check("a re_test pointing at an ABSENT instrument is refused",
+          len([f for f in no_instrument if "does not exist" in f]) == 1, no_instrument)
+    no_numbers = capability_assumption({**cfg, "capability_assumption":
+                                        {**good_block, "verdict_detail": ""}})[1]
+    check("a VERDICT without its numbers is refused (D-3273: a verdict may not be wider than its instrument)",
+          len([f for f in no_numbers if "missing 'verdict_detail'" in f]) == 1, no_numbers)
+    missing_fact = capability_assumption({**cfg, "capability_assumption":
+                                          {**good_block, "evidenced_by": ""}})[1]
+    check("an INCOMPLETE block names the missing fact rather than passing",
+          len([f for f in missing_fact if "missing 'evidenced_by'" in f]) == 1, missing_fact)
 
     observed: dict = {"in_flight": 0, "max": 0, "calls": {}}
     observe_lock = threading.Lock()

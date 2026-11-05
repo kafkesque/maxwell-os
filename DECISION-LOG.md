@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1413 decisions (census stamp d98ea9b5fcd4827a, 2026-11-05) · 1103 bugs (296 open / 807 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1414 decisions (census stamp 936da1b380015c8c, 2026-11-05) · 1103 bugs (296 open / 807 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1413 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 693 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1413, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1414 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 694 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1414, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -6359,3 +6359,59 @@ and is what the sitting declared; the **disagreement** is written into the seed 
 *activity* is also `execution`/`code_generation`, both `local_mandatory`, and under those classes the **same birth
 reads BREACH**. The declaration is therefore the owner's answer to *"which class is this sitting"* — not a fact about
 the provider. Closing this bug does not answer that question; it gives the answer a place to be **recorded**.
+## D-3318 — THE R5 WIDTH'S CAPABILITY CLAIM IS DECLARED, READ AND RE-TESTABLE, AND THE READING IT WAS OWED FINDS NO WALL-CLOCK RETURN (2026-11-05)
+
+**WHAT MOVED.** BUG-1258's finding is that every load-bearing rail in this repository encodes an assumption about what
+the model or the engine cannot do, that no rail RECORDS which, and that nothing re-tests the assumption when the engine
+or the served model set changes — so "the model is better now, drop the rail" can never be won with evidence. D-3316
+adopted the rule and left the mechanism to *the first rail that needs it*. The R5 review width is that rail:
+`concurrency.reviewers_in_flight: 2` stands on a performance claim that D-3310 OWED a measurement and D-3311 adopted on
+the owner's word without one.
+
+**THE MECHANISM, and the direction of the claim is the design choice.** `config/r5_review_gate.yaml#capability_assumption`
+declares `assumes_absent`, `evidenced_by`, `re_test {instrument, command, cadence}`, `verdict`, `verdict_detail`,
+`owner_owed` and `may_not_claim` beside the width it justifies. R5 exists because a generator cannot verify itself —
+its claim is ABSENT in the world and the rail stays while it does. This rail exists because a width was expected to BUY
+something, so `assumes_absent` names the capability whose absence would JUSTIFY the width: *a gate as fast at width 1 as
+at width 2*. That inversion is what makes BUG-1258's three words mean the right thing here instead of their opposite.
+
+**THE CONSUMER, because a declaration nobody reads is not a rule (BUG-548).** `scripts/r5_review_gate.py#capability_assumption`
+refuses: no block at all; any of the six declared FACTS missing (one constant, `ASSUMPTION_KEYS`, so the refusal cannot
+drift from the list); a verdict word outside `['STILL ABSENT', 'NO LONGER ABSENT', 'CANNOT DECIDE']`; a `re_test` naming
+an instrument that does not exist; and a verdict with NO NUMBERS (D-3273). Six known-answer controls, `--selftest` rc 0,
+and the governed ladder runs the selftest so the refusal is SEEN to fire.
+
+**THE READING — `governance/R5_WIDTH_READING_20261105.json`, taken by `scripts/r5_width_reading.py` (11 controls,
+`--recompute` door, `just r5-width-reading`).** Three pairs of real deep-tier files (18k / 33k / 57k characters of
+source), each pair run SERIALLY (one file per invocation — `plan_width` can never widen it) and CONCURRENTLY (the
+declared width 2) over the SAME bytes, the cold call separated and the arms crossed against host drift:
+
+| pair | subjects | serial (cache-matched) | concurrent | ratio |
+|---|---|---|---|---|
+| a | `scripts/lib/brief_derive.py`, `scripts/check_r5_verdicts.py` | 24.148 s | 24.547 s | 0.984 |
+| b | `scripts/check_rail_registry.py`, `scripts/derive_brief.py` | 26.890 s | 27.735 s | 0.970 |
+| c | `scripts/session_birth_preflight.py`, `scripts/lib/handoff.py` | 35.026 s | 33.496 s | 1.046 |
+
+Median 0.984; no pair cleared the declared 1.3 threshold; **the concurrent wall equals the serial SUM of its two
+subjects in every pair.** On this instrument the engine SERIALIZES decode, so a second reviewer in flight is QUEUED,
+not overlapped. **Verdict: `NO LONGER ABSENT`** — the "width is no better than serial" gate is what this host produces —
+and under BUG-1258's own rule that means the rail may be **RETIRED BY A DECISION, never by an edit**.
+
+**THE CONFOUND, ONE LAYER DEEPER THAN D-3310 KNEW.** A first pass over the same corpus appeared to show the concurrent
+condition costing ~0.47 of its serial sum. That was a PREFIX-CACHE artifact: the same file costs 68.8 s on its first
+touch and 17.4 s on its second (`scripts/lib/handoff.py`, same digest, same tier, same budget), and the concurrent
+condition had been run BETWEEN a cold serial pass and a warm one. D-3310 refused to quote a factor because one reading
+was cold while its pair ran warm; this is the same trap one level down, and it is why
+`config/r5_width_reading.yaml#arms` now DECLARES which serial pass is cache-matched and which is the cold reference.
+
+**WHAT IT REFUSES TO ATTRIBUTE.** A verdict instability was observed at width 2 AND at width 1 in the same sitting:
+`scripts/lib/brief_derive.py` and `scripts/derive_brief.py` each flipped between APPROVE and INSUFFICIENT on an unchanged
+digest within minutes at temperature 0.0. So this reading cannot attribute verdict loss to the width and says so.
+BUG-1254's five-file reading remains the evidence that a width above 1 costs verdicts; the BUG-1199 event records this
+reproduction on production files instead of on the fixture bench.
+
+**THE OWNER-OWED ACT, NAMED RATHER THAN TAKEN.** P5 reserves the seriality of VERIFICATION to the owner and D-3311 was
+adopted on the owner's word, so `reviewers_in_flight` is NOT touched. BUG-1254's remedies are now decidable: (c) width 1
+for the deep tier is the one the reading points at and the cheapest change on the table; (a) keep width 2 with the retry
+as the accepted cost survives only if a wall-clock-neutral width has some OTHER declared benefit nobody has named;
+(b) bind the width to the budget dies with the performance premise it was answering.

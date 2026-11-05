@@ -562,6 +562,11 @@ lanes:
     produces: receipt
     capability: provider_bounds
     why: 'BUG-1174/BUG-222: what this sitting was BORN on, judged against the class it DECLARED on the boot face (agent/session_seed.yaml#sitting) - the one decision in the turn that makes no announcement. The command carries NO --class: the declaration is read, never supplied by the caller. MEASURED 2026-11-05, the previous form `python3 scripts/session_birth_preflight.py --class` was an invocation argparse refuses (a flag with no value) AND the justfile defaulted the class to `orchestration`, so the printed remedy and the real behaviour disagreed (BUG-1259)'
+  #: NO LANE FOR `just r5-width-reading` (BUG-1258/D-3318), and the reason is T-164: a script the governed ladder
+  #: recipe already runs is owned by its GUARD CLASS (`config/rail_registry.yaml#guards`,
+  #: `scripts/r5_width_reading.py --selftest: fatal`), and a lane naming the same command is refused as a second home
+  #: for one verdict (MEASURED 2026-11-05, the resolver's own words). The expensive reading is an operator recipe, not
+  #: a lane: it is re-run by the rule that owns it, not by a route.
   - recipe: free-delegate-gate
     cmd: python3 scripts/check_free_tier_delegate.py --provider
     produces: reading

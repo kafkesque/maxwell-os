@@ -618,6 +618,11 @@ may_touch:
 #: way only a third exit state could catch (the destination was computed at import time, so under `spawn` no two
 #: children shared one). A number whose instrument lives in gitignored temp/ is a claim, not evidence (D-3273).
 - scripts/audit_temp_publish_race.py
+#: D-3318 (2026-11-05): the R5 width READING receipt. NAMED, not globbed, for the same reason the entry above gives:
+#: the artifact is a measurement, a measurement lives in one dated file, and `governance/*.json` as a family would
+#: make every future reading committable by accident. Recorded in widening_log as `additions[].pattern` AND granted
+#: here, because the checker's own rule is that a record with no consumer is not a rule (BUG-548).
+- governance/R5_WIDTH_READING_20261105.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2484,3 +2489,17 @@ widening_log:
     governance/buglog.md, agent/session_seed.yaml, governance/bug_status.json|md) are re-cut by gov_sync.py,
     the ONE writer D-2981 declares. temp/ scratch files (append_buglog_1254.py, mint_d3312_once.py,
     build_d3312.py) are gitignored and NEVER staged.
+- date: '2026-11-05'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest leverage step ... and update and synchronise gov dependencies in the agreed clean structured organised manner", plus the explicit authorisation to delegate where it saves cost. A widening of FORM only, declared BEFORE the artifact was written: one READING receipt path that a newly landed instrument writes. Nothing outside that path becomes committable.'
+  addendum: 'D-3318 / BUG-1258 MECHANISM ON ONE RAIL. scripts/r5_width_reading.py (deep-tier R5 APPROVE) is the re-test instrument BUG-1258 requires and D-3310 owed: it measures the R5 review width over declared pairs, serially and concurrently over the SAME bytes, with the cold call separated and the cache-matched arm DECLARED rather than chosen (config/r5_width_reading.yaml#arms). Its receipt is one date-stamped JSON reading per measurement - immutable by rule, so a second measurement names a second receipt and only --recompute may rewrite the one it read. The script needed no grant (scripts/*.py covers it) and the declaration needed none (config/*.yaml); RAIL 5 named this one receipt path and nothing else.'
+  additions:
+  - pattern: governance/R5_WIDTH_READING_20261105.json
+    why: >-
+      the R5 width reading: every invocation it took (wall clock, exit code, effective width from the gate's OWN
+      receipt row, and the per-file verdicts) plus the per-pair ratios, the declared arms, the threshold and the
+      summary headline. It is read by two consumers - the `capability_assumption.evidenced_by` it decides and
+      scripts/r5_width_reading.py --recompute - and it is the artifact that turns "the model is better now" from an
+      argument into a verdict (BUG-1258), which is why its path is named rather than globbed.
+  may_touch_untouched: false
+  will_not_touch_untouched: true

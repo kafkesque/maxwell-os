@@ -193,6 +193,55 @@ concurrency:
   enforced_by: scripts/r5_review_gate.py
   governed_by: [D-3311, D-3310, D-3036, D-3058, D-3101, R5]
 
+# THE CAPABILITY CLAIM THIS WIDTH STANDS ON, DECLARED AND READ (BUG-1258's first rail, D-3318). BUG-1258's finding is
+# that every load-bearing rail here encodes an assumption about what the model or the engine cannot do, that no rail
+# RECORDS which, and that nothing re-tests it when the engine or the served model set changes - so the decision to
+# keep a rail can never be won with evidence, only re-argued. D-3316 adopted the rule; the mechanism was to land with
+# the first rail that needs it, and the width is that rail: `reviewers_in_flight: 2` above is justified by a
+# performance claim that was OWED a measurement (D-3310) and adopted without one (D-3311).
+#
+# THE DIRECTION OF THE CLAIM IS DELIBERATE. This rail does not exist because a capability is ABSENT (R5 exists because
+# a generator cannot verify itself). It exists because a width was expected to BUY something. So `assumes_absent`
+# names the capability whose ABSENCE justifies the width: a gate that is as fast at width 1 as at width 2. That
+# capability is exactly what the owed reading measured, and it is PRESENT on this host - so the verdict below is
+# NO LONGER ABSENT, which under BUG-1258's own rule means the rail may be RETIRED BY A DECISION, never by an edit.
+capability_assumption:
+  assumes_absent: >-
+    a gate that completes at the SAME wall clock at width 1 and at width 2 - i.e. the assumption that a second
+    reviewer IN FLIGHT shortens the gate. Read in this direction on purpose: if width 2 is no faster than width 1 on
+    this instrument, then what is absent is the width's RETURN, and the rail is a cost with no measured benefit.
+  evidenced_by: >-
+    D-3310's probe (two concurrent calls 4.51 s vs one 3.52 s at the reviewer's own call path, at DEPTH but with a
+    short output); D-3311's first live pair (two deep reviews 101.8 s against a serial sum of ~187 s); and - the
+    reading that decides it - governance/R5_WIDTH_READING_20261105.json: three pairs over real deep-tier files,
+    serial and concurrent over the SAME bytes, with the cold call separated and the arms crossed.
+  re_test:
+    instrument: scripts/r5_width_reading.py
+    command: python3 scripts/r5_width_reading.py
+    cadence: >-
+      on an engine version change, a served-model-set change, or a change to tiers.deep.max_tokens - the three things
+      that move prefill, decode and output length, which are the only quantities this claim is about.
+  verdict: NO LONGER ABSENT
+  verdict_detail: >-
+    MEASURED 2026-11-05 on maxwell_omlx / gpt-oss-20b-MXFP4-Q8 / deep tier, three pairs (18k, 33k, 57k characters of
+    source): cache-matched serial/concurrent ratios 0.970, 0.984, 1.046, median 0.984, and NO pair cleared the
+    declared 1.3 threshold. The eight legs of the serial arms ran 10.0-17.7 s each and the three concurrent runs
+    24.5-33.5 s, i.e. the concurrent wall equals the serial SUM of its two subjects in every pair: the engine
+    SERIALIZES decode, so a second reviewer in flight is queued, not overlapped. The 2.0-2.5x that the first run of
+    the reading appeared to show was a PREFIX-CACHE artifact (the concurrent condition ran between a cold serial pass
+    and a warm one: scripts/lib/handoff.py took 68.8 s on its first touch and 17.4 s on its second), which is why the
+    arms are declared in config/r5_width_reading.yaml instead of chosen after the fact.
+  owner_owed: >-
+    the width itself. D-3311 was adopted on the owner's word and P5 reserves the seriality of VERIFICATION to the
+    owner, so this record does NOT narrow it: it says the reading the width was owed has been taken and what it
+    found. The remedies BUG-1254 named are now decidable - (c) width 1 for the deep tier is the one the reading
+    points at, (a) keep 2 with the retry as the cost is defensible only if a wall-clock-neutral width has some OTHER
+    declared benefit, and (b) bind the width to the budget dies with the performance premise it was answering.
+  may_not_claim: >-
+    that width 3 would behave differently; that these three pairs are the corpus; that a verdict instability seen at
+    both widths (BUG-1199 reproduced on production files) is caused by the width - the reading cannot attribute it,
+    and BUG-1254's own 5-file reading is the evidence that a width above 1 costs verdicts.
+
 # THE MEASUREMENT THAT DECIDES A REVIEWER PROMOTION (OWED - BUG-738). A survey is not a measurement (D-2956);
 # D2556's 5-bug snippet is a smoke test, not a ranking.
 bench:

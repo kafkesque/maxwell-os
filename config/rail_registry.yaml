@@ -407,6 +407,7 @@ guards:
   #: staged deep-tier file with no cross-family APPROVE REFUSES the commit, never warns - that refusal is the
   #: whole point of BUG-1106, so its class may not drift to tri_state (loud, not fatal).
   scripts/check_r5_verdicts.py --selftest: fatal
+  scripts/r5_width_reading.py --selftest: fatal
   scripts/measure_extension_cost.py --selftest: fatal
 
 #: T-207 phase-1(a) / D-2665: THE INVARIANT PARTITION. The guards/writers/dormant sections above answer "is every

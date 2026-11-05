@@ -2805,9 +2805,12 @@
     {
       "id": "BUG-1199",
       "title": "(MED, OPEN 2026-11-02) \u2014 ONE RUN IS ONE DRAW, AND THE OVER-BLOCK RATE HAS NO CEILING: the same fixture item was answered INSUFFICIENT on",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "governance/model_eval_checkpoint.jsonl"
+        "brief_derive.py",
+        "governance/model_eval_checkpoint.jsonl",
+        "scripts/derive_brief.py",
+        "scripts/lib/brief_derive.py"
       ]
     },
     {
@@ -2951,13 +2954,16 @@
     {
       "id": "BUG-1254",
       "title": "(MED, OPEN 2026-11-04) \u2014 THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "buglog.md",
         "check_buglog_coverage.py",
         "config/artifact_ownership.yaml",
         "config/decisions.yaml",
         "config/escalation_policy.yaml",
+        "config/r5_review_gate.yaml",
+        "config/r5_width_reading.yaml",
+        "governance/R5_WIDTH_READING_20261105.json",
         "governance/buglog.md",
         "scripts/check_free_tier_delegate.py",
         "scripts/derive_brief.py",
@@ -2965,17 +2971,23 @@
         "scripts/gov_sync.py",
         "scripts/lib/brief_derive.py",
         "scripts/lib/free_fanout_plan.py",
+        "scripts/lib/handoff.py",
         "scripts/r5_review_gate.py",
+        "scripts/r5_width_reading.py",
         "temp/repair_buglog_duplicates.py"
       ]
     },
     {
       "id": "BUG-1258",
       "title": "(MED, OPEN 2026-11-04) \u2014 A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/model_roles.yaml",
-        "scripts/check_seat_claim.py"
+        "config/r5_review_gate.yaml",
+        "config/r5_width_reading.yaml",
+        "scripts/check_seat_claim.py",
+        "scripts/r5_review_gate.py",
+        "scripts/r5_width_reading.py"
       ]
     }
   ],

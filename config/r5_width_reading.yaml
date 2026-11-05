@@ -1,0 +1,61 @@
+# D-3310'S OWED READING - the cold/warm-balanced repeat over the REAL review corpus. ONE HOME for every value.
+#
+# WHY THIS EXISTS (C12, and D-3310's own refusal). D-3310 measured that the local engine BATCHES two long prompts and
+# then refused to quote a factor: its single at-depth reading was COLD (model load + uncached prefill) while its pair
+# ran WARM. D-3311 adopted width 2 and repeated the refusal ("THAT NUMBER BELONGS TO THIS PAIR AND IS NOT A FACTOR").
+# The reading still owed is a repeat over files this repo actually reviews, with the cold reading SEPARATED and the
+# conditions crossed so host drift cannot present itself as a width effect.
+#
+# THE SECOND WARMTH AXIS, FOUND BY TAKING THAT READING (MEASURED 2026-11-05). The server's PREFIX CACHE makes the
+# SECOND review of the same file 1.5-4x faster than the first, independently of width (scripts/lib/handoff.py: 68.8 s
+# on the first touch, 17.4 s on the second). A design that runs the concurrent condition BETWEEN two serial passes
+# therefore compares a WARMED concurrent run against a COLD serial sum, and manufactures a 2.0-2.5x "lift" out of
+# cache state alone. So the arms are DECLARED here: which serial pass is as warm as the concurrent run, and which is
+# the cold reference. The headline uses only the first.
+schema_version: 1
+because: D-3310 (owed reading) / D-3311 (width adopted, factor not claimed) / BUG-1254 (what the width costs) / BUG-1258 (first declared capability assumption)
+decision: D-3318
+tier: deep
+gate: scripts/r5_review_gate.py
+receipt: governance/R5_WIDTH_READING_20261105.json
+
+# THE COLD CALL, discarded from every ratio and recorded on its own: the first model call of a sitting pays for the
+# load, and averaging that into a warm mean would understate the warm width by an unknown.
+warmup:
+  - scripts/check_harness_homes.py
+
+# THREE PAIRS, ~18k / 33k / 57k characters of source. The two conditions must run over the SAME bytes, so a pair is
+# the unit and the corpus is its own control (BUG-314: the unit is declared before the number).
+pairs:
+  a: [scripts/lib/brief_derive.py, scripts/check_r5_verdicts.py]
+  b: [scripts/check_rail_registry.py, scripts/derive_brief.py]
+  c: [scripts/session_birth_preflight.py, scripts/lib/handoff.py]
+
+# THE ORDER, and it is load-bearing. Serial pass 1 is the FIRST TOUCH of every file in this run (cold prompt cache).
+# The concurrent run is the SECOND TOUCH (prefilled prefixes). Serial pass 2 is the THIRD (also prefilled), which is
+# why it - and not pass 1 - is the cache-matched arm: it is the only serial measurement taken at the same warmth as
+# the concurrent one. Pass 1 stays in the reading as the cold reference and is never quoted as a ratio.
+sequence:
+  - {condition: serial,     pass: 1, order: forward}
+  - {condition: concurrent, pass: 1, order: forward}
+  - {condition: serial,     pass: 2, order: reverse}
+
+arms:
+  cache_matched_pass: 2
+  cold_reference_pass: 1
+  why: >-
+    pass 2 is a THIRD touch and the concurrent run a SECOND, so the match is approximate by one touch - stated rather
+    than smoothed. The direction of the residual bias is towards UNDERSTATING the lift (the concurrent run is one
+    touch colder than its arm), which is the safe direction for a claim about whether the width is worth its cost.
+
+# A ratio at or above this is LIFT. Declared so the number is not chosen after the reading (BUG-314's unit rule one
+# register over): 1.3 is "a second reviewer in flight buys at least a quarter of the wall clock", which is the
+# smallest effect that would justify a quality risk (BUG-1254) rather than a rounding difference on a varied host.
+lift_threshold: 1.3
+
+# WHAT THIS READING MAY NOT BE USED FOR (D-3273). It measures THIS host, THIS corpus, THIS instrument and the width
+# the register declares. It says nothing about width 3, nothing about another corpus, and a pair whose receipt says
+# effective width 1 never happened.
+may_not_claim: >-
+  a speedup factor transferable to another corpus, host or model; anything about width 3; that a degraded (effective
+  1) concurrent run measured concurrency; that the cold-reference ratio is a width effect.

@@ -3,13 +3,13 @@
  "content_type": "text/html",
  "extract_chars": 5570,
  "extract_truncated": false,
- "fetched_at": "2026-11-05T16:02:55Z",
+ "fetched_at": "2026-11-05T18:04:27Z",
  "http_status": 200,
  "lane": "papers",
- "query": "agent harness researches question",
+ "query": "",
  "ref": "641c6ed284f03773",
  "requested_url": "http://arxiv.org/abs/2607.13285v1",
  "sha256": "641c6ed284f03773473fcf150af9aa5337383925a4bb13dd8b5dd5ad38583d1a",
- "source": "arxiv_api",
+ "source": "",
  "url": "http://arxiv.org/abs/2607.13285v1"
 }

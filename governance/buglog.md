@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1439 decisions (census stamp b2ba974f8fb39d4a, 2026-11-05) · 1138 bugs (299 open / 837 closed / 2 held; highest OPEN = BUG-1295) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1140 bugs (299 open / 839 closed / 2 held; highest OPEN = BUG-1297) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1439 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 719 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1439, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1440 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 720 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1440, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 160 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35045,3 +35045,85 @@ ledger's blind spot. What is OWED and is a DECISION rather than a patch: the can
 must either be DECLARED as brief-time claims in the schema (so no reader mistakes them for live state) or the ledger
 must gain the row type that records a later resolution. Editing the cell is not an option — the ledger is append-only
 (R-D410) — so this is a schema decision, not a repair, and it is deliberately not taken in the sitting that found it.
+## BUG-1295 (MED, FIXED 2026-11-05) — `resolve_state` AND `ref` ON A CANDIDATE ROW GO STALE THE MOMENT A LATER PASS RESOLVES THE BODY; fixed by DECLARING the cells BRIEF-TIME CLAIMS and giving the live question ONE reader (D-3344 / T-333)
+
+**WHAT HAPPENED (as measured when it was found).** A candidate row carries `resolve_state` and `ref`, written by
+`research-brief` at the moment it resolved the top N. The judgement pass resolves more bodies later and records `refs`
+on the VERDICT row; the candidate row is never touched, correctly, because the candidate ledger is append-only.
+MEASURED 2026-11-05: on the harness question 75 candidate rows read `stored` 5 / `refused` 1 / `not_attempted` 69,
+while 47 of those candidates carried a stored body and a standing judgement - 42 rows claiming nobody tried while a
+judge had read the bytes.
+
+**WHY THE OBVIOUS FIX WAS REFUSED.** The ledger cannot be repaired in place (R-D410), and a SECOND ledger for
+resolutions (T-333's route B) would have begun EMPTY and could only be backfilled by INFERENCE over the two ledgers
+that already hold the facts - a derived file claiming to be a record (D-3273). Two append-only ledgers plus a
+content-addressed index already answer the question; what was missing was a READER, in one place.
+
+**WHAT LANDED (D-3344).** (1) `config/acquisition.yaml#research_ref.brief.candidate_cells` DECLARES `resolve_state`
+and `ref` as `brief_time_claim` and declares the three legs that may hold a candidate's bytes, in order. (2)
+`scripts/lib/research_judgement.py#body_ref` is the ONE reader of "where are this candidate's bytes": candidate row,
+then the standing verdict's `refs[0]`, then the store index matched on the canonical url. MEASURED over all 167
+candidate rows before the change: leg 1 answered 7, leg 2 answered 50, leg 3 answered 54, and 4 rows were answered
+ONLY by leg 3 (a body resolved with no judgement written) - so the analyzer's private two-leg fallback was wrong on
+those 4 and was the beginning of a second design. (3) `candidate_cells()` REFUSES a declaration that names a
+different leg list, so a leg cannot be added to prose and lost from code, or added to code and lost from review. (4)
+`brief_time_gap()` counts the rows whose brief recorded no body while bytes exist, and the analyzer prints the count
+under every table: a MEASUREMENT of later acts, never a fault, because a fault would teach the next session to stop
+resolving bodies.
+
+**THE TEETH, AND WHAT THEY ARE NOT.** The gap count is not a gate on historical rows: with the cells declared
+brief-time, a row reading `not_attempted` beside a stored body is two true statements about two moments. What the
+count CAN see is the other class - a row whose `resolve_state` says `stored` with no `ref` to point at (a brief that
+lost its own act) - and any future reader that starts treating the cell as live again can be measured instead of
+argued with.
+
+**SAME CLASS, FOUND WHILE MEASURING IT (BUG-1296 folded in here).** The retention reader protected only refs cited by
+a DECISION while `prune_order`'s declaration says a decision OR a standing verdict protects one; `retention_state`
+now REQUIRES its protection set and is handed `research_judgement.protected_refs(...)`, which reads both citers and
+honours `latest_wins`. MEASURED 2026-11-05: 50 distinct refs are cited by standing verdicts and 13 of them by no
+decision, so the narrow reader was 13 bodies away from pruning the evidence under the lane's own judgements.
+
+## BUG-1297 (LOW, OPEN 2026-11-05) — A RE-RESOLVE MAKES THE STORE'S TWO HOMES FOR `fetched_at` DISAGREE: `meta.json` is rewritten to the LAST fetch while the index row keeps the FIRST, and the pass's docstring promises an index row that is NOT appended
+
+**WHAT HAPPENED.** `resolve()` is content-addressed: the same bytes are the same ref, so a second resolution appends
+no index row - but it DOES rewrite `research/refs/<ref>/meta.json`, including `fetched_at`. MEASURED 2026-11-05 after
+one judgement pass re-resolved bodies already in the store: **8 of 99 refs report two different fetch times**, and
+every disagreement runs the same way - the index row keeps the first fetch and `meta.json` carries the last (e.g.
+`09011e1398da1f69` index `21:18:57Z`, meta `22:21:09Z`).
+
+**WHY IT MATTERS.** (1) C12: one fact, two homes, and they can disagree. (2) A re-resolve leaves the working tree
+DIRTY for a no-op act, which is indistinguishable from a real change to a reviewer who reads `git status`. (3) The
+docstring of `scripts/research_judge_pass.py` states that a re-resolve "appends ONE index row" - it appends none, so
+the stated idempotence story is not the measured one. (4) Any reader that takes a ref's age from its own directory
+rather than from the index gets the WRONG age, which is the field a `prune_order: oldest_first` decision rests on.
+
+**WHY IT IS NOT FIXED HERE.** It is one line either way (do not rewrite an existing ref's metadata, or update both
+homes in one act), and choosing between those two is a decision about whether a ref's metadata records the FIRST fetch
+or the LAST SEEN - a semantic choice, not a patch, exactly like T-333's. Registered so it cannot be re-decided from
+memory (D-3038).
+
+## BUG-1296 (MED, FIXED 2026-11-05) — THE RETENTION READER BUILT ITS PRUNE PLAN FROM DECISION CITATIONS ONLY, while the declaration it reads says a ref cited by a DECISION *OR A STANDING VERDICT* is never prunable; 13 bodies were one prune away from being deleted out from under a judgement (D-3344)
+
+**WHAT HAPPENED.** `research_refs.retention_state()` computed the protected set with `cited_refs()`, which reads
+`config/decisions.yaml#research_refs` - the citations a DECISION claims. But D-3342 clause 7 amended
+`config/acquisition.yaml#research_ref.prune_order` to say that a ref cited by a STANDING VERDICT is not a prune
+candidate either, because `brief.verdicts` rows carry `refs` and those refs ARE the evidence a judgement rests on.
+The declaration was made and the reader was not changed: the config comment described a rule the code did not
+implement, which is the exact failure D-3342 clause 7 was written to prevent, one ledger over.
+
+**MEASURED 2026-11-05.** 50 distinct refs are cited by standing verdicts; 13 of them are cited by NO decision. So the
+narrow reader would have considered 13 bodies prunable - the bodies behind judgements the lane itself recorded - and
+`retention_state` would have printed a plan that satisfied its own code and contradicted its own config.
+
+**WHY A READER GAP IS WORSE THAN A WRITER GAP.** There is no pruner yet, so nothing was deleted. But `retention_state`
+IS the prune plan: it is the function a pruner would call, and it is the reading a human gets when they ask "is this
+store inside its ceiling". A plan that is legal under the implemented rule and illegal under the declared one is a
+green that clears the way for the wrong act.
+
+**WHAT LANDED (D-3344).** `retention_state(protected)` now REQUIRES its protection set and has NO default, so the
+narrow rule is not expressible by omission; the caller hands in `research_judgement.protected_refs(verdict_rows)`,
+which unions the decision citations with every STANDING verdict's refs (superseded judgements do not protect their
+refs - their row and extract stay, only the body may go, which is what `latest_wins` means here). The one caller,
+`scripts/research_ref.py#ceiling_check`, loads the verdict ledger and REFUSES to plan a prune if the ledger has an
+unreadable line, because a corrupt judgement ledger cannot decide which bodies are protected.
+

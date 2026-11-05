@@ -1,0 +1,15 @@
+{
+ "bytes": 383354,
+ "content_type": "text/html",
+ "extract_chars": 17377,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:22:15Z",
+ "http_status": 200,
+ "lane": "web",
+ "query": "retrieval augmented generation",
+ "ref": "460fa91a851a1421",
+ "requested_url": "https://aws.amazon.com/what-is/retrieval-augmented-generation/",
+ "sha256": "460fa91a851a1421de750bc15b936d0ca56b08e766d08e4769f134b4a4a6d888",
+ "source": "brave_api",
+ "url": "https://aws.amazon.com/what-is/retrieval-augmented-generation"
+}

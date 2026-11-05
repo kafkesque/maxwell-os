@@ -97,6 +97,7 @@ from scripts.lib.research_judgement import (  # noqa: E402 - D-401/I1: same impo
     brief_knobs,
     judge_parts,
     lexical_hits,
+    protected_refs,
     query_terms,
     standing_verdicts,
     subject_hits,
@@ -393,7 +394,14 @@ def ceiling_check() -> int:
     body, or raise the ceiling in config (C12: a capacity is a budget, and budgets belong to the owner). So the
     reading prints the plan and says whose act it is - the same 2 the runner's class check uses for `owner_owed`.
     """
-    problems, plan = retention_state()
+    #: THE PROTECTION SET IS HANDED IN, NEVER RE-DERIVED HERE (D-3344). `retention_state` has no default for it, so
+    #: this call is the place that has to know the rule: a ref a decision cites AND a ref a STANDING verdict rests on.
+    #: Before D-3344 this line read decisions only, and 13 verdict-cited bodies were one prune away from going.
+    verdicts, verdict_unreadable = jsonl_rows(ROOT / str(brief_knobs()["verdicts"]))
+    if verdict_unreadable:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + str(verdict_unreadable) + " unreadable verdict line(s) - a "
+                         "corrupt judgement ledger cannot decide which bodies are protected")
+    problems, plan = retention_state(protected_refs(verdicts))
     rows = load_index()
     sizes = held_bytes()
     block = settings()
@@ -910,6 +918,44 @@ def selftest() -> int:
        unwrap_redirect("//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Fp&rut=z")
        == "https://example.org/p")
     ok("a plain url is left alone", unwrap_redirect("https://example.org/p") == "https://example.org/p")
+    #: THE CANDIDATE ROW'S CELLS AND THE THREE LEGS THAT HOLD ITS BYTES (D-3344 / T-333). Each control fires on a
+    #: DISTINCT fact: which leg answered, that a dead leg cannot mask a live one, that the protection set reads BOTH
+    #: citers and honours `latest_wins`, and that a declaration describing a different rule is REFUSED.
+    from scripts.lib import research_judgement as judgement
+
+    cid = "0123456789abcdef"
+    legs_row = judgement.body_ref({"ref": "ref:" + cid}, {"refs": ["ref:" + "f" * 16]}, {"https://u": "e" * 16})
+    ok("body_ref answers from the candidate row FIRST", legs_row == "ref:" + cid)
+    legs_verdict = judgement.body_ref({"url": "https://u"},
+                                      {"refs": ["ref:" + "f" * 16]}, {"https://u": "e" * 16})
+    ok("body_ref falls back to the STANDING VERDICT's ref", legs_verdict == "ref:" + "f" * 16)
+    legs_index = judgement.body_ref({"url": "https://u/"}, None, {"https://u": "e" * 16})
+    ok("body_ref finds the STORE INDEX when neither ledger carries one (the resolved-but-unjudged case)",
+       legs_index == "ref:" + "e" * 16)
+    live = judgement.body_ref({"ref": "ref:" + cid, "url": "https://u"}, None, {"https://u": "e" * 16},
+                              exists=lambda digest: digest == "e" * 16)
+    ok("a leg whose bytes are GONE cannot mask a later leg that has them", live == "ref:" + "e" * 16)
+    protected = judgement.protected_refs([{"candidate_id": "a", "verdict_seq": 1, "refs": ["ref:" + cid]},
+                                          {"candidate_id": "a", "verdict_seq": 2, "refs": ["ref:" + "f" * 16]}],
+                                         cited={"e" * 16})
+    ok("the protection set reads decisions AND the STANDING verdict, and drops a superseded ref",
+       protected == {"e" * 16, "f" * 16})
+    gap = judgement.brief_time_gap([{"candidate_id": "a", "url": "https://u", "resolve_state": "not_attempted"},
+                                    {"candidate_id": "b", "ref": "ref:" + cid, "resolve_state": "stored"}],
+                                   [], {"https://u": "e" * 16})
+    ok("brief_time_gap counts a body the brief never recorded, and not a row that already claims one",
+       [row["candidate_id"] for row in gap] == ["a"])
+    real_knobs = judgement.brief_knobs
+    judgement.brief_knobs = lambda: {"candidate_cells": {"resolve_state": "brief_time_claim",
+                                                         "ref": "brief_time_claim",
+                                                         "body_legs": ["row_ref"]}}
+    try:
+        judgement.candidate_cells()
+        ok("a declared leg list that differs from the implemented one is REFUSED", False)
+    except SystemExit:
+        ok("a declared leg list that differs from the implemented one is REFUSED", True)
+    finally:
+        judgement.brief_knobs = real_knobs
     ok("extract strips script bodies and tags",
        "alert" not in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500)
        and "hi" in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500))

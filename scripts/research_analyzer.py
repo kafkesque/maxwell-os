@@ -54,11 +54,13 @@ from scripts.lib.research_judge_model import (  # noqa: E402
     parse_json,
 )
 from scripts.lib.research_judgement import (  # noqa: E402
+    body_ref,
+    brief_time_gap,
     judge_parts,
     standing_verdicts,
     verdict_knobs,
 )
-from scripts.lib.research_refs import settings, store_dir  # noqa: E402
+from scripts.lib.research_refs import index_by_url, settings, store_dir  # noqa: E402
 from scripts.research_ref import get_git_commit, jsonl_rows  # noqa: E402
 
 WRITER = "scripts/research_analyzer.py"
@@ -235,24 +237,22 @@ def evidence_rows(question: str, *, semantic: bool = True) -> tuple[list[dict[st
                          + " - an empty table is a finding about the BRIEF, never a reading about the world")
     standing = standing_verdicts(verdicts)
     store = store_dir()
+    #: THE BODY'S HOME IS NOT THE CANDIDATE ROW, AND THIS MODULE DOES NOT OWN THE RULE ANY MORE (D-3344/T-333). The
+    #: three legs live in `research_judgement.body_ref` - the candidate row's brief-time `ref`, the standing verdict's
+    #: `refs[0]`, and the store index matched on the canonical url - because the same question is asked by the retention
+    #: reader and by any future pruner. MEASURED 2026-11-05 over 167 rows: leg 1 answers 7, leg 2 answers 50, leg 3
+    #: answers 54, and 4 rows are answered ONLY by leg 3. A private fallback here (what this line used to be) is a rule
+    #: with one reader, which is how a fallback becomes the design.
+    by_url = index_by_url()
     resolved: list[str] = []
     bodies: list[str] = []
     for row in mine:
-        #: THE BODY'S HOME IS NOT THE CANDIDATE ROW. MEASURED 2026-11-05 on the harness question: 5 of 75 candidate
-        #: rows carry a `ref` while 47 carry one on their STANDING VERDICT row, because the brief resolves the top N
-        #: and every later resolution lands in the judgement ledger. A join that read only the candidate row would
-        #: score 42 readable bodies as unread, so the verdict row is the FIRST fallback and its absence is the only
-        #: honest "not read".
-        verdict = standing.get(str(row.get("candidate_id") or ""))
-        ref = str(row.get("ref") or "")
-        if not ref and verdict:
-            refs = verdict.get("refs") or []
-            ref = str(refs[0]) if refs else ""
-        ref = ref.removeprefix("ref:")
-        extract = store / ref / "extract.txt"
-        readable = bool(ref) and extract.exists()
-        resolved.append("ref:" + ref if readable else "")
-        bodies.append(extract.read_text(encoding="utf-8", errors="replace") if readable else "")
+        ref = body_ref(row, standing.get(str(row.get("candidate_id") or "")), by_url,
+                       exists=lambda digest: (store / digest / "extract.txt").exists())
+        digest = ref.removeprefix("ref:")
+        extract = store / digest / "extract.txt"
+        resolved.append(ref if digest else "")
+        bodies.append(extract.read_text(encoding="utf-8", errors="replace") if digest else "")
     sem = _semantic(question, [body for body in bodies if body]) if semantic else []
     sem_iter = iter(sem)
     lexical_full = int(score_cfg["lexical_full_hits"])
@@ -295,12 +295,20 @@ def evidence_rows(question: str, *, semantic: bool = True) -> tuple[list[dict[st
     #: order ties by dict iteration and produce a different table, which would make every reading irreproducible while
     #: every input was unchanged.
     rows.sort(key=lambda r: (-(r["score"] if r["score"] is not None else -1.0), r["candidate_id"]))
+    #: THE BRIEF-TIME GAP, MEASURED ON EVERY TABLE (D-3344). `candidate_cells` declares `resolve_state`/`ref` to be
+    #: claims about the BRIEF, so a row that reads "no body" while bytes exist is not a contradiction - it is a later
+    #: act. Printing the count is how a reader sees how much of the table's provenance came from acts the brief never
+    #: recorded, and it is a COUNT, not a fault: a fault here would teach the next session to stop resolving bodies.
+    gap = brief_time_gap(mine, verdicts, by_url,
+                         exists=lambda digest: (store / digest / "extract.txt").exists())
     meta = {
         "candidates_total": len(mine),
         "in_table": min(len(rows), int(block["rows_max"])),
         "unreadable_prior_lines": cand_bad + verd_bad,
         "components": {name: sum(1 for r in rows if name in r["measured"]) for name in weights},
         "semantic_requested": semantic,
+        "brief_time_gap": len(gap),
+        "brief_time_gap_examples": [row["candidate_id"] for row in gap[:5]],
     }
     return rows[: int(block["rows_max"])], meta
 
@@ -589,6 +597,8 @@ def main(argv: list[str] | None = None) -> int:
         print("table digest: " + hashlib.sha256(table_text(rows).encode("utf-8")).hexdigest()[:16]
               + "   candidates: " + str(meta["candidates_total"]) + "   shown: " + str(meta["in_table"])
               + "   components measured: " + json.dumps(meta["components"], sort_keys=True))
+        print("brief-time gap: " + str(meta["brief_time_gap"]) + " candidate row(s) record no body while bytes are "
+              "stored (cells are BRIEF-TIME claims, D-3344; the join above does not depend on them)")
         if not semantic:
             print("NOTE semantic is DECLARED ABSENT for this run (--no-semantic): the score is a two-component mean "
                   "and is NOT comparable with a three-component one")

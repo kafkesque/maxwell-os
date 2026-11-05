@@ -1,0 +1,15 @@
+{
+ "bytes": 143326,
+ "content_type": "text/html",
+ "extract_chars": 8573,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:32:06Z",
+ "http_status": 200,
+ "lane": "registry",
+ "query": "retrieval augmented generation",
+ "ref": "24d88f89578a8558",
+ "requested_url": "https://huggingface.co/ShahadAljohani/ALLAM-based-Retrieval-Augmented-Generation-Arabic-Conversational-Alzheimer-Assistance",
+ "sha256": "24d88f89578a8558d5c2c01021df7d469f0a022bbf0a772e6771f2535cdbb4d8",
+ "source": "hf_models",
+ "url": "https://huggingface.co/ShahadAljohani/ALLAM-based-Retrieval-Augmented-Generation-Arabic-Conversational-Alzheimer-Assistance"
+}

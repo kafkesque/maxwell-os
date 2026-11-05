@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1439 decisions (census stamp b2ba974f8fb39d4a, 2026-11-05) · 1138 bugs (299 open / 837 closed / 2 held; highest OPEN = BUG-1295) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1140 bugs (299 open / 839 closed / 2 held; highest OPEN = BUG-1297) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1439 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 719 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1439, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1440 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 720 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1440, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 160 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7285,3 +7285,46 @@ ledgers and the same rule must produce the same table, or the reading says out l
 WHAT THIS DOES NOT DO. It does not judge, does not fetch, does not summarise the open web, and does not decide what
 matters. A reading is evidence FOR a decision and never one itself - which is why its entire output is a receipt row
 and a printed paragraph.
+## D-3344 — A CANDIDATE ROW IS A SIGHTING, NOT A STATE: BRIEF-TIME CELLS, ONE BODY READER, EVERY CITER PROTECTED
+
+The analyzer's first table asked a question the ledger could not answer. The join needs to know, for each candidate,
+whether its bytes are on disk; the candidate row carries `resolve_state` and a `ref` that look like the answer, and on
+the harness question 42 of 75 rows read `not_attempted` while their extract was stored and a judge had already read
+it. The rows were not wrong. They were answering a different question - "what did THIS brief do?" - and nothing said
+so. That is the whole defect: not a stale value, a misclassified cell.
+
+So the cells are DECLARED: `config/acquisition.yaml#research_ref.brief.candidate_cells` now states that
+`resolve_state` and `ref` are BRIEF-TIME CLAIMS, what this brief's own resolve step did when it wrote the row and
+nothing about any later act. The ledger is not rewritten, because it is append-only and a repaired history is a
+history nobody can audit.
+
+The live question got ONE reader. `research_judgement.body_ref` tries three legs in a declared order - the candidate
+row's `ref`, the standing judgement's `refs[0]`, and the store index matched on the candidate's canonical url - and
+the numbers are why it is a module and not a line in a caller: over 167 rows, leg 1 answers 7, leg 2 answers 50, leg 3
+answers 54, and four rows are answered ONLY by the index, because a body can be resolved with no judgement written.
+The analyzer's private two-leg fallback - built one sitting earlier, when the first table exposed the staleness - was
+already wrong on those four. A fallback one module knows about becomes the design; a reader every module calls cannot.
+
+A THIRD LEDGER WAS REFUSED, and the refusal is the interesting part. T-333 offered route (B): give resolutions their
+own ledger keyed by `candidate_id`. It is the cleaner normal form on paper and it loses on evidence - the new file
+would begin empty and could only be backfilled by inference over the two ledgers that already hold the facts, which is
+a derived file claiming to be a record (D-3273). It would also grow the debt it was meant to pay: every pass run
+before it landed would owe a row nobody witnessed.
+
+THE SAME RULE, READ FROM THE OTHER END, FOUND A SECOND DEFECT (BUG-1296). The retention reader built its prune plan
+from DECISION citations only, while `prune_order` has declared since D-3342 clause 7 that a ref cited by a standing
+VERDICT is never a prune candidate either. Fifty refs are cited by standing verdicts; thirteen of them by no decision.
+There is no pruner yet, which is exactly why it mattered: `retention_state` IS the plan a pruner would execute, and it
+was thirteen bodies away from deleting the evidence under the lane's own judgements. The function now requires its
+protection set with no default, so the narrow rule cannot be re-introduced by omission.
+
+WHAT IS PRINTED, AND WHAT IS NOT CLAIMED. Every table now carries the brief-time gap - rows whose brief recorded no
+body while bytes exist - as a COUNT. It is not a gate: with the cells declared brief-time, such a row is two true
+statements about two moments, and a rail that failed on it would teach the next session to stop resolving bodies to
+keep a green. What it can see is the other class, a row claiming `stored` with no `ref` to point at, and any future
+reader that starts treating the cell as live again can be measured instead of argued with.
+
+One defect found on the way is LEFT OPEN on purpose. A re-resolve rewrites `meta.json#fetched_at` while the index row
+keeps the first fetch; eight of 99 refs now report two different fetch times (BUG-1297). Fixing it is one line either
+way, and choosing whether a ref's metadata records the FIRST fetch or the LAST SEEN is a semantic decision of the same
+kind as this record - so it is registered, not settled as a side effect.

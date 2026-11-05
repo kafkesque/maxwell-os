@@ -3180,4 +3180,12 @@ tasks:
   evidence: 'MEASURED 2026-11-05 (D-3343/T-332): on the harness question, 75 candidate rows read `stored` 5 / `refused` 1 / `not_attempted` 69, while 47 of those candidates carry a stored body and a standing
     judgement - so 42 rows say nobody tried while a judge has read the bytes. The analyzer''s join reads the verdict row as its first fallback (scripts/research_analyzer.py#evidence_rows) and that fallback
     is a workaround, named as one.'
-  state: open
+  state: done
+  closure_evidence: 'DECIDED AND LANDED 2026-11-05 (D-3344, route A + a shared reader). MEASURED before: on the harness question 75 candidate rows read `stored` 5 / `refused` 1 / `not_attempted` 69 while
+    47 carried a stored body and a standing judgement. The cells are now DECLARED brief-time claims in config/acquisition.yaml#research_ref.brief.candidate_cells, and the live question has ONE reader, research_judgement.body_ref,
+    over three declared legs - MEASURED over all 167 candidate rows: leg 1 (candidate `ref`) answers 7, leg 2 (standing verdict `refs[0]`) 50, leg 3 (store index on the canonical url) 54, with 4 rows answered
+    ONLY by leg 3 - so the analyzer''s private two-leg fallback (wrong on those 4) was replaced rather than kept. Route B (a resolution ledger) was REFUSED on evidence: a new ledger begins empty and can
+    only be backfilled by inference over the two ledgers that already hold the facts (D-3273). The reader with teeth is brief_time_gap(), printed as a COUNT under every evidence table: a measurement of
+    later acts, never a fault, because a fault would teach the next session to stop resolving bodies. The same rule read from the other end found BUG-1296 (the prune plan protected decision citations only,
+    13 verdict-cited bodies away from deletion) and it is fixed in the same act: retention_state now REQUIRES its protection set and has no default. 7 new controls in scripts/research_ref.py --selftest
+    (81/81 pass); R5 APPROVE on all four changed modules; BUG-1295 FIXED, BUG-1296 FIXED, BUG-1297 OPEN (deliberately: it is a semantic choice of the same kind and must not be settled as a side effect).'

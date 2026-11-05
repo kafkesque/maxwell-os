@@ -1,0 +1,15 @@
+{
+ "bytes": 21184,
+ "content_type": "text/html",
+ "extract_chars": 8258,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:24:17Z",
+ "http_status": 200,
+ "lane": "discourse",
+ "query": "retrieval augmented generation",
+ "ref": "f00d74fdf1f56b94",
+ "requested_url": "https://eyeonsurveillance.org/blog/rag-for-new-orleans-city-council-transparency",
+ "sha256": "f00d74fdf1f56b94e8932df55c0d7b1e2c7451f715f469468bad403d48dc23b7",
+ "source": "hn_algolia",
+ "url": "https://eyeonsurveillance.org/blog/rag-for-new-orleans-city-council-transparency"
+}

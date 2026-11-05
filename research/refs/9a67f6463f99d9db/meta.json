@@ -1,0 +1,15 @@
+{
+ "bytes": 127856,
+ "content_type": "text/html",
+ "extract_chars": 12532,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:21:52Z",
+ "http_status": 200,
+ "lane": "discourse",
+ "query": "retrieval augmented generation",
+ "ref": "9a67f6463f99d9db",
+ "requested_url": "https://blogs.nvidia.com/blog/what-is-retrieval-augmented-generation/",
+ "sha256": "9a67f6463f99d9db796f2e75d7d2c591100f1d6c9e019c35330ab00d98ffeff9",
+ "source": "hn_algolia",
+ "url": "https://blogs.nvidia.com/blog/what-is-retrieval-augmented-generation"
+}

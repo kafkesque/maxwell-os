@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**299 open** / 837 closed / 2 held of 1138 ids.
+**299 open** / 839 closed / 2 held of 1140 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -309,7 +309,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1264 | (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE | 1 |
 | BUG-1280 | (MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT | 1 |
 | BUG-1285 | (MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY | 1 |
-| BUG-1295 | (MED, OPEN 2026-11-05) — `resolve_state` AND `ref` ON A CANDIDATE ROW GO STALE THE MOMENT A LATER PASS RESOLVES THE BODY, so 42 of 75 rows | 1 |
+| BUG-1297 | (LOW, OPEN 2026-11-05) — A RE-RESOLVE MAKES THE STORE'S TWO HOMES FOR `fetched_at` DISAGREE: `meta.json` is rewritten to the LAST fetch | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

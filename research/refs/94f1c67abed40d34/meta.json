@@ -1,0 +1,15 @@
+{
+ "bytes": 42196,
+ "content_type": "text/html",
+ "extract_chars": 5468,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:25:00Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "retrieval augmented generation",
+ "ref": "94f1c67abed40d34",
+ "requested_url": "http://arxiv.org/abs/2507.23334v2",
+ "sha256": "94f1c67abed40d34571f22611e1d7e0c5cb11d698e6a9e8cd165c60599086a4f",
+ "source": "arxiv_api",
+ "url": "http://arxiv.org/abs/2507.23334v2"
+}

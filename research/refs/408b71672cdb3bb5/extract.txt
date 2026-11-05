@@ -1,0 +1,43 @@
+Literature review: retrieval-augmented generation · Issue #1 · mcpmark-eval-liuhezi/rag-literature-review · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ mcpmark-eval-liuhezi rag-literature-review Repository navigation Code Issues 1  ( 1 ) Pull requests Actions Projects Security and quality Insights More items 
+
+ Literature review: retrieval-augmented generation   #1 New issue Copy link New issue Copy link Open Open Literature review: retrieval-augmented generation #1 Copy link Description HeziLiu opened on Oct 23, 2026 Issue body actions Scope: this issue tracks the kickoff reading list for our new retrieval-augmented generation (RAG) project line. It collects the foundational papers on retrieval-augmented generation selected from an arXiv literature pass, one sub-issue per paper, so the team can assign owners, record reading notes, and mark papers as read before the kickoff. The sub-issues cover the selected papers' arXiv ID, full title, authors, publication date, and primary category; completion of all sub-issues completes this parent. The same list is mirrored in our Snowflake warehouse (database literature_review, schema tracker, tables papers and repo_snapshot) under the rag-kickoff tag, along with the state of the local project repository at the time of the snapshot. Activity Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment Metadata Metadata Assignees No one assigned Labels No labels No labels Type No type Projects No projects Milestone No milestone Relationships None yet Development No branches or pull requests Issue actions Open in GitHub Copilot app 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

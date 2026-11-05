@@ -1,0 +1,15 @@
+{
+ "bytes": 219648,
+ "content_type": "text/html",
+ "extract_chars": 4301,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:32:33Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "90c8ae965a674d24",
+ "requested_url": "https://github.com/ThunderKhan/open-source-ai-compass/issues/81",
+ "sha256": "90c8ae965a674d24ab5bb83251d546bc159742d057e7ddccf9cbcd719568c10b",
+ "source": "gh_issues",
+ "url": "https://github.com/ThunderKhan/open-source-ai-compass/issues/81"
+}

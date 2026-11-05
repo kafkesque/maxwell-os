@@ -433,6 +433,23 @@ research_ref:
     #: ref. A refused fetch therefore does not consume the question's slot - the walk continues in rank order until
     #: the quota is met or this budget is spent, and the receipt says which of the two ended it.
     resolve_attempts: 8
+    #: WHAT A CANDIDATE ROW'S `resolve_state` AND `ref` MEAN (T-333/D-3344). MEASURED 2026-11-05: on the first
+    #: question 42 of 75 rows read `not_attempted` while their bytes were stored and judged, because the evaluator's
+    #: later pass resolves bodies the brief never reached - and this ledger is append-only, so a stale cell cannot be
+    #: repaired in place (R-D410). The rows are not WRONG; they were never asked the question the reader was asking.
+    #: Both cells are therefore BRIEF-TIME CLAIMS: what THIS brief's own resolve step did when it wrote the row, and
+    #: nothing about any later act. The LIVE question - "where are this candidate's bytes, if anywhere?" - has ONE
+    #: reader, `scripts/lib/research_judgement.py#body_ref`, and `body_legs` is the ordered list it must try. The
+    #: reader REFUSES a block that names a different list: a leg kept only in prose is a leg nobody reads, and a leg
+    #: silently dropped would make a stored body look unread (D-2957: absent is not zero).
+    #: THERE IS NO THIRD LEDGER FOR RESOLUTIONS, and that is a decision rather than an omission (D-3344 clause 3):
+    #: the two append-only ledgers plus the content-addressed index already hold every fact, while a new ledger would
+    #: begin EMPTY and could only be backfilled by INFERENCE over the first two - a derived file claiming to be a
+    #: record, which is the D-3273 shape.
+    candidate_cells:
+      resolve_state: brief_time_claim
+      ref: brief_time_claim
+      body_legs: [row_ref, standing_verdict_ref, store_index_url]
     #: The verdict vocabulary, declared ONCE. A later filler that invents a word is inventing a category, and the
     #: market-research verdicts already in use (governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md)
     #: are these five (D-3038: what we reject is registered with its reason so it cannot be re-proposed).

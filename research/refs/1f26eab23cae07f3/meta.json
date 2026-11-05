@@ -1,0 +1,15 @@
+{
+ "bytes": 312797,
+ "content_type": "text/html",
+ "extract_chars": 7614,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:23:52Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "1f26eab23cae07f3",
+ "requested_url": "https://github.com/microsoft/graphrag",
+ "sha256": "1f26eab23cae07f3a503244fa6496746c572ad3577074d7cbb1f94c055dbcc5d",
+ "source": "gh_repos",
+ "url": "https://github.com/microsoft/graphrag"
+}

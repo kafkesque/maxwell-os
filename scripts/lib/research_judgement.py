@@ -14,9 +14,10 @@ pure over rows the caller hands it, which is also why the controls can drive the
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any, Protocol
 
-from scripts.lib.research_refs import settings
+from scripts.lib.research_refs import REF_PREFIX, cited_refs, settings
 
 WRITER = "scripts/lib/research_judgement.py"
 
@@ -143,6 +144,109 @@ def standing_verdicts(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         if prior is None or _seq_of(row) > _seq_of(prior):
             standing[candidate] = row
     return standing
+
+
+#: THE THREE LEGS THAT MAY HOLD A CANDIDATE'S BYTES, in the order a reader must try them (D-3344 / T-333). The list is
+#: DECLARED in `config/acquisition.yaml#research_ref.brief.candidate_cells.body_legs`; this tuple is the only
+#: implementation of it. `candidate_cells()` refuses a declaration that names a different list, because a leg kept only
+#: in prose is a leg nobody reads, and a leg silently dropped turns a stored body into "unread" (D-2957).
+#:   row_ref              - `ref` on the candidate row: what the BRIEF's own resolve step stored (a brief-time claim)
+#:   standing_verdict_ref - `refs[0]` of the STANDING judgement: the body the evaluator resolved when it judged
+#:   store_index_url      - the store's own index, matched on the candidate's canonical url: the act that resolved a
+#:                          body and wrote no judgement, which is the one case the first two legs cannot answer
+BODY_LEGS = ("row_ref", "standing_verdict_ref", "store_index_url")
+
+
+def candidate_cells() -> dict[str, Any]:
+    """The declared meaning of a candidate row's cells, with its leg list CHECKED against `BODY_LEGS` (C12, D-3344).
+
+    FAIL-CLOSED ON A MISSING BLOCK. A reader that has to guess whether `resolve_state` is a claim or a live state
+    answers a question the ledger never asked - which is exactly the defect BUG-1295 registered, measured as 42 of 75
+    rows saying `not_attempted` while their bytes were stored and judged. Guessing again, silently, is worse than
+    refusing.
+    """
+    block = brief_knobs().get("candidate_cells")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief.candidate_cells is "
+                         "not declared - a reader must not infer whether a candidate cell is a claim or a state "
+                         "(BUG-1295/D-3344)")
+    declared_cells = (str(block.get("resolve_state") or ""), str(block.get("ref") or ""))
+    if declared_cells != ("brief_time_claim", "brief_time_claim"):
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the candidate cells are declared " + repr(declared_cells)
+                         + " - this reader implements BRIEF-TIME claims only; changing what a cell MEANS needs a "
+                           "change of reader, not a change of word")
+    legs = tuple(str(leg) for leg in block.get("body_legs") or ())
+    if legs != BODY_LEGS:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): body_legs is declared " + repr(legs) + " against the "
+                         "implemented " + repr(BODY_LEGS) + " - a declared leg with no reader is a leg nobody reads, "
+                         "and an implemented leg with no declaration is one no reviewer can re-judge")
+    return block
+
+
+def body_ref(candidate: dict[str, Any], verdict: dict[str, Any] | None, index_by_url: dict[str, str],
+             *, exists: Callable[[str], bool] | None = None) -> str:
+    """Where THIS candidate's bytes are, if anywhere: `ref:<digest>` from the first leg that answers, else "".
+
+    WHY THREE LEGS AND NOT ONE (D-3344). MEASURED 2026-11-05 over all 167 candidate rows: leg `row_ref` answers 7,
+    `standing_verdict_ref` 50, `store_index_url` 54 - and 4 rows are answered ONLY by the index, because a body was
+    resolved for them and no judgement was ever written. A reader with one leg is wrong on almost every row, and a
+    reader with two legs is wrong on the rows nobody has judged yet. `exists` is an optional predicate applied to each
+    digest in leg order, so a caller can insist on a body that is actually ON DISK without this module doing IO.
+    """
+    digest_of = {
+        "row_ref": str(candidate.get("ref") or ""),
+        "standing_verdict_ref": str(((verdict or {}).get("refs") or [""])[0]),
+        "store_index_url": index_by_url.get(str(candidate.get("url") or "").rstrip("/"), ""),
+    }
+    for leg in candidate_cells()["body_legs"]:
+        digest = digest_of[str(leg)].removeprefix(REF_PREFIX)
+        if digest and (exists is None or exists(digest)):
+            return REF_PREFIX + digest
+    return ""
+
+
+def brief_time_gap(candidates: list[dict[str, Any]], verdicts: list[dict[str, Any]],
+                   index_by_url: dict[str, str], *, exists: Callable[[str], bool] | None = None) -> list[dict[str, Any]]:
+    """Rows whose BRIEF recorded no body while bytes exist now: a COUNT of LATER ACTS, never a contradiction (D-3344).
+
+    This is the "reader with teeth" T-333 asked for, and it is a MEASUREMENT rather than a fault: with the cells
+    declared brief-time, a row reading `not_attempted` next to a stored body is two true statements about two
+    different moments. What it catches is the OTHER class - a row whose `resolve_state` says `stored` with no `ref`
+    to point at, which is a brief that lost its own act - and any future reader that starts treating the cell as live
+    again can be measured against this count instead of argued with.
+    """
+    standing = standing_verdicts(verdicts)
+    gap: list[dict[str, Any]] = []
+    for row in candidates:
+        if str(row.get("ref") or ""):
+            continue
+        ref = body_ref(row, standing.get(str(row.get("candidate_id") or "")), index_by_url, exists=exists)
+        if ref:
+            gap.append({"candidate_id": str(row.get("candidate_id") or ""),
+                        "question": str(row.get("question") or ""),
+                        "resolve_state": str(row.get("resolve_state") or ""),
+                        "ref": ref})
+    return gap
+
+
+def protected_refs(verdict_rows: list[dict[str, Any]], *, cited: set[str] | None = None) -> set[str]:
+    """Every ref a prune may NOT touch: cited by a DECISION or by a STANDING VERDICT (D-3324, D-3342 clause 7).
+
+    WHY BOTH CITERS, AND WHY THIS IS NOT A SECOND RULE. `config/acquisition.yaml#research_ref.prune_order` declares that
+    a ref cited by a decision OR by a standing verdict is never a prune candidate, and until D-3344 only the decision
+    half was implemented: `research_refs.retention_state` read `cited_refs()` and nothing else. MEASURED 2026-11-05 -
+    50 distinct refs are cited by standing verdicts and 13 of them are cited by NO decision, so the prune plan that
+    existed was 13 bodies away from deleting the evidence under the lane's own judgements. The standing order is
+    `standing_verdicts` above (declared `latest_wins`), so a SUPERSEDED judgement does not protect its ref: its body
+    may go, its row and its extract stay.
+    """
+    protected = set(cited_refs() if cited is None else cited)
+    for row in standing_verdicts(verdict_rows).values():
+        for value in row.get("refs") or []:
+            digest = str(value).strip().removeprefix(REF_PREFIX)
+            if digest:
+                protected.add(digest)
+    return protected
 
 
 def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[str], judge: str, known: set[str],

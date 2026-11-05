@@ -1,0 +1,88 @@
+GitHub - microsoft/graphrag: A modular graph-based Retrieval-Augmented Generation (RAG) system · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ microsoft graphrag Repository navigation Code Issues 27  ( 27 ) Pull requests 34  ( 34 ) Only collaborators can create PRs Discussions Actions Security and quality Insights More items 
+
+ graphrag Public Notifications You must be signed in to change notification settings Fork 3.9k  ( 3.9k ) Star 36.6k  ( 36.6k ) You must be signed in to star a repository About A modular graph-based Retrieval-Augmented Generation (RAG) system microsoft.github.io/graphrag/ Topics gpt gpt-4 gpt4 graphrag llm llms rag Resources Readme MIT license Code of conduct Code of conduct Contributing Contributing Security policy Security policy Activity Custom properties Stars 36.6k stars Watchers 205 watching Forks 3.9k forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 499 Commits 499 Commits Folders and files Name Name Last commit message Last commit date .agents/ skills/ update-deps .agents/ skills/ update-deps     .github .github     .semversioner .semversioner     .vscode .vscode     docs docs     packages packages     scripts scripts     tests tests     unified-search-app unified-search-app     .gitattributes .gitattributes     .gitignore .gitignore     .vsts-ci.yml .vsts-ci.yml     CHANGELOG.md CHANGELOG.md     CODEOWNERS CODEOWNERS     CODE_OF_CONDUCT.md CODE_OF_CONDUCT.md     CONTRIBUTING.md CONTRIBUTING.md     DEVELOPING.md DEVELOPING.md     LICENSE LICENSE     RAI_TRANSPARENCY.md RAI_TRANSPARENCY.md     README.md README.md     RELEASE.md RELEASE.md     SECURITY.md SECURITY.md     SUPPORT.md SUPPORT.md     breaking-changes.md breaking-changes.md     cspell.config.yaml cspell.config.yaml     dictionary.txt dictionary.txt     mkdocs.yaml mkdocs.yaml     pyproject.toml pyproject.toml     uv.lock uv.lock     View all files Repository files navigation README Code of conduct Contributing MIT license Security More items GraphRAG 
+ Warning GraphRAG is a research project that explores the functional use of graphs to form a targeted context for question answering. Since our first release in July 2024 the capabilities of frontier models have changed dramatically, and our portfolio of research projects has diversified to match. This project is largely in maintenance mode, and won't be accepting new PRs or implementing new features. We'll perform bug fixes and dependency updates as appropriate, particularly to address CVEs as they arise. 
+
+ 👉 Microsoft Research Blog Post 
+👉 Read the docs 
+👉 GraphRAG Arxiv 
+
+ Overview 
+ The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs. 
+ To learn more about GraphRAG and how it can be used to enhance your LLM's ability to reason about your private data, please visit the Microsoft Research Blog Post. 
+ Quickstart 
+ To get started with the GraphRAG system we recommend trying the command line quickstart . 
+ Repository Guidance 
+ This repository presents a methodology for using knowledge graph memory structures to enhance LLM outputs. Please note that the provided code serves as a demonstration and is not an officially supported Microsoft offering. 
+ ⚠️ Warning: GraphRAG indexing can be an expensive operation, please read all of the documentation to understand the process and costs involved, and start small. 
+ Diving Deeper 
+
+ To learn about our contribution guidelines, see CONTRIBUTING.md 
+ To start developing GraphRAG , see DEVELOPING.md 
+ Join the conversation and provide feedback in the GitHub Discussions tab! 
+
+ Prompt Tuning 
+ Using GraphRAG with your data out of the box may not yield the best possible results.
+We strongly recommend to fine-tune your prompts following the Prompt Tuning Guide in our documentation. 
+ Versioning 
+ Please see the breaking changes document for notes on our approach to versioning the project. 
+ Always run graphrag init --root [path] --force between minor version bumps to ensure you have the latest config format. Run the provided migration notebook between major version bumps if you want to avoid re-indexing prior datasets. Note that this will overwrite your configuration and prompts, so back them up if necessary. 
+ Responsible AI FAQ 
+ See RAI_TRANSPARENCY.md 
+
+ What is GraphRAG? 
+ What can GraphRAG do? 
+ What are GraphRAG’s intended use(s)? 
+ How was GraphRAG evaluated? What metrics are used to measure performance? 
+ What are the limitations of GraphRAG? How can users minimize the impact of GraphRAG’s limitations when using the system? 
+ What operational factors and settings allow for effective and responsible use of GraphRAG? 
+
+ Trademarks 
+ This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft
+trademarks or logos is subject to and must follow
+ Microsoft's Trademark & Brand Guidelines .
+Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
+Any use of third-party trademarks or logos are subject to those third-party's policies. 
+ Privacy 
+ Microsoft Privacy Statement 
+ About A modular graph-based Retrieval-Augmented Generation (RAG) system microsoft.github.io/graphrag/ Topics gpt gpt-4 gpt4 graphrag llm llms rag Resources Readme MIT license Code of conduct Code of conduct Contributing Contributing Security policy Security policy Activity Custom properties Stars 36.6k stars Watchers 205 watching Forks 3.9k forks Report repository Releases Packages Used by Contributors Languages 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

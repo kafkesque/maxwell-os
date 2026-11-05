@@ -1,0 +1,15 @@
+{
+ "bytes": 253828,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T22:24:38Z",
+ "http_status": 200,
+ "lane": "web",
+ "query": "retrieval augmented generation",
+ "ref": "ca6785f930709fc6",
+ "requested_url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+ "sha256": "ca6785f930709fc686644672e71851373d171524dd58227a4cc05092dbc1f3ca",
+ "source": "brave_api",
+ "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+}

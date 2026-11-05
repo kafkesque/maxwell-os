@@ -1,0 +1,15 @@
+{
+ "bytes": 587894,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T22:22:56Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "c1758a468fbe7d70",
+ "requested_url": "https://github.com/HKUDS/LightRAG",
+ "sha256": "c1758a468fbe7d70b3f38f24256a3e70e9ab811bc93b894024e5e8dea25340c6",
+ "source": "gh_repos",
+ "url": "https://github.com/HKUDS/LightRAG"
+}

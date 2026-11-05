@@ -1,0 +1,15 @@
+{
+ "bytes": 48026,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T22:31:27Z",
+ "http_status": 200,
+ "lane": "discourse",
+ "query": "retrieval augmented generation",
+ "ref": "eb1ed2ac6ab24a07",
+ "requested_url": "https://scriv.ai/guides/retrieval-augmented-generation-overview/",
+ "sha256": "eb1ed2ac6ab24a07a0974a88442e5cc9b9c6c873e61f3af45f95d4e0e5bda6f1",
+ "source": "hn_algolia",
+ "url": "https://scriv.ai/guides/retrieval-augmented-generation-overview"
+}

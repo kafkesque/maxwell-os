@@ -1,0 +1,15 @@
+{
+ "bytes": 316714,
+ "content_type": "text/html",
+ "extract_chars": 9238,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:26:01Z",
+ "http_status": 200,
+ "lane": "discourse",
+ "query": "retrieval augmented generation",
+ "ref": "ea8e5a36a2e95ebe",
+ "requested_url": "https://github.com/ggozad/haiku.rag",
+ "sha256": "ea8e5a36a2e95ebead164fa45948e28307a32132e3ef039470867e161594e03c",
+ "source": "hn_algolia",
+ "url": "https://github.com/ggozad/haiku.rag"
+}

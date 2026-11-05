@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -208,13 +209,43 @@ def cited_refs(decisions_yaml: Path | None = None) -> set[str]:
     return cited
 
 
-def retention_state() -> tuple[list[str], list[str]]:
+def index_by_url(rows: list[dict[str, Any]] | None = None) -> dict[str, str]:
+    """canonical url -> ref digest, from the store's own index: the THIRD leg of a candidate's body (D-3344).
+
+    WHY THIS EXISTS AT ALL. A resolution writes a row here and may never write a judgement (the body was resolved,
+    then found to be a wall, or the pass moved on), so `governance/evidence/research_candidates.jsonl` and
+    `research_verdicts.jsonl` together cannot answer "where are this candidate's bytes". MEASURED 2026-11-05: 4 of
+    the 54 candidates that have bytes are answered ONLY by this leg.
+
+    BOTH SPELLINGS, ONE PAGE. `url` is the canonical address after redirects and `requested_url` is what was asked
+    for; a candidate row carries the canonical one, and mapping both costs nothing and closes the case where a door
+    handed the brief the requested form. A url fetched twice with DIFFERENT bytes is two refs, and the LATER index
+    row wins - the newest resolution is the one a later act worked with, and the older ref stays reachable through the
+    leg that cites it.
+    """
+    out: dict[str, str] = {}
+    for row in load_index() if rows is None else rows:
+        ref = str(row.get("ref") or "")
+        if not ref:
+            continue
+        for key in ("url", "requested_url"):
+            value = str(row.get(key) or "").rstrip("/")
+            if value:
+                out[value] = ref
+    return out
+
+
+def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str]]:
     """Is the store inside its DECLARED ceiling? (problems, prune_plan) - pure, no write, no clock (D-3327).
 
     The unit is the BODY, not the ref: a pruned ref is still a citation, so a store that is over its byte ceiling is
-    fixed by dropping bodies and NEVER by dropping rows. The plan is ordered by the declared `prune_order` and
-    skips every ref a decision cites - ordering and the citation rule are read from config and the register, so no
-    value is invented here.
+    fixed by dropping bodies and NEVER by dropping rows. The plan is ordered by the declared `prune_order`.
+
+    `protected` IS REQUIRED AND HAS NO DEFAULT, on purpose (D-3344). Until this change the function read
+    `cited_refs()` itself - decisions only - while the declaration says a ref cited by a decision OR by a standing
+    verdict is never a prune candidate, so the narrow rule was the one the code implemented and the wide one was the
+    one the config promised. A default here would let the next caller silently re-narrow it; instead the caller must
+    hand in `research_judgement.protected_refs(...)`, which is the ONE reader of "which refs are load-bearing".
     """
     block = settings()
     rows = load_index()
@@ -222,7 +253,7 @@ def retention_state() -> tuple[list[str], list[str]]:
     over_bytes = int(block["max_body_bytes"])
     over_refs = int(block["max_refs"])
     total = sum(sizes.values())
-    cited = cited_refs()
+    cited = {str(ref).strip().removeprefix(REF_PREFIX) for ref in protected}
     problems: list[str] = []
     if len(rows) > over_refs:
         problems.append("the store holds " + str(len(rows)) + " ref(s) against a declared ceiling of "
@@ -246,8 +277,8 @@ def retention_state() -> tuple[list[str], list[str]]:
                     + str(by_ref.get(ref, {}).get("fetched_at") or "?") + ")")
         freed += sizes[ref]
     if not plan and (problems or total > over_bytes):
-        plan.append("NO PRUNABLE REF: every ref over the ceiling is cited by a decision - the ceiling and the "
-                    "citation rule disagree, and the citation rule wins (D-3324)")
+        plan.append("NO PRUNABLE REF: every ref over the ceiling is cited by a decision or a standing verdict - "
+                    "the ceiling and the citation rule disagree, and the citation rule wins (D-3324, D-3342 cl. 7)")
     return problems, plan
 
 

@@ -1,0 +1,15 @@
+{
+ "bytes": 205739,
+ "content_type": "text/html",
+ "extract_chars": 17771,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:26:28Z",
+ "http_status": 200,
+ "lane": "web",
+ "query": "retrieval augmented generation",
+ "ref": "44eb896e1cf3e38f",
+ "requested_url": "https://www.ibm.com/think/topics/retrieval-augmented-generation",
+ "sha256": "44eb896e1cf3e38fc19e9e483e58be02fa7daae1df0104a92644db580404ddf9",
+ "source": "brave_api",
+ "url": "https://www.ibm.com/think/topics/retrieval-augmented-generation"
+}

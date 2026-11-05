@@ -1,0 +1,115 @@
+GitHub - ggozad/haiku.rag: Agentic RAG for local and self-hosted document search: hybrid retrieval, reranking and multimodal RAG on embedded LanceDB, with Docling parsing and an MCP server · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ ggozad haiku.rag Repository navigation Code Issues 3  ( 3 ) Pull requests 2  ( 2 ) Actions Projects Security and quality 1  ( 1 ) Insights More items 
+
+ haiku.rag Public Sponsor Notifications You must be signed in to change notification settings Fork 60  ( 60 ) Star 650  ( 650 ) You must be signed in to star a repository About Agentic RAG for local and self-hosted document search: hybrid retrieval, reranking and multimodal RAG on embedded LanceDB, with Docling parsing and an MCP server ggozad.github.io/haiku.rag/ Topics ag-ui agentic-rag code-execution code-mode cross-encoder docling document-ai document-ingestion document-parsing hallucination-prevention lancedb mcp-server multimodal-rag offline-llm pydantic-ai rag rag-evaluation reciprocal-rank-fusion reranking Resources Readme MIT license Contributing Contributing Activity Stars 650 stars Watchers 7 watching Forks 60 forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 3,112 Commits 3,112 Commits Folders and files Name Name Last commit message Last commit date .agents/ plugins .agents/ plugins     .claude-plugin .claude-plugin     .claude/ skills .claude/ skills     .github .github     app app     docker docker     docs docs     evaluations evaluations     examples examples     haiku_rag_slim haiku_rag_slim     overrides overrides     plugins/ haiku-rag plugins/ haiku-rag     scripts scripts     tests tests     .dockerignore .dockerignore     .gitignore .gitignore     .pre-commit-config.yaml .pre-commit-config.yaml     .python-version .python-version     AGENTS.md AGENTS.md     CHANGELOG.md CHANGELOG.md     CLAUDE.md CLAUDE.md     CONTRIBUTING.md CONTRIBUTING.md     LICENSE LICENSE     README.md README.md     pyproject.toml pyproject.toml     server.json server.json     uv.lock uv.lock     zensical.toml zensical.toml     View all files Repository files navigation README Contributing MIT license More items haiku.rag 
+
+ Agentic RAG that answers questions about your own documents with citations to page numbers and section headings. It runs on an embedded LanceDB database with open models through Ollama by default, so no server or API key is needed. Any provider Pydantic AI supports works in their place, and the same database can live on S3, GCS, Azure or LanceDB Cloud. 
+ Built on LanceDB , Pydantic AI and Docling . Documentation: ggozad.github.io/haiku.rag . 
+ Features 
+
+ Ingest PDFs, office documents, HTML, Markdown and images with Docling, in-process or on docling-serve. The stored DoclingDocument keeps headings, tables, pictures and page provenance. 
+ Search with hybrid vector and full-text retrieval, optional reranking (cross-encoders, Jina, Cohere, Zero Entropy, vLLM, OpenRouter), section-aware context expansion, and image search with a multimodal embedder (vLLM, OpenRouter, VoyageAI, Cohere). Across several named databases at once. 
+ Answer with the RAG capability: it searches, runs sandboxed Python over the documents for counting and aggregation, and cites page numbers and headings. Vision models receive the figures. Optional capabilities compact earlier evidence in long conversations and require every answer to declare its grounding. 
+ Check a citation by drawing its chunk on the page image, from the CLI, the chat TUI or Python. 
+ Integrate through the Python API, native Pydantic AI capabilities, plugin hooks that observe document writes and transform searches, an MCP server for Claude Code, Codex and Claude Desktop, and a reference web app. 
+ Operate with the haiku-ingester service (filesystem, HTTP, S3 and WebDAV sources, a SQLite or Postgres job queue with retries, a control plane and dashboard), tags and rollback, vacuum, and haiku-rag doctor health checks. 
+
+ Installation 
+ Python 3.12 or newer. 
+ pip install haiku.rag # Docling, the VoyageAI and Cohere embedders, every reranker, the TUI 
+pip install haiku.rag-slim # the core, with extras chosen by you 
+ The ingester, S3 access and model providers other than Ollama and OpenAI-compatible endpoints are extras. See Installation . 
+ Quick start 
+ The default configuration uses Ollama for embeddings and answers. The quickstart covers the models to pull and using OpenAI instead. 
+ haiku-rag init # create the database 
+haiku-rag add-src paper.pdf # index a file, URL or directory 
+haiku-rag search " attention mechanism " 
+haiku-rag ask " What datasets were used for evaluation? " 
+haiku-rag ask " How many documents mention transformers? " 
+haiku-rag ask " Does this figure match the spec? " --image figure.png
+haiku-rag chat # multi-turn chat in the terminal 
+ Continuous ingestion from configured sources runs as a separate service, with the ingester extra ( pip install 'haiku.rag[ingester]' ): 
+ haiku-ingester serve 
+ Python API 
+ from haiku . rag . client import HaikuRAG 
+
+ async with HaikuRAG ( "knowledge.lancedb" , create = True ) as rag :
+ await rag . create_document_from_source ( "paper.pdf" )
+ await rag . create_document_from_source ( "https://arxiv.org/pdf/1706.03762" )
+
+ results = await rag . search ( "self-attention" )
+ for result in results :
+ print ( f" { result . score :.2f } | p. { result . page_numbers } | { result . content [: 100 ] } " )
+
+ answer , citations = await rag . ask ( "What is the complexity of self-attention?" )
+ print ( answer )
+ for cite in citations :
+ print ( f" [ { cite . chunk_id } ] p. { cite . page_numbers } : { cite . content [: 80 ] } " ) 
+ To compose your own agent, see Capabilities . 
+ MCP server 
+ haiku-rag mcp --stdio 
+ The server gives an assistant search, document reading and a Python sandbox over the documents. In Claude Code, the plugin registers it with a skill: 
+ claude plugin marketplace add ggozad/haiku.rag
+claude plugin install haiku-rag 
+ Codex and Claude Desktop setup is in the MCP docs . 
+ Examples 
+
+ Docker setup : docling-serve, the ingester and the MCP server 
+ Web application : chat, ingestion, inspector and doctor in the browser 
+
+ Documentation 
+
+ Quickstart : install, index, chat 
+ Installation : packages and extras 
+ Architecture : how a document becomes a cited answer 
+ CLI and Chat and inspector 
+ Capabilities : native Pydantic AI capabilities 
+ Configuration : every setting, and tuning 
+ Ingester , MCP and remote processing 
+ Python API and custom pipelines 
+ Benchmarks and the changelog 
+
+ License 
+ MIT . 
+
+ mcp-name: io.github.ggozad/haiku-rag 
+ About Agentic RAG for local and self-hosted document search: hybrid retrieval, reranking and multimodal RAG on embedded LanceDB, with Docling parsing and an MCP server ggozad.github.io/haiku.rag/ Topics ag-ui agentic-rag code-execution code-mode cross-encoder docling document-ai document-ingestion document-parsing hallucination-prevention lancedb mcp-server multimodal-rag offline-llm pydantic-ai rag rag-evaluation reciprocal-rank-fusion reranking Resources Readme MIT license Contributing Contributing Activity Stars 650 stars Watchers 7 watching Forks 60 forks Report repository Releases Sponsor this project Packages Used by Contributors Languages 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

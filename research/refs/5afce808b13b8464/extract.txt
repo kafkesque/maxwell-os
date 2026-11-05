@@ -1,0 +1,32 @@
+Shrideep/Retrieval_Augmented_Generation · Hugging Face 
+
+ Hugging Face Models Datasets Spaces Buckets Docs Enterprise Pricing Website Tasks HuggingChat Collections Languages Organizations Community Blog Posts Daily Papers Hardware Learn Discord Forum GitHub Solutions Team & Enterprise Hugging Face PRO Enterprise Support Inference Providers Inference Endpoints Storage Buckets Log In Sign Up Shrideep / Retrieval_Augmented_Generation Like 20 chromadb/paul_graham_essay English RAG Retrieval Augmented Generation llama-index Model card Files Files and versions xet Community Copy to bucket Summary: 1. Load relevant data and build an index 2. Query your data How does RAG works? 1. Load relevant data and build an index 2. Query your data Implementing RAG with llama-index 1. Load relevant data and build an index 2. Query your data My application of RAG on ChatGPT 
+
+ Summary:
+
+ Retrieval Augmented Generation (RAG) is a technique to specialize a language model with a specific knowledge domain by feeding in relevant data so that it can give better answers. 
+
+ How does RAG works?
+
+ 1. Ready/ Preprocess your input data i.e. tokenization & vectorization
+2. Feed the processed data to the Language Model.
+3. Indexing the stored data that matches the context of the query.
+
+ Implementing RAG with llama-index
+
+ 1. Load relevant data and build an index
+
+ from llama_index import VectorStoreIndex, SimpleDirectoryReader
+documents = SimpleDirectoryReader("data").load_data()
+index = VectorStoreIndex.from_documents(documents)
+
+ 2. Query your data
+
+ query_engine = index.as_query_engine()
+response = query_engine.query("What did the author do growing up?")
+print(response)
+
+ My application of RAG on ChatGPT
+
+ Check RAG.ipynb 
+ Downloads last month - Downloads are not tracked for this model. How to track Inference Providers NEW This model isn't deployed by any Inference Provider. 🙋 Ask for provider support Dataset used to train Shrideep/Retrieval_Augmented_Generation chromadb/paul_graham_essay Viewer • Updated Jul 1, 2023 • 104 • 41 • 2 System theme Company TOS Privacy About Careers Website Models Datasets Spaces Pricing Docs

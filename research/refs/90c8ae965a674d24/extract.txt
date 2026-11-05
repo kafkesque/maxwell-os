@@ -1,0 +1,56 @@
+Explain retrieval-augmented generation (RAG) · Issue #81 · ThunderKhan/open-source-ai-compass · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ ThunderKhan open-source-ai-compass Repository navigation Code Issues 100  ( 100 ) Pull requests 1  ( 1 ) Actions Projects Security and quality Insights More items 
+
+ Explain retrieval-augmented generation (RAG)   #81 New issue Copy link New issue Copy link Open Open Explain retrieval-augmented generation (RAG) #81 Copy link Labels area: content Resources and glossary Resources and glossary difficulty: beginner Estimated 15–30 minutes Estimated 15–30 minutes good first issue Good for newcomers Good for newcomers hack-day Prepared for the DDUGU Hack Day Prepared for the DDUGU Hack Day Description ThunderKhan opened on Oct 9, 2026 Issue body actions Goal 
+ Give readers a grounded definition of retrieval plus response generation. 
+ Start here 
+ src/data/glossary.js 
+ Acceptance criteria 
+
+ Add a Retrieval-augmented generation (RAG) term. 
+ Describe retrieving relevant documents before a model generates an answer. 
+ Explain that retrieval may still return irrelevant material or unsupported conclusions. 
+ Run npm run check (or ask a mentor to run it) and report manual checks. 
+
+ How to claim 
+ Comment I'd like to work on this and wait for an organizer or mentor to confirm. Claim one issue at a time. Open a focused PR linking the issue, document tests, and respond to feedback. Useful work matters more than issue or PR counts. 
+ Activity ThunderKhan added good first issue Good for newcomers Good for newcomers hack-day Prepared for the DDUGU Hack Day Prepared for the DDUGU Hack Day difficulty: beginner Estimated 15–30 minutes Estimated 15–30 minutes area: content Resources and glossary Resources and glossary on Oct 9, 2026 Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment Metadata Metadata Assignees No one assigned Labels area: content Resources and glossary Resources and glossary difficulty: beginner Estimated 15–30 minutes Estimated 15–30 minutes good first issue Good for newcomers Good for newcomers hack-day Prepared for the DDUGU Hack Day Prepared for the DDUGU Hack Day Projects No projects Milestone No milestone Relationships None yet Development No branches or pull requests Issue actions Open in GitHub Copilot app 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

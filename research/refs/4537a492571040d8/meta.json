@@ -1,0 +1,15 @@
+{
+ "bytes": 394474,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T22:25:21Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "4537a492571040d8",
+ "requested_url": "https://github.com/weaviate/Verba",
+ "sha256": "4537a492571040d8ac47b6f9e1feface34694500ab208d20d31c462dcdd0038e",
+ "source": "gh_repos",
+ "url": "https://github.com/weaviate/Verba"
+}

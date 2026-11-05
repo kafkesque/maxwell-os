@@ -28659,3 +28659,64 @@ decisions:
     row, an unknown ref, a URL, the fence vocabulary, too few citations or too many characters is REFUSED; a title cannot carry a newline into the table; the table is exactly one line per row plus its header
     and names `absent` rather than a fabricated 0.000; ties are broken by id so a reading is reproducible. `--table` on the harness question: 75 candidates, 40 shown, components measured {engine_consensus
     75, lexical 75, semantic 47}, digest 0cb9019d1576161e. `research_judge_model.py --selftest` ok, `research_ref.py --selftest` 74/74, ruff clean, and the R5 deep gate approves every file in this act.'
+- id: D-3344
+  state: ACTIVE
+  date: '2026-11-05'
+  category: RESEARCH / CANDIDATE-ROW SEMANTICS AND THE BODY JOIN (T-333, D-3330, D-3342 clause 7, D-3343, BUG-1295, BUG-1296, BUG-1297, C12, C14, D-2957, D-3273)
+  title: A CANDIDATE ROW IS A SIGHTING, NOT A STATE — `resolve_state` AND `ref` ARE DECLARED BRIEF-TIME CLAIMS, THE LIVE QUESTION "WHERE ARE THIS CANDIDATE'S BYTES" HAS ONE READER WITH THREE LEGS, AND THE
+    PRUNE SET NOW READS EVERY CITER (T-333; BUG-1295, BUG-1296)
+  bugs:
+  - BUG-1295
+  - BUG-1296
+  - BUG-1297
+  files:
+  - scripts/lib/research_judgement.py
+  - scripts/lib/research_refs.py
+  - scripts/research_analyzer.py
+  - scripts/research_ref.py
+  - config/acquisition.yaml
+  - governance/buglog.md
+  does_not_supersede:
+  - D-3343
+  decision: 'TAKEN 2026-11-05 (assistant-authored: this is a MECHANISM, not a policy the owner must choose - the same test D-3342 was taken under). T-333''s gate was the question, and it was raised by the
+    analyzer''s own first output rather than by a wish: the join asked "which candidates have a readable body" and found that the cell promising to answer it does not.
+
+    (1) THE CELL IS A CLAIM, AND THE DEFECT IS A MISCLASSIFICATION RATHER THAN A STALE VALUE. A candidate row is a SIGHTING: "at brief time, door D offered URL U for question Q, and THIS brief''s resolve
+    step stored / refused / did not attempt it". MEASURED 2026-11-05 on the harness question: 75 rows read `stored` 5 / `refused` 1 / `not_attempted` 69 while 47 of those candidates carried a stored body
+    and a standing judgement, because the evaluator''s later pass resolves bodies the brief never reached. The rows were never WRONG; they were being asked a question they do not own. So `resolve_state`
+    and `ref` are declared BRIEF-TIME CLAIMS in `config/acquisition.yaml#research_ref.brief.candidate_cells` - the declared home, not a comment in code (C12) - and the ledger is not rewritten: it is append-only,
+    and a repaired history is a history nobody can audit (R-D410).
+
+    (2) THE LIVE QUESTION HAS ONE READER, AND IT IS NOT IN THE CALLER. "Where are this candidate''s bytes, if anywhere?" is answered by `scripts/lib/research_judgement.py#body_ref` over THREE legs in a
+    declared order: the candidate row''s own `ref` (what the brief stored), the STANDING judgement''s `refs[0]` (what the evaluator resolved when it judged), and the store index matched on the candidate''s
+    canonical url (the act that resolved a body and wrote no judgement). MEASURED over all 167 candidate rows before the change: leg 1 answered 7, leg 2 answered 50, leg 3 answered 54, and FOUR rows were
+    answered ONLY by leg 3. That number is the reason the join may not live in a caller: `scripts/research_analyzer.py` carried a private two-leg fallback for one sitting, which answered 4 candidates as
+    UNREAD while their bytes sat on disk - and a fallback one module knows about is a second design waiting to be discovered by the next reader.
+
+    (3) NO THIRD LEDGER FOR RESOLUTIONS (T-333''s route B, refused). A resolution ledger keyed by `candidate_id` would be a cleaner normal form in the abstract and is REFUSED here on evidence: the two append-only
+    ledgers plus the content-addressed index already hold every fact, while a new ledger would begin EMPTY and could only be backfilled by INFERENCE over the other two - a derived file claiming to be a
+    record, which is the D-3273 shape. It would also grow the debt it was meant to pay: every pass run before it landed would need a row nobody witnessed.
+
+    (4) THE DECLARATION IS CHECKED, NOT TRUSTED. `candidate_cells()` REFUSES a block whose `body_legs` differs from the implemented tuple, and refuses a block that declares a different MEANING for the cells.
+    A leg kept only in prose is a leg nobody reads; a leg implemented but undeclared is one no reviewer can re-judge; and a cell whose meaning changed without its reader changing is the defect of clause
+    1 wearing a new word.
+
+    (5) THE GAP IS MEASURED AND PRINTED, AND IT IS NOT A GATE. `brief_time_gap()` counts rows whose brief recorded no body while bytes exist now, and `research_analyzer.py --table` prints that count under
+    every table. It is a MEASUREMENT of later acts, never a fault: with the cells declared brief-time, such a row is two true statements about two moments, and a rail that failed on it would teach the next
+    session to stop resolving bodies to keep a green (the BUG-1106 shape). What it does catch is the other class - a row claiming `stored` with no `ref` to point at, a brief that lost its own act - and
+    any future reader that starts treating the cell as live again can be measured instead of argued with.
+
+    (6) THE SAME RULE FROM THE OTHER DIRECTION: THE PRUNE SET READS EVERY CITER (BUG-1296). `research_refs .retention_state()` protected only refs cited by a DECISION while `prune_order` has declared since
+    D-3342 clause 7 that a ref cited by a standing VERDICT is never a prune candidate either. MEASURED 2026-11-05: 50 distinct refs are cited by standing verdicts and 13 of them by no decision, so the prune
+    plan that existed was 13 bodies away from deleting the evidence under the lane''s own judgements. The function now REQUIRES its protection set and has NO DEFAULT, so the narrow rule is not expressible
+    by omission; the caller hands in `research_judgement.protected_refs(...)`, which unions decision citations with every STANDING verdict''s refs (a superseded judgement protects nothing: its row and extract
+    stay, and only the body may go - which is what `latest_wins` means here).
+
+    (7) WHAT THIS DOES NOT DO, stated so no reader assumes more than was measured. It does not rewrite the 42 stale rows; it does not prune anything (there is still no pruner); it does not make the store''s
+    bodies trustworthy; it does not change what a verdict MEANS; and it does not re-rank anything - the evidence score is untouched. It also leaves BUG-1297 OPEN on purpose: a re-resolve rewrites `meta.json#fetched_at`
+    while the index row keeps the first fetch (8 of 99 refs now disagree, MEASURED), and choosing whether a ref''s metadata records the FIRST fetch or the LAST SEEN is a semantic decision of the same kind
+    as this one - it must not be settled as a side effect.
+
+    (8) THE CONTROLS THAT PROVE IT. Seven controls were added to `scripts/research_ref.py --selftest` (81/81 pass): each leg answers when it is the only one that can; a leg whose bytes are gone cannot mask
+    a later leg that has them; the protection set reads both citers and drops a superseded ref; the gap counts a body the brief never recorded and not a row that already claims one; and a declared leg list
+    that differs from the implemented one is REFUSED. A control that cannot fire is a comment (BUG-548''s shape).'

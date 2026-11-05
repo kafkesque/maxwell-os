@@ -1,0 +1,610 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <!--IE compatibility-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile friendly-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--CSRF cookie name, read by front-end JS (see assets/javascript/csrf.js)-->
+    <meta name="csrf-cookie-name" content="csrftoken">
+
+  
+  
+  
+    
+
+  
+  
+  
+      <title>How do domain-specific chatbots work? An Overview of Retrieval Augmented Generation (RAG) | Scriv</title>
+      <meta name="description" content="Demystifying and deconstructing Q&amp;A bots that work over your data.">
+      <meta name="keywords" content="Scriv, Slack, history, archive, chatbot">
+      <!-- Twitter Card data -->
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="How do domain-specific chatbots work? An Overview of Retrieval Augmented Generation (RAG) | Scriv">
+      <meta name="twitter:description" content="Demystifying and deconstructing Q&amp;A bots that work over your data.">
+      <meta name="twitter:image" content="https://communitykeeper-media.s3.amazonaws.com/media/rag-social1.png">
+      <!-- Open Graph data -->
+      <meta property="og:title" content="How do domain-specific chatbots work? An Overview of Retrieval Augmented Generation (RAG) | Scriv" />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content="https://scriv.ai/guides/retrieval-augmented-generation-overview/" />
+      <meta property="og:image" content="https://communitykeeper-media.s3.amazonaws.com/media/rag-social1.png" />
+      <meta property="og:description" content="Demystifying and deconstructing Q&amp;A bots that work over your data." />
+      <meta property="og:site_name" content="Scriv" />
+      <link rel="canonical" href="https://scriv.ai/guides/retrieval-augmented-generation-overview/">
+  
+  
+  
+
+
+  
+  
+  
+
+
+
+<link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/images/favicons/favicon-16x16.png">
+<link rel="manifest" href="/static/images/favicons/site.webmanifest">
+<link rel="mask-icon" href="/static/images/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<link rel="shortcut icon" href="/static/images/favicons/favicon.ico">
+<meta name="msapplication-TileColor" content="#603cba">
+<meta name="msapplication-config" content="/static/images/favicons/browserconfig.xml">
+<meta name="theme-color" content="#ffffff">
+
+    <link rel="stylesheet" href="/static/css/site-base-css.css">
+    <link rel="stylesheet" href="/static/css/site-tailwind-css.css">
+
+    
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XHCWYDVZ2E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XHCWYDVZ2E');
+</script>
+
+    
+    <script type="module" crossorigin="" src="/static/js/site-bundle.js"></script>
+<link href="/static/js/csrf-C7XvwPHf.js" type="text/javascript" crossorigin="anonymous" rel="modulepreload" as="script" />
+    
+    <script>__cssFramework = 'tailwind';</script>
+    <script src="/jsi18n/" defer></script>
+    
+    
+</head>
+<body class="bg-base-100 min-h-screen" data-theme="light" hx-headers='{"X-CSRFToken": "6Xg9J9Jqxlu4PfWGJjAGXPCQBIWHdNQ8yhNSHg48VyDDhuGJKHX4usF1qvHQkIOv"}'>
+
+
+  
+
+<div class="sticky top-0 z-50 bg-base-100/80 backdrop-blur-lg border-b border-base-300"
+     x-data="{ mobileMenuOpen: false }">
+  <div class="navbar">
+    <div class="navbar-start">
+      <div class="lg:hidden">
+        <button @click="mobileMenuOpen = true" class="btn btn-ghost">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="navbar-center hidden lg:flex">
+      <div role="tablist" class="tabs p-0">
+        <a class="tab " href="/">
+          <div>Scriv</div>
+        </a>
+        <a class="tab" href="https://docs.scriv.ai/">
+          Documentation
+        </a>
+        
+      </div>
+    </div>
+    <div class="navbar-end">
+      
+      <a href="/accounts/signup/" class="btn btn-primary">
+        Sign Up
+      </a>
+      <a href="/accounts/login/" class="btn btn-outline ml-2">
+        Sign In
+      </a>
+      
+    </div>
+  </div>
+  <!-- Mobile drawer, teleported to body so it's not clipped by the sticky header -->
+  <template x-teleport="body">
+    <div x-show="mobileMenuOpen" x-cloak class="fixed inset-0 z-50 lg:hidden">
+      <div x-show="mobileMenuOpen"
+           x-transition:enter="transition ease-out duration-200"
+           x-transition:enter-start="opacity-0"
+           x-transition:enter-end="opacity-100"
+           x-transition:leave="transition ease-in duration-150"
+           x-transition:leave-start="opacity-100"
+           x-transition:leave-end="opacity-0"
+           @click="mobileMenuOpen = false"
+           class="fixed inset-0 bg-black/30 backdrop-blur-sm"></div>
+      <div x-show="mobileMenuOpen"
+           x-transition:enter="transition ease-out duration-200"
+           x-transition:enter-start="-translate-x-full"
+           x-transition:enter-end="translate-x-0"
+           x-transition:leave="transition ease-in duration-150"
+           x-transition:leave-start="translate-x-0"
+           x-transition:leave-end="-translate-x-full"
+           class="fixed inset-y-0 left-0 w-64 bg-base-100 shadow-xl overflow-y-auto">
+        <div class="flex items-center justify-between p-4 border-b border-base-200">
+          <span class="font-semibold text-lg">Scriv</span>
+          <button @click="mobileMenuOpen = false" class="btn btn-ghost btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <ul class="menu p-4">
+          
+          <li>
+            <a class="" href="/">
+              <div>Scriv</div>
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.scriv.ai/">
+              Documentation
+            </a>
+          </li>
+          
+          
+        </ul>
+      </div>
+    </div>
+  </template>
+</div>
+
+
+
+  
+
+
+
+<div class="section">
+  <div class="container" style="max-width: 960px;">
+    
+  <nav aria-label="breadcrumbs">
+    <ol class="pg-breadcrumbs hidden">
+      <li class=""><a href="/guides/">Scriv Guides</a></li>
+      <li class="pg-breadcrumb-active" aria-current="page">How do domain-specific chatbots work? An Overview of Retrieval Augmented Generation (RAG)</li>
+    </ol>
+  </nav>
+  <div class="py-4">
+    <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">How do domain-specific chatbots work? An Overview of Retrieval Augmented Generation (RAG)</h1>
+    <h2 class="text-2xl mt-1">Demystifying and deconstructing Q&amp;A bots that work over your data.</h2>
+    <p><small>Aug. 25, 2023</small></p>
+    <div class="my-2 pg-content">
+      <div class="w-block-markdown block-markdown"><p>There’s a popular open-source library called <a href="https://python.langchain.com/">LangChain</a> that can create chatbots that—among other things—do Q&amp;A over any website/document in 3 lines of code. Here’s <a href="https://python.langchain.com/docs/use_cases/question_answering/">an example of that from the langchain docs</a>.</p></div>
+<div class="w-block-code block-code">
+<link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-okaidia.min.css" rel="stylesheet"><link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet"><link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.min.css" rel="stylesheet"><script>
+            /* This is ugly, but to ensure we only create this function once, and only call
+            each JS library once, we need to check here in case there are multiple Wagtail
+            blocks on this page. This will ensure we only load the minimum payload. */
+            if(typeof loadPrismLanguage != 'function') {
+                window.loadPrismLanguage = function(language) {
+                    var libraries = [
+                        {
+                            "id": "code-block-prismjs",
+                            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js"
+                        }
+                        /*Since there is no html.min.js this check makes sure we
+                        bypass the loading of the script when syntax is set to HTML */
+                        
+                            ,
+                            {
+                                "id": "code-block-prismjs-" + language,
+                                "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-" + language + ".min.js"
+                            }
+                        
+                        ,
+        {
+            "id": "code-block-line-numbers",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.js"
+        }
+        
+                        ,
+        {
+            "id": "code-block-toolbar",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.min.js"
+        }
+        
+                        ,
+        {
+            "id": "code-block-copy-to-clipboard",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"
+        }
+        
+                    ];
+
+                    for(const library of libraries) {
+                        if(document.getElementById(library["id"]) == null) {
+                            var s = document.createElement("script");
+                            s.id = library["id"];
+                            s.type = "text/javascript";
+                            s.src = library["url"];
+                            s.async = false;
+                            document.body.appendChild(s);
+                        }
+                    }
+                };
+            }
+
+            loadPrismLanguage('python');
+
+            language_class_name = 'language-python';
+            </script><pre class="line-numbers"><code id="target-element-current">from langchain.document_loaders import WebBaseLoader
+from langchain.indexes import VectorstoreIndexCreator
+loader = WebBaseLoader(&quot;http://www.paulgraham.com/greatwork.html&quot;)
+index = VectorstoreIndexCreator().from_loaders([loader])
+index.query(&quot;What should I work on?&quot;)</code></pre><script>
+                var block_num = (typeof block_num === 'undefined') ? 0 : block_num;
+                block_num++;
+                document.getElementById('target-element-current').className = language_class_name;
+                document.getElementById('target-element-current').id = 'target-element-' + block_num;
+            </script>
+</div>
+<div class="w-block-markdown block-markdown"><p>Which outputs an answer specific to <a href="http://www.paulgraham.com/greatwork.html">Paul Graham’s essay</a>:</p>
+<blockquote>
+<p>The work you choose should ideally have three qualities: it should be something you have a natural aptitude for, something you have a deep interest in, and something that offers scope to do great work. If you're unsure, you could start by working on your own projects that seem excitingly ambitious to you. It's also beneficial to be curious, try lots of things, meet lots of people, read lots of books, and ask lots of questions. When in doubt, optimize for interestingness. It's okay to guess and be wrong sometimes, as this can lead to discovering what you're truly good at or interested in.</p>
+</blockquote>
+<p><em>Note: if you’re interested you can try <a href="https://scriv.ai/a/scriv/bots/b/pg-bot/chat/">the chatbot built from Paul Graham’s essay here</a>.</em></p>
+<p>The first time you run this it feels like pure magic. How the heck does this work?</p>
+<p>The answer is a process called <strong>retrieval augmented generation</strong>, or RAG for short. It is a remarkably simple concept, though also has incredible depth in the details of its implementation.</p>
+<p>This post will provide a high-level overview of RAG. We’ll start from the big picture workflow of what’s happening, and then zoom in on all the individual pieces. By the end of it, you should have a solid understanding of how those three magic lines of code work, and all the principles involved in creating these Q&amp;A bots.</p>
+<p>If you’re a developer trying to build bots like this, you’ll learn which knobs you can tweak and how to tweak them. If you’re a non-developer hoping to use AI tools on your dataset, you'll gain knowledge that will help you get the most out of them. And, if you’re just a curious mind, you’ll hopefully learn a thing or two about some of the technology that's upending our lives.</p>
+<p>Let’s dive in.</p>
+<h2>What is Retrieval Augmented Generation?</h2>
+<p><strong>Retrieval augmented generation is the process of supplementing a user’s input to a large language model (LLM) like ChatGPT with additional information that you have <em>retrieved</em> from somewhere else. The LLM can then use that information to <em>augment</em> the response that it <em>generates</em>.</strong></p>
+<p>The following diagram shows how it works in practice:</p></div>
+<div class="w-block-image block-image"><img alt="Retrieval Augmented Generation: An Overview" height="436" src="https://communitykeeper-media.s3.amazonaws.com/media/images/rag-overview.original.png" width="993"></div>
+<div class="w-block-markdown block-markdown"><p>It starts with a user’s question. For example “How do I do &lt;something&gt;?”</p>
+<p>The first thing that happens is the <em>retrieval</em> step. This is the process that takes the user’s question and searches for the most relevant content from a knowledge base that might answer it. The retrieval step is by far the most important, and most complex part of the RAG chain. But for now, just imagine a black box that knows how to pull out the best chunks of relevant information related to the user’s query.</p></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">Can&#x27;t we just give the LLM the whole knowledge base?</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="945eb">You might be wondering why we bother with retrieval instead of just sending the whole knowledge base to the LLM. One reason is that models have built-in limits on how much text they can consume at a time (though these are quickly increasing). A second reason is cost—sending huge amounts of text gets quite expensive. Finally, there is <a href="https://arxiv.org/abs/2307.03172">evidence</a> suggesting that sending small amounts of relevant information results in better answers.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><p>Once we’ve gotten the relevant information out of our knowledge base, we send it, along with the user’s question, to the <em>large language model</em> (LLM). The LLM—most commonly ChatGPT—then “reads” the provided information and answers the question. This is the <em>augmented generation</em> step.</p>
+<p>Pretty simple, right?</p>
+<h2>Working backwards: Giving an LLM extra knowledge to answer a question</h2>
+<p>We’ll start at the last step: <em>answer generation</em>. That is, let’s assume we already have the relevant information pulled from our knowledge base that we think answers the question. How do we use that to generate an answer?</p></div>
+<div class="w-block-image block-image"><img alt="Augmented Answer Generation" height="434" src="https://communitykeeper-media.s3.amazonaws.com/media/images/generation.original.png" width="658"></div>
+<div class="w-block-markdown block-markdown"><p>This process may feel like black magic, but behind the scenes it is <em>just a language model</em>. So in broad strokes, the answer is “just ask the LLM”. How do we get an LLM to do something like this?</p>
+<p>We'll use ChatGPT as an example. And just like regular ChatGPT, it all comes down to prompts and messages.</p>
+<h3>Giving the LLM custom instructions with the system prompt</h3>
+<p>The first component is the <em>system prompt</em>. The system prompt gives the language model its overall guidance. For ChatGPT, the system prompt is something like “You are a helpful assistant.”</p>
+<p>In this case we want it to do something more specific. And, since it’s a language model, we can just <em>tell it what we want it to do</em>. Here’s an example short system prompt that gives the LLM more detailed instructions:</p>
+<blockquote>
+<p>You are a Knowledge Bot. You will be given the extracted parts of a knowledge base (labeled with DOCUMENT) and a question. Answer the question using information from the knowledge base.</p>
+</blockquote>
+<p>We’re basically saying, <em>“Hey AI, we’re gonna give you some stuff to read. Read it and then answer our question, k? Thx.”</em> And, because AIs are great at following our instructions, it kind of just...  <em>works</em>.</p>
+<h3>Giving the LLM our specific knowledge sources</h3>
+<p>Next we need to give the AI its reading material. And again—the latest AIs are really good at just <em>figuring stuff out</em>. But, we can help it a bit with a bit of structure and formatting.</p>
+<p>Here’s an example format you can use to pass documents to the LLM:</p>
+<div class="codehilite"><pre><span></span><code>------------ DOCUMENT 1 -------------
+
+This document describes the blah blah blah...
+
+------------ DOCUMENT 2 -------------
+
+This document is another example of using x, y and z...
+
+------------ DOCUMENT 3 -------------
+
+[more documents here...]
+</code></pre></div>
+
+<p>Do you need all this formatting? Probably not, but it’s nice to make things as explicit as possible. You can also use a machine-readable format like JSON or YAML. Or, if you're feeling frisky, you can just dump everything in a giant blob of text. But, having some consistent formatting becomes important in more advanced use-cases, for example, if you want the LLM to cite its sources.</p>
+<p>Once we’ve formatted the documents we just send it as a normal chat message to the LLM. Remember, in the system prompt we told it we were gonna give it some documents, and that’s all we’re doing here.</p>
+<h3>Putting everything together and asking the question</h3>
+<p>Once we’ve got our system prompt and our “documents” message, we just send the user’s question to the LLM alongside them. Here’s how that looks in Python code, using the OpenAI <a href="https://platform.openai.com/docs/guides/gpt/chat-completions-api">ChatCompletion API</a>:</p></div>
+<div class="w-block-code block-code">
+<link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism-okaidia.min.css" rel="stylesheet"><link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet"><link href="//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.min.css" rel="stylesheet"><script>
+            /* This is ugly, but to ensure we only create this function once, and only call
+            each JS library once, we need to check here in case there are multiple Wagtail
+            blocks on this page. This will ensure we only load the minimum payload. */
+            if(typeof loadPrismLanguage != 'function') {
+                window.loadPrismLanguage = function(language) {
+                    var libraries = [
+                        {
+                            "id": "code-block-prismjs",
+                            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js"
+                        }
+                        /*Since there is no html.min.js this check makes sure we
+                        bypass the loading of the script when syntax is set to HTML */
+                        
+                            ,
+                            {
+                                "id": "code-block-prismjs-" + language,
+                                "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-" + language + ".min.js"
+                            }
+                        
+                        ,
+        {
+            "id": "code-block-line-numbers",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.min.js"
+        }
+        
+                        ,
+        {
+            "id": "code-block-toolbar",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.min.js"
+        }
+        
+                        ,
+        {
+            "id": "code-block-copy-to-clipboard",
+            "url": "//cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"
+        }
+        
+                    ];
+
+                    for(const library of libraries) {
+                        if(document.getElementById(library["id"]) == null) {
+                            var s = document.createElement("script");
+                            s.id = library["id"];
+                            s.type = "text/javascript";
+                            s.src = library["url"];
+                            s.async = false;
+                            document.body.appendChild(s);
+                        }
+                    }
+                };
+            }
+
+            loadPrismLanguage('python');
+
+            language_class_name = 'language-python';
+            </script><pre class="line-numbers"><code id="target-element-current">openai_response = openai.ChatCompletion.create(
+    model=&quot;gpt-3.5-turbo&quot;,
+    messages=[
+        {
+            &quot;role&quot;: &quot;system&quot;,
+            &quot;content&quot;: get_system_prompt(),  # the system prompt as per above
+        },
+        {
+            &quot;role&quot;: &quot;system&quot;,
+            &quot;content&quot;: get_sources_prompt(),  # the formatted documents as per above
+        },
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: user_question,  # the question we want to answer
+        },
+    ],
+)</code></pre><script>
+                var block_num = (typeof block_num === 'undefined') ? 0 : block_num;
+                block_num++;
+                document.getElementById('target-element-current').className = language_class_name;
+                document.getElementById('target-element-current').id = 'target-element-' + block_num;
+            </script>
+</div>
+<div class="w-block-caption block-caption"><figcaption>Python code for doing a retrieval-augmented answer with OpenAI's ChatGPT</figcaption></div>
+<div class="w-block-markdown block-markdown"><p>That’s it! A custom system prompt, two messages, and you have context-specific answers!</p>
+<p>This is a simple use case, and it can be expanded and improved on. One thing we haven't done is told the AI what to do if it can't find an answer in the sources. We can add these instructions to the system prompt—typically either telling it to refuse to answer, or to use its general knowledge, depending on your bot's desired behavior. You can also get the LLM to cite the specific sources it used to answer the question. We’ll talk about those tactics in future posts but for now, that’s the basics of answer generation.</p>
+<p>With the easy part out of the way, it’s time to come back to that black box we skipped over...</p>
+<h2>The retrieval step: getting the right information out of your knowledge base</h2>
+<p>Above we assumed we had the right knowledge snippets to send to the LLM. But how do we actually get these from the user’s question? This is the <em>retrieval step</em>, and it is the core piece of infrastructure in any “chat with your data” system.</p></div>
+<div class="w-block-image block-image"><img alt="Retrieval" height="201" src="https://communitykeeper-media.s3.amazonaws.com/media/images/retrieval.original.png" width="697"></div>
+<div class="w-block-markdown block-markdown"><p>At its core, retrieval is a search operation—we want to look up the most relevant information based on a user’s input. And just like search, there are two main pieces:</p>
+<ol>
+<li><strong>Indexing:</strong> Turning your knowledge base into something that can be searched/queried.</li>
+<li><strong>Querying:</strong> Pulling out the most relevant bits of knowledge from a search term.</li>
+</ol>
+<p>It’s worth noting that <em>any search process could be used for retrieval</em>. Anything that takes a user input and returns some results would work. So, for example, you could just try to find text that matches the user's question and send that to the LLM, or you could Google the question and send the top results across—which, incidentally, is approximately how Bing's chatbot works.</p>
+<p>That said, <em>most</em> RAG systems today rely on something called <em>semantic search</em>, which uses another core piece of AI technology: <em>embeddings</em>. Here we’ll focus on that use case.</p>
+<p>So...what <em>are</em> embeddings?</p>
+<h2>What are embeddings? And what do they have to do with knowledge retrieval?</h2>
+<p>LLMs are weird. One of the weirdest things about them is that nobody really knows <em>how</em> they understand language. Embeddings are a big piece of that story.</p>
+<p>If you ask a person how they turn words into <em>meaning</em>, they will likely fumble around and say something vague and self-referential like "because I know what they mean". Somewhere deep in our brains there is a complex structure that knows "child" and "kid" are basically the same, "red" and "green" are both colors, and "pleased," "happy," and "elated" represent the same emotion with varying magnitudes. We can't <em>explain</em> how this works, we just <em>know</em> it.</p>
+<p>Language models have a similarly complex understanding of language, except, since they are <em>computers</em>  it's not in their brains, but made up of <em>numbers</em>. In an LLM's world, any piece of human language can be represented as a vector (list) of numbers. This vector of numbers is an <em>embedding</em>.</p>
+<p>A critical piece of LLM technology is a <em>translator</em>  that goes from human <em>word-language</em> to AI <em>number-language</em>. We'll call this translator an "embedding machine", though under the hood it's just an API call. Human language goes in, AI numbers come out.</p></div>
+<div class="w-block-image block-image"><img alt="Embeddings Multiple" height="540" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-25_09-52-18.original.png" width="866"></div>
+<div class="w-block-markdown block-markdown"><p>What do these numbers mean? No human knows! They are only “meaningful” to the AI. But, what we do know is that <em>similar words end up with similar sets of numbers</em>. Because behind the scenes, the AI uses these numbers to “read” and “speak”. So the numbers have some kind of magic comprehension baked into them in AI-language—even if we don't understand it. The embedding machine is our translator.</p>
+<p>Now, since we have these magic AI numbers, we can plot them. A simplified plot of the above examples might look something like this—where the axes are just some abstract representation of human/AI language:</p></div>
+<div class="w-block-image block-image"><img alt="Embedding Plot" height="525" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Embedding_Plot1.original.png" width="641"></div>
+<div class="w-block-markdown block-markdown"><p>Once we’ve plotted them, we can see that the closer two points are to each other in this hypothetical language space, the more similar they are. “Hello, how are you?” and “Hey, how’s it going?” are practically on top of each other. “Good morning,” another greeting, is not too far from those. And “I like cupcakes” is on a totally separate island from the rest.</p>
+<p>Naturally, you can’t represent the entirety of human language on a two-dimensional plot, but the theory is the same. In practice, embeddings have many more coordinates (1,536 for the current model used by OpenAI). <strong>But you can still do basic math to determine how close two embeddings—and therefore two pieces of text—are to each other</strong>.</p>
+<p>These embeddings, and determining “closeness” are the core principle behind <em>semantic search</em>, which powers the retrieval step.</p></div>
+<div class="w-block-email_capture block-email_capture"><div class="text-center py-4">
+  <div class="pg-title">Like what you&#x27;re reading?</div>
+  <div class="pg-subtitle">Sign up to get notified when there are new posts about building applications with LLMs. No spam, unsubscribe anytime.</div>
+  <div class="flex justify-center">
+    <script async src="https://eomail1.com/form/f6ae4f88-401b-11ee-8510-a1ba1d3f0d73.js" data-form="f6ae4f88-401b-11ee-8510-a1ba1d3f0d73"></script>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><h2>Finding the best pieces of knowledge using embeddings</h2>
+<p>Once we understand how search with embeddings works, we can construct a high-level picture of the retrieval step.</p>
+<p>On the indexing side, first we have to break up our knowledge base into chunks of text. This process is an entire optimization problem in and of itself, and we’ll cover it next, but for now just assume we know how to do it.</p></div>
+<div class="w-block-image block-image"><img alt="Knowledge Splitting" height="255" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-24_11-14-15.original.png" width="749"></div>
+<div class="w-block-markdown block-markdown"><p>Once we’ve done that, we pass each knowledge snippet through the embedding machine (which is actually an OpenAI API or similar) and get back our embedding representation of that text. Then we save the snippet, along with the embedding in a <em>vector database</em>—a database that is optimized for working with vectors of numbers.</p></div>
+<div class="w-block-image block-image"><img alt="Embedding Knowledge Snippets" height="323" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-24_11-19-35.original.png" width="582"></div>
+<div class="w-block-markdown block-markdown"><p>Now we have a database with the embeddings of all our content in it. Conceptually, you can think of it as a plot of our entire knowledge base on our “language” graph:</p></div>
+<div class="w-block-image block-image"><img alt="Knowledge Snippet Plot" height="533" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-24_15-35-04.original.png" width="659"></div>
+<div class="w-block-markdown block-markdown"><p>Once we have this graph, on the query side, we do a similar process. First we get the embedding for the user’s input:</p></div>
+<div class="w-block-image block-image"><img alt="Embedding the user query" height="180" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-22_14-09-41.original.png" width="856"></div>
+<div class="w-block-markdown block-markdown"><p>Then we plot it in the same vector-space and find the closest snippets (in this case 1 and 2):</p></div>
+<div class="w-block-image block-image"><img alt="Knowledge Snippet Plot with Query" height="523" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-24_15-35-42.original.png" width="667"></div>
+<div class="w-block-markdown block-markdown"><p>The magic embedding machine thinks these are the most related answers to the question that was asked, so these are the snippets that we pull out to send to the LLM!</p>
+<p>In practice, this “what are the closest points” question is done via a query into our vector database. So the actual process looks more like this:</p></div>
+<div class="w-block-image block-image"><img alt="Retrieval with Embeddings Final" height="377" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-22_14-13-59.original.png" width="937"></div>
+<div class="w-block-markdown block-markdown"><p>The query itself involves some semi-complicated math—usually using something called a cosine distance, though there are other ways of computing it. The math is a whole space you can get into, but is out of scope for the purposes of this post, and from a practical perspective can largely be offloaded to a library or database.</p></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">Back to LangChain</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="3saec">In our LangChain example from the beginning, we have now covered everything done by this single line of code. That little function call is hiding a whole lot of complexity!</p><p data-block-key="2ehku"><code>index.query(&quot;What should I work on?&quot;)</code></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><h2>Indexing your knowledge base</h2>
+<p>Alright, we’re almost there. We now understand how we can use embeddings to find the most relevant bits of our knowledge base, pass everything to the LLM, and get our augmented answer back. The final step we’ll cover is creating that initial index from your knowledge base. In other words, the “knowledge splitting machine” from this picture:</p></div>
+<div class="w-block-image block-image"><img alt="Knowledge Splitting High-Level" height="283" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-22_14-17-37.original.png" width="767"></div>
+<div class="w-block-markdown block-markdown"><p>Perhaps surprisingly, indexing your knowledge base is usually the hardest and most important part of the whole thing. And unfortunately, it’s more art than science and involves lots of trial and error. </p>
+<p>Big picture, the indexing process comes down to two high-level steps.</p>
+<ol>
+<li><strong>Loading</strong>: Getting the contents of your knowledge base out of wherever it is normally stored.</li>
+<li><strong>Splitting</strong>: Splitting up the knowledge into snippet-sized chunks that work well with embedding searches.</li>
+</ol></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">Technical clarification</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="oiv49">Technically, the distinction between &quot;loaders&quot; and &quot;splitters&quot; is somewhat arbitrary. You could imagine a single component that does all the work at the same time, or break the loading stage into multiple sub-components.</p><p data-block-key="36huc"></p><p data-block-key="8tt3h">That said, &quot;loaders&quot; and &quot;splitters&quot; are how it is done in LangChain, and they provide a useful abstraction on top of the underlying concepts.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><p>Let’s use my own use-case as an example. I wanted to build a chatbot to answer questions about my <a href="https://www.saaspegasus.com/">saas boilerplate product, SaaS Pegasus</a>. The first thing I wanted to add to my knowledge base was <a href="https://docs.saaspegasus.com/">the documentation site</a>. The <em>loader</em> is the piece of infrastructure that goes to my docs, figures out what pages are available, and then pulls down each page. When the loader is finished it will output individual <em>documents</em>—one for each page on the site.</p></div>
+<div class="w-block-image block-image"><img alt="Loader" height="279" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-22_14-20-12.original.png" width="901"></div>
+<div class="w-block-markdown block-markdown"><p>Inside the loader a lot is happening! We need to crawl all the pages, scrape each one’s content, and then format the HTML into usable text. And loaders for other things—e.g. PDFs or Google Drive—have different pieces. There’s also parallelization, error handling, and so on to figure out. Again—this is a topic of nearly infinite complexity, but one that we’ll mostly offload to a library for the purposes of this write up. So for now, once more, we’ll just assume we have this magic box where a “knowledge base” goes in, and individual “documents” come out.</p></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">LangChain Loaders</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="dbdqd">Built in loaders are one of the most useful pieces of LangChain. They provide <a href="https://python.langchain.com/docs/integrations/document_loaders/">a long list of built-in loaders</a> that can be used to extract content from anything from a Microsoft Word doc to an entire Notion site.</p><p data-block-key="20nti"></p><p data-block-key="8c7gm">The interface to LangChain loaders is exactly the same as depicted above. A &quot;knowledge base&quot; goes in, and a list of &quot;documents&quot; comes out.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><p>Coming out of the loader, we’ll have a collection of documents corresponding to each page in the documentation site. Also, ideally at this point the extra markup has been removed and just the underlying structure and text remains.</p>
+<p>Now, we <em>could</em> just pass these whole webpages to our embedding machine and use those as our knowledge snippets. But, each page might cover a lot of ground! And, the more content in the page, the more “unspecific” the embedding of that page becomes. This means that our “closeness” search algorithm may not work so well.</p>
+<p>What’s more likely is that the topic of a user’s question matches some piece of text <em>inside</em> the page. This is where splitting enters the picture. With splitting, we take any single document, and split it up into bite-size, embeddable chunks, better-suited for searches.</p></div>
+<div class="w-block-image block-image"><img alt="Splitter" height="224" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Screenshot_from_2023-08-22_14-21-05.original.png" width="715"></div>
+<div class="w-block-markdown block-markdown"><p>Once more, there’s an entire art to splitting up your documents, including how big to make the snippets on average (too big and they don’t match queries well, too small and they don’t have enough useful context to generate answers), how to split things up (usually by headings, if you have them), and so on. But—a few sensible defaults are good enough to start playing with and refining your data.</p></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">Splitters in LangChain</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="5bysr">In LangChain, splitters fall under a larger category of things called &quot;<a href="https://python.langchain.com/docs/modules/data_connection/document_transformers/">document transformers</a>&quot;. In addition to providing various strategies for splitting up documents, they also have tools for removing redundant content, translation, adding metadata, and so on. We only focus on splitters here as they represent the overwhelming majority of document transformations.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><p>Once we have the document snippets, we save them into our vector database, as described above, and we’re finally done!</p>
+<p>Here’s the complete picture of indexing a knowledge base.</p></div>
+<div class="w-block-image block-image"><img alt="Knowledge Indexing Complete" height="556" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Knowledge_Indexing_Complete.original.png" width="1055"></div>
+<div class="w-block-alert block-alert"><div class="rounded-md bg-yellow-50 p-4">
+  <div class="flex">
+    
+    <div>
+      
+        <div class="text-sm font-medium text-yellow-800">Back to LangChain</div>
+      
+      <div class="mt-2 text-sm text-yellow-700">
+        <div><p data-block-key="9n2db">In LangChain, the entire indexing process is encapsulated in these two lines of code. First we initialize our website loader and tell it what content we want to use:</p><p data-block-key="7u6jo"></p><p data-block-key="38vfa"><code>loader = WebBaseLoader(&quot;http://www.paulgraham.com/greatwork.html&quot;)</code></p><p data-block-key="50vvq"></p><p data-block-key="5bvlf">Then we build the entire index from the loader and save it to our vector database:</p><p data-block-key="e7rlr"></p><p data-block-key="1rusd"><code>index = VectorstoreIndexCreator().from_loaders([loader])</code></p><p data-block-key="60bmo"></p><p data-block-key="2nksm">The loading, splitting, embedding, and saving is all happening behind the scenes.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><h2>Recapping the whole process</h2>
+<p>At last we can fully flesh out the entire RAG pipeline. Here’s how it looks:</p></div>
+<div class="w-block-image block-image"><img alt="RAG: Complete" height="934" src="https://communitykeeper-media.s3.amazonaws.com/media/images/Complete.original.png" width="1075"></div>
+<div class="w-block-markdown block-markdown"><p>First we <em>index</em> our knowledge base. We get the knowledge and turn into individual documents using a <em>loader</em>, and then use a <em>splitter</em> to turn it into bite-size chunks or <em>snippets</em>. Once we have those, we pass them to our <em>embedding machine</em>, which turns them into vectors that can be used for semantic searching. We save these embeddings, alongside their text snippets in our <em>vector database</em>.</p>
+<p>Next comes <em>retrieval</em>. It starts with the question, which is then sent through the same embedding machine and passed into our vector database to determine the closest matched snippets, which we’ll use to answer the question.</p>
+<p>Finally, <em>augmented answer generation</em>. We take the snippets of knowledge, format them alongside a custom system prompt and our question, and, finally, get our <em>context-specific</em> answer.</p>
+<p>Whew!</p>
+<p>Hopefully you now have a basic understanding of how retrieval augmented generation works. If you’d like to try it out on a knowledge base of your own, without all the work of setting it up, check out <a href="https://scriv.ai/">Scriv.ai</a>, which lets you build domain-specific chatbots in just a few minutes with no coding skills required.</p>
+<p>In future posts we’ll expand on many of these concepts, including all the ways you can improve on the “default” set up outlined here. As I mentioned, there is nearly infinite depth to each of these pieces, and in the future we’ll dig into those one at a time. If you’d like to be notified when those posts come out, sign up to receive updates here. I don’t spam, and you can unsubscribe whenever you want.</p></div>
+<div class="w-block-email_capture block-email_capture"><div class="text-center py-4">
+  <div class="pg-title">Interested in learning about building with LLMs?</div>
+  <div class="pg-subtitle">Sign up for our email list to get notified when there are new posts like this, no spam, unsubscribe anytime.</div>
+  <div class="flex justify-center">
+    <script async src="https://eomail1.com/form/027b24ac-431f-11ee-92f3-05bf4898e3b3.js" data-form="027b24ac-431f-11ee-92f3-05bf4898e3b3"></script>
+  </div>
+</div>
+</div>
+<div class="w-block-markdown block-markdown"><p><em>Thanks to <a href="https://canvasapp.com/blog">Will Pride</a> and Rowena Luk for reviewing drafts of this.</em></p></div>
+    </div>
+    
+  </div>
+
+  </div>
+</div>
+
+
+  
+<footer class="mt-10 mb-4">
+  <div class="text-center text-gray-700 dark:text-gray-500">
+    <p>Scriv &mdash; Copyright <span id="copyright-year">2024</span></p>
+    
+
+
+    <small>
+      🦄 Built with <a class="link" href="https://www.saaspegasus.com/" target="_blank">SaaS Pegasus</a>
+    </small>
+  </div>
+</footer>
+<script>
+    document.getElementById('copyright-year').innerText = (new Date()).getFullYear();
+</script>
+
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+        let $notification = $delete.parentNode;
+        $delete.addEventListener('click', () => {
+          $notification.parentNode.removeChild($notification);
+        });
+      });
+    });
+</script>
+
+
+  <script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug getPageViewId captureTraceFeedback captureTraceMetric".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_M1QNGH4j31XeU8GakOwJY5uX9MNbZFdwQrJUb8I0gOl', {
+      api_host: 'https://us.i.posthog.com',
+      person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+  });
+</script>
+
+
+
+
+</body>
+</html>

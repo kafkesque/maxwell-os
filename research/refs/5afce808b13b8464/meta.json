@@ -1,0 +1,15 @@
+{
+ "bytes": 111988,
+ "content_type": "text/html",
+ "extract_chars": 2129,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:32:47Z",
+ "http_status": 200,
+ "lane": "registry",
+ "query": "retrieval augmented generation",
+ "ref": "5afce808b13b8464",
+ "requested_url": "https://huggingface.co/Shrideep/Retrieval_Augmented_Generation",
+ "sha256": "5afce808b13b84644d544152f14c9cf140183da9a56880761f8e987573478fe1",
+ "source": "hf_models",
+ "url": "https://huggingface.co/Shrideep/Retrieval_Augmented_Generation"
+}

@@ -1,0 +1,15 @@
+{
+ "bytes": 85383,
+ "content_type": "text/html",
+ "extract_chars": 843,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:29:37Z",
+ "http_status": 200,
+ "lane": "registry",
+ "query": "retrieval augmented generation",
+ "ref": "36614aca0423de09",
+ "requested_url": "https://huggingface.co/GooFBoY007/Retrieval_augmented_generation",
+ "sha256": "36614aca0423de095568805f2ff5f2a85efb7f6003d62581402c0fd0707165d1",
+ "source": "hf_models",
+ "url": "https://huggingface.co/GooFBoY007/Retrieval_augmented_generation"
+}

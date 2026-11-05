@@ -1,0 +1,15 @@
+{
+ "bytes": 226574,
+ "content_type": "text/html",
+ "extract_chars": 4287,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:31:53Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "d0bdb7df50e2b9a9",
+ "requested_url": "https://github.com/EthanCharpentier667/SenseiUwuMirror/issues/8",
+ "sha256": "d0bdb7df50e2b9a9f37c17195f9ee341202bed389415ae6051673538889cc396",
+ "source": "gh_issues",
+ "url": "https://github.com/EthanCharpentier667/SenseiUwuMirror/issues/8"
+}

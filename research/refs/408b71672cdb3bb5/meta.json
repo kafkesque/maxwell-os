@@ -1,0 +1,15 @@
+{
+ "bytes": 195774,
+ "content_type": "text/html",
+ "extract_chars": 3597,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:32:58Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "408b71672cdb3bb5",
+ "requested_url": "https://github.com/mcpmark-eval-liuhezi/rag-literature-review/issues/1",
+ "sha256": "408b71672cdb3bb52f85b44adab807fefc37c43227fa9b100bb73508339f6960",
+ "source": "gh_issues",
+ "url": "https://github.com/mcpmark-eval-liuhezi/rag-literature-review/issues/1"
+}

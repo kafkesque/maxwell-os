@@ -1,0 +1,15 @@
+{
+ "bytes": 237659,
+ "content_type": "text/html",
+ "extract_chars": 7168,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:28:24Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "98f38eeb31206203",
+ "requested_url": "https://github.com/alfredodeza/learn-retrieval-augmented-generation",
+ "sha256": "98f38eeb3120620367caa66df2588995fbb4371d08d9a920837fec961d215cbe",
+ "source": "gh_repos",
+ "url": "https://github.com/alfredodeza/learn-retrieval-augmented-generation"
+}

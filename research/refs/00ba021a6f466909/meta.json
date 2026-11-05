@@ -1,0 +1,15 @@
+{
+ "bytes": 235346,
+ "content_type": "text/html",
+ "extract_chars": 5063,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T22:33:12Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "retrieval augmented generation",
+ "ref": "00ba021a6f466909",
+ "requested_url": "https://github.com/rafska/awesome-local-llm/pull/344",
+ "sha256": "00ba021a6f466909aafe8e6f112a5e4991bd484de2b11c5a17d714583e3ccc8f",
+ "source": "gh_issues",
+ "url": "https://github.com/rafska/awesome-local-llm/pull/344"
+}

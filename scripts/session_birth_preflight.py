@@ -47,14 +47,43 @@ EXIT (BUG-457 tri-state, the ladder's own contract):
      of a session-hosting class (the ladder's sovereignty_rule is PROSE this instrument cannot machine-read), or a
      PAID birth whose burn is UNMEASURED — a cost nobody measured cannot be ACKNOWLEDGED
 
-NOT WIRED INTO THE LADDER, DELIBERATELY. This is a pre-sitting reading, not a whole-set scan: it needs the CLASS
-the sitting asserts, which only the sitting knows, and a rail that guessed one would be inventing the very value it
-exists to check. `just health` keeps the declaration-side questions (check_harness_homes, route_seat --check,
-goose_profile --check); this answers the birth-side question they structurally cannot.
+WHERE THE CLASS COMES FROM (BUG-222, D-3317) — THE HOLE THIS CLOSES. The class is not this instrument's to
+invent, and it is not a CLI default. It is DECLARED ON THE BOOT FACE — `agent/session_seed.yaml#sitting.class`,
+whose home and key names are themselves declarations (`config/escalation_policy.yaml#
+birth_preflight.sitting_declaration`) — TOGETHER WITH the moment it was declared (`sitting.declared_at`). The
+sitting writes it; this instrument only reads it. MEASURED BEFORE THE CHANGE: the justfile line carried
+`class="orchestration"`, so every invocation answered for the sitting with a value the sitting never asserted —
+and `just birth-preflight class=delegation`, the form the declaration itself printed, passes the LITERAL string
+`class=delegation` to `--class` (just binds recipe parameters POSITIONALLY; `name=value` overrides a VARIABLE,
+not a parameter), so the one documented override ran an unrecognised class. Two rules make the declaration bind,
+and neither of them guesses:
+
+  * NO DECLARATION IS NOT A DEFAULT. No class on the boot face and no `--class` is CANNOT DECIDE. An absent
+    assertion read as a default is the BUG-1174 disease one level up (D-3034/D-3283).
+
+  * A DECLARATION DATED BEFORE THE SESSION WAS BORN IS NOT THIS SITTING'S. `declared_at` is joined to the newest
+    USER session's own `created_at` (MEASURED 2026-11-05: the store records `created_at` in UTC), so an inherited
+    declaration is LOUD — CANNOT DECIDE with both stamps printed — instead of reading as this sitting's claim.
+    The asymmetry mirrors the burn rule on purpose: this gate may only DOWNGRADE A GREEN, never launder a
+    BREACH, because a stale class cannot make a real breach look better.
+
+An explicit `--class` still works and is recorded as `class_source: argument`. The two sources are NEVER collapsed
+on the receipt: "the sitting said so" and "the boot face said so" are different evidence.
+
+WHAT THIS INSTRUMENT MAY NOT CLAIM ABOUT THE DECLARATION (D-3273). `declared_at` is a DECLARATION, corroborated by
+the commit that carries the seed edit, and NOT verified here — a date is a number a human can type. The gate is a
+join, not a signature.
+
+NOT WIRED INTO THE LADDER, DELIBERATELY. This is a pre-sitting reading, not a whole-set scan: only the sitting can
+DECLARE its class, and a rail that answered for it would be inventing the value it exists to check (that is exactly
+what the removed `orchestration` default was doing). `just health` keeps the declaration-side questions
+(check_harness_homes, route_seat --check, goose_profile --check); this answers the birth-side question they
+structurally cannot.
 
 Usage:
-  python3 scripts/session_birth_preflight.py --class orchestration
-  python3 scripts/session_birth_preflight.py --class delegation --record
+  just birth-preflight                                            # the class is READ from the boot face
+  python3 scripts/session_birth_preflight.py --record
+  python3 scripts/session_birth_preflight.py --class delegation --record   # an explicit assertion
   python3 scripts/session_birth_preflight.py --selftest
 """
 from __future__ import annotations
@@ -64,11 +93,20 @@ import json
 import pathlib
 import sys
 import time
+from datetime import datetime, timezone
 from typing import Any
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 POLICY = REPO / "config" / "escalation_policy.yaml"
 WRITER = "scripts/session_birth_preflight.py"
+
+#: BUG-222/D-3317: the two sources a class can come from, RECORDED APART and never collapsed. "The sitting said
+#: so" and "the boot face said so" are different evidence, and a later reader must be able to tell which he has.
+SOURCE_ARGUMENT, SOURCE_SEED = "argument", "seed"
+
+#: The declaration block's own keys. The HOME (which file) is a declaration too, and is read from
+#: config/escalation_policy.yaml#birth_preflight.sitting_declaration — never typed here (C12).
+SITTING_KEYS = ("home", "class_key", "stamp_key")
 
 #: THE ABI. 0 / 1 / 2 are the ladder's own tri-state (BUG-457) and are not configuration.
 EXIT_OK, EXIT_BREACH, EXIT_CANNOT_DECIDE = 0, 1, 2
@@ -141,6 +179,143 @@ def law_of(policy: dict[str, Any]) -> dict[str, Any]:
                          f"task_class_routing list — two requirements for one class is a declaration that cannot "
                          f"be judged, and picking one by list order would be an invented rule (C16)")
     return law
+
+
+def sitting_declaration(policy: dict[str, Any]) -> dict[str, str]:
+    """WHERE a sitting's class is declared — read from the declaration, never restated here (C12).
+
+    WHY THE HOME IS A DECLARATION AND NOT A CONSTANT IN THIS FILE. BUG-222's residue was not a missing reader: it
+    was that the class had NO home at all, so the only place anyone could name it was a caller's argument. Putting
+    the home here would repeat D-2642's second-home defect one step further out — a reader that knows a path the
+    rest of the repo does not is a path that silently stops matching.
+
+    Args:
+        policy: the parsed config/escalation_policy.yaml.
+
+    Returns:
+        dict with `home` (repo-relative path), `class_key` and `stamp_key` (dotted keys inside that file).
+
+    Raises:
+        SystemExit: when any of the three is absent — an absent home reads as a capability and behaves as a wish
+            (D-3034), and a fallback path here would be exactly the inventing this instrument forbids.
+    """
+    block = (policy.get("birth_preflight") or {}).get("sitting_declaration") or {}
+    absent = [key for key in SITTING_KEYS if not str(block.get(key) or "").strip()]
+    if absent:
+        raise SystemExit(f"FATAL ({WRITER}): config/escalation_policy.yaml#birth_preflight.sitting_declaration "
+                         f"declares no {absent[0]!r} — without it the class has no declared home to read, and "
+                         f"this instrument may not invent one (D-3034/C16)")
+    return {key: str(block[key]).strip() for key in SITTING_KEYS}
+
+
+def _dotted(document: Any, dotted: str) -> Any:
+    """Follow one dotted key path through parsed YAML; None when any hop is absent.
+
+    Args:
+        document: the parsed document.
+        dotted: e.g. `sitting.class`.
+
+    Returns:
+        The value, or None when a hop is missing — the caller distinguishes absent from empty.
+    """
+    node: Any = document
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def read_sitting(policy: dict[str, Any]) -> tuple[str, str, str]:
+    """The class THIS sitting declared on the boot face, when it declared it, and where it read them.
+
+    A BOOT FACE THAT CANNOT BE PARSED IS A FATAL, not an absent declaration: the two failures look the same to a
+    caller and mean opposite things (C16). An absent BLOCK, by contrast, is returned as an empty class so the
+    verdict can be CANNOT DECIDE with a message naming the path the reader was told to look at.
+
+    Args:
+        policy: the parsed config/escalation_policy.yaml (its `sitting_declaration` names the home).
+
+    Returns:
+        (class, declared_at, home). Both values are "" when the declaration is absent; `home` is always the
+        repo-relative path that was read, so a refusal can name it.
+
+    Raises:
+        SystemExit: when the declared home cannot be read or parsed, or a key holds a non-scalar.
+    """
+    spec = sitting_declaration(policy)
+    home = REPO / spec["home"]
+    document = _yaml(home)
+    declared = _dotted(document, spec["class_key"])
+    stamp = _dotted(document, spec["stamp_key"])
+    for label, value in ((spec["class_key"], declared), (spec["stamp_key"], stamp)):
+        if value is not None and not isinstance(value, str):
+            raise SystemExit(f"FATAL ({WRITER}): {spec['home']}#{label} is a {type(value).__name__}, not a scalar "
+                             f"— a declaration this instrument cannot read as one value is not a declaration it "
+                             f"may judge (C16)")
+    return str(declared or "").strip(), str(stamp or "").strip(), spec["home"]
+
+
+def stamp_of(text: str) -> datetime | None:
+    """Parse an ISO-8601 stamp into an AWARE UTC datetime, or None when the text is not one.
+
+    MEASURED 2026-11-05: the harness store records `sessions.created_at` as `YYYY-MM-DD HH:MM:SS` in **UTC** (session
+    20261105_1 read 08:46:57 while local time was 09:53 CET). Both sides of the join therefore go through THIS
+    parser, so a declaration written `...T09:00:00Z` and a store row written `... 08:46:57` meet on one clock.
+
+    Args:
+        text: an ISO-8601 stamp, with or without a `T`, `Z` or offset.
+
+    Returns:
+        An aware datetime in UTC, or None. A None never passes the freshness gate — an unreadable stamp is not a
+        fresh one (D-2957: absent is not zero).
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+
+
+def declaration_age(class_name: str, declared_at: str, created: str, home: str) -> tuple[bool, str]:
+    """Is this declaration the SITTING's own, or an inherited default? PURE, so every control is exact.
+
+    THE ONE FACT ONLY THIS JOIN CAN ANSWER. The boot face is read at step 2 of every session, so a class written by
+    the PREVIOUS sitting is indistinguishable — to a reader of the file alone — from one written by this sitting.
+    The join against `created_at` separates them. It is deliberately a REFUSAL and not a correction: D-3283/BUG-1136
+    established that a rail which guesses the value it exists to check spends its own authority.
+
+    Args:
+        class_name: the declared class ("" when there is no declaration).
+        declared_at: the stamp beside it ("" when undated).
+        created: the newest USER session's own `created_at` ("" when the store records none).
+        home: the repo-relative path read, so the message names it.
+
+    Returns:
+        (is_stale, reason). `reason` is "" when the declaration is this sitting's own.
+    """
+    if not class_name:
+        return True, (f"{home} declares no class and --class was not given — an absent assertion is not a default, "
+                      f"and a rail that filled it in would be inventing the value it exists to check (D-3034)")
+    if not declared_at:
+        return True, (f"{home} declares a class but no declaration date, so it cannot be told apart from an "
+                      f"inherited default — write the class and the moment you wrote it in ONE act")
+    declared, born = stamp_of(declared_at), stamp_of(created)
+    if declared is None:
+        return True, (f"the declaration's date {declared_at!r} is not an ISO-8601 stamp, so the declaration cannot "
+                      f"be joined to this session's birth (an unreadable date is not a fresh one)")
+    if born is None:
+        return True, (f"the newest USER session records no readable `created_at` ({created or 'NOT RECORDED'}), so "
+                      f"the declaration cannot be joined to a birth — a declaration nobody can date is not "
+                      f"evidence about this sitting (D-2957: absent is not zero)")
+    if declared < born:
+        return True, (f"the class was declared at {declared_at} and this session was BORN at {created} — the "
+                      f"declaration predates its own subject, so it is the PREVIOUS sitting's claim about a "
+                      f"session that had not started. Re-declare the class this sitting asserts, then re-run")
+    return False, ""
 
 
 def tiers_of(policy: dict[str, Any]) -> dict[str, Any]:
@@ -325,21 +500,26 @@ def _row(label: str, value: str = "", note: str = "") -> str:
 
 
 def do_check(class_name: str, *, law: dict[str, Any], tiers: dict[str, Any], rows: list[dict[str, Any]],
-             burn: tuple[int, dict[str, Any], dict[str, Any]] | None) -> tuple[int, list[str]]:
+             burn: tuple[int, dict[str, Any], dict[str, Any]] | None,
+             class_source: str = SOURCE_ARGUMENT, declared_at: str = "",
+             home: str = "") -> tuple[int, list[str]]:
     """The whole reading: birth, tier, requirement, verdict, cost. Every input is injectable for the controls.
 
     Args:
-        class_name: the class the sitting asserts.
+        class_name: the class the sitting asserts ("" = nothing was declared anywhere).
         law: `law_of` output.
         tiers: `tiers_of` output.
         rows: `birth_rows` output (newest first).
         burn: `burn_now` output, or None when the cost was not taken.
+        class_source: SOURCE_ARGUMENT or SOURCE_SEED — recorded on the receipt, never collapsed.
+        declared_at: the boot face's declaration stamp (only meaningful for SOURCE_SEED).
+        home: the repo-relative declaration home (only meaningful for SOURCE_SEED).
 
     Returns:
         (rc, the lines to print).
     """
     out = ["BIRTH PREFLIGHT — what this conversation was born on, and whether its class allows it"]
-    out.append(_row("class asserted", str(class_name or "(none stated)")))
+    out.append(_row("class asserted", str(class_name or "(none declared)")))
     out.append("  declared tiers  LOCAL={}  PAID={}  FREE={}".format(
         tiers["local"], tiers["paid"], ", ".join(tiers["free"])))
     users = _user_rows(rows)
@@ -375,9 +555,30 @@ def do_check(class_name: str, *, law: dict[str, Any], tiers: dict[str, Any], row
         return EXIT_CANNOT_DECIDE, out
     tier = tier_of(provider, tiers)
     out.append(_row("tier", tier, "read from the declarations above, never sniffed"))
+    # BUG-222/D-3317: WHICH SOURCE SPOKE, printed before anything is judged, so a reader can tell "the sitting
+    # said so" from "the boot face said so" without opening the receipt.
+    out.append(_row("class source", class_source,
+                    "asserted on the command line for this run" if class_source == SOURCE_ARGUMENT
+                    else f"declared {declared_at or '(undated)'} in {home or 'the boot face'}"))
+    if not class_name:
+        out.append(_row("VERDICT", "CANNOT DECIDE",
+                        f"{home or 'the boot face'} declares no class and --class was not given — an absent "
+                        f"assertion is not a default, and a rail that filled it in would be inventing the value "
+                        f"it exists to check (D-3034)"))
+        return EXIT_CANNOT_DECIDE, out
+    stale, why_stale = ((declaration_age(class_name, declared_at, created, home or "the boot face"))
+                        if class_source == SOURCE_SEED else (False, ""))
     requirement, rule = required_for(class_name, law)
     out.append(_row("requirement", requirement, "from " + rule))
     rc, reason = verdict_for(requirement, tier, law)
+    # THE FRESHNESS GATE MAY ONLY DOWNGRADE A GREEN (the same asymmetry the burn rule uses): a class the sitting
+    # never declared cannot make a real breach look better, so a BREACH is left standing and merely noted.
+    if stale:
+        if rc == EXIT_OK:
+            rc, reason = EXIT_CANNOT_DECIDE, why_stale
+        else:
+            out.append("  note            this class is NOT this sitting's own declaration, so the verdict above "
+                       "is about the class as declared and not about this sitting — " + why_stale)
     rc_burn, payload, capacity = burn if burn else (EXIT_CANNOT_DECIDE, {}, {})
     reading = (payload or {}).get("reading") or {}
     rate = reading.get("rate_usd_per_hour")
@@ -454,7 +655,8 @@ def receipt_faults(last_line: str, row: dict[str, Any], rc: int) -> list[str]:
 
 
 def record(path: pathlib.Path, class_name: str, tiers: dict[str, Any], rows: list[dict[str, Any]],
-           burn: tuple[int, dict[str, Any], dict[str, Any]], rc: int) -> int:
+           burn: tuple[int, dict[str, Any], dict[str, Any]], rc: int, *,
+           class_source: str = SOURCE_ARGUMENT, declared_at: str = "") -> int:
     """Append one receipt row to the ledger the declaration names — through the append guard (C6).
 
     Args:
@@ -464,6 +666,8 @@ def record(path: pathlib.Path, class_name: str, tiers: dict[str, Any], rows: lis
         rows: `birth_rows` output.
         burn: `burn_now` output.
         rc: the verdict that was returned.
+        class_source: which source spoke (SOURCE_ARGUMENT / SOURCE_SEED) — the receipt keeps them apart (D-3317).
+        declared_at: the boot face's declaration stamp, "" when none was read.
 
     Returns:
         0 on an accepted append, 2 when the ledger refuses — a receipt that was not written is loud.
@@ -475,10 +679,12 @@ def record(path: pathlib.Path, class_name: str, tiers: dict[str, Any], rows: lis
     reading = (burn[1] or {}).get("reading") or {}
     capacity = burn[2] or {}
     row = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "stamp": time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()),
         "writer": WRITER,
         "class": str(class_name or ""),
+        "class_source": str(class_source or ""),
+        "sitting_declared_at": str(declared_at or ""),
         "session": str(users[0].get("id") or "") if users else "",
         "provider": str(users[0].get("provider") or "") if users else "",
         "tier": tier_of(str(users[0].get("provider") or ""), tiers) if users else UNDECLARED,
@@ -666,6 +872,44 @@ def selftest() -> int:
     checks.append(("the_receipt_read_back_FIRES_when_the_row_matches_itself_but_not_the_RETURNED_verdict",
                    bool(receipt_faults('{"session": "fixture", "verdict_rc": 0}', offered, 1))))
 
+    # BUG-222/D-3317: THE DECLARATION IS JOINED TO ITS SUBJECT. The fixture session is born 2026-01-01 00:00:00, so
+    # one stamp sits before the birth and one after it, and every control below is a PAIR — a guard that refused
+    # everything and a guard that refused nothing both fail one half.
+    def seeded(class_name: str, tier: str, declared: str, *, rows: list[dict[str, Any]] | None = None,
+               law: dict[str, Any] | None = None) -> tuple[int, str]:
+        rc_s, lines = do_check(class_name, law=law or FIXTURE_LAW, tiers=FIXTURE_TIERS,
+                               rows=_rows(tier) if rows is None else rows, burn=FIXTURE_BURN,
+                               class_source=SOURCE_SEED, declared_at=declared, home="fixture/sitting_seed.yaml")
+        return rc_s, "\n".join(lines)
+
+    stale_rc, stale_text = seeded("fixture_host_class", FIXTURE_TIERS["paid"], "2025-12-31T23:00:00Z")
+    checks.append(("a_seed_class_declared_BEFORE_the_session_was_born_is_CANNOT_DECIDE",
+                   stale_rc == EXIT_CANNOT_DECIDE))
+    checks.append(("the_stale_refusal_STATES_both_the_declaration_and_the_birth_C16",
+                   "2025-12-31T23:00:00Z" in stale_text and "2026-01-01 00:00:00" in stale_text))
+    fresh_rc, fresh_text = seeded("fixture_host_class", FIXTURE_TIERS["paid"], "2026-01-01T00:30:00Z")
+    checks.append(("the_SAME_declaration_dated_AFTER_the_birth_reads_OK_so_the_gate_is_no_blanket_refusal",
+                   fresh_rc == EXIT_OK))
+    checks.append(("the_class_SOURCE_is_printed_so_the_two_evidences_are_never_collapsed",
+                   SOURCE_SEED in fresh_text and "class source" in fresh_text))
+    checks.append(("a_seed_class_with_NO_declaration_date_is_CANNOT_DECIDE",
+                   seeded("fixture_host_class", FIXTURE_TIERS["paid"], "")[0] == EXIT_CANNOT_DECIDE))
+    checks.append(("a_boot_face_declaring_NO_class_is_CANNOT_DECIDE_not_a_default",
+                   seeded("", FIXTURE_TIERS["paid"], "2026-01-01T00:30:00Z")[0] == EXIT_CANNOT_DECIDE))
+    checks.append(("an_unreadable_declaration_date_is_CANNOT_DECIDE_never_fresh",
+                   seeded("fixture_host_class", FIXTURE_TIERS["paid"], "yesterday-ish")[0] == EXIT_CANNOT_DECIDE))
+    # THE SAME ASYMMETRY AS THE BURN RULE: a stale declaration may DOWNGRADE a green, never launder a breach.
+    checks.append(("the_freshness_gate_cannot_launder_a_BREACH",
+                   seeded("fixture_local_class", FIXTURE_TIERS["paid"], "2025-12-31T23:00:00Z")[0]
+                   == EXIT_BREACH))
+    checks.append(("an_ARGUMENT_class_is_never_scored_against_the_boot_face_date",
+                   do_check("fixture_host_class", law=FIXTURE_LAW, tiers=FIXTURE_TIERS,
+                            rows=_rows(FIXTURE_TIERS["paid"]), burn=FIXTURE_BURN,
+                            class_source=SOURCE_ARGUMENT)[0] == EXIT_OK))
+    iso, stored = stamp_of("2026-01-01T00:30:00Z"), stamp_of("2026-01-01 00:30:00")
+    checks.append(("stamp_of_reads_the_store_UTC_form_and_the_declared_ISO_form_on_ONE_clock",
+                   iso is not None and iso == stored and stamp_of("not-a-date") is None))
+
     source = pathlib.Path(__file__).read_text(encoding="utf-8")
     try:
         live = tiers_of(_yaml(POLICY))
@@ -690,26 +934,31 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point: the reading, the optional receipt, the controls."""
     parser = argparse.ArgumentParser(description="BUG-1174: the session-birth preflight.")
     parser.add_argument("--class", dest="class_name", metavar="CLASS",
-                        help="the task class this sitting asserts (see task_class_routing)")
+                        help="an EXPLICIT assertion of this sitting's class; when absent the class is READ from "
+                             "the boot face named by birth_preflight.sitting_declaration (BUG-222/D-3317)")
     parser.add_argument("--record", action="store_true", help="append a receipt row to the declared ledger")
     parser.add_argument("--selftest", action="store_true", help="known-answer controls over fixtures only")
     args = parser.parse_args(argv)
     if args.selftest:
         return selftest()
-    if not args.class_name:
-        print(f"FATAL ({WRITER}): --class is required — this instrument may not invent the class it exists to "
-              f"check (an absent assertion is not a default)")
-        return EXIT_CANNOT_DECIDE
     try:
         policy = _yaml(POLICY)
         law = law_of(policy)
         tiers = tiers_of(policy)
         rows = birth_rows()
         burn = burn_now()
+        if args.class_name:
+            # AN EXPLICIT ASSERTION WINS AND IS RECORDED AS SUCH. It is never silently preferred over the boot
+            # face: the receipt says which source spoke, so a reader can audit the divergence (D-3317).
+            class_name, class_source, declared_at, home = args.class_name, SOURCE_ARGUMENT, "", ""
+        else:
+            class_name, declared_at, home = read_sitting(policy)
+            class_source = SOURCE_SEED
     except SystemExit as exc:
         print(str(exc))
         return EXIT_CANNOT_DECIDE
-    rc, lines = do_check(args.class_name, law=law, tiers=tiers, rows=rows, burn=burn)
+    rc, lines = do_check(class_name, law=law, tiers=tiers, rows=rows, burn=burn,
+                         class_source=class_source, declared_at=declared_at, home=home)
     for line in lines:
         print(line)
     if args.record:
@@ -718,7 +967,8 @@ def main(argv: list[str] | None = None) -> int:
         if not declared:
             print("  !! NOT RECORDED: the declaration names no birth_preflight.ledger")
             return EXIT_CANNOT_DECIDE if rc == EXIT_OK else rc
-        recorded = record(REPO / declared.lstrip("@"), args.class_name, tiers, rows, burn, rc)
+        recorded = record(REPO / declared.lstrip("@"), class_name, tiers, rows, burn, rc,
+                          class_source=class_source, declared_at=declared_at)
         if recorded != EXIT_OK and rc == EXIT_OK:
             rc = EXIT_CANNOT_DECIDE
     return rc

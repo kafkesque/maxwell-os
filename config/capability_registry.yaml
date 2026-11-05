@@ -558,10 +558,10 @@ lanes:
     capability: provider_bounds
     why: 'the burn reading (BUG-1171): RATE | CAPACITY | RUNWAY | AGE are four quantities and are never collapsed into one'
   - recipe: birth-preflight
-    cmd: python3 scripts/session_birth_preflight.py --class
+    cmd: python3 scripts/session_birth_preflight.py
     produces: receipt
     capability: provider_bounds
-    why: 'BUG-1174: what this sitting was BORN on, judged against the class it asserts - the one decision in the turn that makes no announcement'
+    why: 'BUG-1174/BUG-222: what this sitting was BORN on, judged against the class it DECLARED on the boot face (agent/session_seed.yaml#sitting) - the one decision in the turn that makes no announcement. The command carries NO --class: the declaration is read, never supplied by the caller. MEASURED 2026-11-05, the previous form `python3 scripts/session_birth_preflight.py --class` was an invocation argparse refuses (a flag with no value) AND the justfile defaulted the class to `orchestration`, so the printed remedy and the real behaviour disagreed (BUG-1259)'
   - recipe: free-delegate-gate
     cmd: python3 scripts/check_free_tier_delegate.py --provider
     produces: reading

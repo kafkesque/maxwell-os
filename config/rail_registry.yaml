@@ -596,12 +596,36 @@ commit_boundary:
   path: git-path:hooks/pre-commit
   why: 'a commit is the one act that makes a conflicted tree permanent (RAIL 0); the rails run ONLY there, so a deleted line is a rail that nothing runs - class (i) at the commit boundary. TWO SMALLER ACTS DISARM IT JUST AS SILENTLY, and neither was the subject of any rail (D-2687). (1) THE ROUTE: this declaration used to name a PATH SHAPE (gitdir: + hooks/). git does not promise to run that file - core.hooksPath decides, and the --git-dir of a linked worktree is not where hooks live. MEASURED 2026-09-27 in a real repository: with core.hooksPath set, `git rev-parse --git-path hooks/pre-commit` answered hooks/pre-commit while --git-dir answered .git, the file at gitdir:hooks/pre-commit DID NOT EXIST, and a DIFFERENT file received the commit and refused it. The route is therefore declared as git-path:<rel>: GIT ITSELF, never a path shape. (2) THE MODE: MEASURED the same day, a mode-644 hook is IGNORED - git LANDS the commit (rc=0), runs none of the rails, and prints only a `hint:` git documents how to suppress. A byte-perfect verification of a file that may not be executed is class (i) with a green verdict, so the declared subject is the RESOLVED path, its bytes, AND its mode'
   must_contain:
+  - 'PYDIR="$(sh scripts/resolve_python.sh --dir)" || exit 1'
+  - 'export PATH="$PYDIR:$PATH"'
   - 'python3 scripts/check_repo_integrity.py'
   - 'python3 scripts/verify_recalibration_pins.py --staged'
   - 'python3 scripts/check_declaration_consumers.py --staged'
   - 'python3 scripts/check_r5_verdicts.py --staged'
   - 'python3 scripts/check_registry_receipt.py --staged'
   - 'python3 scripts/check_session_plan.py --staged'
+  #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
+  #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
+  #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the
+  #: boundary nothing declared: delete it and every must_contain line above still matched, while the FIRST rail
+  #: died on `No module named yaml` and the commit was refused for a reason that had nothing to do with the tree.
+  #: The same shape with any other tool is a `command not found` whose loudness depends on how that rail happens
+  #: to fail - which is the one property a commit gate may not leave to chance. `tools` is therefore the whole
+  #: list of executables a declared line may NAME; `pin_lines` is the closure itself (exempt, since it is what
+  #: establishes the guarantee); `not_needed` records the measurements that keep it narrow.
+  #: MEASURED BEFORE DECLARING IT (2026-11-05): no rail in scripts/, pipeline/ or tools/ shells `just` at all
+  #: (`grep -rn '\["just"'`); the route resolves to the declared file, mode 0755; and all six declared lines were
+  #: rehearsed under the closure's PATH (`PATH=<pinned-dir>:/usr/bin:/bin:/usr/sbin:/sbin`) and each reached its
+  #: OWN verdict with no `command not found`. So the handoff's `bash: just: command not found` is NOT the six
+  #: rails - it is the shape a SEVENTH line would take, and that is what this declaration now refuses.
+  path_closure:
+    tools: ['python3']
+    pin_lines:
+    - 'PYDIR="$(sh scripts/resolve_python.sh --dir)" || exit 1'
+    - 'export PATH="$PYDIR:$PATH"'
+    not_needed:
+    - just          # MEASURED 2026-11-05: invoked by no rail, so the prelude must not be widened to carry it
+    - bash          # the hook IS a `#!/usr/bin/env bash` script: git supplies the interpreter, PATH does not
 # --- 2026-10-15: THE EIGHT STRAYS (T-164/BUG-837) - deleted, and here is WHY they are not moved. ---
 # An earlier landing (6688938) appended EIGHT guard declarations at COLUMN 0 after the `commit_boundary:` mapping.
 # They parsed as top-level keys, so the rail never compared one of them with the ladder. Two of them were also

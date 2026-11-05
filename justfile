@@ -314,7 +314,27 @@ economy-json:
 burn-check:
     @python3 pipeline/delegation_economy.py --burn || [ $? -eq 2 ]
 
-birth-preflight class="orchestration":               # BUG-1174: THE BIRTH READING - what this sitting was actually BORN on, whether the class it asserts permits that tier, and what the tier costs per hour. Appends a receipt row. 1 BREACH (a local_mandatory class born off LOCAL, or a session-hosting class born LOCAL) | 2 CANNOT DECIDE (no USER row, undeclared provider, unmeasured burn)
+# BUG-1174/BUG-222: THE BIRTH READING - what this sitting was actually BORN on, whether the class it DECLARED
+# permits that tier, and what the tier costs per hour. Appends a receipt row.
+# 1 BREACH (a local_mandatory class born off LOCAL, or a session-hosting class born LOCAL) | 2 CANNOT DECIDE (no
+# declared class, a declaration dated before this session was born, no USER row, undeclared provider, unmeasured
+# burn). NO ARGUMENT, ON PURPOSE: the class is READ from agent/session_seed.yaml#sitting. It used to be a recipe
+# default (`class="orchestration"`), which meant the field this instrument reports was decided by a copy of this
+# file rather than by the sitting - the BUG-1174 disease one level up (D-3034/D-3283).
+
+# BUG-1174/BUG-222 - the birth reading; the class comes from the boot face, never from a default
+birth-preflight:
+    @python3 scripts/session_birth_preflight.py --record || [ $? -eq 2 ]
+
+# BUG-1259: an EXPLICIT assertion, for a one-off reading. THE CLASS IS POSITIONAL - `just birth-preflight-class
+# delegation`. MEASURED 2026-11-05: the `class=<name>` form that the declaration itself used to print does NOT bind
+# to a recipe parameter (just binds parameters positionally; `name=value` on the command line overrides a
+# VARIABLE), so it handed the literal token `class=delegation` to `--class` - an unrecognised class, DENY, BREACH.
+# The required parameter is what keeps the trap shut: the no-argument form cannot be mis-called, and this one
+# refuses to run at all rather than run with a guessed class.
+
+# BUG-1259 - an explicit assertion; the class is POSITIONAL, never `class=<name>`
+birth-preflight-class class:
     @python3 scripts/session_birth_preflight.py --class {{class}} --record || [ $? -eq 2 ]
 
 preflight:

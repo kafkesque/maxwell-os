@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (297 open / 804 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1413 decisions (census stamp d98ea9b5fcd4827a, 2026-11-05) · 1103 bugs (296 open / 807 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1412 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 692 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1412, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1413 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 693 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1413, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500 · 🟥 BUG-511.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -103,7 +103,6 @@
 | BUG-242 | 2026-09-11 | **frontier69_v2 + extension80 audit outputs carry 2 data-quality defects.** (1) The `*_verdict` fields (depth/discipline/domains) are LLM SELF-REPORTS, not computed comparisons — they claim `override` even when the audit value equals silver (e.g. `S4-GOLD-MINED-00005` domains identical yet `domains_verdict=override`), so the cited "57.5% domain-override" and "80 flagged" figures are inflated. (2) Non-principle content_type rows (noise_drop/tool_instruction/process_template/process_instance/growth_edge) carry a spurious 4-way depth label, violating D2612 (depth only for principle). FIX (applied in `scripts/build_phase0_adjudication_form.py`): agreement recomputed deterministically (`differs` flag) + depth marked N/A for non-principle. REMAINS: recompute the override figures from the audit values (deterministic), and re-run the audit to null depth on non-principle if the raw artifacts are kept. |
 | BUG-228 | 2026-09-08 | **Dead/aspirational schema fields — 0 code references.** `parent_pt_id` (process_instance's tether to a template), `promoted_to_type`/`promoted_to_id`/`parent_fb_ids` (growth_edge promotion), MCP `annotations` (`readOnlyHint`/`destructiveHint`/`idempotentHint`), `consulted_fbs`/`template_source` — all declared in `content_types.yaml`, all 0 refs in `pipeline/`+`scripts/`. Consequence: `process_instance` is indistinguishable from an unlinked anecdote; `growth_edge` is a dead-end bucket with a staging-area description; MCP-promotion aspiration is unbacked. False affordances for future retrieval code. Fix = prune or ship; backfill `parent_pt_id` when a PT exists (§1.3.2 of the adjudication doc). |
 | BUG-224 | 2026-09-05 | OMLX server wedges under sustained load on Qwen3.8-27B: large-output calls (>~1200 tokens) hang BEYOND the requests timeout (call_omlx timeout not respected), then the server needs ~15-60s to recover before even tiny requests respond. Reproduced repeatedly during D2576 depth audit (single-FB calls OK ~7s, but batched/long-output calls wedge every ~6-12 requests). This blocked the delegated Qwen3.8 market research (D2576) and forced the audit to fall back to `delegate(custom_deepseek)` for the bulk + a small direct-OMLX overlap. Extends BUG-220/DELEGATE-001 (Qwen direct-call workaround itself is now flaky). Likely cause: 27B 4-bit model + concurrent/unreleased context on 64GB. **MITIGATION APPLIED (D2581, 2026-09-05):** `services.omlx.read_timeout=60` + `services.omlx.wedge_recovery_sleep=20` (config); `call_omlx` now uses `timeout=(connect, read)` so a mid-response stall trips fast, and distinguishes `ReadTimeout` (wedge) → 20s recovery sleep before retry instead of the 3s hammering. Remaining workload-shaping guidance: 3-model vote should still process Qwen3.8 in small single-FB calls. UNVERIFIED under a live sustained-load wedge (needs a re-run of the Qwen3.8 bulk audit to confirm). |
-| BUG-222 | 2026-09-04 | goose runtime drift: `active_provider=custom_deepseek` (deepseek-v4-pro) + `GOOSE_THINKING_EFFORT=high`. CORRECTION (2026-09-04, D2560 re-verify): DeepSeek is NOT dead — it is LIVE+AUTHENTICATED via macOS Keychain internet-password (`srvr=https://api.deepseek.com/v1`, `acct=Bearer`); prior "HTTP 401 / no credentials" was an ERROR (probed without key + wrong keychain service names). Real issue = remote CLOUD → C1 ($0, all generation local) + C3 (sovereignty) violation BY DESIGN. Fix = set `active_provider=maxwell_omlx` (user decision, affects goose runtime). D2560. |
 | BUG-151 | 2026-08-20 | taxonomy structural overlap (`education` dual-listed + 267 raw aliases) |
 | BUG-182 | 2026-08-27 | 48 singleton empty-shells deterministically re-return empty after S2 rerun |
 | BUG-159 | 2026-08-21 | prompt-injection contamination (cluster_11649, 0.007%) |
@@ -124,6 +123,7 @@
 ---
 
 ## ✅ CLOSED / RESOLVED — bottom (recent) — HAND INDEX, not a register (the DERIVED block above is the ONE authority; rows joined on every run, D-2986)
+- **BUG-222** — CLOSED 2026-11-05 BY D-3317, and the closure is a MECHANISM rather than a reconciliation: the class a sitting asserts now has a HOME (`agent/session_seed.yaml#sitting.class` + `sitting.declared_at`), the birth preflight READS it instead of asking for it, `class_source: argument|seed` is recorded on every receipt, and a declaration dated BEFORE the session was born is refused instead of read as this sitting's claim. The bug's own title was already out of date by 2026-11-04 (`active_provider=custom_deepseek` is the ratified conductor seat, D-3284 §2/D-3307, not drift) — what kept it OPEN was the residue: nothing recorded the class, so the two-sided law could only be read by whoever remembered to type the argument. Proof taken in the closing sitting: `just birth-preflight` → `class_source=seed`, requirement NOT_LOCAL, rc 0; `just birth-preflight-class delegation` → BREACH rc 1. Also filed and fixed in the same act: BUG-1259 (the `class=<name>` override was a literal token) and BUG-1260 (the commit gate's PATH was the one part of it nothing declared).
 - **BUG-681** — CLOSED 2026-10-25 BY MEASUREMENT: `just health-full` found 6 faults in one pass on 2026-10-08 and its round 3 escalated the encoding fault to a LADDER BLOCKER; the same collector now runs **192 line(s), 0 fault(s), worst rc=0** (`--collect health`, 1048.0s, coverage de045511f4523bf8) and `--receipt-check` reads MEASURED GREEN, rc=0. The FIX is not attributed, the MEASUREMENT is; a recurrence REOPENS it with its receipt. The other real lesson in its history (BUG-573: a red line hides every line after it) is a property of the ladder and is untouched.
 - **BUG-794** — **AN ESTIMATE OF A PROMPT SIZE PUBLISHED A TRUNCATION THAT DID NOT EXIST, and it had already reached a rail's evidence and the contract's baseline before it was caught the same day.** The sweep reported `sent ~35,200 tokens, the server echoed 32,026` and called it a truncation. The server echoed the truth: the prompt WAS 32,026 tokens, and the "sent" figure came from a chars-per-token rule of **4.0** while that filler measures **4.5** (45 characters = exactly 10 tokens). Refuted by sending a genuinely larger prompt: **50,082 tokens accepted whole** by a model declared at 131,072 - so the reachable window was real all along. FIX (structural, not a correction): `measured_prompt_tokens()` refuses a row marked `estimated`, the contract declares `chars_per_token_measured: 4.5` beside the filler, control 16 `an_estimated_prompt_size_is_refused_as_a_measurement` reds if the refusal is removed, and its own mutation proves it. ✅ (2026-10-14) — **ONE APOSTROPHE IN ONE TASK TITLE MADE THE BOOT-LOADED FACE UNPARSEABLE, and every writer still reported success.** The face writer spliced a rendered value straight into a single-quoted YAML scalar; `model's` closed the scalar at column 473 and `agent/session_seed.yaml` stopped loading, taking FOUR ladder rails with it. FIX: quote by the YAML rule (`_yaml_quote`), refuse a face that cannot be READ BACK, and a control + mutation that name it. 21/21 known answers.
 - **BUG-788** — **THE SIGNER'S CONTROLS COPIED THE LIVE DECLARATION, so the day the collapse act COMPLETED a known-answer control went red — and a red baseline makes every mutation in the file unprovable.** The signer is the subject of those controls; how far the act has got is not. FIX: a PURE pre-image (`unsigned_fixture`), a 14th control that proves the fixture's independence, and a mutation that reds through it. 14/14 controls, gate 57/57.
@@ -33562,3 +33562,112 @@ an item that later CLOSES becomes fault (v) STALE, so the disposition must be re
 is the reason BUG-1257 was ROUTED (by giving `governance/MUTATION_JOURNAL.jsonl` and `scripts/lib/write_guard.py` an
 owning capability) instead of dispositioned. (b) Any FUTURE tracked file that a rail's selftest rewrites will red
 the scan again — deliberately: the declaration costs one measured sentence, and a silent widening is worse.
+## BUG-1259 (LOW, FIXED 2026-11-05) — THE DECLARED OVERRIDE WAS A TOKEN, NOT A CLASS: `just birth-preflight class=<name>` handed the literal string `class=<name>` to `--class`
+
+**FOUND** 2026-11-05 while closing BUG-222's residue, and MEASURED twice — once in a scratch justfile and once
+against the real recipe shape:
+
+```
+$ just old class=delegation      # the form config/escalation_policy.yaml and two handoffs printed
+ARGV-> --class class=delegation
+$ just old delegation            # positional
+ARGV-> --class delegation
+```
+
+just binds a recipe parameter **positionally**; `name=value` on its command line overrides a VARIABLE, not a
+parameter. So the one documented override carried the literal token `class=delegation`. Had anyone used it,
+`required_for()` would have returned `REQ_DENY` (an unrecognised class), `unrecognised_class_verdict: DENY` would
+have produced **BREACH rc 1** — a RED about a class the sitting never named, and the expensive kind of red: it reads
+as a routing breach and is in fact a shell quoting defect.
+
+**WHY NOTHING CAUGHT IT.** Two reasons, and the second is the structural one. (1) The recipe ALSO carried
+`class="orchestration"` as a default, so every real invocation supplied no argument at all and the broken path was
+never taken — a defect hidden behind a default, which is BUG-548's doctrine ("a declaration nobody reads") reached
+from the other side. (2) A JUSTFILE RECIPE IS NOT A CONFIG ROUTE. `scripts/check_declared_routes.py` /
+`resolve_route.py --check` audit the commands declared in `config/*.yaml`; nothing reads a recipe's parameter
+binding, so BUG-1192/D-3293's "every declared route is an act the machine accepts" had no exerciser here even though
+the rule is exactly the right one.
+
+**FIX — removal, not documentation.** The trap is gone rather than explained: `just birth-preflight` takes **no
+argument** (the class is READ from `agent/session_seed.yaml#sitting`, D-3317) and the explicit form is a separate
+recipe whose parameter is **REQUIRED**, so it refuses to run at all rather than run with a guessed class. The
+declaration that printed the old form (`config/escalation_policy.yaml#birth_preflight.not_a_ladder_line`) and the
+capability command in `config/capability_registry.yaml` were corrected in the same act.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does not claim any receipt was ever filed under the wrong class: the ledger's
+rows are `seed`/`orchestration` (rc 0) and `argument`/`delegation` (rc 1), both intended.
+## BUG-1260 (LOW, FIXED 2026-11-05) — THE COMMIT GATE'S PATH WAS THE ONE PART OF IT NOTHING DECLARED, so a seventh rail written as `just …` would run in whatever PATH the committer's shell had
+
+**FOUND** 2026-11-05 closing handoff-20261104C §4.5, which recorded a `bash: just: command not found` inside a
+pre-commit pass and called the hook's PATH **unpinned**. PART OF THAT READING WAS ALREADY STALE, and it is corrected
+here by measurement rather than repeated (D-3038):
+
+* the hook **does** pin the interpreter — `PYDIR="$(sh scripts/resolve_python.sh --dir)" || exit 1` +
+  `export PATH="$PYDIR:$PATH"`, added at BUG-1000 (2026-10-25), i.e. BEFORE the message was observed;
+* the route resolves to the declared file through git's own answer, mode `-rwxr-xr-x`
+  (`1f6c8f05…` at the time of writing), so the gate is armed, not inert;
+* **no rail shells `just` at all** — `grep -rn '\["just"' --include=*.py scripts/ pipeline/ tools/` returns zero
+  hits, and the only two `shell=True` sites in the tree (`scripts/run_ladder.py:255`,
+  `scripts/drift_monitor.py:210`) are not commit rails;
+* all six declared lines were **rehearsed under the closure's own PATH**
+  (`PATH=<pinned-dir>:/usr/bin:/bin:/usr/sbin:/sbin`) and each reached its own verdict with **no
+  `command not found`**.
+
+So the message was a property of a **seventh** line, not of the six.
+
+**THE DEFECT THAT SURVIVES THAT CORRECTION, and it is the real one.** The prelude was the ONE part of the commit
+boundary that `config/rail_registry.yaml#commit_boundary.must_contain` did not declare: delete it and every declared
+line still matched, while the first rail died on `No module named yaml` and the commit was refused **for a reason
+that had nothing to do with the tree**. And nothing stated WHICH executables the closure covers, so a future rail
+written as `just …` / `bash …` / a bare path would run outside it — and whether that is loud (`rc≠0`, commit
+blocked) or silent (`rc 0`, rail skipped) depends on how that rail happens to fail. A commit gate may not leave that
+property to chance, which is the handoff's own phrase: a false-green generator.
+
+**FIX — declaration + control, no new mechanism.** (a) the two prelude lines join `must_contain`, so deleting them is
+caught by the same rule that catches a deleted rail. (b) `commit_boundary.path_closure` declares `tools: [python3]`,
+the `pin_lines` that establish the guarantee, and the measurements that keep it narrow (`not_needed: [just, bash]`).
+(c) `scripts/check_rail_registry.py#closure_faults` refuses any declared line naming a tool outside the closure,
+with three known-answer controls — 23/23 fire, including the pair that proves the rule is not a blanket refusal.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does not prove a rail is CONTENT with the closure at run time: that is a fact
+about the rail's own imports, and its reading is the rehearsal above, not this declaration (D-3273).
+## BUG-222 (CRITICAL, FIXED 2026-11-05) — THE SITTING NOW DECLARES ITS CLASS ON THE BOOT FACE, DATED, AND THE READING REFUSES A DECLARATION THAT PREDATES ITS OWN SUBJECT
+
+**CLOSED BY** D-3317. The residue the 2026-11-04 event named is gone: *"Nothing in this repository records the class
+a sitting declares, so the two-sided law can only be read by whoever remembers to type the argument."* The class now
+has a HOME, and the home is the one file every session is handed at step 2 of its boot.
+
+**THE MECHANISM, four ordered edits.** (a) `agent/session_seed.yaml#sitting.{class, declared_at}` — the BOOT-LOADED
+face carries the declaration; (b) `--class` is OPTIONAL in `scripts/session_birth_preflight.py`, which reads the seed
+when no argument is given and records the SOURCE (`argument` | `seed`) on the receipt and on the printed reading —
+the two are never collapsed, because "the sitting said so" and "the boot face said so" are different evidence;
+(c) the justfile line becomes `just birth-preflight` with **no argument** — the `class="orchestration"` default that
+made the field a property of a copy of the recipe is deleted (BUG-1259); (d) the declarations that printed the old
+form are corrected (`config/escalation_policy.yaml#birth_preflight.sitting_declaration`,
+`config/capability_registry.yaml`).
+
+**THE TWO REFUSALS, and neither of them guesses.** *No declaration is not a default*: no class on the boot face and
+no `--class` is CANNOT DECIDE. *A declaration dated before the session was born is not this sitting's*: `declared_at`
+is joined to the newest USER session's own `created_at` (MEASURED: the store records it in UTC), so a class left over
+from the previous sitting reads CANNOT DECIDE with both stamps printed instead of reading as a fluent green. The one
+asymmetry mirrors the burn rule deliberately — the gate may only DOWNGRADE a green, never launder a BREACH, because a
+stale class cannot make a real breach look better.
+
+**PROOF, taken in this sitting (the receipt is the leg to trust, not this prose).** `just birth-preflight` with no
+argument read `class=orchestration`, `class_source=seed`, `declared 2026-11-05T08:57:28Z`, born
+`custom_deepseek` at `2026-11-05 08:46:57`, requirement `NOT_LOCAL`, cost `0.2478 USD/h`, runway `17.6 h`, **VERDICT
+OK rc 0**, row appended to `governance/session_birth_preflight.jsonl` (`schema_version 1.1`, `class_source: seed`).
+The two-sided law re-taken the same minute: `just birth-preflight-class delegation` → requirement `LOCAL`, **BREACH
+rc 1**, `class_source: argument`. 37/37 known-answer controls fire, ten of them new — including the pair that proves
+the freshness gate is not a blanket refusal.
+
+**THE OWNER QUESTION THIS LEAVES OPEN, recorded rather than answered.** Declaring `orchestration` is the standing
+proposal, and it is what the sitting declared; the disagreement is written into the seed beside it. This sitting's
+dominant ACTIVITY is also `execution` / `code_generation`, both `local_mandatory`, and under those classes the SAME
+birth reads BREACH. The declaration is therefore the owner's answer to "which class is this sitting", not a fact
+about the provider — and the point of closing this bug is that the answer now has a place to be RECORDED.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** It does not claim `active_provider=custom_deepseek` is a defect (D-3307/D-3284 §2
+own that: the paid host as active CONDUCTOR is the declared split, and D-3309 already discharged the accusation), it
+does not re-rate the severity (a closure heading cannot rewrite the severity the census reads), and it does not claim
+a FUTURE sitting will re-declare: that is what the freshness gate makes loud, and loudness is the whole claim.

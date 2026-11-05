@@ -882,9 +882,30 @@ birth_preflight:
     A receipt row records what a sitting ASSERTED and what it was BORN on, so the next reader inherits a
     measurement instead of an assumption.
   not_a_ladder_line: >-
-    it needs the CLASS the sitting asserts, which only the sitting knows. A rail that guessed one would be
-    inventing the value it exists to check (D-3034), so the invocation is `just birth-preflight class=<name>` and
+    it needs the CLASS the sitting asserts, which only the sitting can declare. A rail that guessed one would be
+    inventing the value it exists to check (D-3034) — and MEASURED 2026-11-05, the justfile line WAS guessing:
+    it carried `class="orchestration"` as a recipe default, so the field this instrument reports was decided by
+    a copy of the recipe rather than by the sitting. The invocation is `just birth-preflight` (no argument) and
     the whole-set scan keeps the declaration-side questions it can actually answer.
+  sitting_declaration:
+    # BUG-222 / D-3317 — WHERE THE CLASS LIVES. The residue BUG-222 named was never a missing reader: it was that
+    # the class had NO HOME, so the only place a class could be named was a caller's argument, and an argument is
+    # the one thing a rail cannot make anyone supply. The home is the BOOT FACE — the one file every session is
+    # handed at step 2 — so the declaration reaches the sitting before any rail runs.
+    home: agent/session_seed.yaml
+    class_key: sitting.class
+    stamp_key: sitting.declared_at
+    rule: >-
+      THE SITTING WRITES IT, THE INSTRUMENT READS IT. `sitting.class` names one of the eleven classes declared in
+      task_class_routing and `sitting.declared_at` names the moment it was written, as an ISO-8601 UTC stamp. Two
+      refusals make the pair bind, and neither guesses: NO DECLARATION IS NOT A DEFAULT (no class on the boot face
+      and no --class is CANNOT DECIDE), and A DECLARATION DATED BEFORE THE SESSION WAS BORN IS NOT THIS SITTING'S
+      (joined to the newest USER session's own `created_at`, so an inherited default is loud instead of fluent).
+      An explicit `--class` still works and is recorded as `class_source: argument`; the two sources are never
+      collapsed on the receipt, because "the sitting said so" and "the boot face said so" are different evidence.
+    may_not_claim: >-
+      `declared_at` is a DECLARATION corroborated by the commit that carries the seed edit, NOT a signature this
+      instrument verifies — a date is a number a human can type (D-3273). The gate is a JOIN, not a proof.
 
 # ── THE FIVE TRIPWIRES (each POINTS at its instrument; none re-declares a number) ────────────────────
 tripwires:

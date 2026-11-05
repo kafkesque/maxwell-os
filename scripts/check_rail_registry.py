@@ -144,6 +144,51 @@ def boundary_faults(cb: dict, b: "Boundary | None") -> list[str]:
         if want not in b.text:
             faults.append("(i) commit_boundary " + b.resolved + " does NOT contain " + repr(want) + ": the rail the "
                           "registry says runs at COMMIT time would silently not run (BUG-564)")
+    faults.extend(closure_faults(cb, mc))
+    return faults
+
+
+def closure_faults(cb: dict, must_contain: list[str]) -> list[str]:
+    """(i) THE HOOK'S PATH IS A DECLARED CLOSURE, and every rail it runs is inside it (BUG-1000/BUG-1260).
+
+    WHY THIS EXISTS. The hook prepends the PINNED interpreter's directory to whatever PATH the committer's shell
+    already had, and that prelude was the one part of the boundary nothing declared: delete it and every
+    `must_contain` line still matched, while the first rail died on `No module named yaml` and the commit was
+    refused for a reason that had nothing to do with the tree (the BUG-1000 measurement). The same shape is a
+    `command not found` for any OTHER tool: whether that is loud or silent depends on how the rail happens to
+    fail, which is exactly the property a commit gate may not leave to chance.
+
+    WHAT IT MEASURES vs WHAT IT CLAIMS (D-3273). It measures that the declaration names the tools the closure
+    guarantees and that no declared rail line names another one. It does NOT measure that a rail is CONTENT with
+    that closure at run time — that is a fact about the rail's own imports, and it has its own reading: every
+    declared line was rehearsed under the closure's PATH and reached a verdict (MEASURED 2026-11-05, six rails,
+    no `command not found`). The declaration is the part a rail can keep true; the rehearsal is the receipt.
+
+    Args:
+        cb: the declared commit_boundary section.
+        must_contain: the declared rail lines (already stringified).
+
+    Returns:
+        One fault per undeclared closure or out-of-closure line.
+    """
+    closure = cb.get("path_closure") or {}
+    tools = [str(t).strip() for t in (closure.get("tools") or []) if str(t).strip()]
+    pin = [str(p) for p in (closure.get("pin_lines") or [])]
+    if not tools or not pin:
+        return ["(i) commit_boundary declares no path_closure (tools + pin_lines): nothing then states WHAT the "
+                "hook's PATH prelude guarantees, so no reader can tell whether a rail line is inside it "
+                "(BUG-1000/BUG-1260)"]
+    faults: list[str] = []
+    for want in must_contain:
+        if want in pin:
+            continue                      # the closure's own lines are what the rest of the list may rely on
+        head = want.split()[0] if want.split() else ""
+        if head not in tools:
+            faults.append("(i) commit_boundary must_contain " + repr(want) + " runs " + repr(head or "<empty>") +
+                          ", which the hook's declared PATH closure does not guarantee (declared tools: " +
+                          ", ".join(tools) + "). Pin it in the prelude AND declare it, or write the line with a "
+                          "declared tool — a rail that dies on `command not found` refuses the commit for a reason "
+                          "that is not about the tree (BUG-1000/BUG-1260)")
     return faults
 
 
@@ -340,7 +385,8 @@ def selftest() -> int:
     HB = "#/bin/bash" + chr(10) + "python3 scripts/check_a.py --staged" + chr(10)
     REL = "hooks/pre-commit"
     RES = "/system/temp/rail-registry-fixture/" + REL
-    CB = {"path": ROUTE + REL, "must_contain": ["scripts/check_a.py --staged"]}
+    CB = {"path": ROUTE + REL, "must_contain": ["python3 scripts/check_a.py --staged"],
+          "path_closure": {"tools": ["python3"], "pin_lines": ["FIXTURE_PIN=\"$(fixture)\""]}}
 
     def bnd(declared: str = ROUTE + REL, resolved: 'str | None' = RES,
             text: 'str | None' = HB, executable: bool = True) -> Boundary:
@@ -352,9 +398,28 @@ def selftest() -> int:
           "git's own answer, executable, holding the declared line is silent (route + mode)")
 
     f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
-                  {**CB, "must_contain": ["scripts/check_declaration_consumers.py --staged"]}}, boundary=bnd())
+                  {**CB, "must_contain": ["python3 scripts/check_declaration_consumers.py --staged"]}}, boundary=bnd())
     check("boundary_line_deleted", len([x for x in f if "commit_boundary" in x]), 1,
           "a commit-boundary line DELETED from the out-of-tree hook is reported, not trusted (i/BUG-564)")
+
+    # BUG-1260: THE PATH CLOSURE IS DECLARED, AND A LINE OUTSIDE IT IS REPORTED. The pair matters: the SAME line
+    # is silent when the closure declares its tool and refused when it does not, so a guard that fired on every
+    # line (or on none) fails one half.
+    HB_JUST = HB + "just health" + chr(10)
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
+                  {**CB, "must_contain": ["just health"]}}, boundary=bnd(text=HB_JUST))
+    check("boundary_tool_outside_the_path_closure", len([x for x in f if "PATH closure does not guarantee" in x]), 1,
+          "a commit-boundary line running a tool the prelude does not pin is REPORTED, never left to the "
+          "committer's shell (BUG-1000/BUG-1260)")
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
+                  {**CB, "must_contain": ["python3 scripts/check_a.py --staged"]}},
+                 boundary=bnd(text=HB + "python3 scripts/check_a.py --staged" + chr(10)))
+    check("boundary_line_inside_the_path_closure", len([x for x in f if "PATH closure" in x]), 0,
+          "a declared tool inside the closure is silent, so the closure rule is not a blanket refusal")
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
+                  {"path": ROUTE + REL, "must_contain": ["just health"]}}, boundary=bnd(text=HB_JUST))
+    check("boundary_path_closure_undeclared", len([x for x in f if "declares no path_closure" in x]), 1,
+          "a boundary that declares no closure states nothing about what its rails may run (BUG-1260)")
 
     f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
                   {"path": "gitdir:" + REL, "must_contain": CB["must_contain"]}},

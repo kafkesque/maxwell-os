@@ -27564,3 +27564,81 @@ decisions:
   - D-3314
   verification: 'the decision is violated if: a persona/role org chart is added for the core loop; any rule lets a model decide which rails run; a rail is retired without a fixture and a decision; or the
     references list R-22..R-27 is silently dropped from the research register'
+- id: D-3317
+  state: ACTIVE
+  category: SESSION BIRTH / DECLARED CLASS (BUG-222, BUG-1174, BUG-1259, BUG-1260, D-3034, D-3283, D-3284, D-3307, D-3309, D-3273, C12, C16)
+  title: THE SITTING'S CLASS IS DECLARED ON THE BOOT FACE AND DATED — `--class` becomes optional, its SOURCE is recorded, and a declaration that predates its own session is refused rather than read as an
+    assertion
+  decision: 'BUG-222''s residue is closed by giving the class a HOME instead of a caller. The class a sitting asserts is now declared at `agent/session_seed.yaml#sitting` — the BOOT-LOADED face every session
+    is handed at step 2 — as `sitting.class` plus `sitting.declared_at`, and `scripts/session_birth_preflight.py` READS it instead of asking for it. `--class` stays available as an explicit assertion and
+    the two are never collapsed: the receipt and the printed reading both carry `class_source: argument|seed`, because "the sitting said so" and "the boot face said so" are different evidence and a later
+    reader must be able to tell which he has. Three refusals replace the guessing this closed. (1) NO DECLARATION IS NOT A DEFAULT — no class on the boot face and no `--class` is CANNOT DECIDE, and the
+    `class="orchestration"` recipe default that used to answer for every sitting is DELETED (BUG-1259). (2) A DECLARATION DATED BEFORE THE SESSION WAS BORN IS NOT THIS SITTING''S — `declared_at` is joined
+    to the newest USER session''s own `created_at` (MEASURED: the store records it in UTC), so an inherited declaration reads CANNOT DECIDE with both stamps printed instead of reading as a fluent green;
+    the asymmetry mirrors the burn rule on purpose, so this gate may only DOWNGRADE a green and never launder a BREACH. (3) A DECLARATION THAT CANNOT BE PARSED IS A FATAL — the boot face failing to load
+    and the boot face declaring nothing look the same to a caller and mean opposite things (C16). The home, the class key and the stamp key are themselves DECLARATIONS (`config/escalation_policy.yaml#birth_preflight.sitting_declaration`),
+    never constants in the reader, so the next move of the declaration does not leave a stale path behind. BUG-1174''s instrument is unchanged in what it MEASURES: the class is joined to the tier the session
+    was actually born on, and the tier is READ from the three-way provider declaration rather than sniffed.'
+  clauses:
+  - THE CLASS HAS ONE HOME AND IT IS THE BOOT FACE. `agent/session_seed.yaml#sitting.class` + `sitting.declared_at`, with the home and key names declared at `config/escalation_policy.yaml#birth_preflight.sitting_declaration`
+    (home, class_key, stamp_key). A reader that typed the path would be a second home that stays true for a week (C12/D-2642).
+  - 'THE SOURCE IS RECORDED, NEVER COLLAPSED. `class_source: argument|seed` is printed on the reading and written on the receipt row (`schema_version 1.1`, plus `sitting_declared_at`). An explicit assertion
+    wins for that run and is labelled as such; it is never silently preferred over the boot face.'
+  - 'NO DECLARATION IS NOT A DEFAULT. The absent case is CANNOT DECIDE, never `orchestration` and never the first name in a list. This is the `class="orchestration"` recipe default''s obituary: for as long
+    as it existed the field this instrument reports was decided by a copy of the justfile rather than by the sitting (D-3034).'
+  - A DECLARATION DATED BEFORE THE BIRTH IS NOT THIS SITTING'S. Joined against the newest USER session's `created_at`; stale reads CANNOT DECIDE and prints BOTH stamps. The gate may only downgrade a green
+    — a stale class can never make a real BREACH look better, which is the same asymmetry the PAID-with-UNMEASURED-burn rule uses.
+  - 'WHAT IT MAY NOT CLAIM (D-3273). `declared_at` is a DECLARATION corroborated by the commit that carries the seed edit, NOT a signature this instrument verifies: a date is a number a human can type.
+    The gate is a JOIN, not a proof. The instrument also still may not claim that a correct birth is a correct SITTING.'
+  - THE INVOCATION IS ARGUMENT-FREE AND THE OVERRIDE IS POSITIONAL. `just birth-preflight` takes no argument (the class is read); `just birth-preflight-class <class>` is the explicit form and its parameter
+    is REQUIRED. The `class=<name>` form that `config/escalation_policy.yaml` and two handoffs printed handed the LITERAL token `class=delegation` to `--class` (just binds parameters positionally; `name=value`
+    overrides a VARIABLE), which would have produced a BREACH about a class nobody named — BUG-1259, filed and fixed in the same act, because removing the trap is better than documenting it.
+  - 'THE COMMIT GATE''S PATH IS NOW A DECLARED CLOSURE (BUG-1260). The hook''s prelude joins `config/rail_registry.yaml#commit_boundary.must_contain` (so deleting it is caught like any deleted rail) and
+    `commit_boundary.path_closure` declares the executables that closure guarantees, with `scripts/check_rail_registry.py#closure_faults` refusing a declared line that names another one. MEASURED before
+    declaring: no rail shells `just` at all, the route resolves to the declared file at mode 0755, and all six declared lines reach their own verdict under the closure''s own PATH.'
+  - 'WHAT IS DELIBERATELY NOT BUILT. No `--declare` writer on the instrument: `agent/session_seed.yaml` already has ONE governed writer (scripts/gov_sync.py) and adding a second owner of the whole document
+    would be the D-401/D-2642 defect. The declaration is made by editing the boot face, and the FRESHNESS GATE is what makes forgetting it loud rather than silent.'
+  bugs:
+  - BUG-222
+  - BUG-1174
+  - BUG-1259
+  - BUG-1260
+  files:
+  - agent/session_seed.yaml
+  - scripts/session_birth_preflight.py
+  - config/escalation_policy.yaml
+  - config/capability_registry.yaml
+  - config/rail_registry.yaml
+  - scripts/check_rail_registry.py
+  - justfile
+  - governance/session_birth_preflight.jsonl
+  - governance/buglog.md
+  created: '2026-11-05'
+  by: 'assistant (owner standing instruction: continue with the highest-leverage next step; the previous sitting left the class declaration as the standing proposal and said "proceed with it and record
+    the disagreement unless told otherwise")'
+  measured: 'TAKEN IN THE SITTING THAT ADOPTED THIS, session 20261105_1 born 2026-11-05 08:46:57 UTC on custom_deepseek. The argument-free reading: class=orchestration, class_source=seed, declared 2026-11-05T08:57:28Z,
+    tier PAID, requirement NOT_LOCAL, cost 0.2478 USD/h, runway 17.6 h, VERDICT OK rc 0, row appended to governance/session_birth_preflight.jsonl. The two-sided law re-taken the same minute with an explicit
+    assertion: class=delegation, class_source=argument, requirement LOCAL, VERDICT BREACH rc 1 — one fact, two CORRECT answers, decided by the class the sitting declares. Controls: 37/37 known-answer controls
+    fire (10 new, including the pair proving the freshness gate is not a blanket refusal and the pair proving it cannot launder a BREACH); check_rail_registry 23/23 (3 new). The one latent defect found
+    on the way was MEASURED twice in a scratch justfile: `just old class=delegation` produced `--class class=delegation` (BUG-1259).'
+  does_not_supersede:
+  - D-3307
+  - D-3309
+  acknowledgement_note: 'SAME BUG, NO REPLACEMENT. D-3307 and D-3309 own BUG-222''s PROVIDER question — whether `active_provider=custom_deepseek` is the silent drift BUG-222 recorded (it is not: the paid
+    host as active conductor is the declared three-way split, D-3284 §2) — and both remain in force and untouched. This record owns a different limb of the same bug: the fact that no place recorded the
+    CLASS a sitting asserts, so the two-sided law could only be read by whoever remembered to type the argument. Neither record is superseded by this one and neither is corrected by it; the relation is
+    "same bug, different limb", which is what this field exists to say (D-3291).'
+  related:
+  - BUG-222
+  - BUG-1174
+  - BUG-1259
+  - BUG-1260
+  - D-3283
+  - D-3284
+  - D-3307
+  - D-3309
+  - D-3293
+  verification: 'SITTING COMMANDS: `just birth-preflight` (rc 0, source seed); `just birth-preflight-class delegation` (rc 1, BREACH, as designed); `python3 scripts/session_birth_preflight.py --selftest`
+    (37/37); `python3 scripts/check_rail_registry.py --selftest` (23/23) and `--check` (rc 0, the boundary holds every line including the two prelude lines). OPEN, NAMED: the freshness gate can only be
+    re-proven by a LATER sitting — if nobody re-declares, that sitting must read CANNOT DECIDE, and that reading is the one this record cannot produce. ALSO OPEN, BY THE OWNER: whether `orchestration` is
+    the right class for a sitting whose dominant activity is execution. The seed carries the disagreement beside the declaration so it is not lost.'

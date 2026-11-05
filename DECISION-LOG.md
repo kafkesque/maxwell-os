@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1412 decisions (census stamp 2fc1dd2b2102e5e8, 2026-11-04) · 1101 bugs (297 open / 804 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1413 decisions (census stamp d98ea9b5fcd4827a, 2026-11-05) · 1103 bugs (296 open / 807 closed; highest OPEN = BUG-1258) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1412 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 692 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1412, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1413 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 693 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1413, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 28 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 155 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-222 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500 · 🟥 BUG-511.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -6286,3 +6286,76 @@ a fixture, never an edit, and ‘the model is better now’ is not an instrument
 the first rail that declares an assumption (a schema key with no consumer is not a rule, BUG-548) —
 cheapest candidate being the R5 width claim already owed by BUG-1254/D-3310.
 
+## D-3317 — THE SITTING'S CLASS IS DECLARED ON THE BOOT FACE AND DATED (2026-11-05)
+
+**Register authority: `config/decisions.yaml#D-3317` (state ACTIVE).** Closes **BUG-222**; files and fixes
+**BUG-1259** and **BUG-1260**; acknowledges D-3307 and D-3309 (same bug, different limb — no supersession).
+
+**THE DECISION.** BUG-222's residue is closed by giving the class a **HOME** instead of a caller. The class a sitting
+asserts is declared at `agent/session_seed.yaml#sitting` — the **BOOT-LOADED** face every session is handed at step 2
+— as `sitting.class` plus `sitting.declared_at`, and `scripts/session_birth_preflight.py` **reads** it instead of
+asking for it. `--class` survives as an explicit assertion and the two are **never collapsed**: the printed reading
+and the receipt row both carry `class_source: argument|seed` (receipt `schema_version 1.1`), because *"the sitting
+said so"* and *"the boot face said so"* are different evidence. Three refusals replace the guessing this removes:
+
+1. **NO DECLARATION IS NOT A DEFAULT** — no class on the boot face and no `--class` is CANNOT DECIDE. The
+   `class="orchestration"` recipe default that answered for every sitting is **deleted**; for as long as it existed,
+   the field this instrument reports was decided by a copy of the justfile rather than by the sitting (D-3034).
+2. **A DECLARATION DATED BEFORE THE SESSION WAS BORN IS NOT THIS SITTING'S** — `declared_at` is joined to the newest
+   USER session's own `created_at` (MEASURED: the store records it in UTC), so a class left over from the previous
+   sitting reads CANNOT DECIDE **with both stamps printed** instead of reading as a fluent green. The asymmetry
+   mirrors the PAID-with-UNMEASURED-burn rule on purpose: this gate may only **downgrade a green**, never launder a
+   BREACH, because a stale class cannot make a real breach look better.
+3. **A DECLARATION THAT CANNOT BE PARSED IS A FATAL** — a boot face that fails to load and a boot face that declares
+   nothing look identical to a caller and mean opposite things (C16).
+
+The home, the class key and the stamp key are themselves **declarations**
+(`config/escalation_policy.yaml#birth_preflight.sitting_declaration`: `home`, `class_key`, `stamp_key`), never
+constants in the reader, so moving the declaration cannot leave a stale path behind (C12/D-2642).
+
+**WHAT IT MAY NOT CLAIM (D-3273).** `declared_at` is a **declaration corroborated by the commit that carries the seed
+edit, not a signature this instrument verifies** — a date is a number a human can type. The gate is a **join**, not a
+proof. The instrument still may not claim that a correct birth is a correct sitting.
+
+**PROOF TAKEN IN THE SITTING (the receipt is the leg to trust, not this prose).** Session `20261105_1`, born
+`2026-11-05 08:46:57` UTC on `custom_deepseek`:
+
+```
+just birth-preflight                     class=orchestration  source=seed  declared 2026-11-05T08:57:28Z
+                                         tier PAID  requirement NOT_LOCAL  0.2478 USD/h  runway 17.6 h
+                                         VERDICT OK          rc 0   -> RECORDED governance/session_birth_preflight.jsonl
+just birth-preflight-class delegation    class=delegation    source=argument  requirement LOCAL
+                                         VERDICT BREACH      rc 1
+selftest                                 37/37 known-answer controls (10 new)  check_rail_registry 23/23 (3 new)
+```
+
+One fact, two CORRECT answers, decided by the class the sitting **declares** — the property BUG-1174 built the
+instrument for and BUG-222 could never reach.
+
+**THE TWO DEFECTS FOUND WHILE CLOSING IT, filed and fixed in the same act.**
+
+* **BUG-1259** — the documented override was a TOKEN, not a class: `just birth-preflight class=<name>` handed the
+  literal string `class=<name>` to `--class` (just binds recipe parameters **positionally**; `name=value` overrides a
+  **variable**). MEASURED twice: `--class class=delegation` → an unrecognised class → `DENY` → **BREACH rc 1**, a red
+  about a class nobody named. It was invisible because the recipe defaulted the class, so the broken path was never
+  taken. FIX by **removal**: an argument-free recipe plus a separate `birth-preflight-class <class>` whose parameter
+  is **required**.
+* **BUG-1260** — handoff-20261104C §4.5 called the commit gate's PATH unpinned and recorded a
+  `bash: just: command not found`. **Part of that reading was stale and is corrected by measurement**: the hook has
+  pinned the interpreter since BUG-1000, resolves to the declared file at mode 0755, **no rail shells `just` at
+  all**, and all six declared lines reach their own verdict under the closure's PATH. The defect that survives the
+  correction is the real one: the prelude was the **one part of the boundary nothing declared**, so deleting it left
+  every `must_contain` line matching while the first rail died on `No module named yaml`. FIX: the prelude joins
+  `must_contain`; `commit_boundary.path_closure` declares the executables the closure guarantees; and
+  `scripts/check_rail_registry.py#closure_faults` refuses a declared line naming a tool outside it.
+
+**WHAT IS DELIBERATELY NOT BUILT.** No `--declare` writer on the instrument: `agent/session_seed.yaml` already has
+ONE governed writer (`scripts/gov_sync.py`) and a second owner of the whole document would be the D-401/D-2642
+defect. The declaration is made by **editing the boot face**, and the **freshness gate** is what makes forgetting it
+loud rather than silent.
+
+**OWNER QUESTION LEFT OPEN, RECORDED RATHER THAN ANSWERED.** Declaring `orchestration` follows the standing proposal
+and is what the sitting declared; the **disagreement** is written into the seed beside it. This sitting's dominant
+*activity* is also `execution`/`code_generation`, both `local_mandatory`, and under those classes the **same birth
+reads BREACH**. The declaration is therefore the owner's answer to *"which class is this sitting"* — not a fact about
+the provider. Closing this bug does not answer that question; it gives the answer a place to be **recorded**.

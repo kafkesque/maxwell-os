@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1128 bugs (298 open / 828 closed / 2 held; highest OPEN = BUG-1285) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1132 bugs (300 open / 830 closed / 2 held; highest OPEN = BUG-1288) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1431 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 711 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1431, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 300 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -34721,3 +34721,120 @@ the only one that costs nothing and it is the one that makes the other two measu
 about the file stated as if it were a defect - route_mint.py does no external mutation, which is the property the
 module wants - so the defect may be in the PROMPT rather than in the sampling. That distinction is exactly what a
 reading would settle and what this entry refuses to guess at.
+## BUG-1286 (MED, FIXED 2026-11-05) - THE VERDICT ROW'S R14 `gen_model` WAS THE LITERAL STRING `none-deterministic`, SO THE FIRST MODEL-WRITTEN JUDGEMENT WOULD HAVE BEEN FILED AS IF NO MODEL ACTED - PERMANENTLY
+
+**FOUND WHILE TRYING TO USE IT**, which is the only way this one could be found: the next step owed from this sitting
+is the evaluator's first REAL judgement pass (T-331), over the five candidates that already carry a resolvable ref.
+Those five can only be judged by reading their stored extracts - a model reading one document with the text in hand,
+the extract class, not an open-ended research run (D-2549). Recording such a judgement calls
+`record_verdict(..., by="<model>:read")`, and at that moment the writer hardcoded:
+
+    "gen_model": "none-deterministic",   # R14: this verb computes nothing; the JUDGE is named in verdict_by
+
+That comment was TRUE for every row the ledger held (13 rows, all `none-deterministic:subject-gate`, whose whole claim
+is that no model ran - a measured field, not a model). It stops being true the instant a model judges, and this ledger
+is APPEND-ONLY: the mis-stamped row cannot be corrected, only superseded by a later row that would then be a second
+disagreement about the same document rather than a correction of the stamp. R14 exists so a persistent object can say
+which hand produced it; a column that always answers "no hand" answers nothing.
+
+**WHAT LANDED.** `gen_model_of(judge)` - pure, one home, three lines - derives the stamp from the NAMED judge: a judge
+named `none-deterministic:<rule>` generates nothing and stamps `none-deterministic`; any other named judge IS the
+generating hand and stamps its own name; a BLANK judge is refused by name, because a row with no hand behind it is a
+rumour in a ledger that cannot be corrected. Called as the FIRST statement of `record_verdict`, before any other work,
+so an anonymous judgement cannot reach the writer by any path. Three controls added (`--selftest` 54 -> 57/57).
+
+**BACKWARD COMPATIBILITY IS EXACT, not merely intended.** All 13 existing rows name a `none-deterministic:` judge, so
+the derived stamp equals the hardcoded one they already carry; a re-derivation of the whole ledger would change
+nothing. The change is visible only in rows written from now on, which is the only place it can be.
+
+**NOT CLAIMED.** That the 13 existing rows are mis-stamped - they are not. And not that a model reading a stored
+extract satisfies R5 on its own: the judge of a judgement and the verifier of a change are different hands, and the
+five rows this unblocks still need the analyzer (which does not exist) before any READING may rest on them.
+
+## BUG-1287 (MED, OPEN 2026-11-05) - THE RESEARCH DOOR'S ENTRY POINT IS 9 BYTES UNDER THE R5 CAP, SO THE NEXT HONEST EDIT IS ALREADY FORCED INTO A SPLIT
+
+**MEASURED, in the same edit that added 1286's three controls:** `wc -c scripts/research_ref.py` -> 99,991 against
+the deep tier's declared 100,000-byte source ceiling (BUG-746). Nine bytes of headroom is not headroom: a single
+import line, a single control, or one reflowed comment exceeds it, and the R5 gate will then refuse to review the file
+at all - which means the file cannot be legally committed, which means the rail does not slow the sitting down, it
+STOPS it. The earlier split (the matching rules moved to `scripts/lib/research_judgement.py`, leaving the writer
+beside the entry point) bought 2 KB and consumed it again in one sitting.
+
+**WHY THIS IS A REGISTER ITEM AND NOT A NOTE.** BUG-1264 already names the mechanism (the gate hashes the FIX, not the
+diff, so a one-line edit inherits the file's whole review budget) and the sitting that hit it split mid-feature. This
+is the same tax measured at a second site, and the number has now been reached from below twice. A cap that is only
+discovered by failing is a cap that silently shapes what code is allowed to exist.
+
+**WHAT IS OWED.** Not a fix under pressure, and NOT an exemption: the lib split is the declared precedent (pure rules
+out, writer stays), and the next split has named candidates - the four `research-*` verb bodies are separable from the
+transport for exactly the reason the matching rules were. The reading that should come first, attached to T-322,
+is what the deep tier actually does at the cap (does a 100 KB source ever get a substantive review, or is it the
+file's head that gets reviewed and its tail that gets approved) - because if the tail is unreviewed, the cap is
+already a quality claim nobody measured.
+## BUG-1288 (MED, OPEN 2026-11-05) - `verdict_by` IS FREE TEXT WITH NO DECLARED VOCABULARY AND NO SOVEREIGNTY RULE, SO THE LEDGER'S FIRST FIVE MODEL-AUTHORED JUDGEMENTS WERE MADE BY A CLOUD-SERVED MODEL AND NOTHING IN THE RAIL ASKED
+
+**FOUND BY DOING IT.** T-331's first step is judging the five candidates that carry a resolvable ref, and the only
+hand available in this sitting was the agent harness, whose active provider is cloud (`~/.config/goose/config.yaml`
+-> `active_provider: custom_deepseek`, `model: deepseek-v4-flash`; the local provider `maxwell_omlx`
+`gpt-oss-20b-MXFP4-Q8` is configured but not active). The five rows are stamped `gen_model: deepseek-v4-flash:agent-read`
+and `verdict_by` likewise, which is honest - and honesty here is the whole of what the rail required, because
+`verdict_by` is an unvalidated string and `record_verdict` asks only that it be non-blank (BUG-1286).
+
+**WHY THAT IS A BUG AND NOT AN OPINION ABOUT ROUTING.** C1 says generation runs on local hardware at $0 marginal cost
+and C3 says data and compute stay local; R5 says the generating hand must not be the verifying one. A judgement is a
+PERSISTENT GOVERNANCE OBJECT whose whole purpose is to be re-read by the analyzer and cited by decisions, so "which
+hand judged this" is load-bearing rather than incidental - and today the ledger can express a cloud judgement, a
+local judgement and a human judgement as three indistinguishable strings. Worse, the same free-text field is the
+IDEMPOTENCE KEY (`verdict_problems` compares `verdict_by` to decide whether a re-append is a second opinion or
+inflation), so a differently-spelled name for one hand silently manufactures corroboration - the R5 note in that
+function explicitly says a DIFFERENT judge agreeing is corroboration, which makes the spelling of the hand a
+soundness input.
+
+**ALSO MEASURED, and it is the classification half of the same gap.** Nothing declares which CLASS of hand may judge
+an extract. D-2549 bounds what a local model may be asked to do (a fixed tool loop, not open-ended research) and the
+extract class - one document, text in hand - is inside that bound, but no decision says so for JUDGEMENTS, so the next
+sitting cannot tell whether a local 20B judging five extracts is legal, mandatory, or forbidden.
+
+**WHAT LANDED, and it is deliberately only the honest part.** The five rows are recorded with the real hand named, and
+the stamp is derived from it rather than assumed (BUG-1286), so the cloud origin is VISIBLE and the row can be
+SUPERSEDED by a local judgement later - `latest_wins` by sequence exists for exactly this. Nothing was hidden and
+nothing was blocked, because a lane that cannot record a judgement until a policy exists is a lane that records none.
+
+**WHAT IS OWED: one decision, not code.** A declared `verdict_judge_vocabulary` in `config/acquisition.yaml` beside the
+stance and verdict vocabularies - at minimum `none-deterministic:<rule>`, `<model>:<mode>` and `human:<name>` - plus a
+sovereignty rule saying whether a cloud-served hand may author a judgement row at all, and whether such a row must be
+superseded by a local one before a DECISION may cite it. The sharpest version of the question, which the reading
+should settle: should a judgement that a decision rests on be re-judged locally, given that local judging is free and
+the ledger already supports supersession? Until it is answered, the five rows above are the exact class of thing the
+answer governs.
+## BUG-1289 (MED, FIXED 2026-11-05) - THE CONFIG-DEFAULTS CENSUS WAS TWO MODULES BEHIND AND THE TEST THAT GUARDS IT HAD NEVER BEEN RUN IN THE SITTING THAT BROKE IT, BECAUSE "pytest 17 passed" WAS ONE TEST FILE REPORTED AS THE SUITE
+
+**FOUND BY RUNNING THE SUITE INSTEAD OF A FILE.** `python3 -m pytest tests/ -q` -> 1 failed, 579 passed, 11 skipped:
+
+    tests/test_config_defaults_census_spec.py:138
+      assert receipt["counts"]["modules"] == files
+    E   assert 711 == 713
+
+**THE CAUSE IS THE PREVIOUS SITTING'S OWN CHANGE, not this one.** `config/config_defaults_census.json` recorded 711
+modules; `find pipeline scripts tools -name '*.py' -not -path '*__pycache__*' | wc -l` -> 713. Two modules had been
+added since the last recording - `scripts/lib/research_lanes.py` (NEW in HEAD~1) and the lib module that preceded it -
+and `scripts/check_config_defaults.py` refuses to guess: a measured count the contract compares may not be hand-edited,
+so the rail went "owner-owed (loud, NOT fatal - BUG-457)" and the SPEC test went red. Both are correct; the receipt had
+simply not been re-recorded, because nothing in the close ran the test that would have said so.
+
+**WHY THE CLOSE DID NOT SEE IT, which is the part worth fixing.** The previous sitting's verification line read
+`pytest 17 passed` - the count of ONE FILE, `tests/test_governance_faces_spec.py`, chosen because that file was the one
+whose fixture this change had touched. The suite is 590 tests across the repo's own specs. So the reported green was
+true about its instrument and FALSE about its subject: it answered "did I break the file I edited" while reading as
+"the tree is green". That is the D-3273 shape (a verdict may not claim more than its instrument measures) applied to
+the close report rather than to a canary, and it is the same class as the R5 `gen_model` stamp repaired in this
+sitting (BUG-1286): a field that always answers the narrow question while being read as the broad one.
+
+**WHAT LANDED.** `python3 scripts/check_config_defaults.py --record` -> `counts.modules` 711 -> 713, ceilings unchanged
+(shadowed_declared 300, undeclared 3, sites 574), and `tests/test_config_defaults_census_spec.py` 10 passed; the full
+suite then read 580 passed, 11 skipped. The field was re-MEASURED, never edited.
+
+**WHAT IS OWED AND IS NOT CODE.** The close report must name the command and the SCOPE it covered - "pytest tests/
+580 passed, 11 skipped" rather than a bare count - because a bare "N passed" cannot be audited by any later reader. The
+sitting's own handoff uses the same discipline for everything else (measured cells carry their date and their
+instrument); the test line did not.

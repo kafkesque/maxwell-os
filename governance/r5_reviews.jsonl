@@ -689,3 +689,4 @@
 {"generated": "2026-11-05T18:42:43", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/bug_status.py", "sha256_16": "df22d9f187d5d048"}
 {"generated": "2026-11-05T18:44:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/gov_sync.py", "sha256_16": "8c2d37432b00159e"}
 {"generated": "2026-11-05T18:46:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "1d73ea82599038f1"}
+{"generated": "2026-11-05T18:54:16", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "a111668f57827c01"}

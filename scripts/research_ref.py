@@ -1050,6 +1050,24 @@ def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, reso
     return receipt
 
 
+#: R14's `gen_model` column answers "which MODEL produced this row" (BUG-1286). It was written as the literal
+#: string `none-deterministic` because the only judge that had ever existed was the subject gate, whose whole
+#: claim is that no model ran - true then, and a LIE the moment a model judge records a judgement, permanently so,
+#: because this ledger is append-only. Derived from the judge's own name instead, because the judge IS the hand:
+#: a judge named `none-deterministic:<rule>` generates nothing, and any other named judge is the generating one.
+NON_MODEL_JUDGE_PREFIX = "none-deterministic"
+
+
+def gen_model_of(judge: str) -> str:
+    """The R14 generation stamp for a judgement row, derived from its NAMED judge (pure; refuses an anonymous row)."""
+    name = judge.strip()
+    if not name:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the judgement was NOT recorded: it names no judge - the R14"
+                         " gen_model column has nothing to derive from, and a row with no hand behind it is a rumour"
+                         " in a ledger that cannot be corrected (append-only, R-D410)")
+    return NON_MODEL_JUDGE_PREFIX if name.startswith(NON_MODEL_JUDGE_PREFIX) else name
+
+
 def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str], by: str,
                    stance: str) -> dict[str, Any]:
     """Append ONE judgement to the verdicts ledger, or refuse with every reason at once.
@@ -1059,6 +1077,7 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
     clock, a commit and its evidence - because a judgement kept in prose is a judgement that cannot be counted,
     superseded, or audited, and the lane's whole drift risk is a passing that ends in an opinion nobody can date.
     """
+    stamp_model = gen_model_of(by)  # BEFORE any other work: an anonymous judgement must not reach the writer
     knobs = verdict_knobs()
     candidate_rows, unreadable = jsonl_rows(ROOT / str(knobs["candidates"]))
     known = {str(row.get("candidate_id")) for row in candidate_rows}
@@ -1077,7 +1096,7 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     row: dict[str, Any] = {
         "schema_version": "1",
-        "gen_model": "none-deterministic",  # R14: this verb computes nothing; the JUDGE is named in verdict_by
+        "gen_model": stamp_model,  # R14: derived from the judge (BUG-1286), never assumed deterministic
         "pipeline_commit": get_git_commit(),
         "candidate_id": candidate_id,
         #: ONE MORE THAN THE HIGHEST, never `len(rows)+1`: a ledger with sequences 1 and 5 followed by a count would
@@ -1255,6 +1274,16 @@ def selftest() -> int:
        "alert" not in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500)
        and "hi" in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500))
     ok("extract is capped", len(extract_text(b"x" * 5000, "text/plain", 100)) == 100)
+    # R14 / BUG-1286: the generation stamp is DERIVED from the named judge, so the first model-written judgement
+    # cannot be filed as if no model acted (this ledger is append-only: a wrong stamp is permanent).
+    ok("a deterministic judge generates nothing",
+       gen_model_of("none-deterministic:subject-gate") == NON_MODEL_JUDGE_PREFIX)
+    ok("a model judge is stamped with its own name", gen_model_of("goose/opus-4.5:read") == "goose/opus-4.5:read")
+    try:
+        gen_model_of("   ")
+        ok("an anonymous judge is refused", False)
+    except SystemExit:
+        ok("an anonymous judge is refused", True)
 
     # the store round-trip, in a temp dir so no real evidence is touched
     with tempfile.TemporaryDirectory() as tmp:

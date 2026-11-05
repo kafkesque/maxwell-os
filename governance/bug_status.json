@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1128,
-  "open_n": 298,
-  "closed_n": 828,
+  "total_ids": 1132,
+  "open_n": 300,
+  "closed_n": 830,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3019,6 +3019,24 @@
         "scripts/lib/decisions/route_mint.py",
         "scripts/r5_review_gate.py"
       ]
+    },
+    {
+      "id": "BUG-1287",
+      "title": "(MED, OPEN 2026-11-05) - THE RESEARCH DOOR'S ENTRY POINT IS 9 BYTES UNDER THE R5 CAP, SO THE NEXT HONEST EDIT IS ALREADY FORCED INTO A SPLIT",
+      "events": 1,
+      "artifacts": [
+        "scripts/lib/research_judgement.py",
+        "scripts/research_ref.py"
+      ]
+    },
+    {
+      "id": "BUG-1288",
+      "title": "(MED, OPEN 2026-11-05) - `verdict_by` IS FREE TEXT WITH NO DECLARED VOCABULARY AND NO SOVEREIGNTY RULE, SO THE LEDGER'S FIRST FIVE",
+      "events": 1,
+      "artifacts": [
+        "config/acquisition.yaml",
+        "config/goose/config.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3849,7 +3867,9 @@
     "BUG-1281",
     "BUG-1282",
     "BUG-1283",
-    "BUG-1284"
+    "BUG-1284",
+    "BUG-1286",
+    "BUG-1289"
   ],
   "held": [
     {

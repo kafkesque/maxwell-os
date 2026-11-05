@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**298 open** / 828 closed / 2 held of 1128 ids.
+**300 open** / 830 closed / 2 held of 1132 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -309,6 +309,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1264 | (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE | 1 |
 | BUG-1280 | (MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT | 1 |
 | BUG-1285 | (MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY | 1 |
+| BUG-1287 | (MED, OPEN 2026-11-05) - THE RESEARCH DOOR'S ENTRY POINT IS 9 BYTES UNDER THE R5 CAP, SO THE NEXT HONEST EDIT IS ALREADY FORCED INTO A SPLIT | 1 |
+| BUG-1288 | (MED, OPEN 2026-11-05) - `verdict_by` IS FREE TEXT WITH NO DECLARED VOCABULARY AND NO SOVEREIGNTY RULE, SO THE LEDGER'S FIRST FIVE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

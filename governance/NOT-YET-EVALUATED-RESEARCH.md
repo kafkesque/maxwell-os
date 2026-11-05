@@ -2201,3 +2201,68 @@ carried as [K] until a fetch proves it.
 6. **BUG-1246 measurement leg** [bug] — the free-lane audit door, before fan-out.
 7. **BUG-1258 adoption (capability-claim expiry/re-test)** [bug + decision].
 8. **R-30 recurrence/family detection** [code] — the predictive-self-learning lever; seed with the fan-out family.
+
+## RESPONSE 2026-11-05B — WHAT LANDED, WHAT WAS CORRECTED BY MEASUREMENT, AND THE HIDDEN CONFLICTS THIS PATH CREATES
+
+This appendix exists so the next sitting does not re-litigate what this one settled, and does not act on a claim this
+one measured false (D-3038). Every number below is from a receipt taken in this sitting, not from memory.
+
+### 1. Landed, with the evidence that it landed
+| id | act | evidence |
+|---|---|---|
+| **D-3319** | R5 deep-tier width `2 → 1`; D-3311's width clause retired (BOUNDED); D-3318 acknowledged | census 1414 → 1415, stamp `e75a5b8f47d0dd30`; `r5_review_gate.py --selftest` 38/38 with `reviewers_in_flight = 1` |
+| **D-3320** | the birth reading is a BOOT step (`just health-boot`), and records at most once per reading | `health-boot` run 1 `VERDICT OK` + `RECORDED`; run 2 `ALREADY RECORDED … no row appended`; selftest 41/41 |
+| **D-3321 (R-29)** | the mint is ONE transaction: `--narrative <file>` required on `--apply`, staged before the registry, census in the same invocation | D-3321 minted through the new route: `staged narrative: DECISION-LOG.md +31 line(s)` then `merged 1 record(s) … total=1417`; membership 0 faults; selftest 90/90; refusal seen to fire with nothing written |
+
+### 2. Corrected by measurement — do not repeat these three readings
+1. **"D-3310's owed reading is now doubly owed" is FALSE.** D-3310 is `SUPERSEDED` by D-3311, and the reading it owed
+   was taken (`governance/R5_WIDTH_READING_20261105.json`: ratios 0.970 / 0.984 / 1.046, median 0.984, concurrent wall
+   equal to the serial SUM, arms declared cache-matched vs cold). BUG-1254's entry records it as owed no longer. **A
+   re-take is 16 model calls to re-learn a fact, and R-28's own rule (effort, never coverage) forbids it.** It re-opens
+   only on a declared trigger: an engine/model change (D-3314's watch) or a new width question.
+2. **BUG-1261's remedy (a) was already in force.** `scripts/run_ladder.py#run_lines` sets `env = child_env()` (since
+   `abf08251`, 2026-10-29), so a ladder scan CANNOT inherit the caller's interpreter. The residue is the DOOR (a rail
+   invoked directly by hand), which is the entry's own remedy (b).
+3. **BUG-1251 is dissolved by D-3319, not by a better instrument.** At a declared width of 1, `declared_width` returns
+   `(1, 0.0)` and `headroom = … if declared > 1 else True` (`r5_review_gate.py:818`): the memory sample is not taken
+   at all, so the 1↔2 flap has no boundary to flap across.
+
+### 3. Hidden conflicts and future tax this path creates (found while implementing, not after)
+- **`concurrency.min_free_gb` now has NO READER in effect.** It is parsed only when the declared width is > 1, and the
+  width is 1. A declared value that decides nothing is the BUG-548 shape (a key with no consumer) and a reader trap: a
+  future reader will believe the memory floor gates R5 reviewing, and it does not. **Disposition owed**: either declare
+  it receipt-only (and say so in the block) or retire it under BUG-1258's expiry rule. Do not leave it silently inert.
+- **BREACH-is-fatal at boot is a deliberate sharp edge.** A sitting that declares `execution`/`code_generation`
+  (`local_mandatory`) while born on `custom_deepseek` now fails `just health-boot`. That is the intended refusal — the
+  sitting must change its class or its provider — but a failing boot step looks like a broken repository. The remedy
+  names both stamps; the manual instruction below says which line to read.
+- **`--narrative` makes the OLD one-off mint helpers refuse.** `scripts/lib/reconcile_d3309_d3310.py` and the
+  `temp/*.py` one-offs call `--mint --apply`. Re-running one now fails closed by design; pass `--narrative` or, for a
+  genuine restore, `--restore-ids`. This is declared, not discovered: the refusal message names the remedy.
+- **The narrative gate is exactly as wide as the log's own reader.** A block naming the id in a table row
+  (`| D-3322 | …`) passes, because `membership.id_patterns` says so. The gate is not stricter than the log — which is
+  what keeps it from becoming a style police (D-3273).
+
+### 4. Ordered next steps, highest leverage first (consequential, with the gate each one needs)
+1. **BUG-1258's second rail — R5's own `generator ≠ verifier` premise** (decision + config + consumer). It is the rail
+   the width lives inside, so its claim is the next one a reader will ask for; the shape to copy is
+   `config/r5_review_gate.yaml#capability_assumption`.
+2. **`concurrency.min_free_gb`'s disposition** (bug + decision, 1 line): receipt-only or retired. This is the residue
+   D-3319 created and it costs one sitting to close.
+3. **BUG-1246's measurement leg** (owner-gated: it needs ONE real door child). Measure before building — the bug says so.
+4. **Fan-out over independent verification** (owner-gated: model calls). Only against a measured baseline, width held
+   at 1, one rail family, same token budget. The 12.7×/4.1× ratio remains CLAIMED and is not a budget (D-3273).
+5. **BUG-1199's two remedies** (an owner decision: a stability suite on the reviewer gate, or a pooled run as the unit
+   of a verdict). It decides which models may hold the seat; no rail can take it.
+6. **BUG-1261 remedy (b)** (code): a population-subject rail refuses when `sys.executable` is not the pin.
+7. **D-3314 trigger watch** (no action): revisit oMLX when a release touches MXFP4/oQ4e decode, 4-bit single-shot
+   first-request latency, or the M1 prefill route. `just r5-width-reading` is the one command that re-tests the width.
+
+### 5. Market research — what is verified, and the honest gap that remains
+Verified live on 2026-11-05: GitHub REST `search/repositories` and `search/issues` (unauth JSON), and direct fetches of
+canonical documentation (`nx.dev`, `turbo.build`, `argo-cd.readthedocs.io`). arXiv `abs/<id>` works for a KNOWN paper;
+arXiv's export API and `/search` are `robots.txt`-refused; DuckDuckGo/SearXNG are CAPTCHA-walled; GitHub `search/code`
+needs auth; Semantic Scholar's API failed at the network. **No repository finding in this document is invented**: the
+rows that could not be fetched are marked `[K]`, and R-30 remains `[K]` for that reason. The one next probe that would
+close the peer-reviewed DISCOVERY gap is `api.crossref.org/works?query=…` — still `[K]` until it is actually fetched,
+and it must be fetched before any candidate cites it.

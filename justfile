@@ -368,7 +368,7 @@ preflight:
 # ── Stress-test OMLX chat (catches the 'health endpoint lies' bug) ──
 stress:
     @echo "=== Pre-flight: Memory ==="
-    PYTHONPATH=. python3 pipeline/memory_guard.py --min-gb 6 || exit 1
+    PYTHONPATH=. python3 pipeline/memory_guard.py || exit 1   # BUG-1248: NO --min-gb. The floor is ONE declared key (config/pipeline_config.yaml#resources.memory_floor_gb); the 6 that used to stand here was LOWER than the guard's own 8, so the two faces admitted different hosts and a reader got a different answer depending on which one they asked
     @echo "=== OMLX Chat Stress Test ==="
     PYTHONPATH=. python3 pipeline/stress_test.py
 

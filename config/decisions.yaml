@@ -27845,3 +27845,66 @@ decisions:
   - scripts/lib/decisions/controls.py
   - scripts/lib/decisions/constants.py
   - config/decisions_policy.yaml
+- id: D-3322
+  state: ACTIVE
+  date: '2026-11-05'
+  by: assistant (owner standing rule 2026-11-05 - one home per value, C12/C12c)
+  category: DECLARATION / ONE HOME (BUG-1248, C12, C12c, C20, D-2646, D-3289)
+  title: THE HOST'S MEMORY FLOOR HAS ONE HOME - four answers (8.0 code default, 6 on the just line, 6.0 in the stress test, 8 in the diagnostic) become one declared key that the guard reads
+  decision: 'BUG-1248 named a value with four homes, and the two LIVE ones disagreed in the direction that matters: the pipeline guard defaulted to 8.0 GB while the `just preflight` caller passed 6, so
+    the same host was ADMITTED by one face and REFUSED by the other, and a reader who asked "what is the floor" got a different number depending on where they looked (the BUG-1243 shape: one number, three
+    declarations, two of them unread). The floor is now declared ONCE at `config/pipeline_config.yaml#resources.memory_floor_gb: 8.0` and `pipeline/memory_guard.py#declared_memory_floor_gb` READS it, failing
+    closed with a named refusal for an absent key, an unreadable file or a non-numeric value - a floor nobody declared is a floor each caller invents. Three copies are deleted rather than moved: the code
+    default becomes `None` (which means "the declaration"), the just line drops `--min-gb 6`, and the 6.0 in `pipeline/stress_test.py` is NAMED rather than edited - the one-line fix could not obtain a deep-tier
+    APPROVE (the gate judges the FILE, not the DIFF, BUG-1264), so the copy is reverted and recorded instead; whether a LOWER floor is a deliberate stress condition or a stale copy is not decided here.
+    `--min-gb` survives as a DECLARED OVERRIDE for a caller that must be STRICTER, which is the only reason a second value is legitimate - and it is visible at the call site instead of being a default nobody
+    sees. The bench floor, which is a DIFFERENT quantity (15 GB for a full bench), is renamed `bench_min_free_gb` so that one name stops naming two jobs.'
+  clauses:
+  - ONE HOME, ONE READER. `resources.memory_floor_gb` is read by `declared_memory_floor_gb()`; no module restates the number, and the path is derived from the reader's own file, never typed.
+  - A MISSING DECLARATION IS A NAMED REFUSAL, NEVER A DEFAULT (C16). The guard raises SystemExit naming the file and the key, because silently falling back to 8.0 is the defect this record removes.
+  - AN OVERRIDE IS LEGITIMATE ONLY IN THE STRICTER DIRECTION and only when it is written at the call site. `--min-gb` therefore has no default; a caller that passes it has said something a reader can see.
+  - 'THE BENCH FLOOR KEEPS ITS OWN VALUE AND LOSES THE SHARED NAME. Measured: `config/bench_preflight.yaml#environment` had `min_free_gb: 15` with NO reader in the tree, so renaming it changes no behaviour
+    and removes the trap of a future reader taking a bench floor for the host floor.'
+  - 'WHAT IS NOT CLAIMED: `config/r5_review_gate.yaml#concurrency.min_free_gb` is untouched. At the width D-3319 declared (1) that key is not even parsed - `r5_review_gate.py#declared_width` returns early
+    - so it is INERT and its disposition (receipt-only, or retired under BUG-1258''s expiry rule) is a separate act, named rather than merged into this one.'
+  does_not_supersede:
+  - D-3311
+  acknowledgement_note: SAME BUG, NO REPLACEMENT. D-3311 hit BUG-1248 and WORKED AROUND it by declaring its own floor beside the width, naming the duplication in a comment instead of hiding it; this record
+    closes the defect D-3311 documented. D-3311 stays in force for its width, planner and degradation clauses (its width clause was already retired by D-3319), and nothing it decided is narrowed here.
+  bugs:
+  - BUG-1248
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/memory_guard.py
+  - pipeline/stress_test.py
+  - config/bench_preflight.yaml
+  - justfile
+- id: D-3323
+  state: ACTIVE
+  date: '2026-11-05'
+  by: assistant (no owner word needed - a correction of a record this sitting minted, by the route the register provides)
+  category: GOVERNANCE / AMENDMENT (D-3322, BUG-1264, BUG-1199, BUG-1106, BUG-1252, R5, D-2972)
+  title: D-3322 IS CORRECTED IN PLACE - its `pipeline/stress_test.py` limb did NOT land, because the deep-tier review refuses the FILE and the only remaining door was a re-draw; the limb is reverted and
+    named instead
+  decision: 'D-3322 stated that `pipeline/stress_test.py` drops its own `6.0`. IT DID NOT LAND. The one-line change was made and then could not be committed: the R5 commit rail requires a cross-family APPROVE
+    for the staged file (BUG-1106, correctly), and the reviewer returned `INSUFFICIENT` on four draws over the same bytes in fifty-five seconds (two with a whole-file concern about external actions, one
+    `UNPARSED`, one with NO readable concerns at all) - see BUG-1264, which records the structural fact that the gate judges the FILE and not the DIFF. The three available doors were: re-draw until green
+    (the shopping BUG-1199 names), rewrite a 299-line file to answer a concern nobody filed (scope creep invented by a rail), or revert and NAME the limb. This record takes the third. D-3322 is therefore
+    CORRECTED IN PLACE, through the declared amendment route with this record as its licence (D-2972: an amendment is attributable to the act that ordered it), so that the registry does not assert an edit
+    that does not exist (the BUG-1252 defect). What D-3322 still claims is TRUE and stays: the floor has one declared home (`config/pipeline_config.yaml#resources.memory_floor_gb`), `pipeline/memory_guard.py`
+    reads it and fails closed without it, the `just preflight` line no longer passes a LOWER floor of its own, and the bench floor lost the shared name. What is corrected is one limb: `pipeline/stress_test.py`
+    still passes `6.0`, it is a NAMED copy rather than a removed one, and the reason it could not be annotated is BUG-1264.'
+  clauses:
+  - THE CORRECTION IS THE POINT, NOT THE EXCEPTION. A register that keeps a claim it cannot land teaches every later reader to distrust its true claims; the amendment route exists so the correction is an
+    ACT with a licence, not a quiet edit (D-2972, BUG-1252).
+  - 'WHAT IS NOT CORRECTED. D-3322''s other clauses stand unchanged and are MEASURED: `declared_memory_floor_gb()` returns 8.0 from the declared key, `python3 pipeline/memory_guard.py` reads 8 with no flag,
+    the just line carries no `--min-gb`, and `bench_min_free_gb` keeps 15 under a name that no longer collides.'
+  - THE OWED WORK IS A DECISION, NOT A RE-DRAW. A diff-scoped review (the gate already accepts supplied context; what is missing is a declared rule that the verdict is ABOUT the change) is the only exit
+    that does not either shop for a verdict or grow the file. Recorded in BUG-1264 rather than attempted here.
+  bugs:
+  - BUG-1264
+  files:
+  - pipeline/stress_test.py
+  - config/bench_preflight.yaml
+  - config/pipeline_config.yaml
+  - pipeline/memory_guard.py

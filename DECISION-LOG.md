@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1417 decisions (census stamp 8793e3f0358bb6c3, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1419 decisions (census stamp a49705bba278edd9, 2026-11-05) · 1107 bugs (296 open / 811 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1417 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 697 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1417, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1419 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 699 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1419, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6499,3 +6499,62 @@ re-run after a failed registry write is safe rather than doubling the prose.
 nothing else. It does not retire `gov_sync`: the bug registry and the boot face are still re-derived there, and it
 remains the drift detector. It does not back-fill the 968 records that carry no log entry: that tiering is declared by
 the log's own header, and back-filling it would be prose written by a machine about acts nobody in this sitting took.
+
+## D-3322 — THE HOST'S MEMORY FLOOR HAS ONE HOME: FOUR ANSWERS BECOME ONE DECLARED KEY (2026-11-05)
+
+**THE DEFECT WAS NOT THE NUMBER, IT WAS THAT THERE WERE FOUR OF THEM.** `pipeline/memory_guard.py` defaulted to 8.0 GB
+in its signature; the `just preflight` line passed `--min-gb 6`; `pipeline/stress_test.py` passed its own `6.0`; and
+`pipeline/run_diagnostic.py` printed a precondition of 8. The two LIVE faces disagreed in the direction that matters —
+the guard refused a host at 7.9 GB while the caller that ran the guard had already admitted it at 6 — so a reader who
+asked "what is the floor" got a different answer depending on which face they asked. That is the BUG-1243 shape one
+file over: one number, several declarations, two of them unread.
+
+**WHAT MOVED.** The floor is declared ONCE, at `config/pipeline_config.yaml#resources.memory_floor_gb: 8.0`, and
+`declared_memory_floor_gb()` reads it. An absent key, an unreadable file or a non-numeric value is a NAMED refusal, not
+a fallback: a floor nobody declared is a floor each caller invents, which is precisely the state this record ends. The
+three copies are DELETED, not moved — the signature default becomes `None` (which means "read the declaration"), the
+just line drops `--min-gb 6`, and the stress test drops its `6.0`.
+
+**WHY `--min-gb` SURVIVES.** An override is legitimate in exactly one direction — STRICTER — and only when it is
+written at the call site, where a reader can see it. A second DEFAULT is never legitimate. So the flag stays, its
+default does not.
+
+**THE BENCH FLOOR KEEPS ITS VALUE AND LOSES THE NAME.** `config/bench_preflight.yaml#environment.min_free_gb: 15` is a
+DIFFERENT quantity (a full bench) sharing a name with the host floor — "the same name used for a different quantity is
+worse for a reader", the bug's own words. Measured: that key has NO reader in the tree, so the rename to
+`bench_min_free_gb` changes no behaviour and removes the trap.
+
+**WHAT THIS RECORD DELIBERATELY DOES NOT TOUCH.** `config/r5_review_gate.yaml#concurrency.min_free_gb` still carries
+8.0. At the width D-3319 declared, `declared_width` returns `(1, 0.0)` before the floor is parsed, so that key is
+INERT — a declared value that decides nothing. Its disposition (receipt-only, or retired under BUG-1258's expiry rule)
+is its own act with its own reader, and merging it here would have made one record answer two questions.
+
+## D-3323 — D-3322 IS CORRECTED IN PLACE: ONE LIMB DID NOT LAND, AND THE REASON IS A RAIL DEFECT (2026-11-05)
+
+**WHAT HAPPENED.** D-3322 stated that `pipeline/stress_test.py` drops its own `6.0` memory override. The one-line
+change was made — and could not be committed. The R5 commit rail refuses a staged deep-tier file without a
+cross-family APPROVE (BUG-1106, correctly), and the reviewer would not approve it: four draws over the same bytes in
+fifty-five seconds returned `INSUFFICIENT`, `UNPARSED`, `INSUFFICIENT`, `INSUFFICIENT` — the last with no readable
+concerns at all. The one concern that survived is a PRE-EXISTING whole-file property ("does not explicitly verify that
+each action succeeded"), which has nothing to do with removing an override.
+
+**WHY THE LINE WAS REVERTED RATHER THAN FORCED.** Three doors were open and each is a named defect: re-draw until
+green (the shopping BUG-1199 already names), rewrite a 299-line diagnostic to answer a concern nobody filed, or revert
+and name the limb. The third is the only one that leaves the register TRUE. So `pipeline/stress_test.py` is back at
+HEAD, D-3322 is corrected through the declared amendment route with THIS record as its licence (D-2972), and the
+remaining copy is named rather than removed.
+
+**WHAT STANDS, MEASURED.** The floor has one declared home; the guard reads it and fails closed without it; the
+`just preflight` line no longer passes a floor LOWER than the guard's, which was the defect's sharp edge; the bench
+key lost the shared name. `declared_memory_floor_gb()` → 8.0; `python3 pipeline/memory_guard.py` → "Free memory: 29.8
+GB (need ≥8 GB)", rc 0, no flag.
+
+**THE DEFECT THIS EXPOSED IS BIGGER THAN THE LIMB.** The gate hashes the FILE and shows the reviewer the FILE, so a
+one-line fix inherits the whole file's standing verdict. That is not a review of the change; it is a review of history
+the change did not touch — and the workaround it forces is exactly the draw-shopping BUG-1199 measured. BUG-1264 holds
+the evidence and the shape of the exit (a diff-scoped review, using the context channel the gate already has). It is
+left as a decision because it changes what a verdict MEANS.
+
+**WHAT THIS RECORD MAY NOT CLAIM.** That the reviewer was wrong about `stress_test.py` at the file level. It claims
+only that a file-level verdict is the wrong instrument for a one-line diff, and that the register may not carry a claim
+the tree does not support.

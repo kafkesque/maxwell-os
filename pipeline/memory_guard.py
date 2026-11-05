@@ -10,6 +10,35 @@ run if free memory is below the safety threshold.
 """
 
 import sys
+from pathlib import Path
+
+#: BUG-1248: the ONE home of the host's memory floor. The path is derived from THIS file (never typed), and the
+#: key is read through `declared_memory_floor_gb` - so a caller that needs a stricter floor passes it EXPLICITLY and
+#: is visible as an override, while every default reader answers the same number.
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "pipeline_config.yaml"
+FLOOR_KEY = "memory_floor_gb"
+
+
+def declared_memory_floor_gb() -> float:
+    """The declared floor, or a NAMED refusal - never a code default (BUG-1248, C12/C16).
+
+    A missing key, an unreadable file or a non-numeric value is FAIL-CLOSED: a floor nobody declared is a floor each
+    caller invents, which is exactly the state this function replaced (6 on one face, 8 on another).
+    """
+    try:
+        import yaml
+        doc = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
+    except (OSError, ImportError, ValueError) as exc:
+        raise SystemExit(f"FAIL-CLOSED (memory_guard): the declared memory floor cannot be read from "
+                         f"{CONFIG_PATH} ({type(exc).__name__}: {exc})") from None
+    value = (doc.get("resources") or {}).get(FLOOR_KEY)
+    if value is None:
+        raise SystemExit(f"FAIL-CLOSED (memory_guard): {CONFIG_PATH.name}#resources.{FLOOR_KEY} is absent - a "
+                         f"floor nobody declared is a floor each caller invents (BUG-1248)")
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise SystemExit(f"FAIL-CLOSED (memory_guard): resources.{FLOOR_KEY} is not a number: {value!r}") from None
 
 
 def _free_memory_gb() -> float:
@@ -51,20 +80,23 @@ def _free_memory_gb() -> float:
         return -1.0
 
 
-def check_memory(min_free_gb: float = 8.0, verbose: bool = True) -> bool:
+def check_memory(min_free_gb: float | None = None, verbose: bool = True) -> bool:
     """Check if enough free memory is available for OMLX pipeline work.
 
     Refuses to proceed if free memory is below min_free_gb — this prevents
     macOS jetsam from killing OMLX and leaking wired memory (reboot-only fix).
 
     Args:
-        min_free_gb: Minimum free memory in GB (default 8.0 — enough for
-                     KV cache headroom on top of 21GB models).
+        min_free_gb: Minimum free memory in GB. None (the default) reads the
+                     ONE declared home, config/pipeline_config.yaml#resources.memory_floor_gb
+                     (BUG-1248); a caller passing a value is an explicit override.
         verbose: Print status to stdout.
 
     Returns:
         True if safe to proceed.
     """
+    if min_free_gb is None:
+        min_free_gb = declared_memory_floor_gb()
     free = _free_memory_gb()
     if verbose:
         print(f"  Free memory: {free:.1f} GB (need ≥{min_free_gb:.0f} GB)")
@@ -90,7 +122,8 @@ def check_memory(min_free_gb: float = 8.0, verbose: bool = True) -> bool:
 if __name__ == "__main__":
     import argparse
     p = argparse.ArgumentParser(description="Check memory before pipeline run")
-    p.add_argument("--min-gb", type=float, default=8.0, help="Min free memory in GB")
+    p.add_argument("--min-gb", type=float, default=None,
+                   help="Min free memory in GB; default reads config/pipeline_config.yaml#resources.memory_floor_gb")
     args = p.parse_args()
     ok = check_memory(min_free_gb=args.min_gb, verbose=True)
     sys.exit(0 if ok else 1)

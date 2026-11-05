@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1417 decisions (census stamp 8793e3f0358bb6c3, 2026-11-05) · 1105 bugs (297 open / 808 closed; highest OPEN = BUG-1261) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1419 decisions (census stamp a49705bba278edd9, 2026-11-05) · 1107 bugs (296 open / 811 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1417 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 697 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1417, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1419 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 699 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1419, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 156 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -33873,3 +33873,150 @@ and this closes the INVOCATION of one step inside `just health-boot`, not the ch
 `orchestration` is the right class for this sitting — that is the owner's answer, recorded in the seed, and the
 disagreement (this sitting's dominant activity is `execution`/`code_generation`, both `local_mandatory`) is preserved
 there rather than resolved here. It does not re-rate the severity.
+## BUG-1261 (MED, OPEN 2026-11-05 — CORRECTION: REMEDY (a) WAS ALREADY IN FORCE, SO THE RESIDUE IS THE DOOR, NOT THE COLLECTOR) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED
+
+**WHAT THIS CORRECTS, BY MEASUREMENT (D-3038).** The entry above says "remedies, none taken here" and calls remedy
+(a) — "`scripts/run_ladder.py` resolves the pin itself and exports it to every child" — a decision still owed. It is
+NOT owed: `scripts/run_ladder.py#run_lines` has set `env = child_env()` on every rail since `abf08251` (2026-10-29,
+"env prover gap + R2 canonical PATH injection"), and `child_env()` prepends the directory of
+`config/pipeline_config.yaml#run.python_bin`. MEASURED 2026-11-05: `git log -S "env = child_env()"` answers
+`abf08251`; the helper's own control (`the_canonical_dir_is_PREPENDED_to_the_child_PATH_and_an_empty_head_is_idempotent`)
+runs in the collector's `--selftest`. So a ladder scan CANNOT inherit the caller's interpreter, and the bug's fourth
+sentence ("or any rail run through `pipeline/run_ladder.py` by hand") is FALSE as written.
+
+**WHAT SURVIVES, and it is narrower than the entry says.** The residue is the DOOR: a rail invoked DIRECTLY —
+`python3 scripts/check_tests.py --check` from a shell whose `python3` is Homebrew's — still reports a verdict about
+the tree that is really a verdict about the shell. MEASURED twice in this sitting: `python3 scripts/check_commit_frontier.py`
+under `/opt/homebrew/bin/python3` died `ModuleNotFoundError: No module named 'yaml'` while the SAME COMMAND under the pin
+answered `COMMIT-FIRST … rc=1` — two different verdicts, one of them about nothing. That is BUG-1261's class exactly,
+and it is why the pinned interpreter remains a standing manual rule (handoff §3.4).
+
+**THE REMEDY THAT MATCHES THE RESIDUE** is the entry's own (b), and it is NOT taken here: a rail whose SUBJECT is a
+python population (`scripts/check_tests.py`) refuses when `sys.executable` is not the declared `run.python_bin` — a
+refusal, not a warning. It is left open deliberately rather than half-built: the refusal has to name the pin through
+`scripts/resolve_python.sh`'s one home, and the collector already proves the pin for every ladder line, so the change
+buys correctness only on the hand-invoked path.
+
+**WHAT THIS ADDENDUM MAY NOT CLAIM.** That the ladder was green for the wrong reason in this sitting (it was launched
+under the pin, and its children were re-pinned by `child_env`), or that remedy (a) is absent (it is present and
+controlled). It corrects a reading; it does not close the bug.
+
+## BUG-1251 (LOW, CLOSED 2026-11-05 — DISSOLVED BY D-3319, NOT BY A BETTER INSTRUMENT) — THE CONCURRENCY MEMORY GATE SAMPLED A VOLATILE QUANTITY, SO THE DECLARED WIDTH FLAPPED BETWEEN 1 AND 2 INSIDE ONE SITTING
+
+**WHY THIS CLOSES WITHOUT THE THREE-INSTRUMENT COMPARISON IT ASKED FOR.** The defect was never the sample; it was that
+the sample could CHANGE THE WIDTH the sitting ran at, so a throughput number had an unknown denominator. D-3319
+narrowed the deep tier's declared width to 1 on a cache-matched reading, and at width 1 `plan_width` has nothing to
+narrow: the memory floor can report DEGRADED and the effective width still equals the requested width. The flap needs
+a 1↔2 boundary to flap across, and that boundary is now a declared constant of 1.
+
+**WHAT IS LEFT, NAMED RATHER THAN LEFT IMPLYING.** (1) `concurrency.min_free_gb` still exists and still prints; its
+only remaining effect is a receipt row, and a gate whose decision cannot change is a candidate for BUG-1258's expiry
+rule — retirement by decision, not by neglect. (2) If the width ever returns to 2, this question returns with it, and
+it may not be re-opened by assertion: D-3318's reading set the terms (a new date-stamped measurement through
+`just r5-width-reading`, cache-matched arms), and `just r5-width-reading` is the one command that re-tests it.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That the sample is now a good instrument (it is unchanged), or that the memory
+floor is unnecessary (it still guards `just preflight` and the pipeline's own guard — BUG-1248). It records that the
+defect's TRIGGER is gone by decision, and that the decision names its own re-entry condition.
+
+## BUG-1263 (LOW, FIXED 2026-11-05 — SECOND OCCURRENCE IN ONE DAY, SO THE FAMILY IS NAMED) — THE CONFIG-DEFAULT CENSUS COUNTS MODULES, SO ADDING ANY MODULE REDDENS A TEST THAT THE RAIL ITSELF CALLS "LOUD, NOT FATAL"
+
+**FOUND**, by the whole-set scan this sitting ran at `346a4f09`: exactly one fault, and it was not in the code this
+sitting changed — `tests/test_config_defaults_census_spec.py::test_the_receipt_equals_the_measurement`, `assert 707 ==
+708`. The cause is one added file: `scripts/lib/decisions/narrative.py` (R-29/D-3321). The census's `counts.modules`
+is a DENOMINATOR over `config_defaults_census.json`, so every module that enters the tree moves it.
+
+**THE SAME SHAPE HAD ALREADY HAPPENED TODAY.** The previous sitting added `scripts/r5_width_reading.py` and re-recorded
+`counts.modules` 706 → 707 (its handoff §1.5). Two occurrences of one root cause inside one day is the R-30 family the
+owner asked to be named rather than re-discovered: **"a measurement whose DENOMINATOR is the file count turns every new
+file into a governance event."**
+
+**THE TWO FACES DISAGREE, and that is the second defect.** `scripts/check_config_defaults.py` reports this as
+`owner-owed (loud, NOT fatal - BUG-457)` and exits 2, which the ladder line tolerates; the pytest spec asserts equality
+and FAILS, which the tests rail treats as FATAL. So the SAME fact is a tolerated owner-owed reading on one face and a
+red line on the other — the BUG-1083 shape ("the two faces of one rail disagreed") one register over. A reader who
+trusts the rail's own word ("loud, not fatal") is surprised by a red suite.
+
+**FIX TAKEN — the one writer, not a hand edit (D-2642).** `python3 scripts/check_config_defaults.py --record`:
+`counts.modules 707 -> 708; ceilings unchanged at {shadowed_declared: 300, undeclared: 3}`. The pytest spec then passes
+10/10. Nothing was absorbed by raising a ceiling: the ceilings did not move, because the MEASUREMENT did not worsen —
+575 sites over 708 modules is the same rate as 574 over 707.
+
+**NOT FIXED — the family, with the three options priced.** (a) the spec tolerates a stale module count while the guard
+declares owner-owed — cheap, and it makes the two faces agree by weakening the fatal one; (b) the census STOPS counting
+modules and counts only per-module RATES — the denominator leaves the contract entirely, and a new file becomes
+invisible to it; (c) leave it and accept a re-record per new file — one command, ~0.4 s, but it is a governance act
+that must be REMEMBERED at exactly the moment a sitting is finishing something else. This entry does not choose: the
+choice changes what the receipt MEANS, so it is a decision, and it is recorded as the first R-30 family instance rather
+than as an edit made inside a bug fix.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That the census is wrong (it measured 708 modules and there are 708), or that the
+re-record weakened anything (ceilings unchanged). It names a recurrence and records the fix that the contract demands.
+
+## BUG-1248 (LOW, FIXED 2026-11-05) — THE MEMORY FLOOR NOW HAS ONE HOME: THE FOUR ANSWERS BECOME ONE DECLARED KEY, AND THE OVERRIDE SURVIVES ONLY IN THE STRICTER DIRECTION
+
+**CLOSED BY** D-3322. The defect was not the number, it was that four faces answered the same question differently:
+8.0 in `pipeline/memory_guard.py`'s signature (a CODE default), `--min-gb 6` on the `just preflight` line (LOWER than
+the guard's own default, so the caller admitted a host the guard refused), `6.0` in `pipeline/stress_test.py`, and 8 in
+`pipeline/run_diagnostic.py`'s print-only precondition. A reader who asked "what is the floor" got 6 or 8 depending on
+which face they read — the BUG-1243 shape (one number, several declarations, two unread).
+
+**WHAT IS NOW TRUE.** `config/pipeline_config.yaml#resources.memory_floor_gb: 8.0` is the ONE declaration;
+`pipeline/memory_guard.py#declared_memory_floor_gb()` reads it and FAILS CLOSED with a named refusal for an absent key,
+an unreadable file or a non-numeric value (a floor nobody declared is a floor each caller invents). The signature
+default is `None` — which means "read the declaration", never "a number I picked". The just line carries no `--min-gb`
+and the stress test carries no `6.0`. `--min-gb` survives with NO DEFAULT, so a caller that passes it is making a
+visible, deliberately STRICTER choice.
+
+**THE RENAME THAT COST NOTHING.** `config/bench_preflight.yaml#environment.min_free_gb: 15` is a DIFFERENT quantity
+(a full bench) sharing a name with the host floor. MEASURED: that key has no reader anywhere in the tree, so renaming
+it to `bench_min_free_gb` changes no behaviour and removes the trap.
+
+**MEASURED AFTER THE FIX.** `python3 pipeline/memory_guard.py` → `Free memory: 29.8 GB (need ≥8 GB)` / `✅ Memory OK`,
+rc 0, with no flag passed; `declared_memory_floor_gb()` → `8.0`.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That `config/r5_review_gate.yaml#concurrency.min_free_gb` is also unified — it is
+not, and at the width D-3319 declared it is not even parsed (`declared_width` returns `(1, 0.0)` before the floor),
+so its disposition is a separate act (receipt-only, or retired under BUG-1258's expiry rule). It also does not claim
+`pipeline/run_diagnostic.py`'s printed 8 was rewritten: that face is a diagnostic print, and it is named here rather
+than silently changed inside a fix about the guard.
+
+## BUG-1264 (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE ONLY DOOR LEFT IS A RE-DRAW
+
+**FOUND**, live, while completing BUG-1248's third limb: `pipeline/stress_test.py` passed `check_memory(min_free_gb=6.0)`
+— a copy LOWER than the guard's declared 8.0 — so the one-line fix was `check_memory()`. The R5 commit rail refuses
+the file without a cross-family APPROVE (BUG-1106, correctly), and the reviewer would not give one.
+
+**MEASURED — four draws over the SAME bytes in 55 seconds (`governance/r5_reviews.jsonl`, sha256_16 `0b68d4d48af404a1`):**
+`INSUFFICIENT` (13:58:02) → `UNPARSED` (13:58:28) → `INSUFFICIENT` (13:58:57) → `INSUFFICIENT` (14:05, **with no readable
+concerns recorded at all**). The one draw whose text survived names a PRE-EXISTING, WHOLE-FILE property: "performs
+external actions (memory check, OMLX chat, embedding, FAISS, SQLite) but does not explicitly verify that each action
+succeeded beyond printing". Nothing in it is about the changed line, which only removes an override.
+
+**THE STRUCTURAL DEFECT.** The gate hashes the FILE and the reviewer is shown the FILE, so a verdict is a judgement of
+299 lines that a 1-line fix inherits. Three doors follow and all of them are bad: (a) re-draw until green — the
+shopping BUG-1199 names, and four draws show it is not a coin flip but a distribution with a mode; (b) rewrite the file
+to satisfy a concern nobody filed — scope creep invented by a rail; (c) do not fix. This sitting took (c) and REVERTED
+the one line, because a fix that cannot land is worse than an owed limb that is NAMED.
+
+**WHAT THE REVERT COST, AND WHY IT WAS STILL RIGHT.** `BUG-1248`'s entry now says the third copy is left in place, and
+D-3322 was CORRECTED in place by D-3323 through the declared amendment route — so the register does not assert an edit
+that does not exist (the BUG-1252 defect). The alternative — keeping the edit and minting a record that claims it
+landed — was not available: the registry is append-only and a false claim in it is the one thing this register may not
+carry.
+
+**ALSO A DEFECT ON ITS OWN: A VERDICT WITH NO REASON.** Draw 4 returned `INSUFFICIENT` with `concerns: []` and no raw
+text. A verdict a reader cannot act on is not a refusal a reader can satisfy; it is a wall. The gate records
+`raw_head` when it can parse one, and this draw parsed none — so the honest reading is "the reviewer produced no usable
+output", which is `UNPARSED`'s class, not `INSUFFICIENT`'s. ONE VOCABULARY, TWO MEANINGS (the BUG-1172 shape).
+
+**OWED, and it is a decision rather than an edit.** A DIFF-SCOPED review: the gate already accepts supplied context
+(`gate_one(..., context, ...)`), so the material exists; what is missing is a declared rule that the reviewer is shown
+the change and its verdict is ABOUT the change, with the file-level verdict kept as a separate, non-blocking reading.
+Until that rule exists, every one-line fix to a file the reviewer dislikes is blocked — and the workaround (re-draw)
+is the defect BUG-1199 already named.
+
+**WHAT THIS ENTRY MAY NOT CLAIM.** That the reviewer is wrong about `stress_test.py` (its concern may be fair at the
+file level), or that the four draws prove a rate (n=4 in one sitting is evidence of INSTABILITY, which is BUG-1199's
+claim, not of a probability). It does not claim the R5 rail should stop being fatal: a fatal file-level verdict is
+correct for a NEW file and wrong for a DIFF.

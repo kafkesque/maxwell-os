@@ -17,7 +17,10 @@ omlx:
   timeout_s: 900
 
 environment:
-  min_free_gb: 15
+  # BUG-1248: RENAMED, because the same NAME for a DIFFERENT quantity is worse than a duplicate - a full bench
+  # needs 15 GB and the host floor is 8 (config/pipeline_config.yaml#resources.memory_floor_gb). This key has no
+  # reader today; the rename keeps a future one from reading the wrong floor (C12).
+  bench_min_free_gb: 15
   # An oMLX reload EVICTS the resident model (BUG-255) => never probe while a
   # benchmark is live. Presence of any of these in the process table aborts a full run.
   block_if_running:

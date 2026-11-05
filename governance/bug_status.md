@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**297 open** / 808 closed of 1105 ids.
+**296 open** / 811 closed of 1107 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -303,8 +303,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1238 | (MED, OPEN 2026-11-04) — NINE LEDGERS ARE STILL APPENDED BY READ-MODIFY-REPLACE, WHILE THE GUARDED APPENDER THAT NOW HOLDS A LOCK EXISTS | 2 |
 | BUG-1239 | (HIGH, OPEN 2026-11-04) — `MAXWELL_RUN_ID` IS DERIVED FROM A SECOND-RESOLUTION STAMP, SO TWO PIPELINE RUNS STARTED IN ONE SECOND SHARE THE | 1 |
 | BUG-1246 | (MED, OPEN 2026-11-04) — the free lane has no audit independent of its own door: the fan-out ledger's only reader is a selftest fixture, so | 1 |
-| BUG-1248 | (LOW, OPEN 2026-11-04) — THE PIPELINE MEMORY FLOOR IS A CODE DEFAULT WITH A SECOND VALUE ON THE JUST LINE, so a third consumer had to | 1 |
-| BUG-1251 | (LOW, OPEN 2026-11-04) — THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one | 1 |
 | BUG-1254 | (MED, OPEN 2026-11-04) — THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY | 2 |
 | BUG-1258 | (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST | 2 |
-| BUG-1261 | (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same | 1 |
+| BUG-1261 | (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same | 2 |
+| BUG-1264 | (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE | 1 |

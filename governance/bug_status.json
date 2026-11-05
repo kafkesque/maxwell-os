@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1105,
-  "open_n": 297,
-  "closed_n": 808,
+  "total_ids": 1107,
+  "open_n": 296,
+  "closed_n": 811,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2936,22 +2936,6 @@
       ]
     },
     {
-      "id": "BUG-1248",
-      "title": "(LOW, OPEN 2026-11-04) \u2014 THE PIPELINE MEMORY FLOOR IS A CODE DEFAULT WITH A SECOND VALUE ON THE JUST LINE, so a third consumer had to",
-      "events": 1,
-      "artifacts": [
-        "config/bench_preflight.yaml",
-        "config/r5_review_gate.yaml",
-        "pipeline/memory_guard.py"
-      ]
-    },
-    {
-      "id": "BUG-1251",
-      "title": "(LOW, OPEN 2026-11-04) \u2014 THE CONCURRENCY MEMORY GATE SAMPLES A VOLATILE QUANTITY, so the declared width FLAPS between 1 and 2 inside one",
-      "events": 1,
-      "artifacts": []
-    },
-    {
       "id": "BUG-1254",
       "title": "(MED, OPEN 2026-11-04) \u2014 THE DECLARED REVIEW WIDTH CAN COST VERDICT QUALITY",
       "events": 2,
@@ -2993,14 +2977,25 @@
     {
       "id": "BUG-1261",
       "title": "(MED, OPEN 2026-11-05) \u2014 THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/pipeline_config.yaml",
         "pipeline/run_ladder.py",
+        "scripts/check_commit_frontier.py",
         "scripts/check_tests.py",
         "scripts/resolve_python.sh",
         "scripts/run_ladder.py",
         "tests/test_stage2_minhash_resume_collision.py"
+      ]
+    },
+    {
+      "id": "BUG-1264",
+      "title": "(MED, OPEN 2026-11-05) \u2014 THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE",
+      "events": 1,
+      "artifacts": [
+        "governance/r5_reviews.jsonl",
+        "pipeline/stress_test.py",
+        "stress_test.py"
       ]
     }
   ],
@@ -3803,8 +3798,10 @@
     "BUG-1244",
     "BUG-1245",
     "BUG-1247",
+    "BUG-1248",
     "BUG-1249",
     "BUG-1250",
+    "BUG-1251",
     "BUG-1252",
     "BUG-1253",
     "BUG-1255",
@@ -3812,6 +3809,7 @@
     "BUG-1257",
     "BUG-1259",
     "BUG-1260",
-    "BUG-1262"
+    "BUG-1262",
+    "BUG-1263"
   ]
 }

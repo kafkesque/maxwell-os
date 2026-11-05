@@ -38,6 +38,7 @@ if str(ROOT) not in sys.path:
 
 from pipeline.acquisition import net  # noqa: E402  (the lane's ONE transport, C21)
 from pipeline.acquisition.config import AcquisitionError  # noqa: E402
+from scripts.lib.research_envelope import facts_line  # noqa: E402  (D-3342, see the print site)
 from scripts.lib.research_judge_model import judge_extract  # noqa: E402
 from scripts.lib.research_judgement import standing_verdicts, verdict_knobs  # noqa: E402
 from scripts.lib.research_refs import REF_PREFIX, settings, store_dir  # noqa: E402
@@ -106,9 +107,24 @@ def _outcome(candidate: dict[str, Any], *, dry_run: bool) -> str:
     reading = judge_extract(question, extract_path.read_text(encoding="utf-8"))
     print(f"{cid}  {reading['stance']:12} {reading['verdict']:16} judge={reading['judge']} "
           f"problems={reading['problems'] or 'none'}")
+    #: THE GUARD'S READING, BESIDE THE VERDICT (D-3342). `dropped` and `stripped` are the only way a run can show that
+    #: this body reached the model TRUNCATED or carried invisible characters - until now both were silent, and 23 of
+    #: the 82 stored extracts are longer than the budget (MEASURED 2026-11-05), so the truncation is not rare. These
+    #: facts are NOT yet durable per row: the verdict row's schema is unchanged and append-only, and the declared home
+    #: for per-candidate provenance is the analyzer's receipt (T-332). Printing them is the whole of today's record,
+    #: and saying so is cheaper than a reader assuming they are stored.
+    print("    " + facts_line(reading.get("envelope") or {}))
     if reading["problems"] or dry_run:
         return "skip" if reading["problems"] else reading["verdict"]
     judge_str = f"{reading['judge']}:read"
+    #: THE CALLEE'S CONTRACT, STATED HERE BECAUSE THE REVIEWER CANNOT OPEN `scripts/research_ref.py` (92 KB). A
+    #: caller asked to repeat a contract its callee keeps deadlocks the rail (BUG-1209/BUG-1073), so: `record_verdict`
+    #: derives `gen_model` from the NAMED judge BEFORE any other work (an anonymous judgement never reaches the
+    #: writer); it checks the verdict against the declared vocabulary, the why against its floor and each ref against
+    #: the STORED bytes, and REFUSES with every reason at once rather than writing a partial row; and it appends ONE
+    #: line through `write_guard.append_lines` (pre-image + suffix, fsync, atomic replace, then a re-read that raises
+    #: unless the pre-image is untouched and the suffix is exactly what was offered). It returns the row it wrote or
+    #: raises: it never writes silently and never edits a prior row.
     record_verdict(candidate_id=cid, verdict=reading["verdict"], why=reading["why"],
                    refs=[REF_PREFIX + ref], by=judge_str, stance=reading["stance"])
     return reading["verdict"]

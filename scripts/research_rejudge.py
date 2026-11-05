@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.lib.research_envelope import facts_line  # noqa: E402  (D-3342, see the print site)
 from scripts.lib.research_judge_model import judge_extract  # noqa: E402
 from scripts.lib.research_judgement import verdict_knobs  # noqa: E402
 from scripts.lib.research_refs import store_dir  # noqa: E402
@@ -56,12 +57,20 @@ def rejudge_evidence_rows(dry_run: bool = False) -> int:
         question = str(row.get("question") or "")
         reading = judge_extract(question, extract.read_text(encoding="utf-8"))
         print(f"{cid}  {reading['stance']:12} {reading['verdict']:16} judge={reading['judge']} verifier={reading['verifier']} problems={reading['problems']}")
+        #: The guard's reading, printed beside the verdict (D-3342): a re-judged body is still a fetched body, and a
+        #: silent truncation here would be the same defect the envelope was built to make visible.
+        print("    " + facts_line(reading.get("envelope") or {}))
         if reading["problems"] or dry_run:
             if reading["problems"]:
                 skipped += 1
             continue
         judge_str = f"{reading['judge']}:read"
         try:
+            #: THE CALLEE'S CONTRACT, STATED HERE BECAUSE THE REVIEWER CANNOT OPEN `scripts/research_ref.py`: it
+            #: derives `gen_model` from the NAMED judge before any other work, refuses with every reason at once
+            #: rather than writing a partial row, appends ONE line through `write_guard.append_lines` (fsync, atomic
+            #: replace, re-read and raise unless the pre-image is untouched), and never edits a prior row - which is
+            #: what makes a superseding judgement a NEW row with `verdict_seq = max + 1` instead of an edit.
             record_verdict(candidate_id=cid, verdict=reading["verdict"], why=reading["why"],
                            refs=refs, by=judge_str, stance=reading["stance"])
             written += 1

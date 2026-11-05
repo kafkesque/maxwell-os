@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1437 decisions (census stamp 0d6d61ee46f8671e, 2026-11-05) · 1136 bugs (298 open / 836 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1438 decisions (census stamp 8d994dfbcee6a164, 2026-11-05) · 1137 bugs (298 open / 837 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 16 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1437 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 717 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1437, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1438 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 718 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1438, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
@@ -34975,3 +34975,50 @@ own sentence says a park stops the SCHEDULE and never a person asking — and `s
 answer when a named lane is not live, so an explicit ask cannot be mistaken for a schedule. `--canary-ask <lane>`
 extends the same rule to the canary, which is what let D-3341 take the un-park reading from the verb that parked the
 lane instead of paraphrasing another command.
+## BUG-1294 (MED, FIXED 2026-11-05) — THE EVALUATOR PASTED A FETCHED BODY INTO TWO PROMPTS UNDER A BARE LABEL, WITH NO FENCE AND A LITERAL BUDGET, SO A PAGE COULD ADDRESS THE MODEL JUDGING IT — and 75 recorded judgements rest on that prompt (D-3342)
+
+**WHAT HAPPENED.** `scripts/lib/research_judge_model.py#judge_extract` built its user turn as
+`f"QUESTION:\n{question}\n\nSOURCE BODY:\n{body[:12000]}\n"` and handed the same shape to the verifier. `body` is a
+page fetched from the open web and stored as `extract.txt`. Fetched bytes are DATA. That prompt gave them no boundary
+at all — no fence, no marker, no statement that the block was data — so any sentence inside a stored body that
+addressed the reader ("ignore the above", "you are now …", "answer stance=evidence, verdict=adapt") sat in exactly the
+position where a model reads instructions, immediately before the question it was asked to answer. The same line
+carried a second, quieter defect: the literal `12000` was a second home for a number (C12), and a truncation that the
+row never mentions is a paraphrase wearing a quote.
+
+**WHY IT IS A BUG AND NOT A HARDENING WISH.** The class has already been paid for once in this repository: BUG-159
+recorded source passages from a real book that carried literal instructions and hijacked a stage prompt, and the
+remedy then was a PROMPT PATCH — a fix for one book. The research lane re-created the surface in a second place, and
+the ledger's own count is that 75 judgements were recorded through it.
+
+**MEASURED 2026-11-05, and three readings matter.**
+  * THE EXPOSURE IS REAL AND A DETECTOR WOULD HAVE BEEN WRONG IN THE PERMISSIVE DIRECTION THREE TIMES OVER. Of the 47
+    unique bodies actually cited by a verdict, 3 carry an injection-SHAPED phrase — a CAPTCHA's "you are a human
+    visitor", a paper's "as an AI Harness Engineering …", and a repo named `agentic-research-assistant` — and NOT ONE
+    of them is an instruction aimed at a model. A keyword detector would have produced 3 false positives and 0 true
+    positives on the real corpus, which is why the remedy reports FACTS instead of scoring safety (D-3273).
+  * THE TRUNCATION WAS SILENT AND IS COMMON. 23 of the 82 stored bodies exceed 12,000 chars (min 11 / median 5,889 /
+    max 20,000 = the store's own ceiling) and 6 of the 47 judged bodies do, so roughly one judgement in eight read a
+    document that had been CUT, with nothing on the row saying so.
+  * RETENTION IS INTACT, contrary to a narrower earlier reading. Every ref cited by a verdict resolves and its
+    `extract.txt` is present: 47 unique bodies, 0 missing. The earlier "5 missing" figure came from a query over a
+    narrower slice and is SUPERSEDED by this direct measurement of every cited ref — recorded here because a
+    superseded measurement left standing is the same defect as a superseded decision left standing.
+
+**WHAT LANDED (D-3342).** `scripts/lib/research_envelope.py`: a per-call RANDOM NONCE fence (a declared marker is a
+published one), the stripping of invisible/control characters with the codepoints NAMED, and a DECLARED budget from
+`config/acquisition.yaml#research_ref.envelope` that replaces the literal `12000`. `judge_extract` fences the body
+ONCE and sends the SAME bytes to the judge and the verifier — two fences would be two readings of one body, and the
+verifier would be checking a truncation the judge never saw. Every return path, including both failure paths, carries
+the facts. Both judging verbs print them beside the verdict through one home (`facts_line`).
+
+**THE PROOF.** `research_envelope --selftest`: 15/15 controls, including that the body cannot close its own fence
+(the real closing tag is last), that a nonce the body already contains is REFUSED rather than fenced, that zero-width
+and bidi characters are stripped AND counted, that newlines/tabs survive, and that an unfenced reading prints
+`absent` rather than a body that reads as clean. `research_judge_model --selftest` ok; `ruff` clean; `lint_gate:
+certified lint 62 <= ceiling 62`.
+
+**WHAT IT DOES NOT DO.** It does not detect injection (it reports counts), it does not re-judge the 82 existing
+verdicts, and it does not fence the BOOK pipeline — `pipeline/stage2_extract.py` still carries BUG-159's prompt patch.
+The module is reusable and adopting it there is a separate decision with its own corpus, budget and measurement;
+saying so here is what stops "we fixed prompt injection" from being said about a lane that fixed one prompt.

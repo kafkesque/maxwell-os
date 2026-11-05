@@ -28540,3 +28540,63 @@ decisions:
   - scripts/research_ref.py
   - pipeline/acquisition/net.py
   - governance/evidence/research_door_calls.jsonl
+- id: D-3342
+  state: ACTIVE
+  date: '2026-11-05'
+  category: RESEARCH / UNTRUSTED-TEXT ENVELOPE (BUG-1294, BUG-159, D-3273, D-3324, C12, C16)
+  title: A FETCHED BODY IS FENCED BEFORE IT REACHES A MODEL — A PER-CALL RANDOM NONCE, INVISIBLE-CHARACTER STRIPPING AND A DECLARED BUDGET — AND THE GUARD REPORTS WHAT IT REMOVED INSTEAD OF CLAIMING TO
+    DETECT INJECTION (BUG-1294, the BUG-159 class, D-3273, C12)
+  bugs:
+  - BUG-1294
+  files:
+  - scripts/lib/research_envelope.py
+  - scripts/lib/research_judge_model.py
+  - scripts/research_judge_pass.py
+  - scripts/research_rejudge.py
+  - config/acquisition.yaml
+  - governance/buglog.md
+  - governance/evidence/research_verdicts.jsonl
+  decision: 'TAKEN 2026-11-05 (assistant-authored; the fence is a mechanism, not a policy the owner must choose).
+
+    (1) THE DEFECT, AND WHY IT IS A DEFECT AND NOT A WISH. `scripts/lib/research_judge_model.py#judge_extract` built its user turn as `QUESTION: ... SOURCE BODY:\n{body[:12000]}` and gave the verifier the
+    same shape. `body` is a page fetched from the open web. Fetched bytes are DATA, and that prompt gave them no boundary at all, so a sentence inside a stored page that addressed the reader sat exactly
+    where a model reads instructions. The class was already paid for once here (BUG-159, a book carrying literal instructions that hijacked an S3 prompt, fixed with a prompt patch — a fix for one book),
+    and 75 judgements were recorded through this second instance. The literal `12000` was a second defect on the same line: a second home for a number (C12), and a truncation the row never mentions is a
+    paraphrase wearing a quote.
+
+    (2) THE REMEDY IS THREE PROPERTIES, EACH CHEAPER THAN THE ALTERNATIVE, AND THEY LIVE IN ONE MODULE. `scripts/lib/research_envelope.py` (a) fences the body with a per-call RANDOM NONCE — a declared marker
+    is a published one, so a page containing the marker would defeat it; (b) strips invisible and control characters (zero-width, bidi overrides, control bytes) and NAMES every stripped codepoint, because
+    a character invisible to a reader and visible to a tokenizer is the cleanest smuggling channel there is; (c) applies a DECLARED `budget_chars` from `config/acquisition.yaml#research_ref.envelope` and
+    COUNTS what the budget dropped. Both numbers are config (values), the fence text and the law that reads it stay in the module that ships the prompt (the `JUDGE_SYSTEM` precedent), and `declared()` is
+    FAIL-CLOSED: a missing block is refused rather than defaulted (C12/C16).
+
+    (3) ONE FENCE, TWO HANDS. `judge_extract` fences the body ONCE and sends the SAME bytes to the judge and the verifier. Two fences would be two readings of one body — the verifier checking a truncation
+    the judge never saw — and the facts would then be a claim about a call nobody made. Every return path, including the judge-failure and vocabulary-failure paths, carries the facts, so a run that failed
+    still says what it was shown.
+
+    (4) IT IS NOT A DETECTOR, AND THE CORPUS IS THE PROOF. The module reports three FACTS — invisible characters removed, characters the budget dropped, times the body named the fence it was placed in —
+    and claims no safety verdict (D-3273: nothing may claim more than its instrument measures). MEASURED 2026-11-05 on the 47 unique bodies cited by standing verdicts: 3 carry an injection-SHAPED phrase
+    (a CAPTCHA''s "you are a human visitor", a paper''s "as an AI Harness Engineering …", a repo named `agentic-research-assistant`) and NOT ONE is an instruction aimed at a model. A keyword detector would
+    have scored 3 false positives and 0 true positives on the real corpus, which is a detector licensing the belief that a page was checked.
+
+    (5) THE FACTS HAVE A PRINTED HOME, NOT YET A ROW — AND THAT IS DECLARED, NOT ASSUMED. `facts_line()` is one home for the sentence, and both judging verbs print it beside every verdict. The verdict ledger''s
+    row schema is UNCHANGED: it is append-only, a schema version bumped for a fact the next role''s receipt will own would leave a mixed-version ledger with no reader benefit, and the receipt that carries
+    per-candidate provenance is the analyzer''s (T-332). A reader is told which of the two it is holding.
+
+    (6) THE BUDGET STAYS AT 12,000 AND THE REASON IS COMPARABILITY, NOT COMFORT. Changing the fence and the budget in one act would confound the only comparison available (pre- and post-fence verdicts at
+    equal prompt size). What changes is that the loss is now COUNTED: 23 of the 82 stored bodies exceed the budget and 6 of the 47 judged ones do (min 11 / median 5,889 / max 20,000 = the store''s own `extract_chars`),
+    so raising it to `extract_chars` is now a MEASURED decision rather than a silent edit — and the facts line makes the truncation legible until it is taken.
+
+    (7) THE RETENTION RULE IS AMENDED IN THE SAME ACT, BECAUSE A RULE NARROWER THAN THE TRUTH GETS BUILT AGAINST. `config/acquisition.yaml#research_ref.prune_order` said a ref cited by ANY DECISION is never
+    a prune candidate. The decision register is not the only holder of citations: verdict rows carry `refs`, and those refs are the evidence a judgement rests on. There is no pruner yet, which is exactly
+    why the sentence is corrected now — a pruner written against the narrower rule would satisfy it while deleting the bodies behind the lane''s own judgements. MEASURED at the amendment: 47 unique bodies
+    cited by verdicts, 47 present, 0 dangling refs.
+
+    (8) WHAT THIS DOES NOT DO, NAMED SO IT CANNOT BE OVER-CLAIMED. It does not re-judge the existing verdicts; it does not make stored bytes trustworthy; it does not fence the BOOK pipeline, which still
+    carries BUG-159''s prompt patch — the module is reusable and adopting it there is a separate decision with its own corpus, budget and measurement. It also corrected a docstring that named the wrong
+    verifier family (`gpt-oss and Qwen` while the verifier has been gemma since the pass that flipped it), because a comment describing an absent arrangement is the same defect class as a register citing
+    a bug it does not carry (D-3034).'
+  verification: '`research_envelope.py --selftest` 15/15 controls, including: the body cannot close its own fence (the real closing tag is last); a nonce the body already contains is REFUSED rather than
+    fenced; zero-width and bidi characters are stripped AND counted and the codepoints are named; newlines and tabs survive; a carriage return is normalised; a body that NAMES the fence is reported, never
+    refused (a page may not silence its own reading); an unfenced reading prints `absent` rather than a body that reads as clean. `research_judge_model.py --selftest` ok (two families, both decision-grade,
+    R5). `research_ref.py --check` → 19 declared doors, 0 faults. `lint_gate --check` → certified lint 62 <= ceiling 62. Ruff clean on all four touched modules.'

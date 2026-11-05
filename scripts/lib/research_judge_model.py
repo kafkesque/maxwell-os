@@ -18,22 +18,24 @@ from __future__ import annotations
 import json
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 import requests
-
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pipeline.pipeline_paths import OMLX_API_KEY  # noqa: E402
+from scripts.lib import research_envelope  # noqa: E402 - D-3342 (the untrusted-text fence)
 from scripts.lib.research_judgement import verdict_knobs  # noqa: E402
 
 CHAT_URL = "http://127.0.0.1:11435/v1/chat/completions"
 
-#: The two hands. gpt-oss and Qwen are different families; both are decision-grade (allowlist).
+#: The two hands. gpt-oss and gemma are different families; both are decision-grade (allowlist). MEASURED 2026-11-05:
+#: this comment named Qwen while the verifier had been gemma since the pass that flipped it - a docstring that
+#: describes an absent arrangement is the same defect class as a register citing a bug it does not carry (D-3034).
 JUDGE_MODEL = "gpt-oss-20b-MXFP4-Q8"
 VERIFIER_MODEL = "gemma-4-E4B-it-MLX-4bit"
 
@@ -43,6 +45,7 @@ VERDICT_VOCAB = ["adapt", "reference", "reverse_engineer", "reject", "defer"]
 JUDGE_SYSTEM = (
     "You are the EVALUATOR of a market-research pipeline. You read ONE source body and classify it "
     "against ONE question. You answer with JSON ONLY, no prose, no markdown fence.\n"
+    + research_envelope.system_law() + "\n"
     "STANCE is what the source IS, exactly one of:\n"
     "  evidence     - primary evidence/fact: a paper's results, measurements, numbers that prove something\n"
     "  capability   - a working tool/artifact that DOES something (a repo, an app, a service)\n"
@@ -62,7 +65,8 @@ JUDGE_SYSTEM = (
 VERIFIER_SYSTEM = (
     "You are the VERIFIER of an evaluator's classification. A judge read a source body against a "
     "question and proposed a stance + verdict + why. Check whether the proposal follows from the body. "
-    "Answer JSON ONLY, no prose. Shape: {\"agree\": true|false, \"reason\": \"short reason\"}"
+    "Answer JSON ONLY, no prose. Shape: {\"agree\": true|false, \"reason\": \"short reason\"}\n"
+    + research_envelope.system_law()
 )
 
 
@@ -113,12 +117,16 @@ def judge_extract(question: str, body: str, *, judge: str = JUDGE_MODEL, verifie
     """
     knobs = knobs or verdict_knobs()
     problems: list[str] = []
-    user = f"QUESTION:\n{question}\n\nSOURCE BODY:\n{body[:12000]}\n"
+    #: THE BODY IS FENCED ONCE AND THE SAME BYTES GO TO BOTH HANDS (D-3342). Two fences would be two readings of the
+    #: same body - the verifier would be checking a truncation the judge never saw - and the facts would then be a
+    #: claim about a call nobody made. `envelope` is returned so the caller can record what the guard removed.
+    fenced, envelope = research_envelope.fence(body, label="SOURCE BODY")
+    user = f"QUESTION:\n{question}\n\n{fenced}\n"
     try:
         proposal = _parse_json(_call(judge, JUDGE_SYSTEM, user))
     except Exception as exc:  # noqa: BLE001
         return {"stance": "", "verdict": "", "why": "", "judge": judge, "verifier": verifier,
-                "problems": [f"judge failed: {exc}"]}
+                "problems": [f"judge failed: {exc}"], "envelope": envelope}
     stance = str(proposal.get("stance") or "").strip().lower()
     verdict = str(proposal.get("verdict") or "").strip().lower()
     why = str(proposal.get("why") or "").strip()
@@ -130,9 +138,9 @@ def judge_extract(question: str, body: str, *, judge: str = JUDGE_MODEL, verifie
         problems.append(f"why {len(why)} chars below floor 24")
     if stance not in STANCE_VOCAB or verdict not in VERDICT_VOCAB or len(why) < 24:
         return {"stance": stance, "verdict": verdict, "why": why, "judge": judge, "verifier": verifier,
-                "problems": problems}
+                "problems": problems, "envelope": envelope}
     vuser = (f"QUESTION:\n{question}\n\nJUDGE PROPOSAL: stance={stance}, verdict={verdict}, why={why!r}\n\n"
-             f"SOURCE BODY:\n{body[:12000]}\n")
+             f"{fenced}\n")
     try:
         check = _parse_json(_call(verifier, VERIFIER_SYSTEM, vuser, max_tokens=1200))
     except Exception as exc:  # noqa: BLE001
@@ -141,7 +149,7 @@ def judge_extract(question: str, body: str, *, judge: str = JUDGE_MODEL, verifie
     if not bool(check.get("agree")):
         problems.append(f"verifier {verifier} disagreed: {check.get('reason', 'no reason')[:160]}")
     return {"stance": stance, "verdict": verdict, "why": why, "judge": judge, "verifier": verifier,
-            "problems": problems}
+            "problems": problems, "envelope": envelope}
 
 
 def _selftest() -> int:
@@ -151,13 +159,17 @@ def _selftest() -> int:
     vk, vg, _ = judge_parts(f"{VERIFIER_MODEL}:read", knobs)
     ok = True
     if jk != "model" or jg != "decision":
-        print(f"FAIL: judge {JUDGE_MODEL} is {jk}/{jg}, expected model/decision"); ok = False
+        print(f"FAIL: judge {JUDGE_MODEL} is {jk}/{jg}, expected model/decision")
+        ok = False
     if vk != "model" or vg != "decision":
-        print(f"FAIL: verifier {VERIFIER_MODEL} is {vk}/{vg}, expected model/decision"); ok = False
+        print(f"FAIL: verifier {VERIFIER_MODEL} is {vk}/{vg}, expected model/decision")
+        ok = False
     if JUDGE_MODEL.split("-")[0].lower() == VERIFIER_MODEL.split("-")[0].lower():
-        print(f"FAIL: judge and verifier share family {JUDGE_MODEL} / {VERIFIER_MODEL}"); ok = False
+        print(f"FAIL: judge and verifier share family {JUDGE_MODEL} / {VERIFIER_MODEL}")
+        ok = False
     if _parse_json('prose {"a":1} tail') != {"a": 1}:
-        print("FAIL: _parse_json did not extract an embedded object"); ok = False
+        print("FAIL: _parse_json did not extract an embedded object")
+        ok = False
     print(f"selftest {'ok' if ok else 'FAILED'} ({'all controls passed' if ok else 'see above'})")
     return 0 if ok else 1
 

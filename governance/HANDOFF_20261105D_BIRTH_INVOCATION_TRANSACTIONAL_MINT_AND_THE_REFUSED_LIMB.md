@@ -1,10 +1,14 @@
 # HANDOFF 2026-11-05 (D) — THE BIRTH READING GETS AN INVOCATION, THE MINT GETS A TRANSACTION, AND ONE VERDICT THAT REFUSED TO LAND
 
-**Head at close** `87e4824f` · **registers** 1419 decisions (stamp `a49705bba278edd9`) / 1107 bugs (296 open,
-DIVERGENT 0) / 71 open tasks (0 OWNER-moved) · **last full scan** `346a4f09`, 219 lines, **1 fault** —
-`tests/test_config_defaults_census_spec.py` (707 ≠ 708), repaired in the commit that follows it and re-verified by
-`check_tests.py --check` (591 collected / 579 passed / 0 new). **A FRESH `just health-full` IS OWED to certify the head
-as a whole set**: the last one ran BEFORE the census re-record, so no full-set receipt exists for `87e4824f`.
+**Head at close** `f2dda9a0` · **whole-set scan** 219 line(s), **0 fault(s)**, 695.1 s at that head (fingerprint
+`572d2bc82376624b`) · **registers** 1419 decisions (stamp `a49705bba278edd9`) / 1107 bugs (296 open, DIVERGENT 0) /
+71 open tasks (0 OWNER-moved) · **boot** rc 0 against the receipt.
+
+**CERTIFIED, AND THE CERTIFICATION TOOK THREE SCANS — which is itself the lesson.** Scan 1 (`346a4f09`) was red on the
+config-default census (707 ≠ 708) because this sitting added a module: BUG-1263. Scan 2 (`4e7e718b`) was red on the
+route graph because CLOSING BUG-1251 left its disposition behind: the closure cascade, recorded as an addendum to that
+bug. Scan 3 (`f2dda9a0`) is green. **Every one of the two reds was a consequence of a change this sitting made
+correctly** — the set does what D-2983 built it for.
 
 ---
 

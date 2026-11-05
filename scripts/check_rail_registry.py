@@ -144,11 +144,11 @@ def boundary_faults(cb: dict, b: "Boundary | None") -> list[str]:
         if want not in b.text:
             faults.append("(i) commit_boundary " + b.resolved + " does NOT contain " + repr(want) + ": the rail the "
                           "registry says runs at COMMIT time would silently not run (BUG-564)")
-    faults.extend(closure_faults(cb, mc))
+    faults.extend(closure_faults(cb, mc, b.text))
     return faults
 
 
-def closure_faults(cb: dict, must_contain: list[str]) -> list[str]:
+def closure_faults(cb: dict, must_contain: list[str], text: "str | None" = None) -> list[str]:
     """(i) THE HOOK'S PATH IS A DECLARED CLOSURE, and every rail it runs is inside it (BUG-1000/BUG-1260).
 
     WHY THIS EXISTS. The hook prepends the PINNED interpreter's directory to whatever PATH the committer's shell
@@ -164,12 +164,20 @@ def closure_faults(cb: dict, must_contain: list[str]) -> list[str]:
     declared line was rehearsed under the closure's PATH and reached a verdict (MEASURED 2026-11-05, six rails,
     no `command not found`). The declaration is the part a rail can keep true; the rehearsal is the receipt.
 
+    THE PIN LINES ARE CHECKED FOR PRESENCE HERE, and that is the whole reason they are declared in `pin_lines`
+    rather than appended to `must_contain`. MEASURED 2026-11-05, the hard way: the first shape of this fix DID put
+    them in `must_contain`, and the whole-set scan went red on `check_rail_mutations.py --selftest` — because
+    `config/rail_mutations.yaml#coverage.boundary_join` reads `must_contain` and REFUSES any line naming no
+    `scripts/*.py`, which is how it derives the standing rule's coverage. A shell assignment is not a rail, so one
+    list cannot carry both (D-3034 applied to a LIST: every member of a list must be the thing the list declares).
+
     Args:
         cb: the declared commit_boundary section.
         must_contain: the declared rail lines (already stringified).
+        text: the hook's own bytes at git's answer, or None when git named no readable file.
 
     Returns:
-        One fault per undeclared closure or out-of-closure line.
+        One fault per undeclared closure, absent pin line, or out-of-closure line.
     """
     closure = cb.get("path_closure") or {}
     tools = [str(t).strip() for t in (closure.get("tools") or []) if str(t).strip()]
@@ -179,9 +187,13 @@ def closure_faults(cb: dict, must_contain: list[str]) -> list[str]:
                 "hook's PATH prelude guarantees, so no reader can tell whether a rail line is inside it "
                 "(BUG-1000/BUG-1260)"]
     faults: list[str] = []
+    for line in pin:
+        if text is not None and line not in text:
+            faults.append("(i) the hook does NOT contain its declared PATH prelude " + repr(line) + ": deleting it "
+                          "leaves every must_contain line matching while the first rail dies on its own "
+                          "interpreter — the commit is then refused for a reason that is not about the tree "
+                          "(BUG-1000/BUG-1260)")
     for want in must_contain:
-        if want in pin:
-            continue                      # the closure's own lines are what the rest of the list may rely on
         head = want.split()[0] if want.split() else ""
         if head not in tools:
             faults.append("(i) commit_boundary must_contain " + repr(want) + " runs " + repr(head or "<empty>") +
@@ -382,11 +394,15 @@ def selftest() -> int:
                                                                                         "why": "fixture"}}})
     check("writer_with_selftest", len(f), 0, "a declared writer whose --selftest the ladder runs is clean")
 
-    HB = "#/bin/bash" + chr(10) + "python3 scripts/check_a.py --staged" + chr(10)
+    PIN = "FIXTURE_PIN=\"$(fixture)\""
+    #: The fixture hook carries its DECLARED PIN LINE, because `path_closure.pin_lines` is checked for PRESENCE: a
+    #: fixture without it would be a hook that dropped the prelude, and every control below would then read that one
+    #: fault on top of the fault it means to test (MEASURED 2026-11-05 - that is how this fixture got its pin).
+    HB = "#/bin/bash" + chr(10) + PIN + chr(10) + "python3 scripts/check_a.py --staged" + chr(10)
     REL = "hooks/pre-commit"
     RES = "/system/temp/rail-registry-fixture/" + REL
     CB = {"path": ROUTE + REL, "must_contain": ["python3 scripts/check_a.py --staged"],
-          "path_closure": {"tools": ["python3"], "pin_lines": ["FIXTURE_PIN=\"$(fixture)\""]}}
+          "path_closure": {"tools": ["python3"], "pin_lines": [PIN]}}
 
     def bnd(declared: str = ROUTE + REL, resolved: 'str | None' = RES,
             text: 'str | None' = HB, executable: bool = True) -> Boundary:
@@ -396,6 +412,15 @@ def selftest() -> int:
     f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary": CB}, boundary=bnd())
     check("boundary_route_holds_the_declared_line", len(f), 0,
           "git's own answer, executable, holding the declared line is silent (route + mode)")
+
+    # BUG-1260: THE PIN LINE IS THE ONE LINE WHOSE DELETION BROKE NOTHING OBSERVABLE (BUG-1000). Every must_contain
+    # line still matched without it, so presence has to be checked against the hook bytes - and the PAIR matters:
+    # the same hook is silent WITH the prelude and refused WITHOUT it.
+    f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary": CB},
+                 boundary=bnd(text="#/bin/bash" + chr(10) + "python3 scripts/check_a.py --staged" + chr(10)))
+    check("boundary_pin_line_deleted", len([x for x in f if "does NOT contain its declared PATH prelude" in x]), 1,
+          "a hook that DROPS its declared PATH prelude is reported, even though every must_contain line still "
+          "matches (BUG-1000/BUG-1260)")
 
     f, _ = audit(L, ["scripts/check_a.py"], {**base, "commit_boundary":
                   {**CB, "must_contain": ["python3 scripts/check_declaration_consumers.py --staged"]}}, boundary=bnd())

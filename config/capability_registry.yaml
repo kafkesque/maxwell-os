@@ -888,7 +888,6 @@ unrouted:
   BUG-160: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-169: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-182: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
-  BUG-222: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-223: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-224: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-228: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)

@@ -596,8 +596,6 @@ commit_boundary:
   path: git-path:hooks/pre-commit
   why: 'a commit is the one act that makes a conflicted tree permanent (RAIL 0); the rails run ONLY there, so a deleted line is a rail that nothing runs - class (i) at the commit boundary. TWO SMALLER ACTS DISARM IT JUST AS SILENTLY, and neither was the subject of any rail (D-2687). (1) THE ROUTE: this declaration used to name a PATH SHAPE (gitdir: + hooks/). git does not promise to run that file - core.hooksPath decides, and the --git-dir of a linked worktree is not where hooks live. MEASURED 2026-09-27 in a real repository: with core.hooksPath set, `git rev-parse --git-path hooks/pre-commit` answered hooks/pre-commit while --git-dir answered .git, the file at gitdir:hooks/pre-commit DID NOT EXIST, and a DIFFERENT file received the commit and refused it. The route is therefore declared as git-path:<rel>: GIT ITSELF, never a path shape. (2) THE MODE: MEASURED the same day, a mode-644 hook is IGNORED - git LANDS the commit (rc=0), runs none of the rails, and prints only a `hint:` git documents how to suppress. A byte-perfect verification of a file that may not be executed is class (i) with a green verdict, so the declared subject is the RESOLVED path, its bytes, AND its mode'
   must_contain:
-  - 'PYDIR="$(sh scripts/resolve_python.sh --dir)" || exit 1'
-  - 'export PATH="$PYDIR:$PATH"'
   - 'python3 scripts/check_repo_integrity.py'
   - 'python3 scripts/verify_recalibration_pins.py --staged'
   - 'python3 scripts/check_declaration_consumers.py --staged'
@@ -610,9 +608,18 @@ commit_boundary:
   #: boundary nothing declared: delete it and every must_contain line above still matched, while the FIRST rail
   #: died on `No module named yaml` and the commit was refused for a reason that had nothing to do with the tree.
   #: The same shape with any other tool is a `command not found` whose loudness depends on how that rail happens
-  #: to fail - which is the one property a commit gate may not leave to chance. `tools` is therefore the whole
-  #: list of executables a declared line may NAME; `pin_lines` is the closure itself (exempt, since it is what
-  #: establishes the guarantee); `not_needed` records the measurements that keep it narrow.
+  #: to fail - which is the one property a commit gate may not leave to chance.
+  #:
+  #: WHY THE PRELUDE IS DECLARED HERE AND NOT APPENDED TO must_contain (found the hard way, 2026-11-05). The first
+  #: shape of this fix DID put the two prelude lines into `must_contain`, and the whole-set scan went red on
+  #: `scripts/check_rail_mutations.py --selftest` with an IndexError inside `boundary_rails()`. The reason is a
+  #: DECLARED contract, not an accident: config/rail_mutations.yaml#coverage.boundary_join reads
+  #: `commit_boundary.must_contain` and REFUSES any line that names no `scripts/*.py` script, because it derives the
+  #: standing rule's coverage from that list. A shell assignment is not a rail, so one list cannot carry both kinds
+  #: of member - that is D-3034 ("a value that merely MENTIONS a thing declares nothing") applied to a LIST: every
+  #: member of `must_contain` must be a rail, and the closure's own lines therefore live beside it, in `pin_lines`,
+  #: where check_rail_registry.py verifies their PRESENCE in the hook's bytes.
+  #:
   #: MEASURED BEFORE DECLARING IT (2026-11-05): no rail in scripts/, pipeline/ or tools/ shells `just` at all
   #: (`grep -rn '\["just"'`); the route resolves to the declared file, mode 0755; and all six declared lines were
   #: rehearsed under the closure's PATH (`PATH=<pinned-dir>:/usr/bin:/bin:/usr/sbin:/sbin`) and each reached its

@@ -33671,3 +33671,33 @@ about the provider — and the point of closing this bug is that the answer now 
 own that: the paid host as active CONDUCTOR is the declared split, and D-3309 already discharged the accusation), it
 does not re-rate the severity (a closure heading cannot rewrite the severity the census reads), and it does not claim
 a FUTURE sitting will re-declare: that is what the freshness gate makes loud, and loudness is the whole claim.
+## BUG-1260 (LOW, FIXED 2026-11-05) — ADDENDUM: THE PRELUDE IS DECLARED IN `pin_lines`, NOT IN `must_contain` — AND THE FIRST SHAPE OF THIS FIX WAS WRONG
+
+**WHAT THIS CORRECTS IN THE ENTRY ABOVE.** Limb (a) says the two prelude lines "join `must_contain`". They did, for
+one pass of the whole-set scan, and then the fix was WRONG — found wrong by the ladder, not by review. The prelude
+now lives in `commit_boundary.path_closure.pin_lines`, and limb (a) is superseded by this paragraph.
+
+**WHY, MEASURED 2026-11-05.** `commit_boundary.must_contain` is not a free list of "lines the hook must carry": it is
+a RAIL LIST, consumed by `config/rail_mutations.yaml#coverage.boundary_join` (registry=`config/rail_registry.yaml`,
+key=`commit_boundary.must_contain`, script_prefix `scripts/`, script_suffix `.py`), which REFUSES any line that names
+no `scripts/*.py`. Two appended shell assignments made `boundary_rails()` return `([], [fault])` and the consumer
+died on the fault branch: `File "scripts/check_rail_mutations.py", line 381, in selftest / uncovered =
+boundary_rails(doc)[0][0] / IndexError: list index out of range`. Whole-set scan: `FAIL rail mutations`, two rails
+red (`--selftest` 0.2 s and the live 135.6 s run) from one added declaration.
+
+**THE GENERAL SHAPE, which outlives this bug.** A list that a JOIN consumes cannot also be a list that humans append
+prose or shell to: adding an item to such a list is adding a SUBJECT to a rule, so a line that is not a subject is a
+new fault class rather than a harmless extra. D-3034 applied to a list — the declaration states what the list MEANS,
+and here that meaning was already claimed by a consumer this fix did not consult.
+
+**WHAT CARRIES THE PRESENCE CHECK NOW.** `closure_faults(cb, must_contain, text)` checks every `pin_lines` entry
+against the hook BYTES (`b.text`), so deleting the prelude is still caught — by a reader that exists for exactly that
+line, instead of by borrowing a rail list. Controls: 24/24 in `scripts/check_rail_registry.py --selftest`, including
+`boundary_pin_line_deleted` (a hook that drops the prelude is reported although every `must_contain` line still
+matches) and its pair `boundary_line_inside_the_path_closure` (the same rule is not a blanket refusal). Rail
+mutations: 19/19 controls, live rc 0.
+
+**ALSO CORRECTED IN THE SAME ACT.** `config/capability_registry.yaml` carried `BUG-222: bug_is_a_finding` in
+`routing_debt.unrouted`, which the route graph read as `(v) STALE unrouted declaration: BUG-222 is not an open item -
+the reason outlived the item it explained`. Closing BUG-222 left its exemption behind. The entry is removed and
+`scripts/resolve_route.py --check` is green, with the shrink-only ceiling still at tasks 14/14 and bugs 60/60.

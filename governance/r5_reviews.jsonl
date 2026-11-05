@@ -591,3 +591,4 @@
 {"generated": "2026-11-04T23:32:42", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/run_ladder.py", "sha256_16": "3504b1b5dc1419c7"}
 {"generated": "2026-11-05T10:06:07", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/session_birth_preflight.py", "sha256_16": "c8f41df65038d799"}
 {"generated": "2026-11-05T10:07:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_rail_registry.py", "sha256_16": "fce1e74c7c0948d9"}
+{"generated": "2026-11-05T10:25:05", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_rail_registry.py", "sha256_16": "8515ab03db8a903e"}

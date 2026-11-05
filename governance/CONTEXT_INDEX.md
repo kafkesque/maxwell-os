@@ -1520,3 +1520,33 @@ a reading, the analyzer is zero lines, and `pipeline/research_run.py` is a runne
 first (named local model, R5 pairing, receipt), the extract envelope as a PREREQUISITE (untrusted fetched text), the
 evidence score as a declared rule, and a NEW file — BUG-1264 means the R5 gate hashes the FILE, so an append to an
 already-reviewed file inherits that file's verdict.
+## 2026-11-05 (night) — the lane is three roles, and the boundary around untrusted text is one module
+
+**D-3342** and **D-3343** land the two things the research lane was missing to be a lane rather than a set of verbs:
+a BOUNDARY around fetched text, and the THIRD ROLE that joins a question to a reading. **BUG-1294** and **BUG-1295**
+are the two defects the work exposed.
+
+| superseded claim | now |
+|---|---|
+| "the evaluator's prompt is safe because nothing has ever hijacked it" | **it was not safe, and it was not hypothetical in this repo either** — BUG-1294: `judge_extract` pasted `body[:12000]` under the bare label `SOURCE BODY:` into BOTH prompts, so a page could address the model judging it, and 75 judgements rest on that prompt. BUG-159 is the same class one lane over and is STILL OPEN (the book pipeline keeps its prompt patch) |
+| "an injection detector is the remedy" | **NO — a fence and counted FACTS** (D-3342/D-3273). MEASURED on the 47 unique bodies cited by standing verdicts: 3 carry an injection-SHAPED phrase and none is an instruction to a model (a CAPTCHA, a paper's "as an AI …", a repo named `agentic-research-assistant`), so a keyword detector would have scored 3 false positives, 0 true positives |
+| "the 12,000-char cut is rare" | **it is 28% of the store**: 23 of 82 stored bodies exceed the budget and 6 of the 47 judged ones do (min 11 / median 5,889 / max 20,000). The budget stays at 12,000 for comparability with the pre-fence verdicts, and every call now PRINTS what it dropped (`facts_line`) |
+| "the five brief-resolved extracts went missing" | **superseded by the direct measurement**: every ref cited by a verdict resolves and its extract is present (47 unique bodies, 0 missing). The narrower earlier reading is named as superseded in BUG-1294 rather than quietly dropped |
+| "a prune candidate is a ref cited by no DECISION" | **that rule was too narrow** — verdict rows carry `refs`, so the declaration now names both citation sources, before a pruner exists to be built against the narrow one (D-3342 clause 7) |
+| "the analyzer is a prompt that reads the sources" | **it is arithmetic plus one sentence.** D-3343/T-332: `scripts/research_analyzer.py` derives the table from the ledgers and the store (no model in the ranking), then shows a model the TABLE — never a body — and the reading must cite `cand:`/`ref:` tokens the table carries, checked mechanically (unknown id, uncitable stance, URL, below-floor, over-ceiling, fence vocabulary are each a refusal) |
+| "a weighted mean over the components a row has" | **that rule ranked unread sources above read ones** — its own first output put a title-only candidate at 0.697 above a candidate with a stored body at 0.655. An absent component now contributes nothing and KEEPS its weight, and the table prints `cov` so a weak row is distinguishable from an unread one |
+| "a candidate row's `ref` says whether the body is stored" | **it says whether the BRIEF stored it** — BUG-1295: 42 of 75 harness rows read `not_attempted` while their bytes are stored and judged (5 have `ref` on the candidate row, 47 on their standing verdict row). The analyzer reads the verdict row as its first fallback and that fallback is named as a workaround, not a design |
+
+**The lane's live state, as of this section.** `research-analyzer --table "<question>"` prints a reproducible evidence
+table (digest of the exact input); `--question` takes one reading and appends it to
+`governance/evidence/research_readings.jsonl` with the instrument, the embedder, the weights, `table_sha16`, the
+components measured, the citations, the verifier's verdict and the envelope's facts. One reading exists: the harness
+question, 5 citations, `gpt-oss-20b-MXFP4-Q8` writing and `gemma-4-E4B-it-MLX-4bit` agreeing, table
+`0cb9019d1576161e`, components `{consensus 75, lexical 75, semantic 47}`.
+
+**What is owed next, in order.** (1) **T-333** — decide what a candidate row's `resolve_state`/`ref` MEAN (BUG-1295):
+a brief-time claim declared as one, plus the row type that records a later resolution, plus a rail that counts the
+contradiction. The analyzer's two-home fallback must not become the design. (2) **The evaluator's pass on the second
+question**: 92 RAG candidates, 2 with bodies, all UNJUDGED — the analyzer can read them but has almost nothing it was
+allowed to read. (3) The retention pruner, still declared and unbuilt, now with the citation rule it must honour.
+(4) Google CSE as D-3337's named fallback needs an `auth_param` clause the register does not have.

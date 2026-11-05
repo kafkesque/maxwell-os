@@ -2266,3 +2266,21 @@ needs auth; Semantic Scholar's API failed at the network. **No repository findin
 rows that could not be fetched are marked `[K]`, and R-30 remains `[K]` for that reason. The one next probe that would
 close the peer-reviewed DISCOVERY gap is `api.crossref.org/works?query=…` — still `[K]` until it is actually fetched,
 and it must be fetched before any candidate cites it.
+
+### 6. Addendum (same sitting, after §1–§5 were written): two acts landed and one verdict was refused
+
+- **D-3322 landed** — the host's memory floor now has ONE home (`config/pipeline_config.yaml#resources.memory_floor_gb`),
+  the guard reads it and fails closed without it, the `just preflight` line no longer passes a LOWER floor of its own,
+  and the bench floor lost the shared name. MEASURED: `python3 pipeline/memory_guard.py` → "need ≥8 GB", rc 0, no flag.
+- **D-3323 landed, and it is the interesting one** — one limb of D-3322 could NOT land (`pipeline/stress_test.py`'s
+  `6.0`), because the R5 commit rail requires a deep-tier APPROVE and the reviewer returned `INSUFFICIENT`, `UNPARSED`,
+  `INSUFFICIENT`, `INSUFFICIENT` on the SAME bytes in 55 seconds. The record was CORRECTED in place through the declared
+  amendment route with D-3323 as its licence, so the register does not assert an edit that does not exist.
+- **BUG-1264 opened by that refusal, and it outranks several items in §4** — the gate judges the FILE, not the DIFF, so
+  a one-line fix inherits the whole file's standing verdict and the only remaining door is a re-draw (the shopping
+  BUG-1199 names). Its exit is a decision, not an edit: a diff-scoped review using the context channel the gate already
+  has. **Place it immediately after §4.2** in the order, above the owner-gated measurements.
+- **A symmetry gap R-29 did not close, named rather than hidden**: `--narrative` is required on `--mint` only. The
+  in-place routes (`--amend`, `--set-state`, the repair routes) still edit a record without staging prose, so the same
+  seam exists one door over. It is not taken here because each route would need its own licence semantics; it is
+  recorded so the next R-29 step is known.

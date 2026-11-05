@@ -28264,3 +28264,211 @@ decisions:
   - D-3330
   - D-3332
   - D-3333
+- id: D-3336
+  state: ACTIVE
+  category: RESEARCH / VERDICT SOVEREIGNTY
+  title: A JUDGE MUST NAME ITS HAND IN A DECLARED GRAMMAR, AND SOVEREIGNTY IS A GRADE NOT A REFUSAL - verdict_by was free text with no vocabulary and no sovereignty rule, so a cloud model authored the ledger's
+    first judgements and its free suffix named its own grade (BUG-1288)
+  decision: 'WHAT WAS THE DEFECT, FOUND BY DOING IT. The verdict ledger''s first five model-authored judgements were recorded by the agent harness whose active provider is cloud - the rows stamped deepseek-v4-flash:agent-read
+    - and verdict_by, the field that names the hand, was an unvalidated string that record_verdict asked only to be non-blank (BUG-1286). That is not an opinion about routing: a judgement is a persistent
+    governance object re-read by the analyzer and cited by decisions, so which hand judged it is load-bearing. Worse, the same free-text field is the idempotence key - a differently-spelled name for one
+    hand silently manufactures corroboration - and nothing declared which class of hand may judge an extract, so no sitting could tell whether a local model judging extracts is legal, mandatory, or forbidden.
+    WHAT THIS DECISION DECLARES. (1) A declared verdict_judge_vocabulary in config/acquisition.yaml beside the stance and verdict vocabularies - kinds [none-deterministic, human, model], modes [read, classify],
+    and a local_models allowlist - the whole grammar in one config block, read by verdict_knobs() and refused rather than invented (C12). (2) judge_parts() splits a judge string into (kind, grade, mode):
+    the reserved prefixes none-deterministic:<rule> and human:<name> are decision-grade by prefix; a model judge is <model>:<mode> and is decision-grade when its name is in the local allowlist, evidence-grade
+    otherwise. (3) verdict_problems() gains a seventh refusal: a model judge with no declared mode, or a mode outside [read, classify], is refused - the free suffix deepseek-v4-flash:agent-read is the exact
+    shape of BUG-1288, a cloud hand naming its own grade. (4) SOVEREIGNTY IS A GRADE, NOT A REFUSAL: a cloud reading is recorded with provenance intact and stamped evidence-grade, because recording it is
+    honest and the ledger is append-only; the refusal lives at the layer that cites it - a decision may rest only on a decision-grade judgement, so the five cloud rows must be superseded by a local judgement
+    (latest_wins) before any decision cites them. WHY IT NEEDED BUG-1287 FIRST. The edit could not legally touch scripts/research_ref.py, which sat nine bytes under the deep tier''s 100,000-byte R5 source
+    cap, so the pure parser layer moved to scripts/lib/research_parsers.py in the same act - the shrink-only cap''s own remedy - which is why that file is named here. This decision supersedes no record:
+    D-3331 (the writer), D-3334 (the two axes) and D-3335 (the parked lane) all stand, and the judge vocabulary is the third cell of the ontology D-3334 began.'
+  bugs:
+  - BUG-1288
+  files:
+  - config/acquisition.yaml
+  - scripts/lib/research_judgement.py
+  - scripts/research_ref.py
+  - scripts/lib/research_parsers.py
+- id: D-3337
+  state: ACTIVE
+  category: RESEARCH / LANE TAXONOMY
+  title: RUNG B RE-ENTERS THROUGH A KEYED API DECLARED WITH ITS QUOTA, NEVER DRESSED AS A SCRAPE DOOR - of T-330's three paths the senior recommendation is the keyed API, Brave Search free tier with Google
+    CSE as the named fallback, declared access:api auth:key with its quota beside it and its key read from .env (C22)
+  decision: 'THE RECOMMENDATION (senior, most future-proof, most beneficial, token-optimized). Of T-330''s three paths -
+
+    (a) a keyed API, (b) a headless renderer, (c) nothing - choose (a), and specifically the Brave Search API free
+
+    tier (~2,000 queries/month, no card), with Google CSE as the named fallback. This is the only path that is
+
+    robust AND cheap in engineering: one parser, no self-hosted service to babysit, no CAPTCHA to defeat, no browser
+
+    to launch per search.
+
+    WHY NOT THE OTHERS, on the record so nobody re-argues them next sitting. A self-hosted SearXNG is the path
+
+    BUG-1284 withdrew, and the withdrawal stands: it re-scrapes the same engines from the same IP, so it buys parser
+
+    maintenance and never access. A headless renderer (b) turns every search into a browser launch - a real
+
+    wall-clock and energy price on this hardware - and it fights client-rendered shells that are the exact thing
+
+    that already moved once (bing_html served TEN b_algo at 18:20 CET and ZERO six hours later). NOTHING (c) keeps
+
+    rung B parked and lets rung A carry identity and discourse at 4/4 - acceptable, but it surrenders the one lane
+
+    that answers "what is out there", and it is chosen only if the owner declines the key.
+
+    THE DECLARATION, which is what makes this re-entry and not a scrape. The door is declared `access: api`,
+
+    `auth: key`, with its quota written beside it, and its key read from `.env` - never a literal, never a default
+
+    (C12 / C22: local-first, API opt-in EXPLICIT, and a key in .env is the spelling of "opt-in"). It is declared as
+
+    an API and never dressed as a scrape door: the distinction is load-bearing because a scrape door would inherit
+
+    rung B''s whole "the open web closed" diagnosis, while a keyed API is a new fact.
+
+    THE UN-PARK RULE. The `web` lane''s `state` moves parked -> live ONLY by editing the `state` cell and naming
+
+    this decision, and ONLY after a canary reading shows the lane answering ABOUT a question - never by deleting
+
+    the park, and never on faith.
+
+    THE HUMAN GATE. Obtaining the key is the owner''s act and the one thing this decision cannot do for itself: sign
+
+    up for the Brave free tier, write `BRAVE_API_KEY` to `.env`, then re-run the canary. Until then the lane stays
+
+    parked and this decision is the standing authorization for the re-entry that waits on the key.
+
+    CARRIED CLAUSE (rung-independent, from T-329 -> T-330, still unmet). A declared never-evidence host denylist -
+
+    login walls, account portals, consent walls - refused at the BRIEF where a URL becomes a candidate row. The
+
+    canary already refuses to call such a page an answer; the candidate set must not carry it either. This clause is
+
+    rung-independent and may be done at any time; it rides here so it is not dropped.'
+  bugs:
+  - BUG-1284
+  files:
+  - config/research_sources.yaml
+  - scripts/lib/research_lanes.py
+  does_not_supersede:
+  - D-3335
+- id: D-3338
+  state: ACTIVE
+  category: RESEARCH / VERDICT ONTOLOGY
+  title: A JUDGEMENT PASS READS IN REACH ORDER AND NEVER FROM A TITLE - the first reading of 75 candidates is a measurement with a named judge per row and R5 generator-not-equal-verifier, not a vibe; the
+    cloud-served rows already in the ledger are evidence-grade under D-3336 and must be re-judged by a local hand before any decision cites them
+  decision: 'THE PASS IS T-331, and this decision records the RULE, not the rows. Judge the 75 enumerated candidates IN
+
+    REACH ORDER: (1) first the candidates that already carry a resolved ref - these are the only ones a proposing
+
+    verdict (adapt / reference / reverse_engineer) may rest on, because those three REQUIRE a resolvable ref; (2)
+
+    the term_hits:0 candidates are off_subject + defer (or reject) and need NO ref - that is the honest name for a
+
+    row the doors offered and the question never reached; (3) everything else needs a body first - resolve, then
+
+    judge - so the pass is bounded by rung C bytes and the store ceiling, never by a title.
+
+    NEVER JUDGE FROM A TITLE. A judgement whose why cannot name what the source DOES is a defer, not a reference -
+
+    the same standard the analyzer will be held to, and the one that keeps this a reading rather than a vibe.
+
+    THE JUDGE IS NAMED PER ROW, in the declared grammar (D-3336): none-deterministic:<rule> / human:<name> /
+
+    <local_model>:<mode>. And sovereignty is a grade, not a refusal: a local allowlist model is decision-grade, a
+
+    cloud model is evidence-grade.
+
+    THE CLOUD RESIDUAL (BUG-1288''s consequence, now graded). The eight rows already in the ledger that name
+
+    `deepseek-v4-flash:agent-read` were written before D-3336 and are now EVIDENCE-grade - their mode "agent-read"
+
+    is a free suffix, the exact BUG-1288 shape, refused on any future write. They stand on the append-only record,
+
+    but a DECISION may not cite them as the basis of an action until a LOCAL hand re-judges them; latest_wins by
+
+    verdict_seq makes that supersession legible. The pass therefore re-judges those rows with a local decision-grade
+
+    hand, not only the 55 never-judged.
+
+    R5. A model reading one document with the text in hand is the extract class (D-2549 / BUG-053), never
+
+    open-ended research; the generator of a judgement and its verifier are DIFFERENT families. This decision records
+
+    the rule; it does not author the rows, and a row still needs a named judge and a why above the floor to be
+
+    appended.'
+  bugs:
+  - BUG-1288
+  files:
+  - scripts/research_ref.py
+  - scripts/lib/research_judgement.py
+  does_not_supersede:
+  - D-3336
+- id: D-3339
+  state: ACTIVE
+  category: RESEARCH / VERDICT ONTOLOGY
+  title: A SOURCE WHOSE BODY WAS NEVER READ IS `unreadable` AND MAY ONLY DEFER - the first judgement pass finished 75/75, and the two walls it hit (a refused resolve, a body below the judge floor) got a
+    declared stance and a declared floor
+  decision: 'THE PASS IS FINISHED AND THE VOCABULARY GAP IT EXPOSED IS CLOSED (BUG-1290). T-331''s first real judgement pass read all 75 enumerated candidates to a NAMED hand, in reach order, never from
+    a title: 62 by the local `gpt-oss-20b-MXFP4-Q8` judge verified by `gemma-4-E4B-it-MLX-4bit` (R5: different families), 13 by `none-deterministic:subject-gate` (the term_hits:0 off_subject rows), and
+    15 by the two deterministic unreadable hands (12 `none-deterministic:resolve-refused`, 3 `none-deterministic:extract-thin`). The standing census is adapt=26, reference=12, reject=8, defer=29 - 75 of
+    75 judged, 0 unjudged, and the eight cloud `deepseek-v4-flash:agent-read` rows are superseded by local decision-grade reads, leaving ZERO evidence-grade rows standing.
+
+
+    TWO GAPS THE PASS EXPOSED ARE CLOSED IN THIS ACT, AND BOTH ARE BUG-1290. (1) D-3334''s five-word stance vocabulary had no word for a source whose body could not be read, so a refused resolve or a paywall
+    shell would have to be forced into `off_subject` (a lie: the question never reached it) or deferred with no stance (a stance-less row the ontology refuses). The vocabulary gains a sixth word, `unreadable`,
+    governed by the same contradiction rule as `off_subject`: an unreadable source may only DEFER - never adapt/reference/reverse_engineer (nothing to act on) and never reject (we could not read it, so
+    we cannot know it is wrong). (2) ''a body is a body'' needs a deterministic spelling: `extract_judge_min_chars: 200` is the floor below which stored bytes are a wall or shell, not the source the URL
+    named - the Elsevier DOI answered 200 with an 11-char extract, and that row defers as `extract-thin` rather than resting a verdict on a paywall.
+
+
+    THE DRIVER IS ONE NAMED SCRIPT, NOT RE-TYPED SLOOP. `scripts/research_judge_pass.py` walks only the step-(3) candidates (term_hits >= 1, no standing verdict) in rank order and is idempotent: the ledger
+    is the cursor, so a re-run resumes exactly where a partial pass stopped. It records the two deterministic outcomes with their named hands and the substantive reads with `<model>:read` only when the
+    verifier clears. Fail-closed: a verifier that disagrees or a reading outside the vocabulary is printed and skipped, never written.
+
+
+    THE ONTOLOGY IS EXTENDED, NOT UNDONE. D-3334 split stance from verdict while the ledger had zero rows (the one free moment); this act adds a sixth stance word after 75 rows exist, which is legal because
+    a NEW word never rewrites an OLD row - it only names a fact the five words could not. D-3338''s reach-order rule stands; this act records the two walls it did not name.'
+  bugs:
+  - BUG-1290
+  files:
+  - scripts/research_ref.py
+  - scripts/lib/research_judgement.py
+  - scripts/research_judge_pass.py
+  - config/acquisition.yaml
+- id: D-3340
+  state: ACTIVE
+  category: RESEARCH / LANE TAXONOMY
+  title: A NEVER-EVIDENCE HOST IS DECLARED AND REFUSED AT THE BRIEF - login walls, account portals and consent walls can never be citable candidates, and the denylist is a declared block, never a typed
+    string
+  decision: 'THE CANDIDATE SET MUST NOT CARRY A WALL AS EVIDENCE (BUG-1291). Rung B''s discovery doors return whatever the SERP serves, and a SERP under a challenge or a regional redirect answers HTTP 200
+    with a sign-in page - `bing_html` answered the canary with `https://accounts.google.com/servicelogin?service=mail`, and the lane printed it green because the liveness canary measures ''the lane ANSWERED''
+    and never ''the answer was about the question'' (that half is BUG-1275, addressed by D-3332''s subject assert). But the subject assert is the instrument''s half; it does not stop the candidate set from
+    carrying the login wall as a row. A never-evidence host - a login wall, an account portal, a consent wall - is not citable evidence, yet nothing refused it at the brief, the one place where a URL becomes
+    a candidate row, so a wall could be resolved and ranked with the authority of a candidate, and a verdict could later rest on a page whose body is a sign-in form.
+
+
+    WHAT LANDED, AND WHY DECLARED NOT TYPED. The denylist is a declared block, never a hardcoded string in a reader. `config/research_sources.yaml#never_evidence_hosts` declares three classes - `login_walls`
+    (9 host suffixes), `account_portals` (3), `consent_walls` (3) - and `scripts/lib/research_lanes.py#never_evidence_hosts` reads it fail-closed (an absent block, or an empty class, is a declared nothing
+    and refuses to run). The matcher is a pure host-suffix join in `scripts/lib/research_parsers.py#never_evidence_class`: it drops the port and userinfo, matches the host against the suffix, and returns
+    the class - so `accounts.google.com` and `accounts.google.com.evil.example` are told apart, and `mail.google.com` is refused while `notgoogle.com` is not. The refusal happens in `scripts/research_ref.py`
+    at the brief, before dedupe, ranking or resolve, and a brief that refuses a host says so by name (REFUSED login_walls=1 ...), never silently.
+
+
+    LINEAGE, STATED SO IT DOES NOT DRIFT. This act closes the never-evidence host denylist clause carried by T-329 → T-330 as rung-independent. It touches neither the parked rung-B lane (D-3335) nor the
+    keyed re-entry gate (T-330, still owner-owed: a Brave Search key, a headless renderer, or nothing). It is NOT BUG-1275''s whole junk-filter candidate - that broader idea also names forum index pages
+    - it is the narrower, rung-independent half: hosts that are never evidence by class, refused at the brief.
+
+
+    THE PROOF. `scripts/research_ref.py --selftest` runs 69/69 controls, six of them new for this gap (absent block → fail-closed; empty class → fail-closed; a login wall refused and named; a consent wall
+    refused; an account portal refused; a non-denied host kept). The reader and the matcher are pure (no network, no model), so the refusal is deterministic, not a judgement.'
+  bugs:
+  - BUG-1291
+  files:
+  - config/research_sources.yaml
+  - scripts/lib/research_lanes.py
+  - scripts/lib/research_parsers.py
+  - scripts/research_ref.py

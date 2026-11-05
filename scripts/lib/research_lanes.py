@@ -78,3 +78,25 @@ def lane_state(document: dict[str, Any], lane: str) -> str:
 def live_lanes(document: dict[str, Any]) -> tuple[str, ...]:
     """The lanes the schedule may ask and the brief may walk."""
     return tuple(name for name, block in lane_register(document).items() if str(block.get("state")) == "live")
+
+
+def never_evidence_hosts(document: dict[str, Any]) -> dict[str, list[str]]:
+    """The declared never-evidence host denylist, refused unless every class is a non-empty list of host suffixes.
+
+    D-3340 (carried from T-329/T-330): a login wall, an account portal or a consent interstitial is structurally
+    not a source, and the brief refuses such a candidate BEFORE it becomes a row. The classes are DECLARED here in
+    the register and never typed in code (C12): an absent block, a non-list class or an empty class fails closed,
+    because a denylist that silently read as "refuse nothing" would be the exact slop this exists to prevent (C16).
+    """
+    block = document.get("never_evidence_hosts")
+    if not isinstance(block, dict) or not block:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/research_sources.yaml#never_evidence_hosts is absent "
+                         "- the denylist is DECLARED, never typed; a brief that refuses nothing would carry a login "
+                         "wall as evidence (D-3340)")
+    out: dict[str, list[str]] = {}
+    for cls, entries in block.items():
+        if not isinstance(entries, list) or not entries:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): never-evidence class " + repr(cls) + " is not a "
+                             "non-empty list of host suffixes - an empty class is a declared nothing (D-3340)")
+        out[str(cls)] = [str(entry).strip().lower() for entry in entries if str(entry).strip()]
+    return out

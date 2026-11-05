@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1132 bugs (300 open / 830 closed / 2 held; highest OPEN = BUG-1288) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1436 decisions (census stamp 2c55387556eb37f5, 2026-11-05) · 1134 bugs (298 open / 834 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1431 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 711 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1431, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1436 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 716 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1436, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 300 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -6998,3 +6998,133 @@ describe are real, and nobody owes work on them.
 What it does not do: it deletes no door and retires no reading, it does not decide how rung B comes back — that is T-330,
 and the answer is a key, or a headless renderer, or nothing — and it supersedes no decision. D-3330, D-3332 and D-3333
 all stand.
+## D-3336 — A JUDGE MUST NAME ITS HAND IN A DECLARED GRAMMAR, AND SOVEREIGNTY IS A GRADE NOT A REFUSAL
+
+The first five model-authored judgements in the verdict ledger were filed by the harness's active provider, which is
+cloud — `deepseek-v4-flash:agent-read`. They were recorded honestly, and that was the whole problem: `verdict_by` was
+free text, `record_verdict` asked only that it be non-blank, and so the ledger could express a cloud hand, a local
+hand, and a human hand as three indistinguishable strings. The same free-text field was also the idempotence key, so a
+differently-spelled name for one hand would silently manufacture corroboration. And nothing declared which *class* of
+hand may judge an extract, so no sitting could say whether a local 20B judging five extracts is legal, mandatory, or
+forbidden.
+
+Three things follow, and they are one act because each is a lie the other two would otherwise preserve.
+
+**A declared judge vocabulary.** `verdict_judge_vocabulary` now sits in `config/acquisition.yaml` beside the stance
+and verdict vocabularies — kinds `[none-deterministic, human, model]`, modes `[read, classify]`, and a `local_models`
+allowlist. `verdict_knobs()` refuses a config that lacks it, so the grammar is one config block rather than a code
+default every caller invents.
+
+**A pure split of the judge string.** `judge_parts()` turns a judge string into `(kind, grade, mode)`. The reserved
+prefixes `none-deterministic:<rule>` and `human:<name>` are decision-grade by prefix; a model judge is `<model>:<mode>`
+and is decision-grade when its name is in the local allowlist, evidence-grade otherwise.
+
+**A seventh refusal.** `verdict_problems()` now refuses a model judge with no declared mode, or a mode outside
+`[read, classify]`. The free suffix `deepseek-v4-flash:agent-read` is the exact shape of BUG-1288 — a cloud hand naming
+its own grade — and it no longer enters the ledger.
+
+Sovereignty is deliberately a **grade, not a refusal**. A cloud reading is recorded with provenance intact and stamped
+`evidence`; recording it is honest, and the ledger is append-only, so it must stay on the record. The refusal lives at
+the layer that *cites* a judgement: a decision may rest only on a decision-grade row, so the five cloud rows must be
+superseded by a local judgement (`latest_wins`) before any decision may cite them. That is the whole point: the cloud
+origin stays visible and supersedable, and nothing that matters is built on it.
+
+The edit could not have touched `scripts/research_ref.py` first: it sat nine bytes under the deep tier's 100,000-byte
+R5 source cap, so the pure parser layer moved to `scripts/lib/research_parsers.py` in the same act (BUG-1287). The
+judge vocabulary is the third cell of the ontology D-3334 began — D-3331 (the writer) and D-3335 (the parked lane)
+stand unchanged.
+## D-3337 — RUNG B RE-ENTERS THROUGH A KEYED API DECLARED WITH ITS QUOTA, NEVER DRESSED AS A SCRAPE DOOR
+
+T-330 asked the owner to pick one of three paths back into rung B, and the senior recommendation is (a) the keyed
+API — specifically the Brave Search free tier (~2,000 queries/month, no card), with Google CSE as the named
+fallback. It is the only path that is both robust and cheap: one parser, no self-hosted service to babysit, no
+CAPTCHA to defeat, no browser launch per search.
+
+The two runners-up are ruled out on the record so they are not re-argued next sitting. A self-hosted SearXNG
+re-scrapes the same engines from the same IP and therefore buys parser maintenance, never access (D-3335 /
+BUG-1284). A headless renderer turns every search into a browser launch and fights client-rendered shells that have
+already moved once under us. "Nothing" is acceptable but surrenders the one lane that answers "what is out there",
+and is chosen only if the owner declines the key.
+
+The door is declared `access: api`, `auth: key`, with its quota written beside it and its key read from `.env` —
+the spelling of C22's local-first, API opt-in explicit. It is declared as an API and never dressed as a scrape
+door, because a scrape door would inherit rung B's whole diagnosis while a keyed API is a new fact.
+
+The un-park rule is exact: the `web` lane's `state` moves parked → live only by editing the `state` cell and naming
+this decision, only after a canary reading shows the lane answering ABOUT a question, and never by deleting the
+park. The human gate is the key itself — the owner signs up for the Brave free tier and writes `BRAVE_API_KEY` to
+`.env`; until then the lane stays parked and this decision stands as the authorization that waits on the key.
+
+It also carries the rung-independent clause from T-329 → T-330 that is still unmet: a declared never-evidence host
+denylist (login walls, account portals, consent walls) refused at the brief where a URL becomes a candidate row. The
+canary already refuses to call such a page an answer; the candidate set must not carry it either.
+## D-3338 — A JUDGEMENT PASS READS IN REACH ORDER AND NEVER FROM A TITLE
+
+T-331's first real judgement pass is a measurement, not a vibe, and this decision records the rule that keeps it
+one. Judge in reach order: first the candidates that already carry a resolved ref (the only ones a proposing
+verdict may rest on, because adapt / reference / reverse_engineer require a resolvable ref); then the term_hits:0
+candidates, which are off_subject + defer with no ref needed — the honest name for a row the doors offered and the
+question never reached; everything else needs a body first, so the pass is bounded by rung C bytes and the store
+ceiling, never by a title.
+
+Never judge from a title: a why that cannot name what the source does is a defer, not a reference — the same
+standard the analyzer will be held to. The judge is named per row in the declared grammar, and sovereignty is a
+grade, not a refusal: a local allowlist model is decision-grade, a cloud model is evidence-grade.
+
+The eight rows already in the ledger that name `deepseek-v4-flash:agent-read` predate D-3336 and are now
+evidence-grade — their mode is a free suffix, the exact BUG-1288 shape. They stand on the append-only record, but a
+decision may not cite them as the basis of an action until a local hand re-judges them, and latest_wins by
+verdict_seq makes that supersession legible. The pass therefore re-judges those rows with a local decision-grade
+hand, not only the 55 never-judged. R5 holds: the generator and verifier of a judgement are different families.
+## D-3339 — A SOURCE WHOSE BODY WAS NEVER READ IS `unreadable` AND MAY ONLY DEFER
+
+The first real judgement pass finished, and finishing it is what exposed the gap this decision closes. T-331 read all
+75 enumerated candidates to a named hand, in reach order, never from a title: 62 by the local `gpt-oss-20b-MXFP4-Q8`
+judge verified by `gemma-4-E4B-it-MLX-4bit` (R5 — different families), 13 by `none-deterministic:subject-gate` for the
+term_hits:0 off_subject rows, and 15 by the two deterministic unreadable hands — 12 `none-deterministic:resolve-refused`
+and 3 `none-deterministic:extract-thin`. The standing census is adapt=26, reference=12, reject=8, defer=29; the eight
+cloud `deepseek-v4-flash:agent-read` rows are superseded by local decision-grade reads, so no evidence-grade row stands.
+
+Two walls appeared the moment the pass actually ran, and both are one bug (BUG-1290): D-3334's five-word stance
+vocabulary had no word for a source whose body could not be read, so a refused resolve (SSRN, IEEE DOIs, `russian.science`
+DOIs) or a paywall shell (the Elsevier DOI that answered 200 with an 11-char extract) had no honest cell. The vocabulary
+gains a sixth word, `unreadable`, governed by the same contradiction rule as `off_subject`: it may only defer — never
+adapt, reference or reverse-engineer (nothing to act on), never reject (we could not read it, so we cannot know it is
+wrong). And "a body is a body" got a deterministic spelling, `extract_judge_min_chars: 200`, below which stored bytes are
+a wall, not the source the URL named.
+
+The driver is one named script, `scripts/research_judge_pass.py` — not a re-typed, re-decided sloop. It walks the
+step-(3) candidates in rank order, is idempotent (the ledger is the cursor), names its two deterministic hands, and
+writes a model read only when the verifier clears. Fail-closed all the way down.
+
+The ontology is extended, not undone: D-3334 split stance from verdict at zero rows; this act adds a sixth word after
+75 rows exist, which is legal because a new word never rewrites an old row — it only names a fact the five could not.
+D-3338's reach-order rule stands unchanged; this decision records the two walls it did not name.
+## D-3340 — A NEVER-EVIDENCE HOST IS DECLARED AND REFUSED AT THE BRIEF
+
+A search door returns whatever the SERP serves, and a SERP under a challenge or a regional redirect answers HTTP 200
+with a sign-in page: `bing_html` answered the canary with `https://accounts.google.com/servicelogin?service=mail`, and
+the lane printed it green because the liveness canary measures "the lane ANSWERED", never "the answer was about the
+question" (BUG-1275's half, addressed by D-3332's subject assert). The subject assert is the instrument's half; it does
+not stop the candidate set from carrying the login wall as a row. A never-evidence host — a login wall, an account
+portal, a consent wall — is not citable evidence, yet nothing refused it at the brief, the one place where a URL
+becomes a candidate row, so a wall could be resolved and ranked with the authority of a candidate.
+
+The denylist is a declared block, never a hardcoded string in a reader. `config/research_sources.yaml#never_evidence_hosts`
+declares three classes — `login_walls` (9 host suffixes), `account_portals` (3), `consent_walls` (3) — and
+`scripts/lib/research_lanes.py#never_evidence_hosts` reads it fail-closed: an absent block, or an empty class, is a
+declared nothing and refuses to run. The matcher is a pure host-suffix join in
+`scripts/lib/research_parsers.py#never_evidence_class`: it drops the port and userinfo, matches the host against the
+suffix, and returns the class — so `accounts.google.com` and `accounts.google.com.evil.example` are told apart, and
+`mail.google.com` is refused while `notgoogle.com` is not. The refusal happens in `scripts/research_ref.py` at the
+brief, before dedupe, ranking or resolve, and it says so by name (`REFUSED login_walls=1 ...`), never silently.
+
+This act closes the never-evidence host denylist clause carried by T-329 → T-330 as rung-independent. It touches
+neither the parked rung-B lane (D-3335) nor the keyed re-entry gate (T-330, still owner-owed: a Brave Search key, a
+headless renderer, or nothing). It is not BUG-1275's whole junk-filter candidate — that broader idea also names forum
+index pages — it is the narrower, rung-independent half: hosts that are never evidence by class, refused at the brief.
+
+The proof: `scripts/research_ref.py --selftest` runs 69/69 controls, six of them new for this gap — absent block →
+fail-closed; empty class → fail-closed; a login wall refused and named; a consent wall refused; an account portal
+refused; a non-denied host kept. The reader and the matcher are pure (no network, no model), so the refusal is
+deterministic, not a judgement.

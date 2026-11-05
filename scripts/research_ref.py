@@ -62,8 +62,6 @@ import hashlib
 import json
 import re
 import sys
-from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -89,12 +87,24 @@ from scripts.lib.research_judgement import (  # noqa: E402 - D-401/I1: same impo
     _seq_of,
     body_mentions_query,
     brief_knobs,
+    judge_parts,
     lexical_hits,
     query_terms,
     standing_verdicts,
     subject_hits,
     verdict_knobs,
     verdict_problems,
+)
+from scripts.lib.research_parsers import (  # noqa: E402 - D-401/I1 (BUG-1287 split)
+    PARSERS,
+    Candidate,
+    _p_bing,
+    _p_ddg,
+    _p_searx,
+    canonical_url,
+    extract_text,
+    never_evidence_class,
+    unwrap_redirect,
 )
 from scripts.lib.research_refs import (  # noqa: E402
     REF_PREFIX,
@@ -123,82 +133,6 @@ WRITER = "scripts/research_ref.py"
 #: LANES and LIVE_LANES are defined BELOW `register()` (line ~211) because they are DERIVED from the declared lane
 #: objects (D-3335) and a module-level read may not precede the reader it calls.
 QUERYABLE_ACCESS = {"api", "scrape"}
-
-@dataclass(frozen=True)
-class Candidate:
-    """One proposed source: what it is called, where it is, and which declared door produced it."""
-
-    lane: str
-    source: str
-    title: str
-    url: str
-    note: str = ""
-    extra: dict[str, Any] = field(default_factory=dict)
-
-
-# ── canonicalisation and extraction (pure: the controls drive these without a socket) ──────────────────────────
-TRACKING = re.compile(r"^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid|ref|ref_src)$", re.I)
-
-
-
-def canonical_url(url: str) -> str:
-    """A URL reduced to the identity that dedupes: scheme+host lowercased, tracking params and fragment dropped."""
-    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-
-    parts = urlsplit(url.strip())
-    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not TRACKING.match(k)]
-    path = parts.path.rstrip("/") or "/"
-    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, urlencode(query, doseq=True), ""))
-
-
-def unwrap_redirect(url: str) -> str:
-    """Undo a result-wrapper (DDG's `//duckduckgo.com/l/?uddg=<enc>`) so what is stored is the SOURCE, not the SERP."""
-    from urllib.parse import parse_qs, unquote, urlsplit
-
-    if url.startswith("//"):
-        url = "https:" + url
-    parts = urlsplit(url)
-    if "duckduckgo.com" in parts.netloc and parts.path.startswith("/l/"):
-        target = (parse_qs(parts.query).get("uddg") or [""])[0]
-        if target:
-            return unquote(target)
-    if "bing.com" in parts.netloc and parts.path.startswith("/ck/"):
-        target = (parse_qs(parts.query).get("u") or [""])[0]
-        if target.startswith("a1"):
-            import base64
-
-            pad = "=" * (-len(target[2:]) % 4)
-            try:
-                return base64.urlsafe_b64decode(target[2:] + pad).decode("utf-8", "replace")
-            except (ValueError, TypeError):
-                return url
-    return url
-
-
-TAG = re.compile(r"<(script|style)\b.*?</\1>", re.I | re.S)
-ANY_TAG = re.compile(r"<[^>]+>")
-
-
-def extract_text(body: bytes, content_type: str, limit: int) -> str:
-    """A readable excerpt of the body - the part a decision may quote, capped so a page cannot eat a context.
-
-    The excerpt is CONVENIENCE and the sha256 is the AUTHORITY: nothing here claims to be the whole page, and the
-    cap is reported in the meta so a reader never mistakes a truncation for the end of a document.
-    """
-    import html as html_module
-
-    charset = "utf-8"
-    match = re.search(r"charset=([\w\-]+)", content_type or "", re.I)
-    if match:
-        charset = match.group(1)
-    text = body.decode(charset, "replace")
-    if "html" in (content_type or "").lower() or text.lstrip().startswith("<"):
-        text = TAG.sub(" ", text)
-        text = html_module.unescape(ANY_TAG.sub(" ", text))
-    text = re.sub(r"[ \t\r\f\v]+", " ", text)
-    text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
-    return text[:limit]
-
 
 # ── the register: which doors exist, what they answer, and whether they may be queried ─────────────────────────
 def register() -> dict[str, Any]:
@@ -283,219 +217,6 @@ def refused_in(lane: str) -> list[tuple[str, str]]:
     return out
 
 
-# ── parsers: one per door, each 3-10 lines, each returning Candidates and never raising on odd bytes ───────────
-def _json(body: str) -> Any:
-    try:
-        return json.loads(body)
-    except json.JSONDecodeError:
-        return None
-
-
-def _p_arxiv(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    out: list[Candidate] = []
-    for entry in re.findall(r"<entry>(.*?)</entry>", body, re.S):
-        title = re.search(r"<title>(.*?)</title>", entry, re.S)
-        ident = re.search(r"<id>(.*?)</id>", entry, re.S)
-        year = re.search(r"<published>(\d{4})", entry, re.S)
-        if not (title and ident):
-            continue
-        out.append(Candidate(lane, source, re.sub(r"\s+", " ", title.group(1)).strip(),
-                             ident.group(1).strip(), year.group(1) if year else "", {}))
-    return out
-
-
-def _p_crossref(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for item in ((doc.get("message") or {}).get("items") or []):
-        titles = item.get("title") or []
-        url = str(item.get("URL") or "")
-        if not titles or not url:
-            continue
-        out.append(Candidate(lane, source, str(titles[0]).strip(), url, str(item.get("DOI") or ""), {}))
-    return out
-
-
-def _p_openalex(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for work in doc.get("results") or []:
-        title = str(work.get("display_name") or "")
-        url = str(work.get("doi") or work.get("id") or "")
-        if title and url:
-            out.append(Candidate(lane, source, title, url, str(work.get("publication_year") or ""), {}))
-    return out
-
-
-def _p_github(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for item in doc.get("items") or []:
-        url = str(item.get("html_url") or "")
-        title = str(item.get("full_name") or item.get("title") or "")
-        if url and title:
-            stars = item.get("stargazers_count")
-            note = str(item.get("description") or "")[:120] if item.get("description") else (
-                ("stars=" + str(stars)) if stars is not None else "")
-            #: `stars` is carried as a FIELD as well as in the note: the brief RANKS on it, and a rank read out of a
-            #: sentence ("stars=1234") is a parse, not a reading - the C-32 lesson (a field beats a presentation).
-            out.append(Candidate(lane, source, title, url, note,
-                                 {"stars": stars} if isinstance(stars, int) else {}))
-    return out
-
-
-def _p_pypi(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    info = doc.get("info") or {}
-    if not info.get("name"):
-        return []
-    return [Candidate(lane, source, str(info["name"]) + " " + str(info.get("version") or ""),
-                      str(info.get("project_url") or ("https://pypi.org/project/" + str(info["name"]))),
-                      str(info.get("summary") or "")[:120], {})]
-
-
-def _p_npm(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for item in doc.get("objects") or []:
-        pkg = item.get("package") or {}
-        if pkg.get("name") and pkg.get("links", {}).get("npm"):
-            out.append(Candidate(lane, source, str(pkg["name"]), str(pkg["links"]["npm"]),
-                                 str(pkg.get("description") or "")[:120], {}))
-    return out
-
-
-def _p_crates(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for item in doc.get("crates") or []:
-        if item.get("name"):
-            out.append(Candidate(lane, source, str(item["name"]),
-                                 "https://crates.io/crates/" + str(item["name"]),
-                                 str(item.get("description") or "")[:120], {}))
-    return out
-
-
-def _p_hf(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body)
-    out = []
-    for item in (doc or []) if isinstance(doc, list) else []:
-        if item.get("id"):
-            out.append(Candidate(lane, source, str(item["id"]),
-                                 "https://huggingface.co/" + str(item["id"]),
-                                 str(item.get("pipeline_tag") or ""), {}))
-    return out
-
-
-def _p_hn(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for hit in doc.get("hits") or []:
-        title = str(hit.get("title") or hit.get("story_title") or "")
-        url = str(hit.get("url") or ("https://news.ycombinator.com/item?id=" + str(hit.get("objectID") or "")))
-        if title:
-            out.append(Candidate(lane, source, title, url, str(hit.get("created_at") or "")[:10], {}))
-    return out
-
-
-def _p_stackexchange(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    doc = _json(body) or {}
-    out = []
-    for item in doc.get("items") or []:
-        if item.get("link") and item.get("title"):
-            out.append(Candidate(lane, source, str(item["title"]), str(item["link"]),
-                                 "answers=" + str(item.get("answer_count") or 0), {}))
-    return out
-
-
-def _p_ddg(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    """DDG's html endpoint: `result__a` carries the wrapped href, `result__snippet` the snippet. Measured 10/10."""
-    import html as html_module
-
-    out: list[Candidate] = []
-    blocks = re.findall(r'<a[^>]+class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, re.S)
-    snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', body, re.S)
-    for index, (href, title) in enumerate(blocks):
-        url = unwrap_redirect(html_module.unescape(href))
-        if not url.startswith("http"):
-            continue
-        snippet = html_module.unescape(ANY_TAG.sub(" ", snippets[index])).strip() if index < len(snippets) else ""
-        out.append(Candidate(lane, source, html_module.unescape(ANY_TAG.sub(" ", title)).strip(), url,
-                             re.sub(r"\s+", " ", snippet)[:160], {}))
-    return out
-
-
-def _p_bing(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    """Bing's html endpoint: `b_algo` blocks, first h2 anchor inside each. Measured 10/10.
-
-    The block boundary is the CLASS ATTRIBUTE, not `</ol>`: MEASURED 2026-11-05, the measured page carries `b_algo`
-    ten times and a container that a `</ol>` lookahead does not find - a parser keyed on the wrong closing tag reads
-    a 200 as an empty result, which is the ddg_lite failure in another door.
-    """
-    import html as html_module
-
-    out: list[Candidate] = []
-    for block in re.split(r'class="b_algo"', body)[1:]:
-        anchor = re.search(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', block[:4000], re.S)
-        if not anchor:
-            continue
-        url = unwrap_redirect(html_module.unescape(anchor.group(1)))
-        if not url.startswith("http"):
-            continue
-        title = html_module.unescape(ANY_TAG.sub(" ", anchor.group(2))).strip()
-        out.append(Candidate(lane, source, title, url, "", {}))
-    return out
-
-
-def _p_searx(body: str, query: str, source: str, lane: str) -> list[Candidate]:
-    """A LOCAL SearXNG's JSON (`format=json`): `results[]` with url/title/content, one row per upstream hit.
-
-    WHY A PARSER FOR A DOOR THAT IS SWITCHED OFF TODAY (T-327 remedy b's neighbour). `searx_local` is declared with
-    `usable: false` and a reading that says why (connection refused: nothing is listening). The parser is written
-    anyway, and that is the whole point: the OWNER's act of standing the instance up must be able to be a MEASUREMENT
-    (flip `usable` after re-testing the door) and not a code change that waits for a sitting. A parser with no door
-    is untested intent; a parser WITH a control and a declared door is a switch waiting for a fact.
-    """
-    doc = _json(body)
-    items = doc.get("results") if isinstance(doc, dict) else None
-    if not isinstance(items, list):
-        #: NEVER RAISE ON ODD BYTES: the parser contract for every door in this file is "odd body, no candidate, and
-        #: the caller's note says so". A parser that throws on a shape it did not expect turns a degraded door into a
-        #: crashed run - exactly the failure the canary exists to report instead.
-        return []
-    out: list[Candidate] = []
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-        url = str(item.get("url") or "")
-        title = str(item.get("title") or "")
-        if url and title:
-            engines = item.get("engines")
-            note = str(item.get("content") or "")[:160]
-            out.append(Candidate(lane, source, title, url, note,
-                                 {"engines": [str(engine) for engine in engines]
-                                  if isinstance(engines, list) else []}))
-    return out
-
-
-PARSERS: dict[str, Callable[[str, str, str, str], list[Candidate]]] = {
-    "arxiv_api": _p_arxiv,
-    "crossref": _p_crossref,
-    "openalex": _p_openalex,
-    "gh_repos": _p_github,
-    "gh_issues": _p_github,
-    "pypi": _p_pypi,
-    "npm": _p_npm,
-    "crates": _p_crates,
-    "hf_models": _p_hf,
-    "hn_algolia": _p_hn,
-    "stackexchange": _p_stackexchange,
-    "ddg_html": _p_ddg,
-    "bing_html": _p_bing,
-    "searx_local": _p_searx,
-}
-
-
 # ── the two verbs that touch a socket ─────────────────────────────────────────────────────────────────────────
 def transport_cfg() -> dict[str, Any]:
     """The acquisition config with the RESEARCH ceiling applied - one transport, a stricter limit for this object."""
@@ -506,6 +227,29 @@ def transport_cfg() -> dict[str, Any]:
     return {**cfg, "download": download}
 
 
+def _refuse_never_evidence(candidates: list[Candidate], hosts: dict[str, list[str]],
+                           door: str) -> tuple[list[Candidate], str]:
+    """Drop never-evidence hosts and return the ONE note that names the refused classes (D-3340, T-329/T-330).
+
+    A login wall, an account portal or a consent interstitial is structurally not a source, so it is refused at the
+    point a URL would become a row - before dedupe, before ranking, before any byte is fetched for it. The note is
+    per-door and counted by class, because ten rows from one door are one finding, not ten.
+    """
+    kept: list[Candidate] = []
+    counts: dict[str, int] = {}
+    for candidate in candidates:
+        cls = never_evidence_class(candidate.url, hosts)
+        if cls:
+            counts[cls] = counts.get(cls, 0) + 1
+        else:
+            kept.append(candidate)
+    if not counts:
+        return candidates, ""
+    detail = ", ".join(cls + "=" + str(n) for cls, n in sorted(counts.items()))
+    return kept, (door + ": REFUSED " + detail + " never-evidence host(s) - a login wall, account portal or consent "
+                  "wall is not citable evidence (D-3340)")
+
+
 def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], list[str]]:
     """Walk every queryable door in the declared lanes and return candidates plus the refusals that were DECLARED.
 
@@ -513,6 +257,7 @@ def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], l
     the query). What is never done is inventing a candidate to fill the row: an empty lane says so.
     """
     cfg = transport_cfg()
+    hosts = research_lanes.never_evidence_hosts(register())
     found: list[Candidate] = []
     notes: list[str] = []
     for lane in lanes:
@@ -533,10 +278,16 @@ def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], l
             except (net.NetworkRefused, AcquisitionError) as error:
                 notes.append(name + ": " + str(error)[:160])
                 continue
-            candidates = parser(body, query, name, lane)
-            if not candidates:
+            raw = parser(body, query, name, lane)
+            if not raw:
                 notes.append(name + ": answered but the body carried no candidate (the schema may have moved)")
-            elif str(block.get("access")) == "scrape" and not body_mentions_query(body, query):
+                continue
+            candidates, refusal = _refuse_never_evidence(raw, hosts, name)
+            if refusal:
+                notes.append(refusal)
+            if not candidates:
+                continue
+            if str(block.get("access")) == "scrape" and not body_mentions_query(body, query):
                 #: BUG-1277: a SCRAPE door that returns rows while its response never names the query has not
                 #: answered this question - it has answered a question nobody asked (a regional portal, a consent
                 #: wall, a redirect). Dropped and REPORTED, because the alternative is what the register already
@@ -1079,6 +830,7 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
     """
     stamp_model = gen_model_of(by)  # BEFORE any other work: an anonymous judgement must not reach the writer
     knobs = verdict_knobs()
+    judge_kind, judge_grade, _ = judge_parts(by, knobs)  # D-3336: the hand's kind and sovereignty, on the row
     candidate_rows, unreadable = jsonl_rows(ROOT / str(knobs["candidates"]))
     known = {str(row.get("candidate_id")) for row in candidate_rows}
     verdicts, verdict_unreadable = jsonl_rows(ROOT / str(knobs["verdicts"]))
@@ -1097,6 +849,8 @@ def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str]
     row: dict[str, Any] = {
         "schema_version": "1",
         "gen_model": stamp_model,  # R14: derived from the judge (BUG-1286), never assumed deterministic
+        "judge_kind": judge_kind,  # D-3336: none-deterministic / human / model (who judged)
+        "judge_grade": judge_grade,  # D-3336: decision / evidence (a cloud model is evidence, never a decision's basis)
         "pipeline_commit": get_git_commit(),
         "candidate_id": candidate_id,
         #: ONE MORE THAN THE HIGHEST, never `len(rows)+1`: a ledger with sequences 1 and 5 followed by a count would
@@ -1274,6 +1028,24 @@ def selftest() -> int:
        "alert" not in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500)
        and "hi" in extract_text(b"<script>alert(1)</script><p>hi</p>", "text/html", 500))
     ok("extract is capped", len(extract_text(b"x" * 5000, "text/plain", 100)) == 100)
+    # ── the never-evidence host denylist (D-3340, T-329/T-330): a wall is refused by HOST, never by substring ──
+    hosts = {"login_walls": ["accounts.google.com", "login.microsoftonline.com"],
+             "account_portals": ["myaccount.google.com"], "consent_walls": ["consent.youtube.com"]}
+    ok("a login wall host names its class", never_evidence_class("https://accounts.google.com/signin", hosts)
+       == "login_walls")
+    ok("a subdomain of a wall host is still a wall", never_evidence_class("https://login.accounts.google.com/x",
+                                                                          hosts) == "login_walls")
+    ok("the search engine the wall sits under is NOT a wall (suffix, not substring)",
+       never_evidence_class("https://google.com/search?q=x", hosts) == "")
+    ok("a citable host is not denylisted", never_evidence_class("https://example.org/p", hosts) == "")
+    ok("a URL with no host is not a claim about evidence", never_evidence_class("not a url", hosts) == "")
+    kept, note = _refuse_never_evidence(
+        [Candidate("web", "ddg_html", "sign in", "https://accounts.google.com/signin", "", {}),
+         Candidate("web", "ddg_html", "a real page", "https://example.org/p", "", {}),
+         Candidate("web", "ddg_html", "consent", "https://consent.youtube.com/m?continue=1", "", {})], hosts, "ddg_html")
+    ok("the brief refuses a wall and keeps the citable page, and the note names BOTH refused classes",
+       [c.url for c in kept] == ["https://example.org/p"]
+       and "login_walls=1" in note and "consent_walls=1" in note and "ddg_html" in note)
     # R14 / BUG-1286: the generation stamp is DERIVED from the named judge, so the first model-written judgement
     # cannot be filed as if no model acted (this ledger is append-only: a wrong stamp is permanent).
     ok("a deterministic judge generates nothing",
@@ -1416,42 +1188,57 @@ def selftest() -> int:
               "verdict_supersession": "latest_wins",
               #: D-3334's second axis, carried in the FIXTURE too: a control that omits it would be testing a
               #: contract that no longer exists, which is the shape of a green that outlived its subject.
-              "verdict_stance_vocabulary": ["evidence", "capability", "technique", "discourse", "off_subject"]}
+              "verdict_stance_vocabulary": ["evidence", "capability", "technique", "discourse", "off_subject",
+                                           "unreadable"],
+              #: D-3336's judge grammar, carried in the FIXTURE too (same reason as the stance vocabulary above):
+              #: a control that omits it would be testing a contract that no longer exists.
+              "verdict_judge_vocabulary": {"kinds": ["none-deterministic", "human", "model"],
+                                           "modes": ["read", "classify"],
+                                           "local_models": ["goose", "qwen"]}}
     long_why = "the README shows a licence and a retraction policy we can reuse directly"
     ok("a judgement on a candidate the lane never enumerated is REFUSED",
        any("no candidate" in problem for problem in
-           verdict_problems(candidate_id="deadbeef", verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
+           verdict_problems(candidate_id="deadbeef", verdict="defer", why=long_why, refs=[], judge="goose:read", stance="discourse",
                             known={"a" * 16},
                             standing={}, knobs=vknobs)))
     ok("a sixth word is not a verdict",
        any("outside the declared vocabulary" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="adopt", why=long_why, stance="technique", refs=["ref:" + "a" * 16], judge="goose",
+           verdict_problems(candidate_id="a" * 16, verdict="adopt", why=long_why, stance="technique", refs=["ref:" + "a" * 16], judge="goose:read",
                             known={"a" * 16}, standing={}, knobs=vknobs)))
     ok("a judgement that names no STANCE is refused - what the source IS is not the same fact as what we will DO",
        any("stance" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose:read",
                             known={"a" * 16}, standing={}, knobs=vknobs, stance="")))
     ok("an OFF-SUBJECT source may not be one we propose to adapt (D-3334: the two axes may not contradict)",
        any("contradicts itself" in problem for problem in
            verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16],
-                            judge="goose", known={"a" * 16}, standing={}, knobs=vknobs, stance="off_subject")))
+                            judge="goose:read", known={"a" * 16}, standing={}, knobs=vknobs, stance="off_subject")))
+    ok("an UNREADABLE source may only be DEFERRED - never adapted nor rejected, because it was never read",
+       any("only honest action for an unreadable source is defer" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16],
+                            judge="goose:read", known={"a" * 16}, standing={}, knobs=vknobs, stance="unreadable"))
+       and any("only honest action for an unreadable source is defer" in problem for problem in
+               verdict_problems(candidate_id="a" * 16, verdict="reject", why=long_why, refs=[],
+                                judge="goose:read", known={"a" * 16}, standing={}, knobs=vknobs, stance="unreadable"))
+       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose:read",
+                            known={"a" * 16}, standing={}, knobs=vknobs, stance="unreadable") == [])
     ok("a shrug with a label is refused by the declared floor",
        any("floor" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="defer", why="meh", refs=[], judge="goose", stance="discourse",
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why="meh", refs=[], judge="goose:read", stance="discourse",
                             known={"a" * 16},
                             standing={}, knobs=vknobs)))
     ok("a verdict that PROPOSES WORK may not rest on nothing",
        any("PROPOSES WORK" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=[], stance="technique", judge="goose", known={"a" * 16},
+           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=[], stance="technique", judge="goose:read", known={"a" * 16},
                             standing={}, knobs=vknobs))
-       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
+       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose:read", stance="discourse",
                             known={"a" * 16}, standing={}, knobs=vknobs) == [])
     ok("re-recording the standing judgement is refused as inflation, not accepted as reconfirmation",
        any("already the standing one" in problem for problem in
-           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose", stance="discourse",
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose:read", stance="discourse",
                             known={"a" * 16},
                             standing={"a" * 16: {"verdict": "defer", "why": long_why, "refs": [],
-                                                 "verdict_by": "goose", "verdict_seq": 1,
+                                                 "verdict_by": "goose:read", "verdict_seq": 1,
                                                  "verdict_at": "2026-11-05T00:00:00Z"}},
                             knobs=vknobs)))
     seq_rows = [{"candidate_id": "a" * 16, "verdict": "defer", "verdict_seq": 1},
@@ -1470,11 +1257,31 @@ def selftest() -> int:
        _seq_of({"verdict_seq": "two"}) == 0 and _seq_of({}) == 0 and _seq_of({"verdict_seq": 7}) == 7)
     ok("a SECOND judge recording the same verdict is corroboration, not inflation (R5: two hands, one fact)",
        verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16], stance="technique",
-                        judge="qwen", known={"a" * 16},
+                        judge="qwen:classify", known={"a" * 16},
                         standing={"a" * 16: {"verdict": "adapt", "why": long_why,
-                                             "refs": ["ref:" + "a" * 16], "verdict_by": "goose",
+                                             "refs": ["ref:" + "a" * 16], "verdict_by": "goose:read",
                                              "verdict_seq": 1, "verdict_at": "2026-11-05T00:00:00Z"}},
                         knobs=vknobs) == [])
+
+    # ── D-3336 / BUG-1288: the JUDGE must name itself in the declared grammar, and sovereignty is a GRADE ─────
+    ok("a served model with no declared mode is refused - a model judge is <model>:<mode>",
+       any("no declared mode" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+                            stance="discourse", known={"a" * 16}, standing={}, knobs=vknobs)))
+    ok("a free mode suffix is refused - the exact shape of the BUG-1288 defect",
+       any("free suffix" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[],
+                            judge="deepseek-v4-flash:agent-read", stance="discourse",
+                            known={"a" * 16}, standing={}, knobs=vknobs)))
+    ok("a cloud model with a DECLARED mode is recorded as evidence, not refused (sovereignty is a grade, not a refusal)",
+       verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="cloud-model:read",
+                        stance="discourse", known={"a" * 16}, standing={}, knobs=vknobs) == [])
+    ok("judge_parts grades a local model decision, a cloud model evidence",
+       judge_parts("goose:read", vknobs) == ("model", "decision", "read")
+       and judge_parts("cloud-model:read", vknobs) == ("model", "evidence", "read"))
+    ok("judge_parts grades the reserved prefixes decision by prefix",
+       judge_parts("none-deterministic:subject-gate", vknobs) == ("none-deterministic", "decision", "subject-gate")
+       and judge_parts("human:owner", vknobs) == ("human", "decision", "owner"))
 
     failed = [name for name, passed in checks if not passed]
     for name, passed in checks:
@@ -1531,7 +1338,8 @@ def main(argv: list[str] | None = None) -> int:
     #: D-3334: the SECOND axis. What the SOURCE IS, beside what we will DO. Required, and required on purpose: a
     #: ledger whose rows cannot say what kind of source they judged cannot be assembled into a reading later.
     verdict_parser.add_argument("--stance", default="",
-                                help="what the SOURCE IS: evidence / capability / technique / discourse / off_subject")
+                                help="what the SOURCE IS: evidence / capability / technique / discourse / "
+                                     "off_subject / unreadable")
     verdict_parser.add_argument("--why", default="", help="the reason, above the declared floor")
     verdict_parser.add_argument("--ref", action="append", default=[], help="ref:<16 hex> this judgement rests on")
     verdict_parser.add_argument("--by", default="", help="WHO judges - required: a judgement with no judge is a rumour")

@@ -1,0 +1,203 @@
+[2607.27652] Harness-G: A Graph-Structured Harness for Search Agents 
+
+ Skip to main content 
+
+ Search 
+
+ Submit 
+ Donate 
+
+ Log in 
+
+ Search arXiv 
+
+ Press Enter to search · Advanced search 
+
+--> 
+
+ Computer Science > Computation and Language 
+
+ arXiv:2607.27652 (cs)
+
+ [Submitted on 30 Jul 2026 ( v1 ), last revised 12 Aug 2026 (this version, v3)] 
+ Title: Harness-G: A Graph-Structured Harness for Search Agents 
+ Authors: Yanning Hou , Haoyuan Chen , Sihang Zhou , Xiaoshu Chen , Xirui Liu , Duanyang Yuan , Lingyuan Meng , Siwei Wang , Quan Liu , Jian Huang View a PDF of the paper titled Harness-G: A Graph-Structured Harness for Search Agents, by Yanning Hou and 9 other authors 
+ View PDF 
+ HTML (experimental) 
+
+ Abstract: Reinforcement learning (RL) search agents commonly model retrieval as free-form natural-language query generation and optimize multi-turn interactions using final-answer rewards. Current studies mainly improve training with denser or more structured credit signals, but rarely examine whether retrieval is properly formulated at the policy-environment interface. We observe pronounced retrieval aliasing during Search-R1 training: rollouts for the same question continue to generate distinct query strings, yet their accumulated evidence sets increasingly overlap. We call this phenomenon retrieval-equivalence collapse; in this regime, trajectories approach utility equivalence with respect to retrieval decisions, leaving within-group returns with little effective retrieval contrast. To address this problem, we propose Harness-G, a graph-structured retrieval framework that redesigns this interface. It reformulates free-form query generation as finite action selection: the policy selects an evidence sentence or entity, or chooses to answer, while the environment constructs the menu, tracks retrieval state, and validates and executes each choice. This interface reduces linguistic aliasing and makes same-state alternatives directly comparable. Building on this interface, we introduce Structured Non-myopic Credit (SNC), which uses a frozen answer scorer to compare the selected action with its alternatives and assigns downstream gains to the earlier actions that enabled them. Across six QA benchmarks, Harness-G achieves the highest average F1 at both evaluated model scales, outperforming the strongest baseline, Graph-R1, by 10.74 points at 1.5B and 3.98 points at 3B.
+
+ Comments: 
+ Code: this https URL 
+
+ Subjects: 
+
+ Computation and Language (cs.CL) 
+
+ Cite as: 
+ arXiv:2607.27652 [cs.CL] 
+
+ (or 
+ arXiv:2607.27652v3 [cs.CL] for this version)
+
+ https://doi.org/10.48550/arXiv.2607.27652 
+
+ Focus to learn more 
+
+ arXiv-issued DOI via DataCite 
+
+ Submission history From: Yanning Hou [ view email ] [v1] 
+ Thu, 30 Jul 2026 04:05:05 UTC (2,930 KB) 
+ [v2] 
+ Sat, 1 Aug 2026 05:12:49 UTC (2,930 KB) 
+ [v3] 
+ Wed, 12 Aug 2026 07:29:07 UTC (2,962 KB) 
+
+ Full-text links: 
+ Access Paper: 
+
+View a PDF of the paper titled Harness-G: A Graph-Structured Harness for Search Agents, by Yanning Hou and 9 other authors View PDF HTML (experimental) TeX Source
+
+ view license 
+
+ Additional Features 
+
+ Audio Summary 
+
+ Current browse context: 
+ cs.CL 
+
+ < prev 
+
+   |   
+ next > 
+
+ new 
+ | 
+ recent 
+ | 2026-07 
+
+ Change to browse by:
+
+ cs 
+
+ References & Citations 
+
+ SciX Google Scholar 
+ Semantic Scholar 
+
+ export BibTeX citation 
+ Loading... 
+
+ BibTeX formatted citation 
+ × 
+
+ loading... 
+
+ Data provided by: 
+
+ Bookmark 
+
+ Bibliographic Tools 
+
+ Bibliographic and Citation Tools 
+
+ Bibliographic Explorer Toggle 
+
+ Bibliographic Explorer ( What is the Explorer? ) 
+
+ Connected Papers Toggle 
+
+ Connected Papers ( What is Connected Papers? ) 
+
+ Litmaps Toggle 
+
+ Litmaps ( What is Litmaps? ) 
+
+ scite.ai Toggle 
+
+ scite Smart Citations ( What are Smart Citations? ) 
+
+ Code, Data, Media 
+
+ Code, Data and Media Associated with this Article 
+
+ alphaXiv Toggle 
+
+ alphaXiv ( What is alphaXiv? ) 
+
+ Links to Code Toggle 
+
+ CatalyzeX Code Finder for Papers ( What is CatalyzeX? ) 
+
+ DagsHub Toggle 
+
+ DagsHub ( What is DagsHub? ) 
+
+ GotitPub Toggle 
+
+ Gotit.pub ( What is GotitPub? ) 
+
+ Huggingface Toggle 
+
+ Hugging Face ( What is Huggingface? ) 
+
+ ScienceCast Toggle 
+
+ ScienceCast ( What is ScienceCast? ) 
+
+ Demos 
+
+ Demos 
+
+ Replicate Toggle 
+
+ Replicate ( What is Replicate? ) 
+
+ Spaces Toggle 
+
+ Hugging Face Spaces ( What is Spaces? ) 
+
+ Spaces Toggle 
+
+ TXYZ.AI ( What is TXYZ.AI? ) 
+
+ Related Papers 
+
+ Recommenders and Search Tools 
+
+ Link to Influence Flower 
+
+ Influence Flower ( What are Influence Flowers? ) 
+
+ Core recommender toggle 
+
+ CORE Recommender ( What is CORE? ) 
+
+ Author 
+ Venue 
+ Institution 
+ Topic 
+
+ About arXivLabs
+
+ arXivLabs: experimental projects with community collaborators 
+ arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website. 
+ Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them. 
+ Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs . 
+
+ Which authors of this paper are endorsers? |
+ Disable MathJax ( What is MathJax? )
+
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab)

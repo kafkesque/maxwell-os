@@ -1,0 +1,15 @@
+{
+ "bytes": 244289,
+ "content_type": "text/html",
+ "extract_chars": 6851,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:37:15Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "agent harness researches question",
+ "ref": "6c41436e2a3c1601",
+ "requested_url": "https://github.com/goblinasaddy/failure-aware-research-agent",
+ "sha256": "6c41436e2a3c1601f24b4c73c026f0ecb857190f3a19c968cc6c921482dbaf3b",
+ "source": "gh_repos",
+ "url": "https://github.com/goblinasaddy/failure-aware-research-agent"
+}

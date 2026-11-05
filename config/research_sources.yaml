@@ -525,6 +525,35 @@ lanes:
     #: the deliberate re-entry (T-330). SELF-INSTALLED SEARXNG DOES NOT CHANGE THIS: it re-scrapes the same engines
     #: from the same address, so it buys PARSER MAINTENANCE, never ACCESS - which is why it left the critical path.
 
+#: THE NEVER-EVIDENCE HOST DENYLIST (D-3340, carried from T-329/T-330). A host whose page is STRUCTURALLY not a
+#: source - a login wall, an account portal, or a consent interstitial - may never become a candidate row, whatever
+#: a SERP claims about it. The brief refuses such a URL at the point it would become a row, NAMING the class, so the
+#: candidate set never carries a page nobody can read as evidence. Each class is a list of HOST SUFFIXES (lowercased,
+#: port dropped): a candidate is refused when its host equals an entry or ends with "." + entry. The entries are the
+#: hosts that are never evidence BY HOST ALONE; a content-gated domain (a forum behind a login, a paywalled DOI) is
+#: a DIFFERENT class and is caught by the resolve floor and the thin-extract defer, not by this list - a denylist that
+#: names every login-gated domain would be a blocklist nobody can maintain, and the point is the MECHANISM, not a
+#: census of the web.
+never_evidence_hosts:
+  login_walls:
+    - accounts.google.com
+    - login.live.com
+    - login.microsoftonline.com
+    - login.microsoft.com
+    - id.atlassian.com
+    - appleid.apple.com
+    - signin.aws.amazon.com
+    - auth.openai.com
+    - secure.login.gov
+  account_portals:
+    - myaccount.google.com
+    - account.microsoft.com
+    - account.apple.com
+  consent_walls:
+    - consent.google.com
+    - consent.youtube.com
+    - consent.yahoo.com
+
 discovery_sources:
   # ── RUNGS A: the identity indexes ────────────────────────────────────────────────────────────────────────────
   #: WHY THE REGISTRIES ARE `role: both` AND NOT `role: authority` (BUG-1278, MEASURED 2026-11-05). The role field

@@ -1,0 +1,152 @@
+AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation - ACL Anthology 
+ ACL Anthology 
+
+ About Announcements Communication channels Related work Copyright Credits Volunteer Development Feedback Using Author directory Citing papers Links in the Anthology Data access All FAQs Details Anthology identifiers Names ORCID iDs DOIs Verified authors Contributions Submissions Corrections Maintain author pages Attachments GitHub 
+
+ A daptive MT at WMT 26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation Soyoung Lee Correct Metadata for Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+Once you create that issue, the correction will be reviewed by a staff member. ⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app. Important : The Anthology treat PDFs as authoritative. Please use this form only to correct data
+that is out of line with the PDF. See our corrections
+guidelines if you need to change the PDF. Title 
+ Adjust the title. Retain tags such as
+<fixed-case>. 
+ Authors 
+ Adjust author names and order to match the
+PDF. Add Author Abstract 
+ Correct abstract if needed. Retain XML formatting tags such as <tex-math>. You may use <b>...</b> for bold , <i>...</i> for italic , <u>...</u> for underline , <sc>...</sc> for small-caps , <tt>...<tt> for typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks. 
+ Verification against PDF 
+ Ensure that the new title/authors match the snapshot below. (If there
+is no snapshot or it is too small, consult the PDF .) Authors concatenated from the text boxes above: 
+ ALL author names match the snapshot above—including
+middle initials, hyphens, and accents. Create GitHub issue for staff review Abstract We describe AdaptiveMT, our submission to the English–Korean condition of the WMT26 General Machine Translation task in the unconstrained track. AdaptiveMT is a language-general adaptive translation harness with target-language-specific profiles; this run uses the Korean profile. The system uses a controller–executor–reducer agent harness. For each document, the harness analyzes the source, generates independent candidate translations from two heterogeneous models, compares them with token-level and semantic diffs, and synthesizes a final translation with a judge model. Mandatory QA hooks and deterministic Korean-specific guards run before finalization; failures trigger bounded local repair. Multimodal documents use structured visual context extracted from images or sampled video frames before translation. We processed all 2,078 distributed blindset records under two Korean target tags; the subsequently released General MT evaluation set contains 198 English-to-Korean documents tagged kor_Hang. On this official subset, the harness made 1,441 successful LLM calls at an estimated list-price inference cost of $12.03, and all 198 documents finished with passing hooks. In blindset-wide diagnostics, synthesis eliminated observed candidate-level mechanical errors, and a GPT-5 judge preferred the final output over a bare GPT-4.1 baseline on 600 sampled documents (44.5% vs. 30.0%, 25.5% ties). Anthology ID: 2026.wmt-main.71 Volume: Proceedings of the Eleventh Conference on Machine Translation Month: October Year: 2026 Address: Budapest, Hungary Editors: Barry Haddow ,
+ Tom Kocmi ,
+ Philipp Koehn ,
+ Christof Monz Venues: WMT 
+|
+ WS SIG: SIGMT Publisher: Association for Computational Linguistics Note: Pages: 1318–1326 Language: URL: https://aclanthology.org/2026.wmt-main.71/ DOI: 10.18653/2026.wmt-main.71 Bibkey: lee-2026-adaptivemt Cite (ACL): Soyoung Lee. 2026. AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation . In Proceedings of the Eleventh Conference on Machine Translation , pages 1318–1326, Budapest, Hungary. Association for Computational Linguistics. Cite (Informal): AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation (Lee, WMT 2026) Copy Citation: BibTeX 
+ Markdown 
+ MODS XML 
+ Endnote 
+ More
+options… PDF: https://aclanthology.org/2026.wmt-main.71.pdf PDF 
+ Cite 
+ Search 
+
+ Fix data Export citation BibTeX MODS XML Endnote Preformatted @inproceedings{lee-2026-adaptivemt,
+ title = "{A}daptive{MT} at {WMT}26: A Controller{--}Executor{--}Reducer Agent Harness for Document-Level Translation",
+ author = "Lee, Soyoung",
+ editor = "Haddow, Barry and
+ Kocmi, Tom and
+ Koehn, Philipp and
+ Monz, Christof",
+ booktitle = "Proceedings of the Eleventh Conference on Machine Translation",
+ month = oct,
+ year = "2026",
+ address = "Budapest, Hungary",
+ publisher = "Association for Computational Linguistics",
+ url = "https://aclanthology.org/2026.wmt-main.71/",
+ doi = "10.18653/2026.wmt-main.71",
+ pages = "1318--1326",
+ ISBN = "979-8-89176-474-3",
+ abstract = "We describe AdaptiveMT, our submission to the English{--}Korean condition of the WMT26 General Machine Translation task in the unconstrained track. AdaptiveMT is a language-general adaptive translation harness with target-language-specific profiles; this run uses the Korean profile. The system uses a controller{--}executor{--}reducer agent harness. For each document, the harness analyzes the source, generates independent candidate translations from two heterogeneous models, compares them with token-level and semantic diffs, and synthesizes a final translation with a judge model. Mandatory QA hooks and deterministic Korean-specific guards run before finalization; failures trigger bounded local repair. Multimodal documents use structured visual context extracted from images or sampled video frames before translation. We processed all 2,078 distributed blindset records under two Korean target tags; the subsequently released General MT evaluation set contains 198 English-to-Korean documents tagged kor{\_}Hang. On this official subset, the harness made 1,441 successful LLM calls at an estimated list-price inference cost of {\$}12.03, and all 198 documents finished with passing hooks. In blindset-wide diagnostics, synthesis eliminated observed candidate-level mechanical errors, and a GPT-5 judge preferred the final output over a bare GPT-4.1 baseline on 600 sampled documents (44.5{\%} vs. 30.0{\%}, 25.5{\%} ties)."
+} Download as
+File 
+ Copy to Clipboard <?xml version="1.0" encoding="UTF-8"?>
+<modsCollection xmlns="http://www.loc.gov/mods/v3">
+<mods ID="lee-2026-adaptivemt">
+ <titleInfo>
+ <title>AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">Soyoung</namePart>
+ <namePart type="family">Lee</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <dateIssued>2026-10</dateIssued>
+ </originInfo>
+ <typeOfResource>text</typeOfResource>
+ <relatedItem type="host">
+ <titleInfo>
+ <title>Proceedings of the Eleventh Conference on Machine Translation</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">Barry</namePart>
+ <namePart type="family">Haddow</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Tom</namePart>
+ <namePart type="family">Kocmi</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Philipp</namePart>
+ <namePart type="family">Koehn</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Christof</namePart>
+ <namePart type="family">Monz</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <publisher>Association for Computational Linguistics</publisher>
+ <place>
+ <placeTerm type="text">Budapest, Hungary</placeTerm>
+ </place>
+ </originInfo>
+ <genre authority="marcgt">conference publication</genre>
+ <identifier type="isbn">979-8-89176-474-3</identifier>
+ </relatedItem>
+ <abstract>We describe AdaptiveMT, our submission to the English–Korean condition of the WMT26 General Machine Translation task in the unconstrained track. AdaptiveMT is a language-general adaptive translation harness with target-language-specific profiles; this run uses the Korean profile. The system uses a controller–executor–reducer agent harness. For each document, the harness analyzes the source, generates independent candidate translations from two heterogeneous models, compares them with token-level and semantic diffs, and synthesizes a final translation with a judge model. Mandatory QA hooks and deterministic Korean-specific guards run before finalization; failures trigger bounded local repair. Multimodal documents use structured visual context extracted from images or sampled video frames before translation. We processed all 2,078 distributed blindset records under two Korean target tags; the subsequently released General MT evaluation set contains 198 English-to-Korean documents tagged kor_Hang. On this official subset, the harness made 1,441 successful LLM calls at an estimated list-price inference cost of $12.03, and all 198 documents finished with passing hooks. In blindset-wide diagnostics, synthesis eliminated observed candidate-level mechanical errors, and a GPT-5 judge preferred the final output over a bare GPT-4.1 baseline on 600 sampled documents (44.5% vs. 30.0%, 25.5% ties).</abstract>
+ <identifier type="citekey">lee-2026-adaptivemt</identifier>
+ <identifier type="doi">10.18653/2026.wmt-main.71</identifier>
+ <location>
+ <url>https://aclanthology.org/2026.wmt-main.71/</url>
+ </location>
+ <part>
+ <date>2026-10</date>
+ <extent unit="page">
+ <start>1318</start>
+ <end>1326</end>
+ </extent>
+ </part>
+</mods>
+</modsCollection>
+ Download as
+File 
+ Copy to Clipboard %0 Conference Proceedings
+%T AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation
+%A Lee, Soyoung
+%Y Haddow, Barry
+%Y Kocmi, Tom
+%Y Koehn, Philipp
+%Y Monz, Christof
+%S Proceedings of the Eleventh Conference on Machine Translation
+%D 2026
+%8 October
+%I Association for Computational Linguistics
+%C Budapest, Hungary
+%@ 979-8-89176-474-3
+%F lee-2026-adaptivemt
+%X We describe AdaptiveMT, our submission to the English–Korean condition of the WMT26 General Machine Translation task in the unconstrained track. AdaptiveMT is a language-general adaptive translation harness with target-language-specific profiles; this run uses the Korean profile. The system uses a controller–executor–reducer agent harness. For each document, the harness analyzes the source, generates independent candidate translations from two heterogeneous models, compares them with token-level and semantic diffs, and synthesizes a final translation with a judge model. Mandatory QA hooks and deterministic Korean-specific guards run before finalization; failures trigger bounded local repair. Multimodal documents use structured visual context extracted from images or sampled video frames before translation. We processed all 2,078 distributed blindset records under two Korean target tags; the subsequently released General MT evaluation set contains 198 English-to-Korean documents tagged kor_Hang. On this official subset, the harness made 1,441 successful LLM calls at an estimated list-price inference cost of $12.03, and all 198 documents finished with passing hooks. In blindset-wide diagnostics, synthesis eliminated observed candidate-level mechanical errors, and a GPT-5 judge preferred the final output over a bare GPT-4.1 baseline on 600 sampled documents (44.5% vs. 30.0%, 25.5% ties).
+%R 10.18653/2026.wmt-main.71
+%U https://aclanthology.org/2026.wmt-main.71/
+%U https://doi.org/10.18653/2026.wmt-main.71
+%P 1318-1326 Download as
+File 
+ Copy to Clipboard Markdown (Informal) [AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation](https://aclanthology.org/2026.wmt-main.71/) (Lee, WMT 2026) AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation (Lee, WMT 2026) ACL Soyoung Lee. 2026. AdaptiveMT at WMT26: A Controller–Executor–Reducer Agent Harness for Document-Level Translation . In Proceedings of the Eleventh Conference on Machine Translation , pages 1318–1326, Budapest, Hungary. Association for Computational Linguistics. Copy Markdown to
+Clipboard 
+ Copy ACL to
+Clipboard 
+ACL materials are Copyright © 1963–2026 ACL; other materials are copyrighted by their respective copyright holders. Materials prior to 2016 here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 International License . Permission is granted to make copies for the purposes of teaching and research. Materials published in or after 2016 are licensed on a Creative Commons Attribution 4.0 International License . The ACL Anthology is managed and built by the ACL Anthology team of volunteers. Site last built on 05 November 2026 at 01:50 UTC with commit a7be623 .

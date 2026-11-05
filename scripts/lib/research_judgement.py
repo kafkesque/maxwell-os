@@ -65,17 +65,49 @@ def verdict_knobs() -> dict[str, Any]:
     """
     block = brief_knobs()
     missing = [key for key in ("verdict_requires_ref", "verdict_why_min_chars", "verdict_supersession",
-                              "verdict_stance_vocabulary")
+                              "verdict_stance_vocabulary", "verdict_judge_vocabulary")
                if block.get(key) in (None, "", [])]
     if missing:
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is missing "
                          + ", ".join(missing) + " - a judgement whose admissibility rules are code defaults is a "
                          "judgement every caller makes up (C12)")
+    judge_vocab = block["verdict_judge_vocabulary"]
+    if not isinstance(judge_vocab, dict):
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief."
+                         "verdict_judge_vocabulary is not a block - a judge vocabulary nobody can index is a "
+                         "sovereignty rule with no spelling (C12)")
+    for inner in ("kinds", "modes", "local_models"):
+        if not judge_vocab.get(inner):
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief."
+                             "verdict_judge_vocabulary is missing " + inner + " - a judge vocabulary without "
+                             "its kinds, modes or local allowlist is a hand nobody can grade (C12)")
     if str(block["verdict_supersession"]) != "latest_wins":
         raise SystemExit("FAIL-CLOSED (" + WRITER + "): verdict_supersession is declared "
                          + repr(block["verdict_supersession"]) + " and this reader implements exactly one rule, "
                          "`latest_wins` - an unimplemented supersession policy is a ledger nobody can order")
     return block
+
+
+def judge_parts(judge: str, knobs: dict[str, Any]) -> tuple[str, str, str]:
+    """The judge string's (kind, grade, mode) - the whole of D-3336's grammar in one pure split.
+
+    kind is one of the declared kinds: `none-deterministic` for the reserved prefix `none-deterministic:<rule>` (a
+    rule in code; no model ran), `human` for `human:<name>` (the owner's own hand), and `model` for everything else,
+    which is a served model named `<model>:<mode>`. grade is `decision` for the two reserved prefixes and for a
+    served model whose name is in the declared `local_models` allowlist, `evidence` for any other model - a CLOUD
+    model is NOT refused here: its reading is recorded with provenance intact, and the refusal lives where a DECISION
+    cites it (D-3336). mode is the declared reading for a model judge, the rule/name suffix for the reserved kinds,
+    and "" when a model judge carries no `:` delimiter (illegal; verdict_problems refuses it).
+    """
+    name = judge.strip()
+    vocab = knobs["verdict_judge_vocabulary"]
+    for prefix in ("none-deterministic", "human"):
+        if name.startswith(prefix + ":"):
+            return prefix, "decision", name[len(prefix) + 1:]
+    model, sep, mode = name.partition(":")
+    local = [str(m) for m in vocab["local_models"]]
+    grade = "decision" if (sep and model in local) else "evidence"
+    return "model", grade, mode
 
 
 def _seq_of(row: dict[str, Any]) -> int:
@@ -134,11 +166,28 @@ def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[st
     It is deliberately scoped to the same judge: a DIFFERENT judge recording the same verdict is CORROBORATION and is
     allowed (R5 - the generator and the verifier are different hands, and two independent hands agreeing is a fact
     worth having on the record).
+
+    A SEVENTH REFUSAL, the hand itself (D-3336 / BUG-1288): a judge must NAME itself in the declared grammar. The two
+    reserved prefixes (`none-deterministic:<rule>`, `human:<name>`) pass; a model judge must be `<model>:<mode>` with
+    a mode from the declared list (read / classify), so `deepseek-v4-flash:agent-read` - the free suffix that was the
+    whole defect - is refused. Sovereignty is a GRADE, not a refusal, and it is read off the SAME split: a model
+    outside the local allowlist is `evidence`, not `decision`, and the refusal for citing it lives in the decision
+    layer, never here - recording a cloud reading is honest, and append-only means it must stay on the record.
     """
     problems: list[str] = []
     if candidate_id not in known:
         problems.append("no candidate " + repr(candidate_id) + " in " + str(knobs["candidates"])
                         + " - a judgement on something the lane never enumerated is a judgement about nothing")
+    judge_kind, _, judge_mode = judge_parts(judge, knobs)
+    judge_modes = [str(m) for m in knobs["verdict_judge_vocabulary"]["modes"]]
+    if judge_kind == "model" and judge_mode == "":
+        problems.append("judge " + repr(judge) + " names a served model with no declared mode - a model judge is "
+                        "<model>:<mode> and the mode is a declared reading (read / classify), never a free suffix "
+                        "(D-3336 / BUG-1288)")
+    elif judge_kind == "model" and judge_mode not in judge_modes:
+        problems.append("judge " + repr(judge) + " names the mode " + repr(judge_mode) + " outside the declared "
+                        "judge modes " + str(judge_modes) + " - a free suffix is the exact shape of BUG-1288: "
+                        "`deepseek-v4-flash:agent-read` let a cloud hand name its own grade")
     stances = [str(word) for word in knobs["verdict_stance_vocabulary"]]
     if stance not in stances:
         problems.append("stance " + repr(stance) + " is outside the declared stance vocabulary " + str(stances)
@@ -149,6 +198,11 @@ def verdict_problems(*, candidate_id: str, verdict: str, why: str, refs: list[st
         problems.append("stance off_subject with action " + repr(verdict) + " contradicts itself - a source that"
                         + " does not address the question cannot be one we propose to adapt, reference or"
                         + " reverse-engineer; the honest action for an off-subject source is reject or defer")
+    elif stance == "unreadable" and verdict != "defer":
+        problems.append("stance unreadable with action " + repr(verdict) + " contradicts itself - a source whose"
+                        + " body could not be read cannot be one we propose to adapt, reference or reverse-engineer"
+                        + " (there is nothing to act on) nor one we reject (we could not read it, so we cannot know"
+                        + " it is wrong); the only honest action for an unreadable source is defer")
     if verdict not in [str(word) for word in knobs["verdict_vocabulary"]]:
         problems.append("verdict " + repr(verdict) + " is outside the declared vocabulary "
                         + str(list(knobs["verdict_vocabulary"])))

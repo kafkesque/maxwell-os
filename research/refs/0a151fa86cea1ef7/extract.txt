@@ -1,0 +1,125 @@
+Harness engineering enables a multi-agent LLM system to generate cross-domain hypotheses beyond single-investigator reach | bioRxiv 
+
+ Skip to main content 
+
+ Home 
+ About 
+ Submit 
+ ALERTS / RSS 
+
+ Search for this keyword 
+
+ Advanced Search 
+
+ New Results 
+
+ Harness engineering enables a multi-agent LLM system to generate cross-domain hypotheses beyond single-investigator reach 
+ Keiro Watanabe , Takeshi Omasa 
+
+ doi: https://doi.org/10.64898/2026.10.25.761203 
+
+ Keiro Watanabe 1 Department of Biotechnology, Graduate School of Engineering, The University of Osaka , 2-1 Yamadaoka, Suita, Osaka 565-0871, Japan 2 PERSOL Industrial Human Resources Research Alliance Laboratory, Graduate School of Engineering, The University of Osaka , Techno Alliance Building A A801-802, 2-8 Yamadaoka, Suita, Osaka 565-0871, Japan 3 PERSOL TEMPSTAFF CO. , LTD, 18F Shinjuku Eastside Square, 6-27-30 Shinjuku, Shinjuku-ku, Tokyo 160-0022, Japan Find this author on Google Scholar Find this author on PubMed Search for this author on this site Takeshi Omasa 1 Department of Biotechnology, Graduate School of Engineering, The University of Osaka , 2-1 Yamadaoka, Suita, Osaka 565-0871, Japan Find this author on Google Scholar Find this author on PubMed Search for this author on this site For correspondence: 
+ omasa{at}bio.eng.osaka-u.ac.jp 
+
+ Abstract Full Text Info/History Metrics Supplementary material Preview PDF 
+
+ Abstract Large language models (LLMs) are increasingly used to generate scientific hypotheses, and a more capable model is widely assumed to drive output quality. We tested this with a biology-focused multi-agent system coupling an LLM to five Model Context Protocol servers exposing 66 external tools. Upgrading the Synthesizer and Critic from Claude Sonnet 4.6 to Opus 4.8 initially appeared to improve quality, count, and reliability. Under a fully matched harness (identical prompts, schema, hypothesis count, and queries), the differences vanished: scores were indistinguishable on an iPSC-reprogramming task and favoured Sonnet 4.6 on a CHO cell-line-engineering task (18.4 vs 17.4; Welch t = 2.89, p < 0.05). The dominant, controllable driver of quality is therefore the prompting harness, not the model tier. We then introduce the ABCD-Stack (contract-gated prompting, diversity-first generation, adversarial refinement, and cross-family evaluation), which builds these properties in as architecture and shifts outputs toward explicitly falsifiable, causally framed hypotheses beyond the reach of a single-domain investigator. The hypotheses are falsifiable by construction but not yet experimentally validated. Competing Interest Statement K.W. is an employee of PERSOL TEMPSTAFF CO., LTD., seconded to The University of Osaka as a visiting associate professor; this work was conducted in that academic capacity and is unrelated to the company's business. The authors declare no other competing interests. 
+
+ Copyright  The copyright holder for this preprint is the author/funder, who has granted bioRxiv a license to display the preprint in perpetuity. It is made available under a CC-BY 4.0 International license . 
+
+ Back to top 
+
+ Previous Next 
+
+ Posted October 30, 2026. 
+
+ Download PDF 
+
+ Supplementary Material 
+
+ Email 
+
+ Thank you for your interest in spreading the word about bioRxiv. NOTE: Your email address is requested solely to identify you as the sender of this article. 
+
+ Your Email * 
+
+ Your Name * 
+
+ Send To * 
+
+ Enter multiple addresses on separate lines or separate them with commas. 
+
+ You are going to email the following 
+ Harness engineering enables a multi-agent LLM system to generate cross-domain hypotheses beyond single-investigator reach 
+
+ Message Subject 
+ (Your Name) has forwarded a page to you from bioRxiv
+
+ Message Body 
+ (Your Name) thought you would like to see this page from the bioRxiv website.
+
+ Your Personal Message 
+
+ CAPTCHA This question is for testing whether or not you are a human visitor and to prevent automated spam submissions. 
+
+ Share 
+
+ Harness engineering enables a multi-agent LLM system to generate cross-domain hypotheses beyond single-investigator reach 
+
+ Keiro Watanabe , Takeshi Omasa 
+
+ bioRxiv 2026.10.25.761203; doi: https://doi.org/10.64898/2026.10.25.761203 
+
+ Share This Article: 
+
+ Copy 
+
+ Citation Tools 
+
+ Harness engineering enables a multi-agent LLM system to generate cross-domain hypotheses beyond single-investigator reach 
+
+ Keiro Watanabe , Takeshi Omasa 
+
+ bioRxiv 2026.10.25.761203; doi: https://doi.org/10.64898/2026.10.25.761203 
+
+ Citation Manager Formats 
+
+ BibTeX Bookends EasyBib EndNote (tagged) EndNote 8 (xml) Medlars Mendeley Papers RefWorks Tagged Ref Manager RIS Zotero 
+
+ Tweet Widget Facebook Like Google Plus One 
+
+ Subject Area 
+
+ Bioinformatics 
+
+ Subject Areas 
+
+ All Articles 
+
+ Animal Behavior and Cognition (8164) 
+ Biochemistry (19027) 
+ Bioengineering (15171) 
+ Bioinformatics (45734) 
+ Biophysics (22958) 
+ Cancer Biology (20236) 
+ Cell Biology (27479) 
+ Clinical Trials (138) 
+ Developmental Biology (14221) 
+ Ecology (21517) 
+ Epidemiology (2067) 
+ Evolutionary Biology (25914) 
+ Genetics (16430) 
+ Genomics (23958) 
+ Immunology (19155) 
+ Microbiology (43456) 
+ Molecular Biology (18464) 
+ Neuroscience (95742) 
+ Paleontology (717) 
+ Pathology (3060) 
+ Pharmacology and Toxicology (5247) 
+ Physiology (8330) 
+ Plant Biology (16369) 
+ Scientific Communication and Education (2122) 
+ Synthetic Biology (4673) 
+ Systems Biology (10444) 
+ Zoology (2436)

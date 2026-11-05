@@ -1,0 +1,77 @@
+GitHub - aayushi-jha2018/agentic-research-assistant: A small tool-using research agent: routes questions to a document search, calculator, or SQL lookup tool, with a rule-based planner and an evaluation harness. · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ aayushi-jha2018 agentic-research-assistant Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items 
+
+ agentic-research-assistant Public Notifications You must be signed in to change notification settings Fork 0  ( 0 ) Star 0  ( 0 ) You must be signed in to star a repository About A small tool-using research agent: routes questions to a document search, calculator, or SQL lookup tool, with a rule-based planner and an evaluation harness. Topics agents ai-agents genai langchain llm python tool-use Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 21 Commits 21 Commits Folders and files Name Name Last commit message Last commit date .github/ workflows .github/ workflows     agent agent     data data     eval eval     .gitignore .gitignore     LICENSE LICENSE     README.md README.md     main.py main.py     requirements.txt requirements.txt     View all files Repository files navigation README MIT license More items agentic-research-assistant 
+ A small tool-using research agent: it looks at a question, picks one of three tools to answer it, calls that tool, and falls back to document search if the first attempt comes up empty. The interesting part isn't really the tools themselves -- it's the routing/fallback logic and the eval harness that actually measures whether the routing works, instead of a single hard-coded demo call. 
+ Try it 
+ pip install -r requirements.txt
+python main.py "How many units of Widget A are in stock?"
+python eval/run_eval.py
+
+ The eval script runs the agent over 20 labeled cases and fails the build if tool-routing or answer accuracy drops below 85%. 
+ Why a rule-based planner instead of an LLM? 
+ The planner that decides which tool to call is a small, deterministic classifier, not an LLM-driven ReAct loop. That's deliberate, for the same reason the other demos in this profile avoid cloud credentials: anyone can clone this repo and run the full test suite with no API keys, no network calls, and no cost, and the behavior is 100% reproducible in CI. Tools are still defined using LangChain's Tool abstraction (see agent/agent.py), so swapping the planner for a real LLM-based agent later is a change to the orchestration in ResearchAgent.run(), not to the tools themselves. 
+ How a question moves through the system 
+ question
+ -> classify_intent() in agent/planner.py (keyword/regex rules)
+ -> "calculator" -> calculator_tool() (safe arithmetic via ast, no eval())
+ -> "sql_lookup" -> sql_lookup_tool() (reads data/products.csv)
+ -> "doc_search" -> doc_search_tool() (keyword-overlap search over data/docs/*.txt)
+ -> if the chosen tool returns NOT_FOUND, retry once with doc_search
+ -> {tool_used, fallback_used, answer}
+
+ Layout 
+
+ agent/tools.py -- calculator, sql_lookup, doc_search implementations 
+ agent/planner.py -- classify_intent(): rule-based tool routing 
+ agent/agent.py -- ResearchAgent: orchestration + fallback logic 
+ data/products.csv -- small product catalog used by sql_lookup 
+ data/docs/*.txt -- sample policy docs used by doc_search 
+ eval/eval_set.json -- 20 question/expected-tool/expected-keyword cases 
+ eval/run_eval.py -- runs the eval set, fails the build below 85% accuracy 
+
+ What would change in production 
+ The planner would become an LLM-based ReAct agent instead of a keyword classifier, the same swap I describe for the RAG platform in my portfolio. Document search would run against OpenSearch with real embeddings instead of keyword overlap (see mini-rag-pipeline for that pattern). The SQL tool would hit a real warehouse instead of a CSV. None of that changes the shape of the code much -- swapping the planner means changing how ResearchAgent.run() decides which tool to call, not the tools themselves, since they're already defined as LangChain Tool objects. 
+ A note on honesty 
+ Calling this "agentic" while the router is a handful of regex rules could read as oversold, so to be direct about it: there is no LLM call anywhere in this repo. The planning/tool-selection/fallback control flow is the same shape you'd see in a production agent, but the decision of which tool to call is deterministic, not model-driven. I'd rather say that plainly here than have it come up as a surprise later. 
+ MIT license. 
+ About A small tool-using research agent: routes questions to a document search, calculator, or SQL lookup tool, with a rule-based planner and an evaluation harness. Topics agents ai-agents genai langchain llm python tool-use Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

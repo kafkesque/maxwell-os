@@ -1,0 +1,15 @@
+{
+ "bytes": 422629,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T19:35:56Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "agent harness researches question",
+ "ref": "21e1067c098973f8",
+ "requested_url": "https://github.com/yerageracharan/paper-qa-agent",
+ "sha256": "21e1067c098973f89e72b73936ea269b7664e3c0e9c3e60e5c3cd4a141fb38ae",
+ "source": "gh_repos",
+ "url": "https://github.com/yerageracharan/paper-qa-agent"
+}

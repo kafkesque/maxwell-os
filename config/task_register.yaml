@@ -3114,4 +3114,10 @@ tasks:
     and the store ceiling (max_refs 250, 34 used). TWO RULES THAT MAKE THIS A READING AND NOT A VIBE: a judgement made from a TITLE is refused by the same standard the analyzer will be held to - if the
     why cannot name what the source DOES, it is a defer, not a reference; and the judge is NAMED per row, so a model''s pass and a human''s pass are distinguishable forever. R5 applies to whatever generates
     a judgement from a body: a model reading one document with the text in hand is the extract class, never open-ended research (D-2549/BUG-053), and the verifier must be a DIFFERENT family from the generator.'
-  state: open
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: 'MEASURED 2026-11-05: `research-verdict --state` -> 75 candidate(s), 75 judged, 0 UNJUDGED (adapt=26, defer=29, reference=12, reject=8), exit 0. The pass read in reach order with a named
+    hand per row: 62 by gpt-oss-20b-MXFP4-Q8:read (verified by gemma-4-E4B-it-MLX-4bit, R5 different families), 13 by none-deterministic:subject-gate (term_hits:0 off_subject), 12 by none-deterministic:resolve-refused
+    and 3 by none-deterministic:extract-thin (the 15 unreadable rows). The 8 cloud deepseek-v4-flash:agent-read rows are superseded by local decision-grade reads (zero evidence-grade standing). The two
+    gaps the pass exposed — a sixth stance word `unreadable` and a deterministic `extract_judge_min_chars: 200` floor — are closed and recorded as D-3339/BUG-1290.'
+  closed_by: goose

@@ -281,6 +281,11 @@ research_ref:
   #: What a decision may QUOTE. The sha256 is the authority and the excerpt is convenience, so the cap is declared
   #: beside the ceiling rather than implied by it - a truncation a reader cannot see is a paraphrase wearing a quote.
   extract_chars: 20000
+  #: HOW MANY EXTRACT CHARS A BODY NEEDS TO SUPPORT A JUDGEMENT (T-331/D-3338). A stored body whose extract is below
+  #: this floor is a login wall, a consent wall or a paywall shell - not the source the URL named - so the bulk pass
+  #: defers it as `unreadable` by the deterministic rule `extract-thin` rather than asking a judge to classify a wall.
+  #: It is a floor, not a score: above it the JUDGE decides whether the body supports a stance + verdict.
+  extract_judge_min_chars: 200
   #: Longer than a JSON API needs, shorter than the download lane's 180 s: a door that answers slowly is a door the
   #: ladder should move past, not wait on, and `search` walks every declared door.
   timeout_s: 45
@@ -380,7 +385,30 @@ research_ref:
     #:   discourse   - a dated OPINION or experience about practice, not a fact-claim
     #:   off_subject - it does not address the question (the honest name for a row the doors offered and the
     #:                 question never reached; it is a stated finding, not a failure)
-    verdict_stance_vocabulary: [evidence, capability, technique, discourse, off_subject]
+    #:   unreadable  - the body could not be read (refused, paywalled, too thin), so its stance is NOT determinable;
+    #:                 it is the honest name for "we never got to read it" and NOT the same as off_subject, which is
+    #:                 a finding ABOUT a body that was read. Produced by the deterministic rules resolve-refused /
+    #:                 extract-thin, never by the judge model (a model only classifies a body it could read).
+    verdict_stance_vocabulary: [evidence, capability, technique, discourse, off_subject, unreadable]
+    #: THE JUDGE'S OWN VOCABULARY (D-3336 / BUG-1288). `verdict_by` was free text: the ledger's first five model
+    #: judgements named `deepseek-v4-flash:agent-read` - a CLOUD-served model - and nothing in the rail asked, so
+    #: "which hand judged" silently meant "a vendor's model judged, and a decision now cites it as a sovereign
+    #: hand". Three KINDS, named by the hand's PREFIX: the two reserved prefixes are spelled out, and any other
+    #: prefix is a served model. `none-deterministic:<rule>` = a rule in code (the subject gate; no model ran),
+    #: `human:<name>` = the owner's own hand, `<model>:<mode>` = a served model. A model judge's MODE is a declared
+    #: reading (`read`, `classify`), never a free suffix. SOVEREIGNTY (the load-bearing half): `none-deterministic:*`
+    #: and `human:*` are DECISION-GRADE; a model is decision-grade ONLY when its name is in `local_models` - an
+    #: ALLOWLIST of what runs on THIS hardware (C1/C3). A CLOUD model is not refused - its reading is recorded,
+    #: provenance intact, never deleted (append-only) - but it is EVIDENCE-GRADE: a DECISION may not cite it as the
+    #: basis of an action until a LOCAL hand re-judges (`latest_wins` by verdict_seq makes that supersession legible).
+    #: The allowlist is conservative on purpose: a local model that is missing is falsely DOWNGRADED (safe), never
+    #: falsely trusted. WHICH listed model may judge a given extract class is D-2549's routing, not this list's.
+    verdict_judge_vocabulary:
+      kinds: [none-deterministic, human, model]
+      modes: [read, classify]
+      local_models: [gpt-oss-20b-MXFP4-Q8, Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, gemma-4-E4B-it-MLX-4bit,
+                     Phi-4-mini-instruct-8bit, MiniCPM5-2B-MLX, Qwen3.6-35B-A3B-6bit, Qwen3.8-27B-MLX-4bit,
+                     deepseek-r1-8b]
     #: English function words are noise in a title match ("that", "with", "from" appear in any abstract). Declared in
     #: one place so the exclusion is auditable, NOT hidden in the matcher: a vocabulary living in code is a
     #: vocabulary no reviewer can re-judge (C12).

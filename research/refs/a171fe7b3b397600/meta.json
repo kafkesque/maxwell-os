@@ -1,0 +1,15 @@
+{
+ "bytes": 273819,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T19:50:57Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "a171fe7b3b397600",
+ "requested_url": "https://doi.org/10.1371/journal.pbio.2001793",
+ "sha256": "a171fe7b3b397600057ad464f3db2b08dcc1e391101dfc71d9fad1fd782a3d18",
+ "source": "openalex",
+ "url": "https://doi.org/10.1371/journal.pbio.2001793"
+}

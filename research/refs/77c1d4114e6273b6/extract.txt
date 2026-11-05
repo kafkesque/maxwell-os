@@ -1,0 +1,116 @@
+GitHub - goblinasaddy/failure-aware-research-agent: A failure-aware Planner–Executor LLM research system that decomposes open-ended questions into structured steps, executes them deterministically, and produces directional, verified outputs with explicit uncertainty, abstention, and evaluation harnesses. · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ goblinasaddy failure-aware-research-agent Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items 
+
+ failure-aware-research-agent Public Notifications You must be signed in to change notification settings Fork 0  ( 0 ) Star 0  ( 0 ) You must be signed in to star a repository About A failure-aware Planner–Executor LLM research system that decomposes open-ended questions into structured steps, executes them deterministically, and produces directional, verified outputs with explicit uncertainty, abstention, and evaluation harnesses. Topics agents gemini llm openai research streamlit Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 7 Commits 7 Commits Folders and files Name Name Last commit message Last commit date evaluation evaluation     research_agent research_agent     tests tests     ui ui     LICENSE LICENSE     README.md README.md     check_models.py check_models.py     note.txt note.txt     View all files Repository files navigation README MIT license More items Multi-Step Research & Synthesis Agent 
+ A deterministic, resume-grade AI Agent that functions as a Planner-Executor system. It is designed to tackle open-ended research questions by decomposing them into structured steps, executing them, and synthesizing a "directional" answer with strict verification. 
+ Status : V2 (Failure-Aware) | Mode : Planner-Executor | Built with : Python, Streamlit, Pydantic, Google Gemini 
+
+ Architecture 
+ This is NOT a simple chatbot. It is an agentic system with strict separation of concerns: 
+
+ Planner (LLM) : Pure structured reasoning. No tool execution. Outputs a JSON ResearchPlan . 
+ Executor (Python) : Deterministic state machine. Iterates logic, dispatches tools, and stores artifacts. 
+ Tools :
+
+ ResearchTool : Scoped information retrieval. 
+ ComparisonTool : LLM-based structured comparison. 
+
+ Synthesizer (LLM) : Integrates execution artifacts into a directional summary. 
+ Verifier (Rules + LLM) : Audits the process for missing steps, overclaims, or low confidence. 
+
+ Features (V2) 
+
+ Stress Test Mode : A system-level toggle to deliberately inject noise and data degradation. Ensures the system fails safely rather than hallucinating. 
+ Explicit Abstention : The Verifier has the authority to block an answer ("System Abstained") if data is insufficient or confidence is low. 
+ Evaluation Harness : Automated testing against adversarial prompts (ambiguous, nonsense, unanswerable questions). 
+ Transparent Execution : Watch the agent "think" step-by-step in the UI. 
+ Epistemic Honesty : The agent explicitly lists "Open Questions" and "Hypotheses". 
+
+ Installation & Run 
+
+ Clone the Repository : 
+ git clone https://github.com/goblinasaddy/research-agent.git
+ cd research-agent 
+
+ Install Dependencies : 
+ pip install streamlit pydantic google-generativeai openai 
+
+ Set API Key :
+The system auto-detects GOOGLE_API_KEY or OPENAI_API_KEY from your environment. 
+ # Windows PowerShell 
+ $ env: GOOGLE_API_KEY = " your-key-here " 
+ Alternatively, you can enter the key in the UI sidebar. 
+
+ Run the UI : 
+ streamlit run ui/app.py 
+
+ Run Evaluation Harness : 
+ python evaluation/run_evaluation.py 
+
+ Project Structure 
+ research-agent/
+├── research_agent/
+│ ├── schema.py # Pydantic models (The "Contract")
+│ ├── planner.py # LLM logic for planning
+│ ├── executor.py # Main loop & logic
+│ ├── tools.py # Research & Compare tools
+│ ├── synthesizer.py # Summarization logic
+│ ├── verifier.py # Integrity check logic
+│ └── utils.py # Logging & LLM Client
+├── ui/
+│ └── app.py # Streamlit Interface
+├── tests/ # Manual & Integration tests
+└── README.md
+
+ Verification Report Explained 
+ The UI includes a Verification Report to help you trust the output: 
+
+ PASS : High confidence, all steps completed. 
+ WARN : Partial data, missing steps, or potential overclaim. 
+ FAIL : System error or complete inability to answer. 
+
+ Author 
+ Aditya Kumar Singh 
+
+ GitHub 
+
+ About A failure-aware Planner–Executor LLM research system that decomposes open-ended questions into structured steps, executes them deterministically, and produces directional, verified outputs with explicit uncertainty, abstention, and evaluation harnesses. Topics agents gemini llm openai research streamlit Resources Readme MIT license Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

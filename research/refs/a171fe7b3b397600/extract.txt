@@ -1,0 +1,281 @@
+Research priorities for harnessing plant microbiomes in sustainable agriculture | PLOS Biology 
+
+ Skip to main content
+
+ Advertisement 
+
+ PLOS Biology 
+
+ Browse 
+
+ Current Issue 
+
+ Journal Archive 
+
+ Collections 
+
+ Find and Read Articles 
+
+ Publish
+
+ Submissions 
+
+ Submission Guidelines 
+
+ Figures 
+
+ Tables 
+
+ Supporting Information 
+
+ LaTeX 
+
+ What We Publish 
+
+ Preprints 
+
+ Revising Your Manuscript 
+
+ Submit Now 
+
+ Policies 
+
+ Best Practices in Research Reporting 
+
+ Human Subjects Research 
+
+ Animal Research 
+
+ Competing Interests 
+
+ Disclosure of Funding Sources 
+
+ Licenses and Copyright 
+
+ Data Availability 
+
+ Complementary Research 
+
+ Materials, Software and Code Sharing 
+
+ Ethical Publishing Practice 
+
+ Authorship 
+
+ Corrections, Expressions of Concern, and Retractions 
+
+ Manuscript Review and Publication 
+
+ Editorial and Peer Review Process 
+
+ Guidelines for Reviewers 
+
+ Accepted Manuscripts 
+
+ Comments 
+
+ Submit Your Manuscript 
+
+ PLOS Biology provides an Open Access platform to showcase your best research and commentary across all areas of biological science.
+
+ Submit Now
+
+ About 
+
+ Why Publish with PLOS Biology 
+
+ Journal Information 
+
+ Staff Editors 
+
+ Editorial Board 
+
+ Publishing Information 
+
+ Publication Fees 
+
+ Press and Media 
+
+ Contact 
+
+ Search 
+ Search 
+
+ advanced search
+
+ Loading metrics 
+
+ Open Access 
+
+ Perspective 
+
+ The Perspective section provides experts with a forum to comment on topical or controversial issues of broad interest.
+
+ See all article types
+»
+
+ Research priorities for harnessing plant microbiomes in sustainable agriculture 
+
+Posy E. Busby , 
+
+ * E-mail: posy.busby@oregonstate.edu 
+ Affiliation 
+ Department of Botany and Plant Pathology, Oregon State University, Corvallis, Oregon, United States of America
+
+ http://orcid.org/0000-0002-2837-9820
+
+ ⨯ 
+
+Chinmay Soman, 
+
+ Affiliation 
+ Department of Natural Resources and Environmental Sciences, University of Illinois at Urbana Champaign, Urbana, Illinois, United States of America
+
+ ⨯ 
+
+Maggie R. Wagner, 
+
+ Affiliation 
+ Department of Plant Pathology, North Carolina State University, Raleigh, North Carolina, United States of America
+
+ ⨯ 
+
+Maren L. Friesen, 
+
+ Affiliations 
+ Department of Plant Biology, Michigan State University, East Lansing, Michigan, United States of America, 
+ Program in Ecology, Evolutionary Biology and Behavior, Michigan State University, East Lansing, Michigan, United States of America
+
+ ⨯ 
+
+James Kremer, 
+
+ Affiliation 
+ MSU-DOE Plant Research Laboratory, Michigan State University, East Lansing, Michigan, United States of America
+
+ ⨯ 
+
+Alison Bennett, 
+
+ Affiliation 
+ The James Hutton Institute, Invergowrie, Dundee, Scotland
+
+ ⨯ 
+
+Mustafa Morsy, 
+
+ Affiliation 
+ College of Natural Sciences and Mathematics, University of West Alabama, Livingston, Alabama, United States of America
+
+ ⨯ 
+
+Jonathan A. Eisen, 
+
+ Affiliation 
+ Genome Center, University of California, Davis, California, United States of America
+
+ ⨯ 
+
+Jan E. Leach, 
+
+ Affiliation 
+ Bioagricultural Sciences and Pest Management, Colorado State University, Ft Collins, Colorado, United States of America
+
+ ⨯ 
+
+Jeffery L. Dangl 
+
+ Affiliation 
+ Howard Hughes Medical Institute, Department of Biology, University of North Carolina at Chapel Hill, Chapel Hill, North Carolina, United States of America
+
+ ⨯ 
+
+ Research priorities for harnessing plant microbiomes in sustainable agriculture 
+
+ Posy E. Busby, 
+
+ Chinmay Soman, 
+
+ Maggie R. Wagner, 
+
+ Maren L. Friesen, 
+
+ James Kremer, 
+
+ Alison Bennett, 
+
+ Mustafa Morsy, 
+
+ Jonathan A. Eisen, 
+
+ Jan E. Leach, 
+
+ Jeffery L. Dangl
+
+ x 
+
+ Published: March 28, 2017 
+
+ https://doi.org/10.1371/journal.pbio.2001793 
+
+ Article 
+
+ Authors 
+
+ Metrics 
+
+ Comments 
+
+ Media Coverage 
+
+ Reader Comments 
+
+ Figures 
+
+ Figures 
+
+ Abstract Feeding a growing world population amidst climate change requires optimizing the reliability, resource use, and environmental impacts of food production. One way to assist in achieving these goals is to integrate beneficial plant microbiomes—i.e., those enhancing plant growth, nutrient use efficiency, abiotic stress tolerance, and disease resistance—into agricultural production. This integration will require a large-scale effort among academic researchers, industry researchers, and farmers to understand and manage plant-microbiome interactions in the context of modern agricultural systems. Here, we identify priorities for research in this area: (1) develop model host–microbiome systems for crop plants and non-crop plants with associated microbial culture collections and reference genomes, (2) define core microbiomes and metagenomes in these model systems, (3) elucidate the rules of synthetic, functionally programmable microbiome assembly, (4) determine functional mechanisms of plant-microbiome interactions, and (5) characterize and refine plant genotype-by-environment-by-microbiome-by-management interactions. Meeting these goals should accelerate our ability to design and implement effective agricultural microbiome manipulations and management strategies, which, in turn, will pay dividends for both the consumers and producers of the world food supply. 
+
+ Citation: Busby PE, Soman C, Wagner MR, Friesen ML, Kremer J, Bennett A, et al. (2017) Research priorities for harnessing plant microbiomes in sustainable agriculture. PLoS Biol 15(3):
+ e2001793.
+
+ https://doi.org/10.1371/journal.pbio.2001793 Published: March 28, 2017 Copyright: © 2017 Busby et al. This is an open access article distributed under the terms of the Creative Commons Attribution License , which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited. Funding: National Science Foundation www.nsf.org (grant number 1519383).Received by PEB and CS. The funder had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript. National Science Foundation www.nsf.org (grant number 1314095).Received by PEB. The funder had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript. Competing interests: The authors have declared that no competing interests exist. Provenance: Not commissioned; externally peer reviewed. 
+
+ Introduction A growing appreciation of microbial diversity and function in combination with advances in omics (i.e., the study of large-scale biological datasets, including genes, transcripts, proteins and metabolites) and data analytics technologies are fueling rapid advances in microbiome research. One driving motivation—harnessing beneficial microbes and reducing impacts of detrimental microbes—is common to both humans and crop plants. The National Institutes of Health-funded Human Microbiome Project [ 1 ] and the parallel European Union effort [ 2 ] helped develop resources and define research goals for long-term directed growth in the field. A coordinated research effort for plant microbiomes, analogous to the Human Microbiome Project, is needed to accelerate the integration of beneficial plant microbiomes into modern agricultural practices that are under strain from human population growth and a changing global climate. 
+ Studies to date have explored plant microbiome structure and function under natural and agricultural environments in both model and crop plant species, including Arabidopsis thaliana [ 3 – 6 ], barley ( Hordeum vulgare ) [ 7 ], soybean ( Glycine max ) [ 6 , 8 , 9 ], corn ( Zea mays ) [ 10 ], wheat ( Triticum aestivum ) [ 11 , 12 ], rice ( Oryza sativa ) [ 13 – 15 ], and cottonwood trees ( Populus trichocarpa ) [ 16 ]; however, there has been no coordinated effort to consolidate and translate new ideas into practical solutions for farmers. This stems both from a lack of coordination among academic and industry researchers and from a disconnect between researchers and farmers. Here, we outline a core set of research priorities ( Box 1 ) and discuss how they will contribute to microbiome management strategies designed to enhance the sustainability of food production. 
+
+ Box 1. Agricultural microbiome research priorities 
+
+ Develop model host–microbiome systems for crop plants and non-crop plants with associated microbial culture collections and reference genomes 
+
+ Define core microbiomes and metagenomes in model host–microbiome systems 
+
+ Elucidate the rules of synthetic, functionally programmable microbiome assembly 
+
+ Determine functional mechanisms of plant–microbiome interactions 
+
+ Characterize and refine plant genotype-by-environment-by-microbiome-by-management interactions 
+
+ Ever since their origin hundreds of millions of years ago, plants have lived in association with microbes. Among the multitude of host functions that microbes influence are nutrient uptake [ 17 – 19 ], defense [ 20 – 23 ], and phenology [ 24 ]. Moreover, the metagenomic potential of the plant-associated microbiome could conceivably dwarf the genomic abilities of plants and, thus, represents a vast, largely untapped reservoir for improved host function. For these reasons, integrating beneficial microbiomes into agricultural systems offers the potential to greatly improve the efficiency of crop plant production [ 25 – 28 ]. 
+ While beneficial microbial communities in modern agriculture have been underutilized, efforts to integrate individual microbes into agriculture date back to the 1800s, when the U.S. Department of Agriculture recommended inoculations for legume crops, following experiments demonstrating that rhizobium bacteria colonize nodules and fix nitrogen for their plant hosts [ 29 ]. In the past few decades, individual microbes have been inoculated onto crop plants to promote growth, nitrogen and phosphorus uptake [ 30 ], and disease resistance [ 31 ]. However, these efforts have focused almost exclusively on individual microbial strains [ 32 ] and have met with variable success that is typically attributed to the complexity of microbial communities and their interactions with the environment in field settings. Here, we argue that the focus should be on understanding and managing the range from single strains, through synthetic consortia, to whole microbiomes for plant benefit. 
+ A crucial step in coordinating the study of whole plant microbiomes in an agricultural context is the development and implementation of protocol standards. The American Academy of Microbiology [ 33 ], Unified Microbiome Initiative [ 34 ], Report on the Fast-Track Action Committee on Mapping the Microbiome [ 35 ], American Phytopathological Society [ 36 ], Earth Microbiome Project [ 37 ], Genomic Standards Consortium [ 38 ], and National Microbiome Initiative [ 39 ] have each called for the standardization of data collection, processing, and analysis. This effort is underway with guidance from the U.S. National Institute of Standards and Technology. Many of the same initiatives listed above have also defined knowledge gaps and research priorities in plant microbiome research. The earlier efforts called for the discovery and description of taxonomic diversity, while more recent emphasis has been placed on elucidating the functional roles of microbiomes. The goal of this paper is not to review these efforts; rather, our objective is to communicate a set of research priorities that should specifically accelerate the integration of plant-associated microbiomes into sustainable agriculture. These priorities reflect both basic and applied goals that can be achieved over the next 5–10 years. 
+ In addition to outlining research priorities, we strongly urge that new research in agricultural microbiomes involve farmers at the onset. Farmers are local experts on crops and land, and are, thus, valuable research partners. For example, farmers played an important role in the discovery of disease-suppressive soils that later became the subject of intensive study and interest to managers [ 21 , 40 ]. In addition to incorporating local knowledge into research, establishing open lines of communication with famers will lead to a greater appreciation of farmers’ objectives and, ultimately, to the translation of research to the field. 
+
+ Research priorities 
+
+ 1. Model plant-microbiome systems 
+ A model organism is a platform for discovery and hypothesis generation. Systems-level interactions among two or more model organisms, such as host-pathogen or host-symbiont relationships, can likewise shed light on broadly applicable mechanisms of disease and/or symbiosis. In addition to tractability, the power of model systems resides in community-accessible resources, including genome annotation projects, curated mutant collections, standardized protocols, central data repositories, and large-scale field experiments. Establishing these resources will enable research on agricultural microbiomes spanning the full spectrum from the petri dish to the greenhouse to the field. 
+ As an emerging community, plant microbiome researchers must both develop new model systems and build upon established systems to incorporate communities of microorganisms. Large-scale microbial isolation efforts and genome sequencing projects will be necessary to establish culture collections, and coordinated community efforts are necessary to develop a set of standardized protocols and growth platforms to maximize the interoperability of experimental data. One example of a successful, yet non-agricultural, model for plant microbiome research is a small flowering angiosperm in the mustard family, A . thaliana . However, the Arabidopsis system has limitations, such as the lack of symbiotic relationships with nodulating nitrogen-fixers and mycorrhizal fungi, as well as genomic and phenotypic differences from important crops, many of which are monocots. Thus, numerous model systems are needed. 
+ A suite of model plant species is required to understand which processes will translate to crops at varying evolutionary distances [ 41 ]. Progress has been made towards the establishment of model host–microbiome systems for the legume Medicago [ 42 ], Populus [ 43 ], rice [ 13 , 15 , 44 – 46 ], Sorghum [ 47 ], Miscanthus [ 48 ], maize [ 49 , 50 ], and tomato [ 51 ]. All of these model organisms have fully sequenced genomes and growing communities of researchers to extend their utility for microbiome research. Coordinated efforts to establish public resources, such as repositories and curated databases for sequenced culture collections of associated microbiota, are necessary for full maturation of model systems. Collectively, a multidisciplinary community comprising academic and commercial plant microbiome scientists, with support from funding agencies, is necessary to establish effective model systems to elucidate plant-microbiome interactions with maximum interoperability—a critical step towards establishing a knowledge base for sustainable high-yielding agriculture innovation. 
+
+ 2. Defining the core plant microbiome and core plant metagenome 
+ In addition to model systems and culture collections, targeted studies of agricultural microbiomes in the field provide key foundational knowledge that can lead to innovation in several ways. First, identification of the “core” microbiome—the set of microbial taxa that are found in most samples of a particular set of plants [ 3 , 4 , 52 , 53 ]—will help to identify plant-associated microbes that should be prioritized for further research, inclusion in culture collections, and manipulative experiments. Plant microbiota are highly diverse, yet not all of these microbes play functionally important roles in their host’s biology. Defining the core microbiome enables researchers to filter out transient associations and refine focus on stable taxa with a greater likelihood of influencing host phenotype. Culture-independent surveys (such as sequencing ITS and 16S rRNA amplicons) of large numbers of microbiomes of the same plant species from a variety of environments—as opposed to very deep sequencing of a few plant microbiomes—would improve progress towards this goal and could be followed up by selective culturing of candidate core microbiota. 
+ Second, in addition to a taxonomically defined core microbiome based on phylogenetic differences, identifying a functional core is important because constituent microbes are likely to be adaptive. The functional core can be identified by using metagenomic and metatranscriptomic approaches to discover shared predicted functions that are likely important for the given set of plants studied [ 54 ]. Extrapolation from phylogenetic marker genes such as ITS provides only limited functional information. In contrast, targeted metagenomics of functional genes and shotgun metagenomics give us a better insight into community functional potential [ 55 ], while metatranscriptomics, metaproteomics, and metabolomics reveal the functional community phenotype. By combining multi-omic approaches among large sample sizes of plants, we can identify core community functionality and identify the extent of taxonomic functional redundancy. 
+ Third, comparing the core microbiomes or metagenomes among key groups of plants or among genotypes of the same plant species could reveal host-driven differences in microbiome assembly. Soil is the major source of microbes that comprise the plant microbiome [ 52 ], though some cases of seed-borne vertical transmission have been noted [ 56 ], and the atmosphere also contributes to above-ground plant microbiota [ 57 ]. Plants of different species or genotypes form largely common core microbiota, at taxonomic ranks of family and higher from the same environmental “inoculum” ( Fig 1A , Fig 2A ) [ 4 , 5 , 13 , 24 , 50 , 58 , 59 ]. Two related questions are: to what extent does the host influence microbiome assembly, and is within-species host genetic variation sufficient for breeding improved microbiome associations? Studies typically find broad-sense heritability of only approximately 5%–7% [ 24 , 50 ], so the ability of microbiome-related traits to respond to classic artificial selection may be limited. However, microbiomes could be engineered to increase heritability [ 26 ], and targeted breeding approaches may succeed once we have the foundational knowledge of the host molecular basis of microbiome assembly. 
+
+ Download:
+ PNG larger image TIFF original image Fig 1. Genotype, environment, management method, and microbiome interact to influence yield. (A) Plant genotype and environmental properties (both biotic and abiotic) synergistically determine plant phenotypes. (B) Plant phenotypic traits influence the subset of microbes from the ambient community—which itself may partly reflect deterministic evolutionary processes like local adaptation to abiotic stresses—that colonize organs to form the crop microbiome. (C) The definition of a “healthy” or “beneficial” microbiome—one that improves yield—likely depends on the particular environmental challenges (both biotic and abiotic) experienced by a plant and the degree to which the plant’s phenotype is already adapted to those challenges. (D, E) Management methods primarily influence yield by altering the dynamics of genotype x environment x microbiome interactions, but can also modify the crop microbiome directly (e.g., microbial seed coating or other microbiome applications that may result from the stated research priorities). 
+
+ https://doi.org/10.1371/journal.pbio.2001793.g001 
+ Download:
+ PNG larger image TIFF original image Fig 2. Outcomes of inoculation with a microbial consortium. (A) Illustration of varying outcomes of inoculating with a five-member consortium (colored non-rod shapes) in the presence of a diverse environmental microbial pool (gray rod shapes). Three cultivars are depicted growing in three different regimes: a normal year, a drought year, and low-input management. Genotype effects: In a normal year, Cultivar A is colonized by all five members of the inoculant consortium, while cultivar B is colo

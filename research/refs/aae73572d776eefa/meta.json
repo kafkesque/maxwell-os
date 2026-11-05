@@ -1,0 +1,15 @@
+{
+ "bytes": 42415,
+ "content_type": "text/html",
+ "extract_chars": 13234,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:42:17Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "aae73572d776eefa",
+ "requested_url": "https://doi.org/10.18653/2026.wmt-main.71",
+ "sha256": "aae73572d776eefabc30b25a88884ab95927bce22805698cc2f58deaef6cf32d",
+ "source": "crossref",
+ "url": "https://doi.org/10.18653/2026.wmt-main.71"
+}

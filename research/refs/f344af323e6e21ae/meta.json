@@ -1,0 +1,15 @@
+{
+ "bytes": 434171,
+ "content_type": "text/html",
+ "extract_chars": 8680,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:49:27Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "f344af323e6e21ae",
+ "requested_url": "https://doi.org/10.5040/9781350004610.ch-001",
+ "sha256": "f344af323e6e21ae2f5e465c4ccdda39348dc0f8ab37bac61a253003db2a1848",
+ "source": "crossref",
+ "url": "https://doi.org/10.5040/9781350004610.ch-001"
+}

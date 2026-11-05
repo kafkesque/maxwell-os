@@ -1,0 +1,15 @@
+{
+ "bytes": 241983,
+ "content_type": "text/html",
+ "extract_chars": 6983,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:36:43Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "agent harness researches question",
+ "ref": "fee5ec5f277f2231",
+ "requested_url": "https://github.com/aayushi-jha2018/agentic-research-assistant",
+ "sha256": "fee5ec5f277f22317e756169a52eca256497d49f854b7a43ee2e6abcfbf4a360",
+ "source": "gh_repos",
+ "url": "https://github.com/aayushi-jha2018/agentic-research-assistant"
+}

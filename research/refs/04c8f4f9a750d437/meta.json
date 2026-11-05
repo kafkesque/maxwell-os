@@ -1,0 +1,15 @@
+{
+ "bytes": 43550,
+ "content_type": "text/html",
+ "extract_chars": 5506,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:40:29Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "04c8f4f9a750d437",
+ "requested_url": "http://arxiv.org/abs/2610.15221v1",
+ "sha256": "04c8f4f9a750d4376c2a4f41eed6b23c04781cac3dca222bf8accee8df59ebef",
+ "source": "arxiv_api",
+ "url": "http://arxiv.org/abs/2610.15221v1"
+}

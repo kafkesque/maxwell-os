@@ -690,3 +690,12 @@
 {"generated": "2026-11-05T18:44:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/gov_sync.py", "sha256_16": "8c2d37432b00159e"}
 {"generated": "2026-11-05T18:46:11", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "1d73ea82599038f1"}
 {"generated": "2026-11-05T18:54:16", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "a111668f57827c01"}
+{"generated": "2026-11-05T21:44:34", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_judge_model.py", "sha256_16": "ec099310720a86d9"}
+{"generated": "2026-11-05T21:45:07", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_judgement.py", "sha256_16": "546ec84c50d6209e"}
+{"generated": "2026-11-05T21:45:28", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_lanes.py", "sha256_16": "a627042271f5a09b"}
+{"generated": "2026-11-05T21:45:59", "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_parsers.py", "sha256_16": "edf1abbeb90ec1fb"}
+{"generated": "2026-11-05T21:46:21", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_judge_pass.py", "sha256_16": "5363aab7278fd693"}
+{"generated": "2026-11-05T21:48:23", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "6180549d03574443"}
+{"generated": "2026-11-05T21:48:42", "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_rejudge.py", "sha256_16": "479ba6294022b358"}
+{"generated": "2026-11-05T21:49:53", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_parsers.py", "sha256_16": "fe534294c0d6cf12"}
+{"generated": "2026-11-05T21:51:55", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "31811ed4410acc2b"}

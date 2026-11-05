@@ -1,0 +1,15 @@
+{
+ "bytes": 42234,
+ "content_type": "text/html",
+ "extract_chars": 5424,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:44:34Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "099c12b636017330",
+ "requested_url": "https://doi.org/10.48550/arxiv.2605.13357",
+ "sha256": "099c12b636017330c2c50a30794c82a80d02b147f4c0da5e6fe9447aa767aa75",
+ "source": "openalex",
+ "url": "https://doi.org/10.48550/arxiv.2605.13357"
+}

@@ -1,0 +1,200 @@
+[2609.33439] Raven: The Harness of Harnesses for Composable Agentic Intelligence 
+
+ Skip to main content 
+
+ Search 
+
+ Submit 
+ Donate 
+
+ Log in 
+
+ Search arXiv 
+
+ Press Enter to search · Advanced search 
+
+--> 
+
+ Computer Science > Artificial Intelligence 
+
+ arXiv:2609.33439 (cs)
+
+ [Submitted on 27 Sep 2026] 
+ Title: Raven: The Harness of Harnesses for Composable Agentic Intelligence 
+ Authors: EverMind AI View a PDF of the paper titled Raven: The Harness of Harnesses for Composable Agentic Intelligence, by EverMind AI 
+ View PDF 
+ HTML (experimental) 
+
+ Abstract: As large language models advance, AI agents are moving beyond isolated, domain-specific tasks toward long-horizon, cross-domain workflows. This transition exposes two challenges: increasing harness complexity makes manual design difficult to scale, while tighter coupling to specific domains limits the generality of a single harness. The central question thus shifts from how to engineer a stronger harness for one domain to how to autonomously construct specialized harnesses, improve them through experience, and orchestrate them across domains. We introduce Raven, \emph{The Harness of Harnesses}, an open-source multi-agent ecosystem that automatically constructs and evolves modular harnesses for specific models and domains, treating each executable model--harness pair as a composable unit of intelligence. To support an \emph{All-Domain Collaboration Network}, its Host Agent decomposes goals, matches subtasks to specialized agents, coordinates execution dependencies, and integrates results, while a host archive and EverOS preserve experience across tasks and Skill Forge makes that experience available as reusable procedures. Our theory establishes sufficient conditions for such composition to expand reliable task coverage beyond that of the available individual agents under a shared resource budget. On complex and long-horizon tasks, Raven significantly outperforms the state-of-the-art agent systems, pushing the frontier of composable agentic intelligence.
+
+ Subjects: 
+
+ Artificial Intelligence (cs.AI) ; Computation and Language (cs.CL); Computer Science and Game Theory (cs.GT); Multiagent Systems (cs.MA); Neural and Evolutionary Computing (cs.NE) 
+
+ Cite as: 
+ arXiv:2609.33439 [cs.AI] 
+
+ (or 
+ arXiv:2609.33439v1 [cs.AI] for this version)
+
+ https://doi.org/10.48550/arXiv.2609.33439 
+
+ Focus to learn more 
+
+ arXiv-issued DOI via DataCite 
+
+ Submission history From: Dizhan Xue [ view email ] [v1] 
+ Sun, 27 Sep 2026 10:44:48 UTC (3,056 KB) 
+
+ Full-text links: 
+ Access Paper: 
+
+View a PDF of the paper titled Raven: The Harness of Harnesses for Composable Agentic Intelligence, by EverMind AI View PDF HTML (experimental) TeX Source
+
+ view license 
+
+ Additional Features 
+
+ Audio Summary 
+
+ Current browse context: 
+ cs.AI 
+
+ < prev 
+
+   |   
+ next > 
+
+ new 
+ | 
+ recent 
+ | 2026-09 
+
+ Change to browse by:
+
+ cs 
+ cs.CL 
+ cs.GT 
+ cs.MA 
+ cs.NE 
+
+ References & Citations 
+
+ SciX Google Scholar 
+ Semantic Scholar 
+
+ export BibTeX citation 
+ Loading... 
+
+ BibTeX formatted citation 
+ × 
+
+ loading... 
+
+ Data provided by: 
+
+ Bookmark 
+
+ Bibliographic Tools 
+
+ Bibliographic and Citation Tools 
+
+ Bibliographic Explorer Toggle 
+
+ Bibliographic Explorer ( What is the Explorer? ) 
+
+ Connected Papers Toggle 
+
+ Connected Papers ( What is Connected Papers? ) 
+
+ Litmaps Toggle 
+
+ Litmaps ( What is Litmaps? ) 
+
+ scite.ai Toggle 
+
+ scite Smart Citations ( What are Smart Citations? ) 
+
+ Code, Data, Media 
+
+ Code, Data and Media Associated with this Article 
+
+ alphaXiv Toggle 
+
+ alphaXiv ( What is alphaXiv? ) 
+
+ Links to Code Toggle 
+
+ CatalyzeX Code Finder for Papers ( What is CatalyzeX? ) 
+
+ DagsHub Toggle 
+
+ DagsHub ( What is DagsHub? ) 
+
+ GotitPub Toggle 
+
+ Gotit.pub ( What is GotitPub? ) 
+
+ Huggingface Toggle 
+
+ Hugging Face ( What is Huggingface? ) 
+
+ ScienceCast Toggle 
+
+ ScienceCast ( What is ScienceCast? ) 
+
+ Demos 
+
+ Demos 
+
+ Replicate Toggle 
+
+ Replicate ( What is Replicate? ) 
+
+ Spaces Toggle 
+
+ Hugging Face Spaces ( What is Spaces? ) 
+
+ Spaces Toggle 
+
+ TXYZ.AI ( What is TXYZ.AI? ) 
+
+ Related Papers 
+
+ Recommenders and Search Tools 
+
+ Link to Influence Flower 
+
+ Influence Flower ( What are Influence Flowers? ) 
+
+ Core recommender toggle 
+
+ CORE Recommender ( What is CORE? ) 
+
+ Author 
+ Venue 
+ Institution 
+ Topic 
+
+ About arXivLabs
+
+ arXivLabs: experimental projects with community collaborators 
+ arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website. 
+ Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them. 
+ Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs . 
+
+ Which authors of this paper are endorsers? |
+ Disable MathJax ( What is MathJax? )
+
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab)

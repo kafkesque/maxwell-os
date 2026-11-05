@@ -1,0 +1,15 @@
+{
+ "bytes": 241982,
+ "content_type": "text/html",
+ "extract_chars": 6983,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:26:23Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "",
+ "ref": "0702a713ec23cacd",
+ "requested_url": "https://github.com/aayushi-jha2018/agentic-research-assistant",
+ "sha256": "0702a713ec23cacd2a018db108210ad961fbb92266aa894d8e5487e0c60e47f4",
+ "source": "",
+ "url": "https://github.com/aayushi-jha2018/agentic-research-assistant"
+}

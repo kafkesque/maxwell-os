@@ -1,0 +1,15 @@
+{
+ "bytes": 2669,
+ "content_type": "text/html",
+ "extract_chars": 11,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T19:41:47Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness researches question",
+ "ref": "ee98081672e5b1e6",
+ "requested_url": "https://doi.org/10.1016/j.visinf.2026.100350",
+ "sha256": "ee98081672e5b1e6511be917269d5e0d2d56a94d06fa1d01245d92fcc0340c59",
+ "source": "crossref",
+ "url": "https://doi.org/10.1016/j.visinf.2026.100350"
+}

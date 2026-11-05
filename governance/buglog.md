@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1431 decisions (census stamp c294560e008e6ca8, 2026-11-05) · 1132 bugs (300 open / 830 closed / 2 held; highest OPEN = BUG-1288) · 73 open tasks (MUST 16 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1436 decisions (census stamp 2c55387556eb37f5, 2026-11-05) · 1134 bugs (298 open / 834 closed / 2 held; highest OPEN = BUG-1285) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 1, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1431 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 711 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1431, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1436 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 716 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1436, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 300 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-330 | 🟠 SHOULD | RUNG B RE-ENTRY IS A KEY OR A RENDERER, NEVER A PARSER - the lane is PARKED by D-3335 because every free serve | THREE PATHS, EACH WITH THE PRICE ON THE LABEL, AND THE OWNER PICKS ONE |
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (71) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 71 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -34838,3 +34838,97 @@ suite then read 580 passed, 11 skipped. The field was re-MEASURED, never edited.
 580 passed, 11 skipped" rather than a bare count - because a bare "N passed" cannot be audited by any later reader. The
 sitting's own handoff uses the same discipline for everything else (measured cells carry their date and their
 instrument); the test line did not.
+
+## BUG-1287 (MED, FIXED 2026-11-05) — THE SPLIT LANDED: THE PURE PARSER LAYER MOVED OUT AND THE DOOR IS BACK UNDER THE CAP
+
+**WHAT WAS OWED IS DONE.** The split this bug named as its remedy is landed: `Candidate`, the URL/text helpers and
+the twelve per-door parsers moved to `scripts/lib/research_parsers.py`, and `scripts/research_ref.py` went
+99,991 -> 87,566 -> 90,178 bytes — safely under the deep tier's 100,000-byte source cap, with 62/62 selftest
+controls still green after the move. The BUG-1288 edit (the judge vocabulary) landed in the same act, which is why
+the split had to come first: an edit to an over-cap file would have been refused by the R5 rail rather than slowed.
+**WHAT IS STILL OWED AND IS NOT THIS BUG.** The follow-up reading this bug attached to T-322 — does a 100 KB
+deep-tier file ever get a substantive review, or is its head reviewed and its tail approved — is tracked there,
+not here; the cap's behaviour at the ceiling is a quality claim nobody has measured, and it travels with T-322.
+
+## BUG-1288 (MED, FIXED 2026-11-05) — A JUDGE MUST NAME ITS HAND IN A DECLARED GRAMMAR, AND SOVEREIGNTY IS A GRADE NOT A REFUSAL (D-3336)
+
+**THE ONE DECISION THIS BUG OWED IS MINTED AS D-3336.** `verdict_judge_vocabulary` is declared in
+`config/acquisition.yaml` (kinds `none-deterministic`/`human`/`model`, modes `read`/`classify`, and a
+`local_models` allowlist); `judge_parts()` splits a judge string into `(kind, grade, mode)`; `verdict_problems()`
+gains a seventh refusal — a model judge with no declared mode, or a mode outside the declared list, is refused, so
+the free suffix `deepseek-v4-flash:agent-read` can no longer enter the ledger. Sovereignty is a GRADE, not a
+refusal: a cloud reading is recorded with provenance intact and stamped `evidence`, and a decision may rest only on
+a decision-grade judgement — so the five cloud rows this bug's own finding produced must be superseded by a local
+pass (`latest_wins`) before any decision cites them.
+
+
+## BUG-1290 (MED, OPEN 2026-11-05) - THE FIVE-WORD STANCE VOCABULARY HAS NO WORD FOR A SOURCE WHOSE BODY WAS NEVER READ, SO A REFUSED RESOLVE OR A PAYWALL SHELL WOULD HAVE TO BE NAMED A LIE
+
+**WHAT HAPPENED.** D-3334 declared a five-word stance vocabulary — evidence / capability / technique / discourse /
+off_subject — and its rule was that a source whose body could not be read has no honest cell. The T-331 pass hit
+exactly that wall at scale: of the 75 candidates, fifteen bodies could not be read. Twelve resolves were REFUSED by
+the publisher (SSRN `NetworkRefused`, four IEEE CSMLA/HAXD/TDSC DOIs, four `russian.science` DOIs, one `visinf`
+Elsevier DOI answered 200 with an 11-char extract — a login wall). Those fifteen are a fact about the SOURCE — it is
+unreadable — and the five-word vocabulary could not say it. Forcing them into `off_subject` would have been a lie
+(the question never reached them, which is different from them not addressing it); forcing `defer` without a stance
+would have been a stance-less row the ontology refuses.
+
+**WHAT LANDED, AND WHY IT IS A READING NOT A VIBE.** The vocabulary gains a sixth word, `unreadable`, declared in
+`config/acquisition.yaml#verdict_stance_vocabulary`, and it is governed by the SAME contradiction rule that governs
+`off_subject`: a source whose body could not be read may only be DEFERRED — never adapted, referenced or
+reverse-engineered (there is nothing to act on) and never rejected (we could not read it, so we cannot know it is
+wrong). A deterministic floor, `extract_judge_min_chars: 200`, is the spelling of "a body is a body": below it the
+bytes are a wall or a shell (the Elsevier DOI's 11-char "extract" is a paywall, not the paper), so the row defers
+with `none-deterministic:extract-thin` and cites NO ref, because the verdict must not rest on a wall. A refused
+resolve defers with `none-deterministic:resolve-refused` and cites NO ref, because there is no body.
+
+**THE NAMED HANDS, SO THE LEDGER STAYS HONEST.** The two deterministic outcomes name themselves in the declared
+grammar — `none-deterministic:resolve-refused` and `none-deterministic:extract-thin` — and are decision-grade by
+prefix (D-3336). They are NOT model readings: nothing was read, and a model that guesses from a title is the exact
+shape D-3338 forbids. The substantive reads (the other 60) are judged by the local `gpt-oss-20b-MXFP4-Q8` hand and
+verified by `gemma-4-E4B-it-MLX-4bit` (R5: different families), each stamped `<model>:read`.
+
+**STILL OWED.** Nothing — the sixth word, the floor and the contradiction rule all landed in the same act and are
+covered by the 63/63 selftest controls (one of which proves an `unreadable` source may only defer).
+
+## BUG-1290 (MED, FIXED 2026-11-05) — THE SIXTH STANCE WORD AND THE JUDGE FLOOR LANDED, AND THE PASS THAT EXPOSED THE GAP FINISHED 75/75 (D-3339)
+
+**WHAT WAS OWED IS DONE.** The five-word stance vocabulary gained its sixth word, `unreadable`, declared in
+`config/acquisition.yaml#verdict_stance_vocabulary` and governed by the same contradiction rule as `off_subject` — a
+source whose body could not be read may only DEFER, never adapt/reference/reverse-engineer (nothing to act on) and
+never reject (we could not read it, so we cannot know it is wrong). The deterministic floor `extract_judge_min_chars:
+200` is the spelling of "a body is a body": below it the bytes are a wall or shell, so the row defers as
+`none-deterministic:extract-thin` and cites no ref. A refused resolve defers as `none-deterministic:resolve-refused`
+and cites no ref. Both hands are decision-grade by prefix (D-3336).
+
+**THE PROOF.** `scripts/research_ref.py --selftest` runs 63/63 controls, one of which proves an `unreadable` source may
+only defer. The pass that exposed the gap finished all 75 candidates to a named hand: 62 model reads, 13 subject-gates,
+15 unreadable rows — 0 unjudged, 0 evidence-grade standing. The decision that records the whole act is D-3339.
+
+## BUG-1291 (MED, FIXED 2026-11-05) — A SEARCH DOOR COULD CARRY A LOGIN WALL, ACCOUNT PORTAL OR CONSENT WALL AS A CANDIDATE, AND THE CANDIDATE SET WOULD RESOLVE AND RANK IT AS EVIDENCE (D-3340)
+
+**WHAT HAPPENED.** Rung B's discovery doors return whatever the SERP serves, and a SERP under a challenge or a
+regional redirect answers with a sign-in page at HTTP 200 — `bing_html` answered the canary with
+`https://accounts.google.com/servicelogin?service=mail` (a Gmail sign-in page) and the lane printed it GREEN, because
+the liveness canary measures "the lane ANSWERED" and never "the answer was about the question" (that half is
+BUG-1275, addressed by D-3332's subject assert). But the subject assert is the INSTRUMENT's half; it does not stop
+the CANDIDATE SET from carrying the login wall as a row. A never-evidence host — a login wall, an account portal, a
+consent wall — is not citable evidence, yet nothing refused it at the brief, the one place where a URL becomes a
+candidate row. The cost is silent: a wall would be resolved and ranked with the authority of a candidate, and a
+verdict could later rest on a page whose body is a sign-in form.
+
+**WHAT LANDED, AND WHY IT IS DECLARED NOT TYPED.** The denylist is a DECLARED block, never a hardcoded string in a
+reader: `config/research_sources.yaml#never_evidence_hosts` declares three classes — `login_walls` (9 host suffixes),
+`account_portals` (3), `consent_walls` (3) — and `scripts/lib/research_lanes.py#never_evidence_hosts` reads it
+FAIL-CLOSED (an absent block, or an empty class, is a declared nothing and refuses to run). The matcher is a pure
+host-suffix join in `scripts/lib/research_parsers.py#never_evidence_class`: it drops the port and userinfo, matches
+the host against the suffix, and returns the class — so `accounts.google.com` and `accounts.google.com.evil.example`
+are told apart, and `mail.google.com` is refused while `notgoogle.com` is not. The refusal happens in
+`scripts/research_ref.py` AT THE BRIEF, before dedupe, ranking or resolve — the one moment a URL becomes a row — and
+a brief that refuses a host says so by name (`REFUSED login_walls=1 ...`), never silently.
+
+**THE PROOF.** `scripts/research_ref.py --selftest` runs 69/69 controls, six of them new for this gap: the block is
+absent → fail-closed; an empty class → fail-closed; a login wall is refused and named; a consent wall is refused; an
+account portal is refused; a non-denied host is kept. The clause this closes is the never-evidence host denylist
+carried by T-329 → T-330 as rung-independent, and it lands without touching the parked rung-B lane (D-3335) or the
+keyed re-entry gate (T-330, still owner-owed).

@@ -80,6 +80,13 @@ from scripts.lib import (  # noqa: E402
     research_refs as refs,  # the PURE reader the mint shares (see the module docstring)
 )
 from scripts.lib import write_guard  # noqa: E402
+from scripts.lib.research_judgement import (  # noqa: E402 - D-401/I1: same import-order rule as above
+    _seq_of,
+    brief_knobs,
+    standing_verdicts,
+    verdict_knobs,
+    verdict_problems,
+)
 from scripts.lib.research_refs import (  # noqa: E402
     REF_PREFIX,
     display,
@@ -121,6 +128,13 @@ class Candidate:
 
 # ── canonicalisation and extraction (pure: the controls drive these without a socket) ──────────────────────────
 TRACKING = re.compile(r"^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid|ref|ref_src)$", re.I)
+
+#: What a WORD is, in one home (C12). It exists because the two verbs below need the same answer to "does this text
+#: say that word" and they must not answer it differently: a search for the substring `rag` inside `storage` is how a
+#: relevance gate passes a page about databases, so the GATE compares TOKENS (`subject_hits`) while the RANK counts
+#: substrings (`lexical_hits`, where a false positive costs a rank and never a verdict). Two semantics, on purpose,
+#: each declared where it is used.
+TOKEN = re.compile(r"[a-z0-9]+")
 
 
 def canonical_url(url: str) -> str:
@@ -417,6 +431,37 @@ def _p_bing(body: str, query: str, source: str, lane: str) -> list[Candidate]:
     return out
 
 
+def _p_searx(body: str, query: str, source: str, lane: str) -> list[Candidate]:
+    """A LOCAL SearXNG's JSON (`format=json`): `results[]` with url/title/content, one row per upstream hit.
+
+    WHY A PARSER FOR A DOOR THAT IS SWITCHED OFF TODAY (T-327 remedy b's neighbour). `searx_local` is declared with
+    `usable: false` and a reading that says why (connection refused: nothing is listening). The parser is written
+    anyway, and that is the whole point: the OWNER's act of standing the instance up must be able to be a MEASUREMENT
+    (flip `usable` after re-testing the door) and not a code change that waits for a sitting. A parser with no door
+    is untested intent; a parser WITH a control and a declared door is a switch waiting for a fact.
+    """
+    doc = _json(body)
+    items = doc.get("results") if isinstance(doc, dict) else None
+    if not isinstance(items, list):
+        #: NEVER RAISE ON ODD BYTES: the parser contract for every door in this file is "odd body, no candidate, and
+        #: the caller's note says so". A parser that throws on a shape it did not expect turns a degraded door into a
+        #: crashed run - exactly the failure the canary exists to report instead.
+        return []
+    out: list[Candidate] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "")
+        title = str(item.get("title") or "")
+        if url and title:
+            engines = item.get("engines")
+            note = str(item.get("content") or "")[:160]
+            out.append(Candidate(lane, source, title, url, note,
+                                 {"engines": [str(engine) for engine in engines]
+                                  if isinstance(engines, list) else []}))
+    return out
+
+
 PARSERS: dict[str, Callable[[str, str, str, str], list[Candidate]]] = {
     "arxiv_api": _p_arxiv,
     "crossref": _p_crossref,
@@ -431,6 +476,7 @@ PARSERS: dict[str, Callable[[str, str, str, str], list[Candidate]]] = {
     "stackexchange": _p_stackexchange,
     "ddg_html": _p_ddg,
     "bing_html": _p_bing,
+    "searx_local": _p_searx,
 }
 
 
@@ -474,6 +520,14 @@ def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], l
             candidates = parser(body, query, name, lane)
             if not candidates:
                 notes.append(name + ": answered but the body carried no candidate (the schema may have moved)")
+            elif str(block.get("access")) == "scrape" and not body_mentions_query(body, query):
+                #: BUG-1277: a SCRAPE door that returns rows while its response never names the query has not
+                #: answered this question - it has answered a question nobody asked (a regional portal, a consent
+                #: wall, a redirect). Dropped and REPORTED, because the alternative is what the register already
+                #: caught: ten confident rows about Hungarian sport, ranked into a brief about retrieval.
+                notes.append(name + ": DROPPED " + str(len(candidates)) + " row(s) - the response never mentions "
+                                   "the query, so it is not a result page for it (BUG-1277)")
+                candidates = []
             found.extend(candidates)
     #: NO GLOBAL TRUNCATION (MEASURED 2026-11-05). This used to return `found[: limit * len(lanes)]`, which is a cap
     #: applied to a CONCATENATION - so the first lane in declared order filled every slot and the lanes after it were
@@ -614,26 +668,82 @@ def verify(re_fetch: bool = False, adopt: bool = False) -> list[str]:
 
 # ── the register check: a door that cannot answer must say so in its own declaration ──────────────────────────
 def canary() -> int:
-    """One fixed query per lane: does THIS lane answer today? Exit 0 all lanes, 2 any lane empty (owner-owed).
+    """One fixed query per lane: does THIS lane answer, and does what it returns NAME the question?
 
-    The unit is the LANE and never the door, because that is the claim the register's capability_assumption makes -
-    and because a report that says "research works" while a lane is silent is the false-green the block exists to
-    prevent. An empty lane is printed with every door's note, so the reading says WHICH door failed and how.
+    TWO CLAIMS, AND THE SECOND IS THE LESSON (BUG-1275, T-327 remedy a). This control used to ask one question -
+    "did a row come back?" - and it printed 4/4 while the web lane's answer was a Gmail sign-in page, then German
+    telecom forums, then Hungarian sports news. The unit was "the lane answered" and the claim a reader heard was
+    "the lane answered the question"; those are different statements and only the first was being measured. A door
+    that returns ten rows about something else is worse than a door that returns none, because the ladder cannot
+    tell the difference and the brief RANKS the junk.
+
+    So a lane is answering only when at least one returned candidate NAMES a term of the canary question. The
+    reading distinguishes three states per lane and never collapses them: SILENT (no door produced a row), OFF-SUBJECT
+    (rows came back and none was about the question), and ok (with the matched terms shown). Doors that went quiet
+    inside a PASSING lane are still named, because a lane carried by one door while three are dead is a green that is
+    one incident away from red - the `registry` lane was exactly that shape until BUG-1278 (three registry doors
+    declared `role: authority`, therefore never asked, while a forum index and a Q&A index answered), and the shape is
+    one register edit away from returning.
+
+    Exit 0 all lanes answering about the question, 2 otherwise (owner-owed: a decision, not a fault).
     """
-    query = str(settings()["canary_query"])
-    empty: list[str] = []
+    block = settings()
+    query = str(block["canary_query"])
+    try:
+        rows = int(block.get("canary_rows") or 0)
+    except (TypeError, ValueError) as error:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.canary_rows is "
+                         + repr(block.get("canary_rows")) + " and it must be a whole number of rows (" + str(error)
+                         + ") - a knob that cannot be read is a knob nobody declared (C12)") from error
+    if rows < 1:
+        #: Refused HERE rather than added to `research_refs.settings`' required list, because that reader is shared
+        #: with the decision MINT - whose fixture carries a partial config, and a new required key there is the
+        #: BUG-589 shape (a gate that went red for a missing input it never used).
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.canary_rows is absent - "
+                         "the number of rows a door is asked for is a declared knob, not a choice this verb makes "
+                         "(C12)")
+    terms = query_terms(query)
+    if not terms:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.canary_query yields no "
+                         "term above the declared floor - a canary with no vocabulary to check the answer against "
+                         "cannot distinguish an answer from noise (C12)")
+    silent: list[str] = []
+    off_subject: list[str] = []
     for lane in LANES:
-        candidates, notes = search(query, [lane], 1)
-        if candidates:
-            print("ok   " + lane.ljust(9) + " " + candidates[0].source + " -> " + candidates[0].url[:90])
+        candidates, notes = search(query, [lane], rows)
+        matched = [candidate for candidate in candidates if subject_hits(candidate, terms)]
+        quiet = len(candidates) - len(matched)
+        if matched:
+            best = matched[0]
+            print("ok      " + lane.ljust(9) + " " + best.source + " -> " + best.url[:80]
+                  + "  [names: " + ", ".join(subject_hits(best, terms)) + "]")
+            if quiet:
+                print("                 " + str(len(matched)) + "/" + str(len(candidates))
+                      + " candidate(s) name the question; the rest do not"
+                      + (" - the echo guard dropped a door's rows" if any("DROPPED" in note for note in notes) else ""))
+            for note in notes:
+                print("                 " + note[:170])
+        elif candidates:
+            off_subject.append(lane)
+            print("OFF-SUBJECT " + lane.ljust(9) + "(" + str(len(candidates)) + " row(s), NONE names the question)")
+            for candidate in candidates[:3]:
+                print("                 " + candidate.source + ": " + candidate.title[:80])
+            for note in notes:
+                print("                 " + note[:170])
         else:
-            empty.append(lane)
-            print("EMPTY " + lane.ljust(9) + "(no declared door answered)")
+            silent.append(lane)
+            print("SILENT  " + lane.ljust(9) + "(no declared door answered)")
             for note in notes:
                 print("       " + note[:180])
-    print(("ok " if not empty else "OWNER-OWED ") + "research canary: " + str(len(LANES) - len(empty)) + "/"
-          + str(len(LANES)) + " lane(s) answering" + ("" if not empty else " - silent: " + ", ".join(empty)))
-    return 0 if not empty else 2
+    answered = len(LANES) - len(silent) - len(off_subject)
+    if not silent and not off_subject:
+        print("ok research canary: " + str(answered) + "/" + str(len(LANES)) + " lane(s) answered ABOUT "
+              + repr(query))
+        return 0
+    print("OWNER-OWED research canary: " + str(answered) + "/" + str(len(LANES)) + " lane(s) answered ABOUT "
+          + repr(query) + " - silent: " + (", ".join(silent) or "none") + "; off-subject: "
+          + (", ".join(off_subject) or "none"))
+    return 2
 
 
 def ceiling_check() -> int:
@@ -664,22 +774,6 @@ def ceiling_check() -> int:
 #: the candidate ledger would be an EDIT of an append-only artifact (R-D410) and a second home for a fact (C12), so a
 #: judgement is its own append in its own ledger and "unjudged" is the ABSENCE of a row rather than an empty cell.
 VERDICT_KEYS = ("verdict", "verdict_by", "verdict_at")
-
-
-def brief_knobs() -> dict[str, Any]:
-    """The brief's declared knobs - refused rather than invented when the block is absent or incomplete (C12)."""
-    block = settings().get("brief")
-    if not isinstance(block, dict):
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is not declared - "
-                         "a brief whose ledgers, top-N and verdict vocabulary are code defaults is a brief every "
-                         "caller invents for itself (C12)")
-    missing = [key for key in ("candidates", "verdicts", "runs", "lanes", "per_door", "resolve_top",
-                               "verdict_vocabulary", "min_term_chars", "stopwords", "resolve_attempts")
-               if block.get(key) in (None, "", [])]
-    if missing:
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is missing "
-                         + ", ".join(missing) + " - a knob nobody declared is a knob no reader can check (C12)")
-    return block
 
 
 def question_slug(question: str, limit: int = 40) -> str:
@@ -737,6 +831,52 @@ def lexical_hits(candidate: Candidate, terms: list[str]) -> int:
     return sum(1 for term in terms if term in text)
 
 
+def subject_hits(candidate: Candidate, terms: list[str]) -> list[str]:
+    """WHICH of the question's terms this candidate's own words NAME - as TOKENS, and empty when it names none.
+
+    THIS IS A GATE, NOT A RANK, and the difference from `lexical_hits` is deliberate (BUG-1275, T-327 remedy a).
+    A rank may be lenient - a substring hit that is wrong costs one position and the row stays visible with its
+    count. A gate may not: it decides whether a lane may say "ok", so `rag` inside `storage` would let a database
+    page certify a retrieval question. Tokens only, therefore, and the tokens are read from title, note AND url:
+    MEASURED 2026-11-05, the code lane's honest answers (`LightRAG`, `microsoft/graphrag`, `infiniflow/ragflow`)
+    carry no query term in their NAME - they carry it in their description - so a title+url gate would have called
+    the healthiest lane silent, which is a false red and just as poisonous as the false green it replaces. (The audit
+    of this verb then MEASURED that ONE row per door already passes, because `LightRAG`'s own note names all three
+    terms: the note field is what makes this gate correct, and `canary_rows` is headroom, not a necessity.)
+
+    The URL is read as text, not as a host list, because a host can lie about its subject while a slug cannot
+    (`.../learn-retrieval-augmented-generation`).
+    """
+    tokens = set(TOKEN.findall((candidate.title + " " + candidate.note + " " + candidate.url).lower()))
+    return [term for term in terms if term in tokens]
+
+
+def body_mentions_query(body: str, query: str) -> bool:
+    """Does the RESPONSE name any word of the query? FALSE is a reading: the page is not a result page FOR it.
+
+    WHY THE DOOR ASKS THIS (BUG-1277, MEASURED 2026-11-05). `bing_html` answered HTTP 200 with ten `b_algo` blocks
+    and not one of them was about the canary question: the first reading was German telecom forums, the second was
+    Hungarian sports news, and the canary printed both as `ok` because its only question was "did a row come back".
+    A result page ECHOES the query - in its title, its input value, its "results for" line - so the absence of every
+    query term is the response declaring that it is not an answer to this question (a consent wall, a regional
+    portal, a redirect). Dropping the rows and SAYING SO is the difference between a door that is silent and a door
+    that fabricates.
+
+    LENIENT IN ONE DIRECTION ONLY: a query whose terms are all below the declared floor (or all stopwords) cannot be
+    judged, and then the answer is True - this function may refuse to certify a page, never a query.
+
+    The vocabulary it uses is the BRIEF's own (`config/acquisition.yaml#research_ref.brief.stopwords` and
+    `min_term_chars`), because "what counts as a word of the question" with a second home is the drift C12 forbids -
+    and the cost of that coupling is declared here rather than discovered by a caller: the search verb now refuses
+    to run when the brief's vocabulary is absent, which is the same refusal the brief itself makes.
+    """
+    terms = query_terms(query)
+    if not terms:
+        return True
+    tokens = set(TOKEN.findall(body.lower()))
+    return any(term in tokens for term in terms)
+
+
 def rank_candidates(candidates: list[Candidate], lanes: list[str], terms: list[str]) -> list[Candidate]:
     """The consequence order: candidates the question's own words reach FIRST, then round-robin across lanes.
 
@@ -778,7 +918,7 @@ def query_terms(question: str) -> list[str]:
     a count every caller reads differently."""
     knobs = brief_knobs()
     stop = {str(word).lower() for word in knobs["stopwords"]}
-    return [token for token in re.findall(r"[a-z0-9]+", question.lower())
+    return [token for token in TOKEN.findall(question.lower())
             if len(token) >= int(knobs["min_term_chars"]) and token not in stop]
 
 
@@ -946,6 +1086,142 @@ def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, reso
     return receipt
 
 
+def record_verdict(*, candidate_id: str, verdict: str, why: str, refs: list[str], by: str) -> dict[str, Any]:
+    """Append ONE judgement to the verdicts ledger, or refuse with every reason at once.
+
+    WHAT THIS FUNCTION IS NOT: it does not judge. No model is called, no score is computed, no candidate is ranked.
+    The verb exists so a judgement (a human's, or a future analyzer's) has a DECLARED home with a named judge, a
+    clock, a commit and its evidence - because a judgement kept in prose is a judgement that cannot be counted,
+    superseded, or audited, and the lane's whole drift risk is a passing that ends in an opinion nobody can date.
+    """
+    knobs = verdict_knobs()
+    candidate_rows, unreadable = jsonl_rows(ROOT / str(knobs["candidates"]))
+    known = {str(row.get("candidate_id")) for row in candidate_rows}
+    verdicts, verdict_unreadable = jsonl_rows(ROOT / str(knobs["verdicts"]))
+    standing = standing_verdicts(verdicts)
+    problems = verdict_problems(candidate_id=candidate_id, verdict=verdict, why=why, refs=refs, judge=by,
+                                known=known, standing=standing, knobs=knobs)
+    if refs:
+        #: Resolution is a SEPARATE refusal from admissibility: a ref that is spelled right and has no bytes is the
+        #: citation-that-names-nothing this repository has already paid for once (D-3329).
+        problems.extend(ref_problems(refs))
+    if problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the judgement was NOT recorded:\n  - "
+                         + "\n  - ".join(problems))
+    candidate = next(row for row in candidate_rows if str(row.get("candidate_id")) == candidate_id)
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    row: dict[str, Any] = {
+        "schema_version": "1",
+        "gen_model": "none-deterministic",  # R14: this verb computes nothing; the JUDGE is named in verdict_by
+        "pipeline_commit": get_git_commit(),
+        "candidate_id": candidate_id,
+        #: ONE MORE THAN THE HIGHEST, never `len(rows)+1`: a ledger with sequences 1 and 5 followed by a count would
+        #: hand out 3, and the new judgement would be RECORDED and then never STAND - a judgement silently lost, which
+        #: the audit of this very verb caught before it was committed.
+        "verdict_seq": max([_seq_of(prior) for prior in verdicts
+                            if str(prior.get("candidate_id")) == candidate_id] or [0]) + 1,
+        "verdict": verdict,
+        "verdict_by": by,
+        "verdict_at": stamp,
+        "why": why.strip(),
+        "refs": refs,
+        "question": str(candidate.get("question") or ""),
+        "url": str(candidate.get("url") or ""),
+        "canonical_url": str(candidate.get("canonical_url") or ""),
+        "candidate_ref": str(candidate.get("ref") or ""),
+        "unreadable_prior_lines": unreadable + verdict_unreadable,
+    }
+    path = ROOT / str(knobs["verdicts"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        path.touch()
+    write_guard.append_lines(path, [json.dumps(row, sort_keys=True)], writer=WRITER)
+    return row
+
+
+def verdict_state(question: str = "") -> int:
+    """The reading that PROVES the third role exists: per question, how many candidates are judged, and how.
+
+    THREE WAYS THIS READING REFUSES TO BE GREEN, each because the alternative is a number that cannot move:
+
+    * an ABSENT or EMPTY candidate ledger is a FAULT, not "everything judged". Measured in the audit of this verb:
+      pointed at a path that does not exist it printed `ok ... 0 unjudged of 0 enumerated` and exited 0, so a
+      deleted evidence base and a fully judged lane were indistinguishable (C16: the ledger is the claim).
+    * a `--question` that matches NO candidate row is a FAULT too. A typo that silently clears the backlog is the
+      same lie with better manners.
+    * a standing row whose WORD is outside the declared vocabulary, or whose why is below the declared floor, is
+      NOT evidence of judgement - it is an inadmissible row somebody hand-appended - so it is counted INADMISSIBLE
+      and its candidate stays OWED. Otherwise the four refusals would be policed at the writer and ignored by the
+      reader, which is the shape of every check that only the honest path goes through.
+
+    Exit 0 when every candidate of every question carries an admissible standing verdict, 2 when work is owed, 1 when
+    the LEDGER ITSELF cannot be read (absent, empty, unreadable line, unknown question). 2 and not 1 for backlog,
+    because an unjudged candidate is the evaluator's own work and a rail that called it a fault would teach the next
+    session to judge by assertion to get a green.
+    """
+    knobs = brief_knobs()
+    candidates_path = ROOT / str(knobs["candidates"])
+    verdicts_path = ROOT / str(knobs["verdicts"])
+    candidates, unreadable = jsonl_rows(candidates_path)
+    verdicts, verdict_unreadable = jsonl_rows(verdicts_path)
+    if not candidates:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + str(knobs["candidates"]) + " holds no candidate row - "
+                         "an empty evidence base reads as a clean ledger, and a deleted ledger must never be able "
+                         "to clear a backlog")
+    words = [str(word) for word in knobs["verdict_vocabulary"]]
+    floor = int(knobs["verdict_why_min_chars"])
+    standing = standing_verdicts(verdicts)
+    wanted = question.strip().lower()
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in candidates:
+        key = str(row.get("question") or "")
+        if wanted and key.strip().lower() != wanted:
+            continue
+        groups.setdefault(key, []).append(row)
+    if not groups:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): no candidate row carries the question " + repr(question)
+                         + " - " + str(len({str(row.get("question") or "") for row in candidates}))
+                         + " question(s) are enumerated, and a filter that matches none of them must not report a "
+                           "clean backlog (print them with no --question)")
+    owed = 0
+    inadmissible = 0
+    for key in sorted(groups):
+        rows = groups[key]
+        judged: list[dict[str, Any]] = []
+        for row in rows:
+            verdict_row = standing.get(str(row.get("candidate_id")))
+            if verdict_row is None:
+                continue
+            if str(verdict_row.get("verdict")) not in words or len(str(verdict_row.get("why") or "").strip()) < floor:
+                inadmissible += 1
+                print("   INADMISSIBLE " + str(row.get("candidate_id")) + "  verdict="
+                      + repr(verdict_row.get("verdict")) + "  why=" + str(len(str(verdict_row.get("why") or "")))
+                      + " char(s) - outside the declared vocabulary or below the declared floor, so it does not "
+                        "count as a judgement")
+                continue
+            judged.append(verdict_row)
+        owed += len(rows) - len(judged)
+        census: dict[str, int] = {}
+        for row in judged:
+            census[str(row.get("verdict"))] = census.get(str(row.get("verdict")), 0) + 1
+        print(key[:88])
+        print("   " + str(len(rows)) + " candidate(s), " + str(len(judged)) + " judged, "
+              + str(len(rows) - len(judged)) + " UNJUDGED"
+              + ("   " + ", ".join(word + "=" + str(count) for word, count in sorted(census.items()))
+                 if census else ""))
+        for row in judged:
+            print("     " + str(row.get("verdict")).ljust(17) + str(row.get("candidate_id")) + "  "
+                  + str(row.get("verdict_by")).ljust(12) + str(row.get("url"))[:60])
+    if unreadable or verdict_unreadable:
+        print("FAIL unreadable ledger line(s): candidates=" + str(unreadable) + " verdicts=" + str(verdict_unreadable)
+              + " - a corrupt ledger cannot report a clean backlog (C16)")
+        return 1
+    print(("ok " if not owed else "OWED ") + "research verdicts: " + str(owed) + " candidate(s) unjudged of "
+          + str(sum(len(rows) for rows in groups.values())) + " enumerated"
+          + ("" if not inadmissible else " (" + str(inadmissible) + " inadmissible row(s) counted as UNJUDGED)"))
+    return 0 if not owed else 2
+
+
 def check_register() -> list[str]:
     """Every declared door names the shape it must: an access, a lane, a reason, and a MEASURED row or a candidate mark."""
     problems: list[str] = []
@@ -1053,6 +1329,34 @@ def selftest() -> int:
                                "bing_html", "web")] == ["https://b.example/2"])
     ok("an empty body yields no candidate", _p_ddg("", "q", "ddg_html", "web") == [])
 
+    # ── the canary's SECOND claim (BUG-1275, T-327): a lane answers only when it names the QUESTION ────────────
+    storage = Candidate("registry", "hn_algolia", "Storage engines compared", "https://a.example/db", "rocksdb", {})
+    ok("a GATE is not a substring search: `rag` inside `storage` does not make a database an answer",
+       subject_hits(storage, ["rag"]) == [] and lexical_hits(storage, ["rag"]) >= 1)
+    described = Candidate("code", "gh_repos", "HKUDS/LightRAG", "https://github.com/HKUDS/LightRAG",
+                          "retrieval augmented generation done cheaply", {})
+    ok("the subject may be named in the door's DESCRIPTION - MEASURED: the code lane's honest answers do that",
+       subject_hits(described, ["retrieval"]) == ["retrieval"])
+    slugged = Candidate("code", "gh_repos", "learn", "https://github.com/x/learn-retrieval-augmented-generation",
+                        "", {})
+    ok("a slug names its subject too, so the URL is read as text and not as a host", subject_hits(slugged,
+                                                                                                ["augmented"]) ==
+       ["augmented"])
+    ok("a candidate that names NOTHING of the question is off-subject", subject_hits(storage,
+                                                                                   ["retrieval", "generation"]) == [])
+    ok("the echo guard reads the RESPONSE: a body that never names the query is not a result page for it",
+       not body_mentions_query("<html>Friss hirek - Sportposzt</html>", "retrieval augmented generation"))
+    ok("a body that names ONE word of the query passes the echo guard",
+       body_mentions_query('<input value="retrieval augmented generation">', "retrieval augmented generation"))
+    ok("the echo guard never certifies a query it cannot read (no terms => it may not refuse)",
+       body_mentions_query("<html>anything</html>", "the of and"))
+    searx_body = ('{"results":[{"url":"https://a.example/rag","title":"Retrieval Augmented Generation",'
+                  '"content":"a survey","engines":["google","bing"]}]}')
+    ok("the local SearXNG parser reads the declared JSON shape",
+       [c.url for c in _p_searx(searx_body, "q", "searx_local", "web")] == ["https://a.example/rag"]
+       and _p_searx(searx_body, "q", "searx_local", "web")[0].extra["engines"] == ["google", "bing"])
+    ok("a SearXNG body with no results yields no candidate (the switch waits for a fact, not for a hope)",
+       _p_searx('{"results":[]}', "q", "searx_local", "web") == [])
     # ── the brief's controls (D-3330): every claim the verb makes, driven from fields and never from a socket ──
     ok("a question becomes a filename its own words can be read from",
        question_slug("RAG vs long context?") == "rag-vs-long-context" and question_slug("!!!") == "question")
@@ -1107,6 +1411,62 @@ def selftest() -> int:
     ok("an unreadable ledger line is COUNTED, never skipped in silence",
        jsonl_rows(Path(tempfile.gettempdir()) / "no_such_maxwell_brief_ledger.jsonl") == ([], 0))
 
+    # ── THE JUDGEMENT (D-3331): four refusals, one supersession rule, driven from rows and never from a ledger ──
+    vknobs = {"candidates": "x", "verdicts": "y", "verdict_vocabulary": ["adapt", "reference", "reverse_engineer",
+                                                                        "reject", "defer"],
+              "verdict_requires_ref": ["adapt", "reference", "reverse_engineer"], "verdict_why_min_chars": 24,
+              "verdict_supersession": "latest_wins"}
+    long_why = "the README shows a licence and a retraction policy we can reuse directly"
+    ok("a judgement on a candidate the lane never enumerated is REFUSED",
+       any("no candidate" in problem for problem in
+           verdict_problems(candidate_id="deadbeef", verdict="defer", why=long_why, refs=[], judge="goose",
+                            known={"a" * 16},
+                            standing={}, knobs=vknobs)))
+    ok("a sixth word is not a verdict",
+       any("outside the declared vocabulary" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="adopt", why=long_why, refs=["ref:" + "a" * 16], judge="goose",
+                            known={"a" * 16}, standing={}, knobs=vknobs)))
+    ok("a shrug with a label is refused by the declared floor",
+       any("floor" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why="meh", refs=[], judge="goose",
+                            known={"a" * 16},
+                            standing={}, knobs=vknobs)))
+    ok("a verdict that PROPOSES WORK may not rest on nothing",
+       any("PROPOSES WORK" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=[], judge="goose", known={"a" * 16},
+                            standing={}, knobs=vknobs))
+       and verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+                            known={"a" * 16}, standing={}, knobs=vknobs) == [])
+    ok("re-recording the standing judgement is refused as inflation, not accepted as reconfirmation",
+       any("already the standing one" in problem for problem in
+           verdict_problems(candidate_id="a" * 16, verdict="defer", why=long_why, refs=[], judge="goose",
+                            known={"a" * 16},
+                            standing={"a" * 16: {"verdict": "defer", "why": long_why, "refs": [],
+                                                 "verdict_by": "goose", "verdict_seq": 1,
+                                                 "verdict_at": "2026-11-05T00:00:00Z"}},
+                            knobs=vknobs)))
+    seq_rows = [{"candidate_id": "a" * 16, "verdict": "defer", "verdict_seq": 1},
+                {"candidate_id": "a" * 16, "verdict": "reject", "verdict_seq": 2},
+                {"candidate_id": "b" * 16, "verdict": "adapt", "verdict_seq": 1}]
+    ok("the standing judgement is the LATEST append, and a mind changed once is visible",
+       standing_verdicts(seq_rows)["a" * 16]["verdict"] == "reject"
+       and standing_verdicts(seq_rows)["b" * 16]["verdict"] == "adapt")
+    ok("a ledger row with no candidate_id is not a judgement about anything",
+       standing_verdicts([{"verdict": "reject"}, {"candidate_id": "", "verdict": "defer"}]) == {})
+    ok("a SEQUENCE TIE never displaces the row already standing - a corrupt or hand-edited ledger cannot win a tie",
+       standing_verdicts([{"candidate_id": "c" * 16, "verdict": "reject", "verdict_seq": 2},
+                          {"candidate_id": "c" * 16, "verdict": "adapt", "verdict_seq": 2}])["c" * 16]["verdict"]
+       == "reject")
+    ok("a sequence that is not a number sorts BELOW every readable judgement instead of crashing the reader",
+       _seq_of({"verdict_seq": "two"}) == 0 and _seq_of({}) == 0 and _seq_of({"verdict_seq": 7}) == 7)
+    ok("a SECOND judge recording the same verdict is corroboration, not inflation (R5: two hands, one fact)",
+       verdict_problems(candidate_id="a" * 16, verdict="adapt", why=long_why, refs=["ref:" + "a" * 16],
+                        judge="qwen", known={"a" * 16},
+                        standing={"a" * 16: {"verdict": "adapt", "why": long_why,
+                                             "refs": ["ref:" + "a" * 16], "verdict_by": "goose",
+                                             "verdict_seq": 1, "verdict_at": "2026-11-05T00:00:00Z"}},
+                        knobs=vknobs) == [])
+
     failed = [name for name, passed in checks if not passed]
     for name, passed in checks:
         print(("ok   " if passed else "FAIL ") + name)
@@ -1152,6 +1512,16 @@ def main(argv: list[str] | None = None) -> int:
     brief_parser.add_argument("--per-door", type=int, default=None)
     brief_parser.add_argument("--resolve-top", type=int, default=None)
     brief_parser.add_argument("--resolve-attempts", type=int, default=None)
+
+    verdict_parser = sub.add_parser("research-verdict",
+                                    help="append ONE judgement on ONE candidate, or print what is still unjudged")
+    verdict_parser.add_argument("--state", action="store_true", help="print judged/unjudged per question, judge nothing")
+    verdict_parser.add_argument("--question", default="", help="restrict --state to one question")
+    verdict_parser.add_argument("--candidate", default="", help="the candidate_id the brief gave the row")
+    verdict_parser.add_argument("--verdict", default="", help="one word from the declared vocabulary")
+    verdict_parser.add_argument("--why", default="", help="the reason, above the declared floor")
+    verdict_parser.add_argument("--ref", action="append", default=[], help="ref:<16 hex> this judgement rests on")
+    verdict_parser.add_argument("--by", default="", help="WHO judges - required: a judgement with no judge is a rumour")
 
     args = parser.parse_args(argv)
 
@@ -1249,6 +1619,24 @@ def main(argv: list[str] | None = None) -> int:
             if not receipt["candidates_found"]:
                 print("NO CANDIDATE. An empty brief is a finding about the DOORS, never an invitation to recollect.")
         return 0 if receipt["candidates_found"] else 2
+    if args.verb == "research-verdict":
+        if args.state:
+            return verdict_state(args.question)
+        if not (args.candidate and args.verdict and args.by):
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): a judgement needs --candidate, --verdict and --by. A "
+                             "verdict with no judge is a rumour, and one with no candidate names nothing (D-3331)")
+        row = record_verdict(candidate_id=args.candidate.strip(), verdict=args.verdict.strip(),
+                             why=args.why, refs=[str(ref).strip() for ref in args.ref if str(ref).strip()],
+                             by=args.by.strip())
+        print("RECORDED " + str(row["verdict"]) + "  candidate " + str(row["candidate_id"]) + "  seq "
+              + str(row["verdict_seq"]) + "  by " + str(row["verdict_by"]))
+        print("  " + str(row["url"])[:100])
+        if row["refs"]:
+            print("  rests on " + ", ".join(str(ref) for ref in row["refs"]))
+        print("  ledger: " + str(verdict_knobs()["verdicts"]))
+        if args.json:
+            print(json.dumps(row, indent=1, sort_keys=True))
+        return 0
     parser.print_help()
     return 2
 

@@ -28125,3 +28125,80 @@ decisions:
   - justfile
   - governance/evidence/research_candidates.jsonl
   - governance/evidence/research_brief_runs.jsonl
+- id: D-3331
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: THE VERDICT IS AN APPEND WITH A JUDGE ON IT - the third research role has a WRITER, and the writer refuses four kinds of judgement before it records one
+  decision: 'THE GAP, MEASURED (BUG-1279). D-3330 built the JOIN (a question becomes a candidate set). It did not build the hand that JUDGES, so the lane had a ledger with a declared home and no writer:
+    75 candidates sat unjudged and the only way to record an opinion was prose in a markdown file, which cannot be counted, superseded or dated - a declared verdict home with no writer, which is the shape
+    D-3324 names and BUG-1279 registers. THE CLAIM. A judgement is an APPEND in its own ledger (`governance/evidence/research_verdicts.jsonl`) carrying the candidate it grades, the declared word, the JUDGE''s
+    name, the clock, the commit and the refs it rests on - never an edit of the row it grades. FOUR REFUSALS make it admissible rather than merely recorded: the candidate must be one the lane enumerated
+    (a verdict on a URL nobody found is a verdict about nothing); the word must be one of the declared five (adapt, reference, reverse_engineer, reject, defer); the why must clear the declared floor (a
+    shrug with a label is not a judgement); and a verdict that PROPOSES WORK must cite at least one ref that RESOLVES (that is the provenance spine, and `reject`/`defer` are explicitly allowed to rest on
+    nothing, which is what makes a defer honest). SUPERSESSION is by SEQUENCE, declared as `latest_wins`: a second judgement on one candidate is allowed, appends with `verdict_seq` = prior+1, and the standing
+    judgement is the highest sequence - so a mind can change and the change stays VISIBLE, which is what append-only is for. THE INSTRUMENT DOES NOT JUDGE. No model is called; the verb exists so that a
+    judgement (a human''s today, an analyzer''s later) has a home that can be audited. The reading that proves the role exists is `research-verdict --state`: per question, judged / UNJUDGED / census, exit
+    2 when work is owed. MEASURED 2026-11-05 at this mint: 75 candidates, 0 judged, 75 OWED.'
+  bugs:
+  - BUG-1279
+  files:
+  - scripts/research_ref.py
+  - config/acquisition.yaml
+  - justfile
+- id: D-3332
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: A LANE IS GREEN ONLY WHEN ITS ANSWER NAMES THE QUESTION - the canary asks a second question, the registry lane stops being carried by two discourse indexes, and a scrape door may no longer fabricate
+    rows from a page that does not echo what was asked
+  decision: 'THE DEFECT, MEASURED FOUR TIMES IN ONE SITTING (BUG-1275, BUG-1277, BUG-1278). `research-canary` asked one question - did a row come back - and printed 4/4 lanes answering while its `web` answer
+    was, in order, a Gmail sign-in page, German telecom forums, Hungarian solitaire pages and a browser-game portal. Same sitting, the `registry` lane was green on `hn_algolia` and `stackexchange` because
+    npm/crates/hf_models were declared `role: authority` and `doors_in` walks only discovery/both, so the lane named after registries never contained one. Neither reading looked wrong: a candidate set cannot
+    show the absence of a source, and a canary cannot show the irrelevance of an answer. THE CLAIM, IN THREE PARTS. (1) A LANE ANSWERS ONLY WHEN AT LEAST ONE RETURNED CANDIDATE NAMES A DECLARED TERM OF
+    THE CANARY QUESTION, compared as TOKENS over title, note and url - so `rag` inside `storage` cannot certify a database page - and a lane is reported in one of THREE states, never collapsed: SILENT (no
+    row), OFF-SUBJECT (rows, none naming the question), ok (with the matched terms printed). Exit 2 when any lane is not ok: owner-owed and loud, never fatal. (2) `role` IS A CITABILITY CLASS AND NOT A
+    QUERYABILITY FLAG: npm, crates and hf_models declare `both`, because their own search endpoints PROPOSE a package URL and the package page is then the evidence - one door, two roles. (3) A SCRAPE DOOR
+    MAY NOT MANUFACTURE ROWS: if a response contains none of the query''s terms, its rows are DROPPED and the drop is reported, because a page that never names what was asked is a consent wall or a regional
+    portal, not an answer. MEASURED AFTER: `--canary` prints 3/4 lanes answered ABOUT the question, `web` OFF-SUBJECT 10/10, exit 2 - and 51/51 controls, nineteen of them new and driving the alias trap,
+    the description-carried subject, the echo guard, the SearXNG shape, the verdict refusals and the sequence tie-break. WHAT THIS DOES NOT CLAIM: that rung B is fixed. It is now HONESTLY hollow (T-329
+    carries the three repairs: what bing actually serves, per-door query_grammar, a never-evidence denylist), and the local SearXNG door is declared with a parser and a control so the owner''s act of standing
+    it up is a MEASUREMENT rather than a code change.'
+  does_not_supersede:
+  - D-3330
+  bugs:
+  - BUG-1275
+  - BUG-1277
+  - BUG-1278
+  files:
+  - scripts/research_ref.py
+  - config/research_sources.yaml
+  - config/acquisition.yaml
+  - config/task_register.yaml
+- id: D-3333
+  state: ACTIVE
+  category: GOVERNANCE / REGISTER HYGIENE
+  title: AN AUDIT THAT FINDS NOTHING WAS NOT RUN - the sitting that hardened the canary's honesty published four claims its own readings do not support, and the register corrects the one it can (D-3332's
+    control count) under a licence this decision holds
+  decision: 'WHAT HAPPENED (BUG-1280). The canary hardening and the verdict writer were audited read-only before commit: one subagent read the diff, the ledgers and the measured outputs, and reported FOUR
+    statements by the same sitting that the measurements do not support. (1) "one row per door would have called the healthiest lane silent" is FALSE - `search(q, ["code"], 1)` returns `HKUDS/LightRAG`
+    whose note names all three canary terms, so `canary_rows: 5` is headroom and not a necessity; corrected in the config comment and named in this errata because a published narrative block is not a cell
+    this repository may splice. (2) "48/48 controls, 7 of them new" is FALSE - HEAD carried 32 and the landed file carries 51, so nineteen are new: THIS decision holds the licence for that one-cell amendment.
+    (3) BUG-1279 printed a `--state` transcript under the heading MEASURED for a verb that did not exist yet - a reconstruction dressed as captured output; the claim it illustrates is true and the block
+    now says which is which. (4) "four refusals" is INCOMPLETE - the writer implements four ADMISSIBILITY refusals and one IDEMPOTENCE guard, and the guard was scoped to the SAME judge in this sitting,
+    so a second judge agreeing is corroboration (R5) rather than inflation; the code now names the four as admissibility and the fifth as not. WHY THIS IS A DECISION AND NOT AN EDIT. The register is the
+    authority and it may not be quietly re-worded: an amendment needs a licence held by a decision that NAMES the subject (D-2972 generalised), so the correction and its licence are one act recorded in
+    one place. WHAT IT DOES NOT DO: it does not rewrite the published prose of DECISION-LOG.md, does not retract D-3331 or D-3332 (both stand in force, and their bugs BUG-1279 and BUG-1275 are cited here
+    because this record CORRECTS a cell of one and a count of the other, with one cell of D-3332 corrected and one count of D-3331 clarified in code), and does not claim the audit was exhaustive - it found
+    four, and the next reading may find five.'
+  bugs:
+  - BUG-1280
+  - BUG-1279
+  - BUG-1275
+  files:
+  - config/decisions.yaml
+  - governance/buglog.md
+  - config/acquisition.yaml
+  - scripts/research_ref.py
+  does_not_supersede:
+  - D-3331
+  - D-3332
+  - D-3330

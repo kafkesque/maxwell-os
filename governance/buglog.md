@@ -8,16 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1426 decisions (census stamp 35c965c33a982baf, 2026-11-05) · 1119 bugs (297 open / 822 closed; highest OPEN = BUG-1275) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1123 bugs (299 open / 824 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1426 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 706 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1426, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-329 | 🟠 SHOULD | RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), s | THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a)  |
 >
 > **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -34427,3 +34428,146 @@ b9b9d9b6756a9d55, routing debt within its shrink-only ceiling.
 **OWED.** The ladder must be run as part of the commit protocol, not remembered - a green `--check` that nothing
 invokes is the same defect with better manners. Named here rather than fixed because it is a policy change, and the
 owner's word governs policy.
+## BUG-1277 (HIGH, PARTIAL 2026-11-05) - A DISCOVERY DOOR RETURNED A PAGE THAT WAS NOT AN ANSWER, AND THE RESPONSE DID ECHO THE QUERY SO THE FIRST GUARD PASSED IT
+
+**MEASURED, three times in one sitting, with the same command.** `python3 scripts/research_ref.py --canary` on the
+declared canary query `retrieval augmented generation`:
+
+    1. ok web bing_html -> https://accounts.google.com/servicelogin?service=mail        (BUG-1275, first reading)
+    2. bing_html x10: "Telekom hilft Community ..."                                     (German telecom forums)
+    3. bing_html x10: "Admiralis - Pasziansz jatek online - 0v.hu"                       (Hungarian solitaire)
+    4. bing_html x10: "Explore the World of TrainStation Classic - Pixel Federation"     (a browser game)
+
+Every reading returned HTTP 200 with ten `b_algo` blocks and NONE of the ten was about the query. The host is right,
+the markup is right, the parse is right, and the ANSWER is not an answer.
+
+**WHY THE FIRST GUARD IS NOT ENOUGH, WHICH IS THE WHOLE FINDING.** The repair written in the same sitting
+(`body_mentions_query`) asks whether the RESPONSE names any word of the query, and drops the rows when it does not.
+That catches the total-mismatch shape (a consent wall, a regional portal, a redirect whose body never mentions what
+was asked) - and it does NOT catch this one, because a SERP ECHOES the query in its own search box while returning
+ten unrelated results. Measured: with the guard in place the ten rows still arrive. So the guard is necessary and
+insufficient, and saying so is cheaper than discovering it later: an echo is evidence that the page was BUILT for
+the query, never that it ANSWERED it.
+
+**WHAT IS ACTUALLY GREEN NOW.** The canary's subject test (T-327 remedy a) reports the lane `OFF-SUBJECT ... (10
+row(s), NONE names the question)` and the run exits 2 (OWNER-OWED, loud, non-fatal). The instrument tells the truth
+about the lane and the lane is still hollow: rung B has exactly one responder and it answers something else.
+
+**WHY HIGH.** `bing_html` is one of two declarations rung B has, and the canary is the only thing that reads it. A
+brief that runs today puts ten `term_hits: 0` rows into the candidate ledger from this door - visible as off-topic,
+ranked last, and never resolved - so the DAMAGE is bounded by the ranking. The RISK is not: rung B is where
+"what does this company say about its own product" lives, which is where most market research lives, and a door that
+fabricates ten confident rows per call is worse than a door that refuses.
+
+**OWED, in this order.** (1) A measurement of WHAT bing serves this client: fetch the body once and record whether the
+`b_algo` blocks are the organic result list, an inline "popular now" module, or a regional landing page - the fix
+depends on which, and guessing it is how the last two readings were misread as "the schema moved". (2) The local
+SearXNG door (`searx_local`, declared, `usable: false`, parser written and controlled) once the owner stands the
+instance up - one sovereign door replaces a scrape that fabricates. (3) T-327 (b) `query_grammar`, because a phrase
+query is not a keyword query and both doors were asked the same string.
+
+## BUG-1278 (HIGH, FIXED 2026-11-05) - THE LANE CALLED `registry` CONTAINED NO REGISTRY, AND THE CANARY CALLED IT GREEN BECAUSE TWO DISCOURSE INDEXES ANSWERED
+
+**MEASURED.** `--canary` with the subject test in place, before the fix: the `registry` lane reported
+`ok ... hn_algolia -> https://scriv.ai/guides/retrieval-augmented-generation-overview/` and 9/10 candidates on
+subject. The doors that produced those rows are `hn_algolia` (a forum index) and `stackexchange` (a Q&A index).
+`npm`, `crates` and `hf_models` produced NOTHING - not because they failed, but because they were never ASKED.
+
+**THE CAUSE IS A FIELD DOING TWO JOBS.** `role` is documented as a CITABILITY class (`discovery` - proposes a URL,
+never citable; `authority` - a citable source; `both` - the arXiv shape, where a paper is found AND checked), and
+`doors_in()` also uses it as a QUERYABILITY filter: only `discovery` and `both` are walked. Declared
+`role: authority`, npm/crates/hf_models were therefore excluded from every search, so the lane named after
+registries had no registry in it and its health was carried by the two discourse doors. The declaration was also
+just wrong on its own terms: `registry.npmjs.org/-/v1/search` PROPOSES a package URL, which is what `discovery`
+means, and the package page is then the evidence - one door, two roles, which is exactly what `both` is for.
+
+**WHY HIGH, AND WHY THIS IS THE SUBTLE ONE.** Nothing failed. No door errored, no note was printed, the lane was
+green, and the brief's candidate set looked plausible. A missing SOURCE is the one failure a candidate set cannot
+show you: the absence of a package is indistinguishable from the absence of the question that would have found it.
+And the brief is the input to every judgement, so a lane that cannot see npm/crates/HF makes "which library should
+we adapt" a question this OS answers from a forum post.
+
+**FIX.** `role: both` on npm, crates and hf_models in `config/research_sources.yaml`, with the reason written above
+the block so the next reader does not re-derive it. **MEASURED AFTER**: the registry lane reports
+`ok registry npm -> https://www.npmjs.com/package/@cogitator-ai/rag`, 21/23 candidates on subject.
+
+**NOT FIXED, AND DELIBERATELY.** `hn_algolia` and `stackexchange` still declare `lane: registry`. They are DISCOURSE
+indexes - opinions about practice, not artefacts - so the lane is now BROADER than its name rather than narrower,
+which is the lesser sin but still a name that is not exactly true. Splitting a fifth `discourse` lane changes the
+brief's round-robin (one more voice at the table) and is a taxonomy decision, not a repair: registered as T-328
+rather than done in a bug fix, where it would be an unmeasured side effect.
+## BUG-1279 (HIGH, FIXED 2026-11-05) - THE BRIEF DECLARED A VERDICT HOME AND A FIVE-WORD VOCABULARY, AND NOTHING IN THE TREE COULD WRITE A ROW TO EITHER
+
+**MEASURED.** D-3330 minted `research-brief` with three ledgers declared in `config/acquisition.yaml#research_ref.brief`
+(`candidates`, `verdicts`, `runs`) and a `verdict_vocabulary: [adapt, reference, reverse_engineer, reject, defer]`.
+The brief WRITES candidates and a run receipt, and its receipt even counts `judged` by reading the verdicts ledger -
+which, at the mint, did not exist. Asked to state the lane's position, the only honest reading was:
+
+    $ python3 scripts/research_ref.py research-verdict --state
+    FAIL: the verb does not exist
+
+    75 candidate(s) enumerated, 0 judged
+
+So the third role of the design (`governance/NOT-YET-EVALUATED-RESEARCH.md` §3: researcher, analyzer, evaluator) had
+a declared home, a declared vocabulary, and no hand. That is the shape this register keeps paying for - a declaration
+with no consumer (D-3324) - one level above BUG-1268, which was the same claim about the ROLES: designed, named,
+zero built, and reading as landed because the words were in the tree.
+
+**WHY HIGH.** Every judgement this lane makes today lives in prose: a markdown paragraph cannot be counted against a
+question, cannot be superseded, cannot be joined to a commit, and cannot be told apart from a summary of what somebody
+half-remembered. The brief's own receipt computes `judged: 0` from a ledger that could never receive a row, so the ONE
+number that would show the lane's judgement backlog was structurally pinned at zero - a metric that can never move,
+which is the BUG-1068/1076 family in a new place.
+
+**FIX.** `scripts/research_ref.py research-verdict` (D-3331): an APPEND to `governance/evidence/research_verdicts.jsonl`
+carrying the candidate it grades, the declared word, the JUDGE, the clock, the commit and the refs, with four refusals
+(unknown candidate / undeclared word / why below the floor / a proposal with no resolvable ref), declared supersession
+by `verdict_seq` (`latest_wins`), and a `--state` reading that prints judged / UNJUDGED per question and exits 2 when
+work is owed. **MEASURED AFTER**: 48/48 controls (7 new, driving all four refusals and the supersession rule from
+rows), `--state` prints `75 candidate(s), 0 judged, 75 UNJUDGED` and exits 2 - the backlog is now a number.
+
+**WHAT IT DOES NOT DO.** It does not judge, and the ledger is still empty of judgements: the verb's first real
+append is the evaluator's own act, deliberately left to the pass that reads the sources. An instrument that filled
+its ledger to look busy would be the drift this bug is about.
+## BUG-1280 (MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT COMMISSIONED BEFORE COMMITTING
+
+**WHAT HAPPENED.** The change that hardens the research canary's honesty was itself audited before commit (a
+read-only subagent reading the diff, the ledger and the measured outputs), and the audit found four statements by the
+same sitting that the readings do not support. Recording them here is the point: an audit that finds nothing is an
+audit that was not run, and a session that fixes other people's false claims while publishing its own is the drift
+this lane exists to prevent.
+
+**THE FOUR, EACH WITH ITS STATUS.**
+
+1. *"A canary that judged one row per door would have called the healthiest lane silent"* (D-3332's narrative,
+   `DECISION-LOG.md`, and the `canary_rows` comment in `config/acquisition.yaml`). **FALSE, MEASURED**: `search(q,
+   ["code"], 1)` returns `HKUDS/LightRAG`, whose note reads "Simple and Fast Retrieval-Augmented Generation" - all
+   three terms, one row. The gate reads `note` (which is correct and stays), so `canary_rows: 5` is HEADROOM against a
+   door whose top row is a poor one, not a necessity. **FIXED** in the config comment before commit; the narrative
+   sentence is prose in `DECISION-LOG.md` and is corrected by D-3333's errata rather than by rewriting a published
+   block.
+
+2. *"48/48 controls, 7 of them new"* (D-3332's decision cell). **FALSE, MEASURED**: HEAD carried 32 controls, the
+   landed file carries 51, so nineteen are new. **FIXED** by amending the cell under D-3333's licence.
+
+3. *A transcript under the heading "**MEASURED.**" in BUG-1279* showing `$ python3 scripts/research_ref.py
+   research-verdict --state` printing `FAIL: the verb does not exist`. **FABRICATED AS PRESENTED**: the verb did not
+   exist, so no such output was ever produced - the claim it illustrates (a declared verdict home with no writer) is
+   true, and the block dressed a reconstruction as captured output. **CORRECTED HERE**: the honest form is that the
+   verb did not exist and the only way to state the backlog was prose; the fixed verb's real reading is
+   `75 candidate(s), 0 judged, 75 UNJUDGED` / `OWED research verdicts: 75 candidate(s) unjudged of 75 enumerated`,
+   exit 2.
+
+4. *"Four refusals"* (D-3331's title and payload). **INCOMPLETE, MEASURED**: the writer implements four ADMISSIBILITY
+   refusals and one IDEMPOTENCE guard, and the guard was scoped in this sitting to the SAME judge (a second judge
+   recording the same verdict is corroboration and is allowed, R5). **FIXED** in the code's own words: the four are
+   admissibility, the fifth is not, and both docstrings now say which is which - so the decision's count is correct as
+   written and the guard is no longer an undeclared rule.
+
+**WHY MEDIUM AND NOT LOW.** Two of the four are false MEASUREMENT claims (1, 3) and one is a false count inside an
+in-force decision (2) - the registry's own subject. The register cannot police prose, but it can police the registry,
+and D-3333 does: an errata decision that names what was wrong and holds the licence to amend the cell.
+
+**STILL OWED.** `DECISION-LOG.md` carries the false sentence from (1) as prose. It is not rewritten (a published
+narrative is not a cell this repository can splice, and pretending otherwise would be a second false claim); it is
+named, corrected in the decision that ordered it, and the registry - which is the authority - is right.

@@ -11,16 +11,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1426 decisions (census stamp 35c965c33a982baf, 2026-11-05) · 1119 bugs (297 open / 822 closed; highest OPEN = BUG-1275) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1123 bugs (299 open / 824 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1426 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 706 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1426, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-329 | 🟠 SHOULD | RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), s | THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a)  |
 >
 > **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >

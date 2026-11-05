@@ -288,6 +288,15 @@ research_ref:
   #: measures the question as much as the door. Generic on purpose - it must be findable in every lane the register
   #: declares, including the ones that carry no papers at all.
   canary_query: 'retrieval augmented generation'
+  #: HOW MANY ROWS THE CANARY ASKS EACH DOOR FOR, and it is 5 rather than 1 because the canary now asks a SECOND
+  #: question of every row: does it NAME the question? MEASURED 2026-11-05 (T-327 remedy a): the code lane's honest
+  #: answers are `LightRAG`, `microsoft/graphrag`, `infiniflow/ragflow`, `weaviate/Verba`, and NOT ONE of them carries
+  #: a query term in its title or URL - they name it in their DESCRIPTION, which is why the gate reads `note` too.
+  #: DEPTH IS HEADROOM, NOT A NECESSITY, and the audit of the canary measured exactly that: ONE row per door already
+  #: passes for this query, because `LightRAG`'s own note names all three terms. Five is declared so that a door whose
+  #: TOP row is a poor one is still judged on what it actually returned - a value chosen on purpose, not a failure
+  #: that was observed, and the earlier comment claiming the latter was corrected before this landed.
+  canary_rows: 5
   #: RETENTION (D-3327). MEASURED 2026-11-05, in the sitting that opened this store: it went from 3 refs / 310 KB
   #: to 18 refs / 6.6 MB in one working session, because two YouTube pages at ~1.5 MB each and five topic pages at
   #: ~500 KB each are ordinary rung-C readings. A store with no ceiling is not a store, it is a git repository that
@@ -343,6 +352,17 @@ research_ref:
     #: a candidate whose door words carry at least one declared term of the question ranks ahead of one that does not,
     #: and the count is recorded on every row. It is a COUNT and not a score: no model, no paraphrase, reproducible.
     min_term_chars: 4
+    #: THE JUDGEMENT'S OWN RULES (D-3331). A verdict is an APPEND in its own ledger keyed by `candidate_id`, and these
+    #: three declarations are what stop that append from being a bare opinion with a timestamp:
+    #:   * a verdict that PROPOSES WORK (adapt / reference / reverse_engineer) must cite at least one ref that
+    #:     RESOLVES - "we should adapt this" with nothing to read is the drift this lane exists to prevent - while
+    #:     `reject` and `defer` may rest on nothing, and declaring which is which is what makes a defer honest;
+    #:   * a why below the floor is a shrug wearing a label;
+    #:   * a second judgement on one candidate is ALLOWED and supersedes by SEQUENCE, because a ledger that cannot be
+    #:     corrected is a ledger people stop writing to - and the correction stays visible, which append-only gives.
+    verdict_requires_ref: [adapt, reference, reverse_engineer]
+    verdict_why_min_chars: 24
+    verdict_supersession: latest_wins
     #: English function words are noise in a title match ("that", "with", "from" appear in any abstract). Declared in
     #: one place so the exclusion is auditable, NOT hidden in the matcher: a vocabulary living in code is a
     #: vocabulary no reviewer can re-judge (C12).

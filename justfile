@@ -719,8 +719,11 @@ research-status:
 research-ref *ARGS:
     python3 scripts/research_ref.py {{ARGS}}
 
-#: THE RESEARCH CANARY - one fixed query per LANE (the unit of the claim, never the door). 2 = a lane is silent, which
-#: is owner-owed and loud: it means a market-research pass today would return empty results under a confident question.
+#: THE RESEARCH CANARY - one fixed query per LANE (the unit of the claim, never the door). TWO questions per lane: did
+#: a door answer, and does what it returned NAME the question (D-3332). 2 = at least one lane is SILENT or OFF-SUBJECT,
+#: which is owner-owed and loud, never fatal: it means a market-research pass today would return rows under a confident
+#: question that do not answer it. The `|| [ $? -eq 2 ]` is the tri-state, not a swallow - 2 is a DECISION this recipe
+#: reports and does not take.
 research-canary:
     @python3 scripts/research_ref.py --check || [ $? -eq 2 ]
     @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
@@ -732,6 +735,12 @@ research-canary:
 research-brief *ARGS:
     python3 scripts/research_ref.py research-brief {{ARGS}}
 
+#: THE JUDGEMENT (D-3331) - the third role's only writer. `--state` reads what the brief left unjudged; without
+#: `--state` it APPENDS one verdict with a named judge, its clock, its commit and its refs. Nothing is judged by
+#: this recipe: an inadmissible judgement (unknown candidate, undeclared word, a why under the floor, a proposal with
+#: no resolvable ref) is REFUSED with every reason at once. RC 2 from `--state` is the evaluator's backlog, named.
+research-verdict *ARGS:
+    python3 scripts/research_ref.py research-verdict {{ARGS}}
 model-loadability:
     python3 pipeline/model_loadability_probe.py || [ $? -eq 2 ]   # 2 = the engine refused a candidate; 1 = no oracle or an unreadable hub (fatal)
 

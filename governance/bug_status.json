@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1119,
-  "open_n": 297,
-  "closed_n": 822,
+  "total_ids": 1123,
+  "open_n": 299,
+  "closed_n": 824,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -3005,6 +3005,24 @@
       "artifacts": [
         "config/research_sources.yaml"
       ]
+    },
+    {
+      "id": "BUG-1277",
+      "title": "(HIGH, PARTIAL 2026-11-05) - A DISCOVERY DOOR RETURNED A PAGE THAT WAS NOT AN ANSWER, AND THE RESPONSE DID ECHO THE QUERY SO THE FIRST",
+      "events": 1,
+      "artifacts": [
+        "scripts/research_ref.py"
+      ]
+    },
+    {
+      "id": "BUG-1280",
+      "title": "(MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT",
+      "events": 1,
+      "artifacts": [
+        "DECISION-LOG.md",
+        "config/acquisition.yaml",
+        "scripts/research_ref.py"
+      ]
     }
   ],
   "closed": [
@@ -3829,6 +3847,8 @@
     "BUG-1272",
     "BUG-1273",
     "BUG-1274",
-    "BUG-1276"
+    "BUG-1276",
+    "BUG-1278",
+    "BUG-1279"
   ]
 }

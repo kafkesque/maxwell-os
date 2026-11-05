@@ -478,6 +478,13 @@ shadow_sources:
 #: C answers "what does it actually say". A question that only needs an identity never reaches B.
 discovery_sources:
   # ── RUNGS A: the identity indexes ────────────────────────────────────────────────────────────────────────────
+  #: WHY THE REGISTRIES ARE `role: both` AND NOT `role: authority` (BUG-1278, MEASURED 2026-11-05). The role field
+  #: decides TWO things at once in the tool - what a hit may be CITED for, and whether the door is ASKED at all
+  #: (`doors_in` walks only discovery/both). Declared `authority`, npm, crates and hf_models were therefore never
+  #: queried, and the canary reported the `registry` lane `ok` for two sittings while the lane's only answering doors
+  #: were hn_algolia and stackexchange - a Q&A index and a forum index, neither of them a registry. The lane was
+  #: green and its name was false. `both` is the honest declaration, because npm's own search endpoint PROPOSES a
+  #: package URL and the package page is then the evidence: one door, two roles, which is what `both` is for.
   #: The paper doors are POINTERS (`from:`), not copies: `paper_sources.arxiv` already declares the endpoint and the
   #: access, and a second copy of a URL is two homes for one fact (the BUG-1243 shape). What the pointer adds is the
   #: ONLY thing that is new here - the discovery ROLE and the lane it may be reached from.
@@ -545,7 +552,7 @@ discovery_sources:
       project page; the day PyPI ships a search endpoint this flips back by measurement.'
   npm:
     lane: registry
-    role: authority
+    role: both
     access: api
     api_url: 'https://registry.npmjs.org/-/v1/search?text={query}&size={rows}'
     auth: none
@@ -556,7 +563,7 @@ discovery_sources:
       a market.'
   crates:
     lane: registry
-    role: authority
+    role: both
     access: api
     api_url: 'https://crates.io/api/v1/crates?q={query}&per_page={rows}'
     auth: none
@@ -567,7 +574,7 @@ discovery_sources:
       registry publishes openly.'
   hf_models:
     lane: registry
-    role: authority
+    role: both
     access: api
     api_url: 'https://huggingface.co/api/models?search={query}&limit={rows}'
     auth: none

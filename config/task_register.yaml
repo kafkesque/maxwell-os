@@ -3007,4 +3007,48 @@ tasks:
     declaration in config/research_sources.yaml (keywords / phrases / natural) so the brief stops guessing which shape a door reads - BUG-1273 established that a question is not a query, and this finishes
     that thought; (c) a declared never-evidence host list (login walls, forum index pages) applied to rung-B candidates before they are ranked, because a sign-in page is not a low-quality source, it is
     not a source. Do NOT fix this by raising the canary to five lanes or by adding a door: the defect is what the rail MEASURES, not how many rungs exist.'
+  state: done
+  closed: '2026-11-05'
+  closure_evidence: python3 scripts/research_ref.py --canary -> 3/4 lanes answered ABOUT the question, web OFF-SUBJECT, exit 2
+  closed_by: goose
+- id: T-328
+  priority: SHOULD
+  mover: pipeline
+  title: THE REGISTRY LANE HOLDS TWO DOORS THAT ARE NOT REGISTRIES - hn_algolia and stackexchange are DISCOURSE indexes (opinions about practice), so the lane is broader than its name; a fifth `discourse`
+    lane is a taxonomy decision with a round-robin consequence, not a bug fix
+  source:
+  - BUG-1278
+  - D-3332
+  why: 'BUG-1278 removed the FALSE part (npm/crates/hf_models were declared authority and therefore never asked, so the lane named `registry` answered only with a forum index and a Q&A index). What remains
+    is a NAME that is not exactly true: two discourse doors still declare `lane: registry`. The brief round-robins ACROSS lanes, so a fifth voice changes what a candidate set looks like - which is why this
+    is a decision and not an edit.'
+  evidence: 'MEASURED 2026-11-05 after BUG-1278s fix: `--canary` registry lane -> nestjs/npm package row, 21/23 candidates on subject, and the lane now contains npm (registry.npmjs.org/-/v1/search), crates,
+    hf_models, hn_algolia, stackexchange. config/research_sources.yaml declares both discourse doors with `lane: registry`.'
+  gate: 'DECIDE, THEN MEASURE, THEN CHANGE - in that order: (a) rule whether `role` may keep doing two jobs (citability AND queryability) or whether `doors_in` should walk every usable queryable door and
+    let `role` govern only what a row MAY BE CITED FOR - the same conflation that produced BUG-1278, one level up; (b) if a `discourse` lane is adopted, change LANES, `config/acquisition.yaml#research_ref.brief.lanes`,
+    and the two doors lane fields in ONE act, then re-run `--canary` and ONE brief on the standing question and record both receipts - the round-robin order is the thing that changes and it must be measured,
+    not argued; (c) a historical candidate row keeps the lane it was found under: the ledger is append-only and `lane: registry` on a 2026-11-05 hn_algolia row is a fact about that run, never a cell to
+    rewrite.'
+  state: open
+- id: T-329
+  priority: SHOULD
+  mover: owner
+  title: RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), so what is left is the DOOR ITSELF - measure what bing_html serves, declare a per-door
+    query_grammar, and refuse a never-evidence host as a candidate
+  source:
+  - BUG-1275
+  - BUG-1277
+  - D-3332
+  - T-327
+  why: 'T-327s canary clause is closed by D-3332 and its successor clauses are NOT met: rung B still has exactly one responder (bing_html) and that responder returns ten rows about something else. The instrument
+    now says so, which is why this is a smaller task than its parent and not the same task: the canary can no longer lie about it, so the work is the door rather than the measurement.'
+  evidence: 'MEASURED 2026-11-05, four readings of `--canary` in one sitting: bing_html answered with a Gmail sign-in page, then German telecom forums, then Hungarian solitaire pages, then a browser-game
+    portal - 10 rows each, HTTP 200, markup parsed correctly, `ddg_html` empty on every reading. After BUG-1277s echo guard: rows STILL arrive (a SERP echoes the query in its own search box), so the guard
+    cannot fix this. After D-3332 the lane reports `OFF-SUBJECT ... 10 row(s), NONE names the question`, exit 2 (owner-owed, loud).'
+  gate: 'THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a) fetch ONE bing_html body for the canary query and record in the register what the ten `b_algo` blocks ARE (organic results,
+    an inline "popular now" module, or a regional landing page served to a non-browser client) - the last two readings of this door were misdiagnosed as "the schema moved" because nobody kept the body;
+    (b) declare `query_grammar` per discovery door in config/research_sources.yaml (keywords / phrases / natural) and have the brief compose the query for the door instead of asking every door the same
+    string (BUG-1273); (c) declare a never-evidence host denylist (login walls, account portals, consent walls) and refuse such a candidate at the BRIEF, where a URL becomes a row - the canary already refuses
+    to call it an answer, and the candidate set must not carry it either. THE OWNER-OWED ALTERNATIVE that would retire the whole scrape: a local SearXNG on 127.0.0.1:8888 (door declared, parser written
+    and controlled, `usable: false` until a measurement says otherwise).'
   state: open

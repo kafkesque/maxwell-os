@@ -13,16 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1426 decisions (census stamp 35c965c33a982baf, 2026-11-05) · 1119 bugs (297 open / 822 closed; highest OPEN = BUG-1275) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1429 decisions (census stamp 22adaa7dde25f17c, 2026-11-05) · 1123 bugs (299 open / 824 closed; highest OPEN = BUG-1280) · 73 open tasks (MUST 15 / SHOULD 53 / WORTH 5; OWNER-moved 1, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1426 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 706 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1426, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1429 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 709 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1429, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 158 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 299 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-329 | 🟠 SHOULD | RUNG B, THE REMAINDER OF T-327 - the canary now asks whether the answer NAMES the question (landed, D-3332), s | THREE STEPS, IN THIS ORDER, AND THE FIRST IS A READING NOT A FIX: (a)  |
 >
 > **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -6823,3 +6824,105 @@ lane's answer was a Gmail sign-in page. The brief does not hide it - the failure
 `term_hits` of 0 on every row that lane produced - but not hiding a hole is not filling it. That is BUG-1275, it is
 open, and the first repair is the canary itself: make it assert that the lane answered *about the canary's own
 subject*, which is the one line that would have told us a sitting ago.
+## D-3331 — THE VERDICT IS AN APPEND WITH A JUDGE ON IT
+
+The lane has had three roles on paper since 2026-11-01: a researcher that finds, an analyzer that argues, an evaluator
+that judges. D-3330 built the first one's verb and stopped, correctly, at a candidate set nobody had judged — because
+the whole point of that STOP is that enumeration and judgement are different acts with different failure modes.
+
+What was missing was the second act's *home*. An opinion kept in markdown is an opinion nobody can count: it cannot
+be superseded, cannot be dated against a commit, cannot be counted against a question, and drifts the moment two
+sittings describe the same source differently. So the third role's first artefact is not a model call — it is a
+**ledger with four refusals**.
+
+**WHY FOUR REFUSALS AND NOT A FREER HAND.** Each refusal names a failure this repository has already paid for:
+
+* an unknown candidate is a judgement about nothing — the same shape as D-3329's citation the repository did not carry;
+* a sixth word is a vocabulary nobody proved — the register's own lesson (D-3038) that what we reject is declared;
+* a why under the floor is a shrug wearing a label — the BUG-1275 lesson one level down: an instrument that reports a
+  verdict it did not measure;
+* a proposal with no resolvable ref is "we should adapt this" with nothing to read — which is precisely the drift the
+  research lane exists to prevent.
+
+`reject` and `defer` are allowed to rest on nothing, and that asymmetry is the design: it means a DEFER is honest
+(“we have not read enough to judge”) instead of an evasion dressed as a decision, and it means an ADAPT can never be
+asserted from a title.
+
+**WHY `latest_wins` AND NOT A FROZEN LEDGER.** A ledger that cannot be corrected is a ledger people stop writing to,
+and the corrections are exactly the rows a later reader needs. So a second judgement appends with a sequence number
+one higher, and the standing judgement is derived from the ledger alone — no clock comparison, no file order, no
+"whoever wrote last". A changed mind is two rows, both visible, neither deleted.
+
+**WHAT THIS DOES NOT DO, SAID OUT LOUD.** It does not judge. `--state` prints `75 candidate(s), 0 judged, 75 UNJUDGED`
+today, and that is the truth: the evaluator's backlog is now a NUMBER instead of a paragraph. The first real
+judgement pass is the next act, and it is now a reading — one candidate, one declared word, one named judge, refs
+that resolve — rather than a mood.
+## D-3332 — A LANE IS GREEN ONLY WHEN ITS ANSWER NAMES THE QUESTION
+
+Four readings of the same command in one sitting, and the command never once said anything was wrong:
+
+    ok web   bing_html -> https://accounts.google.com/servicelogin?service=mail
+    ok web   bing_html -> Telekom hilft Community ...            (×10, German telecom)
+    ok web   bing_html -> Admirális – Pasziánsz játék online ...  (×10, Hungarian solitaire)
+    ok web   bing_html -> TrainStation Classic – Pixel Federation (×10, a browser game)
+
+4/4 lanes answering. The canary's unit was "the lane answered", and the sentence a reader heard was "the lane answered
+the question". Those are different claims, and only one of them was being measured.
+
+That is the whole defect: **an instrument that measures liveness while its output is read as coverage.** It is the
+same shape as BUG-492 one level up, and the same shape as BUG-1278 discovered beside it — the `registry` lane was
+green because two discourse indexes answered while the three registries it is named after were never even asked
+(`role: authority` excluded them from the walk).
+
+**THE REPAIR IS A SECOND QUESTION, NOT A FILTER.** A lane is now `ok` only when at least one returned candidate NAMES
+a term of the canary question. The comparison is TOKENS, not substrings: `rag` inside `storage` must not certify a
+database page, which is why the gate and the rank use two deliberately different matchers (`subject_hits` strict,
+`lexical_hits` lenient) and both say so where they live. The three states are kept apart — SILENT, OFF-SUBJECT, ok —
+because collapsing OFF-SUBJECT into SILENT would lose the distinction between a door that is down and a door that is
+lying, and those need different repairs.
+
+**WHY THE FIELDS ARE TITLE, NOTE *AND* URL.** Measured, not assumed: the code lane's honest answers are `LightRAG`,
+`microsoft/graphrag`, `infiniflow/ragflow`, `weaviate/Verba` — four right answers, and NOT ONE carries a query term in
+its title or URL. They name their subject in their description. A title+url gate would have called the healthiest lane
+silent, and a false red is exactly as poisonous as the false green it replaces. So `canary_rows: 5` is declared too:
+one row per door would have missed all four.
+
+**AND ONE DOOR IS NO LONGER ALLOWED TO MANUFACTURE.** If a scrape response contains none of the query's terms, its
+rows are dropped and the drop is reported (`BUG-1277`). Necessary, and honestly insufficient: a SERP echoes the query
+in its own search box while returning ten unrelated rows, which is precisely what bing is doing. So the guard catches
+the consent-wall shape and the SUBJECT test catches the rest — and what is left is a door-level investigation, carried
+as T-329 rather than guessed at here.
+
+**WHAT IS TRUE NOW.** 3/4 lanes answered *about* the question; `web` reports OFF-SUBJECT with ten rows named; the run
+exits 2 (owner-owed, loud, non-fatal); 48/48 controls. The lane is still hollow where it matters most for market
+research — "what does this company say about its own product" lives on rung B — and for the first time the instrument
+says so in the same breath it reports the lane's state.
+## D-3333 — AN AUDIT THAT FINDS NOTHING WAS NOT RUN
+
+The change in this sitting repaired two instruments that were reporting confidently about things they had not measured:
+a canary that called a lane green because a row came back, and a lane named `registry` that contained no registry. It
+then commissioned a read-only audit of its own diff before committing, and the audit found **four claims by the same
+sitting that its own readings do not support**.
+
+That is not an embarrassment to be quietly smoothed; it is the cheapest possible demonstration of why the audit
+exists. So it is registered (BUG-1280) and the register is corrected where the register can be corrected:
+
+* `canary_rows: 5` was justified by a claim that one row per door would have failed. **Measured: it does not** —
+  `LightRAG`'s own note names all three terms. Five is headroom against a poor top row, and the config says so now.
+* D-3332's decision cell said "48/48 controls, 7 of them new". HEAD carried 32, the landed file carries 51, so
+  nineteen are new. **This decision holds the licence for that one-cell amendment** — the register is the authority
+  and it may not be re-worded by its own author without an act that names the subject.
+* BUG-1279 showed a `--state` transcript under a heading that says **MEASURED**, for a verb that did not exist yet.
+  The claim it illustrates is true; the artefact was a reconstruction wearing a measurement's clothes, and it now says
+  which is which.
+* "Four refusals" was incomplete: there are four *admissibility* refusals and one *idempotence* guard, and the guard
+  was scoped in this sitting to the same judge — a second judge agreeing is corroboration (R5), not ledger inflation.
+  The code now names the four and the fifth separately, so no rule is undeclared.
+
+**WHAT IS DELIBERATELY NOT DONE.** `DECISION-LOG.md`'s published narrative keeps the false sentence. It is prose in a
+recorded block, not a cell this repository has a route to splice, and inventing one to tidy a mistake would be a second
+mistake. It is named here, corrected in the decision that ordered it, and the registry — the authority — is right.
+
+The lesson is the one this repository keeps re-learning at higher levels: **a claim and a measurement are two
+different artefacts, and the distance between them is where drift lives.** The audit is now part of the commit
+protocol for changes that touch an instrument, and this decision is the receipt that it was worth the tokens.

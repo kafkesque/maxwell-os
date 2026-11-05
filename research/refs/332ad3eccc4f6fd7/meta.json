@@ -1,0 +1,15 @@
+{
+ "bytes": 287012,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T16:02:22Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness that researches a question end to end",
+ "ref": "332ad3eccc4f6fd7",
+ "requested_url": "https://doi.org/10.5220/0011059000003182",
+ "sha256": "332ad3eccc4f6fd745e65651b10c5e3b139c5fcd69ca3427a9a3914f405ea07e",
+ "source": "crossref",
+ "url": "https://doi.org/10.5220/0011059000003182"
+}

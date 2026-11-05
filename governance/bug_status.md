@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**296 open** / 817 closed of 1113 ids.
+**297 open** / 822 closed of 1119 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -307,3 +307,4 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1258 | (MED, OPEN 2026-11-04) — A RAIL THAT EXISTS BECAUSE A MODEL COULD NOT DO SOMETHING HAS NO EXPIRY AND NO RE-TEST | 2 |
 | BUG-1261 | (MED, OPEN 2026-11-05) — THE WHOLE-SET VERDICT DEPENDS ON WHICH `python3` THE CALLER EXPORTED: the same tree, the same head and the same | 2 |
 | BUG-1264 | (MED, OPEN 2026-11-05) — THE DEEP-TIER REVIEW JUDGES THE FILE, NOT THE DIFF, SO A ONE-LINE FIX INHERITS THE FILE'S STANDING VERDICT AND THE | 1 |
+| BUG-1275 | (HIGH, OPEN 2026-11-05) - RUNG B IS HOLLOW: `ddg_html` ANSWERS WITH NO RESULT ROWS AND `bing_html` RETURNS SOMETHING ELSE ENTIRELY, WHILE | 1 |

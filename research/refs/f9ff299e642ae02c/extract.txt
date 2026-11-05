@@ -1,0 +1,171 @@
+Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach - ACL Anthology 
+ ACL Anthology 
+
+ About Announcements Communication channels Related work Copyright Credits Volunteer Development Feedback Using Author directory Citing papers Links in the Anthology Data access All FAQs Details Anthology identifiers Names ORCID iDs DOIs Verified authors Contributions Submissions Corrections Maintain author pages Attachments GitHub 
+
+ Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach Chetan Harsha ,
+ Karmvir Singh Phogat ,
+ Sridhar Dasaratha ,
+ Shashishekar Ramakrishna Correct Metadata for Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+Once you create that issue, the correction will be reviewed by a staff member. ⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app. Important : The Anthology treat PDFs as authoritative. Please use this form only to correct data
+that is out of line with the PDF. See our corrections
+guidelines if you need to change the PDF. Title 
+ Adjust the title. Retain tags such as
+<fixed-case>. 
+ Authors 
+ Adjust author names and order to match the
+PDF. Add Author Abstract 
+ Correct abstract if needed. Retain XML formatting tags such as <tex-math>. You may use <b>...</b> for bold , <i>...</i> for italic , <u>...</u> for underline , <sc>...</sc> for small-caps , <tt>...<tt> for typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks. 
+ Verification against PDF 
+ Ensure that the new title/authors match the snapshot below. (If there
+is no snapshot or it is too small, consult the PDF .) Authors concatenated from the text boxes above: 
+ ALL author names match the snapshot above—including
+middle initials, hyphens, and accents. Create GitHub issue for staff review Abstract Answering complex questions that require numerical reasoning over financial documents is challenging due to the diverse and scatterednature of relevant information. While large language models (LLMs) excel at financial reasoning, their enterprise deployment is often limited by cost and latency. Small language models (SLMs) present a cost-effective alternative but need to be fine-tuned with high-quality, domain-specific question-answer (QA) data. Acquiring such data requires manual expert annotation, presenting a bottleneck to the wider application of SLMs.This work introduces a modular, scalable end-to-end agentic pipeline that extracts and selects relevant content from unstructured financial documents and then generates QA pairs from the selected content for SLM fine-tuning. Compared to the same models trained on previous manually generated data for the task, one of the models trained on our pipeline-produced synthetic data achieved competitive in-distribution performance, and all tested models demonstrated superior generalization. The framework thus demonstrates considerable potential to accelerate the deployment of smaller, cost-effective models by reducing manual data creation efforts. Anthology ID: 2026.eacl-industry.51 Volume: Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 5: Industry Track) Month: March Year: 2026 Address: Rabat, Morocco Editors: Yevgen Matusevych ,
+ Gülşen Eryiğit ,
+ Nikolaos Aletras Venue: EACL SIG: Publisher: Association for Computational Linguistics Note: Pages: 669–687 Language: URL: https://aclanthology.org/2026.eacl-industry.51/ DOI: 10.18653/v1/2026.eacl-industry.51 Bibkey: harsha-etal-2026-synthesizing Cite (ACL): Chetan Harsha, Karmvir Singh Phogat, Sridhar Dasaratha, and Shashishekar Ramakrishna. 2026. Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach . In Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 5: Industry Track) , pages 669–687, Rabat, Morocco. Association for Computational Linguistics. Cite (Informal): Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach (Harsha et al., EACL 2026) Copy Citation: BibTeX 
+ Markdown 
+ MODS XML 
+ Endnote 
+ More
+options… PDF: https://aclanthology.org/2026.eacl-industry.51.pdf PDF 
+ Cite 
+ Search 
+
+ Fix data Export citation BibTeX MODS XML Endnote Preformatted @inproceedings{harsha-etal-2026-synthesizing,
+ title = "Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach",
+ author = "Harsha, Chetan and
+ Phogat, Karmvir Singh and
+ Dasaratha, Sridhar and
+ Ramakrishna, Shashishekar",
+ editor = {Matusevych, Yevgen and
+ Eryi{\u{g}}it, G{\"u}l{\c{s}}en and
+ Aletras, Nikolaos},
+ booktitle = "Proceedings of the 19th Conference of the {E}uropean Chapter of the {A}ssociation for {C}omputational {L}inguistics (Volume 5: Industry Track)",
+ month = mar,
+ year = "2026",
+ address = "Rabat, Morocco",
+ publisher = "Association for Computational Linguistics",
+ url = "https://aclanthology.org/2026.eacl-industry.51/",
+ doi = "10.18653/v1/2026.eacl-industry.51",
+ pages = "669--687",
+ ISBN = "979-8-89176-384-5",
+ abstract = "Answering complex questions that require numerical reasoning over financial documents is challenging due to the diverse and scatterednature of relevant information. While large language models (LLMs) excel at financial reasoning, their enterprise deployment is often limited by cost and latency. Small language models (SLMs) present a cost-effective alternative but need to be fine-tuned with high-quality, domain-specific question-answer (QA) data. Acquiring such data requires manual expert annotation, presenting a bottleneck to the wider application of SLMs.This work introduces a modular, scalable end-to-end agentic pipeline that extracts and selects relevant content from unstructured financial documents and then generates QA pairs from the selected content for SLM fine-tuning. Compared to the same models trained on previous manually generated data for the task, one of the models trained on our pipeline-produced synthetic data achieved competitive in-distribution performance, and all tested models demonstrated superior generalization. The framework thus demonstrates considerable potential to accelerate the deployment of smaller, cost-effective models by reducing manual data creation efforts."
+} Download as
+File 
+ Copy to Clipboard <?xml version="1.0" encoding="UTF-8"?>
+<modsCollection xmlns="http://www.loc.gov/mods/v3">
+<mods ID="harsha-etal-2026-synthesizing">
+ <titleInfo>
+ <title>Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">Chetan</namePart>
+ <namePart type="family">Harsha</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Karmvir</namePart>
+ <namePart type="given">Singh</namePart>
+ <namePart type="family">Phogat</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Sridhar</namePart>
+ <namePart type="family">Dasaratha</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Shashishekar</namePart>
+ <namePart type="family">Ramakrishna</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <dateIssued>2026-03</dateIssued>
+ </originInfo>
+ <typeOfResource>text</typeOfResource>
+ <relatedItem type="host">
+ <titleInfo>
+ <title>Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 5: Industry Track)</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">Yevgen</namePart>
+ <namePart type="family">Matusevych</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Gülşen</namePart>
+ <namePart type="family">Eryiğit</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Nikolaos</namePart>
+ <namePart type="family">Aletras</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <publisher>Association for Computational Linguistics</publisher>
+ <place>
+ <placeTerm type="text">Rabat, Morocco</placeTerm>
+ </place>
+ </originInfo>
+ <genre authority="marcgt">conference publication</genre>
+ <identifier type="isbn">979-8-89176-384-5</identifier>
+ </relatedItem>
+ <abstract>Answering complex questions that require numerical reasoning over financial documents is challenging due to the diverse and scatterednature of relevant information. While large language models (LLMs) excel at financial reasoning, their enterprise deployment is often limited by cost and latency. Small language models (SLMs) present a cost-effective alternative but need to be fine-tuned with high-quality, domain-specific question-answer (QA) data. Acquiring such data requires manual expert annotation, presenting a bottleneck to the wider application of SLMs.This work introduces a modular, scalable end-to-end agentic pipeline that extracts and selects relevant content from unstructured financial documents and then generates QA pairs from the selected content for SLM fine-tuning. Compared to the same models trained on previous manually generated data for the task, one of the models trained on our pipeline-produced synthetic data achieved competitive in-distribution performance, and all tested models demonstrated superior generalization. The framework thus demonstrates considerable potential to accelerate the deployment of smaller, cost-effective models by reducing manual data creation efforts.</abstract>
+ <identifier type="citekey">harsha-etal-2026-synthesizing</identifier>
+ <identifier type="doi">10.18653/v1/2026.eacl-industry.51</identifier>
+ <location>
+ <url>https://aclanthology.org/2026.eacl-industry.51/</url>
+ </location>
+ <part>
+ <date>2026-03</date>
+ <extent unit="page">
+ <start>669</start>
+ <end>687</end>
+ </extent>
+ </part>
+</mods>
+</modsCollection>
+ Download as
+File 
+ Copy to Clipboard %0 Conference Proceedings
+%T Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach
+%A Harsha, Chetan
+%A Phogat, Karmvir Singh
+%A Dasaratha, Sridhar
+%A Ramakrishna, Shashishekar
+%Y Matusevych, Yevgen
+%Y Eryiğit, Gülşen
+%Y Aletras, Nikolaos
+%S Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 5: Industry Track)
+%D 2026
+%8 March
+%I Association for Computational Linguistics
+%C Rabat, Morocco
+%@ 979-8-89176-384-5
+%F harsha-etal-2026-synthesizing
+%X Answering complex questions that require numerical reasoning over financial documents is challenging due to the diverse and scatterednature of relevant information. While large language models (LLMs) excel at financial reasoning, their enterprise deployment is often limited by cost and latency. Small language models (SLMs) present a cost-effective alternative but need to be fine-tuned with high-quality, domain-specific question-answer (QA) data. Acquiring such data requires manual expert annotation, presenting a bottleneck to the wider application of SLMs.This work introduces a modular, scalable end-to-end agentic pipeline that extracts and selects relevant content from unstructured financial documents and then generates QA pairs from the selected content for SLM fine-tuning. Compared to the same models trained on previous manually generated data for the task, one of the models trained on our pipeline-produced synthetic data achieved competitive in-distribution performance, and all tested models demonstrated superior generalization. The framework thus demonstrates considerable potential to accelerate the deployment of smaller, cost-effective models by reducing manual data creation efforts.
+%R 10.18653/v1/2026.eacl-industry.51
+%U https://aclanthology.org/2026.eacl-industry.51/
+%U https://doi.org/10.18653/v1/2026.eacl-industry.51
+%P 669-687 Download as
+File 
+ Copy to Clipboard Markdown (Informal) [Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach](https://aclanthology.org/2026.eacl-industry.51/) (Harsha et al., EACL 2026) Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach (Harsha et al., EACL 2026) ACL Chetan Harsha, Karmvir Singh Phogat, Sridhar Dasaratha, and Shashishekar Ramakrishna. 2026. Synthesizing question answering data from financial documents: An End-to-End Multi-Agent Approach . In Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 5: Industry Track) , pages 669–687, Rabat, Morocco. Association for Computational Linguistics. Copy Markdown to
+Clipboard 
+ Copy ACL to
+Clipboard 
+ACL materials are Copyright © 1963–2026 ACL; other materials are copyrighted by their respective copyright holders. Materials prior to 2016 here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 International License . Permission is granted to make copies for the purposes of teaching and research. Materials published in or after 2016 are licensed on a Creative Commons Attribution 4.0 International License . The ACL Anthology is managed and built by the ACL Anthology team of volunteers. Site last built on 05 November 2026 at 01:50 UTC with commit a7be623 .

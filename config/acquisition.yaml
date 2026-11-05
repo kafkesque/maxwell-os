@@ -301,3 +301,53 @@ research_ref:
   #: prune candidate - a citation outranks a ceiling (D-3324's whole point), and the declaration says so where the
   #: pruner reads it rather than inside the pruner.
   prune_order: oldest_first
+  #: THE BRIEF (D-3330): the JOIN between the door's two halves. A brief ENUMERATES (rung A), RESOLVES the top N
+  #: (rung C) and STOPS with every candidate unjudged. No model appears anywhere in the act - which is why the three
+  #: ledgers and the vocabulary below are DECLARED rather than discovered by whoever fills them, and why a brief can
+  #: be run on every question for zero tokens and reviewed without trusting a generator.
+  brief:
+    #: Rows = candidate FIRST SIGHTINGS, keyed by (question, canonical url). Append-only: a re-run that finds the
+    #: same page again lands on the same identity and adds nothing, so a weekly brief on one question is a series
+    #: of receipts over a set that only grows with genuinely new candidates (D-3330).
+    candidates: governance/evidence/research_candidates.jsonl
+    #: Rows = JUDGEMENTS, and a judgement is an APPEND in its own ledger, never an edit of a candidate row. An empty
+    #: verdict cell in an append-only ledger is a cell no writer can ever legally fill (R-D410), so the "empty verdict
+    #: column" the lane needs is a SEPARATE FILE whose absence means exactly one thing: nobody has judged this yet.
+    #: Nothing in scripts/research_ref.py writes this file; the evaluator does, under its own writer_of_record.
+    verdicts: governance/evidence/research_verdicts.jsonl
+    #: Rows = ACTS: one per brief run, carrying the question, the doors that answered, the doors that FAILED and the
+    #: counts. A brief that recorded only its successes would be the wigolo lesson unlearned - "which doors failed" is
+    #: the difference between a reading and a vibe.
+    runs: governance/evidence/research_brief_runs.jsonl
+    #: The lanes a brief walks when --lanes is not given. Declared order is also the ROUND-ROBIN order, because the
+    #: first N get resolved and five papers about a code question is one lane answering five times.
+    lanes: [papers, code, registry, web]
+    #: Candidates asked of each door. A door is a query surface, not a census: 5 is enough to see whether a lane is
+    #: alive and few enough that walking four lanes x seven doors stays a courtesy rather than a crawl.
+    per_door: 5
+    #: How many candidates the brief RESOLVES through rung C. Bounded because resolution costs bytes and wall time,
+    #: and the store has a ceiling (max_refs) that a brief must not be the way around.
+    resolve_top: 5
+    #: How many FETCHES the resolve step may spend to fill that quota. MEASURED 2026-11-05: the first brief's top
+    #: three were Crossref DOIs whose landing pages answered 0 bytes and HTTP 4xx, so three slots produced one stored
+    #: ref. A refused fetch therefore does not consume the question's slot - the walk continues in rank order until
+    #: the quota is met or this budget is spent, and the receipt says which of the two ended it.
+    resolve_attempts: 8
+    #: The verdict vocabulary, declared ONCE. A later filler that invents a word is inventing a category, and the
+    #: market-research verdicts already in use (governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md)
+    #: are these five (D-3038: what we reject is registered with its reason so it cannot be re-proposed).
+    verdict_vocabulary: [adapt, reference, reverse_engineer, reject, defer]
+    #: HOW THE BRIEF KNOWS WHAT A QUESTION ASKED. MEASURED 2026-11-05: the first brief this verb cut resolved three
+    #: arXiv papers on the ATLAS detector for the question "agent harness that researches a question end to end",
+    #: because the round-robin gave the papers lane the first slots and NOTHING in the ranking could see relevance. So
+    #: a candidate whose door words carry at least one declared term of the question ranks ahead of one that does not,
+    #: and the count is recorded on every row. It is a COUNT and not a score: no model, no paraphrase, reproducible.
+    min_term_chars: 4
+    #: English function words are noise in a title match ("that", "with", "from" appear in any abstract). Declared in
+    #: one place so the exclusion is auditable, NOT hidden in the matcher: a vocabulary living in code is a
+    #: vocabulary no reviewer can re-judge (C12).
+    stopwords: [about, after, again, also, among, because, been, before, being, between, both, could, does, doing,
+                down, during, each, every, from, further, have, having, here, into, itself, more, most, much, must,
+                only, other, over, same, should, some, such, than, that, their, them, then, there, these, they,
+                this, those, through, under, until, very, was, were, what, when, where, which, while, will, with,
+                would, your]

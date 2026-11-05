@@ -725,6 +725,13 @@ research-canary:
     @python3 scripts/research_ref.py --check || [ $? -eq 2 ]
     @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
 
+#: THE BRIEF (D-3330) - the JOIN that makes the three research roles real. Enumerate (rung A), resolve the top N
+#: (rung C), append the candidate set, STOP with every candidate unjudged. No model is called, so it costs no tokens
+#: and its output can be reviewed without trusting a generator. RC 2 = the doors returned nothing, which is a finding
+#: about the DOORS and never an invitation to recollect.
+research-brief *ARGS:
+    python3 scripts/research_ref.py research-brief {{ARGS}}
+
 model-loadability:
     python3 pipeline/model_loadability_probe.py || [ $? -eq 2 ]   # 2 = the engine refused a candidate; 1 = no oracle or an unreadable hub (fatal)
 

@@ -1,0 +1,15 @@
+{
+ "bytes": 301434,
+ "content_type": "text/html",
+ "extract_chars": 15627,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T16:03:17Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "agent harness researches question",
+ "ref": "7fe8197d90f676e9",
+ "requested_url": "https://github.com/shaikhrehan8900/research-harness",
+ "sha256": "7fe8197d90f676e903829b1e8adc2cffaa639a30e8f3656fd615fdcf3a8082d0",
+ "source": "gh_repos",
+ "url": "https://github.com/shaikhrehan8900/research-harness"
+}

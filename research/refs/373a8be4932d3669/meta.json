@@ -1,0 +1,15 @@
+{
+ "bytes": 92767,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T16:03:19Z",
+ "http_status": 200,
+ "lane": "registry",
+ "query": "agent harness researches question",
+ "ref": "373a8be4932d3669",
+ "requested_url": "https://news.ycombinator.com/item?id=49743049",
+ "sha256": "373a8be4932d366951a5e1f7117390b99667bffd3604223213cf54db269f228e",
+ "source": "hn_algolia",
+ "url": "https://news.ycombinator.com/item?id=49743049"
+}

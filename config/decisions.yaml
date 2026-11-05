@@ -28089,3 +28089,39 @@ decisions:
   research_refs:
   - ref:d54e0955cb2b883c
   - ref:92e4cdcd57344b5a
+- id: D-3330
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: THE BRIEF IS THE JOIN - A RESEARCH PASS ENDS WITH A CANDIDATE SET NOBODY HAS JUDGED, AND THE JUDGEMENT IS A SEPARATE APPEND IN A SEPARATE LEDGER
+  decision: 'THE GAP THIS CLOSES, MEASURED 2026-11-05: the researcher -> analyzer -> evaluator design had been declared on 2026-10-31 and ZERO of it existed. What existed was one half of one role - `scripts/research_ref.py`,
+    18 declared doors that find and fetch - plus the substrate the other two would sit on (`pipeline/research_run.py`, 38 known-answer controls). No candidate set existed, so the analyzer (gpt-oss-20b,
+    the R5 reviewer, already seated) had nothing to read and the evaluator had no register to write. The missing thing was never a component: it was a JOIN. So the lane now has ONE declared verb, `research-brief`,
+    and the whole of its design is where it STOPS. It ENUMERATES (rung A: the identity indexes and the two discovery doors, in the declared lanes), it DEDUPES on the canonical URL, it RANKS in a declared
+    deterministic order, it RESOLVES the top N through rung C to content-addressed bytes, it APPENDS the candidate set, and it stops with every candidate UNJUDGED. No model is called anywhere in the act,
+    which is why the verb costs nothing to run on every question and why its output can be reviewed without trusting a generator - and why the verdict vocabulary is DECLARED in config rather than invented
+    by whoever fills it. THE TWO-LEDGER SPLIT IS THE ONTOLOGICAL CORE. A verdict written into a candidate row would be an EDIT of an append-only artifact (R-D410) and a second home for a fact (C12); an
+    empty verdict cell would be a cell no writer could ever legally fill. So a candidate is a row in `research_candidates.jsonl` and a judgement is a row in `research_verdicts.jsonl`, keyed by a candidate
+    id derived from `question|canonical_url` - the QUESTION is part of the identity because relevance is a property of the question, and the RUN is not, because a re-run that finds the same page again must
+    land on the same row instead of depositing a near-identical copy. "Unjudged" is therefore the ABSENCE of a row rather than a blank, and the hand that grades can never rewrite the evidence it grades.
+    A THIRD ledger records the ACT - which doors answered, which FAILED, what the counts were - because a brief that recorded only its successes would be the wigolo lesson unlearned: "which doors failed"
+    is the difference between a reading and a vibe. FOUR DEFECTS WERE MEASURED BY RUNNING IT, and all four were in the new verb or in the door it composes, not in the design: a rank that could not see the
+    question (BUG-1271: three ATLAS physics papers for an agent-harness question), a cap applied to a CONCATENATION that let the first lane fill every slot and silently defeated the round-robin built to
+    stop exactly that (BUG-1272), the owner''s PROSE handed to every keyword door so every keyword index answered nothing (BUG-1273: 12 -> 75 candidates once the query was derived from declared terms),
+    and a refused fetch consuming the question''s slot (BUG-1274: "the top three" producing one ref). Each is now a control. WHAT IT DOES NOT DO, and this is the load-bearing half: it does not summarise,
+    does not score quality, does not decide what is worth adapting, and does not fill a verdict. rung B is measurably hollow (BUG-1275, OPEN: `ddg_html` returns no result rows and `bing_html` returns German
+    telecom forums while the canary reads 4/4 because its unit is "the lane answered") - and the brief does not paper over it: the failure is a NOTE on the receipt and a `term_hits` of 0 on every row it
+    produced.'
+  bugs:
+  - BUG-1271
+  - BUG-1272
+  - BUG-1273
+  - BUG-1274
+  - BUG-1275
+  - BUG-1276
+  files:
+  - scripts/research_ref.py
+  - config/acquisition.yaml
+  - config/capability_registry.yaml
+  - justfile
+  - governance/evidence/research_candidates.jsonl
+  - governance/evidence/research_brief_runs.jsonl

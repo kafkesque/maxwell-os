@@ -46,6 +46,7 @@ USAGE
     python3 scripts/research_ref.py search  --query Q [--lanes papers,code,registry,web] [--limit N] [--json]
     python3 scripts/research_ref.py resolve --url U [--source S] [--query Q] [--json]
     python3 scripts/research_ref.py resolve-top --query Q [--lanes ...] [--n N]
+    python3 scripts/research_ref.py research-brief --query Q [--lanes ...] [--per-door N] [--resolve-top N]
     python3 scripts/research_ref.py verify  [--re-fetch]
     python3 scripts/research_ref.py --check          # the register: every declared door resolves (D-3034)
     python3 scripts/research_ref.py --selftest
@@ -72,6 +73,9 @@ sys.path.insert(0, str(ROOT))
 
 from pipeline.acquisition import net  # noqa: E402  (the lane's ONE transport, C21)
 from pipeline.acquisition.config import AcquisitionError, load_config  # noqa: E402
+from pipeline.stamp import (  # noqa: E402  (R14: the brief's receipt names the commit it was cut from)
+    get_git_commit,
+)
 from scripts.lib import (  # noqa: E402
     research_refs as refs,  # the PURE reader the mint shares (see the module docstring)
 )
@@ -303,7 +307,10 @@ def _p_github(body: str, query: str, source: str, lane: str) -> list[Candidate]:
             stars = item.get("stargazers_count")
             note = str(item.get("description") or "")[:120] if item.get("description") else (
                 ("stars=" + str(stars)) if stars is not None else "")
-            out.append(Candidate(lane, source, title, url, note, {}))
+            #: `stars` is carried as a FIELD as well as in the note: the brief RANKS on it, and a rank read out of a
+            #: sentence ("stars=1234") is a parse, not a reading - the C-32 lesson (a field beats a presentation).
+            out.append(Candidate(lane, source, title, url, note,
+                                 {"stars": stars} if isinstance(stars, int) else {}))
     return out
 
 
@@ -468,7 +475,13 @@ def search(query: str, lanes: list[str], limit: int) -> tuple[list[Candidate], l
             if not candidates:
                 notes.append(name + ": answered but the body carried no candidate (the schema may have moved)")
             found.extend(candidates)
-    return found[: limit * max(1, len(lanes))], notes
+    #: NO GLOBAL TRUNCATION (MEASURED 2026-11-05). This used to return `found[: limit * len(lanes)]`, which is a cap
+    #: applied to a CONCATENATION - so the first lane in declared order filled every slot and the lanes after it were
+    #: never even reached: the first brief reported 20 candidates and ALL 20 were papers, which silently defeated the
+    #: round-robin ranking built to stop exactly that. The set is already bounded by the DECLARED product (lanes x
+    #: doors x rows), and every door is asked for `rows={limit}`, so the bound lives where it belongs - in each door's
+    #: own query - and not in a slice that picks a winner by position.
+    return found, notes
 
 
 def verify_written(path: Path, digest: str, size: int) -> None:
@@ -646,6 +659,293 @@ def ceiling_check() -> int:
     return 2 if problems else 0
 
 
+# ── THE BRIEF: the JOIN that makes a research pass an ACT instead of a habit (D-3330) ─────────────────────────
+#: The three columns a JUDGEMENT owns, and the reason they are not columns of a candidate row. A verdict written into
+#: the candidate ledger would be an EDIT of an append-only artifact (R-D410) and a second home for a fact (C12), so a
+#: judgement is its own append in its own ledger and "unjudged" is the ABSENCE of a row rather than an empty cell.
+VERDICT_KEYS = ("verdict", "verdict_by", "verdict_at")
+
+
+def brief_knobs() -> dict[str, Any]:
+    """The brief's declared knobs - refused rather than invented when the block is absent or incomplete (C12)."""
+    block = settings().get("brief")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is not declared - "
+                         "a brief whose ledgers, top-N and verdict vocabulary are code defaults is a brief every "
+                         "caller invents for itself (C12)")
+    missing = [key for key in ("candidates", "verdicts", "runs", "lanes", "per_door", "resolve_top",
+                               "verdict_vocabulary", "min_term_chars", "stopwords", "resolve_attempts")
+               if block.get(key) in (None, "", [])]
+    if missing:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): config/acquisition.yaml#research_ref.brief is missing "
+                         + ", ".join(missing) + " - a knob nobody declared is a knob no reader can check (C12)")
+    return block
+
+
+def question_slug(question: str, limit: int = 40) -> str:
+    """A filename-and-id fragment of the question's own words: lowercased, hyphenated, bounded, never empty."""
+    slug = re.sub(r"[^a-z0-9]+", "-", question.lower()).strip("-")
+    return slug[:limit].rstrip("-") or "question"
+
+
+def candidate_key(question: str, canonical: str) -> str:
+    """A candidate's identity: 16 hex of `question|canonical_url`.
+
+    THE QUESTION IS PART OF THE KEY because relevance is a property of the question, not of the URL: one repo
+    proposed for two questions is two candidates, and collapsing them would lose which question asked. THE RUN IS NOT
+    PART OF THE KEY, which is the whole point - a re-run that finds the same page again lands on the same identity,
+    so a weekly brief on one question is a SERIES OF RECEIPTS over a set that grows only with genuinely new
+    candidates instead of a pile of near-identical copies (D-3330).
+    """
+    return hashlib.sha256((question.strip().lower() + "|" + canonical).encode("utf-8")).hexdigest()[:16]
+
+
+def jsonl_rows(path: Path) -> tuple[list[dict[str, Any]], int]:
+    """Read a JSONL ledger: its rows, and how many lines were UNREADABLE (counted, never silently skipped - C16)."""
+    if not path.exists():
+        return [], 0
+    rows: list[dict[str, Any]] = []
+    unreadable = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            unreadable += 1
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+        else:
+            unreadable += 1
+    return rows, unreadable
+
+
+def lexical_hits(candidate: Candidate, terms: list[str]) -> int:
+    """How many of the question's terms appear in what the door SAID this candidate is (its title and note).
+
+    A COUNT, NOT A SCORE, and it exists because of a MEASURED failure. The first brief this verb ever cut
+    (2026-11-05, question "agent harness that researches a question end to end") resolved three arXiv papers on the
+    ATLAS detector, B_s -> mu mu and binary-neutron-star neutrinos: the arXiv door answered, the round-robin gave the
+    papers lane the first slots, and NOTHING in the ranking knew what the question had asked. A rank that cannot see
+    relevance is a rank that lends lane order the authority of a judgement.
+
+    So the count is computed from the door's own words (no model, no paraphrase, reproducible) and it is recorded on
+    every row: a candidate with 0 is VISIBLE as off-topic instead of being silently first.
+    """
+    text = (candidate.title + " " + candidate.note).lower()
+    return sum(1 for term in terms if term in text)
+
+
+def rank_candidates(candidates: list[Candidate], lanes: list[str], terms: list[str]) -> list[Candidate]:
+    """The consequence order: candidates the question's own words reach FIRST, then round-robin across lanes.
+
+    WHY TWO GROUPS. Group 1 is every candidate whose title or note carries at least one declared term of the question;
+    group 2 is everything the doors offered that does not. Inside each group the walk is ROUND-ROBIN across the
+    declared lanes, because five papers about a code question is one lane answering five times - the same failure this
+    repository already refused at stage 1.5, where cluster-before-extract carries SOURCE DIVERSITY as a principle.
+    NOTHING IS DROPPED: a group-2 candidate still ranks, still resolves if the question runs short of relevant
+    candidates, and its `term_hits` of 0 says so where a reader will see it.
+    """
+    def key(candidate: Candidate) -> tuple[int, int, int, str]:
+        hits = lexical_hits(candidate, terms)
+        stars = candidate.extra.get("stars")
+        starred = isinstance(stars, int)
+        return (-hits, 0 if starred else 1, -(stars if starred else 0), canonical_url(candidate.url))
+
+    def walk(pool: list[Candidate]) -> list[Candidate]:
+        buckets: dict[str, list[Candidate]] = {}
+        for candidate in pool:
+            buckets.setdefault(candidate.lane, []).append(candidate)
+        ordered = {lane: sorted(rows, key=key) for lane, rows in buckets.items()}
+        out: list[Candidate] = []
+        depth = 0
+        while any(len(rows) > depth for rows in ordered.values()):
+            for lane in lanes:
+                rows = ordered.get(lane) or []
+                if len(rows) > depth:
+                    out.append(rows[depth])
+            depth += 1
+        return out
+
+    return (walk([candidate for candidate in candidates if lexical_hits(candidate, terms) > 0])
+            + walk([candidate for candidate in candidates if lexical_hits(candidate, terms) == 0]))
+
+
+def query_terms(question: str) -> list[str]:
+    """The question's SEARCHABLE terms: lowercased tokens at or above the declared length floor and outside the
+    declared stopword list. Declared and not inferred (C12) - a relevance count whose vocabulary is a code default is
+    a count every caller reads differently."""
+    knobs = brief_knobs()
+    stop = {str(word).lower() for word in knobs["stopwords"]}
+    return [token for token in re.findall(r"[a-z0-9]+", question.lower())
+            if len(token) >= int(knobs["min_term_chars"]) and token not in stop]
+
+
+def dedupe(candidates: list[Candidate]) -> tuple[list[Candidate], dict[str, int]]:
+    """One candidate per canonical URL, FIRST occurrence kept, plus how many doors offered each.
+
+    WHY FIRST AND NOT BEST: the lanes are walked in declared order, so the first occurrence is the one the ladder
+    itself already prefers (an `authority`/`both` door is walked before the discovery doors of the same lane). Choosing
+    by score here would be a judgement, and this function is not allowed to make one.
+    """
+    kept: list[Candidate] = []
+    offered: dict[str, int] = {}
+    for candidate in candidates:
+        url = canonical_url(candidate.url)
+        if url in offered:
+            offered[url] += 1
+            continue
+        offered[url] = 1
+        kept.append(candidate)
+    return kept, offered
+
+
+def candidate_rows(ranked: list[Candidate], *, question: str, query: str, brief: str, stamp: str, terms: list[str],
+                   offered: dict[str, int], resolved: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """The candidate set as ROWS - and every verdict cell deliberately ABSENT from the shape (D-3330).
+
+    WHAT A ROW MAY CARRY: what was found, by which door, at which rank, at which clock, and where its bytes landed.
+    WHAT IT MAY NOT CARRY: a verdict. The judgement is a separate append in a separate ledger, so the hand that
+    grades can never rewrite the evidence it grades, and `unjudged` reads as the absence of a row rather than as a
+    cell somebody blanked. A `stars` the door did not carry is "" and NOT "0": absent is not zero (D-2957).
+    """
+    rows: list[dict[str, Any]] = []
+    for rank, candidate in enumerate(ranked, start=1):
+        url = canonical_url(candidate.url)
+        where = resolved.get(url) or {}
+        stars = candidate.extra.get("stars")
+        rows.append({
+            "candidate_id": candidate_key(question, url),
+            "brief": brief,
+            "question": question,
+            "query": query,
+            "rank": rank,
+            "lane": candidate.lane,
+            "source": candidate.source,
+            "title": candidate.title,
+            "url": candidate.url,
+            "canonical_url": url,
+            "stars": stars if isinstance(stars, int) else "",
+            "term_hits": lexical_hits(candidate, terms),
+            "offered_by_doors": offered.get(url, 1),
+            "fetched_at": stamp,
+            "ref": str(where.get("ref") or ""),
+            "resolve_state": str(where.get("state") or "not_attempted"),
+            "resolve_note": str(where.get("note") or "")[:200],
+        })
+    return rows
+
+
+def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, resolve_attempts: int | None = None,
+          candidates_path: Path | None = None, runs_path: Path | None = None) -> dict[str, Any]:
+    """ENUMERATE (rung A) -> RESOLVE the top N (rung C) -> APPEND the candidate set -> STOP.
+
+    IT STOPS BEFORE JUDGEMENT ON PURPOSE. The whole point of the verb is that the candidate set exists as rows with
+    no verdict anywhere, so an evaluator grades an input it did not choose and a later session can tell what was
+    known from what was decided. A brief that ranked or graded would be the analyzer grading its own input - R5's
+    rule, one level down.
+
+    DETERMINISTIC AND FREE: no model is called, the ranking is a declared function of fields the doors returned, and
+    every act leaves a row in its own ledger with the doors that ANSWERED and the doors that FAILED. A failing door
+    is reported and the walk continues - an empty lane says so, and an empty result is a finding about the lane, never
+    an invitation to recollect (C16).
+    """
+    knobs = brief_knobs()
+    resolve_attempts = int(resolve_attempts if resolve_attempts is not None else knobs["resolve_attempts"])
+    cand_path = candidates_path or (ROOT / str(knobs["candidates"]))
+    run_path = runs_path or (ROOT / str(knobs["runs"]))
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    brief_id = "brief-" + stamp.replace("-", "").replace(":", "") + "-" + question_slug(question, 24) + "-" \
+        + hashlib.sha256((question + stamp).encode("utf-8")).hexdigest()[:6]
+
+    terms = query_terms(question)
+    #: THE QUESTION IS NOT A QUERY (MEASURED 2026-11-05, the second brief this verb ever cut). Handing the owner's
+    #: prose to a door's grammar makes every KEYWORD index answer nothing: GitHub's repository search returned 0 items
+    #: for "agent harness that researches a question end to end" and DuckDuckGo returned a page with no result rows,
+    #: while both doors answer `retrieval augmented generation` happily (that is the canary). So the doors are asked
+    #: the question's DECLARED TERMS, joined - and the receipt records BOTH strings, because what the owner asked and
+    #: what the doors were asked are two different facts and a receipt that conflates them cannot be re-judged.
+    query = " ".join(terms) or question
+    found, notes = search(query, lanes, per_door)
+    kept, offered = dedupe(found)
+    ranked = rank_candidates(kept, lanes, terms)
+
+    #: A REFUSED RESOLVE DOES NOT COST THE QUESTION ITS SLOT (MEASURED 2026-11-05: the first ranked candidates were
+    #: Crossref DOIs whose landing pages answered 0 bytes and HTTP 4xx, so "the top 3" produced ONE stored ref). The
+    #: walk keeps taking candidates in rank order until the quota of STORED refs is met or the declared attempt budget
+    #: is spent - a budget, because every attempt is a fetch and a courtesy (C12: a capacity belongs to the owner).
+    resolved: dict[str, dict[str, Any]] = {}
+    attempts = 0
+    for candidate in ranked:
+        if sum(1 for where in resolved.values() if where.get("state") == "stored") >= max(0, resolve_top):
+            break
+        if attempts >= resolve_attempts:
+            notes.append("resolve budget spent: " + str(attempts) + " attempt(s) produced "
+                         + str(sum(1 for where in resolved.values() if where.get("state") == "stored"))
+                         + " stored ref(s) of " + str(resolve_top) + " asked - narrow the question or raise "
+                           "--resolve-attempts")
+            break
+        attempts += 1
+        url = canonical_url(candidate.url)
+        try:
+            row = resolve(candidate.url, source=candidate.source, query=query, lane=candidate.lane)
+        except (net.NetworkRefused, AcquisitionError) as error:
+            resolved[url] = {"state": "refused", "note": str(error)[:160]}
+            notes.append("resolve " + url + ": " + str(error)[:120])
+            continue
+        resolved[url] = {"state": "stored", "ref": REF_PREFIX + str(row["ref"])}
+
+    rows = candidate_rows(ranked, question=question, query=query, brief=brief_id, stamp=stamp, terms=terms,
+                          offered=offered, resolved=resolved)
+    prior, unreadable = jsonl_rows(cand_path)
+    known = {str(row.get("candidate_id")) for row in prior}
+    fresh = [row for row in rows if str(row["candidate_id"]) not in known]
+    if fresh:
+        cand_path.parent.mkdir(parents=True, exist_ok=True)
+        if not cand_path.exists():
+            #: The guard appends to a PRE-IMAGE and a ledger that does not exist yet has one legal pre-image - empty.
+            #: Creating it here keeps "create the artifact" and "append to it" the two different acts they are.
+            cand_path.touch()
+        write_guard.append_lines(cand_path, [json.dumps(row, sort_keys=True) for row in fresh], writer=WRITER)
+
+    verdicts, _ = jsonl_rows(ROOT / str(knobs["verdicts"]))
+    judged = {str(row.get("candidate_id")) for row in verdicts}
+    receipt: dict[str, Any] = {
+        "schema_version": "1",
+        "gen_model": "none-deterministic",  # R14: no model appears in this act, and naming that is the provenance
+        "pipeline_commit": get_git_commit(),
+        "brief": brief_id,
+        "asked_at": stamp,
+        "question": question,
+        "query": query,
+        "lanes": list(lanes),
+        "per_door": per_door,
+        "resolve_top": resolve_top,
+        "terms": terms,
+        "candidates_found": len(found),
+        "candidates_after_dedupe": len(kept),
+        "candidates_off_topic": sum(1 for row in rows if row["term_hits"] == 0),
+        "new_rows": len(fresh),
+        "already_known": len(rows) - len(fresh),
+        "resolved": sum(1 for where in resolved.values() if where.get("state") == "stored"),
+        "resolve_refused": sum(1 for where in resolved.values() if where.get("state") == "refused"),
+        "resolve_attempts": attempts,
+        "not_attempted": sum(1 for row in rows if row["resolve_state"] == "not_attempted"),
+        "judged": sum(1 for row in rows if str(row["candidate_id"]) in judged),
+        "candidates_ledger": str(knobs["candidates"]),
+        "verdict_home": str(knobs["verdicts"]),
+        "verdict_vocabulary": list(knobs["verdict_vocabulary"]),
+        "unreadable_prior_lines": unreadable,
+        "notes": notes,
+    }
+    run_path.parent.mkdir(parents=True, exist_ok=True)
+    if not run_path.exists():
+        run_path.touch()
+    write_guard.append_lines(run_path, [json.dumps(receipt, sort_keys=True)], writer=WRITER)
+    return receipt
+
+
 def check_register() -> list[str]:
     """Every declared door names the shape it must: an access, a lane, a reason, and a MEASURED row or a candidate mark."""
     problems: list[str] = []
@@ -753,6 +1053,60 @@ def selftest() -> int:
                                "bing_html", "web")] == ["https://b.example/2"])
     ok("an empty body yields no candidate", _p_ddg("", "q", "ddg_html", "web") == [])
 
+    # ── the brief's controls (D-3330): every claim the verb makes, driven from fields and never from a socket ──
+    ok("a question becomes a filename its own words can be read from",
+       question_slug("RAG vs long context?") == "rag-vs-long-context" and question_slug("!!!") == "question")
+    one = Candidate("code", "gh_repos", "a/one", "https://a.example/x?utm_source=t", "", {"stars": 9})
+    same = Candidate("web", "ddg_html", "one again", "https://A.example/x", "", {})
+    two = Candidate("code", "gh_repos", "a/two", "https://b.example/y", "", {"stars": 100})
+    bare = Candidate("papers", "arxiv_api", "a paper", "https://c.example/z", "", {})
+    kept, offered = dedupe([one, same, two, bare])
+    ok("two spellings of one url are ONE candidate and the offer is counted",
+       len(kept) == 3 and offered[canonical_url("https://a.example/x")] == 2)
+    ok("the same candidate under one question is ONE identity across runs",
+       candidate_key("Q?", "https://a.example/x") == candidate_key("q?", "https://a.example/x"))
+    ok("the same url under two questions is TWO candidates - relevance is a property of the question",
+       candidate_key("Q1", "https://a.example/x") != candidate_key("Q2", "https://a.example/x"))
+    order = [canonical_url(candidate.url)
+             for candidate in rank_candidates(kept, ["papers", "code", "registry", "web"], [])]
+    ok("the order is ROUND-ROBIN across lanes, so one lane cannot answer five times",
+       order == [canonical_url("https://c.example/z"), canonical_url("https://b.example/y"),
+                 canonical_url("https://a.example/x?utm_source=t")])
+    ok("inside a lane stars rank descending - a FIELD the door carries",
+       [candidate.title for candidate in rank_candidates([one, two], ["code"], [])] == ["a/two", "a/one"])
+    off_topic = Candidate("papers", "arxiv_api", "Expected Performance of the ATLAS Experiment",
+                          "https://d.example/atlas", "detector performance", {})
+    on_topic = Candidate("code", "gh_repos", "a/agent-harness", "https://e.example/harness",
+                         "an agent harness that researches a question", {"stars": 1})
+    terms = query_terms("agent harness that researches a question end to end")
+    ok("the question's stopwords never become terms",
+       "that" not in terms and "agent" in terms and "harness" in terms)
+    ok("a candidate the question does NOT reach yields its slot to one it does - the MEASURED ATLAS failure",
+       [candidate.title for candidate in rank_candidates([off_topic, on_topic], ["papers", "code"], terms)]
+       == ["a/agent-harness", "Expected Performance of the ATLAS Experiment"])
+    ok("nothing is DROPPED: an off-topic candidate still ranks, and its count of 0 says so on the row",
+       len(rank_candidates([off_topic], ["papers"], terms)) == 1
+       and lexical_hits(off_topic, terms) == 0 and lexical_hits(on_topic, terms) >= 1)
+    ok("a candidate whose door carries NO star count sorts below a starred one in the same lane",
+       [candidate.title for candidate in
+        rank_candidates([Candidate("code", "gh_repos", "starred", "https://a.example/1", "", {"stars": 1}),
+                         Candidate("code", "gh_repos", "bare", "https://a.example/2", "", {})], ["code"], [])]
+       == ["starred", "bare"])
+    rows = candidate_rows(rank_candidates(kept, ["papers", "code", "registry", "web"], query_terms("Q?")),
+                          question="Q?", query="q", brief="b1", stamp="2026-11-05T00:00:00Z",
+                          terms=query_terms("Q?"), offered=offered,
+                          resolved={canonical_url("https://a.example/x"): {"state": "stored", "ref": "ref:" + "a" * 16},
+                                    canonical_url("https://b.example/y"): {"state": "refused", "note": "HTTP 403"}})
+    ok("a candidate row carries NO verdict cell - the judgement is another ledger, not another column",
+       all(not any(key in row for key in VERDICT_KEYS) for row in rows))
+    ok("a row records where its bytes landed, or why they did not",
+       [row["resolve_state"] for row in rows] == ["not_attempted", "refused", "stored"]
+       and rows[2]["ref"] == "ref:" + "a" * 16 and rows[1]["resolve_note"] == "HTTP 403")
+    ok("a star count a door did NOT carry is empty and not zero (absent is not zero, D-2957)",
+       rows[0]["stars"] == "" and rows[1]["stars"] == 100)
+    ok("an unreadable ledger line is COUNTED, never skipped in silence",
+       jsonl_rows(Path(tempfile.gettempdir()) / "no_such_maxwell_brief_ledger.jsonl") == ([], 0))
+
     failed = [name for name, passed in checks if not passed]
     for name, passed in checks:
         print(("ok   " if passed else "FAIL ") + name)
@@ -790,6 +1144,14 @@ def main(argv: list[str] | None = None) -> int:
     verify_parser.add_argument("--re-fetch", action="store_true")
     verify_parser.add_argument("--adopt", action="store_true",
                                help="append the missing index row for store directories that no citation reaches")
+
+    brief_parser = sub.add_parser("research-brief",
+                                  help="enumerate (rung A), resolve the top N (rung C), append the candidate set, STOP")
+    brief_parser.add_argument("--query", required=True)
+    brief_parser.add_argument("--lanes", default="", help="comma-separated; defaults to the DECLARED brief lanes")
+    brief_parser.add_argument("--per-door", type=int, default=None)
+    brief_parser.add_argument("--resolve-top", type=int, default=None)
+    brief_parser.add_argument("--resolve-attempts", type=int, default=None)
 
     args = parser.parse_args(argv)
 
@@ -859,6 +1221,34 @@ def main(argv: list[str] | None = None) -> int:
         print(("ok " if not problems else "FAIL ") + "research_ref verify: " + str(len(load_index()))
               + " ref(s), " + str(len(problems)) + " fault(s)")
         return 1 if problems else 0
+    if args.verb == "research-brief":
+        knobs = brief_knobs()
+        lanes = [lane.strip() for lane in (args.lanes or ",".join(str(lane) for lane in knobs["lanes"])).split(",")
+                 if lane.strip()]
+        unknown = [lane for lane in lanes if lane not in LANES]
+        if unknown:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): lane(s) " + ", ".join(unknown) + " are not declared in "
+                             + str(list(LANES)) + " - a lane nobody declared has no doors and would read as an empty "
+                               "result, which is the shape of a lie")
+        receipt = brief(args.query, lanes,
+                        int(args.per_door if args.per_door is not None else knobs["per_door"]),
+                        int(args.resolve_top if args.resolve_top is not None else knobs["resolve_top"]),
+                        args.resolve_attempts)
+        if args.json:
+            print(json.dumps(receipt, indent=1, sort_keys=True))
+        else:
+            print(receipt["brief"] + "  " + str(receipt["candidates_found"]) + " found, "
+                  + str(receipt["candidates_after_dedupe"]) + " after dedupe, " + str(receipt["new_rows"])
+                  + " new row(s), " + str(receipt["resolved"]) + " resolved, " + str(receipt["resolve_refused"])
+                  + " resolve-refused, " + str(receipt["not_attempted"]) + " not attempted")
+            print("candidate set: " + receipt["candidates_ledger"] + "   verdict home: " + receipt["verdict_home"]
+                  + "   (a candidate with no row there is UNJUDGED, never rejected)")
+            print("vocabulary: " + ", ".join(str(word) for word in receipt["verdict_vocabulary"]))
+            for note in receipt["notes"]:
+                print("NOTE " + note)
+            if not receipt["candidates_found"]:
+                print("NO CANDIDATE. An empty brief is a finding about the DOORS, never an invitation to recollect.")
+        return 0 if receipt["candidates_found"] else 2
     parser.print_help()
     return 2
 

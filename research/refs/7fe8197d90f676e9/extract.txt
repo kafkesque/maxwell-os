@@ -1,0 +1,342 @@
+GitHub - shaikhrehan8900/research-harness: A multi-agent research system that investigates complex questions, gathers evidence, detects contradictions, verifies claims, tracks provenance, and explicitly refuses to produce conclusions when evidence is insufficient. · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ shaikhrehan8900 research-harness Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items 
+
+ research-harness Public Notifications You must be signed in to change notification settings Fork 0  ( 0 ) Star 0  ( 0 ) You must be signed in to star a repository About A multi-agent research system that investigates complex questions, gathers evidence, detects contradictions, verifies claims, tracks provenance, and explicitly refuses to produce conclusions when evidence is insufficient. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 2 Commits 2 Commits Folders and files Name Name Last commit message Last commit date app app     tests tests     README.md README.md     pytest.ini pytest.ini     View all files Repository files navigation README More items Master Design Document: Research Reliability Harness 
+ 1. Executive Summary 
+ Project Name: Research Reliability Harness 
+ Core Objective: A multi-agent research system that investigates complex questions, gathers evidence, detects contradictions, verifies claims, tracks provenance, and explicitly refuses to produce conclusions when evidence is insufficient. 
+ Design Philosophy: 
+The system does not claim to eliminate LLM hallucinations; rather, it is engineered to make hallucinations impossible to propagate . It operates on a strict Internal Zero-Trust model where no upstream component (user, agent, tool, or web source) is inherently trusted. Trust is established strictly through provenance, classification, and deterministic validation. 
+ Target Audience: Researchers, analysts, and decision-makers who require factually grounded answers to complex, multi-source questions where being wrong has high consequences (e.g., competitive research, due diligence, market analysis, policy research). 
+
+ 2. Problem Statement & Reliability Contract 
+ 2.1 The Engineering Problem 
+ LLM-based research systems can hallucinate claims, fabricate or misattribute evidence, overlook contradictory information, and propagate failures between agents. The harness must independently validate evidence and claims, detect contradictions, reject invalid agent outputs, and recover from failures before allowing information into the final answer. 
+ 2.2 The Reliability Contract (V1) 
+ An answer is trustworthy enough to be released only when it meets the following categorized conditions: 
+ Evidence Integrity 
+
+ Every material claim has supporting evidence. 
+ The evidence actually supports the claim (preventing misattributed citations). 
+ Every evidence item has traceable provenance ( Final claim → Evidence → Source → URL/ID ). 
+ Sources are accessible, relevant, and sufficiently credible. 
+
+ Verification & Coverage 
+5. Material claims pass independent verification.
+6. Contradictory evidence is actively searched for and detected.
+7. Unresolved contradictions are explicitly surfaced (the system is allowed to state low confidence).
+8. Research coverage is sufficient (the harness verifies the research plan covered all material dimensions to prevent biased cherry-picking). 
+ Agent Safety 
+9. The Writer can only use verified claims and evidence that exist in the verified research state.
+10. Invalid or failed agent outputs are rejected via schema validation before entering shared state. 
+ Recovery 
+11. Recoverable failures trigger bounded retries.
+12. Irrecoverable uncertainty results in explicit uncertainty reporting rather than fabricated certainty. 
+
+ 3. Threat Model & Failure Taxonomy 
+ 3.1 Attack Surfaces & Defenses 
+ The pipeline ( USER → PLANNER → SEARCH → SOURCES → EVIDENCE → CLAIMS → VERIFICATION → CRITIC → WRITER → FINAL ANSWER ) is treated as a series of attack boundaries. 
+
+ Attack Vector 
+ Consequence 
+ Architectural Defense 
+
+ Biased User Prompt 
+ Biased research 
+ Separate USER OBJECTIVE (question) from USER CLAIM (premise). 
+
+ Prompt Injection in Sources 
+ Agent follows malicious instructions 
+ Treat all SOURCE CONTENT strictly as UNTRUSTED DATA . 
+
+ Fabricated Sources 
+ Fake evidence 
+ Strict provenance chain; reject if actual source cannot be verified. 
+
+ Misrepresented Sources 
+ False claim from real source 
+ Evidence Verifier checks if source entails/supports the specific claim. 
+
+ Cherry-Picking 
+ Biased conclusion 
+ Adversarial search step; Critic actively searches for counter-evidence. 
+
+ Tool Failure vs. No Results 
+ False "no evidence" 
+ Harness distinguishes TOOL_FAILURE (triggers retry) from NO_RESULTS . 
+
+ Shared Hallucination 
+ False confidence 
+ Verifier independently inspects raw SOURCE + EVIDENCE + CLAIM . 
+
+ Writer Contamination 
+ Unsupported claims in final report 
+ Final Grounding Validator cross-references report against verified state. 
+
+ 3.2 Recovery Primitives & Severity Matrix 
+ All failure recoveries map to one of four universal primitives: RETRY , REWORK , DEGRADE , or ESCALATE . 
+
+ Failure Type 
+ Severity 
+ Detection 
+ Recovery Action 
+ Final State if Failing 
+
+ Formatting / Schema 
+ Low 
+ Schema Validator 
+ Retry 
+ Valid / Fail 
+
+ Tool Failure 
+ Medium 
+ Tool Validator 
+ Retry + Query Expansion 
+ Insufficient Evidence 
+
+ Bad / Unsupported Evidence 
+ Medium 
+ Evidence Validator 
+ Re-extract / Alt Source 
+ Unverified / Discard 
+
+ Unsupported Claim 
+ Medium 
+ Claim Verifier 
+ Reverify / Remove Claim 
+ Unverified / Human 
+
+ Contradiction 
+ High 
+ Contradiction Detector 
+ Seek Stronger Evidence 
+ Resolved / Disputed 
+
+ Invalid Reasoning 
+ High 
+ Reasoning Validator 
+ Re-reason / Fallback Model 
+ Valid / Unsupported 
+
+ Unsupported Report Claim 
+ High 
+ Grounding Validator 
+ Rewrite/Remove Sentence 
+ Final / Escalation 
+
+ Financial/Legal/Medical 
+ Very High 
+ Severity Classifier 
+ Stricter Verification / HITL 
+ Human Review 
+
+ System-Wide Corruption 
+ Critical 
+ Harness Monitor 
+ Stop Execution 
+ Critical Failure 
+
+ 4. Core Architecture & Information Lifecycle 
+ 4.1 Immutability & Auditability 
+ Claims and evidence are never silently edited. New information replaces old information through versioning to preserve the complete reasoning trail. 
+
+ Layer 
+ Mutability 
+ Rule / Reason 
+
+ Sources 
+ ❌ Immutable 
+ Historical provenance. Snapshots kept for reproducibility. 
+
+ Evidence 
+ ❌ Immutable 
+ Represents an observation. If wrong, archive and create new entry. 
+
+ Claims 
+ ✅ Versioned 
+ Evolve through versioning ( v1 Superseded → v2 Verified ). 
+
+ Verification Status 
+ ✅ Mutable 
+ Claim text remains static; status evolves. 
+
+ Reasoning 
+ ✅ Recomputed 
+ Recomputed when underlying inputs change. 
+
+ Report 
+ ✅ Regenerated 
+ Presentation layer regenerated from final state. 
+
+ 4.2 Layered Validation Architecture 
+ Instead of a monolithic validator, the system uses specialized validators. Rule: Never use an LLM to solve a deterministic programming problem. 
+
+ Deterministic (Code/Pydantic): Tool response formatting, schema validation, required fields, data types. 
+ Semantic (LLM): Factual grounding, evidence entailment, logical reasoning checks, contradiction detection. 
+
+ 4.3 Dependency-Based Revalidation (Incremental Verification) 
+ A verified artifact is only revalidated when one of its direct dependencies changes or when the research scope expands. This prevents unnecessary full-system recomputation. 
+
+ 5. State Model & Artifact Schema 
+ 5.1 Definitions 
+
+ Artifact: A discrete, identifiable piece of information produced/transformed during execution that downstream stages depend on (e.g., Source, Evidence, Claim). 
+ State: The current structured representation of those objects and their relationships. 
+ Logs: Raw LLM token streams and temporary outputs that are not validated and do not enter state. 
+
+ 5.2 Knowledge Classification 
+
+ External Facts: Requires external evidence and verification. 
+ User-Provided Facts: Provided by user, explicitly labeled USER_PROVIDED and UNVERIFIED . Allowed in reasoning but cannot be silently upgraded to verified. 
+ Derived Conclusions: Reasoning-derived statements based on facts and logic. 
+
+ 5.3 The Artifact Envelope (Schema) 
+ Every meaningful artifact shares a common structural envelope to ensure consistency, organized into eight dimensions: 
+
+ Identity: artifact_id , artifact_type , research_id 
+ Provenance: source_id , source_type (WEB, USER, DERIVED), origin , retrieved_at , created_by 
+ Verification: 
+
+ Status: PENDING , VERIFIED , UNVERIFIED , DISPUTED , REJECTED 
+ Method: SCHEMA , VALIDATOR , HUMAN , MULTI_SOURCE 
+ Confidence: HIGH , MEDIUM , LOW (No fake precision like 0.93) 
+
+ Lineage / Versioning: version , supersedes , superseded_by , derived_from[] 
+ Conflict: State: NONE , DETECTED , UNDER_REVIEW , RESOLVED , UNRESOLVED . Strategy: PREFER_PRIMARY , HUMAN_REVIEW , MARK_DISPUTED . 
+ Scope: research_id , scope_id (Prevents logical contamination across scope changes). 
+ Assumptions & Constraints: Separated into premises taken as given vs. rules imposed on research. 
+ Execution: CREATED , PROCESSING , WAITING_VALIDATION , RETRYING , ESCALATED , COMPLETED , FAILED . 
+
+ 6. Agent Boundaries & Permissions 
+ 6.1 The "Big Six" Agents 
+ The architecture requires exactly six agents, strictly scoped to prevent bloat. 
+
+ Evidence Agent: Extracts relevant evidence from sources. (Cannot create conclusions, modify sources, or alter state). 
+ Claim Agent: Generates claims/inferences from evidence within scope. (Cannot fabricate evidence or declare itself verified). 
+ Claim Validator: Validates evidence-to-claim relationship and detects conflicts. (Cannot modify claims directly). 
+ Reasoning Agent: Derives conclusions from permitted claims, user facts, and constraints. (No web/retrieval tools; must fail if premises are insufficient). 
+ Reasoning Validator: Validates reasoning and detects unsupported inferences. (Checks if conclusion follows from premises). 
+ Report Agent: Synthesizes validated research into the final report. (Most constrained; no web search, no state modification). 
+
+ 6.2 Dual-Permission Model & Least Privilege 
+ Agents are restricted by both Context (what internal state they see) and Tools (what external actions they can take). 
+
+ Agent 
+ Context Permissions 
+ Tool Permissions 
+ State Mutation 
+
+ Evidence Agent 
+ Query + Scope + Sources 
+ None 
+ ❌ None 
+
+ Claim Agent 
+ Query + Scope + Evidence + User Facts + Constraints 
+ None 
+ ❌ None 
+
+ Claim Validator 
+ Claim + Evidence + Relevant State 
+ Search (Conditional) 
+ ❌ None 
+
+ Reasoning Agent 
+ Verified Claims + User Facts + Constraints + Conflicts 
+ None 
+ ❌ None 
+
+ Reasoning Validator 
+ Reasoning + Premises + Conclusion 
+ None 
+ ❌ None 
+
+ Report Agent 
+ Validated Research State 
+ Output Tool (If needed) 
+ ❌ None 
+
+ 7. Harness Control & Policy Engine 
+ 7.1 Core Invariants & Guardrails 
+ The harness enforces six global invariants to prevent architectural spaghetti: 
+
+ Provenance is Immutable: Agents cannot change where information came from. 
+ Verification is Authoritative: Agents evaluate, but cannot declare their own output verified. 
+ Scope is Immutable: Agents cannot silently broaden/narrow research scope. 
+ State is Append/Version Controlled: Agents cannot overwrite existing artifacts. 
+ Unverified ≠ Verified: Unverified info can never be represented as verified. 
+ No Bypassing Validation: Agents cannot push output directly to authoritative state. 
+
+ Golden Rule: Agents produce artifacts. Validators evaluate artifacts. The harness controls state transitions. 
+
+ 7.2 Deterministic Policy Engine 
+ The Policy Engine is not an LLM agent; it is a deterministic transition mechanism reacting to validator outcomes. 
+
+ PASS: Advance artifact. 
+ RETRY: Attempt same task with structured failure feedback from validator. 
+ REWORK: Reconstruct artifact (e.g., invalid reasoning). 
+ ESCALATE: Route to Human-in-the-Loop (HITL). 
+
+ HITL Escalation Criteria: Triggered only when a claim is Material + Evidence is Highly Trusted + Evidence is Contradictory + Automated Resolution is Exhausted + Risk Threshold is exceeded. Humans make bounded decisions (e.g., Accept A, Accept B, Mark Disputed), which are recorded with strict provenance. 
+ 7.3 Single State Mutation Authority 
+ Validators do not update state directly.
+ Flow: Validator → Validation Result → Policy Engine → State Mutation .
+The harness maintains one state mutation authority to ensure complete auditability. 
+
+ 8. Implementation Strategy & Roadmap 
+ 8.1 Project Structure (Modular Python) 
+ research-harness/
+├── app/
+│ ├── main.py
+│ ├── agents/ # Evidence, Claim, Reasoning, Report agents + validators
+│ ├── state/ # models.py, store.py, transitions.py
+│ ├── validators/ # schema, evidence, grounding validators
+│ ├── policies/ # policy_engine.py
+│ ├── tools/ # retrieval.py
+│ ├── orchestration/ # research_flow.py
+│ └── schemas/ # Pydantic models for source, evidence, claim, reasoning, report
+├── tests/ # Unit and integration tests per module
+├── .github/workflows/ # CI/CD pipeline
+├── pyproject.toml
+└── README.md
+
+ About A multi-agent research system that investigates complex questions, gathers evidence, detects contradictions, verifies claims, tracks provenance, and explicitly refuses to produce conclusions when evidence is insufficient. Resources Readme Activity Stars 0 stars Watchers 0 watching Forks 0 forks Report repository Releases Packages Contributors Languages 
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

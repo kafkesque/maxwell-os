@@ -1,0 +1,231 @@
+MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters - ACL Anthology 
+ ACL Anthology 
+
+ About Announcements Communication channels Related work Copyright Credits Volunteer Development Feedback Using Author directory Citing papers Links in the Anthology Data access All FAQs Details Anthology identifiers Names ORCID iDs DOIs Verified authors Contributions Submissions Corrections Maintain author pages Attachments GitHub 
+
+ M eta C aster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters ChengAo Shen ,
+ Wenchao Yu ,
+ Fangyu Wu ,
+ Dongjin Song ,
+ Hanghang Tong ,
+ Dongsheng Luo ,
+ Wei Cheng ,
+ Haifeng Chen ,
+ Jingchao Ni Correct Metadata for Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+Once you create that issue, the correction will be reviewed by a staff member. ⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app. Important : The Anthology treat PDFs as authoritative. Please use this form only to correct data
+that is out of line with the PDF. See our corrections
+guidelines if you need to change the PDF. Title 
+ Adjust the title. Retain tags such as
+<fixed-case>. 
+ Authors 
+ Adjust author names and order to match the
+PDF. Add Author Abstract 
+ Correct abstract if needed. Retain XML formatting tags such as <tex-math>. You may use <b>...</b> for bold , <i>...</i> for italic , <u>...</u> for underline , <sc>...</sc> for small-caps , <tt>...<tt> for typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks. 
+ Verification against PDF 
+ Ensure that the new title/authors match the snapshot below. (If there
+is no snapshot or it is too small, consult the PDF .) Authors concatenated from the text boxes above: 
+ ALL author names match the snapshot above—including
+middle initials, hyphens, and accents. Create GitHub issue for staff review Abstract Time series forecasting (TSF) is evolving toward multimodal and agentic settings, yet using foundation models remains uneconomical in resource-constrained scenarios, where compact, specialized forecasters are more desirable. However, lightweight forecasters typically require substantial training data, limiting their use in domains with scarce, slowly accumulated, or privacy-sensitive time series. To address this dilemma, we investigate the challenging problem of few-shot learning for lightweight forecasters. We propose MetaCaster, a meta-harness-optimized multi-agent framework that uses agentic data generation to automatically train specialized lightweight forecasters from only a few examples and textual contexts. Our work highlights a new TSF paradigm in which agents act not as forecasters but as intermediary engineers that prepare efficient, task-specific forecasters for deployment. Experiments on 18 datasets, 23 state-of-the-art lightweight forecasters, and 14 baselines demonstrate that MetaCaster achieves both data efficiency and computational efficiency while maintaining high-quality TSF performance. Anthology ID: 2026.emnlp-main.2511 Volume: Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing Month: October Year: 2026 Address: Budapest, Hungary Editors: Hung-Yi Lee ,
+ Sunipa Dev ,
+ Junyi Jessy Li ,
+ Desmond Elliott Venue: EMNLP SIG: SIGDAT Publisher: Association for Computational Linguistics Note: Pages: 57066–57093 Language: URL: https://aclanthology.org/2026.emnlp-main.2511/ DOI: 10.18653/2026.emnlp-main.2511 Bibkey: shen-etal-2026-metacaster Cite (ACL): ChengAo Shen, Wenchao Yu, Fangyu Wu, Dongjin Song, Hanghang Tong, Dongsheng Luo, Wei Cheng, Haifeng Chen, and Jingchao Ni. 2026. MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters . In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pages 57066–57093, Budapest, Hungary. Association for Computational Linguistics. Cite (Informal): MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters (Shen et al., EMNLP 2026) Copy Citation: BibTeX 
+ Markdown 
+ MODS XML 
+ Endnote 
+ More
+options… PDF: https://aclanthology.org/2026.emnlp-main.2511.pdf PDF 
+ Cite 
+ Search 
+
+ Fix data Export citation BibTeX MODS XML Endnote Preformatted @inproceedings{shen-etal-2026-metacaster,
+ title = "{M}eta{C}aster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters",
+ author = "Shen, ChengAo and
+ Yu, Wenchao and
+ Wu, Fangyu and
+ Song, Dongjin and
+ Tong, Hanghang and
+ Luo, Dongsheng and
+ Cheng, Wei and
+ Chen, Haifeng and
+ Ni, Jingchao",
+ editor = "Lee, Hung-Yi and
+ Dev, Sunipa and
+ Li, Junyi Jessy and
+ Elliott, Desmond",
+ booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing",
+ month = oct,
+ year = "2026",
+ address = "Budapest, Hungary",
+ publisher = "Association for Computational Linguistics",
+ url = "https://aclanthology.org/2026.emnlp-main.2511/",
+ doi = "10.18653/2026.emnlp-main.2511",
+ pages = "57066--57093",
+ ISBN = "979-8-89176-459-0",
+ abstract = "Time series forecasting (TSF) is evolving toward multimodal and agentic settings, yet using foundation models remains uneconomical in resource-constrained scenarios, where compact, specialized forecasters are more desirable. However, lightweight forecasters typically require substantial training data, limiting their use in domains with scarce, slowly accumulated, or privacy-sensitive time series. To address this dilemma, we investigate the challenging problem of few-shot learning for lightweight forecasters. We propose MetaCaster, a meta-harness-optimized multi-agent framework that uses agentic data generation to automatically train specialized lightweight forecasters from only a few examples and textual contexts. Our work highlights a new TSF paradigm in which agents act not as forecasters but as intermediary engineers that prepare efficient, task-specific forecasters for deployment. Experiments on 18 datasets, 23 state-of-the-art lightweight forecasters, and 14 baselines demonstrate that MetaCaster achieves both data efficiency and computational efficiency while maintaining high-quality TSF performance."
+} Download as
+File 
+ Copy to Clipboard <?xml version="1.0" encoding="UTF-8"?>
+<modsCollection xmlns="http://www.loc.gov/mods/v3">
+<mods ID="shen-etal-2026-metacaster">
+ <titleInfo>
+ <title>MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">ChengAo</namePart>
+ <namePart type="family">Shen</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Wenchao</namePart>
+ <namePart type="family">Yu</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Fangyu</namePart>
+ <namePart type="family">Wu</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Dongjin</namePart>
+ <namePart type="family">Song</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Hanghang</namePart>
+ <namePart type="family">Tong</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Dongsheng</namePart>
+ <namePart type="family">Luo</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Wei</namePart>
+ <namePart type="family">Cheng</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Haifeng</namePart>
+ <namePart type="family">Chen</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Jingchao</namePart>
+ <namePart type="family">Ni</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">author</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <dateIssued>2026-10</dateIssued>
+ </originInfo>
+ <typeOfResource>text</typeOfResource>
+ <relatedItem type="host">
+ <titleInfo>
+ <title>Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing</title>
+ </titleInfo>
+ <name type="personal">
+ <namePart type="given">Hung-Yi</namePart>
+ <namePart type="family">Lee</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Sunipa</namePart>
+ <namePart type="family">Dev</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Junyi</namePart>
+ <namePart type="given">Jessy</namePart>
+ <namePart type="family">Li</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <name type="personal">
+ <namePart type="given">Desmond</namePart>
+ <namePart type="family">Elliott</namePart>
+ <role>
+ <roleTerm authority="marcrelator" type="text">editor</roleTerm>
+ </role>
+ </name>
+ <originInfo>
+ <publisher>Association for Computational Linguistics</publisher>
+ <place>
+ <placeTerm type="text">Budapest, Hungary</placeTerm>
+ </place>
+ </originInfo>
+ <genre authority="marcgt">conference publication</genre>
+ <identifier type="isbn">979-8-89176-459-0</identifier>
+ </relatedItem>
+ <abstract>Time series forecasting (TSF) is evolving toward multimodal and agentic settings, yet using foundation models remains uneconomical in resource-constrained scenarios, where compact, specialized forecasters are more desirable. However, lightweight forecasters typically require substantial training data, limiting their use in domains with scarce, slowly accumulated, or privacy-sensitive time series. To address this dilemma, we investigate the challenging problem of few-shot learning for lightweight forecasters. We propose MetaCaster, a meta-harness-optimized multi-agent framework that uses agentic data generation to automatically train specialized lightweight forecasters from only a few examples and textual contexts. Our work highlights a new TSF paradigm in which agents act not as forecasters but as intermediary engineers that prepare efficient, task-specific forecasters for deployment. Experiments on 18 datasets, 23 state-of-the-art lightweight forecasters, and 14 baselines demonstrate that MetaCaster achieves both data efficiency and computational efficiency while maintaining high-quality TSF performance.</abstract>
+ <identifier type="citekey">shen-etal-2026-metacaster</identifier>
+ <identifier type="doi">10.18653/2026.emnlp-main.2511</identifier>
+ <location>
+ <url>https://aclanthology.org/2026.emnlp-main.2511/</url>
+ </location>
+ <part>
+ <date>2026-10</date>
+ <extent unit="page">
+ <start>57066</start>
+ <end>57093</end>
+ </extent>
+ </part>
+</mods>
+</modsCollection>
+ Download as
+File 
+ Copy to Clipboard %0 Conference Proceedings
+%T MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters
+%A Shen, ChengAo
+%A Yu, Wenchao
+%A Wu, Fangyu
+%A Song, Dongjin
+%A Tong, Hanghang
+%A Luo, Dongsheng
+%A Cheng, Wei
+%A Chen, Haifeng
+%A Ni, Jingchao
+%Y Lee, Hung-Yi
+%Y Dev, Sunipa
+%Y Li, Junyi Jessy
+%Y Elliott, Desmond
+%S Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing
+%D 2026
+%8 October
+%I Association for Computational Linguistics
+%C Budapest, Hungary
+%@ 979-8-89176-459-0
+%F shen-etal-2026-metacaster
+%X Time series forecasting (TSF) is evolving toward multimodal and agentic settings, yet using foundation models remains uneconomical in resource-constrained scenarios, where compact, specialized forecasters are more desirable. However, lightweight forecasters typically require substantial training data, limiting their use in domains with scarce, slowly accumulated, or privacy-sensitive time series. To address this dilemma, we investigate the challenging problem of few-shot learning for lightweight forecasters. We propose MetaCaster, a meta-harness-optimized multi-agent framework that uses agentic data generation to automatically train specialized lightweight forecasters from only a few examples and textual contexts. Our work highlights a new TSF paradigm in which agents act not as forecasters but as intermediary engineers that prepare efficient, task-specific forecasters for deployment. Experiments on 18 datasets, 23 state-of-the-art lightweight forecasters, and 14 baselines demonstrate that MetaCaster achieves both data efficiency and computational efficiency while maintaining high-quality TSF performance.
+%R 10.18653/2026.emnlp-main.2511
+%U https://aclanthology.org/2026.emnlp-main.2511/
+%U https://doi.org/10.18653/2026.emnlp-main.2511
+%P 57066-57093 Download as
+File 
+ Copy to Clipboard Markdown (Informal) [MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters](https://aclanthology.org/2026.emnlp-main.2511/) (Shen et al., EMNLP 2026) MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters (Shen et al., EMNLP 2026) ACL ChengAo Shen, Wenchao Yu, Fangyu Wu, Dongjin Song, Hanghang Tong, Dongsheng Luo, Wei Cheng, Haifeng Chen, and Jingchao Ni. 2026. MetaCaster: Meta-Harness-Optimized Agent for End-to-End Few-Shot Learning of Lightweight Time Series Forecasters . In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing , pages 57066–57093, Budapest, Hungary. Association for Computational Linguistics. Copy Markdown to
+Clipboard 
+ Copy ACL to
+Clipboard 
+ACL materials are Copyright © 1963–2026 ACL; other materials are copyrighted by their respective copyright holders. Materials prior to 2016 here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 International License . Permission is granted to make copies for the purposes of teaching and research. Materials published in or after 2016 are licensed on a Creative Commons Attribution 4.0 International License . The ACL Anthology is managed and built by the ACL Anthology team of volunteers. Site last built on 05 November 2026 at 01:50 UTC with commit a7be623 .

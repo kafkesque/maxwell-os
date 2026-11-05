@@ -1,0 +1,15 @@
+{
+ "bytes": 46111,
+ "content_type": "text/html",
+ "extract_chars": 14748,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T16:02:05Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness that researches a question end to end",
+ "ref": "e6ab5bd9bb99c0bf",
+ "requested_url": "https://doi.org/10.18653/2026.emnlp-main.2511",
+ "sha256": "e6ab5bd9bb99c0bf1720f8335af3cbb5c03f0ddebc95b1bd63e16eec43e5a95c",
+ "source": "crossref",
+ "url": "https://doi.org/10.18653/2026.emnlp-main.2511"
+}

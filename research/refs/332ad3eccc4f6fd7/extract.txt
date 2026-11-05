@@ -1,0 +1,1177 @@
+SciTePress - Publication Details 
+
+ Home 
+
+ About Us 
+
+ Ethics of Publication 
+
+ Ethics of Review 
+
+ Contacts 
+
+ Sitemap 
+
+ Papers 
+ Papers/2022 
+
+ Papers 
+ Papers/2022 
+
+ Login 
+
+ Sign-Up 
+
+ The Search is performed on all of the following fields: 
+
+ Note: Please use complete words only. 
+
+ Publication Title 
+ Abstract 
+ Publication Keywords 
+ DOI 
+ Proceeding Title 
+ Proceeding Foreword 
+ ISBN (Completed) 
+ Insticc Ontology 
+ Author Affiliation 
+ Author Name 
+ Editor Name 
+
+ If you already have a Primoris Account you can use the same username/password here. 
+
+ {1} 
+
+ ##LOC[OK]## 
+
+ {1} 
+
+ ##LOC[OK]## 
+ ##LOC[Cancel]## 
+
+ {1} 
+
+ ##LOC[OK]## 
+ ##LOC[Cancel]## 
+
+ Research.Publish.Connect. 
+
+ Proceedings Papers Authors Affiliations Advanced Search 
+
+ Title: 
+
+ ISBN: 
+
+ Year: 
+
+ Acronym: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Proceedings 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Title: 
+
+ Author: 
+
+ Affiliation: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Papers 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Name: 
+
+ Affiliation: 
+
+ Country: 
+
+ Select a Country 
+ Ascension Island 
+ Andorra 
+ United Arab Emirates 
+ Afghanistan 
+ Antigua and Barbuda 
+ Anguilla 
+ Albania 
+ Armenia 
+ Netherlands Antilles 
+ Angola 
+ Antarctica 
+ Argentina 
+ American Samoa 
+ Austria 
+ Australia 
+ Aruba 
+ Aland Islands 
+ Azerbaijan 
+ Bosnia and Herzegovina 
+ Barbados 
+ Bangladesh 
+ Belgium 
+ Burkina Faso 
+ Bulgaria 
+ Bahrain 
+ Burundi 
+ Benin 
+ Bermuda 
+ Brunei 
+ Bolivia 
+ Brazil 
+ Bahamas 
+ Bhutan 
+ Bouvet Island 
+ Botswana 
+ Belarus 
+ Belize 
+ Canada 
+ Cocos (Keeling) Islands 
+ Democratic Republic of the Congo 
+ Central African Republic 
+ Republic of the Congo 
+ Switzerland 
+ Ivory Coast 
+ Cook Islands 
+ Chile 
+ Cameroon 
+ China 
+ Colombia 
+ Costa Rica 
+ Cuba 
+ Cape Verde 
+ Christmas Island 
+ Cyprus 
+ Czech Republic 
+ Germany 
+ Djibouti 
+ Denmark 
+ Dominica 
+ Dominican Republic 
+ Algeria 
+ Ecuador 
+ Estonia 
+ Egypt 
+ Western Sahara 
+ Eritrea 
+ Spain 
+ Ethiopia 
+ Finland 
+ Fiji 
+ Falkland Islands (Malvinas) 
+ Micronesia 
+ Faroe Islands 
+ France 
+ Gabon 
+ Grenada 
+ Georgia 
+ French Guiana 
+ Guernsey 
+ Ghana 
+ Gibraltar 
+ Greenland 
+ Gambia 
+ Guinea 
+ Guadeloupe 
+ Equatorial Guinea 
+ Greece 
+ South Georgia and the South Sandwich Islands 
+ Guatemala 
+ Guam 
+ Guinea-Bissau 
+ Guyana 
+ Hong Kong 
+ Heard and McDonald Islands 
+ Honduras 
+ Croatia 
+ Haiti 
+ Hungary 
+ Indonesia 
+ Ireland 
+ Israel 
+ Isle of Man 
+ India 
+ British Indian Ocean Territory 
+ Iraq 
+ Iran 
+ Iceland 
+ Italy 
+ Jersey 
+ Jamaica 
+ Jordan 
+ Japan 
+ Kenya 
+ Kyrgyzstan 
+ Cambodia 
+ Kiribati 
+ Comoros 
+ Saint Kitts and Nevis 
+ North Korea 
+ South Korea 
+ Kuwait 
+ Cayman Islands 
+ Kazakhstan 
+ Laos 
+ Lebanon 
+ Saint Lucia 
+ Liechtenstein 
+ Sri Lanka 
+ Liberia 
+ Lesotho 
+ Lithuania 
+ Luxembourg 
+ Latvia 
+ Libya 
+ Morocco 
+ Monaco 
+ Moldova 
+ Montenegro 
+ Madagascar 
+ Marshall Islands 
+ North Macedonia 
+ Mali 
+ Myanmar 
+ Mongolia 
+ Macau 
+ Northern Mariana Islands 
+ Martinique 
+ Mauritania 
+ Montserrat 
+ Malta 
+ Mauritius 
+ Maldives 
+ Malawi 
+ Mexico 
+ Malaysia 
+ Mozambique 
+ Namibia 
+ New Caledonia 
+ Niger 
+ Norfolk Island 
+ Nigeria 
+ Nicaragua 
+ Netherlands 
+ Norway 
+ Nepal 
+ Nauru 
+ Niue 
+ New Zealand 
+ Oman 
+ Panama 
+ Peru 
+ French Polynesia 
+ Papua New Guinea 
+ Philippines 
+ Pakistan 
+ Poland 
+ Saint Pierre and Miquelon 
+ Pitcairn Island 
+ Puerto Rico 
+ Palestine 
+ Portugal 
+ Palau 
+ Paraguay 
+ Qatar 
+ Reunion Island 
+ Romania 
+ Serbia 
+ Russia 
+ Rwanda 
+ Saudi Arabia 
+ Solomon Islands 
+ Seychelles 
+ Sudan 
+ Sweden 
+ Singapore 
+ Saint Helena 
+ Slovenia 
+ Svalbard and Jan Mayen Islands 
+ Slovakia 
+ Sierra Leone 
+ San Marino 
+ Senegal 
+ Somalia 
+ Suriname 
+ South Sudan 
+ São Tomé and Príncipe 
+ El Salvador 
+ Syria 
+ Eswatini 
+ Turks and Caicos Islands 
+ Chad 
+ French Southern Territories 
+ Togo 
+ Thailand 
+ Tajikistan 
+ Tokelau 
+ Timor-Leste 
+ Turkmenistan 
+ Tunisia 
+ Tonga 
+ Turkey 
+ Trinidad and Tobago 
+ Tuvalu 
+ Taiwan 
+ Tanzania 
+ Ukraine 
+ Uganda 
+ United Kingdom 
+ United States Minor Outlying Islands 
+ United States 
+ Uruguay 
+ Uzbekistan 
+ Vatican City 
+ Saint Vincent and The Grenadines 
+ Venezuela 
+ Virgin Islands, British 
+ Virgin Islands, US 
+ Vietnam 
+ Vanuatu 
+ Wallis and Futuna Islands 
+ Samoa 
+ Kosovo 
+ Yemen 
+ Mayotte 
+ Yugoslavia 
+ South Africa 
+ Zambia 
+ Zimbabwe 
+
+ Conference: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Authors 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Name: 
+
+ Country: 
+
+ Select a Country 
+ Ascension Island 
+ Andorra 
+ United Arab Emirates 
+ Afghanistan 
+ Antigua and Barbuda 
+ Anguilla 
+ Albania 
+ Armenia 
+ Netherlands Antilles 
+ Angola 
+ Antarctica 
+ Argentina 
+ American Samoa 
+ Austria 
+ Australia 
+ Aruba 
+ Aland Islands 
+ Azerbaijan 
+ Bosnia and Herzegovina 
+ Barbados 
+ Bangladesh 
+ Belgium 
+ Burkina Faso 
+ Bulgaria 
+ Bahrain 
+ Burundi 
+ Benin 
+ Bermuda 
+ Brunei 
+ Bolivia 
+ Brazil 
+ Bahamas 
+ Bhutan 
+ Bouvet Island 
+ Botswana 
+ Belarus 
+ Belize 
+ Canada 
+ Cocos (Keeling) Islands 
+ Democratic Republic of the Congo 
+ Central African Republic 
+ Republic of the Congo 
+ Switzerland 
+ Ivory Coast 
+ Cook Islands 
+ Chile 
+ Cameroon 
+ China 
+ Colombia 
+ Costa Rica 
+ Cuba 
+ Cape Verde 
+ Christmas Island 
+ Cyprus 
+ Czech Republic 
+ Germany 
+ Djibouti 
+ Denmark 
+ Dominica 
+ Dominican Republic 
+ Algeria 
+ Ecuador 
+ Estonia 
+ Egypt 
+ Western Sahara 
+ Eritrea 
+ Spain 
+ Ethiopia 
+ Finland 
+ Fiji 
+ Falkland Islands (Malvinas) 
+ Micronesia 
+ Faroe Islands 
+ France 
+ Gabon 
+ Grenada 
+ Georgia 
+ French Guiana 
+ Guernsey 
+ Ghana 
+ Gibraltar 
+ Greenland 
+ Gambia 
+ Guinea 
+ Guadeloupe 
+ Equatorial Guinea 
+ Greece 
+ South Georgia and the South Sandwich Islands 
+ Guatemala 
+ Guam 
+ Guinea-Bissau 
+ Guyana 
+ Hong Kong 
+ Heard and McDonald Islands 
+ Honduras 
+ Croatia 
+ Haiti 
+ Hungary 
+ Indonesia 
+ Ireland 
+ Israel 
+ Isle of Man 
+ India 
+ British Indian Ocean Territory 
+ Iraq 
+ Iran 
+ Iceland 
+ Italy 
+ Jersey 
+ Jamaica 
+ Jordan 
+ Japan 
+ Kenya 
+ Kyrgyzstan 
+ Cambodia 
+ Kiribati 
+ Comoros 
+ Saint Kitts and Nevis 
+ North Korea 
+ South Korea 
+ Kuwait 
+ Cayman Islands 
+ Kazakhstan 
+ Laos 
+ Lebanon 
+ Saint Lucia 
+ Liechtenstein 
+ Sri Lanka 
+ Liberia 
+ Lesotho 
+ Lithuania 
+ Luxembourg 
+ Latvia 
+ Libya 
+ Morocco 
+ Monaco 
+ Moldova 
+ Montenegro 
+ Madagascar 
+ Marshall Islands 
+ North Macedonia 
+ Mali 
+ Myanmar 
+ Mongolia 
+ Macau 
+ Northern Mariana Islands 
+ Martinique 
+ Mauritania 
+ Montserrat 
+ Malta 
+ Mauritius 
+ Maldives 
+ Malawi 
+ Mexico 
+ Malaysia 
+ Mozambique 
+ Namibia 
+ New Caledonia 
+ Niger 
+ Norfolk Island 
+ Nigeria 
+ Nicaragua 
+ Netherlands 
+ Norway 
+ Nepal 
+ Nauru 
+ Niue 
+ New Zealand 
+ Oman 
+ Panama 
+ Peru 
+ French Polynesia 
+ Papua New Guinea 
+ Philippines 
+ Pakistan 
+ Poland 
+ Saint Pierre and Miquelon 
+ Pitcairn Island 
+ Puerto Rico 
+ Palestine 
+ Portugal 
+ Palau 
+ Paraguay 
+ Qatar 
+ Reunion Island 
+ Romania 
+ Serbia 
+ Russia 
+ Rwanda 
+ Saudi Arabia 
+ Solomon Islands 
+ Seychelles 
+ Sudan 
+ Sweden 
+ Singapore 
+ Saint Helena 
+ Slovenia 
+ Svalbard and Jan Mayen Islands 
+ Slovakia 
+ Sierra Leone 
+ San Marino 
+ Senegal 
+ Somalia 
+ Suriname 
+ South Sudan 
+ São Tomé and Príncipe 
+ El Salvador 
+ Syria 
+ Eswatini 
+ Turks and Caicos Islands 
+ Chad 
+ French Southern Territories 
+ Togo 
+ Thailand 
+ Tajikistan 
+ Tokelau 
+ Timor-Leste 
+ Turkmenistan 
+ Tunisia 
+ Tonga 
+ Turkey 
+ Trinidad and Tobago 
+ Tuvalu 
+ Taiwan 
+ Tanzania 
+ Ukraine 
+ Uganda 
+ United Kingdom 
+ United States Minor Outlying Islands 
+ United States 
+ Uruguay 
+ Uzbekistan 
+ Vatican City 
+ Saint Vincent and The Grenadines 
+ Venezuela 
+ Virgin Islands, British 
+ Virgin Islands, US 
+ Vietnam 
+ Vanuatu 
+ Wallis and Futuna Islands 
+ Samoa 
+ Kosovo 
+ Yemen 
+ Mayotte 
+ Yugoslavia 
+ South Africa 
+ Zambia 
+ Zimbabwe 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Affiliations 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Proceedings 
+
+ Proceedings Search 
+
+ Title: 
+
+ ISBN: 
+
+ Year: 
+
+ Acronym: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Proceedings 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Papers 
+
+ Papers Search 
+
+ Title: 
+
+ Author: 
+
+ Affiliation: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Papers 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Authors 
+
+ Authors Search 
+
+ Name: 
+
+ Affiliation: 
+
+ Country: 
+
+ Select a Country 
+ Afghanistan 
+ Aland Islands 
+ Albania 
+ Algeria 
+ American Samoa 
+ Andorra 
+ Angola 
+ Anguilla 
+ Antarctica 
+ Antigua and Barbuda 
+ Argentina 
+ Armenia 
+ Aruba 
+ Ascension Island 
+ Australia 
+ Austria 
+ Azerbaijan 
+ Bahamas 
+ Bahrain 
+ Bangladesh 
+ Barbados 
+ Belarus 
+ Belgium 
+ Belize 
+ Benin 
+ Bermuda 
+ Bhutan 
+ Bolivia 
+ Bosnia and Herzegovina 
+ Botswana 
+ Bouvet Island 
+ Brazil 
+ British Indian Ocean Territory 
+ Brunei 
+ Bulgaria 
+ Burkina Faso 
+ Burundi 
+ Cambodia 
+ Cameroon 
+ Canada 
+ Cape Verde 
+ Cayman Islands 
+ Central African Republic 
+ Chad 
+ Chile 
+ China 
+ Christmas Island 
+ Cocos (Keeling) Islands 
+ Colombia 
+ Comoros 
+ Cook Islands 
+ Costa Rica 
+ Croatia 
+ Cuba 
+ Cyprus 
+ Czech Republic 
+ Democratic Republic of the Congo 
+ Denmark 
+ Djibouti 
+ Dominica 
+ Dominican Republic 
+ Ecuador 
+ Egypt 
+ El Salvador 
+ Equatorial Guinea 
+ Eritrea 
+ Estonia 
+ Eswatini 
+ Ethiopia 
+ Falkland Islands (Malvinas) 
+ Faroe Islands 
+ Fiji 
+ Finland 
+ France 
+ French Guiana 
+ French Polynesia 
+ French Southern Territories 
+ Gabon 
+ Gambia 
+ Georgia 
+ Germany 
+ Ghana 
+ Gibraltar 
+ Greece 
+ Greenland 
+ Grenada 
+ Guadeloupe 
+ Guam 
+ Guatemala 
+ Guernsey 
+ Guinea 
+ Guinea-Bissau 
+ Guyana 
+ Haiti 
+ Heard and McDonald Islands 
+ Honduras 
+ Hong Kong 
+ Hungary 
+ Iceland 
+ India 
+ Indonesia 
+ Iran 
+ Iraq 
+ Ireland 
+ Isle of Man 
+ Israel 
+ Italy 
+ Ivory Coast 
+ Jamaica 
+ Japan 
+ Jersey 
+ Jordan 
+ Kazakhstan 
+ Kenya 
+ Kiribati 
+ Kosovo 
+ Kuwait 
+ Kyrgyzstan 
+ Laos 
+ Latvia 
+ Lebanon 
+ Lesotho 
+ Liberia 
+ Libya 
+ Liechtenstein 
+ Lithuania 
+ Luxembourg 
+ Macau 
+ Madagascar 
+ Malawi 
+ Malaysia 
+ Maldives 
+ Mali 
+ Malta 
+ Marshall Islands 
+ Martinique 
+ Mauritania 
+ Mauritius 
+ Mayotte 
+ Mexico 
+ Micronesia 
+ Moldova 
+ Monaco 
+ Mongolia 
+ Montenegro 
+ Montserrat 
+ Morocco 
+ Mozambique 
+ Myanmar 
+ Namibia 
+ Nauru 
+ Nepal 
+ Netherlands 
+ Netherlands Antilles 
+ New Caledonia 
+ New Zealand 
+ Nicaragua 
+ Niger 
+ Nigeria 
+ Niue 
+ Norfolk Island 
+ North Korea 
+ North Macedonia 
+ Northern Mariana Islands 
+ Norway 
+ Oman 
+ Pakistan 
+ Palau 
+ Palestine 
+ Panama 
+ Papua New Guinea 
+ Paraguay 
+ Peru 
+ Philippines 
+ Pitcairn Island 
+ Poland 
+ Portugal 
+ Puerto Rico 
+ Qatar 
+ Republic of the Congo 
+ Reunion Island 
+ Romania 
+ Russia 
+ Rwanda 
+ Saint Helena 
+ Saint Kitts and Nevis 
+ Saint Lucia 
+ Saint Pierre and Miquelon 
+ Saint Vincent and The Grenadines 
+ Samoa 
+ San Marino 
+ São Tomé and Príncipe 
+ Saudi Arabia 
+ Senegal 
+ Serbia 
+ Seychelles 
+ Sierra Leone 
+ Singapore 
+ Slovakia 
+ Slovenia 
+ Solomon Islands 
+ Somalia 
+ South Africa 
+ South Georgia and the South Sandwich Islands 
+ South Korea 
+ South Sudan 
+ Spain 
+ Sri Lanka 
+ Sudan 
+ Suriname 
+ Svalbard and Jan Mayen Islands 
+ Sweden 
+ Switzerland 
+ Syria 
+ Taiwan 
+ Tajikistan 
+ Tanzania 
+ Thailand 
+ Timor-Leste 
+ Togo 
+ Tokelau 
+ Tonga 
+ Trinidad and Tobago 
+ Tunisia 
+ Turkey 
+ Turkmenistan 
+ Turks and Caicos Islands 
+ Tuvalu 
+ Uganda 
+ Ukraine 
+ United Arab Emirates 
+ United Kingdom 
+ United States 
+ United States Minor Outlying Islands 
+ Uruguay 
+ Uzbekistan 
+ Vanuatu 
+ Vatican City 
+ Venezuela 
+ Vietnam 
+ Virgin Islands, British 
+ Virgin Islands, US 
+ Wallis and Futuna Islands 
+ Western Sahara 
+ Yemen 
+ Yugoslavia 
+ Zambia 
+ Zimbabwe 
+
+ Conference: 
+
+ Subject: 
+
+ Select a Subject 
+ Artificial Intelligence 
+ Biomedical Engineering 
+ Cloud Computing 
+ Computational Intelligence 
+ Computer Vision, Visualization and Computer Graphics 
+ Computer-Supported Education 
+ Data Engineering 
+ Energy and Economy 
+ Enterprise Information Systems 
+ Health Engineering and Technology Applications 
+ Human-Computer Interaction 
+ Informatics in Control, Automation and Robotics 
+ Information and Systems Security 
+ Knowledge-Based Systems 
+ Operational Research 
+ Pattern Recognition 
+ Photonics, Optics and Laser Technology 
+ Sensor Networks 
+ Simulation and Modeling 
+ Software Engineering 
+ Sport Science Research and Technology 
+ Telecommunications 
+ Web Information Systems and Technologies 
+
+ Advanced Search Authors 
+ Search 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Advanced Search 
+
+ The Search is performed on all of the following fields: 
+
+ Note: Please use complete words only. 
+
+ Publication Title 
+ Abstract 
+ Publication Keywords 
+ DOI 
+ Proceeding Title 
+ Proceeding Foreword 
+ ISBN (Completed) 
+ Insticc Ontology 
+ Author Affiliation 
+ Author Name 
+ Editor Name 
+
+ If you're looking for an exact phrase use quotation marks on text fields. 
+
+ Paper 
+
+ Implementing Open-Domain Question-Answering in a College Setting: An End-to-End Methodology and a Preliminary Exploration 
+
+ Topics: 
+ Emerging Technologies in Education for Sustainable Development; Machine Learning; Natural Language Processing 
+
+ In 
+ Proceedings of the 14th International Conference on Computer Supported Education - Volume 2: CSEDU, 
+ 66-75, 
+ 2022 
+
+ Authors: 
+
+ Augusto Gonzalez-Bonorino 
+
+ 1 
+
+ ; 
+
+ 2 
+
+ ; 
+
+ Eitel J. M. Lauría 
+
+ 2 
+
+ and 
+
+ Edward Presutti 
+
+ 3 
+
+ Affiliations: 
+
+ 1 
+
+ Data Science & Analytics Dept., Information Technology, Marist College, Poughkeepsie, New York, U.S.A. 
+
+ ; 
+
+ 2 
+
+ School of Computer Science and Mathematics, Marist College, Poughkeepsie, New York, U.S.A. 
+
+ ; 
+
+ 3 
+
+ Enrollment Management, Marist College, Poughkeepsie, New York, U.S.A. 
+
+ Keyword(s): 
+ Deep Learning, Natural Language Processing, Transformers, AI in Higher-education, Open Domain Question-Answering, BERT, roBERTa, ELECTRA, Minilm, Information Retrieval. 
+
+ Abstract: 
+
+ Advances in Artificial Intelligence and Natural Language Processing (NLP) can be leveraged by higher-ed administrators to augment information-driven support services. But due to the incredibly rapid innovation rate in the field, it is challenging to develop and implement state-of-the-art systems in such institutions. This work describes an end-to-end methodology that educational institutions can utilize as a roadmap to implement open domain question-answering (ODQA) to develop their own intelligent assistants on their online platforms. We show that applying a retriever-reader framework composed of an information retrieval component that encodes sparse document vectors, and a reader component based on BERT -Bidirectional Encoder Representations from Transformers- fine-tuned with domain specific data, provides a robust, easy-to-implement architecture for ODQA. Experiments are carried out using variations of BERT fine-tuned with a corpus of questions and answers derived from our institu 
+ tion’s website. 
+
+ (More) 
+
+ Advances in Artificial Intelligence and Natural Language Processing (NLP) can be leveraged by higher-ed administrators to augment information-driven support services. But due to the incredibly rapid innovation rate in the field, it is challenging to develop and implement state-of-the-art systems in such institutions. This work describes an end-to-end methodology that educational institutions can utilize as a roadmap to implement open domain question-answering (ODQA) to develop their own intelligent assistants on their online platforms. We show that applying a retriever-reader framework composed of an information retrieval component that encodes sparse document vectors, and a reader component based on BERT -Bidirectional Encoder Representations from Transformers- fine-tuned

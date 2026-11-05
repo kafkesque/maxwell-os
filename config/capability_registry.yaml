@@ -234,6 +234,17 @@ capabilities:
     receipt: temp/runs/
     cost_tier: T1
     owns: [pipeline/research_run.py]
+  - id: research_brief
+    #: D-3330: THE JOIN. The lane's first capability that produces a JUDGEABLE ARTIFACT rather than a reading: a
+    #: candidate set with no verdict anywhere in it. It is a `script` and not a `harness_job` because no model is
+    #: called and no detached workspace exists - the receipt is the run row it appends, and T0 because the act is
+    #: deterministic (a cost tier is what the act spends, and this one spends nothing but requests).
+    kind: script
+    entrypoint: python3 scripts/research_ref.py research-brief
+    check: python3 scripts/research_ref.py --selftest
+    receipt: governance/evidence/research_brief_runs.jsonl
+    cost_tier: T0
+    owns: [scripts/research_ref.py, config/acquisition.yaml]
   - id: model_sweep
     kind: script
     # T-167/D-3035: the ONE route by which MODEL-STORE bytes leave the disk. It is the census's ACTING half: the
@@ -514,11 +525,11 @@ capabilities:
 # These eight are the declarations that were appended at COLUMN 0 of config/rail_registry.yaml (BUG-837) and read
 # by nothing. They are not deleted knowledge: they are re-homed here, where a reader checks them.
 lanes:
-  - recipe: research-selftest
-    cmd: pipeline/research_run.py --selftest
-    produces: reading
-    capability: research_run
-    why: 'the durable-research executor''s own known-answer controls, run by hand when a run is suspected'
+  #: `research-selftest` was a LANE until 2026-11-05 and is now a RAIL: BUG-1266 moved its command onto the `health`
+  #: ladder, and this registry's own rule (T-164) says a command a governed recipe runs belongs in
+  #: config/rail_registry.yaml#guards, NOT in a lane - a lane that also runs by itself is a second home for "who runs
+  #: this", and `resolve_route.py --check` reports it as exactly that. The recipe still exists for a human who suspects
+  #: a run; what changed is which artifact DECLARES it.
   - recipe: research-status
     cmd: pipeline/research_run.py status
     produces: reading

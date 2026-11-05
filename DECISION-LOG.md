@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1113 bugs (296 open / 817 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1426 decisions (census stamp 35c965c33a982baf, 2026-11-05) · 1119 bugs (297 open / 822 closed; highest OPEN = BUG-1275) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1425 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 705 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1425, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1426 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 706 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1426, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -6776,3 +6776,50 @@ will one day pass in the fixture and fail in the tree.
 `temp/` is beside the control that accepts the honest record, so the limb is seen in both directions rather than
 asserted. And the corrected `files:` list on D-3328 is not a hand edit: it went through `--amend`, under this record
 as its licence, which is how a register stays a record of signed acts instead of a file somebody tidied.
+## D-3330 — THE BRIEF IS THE JOIN
+
+The lane has had a door for two sittings and three roles on paper for five days. What it did not have was the one
+verb that turns asking a question into having a set of things to read - and the reason is instructive: every piece
+existed, none of them knew about each other. `search` printed candidates and threw them away. `resolve` stored bytes
+nobody had asked for. The R5 reviewer sat in its seat with no input. The gap was never a component; it was a JOIN,
+and a join is the kind of thing that gets designed for a month and never cut, because it looks like plumbing.
+
+So the first version of `research-brief` was written to do as little as possible and then STOP - and the stopping is
+the design, not a limitation. It enumerates, dedupes, ranks, resolves the top N, appends the candidate set, and hands
+over with every candidate unjudged. No model appears anywhere in the act. That single constraint is what makes the
+output reviewable: a later session reading the ledger knows that nothing in it is an opinion, and the evaluator that
+fills the verdicts is grading an input it did not choose.
+
+The two-ledger split came from a question I could not answer the other way. Where does a verdict go? Not into the
+candidate row: that row is in an append-only ledger, so writing a verdict there is editing history, and an empty
+verdict cell is a cell no writer can ever legally fill. So a judgement became its own append in its own file, keyed by
+a candidate id derived from the question and the canonical URL - the question because relevance belongs to the
+question, and *not* the run, because a weekly brief on one question must accumulate a set instead of a pile of copies.
+"Unjudged" is now the absence of a row, and the hand that grades cannot touch the evidence it grades.
+
+Then I ran it, and it was wrong four times in twenty minutes.
+
+The first brief resolved three particle-physics papers. *Expected Performance of the ATLAS Experiment* for the
+question "agent harness that researches a question end to end". Every door had behaved; the ranking had not, because
+it ordered by lane and then by stars and nothing in it could see what had been asked. The second run explained part of
+it: the code lane was silent, and the third run explained that too - GitHub's search returns zero items for a sentence
+and DuckDuckGo returns a page with no results, because a question is not a query. The doors were being asked in a
+grammar they do not read, and the receipt said "answered but nothing came back", which reads as a fact about the
+sources and was a fact about the caller. Four lanes and 12 candidates became four lanes and 75.
+
+The fourth defect was mine and quieter: a refused fetch consumed the question's slot. The top three were Crossref
+DOIs, the landing pages answered zero bytes and HTTP 4xx, and "the top three" produced one ref. A budgeted step was
+being spent on the rank rather than the outcome. It now keeps walking until the quota is met or a declared attempt
+budget is spent, and the receipt says which of the two ended it.
+
+None of those four is interesting on its own. What is interesting is that all four were invisible until the verb
+existed, and all four are now controls. The candidate set is the first artifact this lane has ever produced that a
+machine can be asked about - how many, from which lanes, with what relevance, resolved to which bytes - and each of
+those questions immediately found something.
+
+The honest half. Rung B is hollow. `ddg_html` returns no result rows for a keyword query and `bing_html` returns
+German telecom forums; the canary prints 4/4 because its unit is "the lane answered", and on the canary query the web
+lane's answer was a Gmail sign-in page. The brief does not hide it - the failure is a note on the receipt and a
+`term_hits` of 0 on every row that lane produced - but not hiding a hole is not filling it. That is BUG-1275, it is
+open, and the first repair is the canary itself: make it assert that the lane answered *about the canary's own
+subject*, which is the one line that would have told us a sitting ago.

@@ -2,9 +2,9 @@
   "schema_version": "1.1",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1113,
-  "open_n": 296,
-  "closed_n": 817,
+  "total_ids": 1119,
+  "open_n": 297,
+  "closed_n": 822,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
@@ -2997,6 +2997,14 @@
         "pipeline/stress_test.py",
         "stress_test.py"
       ]
+    },
+    {
+      "id": "BUG-1275",
+      "title": "(HIGH, OPEN 2026-11-05) - RUNG B IS HOLLOW: `ddg_html` ANSWERS WITH NO RESULT ROWS AND `bing_html` RETURNS SOMETHING ELSE ENTIRELY, WHILE",
+      "events": 1,
+      "artifacts": [
+        "config/research_sources.yaml"
+      ]
     }
   ],
   "closed": [
@@ -3816,6 +3824,11 @@
     "BUG-1267",
     "BUG-1268",
     "BUG-1269",
-    "BUG-1270"
+    "BUG-1270",
+    "BUG-1271",
+    "BUG-1272",
+    "BUG-1273",
+    "BUG-1274",
+    "BUG-1276"
   ]
 }

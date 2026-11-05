@@ -1,0 +1,15 @@
+{
+ "bytes": 476057,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T16:01:40Z",
+ "http_status": 200,
+ "lane": "papers",
+ "query": "agent harness that researches a question end to end",
+ "ref": "ac99e7a7d9a8d5c9",
+ "requested_url": "http://arxiv.org/abs/0901.0512v4",
+ "sha256": "ac99e7a7d9a8d5c90c92234432200b5609424342e7eb4dc26e8f7c43ef2c149b",
+ "source": "arxiv_api",
+ "url": "http://arxiv.org/abs/0901.0512v4"
+}

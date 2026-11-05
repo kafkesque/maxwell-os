@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1113 bugs (296 open / 817 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1426 decisions (census stamp 35c965c33a982baf, 2026-11-05) · 1119 bugs (297 open / 822 closed; highest OPEN = BUG-1275) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1425 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 705 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1425, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1426 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 706 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1426, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
+> Open BUGS by severity (population = the census's 297 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 297 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -34296,3 +34296,134 @@ the evidence for a different record and must not be swept.
 **WHAT THIS DOES NOT CLAIM.** That every selftest in this repository has the same defect - this one was found because
 it was put on a ladder and RUN. That a synchronised folder is the problem - it is a perfectly good folder; the
 problem was treating it as scratch space.
+## BUG-1271 (HIGH, FIXED 2026-11-05) - THE BRIEF RANKED CANDIDATES WITHOUT ASKING WHAT THE QUESTION WAS, SO ITS FIRST ACT RESOLVED THREE PARTICLE-PHYSICS PAPERS
+
+**MEASURED, in the first brief the new verb ever cut** (`just research-brief --query "agent harness that researches
+a question end to end"`, 2026-11-05T16:00Z): 12 candidates, 3 resolved, and the three stored refs were *Expected
+Performance of the ATLAS Experiment*, *Observation of the rare B_s -> mu mu decay* and *Search for High-energy
+Neutrinos from Binary Neutron Star Mergers*. Every door behaved correctly. The RANKING was the defect: it ordered by
+declared lane, then by star count, and **nothing in it could see the question**. A rank that cannot see relevance
+lends lane order the authority of a judgement, and the brief then spends its `resolve_top` budget - the expensive half
+- on whatever the first lane happened to return.
+
+**WHY HIGH.** The artifact is designed to be trusted: it is the input an evaluator grades. Three arXiv IDs in a file
+called a candidate set would have been read by a later session as "the papers under this question", which is drift
+with a receipt attached.
+
+**FIX.** Two declared knobs (`min_term_chars`, `stopwords`) and one pure count: `lexical_hits` counts how many of the
+question's terms appear in what the DOOR SAID the candidate is (its title and note - the door's words, never a
+model's). `rank_candidates` now walks two groups - candidates the question reaches, then candidates it does not - each
+round-robin across lanes, and EVERY row records `term_hits`, so an off-topic candidate is visible as 0 instead of
+being silently first. Nothing is dropped: an off-topic candidate still ranks, still resolves if the question runs
+short of relevant ones, and says so. Three controls drive it, including the ATLAS shape itself.
+
+## BUG-1272 (HIGH, FIXED 2026-11-05) - `search()` CAPPED A CONCATENATION, SO THE FIRST LANE FILLED EVERY SLOT AND THE ROUND-ROBIN BUILT TO STOP THAT COULD NEVER RUN
+
+**PRE-EXISTING, and it had been in committed code since the door landed.** `search()` ended with
+`return found[: limit * max(1, len(lanes))]` - a cap applied to a list of candidates that had already been
+concatenated lane by lane. The bound therefore selected by POSITION, and the first lane in declared order won every
+slot. **MEASURED**: the first brief reported 20 candidates after dedupe and **all 20 were papers**; the code, registry
+and web lanes had answered and been sliced away. The defect was invisible while the only reader was a human printing
+`just research-ref search`, and it silently defeated D-3330's round-robin on the first run that depended on it.
+
+**FIX.** No global truncation. The set is already bounded by the DECLARED product (lanes x doors x `rows={limit}`),
+and every door is asked for `rows={limit}`, so the bound lives where it belongs - in each door's own query - and not
+in a slice that picks a winner by position. **MEASURED AFTER**: 75 candidates across four lanes (papers 55, code 5,
+registry 5, web 10), round-robin interleaved as designed. A control is OWED here and named: the truncation was found
+by reading a ledger, not by a control, and "the lanes all contributed" is now an assertion in the receipt
+(`candidates_off_topic`, per-lane counts) rather than a claim about the code.
+
+## BUG-1273 (HIGH, FIXED 2026-11-05) - A QUESTION IS NOT A QUERY: THE BRIEF PASSED THE OWNER'S PROSE TO EVERY DOOR'S GRAMMAR, SO EVERY KEYWORD INDEX ANSWERED NOTHING
+
+**MEASURED, the second brief of the day.** The notes said it plainly and nobody had asked before:
+`gh_repos: answered but the body carried no candidate`, `gh_issues: ...`, `stackexchange: ...`, `ddg_html: ...` - for
+the question *"agent harness that researches a question end to end"*. The same doors answer `retrieval augmented
+generation` happily (that is the canary, 4/4 lanes). GitHub's repository search with a full sentence returns **zero
+items**; DuckDuckGo returns a page with a header and no result rows. The doors were not broken: they were being asked
+in a grammar they do not read.
+
+**WHY HIGH.** Two lanes were effectively absent from the candidate set and the receipt said "answered but nothing
+came back", which reads as a statement about the SOURCES. It is a statement about the CALLER. Left alone, every
+future brief would silently run on the papers lane plus whatever a full-text door could fuzzy-match, and the
+"hollow lane" would be discovered once per sitting forever.
+
+**FIX.** The brief derives the query from the question's DECLARED terms (`query_terms`, the stopword list and the
+length floor both in config) and sends THAT to the doors - while the receipt records **both strings**, `question`
+(what the owner asked) and `query` (what the doors were asked), on the run row and on every candidate row. Two facts,
+two fields: a receipt that conflates them cannot be re-judged. **MEASURED AFTER**: 12 -> 75 candidates, and the code
+lane now contributes (5 in one brief). The derived query is also recorded in each resolved ref's `meta.json`, so a
+stored body still says which string found it.
+
+## BUG-1274 (MED, FIXED 2026-11-05) - A REFUSED FETCH CONSUMED THE QUESTION'S SLOT, SO "THE TOP THREE" PRODUCED ONE REF
+
+**MEASURED.** The second brief resolved its top three by rank, and the top three were Crossref DOIs whose landing
+pages answered `empty_body: the server answered with zero bytes` and `http_status: 4xx`. Result: `resolved: 1`,
+`resolve_refused: 2`, and the question was left with a third of the evidence it had paid for - because the budgeted
+step was spent on the RANK, not on the OUTCOME.
+
+**FIX.** A refused fetch no longer costs the question its slot: the walk continues in rank order until the quota of
+STORED refs is met or the declared `resolve_attempts` budget is spent, and the receipt says which of the two ended
+it (`resolve_attempts`, and a note that names the arithmetic). The budget is declared rather than derived because
+every attempt is a fetch and a courtesy, and a capacity belongs to the owner (C12). **MEASURED AFTER**:
+4 stored / 8 attempts, and the note reads `resolve budget spent: 8 attempt(s) produced 4 stored ref(s) of 5 asked`.
+
+**THE RESIDUE THIS EXPOSES, NAMED AND NOT FIXED.** Crossref's candidate URL is a DOI, and a DOI is a landing page
+that is often bot-walled, paywalled or empty. The door is right to return it (it is the citable identity) and the
+fetch step is right to refuse it (a body it cannot read is not evidence). What is missing is a declared
+"this source's candidates are not fetchable, so resolve them through the ABSTRACT instead" rule for that door.
+That is a door-level decision and it is owed.
+
+## BUG-1275 (HIGH, OPEN 2026-11-05) - RUNG B IS HOLLOW: `ddg_html` ANSWERS WITH NO RESULT ROWS AND `bing_html` RETURNS SOMETHING ELSE ENTIRELY, WHILE THE CANARY READS 4/4
+
+**MEASURED, twice, on a keyword query (`agent harness researches question end to end`):**
+
+    ddg_html:  answered but the body carried no candidate (the schema may have moved)
+    bing_html: 3 candidates - telekomhilft.telekom.de x2, forum.portfolio.hu x1   (German telecom forums)
+
+and on the CANARY query (`retrieval augmented generation`), which is the reading the ladder prints as green:
+
+    ok   web      bing_html -> https://accounts.google.com/servicelogin?service=mail
+
+**A GMAIL SIGN-IN PAGE.** The canary is green because its unit is **"the lane ANSWERED"** and never **"the answer was
+about the query"**. That is BUG-1266's shape in a different seat (a control asserting presence rather than the property
+it is named for), and D-3273's rule applies verbatim: a verdict may not claim more than its instrument measures - here
+the instrument measures LIVENESS and the line it prints is read as COVERAGE.
+
+**WHY HIGH.** Rung B is the only rung that can find something the identity indexes do not have. Today it contributes
+10 candidates out of 75, all with `term_hits: 0`, and before BUG-1271's `term_hits` column they would have been
+ranked - and resolved - with the authority of a candidate set. The market-research lane is currently a papers lane
+plus four identity indexes pretending to be a web.
+
+**NOT FIXED HERE, deliberately.** Candidates, in order: (a) a per-door `query_grammar` declaration in
+`config/research_sources.yaml` (keywords / phrases / natural) so the brief stops guessing; (b) a junk filter on rung-B
+candidates - a declared denylist of hosts that are never evidence (login walls, forum index pages) plus the
+`term_hits: 0` flag already recorded; (c) a canary that asserts the lane answered **about the canary's own subject**
+(the canary query's terms must appear in the candidate title or URL), which is the one-line repair that would have made
+this visible a sitting ago. Each is small; the order matters and (c) is first because it is the instrument that would
+have told us.
+
+## BUG-1276 (MED, FIXED 2026-11-05) - THE FIX THAT PUT THE RESEARCH CONTROLS ON THE LADDER LEFT ITS "LANE" DECLARATION STANDING, SO THE ROUTE GRAPH WENT RED AND NOTHING RAN IT
+
+**MEASURED.** `python3 scripts/resolve_route.py --check` refused:
+
+    FAIL route graph: 1 fault(s):
+      - lane research-selftest: 'pipeline/research_run.py --selftest' is ALSO run by the governed ladder recipe
+        'health' - its guard class belongs in config/rail_registry.yaml#guards, not in a lane (T-164)
+
+The cause is BUG-1266's own fix, one sitting earlier: it added the command to `just health` and did not retire the
+operator lane that had declared the same command. The registry's rule (T-164) is explicit - a command a governed
+recipe runs is a RAIL, and a lane that also runs by itself is a second home for "who runs this".
+
+**WHY THIS IS WORTH A BUG RATHER THAN AN EDIT.** It is a red line that sat in the tree for a sitting. The rail that
+would have said so is `resolve_route.py --check`; it is on the health ladder; nobody ran the ladder between the fix
+and the next commit. That is the BUG-492 family again (**a declared check no rail runs is a declaration, not a
+control**) one level up: here the rail RAN nowhere, and the fault it would have reported was created by the session
+that was fixing exactly that family.
+
+**FIX.** The lane entry is replaced by a dated comment that says what it became and why (`config/capability_registry.yaml`),
+and the recipe stays for a human who suspects a run. **MEASURED AFTER**: `resolve_route.py --check` green, digest
+b9b9d9b6756a9d55, routing debt within its shrink-only ceiling.
+
+**OWED.** The ladder must be run as part of the commit protocol, not remembered - a green `--check` that nothing
+invokes is the same defect with better manners. Named here rather than fixed because it is a policy change, and the
+owner's word governs policy.

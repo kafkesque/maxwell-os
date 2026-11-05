@@ -1,0 +1,15 @@
+{
+ "bytes": 338580,
+ "content_type": "text/html",
+ "extract_chars": 19447,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T16:03:14Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "agent harness researches question",
+ "ref": "2cb83f179e9a6af3",
+ "requested_url": "https://github.com/spaxe-dev/zen-mcp",
+ "sha256": "2cb83f179e9a6af3dab3d0bd52a87b09a5552c19018768bec64a3f33e649600c",
+ "source": "gh_repos",
+ "url": "https://github.com/spaxe-dev/zen-mcp"
+}

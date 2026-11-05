@@ -288,3 +288,16 @@ research_ref:
   #: measures the question as much as the door. Generic on purpose - it must be findable in every lane the register
   #: declares, including the ones that carry no papers at all.
   canary_query: 'retrieval augmented generation'
+  #: RETENTION (D-3327). MEASURED 2026-11-05, in the sitting that opened this store: it went from 3 refs / 310 KB
+  #: to 18 refs / 6.6 MB in one working session, because two YouTube pages at ~1.5 MB each and five topic pages at
+  #: ~500 KB each are ordinary rung-C readings. A store with no ceiling is not a store, it is a git repository that
+  #: grows until somebody stops committing. The ceiling is declared here rather than derived, because a capacity is
+  #: a BUDGET and budgets belong to the owner (C12/C1).
+  max_refs: 250
+  #: What all bodies together may occupy. A body is the evidence and an extract is the quotable part, so the ceiling
+  #: bounds the EVIDENCE, not the citations: over it, a ref keeps resolving and its body is what gets dropped.
+  max_body_bytes: 33554432
+  #: Which refs go first when the ceiling is reached: oldest by `fetched_at`. A ref cited by ANY decision is never a
+  #: prune candidate - a citation outranks a ceiling (D-3324's whole point), and the declaration says so where the
+  #: pruner reads it rather than inside the pruner.
+  prune_order: oldest_first

@@ -27970,3 +27970,122 @@ decisions:
   - ref:c3429dff5e9a69d1
   - ref:6486e8b71fc7d8bf
   - ref:ba578de13d329a9d
+- id: D-3326
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: AN AMENDMENT MAY NOT INTRODUCE A CITATION THIS REPOSITORY CANNOT RESOLVE, AND MAY ALWAYS REMOVE ONE THAT IT INHERITED
+  decision: 'D-3324 made a decision''s external evidence checkable: `research_refs:` must resolve to bytes this repository holds, and the MINT refuses a record that cites bytes it does not hold. MEASURED
+    2026-11-05, minutes after that landed: `--amend` is the one route that can REWRITE a published record''s `research_refs:`, and it asked the post-image nothing - so the clause had a bypass, and the sitting
+    that landed it used that route to repair D-3324''s own citations (correctly, under D-3325), which is how the hole was exercised before it was seen (BUG-1267). The class is BUG-1265''s one level up -
+    a rule that reads only one door is a claim, not a control - so this record repays both: it names BUG-1265 as the defect family it belongs to and BUG-1267 as the instance. The rule is DELTA-SHAPED on
+    purpose: an amendment may REMOVE or REPLACE a citation that was already wrong and may never INTRODUCE one. A flat "every ref must resolve" clause would have refused the repair of D-3324, and a fatal
+    rail whose subject cannot be repaired is a dead end (D-3273 clause 3). So the PRE-IMAGE is the licence for the POST-IMAGE, exactly as `--because` is the licence for the act. The check is asked of `amendment_ref_problems`,
+    which calls the same `research_ref_problems` the mint''s CLAUSE 7 calls, which calls the same pure reader the door writes through - three callers, one definition of "resolves" (C12). The refusal is
+    raised before the APPLY gate, so a PREVIEW reports it too: an act previewed as legal that is not is the same lie in a quieter register.'
+  bugs:
+  - BUG-1267
+  - BUG-1265
+  files:
+  - scripts/lib/decisions/route_mint.py
+  - scripts/lib/decisions/controls.py
+  - scripts/recompute_decision_summary.py
+  - governance/buglog.md
+  research_refs:
+  - ref:c3429dff5e9a69d1
+  - ref:ba578de13d329a9d
+  does_not_supersede:
+  - D-3324
+  - D-3325
+  acknowledgement_note: SAME JOIN, ONE DOOR WIDER. D-3324 declares the join and guards its INFLOW (the mint); this record guards the ROUTE THAT CAN REWRITE the field afterwards, and adds no second rule
+    about what a ref is - it asks the same reader. It acknowledges D-3324 rather than superseding it because the clause, the store and the door stand as written; only the set of routes that are ASKED grew
+    by one. It also acknowledges D-3325, which is the licence that made the repair of D-3324 legal and is therefore the proof that the DELTA shape is the right one.
+- id: D-3327
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: THE REFERENCE STORE HAS A DECLARED CEILING, AND A BODY OVER IT IS DROPPED ONLY BY A DECLARED ACT - A CITATION OUTRANKS A BUDGET
+  decision: 'MEASURED 2026-11-05, inside the sitting that opened it: `research/refs/` went from 3 refs / 310 KB to 18 refs / 6.6 MB in one working session, because two YouTube pages at ~1.5 MB each and
+    five GitHub topic pages at ~500 KB each are ORDINARY rung-C readings of the doors BUG-1265 was about. A store with no ceiling is not a store, it is a repository that grows until somebody stops committing,
+    and the git history cost of a body is permanent - a ceiling bounds the working tree and cannot undo a commit. So the ceiling is DECLARED in `config/acquisition.yaml#research_ref` (a capacity is a budget,
+    and budgets are the owner''s: C1/C12) and it is READ by the one command a scan runs: `--check` prints `store: N ref(s), M with a body, X B of Y B declared, ceiling Z ref(s)` and returns 2 - OWNER-OWED,
+    loud and not fatal - when the store is over, exactly as the runner''s class check treats an unbound ceiling. The unit is the BODY, never the row: a pruned ref is still a citation (its extract, its meta
+    and its index row remain), so a store over its byte ceiling is fixed by dropping bodies and NEVER by dropping rows. The pruner''s order and its one prohibition are read from the same block: `prune_order`
+    says which ref goes first, and a ref cited by ANY decision is never a candidate - a citation outranks a ceiling, which is the whole point of D-3324 and is therefore declared where the pruner reads it
+    rather than coded into the pruner. What this record deliberately does NOT do is invent a deletion path: the plan is printed and nothing is deleted, because dropping a body is destructive, R-D410 reserves
+    deletion to a declared act, and a capacity the owner has not been asked about is not a capacity to enforce. BUG-1267 is cited because the same sitting found the amend hole and measured the growth that
+    made the ceiling necessary.'
+  bugs:
+  - BUG-1267
+  - BUG-1265
+  files:
+  - config/acquisition.yaml
+  - scripts/lib/research_refs.py
+  - scripts/research_ref.py
+  - justfile
+  - governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md
+  research_refs:
+  - ref:d54e0955cb2b883c
+  - ref:07dac445e6d36b72
+  - ref:ca552c08111a64f4
+  does_not_supersede:
+  - D-3324
+  - D-3325
+  - D-3326
+  acknowledgement_note: 'SAME STORE, A CAPACITY RATHER THAN A JOIN. D-3324 says what a citation IS and D-3325 says a broken one is re-taken; this record says how much of it may be KEPT and who may shrink
+    it, which neither of them states and neither of them contradicts. Both are acknowledged rather than superseded because the join they declare is untouched - the ceiling operates strictly INSIDE it, and
+    its one prohibition is that a citation wins. OWED and named, not hidden: `problems_for_row` still passes a ref that declares `raw_kept: true` with no body, and `verify --prune --apply` does not exist
+    - the plan is printed so the owner can decide with numbers rather than a surprise.'
+- id: D-3328
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: THE MARKET-RESEARCH LANE'S STATE IS A READING - THREE ROLES DESIGNED AND NONE BUILT, A FEED LIST DECLARED AND NOT APPLIED, AND A CANDIDATE SET THAT IS REGISTERED RATHER THAN REMEMBERED
+  decision: 'The owner asked three questions the tree could only answer from memory: do the three research agents work, does feed.opml work and is it applied, and what of five GitHub topics and two videos
+    is worth adapting (BUG-1268). MEASURED 2026-11-05: the researcher/analyzer/evaluator design written on 2026-10-31 has NO role object, NO DAG and NO run - `temp/runs/` holds only the 2026-10-15 fanout
+    and harness runs - while the SUBSTRATE it would sit on does exist and passes its own controls (`pipeline/research_run.py` 38/38; `scripts/research_ref.py` 18 doors, canary 4/4 lanes). ONE HALF OF ONE
+    ROLE is built: the doors are the researcher''s discovery half and nothing joins them to the durable runner, so a market-research pass today is a human or agent reading a candidate list and writing prose
+    by hand. `feed.opml` is likewise DECLARED AND NOT APPLIED: 114 outlines, 43 topic feeds, parses clean, and a grep over scripts/, pipeline/, config/ and justfile finds one non-comment reference and it
+    is an IMPORT path (config/curator_intake.yaml), not a consumer. So this record does three things and claims nothing more: it states the lane''s measured state in one place so no later session can read
+    the design as a deployment; it adds the five owner-named topics to feed.opml with what each feeds and what to read it for; and it opens the candidate register (governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md)
+    in which every candidate carries ADAPT / REFERENCE / REJECT with its reason and the ref it rests on, so a rejected idea cannot be re-proposed from memory (D-3038). The five topics were mined through
+    the SEARCH API, not by scraping the topic pages - 191 unique repos with stars, license and pushed_at as FIELDS - because a scrape of a presentation layer is a rung-C reading of a question rung A answers
+    exactly (BUG-1265''s lesson, applied before it cost anything). D-3161 rules HOW a topic feed is mined and D-3038 rules that an intake is a register with a verdict per candidate; both stand as written
+    and this record obeys both. Two honesty limits are recorded rather than smoothed: YouTube''s timedtext endpoint answered HTTP 200 with ZERO bytes for both videos, so no transcript could be archived
+    and what is cited is the publisher''s own chapter list - a claim by a publisher, not a reading of a technique (D-3273); and the ref store''s 21x growth in one sitting is why D-3327 exists.'
+  bugs:
+  - BUG-1268
+  files:
+  - governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md
+  - feed.opml
+  - scripts/mine_research_topics.py
+  - governance/evidence/MARKET_RESEARCH_TOPICS_20261105.json
+  research_refs:
+  - ref:d54e0955cb2b883c
+  - ref:978a1f9f20dfa537
+  - ref:923e4e31e282d525
+  - ref:61cb4e6e8f70b951
+  - ref:8d2c5caff42ac811
+  - ref:07dac445e6d36b72
+  - ref:ca552c08111a64f4
+- id: D-3329
+  state: ACTIVE
+  category: GOVERNANCE / RESEARCH
+  title: A DECISION MAY NOT CITE A PATH THE REPOSITORY DOES NOT CARRY, AND "THE FILE EXISTS" IS NOT THE QUESTION A CITATION ASKS
+  decision: 'MEASURED 2026-11-05, in the record minted an hour earlier: D-3328 cited the mining instrument and its receipt, both under `temp/`, and `.gitignore` line 38 excludes `temp/` (git check-ignore
+    reports `.gitignore:38:temp/`). CLAUSE 3 - "every cited FILE exists" - PASSED, because both files existed at that moment, and that is the whole defect: the clause asked the MACHINE whether a path is
+    there and never asked the REPOSITORY whether it CARRY IT, so a decision could cite its own evidence in a form no later reader can open (BUG-1269). It is D-3324''s chain-of-custody argument one level
+    up - a claim nobody else can check, reached not by a typed URL but by a check that looks real. The fix is in two halves and both are permanent: the artifact moved (the instrument is `scripts/mine_research_topics.py`,
+    reusable, topic to candidates through the search API with stars, license and pushed_at as FIELDS; the receipt is `governance/evidence/MARKET_RESEARCH_TOPICS_20261105.json`, 191 unique repos) and the
+    CLAUSE grew limb 3b, which refuses a cited path under a prefix the policy declares unverifiable. The exclusion list is DECLARED in `config/decisions_policy.yaml#cited_path`, never derived from `git
+    check-ignore`, because `mint_validate` is a PURE planner that known-answer controls drive on fixtures with no repository - a subprocess there would add a failure mode and a rule the fixture cannot reproduce
+    (C12/C21). One line in that list is the price of the next prefix; no code changes. A control fires on the ignored prefix while the good record stays accepted, so the limb is seen in both directions
+    (BUG-492), and D-3328''s `files:` list was corrected through the declared `--amend` route with this record as its licence (D-2972).'
+  bugs:
+  - BUG-1269
+  files:
+  - config/decisions_policy.yaml
+  - scripts/lib/decisions/route_mint.py
+  - scripts/lib/decisions/controls.py
+  - scripts/mine_research_topics.py
+  - governance/evidence/MARKET_RESEARCH_TOPICS_20261105.json
+  research_refs:
+  - ref:d54e0955cb2b883c
+  - ref:92e4cdcd57344b5a

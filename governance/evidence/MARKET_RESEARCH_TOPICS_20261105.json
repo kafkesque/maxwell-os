@@ -1,0 +1,2685 @@
+[
+ {
+  "topic": "web-search",
+  "full_name": "firecrawl/firecrawl",
+  "stars": 198853,
+  "pushed_at": "2026-11-05T15:12:50Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥",
+  "url": "https://github.com/firecrawl/firecrawl",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "bytedance/deer-flow",
+  "stars": 85027,
+  "pushed_at": "2026-11-05T13:40:33Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take ",
+  "url": "https://github.com/bytedance/deer-flow",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "BurntSushi/ripgrep",
+  "stars": 69715,
+  "pushed_at": "2026-10-27T18:31:31Z",
+  "license": "Unlicense",
+  "archived": false,
+  "language": "Rust",
+  "desc": "ripgrep recursively searches directories for a regex pattern while respecting your gitignore",
+  "url": "https://github.com/BurntSushi/ripgrep",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TheAlgorithms/Java",
+  "stars": 66739,
+  "pushed_at": "2026-11-05T13:15:27Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Java",
+  "desc": "All Algorithms implemented in Java",
+  "url": "https://github.com/TheAlgorithms/Java",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "mvanhorn/last30days-skill",
+  "stars": 66698,
+  "pushed_at": "2026-11-03T14:42:28Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary",
+  "url": "https://github.com/mvanhorn/last30days-skill",
+  "topics": [
+   "deep-research",
+   "research",
+   "web-search",
+   "trends"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "meilisearch/meilisearch",
+  "stars": 59791,
+  "pushed_at": "2026-11-05T10:32:54Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Rust",
+  "desc": "A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications.",
+  "url": "https://github.com/meilisearch/meilisearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "microsoft/qlib",
+  "stars": 50021,
+  "pushed_at": "2026-11-04T22:48:24Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised lea",
+  "url": "https://github.com/microsoft/qlib",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "sharkdp/fd",
+  "stars": 44962,
+  "pushed_at": "2026-11-04T09:09:30Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Rust",
+  "desc": "A simple, fast and user-friendly alternative to 'find'",
+  "url": "https://github.com/sharkdp/fd",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "666ghj/BettaFish",
+  "stars": 42590,
+  "pushed_at": "2026-10-16T03:33:52Z",
+  "license": "GPL-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。",
+  "url": "https://github.com/666ghj/BettaFish",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "searxng/searxng",
+  "stars": 39246,
+  "pushed_at": "2026-11-05T13:13:39Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "SearXNG is a free internet metasearch engine which aggregates results from various search services and databases. Users are neither tracked nor profiled.",
+  "url": "https://github.com/searxng/searxng",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "google-research/google-research",
+  "stars": 39117,
+  "pushed_at": "2026-11-05T11:16:22Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Jupyter Notebook",
+  "desc": "Google Research",
+  "url": "https://github.com/google-research/google-research",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "khoj-ai/khoj",
+  "stars": 38002,
+  "pushed_at": "2026-08-02T01:55:40Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Your AI second brain. Self-hostable. Get answers from the web or your docs. Build custom agents, schedule automations, do deep research. Turn any online or local LLM into your personal, autonomous AI (gpt, claude, gemini",
+  "url": "https://github.com/khoj-ai/khoj",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "jaywcjlove/linux-command",
+  "stars": 37205,
+  "pushed_at": "2026-11-05T05:09:32Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Markdown",
+  "desc": "Linux命令大全搜索工具，内容包含Linux命令手册、详解、学习、搜集。https://git.io/linux",
+  "url": "https://github.com/jaywcjlove/linux-command",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "qdrant/qdrant",
+  "stars": 35436,
+  "pushed_at": "2026-11-05T14:56:04Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Rust",
+  "desc": "Qdrant - High-performance, massive-scale Vector Database and Vector Search Engine for the next generation of AI. Also available in the cloud https://cloud.qdrant.io/",
+  "url": "https://github.com/qdrant/qdrant",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TheAlgorithms/C-Plus-Plus",
+  "stars": 34855,
+  "pushed_at": "2026-10-03T10:34:43Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "C++",
+  "desc": "Collection of various algorithms in mathematics, machine learning, computer science and physics implemented in C++ for educational purposes.",
+  "url": "https://github.com/TheAlgorithms/C-Plus-Plus",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TheAlgorithms/JavaScript",
+  "stars": 34281,
+  "pushed_at": "2026-03-07T14:45:13Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Algorithms and Data Structures implemented in JavaScript for beginners, following best practices.",
+  "url": "https://github.com/TheAlgorithms/JavaScript",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "ScrapeGraphAI/Scrapegraph-ai",
+  "stars": 32527,
+  "pushed_at": "2026-10-06T08:27:54Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Python scraper based on AI",
+  "url": "https://github.com/ScrapeGraphAI/Scrapegraph-ai",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "stanford-oval/storm",
+  "stars": 31789,
+  "pushed_at": "2025-09-30T18:07:21Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "An LLM-powered knowledge curation system that researches a topic and generates a full-length report with citations.",
+  "url": "https://github.com/stanford-oval/storm",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "eugeneyan/applied-ml",
+  "stars": 30799,
+  "pushed_at": "2024-07-18T22:41:02Z",
+  "license": "MIT",
+  "archived": false,
+  "language": null,
+  "desc": "📚 Papers & tech blogs by companies sharing their work on data science & machine learning in production.",
+  "url": "https://github.com/eugeneyan/applied-ml",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "assafelovic/gpt-researcher",
+  "stars": 30499,
+  "pushed_at": "2026-10-10T22:03:53Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "An autonomous agent that conducts deep research on any data using any LLM providers",
+  "url": "https://github.com/assafelovic/gpt-researcher",
+  "topics": [
+   "research",
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "typesense/typesense",
+  "stars": 27088,
+  "pushed_at": "2026-11-04T03:39:32Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "C++",
+  "desc": "Open Source alternative to Algolia + Pinecone and an Easier-to-Use alternative to ElasticSearch ⚡ 🔍 ✨ Fast, typo tolerant, in-memory fuzzy Search Engine for building delightful search experiences",
+  "url": "https://github.com/typesense/typesense",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "keon/algorithms",
+  "stars": 25592,
+  "pushed_at": "2026-09-25T06:08:05Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Minimal examples of data structures and algorithms in Python",
+  "url": "https://github.com/keon/algorithms",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "mikeroyal/Self-Hosting-Guide",
+  "stars": 23469,
+  "pushed_at": "2025-06-27T01:51:16Z",
+  "license": null,
+  "archived": false,
+  "language": "Dockerfile",
+  "desc": "Self-Hosting Guide. Learn all about  locally hosting (on premises & private web servers) and managing software applications by yourself or your organization. Including Cloud, LLMs, WireGuard, Automation, Home Assistant, ",
+  "url": "https://github.com/mikeroyal/Self-Hosting-Guide",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TheAlgorithms/C",
+  "stars": 22606,
+  "pushed_at": "2024-08-07T21:56:16Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "C",
+  "desc": "Collection of various algorithms in mathematics, machine learning, computer science, physics, etc implemented in C for educational purposes.",
+  "url": "https://github.com/TheAlgorithms/C",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "valeriansaliou/sonic",
+  "stars": 21378,
+  "pushed_at": "2026-11-05T04:04:36Z",
+  "license": "MPL-2.0",
+  "archived": false,
+  "language": "Rust",
+  "desc": "🦔 Fast, lightweight & schema-less search backend. An alternative to Elasticsearch that runs on a few MBs of RAM.",
+  "url": "https://github.com/valeriansaliou/sonic",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "Alibaba-NLP/DeepResearch",
+  "stars": 20098,
+  "pushed_at": "2026-02-27T13:12:11Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Tongyi Deep Research, the Leading Open-source Deep Research Agent",
+  "url": "https://github.com/Alibaba-NLP/DeepResearch",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "dzhng/deep-research",
+  "stars": 19876,
+  "pushed_at": "2026-04-11T23:58:25Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "An AI-powered research assistant that performs iterative, deep research on any topic by combining search engines, web scraping, and large language models.  The goal of this repo is to provide the simplest implementation ",
+  "url": "https://github.com/dzhng/deep-research",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "microsoft/AirSim",
+  "stars": 18602,
+  "pushed_at": "2026-09-15T16:17:06Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "C++",
+  "desc": "Open source simulator for autonomous vehicles built on Unreal Engine / Unity, from Microsoft AI & Research",
+  "url": "https://github.com/microsoft/AirSim",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "arc53/DocsGPT",
+  "stars": 18356,
+  "pushed_at": "2026-11-05T15:03:04Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Private AI platform for agents, assistants and enterprise search. Built-in Agent Builder, Deep research, Document analysis, Multi-model support, and API connectivity for agents.",
+  "url": "https://github.com/arc53/DocsGPT",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TheAlgorithms/Go",
+  "stars": 18247,
+  "pushed_at": "2026-08-03T19:23:39Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Go",
+  "desc": "Algorithms and Data Structures implemented in Go for beginners, following best practices.",
+  "url": "https://github.com/TheAlgorithms/Go",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "getmaxun/maxun",
+  "stars": 18156,
+  "pushed_at": "2026-11-05T11:41:56Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Turn any website into a structured API. Extract, automate, search and monitor the web.",
+  "url": "https://github.com/getmaxun/maxun",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "zincsearch/zincsearch",
+  "stars": 17932,
+  "pushed_at": "2026-09-16T11:13:46Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Go",
+  "desc": "ZincSearch . A lightweight alternative to elasticsearch that requires minimal resources, written in Go.",
+  "url": "https://github.com/zincsearch/zincsearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "ast-grep/ast-grep",
+  "stars": 16456,
+  "pushed_at": "2026-11-05T11:49:47Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Rust",
+  "desc": "⚡A CLI tool for code structural search, lint and rewriting. Written in Rust",
+  "url": "https://github.com/ast-grep/ast-grep",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "apache/doris",
+  "stars": 16185,
+  "pushed_at": "2026-11-05T14:11:41Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Java",
+  "desc": "Apache Doris is a real-time analytics and hybrid search database for AI agents.",
+  "url": "https://github.com/apache/doris",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "Flow-Launcher/Flow.Launcher",
+  "stars": 15965,
+  "pushed_at": "2026-11-04T22:42:43Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "C#",
+  "desc": ":mag: Quick file search & app launcher for Windows with community-made plugins",
+  "url": "https://github.com/Flow-Launcher/Flow.Launcher",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "TanStack/router",
+  "stars": 15285,
+  "pushed_at": "2026-11-04T22:02:44Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🤖 A client-first, server-capable, fully type-safe router and full-stack framework for the web (React and more).",
+  "url": "https://github.com/TanStack/router",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "microsoft/RD-Agent",
+  "stars": 15244,
+  "pushed_at": "2026-10-21T16:01:22Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Research and development (R&D) is crucial for the enhancement of industrial productivity, especially in the AI era, where the core aspects of R&D are mainly focused on data and models. We are committed to automating thes",
+  "url": "https://github.com/microsoft/RD-Agent",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "carla-simulator/carla",
+  "stars": 14568,
+  "pushed_at": "2026-11-05T15:06:36Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "C++",
+  "desc": "Open-source simulator for autonomous driving research.",
+  "url": "https://github.com/carla-simulator/carla",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "opensearch-project/OpenSearch",
+  "stars": 13964,
+  "pushed_at": "2026-11-05T13:52:48Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Java",
+  "desc": "🔎 Open source distributed and RESTful search engine.",
+  "url": "https://github.com/opensearch-project/OpenSearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "nextapps-de/flexsearch",
+  "stars": 13818,
+  "pushed_at": "2026-06-28T18:05:03Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Next-generation full-text search library for Browser and Node.js",
+  "url": "https://github.com/nextapps-de/flexsearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "searx/searx",
+  "stars": 13563,
+  "pushed_at": "2026-05-14T10:02:22Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Privacy-respecting metasearch engine",
+  "url": "https://github.com/searx/searx",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "neuml/txtai",
+  "stars": 13064,
+  "pushed_at": "2026-11-04T16:40:54Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "💡 All-in-one AI framework for semantic search, LLM orchestration and language model workflows",
+  "url": "https://github.com/neuml/txtai",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "majd/ipatool",
+  "stars": 12168,
+  "pushed_at": "2026-10-25T00:20:04Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Go",
+  "desc": "Command-line tool that allows you to search for iOS, iPadOS, tvOS, watchOS, visionOS, and macOS apps on the App Store, and download .ipa or macOS .pkg app packages.",
+  "url": "https://github.com/majd/ipatool",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "manticoresoftware/manticoresearch",
+  "stars": 12077,
+  "pushed_at": "2026-11-05T15:03:23Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "C++",
+  "desc": "Open-source search database for full-text, vector, and hybrid search with real-time indexing and SQL.",
+  "url": "https://github.com/manticoresoftware/manticoresearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "bytedance/UI-TARS",
+  "stars": 11676,
+  "pushed_at": "2026-01-27T04:57:26Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Pioneering Automated GUI Interaction with Native Agents",
+  "url": "https://github.com/bytedance/UI-TARS",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "benbusby/whoogle-search",
+  "stars": 11558,
+  "pushed_at": "2026-08-14T14:12:30Z",
+  "license": "MIT",
+  "archived": true,
+  "language": "Python",
+  "desc": "A self-hosted, ad-free, privacy-respecting metasearch engine",
+  "url": "https://github.com/benbusby/whoogle-search",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "javve/list.js",
+  "stars": 11202,
+  "pushed_at": "2025-04-27T14:43:58Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "The perfect library for adding search, sort, filters and flexibility to tables, lists and various HTML elements. Built to be invisible and work on existing HTML.",
+  "url": "https://github.com/javve/list.js",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "StarTrail-org/PixelRAG",
+  "stars": 10854,
+  "pushed_at": "2026-11-03T11:19:00Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "https://arxiv.org/abs/2606.28344. The end of web parsing. The beginning of scalable pixel-native search. link: https://pixelrag.ai/",
+  "url": "https://github.com/StarTrail-org/PixelRAG",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "oramasearch/orama",
+  "stars": 10599,
+  "pushed_at": "2026-10-18T16:53:33Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🌌  A complete search engine and RAG pipeline in your browser, server or edge network with support for full-text, vector, and hybrid search in less than 2kb.",
+  "url": "https://github.com/oramasearch/orama",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "Companion-Inc/feynman",
+  "stars": 10080,
+  "pushed_at": "2026-11-05T15:11:16Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "The open source AI research agent.",
+  "url": "https://github.com/Companion-Inc/feynman",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "hoochanlon/hamuleite",
+  "stars": 10049,
+  "pushed_at": "2026-10-28T02:35:08Z",
+  "license": null,
+  "archived": false,
+  "language": "Jupyter Notebook",
+  "desc": "🌊深度整合全球顶尖学术、金融与教育资源：学术板块汇聚 JSTOR、Taylor & Francis、剑桥大学出版社等权威平台的论文，并接入 Z-Library 影子图书馆的海量电子书；教育板块收录香港、新加坡从小学到高中以及大学学科教科书；金融板块则聚合香橼、摩根、野村等顶级机构的深度研报，只为打破信息孤岛，构建知识平权普惠知识库。",
+  "url": "https://github.com/hoochanlon/hamuleite",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "Future-House/paper-qa",
+  "stars": 9547,
+  "pushed_at": "2026-10-26T17:35:47Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "High accuracy RAG for answering questions from scientific documents with citations",
+  "url": "https://github.com/Future-House/paper-qa",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "LearningCircuit/local-deep-research",
+  "stars": 9505,
+  "pushed_at": "2026-11-05T09:32:35Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": " ~95% on SimpleQA (e.g. Qwen3.6-27B on a 3090). Supports all local and cloud LLMs (llama.cpp, Ollama, Google, ...). 10+ search engines - arXiv, PubMed, your private documents. Everything Local & Encrypted.",
+  "url": "https://github.com/LearningCircuit/local-deep-research",
+  "topics": [
+   "deep-research",
+   "research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "olivernn/lunr.js",
+  "stars": 9202,
+  "pushed_at": "2024-07-31T11:57:09Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "A bit like Solr, but much smaller and not as bright",
+  "url": "https://github.com/olivernn/lunr.js",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "cerebroapp/cerebro",
+  "stars": 8564,
+  "pushed_at": "2026-10-30T20:51:23Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "🔵 Cerebro is an open-source launcher to improve your productivity and efficiency",
+  "url": "https://github.com/cerebroapp/cerebro",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "MiroMindAI/MiroThinker",
+  "stars": 8438,
+  "pushed_at": "2026-07-06T14:50:39Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "MiroThinker is a deep research agent optimized for complex research and prediction tasks. Our latest models, MiroThinker-1.7, achieves 74.0 and 75.3 on the BrowseComp and BrowseComp Zh, respectively.",
+  "url": "https://github.com/MiroMindAI/MiroThinker",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "zilliztech/deep-searcher",
+  "stars": 8382,
+  "pushed_at": "2026-09-22T10:08:42Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Open Source Deep Research Alternative to Reason and Search on Private Data. Written in Python.",
+  "url": "https://github.com/zilliztech/deep-searcher",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "SciPhi-AI/R2R",
+  "stars": 8058,
+  "pushed_at": "2025-11-07T01:02:44Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "SoTA production-ready AI retrieval system. Agentic Retrieval-Augmented Generation (RAG) with a RESTful API.",
+  "url": "https://github.com/SciPhi-AI/R2R",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "the-paperless-project/paperless",
+  "stars": 7911,
+  "pushed_at": "2021-04-06T20:00:58Z",
+  "license": "GPL-3.0",
+  "archived": true,
+  "language": "Python",
+  "desc": "Scan, index, and archive all of your paper documents",
+  "url": "https://github.com/the-paperless-project/paperless",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "cantino/mcfly",
+  "stars": 7825,
+  "pushed_at": "2026-09-01T03:36:03Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Rust",
+  "desc": "Fly through your shell history. Great Scott!",
+  "url": "https://github.com/cantino/mcfly",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "amejiarosario/dsa.js-data-structures-algorithms-javascript",
+  "stars": 7778,
+  "pushed_at": "2024-01-30T12:03:50Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "🥞Data Structures and Algorithms explained and implemented in JavaScript + eBook",
+  "url": "https://github.com/amejiarosario/dsa.js-data-structures-algorithms-javascript",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "search",
+  "full_name": "xushengfeng/eSearch",
+  "stars": 7396,
+  "pushed_at": "2026-11-04T11:59:25Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "截屏 离线OCR 搜索翻译 以图搜图 贴图 录屏 万向滚动截屏 屏幕翻译   Screenshot  Offline OCR   Search   Translate   Search for picture   Paste the picture on the screen   Screen recorder   Omnidirectional scrolling screenshot   Screen translator  支持W",
+  "url": "https://github.com/xushengfeng/eSearch",
+  "topics": [
+   "search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "InternLM/MindSearch",
+  "stars": 6943,
+  "pushed_at": "2025-07-04T10:06:45Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "🔍 An LLM-based Multi-agent Framework of Web Search Engine (like Perplexity.ai Pro and SearchGPT)",
+  "url": "https://github.com/InternLM/MindSearch",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "anysearch-ai/anysearch-skill",
+  "stars": 6831,
+  "pushed_at": "2026-09-17T10:11:41Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Unified real-time search engine skill for AI agents. Supports general web search, vertical domain search, parallel batch search, and full-page content extraction.",
+  "url": "https://github.com/anysearch-ai/anysearch-skill",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "facundoolano/software-papers",
+  "stars": 6624,
+  "pushed_at": "2026-10-04T16:06:13Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "📚 A curated list of papers for Software Engineers",
+  "url": "https://github.com/facundoolano/software-papers",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "zmap/zmap",
+  "stars": 6421,
+  "pushed_at": "2026-11-03T01:47:22Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "C",
+  "desc": "ZMap is a fast single packet network scanner designed for Internet-wide network surveys.",
+  "url": "https://github.com/zmap/zmap",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "bytedance/LatentSync",
+  "stars": 6249,
+  "pushed_at": "2025-06-20T07:36:58Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Taming Stable Diffusion for Lip Sync!",
+  "url": "https://github.com/bytedance/LatentSync",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "jarun/googler",
+  "stars": 6208,
+  "pushed_at": "2021-11-13T08:09:20Z",
+  "license": "GPL-3.0",
+  "archived": true,
+  "language": "Python",
+  "desc": ":mag: Google from the terminal",
+  "url": "https://github.com/jarun/googler",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "TideDra/zotero-arxiv-daily",
+  "stars": 6128,
+  "pushed_at": "2026-11-01T05:19:04Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Recommend new arxiv papers of your interest daily according to your Zotero libarary.",
+  "url": "https://github.com/TideDra/zotero-arxiv-daily",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "bytedance/MegaTTS3",
+  "stars": 6117,
+  "pushed_at": "2026-06-15T11:26:48Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "",
+  "url": "https://github.com/bytedance/MegaTTS3",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "KnockOutEZ/wigolo",
+  "stars": 5528,
+  "pushed_at": "2026-11-05T13:09:04Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "The go-to web for your AI coding agent — local-first search, fetch, crawl & research over MCP. No API keys, no cloud, $0/query. Public beta.",
+  "url": "https://github.com/KnockOutEZ/wigolo",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "exa-labs/exa-mcp-server",
+  "stars": 5212,
+  "pushed_at": "2026-11-03T01:15:55Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Exa MCP for web search and web crawling!",
+  "url": "https://github.com/exa-labs/exa-mcp-server",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "hudson-and-thames/mlfinlab",
+  "stars": 4967,
+  "pushed_at": "2023-10-02T03:05:19Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Python",
+  "desc": "MlFinLab helps portfolio managers and traders who want to leverage the power of machine learning by providing reproducible, interpretable, and easy to use tools. ",
+  "url": "https://github.com/hudson-and-thames/mlfinlab",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "ruc-datalab/DeepAnalyze",
+  "stars": 4784,
+  "pushed_at": "2026-11-02T13:47:42Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "DeepAnalyze is the first agentic LLM for autonomous data science. 🎈你的AI数据分析师，自动分析大量数据，一键生成专业分析报告！",
+  "url": "https://github.com/ruc-datalab/DeepAnalyze",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "WorldBrain/Memex",
+  "stars": 4723,
+  "pushed_at": "2025-12-02T02:31:07Z",
+  "license": null,
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Browser extension to curate, annotate, and discuss the most valuable content and ideas on the web. As individuals, teams and communities.",
+  "url": "https://github.com/WorldBrain/Memex",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "u14app/deep-research",
+  "stars": 4686,
+  "pushed_at": "2026-06-18T14:43:29Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Use any LLMs (Large Language Models) for Deep Research. Support SSE API and MCP server.",
+  "url": "https://github.com/u14app/deep-research",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "modelscope/ms-agent",
+  "stars": 4423,
+  "pushed_at": "2026-11-03T13:44:00Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "MS-Agent: a lightweight framework to empower agentic execution of complex tasks",
+  "url": "https://github.com/modelscope/ms-agent",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "jordan-gibbs/hyperresearch",
+  "stars": 4404,
+  "pushed_at": "2026-11-01T18:57:21Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Convert Claude Code or Codex into the most intelligent Deep Research Agent. Collect, search, and synthesize web research into a persistent, searchable wiki that builds on itself. Hosted API + MCP: hyperresearch.ai",
+  "url": "https://github.com/jordan-gibbs/hyperresearch",
+  "topics": [
+   "deep-research",
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "synthetic-sciences/openscience",
+  "stars": 4348,
+  "pushed_at": "2026-11-04T14:27:55Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "The open-source AI workbench for scientific research",
+  "url": "https://github.com/synthetic-sciences/openscience",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "google-deepmind/acme",
+  "stars": 4082,
+  "pushed_at": "2026-10-23T11:32:58Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "A library of reinforcement learning components and agents",
+  "url": "https://github.com/google-deepmind/acme",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "pipeshub-ai/pipeshub-ai",
+  "stars": 3954,
+  "pushed_at": "2026-11-05T15:09:47Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "The open-source context layer for AI agents. PipesHub turns your company's knowledge (Slack, Drive, Jira, GitHub, Microsoft 365 and 50+ connectors) into a permission-aware workspace that agents can search, grep, navigate",
+  "url": "https://github.com/pipeshub-ai/pipeshub-ai",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "google-research/scenic",
+  "stars": 3847,
+  "pushed_at": "2026-10-31T15:53:13Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Scenic: A Jax Library for Computer Vision Research and Beyond",
+  "url": "https://github.com/google-research/scenic",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "Yalantis/StarWars.iOS",
+  "stars": 3759,
+  "pushed_at": "2022-10-11T00:41:59Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Swift",
+  "desc": "This component implements transition animation to crumble view-controller into tiny pieces.",
+  "url": "https://github.com/Yalantis/StarWars.iOS",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "SamurAIGPT/llm-wiki-agent",
+  "stars": 3676,
+  "pushed_at": "2026-11-02T11:11:47Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "A personal knowledge base that builds and maintains itself. Drop in sources — Claude (or Codex/Gemini) reads them, extracts knowledge, and maintains a persistent interlinked wiki. Works with Claude Code, Codex, OpenCode,",
+  "url": "https://github.com/SamurAIGPT/llm-wiki-agent",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "amilajack/reading",
+  "stars": 3665,
+  "pushed_at": "2022-08-30T18:41:46Z",
+  "license": "MIT",
+  "archived": false,
+  "language": null,
+  "desc": "A list of computer-science readings I recommend",
+  "url": "https://github.com/amilajack/reading",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "ob-f/OpenBot",
+  "stars": 3637,
+  "pushed_at": "2026-11-04T14:53:34Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Swift",
+  "desc": "OpenBot leverages smartphones as brains for low-cost robots. We have designed a small electric vehicle that costs about $50 and serves as a robot body. Our software stack for Android smartphones supports advanced robotic",
+  "url": "https://github.com/ob-f/OpenBot",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "jarun/ddgr",
+  "stars": 3577,
+  "pushed_at": "2026-10-31T14:07:12Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": ":duck: DuckDuckGo from the terminal",
+  "url": "https://github.com/jarun/ddgr",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "AIScientists-Dev/academic-humanizer",
+  "stars": 3490,
+  "pushed_at": "2026-07-03T07:58:33Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": null,
+  "desc": "Strip AI-writing tells from papers and grant proposals (NSF/NIH), while keeping scholarly voice and tying claims to evidence. A skill for Claude Code, Codex, and MorphMind.",
+  "url": "https://github.com/AIScientists-Dev/academic-humanizer",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "secdr/research-method",
+  "stars": 3415,
+  "pushed_at": "2022-08-07T01:51:58Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "论文写作与资料分享",
+  "url": "https://github.com/secdr/research-method",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "catalyst-team/catalyst",
+  "stars": 3387,
+  "pushed_at": "2026-07-08T21:40:01Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Accelerated deep learning R&D",
+  "url": "https://github.com/catalyst-team/catalyst",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "johnbean393/Sidekick",
+  "stars": 3322,
+  "pushed_at": "2026-09-30T08:40:44Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Swift",
+  "desc": "A native macOS app that allows users to chat with a local LLM that can respond with information from files, folders and websites on your Mac without installing any other software. Powered by llama.cpp.",
+  "url": "https://github.com/johnbean393/Sidekick",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "blazickjp/arxiv-mcp-server",
+  "stars": 3258,
+  "pushed_at": "2026-10-08T13:08:10Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "A local MCP server for agent literature work. Original-LaTeX section reads, BibTeX from arXiv metadata, and topic watches. Papers stay on disk. Search is optional.",
+  "url": "https://github.com/blazickjp/arxiv-mcp-server",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "theseus-os/Theseus",
+  "stars": 3224,
+  "pushed_at": "2024-09-22T18:48:20Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Rust",
+  "desc": "Theseus is a modern OS written from scratch in Rust that explores 𝐢𝐧𝐭𝐫𝐚𝐥𝐢𝐧𝐠𝐮𝐚𝐥 𝐝𝐞𝐬𝐢𝐠𝐧: closing the semantic gap between compiler and hardware by maximally leveraging the power of language safety and affine types. Theseus",
+  "url": "https://github.com/theseus-os/Theseus",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "facebookresearch/habitat-lab",
+  "stars": 3182,
+  "pushed_at": "2026-05-07T22:03:51Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "A modular high-level library to train embodied AI agents across a variety of tasks and environments.",
+  "url": "https://github.com/facebookresearch/habitat-lab",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bestofjs/bestofjs",
+  "stars": 3137,
+  "pushed_at": "2026-11-03T12:13:22Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": ":star: A place to find the best components to build amazing web applications. The best of JavaScript!",
+  "url": "https://github.com/bestofjs/bestofjs",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "MiroMindAI/MiroFlow",
+  "stars": 3127,
+  "pushed_at": "2026-07-06T14:50:43Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "🏆 Top-1 on 5+ benchmarks | Web UI | Supports MiroThinker, Claude, Kimi, OpenAI",
+  "url": "https://github.com/MiroMindAI/MiroFlow",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "Octoday-Hub/Embodied-AI",
+  "stars": 3023,
+  "pushed_at": "2026-11-05T06:31:43Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "「Octoday Hub 星期八具身智能生态社区」聚合论文、项目、课程、工具、数据集、招聘等资源，连接全球开发者、研究者与产业伙伴。",
+  "url": "https://github.com/Octoday-Hub/Embodied-AI",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "huangwb8/ChineseResearchLaTeX",
+  "stars": 3020,
+  "pushed_at": "2026-11-01T05:22:31Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "中国科研常用LaTeX模板集",
+  "url": "https://github.com/huangwb8/ChineseResearchLaTeX",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "ybayle/awesome-deep-learning-music",
+  "stars": 3000,
+  "pushed_at": "2023-12-15T16:51:26Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TeX",
+  "desc": "List of articles related to deep learning applied to music",
+  "url": "https://github.com/ybayle/awesome-deep-learning-music",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "MaximeVandegar/Papers-in-100-Lines-of-Code",
+  "stars": 2911,
+  "pushed_at": "2026-10-22T23:00:03Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Implementation of papers in 100 lines of code.",
+  "url": "https://github.com/MaximeVandegar/Papers-in-100-Lines-of-Code",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "research",
+  "full_name": "louisfb01/best_AI_papers_2021",
+  "stars": 2894,
+  "pushed_at": "2023-10-18T11:46:35Z",
+  "license": "MIT",
+  "archived": false,
+  "language": null,
+  "desc": "A  curated list of the latest breakthroughs in AI (in 2021) by release date with a clear video explanation, link to a more in-depth article, and code.",
+  "url": "https://github.com/louisfb01/best_AI_papers_2021",
+  "topics": [
+   "research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "papersgpt/papersgpt-for-zotero",
+  "stars": 2695,
+  "pushed_at": "2026-11-03T11:15:55Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Professional AI research tool for Zotero: chat with PDFs, whole-library search, Literature Radar, AutoPilot. 30+ LLMs or local models; built-in MCP server.",
+  "url": "https://github.com/papersgpt/papersgpt-for-zotero",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "AnotiaWang/deep-research-web-ui",
+  "stars": 2224,
+  "pushed_at": "2026-10-26T09:22:58Z",
+  "license": null,
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "AI deep-research agent that turns any question into a cited report: plans searches, reads real sources, verifies evidence. Self-hosted, multi-provider, Docker-ready.",
+  "url": "https://github.com/AnotiaWang/deep-research-web-ui",
+  "topics": [
+   "deep-research",
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "iniwap/AIWriteX",
+  "stars": 2214,
+  "pushed_at": "2026-11-05T11:18:17Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "AIWriteX - 微信公众号全自动AI工具：全网热搜舆情聚合+趋势分析+爆款选题+文章采集+一键生成排版发布 | AI自动配图 | 去AI味、过朱雀检测 | 支持小红书/百家号/头条等多平台 | 洗稿润色支持多账号 | 专家赛道 | 小绿书贴图 | 短视频文案 | 手机控制 | 小说连载 | 爆文10w+神器",
+  "url": "https://github.com/iniwap/AIWriteX",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "zhuyansen/new-term-radar",
+  "stars": 2112,
+  "pushed_at": "2026-11-02T23:42:54Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Daily radar for new AI terms: names of new models, products and repos, caught on X, Hugging Face, GitHub and sitemaps before keyword tools list them.",
+  "url": "https://github.com/zhuyansen/new-term-radar",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "anysearch-ai/anysearch-mcp-server",
+  "stars": 2057,
+  "pushed_at": "2026-09-17T10:11:29Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": null,
+  "desc": "Unified real-time search MCP server supporting general web search, vertical domain search, parallel batch search, and full-page URL content extraction.",
+  "url": "https://github.com/anysearch-ai/anysearch-mcp-server",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "Jesseovo/last30days-skill-cn",
+  "stars": 2052,
+  "pushed_at": "2026-11-03T10:15:00Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Python",
+  "desc": "给 AI Agent 的中文互联网研究 Skill：检索 8 大平台最近 30 天的讨论，追踪跨平台热点，生成附原始来源的报告，并提供每日全网热榜。支持 Claude Code、Codex、OpenClaw。",
+  "url": "https://github.com/Jesseovo/last30days-skill-cn",
+  "topics": [
+   "deep-research",
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "zhu1090093659/deepseek-pp",
+  "stars": 1849,
+  "pushed_at": "2026-08-13T17:19:34Z",
+  "license": "Apache-2.0",
+  "archived": true,
+  "language": "TypeScript",
+  "desc": "DeepSeek Web browser extension: AI agent workspace with MCP tools, memory, Skills, automation, web search, and conversation export.",
+  "url": "https://github.com/zhu1090093659/deepseek-pp",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "wu529778790/panhub.shenzjd.com",
+  "stars": 1804,
+  "pushed_at": "2026-10-26T09:08:49Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Vue",
+  "desc": "PanHub 网盘聚合搜索 · Netdisk Search Aggregator。一个搜索框聚合夸克/阿里云盘/百度/115/迅雷等网盘资源，多源聚合去重、智能排序、插件熔断隔离。零数据库轻量部署，支持 Docker / Vercel / Cloudflare。Aggregate netdisk links into one search.",
+  "url": "https://github.com/wu529778790/panhub.shenzjd.com",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "nicobailon/pi-web-access",
+  "stars": 1767,
+  "pushed_at": "2026-11-05T01:03:10Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Web search and content extraction extension for Pi coding agent",
+  "url": "https://github.com/nicobailon/pi-web-access",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "HKUDS/Auto-Deep-Research",
+  "stars": 1756,
+  "pushed_at": "2025-10-16T06:38:48Z",
+  "license": null,
+  "archived": false,
+  "language": "Python",
+  "desc": "\"Your Fully-Automated Personal AI Assistant\"",
+  "url": "https://github.com/HKUDS/Auto-Deep-Research",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "karust/openserp",
+  "stars": 1553,
+  "pushed_at": "2026-11-03T00:39:59Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Go",
+  "desc": "Self-hosted web search for AI agents and SEO. Google, Bing, Yandex, Baidu, DuckDuckGo & Ecosia, rendered in a real browser: ranked results and clean page Markdown. API, CLI, MCP 🎉",
+  "url": "https://github.com/karust/openserp",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "felladrin/awesome-ai-web-search",
+  "stars": 1505,
+  "pushed_at": "2026-11-03T12:54:17Z",
+  "license": "CC0-1.0",
+  "archived": false,
+  "language": "HTML",
+  "desc": "List of software that allows searching the web with the assistance of AI: https://hf.co/spaces/felladrin/awesome-ai-web-search",
+  "url": "https://github.com/felladrin/awesome-ai-web-search",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "ihor-sokoliuk/mcp-searxng",
+  "stars": 1346,
+  "pushed_at": "2026-11-03T12:57:09Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Private web search for AI assistants via SearXNG — supports Claude, Cursor, and any MCP client",
+  "url": "https://github.com/ihor-sokoliuk/mcp-searxng",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "OpenGithubs/github-daily-rank",
+  "stars": 1327,
+  "pushed_at": "2026-11-05T00:30:03Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "Github开源项目:每天📈飙升榜 top10,每天早上8:30更新",
+  "url": "https://github.com/OpenGithubs/github-daily-rank",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "fatwang2/search2ai",
+  "stars": 1287,
+  "pushed_at": "2026-11-02T22:47:20Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Self-hosted search gateway for AI agents. Unified search, news and page extraction with provider fallback. REST API, MCP server and TypeScript library.",
+  "url": "https://github.com/fatwang2/search2ai",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "gomate-community/TrustRAG",
+  "stars": 1283,
+  "pushed_at": "2026-01-07T08:00:32Z",
+  "license": null,
+  "archived": false,
+  "language": "Python",
+  "desc": "TrustRAG：The RAG Framework within Reliable input,Trusted output",
+  "url": "https://github.com/gomate-community/TrustRAG",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "TIGER-AI-Lab/OpenResearcher",
+  "stars": 1264,
+  "pushed_at": "2026-06-10T17:32:58Z",
+  "license": null,
+  "archived": false,
+  "language": "Python",
+  "desc": "OpenResearcher: A Fully Open Pipeline for Long-Horizon Deep Research Trajectory Synthesis",
+  "url": "https://github.com/TIGER-AI-Lab/OpenResearcher",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "roomylee/awesome-relation-extraction",
+  "stars": 1227,
+  "pushed_at": "2022-01-27T14:46:32Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "📖 A curated list of awesome resources dedicated to Relation Extraction, one of the most important tasks in Natural Language Processing (NLP).",
+  "url": "https://github.com/roomylee/awesome-relation-extraction",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "browserable/browserable",
+  "stars": 1214,
+  "pushed_at": "2025-08-27T09:11:28Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Open source and self-hostable browser automation library for AI agents",
+  "url": "https://github.com/browserable/browserable",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "mrkrsl/web-search-mcp",
+  "stars": 1195,
+  "pushed_at": "2025-08-08T19:58:47Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "A simple, locally hosted Web Search MCP server for use with Local LLMs",
+  "url": "https://github.com/mrkrsl/web-search-mcp",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bestofjs/javascript-risingstars",
+  "stars": 1188,
+  "pushed_at": "2026-01-08T12:07:06Z",
+  "license": null,
+  "archived": false,
+  "language": "Astro",
+  "desc": ":stars: An overview of the JavaScript landscape in 2025: trends about frontend, Node.js, fullstack frameworks, build tools, testing, Vue.js, React, state management...",
+  "url": "https://github.com/bestofjs/javascript-risingstars",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "vamplabAI/sgr-agent-core",
+  "stars": 1127,
+  "pushed_at": "2026-09-16T12:39:43Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Schema-Guided Reasoning (SGR) has agentic system design created by neuraldeep community",
+  "url": "https://github.com/vamplabAI/sgr-agent-core",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "Flowframe/laravel-trend",
+  "stars": 1123,
+  "pushed_at": "2026-03-30T10:12:23Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "PHP",
+  "desc": "Generate trends for your models. Easily generate charts or reports.",
+  "url": "https://github.com/Flowframe/laravel-trend",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "vstorm-co/pydantic-deepagents",
+  "stars": 1115,
+  "pushed_at": "2026-10-30T14:01:47Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Open-source, self-hosted Claude Code - a terminal AI assistant and the Python framework behind it. Tool-calling, sandboxed execution, multi-agent teams, skills, checkpoints, unlimited context - on Pydantic AI, any model.",
+  "url": "https://github.com/vstorm-co/pydantic-deepagents",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "IAAR-Shanghai/SurveyX",
+  "stars": 997,
+  "pushed_at": "2026-01-12T15:53:59Z",
+  "license": null,
+  "archived": false,
+  "language": "TeX",
+  "desc": "Academic Survey Paper Generation.",
+  "url": "https://github.com/IAAR-Shanghai/SurveyX",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "principia-ai/WriteHERE",
+  "stars": 976,
+  "pushed_at": "2026-09-03T20:16:12Z",
+  "license": null,
+  "archived": false,
+  "language": "Python",
+  "desc": "An Open-Source AI Writing Project.",
+  "url": "https://github.com/principia-ai/WriteHERE",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "nexu-io/codex-slides",
+  "stars": 971,
+  "pushed_at": "2026-07-21T08:59:12Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🎨 Open-source AI slide studio inside Codex: image-native decks, every slide a full visual canvas. ⚡ 10+ high-quality slides in ~4–5 minutes — Fast mode renders every page in parallel. 🔍 Watch the whole chain live: resear",
+  "url": "https://github.com/nexu-io/codex-slides",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "dondai44423/donsetch",
+  "stars": 971,
+  "pushed_at": "2026-11-03T13:32:50Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "Rust",
+  "desc": "Web fetch, search, and crawl for AI agents. Built from scratch in Rust. No keys, no accounts. AGPL v3.",
+  "url": "https://github.com/dondai44423/donsetch",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "liustack/modsearch",
+  "stars": 929,
+  "pushed_at": "2026-10-28T11:03:36Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🥇 The strongest free web search plugin for DeepSeek Harness, and the search bridge for every model without native web access. Free, no signup, no API key. Ask the web or X, get structured JSON evidence. | 🥇 全网最强的 DeepSee",
+  "url": "https://github.com/liustack/modsearch",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "zamalali/DeepGit",
+  "stars": 927,
+  "pushed_at": "2026-08-30T09:46:12Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Deep research agent to help you find the best GitHub repositories 🕵️!",
+  "url": "https://github.com/zamalali/DeepGit",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "williamtroup/Heat.js",
+  "stars": 911,
+  "pushed_at": "2026-05-30T18:52:53Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🌞 A highly customizable JavaScript library for generating interactive heatmaps. It transforms data into smooth, visually intuitive heat layers, making patterns and intensity easy to spot at a glance.",
+  "url": "https://github.com/williamtroup/Heat.js",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "DDDMUC/dsh-free-search",
+  "stars": 910,
+  "pushed_at": "2026-11-05T10:46:07Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "为DeepSeek Harness提供的免费网络搜索服务商——即使没有API密钥也可使用。Free web search provider for DeepSeek Harness - usable even without an API key.",
+  "url": "https://github.com/DDDMUC/dsh-free-search",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "DavidZWZ/Awesome-Deep-Research",
+  "stars": 875,
+  "pushed_at": "2026-07-23T04:27:32Z",
+  "license": "MIT",
+  "archived": false,
+  "language": null,
+  "desc": "[ACL 2026 KnowFM] Awesome Agentic Deep Research Resources",
+  "url": "https://github.com/DavidZWZ/Awesome-Deep-Research",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "qx-labs/agents-deep-research",
+  "stars": 795,
+  "pushed_at": "2025-12-27T02:02:57Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "An implementation of iterative deep research using the OpenAI Agents SDK",
+  "url": "https://github.com/qx-labs/agents-deep-research",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "staruhub/ClaudeSkills",
+  "stars": 733,
+  "pushed_at": "2026-08-13T09:26:52Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "13 curated Agent Skills for research, product decisions, decks, publishing, audits, and more — portable across skills-compatible agents.",
+  "url": "https://github.com/staruhub/ClaudeSkills",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "anysearch-team/anysearch-dsh",
+  "stars": 681,
+  "pushed_at": "2026-10-10T08:54:47Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "AnySearch web search provider and advanced search tools for DeepSeek Harness (DSH)",
+  "url": "https://github.com/anysearch-team/anysearch-dsh",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "firecrawl/cli",
+  "stars": 677,
+  "pushed_at": "2026-11-05T01:11:00Z",
+  "license": null,
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Firecrawl CLI and agent skills: search, scrape, and interact with the web from your terminal or any coding agent, plus parse, crawl, map, Agent and Monitor. Firecrawl is the context API for AI agents.",
+  "url": "https://github.com/firecrawl/cli",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "ict-bigdatalab/awesome-pretrained-models-for-information-retrieval",
+  "stars": 677,
+  "pushed_at": "2026-10-25T11:51:38Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "A curated list of awesome papers related to pre-trained models for information retrieval (a.k.a., pretraining for IR).",
+  "url": "https://github.com/ict-bigdatalab/awesome-pretrained-models-for-information-retrieval",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "Decade-qiu/CookHero",
+  "stars": 625,
+  "pushed_at": "2026-08-21T02:10:17Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "CookHero是一个基于 LLM + RAG + Agent + 多模态的智能饮食与烹饪管理平台，支持智能菜谱查询、个性化饮食计划、AI 饮食记录、营养分析、Web 搜索增强，以及可扩展的 ReAct Agent / Subagent 工具体系，帮助厨房新手轻松成为“烹饪英雄”。",
+  "url": "https://github.com/Decade-qiu/CookHero",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "hoolulu/deep-research",
+  "stars": 610,
+  "pushed_at": "2026-08-30T06:57:57Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Professional deep research report generation Skill — one command, ten minutes, broker-grade deep research / 深度调研报告生成 Skill — 一条命令，十分钟出券商级深度调研报告",
+  "url": "https://github.com/hoolulu/deep-research",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "felladrin/MiniSearch",
+  "stars": 608,
+  "pushed_at": "2026-11-05T12:57:55Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Minimalist web-searching platform with an AI assistant that runs directly from your browser. Demo: https://felladrin-minisearch.hf.space",
+  "url": "https://github.com/felladrin/MiniSearch",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "QuintinShaw/pi-dynamic-workflows",
+  "stars": 589,
+  "pushed_at": "2026-10-27T18:23:39Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Claude Code–style dynamic workflows for Pi: code-mode subagents with real model routing, journaled resume, git-worktree isolation, cost accounting, an interactive /workflows TUI, an /ultracode standing opt-in, and deep r",
+  "url": "https://github.com/QuintinShaw/pi-dynamic-workflows",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "hawkli-1994/deerflow-book",
+  "stars": 581,
+  "pushed_at": "2026-10-30T07:01:50Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "本书围绕 DeerFlow 2.0，从理论到源码，系统讲解如何进行二次开发。(精校)",
+  "url": "https://github.com/hawkli-1994/deerflow-book",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "Johell1NS/browser-search",
+  "stars": 541,
+  "pushed_at": "2026-10-22T08:28:31Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "A skill for AI agents: search the web with SearXNG, browse with Camofox, bypass protections with CloakBrowser. Anti-hallucination by design. Self-hosted, free, unlimited.",
+  "url": "https://github.com/Johell1NS/browser-search",
+  "topics": [
+   "deep-research",
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "iusztinpaul/designing-real-world-ai-agents-workshop",
+  "stars": 521,
+  "pushed_at": "2026-06-03T03:01:02Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Hands-on workshop: Build a multi-agent AI system from scratch — Deep Research Agent + Writing Workflow served as MCP servers. Includes code, slides, and video",
+  "url": "https://github.com/iusztinpaul/designing-real-world-ai-agents-workshop",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "yogsoth-ai/de-anthropocentric-research-engine",
+  "stars": 509,
+  "pushed_at": "2026-10-23T09:09:52Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": null,
+  "desc": "Give an AI a research direction: it runs literature synthesis, gap validation, hypothesis formation and experiment design itself. 267 markdown skills form a research graph: 51 operations built from 216 atomic steps, any ",
+  "url": "https://github.com/yogsoth-ai/de-anthropocentric-research-engine",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "wwrechard/pydlm",
+  "stars": 497,
+  "pushed_at": "2026-08-16T11:33:41Z",
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "language": "Python",
+  "desc": "A python library for Bayesian time series modeling",
+  "url": "https://github.com/wwrechard/pydlm",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "hanford/trends",
+  "stars": 489,
+  "pushed_at": "2023-10-25T03:25:23Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "ultra high performance github trending application",
+  "url": "https://github.com/hanford/trends",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "VIDA-NYU/ache",
+  "stars": 485,
+  "pushed_at": "2025-08-31T20:48:42Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Java",
+  "desc": "ACHE is a web crawler for domain-specific search.",
+  "url": "https://github.com/VIDA-NYU/ache",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "Kurama622/llm.nvim",
+  "stars": 481,
+  "pushed_at": "2026-06-20T06:12:46Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "Lua",
+  "desc": "A large language model (LLM) plugin for Neovim, provides commands to interact with LLM (like ChatGPT, Copilot, ChatGLM, kimi, deepseek, openrouter and local llms). Support Github models.",
+  "url": "https://github.com/Kurama622/llm.nvim",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "cyanheads/atlas-mcp-server",
+  "stars": 478,
+  "pushed_at": "2025-07-22T05:17:41Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "A Model Context Protocol (MCP) server for ATLAS, a Neo4j-powered task management system for LLM Agents - implementing a three-tier architecture (Projects, Tasks, Knowledge) to manage complex workflows. Now with Deep Rese",
+  "url": "https://github.com/cyanheads/atlas-mcp-server",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "NVlabs/UniversalDeepResearch",
+  "stars": 470,
+  "pushed_at": "2025-08-26T17:20:05Z",
+  "license": "NOASSERTION",
+  "archived": false,
+  "language": "Python",
+  "desc": "Code to accompany the Universal Deep Research paper (https://arxiv.org/abs/2509.00244)",
+  "url": "https://github.com/NVlabs/UniversalDeepResearch",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "deep-research",
+  "full_name": "sanjay3290/ai-skills",
+  "stars": 450,
+  "pushed_at": "2026-11-02T21:35:18Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "24 cross-platform agent skills for Claude Code, Cursor, Codex & Gemini CLI — databases, messaging, research, TTS, DevOps, and Google Workspace",
+  "url": "https://github.com/sanjay3290/ai-skills",
+  "topics": [
+   "deep-research"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "robbyczgw-cla/hermes-web-search-plus",
+  "stars": 440,
+  "pushed_at": "2026-10-31T09:32:56Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Give your Hermes agent the web as real sources, never a made-up answer — multi-provider search and extraction with an optional local, key-free DonSeTch option.",
+  "url": "https://github.com/robbyczgw-cla/hermes-web-search-plus",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "Shelpuk-AI-Technology-Consulting/kindly-web-search-mcp-server",
+  "stars": 402,
+  "pushed_at": "2026-10-19T19:18:01Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Kindly Web Search MCP Server: Web search + robust content retrieval for AI coding tools (Claude Code, Codex, Cursor, GitHub Copilot, Gemini, etc.) and AI agents (Claude Desktop, OpenClaw, Hermes, etc.). Supports Serper, ",
+  "url": "https://github.com/Shelpuk-AI-Technology-Consulting/kindly-web-search-mcp-server",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "WSL043/dsh-codex-subscription",
+  "stars": 381,
+  "pushed_at": "2026-11-05T05:51:16Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Use your ChatGPT Plus / Pro (Codex) subscription in DeepSeek Harness (DSH): GPT-6 & Codex models, images, web search and quota via ChatGPT sign-in — no OpenAI API key. Beta: control DSH from the ChatGPT mobile app. 在 DSH",
+  "url": "https://github.com/WSL043/dsh-codex-subscription",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "SC4RECOIN/LSTM-Crypto-Price-Prediction",
+  "stars": 367,
+  "pushed_at": "2021-08-10T10:11:35Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Predicting price trends in cryptomarkets using an lstm-RNN for the use of a trading bot",
+  "url": "https://github.com/SC4RECOIN/LSTM-Crypto-Price-Prediction",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "nmweaver/soltrade",
+  "stars": 343,
+  "pushed_at": "2025-11-22T20:52:55Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "Python trading bot using the Solana blockchain.",
+  "url": "https://github.com/nmweaver/soltrade",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "Alexays/Epiboard",
+  "stars": 338,
+  "pushed_at": "2022-12-10T17:26:55Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Web Extension — A new tab page extension with material design and useful features :new: :tada:",
+  "url": "https://github.com/Alexays/Epiboard",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "BrowserCash/teracrawl",
+  "stars": 289,
+  "pushed_at": "2025-12-03T02:50:19Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "High-performance web crawler API optimized for LLMs. Turn any search or website into clean Markdown using remote browsers. Firecrawl alternative",
+  "url": "https://github.com/BrowserCash/teracrawl",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "armindarvish/consult-omni",
+  "stars": 285,
+  "pushed_at": "2026-06-25T03:20:30Z",
+  "license": null,
+  "archived": false,
+  "language": "Emacs Lisp",
+  "desc": "A Powerful Versatile Omni Search inside Emacs",
+  "url": "https://github.com/armindarvish/consult-omni",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "chenwr727/yuanbao-free-api",
+  "stars": 280,
+  "pushed_at": "2026-03-01T07:20:43Z",
+  "license": null,
+  "archived": false,
+  "language": "Python",
+  "desc": "YuanBao-Free-API 是一个允许您通过 OpenAI 兼容接口访问腾讯元宝的服务。",
+  "url": "https://github.com/chenwr727/yuanbao-free-api",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "web-search",
+  "full_name": "garywill/BigSearch",
+  "stars": 273,
+  "pushed_at": "2025-09-21T02:40:10Z",
+  "license": "AGPL-3.0",
+  "archived": false,
+  "language": "JavaScript",
+  "desc": "Browser extension. Definitly more than a GET/POST sender. Handily use search engines via a Flexible Tool! UI has Vimium-like feature 🌐🔍 (Pure-client. No 3rd-party server needed) 大术专搜 既专又广 手敲几下 纵横去往",
+  "url": "https://github.com/garywill/BigSearch",
+  "topics": [
+   "web-search"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "dmtrbrl/vue-trend-chart",
+  "stars": 255,
+  "pushed_at": "2026-10-24T20:48:52Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "Simple trend charts for Vue.js",
+  "url": "https://github.com/dmtrbrl/vue-trend-chart",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "developeryj1992/ai-trend-studio",
+  "stars": 250,
+  "pushed_at": "2026-11-01T10:58:44Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Local-first AI trend radar and live-session distillation",
+  "url": "https://github.com/developeryj1992/ai-trend-studio",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "lissy93/twitter-sentiment-visualisation",
+  "stars": 239,
+  "pushed_at": "2023-11-04T11:58:40Z",
+  "license": null,
+  "archived": false,
+  "language": "CoffeeScript",
+  "desc": "🌍 Sentiment analysis over real-time social media data, rendering live charts to visualise trends ",
+  "url": "https://github.com/lissy93/twitter-sentiment-visualisation",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "slowernews/slowernews",
+  "stars": 231,
+  "pushed_at": "2026-09-14T10:22:57Z",
+  "license": null,
+  "archived": false,
+  "language": "HTML",
+  "desc": "Don't  spend a shit-ton of time filtering trivia.",
+  "url": "https://github.com/slowernews/slowernews",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "dotnet/nuget-trends",
+  "stars": 191,
+  "pushed_at": "2026-10-27T00:30:24Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "C#",
+  "desc": "Check out NuGet packages adoption and what's trending on NuGet.",
+  "url": "https://github.com/dotnet/nuget-trends",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bukosabino/btctrading",
+  "stars": 163,
+  "pushed_at": "2018-05-27T09:18:12Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Jupyter Notebook",
+  "desc": "Time Series Forecast with Bitcoin value, to detect upward/down trends with Machine Learning Algorithms",
+  "url": "https://github.com/bukosabino/btctrading",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bradautomates/content-ideas",
+  "stars": 151,
+  "pushed_at": "2026-05-30T00:59:17Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Track competitors across X, Instagram, TikTok, and YouTube,  see what they post, what performs, and get content ideas backed by real engagement data. Cross-host plugin for Claude Code & Codex.",
+  "url": "https://github.com/bradautomates/content-ideas",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "cristianpjensen/stock-market-prediction-via-google-trends",
+  "stars": 128,
+  "pushed_at": "2023-05-22T23:49:15Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Attempt to predict future stock prices based on Google Trends data.",
+  "url": "https://github.com/cristianpjensen/stock-market-prediction-via-google-trends",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "ConservationInternational/trends.earth",
+  "stars": 126,
+  "pushed_at": "2026-11-05T00:41:08Z",
+  "license": "GPL-2.0",
+  "archived": false,
+  "language": "Python",
+  "desc": "trends.earth - measure land change",
+  "url": "https://github.com/ConservationInternational/trends.earth",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "x-fran/g-trends",
+  "stars": 119,
+  "pushed_at": "2026-09-13T00:11:21Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "PHP",
+  "desc": "Google Trends API for PHP",
+  "url": "https://github.com/x-fran/g-trends",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "lucasm/findto",
+  "stars": 103,
+  "pushed_at": "2026-05-30T20:30:50Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "🔵🔎 Findto is a decentralized search assistant for AI and Web.",
+  "url": "https://github.com/lucasm/findto",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "sergree/whatbpm",
+  "stars": 98,
+  "pushed_at": "2023-07-22T16:56:08Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "Rust",
+  "desc": "💓 Today's Trending Values for EDM Production",
+  "url": "https://github.com/sergree/whatbpm",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "newDevPL/GPTNicheFinder",
+  "stars": 90,
+  "pushed_at": "2024-02-09T00:12:16Z",
+  "license": "Unlicense",
+  "archived": false,
+  "language": "Python",
+  "desc": "Welcome to GPTNicheFinder, a powerful niche research tool powered by Google Trends data and OpenAI's GPT model. This application provides a streamlined approach to identify profitable niche markets by leveraging data-dri",
+  "url": "https://github.com/newDevPL/GPTNicheFinder",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "aantipov/moiva",
+  "stars": 88,
+  "pushed_at": "2024-08-07T11:43:08Z",
+  "license": null,
+  "archived": true,
+  "language": "HTML",
+  "desc": "A Universal tool to Evaluate, Discover alternatives and Compare Software projects.",
+  "url": "https://github.com/aantipov/moiva",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "michaelrambeau/risingstars2016",
+  "stars": 74,
+  "pushed_at": "2017-04-23T20:52:00Z",
+  "license": null,
+  "archived": false,
+  "language": "HTML",
+  "desc": "A complete overview of the JavaScript landscape in 2016: trends about front-end and node.js frameworks, tooling... Available in English, Japanese and Chinese.",
+  "url": "https://github.com/michaelrambeau/risingstars2016",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "vercel-labs/npm.bet",
+  "stars": 68,
+  "pushed_at": "2026-10-19T21:55:13Z",
+  "license": null,
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "an npm trends visualizer",
+  "url": "https://github.com/vercel-labs/npm.bet",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "flack0x/trendspyg",
+  "stars": 64,
+  "pushed_at": "2026-10-01T22:51:19Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "Free, maintained Python library + CLI for Google Trends: trending now, plus keyword interest over time, related queries & interest by region. A modern pytrends alternative.",
+  "url": "https://github.com/flack0x/trendspyg",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bcgov/fasstr",
+  "stars": 59,
+  "pushed_at": "2025-10-29T20:19:00Z",
+  "license": "Apache-2.0",
+  "archived": false,
+  "language": "R",
+  "desc": "An R package to analyze, summarize, and visualize daily streamflow data 💧",
+  "url": "https://github.com/bcgov/fasstr",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "SarangGami/Capstone-EDA-project-Airbnb-bookings-analysis",
+  "stars": 54,
+  "pushed_at": "2023-03-11T07:25:33Z",
+  "license": null,
+  "archived": false,
+  "language": "Jupyter Notebook",
+  "desc": "Exploratory data analysis of Airbnb bookings in New York City to gain insights into the travel industries and Uncovers trends, patterns, user preferences and behavior. Utilizes Python libraries for data exploration, data",
+  "url": "https://github.com/SarangGami/Capstone-EDA-project-Airbnb-bookings-analysis",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "yuxiaoy1/awesome-newsletters",
+  "stars": 53,
+  "pushed_at": "2024-05-23T09:52:37Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Vue",
+  "desc": "🎉A curated list of awesome newsletters for indiehackers or people interested in side projects, product, design and growth marketing.",
+  "url": "https://github.com/yuxiaoy1/awesome-newsletters",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "IamMayankThakur/gold-price-analysis",
+  "stars": 50,
+  "pushed_at": "2023-05-22T21:46:25Z",
+  "license": null,
+  "archived": false,
+  "language": "Jupyter Notebook",
+  "desc": "Creating a model to analyze and predict the trend of the prices of gold.",
+  "url": "https://github.com/IamMayankThakur/gold-price-analysis",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "alidehkhodaei/trending-repositories",
+  "stars": 48,
+  "pushed_at": "2023-10-07T15:24:06Z",
+  "license": "MIT",
+  "archived": true,
+  "language": "Kotlin",
+  "desc": ":octocat:  A bot that automatically fetches trending repositories and sends them to a channel",
+  "url": "https://github.com/alidehkhodaei/trending-repositories",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "trendsmcp-ai/Trends-MCP",
+  "stars": 46,
+  "pushed_at": "2026-11-03T00:35:25Z",
+  "license": "MIT",
+  "archived": false,
+  "language": "Python",
+  "desc": "MCP server for live trend data. Query Google Search, YouTube, TikTok, Reddit, Amazon, Wikipedia, News sentiment, Web Traffic, App Downloads, Steam, npm and more. Works with Claude, Cursor, VS Code, GitHub Copilot, ChatGP",
+  "url": "https://github.com/trendsmcp-ai/Trends-MCP",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "seriousran/face-recognition",
+  "stars": 44,
+  "pushed_at": "2019-05-07T04:17:15Z",
+  "license": null,
+  "archived": false,
+  "language": null,
+  "desc": "얼굴 인식에 대한 기술 동향 및 관련 모델 자료",
+  "url": "https://github.com/seriousran/face-recognition",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "mogons/solana-ai-agent",
+  "stars": 42,
+  "pushed_at": "2025-01-23T08:18:36Z",
+  "license": null,
+  "archived": false,
+  "language": "TypeScript",
+  "desc": "AI Agent is a groundbreaking AI agent built on the Solana, integrating advanced artificial intelligence with social media capabilities and decentralized trading. An evolving digital entity striving to bridge the gap betw",
+  "url": "https://github.com/mogons/solana-ai-agent",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "nschloe/stackoverflow-trends",
+  "stars": 36,
+  "pushed_at": "2023-06-01T05:14:11Z",
+  "license": "GPL-3.0",
+  "archived": false,
+  "language": null,
+  "desc": ":chart_with_upwards_trend: StackOverflow trends",
+  "url": "https://github.com/nschloe/stackoverflow-trends",
+  "topics": [
+   "trends"
+  ]
+ },
+ {
+  "topic": "trends",
+  "full_name": "bestofjs/bestofjs-weekly",
+  "stars": 35,
+  "pushed_at": "2021-05-29T09:57:49Z",
+  "license": null,
+  "archived": false,
+  "language": "JavaScript",
+  "desc": ":email: Best of JavaScript weekly rankings and newsletter",
+  "url": "https://github.com/bestofjs/bestofjs-weekly",
+  "topics": [
+   "trends"
+  ]
+ }
+]

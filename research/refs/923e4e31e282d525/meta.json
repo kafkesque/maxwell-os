@@ -1,0 +1,15 @@
+{
+ "bytes": 31812,
+ "content_type": "text/plain",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T14:57:32Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "923e4e31e282d525",
+ "requested_url": "https://raw.githubusercontent.com/mvanhorn/last30days-skill/main/README.md",
+ "sha256": "923e4e31e282d525a4b5936ed9aae0dfab0259d6cdef343c85aa96db949ce14e",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/mvanhorn/last30days-skill/main/README.md"
+}

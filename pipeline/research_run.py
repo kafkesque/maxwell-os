@@ -891,9 +891,11 @@ def selftest() -> int:
     real = class_defects(_CONTEXT)
     add("the_shipped_class_contract_has_no_contradiction_T154",
         not [v for _, v, _ in real if v == "CONTRADICTION"], str([(n, d) for n, v, d in real if v == "CONTRADICTION"]))
-    add("the_harness_class_ceiling_reads_OWNER_OWED_while_the_engine_home_is_empty_T154",
-        any(v == "owner_owed" for n, v, _ in real if n == "agent_loop"),
-        "the harness class ceiling no longer reports unbound - re-measure before trusting it")
+    # BUG-1266: the control that used to sit here asserted that the LIVE engine home was EMPTY - i.e. it asserted
+    # today's state of the owner's machine, not a property of the reader. MEASURED 2026-11-05: the owner bound the
+    # ceiling, `_binding_verdict` started returning "ok", and the control went RED for the RIGHT change and the
+    # WRONG reason. The invariant that replaced it is declared below, beside the two fixtures it shares (it needs
+    # `with_binding`, which is built there). A control must assert the reader's decision, never the weather.
     add("a_stall_threshold_below_the_measured_turn_is_CAUGHT_T154",
         any(v == "CONTRADICTION" for n, v, _ in doctored(**{"classes.agent_loop.stall_s": 45}) if n == "agent_loop"),
         "45 s - the exact threshold BUG-828 measured - was accepted")
@@ -931,6 +933,10 @@ def selftest() -> int:
     add("an_absent_engine_bound_reads_OWNER_OWED_never_OK_T154",
         all(v != "ok" for n, v, _ in with_binding(unbound_file) if n == "agent_loop"),
         "an unbound ceiling was reported as a pass")
+    add("a_MISSING_engine_home_reads_OWNER_OWED_never_OK_T154",
+        all(v == "owner_owed" for n, v, _ in with_binding(ws_dir(rnd, "early") / "no_engine_home_here.json")
+            if n == "agent_loop"),
+        "an absent engine home was not reported as OWNER-OWED")
 
     src = pathlib.Path(__file__).read_text(encoding='utf-8')
     # assembled at run time: the control may not contain the literals it forbids

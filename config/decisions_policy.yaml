@@ -552,3 +552,19 @@ pin_lists:
   - scripts/check_revoked_references.py
   - scripts/reconcile.py
   - scripts/check_decision_membership.py
+
+#: CITED PATHS THAT CANNOT BE VERIFIED BY ANOTHER READER (D-3329, BUG-1269).
+#: MEASURED 2026-11-05: `.gitignore` line 38 excludes `temp/`, and a freshly minted record cited two `temp/`
+#: paths - the mining instrument and its receipt. They EXISTED at the moment of mint, so CLAUSE 3 ("every cited
+#: file exists") passed, and they would have been absent for every later reader. That is the chain-of-custody break
+#: D-3324 exists to prevent (a claim nobody else can check), reached through a check that asks the filesystem and
+#: not the repository. The list is DECLARED rather than derived from git on purpose: `git check-ignore` is a
+#: subprocess (the mint is a pure planner and a control drives it on fixtures with no repository), and a rule a
+#: reader can see in one line is worth more than a rule that depends on where it is run.
+cited_path:
+  excluded_prefixes:
+  - temp/
+  why: >-
+    a path under an ignored prefix is a citation of something the repository does not carry. A decision may mine,
+    measure and record in temp/, but what it CITES must be a path a later session can open: move the instrument to
+    scripts/ and the receipt to governance/evidence/.

@@ -1,0 +1,584 @@
+search · GitHub Topics · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ Explore 
+
+ Topics 
+
+ Trending 
+
+ Collections 
+
+ Events 
+
+ GitHub Sponsors 
+
+ #
+
+ search
+
+ Star
+
+ Here are
+ 13,056 public repositories
+ matching this topic...
+
+ Language: 
+ All 
+
+ Filter by language 
+
+ All
+ 13,056 
+
+ JavaScript
+ 2,612 
+
+ Python
+ 2,415 
+
+ TypeScript
+ 1,480 
+
+ PHP
+ 695 
+
+ Java
+ 604 
+
+ HTML
+ 591 
+
+ Rust
+ 589 
+
+ Go
+ 472 
+
+ C#
+ 369 
+
+ C++
+ 265 
+
+ Sort: 
+ Most stars 
+
+ Sort options 
+
+ Most stars
+
+ Fewest stars
+
+ Most forks
+
+ Fewest forks
+
+ Recently updated
+
+ Least recently updated
+
+ BurntSushi /
+ ripgrep 
+
+ Sponsor
+
+ Star
+ 69.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ripgrep recursively searches directories for a regex pattern while respecting your gitignore 
+
+ gitignore search rust cli command-line regex recursively-search command-line-tool grep ripgrep 
+
+ Updated
+ Oct 27, 2026 
+
+ Rust 
+
+ TheAlgorithms /
+ Java 
+
+ Star
+ 66.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ All Algorithms implemented in Java 
+
+ search java algorithm algorithms sort data-structures sorting-algorithms algorithm-challenges hacktoberfest algorithms-datastructures 
+
+ Updated
+ Nov 5, 2026 
+
+ Java 
+
+ meilisearch /
+ meilisearch 
+
+ Star
+ 59.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications. 
+
+ search api search-engine database ai fuzzy-search full-text-search vectors instantsearch semantic-search enterprise-search geosearch typo-tolerance site-search faceting search-as-you-type vector-search app-search vector-database hybrid-search 
+
+ Updated
+ Nov 5, 2026 
+
+ Rust 
+
+ sharkdp /
+ fd 
+
+ Sponsor
+
+ Star
+ 45k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ A simple, fast and user-friendly alternative to 'find' 
+
+ search rust cli terminal command-line tool filesystem regex hacktoberfest 
+
+ Updated
+ Nov 4, 2026 
+
+ Rust 
+
+ searxng /
+ searxng 
+
+ Star
+ 39.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ SearXNG is a free internet metasearch engine which aggregates results from various search services and databases. Users are neither tracked nor profiled. 
+
+ python search search-engine google privacy bing duckduckgo yahoo startpage brave searx metasearch qwant degoogle searxng 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ jaywcjlove /
+ linux-command 
+
+ Sponsor
+
+ Star
+ 37.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Linux命令大全搜索工具，内容包含Linux命令手册、详解、学习、搜集。 https://git.io/linux 
+
+ chrome-extension search linux bash ssh screenshot chrome tools command-line gh-pages screen ls linux-command web-tools 
+
+ Updated
+ Nov 5, 2026 
+
+ Markdown 
+
+ qdrant /
+ qdrant 
+
+ Sponsor
+
+ Star
+ 35.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Qdrant - High-performance, massive-scale Vector Database and Vector Search Engine for the next generation of AI. Also available in the cloud https://cloud.qdrant.io/ 
+
+ search search-engine machine-learning neural-network nearest-neighbor-search image-search recommender-system search-engines similarity-search ai-search knn-algorithm mlops hnsw vector-search vector-database neural-search vector-search-engine embeddings-similarity hybrid-search ai-search-engine 
+
+ Updated
+ Nov 5, 2026 
+
+ Rust 
+
+ TheAlgorithms /
+ C-Plus-Plus 
+
+ Star
+ 34.9k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Collection of various algorithms in mathematics, machine learning, computer science and physics implemented in C++ for educational purposes. 
+
+ search computer-science machine-learning algorithm cpp machine-learning-algorithms mathematics sort data-structures educational algorithm-competitions interview-questions algorithms-implemented interview-preparation artificial-intelligence-algorithms instructor-materials 
+
+ Updated
+ Oct 3, 2026 
+
+ C++ 
+
+ TheAlgorithms /
+ JavaScript 
+
+ Star
+ 34.3k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Algorithms and Data Structures implemented in JavaScript for beginners, following best practices. 
+
+ javascript search cryptography algorithm cipher algorithms mathematics sort data-structures conversions sorting-algorithms algorithm-challenges hacktoberfest algorithms-implemented 
+
+ Updated
+ Mar 7, 2026 
+
+ JavaScript 
+
+ eugeneyan /
+ applied-ml 
+
+ Star
+ 30.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 📚 Papers & tech blogs by companies sharing their work on data science & machine learning in production. 
+
+ search data-science machine-learning natural-language-processing reinforcement-learning computer-vision deep-learning production data-engineering data-discovery recsys data-quality applied-data-science applied-machine-learning 
+
+ Updated
+ Jul 18, 2024 
+
+ assafelovic /
+ gpt-researcher 
+
+ Star
+ 30.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ An autonomous agent that conducts deep research on any data using any LLM providers 
+
+ python search agent automation research ai mcp webscraping llms mcp-server deepresearch 
+
+ Updated
+ Oct 10, 2026 
+
+ Python 
+
+ typesense /
+ typesense 
+
+ Sponsor
+
+ Star
+ 27.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Open Source alternative to Algolia + Pinecone and an Easier-to-Use alternative to ElasticSearch ⚡ 🔍 ✨ Fast, typo tolerant, in-memory fuzzy Search Engine for building delightful search experiences 
+
+ search search-engine elasticsearch algolia fuzzy-search synonyms in-memory full-text-search datastore instantsearch semantic-search merchandising enterprise-search similarity-search geosearch pinecone typo-tolerance site-search faceting vector-search 
+
+ Updated
+ Nov 4, 2026 
+
+ C++ 
+
+ keon /
+ algorithms 
+
+ Star
+ 25.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Minimal examples of data structures and algorithms in Python 
+
+ python search tree algorithm data-structure algorithms graph competitive-programming sort 
+
+ Updated
+ Sep 25, 2026 
+
+ Python 
+
+ mikeroyal /
+ Self-Hosting-Guide 
+
+ Star
+ 23.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Self-Hosting Guide. Learn all about locally hosting (on premises & private web servers) and managing software applications by yourself or your organization. Including Cloud, LLMs, WireGuard, Automation, Home Assistant, and Networking. 
+
+ search linux ssh open-source home-automation raspberry-pi oauth awesome privacy authentication docker-compose decentralized selfhosted self-hosted reverse-proxy awesome-list home-assistant self-hosting observability wireguard 
+
+ Updated
+ Jun 27, 2025 
+
+ Dockerfile 
+
+ TheAlgorithms /
+ C 
+
+ Star
+ 22.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Collection of various algorithms in mathematics, machine learning, computer science, physics, etc implemented in C for educational purposes. 
+
+ c search computer-science education machine-learning algorithms datastructures machine-learning-algorithms mathematics interview sort learn-to-code data-structures educational algorithm-competitions interview-questions algorithm-challenges hacktoberfest community-driven 
+
+ Updated
+ Aug 7, 2024 
+
+ C 
+
+ valeriansaliou /
+ sonic 
+
+ Sponsor
+
+ Star
+ 21.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🦔 Fast, lightweight & schema-less search backend. An alternative to Elasticsearch that runs on a few MBs of RAM. 
+
+ search infrastructure rust search-engine database server backend graph index search-server 
+
+ Updated
+ Nov 5, 2026 
+
+ Rust 
+
+ arc53 /
+ DocsGPT 
+
+ Sponsor
+
+ Star
+ 18.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Private AI platform for agents, assistants and enterprise search. Built-in Agent Builder, Deep research, Document analysis, Multi-model support, and API connectivity for agents. 
+
+ react python search machine-learning natural-language-processing information-retrieval ai transformers pytorch language-model agents semantic-search hacktoberfest rag hacktoberfest-swag llm hacktoberfest2026 chatgpt agent-builder docsgpt 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ TheAlgorithms /
+ Go 
+
+ Star
+ 18.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Algorithms and Data Structures implemented in Go for beginners, following best practices. 
+
+ search sorting algorithms datastructures interview data-structures preparation hacktoberfest algorithms-implemented community-driven interview-preparation 
+
+ Updated
+ Aug 3, 2026 
+
+ Go 
+
+ zincsearch /
+ zincsearch 
+
+ Star
+ 17.9k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ZincSearch . A lightweight alternative to elasticsearch that requires minimal resources, written in Go. 
+
+ search go golang elasticsearch vuejs modern opensearch searchengine 
+
+ Updated
+ Sep 16, 2026 
+
+ Go 
+
+ ast-grep /
+ ast-grep 
+
+ Star
+ 16.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ⚡A CLI tool for code structural search, lint and rewriting. Written in Rust 
+
+ refactoring search rust tree-sitter babel typescript command-line linter static-analysis ast codemod command-line-tool grep codereview structural-search 
+
+ Updated
+ Nov 5, 2026 
+
+ Rust 
+
+ --> 
+
+ Load more…
+
+ Add this topic to your repo
+
+ To associate your repository with the
+ search 
+ topic, visit your repo's landing page and select "manage topics."
+
+ Learn more
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

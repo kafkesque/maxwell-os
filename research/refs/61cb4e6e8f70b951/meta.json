@@ -1,0 +1,15 @@
+{
+ "bytes": 60496,
+ "content_type": "text/plain",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T14:57:33Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "61cb4e6e8f70b951",
+ "requested_url": "https://raw.githubusercontent.com/Future-House/paper-qa/main/README.md",
+ "sha256": "61cb4e6e8f70b951dcd25c99f84498d7c3d97ef5f0c3d115935428f301368ddd",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/Future-House/paper-qa/main/README.md"
+}

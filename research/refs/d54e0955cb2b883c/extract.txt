@@ -1,0 +1,568 @@
+deep-research · GitHub Topics · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ Explore 
+
+ Topics 
+
+ Trending 
+
+ Collections 
+
+ Events 
+
+ GitHub Sponsors 
+
+ #
+
+ deep-research
+
+ Star
+
+ Here are
+ 940 public repositories
+ matching this topic...
+
+ Language: 
+ All 
+
+ Filter by language 
+
+ All
+ 940 
+
+ Python
+ 539 
+
+ TypeScript
+ 124 
+
+ JavaScript
+ 73 
+
+ Shell
+ 27 
+
+ HTML
+ 24 
+
+ Jupyter Notebook
+ 15 
+
+ Rust
+ 11 
+
+ Go
+ 9 
+
+ C#
+ 3 
+
+ Java
+ 3 
+
+ Sort: 
+ Most stars 
+
+ Sort options 
+
+ Most stars
+
+ Fewest stars
+
+ Most forks
+
+ Fewest forks
+
+ Recently updated
+
+ Least recently updated
+
+ bytedance /
+ deer-flow 
+
+ Star
+ 85k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take minutes to hours. 
+
+ nodejs python agent typescript ai podcast multi-agent superagent harness ai-agents llm langchain agentic langgraph agentic-framework agentic-workflow deep-research langmanus 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ mvanhorn /
+ last30days-skill 
+
+ Star
+ 66.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary 
+
+ instagram youtube social-media twitter research reddit hackernews trends claude web-search bluesky recency tiktok ai-prompts polymarket deep-research claude-code ai-skill openclaw clawhub 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ 666ghj /
+ BettaFish 
+
+ Star
+ 42.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ 微舆：人人可用的多Agent舆情分析助手，打破信息茧房，还原舆情原貌，预测未来走向，辅助决策！从0实现，不依赖任何框架。 
+
+ nlp sentiment-analysis python3 data-analysis deep-search multi-agent-system agent-framework public-opinion-analysis llms deep-research 
+
+ Updated
+ Oct 16, 2026 
+
+ Python 
+
+ stanford-oval /
+ storm 
+
+ Star
+ 31.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ An LLM-powered knowledge curation system that researches a topic and generates a full-length report with citations. 
+
+ nlp naacl report-generation knowledge-curation large-language-models retrieval-augmented-generation agentic-rag emnlp2024 deep-research 
+
+ Updated
+ Sep 30, 2025 
+
+ Python 
+
+ Alibaba-NLP /
+ DeepResearch 
+
+ Star
+ 20.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Tongyi Deep Research, the Leading Open-source Deep Research Agent 
+
+ agent artificial-intelligence alibaba web-agent information-seeking llm tongyi deep-research deepresearch 
+
+ Updated
+ Feb 27, 2026 
+
+ Python 
+
+ LearningCircuit /
+ local-deep-research 
+
+ Sponsor
+
+ Star
+ 9.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ~95% on SimpleQA (e.g. Qwen3.6-27B on a 3090). Supports all local and cloud LLMs (llama.cpp, Ollama, Google, ...). 10+ search engines - arXiv, PubMed, your private documents. Everything Local & Encrypted. 
+
+ home-automation encryption research local homeserver self-hosted pubmed openai brave research-tool arxiv academia mistral searxng anthropic local-llm retrieval-augmented-generation ollama deep-research local-deep-research 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ MiroMindAI /
+ MiroThinker 
+
+ Star
+ 8.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ MiroThinker is a deep research agent optimized for complex research and prediction tasks. Our latest models, MiroThinker-1.7, achieves 74.0 and 75.3 on the BrowseComp and BrowseComp Zh, respectively. 
+
+ agent gaia hle agent-framework futurex xbench search-agent research-agent deep-research browsecomp 
+
+ Updated
+ Jul 6, 2026 
+
+ Python 
+
+ zilliztech /
+ deep-searcher 
+
+ Star
+ 8.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Open Source Deep Research Alternative to Reason and Search on Private Data. Written in Python. 
+
+ agent openai grok claude rag milvus vector-database llm zilliz deepseek agentic-rag grok3 reasoning-models deepseek-r1 deep-research qwen3 llama4 
+
+ Updated
+ Sep 22, 2026 
+
+ Python 
+
+ ruc-datalab /
+ DeepAnalyze 
+
+ Star
+ 4.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ DeepAnalyze is the first agentic LLM for autonomous data science. 🎈你的AI数据分析师，自动分析大量数据，一键生成专业分析报告！ 
+
+ python agent open-source science data-science data database ai jupyter chatbot data-visualization python-programming data-engineering data-analysis llm agentic qwen agentic-ai ai-scientist deep-research 
+
+ Updated
+ Nov 2, 2026 
+
+ Python 
+
+ u14app /
+ deep-research 
+
+ Star
+ 4.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Use any LLMs (Large Language Models) for Deep Research. Support SSE API and MCP server. 
+
+ gemini openai grok anthropic ollama deepseek mcp-server deep-research deepresearch deep-research-api 
+
+ Updated
+ Jun 18, 2026 
+
+ JavaScript 
+
+ modelscope /
+ ms-agent 
+
+ Star
+ 4.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ MS-Agent: a lightweight framework to empower agentic execution of complex tasks 
+
+ memory code-generation chat-bot agentic-search deep-research agentic-insight 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ jordan-gibbs /
+ hyperresearch 
+
+ Star
+ 4.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Convert Claude Code or Codex into the most intelligent Deep Research Agent. Collect, search, and synthesize web research into a persistent, searchable wiki that builds on itself. Hosted API + MCP: hyperresearch.ai 
+
+ research citations agents codex research-tools research-agent mcp-server deep-research deepresearch claude-code deep-research-agent codex-plugin agentskills codex-skill 
+
+ Updated
+ Nov 1, 2026 
+
+ Python 
+
+ pipeshub-ai /
+ pipeshub-ai 
+
+ Star
+ 4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ The open-source context layer for AI agents. PipesHub turns your company's knowledge (Slack, Drive, Jira, GitHub, Microsoft 365 and 50+ connectors) into a permission-aware workspace that agents can search, grep, navigate and cite. MCP, SDKs and built-in agents. Self-hosted. 
+
+ python ai mcp self-hosted knowledge-graph enterprise-search ai-agents rag glean hybrid-search llm ollama graphrag agentic-rag mcp-server deep-research claude-code context-engineering context-layer workplace-ai 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ johnbean393 /
+ Sidekick 
+
+ Star
+ 3.3k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ A native macOS app that allows users to chat with a local LLM that can respond with information from files, folders and websites on your Mac without installing any other software. Powered by llama.cpp. 
+
+ macos swift ai chatbot llama agents ai-agents swiftui rag aichat llm qwen deepseek agentic-ai deepseek-r1 deep-research qwen3 llama4 gpt-oss 
+
+ Updated
+ Sep 30, 2026 
+
+ Swift 
+
+ MiroMindAI /
+ MiroFlow 
+
+ Star
+ 3.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ 🏆 Top-1 on 5+ benchmarks | Web UI | Supports MiroThinker, Claude, Kimi, OpenAI 
+
+ gaia agents claude hle agent-framework futurex xbench gpt-5 research-agent deep-research browsecomp 
+
+ Updated
+ Jul 6, 2026 
+
+ Python 
+
+ papersgpt /
+ papersgpt-for-zotero 
+
+ Star
+ 2.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Professional AI research tool for Zotero: chat with PDFs, whole-library search, Literature Radar, AutoPilot. 30+ LLMs or local models; built-in MCP server. 
+
+ chat pdf research ai mcp gemini zotero llama glm gemma mistral claude literature-review kimi chatgpt local-llm openrouter deepseek mcp-server deep-research 
+
+ Updated
+ Nov 3, 2026 
+
+ JavaScript 
+
+ AnotiaWang /
+ deep-research-web-ui 
+
+ Star
+ 2.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI deep-research agent that turns any question into a cited report: plans searches, reads real sources, verifies evidence. Self-hosted, multi-provider, Docker-ready. 
+
+ docker self-hosted citations nuxtjs web-search rag research-assistant ai-agent llm deep-research 
+
+ Updated
+ Oct 26, 2026 
+
+ TypeScript 
+
+ Jesseovo /
+ last30days-skill-cn 
+
+ Star
+ 2.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 给 AI Agent 的中文互联网研究 Skill：检索 8 大平台最近 30 天的讨论，追踪跨平台热点，生成附原始来源的报告，并提供每日全网热榜。支持 Claude Code、Codex、OpenClaw。 
+
+ rss social-media zhihu chinese bilibili weibo trending-topics codex web-search xiaohongshu ai-agent agent-skills deep-research claude-code openclaw openclaw-skills dsh-plugin 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ HKUDS /
+ Auto-Deep-Research 
+
+ Star
+ 1.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ "Your Fully-Automated Personal AI Assistant" 
+
+ agent llm deep-research 
+
+ Updated
+ Oct 16, 2025 
+
+ Python 
+
+ gomate-community /
+ TrustRAG 
+
+ Star
+ 1.3k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ TrustRAG：The RAG Framework within Reliable input,Trusted output 
+
+ deep-search rag retrieval-augmented-generation deep-research 
+
+ Updated
+ Jan 7, 2026 
+
+ Python 
+
+ --> 
+
+ Load more…
+
+ Add this topic to your repo
+
+ To associate your repository with the
+ deep-research 
+ topic, visit your repo's landing page and select "manage topics."
+
+ Learn more
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

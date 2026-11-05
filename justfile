@@ -356,6 +356,7 @@ preflight:
     @python3 scripts/check_config_duplicate_keys.py || { echo "  ❌ A config key is being silently lost to a duplicate scope (BUG-822) — an instrument that is never called is not a guard (T-149)"; exit 1; }
     @python3 pipeline/subagent_fanout.py doctor || { echo "  ❌ The delegation guards cannot decide — a delegation would start unsound (BUG-809/BUG-826, D-3020)"; exit 1; }
     @python3 pipeline/research_run.py --check || [ $? -eq 2 ]   # T-154/BUG-828: every class bound is RECOMPUTED from its declared sources (the owner's per-turn knob, the measured decode rate, the class's longest measured turn). 2 = OWNER-OWED: the harness class ceiling is declared and NOT bound in the engine's own home, which is the owner's act and is therefore loud, not fatal
+    @python3 pipeline/research_run.py --selftest || exit 1     # BUG-1266: the runner's own 38 known-answer controls. They were reachable ONLY from the `research-selftest` recipe, which no scan runs, while config/capability_registry.yaml declared them this capability's `check` - so a control that asserted the LIVE engine home was EMPTY went red when the owner BOUND the ceiling and NOTHING read it. A declared check no rail runs is the BUG-492 shape one level up
     @echo "  🔍 Dependency check..."
     @pip3 check 2>&1 || echo "    ⚠️  Dependency conflicts found (non-blocking — see above)"
     @echo "    📦 Outdated packages:"
@@ -721,7 +722,7 @@ research-ref *ARGS:
 #: THE RESEARCH CANARY - one fixed query per LANE (the unit of the claim, never the door). 2 = a lane is silent, which
 #: is owner-owed and loud: it means a market-research pass today would return empty results under a confident question.
 research-canary:
-    @python3 scripts/research_ref.py --check
+    @python3 scripts/research_ref.py --check || [ $? -eq 2 ]
     @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
 
 model-loadability:

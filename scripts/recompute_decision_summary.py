@@ -86,7 +86,7 @@ from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is im
     _diff, census_document, census_problems, census_text, licence_names, licence_names_target, recompute, record_problems, registry_shape_problems,
 )
 from lib.decisions.narrative import membership_grammar, narrative_leg  # noqa: E402 - R-29/D-3321: the narrative leg
-from lib.decisions.route_mint import mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.route_mint import amendment_ref_problems, mint_validate  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_pins import _dotted, pin_plan, pin_readers  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
 from lib.decisions.route_declared import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     entry_point_gated, repair_plan, vocabulary_flags,
@@ -295,6 +295,15 @@ def read_span_file(label: str, path: str) -> str:
                          + ") - the registry is text, and so must be every span of it")
 
 
+def _record_in(document: dict, wanted: str) -> dict | None:
+    """The one top-level record whose id is `wanted`, or None. Reads BOTH shapes the registry has carried."""
+    body = document.get("decisions") if isinstance(document, dict) else document
+    for record in body or []:
+        if isinstance(record, dict) and normalized_id(record) == normalized_id({"id": wanted}):
+            return record
+    return None
+
+
 def amend_main(argv: list[str]) -> int:
     """`--amend <D-id> --old <file> --new <file> --because <D-id> [--apply]`: repair ONE span of ONE record.
 
@@ -345,6 +354,15 @@ def amend_main(argv: list[str]) -> int:
     yaml_guard.assert_yaml(new_text, "config/decisions.yaml", WRITER)
     pre_data = yaml.safe_load(text) or {}
     post_data = yaml.safe_load(new_text) or {}
+    #: CLAUSE 7's MIRROR (D-3326). The mint may not cite bytes this repository does not hold, and `--amend` was the
+    #: remaining door onto that field: it can REWRITE `research_refs:`, and nothing asked the post-image. The rule is
+    #: DELTA-shaped on purpose (see amendment_ref_problems): an amendment may REMOVE or REPLACE a citation that was
+    #: already wrong - that is exactly what repairing D-3324 required - and may never INTRODUCE one. The refusal is
+    #: raised before the APPLY gate, so a PREVIEW reports it too and no act is previewed as legal that is not.
+    ref_problems = amendment_ref_problems(_record_in(pre_data, target), _record_in(post_data, target))
+    if ref_problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to amend " + target + ": the amendment would leave "
+                         + "a citation this repository cannot resolve - " + "; ".join(ref_problems))
     pre_total, _pre_summary, pre_stamp = recompute(pre_data)
     post_total, _post_summary, post_stamp = recompute(post_data)
     at = text.index(old)

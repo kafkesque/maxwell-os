@@ -1,0 +1,15 @@
+{
+ "bytes": 22224,
+ "content_type": "text/plain",
+ "extract_chars": 17494,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:57:34Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "5f88798debcc8706",
+ "requested_url": "https://raw.githubusercontent.com/karust/openserp/main/README.md",
+ "sha256": "5f88798debcc8706eb2cd27b8dbb92e52b4483df4ea9a158d2876807f401b936",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/karust/openserp/main/README.md"
+}

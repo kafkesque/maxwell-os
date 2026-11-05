@@ -1,0 +1,15 @@
+{
+ "bytes": 1581302,
+ "content_type": "text/html",
+ "extract_chars": 243,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:56:17Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "07dac445e6d36b72",
+ "requested_url": "https://www.youtube.com/watch?v=3wCkFtIz88g",
+ "sha256": "07dac445e6d36b72cf5a6e6cec1270a8e42d58dc1a6945ce1c273fdc12bdbd84",
+ "source": "",
+ "url": "https://www.youtube.com/watch?v=3wCkFtIz88g"
+}

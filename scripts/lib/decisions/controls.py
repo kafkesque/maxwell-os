@@ -13,19 +13,19 @@ from __future__ import annotations
 import yaml
 
 from . import WRITES_ALLOWED
-from .narrative import membership_grammar, narrative_leg
 from .constants import DECISIONS_YAML, STATES, WRITER
 from .graph import set_state_plan, state_target_problems, successor_field
+from .narrative import membership_grammar, narrative_leg
 from .registry import licence_names
 from .route_mint import (
     _file_list,
+    amendment_ref_problems,
     arrival_problems,
     lineage_problems,
     mint_validate,
     next_free_decision_id,
 )
 from .route_pins import pin_plan
-from .vocabulary import normalized_id as _norm
 from .route_prose import (
     _restore_route,
     amend_admit,
@@ -35,6 +35,7 @@ from .route_prose import (
     rendering_plan,
 )
 from .route_spelling import splice_problems
+from .vocabulary import normalized_id as _norm
 from .vocabulary import policy_states, spelling_problems
 
 
@@ -122,6 +123,20 @@ def amend_controls() -> list[tuple[str, bool]]:
         ("a span that is ALREADY the declared rendering is written unchanged and SAID SO - no silent re-flow",
          not plain_problems and not quiet_problems and quiet == plain
          and bool(quiet_notes) and "nothing was re-flowed" in quiet_notes[0]),
+        #: D-3326 - CLAUSE 7's mirror. `--amend` is the only route that can REWRITE a published `research_refs:`,
+        #: and the four controls below are the DELTA rule seen from both sides: an amendment may not INTRODUCE a
+        #: citation this repository cannot resolve, and must not be blocked from REMOVING one that it inherited.
+        #: The broken ref is a well-formed digest that was never stored, so the control cannot drift with the store.
+        ("an amendment that INTRODUCES a citation naming no stored bytes is refused (D-3326)",
+         bool(amendment_ref_problems({}, {"research_refs": ["ref:0123456789abcdef"]}))),
+        ("the same amendment is NOT refused where the record already carried that broken ref - the DELTA rule, which "
+         "is what made repairing D-3324 possible instead of a dead end (D-3326/D-3273 cl.3)",
+         not amendment_ref_problems({"research_refs": ["ref:0123456789abcdef"]},
+                                    {"research_refs": ["ref:0123456789abcdef"]})),
+        ("an amendment that REMOVES a broken citation is not refused - a repair is a repair (D-3326)",
+         not amendment_ref_problems({"research_refs": ["ref:0123456789abcdef"]}, {})),
+        ("an amendment that introduces a URL where a ref belongs is refused - a citation is a ref, never a link",
+         bool(amendment_ref_problems({}, {"research_refs": ["https://example.org/a-paper"]}))),
     ]
 
 
@@ -169,6 +184,10 @@ def mint_controls() -> list[tuple[str, bool]]:
         ("NO `research_refs:` field is not a defect - the clause is forward-only (a legacy record is untouched)",
          not fires(rec())),
         ("a comma-joined `files` BLOB fires", fires(rec(files="scripts/a.py, scripts/b.py"))),
+        #: D-3329/BUG-1269 - a cited path under an IGNORED prefix exists on the machine and nowhere in the
+        #: repository. The control uses the declared prefix so it cannot drift from the policy it enforces.
+        ("a `files:` path the repository does NOT carry (an ignored prefix) fires",
+         fires(rec(files=["temp/a_receipt_nobody_else_will_have.json"]))),
         ("a WHOLE-PAYLOAD CLONE of the last record on disk fires",
          fires(dict(last, id=next_free_decision_id(live)))),
         ("a missing required key fires", fires(rec(title=""))),

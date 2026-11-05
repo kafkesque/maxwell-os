@@ -1,0 +1,15 @@
+{
+ "bytes": 530582,
+ "content_type": "text/html",
+ "extract_chars": 10497,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:56:33Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "978a1f9f20dfa537",
+ "requested_url": "https://github.com/topics/web-search",
+ "sha256": "978a1f9f20dfa5372abaf091410639c508e44fb05027a7831ebf599114d84997",
+ "source": "",
+ "url": "https://github.com/topics/web-search"
+}

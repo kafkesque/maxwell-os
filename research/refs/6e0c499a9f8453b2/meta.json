@@ -1,0 +1,15 @@
+{
+ "bytes": 463626,
+ "content_type": "text/html",
+ "extract_chars": 9053,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:56:35Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "6e0c499a9f8453b2",
+ "requested_url": "https://github.com/topics/trends",
+ "sha256": "6e0c499a9f8453b2855290e8f378be680050bb33e5d0117c6d4394772ed36f35",
+ "source": "",
+ "url": "https://github.com/topics/trends"
+}

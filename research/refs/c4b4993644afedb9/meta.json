@@ -1,0 +1,15 @@
+{
+ "bytes": 16744,
+ "content_type": "text/plain",
+ "extract_chars": 16276,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:57:34Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "c4b4993644afedb9",
+ "requested_url": "https://raw.githubusercontent.com/gomate-community/TrustRAG/main/README.md",
+ "sha256": "c4b4993644afedb94b18fdc7c24b636e0294dbd244eede42f439b79c03d9e17b",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/gomate-community/TrustRAG/main/README.md"
+}

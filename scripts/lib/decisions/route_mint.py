@@ -87,6 +87,17 @@ def _supersedes_list(record: dict) -> list[str]:
     return [str(v) for v in val] if isinstance(val, list) else [str(val)]
 
 
+def cited_path_excluded_prefixes() -> list[str]:
+    """The path prefixes a `files:` citation may NOT name, read from the policy's ONE home (D-3329/C12).
+
+    Declared rather than asked of git: this module is a PURE planner (a control drives it on fixtures that have no
+    repository), so a subprocess would be both a new failure mode and a rule the fixture cannot reproduce.
+    """
+    document = yaml.safe_load(POLICY_YAML.read_text(encoding="utf-8")) or {}
+    block = document.get("cited_path") or {}
+    return [str(prefix) for prefix in (block.get("excluded_prefixes") or [])]
+
+
 def in_force_states() -> list[str]:
     """The states a citing site may REST on, read from the policy's ONE home (C12/D-2682), never re-typed."""
     return [str(s).strip().upper() for s in (graph_rules().get("in_force_states") or [])]
@@ -209,6 +220,16 @@ def mint_validate(record: dict, decisions: list, allow_gap: bool = False) -> lis
         if absent:
             problems.append("cites file(s) that do NOT exist: " + ", ".join(absent)
                             + " - a citation is a claim about the tree at the MOMENT OF MINT (D-2660)")
+        # CLAUSE 3b - and a cited path the repository's own ignore rules EXCLUDE is not a citation a later reader
+        # can open (D-3329, BUG-1269). MEASURED 2026-11-05: a record cited two `temp/` paths, they existed at the
+        # moment of mint, CLAUSE 3 passed, and every later reader would have found nothing. The exclusion list is
+        # declared in the policy, never derived from git, because this is a PURE planner (C12/C21).
+        shadowed = [f for f in files
+                    if any(f.replace(chr(92), "/").startswith(prefix) for prefix in cited_path_excluded_prefixes())]
+        if shadowed:
+            problems.append("cites path(s) the repository does NOT carry (" + ", ".join(shadowed)
+                            + ") - an ignored prefix is a citation nobody else can open: move the instrument and the "
+                              "receipt to a permanent home (D-3329)")
     # CLAUSE 4 - a WHOLE-PAYLOAD CLONE of a record already on disk is REFUSED. Same files AND same bugs AND the
     # same payload opening is not a coincidence: it is BUG-550, where a cloned record named the wrong module and
     # the wrong bug while EVERY rail stayed green, because no rail read two fields of one record together.
@@ -258,6 +279,21 @@ def research_ref_problems(record: dict) -> list[str]:
         ref_problems,
     )
     return ["research_refs: " + problem for problem in ref_problems(refs)]
+
+
+def amendment_ref_problems(pre_record: dict | None, post_record: dict | None) -> list[str]:
+    """An AMENDMENT may not CREATE a citation that does not resolve (D-3326, the CLAUSE-7 mirror).
+
+    WHY THIS EXISTS, and why it is DELTA-shaped rather than absolute. MEASURED 2026-11-05: CLAUSE 7 guards `--mint`
+    only, so `--amend` - the one route that can rewrite a published record's `research_refs:` - could put any
+    16-hex string there, and the sitting that closed the evidence hole USED THAT ROUTE to repair a record whose
+    own citations had been orphaned (D-3324 amended under D-3325). A flat "every ref must resolve" clause would
+    have REFUSED THE REPAIR, which is the dead end D-3273 clause 3 forbids: a fatal rail whose subject cannot be
+    repaired. So the rule is the one the mint cannot state - an amendment may not introduce a citation that is
+    wrong, and it MAY remove or replace one that already was. The pre-image is the licence for the post-image.
+    """
+    before = set(research_ref_problems(pre_record or {}))
+    return [problem for problem in research_ref_problems(post_record or {}) if problem not in before]
 
 
 def citation_self_problems(record: dict, decisions: list) -> list[str]:

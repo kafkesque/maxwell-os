@@ -1,0 +1,15 @@
+{
+ "bytes": 517250,
+ "content_type": "text/html",
+ "extract_chars": 10615,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:56:28Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "d54e0955cb2b883c",
+ "requested_url": "https://github.com/topics/deep-research",
+ "sha256": "d54e0955cb2b883c010ff1ad0d4f6f4e445169b899dbf50f32be7c65e6dd59f1",
+ "source": "",
+ "url": "https://github.com/topics/deep-research"
+}

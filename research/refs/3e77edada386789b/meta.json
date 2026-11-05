@@ -1,0 +1,15 @@
+{
+ "bytes": 475884,
+ "content_type": "text/html",
+ "extract_chars": 10161,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-05T14:56:31Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "3e77edada386789b",
+ "requested_url": "https://github.com/topics/research",
+ "sha256": "3e77edada386789b5565d2fe21d1833ed844fe69d78f28b427abe0b07356e1d3",
+ "source": "",
+ "url": "https://github.com/topics/research"
+}

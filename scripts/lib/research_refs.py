@@ -172,6 +172,85 @@ def ref_problems(refs: list[str] | None, *, index: list[dict[str, Any]] | None =
     return problems
 
 
+def held_bytes() -> dict[str, int]:
+    """The body size actually on disk, per ref. ABSENT IS NOT ZERO (D-2957): a pruned body is not a 0-byte body, so
+    it is simply not in this mapping and the caller says "pruned", never "empty"."""
+    root = store_dir()
+    sizes: dict[str, int] = {}
+    if not root.exists():
+        return sizes
+    for child in root.iterdir():
+        body = child / "body"
+        if child.is_dir() and body.exists():
+            sizes[child.name] = body.stat().st_size
+    return sizes
+
+
+def cited_refs(decisions_yaml: Path | None = None) -> set[str]:
+    """Every ref ANY decision claims to rest on. A citation outranks a ceiling, so the pruner must see this set.
+
+    This is the ONE reader of "which refs are cited" (C12). A prune that recomputed the join itself could disagree
+    with the mint's CLAUSE 7 about what a citation is, and the disagreement would delete evidence.
+    """
+    path = decisions_yaml or (ROOT / "config" / "decisions.yaml")
+    if not path.exists():
+        return set()
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    body = document.get("decisions") if isinstance(document, dict) else document
+    cited: set[str] = set()
+    for record in body or []:
+        if not isinstance(record, dict):
+            continue
+        for value in record.get("research_refs") or []:
+            token = str(value).strip()
+            if token.startswith(REF_PREFIX):
+                cited.add(token[len(REF_PREFIX):])
+    return cited
+
+
+def retention_state() -> tuple[list[str], list[str]]:
+    """Is the store inside its DECLARED ceiling? (problems, prune_plan) - pure, no write, no clock (D-3327).
+
+    The unit is the BODY, not the ref: a pruned ref is still a citation, so a store that is over its byte ceiling is
+    fixed by dropping bodies and NEVER by dropping rows. The plan is ordered by the declared `prune_order` and
+    skips every ref a decision cites - ordering and the citation rule are read from config and the register, so no
+    value is invented here.
+    """
+    block = settings()
+    rows = load_index()
+    sizes = held_bytes()
+    over_bytes = int(block["max_body_bytes"])
+    over_refs = int(block["max_refs"])
+    total = sum(sizes.values())
+    cited = cited_refs()
+    problems: list[str] = []
+    if len(rows) > over_refs:
+        problems.append("the store holds " + str(len(rows)) + " ref(s) against a declared ceiling of "
+                        + str(over_refs) + " - a ref that cannot be pruned is a ref nobody meant to keep")
+    if total > over_bytes:
+        problems.append("the store's bodies occupy " + str(total) + " B against a declared ceiling of "
+                        + str(over_bytes) + " B (over by " + str(total - over_bytes) + " B)")
+    order = str(block.get("prune_order") or "oldest_first")
+    by_ref = {str(row.get("ref") or ""): row for row in rows}
+    candidates = [ref for ref in sizes if ref not in cited]
+    if order == "largest_first":
+        candidates.sort(key=lambda ref: (-sizes[ref], str(by_ref.get(ref, {}).get("fetched_at") or "")))
+    else:
+        candidates.sort(key=lambda ref: str(by_ref.get(ref, {}).get("fetched_at") or ""))
+    plan: list[str] = []
+    freed = 0
+    for ref in candidates:
+        if total - freed <= over_bytes and len(rows) <= over_refs:
+            break
+        plan.append(ref + " (" + str(sizes[ref]) + " B, fetched "
+                    + str(by_ref.get(ref, {}).get("fetched_at") or "?") + ")")
+        freed += sizes[ref]
+    if not plan and (problems or total > over_bytes):
+        plan.append("NO PRUNABLE REF: every ref over the ceiling is cited by a decision - the ceiling and the "
+                    "citation rule disagree, and the citation rule wins (D-3324)")
+    return problems, plan
+
+
 def store_dirs() -> list[str]:
     """Every ref directory present, so a store can be read without trusting its index (the orphan direction)."""
     root = store_dir()

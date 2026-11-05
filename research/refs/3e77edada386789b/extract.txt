@@ -1,0 +1,570 @@
+research · GitHub Topics · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ Explore 
+
+ Topics 
+
+ Trending 
+
+ Collections 
+
+ Events 
+
+ GitHub Sponsors 
+
+ #
+
+ research
+
+ Star
+
+ Here are
+ 19,007 public repositories
+ matching this topic...
+
+ Language: 
+ All 
+
+ Filter by language 
+
+ All
+ 19,007 
+
+ Python
+ 7,048 
+
+ HTML
+ 1,428 
+
+ Jupyter Notebook
+ 1,398 
+
+ TypeScript
+ 1,142 
+
+ JavaScript
+ 1,090 
+
+ TeX
+ 484 
+
+ C++
+ 379 
+
+ C#
+ 339 
+
+ R
+ 260 
+
+ Rust
+ 238 
+
+ Sort: 
+ Most stars 
+
+ Sort options 
+
+ Most stars
+
+ Fewest stars
+
+ Most forks
+
+ Fewest forks
+
+ Recently updated
+
+ Least recently updated
+
+ mvanhorn /
+ last30days-skill 
+
+ Star
+ 66.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary 
+
+ instagram youtube social-media twitter research reddit hackernews trends claude web-search bluesky recency tiktok ai-prompts polymarket deep-research claude-code ai-skill openclaw clawhub 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ microsoft /
+ qlib 
+
+ Star
+ 50k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process. 
+
+ python platform finance machine-learning research deep-learning paper fintech quant quantitative-finance investment stock-data algorithmic-trading research-paper quantitative-trading quant-dataset quant-models auto-quant 
+
+ Updated
+ Nov 4, 2026 
+
+ Python 
+
+ google-research /
+ google-research 
+
+ Star
+ 39.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Google Research 
+
+ machine-learning research ai 
+
+ Updated
+ Nov 5, 2026 
+
+ Jupyter Notebook 
+
+ khoj-ai /
+ khoj 
+
+ Sponsor
+
+ Star
+ 38k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Your AI second brain. Self-hostable. Get answers from the web or your docs. Build custom agents, schedule automations, do deep research. Turn any online or local LLM into your personal, autonomous AI (gpt, claude, gemini, llama, qwen, mistral). Get started - free. 
+
+ chat agent productivity research ai emacs self-hosted assistant image-generation obsidian stt semantic-search rag obsidian-md llm chatgpt whatsapp-ai llamacpp offline-llm llama3 
+
+ Updated
+ Aug 2, 2026 
+
+ Python 
+
+ assafelovic /
+ gpt-researcher 
+
+ Star
+ 30.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ An autonomous agent that conducts deep research on any data using any LLM providers 
+
+ python search agent automation research ai mcp webscraping llms mcp-server deepresearch 
+
+ Updated
+ Oct 10, 2026 
+
+ Python 
+
+ dzhng /
+ deep-research 
+
+ Star
+ 19.9k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ An AI-powered research assistant that performs iterative, deep research on any topic by combining search engines, web scraping, and large language models. The goal of this repo is to provide the simplest implementation of a deep research agent - e.g. an agent that can refine its research direction overtime and deep dive into a topic. 
+
+ agent research ai gpt o3-mini 
+
+ Updated
+ Apr 11, 2026 
+
+ TypeScript 
+
+ microsoft /
+ AirSim 
+
+ Star
+ 18.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Open source simulator for autonomous vehicles built on Unreal Engine / Unity, from Microsoft AI & Research 
+
+ simulator research ai computer-vision cross-platform deep-reinforcement-learning artificial-intelligence pixhawk self-driving-car unreal-engine drones deeplearning control-systems platform-independent autonomous-quadcoptor autonomous-vehicles airsim 
+
+ Updated
+ Sep 15, 2026 
+
+ C++ 
+
+ microsoft /
+ RD-Agent 
+
+ Star
+ 15.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Research and development (R&D) is crucial for the enhancement of industrial productivity, especially in the AI era, where the core aspects of R&D are mainly focused on data and models. We are committed to automating these high-value generic R&D processes through R&D-Agent, which lets AI drive data-driven AI. 🔗 https://aka.ms/RD-Agent-Tech-Report 
+
+ agent data-science development data-mining automation research ai llm 
+
+ Updated
+ Oct 21, 2026 
+
+ Python 
+
+ carla-simulator /
+ carla 
+
+ Sponsor
+
+ Star
+ 14.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Open-source simulator for autonomous driving research. 
+
+ simulator research ai computer-vision deep-learning cross-platform deep-reinforcement-learning artificial-intelligence ros self-driving-car ue4 autonomous-driving autonomous-vehicles imitation-learning unreal-engine-4 carla carla-simulator 
+
+ Updated
+ Nov 5, 2026 
+
+ C++ 
+
+ majd /
+ ipatool 
+
+ Sponsor
+
+ Star
+ 12.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Command-line tool that allows you to search for iOS, iPadOS, tvOS, watchOS, visionOS, and macOS apps on the App Store, and download .ipa or macOS .pkg app packages. 
+
+ go macos swift cli golang security ios apple research command-line tool reverse-engineering itunes ipa appstore golang-library command-line-tool visionos 
+
+ Updated
+ Oct 25, 2026 
+
+ Go 
+
+ bytedance /
+ UI-TARS 
+
+ Star
+ 11.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Pioneering Automated GUI Interaction with Native Agents 
+
+ research 
+
+ Updated
+ Jan 27, 2026 
+
+ Python 
+
+ Companion-Inc /
+ feynman 
+
+ Star
+ 10.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ The open source AI research agent. 
+
+ cli research arxiv literature-review ai-agent pi-coding-agent 
+
+ Updated
+ Nov 5, 2026 
+
+ TypeScript 
+
+ hoochanlon /
+ hamuleite 
+
+ Star
+ 10k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🌊深度整合全球顶尖学术、金融与教育资源：学术板块汇聚 JSTOR、Taylor & Francis、剑桥大学出版社等权威平台的论文，并接入 Z-Library 影子图书馆的海量电子书；教育板块收录香港、新加坡从小学到高中以及大学学科教科书；金融板块则聚合香橼、摩根、野村等顶级机构的深度研报，只为打破信息孤岛，构建知识平权普惠知识库。 
+
+ research skills sociology academic economics humanities 
+
+ Updated
+ Oct 28, 2026 
+
+ Jupyter Notebook 
+
+ LearningCircuit /
+ local-deep-research 
+
+ Sponsor
+
+ Star
+ 9.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ~95% on SimpleQA (e.g. Qwen3.6-27B on a 3090). Supports all local and cloud LLMs (llama.cpp, Ollama, Google, ...). 10+ search engines - arXiv, PubMed, your private documents. Everything Local & Encrypted. 
+
+ home-automation encryption research local homeserver self-hosted pubmed openai brave research-tool arxiv academia mistral searxng anthropic local-llm retrieval-augmented-generation ollama deep-research local-deep-research 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ facundoolano /
+ software-papers 
+
+ Sponsor
+
+ Star
+ 6.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 📚 A curated list of papers for Software Engineers 
+
+ computer-science research software-engineering awesome-list papers 
+
+ Updated
+ Oct 4, 2026 
+
+ Python 
+
+ zmap /
+ zmap 
+
+ Star
+ 6.4k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ ZMap is a fast single packet network scanner designed for Internet-wide network surveys. 
+
+ research port-scanner internet-scanning internet-measurement 
+
+ Updated
+ Nov 3, 2026 
+
+ C 
+
+ bytedance /
+ LatentSync 
+
+ Star
+ 6.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Taming Stable Diffusion for Lip Sync! 
+
+ research lipsync diffusion-models virtual-avatars video-gen 
+
+ Updated
+ Jun 20, 2025 
+
+ Python 
+
+ TideDra /
+ zotero-arxiv-daily 
+
+ Star
+ 6.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Recommend new arxiv papers of your interest daily according to your Zotero libarary. 
+
+ automation research paper zotero recommendation arxiv e-mail github-action 
+
+ Updated
+ Nov 1, 2026 
+
+ Python 
+
+ bytedance /
+ MegaTTS3 
+
+ Star
+ 6.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ research 
+
+ Updated
+ Jun 15, 2026 
+
+ Python 
+
+ hudson-and-thames /
+ mlfinlab 
+
+ Star
+ 5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ MlFinLab helps portfolio managers and traders who want to leverage the power of machine learning by providing reproducible, interpretable, and easy to use tools. 
+
+ python finance machine-learning research trading investing portfolio-optimization quantitative-finance algorithmic-trading portfolio-management financial-machine-learning 
+
+ Updated
+ Oct 2, 2023 
+
+ Python 
+
+ --> 
+
+ Load more…
+
+ Add this topic to your repo
+
+ To associate your repository with the
+ research 
+ topic, visit your repo's landing page and select "manage topics."
+
+ Learn more
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

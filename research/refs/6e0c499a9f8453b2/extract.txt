@@ -1,0 +1,556 @@
+trends · GitHub Topics · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ Explore 
+
+ Topics 
+
+ Trending 
+
+ Collections 
+
+ Events 
+
+ GitHub Sponsors 
+
+ #
+
+ trends
+
+ Star
+
+ Here are
+ 650 public repositories
+ matching this topic...
+
+ Language: 
+ All 
+
+ Filter by language 
+
+ All
+ 650 
+
+ Python
+ 139 
+
+ Jupyter Notebook
+ 104 
+
+ JavaScript
+ 71 
+
+ HTML
+ 57 
+
+ TypeScript
+ 45 
+
+ R
+ 25 
+
+ Go
+ 11 
+
+ PHP
+ 5 
+
+ C#
+ 4 
+
+ CSS
+ 4 
+
+ Sort: 
+ Most stars 
+
+ Sort options 
+
+ Most stars
+
+ Fewest stars
+
+ Most forks
+
+ Fewest forks
+
+ Recently updated
+
+ Least recently updated
+
+ mvanhorn /
+ last30days-skill 
+
+ Star
+ 66.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary 
+
+ instagram youtube social-media twitter research reddit hackernews trends claude web-search bluesky recency tiktok ai-prompts polymarket deep-research claude-code ai-skill openclaw clawhub 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ bestofjs /
+ bestofjs 
+
+ Star
+ 3.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ ⭐ A place to find the best components to build amazing web applications. The best of JavaScript! 
+
+ github-stars trends hall-of-fame 
+
+ Updated
+ Nov 3, 2026 
+
+ JavaScript 
+
+ zhuyansen /
+ new-term-radar 
+
+ Star
+ 2.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Daily radar for new AI terms: names of new models, products and repos, caught on X, Hugging Face, GitHub and sitemaps before keyword tools list them. 
+
+ ai mcp seo trends google-trends keyword-research aisa mcp-server agent-skills claude-code claude-skills deepseek-harness dsh-plugin 
+
+ Updated
+ Nov 2, 2026 
+
+ Python 
+
+ OpenGithubs /
+ github-daily-rank 
+
+ Star
+ 1.3k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Github开源项目:每天📈飙升榜 top10,每天早上8:30更新 
+
+ github rank daily trends github-rank 
+
+ Updated
+ Nov 5, 2026 
+
+ roomylee /
+ awesome-relation-extraction 
+
+ Star
+ 1.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 📖 A curated list of awesome resources dedicated to Relation Extraction, one of the most important tasks in Natural Language Processing (NLP). 
+
+ nlp naacl machine-learning natural-language-processing awesome deep-learning paper acl trends emnlp aaai nips new-york-times relation-extraction distant-supervision relation-classification semeval-2010 state-of-the-art 
+
+ Updated
+ Jan 27, 2022 
+
+ bestofjs /
+ javascript-risingstars 
+
+ Star
+ 1.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🌠 An overview of the JavaScript landscape in 2025: trends about frontend, Node.js, fullstack frameworks, build tools, testing, Vue.js, React, state management... 
+
+ javascript github-stars astro trends javascript-landscape stargazers htmx 
+
+ Updated
+ Jan 8, 2026 
+
+ Astro 
+
+ Flowframe /
+ laravel-trend 
+
+ Star
+ 1.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Generate trends for your models. Easily generate charts or reports. 
+
+ php charts package data laravel reports trends hacktoberfest 
+
+ Updated
+ Mar 30, 2026 
+
+ PHP 
+
+ williamtroup /
+ Heat.js 
+
+ Star
+ 911 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ 🌞 A highly customizable JavaScript library for generating interactive heatmaps. It transforms data into smooth, visually intuitive heat layers, making patterns and intensity easy to spot at a glance. 
+
+ react visualization javascript css html map chart angular statistics typescript generator date heatmap trends activity heat heatmaps heat-map bar-chart heatmap-visualization 
+
+ Updated
+ May 30, 2026 
+
+ TypeScript 
+
+ wwrechard /
+ pydlm 
+
+ Star
+ 497 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ A python library for Bayesian time series modeling 
+
+ python statistics timeseries time-series model trends bayesian dlm seasonality 
+
+ Updated
+ Aug 16, 2026 
+
+ Python 
+
+ hanford /
+ trends 
+
+ Star
+ 489 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ ultra high performance github trending application 
+
+ react graphql pwa progressive-web-app nextjs trends lighthouse-score 
+
+ Updated
+ Oct 25, 2023 
+
+ TypeScript 
+
+ SC4RECOIN /
+ LSTM-Crypto-Price-Prediction 
+
+ Star
+ 367 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Predicting price trends in cryptomarkets using an lstm-RNN for the use of a trading bot 
+
+ bot bitcoin interpolation trading-bot lstm rnn algotrading trends btc technical-analysis algorithmic-trading scikit macd market-analysis 
+
+ Updated
+ Aug 10, 2021 
+
+ Python 
+
+ nmweaver /
+ soltrade 
+
+ Star
+ 343 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Python trading bot using the Solana blockchain. 
+
+ python open-source trading trading-bot trends technical-analysis solana usdc 
+
+ Updated
+ Nov 22, 2025 
+
+ Python 
+
+ Alexays /
+ Epiboard 
+
+ Sponsor
+
+ Star
+ 338 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Web Extension — A new tab page extension with material design and useful features 🆕 🎉 
+
+ rss weather firefox chrome vuejs cpu dashboard material material-design storage new-tab card lastfm webextension customizable trends epitech google-trends igoogle isefac 
+
+ Updated
+ Dec 10, 2022 
+
+ JavaScript 
+
+ dmtrbrl /
+ vue-trend-chart 
+
+ Star
+ 255 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Simple trend charts for Vue.js 
+
+ chart vue trends vue-component line-charts svg-chart 
+
+ Updated
+ Oct 24, 2026 
+
+ TypeScript 
+
+ developeryj1992 /
+ ai-trend-studio 
+
+ Star
+ 250 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Local-first AI trend radar and live-session distillation 
+
+ ai summarization trends bilibili knowledge-management douyin local-first 
+
+ Updated
+ Nov 1, 2026 
+
+ Python 
+
+ lissy93 /
+ twitter-sentiment-visualisation 
+
+ Sponsor
+
+ Star
+ 239 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🌍 Sentiment analysis over real-time social media data, rendering live charts to visualise trends 
+
+ twitter sentiment-analysis data-visualisation trends sentiment-visualisation stream-tweets 
+
+ Updated
+ Nov 4, 2023 
+
+ CoffeeScript 
+
+ slowernews /
+ slowernews 
+
+ Star
+ 231 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Don't spend a shit-ton of time filtering trivia. 
+
+ news-aggregator trends minimalist curated-list 
+
+ Updated
+ Sep 14, 2026 
+
+ HTML 
+
+ dotnet /
+ nuget-trends 
+
+ Star
+ 191 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Check out NuGet packages adoption and what's trending on NuGet. 
+
+ dotnet nuget stats trends 
+
+ Updated
+ Oct 27, 2026 
+
+ C# 
+
+ bukosabino /
+ btctrading 
+
+ Sponsor
+
+ Star
+ 163 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Time Series Forecast with Bitcoin value, to detect upward/down trends with Machine Learning Algorithms 
+
+ machine-learning deep-neural-networks deep-learning time-series bitcoin machine-learning-algorithms prediction price forecast xgboost trends future 
+
+ Updated
+ May 27, 2018 
+
+ Jupyter Notebook 
+
+ bradautomates /
+ content-ideas 
+
+ Star
+ 151 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Track competitors across X, Instagram, TikTok, and YouTube, see what they post, what performs, and get content ideas backed by real engagement data. Cross-host plugin for Claude Code & Codex. 
+
+ instagram youtube social-media trends codex competitors creators tiktok claude-code claude-code-plugin claude-skill codex-skill content-ideas 
+
+ Updated
+ May 30, 2026 
+
+ Python 
+
+ --> 
+
+ Load more…
+
+ Add this topic to your repo
+
+ To associate your repository with the
+ trends 
+ topic, visit your repo's landing page and select "manage topics."
+
+ Learn more
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

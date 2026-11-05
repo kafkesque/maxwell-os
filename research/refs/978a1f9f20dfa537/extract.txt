@@ -1,0 +1,570 @@
+web-search · GitHub Topics · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ Explore 
+
+ Topics 
+
+ Trending 
+
+ Collections 
+
+ Events 
+
+ GitHub Sponsors 
+
+ #
+
+ web-search
+
+ Star
+
+ Here are
+ 1,685 public repositories
+ matching this topic...
+
+ Language: 
+ All 
+
+ Filter by language 
+
+ All
+ 1,685 
+
+ Python
+ 669 
+
+ TypeScript
+ 365 
+
+ JavaScript
+ 315 
+
+ Go
+ 55 
+
+ Rust
+ 45 
+
+ HTML
+ 27 
+
+ Shell
+ 23 
+
+ Jupyter Notebook
+ 19 
+
+ Java
+ 11 
+
+ PHP
+ 11 
+
+ Sort: 
+ Most stars 
+
+ Sort options 
+
+ Most stars
+
+ Fewest stars
+
+ Most forks
+
+ Fewest forks
+
+ Recently updated
+
+ Least recently updated
+
+ firecrawl /
+ firecrawl 
+
+ Star
+ 199k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Supercharge your AI agents with data from the web and beyond. Building the library for superintelligence. 🔥 
+
+ markdown crawler scraper ai html-to-markdown web-crawler scraping web-scraper web-scraping data-extraction webscraping web-data-extraction ai-agents web-search ai-search web-data llm ai-crawler ai-scraping 
+
+ Updated
+ Nov 5, 2026 
+
+ TypeScript 
+
+ mvanhorn /
+ last30days-skill 
+
+ Star
+ 66.7k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary 
+
+ instagram youtube social-media twitter research reddit hackernews trends claude web-search bluesky recency tiktok ai-prompts polymarket deep-research claude-code ai-skill openclaw clawhub 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ ScrapeGraphAI /
+ Scrapegraph-ai 
+
+ Sponsor
+
+ Star
+ 32.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Python scraper based on AI 
+
+ markdown crawler web-crawler scraping web-scraper web-scraping data-extraction webscraping web-data-extraction web-search ai-search rag web-data scraping-python web-crawlers llm ai-crawler large-language-model ai-scraping firecrawl-alternative 
+
+ Updated
+ Oct 6, 2026 
+
+ Python 
+
+ getmaxun /
+ maxun 
+
+ Star
+ 18.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Turn any website into a structured API. Extract, automate, search and monitor the web. 
+
+ api crawler scraper automation crawling web-scraper self-hosted web-scraping data-extraction webscraping agents browser-automation no-code web-search rpa robotic-process-automation nocode playwright 
+
+ Updated
+ Nov 5, 2026 
+
+ TypeScript 
+
+ InternLM /
+ MindSearch 
+
+ Star
+ 6.9k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ 🔍 An LLM-based Multi-agent Framework of Web Search Engine (like Perplexity.ai Pro and SearchGPT) 
+
+ search transformer gpt multi-agent-systems web-search llm llms ai-search-engine perplexity-ai searchgpt 
+
+ Updated
+ Jul 4, 2025 
+
+ JavaScript 
+
+ anysearch-ai /
+ anysearch-skill 
+
+ Star
+ 6.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Unified real-time search engine skill for AI agents. Supports general web search, vertical domain search, parallel batch search, and full-page content extraction. 
+
+ skills skill hermes websearch web-search ai-search openclaw anysearch 
+
+ Updated
+ Sep 17, 2026 
+
+ Python 
+
+ jarun /
+ googler 
+
+ Sponsor
+
+ Star
+ 6.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🔍 Google from the terminal 
+
+ search cli console google terminal command-line standalone google-search google-news google-site-search web-search 
+
+ Updated
+ Nov 13, 2021 
+
+ Python 
+
+ KnockOutEZ /
+ wigolo 
+
+ Star
+ 5.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ The go-to web for your AI coding agent — local-first search, fetch, crawl & research over MCP. No API keys, no cloud, $0/query. Public beta. 
+
+ search agent search-engine privacy ai mcp web-crawler web-scraping developer-tools metasearch claude web-search rag local-first ai-agent model-context-protocol mcp-server firecrawl-alternative tavily-alternative exa-alternative 
+
+ Updated
+ Nov 5, 2026 
+
+ TypeScript 
+
+ exa-labs /
+ exa-mcp-server 
+
+ Star
+ 5.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Exa MCP for web search and web crawling! 
+
+ mcp crawling code-search codesearch websearch web-search model-context-protocol mcp-server 
+
+ Updated
+ Nov 3, 2026 
+
+ TypeScript 
+
+ jarun /
+ ddgr 
+
+ Sponsor
+
+ Star
+ 3.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 🦆 DuckDuckGo from the terminal 
+
+ cli console terminal command-line standalone duckduckgo web-search privacy-aware duckduckgo-bang 
+
+ Updated
+ Oct 31, 2026 
+
+ Python 
+
+ AnotiaWang /
+ deep-research-web-ui 
+
+ Star
+ 2.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ AI deep-research agent that turns any question into a cited report: plans searches, reads real sources, verifies evidence. Self-hosted, multi-provider, Docker-ready. 
+
+ docker self-hosted citations nuxtjs web-search rag research-assistant ai-agent llm deep-research 
+
+ Updated
+ Oct 26, 2026 
+
+ TypeScript 
+
+ iniwap /
+ AIWriteX 
+
+ Star
+ 2.2k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ AIWriteX - 微信公众号全自动AI工具：全网热搜舆情聚合+趋势分析+爆款选题+文章采集+一键生成排版发布 | AI自动配图 | 去AI味、过朱雀检测 | 支持小红书/百家号/头条等多平台 | 洗稿润色支持多账号 | 专家赛道 | 小绿书贴图 | 短视频文案 | 手机控制 | 小说连载 | 爆文10w+神器 
+
+ weixin wechat agents wx ai-agents web-search search-tool xiaohongshu crewai wx-template ai-wx aipy aipyapp ai-auto-wxgzh wxgzh aixiezuo baowen gongzhonghao-a qu-ai-wei openclaw 
+
+ Updated
+ Nov 5, 2026 
+
+ Python 
+
+ anysearch-ai /
+ anysearch-mcp-server 
+
+ Star
+ 2.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ Unified real-time search MCP server supporting general web search, vertical domain search, parallel batch search, and full-page URL content extraction. 
+
+ mcp hermes websearch web-search ai-search mcp-server openclaw anysearch 
+
+ Updated
+ Sep 17, 2026 
+
+ Jesseovo /
+ last30days-skill-cn 
+
+ Star
+ 2.1k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ 给 AI Agent 的中文互联网研究 Skill：检索 8 大平台最近 30 天的讨论，追踪跨平台热点，生成附原始来源的报告，并提供每日全网热榜。支持 Claude Code、Codex、OpenClaw。 
+
+ rss social-media zhihu chinese bilibili weibo trending-topics codex web-search xiaohongshu ai-agent agent-skills deep-research claude-code openclaw openclaw-skills dsh-plugin 
+
+ Updated
+ Nov 3, 2026 
+
+ Python 
+
+ zhu1090093659 /
+ deepseek-pp 
+
+ Star
+ 1.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ DeepSeek Web browser extension: AI agent workspace with MCP tools, memory, Skills, automation, web search, and conversation export. 
+
+ react chrome-extension automation typescript mcp firefox-extension browser-extension edge-extension native-messaging wxt web-search ai-agent conversation-export deepseek ai-memory agentic-ai tool-calling model-context-protocol deepseek-ai officecli 
+
+ Updated
+ Aug 13, 2026 
+
+ TypeScript 
+
+ wu529778790 /
+ panhub.shenzjd.com 
+
+ Star
+ 1.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ PanHub 网盘聚合搜索 · Netdisk Search Aggregator。一个搜索框聚合夸克/阿里云盘/百度/115/迅雷等网盘资源，多源聚合去重、智能排序、插件熔断隔离。零数据库轻量部署，支持 Docker / Vercel / Cloudflare。Aggregate netdisk links into one search. 
+
+ docker search-engine typescript telegram vue serverless nuxt cloud-storage douban nitro baiduyun netdisk quark web-search search-aggregation aliyundrive nuxt4 netdisk-search 
+
+ Updated
+ Oct 26, 2026 
+
+ Vue 
+
+ nicobailon /
+ pi-web-access 
+
+ Sponsor
+
+ Star
+ 1.8k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Web search and content extraction extension for Pi coding agent 
+
+ typescript web-search perplexity pi-coding-agent 
+
+ Updated
+ Nov 5, 2026 
+
+ JavaScript 
+
+ karust /
+ openserp 
+
+ Star
+ 1.6k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Self-hosted web search for AI agents and SEO. Google, Bing, Yandex, Baidu, DuckDuckGo & Ecosia, rendered in a real browser: ranked results and clean page Markdown. API, CLI, MCP 🎉 
+
+ google yandex bing mcp seo duckduckgo self-hosted web-scraping baidu serp google-search ai-agents web-search headless-browser rag serp-api serpapi llm mcp-server tavily-alternative 
+
+ Updated
+ Nov 3, 2026 
+
+ Go 
+
+ felladrin /
+ awesome-ai-web-search 
+
+ Star
+ 1.5k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Discussions
+
+ List of software that allows searching the web with the assistance of AI: https://hf.co/spaces/felladrin/awesome-ai-web-search 
+
+ information-retrieval awesome ai artificial-intelligence question-answering awesome-list metasearch web-search artificial-intelligence-projects rag generative-ai ai-search-engine llm-inference retrieval-augmented-generation generative-ai-tools generative-ai-projects 
+
+ Updated
+ Nov 3, 2026 
+
+ HTML 
+
+ ihor-sokoliuk /
+ mcp-searxng 
+
+ Star
+ 1.3k 
+
+ Code
+
+ Issues
+
+ Pull requests
+
+ Private web search for AI assistants via SearXNG — supports Claude, Cursor, and any MCP client 
+
+ search privacy ai mcp self-hosted cursor claude web-search searxng llm mcp-servers mcp-server 
+
+ Updated
+ Nov 3, 2026 
+
+ TypeScript 
+
+ --> 
+
+ Load more…
+
+ Add this topic to your repo
+
+ To associate your repository with the
+ web-search 
+ topic, visit your repo's landing page and select "manage topics."
+
+ Learn more
+
+ Footer 
+
+ © 2026 GitHub, Inc.
+
+ Footer navigation 
+
+ Terms 
+
+ Privacy 
+
+ Security 
+
+ Status 
+
+ Community 
+
+ Docs 
+
+ Contact 
+
+ Manage cookies
+
+ Do not share my personal information
+
+ You can’t perform that action at this time.

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1421 decisions (census stamp a3713335874332a0, 2026-11-05) · 1108 bugs (296 open / 812 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1112 bugs (296 open / 816 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1421 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 701 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1421, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1425 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 705 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1425, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -34108,3 +34108,150 @@ better for "how does this project do X"); a local SearXNG is the sovereign upgra
 (a daemon on a port is a new failure mode to health-check); no HTML parser is installed, so an excerpt is honest but
 rough while the archived bytes are the authority.
 
+## BUG-1266 (HIGH, FIXED 2026-11-05) - A KNOWN-ANSWER CONTROL ASSERTED THE OWNER'S MACHINE STATE INSTEAD OF THE READER'S DECISION, AND NO RAIL RAN IT
+
+**WHAT HAPPENED, MEASURED.** `config/capability_registry.yaml` declares the durable research runner's own
+check as `python3 pipeline/research_run.py --selftest` (two declarations, the capability block and its lane).
+On 2026-11-05 the whole-set scan was green at `46b8ba56`, `research_run.py --check` returned **rc 0**, and
+`resolve_route.py --check` returned **rc 0** - while the *declared* check was **RED**:
+
+    [FAIL] the_harness_class_ceiling_reads_OWNER_OWED_while_the_engine_home_is_empty_T154
+           the harness class ceiling no longer reports unbound - re-measure before trusting it
+    selftest: 37/38
+
+The control read `class_defects(_CONTEXT)` over the LIVE contract and required `agent_loop` to report
+`owner_owed`. Between the two sittings the owner had **BOUND** the harness class ceiling in the engine's own
+home, so `_binding_verdict` began returning `ok` - the CORRECT answer to the question the reader asks. The
+control therefore went red for the right change and the wrong reason, and its own message says so: *"re-measure
+before trusting it"*, i.e. it knows it is reading a transient.
+
+**TWO LIMBS, AND THE SECOND IS THE ONE THAT KEPT IT ALIVE.**
+
+1. **PROPERTY vs STATE.** A control must assert the READER'S DECISION on a fixture it controls, never a value
+   that happens to be in the tree today. This one asserted absence: it could only pass while the ceiling was
+   UNBOUND, which means **it penalised the owner for performing the correct act** (T-132's whole point is that
+   binding is the owner's act and `owner_owed` is not a fault). It was also redundant: two neighbouring controls
+   already cover "bound above the ceiling is CONTRADICTION" and "absent bound is never ok", both over fixtures.
+   The branch that was NOT covered - a path that does not EXIST - read `owner_owed` with no control at all.
+2. **A DECLARED CHECK NO RAIL RUNS.** The selftest was reachable only from `just research-selftest`, a recipe
+   no scan calls. `resolve_route.py --check` proves a capability's `check` command **resolves** (the file and
+   the text exist); it does not run it, and cannot - running every capability check is the ladder's job. So the
+   registry declared a check, the check was red, and the rail that declares it was green. That is the BUG-492
+   shape one level up: *a detector nobody runs is a comment* applies to a DECLARED CHECK too.
+
+**WHY HIGH.** A false red in a governance tree is not cosmetic: the next session reads "research_run is
+broken" and either stops delegating through the durable runner (the BUG-809 remedy) or "fixes" the control by
+re-declaring the machine state. Both are worse than the defect.
+
+**FIX, AND THE MEASUREMENT AFTER.** The state-shaped control is replaced by
+`a_MISSING_engine_home_reads_OWNER_OWED_never_OK_T154`, which points `turn_budget.bindings.harness` at a path
+that does not exist - a property of `_binding_verdict`, on a fixture, closing the untested branch.
+`python3 pipeline/research_run.py --selftest` is now a ladder line in `justfile#health`, so the declared check
+is RUN by the scan that declares it. AFTER: `38/38`, three consecutive runs, rc 0.
+
+**RESIDUE, NAMED NOT HIDDEN.** The selftest reuses a FIXED run id (`rnd = "selftest"`), so its fixtures live in
+`temp/runs/selftest/` and persist between runs. MEASURED: one run reported **33/38** immediately after a run
+that crashed mid-fixture, and every clean run reports 38/38 - i.e. leftover fixtures from a crash can make the
+next run's failures unreproducible. Not fixed here because the fix is a deletion (`rm -rf` of the fixture root
+at start) and R-D410 reserves deletion to a declared act; recorded as OWED instead. A reader that cannot
+reproduce its own red is one step from a reader nobody believes.
+
+**WHAT THIS DOES NOT CLAIM.** That `owner_owed` is a defect - it is the correct reading of a declared-but-unbound
+ceiling and stays exit 2, loud and not fatal. That the other 37 controls were audited for the same state-shaped
+error - they were not; this entry names the one that fired. That `resolve_route.py` should run every capability
+check - it must not (cost), which is why the ladder is the join, and why a capability check that is expensive
+belongs in an operator lane and not in `health`.
+## BUG-1267 (HIGH, FIXED 2026-11-05) - CLAUSE 7 GUARDED THE MINT AND LEFT THE AMEND UNGUARDED, SO THE ONE ROUTE THAT CAN REWRITE A CITATION ASKED NOTHING
+
+**WHAT HAPPENED, MEASURED.** D-3324 added CLAUSE 7 to `mint_validate`: a record's `research_refs:` must resolve
+to bytes this repository holds. The `--amend` route splices one span of one cell, proves the diff minimal, proves
+the splice is not a second record's, re-renders to the declared width and asserts YAML - and **never asked the
+post-image's `research_refs`**. So the clause that makes a decision's evidence checkable had a bypass, and a
+16-hex string typed through `--amend` was indistinguishable from an invented citation.
+
+**IT WAS EXERCISED BEFORE IT WAS SEEN.** The same sitting that landed the clause used `--amend` to rewrite
+D-3324's own `research_refs` list after a store rebuild orphaned two of its three citations (D-3325 is the
+licence). That act was correct and licensed - and it is exactly the act the missing clause would have been
+asked to judge. A hole in a rail is found by using the rail.
+
+**WHY HIGH.** The defect class is BUG-1265's one level up: *a rule that reads only one door is a claim, not a
+control.* Here the door is the mint, and the integrity property it states - "a decision may rest only on bytes
+this repository holds" - is unenforceable while a second route writes the same field unasked.
+
+**FIX, AND WHY IT IS DELTA-SHAPED.** `amendment_ref_problems(pre, post)` refuses only a citation the amendment
+**INTRODUCES**, never one it inherits. A flat "every ref must resolve" clause would have REFUSED the repair of
+D-3324 - a fatal rail whose subject cannot be repaired is a dead end (D-3273 clause 3), which is the dead end
+D-3290 exists to prevent. Four known-answer controls sit beside it and are seen to fire in both directions: an
+introduced bad ref is refused, the same ref on both sides is NOT refused, a REMOVAL is not refused, and a URL
+typed where a ref belongs is refused. The refusal is raised **before** the APPLY gate, so a PREVIEW reports it
+too - an act previewed as legal that is not is the same lie in a quieter register. MEASURED AFTER:
+`recompute_decision_summary.py --selftest` = **98/98**, rc 0.
+
+**RESIDUE, NAMED NOT HIDDEN.** `--set-state` and `--restore-rendering` write the same artifact and also do not
+run CLAUSE 6/7 on the post-image. MEASURED as not exploitable for a citation: `--set-state` writes exactly one
+`state:` cell (its own proof refuses a content span) and `--restore-rendering` proves the parse is unchanged - so
+neither can introduce a ref. The gap is R-29's symmetry residue and stays OWED rather than being closed by a
+blanket check that would run CLAUSE 6/7 over the whole registry on a one-cell edit (cost, and a false red on any
+legacy record).
+## BUG-1268 (MEDIUM, FIXED 2026-11-05) - THE MARKET-RESEARCH LANE'S STATE HAD NO HOME, SO A DESIGN NOTE FROM 2026-10-31 WAS THE ONLY THING A LATER SESSION COULD READ AS MACHINERY
+
+**WHAT HAPPENED, MEASURED.** Asked directly - *do the three research agents work* - the tree could not answer
+without a search. `governance/NOT-YET-EVALUATED-RESEARCH.md` §3 (2026-10-31) designs three roles (researcher,
+analyzer, evaluator), names their seats and their models, and ends with "map the three roles onto
+`pipeline/research_run.py` workstreams" - a FUTURE tense buried in a 1,700-line register whose other sections are
+adopted, rejected and in-force material. MEASURED 2026-11-05: **no role object, no DAG, no run**. `temp/runs/`
+holds `fanout_*` and `harness_*` runs from 2026-10-15 and nothing else; no file names a research role; no verb
+composes the three. What DOES exist is the substrate (`pipeline/research_run.py`, 38/38 controls;
+`scripts/research_ref.py`, 18 doors, canary 4/4) and **one half of one role** - the researcher's discovery half.
+
+The second instance is the same defect in a different file: `feed.opml` carries 114 outlines and 43 topic feeds
+and is DECLARED, NOT APPLIED - a grep over `scripts/`, `pipeline/`, `config/` and `justfile` finds one non-comment
+reference, and it is an IMPORT path (`config/curator_intake.yaml#rss_opml`), not a consumer. So "the feeds are
+watched" was true of a human habit and false of the machine, and nothing in the tree distinguished the two.
+
+**WHY MEDIUM AND NOT LOW.** The failure mode is not a wrong answer, it is a WRONG CONFIDENCE: an advisory answer
+that says "the analysis pipeline will pick this up" when no pipeline exists is indistinguishable, to the owner,
+from a working system. That is drift in its purest form (the mission's own vocabulary), and it is the one thing a
+register of ADOPT/REJECT entries is supposed to prevent - the entry was in the register, so it read as landed.
+
+**FIX.** `governance/MARKET_RESEARCH_20261105_LANE_STATE_AND_CANDIDATES.md` states the lane's MEASURED state in
+one place - three roles designed, zero built, the substrate named with its control counts, the exact missing join,
+and `feed.opml`'s declared-not-applied status with the one grep that proves it. The five owner-named topics were
+mined through the SEARCH API (191 unique repos with stars/license/pushed_at as fields) rather than by scraping
+topic pages, and added to `feed.opml` with what each feeds.
+
+**WHAT THIS DOES NOT CLAIM.** That the 2026-10-31 design was wrong - it is good, and it is now linked from the
+state file as the SPEC and not as a deployment. That every feed in `feed.opml` is unused - an agent reading it in
+a review sitting IS a use, it is simply not a mechanical one, and the difference is now written down. That the
+join is hard - §7.1 of the state file names it, and it needs no model.
+## BUG-1269 (MEDIUM, FIXED 2026-11-05) - CLAUSE 3 ASKED THE FILESYSTEM AND NOT THE REPOSITORY, SO A DECISION CITING TWO `temp/` PATHS PASSED A CHECK DESIGNED TO PROVE ITS ARTIFACTS EXIST
+
+**WHAT HAPPENED, MEASURED.** D-3328 was minted citing `temp/mine_market_research_topics_20261105.py` and
+`temp/market_research_topics_20261105.json` - the instrument that mined the five owner-named GitHub topics and the
+receipt it wrote. CLAUSE 3 ("every cited FILE exists") passed, because both files existed at that moment.
+`.gitignore` line 38 excludes `temp/` (`git check-ignore -v` returns `.gitignore:38:temp/`), so both paths are
+absent from the repository and will be absent for every later reader: the decision cites its own evidence and
+nobody else can open it.
+
+**WHY IT MATTERS MORE THAN THE TWO PATHS.** This is the chain-of-custody break D-3324 exists to prevent - a claim
+that cannot be checked by anyone but its author - reached not through a typed URL but through a check that asks
+the MACHINE whether a file is there and never asks whether the REPOSITORY carries it. The stronger the artifact is,
+the more convincing the unverifiable citation looks: the mining script is real, the 80 KB receipt is real, and both
+would have vanished.
+
+**FIX, IN TWO HALVES.** (1) The artifact moved to permanent homes: the instrument is now
+`scripts/mine_research_topics.py` (a reusable reader: topic → candidates, through the search API, with stars /
+license / pushed_at as fields) and the receipt is `governance/evidence/MARKET_RESEARCH_TOPICS_20261105.json`
+(191 unique repos, 80,159 B). (2) The CLAUSE grew a limb - **3b** - that refuses a cited path under a prefix the
+policy declares unverifiable: `config/decisions_policy.yaml#cited_path.excluded_prefixes: [temp/]`, with the `why`
+in the same block. The exclusion is DECLARED, not derived from `git check-ignore`, because `mint_validate` is a
+PURE planner that controls drive on fixtures with no repository: a subprocess there would be a new failure mode and
+a rule the fixture cannot reproduce (C12/C21). A known-answer control fires on the ignored prefix and the existing
+good record stays accepted, so the limb is seen in both directions. MEASURED AFTER:
+`recompute_decision_summary.py --selftest` = **99/99**, rc 0. D-3328's `files:` list was corrected through the
+declared `--amend` route under D-3329 as its licence.
+
+**WHAT THIS DOES NOT CLAIM.** That `temp/` is bad - it is where a sitting measures, and every measurement in this
+entry came from there. That the list is complete: `temp/` is the prefix that BIT, and the rule is now a declared
+list so the next prefix costs one line and no code. That CLAUSE 3 was wrong - it was incomplete, and it now asks
+two questions instead of one.

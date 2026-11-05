@@ -79,11 +79,13 @@ from scripts.lib import write_guard  # noqa: E402
 from scripts.lib.research_refs import (  # noqa: E402
     REF_PREFIX,
     display,
+    held_bytes,
     index_path,
     load_index,
     problems_for_row,
     ref_of,
     ref_problems,
+    retention_state,
     settings,
     store_dir,
     store_dirs,
@@ -621,6 +623,29 @@ def canary() -> int:
     return 0 if not empty else 2
 
 
+def ceiling_check() -> int:
+    """Print the store's RETENTION reading: 0 inside the declared ceiling, 2 over it (owner-owed, never fatal).
+
+    WHY TRI-STATE AND NOT A FAULT. Over the ceiling the store is still CORRECT - every ref still resolves - so
+    calling it a fault would teach the next session to disable the rail. What is owed is a DECISION: either prune a
+    body, or raise the ceiling in config (C12: a capacity is a budget, and budgets belong to the owner). So the
+    reading prints the plan and says whose act it is - the same 2 the runner's class check uses for `owner_owed`.
+    """
+    problems, plan = retention_state()
+    rows = load_index()
+    sizes = held_bytes()
+    block = settings()
+    print("store: " + str(len(rows)) + " ref(s), " + str(len(sizes)) + " with a body, " + str(sum(sizes.values()))
+          + " B of " + str(block["max_body_bytes"]) + " B declared, ceiling " + str(block["max_refs"]) + " ref(s)")
+    for problem in problems:
+        print("OVER-CEILING " + problem)
+    if problems:
+        print("PRUNE PLAN (nothing was deleted - a body is dropped only by a declared act, D-3327):")
+        for step in plan:
+            print("  would drop the body of " + step)
+    return 2 if problems else 0
+
+
 def check_register() -> list[str]:
     """Every declared door names the shape it must: an access, a lane, a reason, and a MEASURED row or a candidate mark."""
     problems: list[str] = []
@@ -779,7 +804,11 @@ def main(argv: list[str] | None = None) -> int:
         print(("ok " if not problems else "FAIL ") + "research_ref --check: "
               + str(len(register().get("discovery_sources") or {})) + " declared door(s), "
               + str(len(problems)) + " fault(s)")
-        return 1 if problems else 0
+        #: The RETENTION reading rides with the register reading because they are the store's two ends: the doors
+        #: decide whether a ref can be MADE, the ceiling decides how much evidence is KEPT. Both are printed by the
+        #: one command a scan runs, so a store that has outgrown its declaration is loud and not discovered later.
+        ceiling = ceiling_check()
+        return 1 if problems else ceiling
     if args.verb == "search":
         lanes = [lane.strip() for lane in args.lanes.split(",") if lane.strip()]
         unknown = [lane for lane in lanes if lane not in LANES]

@@ -3,7 +3,7 @@
   <head>
     <title>Maxwell OS — Pipeline Technology Feeds</title>
     <dateCreated>2026-07-16T07:59:00Z</dateCreated>
-    <dateModified>2026-11-04T16:20:00Z</dateModified>
+    <dateModified>2026-11-05T14:50:00Z</dateModified>
     <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists.</description>
   </head>
   <body>
@@ -111,6 +111,23 @@
                description="2026-11-02: the same family's other name (fast, non-autoregressive judgement vs 'system two' deliberation). Mined for a calibration HEAD or a benchmark, never for a runtime: Maxwell already owns its runtime (MLX/oMLX)."/>
       <outline type="rss" text="Calibration" xmlUrl="https://github.com/topics/calibration"
                description="2026-11-02 (owner-asked): the R5 gate needs a calibration RECEIPT (false_approve ceiling, margin over baseline) not a vibe - this is the standing source for calibration methods and benchmarks for the reviewer that guards every commit."/>
+      <!-- 2026-11-05 (owner-asked, market-research lane). These five are the MARKET RESEARCH axis, which had no
+           standing feed at all: the list above covers retrieval, orchestration, models and ECC, and NOTHING covered
+           "how do other people discover, judge and cite an external source". Mined the same day through the
+           gh_repos door (D-3324) - 191 unique repos over the five topics, top 40 by stars each, fields taken from
+           the search API (stars/license/pushed_at/archived) rather than a page scrape. The verdicts and the refs
+           they rest on are governed/MARKET_RESEARCH_20261105_AGENT_LADDER.md; D-3161 still binds: mine a topic
+           EXHAUSTIVELY and treat a star count as a fetch, never as a judgement. -->
+      <outline type="rss" text="Deep Research" xmlUrl="https://github.com/topics/deep-research"
+               description="2026-11-05: agent harnesses that research a question end-to-end (deer-flow 85.0k, storm 31.8k, gpt-researcher 30.5k, tongyi DeepResearch 20.1k, BettaFish 42.6k). Read for the RESEARCHER role's shape - plan, fan out, fetch, judge, cite - never for the dep: every one of them assumes a cloud model and most assume a sandbox."/>
+      <outline type="rss" text="Research" xmlUrl="https://github.com/topics/research"
+               description="2026-11-05: the broadest of the five and the one that needs the C1-C28 filter most (algorithms collections, simulators, quant platforms). The useful slice is the R&amp;D-agent shape (microsoft/RD-Agent, feynman, khoj) and the last30days cross-platform recency pattern."/>
+      <outline type="rss" text="Web Search" xmlUrl="https://github.com/topics/web-search"
+               description="2026-11-05: the DIRECT competitors and substitutes for rung B/C (firecrawl 198.9k, wigolo 5.5k, openserp 1.6k, donsetch, mcp-searxng, search2ai). Read for what a broker owes its caller: per-engine telemetry, junk-flagging, stale-cache labels, evidence scores - none of which research_ref has yet."/>
+      <outline type="rss" text="Trends" xmlUrl="https://github.com/topics/trends"
+               description="2026-11-05: the lane Maxwell declares and never built - velocity/novelty detection (new-term-radar, github-daily-rank, bestofjs). A trend is a CLAIM ABOUT A WINDOW, so it needs the window declared and the momentum measured, which is exactly the failure mode of a model recalling 'what is hot'."/>
+      <outline type="rss" text="Search" xmlUrl="https://github.com/topics/search"
+               description="2026-11-05: mostly SKIP by measurement - meilisearch/typesense/sonic/zincsearch/manticore/opensearch are server databases, and Maxwell's SQLite+FTS5+sqlite-vec is the correct shape for its size (D-3161 verdict, unchanged). The two that earn a place are ripgrep and ast-grep (the code lane's local substitute for an auth-only gh_code)."/>
     </outline>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

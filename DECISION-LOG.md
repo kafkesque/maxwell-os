@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1421 decisions (census stamp a3713335874332a0, 2026-11-05) · 1108 bugs (296 open / 812 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1425 decisions (census stamp f26e920c4804b6ae, 2026-11-05) · 1112 bugs (296 open / 816 closed; highest OPEN = BUG-1264) · 71 open tasks (MUST 15 / SHOULD 51 / WORTH 5; OWNER-moved 0, pipeline-moved 71; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1421 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 701 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1421, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1425 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 705 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1425, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 296 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 157 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 296 open.
 >
@@ -6640,3 +6640,139 @@ property that makes the register worth reading: that every change to it is an ac
 licence — and a known failure mode to avoid: never rebuild an evidence store to test a repair while a record cites
 from it. Both are recorded here rather than in a session transcript, because a rule that survives only in a
 transcript is a rule the next sitting has to rediscover.
+## D-3326 — AN AMENDMENT MAY NOT INTRODUCE A CITATION THIS REPOSITORY CANNOT RESOLVE, AND MAY ALWAYS REMOVE ONE THAT IT INHERITED (2026-11-05)
+
+The clause landed, and the first thing it could not see was the route that had just been used to satisfy it.
+
+D-3324 says a decision may rest on an external source only by naming `ref:<16 hex>`, and puts that join at the
+mint: a record whose `research_refs:` names bytes this repository does not hold is refused before a byte is
+written. That is the inflow guarded. The outflow of the same field was not guarded at all, and `--amend` is the
+outflow — it is the one route that can rewrite a published record's `research_refs:`, and its own proofs are about
+the SPAN (found exactly once, in the named record, not over `id:` or `state:`, small enough to be a repair) and the
+RENDERING (re-flowed to the declared width, still parsing to itself). Nothing in that list asks what the field
+means. A well-formed 16-hex string that names nothing was therefore a legal amendment.
+
+**The sitting that landed the clause exercised the hole before it saw it.** To repair D-3324's own citations after a
+store rebuild orphaned two of them, `--amend` was used — correctly, under a licence (D-3325), through the declared
+route. The act was right and the route was unguarded, and the two facts sat in the same file for an hour.
+
+**Why the fix is delta-shaped and not absolute.** The obvious clause is "every ref must resolve", and it would have
+refused the repair of D-3324 — a fatal rail whose subject cannot be repaired is a dead end, which this repository
+has already paid for once. So the rule is the only one the mint cannot state: an amendment may not INTRODUCE a
+citation that is wrong, and it may always REMOVE or REPLACE one it inherited. The pre-image is the licence for the
+post-image, in the same way `--because` is the licence for the act. A record that arrives broken can be walked out
+of the hole; it cannot be walked deeper into it.
+
+**One definition, three callers.** The clause asks `amendment_ref_problems`, which calls the same
+`research_ref_problems` CLAUSE 7 calls, which calls the same pure reader the door writes through. Three callers, one
+definition of "resolves" — the C12 rule CLAUSE 6 already established for decision citations, applied to evidence
+citations. The refusal is raised before the APPLY gate, so a PREVIEW reports it too: an act previewed as legal that
+is not is the same lie in a quieter register.
+
+**What this buys the next session.** The guarantee now has no bypass on the field it names, and the four controls
+that sit beside it are seen to fire in both directions — introduced-refused, inherited-allowed, removal-allowed,
+URL-refused — so the clause is a detector rather than a comment. The symmetry residue is named instead of closed:
+`--set-state` and `--restore-rendering` write the same artifact and do not run CLAUSE 6/7 on the post-image, and
+neither can move a content cell, so neither can introduce a citation today. R-29's wider symmetry gap stays where it
+is, written down.
+## D-3327 — THE REFERENCE STORE HAS A DECLARED CEILING, AND A BODY OVER IT IS DROPPED ONLY BY A DECLARED ACT (2026-11-05)
+
+The store grew twenty-one times in the sitting that opened it, and the person who made it grow was the person
+arguing that a store needs a ceiling.
+
+Three refs and 310 KB at the close of the last session. Eighteen refs and 6.6 MB by the middle of this one — because
+two YouTube pages are ~1.5 MB each, five GitHub topic pages are ~500 KB each, and eight README fetches are ~30 KB
+each. None of those is an excessive reading; that is the point. Rung C is *supposed* to archive the bytes behind a
+claim, and bytes behind a claim are large. A store designed to hold evidence, with no declared capacity, is a
+repository that grows until somebody stops committing — and the git history cost of a body is permanent, so a
+ceiling bounds the working tree and cannot undo a commit that already happened.
+
+**The unit of the ceiling is the body, never the row.** A pruned ref is still a citation: its `extract.txt`, its
+`meta.json` and its index row all remain, so `ref:<16 hex>` still resolves to a record of what was read, when, from
+where, and what it hashed to. What it loses is the ability to re-hash the evidence — which is a real loss, and the
+reason pruning is the last resort rather than the first lever.
+
+**A citation outranks a budget.** The pruner's one prohibition is read from the same config block as its ordering:
+a ref cited by ANY decision is never a prune candidate. That rule is written where the pruner reads it rather than
+coded into the pruner, so the register and the tool cannot disagree about which evidence matters. If the store is
+over its ceiling and every candidate is cited, the plan says so in words instead of quietly keeping the newest
+bytes — a store that silently prefers recency to evidence would be an inversion of the whole decision.
+
+**What was deliberately not built.** No deletion path. `--check` prints the reading and returns 2 — OWNER-OWED, loud
+and not fatal — and the plan lists what a prune would drop, oldest first, skipping cited refs. Dropping a body is
+destructive, R-D410 reserves deletion to a declared act, and a capacity the owner has not been asked about is not a
+capacity to enforce. So the ceiling is declared, the alarm is wired, and the lever is not pulled by the tool that
+argues for it. Two residues are named in the payload rather than hidden: `problems_for_row` still passes a ref that
+declares `raw_kept: true` with no body, and `verify --prune --apply` does not exist yet.
+
+**What this buys the next session.** The growth is now visible on the one command a scan runs, in one line, with the
+denominator attached — `store: 18 ref(s), 18 with a body, 6 548 298 B of 33 554 432 B declared, ceiling 250 ref(s)` —
+and the decision to shrink is the owner's, made with numbers rather than discovered as a surprise in a commit.
+## D-3328 — THE MARKET-RESEARCH LANE'S STATE IS A READING (2026-11-05)
+
+Three questions were asked that the tree could not answer without a search, and one of them was *do the agents
+work*. That is the shape of drift this repository hunts everywhere else.
+
+**The roles: designed, not built.** The researcher → analyzer → evaluator design was written on 2026-10-31 inside a
+1,700-line register of candidate technologies, in future tense, ending with "map the three roles onto
+`pipeline/research_run.py` workstreams". A later session reading that paragraph sees three roles, named seats, named
+models, and a file to map them onto — which is what a working system looks like. MEASURED: there is no role object,
+no DAG, no run. `temp/runs/` holds the 2026-10-15 fanout and harness runs and nothing else. What exists is the
+substrate, and it is good: the durable runner passes 38/38 controls, the door declares 18 doors and answers 4/4
+lanes, the store verifies. **One half of one role** is built — the researcher's discovery half — and nothing joins
+it to the runner. A market-research pass today is a human or an agent reading a list and writing prose by hand.
+
+**The feeds: declared, not applied.** `feed.opml` carries 114 outlines and 43 topic feeds and parses clean. A grep
+over `scripts/`, `pipeline/`, `config/` and `justfile` finds exactly one non-comment reference, and it is an import
+path — a way to load the list somewhere else, not a consumer of it. So "the feeds are watched" is true of a human
+habit and false of the machine, and nothing in the tree distinguished the two. Both are now stated in one file with
+the command that proves each.
+
+**The five topics, mined the cheap way.** The owner's five GitHub topics were mined through the search API —
+`q=topic:<t>&sort=stars&per_page=40` — not by scraping the topic pages. 191 unique repos, with stars, license,
+`pushed_at` and `archived` as fields rather than as text on a card. The topic pages were resolved too, and that is
+recorded as a lesson rather than defended: 2.6 MB of presentation-layer HTML for a list the API answers in 40 KB is
+a rung-C reading of a question rung A answers exactly. That is the same mistake as retiring a door on one failed
+attempt, one level down.
+
+**The candidates, registered rather than remembered.** Every repo worth naming carries ADAPT / REFERENCE / REJECT
+with its reason and the ref it rests on, so a rejected idea — firecrawl, a second search daemon, a paid scrape API,
+a captcha solver — cannot be re-proposed from memory. The one thing that survives from the closest competitor
+(wigolo) is not code and not the license: it is that every result carries an evidence score decomposed into
+semantic, lexical and engine consensus, that weak results are flagged as junk, and that failed engines are reported
+per response. This repository's door reports none of that yet, and "which doors failed" is the difference between a
+reading and a vibe.
+
+**Two honesty limits, recorded rather than smoothed.** YouTube's `timedtext` endpoint answered HTTP 200 with zero
+bytes for both videos, so no transcript could be archived; what is cited is the publisher's own chapter list, which
+is a claim by a publisher and not a reading of a technique. And the IBM retrieval-pyramid video is registered as
+CONFIRMS with nothing to adopt, because `pipeline/retrieve.py` already declares six modes in ascending cost with RRF
+fusion, a rerank gate and a declared degradation path — the video is one level shallower than the implementation it
+would be cited against.
+## D-3329 — A DECISION MAY NOT CITE A PATH THE REPOSITORY DOES NOT CARRY (2026-11-05)
+
+The clause said *every cited file exists*, and the clause was satisfied by two files that only the machine had.
+
+The record minted an hour earlier cited an instrument and its receipt, both under `temp/`. The instrument was real,
+the receipt was real and 80 KB wide, and `.gitignore` line 38 excludes the whole directory — so the citation pointed
+at evidence no later session could open. The check that was supposed to prevent exactly this asked the filesystem,
+which answered honestly and irrelevantly: the file is there, on this disk, today.
+
+**The distinction is the one D-3324 draws.** A citation is not a claim that something existed; it is a claim that a
+later reader can go and look. A URL typed from memory fails that test because there is nothing to look at. A path
+under an ignored prefix fails it for a subtler reason: there *was* something to look at, and it was never in the
+repository at all. The second is more convincing than the first, which makes it worse.
+
+**Both halves are permanent, and the second is the one that generalises.** The artifact moved — the instrument to
+`scripts/`, where it is reusable (`mine_research_topics.py`: a topic in, candidate repos out, through the search API,
+with stars and license and `pushed_at` as fields rather than as text on a card) — and the receipt to
+`governance/evidence/`, beside the acquisition receipts. Then the clause grew a limb: a cited path under a prefix
+the policy declares unverifiable is refused before a byte is written. The list is a **declared line in
+`config/decisions_policy.yaml`**, not a `git check-ignore` subprocess, because `mint_validate` is a pure planner that
+known-answer controls drive on fixtures that have no repository. A rule the fixture cannot reproduce is a rule that
+will one day pass in the fixture and fail in the tree.
+
+**What this buys the next session.** The next ignored prefix costs one line and no code. The control that fires on
+`temp/` is beside the control that accepts the honest record, so the limb is seen in both directions rather than
+asserted. And the corrected `files:` list on D-3328 is not a hand edit: it went through `--amend`, under this record
+as its licence, which is how a register stays a record of signed acts instead of a file somebody tidied.

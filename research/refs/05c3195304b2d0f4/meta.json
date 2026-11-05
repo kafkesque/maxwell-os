@@ -1,0 +1,15 @@
+{
+ "bytes": 54254,
+ "content_type": "text/plain",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T14:57:35Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "05c3195304b2d0f4",
+ "requested_url": "https://raw.githubusercontent.com/zhuyansen/new-term-radar/main/README.md",
+ "sha256": "05c3195304b2d0f4b1dbf1e0ea3a8bc28c62ec3618e465549cf19420cd740d5c",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/zhuyansen/new-term-radar/main/README.md"
+}

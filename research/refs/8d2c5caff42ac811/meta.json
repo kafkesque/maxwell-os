@@ -1,0 +1,15 @@
+{
+ "bytes": 29812,
+ "content_type": "text/plain",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-05T14:57:32Z",
+ "http_status": 200,
+ "lane": "",
+ "query": "",
+ "ref": "8d2c5caff42ac811",
+ "requested_url": "https://raw.githubusercontent.com/KnockOutEZ/wigolo/main/README.md",
+ "sha256": "8d2c5caff42ac81104cc1cfe02cccaf77256da1f5c954108d1b74608510b6cfe",
+ "source": "",
+ "url": "https://raw.githubusercontent.com/KnockOutEZ/wigolo/main/README.md"
+}

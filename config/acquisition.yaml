@@ -71,6 +71,13 @@ gaps:
     value: 0.55
     state: DEFAULT_UNMEASURED
     why: 'declared to make the class executable; calibration is a named task, not a claim this file makes'
+  #: WHERE THE primitive_absence READING LIVES, declared here because the reader and the producer must agree on ONE
+  #: path (C12). The reader had this as a code literal ("knowledge pipeline/acquisition/primitive_readings.jsonl")
+  #: and NO PRODUCER WRITES IT (BUG-1300, MEASURED 2026-11-06: the file does not exist and no module in the repository
+  #: opens it for writing), so the class reports NOT_MEASURED by construction. The path is declared anyway: the day
+  #: the producer lands it must not have to re-decide where the bytes go, and until then the reader names a MISSING
+  #: PRODUCER rather than a missing file.
+  primitive_readings: "knowledge pipeline/acquisition/primitive_readings.jsonl"
   #: claim_unsupported: stage5_verify.py is fail-closed, so an unsupported claim already has a home. The acquirer
   #: names the class and reads the verify report when it exists; it never invents a second verdict.
   verify_report: "knowledge pipeline/checkpoints/stage5_verify_report.jsonl"
@@ -523,3 +530,62 @@ research_ref:
                 only, other, over, same, should, some, such, than, that, their, them, then, there, these, they,
                 this, those, through, under, until, very, was, were, what, when, where, which, while, will, with,
                 would, your]
+
+  #: WHEN THE LANE MUST BE ASKED (D-3345 / T-334). D-3343 gave the lane three roles and D-3344 gave a candidate row
+  #: its meaning; neither said WHEN the lane must be asked, so the answer lived in a session's memory - and a standing
+  #: instrument that fires when someone remembers is occasional research with a schema. THE READER IS NOT BUILT HERE:
+  #: `pipeline/acquisition/gaps.py` (D-3078) already declares the three classes of thing this OS cannot back, in its
+  #: own words - "a gap is only ever a QUESTION here. It authorises an ask, never a fetch". A fourth predicate beside
+  #: it would be a second home for "the knowledge layer cannot back this" (C12), and the day the two disagreed nothing
+  #: would say which one a decision rested on. So this block JOINS the existing reader to the existing verb: it turns a
+  #: gap into a question and decides whether that question may be asked NOW.
+  ask:
+    #: The ONE reader of insufficiency, named by path and function so a reviewer can open it. The plan CARRIES the
+    #: reader's own `authority` string out of its payload (it never restates it) - a citation typed here would be a
+    #: second home for D-3078's authority, and a plan that quotes its reader cannot drift from it.
+    reader: pipeline/acquisition/gaps.py#read_all
+    #: The classes that may authorise an ask, in the reader's own vocabulary. A class absent from this list cannot
+    #: authorise anything: a new class is a decision, never a side effect of the reader growing a limb.
+    classes: [discipline_starvation, primitive_absence, claim_unsupported]
+    #: HOW A GAP BECOMES A QUESTION - one translation per class, read from a field the gap record ALREADY carries. A gap
+    #: whose class has no translation here is NOT askable and says so by name: an untranslated class must never be
+    #: silently turned into a search for its own gap_id. These are deliberately NOT `cartography.query_templates`,
+    #: which asks for BOOKS ("{discipline} handbook" is a shelf, not a question): borrowing a vocabulary tuned for
+    #: another instrument is how one lane's grammar silently redefines another lane's question.
+    question_templates:
+      discipline_starvation: "{discipline}"
+      primitive_absence: "{query}"
+      claim_unsupported: "{claim}"
+    #: A QUESTION IS ASKED ONCE. The count is MEASURED from the runs ledger (`brief.runs` above) by the question's own
+    #: words, never kept in a counter or a flag: a cap stored anywhere else would be a second home for a fact the
+    #: receipts already hold. Keyed on the QUESTION and not on `question_slug`, because the slug truncates at 40
+    #: characters - two different long questions would silently share one allowance.
+    per_question_max_briefs: 1
+    #: HOW WIDE ONE ASK READING IS, and why it is NOT `gaps.max_gaps_per_run`. That number is the ACQUIRER's per-run
+    #: budget: how many gaps one network run may spend queries on. A reading spends nothing, so inheriting it here
+    #: had a MEASURED consequence (2026-11-06): the reader returned the 5 worst of 17 starved disciplines, and once
+    #: those five had been asked (and so became CAPPED) the same five would be returned for ever - the trigger would
+    #: read "nothing to ask" while twelve disciplines had never been asked at all. So the reading asks for its own
+    #: declared width and the remainder is still NAMED as `not_offered` when even this is exceeded.
+    max_asks_per_reading: 20
+    #: D-2957 SAID AS A POLICY: a class whose own reading says NOT_MEASURED authorises NOTHING. Today that is
+    #: primitive_absence and claim_unsupported (BUG-1300, BUG-1299), so the trigger fires from ONE of its three
+    #: classes and the plan NAMES the other two rather than reading their silence as "no gap" - an unmeasured class
+    #: that reads as an empty one is exactly how a trigger becomes decoration.
+    unmeasured_authorises: nothing
+    #: WHAT A CEILING-BOUND ASK DOES. A brief can always ENUMERATE for zero bytes; resolving a body is what costs
+    #: store. So over the store ceiling a gap-fired brief still ASKS its question and resolves nothing - through the
+    #: brief's own `--resolve-top 0`, which is a real value and not "unset" (`brief()` breaks before the first fetch).
+    #: Refusing the whole ask instead would trade a lawful reading for no reading at all.
+    ceiling_behaviour:
+      when_over: enumerate_only
+      resolve_top: 0
+    #: THE BOUNDARY, CARRIED INTO EVERY PLAN RECORD rather than written in a decision a caller cannot see. A reading is
+    #: evidence FOR a decision: it may inform one, it may never BE one. It cannot lift a human gate (a gate is the
+    #: owner's word, and no instrument spends another hand's authority), it cannot close the gap that authorised it
+    #: (closure is INGESTION's act - a brief claiming to close a gap leaves the census untouched while the gap is
+    #: believed solved), and it cannot stand in for the evaluator (R5: the hand that reads is not the hand that
+    #: judges, and neither is the hand that summarises).
+    boundary:
+      reading_is: evidence FOR a decision, never a verdict
+      may_never: [lift a human gate, close the gap that authorised the ask, stand in for the evaluator's judgement]

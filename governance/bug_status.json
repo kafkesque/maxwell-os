@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1141,
-  "open_n": 299,
+  "total_ids": 1143,
+  "open_n": 301,
   "closed_n": 840,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3027,6 +3027,27 @@
       "artifacts": [
         "meta.json",
         "scripts/research_judge_pass.py"
+      ]
+    },
+    {
+      "id": "BUG-1299",
+      "title": "(MED, OPEN 2026-11-06) \u2014 THE `claim_unsupported` CLASS READS A REPORT **NO STAGE WRITES**: `gaps.verify_report` names",
+      "events": 1,
+      "artifacts": [
+        "config/acquisition.yaml",
+        "pipeline/acquisition/gaps.py",
+        "pipeline/checkpoints/stage5_verify_report.jsonl",
+        "pipeline/pipeline_paths.py",
+        "stage5_verify.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1300",
+      "title": "(MED, OPEN 2026-11-06) \u2014 `primitive_absence` HAS NO PRODUCER AT ALL, its path was a code literal, and the distance\u2192cosine conversion it",
+      "events": 1,
+      "artifacts": [
+        "config/acquisition.yaml",
+        "primitive_readings.jsonl"
       ]
     }
   ],

@@ -1571,3 +1571,27 @@ semantic choice, deliberately not settled as a side effect. (3) The rest of the 
 unjudged) once the store's headroom is measured again: 106 refs / 21.3 MB of the declared 33.5 MB ceiling, still with
 NO pruner built. (4) Google CSE as D-3337's fallback still needs the `auth_param` clause the register lacks.
 
+## 2026-11-06 — the lane now knows WHEN it must be asked, and two of its three triggers cannot fire
+
+| superseded claim | now |
+|---|---|
+| "the research lane answers a question on demand; asking it is an act of memory" | **the trigger is DECLARED** (D-3345, T-334): a gap authorises a QUESTION, and `scripts/research_ask.py` decides whether it may be asked now. The reader was never new — `pipeline/acquisition/gaps.py` (D-3078) declares the three classes and the sentence "a gap is only ever a QUESTION here. It authorises an ask, never a fetch" — so the act was a JOIN, not a fourth predicate (C12). |
+| "the gap reader measures three classes of insufficiency" | **it MEASURES ONE.** MEASURED 2026-11-06: `discipline_starvation` MEASURED 17 rows; `primitive_absence` NOT_MEASURED because IT HAS NO PRODUCER (BUG-1300); `claim_unsupported` NOT_MEASURED because its declared path `stage5_verify_report.jsonl` has NO WRITER anywhere in the repository (BUG-1299 — the S5 output is a corpus CHECKPOINT, not a report). An unmeasured class now authorises NOTHING and is NAMED, because an unmeasured class that reads as an empty one is a trigger that looks alive. |
+| "the ask reading can inherit the acquirer's `max_gaps_per_run`" | **NO — measured on the first live run.** That cap returned 5 of 17 starved disciplines; once those five were asked they would report CAPPED and the SAME five would return for ever, so the trigger would say "nothing to ask" over twelve disciplines nobody had asked. The reading now declares its own width (`max_asks_per_reading: 20`), NAMES any remainder as `not_offered`, and `--limit` widens a reading while nothing widens it by itself. |
+| "a cap on asking needs a counter or a flag" | **the cap is MEASURED from the runs ledger** by the question's own words (1 brief per question), keyed on the QUESTION and not on the 40-character `question_slug` — a slug truncation would let two different long questions share one allowance. A runs row with no question is reported, never counted as zero. |
+| "a spent door forbids the brief" | **it degrades the lane**: door headroom comes from `research_access.allowance` (the one quota reader) and only the metered door is affected; the four unmetered lanes remain lawful. Over the STORE ceiling the ask becomes ENUMERATION ONLY through `--resolve-top 0` (a real value — `brief()` breaks before the first fetch), never a refusal, because a refusal trades a lawful reading for no reading at all. MEASURED: brave_api 5/2000 this month; store 105 refs with a body, 20,310,206 B of 33,554,432 B. |
+| "`tau_cosine` 0.55 is a threshold" | **it is `DEFAULT_UNMEASURED`, and the size of the problem is now measured**: on-topic top-1 read cosine 0.732 and 0.634, pure noise read 0.466 — a band of ~0.17 sitting inside bge-m3's own noise margin. The conversion a producer needs was verified under the vec-capable interpreter (`cosine = 1 - distance^2/2`, to 1.4e-7 over 15 rows). Calibration is T-335, not a config edit. |
+| "the store's size is `du -sh research/refs`" | **the ceiling counts BODIES**: `held_bytes()` reports 20,310,206 B while `du` reports ~21 MB, because `du` also counts each ref's `extract.txt` and `meta.json`. A pruner reconciled against `du` would drop bodies it did not need to drop. |
+| "`scripts/research_ref.py` has room for one more verb" | **it does not**: 98,495 B of the 100,000-char deep-tier cap (T-337). The next addition to it must be a SPLIT (T-221's remedy), never a cap raise. |
+
+**WHAT IS OWED NEXT, in order.** (1) **T-335** — build the primitive-readings producer and calibrate `tau_cosine`
+(BUG-1300): it is the QUESTION-LEVEL class, the one that fires when a person asks the OS something its 7,649 FBs cannot
+back, and it has never been measured. (2) **T-336** — give `claim_unsupported` a producer (BUG-1299): the class that
+would fire on a claim the NLI verifier already REFUSED is invisible to the trigger. (3) **T-337** — split the brief
+verb out of `scripts/research_ref.py` before the next addition, and **T-338** — stamp the starvation census with
+`generated_at`, because the only MEASURED class rests on a file whose age is a docstring claim and an mtime, and an
+mtime is not data. (4) **BUG-1297** still OPEN (first fetch vs last seen), and the retention PRUNER is still declared
+and unbuilt while the store sits at 60.5%. (5) The first genuinely load-bearing ask: fire the ladder on ONE starved
+discipline (`research-brief --from-gap starvation:<discipline>`) and see whether a reading names what to ingest — that
+is the lane's first act that a decision could cite.
+

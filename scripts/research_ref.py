@@ -562,7 +562,8 @@ def candidate_rows(ranked: list[Candidate], *, question: str, query: str, brief:
 
 
 def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, resolve_attempts: int | None = None,
-          candidates_path: Path | None = None, runs_path: Path | None = None) -> dict[str, Any]:
+          candidates_path: Path | None = None, runs_path: Path | None = None,
+          origin: dict[str, Any] | None = None) -> dict[str, Any]:
     """ENUMERATE (rung A) -> RESOLVE the top N (rung C) -> APPEND the candidate set -> STOP.
 
     IT STOPS BEFORE JUDGEMENT ON PURPOSE. The whole point of the verb is that the candidate set exists as rows with
@@ -663,6 +664,11 @@ def brief(question: str, lanes: list[str], per_door: int, resolve_top: int, reso
         "unreadable_prior_lines": unreadable,
         "notes": notes,
     }
+    if origin:
+        #: D-3345: THE GAP THAT AUTHORISED THIS BRIEF, written at the act. Reconstructing it later from the question's
+        #: words would depend on the census still containing the row, and the census is a reading of TODAY - a receipt
+        #: that cannot say which gap it answered is a receipt whose provenance expires with its input.
+        receipt["origin"] = dict(origin)
     run_path.parent.mkdir(parents=True, exist_ok=True)
     if not run_path.exists():
         run_path.touch()
@@ -1287,7 +1293,10 @@ def main(argv: list[str] | None = None) -> int:
 
     brief_parser = sub.add_parser("research-brief",
                                   help="enumerate (rung A), resolve the top N (rung C), append the candidate set, STOP")
-    brief_parser.add_argument("--query", required=True)
+    brief_parser.add_argument("--query", default="",
+                              help="the question to ask; omit it when --from-gap names the gap that asks it")
+    brief_parser.add_argument("--from-gap", default="",
+                              help="fire the brief for ONE gap the ask reader (D-3345) reports as FIREABLE")
     brief_parser.add_argument("--lanes", default="", help="comma-separated; defaults to the DECLARED brief lanes")
     brief_parser.add_argument("--per-door", type=int, default=None)
     brief_parser.add_argument("--resolve-top", type=int, default=None)
@@ -1378,6 +1387,35 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
     if args.verb == "research-brief":
         knobs = brief_knobs()
+        #: D-3345: A GAP MAY ASK THE QUESTION, AND THE ASK READER DECIDES WHETHER IT MAY BE ASKED NOW. The reading is
+        #: taken BEFORE any door is opened - every refusal it can print costs nothing, and the one this replaces cost
+        #: a whole brief (5 doors x 1 query, plus up to 5 resolved bodies). The gap is named on the RECEIPT
+        #: (`origin`), so "which gap did this brief answer" is a fact in the ledger and not a reconstruction from the
+        #: question's words a month later, when the census that produced the gap may no longer contain the row.
+        origin: dict[str, Any] = {}
+        resolve_top_arg = args.resolve_top
+        if args.from_gap:
+            from scripts.lib import research_ask
+
+            plan = research_ask.plan()
+            row = next((item for item in plan["asks"] if str(item.get("gap_id")) == args.from_gap), None)
+            if row is None:
+                raise SystemExit("FAIL-CLOSED (" + WRITER + "): no gap " + repr(args.from_gap) + " in the reader's "
+                                 "answer - " + str(plan["gaps"]["returned"]) + " of " + str(plan["gaps"]["offered"])
+                                 + " gap(s) were offered; `scripts/research_ask.py` lists the ones it saw")
+            if str(row.get("state")) != research_ask.FIRE:
+                raise SystemExit("REFUSED (" + WRITER + "): gap " + args.from_gap + " is " + str(row.get("state"))
+                                 + " - " + str(row.get("why")))
+            args.query = str(row["question"])
+            origin = {"kind": "gap", "gap_id": str(row["gap_id"]), "class": str(row["class"]),
+                      "source": str(row.get("source") or "")}
+            if resolve_top_arg is None:
+                #: Over the store ceiling the ask becomes ENUMERATION ONLY (0 is a real value: `brief()` breaks before
+                #: the first fetch), because refusing the whole ask would trade a lawful reading for no reading.
+                resolve_top_arg = research_ask.resolve_top_for(plan)
+        if not args.query:
+            raise SystemExit("FAIL-CLOSED (" + WRITER + "): a brief needs --query or --from-gap - a question nobody "
+                             "asked is not a question")
         lanes = [lane.strip() for lane in (args.lanes or ",".join(str(lane) for lane in knobs["lanes"])).split(",")
                  if lane.strip()]
         unknown = [lane for lane in lanes if lane not in LANES]
@@ -1397,8 +1435,8 @@ def main(argv: list[str] | None = None) -> int:
                              "ones (" + ", ".join(LIVE_LANES) + ")")
         receipt = brief(args.query, lanes,
                         int(args.per_door if args.per_door is not None else knobs["per_door"]),
-                        int(args.resolve_top if args.resolve_top is not None else knobs["resolve_top"]),
-                        args.resolve_attempts)
+                        int(resolve_top_arg if resolve_top_arg is not None else knobs["resolve_top"]),
+                        args.resolve_attempts, origin=origin)
         if args.json:
             print(json.dumps(receipt, indent=1, sort_keys=True))
         else:

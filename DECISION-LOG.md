@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1141 bugs (299 open / 840 closed / 2 held; highest OPEN = BUG-1297) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1441 decisions (census stamp 7fdf8b430df31416, 2026-11-06) · 1143 bugs (301 open / 840 closed / 2 held; highest OPEN = BUG-1300) · 75 open tasks (MUST 16 / SHOULD 54 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1440 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 720 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1440, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1441 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 721 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1441, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7328,3 +7328,50 @@ One defect found on the way is LEFT OPEN on purpose. A re-resolve rewrites `meta
 keeps the first fetch; eight of 99 refs now report two different fetch times (BUG-1297). Fixing it is one line either
 way, and choosing whether a ref's metadata records the FIRST fetch or the LAST SEEN is a semantic decision of the same
 kind as this record - so it is registered, not settled as a side effect.
+## D-3345 — THE TRIGGER IS THE GAP RECORD: A GAP AUTHORISES A QUESTION, NOT A FETCH, AND ONE READER DECIDES IF IT MAY BE ASKED NOW
+
+The lane had three roles, a declared candidate row and a reading that verifies itself — and no answer to the only
+question that makes any of it an instrument: WHEN. A capability a session has to remember is occasional research with
+a schema, and the failure is silent, because nothing asks the lane and the lane stays green. T-334 was raised to name
+that gap; this act is its answer.
+
+The answer was already half-written, in another lane. `pipeline/acquisition/gaps.py` (D-3078) declares the three
+classes of thing this OS cannot back — a starved discipline, a question whose retrieval cosine falls below a declared
+tau, a claim the NLI verifier refused — and states their authority in one sentence: a gap is only ever a QUESTION
+here; it authorises an ask, never a fetch. What was missing was the JOIN between that sentence and the verb that
+answers questions. So no fourth predicate was written. A gap is translated into a question by a DECLARED per-class
+template taken from a field the record already carries, and the plan says whether that question may be asked now.
+
+MEASURED on the first run: one of the three classes is measured. `discipline_starvation` returns 17 rows;
+`primitive_absence` has no producer at all (BUG-1300) and `claim_unsupported` reads a report no stage writes
+(BUG-1299). The trigger therefore fires from one class and PRINTS the state of the other two, because an unmeasured
+class that reads as an empty one is a trigger that looks alive and sees nothing. Both missing producers are now named
+tasks (T-335, T-336), and the measurement needed to build the first — `cosine = 1 - distance^2/2`, verified to 1.4e-7
+against the stored vectors under the one interpreter that has both `yaml` and `vec0` — is recorded so the next sitting
+does not re-derive it.
+
+The first draft of this act was wrong, and the live output is what caught it. The plan inherited its width from the
+acquirer's `max_gaps_per_run` of 5: it returned the five worst starved disciplines, and once those five had been asked
+they would report CAPPED and the same five would return for ever — "nothing to ask" over twelve disciplines nobody had
+asked. A reading spends nothing, so the reading now declares its own width, and any remainder is named as
+`not_offered`; `--limit` widens a reading and nothing widens it by itself.
+
+Three things did NOT become new state. The cap is measured from the runs ledger by the question's own words, never a
+counter — and never keyed on the 40-character slug, which would let two long questions share one allowance. The door
+headroom is read from `research_access.allowance`, the one quota reader, and a spent metered door degrades its lane
+instead of forbidding the brief, since four unmetered lanes are still lawful. The store headroom is read from
+`held_bytes`, the one reader of the bytes the ceiling counts, and a full store turns the ask into ENUMERATION ONLY
+through `--resolve-top 0` — a real value, because `brief()` breaks before the first fetch — rather than into a refusal.
+The gap itself lands on the brief's receipt as `origin`, because provenance reconstructed from a question's words
+against a census that is a reading of today has an expiry date.
+
+`research-brief --from-gap <gap_id>` fires ONE gap and nothing fires a batch: the reading is unlimited, the act is one.
+It refuses by name when the gap is not fireable, and the refusal costs nothing, which is why the refusals live in the
+reader rather than in the verb. The boundary travels in every plan record instead of living in prose: a reading is
+evidence FOR a decision, and it may never lift a human gate, close the gap that authorised it, or stand in for the
+evaluator.
+
+Two debts were found by measuring and are named, not fixed here. `scripts/research_ref.py` came out at 98,495 B
+against the 100,000 deep-tier cap, so the next addition to it must be a split (T-337). And the only measured class
+rests on a census that carries no `generated_at`, its age existing as a docstring claim and an mtime — and an mtime is
+not data (T-338).

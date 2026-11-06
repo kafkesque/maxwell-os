@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**299 open** / 840 closed / 2 held of 1141 ids.
+**301 open** / 840 closed / 2 held of 1143 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -310,6 +310,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1280 | (MED, OPEN 2026-11-05) - FOUR CLAIMS THIS SITTING PUBLISHED THAT ITS OWN MEASUREMENT DOES NOT SUPPORT, FOUND BY THE FORENSIC AUDIT IT | 1 |
 | BUG-1285 | (MED, OPEN 2026-11-05) - THE DEEP REVIEWER RETURNED INSUFFICIENT AND THEN APPROVE ON THE SAME PRE-IMAGE, SO AN APPROVE OBTAINED BY | 1 |
 | BUG-1297 | (LOW, OPEN 2026-11-05) — A RE-RESOLVE MAKES THE STORE'S TWO HOMES FOR `fetched_at` DISAGREE: `meta.json` is rewritten to the LAST fetch | 1 |
+| BUG-1299 | (MED, OPEN 2026-11-06) — THE `claim_unsupported` CLASS READS A REPORT **NO STAGE WRITES**: `gaps.verify_report` names | 1 |
+| BUG-1300 | (MED, OPEN 2026-11-06) — `primitive_absence` HAS NO PRODUCER AT ALL, its path was a code literal, and the distance→cosine conversion it | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

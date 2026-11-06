@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1440 decisions (census stamp 6b30cbd9995f7cfc, 2026-11-05) · 1141 bugs (299 open / 840 closed / 2 held; highest OPEN = BUG-1297) · 72 open tasks (MUST 15 / SHOULD 52 / WORTH 5; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1441 decisions (census stamp 7fdf8b430df31416, 2026-11-06) · 1143 bugs (301 open / 840 closed / 2 held; highest OPEN = BUG-1300) · 75 open tasks (MUST 16 / SHOULD 54 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1440 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 720 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1440, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1441 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 721 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1441, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 159 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35158,4 +35158,65 @@ digest, exactly as `latest_wins` intends.
 **WHY IT IS LOW AND NOT NOTHING.** A governance receipt is a thing a decision may cite, so a number in it that no
 instrument produced is a small lie with a long reach. It is LOW because the two mechanisms were both visible in the
 same row - a reader who compared them would see the disagreement - and because no decision has cited a reading yet.
+
+## BUG-1299 (MED, OPEN 2026-11-06) — THE `claim_unsupported` CLASS READS A REPORT **NO STAGE WRITES**: `gaps.verify_report` names `stage5_verify_report.jsonl`, no module in the repository opens that name, and the class reports NOT_MEASURED forever with a reason that blames the file instead of the missing producer (D-3345's sitting)
+
+**WHAT HAPPENED.** `pipeline/acquisition/gaps.py#claim_gaps` reads
+`config/acquisition.yaml#gaps.verify_report` = `knowledge pipeline/checkpoints/stage5_verify_report.jsonl`. MEASURED
+2026-11-06: `grep -rn verify_report --include=*.py --include=*.yaml` over `pipeline/ scripts/ config/` returns exactly
+TWO lines - the reader and the declaration. There is no writer, in any script, under any name close to it. The real
+Stage-5 output is a corpus CHECKPOINT (`stage5_verify.jsonl`, named by `pipeline/pipeline_paths.py#STAGE5_CHECKPOINT`),
+and that file is absent today as well (`knowledge pipeline/checkpoints/stage5_verify/` holds one diagnostic subdir).
+
+**WHY IT IS THE D-3273 SHAPE AND NOT JUST A MISSING FILE.** The class's own reading says
+`{"state": "NOT_MEASURED", "why": "no verify report at <path>"}`. That sentence is TRUE and MISLEADING: it invites the
+reader to conclude "the verifier has not run yet, so there is nothing to report", when the truth is "nothing writes
+here, so there will never be anything to report". One is a state that resolves by running a stage; the other is a
+declaration with no producer. The gap reader is the ONE home for "the knowledge layer cannot back this" (D-3078), and
+one of its three classes has been structurally blind since it was written - invisible, because an unmeasured class
+prints as cleanly as an empty one.
+
+**WHAT IT COSTS.** T-334 (D-3345) declares the research lane's trigger over these three classes. `claim_unsupported` is
+the class that would fire when the OS has ALREADY made a claim the NLI verifier refused - the most decision-relevant
+insufficiency the OS can detect - and it is the one the trigger can never see. A trigger with one working class is a
+trigger that looks alive.
+
+**THE FIX, NAMED (T-335).** Either give the name a writer (a small report of the fail-closed verdicts, emitted beside
+the S5 checkpoint and NOT the checkpoint itself - a corpus-sized file is not a report), or declare the checkpoint as the
+reader and read its verdict field. The choice is a decision because the two answer different questions: a report is
+"what failed in the last run", a checkpoint is "what the corpus currently believes". Until one lands, the reader must
+print the distinction it can actually see - a declared path with NO PRODUCER - rather than "no report yet".
+
+## BUG-1300 (MED, OPEN 2026-11-06) — `primitive_absence` HAS NO PRODUCER AT ALL, its path was a code literal, and the distance→cosine conversion it needs was never written down (D-3345's sitting)
+
+**WHAT HAPPENED.** `gaps.primitive_gaps` reads a JSONL of `{"query", "cosine"}` and does not exist in the repository
+(MEASURED 2026-11-06: `find . -name primitive_readings.jsonl` returns nothing; no module opens it for writing). The
+path was ALSO not declared: `cfg.get("gaps")["primitive_readings"]` is absent from `config/acquisition.yaml`, so the
+reader fell back to a code literal - a second home for a path (C12), which is now declared
+(`gaps.primitive_readings`, same sitting). Declaring it does not produce it. The class is `NOT_MEASURED`, and
+`gaps.tau_cosine` is `DEFAULT_UNMEASURED` at 0.55.
+
+**THE MEASUREMENT THAT MAKES THE PRODUCER A SMALL JOB RATHER THAN A RESEARCH PROJECT** (recorded here so the next
+sitting does not re-derive it). `vec_fbs` is `vec0(definition_embedding float[512])` - sqlite-vec's DEFAULT metric,
+which is L2 - and both the stored vectors and the query vector are unit-norm, so `cosine = 1 - distance^2 / 2`.
+MEASURED 2026-11-06 over 15 k-NN rows on 3 queries, under `/opt/homebrew/bin/python3` (the ONLY interpreter that has
+BOTH `yaml` and `sqlite_vec`; miniforge has yaml and no vec0, so a producer written for `python3` would fall back to
+FTS and read the wrong thing): the conversion reproduced `dot(query, stored)` to within 1.4e-7 on every row, and
+|stored| was 1.0000 throughout. The same run MEASURED the reason a tau cannot be guessed: the query
+`retrieval augmented generation` scored a REAL FB ("Retrieval-augmented Generation Process") at cosine **0.732** and
+its fifth row at 0.594, while `zzz qqq xxx nonsense token not in any corpus` scored **0.466** on top and 0.451 at
+fifth - so on-topic and pure-noise answers are 0.13-0.17 apart and the declared tau of 0.55 sits inside a band
+narrower than bge-m3's own noise floor. Calibrating that number is a measurement with a golden query set, not a
+default.
+
+**WHY IT MATTERS MORE THAN THE OTHER TWO CLASSES.** `primitive_absence` is the QUESTION-LEVEL class: it is the one that
+fires when a person asks the OS something its 7,649 FBs cannot back (MEASURED: the corpus answers on-topic questions
+at 0.59-0.73, so it is not empty - it is simply asked nothing). `discipline_starvation` is a census about BOOK
+COVERAGE; `primitive_absence` is the advisory path's own insufficiency, which is the trigger T-334 actually needs.
+
+**THE FIX, NAMED (T-335).** A producer that reads a declared query set, asks the retrieval surface for its top-k, and
+appends `{query, cosine, discipline, measured_at, pipeline_commit}` to the declared path - under the vec-capable
+interpreter, reusing `pipeline.retrieve.search_vector` rather than opening `vec_fbs` a second time (C12: one reader of
+the index), with the conversion above DECLARED beside the value and a calibration pass over the golden query set that
+either keeps or replaces `tau_cosine.value` and moves `tau_cosine.state` off DEFAULT_UNMEASURED.
 

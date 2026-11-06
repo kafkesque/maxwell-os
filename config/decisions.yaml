@@ -28720,3 +28720,68 @@ decisions:
     (8) THE CONTROLS THAT PROVE IT. Seven controls were added to `scripts/research_ref.py --selftest` (81/81 pass): each leg answers when it is the only one that can; a leg whose bytes are gone cannot mask
     a later leg that has them; the protection set reads both citers and drops a superseded ref; the gap counts a body the brief never recorded and not a row that already claims one; and a declared leg list
     that differs from the implemented one is REFUSED. A control that cannot fire is a comment (BUG-548''s shape).'
+- id: D-3345
+  state: ACTIVE
+  date: '2026-11-06'
+  category: RESEARCH / WHEN THE LANE MUST BE ASKED (T-334, D-3078, D-3330, D-3343, D-3344, BUG-1299, BUG-1300, C12, C16, D-2957, D-3273)
+  title: THE TRIGGER IS THE GAP RECORD — A GAP AUTHORISES A QUESTION, NOT A FETCH, AND ONE DECLARED READER DECIDES WHETHER THAT QUESTION MAY BE ASKED NOW (T-334; BUG-1299, BUG-1300)
+  bugs:
+  - BUG-1299
+  - BUG-1300
+  files:
+  - scripts/lib/research_ask.py
+  - scripts/research_ask.py
+  - scripts/research_ref.py
+  - config/acquisition.yaml
+  - config/task_register.yaml
+  - governance/buglog.md
+  decision: 'TAKEN 2026-11-06 (assistant-authored: a MECHANISM, not a policy the owner must choose - the same test D-3342 and D-3344 were taken under). T-334''s gate was the question, and it came from the
+    owner''s own reading of the lane: if the research instrument exists to fill what the knowledge layers cannot back, then something must decide WHEN the layers cannot back it, or the lane is a capability
+    a session has to remember. T-334 put it exactly: "without it the lane is a capability a session has to remember, which is how a standing instrument becomes occasional research."
+
+    (1) THE READER IS NOT BUILT HERE, AND THAT IS THE DECISION. `pipeline/acquisition/gaps.py` (D-3078) already declares the three classes of thing this OS cannot back - `discipline_starvation`, `primitive_absence`,
+    `claim_unsupported` - and its own docstring states the authority: "a gap is only ever a QUESTION here. It authorises an ask, never a fetch." A fourth predicate written beside it would be a second home
+    for "the knowledge layer cannot back this" (C12), and on the day the two disagreed nothing would say which one a decision rested on. So this act is a JOIN and adds no new detection: a gap becomes a
+    QUESTION through a DECLARED per-class translation (`research_ref.ask.question_templates`, from a field the gap record already carries), and the plan decides whether that question may be asked NOW. The
+    reader''s own `authority` string is CARRIED out of its payload into every plan record rather than restated, so a plan cannot quote its reader and drift from it.
+
+    (2) AN UNMEASURED CLASS AUTHORISES NOTHING - AND IS NAMED RATHER THAN LEFT EMPTY. MEASURED 2026-11-06 by `scripts/research_ask.py`: `discipline_starvation` MEASURED (17 rows in the eligible tiers),
+    `primitive_absence` NOT_MEASURED, `claim_unsupported` NOT_MEASURED. The middle one has NO PRODUCER AT ALL (BUG-1300) and the last reads a path NO STAGE WRITES (BUG-1299), so the trigger fires from ONE
+    of its three classes and prints the state of the other two. The alternative - treating an unmeasured class as an empty one - is how a trigger becomes decoration: it would report "no gap" on the two
+    classes that matter most while looking exactly like a healthy reading (D-2957).
+
+    (3) THE CAP IS MEASURED, NEVER STORED. A question is asked once (`per_question_max_briefs: 1`), and the count is read from the runs ledger by the QUESTION''s own words - never from a counter or a flag,
+    which would be a second home for a fact the receipts already hold. It is keyed on the question and NOT on `question_slug`, because the slug is bounded at 40 characters for use in an id: two different
+    long questions would share a prefix and silently share one allowance. A runs row carrying no question is COUNTED and reported, never read as zero, because a row that cannot be attributed to a question
+    must not hand one an extra allowance.
+
+    (4) THE READING WIDTH HAD TO BE ITS OWN BUDGET, AND THE FIRST DRAFT GOT THIS WRONG. The plan initially inherited the reader''s default, which is the ACQUIRER''s per-run cap (`gaps.max_gaps_per_run`
+    = 5): it returned the five worst starved disciplines, and once those five had been asked they would report CAPPED and the SAME five would return for ever - the trigger would say "nothing to ask" while
+    twelve disciplines had never been asked at all. That is the exact green that hides a blocked lane, and it was caught by reading the live output rather than the code. The reading now asks for its own
+    declared width (`max_asks_per_reading: 20`) and still NAMES any remainder as `not_offered`, so a cap can never again be invisible; `--limit` widens a reading and nothing widens it by itself. MEASURED
+    after the fix: 17 questions offered, 17 fireable, 0 not offered.
+
+    (5) THE SPEND IS READ FROM ITS OWN HOMES AND IT DEGRADES RATHER THAN FORBIDS. Door headroom comes from `research_access.allowance` (the ONE reader of a door''s quota, D-3341) for every METERED door
+    of the walked lanes - an unmetered door is not listed, because a limit of 0 reads as exhausted. A spent metered door degrades its lane and does not forbid the brief: the papers/code/registry/discourse
+    doors are unmetered, and refusing a whole ask because Brave''s month was spent would trade four lawful lanes for none. Store headroom comes from `research_refs.held_bytes` (the ONE reader of the bytes
+    the ceiling counts) and over the ceiling the ask becomes ENUMERATION ONLY through the brief''s own `--resolve-top 0` - a REAL value, because `brief()` breaks before the first fetch - instead of a refusal,
+    since a refusal would trade a lawful reading for no reading at all. MEASURED 2026-11-06: brave_api 5/2000 query this month; store 105 refs with a body, 20,310,206 B of 33,554,432 B (60.5%).
+
+    (6) THE GAP LANDS ON THE RECEIPT, BECAUSE PROVENANCE THAT MUST BE RECONSTRUCTED EXPIRES. `research-brief --from-gap <gap_id>` resolves the gap against the plan, refuses BY NAME when the gap is not fireable
+    (naming its state and its reason), takes the question from the translation, and writes `origin: {kind, gap_id, class, source}` into the run receipt. Without it, "which gap did this brief answer" could
+    only be re-derived from the question''s words against a census that is a reading of TODAY - a receipt whose provenance expires with its input. It fires ONE gap per invocation and nothing fires N as
+    a batch: the reading is unlimited, the act is one.
+
+    (7) WHAT THIS DOES NOT DO. It does not produce the two missing classes (T-335, T-336); it does not fire anything by itself, and `scripts/research_ask.py` never opens a door; it does not calibrate `tau_cosine`,
+    which stays DEFAULT_UNMEASURED at 0.55 - the measurement that shows why is recorded in BUG-1300 (on-topic 0.732/0.634 against noise 0.466, a band narrower than bge-m3''s own noise floor); it does not
+    close a gap, and the boundary carried into every plan record says so, along with the two other things a reading may never do: lift a human gate, or stand in for the evaluator. Two debts found by measuring
+    while this was built are named rather than fixed here: T-337 (`scripts/research_ref.py` reached 98,495 B of the 100,000 deep-tier cap, so the NEXT addition must be a split, T-221''s remedy) and T-338
+    (`governance/targeted_ingestion_plan.json` carries no `generated_at`, so the only MEASURED class rests on a census whose age exists as a docstring claim and an mtime, and an mtime is not data).
+
+    (8) THE CONTROLS THAT PROVE IT, AND THE ONE THAT COSTS NOTHING. `scripts/research_ask.py --selftest` runs 25 controls: a partial declaration is REFUSED rather than defaulted; each class translates through
+    its OWN field and an undeclared or fieldless class is never translated; the cap counts by the question''s own words across case and whitespace while an unnamed run is reported; a MEASURED unasked question
+    is FIREABLE; an UNMEASURED class authorises nothing even when the reader returned a row for it; a capped question is CAPPED; a reader that capped its own answer is NAMED; the reading asks its own width
+    rather than the acquirer''s cap; a full store yields 0 and a store inside its ceiling yields None; the plan carries the reader''s authority and its own boundary; and the JOIN itself is driven through
+    `brief()` with the door layer replaced, asserting that a gap-fired brief carries `origin` on its receipt and a gap-less one carries none. The end-to-end CLI glue was measured separately at ZERO SPEND
+    (`temp/measure_from_gap_glue.py`: gap -> question -> receipt, `resolve_top` 0, live ledgers untouched at 2 runs / 167 candidates / 5 door calls), because a control that spent a query is a control nobody
+    could afford to run. `scripts/research_ref.py --selftest` stays at 81/81.'

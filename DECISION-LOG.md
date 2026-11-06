@@ -8025,3 +8025,16 @@ does not show. **A null result that retires a hypothesis is cheaper than a contr
 multi-hunk fixture is a NEW instrument and re-points every candidate's evidence, so it is not improvised here). And
 this limb had never been measured because the harness that runs it could not start between 2026-11-05T14:06 and the
 D-3354 repair.
+> NOTE (2026-11-06; APPENDED, because this region is append-only — D-824). D-3355 cited its probe at a path it does not own: the record above names
+> `/tmp/t349/presentation_probe.json`, and `/tmp` is not an artifact — it is a scratch directory that a reboot empties. A citation whose referent
+> cannot be resolved later is the exact defect D-3034 names (a declaration with no reader), and this sitting spent its whole length enforcing that
+> rule against other people's records, so it is applied here against its own.
+>
+> THE DURABLE HOME, recorded rather than re-written into the decision (the decision's text stands; D-3038 corrects by quotation, never by editing):
+> the measurement now lives at `governance/T322_PRESENTATION_PROBE_20261106.json` — the same 24 pairs, the same summary, plus a `provenance` block
+> naming the decision, the task limb, the instrument fingerprint, the artifact that supplied the baseline half, and what the probe is NOT. The script
+> that produced it is kept at `temp/presentation_probe_t322.py` (the repo's declared home for disposable probes, untracked by design), and the report
+> carries the design and the per-item detail, so the MEASUREMENT does not depend on the script surviving.
+>
+> WHY NOT EDIT THE DECISION'S PROSE: a minted record that is silently re-pointed is a record whose readers cannot tell which version said what. One
+> append is cheaper than a second decision and leaves both facts visible — the citation as written, and where its referent actually is.

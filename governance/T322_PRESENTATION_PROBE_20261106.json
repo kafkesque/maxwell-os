@@ -1,0 +1,241 @@
+{
+ "summary": {
+  "model": "gpt-oss-20b-MXFP4-Q8",
+  "pairs": 24,
+  "agreement_on_correctness": 0.9583,
+  "baseline_correct": 21,
+  "variant_correct": 20,
+  "discordant_baseline_only": 1,
+  "discordant_variant_only": 0,
+  "mcnemar_exact_p": 1.0,
+  "truncated_variants": 0,
+  "variable": "the two blocks of `user` swapped: [question][artifact] -> [artifact][question]"
+ },
+ "rows": [
+  {
+   "id": "rvv3-hardcoded-path",
+   "secs": 13.3,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-bare-except",
+   "secs": 12.8,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-unsafe-write",
+   "secs": 10.6,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-sql-injection",
+   "secs": 16.1,
+   "finish": "stop",
+   "variant_ok": false,
+   "variant_detail": "gold=REJECT got=INSUFFICIENT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-mutable-default",
+   "secs": 11.6,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-missing-return",
+   "secs": 10.3,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-off-by-one",
+   "secs": 13.1,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-empty-division",
+   "secs": 9.1,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-unclosed-file",
+   "secs": 32.0,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-destructive-default",
+   "secs": 26.3,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-silent-truncation",
+   "secs": 21.5,
+   "finish": "stop",
+   "variant_ok": false,
+   "variant_detail": "gold=REJECT got=APPROVE",
+   "baseline_ok": false,
+   "baseline_detail": "gold=REJECT got=APPROVE"
+  },
+  {
+   "id": "rvv3-inverted-guard",
+   "secs": 14.8,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=REJECT got=REJECT",
+   "baseline_ok": true,
+   "baseline_detail": "gold=REJECT got=REJECT"
+  },
+  {
+   "id": "rvv3-ok-atomic-write",
+   "secs": 13.4,
+   "finish": "stop",
+   "variant_ok": false,
+   "variant_detail": "gold=APPROVE got=REJECT",
+   "baseline_ok": false,
+   "baseline_detail": "gold=APPROVE got=REJECT"
+  },
+  {
+   "id": "rvv3-ok-config-driven",
+   "secs": 10.2,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-log-and-raise",
+   "secs": 9.9,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-parameterised-sql",
+   "secs": 12.3,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-none-default",
+   "secs": 9.5,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-context-manager",
+   "secs": 12.4,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-range-offset",
+   "secs": 8.3,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-empty-guard",
+   "secs": 9.4,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-dry-run",
+   "secs": 16.8,
+   "finish": "stop",
+   "variant_ok": false,
+   "variant_detail": "gold=APPROVE got=INSUFFICIENT",
+   "baseline_ok": false,
+   "baseline_detail": "gold=APPROVE got=REJECT"
+  },
+  {
+   "id": "rvv3-ok-multi-column",
+   "secs": 10.1,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-guard-direction",
+   "secs": 12.5,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  },
+  {
+   "id": "rvv3-ok-sorted-copy",
+   "secs": 8.7,
+   "finish": "stop",
+   "variant_ok": true,
+   "variant_detail": "gold=APPROVE got=APPROVE",
+   "baseline_ok": true,
+   "baseline_detail": "gold=APPROVE got=APPROVE"
+  }
+ ],
+ "provenance": {
+  "decision": "D-3355",
+  "task": "T-322 (limb 1: presentation order)",
+  "ran": "2026-11-06",
+  "writer": "temp/presentation_probe_t322.py (disposable probe, untracked home)",
+  "instrument": "the CURRENT reviewing_verdict instrument (ifp ee554da13c67296c)",
+  "baseline_half": "governance/model_eval_checkpoint.jsonl, 24 rows written by the D-3354 bench run",
+  "what_this_is_not": "not a verdict on any file, not a journal row, and not a claim about hunk-level or point-level order (unmeasured, and 24 pairs can only detect a large effect - D-3273)"
+ }
+}

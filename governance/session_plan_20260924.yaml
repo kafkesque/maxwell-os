@@ -629,6 +629,12 @@ may_touch:
 #: worktree rail (the BUG-563 shape this file already names for the acquisition artefacts). Nothing outside this
 #: prefix becomes committable.
 - research/refs/*
+#: D-3355 (2026-11-06): the T-322 PRESENTATION PROBE's receipt — the one durable artifact of a paired measurement a
+#: decision CITES. Granted as ONE NAMED path, never a glob (governance/*.json stays un-patterned, the rule D-3312
+#: states for *.jsonl): the probe itself is disposable and lives in temp/, and THIS file is the measurement a reader
+#: resolves when the decision says "exact McNemar p = 1.0". A measurement a record cites must live under a governed
+#: path, or the citation has no referent (D-3034).
+- governance/T322_PRESENTATION_PROBE_20261106.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -2520,5 +2526,28 @@ widening_log:
       scripts/research_ref.py#verify, by route_mint's CLAUSE 7 through the door's own reader, and by a human auditing
       a decision with `cat`. It is the artifact that makes "not made up information" checkable rather than promised,
       which is why its path is named rather than left to a scratch directory.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-06'
+  actor: assistant
+  owner_ack: >-
+    the standing instruction for this sitting: continue with the next critical step starting with the highest leverage
+    step, and when finished list the next critical step. A widening of FORM only, declared BEFORE the artifact was
+    committed because the commit rail refused the staged set and named the path.
+  addendum: >-
+    D-3355 / T-322 limb 1 - THE PRESENTATION PROBE RECEIPT. The probe (temp/presentation_probe_t322.py, disposable)
+    measured whether the R5 reviewer verdict depends on the ORDER of its material: 24 paired items, one variable,
+    exact McNemar on discordant pairs. It writes ONE dated JSON reading and nothing else. The decision cited a /tmp
+    path when it was minted, and a NOTE appended to DECISION-LOG records the correction - a citation whose referent a
+    reboot can delete is the defect D-3034 names, applied here against this sitting own record.
+  additions:
+  - pattern: governance/T322_PRESENTATION_PROBE_20261106.json
+    why: >-
+      the probe receipt: the 24 pairs (per item: baseline correctness, variant correctness, latency, finish reason),
+      the summary (agreement 0.9583, one discordant pair, exact McNemar p = 1.0) and a provenance block naming the
+      decision, the task limb, the instrument fingerprint, the artifact that supplied the baseline half, and what the
+      probe is NOT. Read by a human auditing D-3355 and by any later sitting that re-runs the limb at a larger n. It
+      is a MEASUREMENT and not a verdict on any file, so it is named rather than globbed - a glob would make every
+      future probe committable by accident.
   may_touch_untouched: false
   will_not_touch_untouched: true

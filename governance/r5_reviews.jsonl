@@ -781,3 +781,4 @@
 {"generated": "2026-11-06T23:02:29", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/judge_calibration.py", "sha256_16": "1c962dfa62f2a6d5"}
 {"generated": "2026-11-06T23:03:34", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/t2_suffix_verifier.py", "sha256_16": "3303054a69e04fb5"}
 {"generated": "2026-11-06T23:46:39", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/goose_profile.py", "sha256_16": "70afa7dcc4980564"}
+{"generated": "2026-11-07T00:28:24", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/gov_sync.py", "sha256_16": "6e4a58785ae1b92a"}

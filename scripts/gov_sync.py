@@ -275,6 +275,37 @@ def _read(rel: str) -> str:
     return (REPO / rel).read_text(encoding="utf-8")
 
 
+def face_date(tasks: dict, override: str | None = None) -> str:
+    """The date a derived face PRINT'S: the TASK REGISTER's own `updated`, never the wall clock (BUG-1327).
+
+    WHY NOT `today()` (MEASURED 2026-11-07 00:03, zero model calls). The registers were BYTE-IDENTICAL on both
+    sides of midnight - the census stamp read 025e3cf7af891a25 in the committed face AND in the re-derivation - and
+    the derived blocks still differed, by ONE token: the date. So `gov_sync.py --check` read rc 1 on all four
+    faces and `just health` died at its gov-sync line having found NOTHING. A date taken from the CLOCK can only go
+    stale; that is D-2648's own argument one level up, where it is applied to a date CONSTANT. `updated:` is
+    bumped by the register's OWN writer on every write, so it is a fact about the DATA: two derivations over one
+    census are IDENTICAL BYTES, and a face's date means what a reader needs it to mean - "the census I describe is
+    as of this day" - rather than "the day somebody happened to run the deriver".
+
+    Args:
+        tasks: the parsed task register.
+        override: an explicit date (the `GOV_SYNC_DATE` pin, for a reproducible replay).
+
+    Returns:
+        The date string. Raises SystemExit when the register carries none: C16, a missing value is fatal and is
+        never replaced by the clock - which is exactly the defect this function exists to retire.
+    """
+    if override:
+        return str(override)
+    value = str((tasks or {}).get("updated") or "")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", value):
+        raise SystemExit(
+            "FAIL-CLOSED (BUG-1327): the task register carries no `updated: YYYY-MM-DD`, so a derived face has no "
+            "date of its own. The face date is READ FROM THE REGISTER and never taken from the clock - a clock "
+            "date reds every face at midnight with nothing changed.")
+    return value
+
+
 def derive(d: dict) -> dict:
     """Every number a face is allowed to print, READ FROM THE REGISTERS (never typed)."""
     reg = d["registers"]
@@ -318,15 +349,8 @@ def derive(d: dict) -> dict:
     sev, unlab = severity_census(d, set(open_ids))
     stamp8 = str(dec.get("decisions_sha256_16", ""))[:16]
     sys.path.insert(0, str(REPO / "scripts"))
-    try:
-        from lib import yaml_guard  # D-2648: the ONE home for "today" (a date constant can only go stale)
-        today = yaml_guard.today()
-    except ImportError:  # C16: named fallback, never a silent guess
-        import datetime
-        today = datetime.date.today().isoformat()
-        print("  note: yaml_guard unavailable - using the system date for the face stamp")
-    if os.environ.get("GOV_SYNC_DATE"):
-        today = os.environ["GOV_SYNC_DATE"]
+    #: THE FACE'S DATE IS THE REGISTER'S, NOT THE CLOCK (BUG-1327): see face_date() for the measurement.
+    today = face_date(tasks, os.environ.get("GOV_SYNC_DATE"))
     return {
         "decisions_total": dec.get("total_decisions", 0), "states": states, "need_action": need_action,
         "stamp": stamp8, "date": today,
@@ -887,6 +911,15 @@ def _insert_block(text: str, rel: str, block: str) -> str:
     return text[:m.end()] + "\n\n" + block + "\n" + text[m.end():]
 
 
+def _refuses_date(tasks: dict) -> bool:
+    """True when face_date REFUSES a register that carries no date - the control for BUG-1327's fallback ban."""
+    try:
+        face_date(tasks)
+    except SystemExit:
+        return True
+    return False
+
+
 def selftest() -> int:
     """Known-answer controls: a STALE block must be SEEN to fail (BUG-492)."""
     d = {"registers": {}, "faces": [], "open_decision_states": ["open"], "severity_tokens": ["CRITICAL", "HIGH", "MED", "LOW"],
@@ -1102,6 +1135,18 @@ def selftest() -> int:
          _supersedes_lineage(
              [{"id": "D2085", "state": "SUPERSEDED"}, {"id": "D-2104", "state": "ACTIVE", "supersedes": "D2085"}],
              {"ACTIVE", "RATIFIED"}) == ([], [])),
+        #: BUG-1327's controls, in BOTH directions. The defect was measured, not imagined: at 2026-11-07 00:03 the
+        #: registers were byte-identical (census stamp 025e3cf7af891a25 on both sides of midnight) and the four
+        #: faces still read STALE, because the date in the derived block came from the CLOCK. The first control is
+        #: the fix; the second is the direction that matters more - a register with no date must REFUSE, because
+        #: the one thing this rule must never do is fall back to the clock it exists to retire.
+        ("a face's date is READ FROM THE REGISTER, never the clock (BUG-1327)",
+         face_date({"updated": "2026-01-02"}) == "2026-01-02"),
+        ("a register carrying no `updated` REFUSES rather than taking the clock's date (C16, BUG-1327)",
+         _refuses_date({})),
+        ("the reproducibility pin OVERRIDES the register's own date (a replay is a declared fact, not a clock read)",
+         face_date({"updated": "2026-01-02"}, "2026-03-04") == "2026-03-04"
+         and face_date({}, "2026-03-04") == "2026-03-04"),
     ]
     for name, okk in rows:
         print(("  ok  " if okk else "  !!  ") + name)

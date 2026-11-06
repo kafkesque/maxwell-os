@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1169 bugs (305 open / 862 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1171 bugs (306 open / 863 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1458 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 736 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1458, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36167,3 +36167,82 @@ there **unobserved**, because `just health` died at recipe line 40 and line 112 
 shrink-only ceiling pinned AT its reading converts every new finding about an unowned artifact into a FATAL, so
 the graph's completeness is enforced by stopping the ladder — the same shape as BUG-1324 itself, and worth naming
 because this repository has now paid it three times (BUG-913, BUG-1246, BUG-1322).
+## BUG-1327 (MED, OPEN 2026-11-06 — discovered 2026-11-07 00:03) — THE DERIVED FACES CARRY THE WALL CLOCK, SO `gov_sync --check` READS RED AT EVERY MIDNIGHT WITH NOTHING CHANGED AND `just health` DIES ON IT
+
+**SYMPTOM.** `just health` stopped at recipe line 118 with `FAIL gov-sync: 4 join fault(s) - the faces do not equal
+their re-derivation (D-2981)`, on a tree whose `git status` was CLEAN. Nothing had been edited between the green
+run and the red one.
+
+**MEASURED (2026-11-07 00:03, zero model calls).** The ONLY difference between the committed face and its
+re-derivation was one token per face:
+
+    -  status: '2026-11-06 D-2981: the user-facing faces are DERIVED ...
+    +  status: '2026-11-07 D-2981: the user-facing faces are DERIVED ...
+
+and in every GOV-INDEX block the census STAMP was byte-identical on both sides —
+`1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06)` versus `… , 2026-11-07)`. The stamp is a content
+digest of the registers and it did not move; the date did, because `scripts/gov_sync.py#derive` computed it with
+`yaml_guard.today()` — the wall clock. So the rail fired on the CLOCK, not on the data, and it fires every
+midnight for every session that starts on a tree derived the day before.
+
+**WHY IT IS A DEFECT AND NOT A REMINDER.** A face is stale when the census it publishes is no longer the
+registers'. At 00:03 that was FALSE in the strictest sense available to this repository: the stamp that identifies
+the census was unchanged. What the red actually announced was "a day boundary passed", which is a fact about the
+clock and not about the artifacts — and it is a FALSE RED on the ONE instrument that says whether anything else
+is degraded, which is precisely how a rail teaches its readers to skim it (BUG-457, and BUG-1324 an hour earlier).
+The workaround (`gov_sync --apply`) re-writes four governance files to change one character, which also defeats the
+write guard's own "a write that changes nothing should write nothing" property.
+
+**FIXED (this act).** `derive()` no longer reads a clock. The face date is the TASK REGISTER's own `updated:` field
+— bumped by that register's OWN writer on every write, so it is a fact about the DATA — through a new pure
+`face_date(tasks, override)`, which REFUSES a register carrying no date rather than falling back to the clock
+(C16: the one thing this rule must never do is restore the defect it retires). `GOV_SYNC_DATE` still overrides, so
+a replay stays a declared fact. Three controls in both directions (the register's date is used; an absent date is
+FATAL; the pin overrides), `--selftest` 51/51.
+
+**MEASURED AFTER.** `--apply` writes the four faces and the date reads `2026-11-06` — the REGISTER's day, not the
+clock's; a SECOND `--apply` on the same registers writes NOTHING (`unchanged … ` four times) and `--check` reads
+rc 0. That second run is the proof: before this fix, two derivations of one census could never be equal across a
+midnight.
+
+## BUG-1328 (LOW, OPEN 2026-11-06) — THREE READERS SUBSTITUTE REPLACEMENT CHARACTERS FOR UNDECODABLE BYTES AND NOBODY HAS DECLARED THAT, SO THE SILENT-REPAIR RAIL READS rc 1 ON `unknown 3` WHILE ITS DEBT IS WITHIN ITS CEILING
+
+**SYMPTOM.** `python3 scripts/check_silent_repair.py --check` exits 1 with
+`FAIL silent-repair: debt 13 of ceiling 13 | unknown 3 | allowed 26 entry(ies) | home scripts/lib/artifact_encoding.py`.
+The debt is AT its ceiling (13 of 13 — allowed, shrink-only); the rc comes from the three `unknown` sites, which
+are detected and carry no declaration at all:
+
+    DRIFT scripts/instrument_purity_probe.py:62 repairs silently (replace) with no entry
+    DRIFT scripts/instrument_purity_probe.py:88 repairs silently (replace) with no entry
+    DRIFT scripts/research_analyzer.py:260   repairs silently (replace) with no entry
+
+**WHAT THEY ACTUALLY DO (read, not inferred).** All three are `read_text(encoding="utf-8", errors="replace")` on
+a checkpoint JSONL or an extract body. Undecodable bytes become U+FFFD and the reader continues: a stored row that
+cannot be decoded then fails its `json.loads` (visible), but a TEXT body that cannot be decoded is silently altered
+before anyone scores it — which is the class the rail exists for.
+
+**WHY IT IS `unknown` AND NOT DEBT.** The rail's `allowed` list is the declared set (26 entries, home
+`scripts/lib/artifact_encoding.py`); a site outside it is reported but not counted, so this rc is the rail saying
+"there are three repairs I cannot classify" — a correct refusal, not a false red.
+
+**NOT REPAIRED HERE.** Declaring a site ALLOWED is a judgement about that site (this one is defensible for a
+diagnostic reader over a checkpoint, and indefensible for a reader whose output is scored), and doing it as a
+by-product of a face-date fix is exactly the silent repair the rail forbids. The remedy is one pass over the three
+sites: route the reader through `scripts/lib/artifact_encoding.py` (the declared home), or add a dated `allowed`
+entry saying WHY a replacement is acceptable there, or make the reader FAIL CLOSED when it sees U+FFFD.
+## BUG-1327 (MED, CLOSED 2026-11-06) — the face date is read from the register, never the clock; two derivations of one census are now identical bytes across a midnight
+
+**FIXED (this act).** `scripts/gov_sync.py#derive` no longer calls a clock. A new pure `face_date(tasks, override)`
+returns the TASK REGISTER's own `updated:` field — bumped by that register's writer on every write, so a fact about
+the DATA — and REFUSES a register that carries no date rather than falling back to the clock (C16: the one thing
+this rule must never do is restore the defect it retires). `GOV_SYNC_DATE` still overrides, so a replay stays a
+declared fact rather than a clock read.
+
+**CONTROLS (both directions, `--selftest` 51/51).** The register's date IS the face's date; a register with no
+`updated` is FATAL; the reproducibility pin overrides it even when the register carries none.
+
+**MEASURED AFTER.** The four faces re-derive with the date `2026-11-06` — the REGISTER's day, not the clock's
+`2026-11-07` — and a SECOND `--apply` over the same registers writes NOTHING (`unchanged` four times) while
+`--check` reads rc 0. That second run is the whole proof: before the fix, two derivations of one census could
+never be equal across a midnight, which is why `just health` died at recipe line 118 having found nothing. Lint at
+parity with HEAD (ruff 7 findings against HEAD's 8 — one fewer, none added).

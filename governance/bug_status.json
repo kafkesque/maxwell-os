@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1148,
-  "open_n": 300,
+  "total_ids": 1149,
+  "open_n": 301,
   "closed_n": 846,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3040,6 +3040,18 @@
         "pipeline/acquisition/primitive_readings.py",
         "pipeline/retrieve.py",
         "retrieve.py"
+      ]
+    },
+    {
+      "id": "BUG-1306",
+      "title": "(LOW, OPEN 2026-11-06) \u2014 A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that",
+      "events": 1,
+      "artifacts": [
+        "config/task_register.yaml",
+        "scripts/gov_sync.py",
+        "scripts/research_brief.py",
+        "scripts/research_ref.py",
+        "task_register.py"
       ]
     }
   ],

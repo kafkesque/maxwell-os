@@ -3285,9 +3285,52 @@ tasks:
     inside the tier its reviewer can actually read.'
   evidence: 'MEASURED 2026-11-06: wc -c scripts/research_ref.py = 98,495; config/r5_review_gate.yaml#max_source_chars = 100,000; the --from-gap wiring in D-3345 added ~1.2 KB and was the largest single
     addition the file could take. The rail that enforces it (scripts/check_r5_verdicts.py --census) compares the TRACKED blob at HEAD, so it goes RED the moment a new commit crosses the cap.'
-  state: open
+  state: done
   reclassified: '2026-11-06: priority SHOULD -> MUST - MEASURED 2026-11-06 after the BUG-1297 fix (D-3347): scripts/research_ref.py stands at 99,067 of the 100,000 max_source_chars its deep tier declares
     - 933 chars, roughly 15 lines, and the file is now the only thing standing between a needed fix and a split. It was SHOULD while there was room; there is no room.'
+  closed: '2026-11-06'
+  closure_evidence: 'SPLIT LANDED 2026-11-06. `scripts/research_ref.py` 99,067 -> 81,504 chars; `scripts/research_brief.py` created at
+
+    21,476 chars - both inside the 100,000-char deep tier, so the next addition to either is an edit and not a wall.
+
+
+    WHAT MOVED, BY NAME: VERDICT_KEYS, question_slug, candidate_key, rank_candidates, dedupe, candidate_rows, brief, and
+
+    the selftest block that drives them. WHAT STAYED: the store and its readers (search, resolve, verify, ceiling_check,
+
+    check_register, canary, the two verdict verbs). No function body was edited - the move was a slice by anchor with an
+
+    assert on each anchor (temp/split_research_brief.py), so a drifted seam would have crashed rather than truncated.
+
+
+    BEHAVIOUR IS UNCHANGED AND MEASURED: `scripts/research_ref.py --selftest` = 81/81, the SAME total as before the split
+
+    (the brief''s controls are registered into the caller''s collector by `research_brief.cases(ok)`, so one command still
+
+    prints one summary and half-green is impossible); `--check` = 19 declared door(s), 0 fault(s), store 110 ref(s) /
+
+    21,322,391 B; ruff clean; ruff --select F821 (undefined names) clean - it caught one real miss, `re`, which is why
+
+    that selector ran; pytest tests/test_research_prune.py + tests/test_primitive_readings.py = 25 passed.
+
+
+    THE ENTRYPOINT DID NOT MOVE, ON PURPOSE: `research_ref.py research-brief` still works and delegates through a
+
+    function-level import (module-level would be a cycle - the brief reads the store). The justfile, capability_registry''s
+
+    entrypoint and every decision that names it stay true; only the `owns:` list gained `scripts/research_brief.py`,
+
+    because a module in no owns list is an artifact nobody''s routing can see (D-3288).
+
+
+    THE TITLE''S 98,495 IS ALSO A STALE MEASUREMENT: the row was written at 98,495 chars, the BUG-1297 fix (D-3347) moved
+
+    the wall to 99,067 and forced the SHOULD -> MUST reclass, and this split is measured at 81,504. A measurement in a
+
+    `title` is a restatement that goes stale (gov_sync rule 4) - recorded rather than rewritten, because a closed row is a
+
+    record of what was believed when it was cut.'
+  closed_by: goose
 - id: T-338
   priority: SHOULD
   mover: pipeline
@@ -3397,3 +3440,29 @@ tasks:
   - T-335
   discovered: '2026-11-06'
   discovered_by: D-3346 sitting (T-335)
+- id: T-342
+  priority: SHOULD
+  mover: pipeline
+  title: THE JUDGEMENT RATCHET - a standing verdict PROTECTS the ref it cites, so every candidate we judge converts budget headroom into bytes the pruner may never drop; the brief path is already ceiling-aware
+    and the manual fill verbs are not
+  source:
+  - D-3327
+  - D-3344
+  - D-3347
+  - T-339
+  - D-3330
+  - BUG-1305
+  gate: 'MEASURE FIRST, THEN ONE MECHANISM - and it is the ADMISSION side of the ceiling the pruner already holds the DISCHARGE side of. (1) RAISE NOTHING. The store stands at 110 ref(s) / 110 body(ies)
+    / 21,322,391 B of the 33,554,432 B declared, at a MEASURED mean body of 193,839 B - 63 more bodies fit, and that number is the whole budget the lane has for its next reading. (2) THE FILL PATH MUST
+    ASK THE BUDGET. `research-brief --from-gap` already goes ENUMERATION ONLY over the ceiling through `research_ask.resolve_top_for`, but the manual `resolve` and `resolve-top` verbs check nothing - so
+    the one route a person types can spend the last headroom silently. The reading belongs beside `research_refs.prune_plan` (one home for the store''s arithmetic, C12), and an override must NAME an in-effect
+    decision exactly as the pruner''s licence must: a licence to DELETE and a licence to EXCEED are the same shape, and giving only one of them a gate is how the other becomes a habit. (3) SIZE THE BATCH
+    TO THE HEADROOM, NOT TO THE CANDIDATE COUNT. 82 of 110 refs are protected today (74.5 %); 143 candidates are unjudged, so a full backlog pass would judge past the byte ceiling AND make every ref it
+    touched unprunable in the same act - the pruner then refuses with NO PRUNABLE REF, which is correct and is also a store with no remedy left but a raised budget. (4) A ROW-COUNT BREACH STAYS AN ALARM
+    (D-3347): no prune can lower it, so this task may not invent one; a capacity is still a word no pipeline mover can give - it stays where C12 puts it.'
+  evidence: 'MEASURED 2026-11-06, this sitting. Store: 110 ref(s), 110 with a body, 21,322,391 B of 33,554,432 B, ceiling 250 ref(s) (`scripts/research_ref.py --check`). Mean body 193,839 B -> 12,232,041
+    B of headroom = 63 bodies of the size the store already holds. Protection: 82 of 110 refs are cited by a decision or a standing verdict (`research_judgement.protected_refs`), so 74.5 % of what is held
+    is already beyond the pruner''s reach. Backlog: 91 unjudged `information retrieval` candidates + 52 unjudged RAG candidates, from `governance/evidence/research_candidates.jsonl` (258 rows) against `research_verdicts.jsonl`
+    (106 rows). The asymmetry is in the code, not inferred: `research_ref.py` runs `ceiling_check()` only under `--check`, and the brief branch takes its resolve quota from `research_ask.resolve_top_for(plan)`,
+    while the `resolve` and `resolve-top` branches contain no call to it at all.'
+  state: open

@@ -730,3 +730,5 @@
 {"generated": "2026-11-06T11:23:21", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_prune.py", "sha256_16": "3dbf615cf0a9a402"}
 {"generated": "2026-11-06T11:23:51", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/research_refs.py", "sha256_16": "43eda89c82fc2056"}
 {"generated": "2026-11-06T11:25:51", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "6381ce41d8ac40ac"}
+{"generated": "2026-11-06T12:20:27", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_brief.py", "sha256_16": "379da703d22f0671"}
+{"generated": "2026-11-06T12:22:18", "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/research_ref.py", "sha256_16": "26c7145aff147cb7"}

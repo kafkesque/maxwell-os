@@ -1653,3 +1653,26 @@ candidates** (+52 from the RAG brief): a brief that is never judged is a spend w
 — the calibration's `verify` runs nowhere, the held-but-quarantined distinction has no class, and the starvation census
 still has no `generated_at`.
 
+
+## 2026-11-06 (midday) — THE WALL WAS A SEAM, NOT A CAP: the brief verb left `research_ref.py`, and the register's own numbers were the thing that had gone stale
+
+T-337 was not a preference. `scripts/research_ref.py` stood at 99,067 of the 100,000 chars its own R5 deep tier lets
+a reviewer read — 933 chars, about fifteen lines — and the declared remedy for a file at its ceiling is a SPLIT
+(T-221's dissolution test), never a raised cap. It is split: 81,504 chars + `scripts/research_brief.py` at 21,476.
+
+| claim that was believed | what is true now |
+|---|---|
+| "`research_ref.py` is 98,495 B against the cap" (T-337's title) | **the title was a stale measurement.** The BUG-1297 fix (D-3347) added 1,049 chars and the file stood at 99,067 when the row was reclassed MUST. The title was the only place that said how much room was left, and it was wrong by 572 (**BUG-1306**). |
+| "a register row's `title` can be trusted for a measurement" | **it cannot, and no rail checks it.** `gov_sync` states the rule (a measured count in `title`/`why` is a restatement that goes stale, BUG-588/D-2692) and enforces it only on the FACES it renders. A `title` is a claim about NOW; a count in `evidence` is history and carries its date (D-2660). |
+| "the split changes behaviour" | **it does not, and that is measured.** `research_ref.py --selftest` = 81/81 — the same total, because `research_brief.cases(ok)` registers the brief's controls into the CALLER's collector instead of printing a second summary. `--check` = 19 door(s), 0 fault(s). pytest 25 passed. ruff + `--select F821` clean. |
+| "the CLI must change when a verb moves" | **it must not be forced to.** `research_ref.py research-brief` delegates (function-level import, because the brief reads the store and a module-level pair is a cycle), so the justfile, the capability entrypoint and every decision naming it stayed true; only `owns:` gained the new module, because a module in no `owns:` list is an artifact nobody's routing can see (D-3288). |
+| "the store's ceiling is the lane's binding constraint" | **the RATCHET is.** A standing verdict PROTECTS the ref it cites, so every judged candidate converts headroom into bytes the pruner may never drop. MEASURED: 82 of 110 refs protected (74.5 %), mean body 193,839 B, 12,232,041 B of headroom = **63 bodies**, against 143 unjudged candidates (91 `information retrieval` + 52 RAG). A full backlog pass would judge past the ceiling AND make every ref it touched unprunable in the same act (**T-342**). |
+| "the fill path respects the ceiling" | **the brief path does, the manual verbs do not.** `research-brief --from-gap` takes its quota from `research_ask.resolve_top_for` (ENUMERATION ONLY over the ceiling); `resolve` and `resolve-top` contain no call to `ceiling_check()` at all. |
+
+OWED NEXT, in order: (1) **T-342** — the admission side of the ceiling: the manual fill verbs must ask the budget
+beside `research_refs.prune_plan`, and an override must NAME an in-effect decision the way the pruner's licence must;
+then (2) the first citable reading, sized to the 63-body headroom and NOT to the candidate count, starting with
+`information retrieval`; (3) **T-336** — `claim_unsupported` still has no producer (BUG-1299) and the S5 checkpoint it
+would read is ABSENT, so the honest route is a report written beside the checkpoint by S5 itself, which yields no
+reading until S5 next runs; (4) **T-340** — nothing invokes the primitive calibration's `verify`.
+

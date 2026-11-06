@@ -244,8 +244,12 @@ capabilities:
     check: python3 scripts/research_ref.py --selftest
     receipt: governance/evidence/research_brief_runs.jsonl
     cost_tier: T0
-    owns: [scripts/research_ref.py, config/acquisition.yaml, config/research_sources.yaml,
+    owns: [scripts/research_ref.py, scripts/research_brief.py, config/acquisition.yaml, config/research_sources.yaml,
            scripts/lib/research_lanes.py, scripts/lib/research_judgement.py]
+    #: `scripts/research_brief.py` ADDED 2026-11-06 (T-337): the brief verb was split out of `research_ref.py` when
+    #: that file reached 99,067 of the 100,000 chars its R5 deep tier lets a reviewer read. The entrypoint above did
+    #: NOT change - `research_ref.py research-brief` delegates - so the recipe and this register stayed true; the
+    #: module is listed because a module in no `owns:` list is an artifact nobody's routing can see (D-3288).
     #: THE LAST THREE ARE D-3335's OWN CONSEQUENCE, added in the same act that created two of them. A module that
     #: appears in no `owns:` list is an artifact nobody's routing can see - the D-3288 shape, and the reason the
     #: route graph reads an unrouted item as debt rather than as a finding about the graph. `research_sources.yaml`

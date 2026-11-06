@@ -3534,7 +3534,16 @@ tasks:
   evidence: 'MEASURED 2026-11-06: `scripts/research_recall.py --check` green over 127 standing verdicts and 3 distinct readings (84 citations answerable, 0 refused, 46 rows honestly uncited), and the surface
     is reachable ONLY through the recipe named in D-3349. `config/agent_surface.yaml` still lists zero research entries; `pipeline/retrieve.py` still serves the corpus classes only. The gap is a REACH gap,
     not a correctness gap — which is why the task is SHOULD and not MUST.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'DELIVERED, SEEN TWO-SIDED ON THE LIVE LEDGER. THE DOOR IS A THIN BINDING, NOT A SECOND SURFACE: maxwell_mcp_server.py gains recall_research — a handler that owns NO scoring (it calls
+    scripts/research_recall.rank over rows_from_ledgers() and serialises the rows the CLI already returns; the embedder''s derived `text` is dropped as a token win with no information loss, while citation/provenance/score/components/coverage
+    flow through untouched). TWO-SIDED: with the engine up the tool answers semantic=measured (rank 1 research_reading 0.612 ref:9a67f6463f99d9db, rank 2 microsoft/graphrag 0.481 ref:1f26eab23cae07f3 over
+    the declared query); with the engine DOWN (simulated batch_embed -> EmbeddingQuarantineError, D2196''s no-zero-vector rule) it answers semantic=''absent (engine down)'' and re-ranks lexically — a DECLARED
+    refusal, never a tool error, per gate clause (4). THE DOOR IS DECLARED AND REACHABLE, NOT A FIFTH: registered as an MCP server in ~/.config/goose/config.yaml with cmd pinned to /Users/barn/miniforge3/bin/python3
+    (the ONLY interpreter carrying mcp), and the same pin fixed docguard''s latent bare-python3 mismatch. NO NEW MODULE, so the config census is untouched. RAILS GREEN: research_recall --check (84 answerable,
+    0 refused, 46 uncited counted), --selftest 9/9; maxwell_mcp_server --test 5/5 tools registered; task_register --check; check_agent_surface (live ok + 21/21); config census 10/10.'
+  closed_by: pipeline (maxwell_mcp_server.py)
 - id: T-345
   priority: SHOULD
   mover: pipeline

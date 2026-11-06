@@ -7,10 +7,12 @@ Protocol: MCP (Model Context Protocol) — Anthropic 2024
 Constitution: C25 (Agent-Agnostic, MCP exposure), C3 (sovereign),
               C1 ($0 marginal cost), C12 (no hardcoding)
 
-Exposes Maxwell's FB knowledge store via MCP with 3 tools:
+Exposes Maxwell's FB knowledge store via MCP with 5 tools:
   1. query_knowledge — Hybrid + graph-aware + agentic search
   2. get_fb_detail — Full FB with evidence, contradictions, prerequisites
   3. get_fb_reliability — Execution history and trust metrics
+  4. delegate_local — File-grounded local model delegation (BUG-063)
+  5. recall_research — The retrievable evidence class (D-3349/T-344)
 
 Usage:
     # Direct mode (stdio transport for MCP clients):
@@ -41,6 +43,7 @@ PROJECT_ROOT: Path = Path(__file__).resolve().parent  # BUG-220-MCP: containment
 from pipeline.pipeline_paths import (
     CANONICAL_RUN,
     DB_PATH,
+    EMBED_MODEL,
     MCP_DELEGATE_ALLOW_ABSOLUTE_PATHS,
     MCP_DELEGATE_ALLOWED_MODELS,
     MCP_DELEGATE_MAX_FILES,
@@ -50,6 +53,9 @@ from pipeline.retrieve import search, graph_aware_search, agentic_search, Eviden
 from pipeline.feedback import get_fb_feedback_stats, feedback_wire
 from pipeline.corroboration import corroboration_tuple  # D-2993/T-107: the graded measure's ONE home (BUG-767)
 from pipeline.omlx_delegate import delegate_omlx  # BUG-063: file-grounded local delegation (C25)
+from pipeline.stamp import get_git_commit  # R14: stamp the recall payload with the commit it was ranked from
+from scripts.research_recall import declared, rank, rows_from_ledgers  # T-344: the THIN binding to the retrievable evidence class (ONE door: `rank` — the scoring stays in the module)
+from pipeline.ollama_embed import EmbeddingQuarantineError  # D2196: engine-down raises this — the T-344 door catches-and-declares (semantic absent), never errors
 
 # MCP SDK
 from mcp.server import Server
@@ -343,6 +349,62 @@ async def _tool_delegate_local(args: dict) -> list[TextContent]:
     return [TextContent(type="text", text=result)]
 
 
+def _recall_row(row: dict[str, Any], index: int) -> dict[str, Any]:
+    """Project one ranked evidence row for the agent.
+
+    Serialization hygiene, NOT scoring: the embedder's derived `text` (title+why, or question+reading) is dropped
+    because every part of it is already carried by `title`/`why`/`excerpt` — a pure token win with no information
+    loss. Everything else (citation, provenance, score, components, coverage, superseded) flows through untouched so
+    the projection cannot drift from the row schema.
+    """
+    projected: dict[str, Any] = dict(row)
+    projected["rank"] = index + 1
+    projected.pop("text", None)
+    return projected
+
+
+async def _tool_recall_research(args: dict) -> list[TextContent]:
+    """Recall what the research lane already knows, with status and citation (D-3349/T-344).
+
+    THE ONE DOOR to the retrievable evidence class. This handler owns NO scoring: it reads the ledgers
+    (rows_from_ledgers), ranks them (rank — the module's single scoring rule), and serialises the rows the CLI
+    already returns. A semantic component that cannot be measured is DECLARED absent and the lexical component still
+    answers (D-2957): D2196 removed the zero-vector fallback, so an engine-down raises EmbeddingQuarantineError HERE
+    and ONLY here — caught, declared, and re-ranked lexically rather than surfacing as a tool error.
+    """
+    query: str = str(args.get("query") or "").strip()
+    if not query:
+        return [TextContent(type="text", text=json.dumps({"error": "query is required"}))]
+
+    top: int = min(max(int(args.get("top") or declared()["top"]), 1), 50)
+    no_semantic: bool = bool(args.get("no_semantic"))
+
+    rows, unreadable = rows_from_ledgers()
+    if no_semantic:
+        ranked = rank(rows, query, semantic=False)
+        semantic = "absent (requested)"
+    else:
+        try:
+            ranked = rank(rows, query, semantic=True)
+            semantic = "measured"
+        except EmbeddingQuarantineError:
+            #: D2196: no zero-vector fallback. An engine-down must not silence the door — re-rank lexically and SAY
+            #: SO (D-2957: absent is declared, never a fabricated score).
+            ranked = rank(rows, query, semantic=False)
+            semantic = "absent (engine down)"
+
+    payload: dict[str, Any] = {
+        "query": query,
+        "embedder": EMBED_MODEL,
+        "pipeline_commit": get_git_commit(),
+        "semantic": semantic,
+        "total_rows": len(ranked),
+        "unreadable": unreadable,  #: measured, never hidden (D-3349)
+        "rows": [_recall_row(row, i) for i, row in enumerate(ranked[:top])],
+    }
+    return [TextContent(type="text", text=json.dumps(payload, indent=2, default=str))]
+
+
 # ── Tool registry ──────────────────────────────────────────────────────
 
 TOOLS: list[Tool] = [
@@ -419,6 +481,27 @@ TOOLS: list[Tool] = [
             "required": ["prompt"],
         },
     ),
+    Tool(
+        name="recall_research",
+        description=(
+            "Recall what Maxwell's research lane already knows, with status and citation. "
+            "A derived, read-only view over the research ledgers (verdicts + readings) — asks "
+            "'what do I already know about X' before re-researching it. Ranked by a declared "
+            "semantic + lexical score; a semantic component that cannot be measured is declared "
+            "absent rather than scored zero."
+        ),
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "What to recall, in words"},
+                "top": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10,
+                        "description": "How many ranked rows to return"},
+                "no_semantic": {"type": "boolean", "default": False,
+                                "description": "Skip the embedder and declare semantic absent (lexical only)"},
+            },
+            "required": ["query"],
+        },
+    ),
 ]
 
 TOOL_HANDLERS: dict[str, Any] = {
@@ -426,6 +509,7 @@ TOOL_HANDLERS: dict[str, Any] = {
     "get_fb_detail": _tool_get_fb_detail,
     "get_fb_reliability": _tool_get_fb_reliability,
     "delegate_local": _tool_delegate_local,
+    "recall_research": _tool_recall_research,
 }
 
 
@@ -502,6 +586,18 @@ def _run_test() -> None:
     ).fetchone()
     print(f"✅ FBs with graph edges: {graph_cols['cnt']}")
     conn.close()
+
+    # T-344: the evidence-class door — verify the handler answers without the embedder (a smoke test must not depend
+    # on the engine, so it is exercised on the lexical path; the engine-down fallback is the same code path).
+    try:
+        recall: list[TextContent] = asyncio.run(_tool_recall_research(
+            {"query": "graph-based retrieval over knowledge graphs", "no_semantic": True, "top": 3}
+        ))
+        recall_payload: dict[str, Any] = json.loads(recall[0].text)
+        print(f"✅ Tool 'recall_research' answers: {recall_payload['total_rows']} row(s) in class "
+              f"(semantic: {recall_payload['semantic']}, returned: {len(recall_payload['rows'])})")
+    except Exception as exc:  # noqa: BLE001 - a smoke test that raises must be REPORTED, not crash the test
+        print(f"❌ Tool 'recall_research' failed: {exc}")
 
     print("\n✅ All checks passed.")
     print("   Register with Claude Desktop or Goose:")

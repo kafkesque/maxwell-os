@@ -1595,3 +1595,44 @@ and unbuilt while the store sits at 60.5%. (5) The first genuinely load-bearing 
 discipline (`research-brief --from-gap starvation:<discipline>`) and see whether a reading names what to ingest — that
 is the lane's first act that a decision could cite.
 
+## 2026-11-06 (evening) — the threshold now exists: `primitive_absence` is MEASURED against a CALIBRATED tau
+
+| superseded claim | now |
+|---|---|
+| "`tau_cosine` 0.55 is the declared threshold; calibration is T-335" | **IT IS CALIBRATED AT 0.531, and the value is the midpoint of a band that was MEASURED** (D-3346): answerable = the 29 owner-signed golden queries, floor **0.551414**; unanswerable = 9 declared gibberish probes, ceiling **0.511088**; separation **0.040326** against a declared gate of **0.02**; midpoint **0.5313 → 0.531**. The inherited 0.55 sat 0.0014 under the supply floor and 0.0389 over the noise ceiling, so one re-embed would have declared a golden query ABSENT — a false gap that spends a door query on a question the layer already answers. `verify` re-measures both populations and refuses when the declared value leaves the band. |
+| "`primitive_absence` is NOT_MEASURED because no producer exists (BUG-1300)" | **MEASURED.** `pipeline/acquisition/primitive_readings.py` appends one row per question through `write_guard`; 3 questions are on the ledger today (the research lane's own asks). The class reports MEASURED with **0 gaps** — a reading, not an absence — and BUG-1300 is FIXED. |
+| "a probe list of noise strings is noise" | **ONE OF THEM WAS PROSE.** `lorem ipsum dolor sit amet…` is a well-formed Latin sentence; bge-m3 embeds it as text and it scored ABOVE the weakest answerable query, making the two populations inseparable. The LABEL was wrong, not the ruler: it is quarantined in `config/golden/primitive_absence_probes.yaml#quarantined` with its reason, measured on every calibration, and forbidden from moving the ceiling. |
+| "the readings ledger is a set of facts" | **IT IS A TIME SERIES.** Every row carries `measured_at` plus the CONDITIONS (embedder, dim, canonical run, fbs total, fbs PASS, vec rows), the reader takes the LATEST reading per question — so a gap an ingest closed stops firing — and the producer skips a question whose conditions and tau are unchanged. |
+| "a malformed row is an absence, and an undeclared tau means nothing is absent" | **NEITHER IS READ AS A FACT** (BUG-1301): tau is read FAIL-CLOSED (0.0 made every cosine "above" it → MEASURED with zero gaps for ever), and a row without a numeric cosine is COUNTED as `unreadable` instead of restated as cosine 0.0 (a phantom gap that authorises a real spend). |
+| "a primitive gap's id may be the query's first 60 characters" | **IT IS THE WHOLE NORMALISED QUESTION** (BUG-1302): `--from-gap` matches by string equality and the per-question cap is measured by the question's words, so a truncated id shares one allowance — D-3345's `question_slug` lesson, one layer down. |
+| "a row from `search_vector` is a vector row" | **NOT WHEN THE VECTOR LEG IS DOWN.** It degrades to FTS and returns rows carrying NO `distance`, having swallowed the exception with a bare `pass`; a reading that accepted them would report cosine 0.0 for every question. `measure` refuses them and names the declared `stage6.vec_python`; **BUG-1303 stays OPEN** with the remedy (`served_by`) named, because every future measurement inherits the ambiguity. |
+| "the readings record only what the layer will serve" | **ALSO WHAT IT HOLDS AND WILL NOT SERVE.** `cosine_any` + `exists_quarantined`: MEASURED, `information retrieval` serves 0.6735 but holds 0.7308, and `agent harness that researches a question end to end` serves 0.5904 but holds 0.6087. "We do not have it" and "we have it and will not serve it" are different gaps, and only one is closed by acquisition (**T-341**: no class acts on the distinction yet). |
+| "`config/task_register.yaml` equals its own canonical rendering" | **IT DID NOT** (BUG-1304, FIXED): 3,347 lines on disk where `canonical_text()` renders 3,307 — a hand-chosen wrap width from an earlier sitting, invisible to every PARSING rail. Re-rendered through the declared writer; `--check` now reports equality at the declared width. |
+
+**WHAT IS OWED NEXT, in order.** (1) **T-339 (MUST)** — build the retention pruner; the store is at 110 refs /
+21,322,391 B = 63.5% of the declared ceiling and `prune_order`/`max_refs`/`max_body_bytes` still have NO mechanism, with
+BUG-1297 (first fetch vs last seen) as its precondition. (2) **T-336** — `claim_unsupported` still reads a report NO
+STAGE WRITES (BUG-1299), so the trigger still fires from one and a half of its three classes. (3) **The 91 unjudged
+`information retrieval` candidates** (5 with bodies) plus the 52 from the earlier RAG brief: judging them is what turns
+a brief into evidence a decision can cite. (4) **T-340** — nothing runs `verify`, so the calibration's own drift
+detection is a gate nobody invokes (the BUG-492 shape); **T-341** — the held-but-quarantined distinction; **T-338** —
+stamp the starvation census with `generated_at`.
+
+### HELD-OUT CHECK — the tau discriminates on a question that never entered the calibration (2026-11-06)
+
+`calibrate` fits on the golden set and the noise probes; that is the definition of a fit, so the honest question is
+whether the fitted line says anything about a question from OUTSIDE both populations. MEASURED live with
+`/opt/homebrew/bin/python3 -m pipeline.acquisition.primitive_readings read --query …` (an ad-hoc reading, nothing
+written to the ledger):
+
+| question (never used in the calibration) | served top-1 | held-only top-1 | vs tau 0.531 |
+|---|---|---|---|
+| `how does a merkle tree prove membership` — a REAL question the 7,649 FBs cannot back | **0.4562** | 0.5038 | BELOW |
+| `zzz qqq xxx nonsense token not in any corpus` — a calibration probe, re-read as a sanity check | 0.4657 | 0.4657 | BELOW |
+
+The real question lands 0.0461 under the noise probe's own score and 0.0952 under tau — i.e. on the ABSENT side with
+margin, on a question nobody anchored, which is the only kind of check that tests a threshold rather than restating
+it. It also shows what `cosine_any` is for: the layer HOLDS a 0.5038 neighbour (quarantined) that is still below tau,
+so this gap is an ACQUISITION gap, not an adjudication one — the opposite of `information retrieval` above, whose held
+neighbour clears tau and whose gap is therefore a quarantine question (T-341).
+

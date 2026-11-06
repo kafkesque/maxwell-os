@@ -5,9 +5,13 @@ never re-derives them:
 
   discipline_starvation  plan_targeted_ingestion.py's census (18 starved / 9 CRITICAL on 2026-10-17) — a
                          discipline whose golden and convergent counts fall short of the declared targets.
-  primitive_absence      a query whose top-k retrieval cosine falls below a DECLARED tau. NO tau is calibrated
-                         yet, so the class reports NOT_MEASURED until a readings file exists — a threshold that
-                         only looks measured is the slop this lane exists to avoid (D-3036).
+  primitive_absence      a query whose top-1 retrieval cosine falls below a DECLARED tau. tau IS calibrated
+                         (0.531, D-3346: the midpoint of a band MEASURED between the weakest question the layer
+                         provably answers and the highest score gibberish produces), and the readings it is compared
+                         against are produced by `pipeline/acquisition/primitive_readings.py` — a TIME SERIES, so the
+                         LATEST reading per question is the one that counts. Before a producer existed this class was
+                         NOT_MEASURED by construction (BUG-1300); before the series was read as a series, a gap that
+                         had closed kept firing (BUG-1301).
   claim_unsupported      stage5_verify.py's fail-closed verdicts. The file is read when present, and its absence
                          is reported as NOT_MEASURED rather than as "no unsupported claims".
 
@@ -21,7 +25,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .config import ROOT
+from .config import ROOT, AcquisitionError
 
 
 def starvation_gaps(cfg: dict[str, Any]) -> list[dict[str, Any]]:
@@ -62,19 +66,35 @@ def starvation_gaps(cfg: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def primitive_gaps(cfg: dict[str, Any], readings_path: Path | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Queries whose retrieval cosine falls below the declared tau, plus the reading that produced them.
+    """Queries whose LATEST retrieval cosine falls below the declared tau, plus the reading that produced them.
 
-    The readings file is a JSONL of {"query": str, "cosine": float}. It is DECLARED here and produced by the
-    retrieval surface; when it is absent the class says NOT_MEASURED instead of inventing a threshold.
+    The readings file is a JSONL of {"query": str, "cosine": float, ...} produced by
+    `pipeline/acquisition/primitive_readings.py`. Three properties are load-bearing and each was a defect once:
+
+      * TAU IS READ FAIL-CLOSED (BUG-1301). `float(policy.get("value") or 0.0)` turned an undeclared or null value
+        into 0.0, and every cosine is above 0.0 — the class then reported MEASURED with zero gaps for ever, the
+        exact green that hides a trigger which cannot see.
+      * A ROW THAT WAS NEVER MEASURED IS NOT AN ABSENCE (BUG-1301). `float(row.get("cosine") or 0.0)` restated a
+        malformed row's missing cosine as 0.0, which is the WORST possible reading: a phantom gap that authorises a
+        real spend. Such rows are now counted as `unreadable` and can never become a gap.
+      * THE LEDGER IS A TIME SERIES (BUG-1301). Each reading is a measurement AT A TIME, so the LATEST reading per
+        question is the one that counts and a gap that closed stops firing. The old reader treated every reading
+        ever taken as current, so an ingest that fixed a question could never retract its gap.
     """
     policy = (cfg.get("gaps") or {}).get("tau_cosine") or {}
-    tau = float(policy.get("value") or 0.0)
-    path = Path(readings_path) if readings_path else ROOT / str(
-        (cfg.get("gaps") or {}).get("primitive_readings") or "knowledge pipeline/acquisition/primitive_readings.jsonl"
-    )
+    if policy.get("value") is None:
+        raise AcquisitionError("gaps.tau_cosine.value is not declared — a primitive reading has nothing to compare "
+                               "against, and a default of 0.0 would declare that nothing is ever absent (C12/BUG-1301)")
+    tau = float(policy["value"])
+    declared_path = (cfg.get("gaps") or {}).get("primitive_readings")
+    if readings_path is None and not declared_path:
+        raise AcquisitionError("gaps.primitive_readings is not declared — the reader must not choose where the "
+                               "producer's bytes live (C12; the path was a code literal until D-3346)")
+    path = Path(readings_path) if readings_path else ROOT / str(declared_path)
     if not path.exists():
         return [], {"state": "NOT_MEASURED", "tau": tau, "why": f"no readings at {path}"}
-    gaps = []
+    latest: dict[str, dict[str, Any]] = {}
+    unreadable = 0
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
@@ -82,20 +102,44 @@ def primitive_gaps(cfg: dict[str, Any], readings_path: Path | None = None) -> tu
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
+            unreadable += 1
             continue
-        cosine = float(row.get("cosine") or 0.0)
+        query, cosine = row.get("query"), row.get("cosine")
+        usable = (isinstance(query, str) and query.strip() and isinstance(cosine, (int, float))
+                  and not isinstance(cosine, bool))
+        if not usable:
+            unreadable += 1
+            continue
+        #: The row's OWN identity: the producer stamps `query_norm`, and a reader that recomputed it would be a
+        #: second home for "the same question" (C12 — the reason research_ask.normalise is pinned by a test).
+        latest[str(row.get("query_norm") or query)] = row
+    gaps = []
+    for row in latest.values():
+        cosine = float(row["cosine"])
         if cosine < tau:
+            query = " ".join(str(row["query"]).split())
             gaps.append(
                 {
-                    "gap_id": f"primitive:{row.get('query', '')[:60]}",
+                    "gap_id": f"primitive:{query.lower()}",
                     "class": "primitive_absence",
-                    "query": str(row.get("query") or ""),
+                    "query": query,
                     "discipline": str(row.get("discipline") or ""),
                     "trigger": {"cosine": cosine, "tau": tau},
                     "source": str(path),
                 }
             )
-    return gaps, {"state": "MEASURED", "tau": tau, "tau_state": policy.get("state", "unknown"), "rows": len(gaps)}
+    gaps.sort(key=lambda gap: (float(gap["trigger"]["cosine"]), gap["gap_id"]))
+    reading: dict[str, Any] = {
+        "state": "MEASURED" if latest else "NOT_MEASURED",
+        "tau": tau,
+        "tau_state": policy.get("state", "unknown"),
+        "rows": len(gaps),
+        "readings": len(latest),
+        "unreadable": unreadable,
+    }
+    if unreadable:
+        reading["why"] = f"{unreadable} row(s) in {path} carry no numeric cosine — counted, never read as absence"
+    return gaps, reading
 
 
 def claim_gaps(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:

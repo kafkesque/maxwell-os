@@ -64,20 +64,78 @@ gaps:
   #: Which tiers of the census are worth spending a network run on.
   tiers_eligible: [CRITICAL, HIGH]
   max_gaps_per_run: 5
-  #: primitive_absence: a query whose FAISS top-k cosine falls below this is a gap, not a retrieval. THE VALUE IS
-  #: NOT CALIBRATED — `state` says so out loud so the first calibration run REPLACES it instead of inheriting a
-  #: number that only looks measured (D-3036: a hypothesis stays labelled until a receipt speaks).
+  #: primitive_absence: a query whose top-k retrieval cosine falls below this is a gap, not a retrieval.
+  #: CALIBRATED 2026-11-06 (T-335, D-3346) — and the calibration is a SEPARATION, not a preference: the layer's
+  #: top-1 cosine runs 0.5514-0.7125 over questions it is known to answer and 0.3866-0.5111 over gibberish, so
+  #: 0.531 is the midpoint of a band that MEASURABLY exists. The inherited 0.55 was not wrong, it was off-centre:
+  #: it sat 0.0014 under the weakest answerable query and 0.0389 over the noise ceiling, so one re-embed would have
+  #: turned a golden query into a false gap. `state` is the receipt's word, never the file's opinion.
   tau_cosine:
-    value: 0.55
-    state: DEFAULT_UNMEASURED
-    why: 'declared to make the class executable; calibration is a named task, not a claim this file makes'
+    value: 0.531
+    state: CALIBRATED
+    calibrated_at: '2026-11-06'
+    #: The reading that produced the value above (append-only, latest wins). The producer's `verify` verb re-measures
+    #: both populations and compares the DECLARED value against them, so a corpus or embedder that moves the band is
+    #: detected rather than assumed harmless.
+    calibration_ref: governance/evidence/primitive_calibration.jsonl
+    why: >-
+      midpoint of the separated band MEASURED 2026-11-06: min(answerable) 0.5514 - max(unanswerable) 0.5111 =
+      0.0403 separation, tau = (0.5514 + 0.5111) / 2 rounded to 3 places. A tau rounded in either direction by more
+      than the margin would sit inside a measured population, so the rule is declared here and re-derived by the
+      producer, not typed into a receipt.
+    calibration:
+      #: The two labelled populations. A population is a DECLARATION, not a default inside the measuring code: the
+      #: ruler has to be reviewable on its own, and a population the code chose cannot be quarantined by a reviewer.
+      answerable:
+        kind: golden_queries
+        path: config/golden/retrieval_queries.yaml
+        field: queries[].query
+      unanswerable:
+        kind: probes
+        path: config/golden/primitive_absence_probes.yaml
+        field: probes[].text
+        quarantined_field: quarantined[].text
+      #: tau = midpoint(floor, ceiling) where floor = min(answerable) and ceiling = max(unanswerable|quarantined
+      #: excluded). The rule is the WHY as well as the how: the noise ceiling is the highest score gibberish has
+      #: ever produced, the supply floor is the weakest question the layer provably answers, and the midpoint puts
+      #: tau equidistant between them so neither false gaps nor silence is favoured by the rounding.
+      rule: midpoint_of_separated_bands
+      #: The band must be WIDER than this or there is no threshold to declare — overlapping populations mean the
+      #: class stays NOT_MEASURED with the numbers named, because a tau fitted to overlap is a hypothesis wearing a
+      #: receipt (D-3036, the DEFAULT_UNMEASURED this replaces).
+      min_separation: 0.02
+      round_to: 3
+      receipt: governance/evidence/primitive_calibration.jsonl
   #: WHERE THE primitive_absence READING LIVES, declared here because the reader and the producer must agree on ONE
   #: path (C12). The reader had this as a code literal ("knowledge pipeline/acquisition/primitive_readings.jsonl")
-  #: and NO PRODUCER WRITES IT (BUG-1300, MEASURED 2026-11-06: the file does not exist and no module in the repository
-  #: opens it for writing), so the class reports NOT_MEASURED by construction. The path is declared anyway: the day
-  #: the producer lands it must not have to re-decide where the bytes go, and until then the reader names a MISSING
-  #: PRODUCER rather than a missing file.
+  #: and NO PRODUCER WROTE IT (BUG-1300, MEASURED 2026-11-06: the file does not exist and no module in the repository
+  #: opens it for writing), so the class reported NOT_MEASURED by construction. The producer is now
+  #: `pipeline/acquisition/primitive_readings.py` (T-335, D-3346) — the path stays declared so neither side redecides
+  #: where the bytes go.
   primitive_readings: "knowledge pipeline/acquisition/primitive_readings.jsonl"
+  #: WHICH QUESTIONS THE PRODUCER MEASURES. A readings ledger is a TIME SERIES of "can the layer back this
+  #: question", so the questions must be the ones the OS actually has — never the calibration population (a ruler
+  #: that measures itself always reads level) and never a discipline name (that is the SAME insufficiency the
+  #: starvation census already states, and a second gap for one absence would authorise a second spend for one need).
+  primitive_questions:
+    sources:
+      #: The research lane's own asks: questions the OS judged itself unable to answer and spent a brief on. This is
+      #: the ONLY source that exists today, and it is the one that closes the loop the lane opened — after a brief,
+      #: "can we back this now?" is answerable, and its answer is what makes the next ingestion decision.
+      - name: research_questions
+        kind: jsonl
+        path: governance/evidence/research_brief_runs.jsonl
+        field: question
+        why: 'questions the research lane was asked because the OS judged it could not answer them (D-3330/D-3345)'
+    #: Two spellings of one question are one question. Normalisation is the producer's `normalise()`; a contract test
+    #: pins it to `scripts/lib/research_ask.py#normalise`, the lane's own definition of "the same question".
+    dedupe: normalised
+    #: How many neighbours the reading asks for. The reading needs the TOP one; the rest are there so a row can show
+    #: whether the layer merely missed or had nothing (a top-1 ties with its tail when the layer is absent).
+    top_k: 5
+    #: A ceiling, declared like every other cap (C12). Readings are skipped when the CONDITIONS they were taken under
+    #: are unchanged, so this bounds a first run over a long backlog, not growth over time.
+    max_questions: 50
   #: claim_unsupported: stage5_verify.py is fail-closed, so an unsupported claim already has a home. The acquirer
   #: names the class and reads the verify report when it exists; it never invents a second verdict.
   verify_report: "knowledge pipeline/checkpoints/stage5_verify_report.jsonl"

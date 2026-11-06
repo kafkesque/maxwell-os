@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1143,
+  "total_ids": 1147,
   "open_n": 301,
-  "closed_n": 840,
+  "closed_n": 844,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3042,12 +3042,13 @@
       ]
     },
     {
-      "id": "BUG-1300",
-      "title": "(MED, OPEN 2026-11-06) \u2014 `primitive_absence` HAS NO PRODUCER AT ALL, its path was a code literal, and the distance\u2192cosine conversion it",
+      "id": "BUG-1303",
+      "title": "(MED, OPEN 2026-11-06) \u2014 `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`,",
       "events": 1,
       "artifacts": [
-        "config/acquisition.yaml",
-        "primitive_readings.jsonl"
+        "pipeline/acquisition/primitive_readings.py",
+        "pipeline/retrieve.py",
+        "retrieve.py"
       ]
     }
   ],
@@ -3891,7 +3892,11 @@
     "BUG-1294",
     "BUG-1295",
     "BUG-1296",
-    "BUG-1298"
+    "BUG-1298",
+    "BUG-1300",
+    "BUG-1301",
+    "BUG-1302",
+    "BUG-1304"
   ],
   "held": [
     {

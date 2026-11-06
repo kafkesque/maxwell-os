@@ -28785,3 +28785,80 @@ decisions:
     `brief()` with the door layer replaced, asserting that a gap-fired brief carries `origin` on its receipt and a gap-less one carries none. The end-to-end CLI glue was measured separately at ZERO SPEND
     (`temp/measure_from_gap_glue.py`: gap -> question -> receipt, `resolve_top` 0, live ledgers untouched at 2 runs / 167 candidates / 5 door calls), because a control that spent a query is a control nobody
     could afford to run. `scripts/research_ref.py --selftest` stays at 81/81.'
+- id: D-3346
+  state: ACTIVE
+  date: '2026-11-06'
+  category: RESEARCH / WHAT THE LAYER CANNOT BACK, MEASURED (T-335, T-340, T-341, D-3078, D-3345, BUG-1300, BUG-1301, BUG-1302, BUG-1303, BUG-1304, D-3036, C12, C16)
+  title: THE THRESHOLD DID NOT EXIST — `primitive_absence` NOW HAS A PRODUCER AND A CALIBRATED TAU, AND THE TAU IS THE MIDPOINT OF A BAND THAT WAS MEASURED RATHER THAN CHOSEN (T-335; BUG-1301, BUG-1302,
+    BUG-1303)
+  bugs:
+  - BUG-1301
+  - BUG-1302
+  - BUG-1303
+  - BUG-1304
+  files:
+  - pipeline/acquisition/primitive_readings.py
+  - pipeline/acquisition/gaps.py
+  - config/acquisition.yaml
+  - config/golden/primitive_absence_probes.yaml
+  - config/task_register.yaml
+  - governance/buglog.md
+  - tests/test_primitive_readings.py
+  - governance/evidence/primitive_calibration.jsonl
+  - knowledge pipeline/acquisition/primitive_readings.jsonl
+  decision: 'TAKEN 2026-11-06 (assistant-authored: a MEASUREMENT plus the declaration it licenses, the same test D-3345 was taken under). T-335 asked for two things - a producer for the readings `primitive_absence`
+    needs, and a calibration of `tau_cosine` - and the second is the one that mattered: `0.55` was declared on 2026-11-06 to make the class EXECUTABLE, with `state: DEFAULT_UNMEASURED` saying out loud that
+    nothing had been fitted. A threshold with no producer and no calibration is not a threshold; it is a number that makes a reader look finished.
+
+    (1) A TAU IS A THRESHOLD ONLY IF TWO POPULATIONS SEPARATE. The calibration is therefore not "pick a number that feels right on a sample" but a SEPARATION TEST between two LABELLED, DECLARED populations:
+    `answerable` = `config/golden/retrieval_queries.yaml` (29 owner-signed queries, each anchored to real rows - queries this layer is KNOWN to answer, sha 4363e2a9256d992f) and `unanswerable` = `config/golden/primitive_absence_probes.yaml`
+    (9 gibberish probes, sha f2180ea2fe4995ee). floor = min(answerable), ceiling = max(unanswerable), and `tau` = their midpoint - declared ONLY when `floor - ceiling >= min_separation` (0.02). MEASURED
+    2026-11-06 under bge-m3 512d on the canonical run, PASS-only: floor 0.551414, ceiling 0.511088, separation 0.040326, midpoint 0.5313 -> **0.531** at `round_to: 3`. Below the gate there is no threshold
+    to declare, and the producer says NOT_SEPARATED with the numbers instead of fitting a line between overlapping populations (D-3036).
+
+    (2) THE VALUE CHANGED BECAUSE 0.55 WAS MIS-CENTRED, NOT BECAUSE IT WAS DISLIKED. The inherited number sat 0.0014 BELOW the weakest answerable query and 0.0389 ABOVE the noise ceiling - i.e. almost touching
+    the supply floor - so the first corpus or embedder movement would have declared a golden query ABSENT: a false gap that spends a metered door query on a question the layer already answers. 0.531 is
+    equidistant (0.0199 / 0.0201) by construction, and `verify` re-measures both populations and refuses when the declared value no longer sits inside a separated band. A value that is right by accident
+    is indistinguishable from one that is right by measurement until something moves.
+
+    (3) THE ONE PROBE THAT WAS NOT NOISE WAS QUARANTINED, NOT DELETED. `lorem ipsum dolor sit amet consectetur adipiscing elit` was written down as noise and is not: it is a well-formed Latin sentence,
+    bge-m3 embeds it as PROSE, and it scored above the weakest answerable query - which made the populations inseparable and tau uncalibratable. The honest reading is that the LABEL was wrong, not the ruler,
+    so the probe stays in the file under `quarantined:` with that reason, is measured on every calibration, and is forbidden from moving the ceiling. Deleting it would have hidden the mistake; leaving it
+    in the noise population would have made the mistake decide the threshold.
+
+    (4) A READING IS ONE QUESTION AND ONE NUMBER FROM THE SERVING INDEX. `pipeline/acquisition/primitive_readings.py` measures the question through `pipeline/retrieve.py#search_vector` - the ONE vector
+    reader (C12) - twice: PASS-only, which is what the layer will actually hand back and therefore what decides whether it can back the question, and with quarantine included, which records `cosine_any`
+    and `exists_quarantined`. The distinction is not decoration: MEASURED on the three live questions, `information retrieval` serves 0.6735 but HOLDS 0.7308 and `agent harness that researches a question
+    end to end` serves 0.5904 but HOLDS 0.6087. "We do not have it" and "we have it and will not serve it" are different gaps and only one of them is closed by acquisition (T-341 names the fact that no
+    class acts on it yet).
+
+    (5) THE QUESTIONS COME FROM A DECLARED SOURCE, NEVER FROM THE MEASURING CODE. `gaps.primitive_questions.sources` declares where the questions live; today that is the research runs ledger - the questions
+    the OS judged itself unable to answer and spent a brief on - so the lane that opens a question can see whether the layer can now back it. Two sources are excluded ON PURPOSE. The CALIBRATION population
+    cannot be a readings source (a ruler that measures itself always reads level), and a DISCIPLINE NAME cannot be one (that is the same insufficiency the starvation census already states in aggregate,
+    so it would authorise a second spend for one need).
+
+    (6) THE LEDGER IS A TIME SERIES, AND THE READER NOW READS IT AS ONE. Every row carries `measured_at` plus the CONDITIONS it was taken under - embedder, dimension, canonical run, fbs total, fbs PASS,
+    vec rows - because a threshold without its conditions is a number with an unrecorded expiry date. The reader takes the LATEST reading per question (a gap an ingest closed must stop firing), the producer
+    SKIPS a question whose conditions and tau are unchanged (duplicate history is not evidence), and identity is the row''s own stamped `query_norm` so the reader owns no normalisation of its own.
+
+    (7) THE TRAP THIS MODULE IS BUILT AROUND, NAMED RATHER THAN SUFFERED. `search_vector` DEGRADES to FTS when the vector leg is unavailable and returns rows that carry no `distance`, having swallowed the
+    exception with a bare `pass`. A reading that accepted those rows would report cosine 0.0 for every question - the worst possible absence - so `measure` refuses them and names the declared `stage6.vec_python`
+    interpreter. `retrieve.py` itself is unchanged: its fallback is declared behaviour on a hot path. BUG-1303 stays OPEN with the remedy named (a `served_by` field), because every future measurement built
+    on retrieval inherits the same ambiguity.
+
+    (8) THE READER WAS REPAIRED WHERE IT WOULD HAVE LIED (BUG-1301, BUG-1302). `tau` is read FAIL-CLOSED instead of defaulting to 0.0 (which made every cosine "above" it and reported MEASURED with zero
+    gaps for ever); a row with no numeric cosine is COUNTED as `unreadable` and can never become a gap, instead of being restated as cosine 0.0 (a phantom absence that authorises a real spend); the ledger
+    is read latest-wins; and a gap id is the WHOLE normalised question instead of its first 60 characters, because `--from-gap` matches by string equality and a truncated id shares an allowance the way
+    the 40-character `question_slug` would have (D-3345''s own lesson, one layer down). All three paths were unreachable while the class had no producer - BUG-1300 - which is why they are fixed in the act
+    that made them live, not deferred as "someone else''s branch".
+
+    (9) WHAT THIS DOES NOT DO. It does not measure `claim_unsupported` (T-336: no stage writes the report it reads, BUG-1299). It does not put the calibration on the health ladder - `verify` re-measures
+    39 questions through the local embedder and NOTHING RUNS IT today, which is the BUG-492 shape and is registered as T-340 with two admissible routes and their measured costs. It does not act on the held-but-quarantined
+    distinction (T-341). It does not make the tau robust to a replaced embedder: `verify` detects the drift, and a detected drift is a re-calibration, not a guarantee. And it does not invent a live query
+    log: no retrieval query log exists in this repository, which is why the questions come from the runs ledger and NOT from a claim about what users ask.
+
+    (10) THE CONTROLS. 16 known-answer tests in `tests/test_primitive_readings.py` drive: the L2 -> cosine conversion against known distances; a declaration missing any required key REFUSED rather than
+    defaulted; the separation gate (a thin band declares NOT_SEPARATED and `tau: null`); a quarantined probe forbidden from moving the ceiling; the FTS-shaped row refused; latest-wins retracting a closed
+    gap; a malformed row counted and never fired; a 60-character-identical pair of questions keeping two ids; and the declared rule/populations/ledger resolving from the config. `normalise` is pinned by
+    a contract test to `scripts/lib/research_ask.py#normalise` so "the same question" has ONE definition across both lanes. Live: `calibrate` reproduces the measured band and writes `governance/evidence/primitive_calibration.jsonl`;
+    `verify` prints ok; `read` appends 3 rows and reports `primitive_absence` MEASURED with 0 gaps - a reading, not an absence.'

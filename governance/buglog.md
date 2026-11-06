@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1441 decisions (census stamp 7fdf8b430df31416, 2026-11-06) · 1143 bugs (301 open / 840 closed / 2 held; highest OPEN = BUG-1300) · 76 open tasks (MUST 17 / SHOULD 54 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1442 decisions (census stamp 1d56b876d8f3f9ba, 2026-11-06) · 1147 bugs (301 open / 844 closed / 2 held; highest OPEN = BUG-1303) · 77 open tasks (MUST 16 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1441 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 721 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1441, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1442 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 722 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1442, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35219,4 +35219,102 @@ appends `{query, cosine, discipline, measured_at, pipeline_commit}` to the decla
 interpreter, reusing `pipeline.retrieve.search_vector` rather than opening `vec_fbs` a second time (C12: one reader of
 the index), with the conversion above DECLARED beside the value and a calibration pass over the golden query set that
 either keeps or replaces `tau_cosine.value` and moves `tau_cosine.state` off DEFAULT_UNMEASURED.
+
+## BUG-1301 (MED, FIXED 2026-11-06) — THE `primitive_absence` READER RESTATED WHAT IT DID NOT KNOW: an undeclared tau became 0.0, a row with no cosine became the WORST possible reading, and a TIME SERIES was read as one fact (D-3346's sitting)
+
+**WHAT HAPPENED.** `pipeline/acquisition/gaps.py#primitive_gaps` decided three things it had not measured, all in six
+lines. (1) `tau = float(policy.get("value") or 0.0)` — an absent, null or typo'd `gaps.tau_cosine.value` became 0.0, and
+every cosine is above 0.0, so the class reported **MEASURED with zero gaps for ever**: a trigger that looks alive and
+cannot see, reached by a typo. (2) `cosine = float(row.get("cosine") or 0.0)` — a readings row that carried no numeric
+cosine was restated as **cosine 0.0**, the worst possible reading, i.e. a PHANTOM GAP that authorises a real spend
+through `--from-gap`; a missing measurement and a total absence are not the same claim. (3) every row in the readings
+ledger was treated as CURRENT, so the file was read as a set of facts rather than as measurements AT A TIME: once a
+question had been read below tau, no later ingest could retract the gap, and the ledger's own history (which exists to
+show improvement) was the thing that made improvement invisible.
+
+**WHY NOBODY SAW IT.** The class had never produced a row: `primitive_absence` was NOT_MEASURED from the day it was
+declared (BUG-1300 — no producer), so all three paths were unreachable code on a dead branch. Building the producer is
+what made them reachable, which is why the fixes land in the same act (D-3346/T-335).
+
+**WHAT LANDED.** tau is read FAIL-CLOSED (`AcquisitionError` naming the key); a row is usable only when `query` is a
+non-empty string AND `cosine` is a real number, and rejects are counted in the class's own reading as `unreadable`
+with the reason printed beside `MEASURED`; the ledger is read latest-wins per question, keyed on the row's OWN stamped
+identity (`query_norm`, written by the producer) so the reader owns no normalisation of its own; the path itself is
+read from `gaps.primitive_readings` instead of a code literal that duplicated the declaration. MEASURED after the fix,
+live: `primitive_absence` reads MEASURED with 3 readings and 0 gaps, and the three known-answer controls in
+`tests/test_primitive_readings.py` pin each defect (a malformed row cannot fire, a later reading retracts an earlier
+one, an undeclared tau raises).
+
+**WHY MED AND NOT NOTHING.** A gap authorises a spend. A phantom gap spends a metered door query on a question nobody
+measured, and a silent tau spends nothing on everything — both are the class of failure this repository calls a green
+that hides a blocked lane.
+
+## BUG-1302 (LOW, FIXED 2026-11-06) — A PRIMITIVE GAP'S IDENTITY WAS ITS FIRST 60 CHARACTERS, so two different long questions could share one gap_id — and a shared id is a shared allowance (D-3346's sitting)
+
+**WHAT HAPPENED.** `gap_id` was `f"primitive:{row.get('query', '')[:60]}"`. `--from-gap` matches a gap by STRING
+EQUALITY, and the per-question cap (`research_ref.ask.per_question_max_briefs`) is measured by the question's own
+words, so a truncated id is not a cosmetic label: two long questions sharing a prefix would share one identity, and the
+first brief would make the second read as already-asked.
+
+**THE SAME DEFECT, ONE LAYER UP, FIVE DAYS EARLIER.** D-3345 chose the QUESTION's words over `question_slug`
+precisely because the slug truncates at 40 characters. The gap id kept the truncated shape the decision had just
+rejected, because nobody joined the two.
+
+**WHAT LANDED.** The id is the whole normalised question (`primitive:<normalised query>`), with a control that fires two
+60-character-identical questions and asserts two distinct ids.
+
+## BUG-1303 (MED, OPEN 2026-11-06) — `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`, and swallows every exception with a bare `pass`, so a MEASUREMENT caller cannot tell "the index is off" from "the layer has nothing" (found by T-335/D-3346)
+
+**WHAT HAPPENED.** `pipeline/retrieve.py#search_vector` catches `Exception` around its KNN block (`except Exception:
+pass`), then prints a warning and falls through to `search_fts`, whose rows carry no `distance` key. That is a correct
+C23 degradation for a SEARCH caller — a question still gets an answer. For a MEASUREMENT caller it is a trap: the
+number being measured (cosine) simply is not there, and the two most likely consumer behaviours are both wrong — treat
+the missing value as 0.0 (a maximal absence) or crash (a reading nobody takes again). MEASURED 2026-11-06 under the
+miniforge interpreter: `search_vector` returns FTS rows for the same query that returns `distance`-carrying vec0 rows
+under `/opt/homebrew/bin/python3`.
+
+**WHAT LANDED, AND WHAT DID NOT.** The producer refuses such rows and names the declared `stage6.vec_python`
+interpreter (`pipeline/acquisition/primitive_readings.py#measure`), so no reading can be taken through a degraded leg.
+`retrieve.py` itself is UNCHANGED: the fallback is declared behaviour on a hot path, and giving its payload a `mode`
+field is a change with its own blast radius (every `search_vector` caller, the retrieval benchmark's method matrix,
+and the FTS-shaped rows that `_row_to_dict` already normalises).
+
+**WHY IT STAYS OPEN.** Every future measurement built on retrieval inherits the same ambiguity. The remedy is one
+declared field — e.g. `served_by: "vector" | "fts"` on each row, set where the mode is decided — and a rail that
+refuses a measurement caller reading `distance` without it. Naming it here means the next instrument does not have to
+discover it by getting a wrong number first.
+
+## BUG-1304 (LOW, FIXED 2026-11-06) — `config/task_register.yaml` WAS WRITTEN THROUGH A HAND-CHOSEN WIDTH and no longer equalled its own canonical rendering in 11 hunks, while every reader of the register stayed green (found by `scripts/task_register.py --check` on the next act)
+
+**WHAT HAPPENED.** MEASURED 2026-11-06: the register on disk held 3,347 lines where `write_guard.canonical_text()`
+renders 3,307 from the same document — long `gate:` / `closure_evidence:` values wrapped at roughly 120 characters
+instead of the DECLARED width (200), from a previous sitting that spliced cells by hand. Every structural rail read the
+document by PARSING it, so a byte-level drift was invisible: the file was legal, reviewed, and not the file the
+emitter would ever produce.
+
+**WHAT LANDED.** The register was re-rendered through the declared writer (`scripts/task_register.py --add … --apply`,
+which writes `canonical_text(doc)`), and `--check` now reports "the file is equal to canonical_text() at the DECLARED
+width". No cell changed value: the diff is whitespace only, and the two rows this act added (T-340, T-341) went in
+through the same route.
+
+**WHY IT MATTERS AT ALL.** The repository's review currency is "the diff is the proof". A file that differs from its own
+rendering makes every later diff larger than the change it describes, so the proof degrades — the exact reason
+`just health` carries `write_guard.py --check-style` and `--check-temp-names`.
+
+## BUG-1300 (MED, FIXED 2026-11-06) — `primitive_absence` HAS A PRODUCER NOW, ITS READINGS PATH IS NO LONGER A CODE LITERAL, AND THE distance→cosine CONVERSION IT NEEDED IS WRITTEN DOWN (D-3346/T-335)
+
+**THE THREE CLAIMS IN THE ORIGINAL ENTRY, ALL ANSWERED.** (1) *No producer*: `pipeline/acquisition/primitive_readings.py`
+lands with `read` / `calibrate` / `verify` and appends to `knowledge pipeline/acquisition/primitive_readings.jsonl`
+through `write_guard` — MEASURED 2026-11-06, 3 rows written, and the class now reads MEASURED with 0 gaps rather than
+NOT_MEASURED. (2) *The path was a code literal*: the reader reads `gaps.primitive_readings` fail-closed instead of
+falling back to a string typed into `gaps.py`, so the producer and the reader cannot disagree about where the bytes live
+(C12). (3) *The conversion was never written down*: `primitive_readings.cosine_of` is now the ONE written form of
+`cosine = 1 - distance^2 / 2` (vec0's default metric is L2 and both sides are unit-normal, MEASURED to 1.4e-7 against
+`dot(query, stored)` over 15 rows), used by the producer and documented beside the measurement.
+
+**WHAT ELSE THE PRODUCER HAD TO SETTLE FIRST.** The tau this class compares against was never fitted (BUG-1306's
+sibling — `gaps.tau_cosine` shipped as `0.55` `DEFAULT_UNMEASURED`), so a producer alone would have produced readings
+measured against an unfitted number. D-3346 calibrates it as the midpoint of a MEASURED band (0.511088 noise ceiling /
+0.551414 supply floor / separation 0.040326 / tau 0.531) and the class is executable for the first time against a
+threshold that exists.
 

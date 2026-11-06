@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-05'
+updated: '2026-11-06'
 tasks:
 - id: T-1
   priority: MUST
@@ -3203,145 +3203,175 @@ tasks:
     may take from the door quota and the store ceiling, and (d) what the output may NEVER do: a reading is evidence FOR a decision, never a verdict, and no brief may lift a human gate. Without it the lane
     is a capability a session has to remember, which is how a standing instrument becomes occasional research.'
   state: done
-  closure_evidence: 'DECIDED AND LANDED 2026-11-06 (D-3345). THE READER IS NOT NEW: pipeline/acquisition/gaps.py (D-3078)
-    already declares the three classes of thing the OS cannot back, and its own sentence - "a gap is only ever a QUESTION
-    here. It authorises an ask, never a fetch" - is the authority the trigger consumes, so the act is a JOIN and not a
-    fourth predicate (C12). MEASURED LIVE 2026-11-06 by `scripts/research_ask.py`: classes discipline_starvation MEASURED
-    17 rows, primitive_absence NOT_MEASURED (no producer, BUG-1300), claim_unsupported NOT_MEASURED (a declared path no
-    stage writes, BUG-1299); brave_api 5/2000 query this month; store 105/250 refs, 20,310,206 B of 33,554,432 B. The
-    plan FIREs 17 questions when every class is considered. (a) WHICH READER: named in research_ref.ask.reader and its
-    authority is CARRIED out of the reader payload, never restated; a class whose state is not MEASURED authorises
-    NOTHING and is named (unmeasured_authorises: nothing). (b) WHO/CAP: the pipeline fires, one gap per invocation
-    (`research-brief --from-gap <gap_id>`), and the cap is MEASURED from the runs ledger by the question''s own words -
-    per_question_max_briefs 1, keyed on the QUESTION and not on the 40-character slug. (c) SPEND: the door headroom
-    comes from research_access.allowance (the ONE quota reader) per metered door of the walked lanes, and an exhausted
-    metered door DEGRADES its lane without forbidding the four unmetered ones; over the store ceiling the ask becomes
-    ENUMERATION ONLY (resolve_top 0, a real value - brief() breaks before the first fetch) instead of a refusal. (d)
-    BOUNDARY: carried into every plan record, not written in prose - a reading is evidence FOR a decision, and it may
-    never lift a human gate, close the gap that authorised it, or stand in for the evaluator. TWO DEFECTS THIS ACT
-    CAUGHT IN ITS OWN FIRST DRAFT, both by measuring rather than reading: the plan inherited the ACQUIRER''s
-    max_gaps_per_run (5 of 17), so once those five were asked the same five would return for ever and the trigger would
-    read "nothing to ask" over twelve disciplines nobody had asked - fixed by a declared max_asks_per_reading (20) plus
-    a named not_offered remainder; and research_ref.py reached 98,495 B against the 100,000 deep-tier cap (T-337). The
-    join is proven end to end at ZERO spend (temp/measure_from_gap_glue.py: gap -> question -> receipt with origin,
-    resolve_top 0, live ledgers untouched at 2 runs / 167 candidates / 5 door calls) and by 25/25 controls in
-    `scripts/research_ask.py --selftest`. NOT DONE HERE, and named: the two producers (T-335, T-336).'
+  closure_evidence: 'DECIDED AND LANDED 2026-11-06 (D-3345). THE READER IS NOT NEW: pipeline/acquisition/gaps.py (D-3078) already declares the three classes of thing the OS cannot back, and its own sentence
+    - "a gap is only ever a QUESTION here. It authorises an ask, never a fetch" - is the authority the trigger consumes, so the act is a JOIN and not a fourth predicate (C12). MEASURED LIVE 2026-11-06 by
+    `scripts/research_ask.py`: classes discipline_starvation MEASURED 17 rows, primitive_absence NOT_MEASURED (no producer, BUG-1300), claim_unsupported NOT_MEASURED (a declared path no stage writes, BUG-1299);
+    brave_api 5/2000 query this month; store 105/250 refs, 20,310,206 B of 33,554,432 B. The plan FIREs 17 questions when every class is considered. (a) WHICH READER: named in research_ref.ask.reader and
+    its authority is CARRIED out of the reader payload, never restated; a class whose state is not MEASURED authorises NOTHING and is named (unmeasured_authorises: nothing). (b) WHO/CAP: the pipeline fires,
+    one gap per invocation (`research-brief --from-gap <gap_id>`), and the cap is MEASURED from the runs ledger by the question''s own words - per_question_max_briefs 1, keyed on the QUESTION and not on
+    the 40-character slug. (c) SPEND: the door headroom comes from research_access.allowance (the ONE quota reader) per metered door of the walked lanes, and an exhausted metered door DEGRADES its lane
+    without forbidding the four unmetered ones; over the store ceiling the ask becomes ENUMERATION ONLY (resolve_top 0, a real value - brief() breaks before the first fetch) instead of a refusal. (d) BOUNDARY:
+    carried into every plan record, not written in prose - a reading is evidence FOR a decision, and it may never lift a human gate, close the gap that authorised it, or stand in for the evaluator. TWO
+    DEFECTS THIS ACT CAUGHT IN ITS OWN FIRST DRAFT, both by measuring rather than reading: the plan inherited the ACQUIRER''s max_gaps_per_run (5 of 17), so once those five were asked the same five would
+    return for ever and the trigger would read "nothing to ask" over twelve disciplines nobody had asked - fixed by a declared max_asks_per_reading (20) plus a named not_offered remainder; and research_ref.py
+    reached 98,495 B against the 100,000 deep-tier cap (T-337). The join is proven end to end at ZERO spend (temp/measure_from_gap_glue.py: gap -> question -> receipt with origin, resolve_top 0, live ledgers
+    untouched at 2 runs / 167 candidates / 5 door calls) and by 25/25 controls in `scripts/research_ask.py --selftest`. NOT DONE HERE, and named: the two producers (T-335, T-336).'
 - id: T-335
   priority: MUST
   mover: pipeline
-  title: BUILD THE PRIMITIVE READINGS PRODUCER AND CALIBRATE tau_cosine - the trigger's QUESTION-LEVEL class has no
-    producer at all, so the one reading that says the advisory path itself is unbacked has never been measured
+  title: BUILD THE PRIMITIVE READINGS PRODUCER AND CALIBRATE tau_cosine - the trigger's QUESTION-LEVEL class has no producer at all, so the one reading that says the advisory path itself is unbacked has
+    never been measured
   source:
   - BUG-1300
   - D-3345
   - D-3078
-  gate: 'A PRODUCER plus a calibration, not a config edit. (1) A script that reads a DECLARED query set, asks the
-    retrieval surface for its top-k and appends {query, cosine, discipline, measured_at, pipeline_commit} to
-    config/acquisition.yaml#gaps.primitive_readings. It MUST run under the vec-capable interpreter (/opt/homebrew/bin/python3
-    - the only one with BOTH yaml and sqlite_vec; measured) and MUST reuse pipeline.retrieve.search_vector rather than
-    opening vec_fbs a second time (C12: one reader of the index). (2) The conversion is DECLARED beside the reading:
-    cosine = 1 - distance^2/2, because vec0''s default metric is L2 and both sides are unit-norm - MEASURED 2026-11-06
-    to within 1.4e-7 against dot(query, stored) over 15 rows, so it is arithmetic and not a guess. (3) A calibration over
-    the golden query set that either keeps 0.55 or replaces it, and moves tau_cosine.state off DEFAULT_UNMEASURED. The
-    measured reason this cannot be guessed: on-topic top-1 read 0.732/0.634 and pure noise read 0.466, so the band is
-    ~0.17 wide and 0.55 sits inside bge-m3''s own noise margin. Do NOT write a readings file of three ad-hoc queries and
-    call the class MEASURED.'
-  evidence: 'MEASURED 2026-11-06: find . -name primitive_readings.jsonl returns nothing, no module opens it for writing,
-    and the path was a code literal inside pipeline/acquisition/gaps.py rather than a declaration (now declared). Live
-    reader state: primitive_absence NOT_MEASURED, tau_cosine 0.55 DEFAULT_UNMEASURED. The corpus is NOT empty - 7,649
-    FBs in knowledge pipeline/maxwell.db answer on-topic questions at cosine 0.59-0.73 - so this class measures the
-    ADVISORY path''s insufficiency, which is the one T-334 actually needs.'
-  state: open
+  gate: 'A PRODUCER plus a calibration, not a config edit. (1) A script that reads a DECLARED query set, asks the retrieval surface for its top-k and appends {query, cosine, discipline, measured_at, pipeline_commit}
+    to config/acquisition.yaml#gaps.primitive_readings. It MUST run under the vec-capable interpreter (/opt/homebrew/bin/python3 - the only one with BOTH yaml and sqlite_vec; measured) and MUST reuse pipeline.retrieve.search_vector
+    rather than opening vec_fbs a second time (C12: one reader of the index). (2) The conversion is DECLARED beside the reading: cosine = 1 - distance^2/2, because vec0''s default metric is L2 and both
+    sides are unit-norm - MEASURED 2026-11-06 to within 1.4e-7 against dot(query, stored) over 15 rows, so it is arithmetic and not a guess. (3) A calibration over the golden query set that either keeps
+    0.55 or replaces it, and moves tau_cosine.state off DEFAULT_UNMEASURED. The measured reason this cannot be guessed: on-topic top-1 read 0.732/0.634 and pure noise read 0.466, so the band is ~0.17 wide
+    and 0.55 sits inside bge-m3''s own noise margin. Do NOT write a readings file of three ad-hoc queries and call the class MEASURED.'
+  evidence: 'MEASURED 2026-11-06: find . -name primitive_readings.jsonl returns nothing, no module opens it for writing, and the path was a code literal inside pipeline/acquisition/gaps.py rather than a
+    declaration (now declared). Live reader state: primitive_absence NOT_MEASURED, tau_cosine 0.55 DEFAULT_UNMEASURED. The corpus is NOT empty - 7,649 FBs in knowledge pipeline/maxwell.db answer on-topic
+    questions at cosine 0.59-0.73 - so this class measures the ADVISORY path''s insufficiency, which is the one T-334 actually needs.'
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'DECIDED AND LANDED 2026-11-06 (D-3346). (1) THE PRODUCER EXISTS: pipeline/acquisition/primitive_readings.py with three verbs — `read` (measure the questions the OS has, append one row
+    per question to knowledge pipeline/acquisition/primitive_readings.jsonl), `calibrate` (measure two LABELLED populations and derive tau only if they separate by a declared margin), `verify` (re-measure
+    and refuse when the declared tau no longer sits inside a separated band). (2) THE TAU IS CALIBRATED, NOT PREFERRED: answerable = config/golden/retrieval_queries.yaml (29 owner-signed queries, sha 4363e2a9256d992f)
+    floor 0.551414; unanswerable = config/golden/primitive_absence_probes.yaml (9 gibberish probes, sha f2180ea2fe4995ee) ceiling 0.511088; separation 0.040326 against a declared min_separation 0.02; tau
+    = midpoint 0.5313 -> 0.531 (round_to 3). The inherited 0.55 was off-centre: 0.0014 under the weakest answerable query and 0.0389 over the noise ceiling, so one re-embed would have turned a golden query
+    into a false gap. Declared 0.531 == derived 0.531 and `verify` prints ok. (3) THE ONE PROBE THAT WAS NOT NOISE IS QUARANTINED, NOT DELETED: "lorem ipsum dolor sit amet consectetur adipiscing elit" is
+    a well-formed Latin sentence, not gibberish, and it scored ABOVE the weakest answerable query — it stays in the probes file under `quarantined:` with the reason, is measured on every calibration, and
+    is forbidden from moving the ceiling. A label was wrong; the ruler was not bent to make it right. (4) THE READINGS ARE REAL: 3 questions measured from governance/evidence/research_brief_runs.jsonl (the
+    research lane''s own asks) — "retrieval augmented generation" 0.7316, "information retrieval" 0.6735 (HOLDS 0.7308 quarantined), "agent harness that researches a question end to end" 0.5904 (HOLDS 0.6087);
+    none below tau, so the class is MEASURED and silent, which is a reading rather than an absence. (5) THE READER WAS REPAIRED WHERE IT WOULD HAVE LIED (BUG-1301/1302): tau is read fail-closed instead
+    of defaulting to 0.0 (which made every cosine "above" it -> MEASURED with zero gaps for ever), a row with no numeric cosine is COUNTED and can never become a gap instead of being restated as cosine
+    0.0 (a phantom absence that authorises a real spend), the ledger is read as a TIME SERIES with the latest reading per question winning (so a gap an ingest closed stops firing), and a gap_id is the whole
+    normalised question instead of its first 60 characters. (6) THE MEASUREMENT CANNOT BE FOOLED BY A DEGRADED VECTOR LEG: search_vector falls back to FTS and returns rows carrying no `distance`; a reading
+    refuses those and names the declared stage6.vec_python interpreter, so a broken vec leg can never read as cosine 0.0 (BUG-1303 records that retrieve.py itself still cannot say which mode answered).
+    (7) CONTROLS: 16 known-answer tests in tests/test_primitive_readings.py drive the conversion, the refusal of an incomplete declaration, the separation gate, the quarantine exclusion, the latest-wins
+    reader, the phantom-row case and the unchanged-conditions skip; ruff clean; research_ask selftest 26/26 and research_ref selftest 81/81 still pass. NOT DONE, and named as tasks rather than assumed:
+    T-340 (nothing runs `verify` — the BUG-492 shape) and T-341 (the reading measures whether the layer HOLDS a better quarantine neighbour than it will serve, and no class acts on that distinction).'
+  closed_by: goose
 - id: T-336
   priority: SHOULD
   mover: pipeline
-  title: GIVE claim_unsupported A PRODUCER - the gap reader's third class reads a report no stage writes, so a claim the
-    NLI verifier REFUSED is invisible to the trigger that is supposed to fire on it
+  title: GIVE claim_unsupported A PRODUCER - the gap reader's third class reads a report no stage writes, so a claim the NLI verifier REFUSED is invisible to the trigger that is supposed to fire on it
   source:
   - BUG-1299
   - D-3345
   - D-3078
-  gate: 'A DECISION between two routes, then one of them. (a) Give the declared name a writer: a small report of
-    stage5_verify''s fail-closed verdicts emitted beside the S5 checkpoint - a report is "what failed in the last run" and
-    it must NOT be the checkpoint itself, because a corpus-sized file is not a report and reading it would make the gap
-    reader load the corpus to answer a question about a run. (b) Or declare the S5 checkpoint as the reader and read its
-    verdict field, accepting that it answers "what the corpus currently believes" instead of "what failed". Whichever
-    lands, the reader must stop printing "no verify report at <path>" for a path nothing writes: that sentence is true
-    and misleading (a state that resolves by running a stage vs a declaration with no producer), and it is the D-3273
+  gate: 'A DECISION between two routes, then one of them. (a) Give the declared name a writer: a small report of stage5_verify''s fail-closed verdicts emitted beside the S5 checkpoint - a report is "what
+    failed in the last run" and it must NOT be the checkpoint itself, because a corpus-sized file is not a report and reading it would make the gap reader load the corpus to answer a question about a run.
+    (b) Or declare the S5 checkpoint as the reader and read its verdict field, accepting that it answers "what the corpus currently believes" instead of "what failed". Whichever lands, the reader must stop
+    printing "no verify report at <path>" for a path nothing writes: that sentence is true and misleading (a state that resolves by running a stage vs a declaration with no producer), and it is the D-3273
     shape.'
-  evidence: 'MEASURED 2026-11-06: grep -rn verify_report over pipeline/ scripts/ config/ returns exactly two lines - the
-    reader (pipeline/acquisition/gaps.py:103) and the declaration (config/acquisition.yaml#gaps.verify_report). No
-    writer exists under any nearby name. The real S5 output is a checkpoint (pipeline/pipeline_paths.py#STAGE5_CHECKPOINT
-    -> knowledge pipeline/checkpoints/stage5_verify.jsonl) and that file is absent today; the directory holds one
-    diagnostic subdir from 2026-08-11.'
+  evidence: 'MEASURED 2026-11-06: grep -rn verify_report over pipeline/ scripts/ config/ returns exactly two lines - the reader (pipeline/acquisition/gaps.py:103) and the declaration (config/acquisition.yaml#gaps.verify_report).
+    No writer exists under any nearby name. The real S5 output is a checkpoint (pipeline/pipeline_paths.py#STAGE5_CHECKPOINT -> knowledge pipeline/checkpoints/stage5_verify.jsonl) and that file is absent
+    today; the directory holds one diagnostic subdir from 2026-08-11.'
   state: open
 - id: T-337
   priority: SHOULD
   mover: pipeline
-  title: SPLIT THE BRIEF VERB OUT OF scripts/research_ref.py - the file is 98,495 B against the 100,000 deep-tier cap,
-    so the NEXT addition must be a split and not another edit
+  title: SPLIT THE BRIEF VERB OUT OF scripts/research_ref.py - the file is 98,495 B against the 100,000 deep-tier cap, so the NEXT addition must be a split and not another edit
   source:
   - D-3345
   - BUG-746
   - T-221
-  gate: 'A SPLIT, never a cap raise (T-221''s dissolution test). MEASURED 2026-11-06 after the --from-gap wiring:
-    scripts/research_ref.py is 98,495 chars of the 100,000 max_source_chars its own R5 tier declares - 1,505 chars of
-    headroom, roughly 25 lines. The seam is already visible: the brief verb (enumerate -> resolve -> append -> STOP) and
-    the resolve layer below it are one object, and the verdict verb is another. Splitting along the verb boundary follows
-    the BUG-746 precedent (research_doors.py and research_parsers.py were split out of this same file for this same
-    reason) and keeps every module inside the tier its reviewer can actually read.'
-  evidence: 'MEASURED 2026-11-06: wc -c scripts/research_ref.py = 98,495; config/r5_review_gate.yaml#max_source_chars =
-    100,000; the --from-gap wiring in D-3345 added ~1.2 KB and was the largest single addition the file could take. The
-    rail that enforces it (scripts/check_r5_verdicts.py --census) compares the TRACKED blob at HEAD, so it goes RED the
-    moment a new commit crosses the cap.'
+  gate: 'A SPLIT, never a cap raise (T-221''s dissolution test). MEASURED 2026-11-06 after the --from-gap wiring: scripts/research_ref.py is 98,495 chars of the 100,000 max_source_chars its own R5 tier
+    declares - 1,505 chars of headroom, roughly 25 lines. The seam is already visible: the brief verb (enumerate -> resolve -> append -> STOP) and the resolve layer below it are one object, and the verdict
+    verb is another. Splitting along the verb boundary follows the BUG-746 precedent (research_doors.py and research_parsers.py were split out of this same file for this same reason) and keeps every module
+    inside the tier its reviewer can actually read.'
+  evidence: 'MEASURED 2026-11-06: wc -c scripts/research_ref.py = 98,495; config/r5_review_gate.yaml#max_source_chars = 100,000; the --from-gap wiring in D-3345 added ~1.2 KB and was the largest single
+    addition the file could take. The rail that enforces it (scripts/check_r5_verdicts.py --census) compares the TRACKED blob at HEAD, so it goes RED the moment a new commit crosses the cap.'
   state: open
 - id: T-338
   priority: SHOULD
   mover: pipeline
-  title: STAMP THE STARVATION CENSUS WITH ITS OWN DATE - the only MEASURED class of the ask trigger rests on a file that
-    carries no generated_at, so its age exists only as a docstring claim and an mtime
+  title: STAMP THE STARVATION CENSUS WITH ITS OWN DATE - the only MEASURED class of the ask trigger rests on a file that carries no generated_at, so its age exists only as a docstring claim and an mtime
   source:
   - D-3078
   - D-3345
-  gate: 'A FIELD, not a policy. governance/targeted_ingestion_plan.json carries {generated_from, n_starved, n_critical,
-    n_high, n_moderate, entries} and NO date, so no reader can say how old the census is. The producer
-    (plan_targeted_ingestion.py) must stamp generated_at and schema_version, and gaps.starvation_gaps must CARRY it into
-    the gap record (the way it already carries source). Only then can a staleness horizon be declared at all - inventing
-    one now would be a number with nothing behind it (D-3036). Until then the ask plan''s own reading carries the age it
-    can see and says it is an mtime, which is not data.'
-  evidence: 'MEASURED 2026-11-06: governance/targeted_ingestion_plan.json has no date key and mtime 2026-09-09T23:38 while
-    the docstring of pipeline/acquisition/gaps.py dates the same census "2026-10-17" - a claim carried by neither the
-    file nor its payload, which is the D-3273 shape one level down. The ask plan FIREs 17 questions from it today.'
+  gate: A FIELD, not a policy. governance/targeted_ingestion_plan.json carries {generated_from, n_starved, n_critical, n_high, n_moderate, entries} and NO date, so no reader can say how old the census is.
+    The producer (plan_targeted_ingestion.py) must stamp generated_at and schema_version, and gaps.starvation_gaps must CARRY it into the gap record (the way it already carries source). Only then can a
+    staleness horizon be declared at all - inventing one now would be a number with nothing behind it (D-3036). Until then the ask plan's own reading carries the age it can see and says it is an mtime,
+    which is not data.
+  evidence: 'MEASURED 2026-11-06: governance/targeted_ingestion_plan.json has no date key and mtime 2026-09-09T23:38 while the docstring of pipeline/acquisition/gaps.py dates the same census "2026-10-17"
+    - a claim carried by neither the file nor its payload, which is the D-3273 shape one level down. The ask plan FIREs 17 questions from it today.'
   state: open
 - id: T-339
   priority: MUST
   mover: pipeline
-  title: BUILD THE RETENTION PRUNER - prune_order, max_refs and max_body_bytes have been DECLARED since D-3324 and
-    NOTHING implements them, so the store's ceiling is a number with no mechanism behind it while the store sits at 60.5%
+  title: BUILD THE RETENTION PRUNER - prune_order, max_refs and max_body_bytes have been DECLARED since D-3324 and NOTHING implements them, so the store's ceiling is a number with no mechanism behind it
+    while the store sits at 60.5%
   source:
   - BUG-1296
   - D-3324
   - D-3342
   - D-3344
   - R-D410
-  gate: 'A DELETION MECHANISM, so it lands with its receipt or not at all. (1) It calls
-    research_refs.retention_state(protected_refs(verdicts)) - never its own citation join, and never with the narrow
-    decisions-only set BUG-1296 removed: a ref a decision cites OR a standing verdict rests on is never a candidate.
-    (2) It DELETES through pipeline/safe_delete.py (R-D410) and drops BODIES only: the index row, the meta and the extract
-    stay, because a pruned body is not a 0-byte body (D-2957) and a citation to it must still resolve to its metadata.
-    (3) It writes a prune RECEIPT naming every ref, its size, its age and the reason, so a prune is an act a session can
-    audit rather than a state. (4) PRECONDITION - BUG-1297: `prune_order: oldest_first` sorts by `fetched_at`, and today a
-    re-resolve rewrites meta.json#fetched_at to the LAST fetch while the index row keeps the FIRST (8 of 99 refs
-    disagree), so "oldest" is defeatable by touching a ref. The answer is derivable rather than a preference: a ref IS
-    its bytes (the directory is the sha256), a re-fetch of different bytes lands in a DIFFERENT ref, so `fetched_at` is
-    the BIRTH of the identity and a re-fetch may only add `last_seen_at` - settle that before the pruner runs, or the
-    ordering it rests on is a coincidence. (5) It must be able to say NO: when every ref over the ceiling is protected,
-    retention_state already prints that the ceiling and the citation rule disagree and that the citation rule wins -
-    the pruner must exit with that reading and delete nothing.'
-  evidence: 'DECLARED, UNBUILT, MEASURED 2026-11-06: config/acquisition.yaml#research_ref declares max_refs 250,
-    max_body_bytes 33554432 and prune_order oldest_first; `scripts/research_ref.py#ceiling_check` prints the plan and
-    deletes nothing ("nothing was deleted - a body is dropped only by a declared act, D-3327"). Live store: 105 refs with
-    a body, 20,310,206 B of 33,554,432 B (60.5%). The ceiling is not hypothetical any more either: the ask trigger
-    (D-3345, T-334) can fire briefs on 17 starved disciplines, each resolving up to 5 bodies, which is why the ask
-    reader already degrades to enumeration-only over the ceiling - a guard standing in for the mechanism this task builds.'
+  gate: 'A DELETION MECHANISM, so it lands with its receipt or not at all. (1) It calls research_refs.retention_state(protected_refs(verdicts)) - never its own citation join, and never with the narrow decisions-only
+    set BUG-1296 removed: a ref a decision cites OR a standing verdict rests on is never a candidate. (2) It DELETES through pipeline/safe_delete.py (R-D410) and drops BODIES only: the index row, the meta
+    and the extract stay, because a pruned body is not a 0-byte body (D-2957) and a citation to it must still resolve to its metadata. (3) It writes a prune RECEIPT naming every ref, its size, its age and
+    the reason, so a prune is an act a session can audit rather than a state. (4) PRECONDITION - BUG-1297: `prune_order: oldest_first` sorts by `fetched_at`, and today a re-resolve rewrites meta.json#fetched_at
+    to the LAST fetch while the index row keeps the FIRST (8 of 99 refs disagree), so "oldest" is defeatable by touching a ref. The answer is derivable rather than a preference: a ref IS its bytes (the
+    directory is the sha256), a re-fetch of different bytes lands in a DIFFERENT ref, so `fetched_at` is the BIRTH of the identity and a re-fetch may only add `last_seen_at` - settle that before the pruner
+    runs, or the ordering it rests on is a coincidence. (5) It must be able to say NO: when every ref over the ceiling is protected, retention_state already prints that the ceiling and the citation rule
+    disagree and that the citation rule wins - the pruner must exit with that reading and delete nothing.'
+  evidence: 'DECLARED, UNBUILT, MEASURED 2026-11-06: config/acquisition.yaml#research_ref declares max_refs 250, max_body_bytes 33554432 and prune_order oldest_first; `scripts/research_ref.py#ceiling_check`
+    prints the plan and deletes nothing ("nothing was deleted - a body is dropped only by a declared act, D-3327"). Live store: 105 refs with a body, 20,310,206 B of 33,554,432 B (60.5%). The ceiling is
+    not hypothetical any more either: the ask trigger (D-3345, T-334) can fire briefs on 17 starved disciplines, each resolving up to 5 bodies, which is why the ask reader already degrades to enumeration-only
+    over the ceiling - a guard standing in for the mechanism this task builds.'
   state: open
+- id: T-340
+  title: WIRE THE PRIMITIVE CALIBRATION INTO THE HEALTH LADDER — `verify` re-measures 39 questions and today NOTHING RUNS IT
+  priority: SHOULD
+  mover: pipeline
+  source:
+  - T-335
+  - D-3345
+  - BUG-492
+  state: open
+  class: rail
+  detail: 'D-3346 landed `pipeline/acquisition/primitive_readings.py` with a `verify` verb that re-measures both labelled populations and refuses when the DECLARED tau no longer sits inside a separated
+    band. Nothing invokes it, which is the BUG-492 shape exactly: a gate nothing runs is a comment. The precondition is measured, not assumed — `verify` costs 39 question embeddings (29 answerable + 9 probes
+    + 1 quarantined row) against the local bge-m3 endpoint plus two vec0 KNN queries per question, so it is NOT a warm-stable `just health` line under the declared ladder doctrine (health lines are bounded
+    and model-free where possible).'
+  gate: 'Two admissible routes, and the choice is a decision, not a default: (a) a `health-deep` line that tolerates a model-absent engine (exit 2 = a loud non-fault, never red on correct behaviour - BUG-1180''s
+    lesson: a preflight that asserts on a stale reading would go RED on correct behaviour and spend the rail''s own authority), or (b) a ZERO-model structural check — compare `conditions` stamped on the
+    LATEST row per question in `knowledge pipeline/acquisition/primitive_readings.jsonl` against the live corpus counts (fbs total / fbs PASS / vec rows / canonical run), and report every question whose
+    reading was taken under a corpus that no longer exists. Route (b) does not validate the BAND (it cannot, without embeddings) and must say so in its own output rather than implying the tau is fresh —
+    a partial check that reads as the whole one is the defect BUG-1301 was about.'
+  files:
+  - pipeline/acquisition/primitive_readings.py
+  - justfile
+  - config/rail_registry.yaml
+  depends_on:
+  - T-335
+  discovered: '2026-11-06'
+  discovered_by: D-3346 sitting (T-335)
+- id: T-341
+  title: 'THE READING ALREADY SAYS WHETHER THE LAYER HOLDS AN ANSWER IT WILL NOT SERVE — and no class acts on it: 2 of 3 measured questions have a better QUARANTINE neighbour than their PASS top-1'
+  priority: SHOULD
+  mover: pipeline
+  source:
+  - D-3078
+  - D-3345
+  - T-335
+  state: open
+  class: research
+  detail: '`primitive_readings.py` records `cosine_any` (the nearest row INCLUDING quarantine) beside `cosine` (the nearest row the layer will actually serve) and `exists_quarantined`. MEASURED 2026-11-06
+    on the three research questions: ''information retrieval'' serves 0.6735 but HOLDS 0.7308; ''agent harness that researches a question end to end'' serves 0.5904 but HOLDS 0.6087; ''retrieval augmented
+    generation'' holds only what it serves (0.7316). The gap reader (D-3078) has three classes and none of them is "we already own the answer and will not hand it back", so the distinction is measured and
+    unused: a future ask would spend a door query on a question whose answer is in the store under QUARANTINE.'
+  gate: 'Do NOT add a fourth gap class by side effect. The choice is between (a) carrying `cosine_any` / `exists_quarantined` onto the gap record''s `trigger` so the ask reader can NARRATE it while authorising
+    the same single question, and (b) a real fourth class, which is a decision and must name WHO acts on it (an adjudication queue, not the acquisition lane). (a) is the cheap, reversible rung and needs
+    a control proving the ask is not doubled: one insufficiency must authorise one ask, or the trigger spends twice for one need.'
+  files:
+  - pipeline/acquisition/gaps.py
+  - pipeline/acquisition/primitive_readings.py
+  depends_on:
+  - T-335
+  discovered: '2026-11-06'
+  discovered_by: D-3346 sitting (T-335)

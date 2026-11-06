@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1441 decisions (census stamp 7fdf8b430df31416, 2026-11-06) · 1143 bugs (301 open / 840 closed / 2 held; highest OPEN = BUG-1300) · 76 open tasks (MUST 17 / SHOULD 54 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1442 decisions (census stamp 1d56b876d8f3f9ba, 2026-11-06) · 1147 bugs (301 open / 844 closed / 2 held; highest OPEN = BUG-1303) · 77 open tasks (MUST 16 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1441 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 721 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1441, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1442 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 722 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1442, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7375,3 +7375,73 @@ Two debts were found by measuring and are named, not fixed here. `scripts/resear
 against the 100,000 deep-tier cap, so the next addition to it must be a split (T-337). And the only measured class
 rests on a census that carries no `generated_at`, its age existing as a docstring claim and an mtime — and an mtime is
 not data (T-338).
+## D-3346 — THE THRESHOLD DID NOT EXIST: `primitive_absence` NOW HAS A PRODUCER AND A CALIBRATED TAU, AND THE TAU IS THE MIDPOINT OF A BAND THAT WAS MEASURED RATHER THAN CHOSEN
+
+**Date:** 2026-11-06 · **State:** ACTIVE · **Authority:** T-335 (D-3345's own named debt) · **Bugs:** BUG-1301, BUG-1302, BUG-1303 (OPEN), BUG-1304
+
+`primitive_absence` — "a query whose top-k retrieval cosine falls below a DECLARED tau" — was declared in D-3078 as one
+of the three classes of thing this OS cannot back, and it had two holes: no producer ever wrote the readings it reads
+(BUG-1300), and the tau it would compare against (0.55) was declared to make the class EXECUTABLE with
+`state: DEFAULT_UNMEASURED` admitting that nothing had been fitted to anything.
+
+**A TAU IS A THRESHOLD ONLY IF TWO POPULATIONS SEPARATE.** So the calibration is a separation test, not a preference.
+`answerable` is the 29 owner-signed golden retrieval queries (each anchored to rows this layer is known to answer);
+`unanswerable` is a declared list of gibberish probes. MEASURED 2026-11-06, bge-m3 512d, canonical run, PASS-only:
+
+| population | n | bound | score |
+|---|---|---|---|
+| answerable (floor) | 29 | min | **0.551414** |
+| unanswerable (ceiling) | 9 | max | **0.511088** |
+| separation | | floor − ceiling | **0.040326** (gate: 0.02) |
+| tau | | midpoint, 3 dp | **0.531** |
+
+The inherited 0.55 sat 0.0014 under the supply floor and 0.0389 over the noise ceiling — almost touching the floor — so
+one corpus or embedder movement would have declared a golden query ABSENT, spending a metered door query on a question
+the layer already answers. 0.531 is equidistant by construction (0.0199 / 0.0201), and `verify` re-measures both
+populations and refuses when the declared value no longer sits inside a separated band.
+
+**THE PROBE THAT WAS NOT NOISE WAS QUARANTINED, NOT DELETED.** `lorem ipsum dolor sit amet…` is a well-formed Latin
+sentence: bge-m3 embeds it as prose, and it scored ABOVE the weakest answerable query, which made the populations
+inseparable. The label was wrong, not the ruler. It stays in the probes file under `quarantined:` with its reason, is
+measured on every calibration, and is forbidden from moving the ceiling — deleting it would have hidden the mistake, and
+leaving it in the noise population would have let the mistake decide the threshold.
+
+**A READING IS ONE QUESTION AND ONE NUMBER FROM THE SERVING INDEX.** `pipeline/acquisition/primitive_readings.py`
+measures through `pipeline/retrieve.py#search_vector` (the ONE vector reader, C12) twice: PASS-only, which is what
+decides whether the layer can back the question, and quarantine-included, which records `cosine_any` and
+`exists_quarantined`. MEASURED on the three live questions: `information retrieval` serves 0.6735 but holds 0.7308;
+`agent harness that researches a question end to end` serves 0.5904 but holds 0.6087. "We do not have it" and "we have
+it and will not serve it" are different gaps, and only one of them is closed by acquisition.
+
+**THE QUESTIONS COME FROM A DECLARED SOURCE.** Today: the research runs ledger — the questions the OS judged itself
+unable to answer and spent a brief on — so the lane that opens a question can see whether the layer can now back it.
+Two exclusions are deliberate: the calibration population cannot be a readings source (a ruler that measures itself
+always reads level), and a discipline name cannot be one (that insufficiency is already stated in aggregate by the
+starvation census, and a second gap for one absence authorises a second spend for one need).
+
+**THE LEDGER IS A TIME SERIES.** Every row carries `measured_at` and the CONDITIONS it was taken under (embedder,
+dimension, canonical run, fbs total, fbs PASS, vec rows), the reader takes the LATEST reading per question, and the
+producer skips a question whose conditions and tau are unchanged. A gap an ingest closed must stop firing.
+
+**THE TRAP, NAMED.** `search_vector` degrades to FTS and returns rows with no `distance`, having swallowed the exception
+with a bare `pass`. A reading that accepted them would report cosine 0.0 for every question. `measure` refuses them and
+names the declared `stage6.vec_python`; BUG-1303 stays OPEN with the remedy (`served_by`) because every future
+measurement inherits the ambiguity.
+
+**THE READER WAS REPAIRED WHERE IT WOULD HAVE LIED** (BUG-1301, BUG-1302): tau read fail-closed instead of defaulting to
+0.0 (which made every cosine "above" it and reported MEASURED with zero gaps for ever); a row with no numeric cosine
+COUNTED as `unreadable` instead of restated as 0.0 (a phantom absence that authorises a real spend); latest-wins per
+question; and a gap id that is the WHOLE question instead of its first 60 characters. All three paths were unreachable
+while the class had no producer — which is why they are fixed in the act that made them live.
+
+**WHAT THIS DOES NOT DO:** no `claim_unsupported` producer (T-336, BUG-1299); `verify` re-measures 39 questions through
+the embedder and NOTHING RUNS IT (T-340, the BUG-492 shape); the held-but-quarantined distinction has no class (T-341);
+a replaced embedder is DETECTED, not survived; and no retrieval query log exists in this repository, so the questions
+come from the runs ledger rather than from a claim about what users ask.
+
+**THE CONTROLS:** 16 known-answer tests (`tests/test_primitive_readings.py`) — the L2→cosine conversion, a partial
+declaration refused, the separation gate, quarantine excluded from the ceiling, FTS-shaped rows refused, latest-wins
+retracting a closed gap, a malformed row counted and never fired, two 60-character-identical questions keeping two ids,
+and `normalise` pinned to `scripts/lib/research_ask.py#normalise`. Live: `calibrate` reproduces the band and writes
+`governance/evidence/primitive_calibration.jsonl`; `verify` prints ok; `read` appends 3 rows; `primitive_absence` reads
+MEASURED with 0 gaps — a reading, not an absence.

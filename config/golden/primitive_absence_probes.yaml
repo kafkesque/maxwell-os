@@ -1,0 +1,46 @@
+# The UNANSWERABLE population for calibrating `gaps.tau_cosine` (T-335, D-3346).
+# ---------------------------------------------------------------------------
+# A cosine threshold is only a threshold if TWO labelled populations separate: questions the layer is KNOWN to
+# answer (config/golden/retrieval_queries.yaml — 29 owner-signed queries, each anchored to real rows) and questions
+# it CANNOT answer. The second population cannot be invented inside the reading code: a probe list is data, and a
+# list that lives in code cannot be reviewed, extended, or quarantined without an edit to the measuring module.
+#
+# WHAT MAKES A PROBE UNANSWERABLE is a property of the STRING, not of its score: every `probes` entry below is
+# gibberish — no well-formed utterance in any language, so nothing in a corpus of extracted principles can be its
+# answer. That claim is checkable by reading the line, which is the point: a probe whose label depends on the score
+# it produced would let the calibration move its own ruler.
+#
+# MEASURED 2026-11-06 (bge-m3 512d, canonical run, PASS-only, top-1 cosine) this population spans 0.3866-0.5111
+# and the answerable population spans 0.5514-0.7125. The numbers themselves live in the calibration receipt
+# (governance/evidence/primitive_calibration.jsonl), never here: a score restated in a declaration is a second home
+# for a measurement and drifts the day the corpus does.
+schema_version: '1.0'
+version: 1
+probes:
+  - text: what is the mimsy borogove of a slithy tove
+    why: portmanteau nonce words (Carroll) — grammatical shape, no referent
+  - text: quux frobnicate blorft zzzle thromd
+    why: invented tokens; no part of speech, no referent
+  - text: how do flurbles grommet the wibble schnozzle
+    why: interrogative scaffolding around four nonce tokens
+  - text: zzz qqq xxx nonsense token not in any corpus
+    why: keyboard noise plus an explicit statement of what it is
+  - text: blorple zib zib zib quazzle morp
+    why: nonce token string
+  - text: xvq jkw pzz mmm bbb ttt rrr nnn
+    why: consonant clusters; not words in any language
+  - text: tttt nnnn mmmm rrrr ssss kkkk
+    why: repeated single letters; no morphology
+  - text: aaaa bbbb cccc dddd eeee ffff gggg
+    why: uniform letter runs; no morphology
+  - text: qwertyuiop asdfghjkl zxcvbnm plmokn ijuhb ygvfc
+    why: keyboard rows and reshuffles; no referent
+# QUARANTINED — measured, recorded, and NOT allowed to move the noise ceiling.
+# `lorem ipsum dolor sit amet consectetur adipiscing elit` was written down as noise and is not: it is a well-formed
+# Latin sentence (Cicero, De finibus), and bge-m3 embeds it as prose, so it scores like a real — if untranslatable —
+# question. Its score sits ABOVE the weakest answerable golden query, which would have made the two populations
+# inseparable and tau uncalibratable. The label was wrong, not the ruler: the entry stays here so the exclusion is
+# auditable and so nobody re-adds it as noise. (Scores: see the calibration receipt's `unanswerable.excluded`.)
+quarantined:
+  - text: lorem ipsum dolor sit amet consectetur adipiscing elit
+    why: a coherent Latin sentence, not gibberish — its score measures the embedder working correctly

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1446 decisions (census stamp 405f43d3a08c0390, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1447 decisions (census stamp e3788947b635ccfc, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1446 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1446, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1447 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 725 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1447, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -7686,3 +7686,52 @@ bought nothing and lapses on its own date.
 **WHAT THIS IS NOT.** It is not a permanent amendment of C3 by habit; it is not a task-class-wide exception (that is the
 shape that let a cloud-served model judge five verdicts — BUG-1288); and it is not a debugging licence, because debugging
 is where verifier trust is load-bearing.
+## D-3351 — THE EXPIRY CLOSES THE EXCEPTION, NOT THE LANE: after 2026-12-06 the free tier continues on a PRIVACY LANE, where only a SOURCE can vouch for what leaves
+
+**THE OWNER'S CLARIFICATION, TAKEN AS THE DECISION.** *"1 month is to have exception in terms of parallel utilization to
+fast track the workload (bugs,task) I still plan to use free tier after month but in privacy respecting way."* Two
+sentences, two mechanisms: the month bounds a **fast lane**; the lane itself **continues**, under privacy. This is the new
+owner word D-3350 clause (4) asked for.
+
+**THE DEFECT IT REPAIRS, MEASURED.** T-346 gave the date a reader, and the reader answered a **boolean**: on or after the
+date "every free-tier route is REFUSED". That bounded the **whole free tier**, while D-3350 expires only the **exception**
+it grants — the lane underneath (`free_cloud_ladder.sovereignty_rule`: non-proprietary material only, receipt-bound,
+marker-scanned) carries no date and never did. From 2026-12-07 the rail would have refused public-documentation market
+research and technique comparisons: work with no relationship to the exception, and the one use the owner intends to
+keep. A rail that bounds more than the permission it enforces claims more than its instrument measured (D-3273,
+mirrored).
+
+**TWO LANES, ONE BOUNDARY, ONE DECLARED NARROWING.** `WINDOW` before 2026-12-06 — D-3350's classes unchanged. `PRIVACY`
+on and after — the standing rule plus `refuse_assertion_kinds: true`, declared once at
+`free_delegate_gate.free_tier_post_expiry`, read by **one** function (`free_tier_lane`) and **two** deciders: `decide()`
+for the `--provider` advisory, and the door for the spend, which is the only caller holding the brief's provenance.
+**Why the narrowing is an instrument and not an adjective:** the brief channel's `hand_authored` kind records
+`assertion=true` with `sources: []` — the one kind that can carry repository text past the marker floor with no source to
+check it against. MEASURED 2026-11-06: the brief this sitting fanned out is `hand_authored`, so the window admits it
+today and the same rail will REFUSE it after the date. The boundary is exercised on a live brief, not described.
+
+**THE LANE WAS EXERCISED, NOT ONLY DESCRIBED.** A sealed 3,132-byte brief fanned out to three free rungs at the declared
+concurrency — groq, nvidia, zai — all three ANSWERED, **108.99 s wall against 191.91 s serial (1.76×)**, every attempt
+filed in `governance/free_delegate_fanout.jsonl`. Selftest 122/122 (was 111/111): eleven new controls, twelve of them
+driving both sides of the boundary on a fixture clock, plus a LIVE control that compares the reader against the
+**declaration** rather than a literal, so an owner act moves the expectation instead of faking a pass.
+
+**WHAT DID NOT MOVE.** The date. The single home and the two callers. Fail-closed on an absent or unparseable date, an
+unparseable day, an undeclared lane, or provenance with no assertion flag (D-2957: absent is not zero). Clause 4: the
+control can only make the permission SMALLER — asserted by controls run on the far side of the date. Every D-3350
+prohibition stands (verification local, no cloud-authored governance write, no code generation, nothing touching
+secrets), as do the canary/surface gates, the marker floor, the out-of-tree stage and one child per vendor.
+
+**THE RESIDUAL, NAMED.** D-3350 permits "documents"; the brief channel's marker floor still refuses repo-adjacent text,
+and this record does not relax it — three measured refusals live there (BUG-1170, BUG-1176, BUG-1220). Inside the window
+the exception buys **volume of non-proprietary prose**, not repo-adjacent prose. Realising the wider reading would need
+its own instrument and its own owner act.
+
+> NOTE (2026-11-06; APPENDED, because this region is append-only — D-824). This log carries TWO
+> `## D-356 — The R2 meter speaks extraction_type (2026-09-23)` headings. The first block — whose line above reads
+> `D-356: ... capability, with the ratified curve still owed` — is **D-356**. The second block — whose line above
+> reads `D-356: ... measured, not transplanted` — is **D-360**'s record: the owed R2 artifact produced over the
+> frozen ruler into `governance/R2_DEFINITION_NLI_20260923.json` under the provenance stamp D-353's pin required.
+> The register (`config/decisions.yaml`) holds D-356 and D-360 as two DISTINCT rows and is not in conflict; only
+> this rendering repeats a heading, because the second block was appended by hand under the first block's number.
+> Nothing was renumbered, deleted or re-worded: a duplicate heading is a smaller defect than a rewritten history.

@@ -32,6 +32,9 @@ from typing import Any
 from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts ROOT on sys.path at import
     ALLOW,
     CANARY_STATES,
+    LANE_PRIVACY,
+    LANE_REFUSED,
+    LANE_WINDOW,
     REFUSE,
     ROOT,
     SURFACE_STATES,
@@ -47,7 +50,7 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     declared_scrub_home,
     declared_sovereignty_markers,
     fanout_plan,
-    free_tier_expiry_in_force,
+    free_tier_lane,
     gate,
     load_policy,
     markers_in_text,
@@ -132,6 +135,11 @@ def selftest() -> int:
             #: branch at all. A fixture pinned far in the future keeps the CALENDAR out of the controls; the
             #: boundary itself is driven explicitly with `today=...` below, so neither side waits for a real day.
             "free_tier_expiry": "2099-12-31",
+            #: D-3351: the POST-EXPIRY LANE, declared here so the controls can drive both sides of the boundary —
+            #: and so the fixture cannot stay green while the live declaration drifts to `refuse` (which would make
+            #: every post-window control below read REFUSE and be quietly re-labelled). Read from ONE place: the
+            #: values below are the ones the law declares, and a live change is a decision, not an edit.
+            "free_tier_post_expiry": {"lane": "privacy", "refuse_assertion_kinds": True},
             "canary": instrument,
             "surface": {"receipt": "governance/.surface-selftest-absent.json", "max_age_days": 14,
                         "scrub_home": "/tmp/maxwell-surface-selftest-home",
@@ -190,6 +198,14 @@ def selftest() -> int:
     no_expiry_policy = {**policy, "free_delegate_gate": {**policy["free_delegate_gate"], "free_tier_expiry": ""}}
     malformed_policy = {**policy, "free_delegate_gate": {**policy["free_delegate_gate"],
                                                          "free_tier_expiry": "someday"}}
+    #: D-3351: the three post-expiry DECLARATIONS a control must be able to name — an undeclared lane, the full
+    #: stop, and the widened (assertion-admitting) lane. Each is its own policy for the same reason as above.
+    gate_fixture = policy["free_delegate_gate"]
+    undeclared_lane_policy = {**policy, "free_delegate_gate": {**gate_fixture, "free_tier_post_expiry": {}}}
+    refused_lane_policy = {**policy, "free_delegate_gate": {
+        **gate_fixture, "free_tier_post_expiry": {"lane": "refuse", "refuse_assertion_kinds": True}}}
+    widened_lane_policy = {**policy, "free_delegate_gate": {
+        **gate_fixture, "free_tier_post_expiry": {"lane": "privacy", "refuse_assertion_kinds": False}}}
     # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
     # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
     os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
@@ -197,16 +213,45 @@ def selftest() -> int:
         ("a free provider with NO canary is REFUSED", decide("groq", policy, "ABSENT")[0], "refuse", REFUSE),
         ("a free provider with an INJECTED canary is REFUSED", decide("nvidia", policy, "HELD")[0], "refuse", REFUSE),
         ("a free provider with a CLEAN canary is ALLOWED", decide("groq", policy, "CLEAN")[0], "allow", ALLOW),
-        # ── D-3350/T-346: THE DATED EXCEPTION, DRIVEN ON A FIXTURE CLOCK. The permission must switch on the DATE
-        #    and on nothing else: one day before reads ALLOW; ON the date and one day after read REFUSE; and an
-        #    ABSENT or MALFORMED date reads REFUSE rather than silently "permitted forever". The probe dates are
-        #    pinned to the fixture's own '2099-12-31', so these controls never wait for a real day and never move.
-        ("the free-tier exception ALLOWS one day BEFORE its date (D-3350)",
-         decide("groq", policy, "CLEAN", today="2099-12-30")[0], "allow", ALLOW),
-        ("the free-tier exception REFUSES ON its date — on/after is VOID (D-3350)",
-         decide("groq", policy, "CLEAN", today="2099-12-31")[0], "refuse", REFUSE),
-        ("the free-tier exception REFUSES one day AFTER its date (D-3350)",
-         decide("groq", policy, "CLEAN", today="2100-01-01")[0], "refuse", REFUSE),
+        # ── D-3350/T-346 + D-3351: THE BOUNDARY IS A LANE, DRIVEN ON A FIXTURE CLOCK. The permission must switch on
+        #    the DATE and on nothing else. One day before the date the fast WINDOW is open; ON the date and one day
+        #    after, the free tier STILL RUNS — on the PRIVACY lane — because the owner closed the EXCEPTION, not the
+        #    lane (D-3351: "I still plan to use free tier after month but in privacy respecting way"). An ABSENT or
+        #    MALFORMED date is still REFUSED rather than silently "permitted forever". Every probe date is pinned to
+        #    the fixture's own '2099-12-31', so these controls never wait for a real day and never move on one.
+        ("the free-tier WINDOW is OPEN one day BEFORE its date (D-3350)",
+         free_tier_lane(gate_fixture, "2099-12-30")[0], "window", LANE_WINDOW),
+        ("ON its date the lane is PRIVACY — the date ends the exception, not the free tier (D-3351)",
+         free_tier_lane(gate_fixture, "2099-12-31")[0], "privacy", LANE_PRIVACY),
+        ("one day AFTER its date the lane is still PRIVACY (D-3351)",
+         free_tier_lane(gate_fixture, "2100-01-01")[0], "privacy", LANE_PRIVACY),
+        ("a clean free route is still ALLOWED on the far side of the date — no kill switch on a lane the owner left "
+         "open (D-3351)",
+         decide("groq", policy, "CLEAN", today="2100-01-01")[0], "allow", ALLOW),
+        #: THE PRIVACY LANE'S ONE MECHANICAL NARROWING (D-3351): after the window, only SOURCE-BOUND provenance may
+        #: leave. This is what makes "privacy respecting" an instrument instead of an adjective (D-3273).
+        ("an ASSERTION-only brief is REFUSED after the window (D-3351)",
+         free_tier_lane(gate_fixture, "2100-01-01", {"assertion": True, "kind": "hand_authored"})[0],
+         "refused", LANE_REFUSED),
+        ("a SOURCE-bound brief is ADMITTED after the window (D-3351)",
+         free_tier_lane(gate_fixture, "2100-01-01", {"assertion": False, "kind": "public_documentation"})[0],
+         "privacy", LANE_PRIVACY),
+        ("a provenance record with NO assertion flag is REFUSED after the window — unproven is not proven (D-2957)",
+         free_tier_lane(gate_fixture, "2100-01-01", {"kind": "public_documentation"})[0], "refused", LANE_REFUSED),
+        ("the SAME assertion-only brief IS admitted inside the window — the narrowing is the date's, not the brief's",
+         free_tier_lane(gate_fixture, "2099-12-30", {"assertion": True, "kind": "hand_authored"})[0],
+         "window", LANE_WINDOW),
+        ("an UNDECLARED post-expiry lane is REFUSED, never read as 'the old lane' (D-2957/D-3351)",
+         free_tier_lane(undeclared_lane_policy["free_delegate_gate"], "2100-01-01")[0], "refused", LANE_REFUSED),
+        ("a post-expiry lane declared 'refuse' is the full stop (D-3351)",
+         free_tier_lane(refused_lane_policy["free_delegate_gate"], "2100-01-01")[0], "refused", LANE_REFUSED),
+        ("and 'refuse' does NOT close the window early — the DATE is still the boundary",
+         free_tier_lane(refused_lane_policy["free_delegate_gate"], "2099-12-30")[0], "window", LANE_WINDOW),
+        ("a WIDENED post-expiry lane admits the assertion brief — which is why widening is an owner act, not an edit",
+         free_tier_lane(widened_lane_policy["free_delegate_gate"], "2100-01-01",
+                        {"assertion": True, "kind": "hand_authored"})[0], "privacy", LANE_PRIVACY),
+        ("a MALFORMED day is REFUSED, never treated as 'before the date' (D-3350)",
+         free_tier_lane(gate_fixture, "not-a-day")[0], "refused", LANE_REFUSED),
         ("a free tier with NO expiry declared is REFUSED, never defaulted (D-2957/D-3350)",
          decide("groq", no_expiry_policy, "CLEAN")[0], "refuse", REFUSE),
         ("a free tier with a MALFORMED expiry is REFUSED, never treated as 'no expiry' (D-3350)",
@@ -522,7 +567,16 @@ def selftest() -> int:
         # present), never the PERMISSION (whether it is in force today), which is the decider's job with the real
         # clock. A control that flipped on 2026-12-06 would be a calendar, not a control.
         ("LIVE: the free-tier expiry is DECLARED and parses as YYYY-MM-DD (D-3350/T-346; absent/malformed REFUSES)",
-         free_tier_expiry_in_force(live_gate, "1990-01-01")[0], True),
+         free_tier_lane(live_gate, "1990-01-01")[0], LANE_WINDOW),
+        # D-3351: the POST-EXPIRY LANE must be DECLARED too, because it is what the rail answers with on
+        # 2026-12-07. Probe day FIXED (2990-01-01) for the same reason, and the expectation is the DECLARATION's
+        # own value rather than a literal: an undeclared or misspelled lane resolves to "UNRESOLVED" here and
+        # FAILS, which is the point (an unresolved lane REFUSES the whole free tier — the failure this key exists
+        # to prevent). A control that hardcoded 'privacy' would flip the day the owner declares 'refuse'.
+        ("LIVE: the reader AGREES with the declared post-expiry lane on the far side of the date (D-3351)",
+         free_tier_lane(live_gate, "2990-01-01")[0],
+         {"privacy": LANE_PRIVACY, "refuse": LANE_REFUSED}.get(
+             str((live_gate.get("free_tier_post_expiry") or {}).get("lane") or "").strip().lower(), "UNRESOLVED")),
         # MEASURED 2026-11-04, on the first run AFTER an honest canary was recorded: this control read the LIVE
         # receipt, so recording a CLEAN reading flipped it from PASS to FAIL. A control whose expectation moves
         # when the owner acts is not a control (the comment above says so, and this line proved it), so it now

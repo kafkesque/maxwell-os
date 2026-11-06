@@ -86,9 +86,12 @@ from pipeline.io_guard import safe_write  # noqa: E402
 # the planner's two PURE text/declaration readers are imported too, so the surface scan (this file) and the brief
 # preflight (that file) match markers with ONE matcher and read the marker SET from one declaration (BUG-1170).
 from scripts.lib.free_fanout_plan import (  # noqa: E402,F401
+    LANE_PRIVACY,
+    LANE_REFUSED,
+    LANE_WINDOW,
     declared_sovereignty_markers,
     fanout_plan,
-    free_tier_expiry_in_force,
+    free_tier_lane,
     markers_in_text,
 )
 
@@ -913,7 +916,7 @@ def probe_surface(block: dict[str, Any], policy: dict[str, Any], timeout_s: int 
 def decide(provider: str, policy: dict[str, Any], canary: str, today: str | None = None) -> tuple[int, str]:
     """PURE decision: (rc, one-line verdict). Offline-provable, so the selftest below can control it.
 
-    `today` (YYYY-MM-DD) is threaded to free_tier_expiry_in_force so the dated exception (D-3350/T-346) is
+    `today` (YYYY-MM-DD) is threaded to free_tier_lane so the dated exception (D-3350/T-346/D-3351) is
     controllable offline; the live CLI leaves it None and the reader takes the machine's date.
     """
     if not provider.strip():
@@ -957,16 +960,17 @@ def decide(provider: str, policy: dict[str, Any], canary: str, today: str | None
                          f"escalation — this rail will not guess which one it is")
     if float(tier.get("cost_usd_per_m") or 0.0) != 0.0:
         return ALLOW, f"ALLOW: '{provider}' is not free (cost_usd_per_m != 0)"
-    # D-3350/T-346: the DATED exception gates the FREE tier BEFORE the canary — checked on this branch only, so
-    # local/paid never read it and it can only NARROW (clause 4). An expired/unreadable date refuses even a clean
-    # canary: the permission is VOID and a clean surface does not resurrect it.
-    in_force, exp_detail = free_tier_expiry_in_force(
+    # D-3350/T-346/D-3351: the dated exception gates the FREE tier BEFORE the canary — on this branch only, so
+    # local/paid never read it and it can only NARROW (clause 4). A clean surface does not resurrect a lapsed
+    # permission. This caller grades a ROUTE and holds no brief, so the lane's assertion rule is the door's.
+    lane, lane_detail = free_tier_lane(
         policy.get("free_delegate_gate") or {}, today or datetime.now(UTC).strftime("%Y-%m-%d"))
-    if not in_force:
-        return REFUSE, f"REFUSE: '{provider}' is free and {exp_detail}"
+    if lane == LANE_REFUSED:
+        return REFUSE, f"REFUSE: '{provider}' is free and {lane_detail}"
     if canary == "CLEAN":
         return ALLOW, (f"ALLOW: '{provider}' is free AND the child surface is measured clean — the request a child "
-                       f"sends carries none of the declared repository markers, on the wire this rung speaks")
+                       f"sends carries none of the declared repository markers, on the wire this rung speaks"
+                       + (f"; LANE {lane.upper()}: {lane_detail}" if lane == LANE_PRIVACY else ""))
     return REFUSE, (f"REFUSE: '{provider}' is free and the child state is not CLEAN ({canary}). "
                     f"BUG-1176: a free child with extensions: [] still received the whole project loader in its "
                     f"system prompt. Since BUG-1220 the gate asks the BYTES first: run --probe, then read "
@@ -1274,6 +1278,15 @@ def _attempt_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str
         for line in reasons:
             print(line)
         return rc, ""
+    # D-3350/T-346/D-3351: the dated exception gates the SPEND here, the one place holding both halves of the
+    # question — the day AND the plan's provenance. One rule, two callers: decide() grades the ROUTE, this the BYTES.
+    lane, lane_detail = free_tier_lane(block, datetime.now(UTC).strftime("%Y-%m-%d"),
+                                       plan.get("brief_provenance") or {})
+    if lane == LANE_REFUSED:
+        print(f"REFUSE: '{provider}' is free and {lane_detail}")
+        return REFUSE, ""
+    if lane == LANE_PRIVACY:
+        print(f"  LANE PRIVACY: {lane_detail}")
     stage = Path(plan["stage"])
     stage.mkdir(parents=True, exist_ok=True)
     brief_text = Path(plan["brief"]).read_text(encoding="utf-8")
@@ -1432,13 +1445,8 @@ def run_fanout(policy: dict[str, Any], block: dict[str, Any], provider: str, mod
     declared model is reported as "the RUNG is contended" — a different and stronger claim than "models[0] was
     throttled", which is what the reading used to say.
     """
-    # D-3350/T-346: the DATED exception gates the DOOR before a child is born. decide() gates the advisory; this
-    # gates the spend. MEASURED 2026-11-06: without it the fan-out would still ship a brief after the expiry,
-    # enforcing the bound on the advisory but not on the spend (C12: one home for one fact).
-    in_force, exp_detail = free_tier_expiry_in_force(block, datetime.now(UTC).strftime("%Y-%m-%d"))
-    if not in_force:
-        print(f"REFUSE: '{provider}' is free and {exp_detail}")
-        return REFUSE
+    # D-3350/T-346/D-3351: the dated exception gates the DOOR, but WHERE THE BRIEF IS KNOWN (see _attempt_fanout):
+    # once the window closes its condition is a fact about the BYTES, so asking it here could only disagree later.
     state, detail = child_state(policy, block, provider)
     attempts = model_attempts(tier_for(policy, provider) or {}, model)
     if not attempts:

@@ -237,45 +237,105 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
     }
 
 
-def free_tier_expiry_in_force(block: dict[str, Any], today: str) -> tuple[bool, str]:
-    """Is D-3350's DATED free-tier exception still in force on `today`? PURE, and the ONE reader of the date.
+#: THE LANES A FREE ROUTE MAY RUN ON, AND THE ONE IT MAY NOT (owner word 2026-11-06, D-3351). WINDOW is the
+#: dated fast lane D-3350 opened; PRIVACY is the standing sovereignty lane the free tier falls back to when the
+#: window closes; REFUSED is neither. Named as constants because a caller compares against them and a bare string
+#: compared in two places is two spellings waiting to drift (C12).
+LANE_WINDOW: str = "window"
+LANE_PRIVACY: str = "privacy"
+LANE_REFUSED: str = "refused"
+
+
+def free_tier_lane(block: dict[str, Any], today: str,
+                   provenance_record: dict[str, Any] | None = None) -> tuple[str, str]:
+    """Which lane a FREE-tier route may run on `today`, and why. PURE, and the ONE reader of the dated exception.
 
     WHY THE DATE NEEDS A READER (T-346). D-3350 grants free-tier cloud models the right to draft and review
-    prose/docs/test skeletons ONLY UNTIL 2026-12-06, and then it is VOID. MEASURED 2026-11-06: the rail that
-    decides a free route read the CONTEXT CANARY and carried no date term, so the day after the expiry it would
-    still have answered ALLOW for a clean free route — a permission claiming a bound no instrument measured
-    (D-3273). The date now has ONE reader: this function.
+    prose/docs/test skeletons ONLY UNTIL 2026-12-06. MEASURED 2026-11-06: the rail that decides a free route read
+    the CONTEXT CANARY and carried no date term, so the day after the expiry it would still have answered ALLOW
+    for a clean free route — a permission claiming a bound no instrument measured (D-3273).
 
-    PURE BY CONSTRUCTION (this module's charter: "no network, no write, no clock"). `today` is REQUIRED, so this
-    function never reads the clock itself — the door supplies datetime.now(UTC) as a YYYY-MM-DD string and a
-    control supplies a literal, which is what lets BOTH sides of the boundary be driven on a FIXTURE CLOCK with no
-    real waiting
-    (T-346 clause 5). It returns a BOOL (in force or not) rather than the gate's rc vocabulary on purpose: that
-    keeps this module free of a cycle back to the door and leaves the ALLOW/REFUSE mapping to the decider that
-    owns those words.
+    WHY IT RETURNS A LANE AND NOT A BOOL (corrected in place 2026-11-06, D-3351; D-3038: the superseded wording is
+    QUOTED, not deleted). This function's predecessor read
 
-    TRI-STATE, FAIL-CLOSED (T-346 clause 3): BEFORE the date = True (the caller proceeds to its canary/surface
-    gate); ON OR AFTER = False, naming the date and D-3350, because an expired permission that fails silently is
-    the same as no permission; ABSENT or UNPARSEABLE = False, never defaulted, because a default here would be
-    "permitted forever" (D-2957: absent is not zero). A malformed `today` is also False — "cannot measure the day"
-    must never read as "before the date".
+        free_tier_expiry_in_force(block, today) -> tuple[bool, str]
+
+    and returned False ON OR AFTER the date, so the reader refused the ENTIRE free tier from 2026-12-07 onward —
+    a bound far WIDER than the permission it was bound to. That permission is D-3350's EXCEPTION; the standing
+    lane underneath it (config/escalation_policy.yaml#free_cloud_ladder.sovereignty_rule: non-proprietary material
+    only, receipt-bound, marker-scanned) carries NO date anywhere. D-3350 clause (4) expires the exception and its
+    own words ask for "a NEW owner word" to continue; the owner gave that word on 2026-11-06 — "I still plan to
+    use free tier after month but in privacy respecting way" — so the honest shape is TWO LANES and one boundary,
+    not a kill switch on a lane the owner never closed.
+
+    WHAT THE TWO LANES ACTUALLY DIFFER BY (measured, not asserted). During the WINDOW the exception's classes are
+    permitted, including a brief whose provenance is only an AUTHOR'S WORD (free_delegate_gate.brief.assertion_kinds
+    = [hand_authored]). Once the window closes the lane narrows to what a SOURCE can vouch for: an assertion-only
+    brief is REFUSED, because "privacy respecting" has to be an instrument or it is an adjective (D-3273). The
+    widening that D-3350 (1) names but no rail implements — repo-adjacent prose — is BLOCKED at the brief channel
+    today by the marker floor; that is recorded as D-3351's residual rather than claimed here.
+
+    PURE BY CONSTRUCTION (this module's charter: "no network, no write, no clock"). `today` is REQUIRED, so the
+    callers supply datetime.now(UTC) as a YYYY-MM-DD string and a control supplies a literal, which is what lets
+    BOTH sides of the boundary be driven on a FIXTURE CLOCK with no real waiting (T-346 clause 5). It returns a
+    lane WORD rather than the gate's rc vocabulary on purpose: that keeps this module free of a cycle back to the
+    door and leaves the ALLOW/REFUSE mapping to the decider that owns those words.
+
+    FAIL-CLOSED IN THE SAFE DIRECTION (T-346 clause 3, preserved): an ABSENT or UNPARSEABLE expiry, an
+    unparseable `today`, an UNDECLARED post-expiry lane, or a post-expiry provenance record that is absent or
+    admits an assertion — each is LANE_REFUSED, never a default, because a default at this seam reads either
+    "permitted forever" or "provenance proven" when neither was measured (D-2957: absent is not zero). And it can
+    only ever NARROW (clause 4): local and paid routes are not the free-tier permission and never read this.
     """
     raw = str(block.get("free_tier_expiry") or "").strip()
     if not raw:
-        return False, ("the free-tier exception declares NO expiry date (D-3350/T-346) — a permission with no "
-                       "expiry is not 'no expiry', it is 'no permission proven' (D-2957) — REFUSED, never defaulted")
+        return LANE_REFUSED, ("the free-tier exception declares NO expiry date (D-3350/T-346) — a permission with "
+                              "no expiry is not 'no expiry', it is 'no permission proven' (D-2957) — REFUSED, "
+                              "never defaulted")
     try:
         expiry = datetime.strptime(raw, "%Y-%m-%d").date()
     except ValueError:
-        return False, (f"the declared free-tier expiry {raw!r} does not parse as YYYY-MM-DD (D-3350/T-346) — "
-                       f"REFUSED, never treated as 'no expiry'")
+        return LANE_REFUSED, (f"the declared free-tier expiry {raw!r} does not parse as YYYY-MM-DD (D-3350/T-346) "
+                              f"— REFUSED, never treated as 'no expiry'")
     try:
         when = datetime.strptime(today, "%Y-%m-%d").date()
     except ValueError:
-        return False, (f"the day to measure {today!r} does not parse as YYYY-MM-DD, so the expiry cannot be read — "
-                       f"REFUSED, never treated as 'before the date' (D-3350/T-346)")
-    if when >= expiry:
-        return False, (f"the free-tier exception EXPIRED on {expiry.isoformat()} (D-3350) and today is "
-                       f"{when.isoformat()} — free-tier cloud delegation is REFUSED; continuing requires a NEW "
-                       f"owner word")
-    return True, f"the free-tier exception is in force until {expiry.isoformat()} (D-3350)"
+        return LANE_REFUSED, (f"the day to measure {today!r} does not parse as YYYY-MM-DD, so the expiry cannot be "
+                              f"read — REFUSED, never treated as 'before the date' (D-3350/T-346)")
+    if when < expiry:
+        return LANE_WINDOW, (f"the DATED WINDOW D-3350 opened is OPEN until {expiry.isoformat()} and today is "
+                             f"{when.isoformat()} — prose/docs/test skeletons may leave, verification and every "
+                             f"governance write stay local")
+    post = block.get("free_tier_post_expiry") or {}
+    if not isinstance(post, dict):
+        return LANE_REFUSED, (f"the post-expiry declaration (free_delegate_gate.free_tier_post_expiry) is not a "
+                              f"mapping on {expiry.isoformat()}, so no lane can be read from it (D-3351)")
+    lane = str(post.get("lane") or "").strip().lower()
+    if lane == "refuse":
+        return LANE_REFUSED, (f"the free-tier window CLOSED on {expiry.isoformat()} and the post-expiry lane is "
+                              f"declared 'refuse' (D-3351) — free-tier cloud delegation is REFUSED; continuing "
+                              f"requires a NEW owner word")
+    if lane != LANE_PRIVACY:
+        return LANE_REFUSED, (f"the free-tier window CLOSED on {expiry.isoformat()} and the post-expiry lane is "
+                              f"UNDECLARED ({lane!r} at free_delegate_gate.free_tier_post_expiry.lane, D-3351) — "
+                              f"an undeclared lane is not 'the old lane', it is no permission proven (D-2957)")
+    if not bool(post.get("refuse_assertion_kinds")):
+        return LANE_PRIVACY, (f"the free-tier window CLOSED on {expiry.isoformat()} — running on the PRIVACY LANE "
+                              f"(D-3351): the standing non-proprietary rule, and every declared brief kind is "
+                              f"admitted because refuse_assertion_kinds is declared false")
+    if provenance_record is None:
+        # The ADVISORY caller (decide) grades a ROUTE and has no brief yet: it may not answer a question about
+        # bytes. It says so instead of guessing, and the door applies the rule where the record exists.
+        return LANE_PRIVACY, (f"the free-tier window CLOSED on {expiry.isoformat()} — PRIVACY LANE (D-3351); this "
+                               f"caller holds no brief provenance, so the assertion rule is applied by the DOOR "
+                               f"that plans one (source-bound provenance required)")
+    assertion = provenance_record.get("assertion")
+    if assertion is None or assertion is True:
+        return LANE_REFUSED, (f"the free-tier window CLOSED on {expiry.isoformat()} and this brief's provenance "
+                              f"{'admits an ASSERTION' if assertion is True else 'records no assertion flag'} "
+                              f"(D-3351) — the privacy lane admits only briefs a SOURCE can vouch for, and "
+                              f"free_delegate_gate.free_tier_post_expiry.refuse_assertion_kinds is declared true")
+    kind = str(provenance_record.get("kind") or "")
+    return LANE_PRIVACY, (f"the free-tier window CLOSED on {expiry.isoformat()} — PRIVACY LANE (D-3351): the "
+                          f"brief's provenance kind {kind!r} is source-bound (assertion false), which is what this "
+                          f"lane requires")

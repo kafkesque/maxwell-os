@@ -3622,3 +3622,67 @@ tasks:
     / maxwell_omlx / deepseek all read ALLOW today (canary clean and today < 2026-12-06), so PRESENT behaviour is unchanged; config-defaults census 10/10; check_agent_surface --selftest 21/21; task_register
     --check 163 rows / 86 done (6 pre-existing receipt gaps, unchanged); check_r5_verdicts --census rc 0. No new module; the config census is untouched.'
   closed_by: pipeline (check_free_tier_delegate.py + lib/free_fanout_plan.py)
+- id: T-347
+  priority: SHOULD
+  mover: pipeline
+  title: THE DATE CLOSED THE WHOLE FREE TIER, NOT THE EXCEPTION IT WAS BOUND TO — give the post-window lane a NAME so the standing privacy lane survives 2026-12-06
+  source:
+  - D-3350
+  - D-3351
+  - D-3312
+  - D-3273
+  - D-2957
+  gate: 'A BOUNDARY THAT BOUNDS EXACTLY WHAT IT CLAIMS. (1) THE GAP WAS EXACT and MEASURED: free_tier_expiry_in_force returned a BOOLEAN and answered False on/after 2026-12-06, so the rail refused EVERY
+    free-tier route — while D-3350 expires only the exception it grants and free_cloud_ladder.sovereignty_rule (the lane underneath) carries no date. (2) ONE HOME, TWO CALLERS: the reader stays in scripts/lib/free_fanout_plan.py
+    (the split the R5 source cap requires) and is still asked by decide() for the advisory and by the door for the spend; no second checker. (3) TRI-STATE, FAIL-CLOSED IN THE SAFE DIRECTION: absent/unparseable
+    date, unparseable day, undeclared lane, or provenance with no assertion flag are each REFUSED, never defaulted (D-2957). (4) THE NEW NARROWING MUST BE MECHANICAL: after the window only SOURCE-BOUND
+    provenance may leave, read from the receipt the door already files — an adjective that no rail reads is a slop finding (D-3273). (5) A CONTROL MUST DRIVE BOTH SIDES ON A FIXTURE CLOCK, and a LIVE control
+    must compare the reader against the DECLARATION rather than a literal, so a change to the DECLARED lane moves the expectation instead of faking a pass.'
+  evidence: 'MEASURED 2026-11-06, before the change: scripts/check_free_tier_delegate.py carried free_tier_expiry_in_force(block, today) -> tuple[bool, str], whose own docstring said ON OR AFTER the date
+    "every free-tier route is REFUSED". T-346 built that on the owner word then in force; the owner clarified the same day that the month bounds PARALLEL UTILISATION and that free-tier use CONTINUES afterwards
+    "in privacy respecting way", which is the new owner word D-3350 clause (4) required. A boolean cannot carry two lanes, so the rail would have refused non-proprietary market research on 2026-12-07 —
+    work unrelated to the exception and the one use the owner intends to keep.'
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'DELIVERED AND MEASURED, ONE RULE AND TWO LANES. The reader now answers a LANE, not a yes/no: free_tier_lane(block, today, provenance_record=None) in scripts/lib/free_fanout_plan.py
+    returns LANE_WINDOW / LANE_PRIVACY / LANE_REFUSED and is still the ONE reader of the date, asked by TWO callers — decide() for the --provider advisory and _attempt_fanout() for the door that actually
+    spends quota, which is also the only caller holding the plan''s brief provenance.
+
+
+    (1) ONE HOME, ONE DECLARED BOUNDARY: config/escalation_policy.yaml#free_delegate_gate.free_tier_expiry = ''2026-12-06'' (UNCHANGED, the owner''s date) and the new free_delegate_gate.free_tier_post_expiry
+    = {lane: privacy, refuse_assertion_kinds: true}. A lane NAME rather than a boolean because the owner''s intent has two parts and a boolean can only spell one of them.
+
+
+    (2) WHAT THE TWO LANES DIFFER BY, MECHANICALLY: inside the window every declared brief kind is admitted, including hand_authored (the one kind whose receipt records assertion=true and sources [] and
+    which can therefore carry text past the marker floor with no source to check it against). On and after 2026-12-06 the lane narrows to provenance a SOURCE can vouch for: free_tier_lane(block, ''2100-01-01'',
+    {assertion: true, kind: hand_authored}) reads REFUSED, the same record with assertion false reads PRIVACY, and a record with NO assertion flag is REFUSED (unproven is not proven, D-2957). That is what
+    makes "privacy respecting" an instrument instead of an adjective.
+
+
+    (3) FAIL-CLOSED PRESERVED, AND CLAUSE 4 PRESERVED: absent expiry, unparseable expiry, unparseable day, a post-expiry block that is not a mapping, an UNDECLARED or misspelled lane (never read as "the
+    old lane"), and lane ''refuse'' are each REFUSED. Local and paid routes never read any of it, asserted by controls run ON THE FAR SIDE of the date.
+
+
+    (4) CONTROLS: scripts/check_free_tier_delegate.py --selftest 122/122 (108 fixture + 14 live), was 111/111 — eleven new controls, twelve of them driving BOTH sides of the boundary on the fixture''s own
+    clock (window open one day before; PRIVACY on the date; PRIVACY one day after; a clean free route still ALLOWED after; assertion-only brief REFUSED after; source-bound brief ADMITTED after; no-flag
+    record REFUSED after; the SAME assertion brief ADMITTED inside the window; undeclared lane REFUSED; lane ''refuse'' is the full stop; ''refuse'' does NOT close the window early; a widened lane admits
+    the assertion brief, which is why widening is an owner act and not an edit). The LIVE control compares the reader against the DECLARATION, so it moves with an owner act instead of faking a pass.
+
+
+    (5) THE LANE WAS EXERCISED END TO END, NOT ONLY IN FIXTURES — the owner''s "parallel utilization", measured on this machine today at $0.00: a sealed hand_authored brief (3,132 B, sha256_16 2bd6a631f0a16562)
+    fanned out to three free rungs at the declared concurrency (groq, nvidia, zai) -> all three ANSWERED, WALL 108.99 s against a SERIAL sum of 191.91 s = 1.76x, three rows in governance/free_delegate_fanout.jsonl
+    (sessions 20261106_1.._3) plus one seal row in governance/free_delegate_brief.jsonl. A single-provider re-run after the code change (session 20261106_4) proves the new gate sits on the spend path without
+    breaking it.
+
+
+    (6) RAILS GREEN: config defaults census 10/10; check_agent_surface --selftest 21/21; check_r5_verdicts.py --census -> only the declared over-cap debt (pipeline/stage4_merge.py); gov_sync 4 faces equal.
+    LIVE advisories today: groq / nvidia / zai ALLOW (window open), maxwell_omlx ALLOW, deepseek ALLOW.
+
+
+    (7) SIZE, NAMED BECAUSE IT IS THIN: scripts/check_free_tier_delegate.py stands at 99,599 B of the 100,000-byte SHRINK-ONLY deep-tier cap (401 B of margin). The next behaviour change to that file must
+    be a SPLIT into an R5-reviewable module (T-221/BUG-746), never an edit that spends the margin.
+
+
+    (8) WHAT WAS NOT DONE, DELIBERATELY: the marker floor was NOT relaxed to realise D-3350 (1)''s wider reading of "documents" — that floor has three measured refusals behind it (BUG-1170/1176/1220) and
+    relaxing it is an owner act with its own instrument. It is recorded as D-3351''s residual.'
+  closed_by: pipeline (lib/free_fanout_plan.py + check_free_tier_delegate.py + selftest)

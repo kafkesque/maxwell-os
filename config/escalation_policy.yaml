@@ -953,22 +953,50 @@ free_delegate_gate:
   authority: [BUG-1172, BUG-1176, BUG-1216, D-3034, D-3273, C3]
   recorded: '2026-11-01'
   #: THE DATED EXCEPTION (D-3350, RATIFIED 2026-11-06 by owner). Free-tier cloud models may draft and review
-  #: PROSE, DOCUMENTS and TEST SKELETONS until this date, and then the permission is VOID — not "reviewed", VOID;
-  #: continuing requires a NEW owner word. This is a DATE A RAIL READS, not a calendar a human watches (T-346).
+  #: PROSE, DOCUMENTS and TEST SKELETONS until this date, and then THIS PERMISSION is VOID — not "reviewed", VOID.
+  #: This is a DATE A RAIL READS, not a calendar a human watches (T-346).
   #: MEASURED 2026-11-06, before this key existed: check_free_tier_delegate.py decided per route on the context
   #: canary ALONE and carried no date term, so the day after the expiry it would still have answered ALLOW for a
   #: clean free route — a permission claiming a bound no instrument measured (D-3273). The reader is
-  #: free_tier_expiry_in_force() in scripts/lib/free_fanout_plan.py (the split the R5 source cap requires), and
-  #: it is the SAME decider that asks the canary. TRI-STATE, FAIL-CLOSED: BEFORE the date the free tier proceeds
-  #: to its canary/surface gate; ON OR AFTER the date every free-tier route is REFUSED naming this date and
-  #: D-3350; an ABSENT or unparseable date is REFUSED, never defaulted, because a default here would be
-  #: "permitted forever" (D-2957: absent is not zero). The exception can only ever make the permission SMALLER
-  #: (T-346 clause 4): local and paid routes are not the free-tier permission D-3350 grants and never read this
-  #: value, and the canary/surface gate still runs underneath.
+  #: free_tier_lane() in scripts/lib/free_fanout_plan.py (the split the R5 source cap requires), and it is the SAME
+  #: decider that asks the canary.
+  #: CORRECTED IN PLACE 2026-11-06 (D-3351; D-3038: the superseded wording is QUOTED, not deleted). These lines
+  #: read: "TRI-STATE, FAIL-CLOSED: BEFORE the date the free tier proceeds to its canary/surface gate; ON OR AFTER
+  #: the date every free-tier route is REFUSED naming this date and D-3350". THAT WAS A KILL SWITCH ON A LANE THE
+  #: OWNER NEVER CLOSED: it bounded the WHOLE free tier, while D-3350 expires only the EXCEPTION, and the standing
+  #: lane under it (free_cloud_ladder.sovereignty_rule: non-proprietary material only) carries no date at all. The
+  #: owner's clarification of 2026-11-06 — "1 month is to have exception in terms of parallel utilization to fast
+  #: track the workload ... I still plan to use free tier after month but in privacy respecting way" — is the NEW
+  #: owner word D-3350 clause (4) asked for. So the reader now answers a LANE, not a yes/no.
+  #: WHAT STILL HOLDS UNCHANGED: the date itself, the fail-closed direction (an ABSENT or unparseable date, or an
+  #: unparseable day, is REFUSED, never defaulted — D-2957: absent is not zero), the single home, the two callers,
+  #: and clause 4 (it can only ever make the free-tier permission SMALLER — local and paid routes never read it).
   #: WHERE IT IS ENFORCED (one home, two callers — C12/C21): decide() reads it for the `--provider` verdict and
-  #: run_fanout() reads it for the DOOR that actually spends quota, so the advisory and the spend cannot disagree
-  #: about whether the exception still holds. When the owner re-asks, THIS is the one value that changes.
+  #: _attempt_fanout() reads it for the DOOR that actually spends quota, where the plan's provenance record exists
+  #: and the privacy lane's assertion rule can be applied to the BYTES. When the owner re-asks, THIS is the one
+  #: value that changes.
   free_tier_expiry: '2026-12-06'
+  #: THE POST-EXPIRY LANE (D-3351, owner word 2026-11-06). What a free-tier route may do ON OR AFTER
+  #: free_tier_expiry. It is a LANE NAME and not a boolean because the owner's intent has two parts — stop the
+  #: fast lane, keep the privacy-respecting one — and a boolean can only spell the first. Consumed by
+  #: free_tier_lane(); an UNDECLARED (or misspelled) lane is REFUSED, never read as "the old lane" (D-2957).
+  #:   window  — not a legal value here: the window is the date, and a lane word that could re-open it would be a
+  #:             second home for the boundary (C12).
+  #:   privacy — the standing non-proprietary lane: the brief channel, the marker floor, the canary/surface gates
+  #:             and one child per vendor all still apply. THIS IS THE DECLARED LANE.
+  #:   refuse  — the full stop, available for a future owner word; nothing about today's intent.
+  #: refuse_assertion_kinds is WHAT MAKES "privacy respecting" AN INSTRUMENT RATHER THAN AN ADJECTIVE (D-3273).
+  #: MEASURED 2026-11-06: free_delegate_gate.brief.kinds admits `hand_authored`, whose receipt records
+  #: assertion=true and sources [] — a brief carried on an author's word, which is the one kind that can carry
+  #: repository text past a marker floor without any source to check it against. So once the window closes, only
+  #: briefs a SOURCE can vouch for (assertion false, e.g. public_documentation, market_research,
+  #: technique_comparison) may leave; an assertion-only brief is REFUSED by name. A provenance record that is
+  #: ABSENT or carries no assertion flag is also REFUSED on this lane: "cannot prove it was source-bound" is not
+  #: "source-bound" (D-2957). Declared false would admit every declared kind — a widening, and therefore an owner
+  #: act, not an edit.
+  free_tier_post_expiry:
+    lane: privacy
+    refuse_assertion_kinds: true
   canary_receipt: governance/free_delegate_canary.json
   refuse_when_not_clean: true
   # a canary is a reading, not a property (D-3036): a clean answer from an older harness build does

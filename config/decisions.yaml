@@ -29131,3 +29131,103 @@ decisions:
     interviewed (BUG-1220). The fan-out ledger holds 30 rows (zai 12, nvidia 10, groq 8) from the 2026-11-01..02 experiments: the exception is therefore not a new mechanism, it is a NARROWED PERMISSION
     over one that already has receipts. What remains unmeasured is the only thing that matters for the owner''s condition: whether the remaining workload finishes FASTER. That is measurable and is not claimed
     here.'
+- id: D-3351
+  state: ACTIVE
+  date: '2026-11-06'
+  by: owner
+  category: FREE-TIER LANES / SOVEREIGNTY (C3, C12, C22, D-3350, D-3312, T-346) — the expiry closes the EXCEPTION, not the lane; after it the lane is source-bound
+  refines:
+  - D-3350
+  - D-3312
+  bugs:
+  - BUG-1170
+  - BUG-1176
+  - BUG-1220
+  tasks:
+  - T-347
+  files:
+  - config/escalation_policy.yaml
+  - scripts/lib/free_fanout_plan.py
+  - scripts/check_free_tier_delegate.py
+  - scripts/free_tier_delegate_selftest.py
+  - governance/free_delegate_fanout.jsonl
+  - governance/free_delegate_brief.jsonl
+  title: OWNER WORD 2026-11-06 — the 2026-12-06 date ends the PARALLEL-UTILISATION WINDOW, not free-tier use — on and after it the free tier continues on a PRIVACY LANE where only SOURCE-BOUND briefs may
+    leave and an assertion-only brief is refused by name
+  decision: 'OWNER CLARIFICATION 2026-11-06, VERBATIM: "1 month is to have exception in terms of parallel utilization to fast track the workload (bugs,task) I still plan to use free tier after month but
+    in privacy respecting way". Two sentences, two mechanisms: the month bounds a FAST LANE; the lane itself CONTINUES, under privacy. This record is the execution of that word and it is the new owner word
+    D-3350 clause (4) asked for.
+
+
+    (1) THE DEFECT IT REPAIRS, MEASURED. T-346 gave the date a reader and the reader answered a BOOLEAN: on or after 2026-12-06, "every free-tier route is REFUSED" (its own wording, quoted at config/escalation_policy.yaml#free_delegate_gate).
+    That bounded the WHOLE free tier, while D-3350 expires only the EXCEPTION it grants. The lane underneath it - free_cloud_ladder.sovereignty_rule, non-proprietary material only, receipt-bound, marker-scanned
+    - carries NO date anywhere and never did. So from 2026-12-07 the rail would have refused public-documentation market research, technique comparisons and generic second opinions: work with no relationship
+    to the exception, and the one use the owner says he intends to keep. A rail that bounds more than the permission it enforces claims more than its instrument measured (D-3273, mirrored).
+
+
+    (2) THE TWO LANES, ONE BOUNDARY. WINDOW (before 2026-12-06): D-3350''s classes, unchanged. PRIVACY (on and after): the standing sovereignty rule PLUS one mechanical narrowing - refuse_assertion_kinds
+    - so that only a brief a SOURCE can vouch for may leave. Declared at config/escalation_policy.yaml#free_delegate_gate.free_tier_post_expiry = {lane: privacy, refuse_assertion_kinds: true}, read by ONE
+    function (free_tier_lane in scripts/lib/free_fanout_plan.py) called by TWO deciders (decide() for the --provider advisory, _attempt_fanout() for the door that spends quota, where the plan''s provenance
+    exists). A boolean cannot say this, which is why the reader returns a LANE WORD rather than a yes/no.
+
+
+    (3) WHY THE NARROWING IS AN INSTRUMENT AND NOT AN ADJECTIVE. D-3312''s brief channel admits five kinds, one of which - hand_authored - is legal and records assertion=true with sources []. That is the
+    ONLY kind that can carry repository text past the marker floor with no source to check it against, so it is exactly the kind "privacy respecting" must stop once the owner''s month is up. MEASURED 2026-11-06:
+    the brief this sitting fanned out (the T-322 measurement-design question, 3,132 B, sha256_16 2bd6a631f0a16562) is hand_authored, so it is admitted TODAY under the window and would be REFUSED by the
+    same rail after 2026-12-06. The boundary is exercised on a live brief, not described.
+
+
+    (4) WHAT DID NOT MOVE, EACH NAMED. The date (2026-12-06, untouched). The single home and the two callers (C12/C21). Fail-closed in the safe direction: an absent or unparseable date, an unparseable day,
+    an UNDECLARED post-expiry lane, or a provenance record with no assertion flag are each REFUSED, never defaulted (D-2957: absent is not zero). D-3350 clause (4): the control can only ever make the free-tier
+    permission SMALLER - local and paid routes never read it, asserted by controls run on the far side of the date. Every D-3350 (2) prohibition stands untouched: verification stays LOCAL (C22), no cloud
+    generator may author a governance write, no code generation, nothing touching secrets. The canary/surface gates, the marker floor, the out-of-tree stage, the scrubbed HOME and one child per vendor are
+    unchanged.
+
+
+    (5) THE RESIDUAL, DECLARED RATHER THAN DRESSED UP. D-3350 (1) names PROSE and DOCUMENTS as permitted, and the brief channel''s marker floor still REFUSES text that names the repository. This decision
+    does NOT relax that floor - three measured refusals live there (BUG-1170 the authored brief quoting the tree, BUG-1176 the zero-tool child that listed the loader, BUG-1220 the interviewed surface) -
+    so during the window the exception buys VOLUME OF NON-PROPRIETARY PROSE, not repo-adjacent prose. Realising the wider reading would need its own instrument and its own owner act, and is registered here
+    as the residual rather than claimed as a capability (D-3034).
+
+
+    (6) WHAT STILL REQUIRES THE OWNER. Re-opening the window, widening refuse_assertion_kinds to false, flipping the lane to ''refuse'', or any future use of the free tier outside the privacy lane is an
+    owner act plus a NEW decision - never an edit. The rail reads whatever is declared, so the declaration is the whole of the permission.'
+  rationale: 'WHY A LANE AND NOT A BOOLEAN, in one sentence: the owner''s intent has two parts (stop the fast lane, keep the privacy-respecting one) and a boolean can only spell the first, so a boolean
+    here would have to be WRONG about one of them.
+
+
+    WHY THE DOOR ASKS THE QUESTION WHERE THE PROVENANCE EXISTS. Once the window closes, the lane''s condition is a fact about the BYTES that will leave (is this brief source-bound?), not about the route.
+    Asking it before a brief exists could only answer the weaker question and then disagree with the spend one call later - the exact shape T-346 was built to remove, so this record does not reintroduce
+    it: ONE rule, TWO callers, and the caller that holds the provenance is the one that applies the provenance condition.
+
+
+    WHY THE PRIVACY LANE IS THE HONEST READING OF THE OWNER''S WORDS. "In privacy respecting way" is not a weaker intention than the month''s exception, it is a different instrument: the month buys speed
+    on material whose disclosure costs least; afterwards the test becomes whether a SOURCE can vouch for what left. Assertion-only provenance is the one class that fails that test, and it is also the class
+    the ledger can count (free_delegate_brief.jsonl records assertion on every seal).
+
+
+    WHY THE ALTERNATIVES WERE REFUSED. (a) A permanent exception to C3 was refused before and is refused again - it would be a silent amendment by habit. (b) Treating 2026-12-06 as a hard stop for the whole
+    tier was refused because it bounds more than D-3350 granted and would refuse the non-proprietary research the owner explicitly wants to keep. (c) Relaxing the marker floor to make the wider reading
+    real was refused because that floor is the only control between a well-meaning brief and an irreversible transfer, and it has three measured refusals behind it.'
+  measured: '2026-11-06, $0.00, production path. (a) THE LANE IS EXERCISED END TO END, NOT ONLY IN FIXTURES: a sealed hand_authored brief (3,132 B, sha256_16 2bd6a631f0a16562) was fanned out to three free
+    rungs at the declared concurrency - groq, nvidia, zai - all three ANSWERED, WALL 108.99 s against a SERIAL sum of 191.91 s (1.76x), three rows appended to governance/free_delegate_fanout.jsonl and one
+    seal row to governance/free_delegate_brief.jsonl. That is the owner''s "parallel utilization" measured on this machine, today. (b) THE PRIVACY NARROWING IS A CONDITION ON THAT SAME BRIEF: free_tier_lane(block,
+    ''2100-01-01'', {assertion: true, kind: hand_authored}) reads REFUSED, while the same record with assertion false reads PRIVACY - so the brief that leaves today is the brief that stops leaving on 2026-12-06.
+
+
+    (c) CONTROLS: scripts/check_free_tier_delegate.py --selftest 122/122 (108 fixture + 14 live), was 111/111 - eleven new controls, of which twelve drive BOTH sides of the boundary on the fixture''s own
+    clock (window open one day before; lane PRIVACY on the date; lane PRIVACY one day after; a clean route still ALLOWED after; assertion-only brief REFUSED after; source-bound brief ADMITTED after; a record
+    with no assertion flag REFUSED after; the same assertion brief ADMITTED inside the window; UNDECLARED lane REFUSED; lane ''refuse'' is the full stop; ''refuse'' does not close the window early; a widened
+    lane admits the assertion brief, which is why widening is an owner act). A live control compares the reader against the DECLARATION rather than a literal, so flipping privacy to refuse moves the expectation
+    with it and never fakes a pass.
+
+
+    (d) THE DOOR''S SIZE AFTER THIS CHANGE: 99,599 B of the 100,000-byte SHRINK-ONLY cap enforced on declared deep writers (config/r5_review_gate.yaml#tiers.deep.max_source_chars, 401 B of margin). Named
+    here because it is THIN: the census reads it, and the next behaviour change to that file must be a SPLIT into an R5-reviewable module (T-221/BUG-746), never an edit that spends the margin.'
+  verification: 'python3 scripts/check_free_tier_delegate.py --selftest  # 122/122 (108 fixture + 14 live). for p in groq nvidia zai; do python3 scripts/check_free_tier_delegate.py --provider $p; done  #
+    ALLOW: window OPEN today. python3 scripts/check_r5_verdicts.py --census  # only the declared over-cap debt. python3 scripts/free_fanout_parallel.py --providers groq,nvidia,zai --brief <sealed brief>  #
+    3 ANSWERED, wall < serial. python3 scripts/gov_sync.py --check  # the four faces equal their re-derivation.'
+  does_not_supersede:
+  - D-3312
+  - D-3284
+  - D-3350

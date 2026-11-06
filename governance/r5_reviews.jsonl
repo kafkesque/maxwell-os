@@ -751,3 +751,4 @@
 {"generated": "2026-11-06T17:43:31", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_code_review.py", "sha256_16": "82d8c5fd75ad63e0"}
 {"generated": "2026-11-06T17:44:45", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/r5_review_gate.py", "sha256_16": "5cc0ff854fb9bc3e"}
 {"generated": "2026-11-06T17:52:05", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_r5_verdicts.py", "sha256_16": "983a3bcb1b61eadb"}
+{"generated": "2026-11-06T17:54:44", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/check_r5_verdicts.py", "sha256_16": "8e78ca55976c79ad"}

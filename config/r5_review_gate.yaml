@@ -352,9 +352,26 @@ draw_policy:
   #: grow, and every new draw carries the field, so the count falls on its own with no cutover date to enforce.
   budget_field: max_tokens
   #: ACKNOWLEDGEMENTS: the declared way to let a CONTESTED digest through, naming the file, the exact digest and the
-  #: REASON — a reader must be able to tell an examined collision from a waved-through one. EMPTY IS THE ACCURATE
-  #: STATE: the one measured collision is history (that file's bytes have changed since it was drawn six times), so
-  #: nothing here is being waved through. Adding an entry is a declared act with a reason, never an edit.
-  acknowledgements: []
+  #: REASON — a reader must be able to tell an examined collision from a waved-through one. An entry missing any of
+  #: the three REFUSES the rail (D-405/D-3273). Adding one is a declared act with a reason, never an edit.
+  #: THE ONE ENTRY BELOW WAS PRODUCED BY THIS RAIL'S FIRST LIVE REFUSAL, not authored in advance: the mechanism was
+  #: landed, the rail was run against the live files, and it named exactly one contested digest on disk.
+  acknowledgements:
+    - file: scripts/dependent_chain_fixture.py
+      sha256_16: 4183a7d487ec9cdc
+      by: assistant
+      date: '2026-11-06'
+      reason: >-
+        FIVE REJECTS ARE FALSE REJECTS BY THE DECLARED RULE, and the rule is checkable in the file itself. All five
+        (2026-10-30 00:11-00:18) rest on ONE claim: that the receipt write "does not perform any post-write
+        verification". The script has exactly one write — `safe_write(out, ...)` at line 410, imported at line 63
+        as `from pipeline.io_guard import safe_write` — which is the helper THIS FILE'S OWN reviewer task names by
+        path, and for which it states that the call site IS ALREADY VERIFIED (the helper fsyncs, replaces atomically
+        and refuses a byte count that does not match), so rejecting that call site for a missing read-back is the
+        BUG-1073 defect the clause was written to stop. The sixth draw (00:18, confidence 0.99) applies the declared
+        rule and is the only one that does. Acknowledged on the EVIDENCE of the imported helper and NOT on the count
+        of draws: five consistent rejections are still five statements of one claim, and a claim the declaration
+        already answers is not made truer by repetition. This entry is the over-block cost BUG-1199 records and
+        files no ceiling for, measured on one live file at five sixths of its draws.
 
 exit: {approve: 0, fail: 1, indecisive: 2}

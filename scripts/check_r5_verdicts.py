@@ -445,8 +445,16 @@ def selftest() -> int:
           and "INSUFFICIENT" in [str(x) for x in policy["abstention"]]
           and str(policy["budget_field"]) == "max_tokens",
           {k: policy[k] for k in ("terminal", "abstention", "budget_field")})
-    check("the declared acknowledgements are empty, so nothing is being waved through (D-3273)",
-          ack_keys(policy) == set(), sorted(ack_keys(policy)))
+    check("every declared acknowledgement names a file, a digest and a REASON, and there is exactly the one this "
+          "rail's first live refusal produced (D-3273)",
+          ack_keys(policy) == {("scripts/dependent_chain_fixture.py", "4183a7d487ec9cdc")}, sorted(ack_keys(policy)))
+    try:
+        ack_keys({"acknowledgements": [{"file": "scripts/a.py", "sha256_16": "d1"}]})
+        bad_ack_refused = False
+    except SystemExit:
+        bad_ack_refused = True
+    check("an acknowledgement with NO reason REFUSES the rail rather than waving bytes through (D-405/D-3273)",
+          bad_ack_refused, "SystemExit" if bad_ack_refused else "no refuse")
     try:
         draw_policy({})
         refused = False

@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1444 decisions (census stamp d0d13e767cd908e5, 2026-11-06) · 1153 bugs (302 open / 849 closed / 2 held; highest OPEN = BUG-1310) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1445 decisions (census stamp e45791b9fe8e780e, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1444 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1444, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1445 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 157 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1445, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7575,3 +7575,66 @@ full store refuses BEFORE the transport is touched and blames the budget; a lice
 an id that is IN EFFECT; a held body is free, a pruned one pays, and a body too big for the remaining room is fetched and
 dropped without making its directory; the bulk pass is aimable and its unaimed default shows the interleaving; two
 resolves never share a scratch path. `research_ref --selftest` 81/81, `research_prune --selftest` 6/6, `lint_gate` 62 ≤ 62.
+## D-3349 — THE LANE'S OWN JUDGEMENTS BECOME RETRIEVABLE: a DERIVED, READ-ONLY evidence class beside the corpus, and never inside it
+
+**THE GAP, MEASURED.** The research lane has written 127 standing verdicts and 3 distinct readings, each one paid for
+with a fetch, a body and a judge — and until this decision NO pipeline path could serve one of them. The primitive
+reader serves the corpus classes only; `config/agent_surface.yaml` declared zero research entries; and
+`per_question_max_briefs: 1` (measured from the runs ledger, never a flag) makes every second ask for the same
+question a ONE-WAY SPEND. So the cheapest way to answer "what do I already know about X" was to research X again —
+precisely the waste the owner asked to be ended.
+
+**WHAT LANDED.** `scripts/research_recall.py` — the evidence class, its rail and its controls; the `recall` block in
+`config/acquisition.yaml`; and one line in `just research-canary` that RUNS the rail. Two classes are served:
+`research_verdict` (every standing judgement, latest-wins, carrying `stance`, `status`, `why`, the title, the ref it
+stands on, its url and the hand that judged it) and `research_reading` (every reading, collapsed by `table_sha16`).
+
+**SIX CLAUSES THAT DECIDE WHAT A READER SEES.**
+
+1. **DERIVED, NEVER MATERIALISED.** Every row is rebuilt from the three ledgers and the content-addressed store on
+   every call. No table, no index, no database, no cache, nothing written — so there is nothing to prune, nothing that
+   can fall stale behind a writer, and nothing that can become a second source of truth (C12).
+2. **TWO AXES, TWO CELLS (D-3334).** `stance` (what the source IS) and `status` (what WE will do) are carried
+   separately, and a control reads the two DECLARED vocabularies in config and refuses if they intersect. That is the
+   defect that once made `reference` mean both "worth citing" and "do nothing", turned into something a rail can catch.
+3. **NEVER MIXED INTO THE PRIMITIVES, ENFORCED BY A SCAN.** A primitive is a VERIFIED corpus claim, a verdict is a
+   JUDGEMENT about a source, a reading is a STATEMENT about a judgement set. Mixing them lets an unverified judgement
+   inherit a verified claim's trust — GRADE's evidence-quality vs recommendation-strength distinction, the same reason
+   the axes stay apart. `--check` reads this module's own source and REFUSES if it names a database driver, the
+   primitive reader, or a primitive table. A third class is a DECISION, not an edit.
+4. **A REJECT IS RETRIEVABLE, FIRST.** "We evaluated this and rejected it" is the most valuable row the surface holds:
+   it is what stops the same page being paid for twice. Nothing is filtered by verdict word — an optimised "good
+   answers only" surface would delete the negative results first, which is exactly backwards.
+5. **THE SCORE IS THE ANALYZER'S OWN ARITHMETIC, IMPORTED.** Two components, because a judgement has no `doors`:
+   engine consensus measures how FINDABLE a page is, a property of the brief, and a verdict was not found by a door —
+   it was decided. An absent component keeps its weight in the denominator (D-2957's corrected rule); a cosine under
+   the declared floor is the declared NULL, not a small match; ties break on `(class, id)` so two calls over the same
+   ledgers return the same order. With the engine down the surface still answers lexically and SAYS SO.
+6. **A RE-READING SUPERSEDES, BY EVIDENCE TABLE.** Two readings of the SAME `table_sha16` are one judgement set seen
+   twice, so the later one stands and the count of superseded re-readings travels with the row. This was DISCOVERED BY
+   RUNNING the surface, not by reasoning about it: the ledger held 6 reading rows over 3 tables and the first draft
+   served all six as separate evidence. The lane's own declared order for verdicts (`standing_verdicts`, latest_wins)
+   is applied to the second ledger rather than invented a second time.
+
+**THE RAIL AND ITS READER.** `research_recall.py --check` asserts that the served classes equal the declared classes,
+that every citation is HELD or PRUNED-BUT-CITED (the D-3344 distinction, so a pruned body with a live citation is a
+legal state), that rows with NO ref are COUNTED and printed rather than silently omitted, that the declared canary
+query answers, and that the boundary scan is clean. MEASURED 2026-11-06 on the live ledgers: `research_verdict=127,
+research_reading=3`, citations answerable 84, refused 0, rows with no ref 46 (measured, never hidden). It runs inside
+`just research-canary` as a FATAL rail — a check no recipe runs is a comment (BUG-492).
+
+**WHY NOT THE THREE OBVIOUS ALTERNATIVES.** A materialised retrieval table would need a writer, a rebuild trigger, a
+staleness detector and a prune licence — four mechanisms, each a future tax, to save an embedding pass over 130 rows;
+the view has none of them and cannot be stale because it is re-derived. A branch inside the primitive reader would make
+"the classes are never mixed" a claim about a code path; a separate module whose own source is scanned makes it a claim
+a rail refuses. And a "distilled knowledge" table would have made an unverified judgement indistinguishable from a
+verified claim, which is the one thing this OS exists not to do.
+
+**WHAT THIS DOES NOT DO.** It does not make the surface an AGENT door: it is reachable by recipe, and the MCP/skill
+route is declared as **T-344**, so "built but unreachable by the agent" is a tracked gap rather than a discovery six
+weeks from now. It also does not backfill the five readings written before BUG-1310's derivation — their refs remain
+recoverable at read time by that same derivation, never by editing an append-only row.
+
+**FIRST REAL USE.** `--query "graph-based retrieval over knowledge graphs"` returns, at rank 1, the verified RAG
+reading, and at rank 2 the `microsoft/graphrag` verdict with `adapt / capability`, its `why` and its ref — the answer
+that previously required a new brief, a new fetch and a new judgement.

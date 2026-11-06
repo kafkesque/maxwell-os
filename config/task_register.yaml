@@ -3504,3 +3504,25 @@ tasks:
     want ~71 bodies against 52 of room: THE BACKLOG DOES NOT FIT, which makes re-judging a page that is already judged the most expensive form of waste the lane can commit. `per_question_max_briefs: 1`
     is MEASURED from the runs ledger (3 rows, one per question), never counted in a flag.'
   state: open
+- id: T-344
+  priority: SHOULD
+  mover: pipeline
+  title: THE EVIDENCE CLASS IS REACHABLE BY A RECIPE, NOT BY THE AGENT — D-3349 built the retrieval and left the MCP surface untouched, so an agent in a session still cannot ask "what do I already know
+    about X" without shelling out
+  source:
+  - D-3349
+  - C25
+  - D-3037
+  - T-342
+  gate: 'ONE DOOR, DECLARED, NOT A SECOND SURFACE. (1) THE GAP IS MEASURED, NOT ASSUMED: `config/agent_surface.yaml` declares the agent interface as "MCP + the OpenAI-compatible endpoint at 127.0.0.1:11435
+    (C25)", and `config/agent_surface.yaml` carries ZERO research entries while `pipeline/retrieve.py` serves the corpus classes only — so the new evidence class is reachable today by `just research-recall`
+    and by nothing an agent can CALL. (2) THE SHAPE IS THE HARNESS-NEUTRAL ONE (C21/C25): the tool is a THIN wrapper over `scripts/research_recall.rank` — it takes a query and a top-N and returns the rows
+    the CLI already returns, so the tool has no scoring rule of its own, no cache and no write path, and a broken wrapper cannot corrupt anything. (3) IT MUST NOT BECOME A FIFTH DOOR: the module is the
+    surface, the MCP tool is a binding to it, and the rail that proves the binding is thin is the same scan that proves the module never names a primitive. (4) A REFUSAL MUST BE DECLARED: an empty class
+    or an engine-down call answers in the declared shape ("semantic: absent") rather than erroring, because a tool that fails closed on a missing embedder teaches an agent that the knowledge is not there.
+    EVIDENCE THE GATE IS THE RIGHT ONE: the two things that made this a task rather than a clause are both about REACH — a class nobody can query is a table nobody reads, and a tool that re-implements the
+    ranking would be the second scoring rule D-3349 refused on purpose.'
+  evidence: 'MEASURED 2026-11-06: `scripts/research_recall.py --check` green over 127 standing verdicts and 3 distinct readings (84 citations answerable, 0 refused, 46 rows honestly uncited), and the surface
+    is reachable ONLY through the recipe named in D-3349. `config/agent_surface.yaml` still lists zero research entries; `pipeline/retrieve.py` still serves the corpus classes only. The gap is a REACH gap,
+    not a correctness gap — which is why the task is SHOULD and not MUST.'
+  state: open

@@ -29005,3 +29005,72 @@ decisions:
     must be sized to HEADROOM rather than to a count. AN APPENDER RAN TWICE while this landed (the same quirk the BUG-1252/1253 repair recorded), so BUG-1307/1308/1309 each appeared twice in `governance/buglog.md`;
     the byte-identical copies were deleted by `temp/repair_buglog_duplicates_1307.py`, asserting identity against the copy kept and naming the seam blank by INDEX rather than collapsing blanks globally,
     and `check_buglog_coverage.py` is green over 1643 blocks.'
+- id: D-3349
+  state: RATIFIED
+  date: '2026-11-06'
+  by: owner
+  category: THE LANE'S OWN JUDGEMENTS BECOME RETRIEVABLE — a DERIVED, READ-ONLY evidence class BESIDE the corpus and never inside it
+  refines:
+  - D-3330
+  - D-3343
+  - D-3344
+  - D-3334
+  - D-3324
+  - D-3327
+  bugs:
+  - BUG-1310
+  tasks:
+  - T-344
+  files:
+  - scripts/research_recall.py
+  - config/acquisition.yaml
+  - justfile
+  title: A VERDICT AND A READING ARE NOW RETRIEVABLE KNOWLEDGE — rebuilt from the ledgers on every call, carrying status and citation as two cells, and provably unable to enter the primitive surface
+  decision: 'OWNER WORD 2026-11-06: the recommendation was put as ONE decision with a measured reason and the owner approved it ("I approve all your s-tier senior verified recommendations"). The lane wrote
+    127 standing verdicts and 3 distinct readings and NO pipeline path could serve one of them: the primitive reader serves the corpus classes only and the swap surface declared zero research entries, so
+    the cheapest way to answer "what do I already know about X" was to research X again — against per_question_max_briefs: 1, which makes every second ask a ONE-WAY SPEND.
+
+    (1) WHAT IS SERVED. `research_verdict` rows: every STANDING verdict (the lane''s declared latest-wins order), carrying stance, status, why, title, the ref it stands on, its url, and who judged it. `research_reading`
+    rows: every reading, COLLAPSED BY `table_sha16` — a re-reading of the same evidence table is the same judgement set, so the later one supersedes and the count of superseded re-readings travels with
+    the row. MEASURED by running the surface: six reading rows collapsed to three.
+
+    (2) TWO AXES, TWO CELLS (D-3334). `stance` (what the source IS) and `status` (what WE will do) are never collapsed into one word; the control reads the two DECLARED vocabularies in config and refuses
+    if they intersect, which is the defect that made `reference` mean both "worth citing" and "do nothing".
+
+    (3) DERIVED, READ-ONLY, NO STORE. Every row is rebuilt from the three ledgers plus the content-addressed store on every call. No table, no index, no database, no cache, nothing written — so there is
+    nothing to prune, nothing that can fall stale behind a writer, and nothing that can become a SECOND source of truth (C12).
+
+    (4) NEVER MIXED INTO THE PRIMITIVES, ENFORCED BY A SCAN. A primitive is a VERIFIED corpus claim; a verdict is a JUDGEMENT about a source; a reading is a STATEMENT about a judgement set. Mixing them
+    would let an unverified judgement inherit a verified claim''s trust — GRADE''s evidence-quality vs recommendation-strength distinction, which is the same reason the two axes stay apart. `--check` reads
+    this module''s own source and REFUSES if it names a database driver, the primitive reader, or a primitive table, so the boundary is scanned rather than promised. A third class is a DECISION, not an
+    edit.
+
+    (5) A REJECT IS RETRIEVABLE, FIRST. "We evaluated this and rejected it" is the most valuable row the surface holds, because the most expensive waste this lane can commit is re-researching what it already
+    refused (the `.out-of-scope/` lesson, and T-343''s measured 0.58 bodies per judgement). Nothing is filtered by verdict word.
+
+    (6) THE SCORE IS THE ANALYZER''S OWN ARITHMETIC, IMPORTED, NOT REIMPLEMENTED — two components, because a judgement has no `doors` (engine consensus measures how FINDABLE a page is, a property of the
+    brief; a verdict was not found by a door, it was decided). An absent component keeps its weight in the denominator (D-2957''s corrected rule); a cosine under the declared floor is the declared NULL,
+    not a small match; ties break on (class, id) so two calls over the same ledgers return the same order. With the engine down the surface still answers lexically and SAYS SO.
+
+    (7) THE RAIL, AND ITS READER. `research_recall.py --check` asserts: the served classes equal the declared classes; every citation is HELD or PRUNED-BUT-CITED (the D-3344 distinction, so a pruned body
+    with a live citation is legal); rows with NO ref are COUNTED and printed rather than hidden; the declared canary query answers; and the boundary scan is clean. It runs inside `just research-canary`
+    as a FATAL rail, because a check no recipe runs is a comment (BUG-492). MEASURED 2026-11-06 on the live ledgers: research_verdict=127, research_reading=3, citations answerable 84, refused 0, rows with
+    no ref 46 (measured, not hidden).'
+  rationale: 'The three parts of this decision that could have gone the other way, and why they did not.
+
+    WHY A VIEW AND NOT A TABLE. A materialised retrieval table would need a writer, a rebuild trigger, a staleness detector and a prune licence — four mechanisms, each a future tax, all to save an embedding
+    pass over 130 rows. The view has NONE of them: it cannot be stale because it is re-derived, and it cannot be orphaned because its inputs are the ledgers the lane already writes. C28 (lightweight default)
+    and C27 (zero future tax) both point the same way.
+
+    WHY A SEPARATE MODULE AND NOT A BRANCH IN THE PRIMITIVE READER. Because the boundary has to be checkable by a stranger. A branch inside the corpus reader makes "the two classes are never mixed" a claim
+    about a code path; a separate module whose own source is scanned makes it a claim a rail can refuse.
+
+    WHY THE NEGATIVE RESULTS STAY IN. A retrieval surface optimised for "good answers" would filter rejects and deferrals out, and the lane would then forget exactly the facts that prevent duplicate spend.
+    The owner''s own question ("how do we stop re-researching a topic") is answered by the rejects, not by the adaptations.'
+  measured: 'Built and measured 2026-11-06, and it is the SIBLING BUG-1310 exposed: a reading that could not name the bytes it stood on could not be served as evidence either, which is why the derivation
+    in BUG-1310 had to land before this surface could exist. `research_recall.py --selftest` 9/9 controls; `--check` green on the live ledgers (127 / 3 / 84 answerable / 0 refused / 46 uncited). The collapse
+    was DISCOVERED by running the surface, not by reasoning about it: the ledger held 6 reading rows over 3 distinct evidence tables, and the first draft served all six as separate evidence. Verified by
+    a real query ("graph-based retrieval over knowledge graphs"): the top row is the verified RAG reading, the second is the `microsoft/graphrag` verdict with `adapt / capability` and its ref, which is
+    exactly the answer that used to require a new brief.'
+  state_note: 'The decision does not make the surface an AGENT door: it is reachable by recipe, and the MCP/skill route is declared as T-344 so "built but unreachable" is a tracked gap rather than a discovery
+    six weeks from now.'

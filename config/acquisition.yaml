@@ -414,6 +414,33 @@ research_ref:
       #: gate's own measured budget; 800 for the verifier because its answer is one boolean and one short reason.
       analyst_max_tokens: 2600
       verifier_max_tokens: 800
+  #: THE RETRIEVABLE EVIDENCE CLASS (D-3349, owner word 2026-11-06). The lane already PAYS for judgements and readings
+  #: and, until this block, no pipeline path could SERVE one: the primitive reader serves the corpus classes only and
+  #: the swap surface declared zero research entries, so the cheapest way to answer "what do I already know about X"
+  #: was to research X again - against a per-question brief cap of 1 that makes every second ask a one-way spend.
+  #: WHAT IT IS: a DERIVED, READ-ONLY view over the three ledgers, rebuilt on every call. No table, no index, no
+  #: database, no cache, nothing written - so there is nothing to prune, nothing to fall stale, and nothing that can
+  #: become a second source of truth (C12). WHAT IT IS NOT: a fourth class of knowledge, and never mixed into the
+  #: primitives - a primitive is a VERIFIED corpus claim, a verdict is a JUDGEMENT about a source, a reading is a
+  #: STATEMENT about a judgement set; mixing them would let an unverified judgement inherit a verified claim's trust
+  #: (GRADE's evidence-quality vs recommendation-strength distinction). scripts/research_recall.py is the reader.
+  recall:
+    #: How many rows a query prints by default. Ten because a reader asks a question to ACT on the answer, and a
+    #: twenty-row wall is a second research task wearing a retrieval's clothes.
+    top: 10
+    #: How much of a row's own words are shown. The excerpt is for RECOGNITION ("is this the thing I remember?"),
+    #: never for quoting: a citation is the ref, and the body behind it is one file away.
+    excerpt_chars: 600
+    #: THE SCORE, and it has TWO components because a judgement has no `doors`: engine consensus measures how findable
+    #: a page is, which is a property of the BRIEF, and a verdict was not found by a door - it was decided. Semantic
+    #: is weighted above lexical for the analyzer's own reason: a title that repeats the query's words is the weakest
+    #: kind of match. `lexical_full_hits` and `semantic_floor` are NOT restated here - they describe the same
+    #: instrument and are read from `analysis.score`, their one home (C12).
+    score:
+      weights: {semantic: 0.6, lexical: 0.4}
+    #: The canary: a query the surface must be able to answer from its own ledgers. Declared rather than inline so a
+    #: rail measures the same reading every time, and chosen as a question this lane has ALREADY judged.
+    canary_query: 'retrieval augmented generation'
   #: HOW MANY EXTRACT CHARS A BODY NEEDS TO SUPPORT A JUDGEMENT (T-331/D-3338). A stored body whose extract is below
   #: this floor is a login wall, a consent wall or a paywall shell - not the source the URL named - so the bulk pass
   #: defers it as `unreadable` by the deterministic rule `extract-thin` rather than asking a judge to classify a wall.

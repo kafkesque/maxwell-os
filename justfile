@@ -728,6 +728,7 @@ research-canary:
     @python3 scripts/research_ref.py --check || [ $? -eq 2 ]
     @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
     @python3 scripts/research_analyzer.py --check || exit 1   # BUG-1310's rail: every stored reading's DECLARED ref must be HELD or PRUNED-BUT-CITED. It reads the ledger the analyzer writes, so it is the writer's own check - and it is declared HERE because a rail no recipe runs is a comment (BUG-492). Fatal, not owner-owed: a reading that declares provenance nobody can answer is not a matter of taste
+    @python3 scripts/research_recall.py --check || exit 1     # D-3349's rail: the evidence class is COMPLETE (served classes == declared), every citation is HELD or PRUNED-BUT-CITED, uncited rows are COUNTED not hidden, the declared canary answers, and a scan REFUSES if the module ever names a primitive. Fatal: a judgement nobody can retrieve is a judgement nobody can use
 
 #: THE BRIEF (D-3330) - the JOIN that makes the three research roles real. Enumerate (rung A), resolve the top N
 #: (rung C), append the candidate set, STOP with every candidate unjudged. No model is called, so it costs no tokens
@@ -742,6 +743,14 @@ research-brief *ARGS:
 #: no resolvable ref) is REFUSED with every reason at once. RC 2 from `--state` is the evaluator's backlog, named.
 research-verdict *ARGS:
     python3 scripts/research_ref.py research-verdict {{ARGS}}
+
+#: THE EVIDENCE CLASS (D-3349) - what this lane ALREADY knows, with status and citation. DERIVED, read-only: every row is
+#: rebuilt from the three ledgers on every call (no table, no cache, nothing written), so there is nothing to prune and
+#: nothing that can fall stale. A `reject` is retrieved like any other verdict on purpose: the most expensive waste this
+#: lane can commit is re-researching what it already refused. `--no-semantic` declares the embedder absent instead of
+#: failing, and the score then says so.
+research-recall *ARGS:
+    python3 scripts/research_recall.py {{ARGS}}
 model-loadability:
     python3 pipeline/model_loadability_probe.py || [ $? -eq 2 ]   # 2 = the engine refused a candidate; 1 = no oracle or an unreadable hub (fatal)
 

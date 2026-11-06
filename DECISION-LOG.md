@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1451 decisions (census stamp b641b268433a7418, 2026-11-06) · 1158 bugs (301 open / 855 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1455 decisions (census stamp 6e3d9008d01d9718, 2026-11-06) · 1164 bugs (304 open / 858 closed / 2 held; highest OPEN = BUG-1321) · 78 open tasks (MUST 15 / SHOULD 58 / WORTH 5; OWNER-moved 0, pipeline-moved 78; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1451 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 729 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1451, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1455 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 733 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1455, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (78) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 78 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -8258,3 +8258,44 @@ progress on an open row still cannot be written into its own cells, which is why
 lives in this record instead of in T-353's text. And it covers `--add` only: `--close` and `--reclass` write other
 cells through `transition_faults`, a different rule, and whether that rule should also read the mint oracle is not
 settled here.
+## D-3359 — A FACE IS NEVER SILENTLY FROZEN BY ONE ROW (2026-11-06)
+
+THREE `!!` THAT EVERY READER HAD LEARNED TO SKIM WERE A GOVERNANCE OUTAGE, NOT A NOTATION (BUG-1321).
+`scripts/gov_sync.py#derive` printed the task-register's mint-hygiene faults and then raised `SystemExit` — and
+`derive` is the ONE writer of every derived face. So one illegal row did not annotate the run, it ABORTED it. The
+faces did not stop existing; they kept publishing an older census in the PRESENT TENSE, under a current date, with
+nothing on them saying they were stale. MEASURED 2026-11-06: the boot face read 1451 decisions / 1158 bugs / 75 live
+tasks while the registers read 1454 / 1163 / 77, and the write path returned rc 0 while writing nothing.
+
+THE REFUSAL IS RIGHT AND STAYS. Publishing a count a register cannot support is precisely the BUG-588/D-2692 class,
+so the deriver must not write a face over a broken register. What was wrong is the ABSOLUTE form: a local defect
+took the entire face set down, and the trade was never stated anywhere a reader would see it. A stable red is the
+cheapest possible way to hide a moving defect.
+
+SO A FAULT NOW HAS AN IDENTITY, AND AN EXEMPTION CAN NAME EXACTLY ONE (C21). `task_faults_coded` returns
+`(task id, CODE, message)` out of the same single traversal, and `task_faults` becomes the message view every
+existing caller already names — the birth gate and the face rail still call ONE oracle, and neither changed shape.
+`FAULT_CODES` declares the vocabulary, so a pin naming a code that does not exist is FATAL rather than silently
+inert (D-3034). A pin exempts one code on one row: never a count, never a substring, never a register.
+
+SHRINK-ONLY, IN BOTH DIRECTIONS, which is the whole safety of the thing. A pin whose fault has been REPAIRED is
+itself a fault — an outlived pin can hide a DIFFERENT defect of the same code on the same row. A pin naming an
+absent row, an undeclared code, or a bare id instead of a list is FATAL. So the list can only ever be SHORTENED by
+repair, and it is not a way to silence new work: the BIRTH gate in `scripts/task_register.py` calls the UNEXEMPTED
+oracle, so no new row can be born against a pin (D-3358). And every exempted fault prints as `NOTE declared:` — the
+face set is published WITH its declared debt rather than frozen or laundered.
+
+WHAT THIS DELIBERATELY DID NOT DO. It did not delete the three rows, did not weaken a single limb so that three
+faults would stop firing, and did not let the deriver write counts no register supports. Those are the three cheap
+escapes and each is a worse failure than the one being fixed. It also did not grant an amendment power over
+identity cells: two of the three faults sit in `gate`, a cell the register's ontology never classified, so inventing
+a third cell class with a journalled pre-image is the remaining half of T-353 — a cell-mutability decision, not an
+edit an agent improvises while unblocking a face. The pins declare debt; they are what EMPTIES when that act lands.
+
+THE RESIDUAL, KEPT RATHER THAN TIDIED AWAY. The three rows are still illegal. A frozen face still does not say it
+is frozen — if a fault appears that no pin covers (which is the correct outcome of the birth gate catching a new
+row), the faces stop advancing again and their own text is the only clue: that is limb (b) of BUG-1321, filed as
+T-356, and it is not solved here. And the pin list is itself a second place a governance fact can live, kept honest
+only by the shrink-only controls and by `an_exemption_may_outlive_its_fault` — the mutation that lets a pin outlive
+its subject and makes the control that states the rule go RED. A mechanism whose entire purpose is to stop a red
+from blocking a face is the last place a silent failure may live.

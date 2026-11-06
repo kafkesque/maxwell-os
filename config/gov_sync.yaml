@@ -223,3 +223,24 @@ bug_divergence_grandfathered: 0
 # Prose belongs in `supersedes_note:` (a retired PRACTICE) or in the `decision:` text, never in `supersedes:`.
 # How many rows the faces print per list (the FULL set stays in the registers; the face is a view).
 face_list_limit: 12
+
+# ── THE DECLARED EXEMPTIONS FROM THE TASK-REGISTER MINT HYGIENE ORACLE (D-3359, BUG-1321 limb (a)) ──────
+# WHY THIS EXISTS: `gov_sync.derive` raises when `task_faults` returns anything, and `derive` is what WRITES every
+# derived face. So one illegal task row did not annotate the run - it aborted it, and the faces kept publishing an
+# older census under a current date with nothing on them saying so. MEASURED 2026-11-06: the boot face
+# (agent/session_seed.yaml#session.status) read 1451 decisions / 1158 bugs / 75 live tasks while the registers read
+# 1454 / 1163 / 77. Three pre-existing rows were holding the whole face set still.
+# WHAT A PIN IS, EXACTLY: a task id mapped to the FAULT CODES exempted on THAT row. It never exempts a count, a
+# substring, or a register. The codes are declared in `scripts/gov_sync.py#FAULT_CODES`, so a typo here is FATAL
+# rather than silently inert (D-3034).
+# SHRINK-ONLY, IN BOTH DIRECTIONS: a pin whose fault is repaired is itself a FATAL ('the pin has outlived its
+# subject'), because an outlived pin can hide a different fault on the same row. So this list can only be SHORTENED
+# by repair - never reused, never quietly widened. Adding a pin is not an exemption mechanism for new work: the
+# BIRTH gate in scripts/task_register.py calls the UNEXEMPTED oracle, so a NEW row can never be born against one.
+# THE REMEDY, NAMED: the three rows below are in cells the register freezes (T-351's `title`) or never classified
+# (T-353/T-354's `gate`). Repairing them is the cell-mutability act - the remaining half of T-353 - and it is the
+# act that empties this list. Until then the exemptions are PRINTED as declared debt on every run, not hidden.
+task_hygiene_grandfathered:
+  T-351: [count_restated_title]      # the title carries the measurement's own numbers; `evidence` is their home
+  T-353: [owner_gate_disagrees]      # gate prose names the owner under mover: pipeline - the two fields disagree
+  T-354: [owner_gate_disagrees]      # same sentence, same sitting, same cause (see D-3358)

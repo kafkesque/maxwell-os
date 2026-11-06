@@ -100,7 +100,7 @@ def gate_names_owner(gate: str, token: str) -> bool:
     return bool(re.search(rf"(?<![A-Za-z0-9_]){re.escape(token)}", gate, re.IGNORECASE))
 
 
-def task_faults(tasks: list, d: dict) -> list[str]:
+def task_faults_coded(tasks: list, d: dict) -> list[tuple[str, str, str]]:
     """D-2985: the task register must obey its OWN declared schema (PURE - no I/O, so the oracle is testable).
 
     Five limbs, each with the failure it prevents:
@@ -117,57 +117,156 @@ def task_faults(tasks: list, d: dict) -> list[str]:
           one of `task_priorities`, because an off-vocab value (e.g. the bug-severity token CRITICAL on T-197)
           is silently DROPPED from the MUST/SHOULD/WORTH census - the register-truth line then declares
           "64 open tasks (MUST 11 / SHOULD 47 / WORTH 5)" whose buckets sum to 63 (measured 2026-10-28).
+
+    WHY IT RETURNS (id, CODE, message) AND NOT A MESSAGE (D-3359). A message is prose: it can be printed, but it
+    cannot be JOINED, so a declared exemption could only be written as a count ("three are grandfathered") or as
+    a substring match on English - and either one silences whichever fault happens to look like the pinned one.
+    The code makes one fault IDENTIFIABLE, so `task_hygiene` below can exempt exactly that fault on exactly that
+    row, and can FAIL when the exemption outlives its subject. `task_faults` is the message view and stays the
+    ONLY reading the birth gate and the face rail name, so nothing that used this oracle had to change shape.
     """
     states, movers = set(d["task_states"]), set(d["task_movers"])
     priorities = set(d["task_priorities"])
     token = str(d["owner_gate_token"]).lower()
-    out: list[str] = []
+    out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
     for t in tasks or []:
         tid = str(t.get("id", "")).strip()
         if not tid:
-            out.append("a task entry carries no id - a task with no id cannot be closed, diffed or cited")
+            out.append(("", "no_id",
+                        "a task entry carries no id - a task with no id cannot be closed, diffed or cited"))
             continue
         if tid in seen:
-            out.append(f"{tid} is declared twice in the same register - one task, one home (D-2642)")
+            out.append((tid, "duplicate_id", f"{tid} is declared twice in the same register - one task, one home (D-2642)"))
         seen.add(tid)
         st, mv, pri = str(t.get("state", "")), str(t.get("mover", "")), str(t.get("priority", ""))
         gate = str(t.get("gate", "none")).strip().lower()
         if pri and pri not in priorities:
-            out.append(f"{tid}: priority {pri!r} is not one of {sorted(priorities)} - a task's priority is "
-                       f"DECLARED in config/gov_sync.yaml#task_priorities (one vocabulary, one home), and an "
-                       f"off-vocab value is silently DROPPED from the MUST/SHOULD/WORTH census (D-2985)")
+            out.append((tid, "priority_vocab",
+                        f"{tid}: priority {pri!r} is not one of {sorted(priorities)} - a task's priority is "
+                        f"DECLARED in config/gov_sync.yaml#task_priorities (one vocabulary, one home), and an "
+                        f"off-vocab value is silently DROPPED from the MUST/SHOULD/WORTH census (D-2985)"))
         if st not in states:
-            out.append(f"{tid}: state {st!r} is not one of {sorted(states)} - a task's state is DECLARED "
-                       f"(gatehood is mover: owner, not a state of its own)")
+            out.append((tid, "state_vocab",
+                        f"{tid}: state {st!r} is not one of {sorted(states)} - a task's state is DECLARED "
+                        f"(gatehood is mover: owner, not a state of its own)"))
         if mv not in movers:
-            out.append(f"{tid}: mover {mv!r} is not one of {sorted(movers)} - WHO must act is REQUIRED on "
-                       f"every entry (D-2985): without it the face cannot separate what only the OWNER can "
-                       f"move from what the pipeline will move")
+            out.append((tid, "mover_vocab",
+                        f"{tid}: mover {mv!r} is not one of {sorted(movers)} - WHO must act is REQUIRED on "
+                        f"every entry (D-2985): without it the face cannot separate what only the OWNER can "
+                        f"move from what the pipeline will move"))
         if tid.startswith("R-") and st != "rule":
-            out.append(f"{tid}: an `R-` id is a STANDING RULE, not a task - state must be 'rule', because a "
-                       f"rule that never closes must never be counted as open work")
+            out.append((tid, "rule_state",
+                        f"{tid}: an `R-` id is a STANDING RULE, not a task - state must be 'rule', because a "
+                        f"rule that never closes must never be counted as open work"))
         if mv == "owner" and gate in ("", "none"):
-            out.append(f"{tid}: mover: owner but gate is 'none' - name the owner's word that unblocks it "
-                       f"(a task cannot be gated on a person who is never told what to decide)")
+            out.append((tid, "owner_gate_missing",
+                        f"{tid}: mover: owner but gate is 'none' - name the owner's word that unblocks it "
+                        f"(a task cannot be gated on a person who is never told what to decide)"))
         if mv != "owner" and token and gate_names_owner(gate, token):
-            out.append(f"{tid}: the gate names the {token!r} but mover says {mv!r} - the two fields disagree; "
-                       f"a task the pipeline cannot advance is mover: owner")
+            out.append((tid, "owner_gate_disagrees",
+                        f"{tid}: the gate names the {token!r} but mover says {mv!r} - the two fields disagree; "
+                        f"a task the pipeline cannot advance is mover: owner"))
         for field in ("title", "why"):
             m = COUNT_NOUN_RE.search(str(t.get(field, ""))) or CENSUS_SCALAR_RE.search(str(t.get(field, "")))
             if m:
-                out.append(f"{tid}.{field} restates a measured count ({m.group(0)!r}) - a count a register "
-                           f"owns has ONE home (BUG-588/D-2692): state it in `evidence` with its date, or "
-                           f"leave it to the census the faces derive from the block")
+                out.append((tid, f"count_restated_{field}",
+                            f"{tid}.{field} restates a measured count ({m.group(0)!r}) - a count a register "
+                            f"owns has ONE home (BUG-588/D-2692): state it in `evidence` with its date, or "
+                            f"leave it to the census the faces derive from the block"))
         # CORRECTED 2026-11-06 (BUG-1318), because the check could not see the register's OWN convention: `--close`
         # writes the dated measurement to `closure_evidence`, not to `evidence`, so a CLOSED row whose citation is
         # dated exactly where this writer puts it was still flagged. Reading both fields tests the property the rule
         # is actually about - the row's evidence carries a moment - instead of one field's spelling of it.
         ev = str(t.get("evidence", "")) + " " + str(t.get("closure_evidence", ""))
         if re.search(r"\d", ev) and not DATE_RE.search(ev):
-            out.append(f"{tid}.evidence carries a measurement with no date - a citation is a claim at the "
-                       f"MOMENT OF MINT (D-2660): add the date it was measured")
+            out.append((tid, "evidence_undated",
+                        f"{tid}.evidence carries a measurement with no date - a citation is a claim at the "
+                        f"MOMENT OF MINT (D-2660): add the date it was measured"))
     return out
+
+
+#: EVERY code this oracle can return, declared HERE so a grandfather pin can never name one that does not exist -
+#: an undeclared code would silently exempt nothing while reading as an exemption (the D-3034 shape).
+FAULT_CODES: tuple[str, ...] = ("no_id", "duplicate_id", "priority_vocab", "state_vocab", "mover_vocab",
+                                "rule_state", "owner_gate_missing", "owner_gate_disagrees",
+                                "count_restated_title", "count_restated_why", "evidence_undated")
+
+
+def task_faults(tasks: list, d: dict) -> list[str]:
+    """The MESSAGE view of the oracle - the ONE reading the birth gate and the face rail name (D-2985).
+
+    Kept as `list[str]` on purpose: a message is what a human reads on a face, and every existing caller (the
+    birth gate in scripts/task_register.py, THIS module's own controls, the register's own rail) was written
+    against that shape. The coded view above is where the machine-readable identity lives.
+    """
+    return [message for _, _, message in task_faults_coded(tasks, d)]
+
+
+def task_hygiene(tasks: list, d: dict) -> tuple[list[str], list[str], list[str]]:
+    """(live fault messages, honored grandfather lines, PIN faults) - the ONLY place a declared exemption is applied.
+
+    WHY THIS EXISTS AT ALL (BUG-1321, limb (a)). `derive()` raises `SystemExit` when this oracle returns anything,
+    and `derive()` is what writes every derived face - so ONE illegal row stopped EVERY face from being re-derived,
+    and the faces kept publishing an older census under a current date with nothing on them saying so (MEASURED:
+    the boot face read 1451 decisions / 1158 bugs / 75 live tasks against registers reading 1454 / 1163 / 77).
+    A local defect became a global outage, and four sittings inherited three `!!` as a tolerated state.
+
+    WHAT A PIN MAY AND MAY NOT DO. A pin is (task id -> the FAULT CODES declared against it), and it exempts ONE
+    code on ONE row - never a count, never a substring, never a whole register. It exists so a pre-existing row
+    can be declared debt instead of freezing the face set, and it is SHRINK-ONLY by construction, in both
+    directions: (1) a pin whose (row, code) no longer faults is a PIN FAULT, not a quiet pass, because a pin that
+    outlives its subject can hide a DIFFERENT fault on the same row; (2) a pin naming an unknown code, an absent
+    row, a plain string instead of a list, or a mapping that is not a mapping of lists is a PIN FAULT. Both are
+    FATAL to the caller, so the pin list can only ever be shortened by repair - never re-used, never widened by
+    accident, and never made to answer for a fault it was not written about.
+
+    WHAT IT DELIBERATELY DOES NOT DO. It does not touch the BIRTH gate: `scripts/task_register.py` calls
+    `task_faults` - the unexempted view - so a NEW row can never be born against a pin, and the population of
+    grandfathered rows can only shrink. And it does not weaken a limb: the three limbs that fire today still fire;
+    their messages still print (as NOTE lines), and the count of them is printed too, so a reader sees declared
+    debt rather than a clean face.
+    """
+    pins = d.get("task_hygiene_grandfathered")
+    if pins is None:
+        pins = {}
+    pin_faults: list[str] = []
+    if not isinstance(pins, dict):
+        return (["freeze-limb: config/gov_sync.yaml#task_hygiene_grandfathered is not a mapping - a pin list no "
+                 "reader can parse is not an exemption, it is a silent refusal to apply any"],
+                [], ["the grandfather declaration is not a mapping (D-3359)"])
+    coded = task_faults_coded(tasks, d)
+    live: list[str] = []
+    honored: list[str] = []
+    present = {str(t.get("id", "")).strip() for t in tasks or []}
+    matched: set[tuple[str, str]] = set()
+    for tid, code, message in coded:
+        allowed = pins.get(tid)
+        if isinstance(allowed, list) and code in [str(c) for c in allowed] and tid:
+            matched.add((tid, code))
+            honored.append(f"{tid}: {code} - a DECLARED pre-existing fault (BUG-1321/T-353); the row is still "
+                           f"illegal and the remedy is the cell-mutability act, not this pin")
+            continue
+        live.append(message)
+    for tid, codes in sorted(pins.items()):
+        tid = str(tid)
+        if not isinstance(codes, list):
+            pin_faults.append(f"pin {tid!r}: the value is not a list of codes - a pin must name WHICH fault it "
+                              f"exempts, because a bare id would exempt whatever happens to be wrong there")
+            continue
+        for code in codes:
+            code = str(code)
+            if code not in FAULT_CODES:
+                pin_faults.append(f"pin {tid!r}: {code!r} is not one of the declared fault codes {list(FAULT_CODES)} "
+                                  f"- an unknown code exempts nothing while reading as an exemption (D-3034)")
+            elif tid not in present:
+                pin_faults.append(f"pin {tid!r}: no such row in the register - a pin with no subject is a stale "
+                                  f"exemption, and deleting it is the only lawful act")
+            elif (tid, code) not in matched:
+                pin_faults.append(f"pin {tid!r}: {code!r} no longer faults on that row - the pin has outlived its "
+                                  f"subject, and an outlived pin can hide a DIFFERENT fault on the same row. "
+                                  f"Shorten the pin (D-3359: shrink-only, in both directions)")
+    return live, honored, pin_faults
 
 
 def _read(rel: str) -> str:
@@ -194,10 +293,18 @@ def derive(d: dict) -> dict:
     open_states = d["open_decision_states"]
     need_action = sum(states.get(s, 0) for s in open_states)
     all_tasks = tasks.get("tasks") or []
-    faults = task_faults(all_tasks, d)
-    if faults:  # C16: a register that breaks its own declared schema is not readable-as-true
-        for f in faults:
-            print("  !! " + f)
+    #: D-3359/BUG-1321: a fault in ONE row used to abort EVERY face (this call is what writes them), so three
+    #: illegal rows silently froze the whole face set. The declared exemption list is applied HERE and nowhere
+    #: else: live faults still block, PIN faults block, and every exempted fault is PRINTED as declared debt so a
+    #: reader sees a face with three known pre-existing faults rather than a clean face or a frozen one.
+    faults, honored, pin_faults = task_hygiene(all_tasks, d)
+    for f in pin_faults:
+        print("  !! " + f)
+    for f in faults:
+        print("  !! " + f)
+    for line in honored:
+        print("  NOTE declared: " + line)
+    if pin_faults or faults:  # C16: a register that breaks its own declared schema is not readable-as-true
         raise SystemExit(EXIT_FAIL)
     # D-2985: a RULE is never open work; a task's MOVER decides which lane of the face it belongs to.
     live = [t for t in all_tasks if str(t.get("state")) not in ("done", "superseded", "rule")]
@@ -864,6 +971,9 @@ def selftest() -> int:
                                                            "evidence": "e (2026-01-02)"}],
                                     "pipeline_moved": []})
     base = {"priority": "MUST", "evidence": "e (2026-01-02)", "gate": "none"}
+    #: D-3359: the ONE shape the three live pins exempt (a pipeline-moved row whose gate names the owner), built
+    #: from the same base so the exemption controls differ from the negative control by the PIN ALONE.
+    gate_row = {**base, "id": "T-1", "state": "open", "mover": "pipeline", "title": "t", "gate": "the owner word"}
     one_lane = lambda n: [{"id": "T-%d" % i, "priority": "MUST", "state": "open", "mover": "pipeline",
                            "title": "t", "evidence": "e (2026-01-02)"} for i in range(n)]
     # BUG-481 / R5 FINDING-4: the ceiling's own controls are computed here so each stays two-sided and readable.
@@ -915,6 +1025,22 @@ def selftest() -> int:
          any("MOMENT OF MINT" in f for f in task_faults(
              [{**base, "id": "T-1", "state": "done", "mover": "pipeline", "title": "t",
                "evidence": "no digits here", "closure_evidence": "180 open"}], d))),
+        # ── THE DECLARED EXEMPTIONS (D-3359, BUG-1321 limb (a)) - five controls, because a mechanism whose whole
+        # purpose is to stop a red from blocking a face is the last place a silent fault may live.
+        ("a DECLARED pin suppresses exactly its own (row, code) and is REPORTED as declared debt",
+         (lambda live, honored, pins: live == [] and len(honored) == 1 and pins == [])(
+             *task_hygiene([gate_row], {**d, "task_hygiene_grandfathered": {"T-1": ["owner_gate_disagrees"]}}))),
+        ("NEGATIVE: with NO pin the same fault is live - the mechanism cannot pass by never being reachable",
+         task_hygiene([gate_row], d)[0] != [] and task_hygiene([gate_row], d)[1] == []),
+        ("a pin whose fault is REPAIRED is FATAL (shrink-only: an outlived pin can hide a different fault)",
+         task_hygiene([{**base, "id": "T-1", "state": "open", "mover": "pipeline", "title": "t"}],
+                      {**d, "task_hygiene_grandfathered": {"T-1": ["owner_gate_disagrees"]}})[2] != []),
+        ("a pin naming an UNDECLARED code is FATAL (an inert exemption reads as an exemption - D-3034)",
+         task_hygiene([gate_row], {**d, "task_hygiene_grandfathered": {"T-1": ["no_such_code"]}})[2] != []),
+        ("a pin naming an ABSENT row is FATAL (a pin with no subject is stale)",
+         task_hygiene([gate_row], {**d, "task_hygiene_grandfathered": {"T-9": ["owner_gate_disagrees"]}})[2] != []),
+        ("the BIRTH gate's view is UNEXEMPTED: task_faults still reports a pinned fault, so no NEW row can ride one",
+         task_faults([gate_row], {**d, "task_hygiene_grandfathered": {"T-1": ["owner_gate_disagrees"]}}) != []),
         ("the derived block LEADS with the OWNER LANE (before the pipeline lane)",
          render_block(d, x, decs=[]).index("OWNER LANE") < render_block(d, x, decs=[]).index("PIPELINE LANE")),
         ("a lane longer than face_list_limit MUST name the rows it did not print (BUG-842/T-142)",

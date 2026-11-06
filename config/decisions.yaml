@@ -30300,3 +30300,101 @@ decisions:
     `evidence` still has no verb: progress on an OPEN row cannot be recorded in its own cells today, so this sitting''s partial completion of T-353 lives in this record rather than in T-353''s own text.
     (3) T-353 IS KEPT OPEN on purpose - its title asks for a home AND an amendment route, and only the first landed. (4) THE BIRTH GATE COVERS `--add` ONLY: `--close` and `--reclass` write other cells through
     `transition_faults`, which is a different rule, and whether that rule should also read the mint oracle is not settled here.'
+- id: D-3359
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: GOVERNANCE / DERIVED FACES / DECLARED EXEMPTION (BUG-1321, T-353, T-356, D-3034, D-2692, D-2676)
+  title: A FACE IS NEVER SILENTLY FROZEN BY ONE ROW - three illegal task rows aborted every derived face, so the faces published an older census in the present tense under a current date with nothing saying
+    they were stale; the mint-hygiene oracle now carries a CODE per fault and a declared, shrink-only exemption list, so a pre-existing row is declared debt instead of a governance blackout
+  refines:
+  - D-2692
+  - D-3034
+  bugs:
+  - BUG-1321
+  tasks:
+  - T-353
+  - T-356
+  files:
+  - scripts/gov_sync.py
+  - config/gov_sync.yaml
+  - config/rail_mutations.yaml
+  - MASTER-TASK-REGISTER.md
+  - DECISION-LOG.md
+  - agent/session_seed.yaml
+  - governance/buglog.md
+  decision: 'THE FREEZE WAS REAL AND NOBODY HAD NAMED IT (BUG-1321). `scripts/gov_sync.py#derive` printed the task-register''s
+
+    mint-hygiene faults and then raised `SystemExit` - and `derive` is the ONE writer of every derived face. So ONE
+
+    illegal row did not annotate the run, it ABORTED it, and the faces kept publishing an older census in the
+
+    present tense. MEASURED 2026-11-06: the boot face read 1451 decisions / 1158 bugs / 75 live tasks while the
+
+    registers read 1454 / 1163 / 77, and the write path returned rc 0 while writing nothing. Three `!!` that four
+
+    sittings had inherited as "known, disclosed, no new class" were in fact a governance outage of every
+
+    owner-facing face.
+
+
+    THE REFUSAL IS RIGHT AND STAYS. Publishing a count a register cannot support is exactly the BUG-588/D-2692
+
+    class, so the deriver must not write a face over a broken register. What was wrong was the ABSOLUTE form: a
+
+    local defect took the entire face set down, and the trade was never stated anywhere a reader would see it.
+
+
+    THE REPAIR GIVES A FAULT AN IDENTITY SO AN EXEMPTION CAN NAME EXACTLY ONE (C21). `task_faults_coded` returns
+
+    `(task id, CODE, message)` from the same single traversal, and `task_faults` becomes the message view every
+
+    existing caller already names - so the birth gate and the face rail still call ONE oracle and neither changed
+
+    shape. `FAULT_CODES` declares the vocabulary, so a pin naming a code that does not exist is FATAL rather than
+
+    silently inert (D-3034). A pin exempts ONE code on ONE row: never a count, never a substring, never a register.
+
+
+    SHRINK-ONLY IN BOTH DIRECTIONS. A pin whose fault has been REPAIRED is itself a fault, because an outlived pin
+
+    can hide a DIFFERENT defect of the same code on the same row. A pin naming an absent row, an undeclared code,
+
+    or a bare id instead of a list is FATAL. So the list can only ever be SHORTENED by repair, and adding to it is
+
+    not a way to silence new work: the BIRTH gate in `scripts/task_register.py` calls the UNEXEMPTED oracle, so no
+
+    new row can be born against a pin (D-3358).
+
+
+    WHAT A READER NOW SEES. Every exempted fault prints as `NOTE declared:` on the run, naming the row, the code
+
+    and the remedy, so the face set is published WITH its declared debt rather than either frozen or laundered. The
+
+    three rows are still illegal; they are now visible, counted and pinned instead of silently stopping everything.
+
+
+    THE MECHANISM CARRIES TEETH (D-2676 iv) - `an_exemption_may_outlive_its_fault` lets a pin outlive its subject
+
+    and the control that goes RED states the shrink-only rule positively. A mechanism whose entire purpose is to
+
+    stop a red from blocking a face is the last place a silent failure may live.'
+  rationale: 'Four alternatives, each refused for a stated reason. (1) DELETE THE THREE ROWS OR THEIR FAULTS: refused - the rows are real work and a deletion is history loss (R-D410), and the faults are
+    true statements about them. (2) WEAKEN THE LIMBS so the three stop firing: refused flatly - that is the "edit the ruler until the answer is right" move, and it is the one rule this sitting was told
+    not to make (an existing rule is not updated to suit a case). (3) LET THE DERIVER WRITE THE FACES ANYWAY and print the faults beside them: refused - it publishes counts the register cannot support,
+    which is the BUG-588 shape arriving through the deriver instead of through a title. (4) GRANT AN AMENDMENT POWER OVER IDENTITY CELLS so the rows can be repaired: NOT refused on merit but DEFERRED, because
+    two of the three faults sit in `gate`, a cell the register''s ontology never classified, and inventing a third cell class (with a journalled pre-image and a narrowing-only rule) is the remaining half
+    of T-353 - a cell-mutability decision, not an edit an agent improvises while unblocking a face.'
+  measured: 'ZERO MODEL CALLS, 2026-11-06. BEFORE: `scripts/gov_sync.py` (write mode) rc 0, no face written, boot face 1451 decisions / 1158 bugs (301 open) / 75 live tasks against registers at 1454 / 1163
+    (303 open) / 77; the aborted branch is `raise SystemExit(EXIT_FAIL)` after the `if faults:` print in derive(). AFTER: `gov_sync.py --check` reports the three pins as `NOTE declared:` and the FOUR faces
+    as STALE (the backlog the freeze had accumulated), and `gov_sync.py --apply` writes all four - "ok gov-sync: 4 face(s) equal their re-derivation from the registers (1454 decisions / 1164 bugs / 78 open
+    tasks)". `gov_sync.py --selftest` 42 -> 48 known answers, the six new ones two-sided (a pin suppresses; with no pin the same fault is LIVE; a repaired-subject pin, an undeclared code, an absent row
+    are each FATAL; and the birth gate''s view stays unexempted). `scripts/check_rail_mutations.py` -> 77 declared rules SEEN to red (was 76), 1 negative control green.'
+  verification: python3 scripts/gov_sync.py --selftest ; python3 scripts/gov_sync.py --check ; python3 scripts/check_rail_mutations.py ; python3 scripts/task_register.py --selftest ; python3 scripts/task_register.py
+    --check ; python3 scripts/bug_status.py ; python3 scripts/recompute_decision_summary.py --check ; python3 scripts/check_r5_verdicts.py --staged.
+  residual: '(1) THE THREE ROWS ARE STILL ILLEGAL AND THIS DOES NOT MAKE THEM LEGAL: T-351''s `title`, T-353''s and T-354''s `gate`. The pins declare debt; they are the act that EMPTIES once the cell-mutability
+    decision lands, and until then every run prints them. (2) A FROZEN FACE STILL DOES NOT SAY IT IS FROZEN: if a fault appears that no pin covers (the correct outcome of the birth gate catching a new row),
+    the faces stop advancing again and their own text is the only clue - limb (b) of BUG-1321, filed as T-356 and NOT solved here. (3) THE PIN LIST IS A SECOND PLACE A GOVERNANCE FACT CAN LIVE: it states
+    that a named row has a named fault, and it is kept honest only by the shrink-only controls and the mutation that guards them - a future reader adding a pin for convenience is exercising the very mechanism
+    this record bounds. (4) `--close` and `--reclass` still do not read the mint-hygiene oracle, so a lifecycle write can move a row into a fault the birth gate would have refused; that asymmetry is unchanged
+    and stated in D-3358''s residual rather than fixed here.'

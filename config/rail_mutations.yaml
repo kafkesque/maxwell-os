@@ -1576,3 +1576,32 @@ mutations:
       MEASURED 2026-11-06 IN A RECREATED FIXTURE before this entry was written: `shutil`-equivalent copy of
       `scripts/` + `config/`, `git init`, `python3 scripts/task_register.py --selftest` -> 26/26 with rc 0. So the
       baseline is green for a measurable reason and not because the gate skipped the file (BUG-589).
+
+  - id: an_exemption_may_outlive_its_fault
+    subject: scripts/gov_sync.py
+    op: replace
+    find: |2-
+                  elif (tid, code) not in matched:
+                      pin_faults.append(f"pin {tid!r}: {code!r} no longer faults on that row - the pin has outlived its "
+                                        f"subject, and an outlived pin can hide a DIFFERENT fault on the same row. "
+                                        f"Shorten the pin (D-3359: shrink-only, in both directions)")
+    replace: |2-
+                  elif False:  # MUTATION (D-3359): the pin may outlive its subject
+                      pass
+    runner: scripts/gov_sync.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '!!  a pin whose fault is REPAIRED is FATAL'
+    why: >-
+      D-3359/BUG-1321. The declared-exemption list is the ONE mechanism in this repository that can stop a
+      mint-hygiene fault from blocking a face, so it is the last place a silent failure may live. The mutation
+      lets a pin OUTLIVE its subject: once the row it names is repaired the pin keeps exempting that code on that
+      row - and the NEXT fault of the same code on the same row, which may be a different defect entirely,
+      disappears with it. Every other control stays green under the mutation, because a pin that still matches its
+      fault is untouched and the negative control declares no pin at all - which is exactly the shape of the
+      mistake: the mechanism works perfectly until the day it is no longer needed, and that is the day it starts
+      hiding things.
+      SHRINK-ONLY IN BOTH DIRECTIONS is what the control states positively, and it is why the pin list can only
+      ever be SHORTENED by repair rather than quietly retained. The BIRTH gate stays unexempted in the same act,
+      so no new row can be born against a pin.

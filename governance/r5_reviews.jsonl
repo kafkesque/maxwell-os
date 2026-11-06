@@ -761,3 +761,4 @@
 {"generated": "2026-11-06T19:42:53", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.95, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/lib/free_wave_shape.py", "sha256_16": "38b00e11cf6c4e4e"}
 {"generated": "2026-11-06T19:43:09", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 1.0, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/free_wave_shape_selftest.py", "sha256_16": "c26fa0cc86cbd2cd"}
 {"generated": "2026-11-06T19:43:56", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/free_fanout_parallel.py", "sha256_16": "18bc1843c4ddd304"}
+{"generated": "2026-11-06T20:02:48", "tier": "deep", "max_tokens": 2600, "verdict": "APPROVE", "concerns": [], "confidence": 0.99, "reviewer": "gpt-oss-20b-MXFP4-Q8", "file": "scripts/task_register.py", "sha256_16": "ac1b11560d1fb6ec"}

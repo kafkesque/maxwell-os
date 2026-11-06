@@ -1548,3 +1548,31 @@ mutations:
       seam, where the control and its oracle are both measurable. The scheduler keeps its own controls (width,
       duplicate vendor, the joined verdict, one run path for two entry points); they have no mutation entry, which
       is a NAMED residual rather than an unstated one.
+
+  - id: register_row_born_illegal
+    subject: scripts/task_register.py
+    op: replace
+    find: |-
+      out.extend(hygiene_faults(record, declared))
+    replace: |-
+      out.extend([])  # MUTATION (T-353): the birth gate is disconnected
+    runner: scripts/task_register.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)'
+    why: >-
+      BUG-1318/T-353. This rule is the one that would have prevented THREE rows from being born illegal: T-351, T-353
+      and T-354 each passed `task_register.py --add` because the writer checked STRUCTURE while the face graded MINT
+      HYGIENE, and only the face's rule runs where the row is read. The mutation disconnects the birth gate - the row
+      is appended exactly as it was before this repair - and the control that goes RED is the T-354 shape itself (a
+      gate whose prose names the owner under `mover: pipeline`), which is the claim a reader would otherwise make
+      from the row alone. The other two birth controls (a title restating a count, an off-vocab priority) stay as
+      BOUNDARY controls on the same oracle; they are not separately mutated because one limb of one oracle is the
+      subject here, and a second entry over the same three lines would test the same edit twice.
+      WHY THIS FILE HAD NO MUTATION BEFORE, AND WHY IT CAN HAVE ONE NOW: the gate's fixture copies `scripts/` and
+      `config/`, and `task_register.py --selftest` reads no register and touches no disk - but the birth gate
+      reaches `gov_sync.task_faults`, so the runner now imports `gov_sync` (and, through it, `check_bug_status`).
+      MEASURED 2026-11-06 IN A RECREATED FIXTURE before this entry was written: `shutil`-equivalent copy of
+      `scripts/` + `config/`, `git init`, `python3 scripts/task_register.py --selftest` -> 26/26 with rc 0. So the
+      baseline is green for a measurable reason and not because the gate skipped the file (BUG-589).

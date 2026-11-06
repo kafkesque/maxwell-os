@@ -243,12 +243,53 @@ def reclass_row(doc: dict, tid: str, cell: str, value: str, because: str,
     return new_doc, []
 
 
-def add_row(doc: dict, record: dict, date: str) -> tuple[dict, list[str]]:
-    """Append ONE new row. A new row starts OPEN: a task cannot be born closed (that is a report, not a task)."""
+def declared_hygiene() -> dict:
+    """The mint-hygiene DECLARATIONS, read through the face rail's OWN loader so there is one home for them (C12).
+
+    Raises SystemExit when config/gov_sync.yaml is missing a key (`gov_sync.cfg` is fail-closed by construction),
+    which is the correct answer here too: a birth gate that cannot read its vocabulary must not invent one.
+    """
+    #: lazy, and on purpose: gov_sync imports lib.write_guard + check_bug_status and never this module, so the
+    #: direction is one-way; importing it at module level would make a cycle the moment that changes.
+    from gov_sync import cfg  # noqa: PLC0415
+    return cfg()
+
+
+def hygiene_faults(record: dict, declared: dict) -> list[str]:
+    """The MINT-HYGIENE oracle, asked at BIRTH. `gov_sync.task_faults` is the ONE home (C21/T-353).
+
+    WHY THIS EXISTS (BUG-1318/T-353). Two writers judged the same row by two different rules: this module checked
+    STRUCTURE (`faults`, `add_row`) while `gov_sync.task_faults` checked MINT HYGIENE, and only the second one
+    runs on the face. So a row could pass the writer and be permanently illegal where it is read — MEASURED
+    2026-11-06: three rows (T-351, T-353, T-354) were each born legal here and each now prints `!!` on a face
+    whose identity cells (id, title, source) can never be amended. A gate that is approached only AFTER the
+    defect is permanent is not a gate (D-3034).
+
+    NOT A SECOND RULE. This is a one-line delegation to the oracle the face already uses, so the two readings
+    cannot drift: a rule added to the oracle is enforced at birth the same day, with no edit here. The control
+    'the birth oracle IS the face oracle' keeps that true by identity, not by comment.
+
+    A record is judged ALONE (a one-row list). Whole-register limbs (duplicate ids) are `faults`'/`add_row`'s
+    own question and are already answered there; asking them twice would be a second answer to one question.
+    """
+    from gov_sync import task_faults  # noqa: PLC0415 (same one-way direction as declared_hygiene)
+    return task_faults([record], declared)
+
+
+def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, list[str]]:
+    """Append ONE new row. A new row starts OPEN: a task cannot be born closed (that is a report, not a task).
+
+    `declared` is REQUIRED and has no default (T-353): an optional birth gate is one every caller can skip, and a
+    gate nobody approaches is green forever (D-3034). The structural checks below run FIRST so their messages stay
+    the ones a reader of this module already knows; mint hygiene is then asked of the single record.
+    """
     out: list[str] = []
-    declared = str(record.get(STATE_KEY) or OPEN_STATE)
-    if declared != OPEN_STATE:
-        out.append("a NEW row must be state '" + OPEN_STATE + "'; '" + declared
+    #: RENAMED 2026-11-06 (T-353): this local was called `declared` and SHADOWED the new hygiene-declarations
+    #: parameter, so the oracle received the string 'open' and raised. The control 'add_row appends exactly one
+    #: legal row' caught it on the first run - which is the argument for a birth gate having controls at all.
+    declared_state = str(record.get(STATE_KEY) or OPEN_STATE)
+    if declared_state != OPEN_STATE:
+        out.append("a NEW row must be state '" + OPEN_STATE + "'; '" + declared_state
                    + "' is a claim about work nobody has seen")
     #: BIRTH STATE IS NOT A CALLER DECISION: normalised BEFORE validation, so a record that simply omits `state`
     #: is legal (it is open by definition) while one that ASSERTS a different state is refused above.
@@ -261,6 +302,11 @@ def add_row(doc: dict, record: dict, date: str) -> tuple[dict, list[str]]:
         out.append(tid + ": a NEW row must be a TASK id (T-<n>); 'R-<n>' is a standing rule, not a unit of work")
     if any(str(r.get(ID_KEY)) == tid for r in rows(doc)):
         out.append(tid + ": id already exists - one task, one row; append a SUPERSEDING row instead")
+    if out:
+        return doc, out
+    #: MINT HYGIENE AT BIRTH (T-353/BUG-1318). Asked AFTER the structural faults so a caller sees the cheaper
+    #: answer first, and asked at all because the face grades the row it will print and this writer did not.
+    out.extend(hygiene_faults(record, declared))
     if out:
         return doc, out
     new_doc = dict(doc)
@@ -310,6 +356,9 @@ def check() -> int:
 
 def selftest() -> int:
     """Known-answer controls over the pure parts. A control that cannot be seen RED is not a control."""
+    from gov_sync import (
+        task_faults as face_oracle,  # noqa: PLC0415 (the face's oracle; one-home control)
+    )
     base = {ROWS_KEY: [
         {"id": "T-1", "priority": "MUST", "state": "open", "mover": "pipeline", "title": "a", "source": ["D-1"]},
         {"id": "T-2", "priority": "SHOULD", "state": "done", "mover": "pipeline", "title": "b", "source": ["D-1"],
@@ -326,6 +375,17 @@ def selftest() -> int:
     missing = {**base, ROWS_KEY: [{k: v for k, v in base[ROWS_KEY][0].items() if k != "mover"}]}
     pre, post_ok = row(base, "T-1"), dict(row(base, "T-1"), state="done", closed="2026-01-02",
                                          closure_evidence="a rail went green")
+    #: MINT-HYGIENE VOCABULARY, as a fixture. The live one is config/gov_sync.yaml, read at birth time by
+    #: `declared_hygiene()`; the fixture keeps these controls PURE (no disk) so they can be seen red.
+    declared = {"task_states": ["open", "rule", "done", "superseded"], "task_movers": ["owner", "pipeline"],
+                "task_priorities": ["MUST", "SHOULD", "WORTH"], "owner_gate_token": "owner"}
+    clean = {"id": "T-8", "priority": "MUST", "mover": "pipeline", "title": "x", "source": ["D-1"]}
+    #: The three shapes that were born legal and are now permanent (BUG-1318): each is reconstructed here so the
+    #: birth gate is SEEN to refuse the exact defect that produced them.
+    gate_names_owner = dict(clean, gate="none - the pipeline can move this alone; it needs no owner word")
+    title_restates_count = dict(clean, title="closes 24 rows of the register")
+    off_vocab_priority = dict(clean, priority="HIGH")
+
     controls = [
         ("a legal register reports NO structural fault", faults(base), []),
         ("a DUPLICATE id is a fault (one task, one row)", bool(faults(dup)), True),
@@ -350,14 +410,22 @@ def selftest() -> int:
          close_row(base, "T-1", "evidence", None, "2026-02-02")[0][UPDATED_KEY], "2026-02-02"),
         ("close_row on an ABSENT id closes nothing", close_row(base, "T-404", "e", None, "2026-02-02")[1] != [], True),
         ("add_row refuses a duplicate id",
-         add_row(base, {"id": "T-1", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"]},
-                 "2026-02-02")[1] != [], True),
+         add_row(base, dict(clean, id="T-1"), "2026-02-02", declared)[1] != [], True),
         ("add_row refuses a row born CLOSED",
-         add_row(base, {"id": "T-8", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"],
-                        "state": "done"}, "2026-02-02")[1] != [], True),
+         add_row(base, dict(clean, state="done"), "2026-02-02", declared)[1] != [], True),
         ("add_row appends exactly one legal row",
-         len(add_row(base, {"id": "T-8", "priority": "MUST", "mover": "p", "title": "x", "source": ["D-1"]},
-                     "2026-02-02")[0][ROWS_KEY]), len(base[ROWS_KEY]) + 1),
+         len(add_row(base, clean, "2026-02-02", declared)[0][ROWS_KEY]), len(base[ROWS_KEY]) + 1),
+        # ── THE BIRTH GATE (T-353/BUG-1318): the rule the FACE grades by, asked BEFORE the row exists ────
+        ("BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)",
+         add_row(base, gate_names_owner, "2026-02-02", declared)[1] != [], True),
+        ("BIRTH: a title restating a measured count is REFUSED (the T-351 shape)",
+         add_row(base, title_restates_count, "2026-02-02", declared)[1] != [], True),
+        ("BIRTH: an off-vocab priority is REFUSED (the T-197 shape)",
+         add_row(base, off_vocab_priority, "2026-02-02", declared)[1] != [], True),
+        ("NEGATIVE: the birth gate PASSES a hygiene-clean row - it refuses the defect, not the writer",
+         add_row(base, clean, "2026-02-02", declared)[1], []),
+        ("the birth oracle IS the face oracle (one home, C21): same input, same faults, no second copy",
+         hygiene_faults(off_vocab_priority, declared) == face_oracle([off_vocab_priority], declared), True),
         ("the writer identity is the one the declaration names", WRITER, "scripts/task_register.py"),
         ("reclass moves an ATTRIBUTE with a note", reclass_row(base, "T-1", "mover", "owner", "why", "2026-03-03")[1], []),
         ("reclass REFUSES an identity cell", reclass_row(base, "T-1", "title", "x", "why", "2026-03-03")[1] != [], True),
@@ -411,7 +479,7 @@ def main(argv: list[str]) -> int:
         if not isinstance(record, dict):
             print("FAIL-CLOSED (C16): " + args.add + " is not a single mapping")
             return 1
-        doc, bad = add_row(load(), record, date)
+        doc, bad = add_row(load(), record, date, declared_hygiene())
     if bad:
         for fault in bad:
             print("  !! " + fault)

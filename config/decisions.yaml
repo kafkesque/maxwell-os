@@ -30193,3 +30193,110 @@ decisions:
     the `hand_authored` briefs that 2 of the 4 recorded derivations used. A throughput workflow built on authored briefs would therefore die on a date rather than on a decision. (4) THE SENDABLE SLICE IS
     NARROW AND THIS DECISION DOES NOT WIDEN IT: free_cloud_ladder.sovereignty_rule admits only non-proprietary material, so the bug and task backlog - which is about this repository''s own registers, rails
     and configs - is not delegable to a free tier at all, and the honest expectation is throughput on RESEARCH INPUTS, not on the backlog.'
+- id: D-3358
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: GOVERNANCE / TASK REGISTER / MINT HYGIENE (BUG-1318, T-353, D-3034, D-2692, D-2676)
+  title: A TASK ROW MAY NOT BE BORN ILLEGAL - the writer judged STRUCTURE while the face judged MINT HYGIENE, so three rows passed `--add` and now print `!!` on a face whose identity cells can never be
+    amended; `task_register.py` now asks the face's OWN oracle at birth through one home, and the rule carries a mutation that reds it
+  refines:
+  - D-3034
+  - D-2692
+  bugs:
+  - BUG-1318
+  tasks:
+  - T-353
+  - T-355
+  files:
+  - scripts/task_register.py
+  - config/rail_mutations.yaml
+  - config/task_register.yaml
+  - governance/buglog.md
+  - governance/bug_status.json
+  decision: 'TWO WRITERS, TWO RULES, ONE ROW (BUG-1318). `scripts/task_register.py` judged a new task row by STRUCTURE - id
+
+    shape, required cells, duplicate ids, birth state - while `scripts/gov_sync.py#task_faults` judged it by MINT
+
+    HYGIENE: an owner gate under `mover: pipeline`, a title that restates a measured count, an off-vocabulary
+
+    priority, evidence carrying a measurement with no date. Only the SECOND rule runs where the row is read. So a
+
+    row could be legal at the writer and permanently illegal on the face, and MEASURED 2026-11-06 that is not
+
+    hypothetical: T-351, T-353 and T-354 were each born legal here and each now prints `!!`, in cells
+
+    (`title`, `gate`) that no sanctioned verb can touch. A gate approached only after the defect is permanent is not
+
+    a gate (D-3034).
+
+
+    THE REPAIR IS A DELEGATION, NOT A SECOND RULE (C21). `add_row` now asks `hygiene_faults`, which is one line into
+
+    `gov_sync.task_faults` - the same function the face calls - so a rule added to the oracle is enforced at birth
+
+    the same day with no edit here, and the two readings cannot drift. The declarations are read through the face
+
+    rail''s own loader (`gov_sync.cfg`), so the vocabulary has ONE home; `declared` is a REQUIRED parameter with no
+
+    default, because an optional birth gate is one every caller can skip. A control asserts the delegation BY
+
+    BEHAVIOUR (same input, same faults from both names), so a future re-implementation of the rule here is a red
+
+    control rather than a silent fork.
+
+
+    WHAT WAS DELIBERATELY NOT DONE, AND WHY THE HALF IS NAMED RATHER THAN RUSHED. The three historical `!!` are
+
+    still there. Removing them needs a verb that may amend an IDENTITY cell (`title`) and a cell that is neither
+
+    identity nor attribute (`gate`), and that is a CELL-MUTABILITY decision, not an edit: two of the three live
+
+    faults sit in `gate`, which the register''s own ontology never classified, so the honest shape is a THIRD class
+
+    with its own rule - narrowing-only, journalled pre-image, never a re-purpose - and it is the remaining half of
+
+    T-353 rather than something an agent should improvise while tidying. The birth gate makes the class STOP
+
+    GROWING, which is the leverage; the historical three are sunk cost that the next act may lawfully repair.
+
+
+    AND THE CAUSE WAS THE HOUSE PHRASING, WHICH IS WORTH NAMING. Both of this sitting''s own `!!` came from ONE
+
+    sentence used twice for "no owner gate": "the pipeline can move this alone; it needs no owner word". The
+
+    register''s rule refuses a pipeline-moved row whose gate NAMES the owner, so the standard way of saying "no owner
+
+    is needed" is the standard way to be born illegal. That sentence appears nowhere else in the tree - it was
+
+    invented twice, and the birth gate now refuses it in the author''s own first attempt, which is why the convention
+
+    needs no document: it is enforced.
+
+
+    THE RULE CARRIES TEETH (D-2676 iv), and this file had none before. `register_row_born_illegal` disconnects the
+
+    birth gate and the control that goes RED is the T-354 shape itself. The entry is only lawful because the
+
+    runner is fixture-safe, and that was MEASURED before the entry was written rather than assumed: a recreation of
+
+    the gate''s own fixture (a copy of `scripts/` + `config/`, `git init`) runs `scripts/task_register.py --selftest`
+
+    at 26/26 with rc 0, so a green baseline is a measurement and not a skipped file (BUG-589).'
+  rationale: 'Three alternatives. (1) TEACH THE CONVENTION AND LEAVE THE WRITERS ALONE: refused - a discipline is what this repository explicitly refuses to count as a control (D-3034), and MEASURED it
+    had already failed twice in one sitting by the same author using the same sentence. (2) COPY THE HYGIENE LIMBS INTO `task_register.py`: refused on C21 - two copies of one rule drift, and the copy that
+    runs at birth is the one nobody reads, which is the same failure one level down. (3) MAKE THE BIRTH GATE OPTIONAL (a `--force` or a default): refused because a gate with a default-off switch is green
+    forever; instead the escapes are the lawful ones - author the row correctly, or re-classify `mover` with `--reclass` and a stated reason, which is the route the register already declares.'
+  measured: 'ZERO MODEL CALLS, 2026-11-06. `scripts/task_register.py --selftest` -> 26/26 controls, rc 0 (was 22; four new birth controls plus the one-home control). The two defect shapes are refused LIVE,
+    not only in fixtures: `--add` of a row whose gate reads "it needs no owner word" -> rc 1, "the gate names the ''owner'' but mover says ''pipeline''"; `--add` of a title reading "restates a measured
+    count of 24 rows" -> rc 1; `--add` of the same row hygiene-clean -> rc 0, "plan: 172 row(s) would be written". `--check` -> 172 rows, 94 done, structurally legal, canonical text at the declared width,
+    the same 6 pre-existing closure-receipt gaps (T-104, T-139, T-183, T-186, T-199, T-317) and no new one. `scripts/gov_sync.py --check` -> the SAME three `!!` as before (T-351, T-353, T-354) and NONE
+    for the row added through the repaired writer (T-355), which is the live proof that the gate produces rows the face accepts. `scripts/check_rail_mutations.py` -> 76 declared rules SEEN to red (was 75),
+    1 negative control green, 38/15 declared subjects covered, 6 derived from the commit boundary. `scripts/bug_status.py` -> OPEN 303 / CLOSED 858 / HELD 2 of 1163, DIVERGENT 0.'
+  verification: python3 scripts/task_register.py --selftest ; python3 scripts/task_register.py --check ; python3 scripts/gov_sync.py --check ; python3 scripts/check_rail_mutations.py ; python3 scripts/bug_status.py
+    ; python3 scripts/recompute_decision_summary.py --check.
+  residual: '(1) THE THREE HISTORICAL `!!` REMAIN AND ARE NOT HIDDEN: T-351 (`title` restates a count), T-353 and T-354 (`gate` names the owner), all born legal before this gate existed, all in cells the
+    register freezes. The remaining half of T-353 is the CELL-MUTABILITY decision that would let them be repaired under a narrowing-only, journalled rule - its own act, and pipeline-movable. (2) A row''s
+    `evidence` still has no verb: progress on an OPEN row cannot be recorded in its own cells today, so this sitting''s partial completion of T-353 lives in this record rather than in T-353''s own text.
+    (3) T-353 IS KEPT OPEN on purpose - its title asks for a home AND an amendment route, and only the first landed. (4) THE BIRTH GATE COVERS `--add` ONLY: `--close` and `--reclass` write other cells through
+    `transition_faults`, which is a different rule, and whether that rule should also read the mint oracle is not settled here.'

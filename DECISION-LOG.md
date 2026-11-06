@@ -8216,3 +8216,45 @@ serial are not reconstructable, and the lane's saving to date is UNMEASURED — 
 cannot go green inside the mutation gate's fixture; D-2676 clause (iv) is UNMET for that file, with the cause measured
 and the remedy named (widen `fixture.include_dirs`, or give the lane a fixture-safe controls entry), which is its own
 act rather than a patch made here.
+## D-3358 — A TASK ROW MAY NOT BE BORN ILLEGAL (2026-11-06)
+
+THE REGISTER HAD TWO WRITERS AND TWO RULES FOR ONE ROW, AND ONLY THE SECOND ONE RUNS WHERE THE ROW IS READ.
+`scripts/task_register.py` validated STRUCTURE — id shape, required cells, duplicate ids, birth state — while
+`scripts/gov_sync.py#task_faults` validated MINT HYGIENE: an owner gate under `mover: pipeline`, a title that
+restates a measured count, an off-vocabulary priority, evidence carrying a measurement with no date. A row could
+therefore pass the writer and be permanently illegal on the face. MEASURED 2026-11-06, that is not hypothetical:
+T-351, T-353 and T-354 were each born legal there and each now prints `!!`, in cells (`title`, `gate`) that no
+sanctioned verb can touch. A gate approached only after the defect is permanent is not a gate (D-3034).
+
+THE REPAIR IS A DELEGATION, NOT A SECOND RULE (C21). `add_row` now calls `hygiene_faults`, one line into
+`gov_sync.task_faults` — the same function the face calls — and reads its vocabulary through the face rail's own
+loader. A rule added to the oracle is enforced at birth the same day with no edit in the writer; a future
+re-implementation here is a RED control rather than a silent fork, because a control asserts the delegation by
+behaviour. `declared` is a required parameter with no default: an optional birth gate is one every caller can skip.
+
+WHY THE HISTORICAL THREE WERE NOT "TIDIED AWAY" IN THE SAME ACT. Removing them needs a verb that may amend an
+IDENTITY cell (`title`) and a cell that is neither identity nor attribute (`gate`) — and `gate` is the interesting
+one: two of the three live faults sit there, in a cell the register's own ontology never classified. That is a
+CELL-MUTABILITY decision (a third class, narrowing-only, journalled pre-image, never a re-purpose), not an edit an
+agent should improvise while tidying, and it is the remaining half of T-353. The birth gate makes the class STOP
+GROWING; the historical three are sunk cost a later act may lawfully repair.
+
+AND THE CAUSE WAS THIS REPOSITORY'S OWN HOUSE PHRASING, WHICH IS THE PART WORTH KEEPING. Both of this sitting's
+`!!` came from ONE sentence used twice to mean "no owner gate": "the pipeline can move this alone; it needs no owner
+word". The register refuses a pipeline-moved row whose gate NAMES the owner — so the standard way of saying "no owner
+is needed" was the standard way to be born illegal. The sentence appears nowhere else in the tree; it was invented
+twice, and the birth gate now refuses it on the author's first attempt. The convention needs no document because it
+is enforced.
+
+THE RULE CARRIES TEETH, AND THIS FILE HAD NONE BEFORE (D-2676 iv). `register_row_born_illegal` disconnects the birth
+gate, and the control that goes RED is the T-354 shape itself. The entry is lawful only because the runner is
+fixture-safe, and that was MEASURED before the entry was written rather than assumed: a recreation of the mutation
+gate's own fixture (a copy of `scripts/` + `config/`, `git init`) runs `scripts/task_register.py --selftest` at
+26/26 with rc 0 — so its green baseline is a measurement and not a skipped file (BUG-589).
+
+WHAT THIS DOES NOT DO, SAID PLAINLY. It does not clean the face: three `!!` remain, and T-353 stays OPEN because its
+title asks for a home AND an amendment route and only the first landed. It does not give a row's `evidence` a verb —
+progress on an open row still cannot be written into its own cells, which is why this sitting's partial completion
+lives in this record instead of in T-353's text. And it covers `--add` only: `--close` and `--reclass` write other
+cells through `transition_faults`, a different rule, and whether that rule should also read the mint oracle is not
+settled here.

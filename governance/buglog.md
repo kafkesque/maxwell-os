@@ -35870,3 +35870,87 @@ and the remedy being a fixture decision (widen `include_dirs`, or give the lane 
 which is its own act. (3) The lane's sendable slice is NARROW and that is not this bug's to widen:
 `free_cloud_ladder.sovereignty_rule` lets only non-proprietary material leave, so the bug/task backlog — which is
 about this repository's own registers, rails and configs — is NOT delegable to a free tier at all.
+## BUG-1320 (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the 8K wall or spend the finite-credit rung on a re-rank, and no instrument can say the composition was wrong
+
+**SYMPTOM.** The owner asked which of the three free-tier accounts should carry which work. The ladder answers
+that question four times over — `role: [strategic_planning, deep_analysis]` on F1/F2/F3, `rung_purpose:
+[fast_substep, summarisation_with_source, classification_rerank]` on F0, `hosts_a_session: false` on F0, and
+`max_prompt_tokens: 8000` on F0 with the breaker text "a prompt over it must go to F1, never be trimmed to fit,
+because a silently truncated prompt is a wrong answer presented as a right one". None of those four is read by
+anything that CHOOSES a rung.
+
+**MEASURED (2026-11-06, zero model calls).** `grep -rn "rung_purpose\|max_prompt_tokens" --include=*.py` over the
+tracked tree returns exactly ONE hit, and it is not a decider: `scripts/route_seat.py:487` PRINTS the prompt cap for
+a human. `role` at rung level has no reader at all. Meanwhile `scripts/free_fanout_parallel.py` accepts a job's
+`provider` (+ optional `model`) and asks the door for the tier default — so the ONLY thing that decides which vendor
+carries which question is the operator's memory. That is the D-3034 shape one level up from D-3357: the shape rule
+made a wave say WHAT it is, and nothing yet makes it say whether its children were put on rungs that can carry them.
+
+**WHY IT MATTERS.** Three distinct costs, none of them a crash. (1) WASTED WALL CLOCK: the fastest measured route in
+this repository (groq, 0.16 s) is a SUB-STEP engine with an 8K TPM wall — a market-research brief near the declared
+`brief.max_bytes` of 24,000 is ~6,000 tokens before the system prompt, so it fits by arithmetic and not by
+measurement, and a 429 spends the attempt and buys nothing. (2) SPENT CREDIT: nvidia is the strongest free weights on
+this account AND the only rung with a FINITE, unpublished developer-credit balance; composing a re-rank onto it
+spends a resource the width work could have carried for free. (3) UNATTRIBUTABLE DISAGREEMENT: on a
+`same_question_triangulation` wave, one child being the wrong rung for the question is indistinguishable, afterwards,
+from a genuine model disagreement — which is the one product that shape is licensed to report (D-3357).
+
+**WHAT IS *NOT* WRONG, SAID SO THE FIX IS NOT OVERBUILT.** The rungs' model ORDER is already evidence-driven and
+already read (`free_fanout_plan.py`'s caller takes `models[0]`, and BUG-1241 made the in-rung fallback executable).
+The CONCURRENCY cap is read and enforced. The v1 repair is therefore a READER for two declarations, not a scheduler
+rewrite: a job that names a PURPOSE is resolved to a rung by declaration, and a purpose no rung declares is REFUSED
+by name rather than defaulted.
+
+**THE REFUSED THERAPY (D-3038: recorded so it is not re-proposed).** A prompt-size REFUSAL gate computed from
+`config/agent_context.yaml#prefill_budget.ab_probe.chars_per_token_measured` was considered and REJECTED: that file
+says of itself that "a chars-per-token rule is a guess wearing a number's clothes", and BUG-794 RETRACTED a
+truncation finding produced by exactly that estimate. A guess may not be promoted to a gate; the honest control is
+capability (which rung is FOR this work), not arithmetic (how many tokens this looks like).
+
+**NOT YET MEASURED.** Whether zai (2/6 answers, four HTTP 429 under contention) should be in the declared map at all:
+it is currently a third independent read, which is worth a slot on a triangulation wave and worth nothing on a
+throughput wave. That reading belongs with the fix, on the day the map has a reader to be wrong about.
+## BUG-1321 (HIGH, OPEN 2026-11-06) — THREE KNOWN `!!` SILENTLY FREEZE EVERY DERIVED FACE: the deriver raises on a register fault, so the faces stop being re-derived and keep printing an older census with today's date on it — a staleness that no reader can see, discovered while a sitting was adding rows
+
+**SYMPTOM.** `scripts/gov_sync.py --check` has exited rc 2 on three task-register `!!` lines for several sittings
+(T-351's title restates a count; T-353 and T-354 carry a `gate` whose prose names the owner under `mover: pipeline`).
+That was read — by this session too, until today — as "three pre-existing faults, disclosed, no new class". It is
+not that.
+
+**MEASURED (2026-11-06, zero model calls).** `scripts/gov_sync.py#derive` line 200:
+`if faults:  # C16: a register that breaks its own declared schema is not readable-as-true` → prints the faults →
+`raise SystemExit(EXIT_FAIL)`. So a fault does not merely ANNOTATE the run: it ABORTS it before a single face is
+written. And the faces are therefore stale RIGHT NOW, measurably: `agent/session_seed.yaml#session.status` reads
+"1451 decisions / 1158 bugs (301 open / 2 held) / 75 open tasks" while the registers read 1454 decisions (a mint
+this sitting made), 1163 bugs, 77 live tasks (172 rows − 94 done − 1 rule). The seed's line even carries TODAY'S
+date, because the last successful derivation happened today — before the first of this sitting's two register
+writes. A reader comparing the face against the registers finds three different numbers and no statement about
+which is current.
+
+**WHY THIS IS THE SEVERE SHAPE AND NOT A NOTATION PROBLEM (D-3273).** The faces are the only thing that answers the
+owner's questions. A face that keeps publishing an older census is a verdict claiming more than its instrument
+measured: it states a count, in the present tense, that the registers no longer support, and NOTHING in the face
+says "frozen since <stamp>". The failure is silent in the two ways that matter — the write path exits 0 in the
+faithful direction (`gov_sync.py` with no flag returned rc 0 while writing nothing), and the only signal is a
+fault list that every reader has already learned to skim past because it is STABLE. A stable red is the cheapest
+possible way to hide a moving defect.
+
+**AND IT IS THE D-3034 SHAPE ONE LEVEL UP.** The mint-hygiene rule was built so the register's schema could not
+drift. It achieved that by refusing to publish — which converted a LOCAL defect (three bad rows) into a GLOBAL one
+(every derived face, including the owner's own task face and the session seed's AGENT NEXT line, stops advancing).
+A control that makes the whole face set stop is not proportionate to the defect it found, and the deriver never said
+which trade it was making.
+
+**TWO LIMBS, TWO FIXES; NEITHER IS AN EDIT TO BE IMPROVISED.**
+(a) UNFREEZE NOW: the three rows must become lawful, which needs the cell-mutability act already named as the
+remaining half of T-353 (`gate` is not even classified as identity or attribute; `title` is frozen). Until that
+lands the faces cannot advance at all, whatever else the pipeline does.
+(b) NEVER BE SILENTLY FROZEN AGAIN: the refusal is correct — a face must not publish counts its register cannot
+support — but the STALENESS must be readable at the face. The derived DECISION-LOG block already carries a census
+stamp; the session seed's derived status line does not, and no face states "this reading predates the registers".
+Filed as T-356.
+
+**WHAT IS *NOT* WRONG.** The refusal itself is right and must stay: publishing a count the register cannot support
+is exactly the BUG-588/D-2692 class. The three faults are correctly identified. The `--check` rail correctly
+reports rc 2. What was missing is any statement that the CONSEQUENCE of a fault is a frozen face set, so four
+sittings inherited "3 known `!!`" as a tolerated state instead of as a governance outage.

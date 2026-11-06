@@ -3941,3 +3941,45 @@ tasks:
     files its own row (shape, task digests, per-child rc and seconds, wall, serial, speedup, joined verdict) into free_delegate_gate.fanout.wave_ledger. Selftests: scheduler 21/21, wave-shape controls 12/12,
     rail mutations 75 declared rules SEEN to red.'
   closed_by: pipeline
+- id: T-355
+  priority: SHOULD
+  mover: pipeline
+  title: GIVE THE LADDER'S PER-RUNG CAPABILITY MAP A READER - the declarations that say what each free rung is FOR are read by nothing that chooses a rung, so a wave's composition is the operator's memory
+    and a wrong composition is indistinguishable afterwards from a model disagreement
+  why: 'MEASURED 2026-11-06 with zero model calls: `role: [strategic_planning, deep_analysis]` on F1/F2/F3, `rung_purpose: [fast_substep, summarisation_with_source, classification_rerank]` and `hosts_a_session:
+    false` on F0 are read by NO python in the tree, and `max_prompt_tokens: 8000` is read once, by `scripts/route_seat.py:487`, which PRINTS the cap for a human rather than deciding with it. So `scripts/free_fanout_parallel.py`
+    accepts a provider and takes the tier default, and the only thing that puts the depth question on the 1M-context rung instead of the 8K wall is the operator remembering which is which. That is the D-3034
+    shape one level above D-3357: the shape rule now makes a wave say WHAT it is, and nothing makes it say whether its children were put on rungs that can carry them. Three costs, none a crash: wasted wall
+    clock on an 8K wall, finite unpublished nvidia credits spent on width work, and - on a triangulation wave - a child that failed for being the wrong rung, indistinguishable from a genuine disagreement,
+    which is the ONE product that shape is licensed to report. The v1 repair is a READER, not a scheduler rewrite: a job that names a purpose is resolved to a rung BY DECLARATION, and a purpose no rung
+    declares is REFUSED by name. A prompt-size gate computed from a chars-per-token estimate was REJECTED (BUG-1320 records why) because that file says of itself that the rule is a guess and BUG-794 retracted
+    a finding produced by it - a guess may not be promoted to a gate.'
+  source:
+  - BUG-1320
+  - D-3034
+  - D-3357
+  - BUG-1241
+  state: open
+  gate: none - the pipeline can move this alone.
+- id: T-356
+  priority: SHOULD
+  mover: pipeline
+  title: MAKE A FROZEN FACE SAY IT IS FROZEN - the deriver exits before writing when the register carries a fault, so every derived face keeps publishing an older census under a current date and nothing
+    on the face states that
+  why: 'MEASURED 2026-11-06 (BUG-1321): `scripts/gov_sync.py#derive` prints the task-register faults and then raises SystemExit before a single face is written, so a LOCAL defect becomes a GLOBAL outage
+    - and the write path is faithful about it, returning rc 0 while writing nothing. The result is not "the faces are missing a correction", it is that they state an older census in the PRESENT TENSE with
+    today''s date on it: the session seed''s derived status line is behind the registers in decisions, in bugs and in live tasks (the readings and their date are in `evidence`). The refusal to publish counts
+    a register cannot support is CORRECT and must stay (BUG-588/D-2692); what is missing is that the face carry the census stamp it was derived from, so staleness is READ rather than inferred, and that
+    the rail name the consequence it has chosen ("faces FROZEN, last published census <stamp>") instead of printing a fault list every reader has learned to skim. The derived DECISION-LOG block already
+    carries a stamp; the session seed''s status line does not. This is limb (b) of BUG-1321: limb (a) - making the offending rows lawful - is the remaining half of T-353 (the cell-mutability act), and neither
+    limb substitutes for the other.'
+  evidence: 'MEASURED 2026-11-06: agent/session_seed.yaml#session.status read 1451 decisions / 1158 bugs (301 open) / 75 live tasks while the registers read 1454 / 1163 (303 open) / 77; `python3 scripts/gov_sync.py`
+    (write mode) returned rc 0 and modified no face; the aborted branch is the `raise SystemExit(EXIT_FAIL)` after the `if faults:` print in derive().'
+  source:
+  - BUG-1321
+  - BUG-588
+  - D-2692
+  - D-3273
+  - D-3034
+  state: open
+  gate: none - the pipeline can move this alone.

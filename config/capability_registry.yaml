@@ -543,6 +543,29 @@ capabilities:
 #
 # These eight are the declarations that were appended at COLUMN 0 of config/rail_registry.yaml (BUG-837) and read
 # by nothing. They are not deleted knowledge: they are re-homed here, where a reader checks them.
+  #: T-127/D-3361 (2026-11-06). The capability that did not exist: `scripts/lib/measure.py` is the
+  #: ONE sanctioned producer of a metric envelope (D-404) and FOUR rails import it, yet NO capability
+  #: owned it, and T-127 was carried as `route_graph_incomplete` because its only cited artifact was a
+  #: one-shot intake report. A measurement contract is not a report: it is this entrypoint, its check,
+  #: and a receipt that a reader can join. Declaring it is what turns T-127 from prose into a route.
+  - id: measurement_baselines
+    kind: script
+    entrypoint: python3 scripts/check_measurement_baselines.py
+    check: python3 scripts/check_measurement_baselines.py --selftest
+    receipt: config/measurement_baselines.yaml
+    cost_tier: T0
+    owns:
+      - config/measurement_baselines.yaml
+      - scripts/check_measurement_baselines.py
+      - scripts/lib/measure.py
+      - pipeline/retrieval_benchmark.py
+    note: >-
+      An accuracy is a TRIPLE (baseline | value | ceiling) or it is not a measurement (BoolQ, ACL
+      N19-1300). The rule has ONE home - scripts/lib/measure.py::envelope_problems, enforced at the
+      PRODUCER so a new instrument cannot publish an unbaselined accuracy by forgetting a checklist
+      item - and one reader. MEASURED 2026-11-06 before this entry: the constant-answer arithmetic
+      existed in THREE scripts over THREE different populations, and no rail joined a published
+      accuracy to a baseline at all.
 lanes:
   #: `research-selftest` was a LANE until 2026-11-05 and is now a RAIL: BUG-1266 moved its command onto the `health`
   #: ladder, and this registry's own rule (T-164) says a command a governed recipe runs belongs in
@@ -1039,7 +1062,6 @@ unrouted:
   T-4: route_graph_incomplete   # names no repo artifact at all (HardwareProbe protocol prose, D-3178)
   T-5: route_graph_incomplete   # names no repo artifact at all (boot-time resolver prose, D-3178)
   T-112: route_graph_incomplete   # names no repo artifact at all (prose cannot be routed by a join)
-  T-127: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/INTAKE_ASSESSMENT_20261014.md
   T-128: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/INTAKE_ASSESSMENT_20261014.md
   T-145: route_graph_incomplete   # cites only a one-shot report/plan/scratch - no capability can own one: governance/NLI_ANCESTOR_VERDICT_20261015.md
   T-155: route_graph_incomplete   # names no repo artifact at all (prose cannot be routed by a join)

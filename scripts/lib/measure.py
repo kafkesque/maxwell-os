@@ -22,6 +22,7 @@ Self-test:  python3 scripts/lib/measure.py --selftest
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -38,6 +39,9 @@ OUT = REPO / "governance" / "METRICS.jsonl"
 FLOOR_PATH = REPO / "governance" / "METRICS.jsonl.floor"
 FLOORS = REPO / "config" / "evidence_floors.yaml"
 DOMAINS = REPO / "config" / "resolution_domains.yaml"
+#: T-127/D-3361: the ONE declaration of what an accuracy-class metric is and which rails owe the
+#: triple (baseline, value, ceiling). Tokens, exemptions and the separation floor live there, never here.
+BASELINES = REPO / "config" / "measurement_baselines.yaml"
 REQUIRED = ("name", "value", "population", "denominator", "ruler_sha", "code_sha", "stamp")
 #: A resolver metric must also carry the domain it was resolved against (BUG-489). These are the fields that
 #: make a coverage claim checkable; a number without them says "nothing was missed" without naming what was read.
@@ -288,6 +292,108 @@ def declared_resolver_metrics() -> dict[str, dict]:
     return out
 
 
+def baselines_doc() -> dict:
+    """Read config/measurement_baselines.yaml (T-127/D-3361), failing closed when it is absent.
+
+    A registry that can vanish silently is not a control: with no registry the accuracy-class rule
+    cannot tell a measurement from a constant, so it refuses to decide rather than deciding "fine".
+    """
+    import yaml
+    if not BASELINES.exists():
+        raise SystemExit(
+            "FAIL-CLOSED (T-127/D-3361): config/measurement_baselines.yaml is absent - an accuracy-class "
+            "metric may not ship without its baseline and ceiling, and with no registry that rule cannot "
+            "tell a measurement from a constant (BoolQ, N19-1300)")
+    return yaml.safe_load(BASELINES.read_text(encoding="utf-8")) or {}
+
+
+def is_accuracy_class(name: str) -> bool:
+    """Is this metric an ACCURACY-CLASS rate: correct decisions over a label population?
+
+    A TOKEN match on the metric name, so a metric minted tomorrow is railed without an edit to a list
+    (D-2646: one declaration, no second roster). An explicit `exempt` entry wins over the tokens, and
+    both vocabularies are declared in the registry rather than in code (C12).
+    """
+    ac = baselines_doc().get("accuracy_class") or {}
+    if name in (ac.get("exempt") or {}):
+        return False
+    if name in (ac.get("declared") or []):
+        return True
+    low = name.lower()
+    return any(str(tok).lower() in low for tok in (ac.get("tokens") or []))
+
+
+def constant_answer(labels: list) -> dict:
+    """The constant-answer (majority-class) baseline over a label population — the ONE arithmetic home.
+
+    MEASURED 2026-11-06 (T-127): this arithmetic existed in THREE scripts over THREE different
+    populations (stratum-A rows, decisive rows, a hardcoded literal label), which is why D274c's
+    "the floor column is void" finding could not be seen from inside any one of them. `labels` is the
+    ground-truth population the metric is scored over, one entry per scored record; blanks are dropped
+    because a blank is an abstention, not a label (C16: dropping them silently would inflate the rate).
+
+    Ties are DECLARED rather than accidental: the lexicographically smallest tied label wins AND every
+    tied label is returned, because a silent tie-break makes the baseline non-reproducible (D-3273).
+    """
+    clean = [str(x) for x in labels if x is not None and str(x) != ""]
+    if not clean:
+        return {"label": None, "n": 0, "population_n": 0, "rate": None, "ties": []}
+    counts = collections.Counter(clean)
+    top = max(counts.values())
+    tied = sorted(lab for lab, count in counts.items() if count == top)
+    return {"label": tied[0], "n": top, "population_n": len(clean),
+            "rate": round(top / len(clean), 6), "ties": tied if len(tied) > 1 else []}
+
+
+def constant_answer_pool(populations: list, k: int) -> list[str]:
+    """The constant answer for a SET-VALUED ruler: the k items appearing in the most populations.
+
+    The SAME rule as constant_answer ("answer with the most frequent answer"), generalised because a
+    retrieval golden's answer is a SET of fb_ids, not one label. Ties break lexicographically so the
+    pool is reproducible. The RATE is deliberately NOT computed here: the caller scores this pool with
+    the metric's own formula, so the baseline is measured by exactly the arithmetic it is compared
+    against — a baseline scored by a different rule is D274c's defect wearing a new coat.
+    """
+    if int(k) < 1:
+        raise SystemExit("FAIL-CLOSED (T-127): a constant-answer pool needs k >= 1 - a p@0 baseline "
+                         "is not a policy, it is an empty answer")
+    freq: collections.Counter = collections.Counter()
+    for population in populations:
+        freq.update({str(x) for x in (population or []) if x})
+    ranked = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [item for item, _count in ranked[:int(k)]]
+
+
+def envelope_problems(name: str, value: float, baseline: dict | None,
+                      ceiling: dict | None) -> list[str]:
+    """Every reason this metric may not be published as a MEASUREMENT (T-127/D-3361).
+
+    Pure, so the admission rule and the stand-alone rail can both be shown a known-answer control
+    without writing a journal record. A non-accuracy-class metric is never asked the question.
+    """
+    if not is_accuracy_class(name):
+        return []
+    problems: list[str] = []
+    if baseline is None:
+        problems.append(
+            f"{name}: accuracy-class metric with NO baseline - an accuracy with no baseline is not a "
+            f"measurement (BoolQ, N19-1300; BUG-269)")
+    else:
+        if baseline.get("rate") is None or baseline.get("population_n") in (None, 0):
+            problems.append(
+                f"{name}: baseline names no rate/population - a baseline without its POPULATION is the "
+                f"defect D274c records (an accuracy compared to a provenance share)")
+        if not baseline.get("kind"):
+            problems.append(f"{name}: baseline names no kind (constant_answer|permutation|human)")
+    if ceiling is None:
+        problems.append(
+            f"{name}: accuracy-class metric with NO ceiling - a rate with no ceiling cannot say whether "
+            f"it is near the top of its ruler (T-127; D-2956: a ceiling is a declaration)")
+    elif not ceiling.get("kind"):
+        problems.append(f"{name}: ceiling names no kind (human|by_construction|expert|none)")
+    return problems
+
+
 def _sha16_of_file(path: Path) -> str:
     """Return sha256[:16] of a repo-relative file, or 'absent' (a missing ruler is a fact, not a crash)."""
     p = pathlib.Path(path)
@@ -361,9 +467,22 @@ def _write_floor(count: int) -> None:
     os.replace(tmp, FLOOR_PATH)
 
 
+def declared_rail(metric_name: str) -> dict:
+    """The DECLARED rail row for a metric (config/measurement_baselines.yaml#rails), or {}.
+
+    The instrument reads its baseline definition and ceiling origin from here rather than carrying a
+    copy: a ceiling restated in code is a second home for the declaration (D-2646/D-2956).
+    """
+    for row in baselines_doc().get("rails") or []:
+        if str(row.get("metric_name")) == metric_name:
+            return row
+    return {}
+
+
 def emit_metric(name: str, value: float, *, population: str, denominator: int, ruler: str,
                 ci: tuple[float, float] | None = None, note: str = "",
-                domain: dict | None = None) -> dict:
+                domain: dict | None = None, baseline: dict | None = None,
+                ceiling: dict | None = None) -> dict:
     """
     Return and append a metric envelope. `population` names the set the number is over (never a bare count);
     `denominator` is the measurable n; `ruler` is the config/artifact the number is measured AGAINST.
@@ -371,10 +490,17 @@ def emit_metric(name: str, value: float, *, population: str, denominator: int, r
     `domain` is REQUIRED for a metric declared in config/resolution_domains.yaml (BUG-489): it records what the
     resolver searched (identifier kind, stores, searched, resolved), so a coverage number inherits a stated
     premise instead of an unstated one. It is refused rather than defaulted - a defaulted domain is the defect.
+
+    `baseline` and `ceiling` are REQUIRED for an accuracy-class metric (T-127/D-3361): the triple
+    baseline|value|ceiling is what makes an accuracy readable, and the refusal lives at the PRODUCER so a
+    new instrument cannot publish an unbaselined accuracy by forgetting a checklist item.
     """
     if not population or denominator in (None, 0):
         raise SystemExit(f"FAIL-CLOSED (D-404): metric {name!r} has no population/denominator - "
                          f"a number without its ruler is not a measurement (BUG-391 class)")
+    problems = envelope_problems(name, value, baseline, ceiling)
+    if problems:
+        raise SystemExit("FAIL-CLOSED (T-127/D-3361): " + "; ".join(problems))
     resolver = declared_resolver_metrics().get(name)
     if resolver is not None and domain is None:
         raise SystemExit(f"FAIL-CLOSED (BUG-489): {name!r} is a declared resolver metric "
@@ -389,7 +515,18 @@ def emit_metric(name: str, value: float, *, population: str, denominator: int, r
     rec = {"name": name, "value": value, "population": population, "denominator": int(denominator),
            "ruler": ruler, "ruler_sha": _sha16_of_file(ruler), "code_sha": code_sha(),
            "ci": list(ci) if ci else None, "note": note, "domain": domain,
+           "baseline": baseline, "ceiling": ceiling, "separable": None, "saturated": None,
            "stamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if is_accuracy_class(name):
+        # D-343: strictly greater than the constant, or the system IS the constant. Published either
+        # way (C16: hiding a degenerate number is a silent error) but MARKED, and the rail goes RED.
+        separation = baselines_doc().get("separation") or {}
+        if "min_lift" not in separation:
+            raise SystemExit("FAIL-CLOSED (T-127): config/measurement_baselines.yaml#separation.min_lift "
+                             "is undeclared - a separability floor is never a code default (C12)")
+        rec["separable"] = bool(float(value) - float(baseline["rate"]) > float(separation["min_lift"]))
+        declared = ceiling.get("value")
+        rec["saturated"] = None if declared is None else bool(float(value) >= float(declared))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     # BUG-638: shrink-only floor guard. An append-only journal can only GROW; a
     # record-count floor recorded on the prior append makes a silent truncation
@@ -400,10 +537,17 @@ def emit_metric(name: str, value: float, *, population: str, denominator: int, r
         raise SystemExit(
             f"FAIL-CLOSED (BUG-638): {OUT.name} SHRANK {_floor} -> {_current} records — "
             f"append-only journal truncated. Restore from backup before re-emitting.")
-    with OUT.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(rec, sort_keys=True) + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())  # C6: durable append, not left in the OS buffer
+    # C6 (IRON RULE): a write is temp -> fsync -> os.replace, and the writer READS ITS OWN WORK BACK.
+    # MEASURED 2026-11-06 (the R5 deep review of this file, D-3361): the append here used `open('a')` plus
+    # fsync - crash-VISIBLE but not crash-SAFE, and it verified nothing. The reviewer was right, and the
+    # remedy is the repo's ONE append shape: suffix_faults is proved on the COMPOSED bytes and re-proved on
+    # the ARTIFACT after the replace, under a cross-process lock (BUG-1234). Imported at the call site
+    # because write_guard imports THIS module inside one of its own functions (a top-level import closes a cycle).
+
+    from lib.write_guard import append_lines  # noqa: PLC0415
+    OUT.touch(exist_ok=True)  # append_lines composes a pre-image and REFUSES an absent artifact; a journal
+    #                           that has never been written is a zero-byte pre-image, not a missing subject
+    append_lines(OUT, [json.dumps(rec, sort_keys=True)], writer=CHECKER, journal=False)
     _write_floor(_current + 1)
     return rec
 

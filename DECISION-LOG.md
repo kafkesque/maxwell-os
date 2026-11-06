@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1456 decisions (census stamp baa85cb0978b3796, 2026-11-06) · 1164 bugs (302 open / 860 closed / 2 held; highest OPEN = BUG-1320) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1164 bugs (302 open / 860 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1456 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 734 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1456, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1457 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 735 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1457, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -8336,3 +8336,70 @@ lifecycle write can move a row into a fault the birth gate would have refused. T
 frozen) remains open: this act removes the three faults that froze the faces, not the readability of a future
 freeze. And the six pre-existing closure-receipt gaps (T-104, T-139, T-183, T-186, T-199, T-317) remain untouched
 by this act.
+## D-3361 — AN ACCURACY IS A TRIPLE: baseline | value | ceiling (2026-11-06)
+
+THE DEFECT WAS NEVER THAT NOBODY PUBLISHED A BASELINE. It was that a baseline had no HOME and no POPULATION.
+MEASURED 2026-11-06: the same constant-answer arithmetic existed in three scripts behind three different
+populations — `score_ruler_labels.py` over STRATUM A (now RETIRED by D-315/D-316), `judge_calibration.py` over
+the DECISIVE rows of a task, and `t2_suffix_verifier.py` as the hardcoded literal `"merge"`, whose print asserted
+"always 'merge'" even when "keep" was the majority. Three copies, three populations, and no rail joining any of
+them to a published accuracy — which is D274c's open finding from the other side: *the ruler FLOOR column is
+void, because accuracy was compared to a provenance share*. A baseline computed over a population other than the
+one the accuracy is scored on is not a weak baseline; it is not a baseline.
+
+THE RULE HAS THREE LIMBS, and the first two are why this record is short to state and hard to evade. **(1) ONE
+HOME.** `scripts/lib/measure.py::constant_answer` is now the only implementation of the majority-class rule, and
+`::constant_answer_pool` is its set-valued form — because a retrieval answer is a SET of fb_ids, not a label. The
+RATE deliberately stays with the metric's own formula, so a baseline is always scored by exactly the arithmetic it
+is compared against. Ties are DECLARED (lexicographic, every tied label returned): a silent tie-break makes a
+baseline irreproducible, and an irreproducible baseline is a number pretending to be a measurement. **(2)
+ADMISSION, NOT REVIEW.** `emit_metric` — the ONE sanctioned producer of a metric envelope (D-404) — now computes
+`envelope_problems` for every accuracy-class name and REFUSES the record when the baseline names no rate/population
+or the ceiling names no kind. Whether a metric is accuracy-class is a TOKEN question declared in
+`config/measurement_baselines.yaml`, so an instrument minted tomorrow is railed without anyone editing a list; an
+explicit `exempt` entry wins over the tokens and carries its measured reason, because a rail must name its own
+coverage — including the metrics it does NOT catch. **(3) A CEILING IS A DECLARATION** (D-2956), never an
+estimate: it ships with its kind and its origin, a `by_construction` ceiling must also name the CONSEQUENCE for
+the ruler, and a value that REACHES its ceiling is stored as `saturated: true` — published rather than hidden
+(C16), and reported as a NOTE, never as a fault.
+
+WHAT IT MEASURED ABOUT THE RULER T-127 NAMES. The owner-signed retrieval golden (version 5: 29 queries
+carrying 120 signed anchor names that resolve to 116 distinct fb_ids) re-measured through the SERVED path on
+2026-11-06 reads recall@10 = **1.000** (MRR 0.954, P@k 0.414) against a constant-answer baseline of **0.114368**
+(the 10 fb_ids expected by the most queries, returned for every query; pool sha256[:16] `3552ff5f6d4b616d`). The
+ruler is therefore **not degenerate** — it separates a constant from the system by +0.886 — and it is nonetheless
+**saturated**, because its ceiling is 1.000 **by construction**: the signed anchors were drawn from the served
+path's OWN top-5 (D-2991, a self-referential candidate pool). Three things become machine-readable that were
+previously inferable only by argument: the ruler is a REGRESSION guard and cannot detect an improvement; the
+missing instrument is T-116 (harder queries plus a POOLED candidate list), not more anchors; and the T-101 debt is
+unchanged in substance but now correctly NAMED.
+
+WHAT IT DISCHARGES, AND WHAT IT DOES NOT. D274c limb (a) — "every reading reports accuracy against the
+constant-answer baseline (BUG-269)" — is now mechanical instead of remembered. D274c's limbs (b) coverage, (c)
+abstention bounds and (d) the axis crossed with the serving gate are NOT discharged, the FLOOR column
+re-expression is NOT discharged, and G4a remains withdrawn. This record implements a LIMB of an open ruling and
+does not supersede it: a supersession would tell the register that a part is a whole, and the register is not to be
+told that.
+
+THE ROUTE IT CREATED. T-127 was carried as `route_graph_incomplete` because its only cited artifact was a one-shot
+intake report — correctly, since a report is not a route. MEASURED 2026-11-06: `scripts/lib/measure.py` is the one
+producer of a metric envelope and FOUR rails import it (`reconcile`, `verify_handoffs`, `instrument_control`,
+`write_guard`), yet NO capability owned it. The act declares `measurement_baselines` (entrypoint = the rail, check
+= its selftest, receipt = the registry), which retires the T-127 override by D-3038's own rule — retire the moment
+the deliverable lands and a capability can own it. The rail enters `just health` as selftest-fatal plus a
+tri-state reading, and is deliberately NOT a commit-boundary rail: the PRODUCER is the primary control, and a
+second, weaker check at every commit would spend the boundary's time re-asserting it.
+
+THE CONTROL THAT PROVES IT (D-2676). Two runs, one difference, in a real repository built from declared paths:
+BASELINE rc 0 with the marker ABSENT; with `baseline.kind` blanked, rc 1 through the rail's own line
+`retrieval.baseline: names no kind/compute`. The fixture carries `governance/METRICS.jsonl` (the journal the row
+is joined against) and `pipeline/retrieval_benchmark.py` (the instrument the row must RESOLVE) file-granularly —
+without them the baseline would red for a MISSING FILE and the gate would blame the mutation: the BUG-589 shape,
+one declaration over.
+
+**Residual, stated so it is not read as complete:** one declared rail (retrieval) and one published accuracy-class
+record exist today; every OTHER rail that publishes a rate — the S4 axis scores, the S5 verifier, the R5 reviewer,
+the stage-2/4 judges — must now either declare its row or be refused at emission, and none of them has emitted
+since this rule landed. The constant-answer arithmetic in `t2_suffix_verifier.py` is now routed to the home; a
+fourth copy appearing anywhere is a fault this rail will not see until that metric is emitted, which is why the
+producer — not the reader — is the enforcement point.

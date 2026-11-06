@@ -30521,3 +30521,184 @@ decisions:
     untouched by this act.
 
     '
+- id: D-3361
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: MEASUREMENT / RULER INTEGRITY / ADMISSION (T-127, D274c, D-343, D-2956, D-404, BUG-269, F-17)
+  title: AN ACCURACY IS A TRIPLE - baseline | value | ceiling - and the constant-answer baseline has ONE home; the producer REFUSES an accuracy-class metric without its pair, the baseline's POPULATION is
+    part of the baseline, and the saturated T-101 ruler is recorded as a REGRESSION guard (ceiling 1.000 by CONSTRUCTION) rather than as an achievement
+  bugs:
+  - BUG-269
+  tasks:
+  - T-127
+  files:
+  - config/measurement_baselines.yaml
+  - scripts/check_measurement_baselines.py
+  - scripts/lib/measure.py
+  - pipeline/retrieval_benchmark.py
+  - config/rail_mutations.yaml
+  - config/rail_registry.yaml
+  - config/capability_registry.yaml
+  - justfile
+  - governance/METRICS.jsonl
+  - scripts/score_ruler_labels.py
+  - scripts/judge_calibration.py
+  - scripts/t2_suffix_verifier.py
+  - config/task_register.yaml
+  decision: 'THE DEFECT WAS NOT THAT NOBODY PUBLISHED A BASELINE. It was that a baseline had no HOME and no
+
+    POPULATION. MEASURED 2026-11-06: the same constant-answer arithmetic existed in THREE scripts behind
+
+    three different populations - scripts/score_ruler_labels.py over STRATUM A (now RETIRED by
+
+    D-315/D-316, runnable only as `--legacy-sheet-truth`), scripts/judge_calibration.py over the DECISIVE
+
+    rows of a task, and scripts/t2_suffix_verifier.py as the hardcoded literal `"merge"` (whose print
+
+    asserted "always ''merge''" even when "keep" was the majority label - a message that was FALSE whenever
+
+    it mattered). Three copies with three populations and no rail joining any of them is D274c exactly:
+
+    "the ruler FLOOR column is void: accuracy was compared to a provenance share". A baseline computed over
+
+    a population other than the one the accuracy is scored on is not a weak baseline, it is not a baseline.
+
+
+    THE RULE, in three limbs. (1) ONE HOME: scripts/lib/measure.py::constant_answer is the only
+
+    implementation of the majority-class rule, and ::constant_answer_pool is its set-valued form (a
+
+    retrieval answer is a SET of ids, not a label) - the RATE stays with the metric''s own formula, so a
+
+    baseline is always scored by exactly the arithmetic it is compared against. Ties are DECLARED
+
+    (lexicographic, all tied labels returned), because a silent tie-break makes a baseline irreproducible
+
+    (D-3273 clause 1). (2) ADMISSION, NOT REVIEW: emit_metric computes ::envelope_problems for every
+
+    accuracy-class name and REFUSES the record when the baseline names no rate/population or the ceiling
+
+    names no kind. An accuracy-class metric is a name-token question, declared in
+
+    config/measurement_baselines.yaml, so a metric minted tomorrow is railed without anyone editing a
+
+    list; a declared `exempt` entry wins over the tokens and carries its measured reason (D-3273: the rail
+
+    names its own coverage, including its blindspot). (3) A CEILING IS A DECLARATION (D-2956), never an
+
+    estimate: it ships with its kind and its origin, a `by_construction` ceiling must also name the
+
+    CONSEQUENCE for the ruler, and a value that REACHES its ceiling is recorded as `saturated: true` -
+
+    published (C16: hiding it is a silent error) and reported by the rail as a NOTE, never as a fault.
+
+
+    WHAT THIS MEASURED ABOUT THE ONE RULER T-127 NAMES. The owner-signed retrieval golden (version 5:
+
+    29 queries, 120 signed anchor names -> 116 distinct fb_ids) re-measured 2026-11-06 through the SERVED
+
+    path: recall@10 = 1.000, MRR 0.954, P@k 0.414; the CONSTANT POLICY (return, for every query, the 10
+
+    fb_ids expected by the most queries - pool sha256[:16] 3552ff5f6d4b616d) scores 0.114368. So the ruler
+
+    is NOT degenerate - it separates a constant from the system by +0.886 - and it is nonetheless
+
+    SATURATED, because its ceiling is 1.000 BY CONSTRUCTION: the signed anchors were drawn from the served
+
+    path''s OWN top-5 (D-2991, a self-referential candidate pool). The consequences are now machine-readable
+
+    rather than inferable: (i) the ruler is a REGRESSION guard and cannot detect an improvement; (ii) the
+
+    missing instrument is T-116 (harder queries + a POOLED candidate list), not more anchors; (iii) the
+
+    T-101 debt is therefore unchanged in substance and is now correctly NAMED.
+
+
+    WHAT THIS DISCHARGES, AND WHAT IT DOES NOT. D274c limb (a) - "every reading reports accuracy against
+
+    the constant-answer baseline (BUG-269)" - is now mechanical instead of remembered. D274c''s limbs (b)
+
+    coverage, (c) abstention bounds and (d) the axis crossed with the serving gate are NOT discharged, the
+
+    FLOOR column re-expression is NOT discharged, and G4a remains withdrawn: this record implements a limb
+
+    of an OPEN ruling and does NOT supersede it (a supersession would claim the whole record, and the
+
+    register must not be told a limb is a whole).
+
+
+    THE ROUTE THIS CREATED. T-127 was carried as `route_graph_incomplete` because its only cited artifact
+
+    was a one-shot intake report - correctly, since a report is not a route. MEASURED 2026-11-06:
+
+    scripts/lib/measure.py is the ONE sanctioned producer of a metric envelope (D-404) and FOUR rails
+
+    import it (reconcile, verify_handoffs, instrument_control, write_guard), yet NO capability owned it.
+
+    The act declares `measurement_baselines` (entrypoint = the rail, check = its selftest, receipt = the
+
+    registry), which retires the T-127 override by D-3038''s own rule (retire the moment the deliverable
+
+    lands and a capability can own it). The rail runs in `just health` as selftest-fatal plus a tri-state
+
+    reading; it is deliberately NOT a commit-boundary rail, because the PRODUCER is the primary control and
+
+    a second, weaker check at every commit would spend the boundary''s time to re-assert it.
+
+
+    THE CONTROL THAT PROVES IT (D-2676). Two runs, one difference, in a real repository built from declared
+
+    paths: BASELINE rc 0 with the mutation marker ABSENT; with `baseline.kind` blanked, rc 1 through the
+
+    rail''s own line `retrieval.baseline: names no kind/compute`. The fixture carries
+
+    governance/METRICS.jsonl (the journal the row is joined against) and pipeline/retrieval_benchmark.py
+
+    (the instrument the row must RESOLVE) FILE-GRANULARLY, because without them the baseline would red for
+
+    a MISSING FILE and the gate would blame the mutation (the BUG-589 shape, one declaration over).
+
+    '
+  rationale: 'Three alternatives, each refused for a stated reason. (1) PUBLISH THE PAIR IN PROSE BESIDE EACH NUMBER:
+
+    refused - a convention that depends on a reader''s diligence is not a control, and it is precisely the
+
+    shape that produced three divergent copies of one rule. (2) MAKE `separable` A RE-DERIVED FIELD
+
+    recomputed by the rail from the stored baseline: refused - a record''s verdict must hold for the
+
+    configuration under which it was measured (the BUG-1188 class: a rule that changes under stored bytes
+
+    retroactively rewrites history); `separable` and `saturated` are therefore STORED with the record''s
+
+    stamp, and a changed floor applies to records measured after it. (3) A ROSTER OF ACCURACY METRIC NAMES
+
+    in config: refused - a list is a second home that silently stops covering new metrics; the TOKEN rule
+
+    plus an explicit exemption list covers tomorrow''s instrument without an edit, and states its own
+
+    blindspot instead of implying completeness.
+
+    '
+  measured: 'MEASURED 2026-11-06 (Apple M1 Max, /opt/homebrew/bin/python3 3.14.6, sqlite_vec 0.1.9, canonical run):
+
+    retrieval_recall_at_k = 1.000 on 29/29 queries (all signed anchors returned in the top 10), MRR 0.954,
+
+    P@k 0.414; constant-answer baseline 0.114368 (n=29, pool of 10 fb_ids, sha256[:16] 3552ff5f6d4b616d);
+
+    ceiling 1.000 by_construction per D-2991 -> saturated: true, separable: true. Legs unchanged: fts
+
+    0.408, vector 0.694, hybrid 0.712.
+
+    Rail: scripts/check_measurement_baselines.py --selftest 18/18 known-answer controls (arithmetic, the
+
+    tie rule, blanks-as-abstentions, the set-valued pool, the token rule in both directions, and five
+
+    refusals); the reading is GREEN on one declared rail and prints the saturation as a NOTE.
+
+    Mutation: baseline rc 0 / marker absent; mutated rc 1 / marker ''retrieval.baseline: names no kind/compute''.
+
+    No new lint finding introduced in any touched file (ruff parity checked against HEAD per file).
+
+    '

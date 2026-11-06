@@ -609,7 +609,7 @@ tasks:
     verdict is a before/after against the frozen ARM-2 benchmark with a majority baseline and human ceiling (T-127/A2)
 - id: T-127
   priority: SHOULD
-  state: open
+  state: done
   mover: pipeline
   title: publish a majority-class baseline and a human ceiling with every decision rail's accuracy, starting with the saturated T-101 ruler
   why: 'BoolQ (ACL N19-1300) names the protocol: an accuracy number with no baseline and no ceiling is not a measurement (its authors publish 80.4% model vs 90% human vs 62% majority). T-101''s ruler is
@@ -621,6 +621,14 @@ tasks:
   - T-101
   evidence: governance/INTAKE_ASSESSMENT_20261014.md §2 (Knowledge-base retrieval, the BoolQ row) + the T-101 ruler (recall@10 = 1.000, saturated; measured 2026-10-14)
   gate: mover = pipeline. The baseline is COMPUTED (majority class) and the ceiling is RECORDED (human), never estimated by a model; the pair is published beside the accuracy, never instead of it
+  closed: '2026-11-06'
+  closure_evidence: 'MEASURED 2026-11-06: an accuracy-class metric is now a TRIPLE at the PRODUCER - scripts/lib/measure.py::envelope_problems refuses it through emit_metric without a baseline (rate + named
+    POPULATION) and a ceiling (named kind), with ONE arithmetic home (::constant_answer for labels, ::constant_answer_pool for a set-valued ruler). The ruled T-101 measurement now reads baseline 0.114368
+    | served recall@10 1.000 (MRR 0.954, P@k 0.414, 29/29 queries) | ceiling 1.000 by_construction (D-2991) -> saturated true, separable true, so the saturation is RECORDED as a construction of the ruler
+    and T-116 is named as the missing instrument. The three duplicate copies of the arithmetic are routed to the home (score_ruler_labels.py stratum-A, judge_calibration.py decisive rows, t2_suffix_verifier.py''s
+    hardcoded ''merge''). scripts/check_measurement_baselines.py: 18/18 selftest controls, GREEN on the declared rail, and its mutation is SEEN (baseline rc 0 marker absent; mutated rc 1 through ''retrieval.baseline:
+    names no kind/compute''). Capability measurement_baselines declared and the T-127 route_graph_incomplete override retired (D-3361).'
+  closed_by: assistant
 - id: T-128
   priority: SHOULD
   state: open

@@ -271,6 +271,53 @@ def _run_method(conn, name: str, query: str, expected: list[str],
     }
 
 
+def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k: int) -> None:
+    """Emit the SERVED recall@k as a TRIPLE: constant-answer baseline | value | declared ceiling (T-127).
+
+    WHY THE BASELINE IS COMPUTED HERE. D274c records the class: an accuracy compared to a number that
+    is not a baseline over the SAME population (a provenance share) reads as a floor and is void. The
+    constant policy for a retrieval ruler is "return the k fb_ids that appear in the most queries'
+    expected sets, for every query", so it is computable from THIS golden with no model, no store and
+    no run — and the pool is scored with this harness's own `_recall_at_k`, so the baseline is measured
+    by exactly the arithmetic it is compared against.
+
+    The ceiling is READ from config/measurement_baselines.yaml rather than restated here: a ceiling is
+    a declaration (D-2956) and a copy of it in code would be a second home (D-2646).
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from lib.measure import constant_answer_pool, declared_rail, emit_metric  # noqa: E402
+
+    metric = "retrieval_recall_at_k"
+    rail = declared_rail(metric)
+    if not rail:
+        raise SystemExit("FAIL-CLOSED (T-127): " + metric + " has no row in "
+                         "config/measurement_baselines.yaml - an instrument may not publish an "
+                         "accuracy the registry does not declare")
+    pool_ids = constant_answer_pool([q.get("expected") or [] for q in queries], k)
+    per_query = [_recall_at_k(list(q.get("expected") or []), pool_ids, k) for q in queries]
+    baseline = {"kind": "constant_answer",
+                "label": "the " + str(k) + " fb_ids expected by the most queries",
+                "n": len(pool_ids), "population_n": len(queries),
+                "rate": round(sum(per_query) / len(per_query), 6) if per_query else None,
+                "pool_sha16": _sha16(pool_ids)}
+    ceiling = dict(rail.get("ceiling") or {})
+    emit_metric(metric, float(agg["production"]["recall"]),
+                population=str(rail.get("population")),
+                denominator=len(queries), ruler=str(rail.get("ruler")),
+                note="k=" + str(k) + "; legs " + ",".join(sorted(agg)) + "; ceiling "
+                     + str(ceiling.get("kind")) + " per " + str(ceiling.get("source")),
+                baseline=baseline, ceiling=ceiling)
+    print("\nT-127 triple emitted for " + metric + ": baseline " + str(baseline["rate"]) + " | served "
+          + str(agg["production"]["recall"]) + " | ceiling " + str(ceiling.get("value"))
+          + " (" + str(ceiling.get("kind")) + ")")
+
+
+def _sha16(items: list[str]) -> str:
+    """sha256[:16] of the constant pool, so a later reader can tell whether the policy moved."""
+    import hashlib
+    return hashlib.sha256("\n".join(items).encode("utf-8")).hexdigest()[:16]
+
+
 def _run_self_retrieval(conn, args, pool: int) -> int:
     """D-2940 — the LABEL-FREE slice: query every sampled FB by its own NAME.
 
@@ -338,6 +385,9 @@ def main() -> int:
     parser.add_argument("--contextual", action="store_true", help="A/B contextual embedding (S1)")
     parser.add_argument("--hyde", action="store_true", help="A/B HyDE hypothetical-document embedding (S3)")
     parser.add_argument("--json", action="store_true", help="JSON output")
+    parser.add_argument("--emit", action="store_true",
+                        help="emit the SERVED recall@k as a triple (baseline|value|ceiling) into "
+                             "governance/METRICS.jsonl — T-127/D-3361")
     parser.add_argument("--serving-scope", default=DEFAULT_SERVING_SCOPE,
                         choices=["canonical_run", "all_runs"],
                         help="scope a golden id must live in to be measurable (config serving.index_scope)")
@@ -431,6 +481,12 @@ def main() -> int:
         for metric in agg[m]:
             agg[m][metric] = round(agg[m][metric] / n, 4)
 
+    if args.json and not args.emit:
+        print(json.dumps({"aggregate": agg, "per_query": per_query}, indent=2))
+        return 0
+
+    if args.emit:
+        _emit_served_recall(queries, agg, args.top_k)
     if args.json:
         print(json.dumps({"aggregate": agg, "per_query": per_query}, indent=2))
         return 0

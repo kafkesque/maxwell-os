@@ -30,6 +30,13 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
+#: T-127/D-3361: the constant-answer arithmetic has ONE home (D-2646). MEASURED 2026-11-06: it was
+#: implemented here over stratum A, in judge_calibration.py over decisive rows, and as a hardcoded
+#: label in t2_suffix_verifier.py - three populations behind one name, which is D274c's open defect.
+from lib.measure import constant_answer  # noqa: E402
+
+from pipeline.io_guard import safe_write  # noqa: E402 - C6 (D-3361)
+
 OUT_JSON = REPO / "governance" / "ruler_measurement_20260917.json"
 OUT_MD = REPO / "governance" / "ruler_measurement_20260917.md"
 AXES = ("content_type", "discipline", "extraction_type")
@@ -165,8 +172,12 @@ def main() -> int:
         A = [x for x in rows if x["stratum"] == "A"]
         B = [x for x in rows if x["stratum"] == "B"]
         votes = collections.Counter(x["human"] for x in A)
-        base_label, base_n = (votes.most_common(1)[0] if votes else ("n/a", 0))
-        base = base_n / len(A) if A else 0.0
+        # T-127/D-3361: the baseline comes from the ONE home. The POPULATION is stated here and is
+        # part of the claim: stratum A only, the proportional draw, because stratum B is a forced
+        # minority sample and a baseline over it would describe the SAMPLING, not the corpus (D274c).
+        _base = constant_answer([x["human"] for x in A])
+        base_label = _base["label"] or "n/a"
+        base = float(_base["rate"]) if _base["rate"] is not None else 0.0
         k = sum(1 for x in A if x["agree"])
         acc = k / len(A) if A else 0.0
         lo, hi = wilson(k, len(A))
@@ -265,8 +276,13 @@ def main() -> int:
                      "not better" if un["n"] and tr["n"] and un["stored_agrees"] / un["n"]
                      < tr["stored_agrees"] / tr["n"] else "no worse"))
         md.append("")
-    OUT_JSON.write_text(json.dumps(report, indent=1), encoding="utf-8")
-    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
+    # C6 (IRON RULE): route the write through the declared atomic writer - temp -> fsync -> os.replace,
+    # with the byte count proved. MEASURED 2026-11-06 (R5 deep review of this file, D-3361): these were
+    # direct Path.write_text calls, neither atomic nor read back. shrink_guard=False is DECLARED: the
+    # artifact is regenerated WHOLE from its sheet on every run, so a smaller report is a real
+    # measurement rather than a partial state - and the byte count is still verified.
+    safe_write(OUT_JSON, json.dumps(report, indent=1), shrink_guard=False)
+    safe_write(OUT_MD, "\n".join(md) + "\n", shrink_guard=False)
     print("\n".join(md[:14]))
     print("\nwrote %s and %s" % (OUT_JSON.name, OUT_MD.name))
     return 0

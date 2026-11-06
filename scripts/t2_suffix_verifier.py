@@ -44,6 +44,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+#: T-127/D-3361: the constant-answer arithmetic has ONE home (D-2646). This script carried a THIRD
+#: copy - max(merges, n - merges) / n - and printed "always 'merge'" as a literal, which is a LIE the
+#: moment "keep" is the majority label. The label now comes from the same home as the rate.
+from lib.measure import constant_answer  # noqa: E402
+
+from pipeline.io_guard import safe_write  # noqa: E402 - C6: the declared atomic writer (D-3361)
+
 DB = ROOT / "knowledge pipeline" / "maxwell.db"
 CFG = ROOT / "config" / "eval_integrity.yaml"
 PLAN = ROOT / "governance" / "dedup_merge_plan.json"
@@ -182,12 +189,17 @@ def main() -> int:
     for item in flagged:
         flagged_counts[item["verdict"]] = flagged_counts.get(item["verdict"], 0) + 1
 
-    OUT.write_text(json.dumps({
+    # C6 (IRON RULE): route the write through the declared atomic writer - temp -> fsync -> os.replace,
+    # with the byte count verified. MEASURED 2026-11-06 (R5 deep review of this file, D-3361): this was a
+    # direct Path.write_text, which is neither atomic nor read back. shrink_guard=False is DECLARED:
+    # the artifact is regenerated WHOLE from its source on every run, so a smaller report is a real
+    # measurement rather than a partial state (the guard's purpose) - and the byte count is still proved.
+    safe_write(OUT, json.dumps({
         "schema_version": "3.0", "gen_model": "deterministic (no model)", "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "pipeline_commit": "deterministic-rule", "policy": cfg.get("policy"),
         "whole_kb": {"rows_scanned": len(rows), "findings": counts, "items": findings},
         "model_flagged_pairs": {"n": len(flagged), "verdicts": flagged_counts, "items": flagged},
-    }, indent=2), encoding='utf-8')
+    }, indent=2), shrink_guard=False)
     print("T2 suffix verifier (deterministic — no model)")
     print("  KB rows scanned          : " + str(len(rows)))
     print("  whole-KB suffix findings : " + json.dumps(counts, sort_keys=True))
@@ -248,14 +260,18 @@ def _validate(cfg: dict, markers: list[str], max_marker: int, by_rec: dict) -> i
         print("    " + row["item_id"] + " human=" + human.ljust(5) + " rule="
               + (predicted or "-").ljust(6) + " " + status)
     n = len(pairs)
-    merges = sum(1 for _, h in pairs if h == "merge")
-    baseline = max(merges, n - merges) / n
+    # T-127/D-3361: the one home. The population is the DECISIVE human T2 rows only (an abstention is
+    # not a label), which is the population this rule is scored over (D274c: the population IS part
+    # of the baseline, never implied).
+    _base = constant_answer([h for _, h in pairs])
+    baseline = float(_base["rate"] or 0.0)
     print()
     print("  validate: " + str(n) + " decisive human rows | rule answered " + str(n - abstained)
           + " | ABSTAINED " + str(abstained))
     print("    accuracy on what it answered : " + (("%.3f" % (hits / (n - abstained)))
           if n > abstained else "n/a (answered none)"))
-    print("    constant-answer baseline     : " + ("%.3f" % baseline) + "  (always 'merge')")
+    print("    constant-answer baseline     : " + ("%.3f" % baseline) + "  (always '"
+          + str(_base["label"]) + "')")
     print("    ANSWERED-NOTHING IS THE POINT: every abstention is a decision the rule could not")
     print("    justify, and each one becomes a human call. A forced guess scores "
           + ("%.3f" % (hits / n)) + " — worse than the baseline — which is exactly why it abstains.")

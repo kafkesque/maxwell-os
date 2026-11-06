@@ -30,7 +30,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import collections
 import csv
 import json
 import sys
@@ -40,6 +39,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+#: T-127/D-3361: the constant-answer arithmetic has ONE home (D-2646); this script used to carry its
+#: own copy over the DECISIVE rows, which is a DIFFERENT population from score_ruler_labels.py's
+#: stratum A - the population is now stated at the call site because it is part of the claim (D274c).
+from lib.measure import constant_answer  # noqa: E402
+
+from pipeline.io_guard import safe_write  # noqa: E402 - C6: the declared atomic writer (D-3361)
 
 SHEET = ROOT / "governance" / "JUDGE_CALIBRATION_SHEET_20260917.csv"
 CFG = ROOT / "config" / "eval_integrity.yaml"
@@ -189,11 +195,17 @@ def score(rows: list[dict[str, str]], answers: dict[str, dict[str, str]],
     for task in tasks:
         subset = [(r, human_label(r)[0]) for r in rows
                   if r["task"] == task and human_label(r)[1] == "decisive"]
-        counts = collections.Counter(label for _, label in subset)
-        baseline = (counts.most_common(1)[0][1] / len(subset)) if subset else None
+        # T-127/D-3361: the ONE home. The population is the DECISIVE rows of this task (a third state
+        # and an out-of-set answer are abstentions, not labels), and it is stated here because a
+        # baseline whose population is implied is the defect D274c records.
+        _base = constant_answer([label for _, label in subset])
+        baseline = _base["rate"]
         entry: dict[str, Any] = {"n_decisive": len(subset), "per_model": {},
-                                 "majority_class": counts.most_common(1)[0][0] if subset else None,
-                                 "majority_baseline": round(baseline, 4) if baseline else None}
+                                 "majority_class": _base["label"],
+                                 "majority_baseline": (round(float(baseline), 4)
+                                                       if baseline is not None else None),
+                                 "baseline_population": "the decisive rows of this task",
+                                 "baseline_ties": _base["ties"]}
         for model in models:
             hits = sum(1 for row, label in subset if answers.get(model, {}).get(row["item_id"]) == label)
             unparsed = sum(1 for row, _ in subset if not answers.get(model, {}).get(row["item_id"]))
@@ -251,7 +263,12 @@ def _rescore(cfg: dict[str, Any], models: list[str], sheet: Path) -> None:
     report["measured_at"] = prior.get("measured_at", "")
     report["sheet"] = prior.get("sheet", "")
     report["raw_answers"] = prior["raw_answers"]
-    OUT_JSON.write_text(json.dumps(report, indent=2), encoding='utf-8')
+    # C6 (IRON RULE): route the write through the declared atomic writer - temp -> fsync -> os.replace,
+    # with the byte count verified. MEASURED 2026-11-06 (R5 deep review of this file, D-3361): this was a
+    # direct Path.write_text, which is neither atomic nor read back. shrink_guard=False is DECLARED:
+    # the artifact is regenerated WHOLE from its source on every run, so a smaller report is a real
+    # measurement rather than a partial state (the guard's purpose) - and the byte count is still proved.
+    safe_write(OUT_JSON, json.dumps(report, indent=2), shrink_guard=False)
     _write_md(report, models)
     print("re-scored from stored answers (no model calls)\n" + "=" * 88)
     for task, entry in sorted(report["tasks"].items()):
@@ -310,7 +327,12 @@ def _write_md(report: dict[str, Any], models: list[str]) -> None:
               "enough to reject a judge that does not beat the constant answer, not enough to "
               "certify one. The proper instrument (Krippendorff alpha + a per-task n_min) is still "
               "unbuilt — market research A1/A2."]
-    OUT_MD.write_text("\n".join(lines) + "\n", encoding='utf-8')
+    # C6 (IRON RULE): route the write through the declared atomic writer - temp -> fsync -> os.replace,
+    # with the byte count verified. MEASURED 2026-11-06 (R5 deep review of this file, D-3361): this was a
+    # direct Path.write_text, which is neither atomic nor read back. shrink_guard=False is DECLARED:
+    # the artifact is regenerated WHOLE from its source on every run, so a smaller report is a real
+    # measurement rather than a partial state (the guard's purpose) - and the byte count is still proved.
+    safe_write(OUT_MD, "\n".join(lines) + "\n", shrink_guard=False)
 
 
 def main() -> int:
@@ -354,7 +376,12 @@ def main() -> int:
     report["sheet"] = str(SHEET.relative_to(ROOT))
     report["raw_answers"] = answers
 
-    OUT_JSON.write_text(json.dumps(report, indent=2), encoding='utf-8')
+    # C6 (IRON RULE): route the write through the declared atomic writer - temp -> fsync -> os.replace,
+    # with the byte count verified. MEASURED 2026-11-06 (R5 deep review of this file, D-3361): this was a
+    # direct Path.write_text, which is neither atomic nor read back. shrink_guard=False is DECLARED:
+    # the artifact is regenerated WHOLE from its source on every run, so a smaller report is a real
+    # measurement rather than a partial state (the guard's purpose) - and the byte count is still proved.
+    safe_write(OUT_JSON, json.dumps(report, indent=2), shrink_guard=False)
     _write_md(report, models)
 
 

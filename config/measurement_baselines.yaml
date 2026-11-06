@@ -1,0 +1,96 @@
+# measurement_baselines.yaml — AN ACCURACY IS A TRIPLE: baseline | value | ceiling (T-127, D-3361).
+#
+# THE DEFECT THIS FILE CLOSES. MEASURED 2026-11-06: the repo already computed a constant-answer
+# baseline in THREE scripts, each with its own arithmetic and — worse — its own POPULATION:
+#   scripts/score_ruler_labels.py   Counter over STRATUM A only        -> "constant_answer_baseline"
+#   scripts/judge_calibration.py    Counter over DECISIVE rows only   -> "majority_baseline"
+#   scripts/t2_suffix_verifier.py   the literal label "merge"         -> a hardcoded majority
+# So the defect was never "nobody publishes a baseline". It is that a baseline had NO HOME and no
+# declared population, which is exactly D274c's open finding: an accuracy compared to a number that
+# is not a baseline over the same population (a provenance share) reads as a floor and is void.
+#
+# THE RULE (BoolQ, ACL N19-1300: 80.4% model / 90% human / 62% majority — an accuracy with neither a
+# baseline nor a ceiling is not a measurement):
+#   (1) an ACCURACY-CLASS metric is refused at the PRODUCER (scripts/lib/measure.py::emit_metric)
+#       unless it carries a baseline and a ceiling; prevention lives at admission, not in a reviewer's
+#       attention (the T-325 philosophy);
+#   (2) the BASELINE is COMPUTED from the metric's own label population, never estimated by a model
+#       and never quoted from a report — a model-estimated baseline is circular (R5);
+#   (3) a CEILING is DECLARED with its origin (D-2956: a ceiling is a declaration, never a
+#       measurement), and a value that reaches a `by_construction` ceiling is recorded as SATURATED —
+#       the ruler cannot detect an improvement, which is a finding about the RULER, not a win.
+#
+# WHAT THIS FILE IS NOT. It is not a roster of every script that prints a number. The accuracy-class
+# test is a TOKEN MATCH on the metric name (below), so a metric minted tomorrow is railed without
+# anyone editing a list — a list of names would be the second home this rule exists to prevent.
+schema_version: '1'
+authority: D-3361
+protocol: >
+  BoolQ (ACL N19-1300) publishes 80.4% model / 90% human / 62% majority-class on the same task, and
+  that triple is the reason its accuracy number is readable. Maxwell OS adopts the triple, not the
+  corpus: every accuracy-class metric ships baseline + value + ceiling or it does not ship.
+
+accuracy_class:
+  # A metric name containing any of these tokens is accuracy-class. Lower-cased substring match.
+  tokens: [accuracy, recall, precision, kappa]
+  # EXPLICIT members that carry none of the tokens (a name is a label, not a type — BUG-492).
+  declared: []
+  # EXPLICIT non-members, each with the measured reason it is a DIFFERENT quantity (D-3273 clause 1:
+  # a rail states what it does and does not cover). An entry here WINS over the tokens.
+  exempt:
+    claim_shape_gate_f1:
+      reason: >
+        an INSTRUMENT CONTROL (scripts/instrument_control.py) measures the gate against a
+        KNOWN-ANSWER control cohort; the control IS the answer, so a constant-answer baseline would
+        restate the fixture rather than test the system. F1 of a constant predictor is degenerate
+        (0 when the majority label is negative), so the D-343 separability test has no meaning here.
+        This is a different quantity from a classifier accuracy over a live label population.
+  coverage_note: >
+    DECLARED BLINDSPOT: an F1-shaped or hit-rate-shaped metric whose name carries none of the tokens
+    is NOT railed by this file. The token list is deliberately narrow because a false RED spends a
+    rail's authority (BUG-3171's lesson). Extending it is a config edit, never a code edit.
+
+separation:
+  # D-343: an axis is deployable only if its value is separable from the constant answer. A lift of
+  # exactly 0 means the system IS the constant, so the comparison is STRICTLY greater.
+  min_lift: 0.0
+  rationale: >
+    D-343 measured that an axis whose labels are not separable from the constant-answer baseline must
+    be routed to constant+queue rather than deployed as a classifier. A metric AT its baseline is
+    therefore published (hiding it would be a silent error, C16) but marked `separable: false`, and
+    scripts/check_measurement_baselines.py goes RED on it.
+
+# DECLARED RAILS. Each row names the instrument that publishes the metric and the ruler the baseline
+# is computed from; both must RESOLVE (D-3273: a cited artifact that does not exist is a claim).
+rails:
+  - id: retrieval
+    metric_name: retrieval_recall_at_k
+    quantity: >-
+      the fraction of a query's owner-signed anchors that the SERVED path returns in its top k,
+      MICRO-averaged over expected anchors (pipeline/retrieval_benchmark.py::_recall_at_k)
+    instrument: pipeline/retrieval_benchmark.py
+    invocation: /opt/homebrew/bin/python3 pipeline/retrieval_benchmark.py --emit
+    ruler: config/golden/retrieval_queries.yaml
+    population: >-
+      the owner-signed golden query set (version 5): 29 queries carrying 120 signed anchor names that
+      resolve to 116 distinct fb_ids in the canonical run
+    baseline:
+      kind: constant_answer
+      compute: scripts/lib/measure.py::constant_answer
+      definition: >-
+        the CONSTANT POLICY for a retrieval ruler: return, for every query, the k fb_ids that appear
+        in the MOST queries' expected sets, ranked by document frequency (ties broken
+        lexicographically). It is the multi-label analogue of "always predict the majority class" and
+        it is computable from the golden alone — no model, no store, no run.
+    ceiling:
+      kind: by_construction
+      value: 1.0
+      source: D-2991
+      reason: >-
+        the signed anchors were DRAWN FROM THE SERVED PATH'S OWN TOP-5 (a self-referential candidate
+        pool), so production cannot score below 1.000 on this ruler by construction. Reaching the
+        ceiling is therefore evidence about the RULER, not about retrieval.
+      consequence: >-
+        the saturated ruler is a REGRESSION guard, not an improvement instrument. Desaturating
+        PRODUCTION requires harder queries plus a POOLED candidate list (T-116), which has no
+        instrument yet — that is the whole of the remaining T-101 debt.

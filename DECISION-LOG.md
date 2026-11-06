@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1442 decisions (census stamp 1d56b876d8f3f9ba, 2026-11-06) · 1147 bugs (301 open / 844 closed / 2 held; highest OPEN = BUG-1303) · 77 open tasks (MUST 16 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1443 decisions (census stamp af67ad278884e17c, 2026-11-06) · 1148 bugs (300 open / 846 closed / 2 held; highest OPEN = BUG-1303) · 76 open tasks (MUST 16 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1442 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 722 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1442, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1443 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 723 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1443, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 300 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7445,3 +7445,67 @@ retracting a closed gap, a malformed row counted and never fired, two 60-charact
 and `normalise` pinned to `scripts/lib/research_ask.py#normalise`. Live: `calibrate` reproduces the band and writes
 `governance/evidence/primitive_calibration.jsonl`; `verify` prints ok; `read` appends 3 rows; `primitive_absence` reads
 MEASURED with 0 gaps — a reading, not an absence.
+## D-3347 — THE CEILING NOW HAS A MECHANISM, AND THE MECHANISM CAN SAY NO: A PRUNE DROPS BODIES UNDER A DECLARED LICENCE, AND A ROW-COUNT BREACH IS AN ALARM WITH NO PRUNE REMEDY
+
+**Date:** 2026-11-06 · **State:** ACTIVE · **Authority:** T-339 (D-3327's own named debt) · **Bugs:** BUG-1297 (FIXED), BUG-1305 (FIXED), BUG-1303 (OPEN), BUG-1299 (OPEN)
+
+D-3327 gave the research store a DECLARED ceiling and no mechanism: `prune_order`, `max_refs` and `max_body_bytes` were
+read by one command that printed a plan and deleted nothing. `scripts/research_prune.py` is that mechanism — and building
+it proved the plan it was about to execute was wrong.
+
+**THE MECHANISM EXECUTES THE PLAN THAT ALREADY EXISTS.** `research_refs.prune_plan(protected)` is now the ONE structured
+home of "which bodies may go, in what order": `retention_state` renders it for `research_ref.py --check`, the pruner
+executes it. The protection set is `research_judgement.protected_refs(verdicts)` — cited by a decision OR by a STANDING
+verdict (a superseded judgement protects nothing). The pruner re-derives neither, because a second derivation of "which
+refs are load-bearing" is a second answer, and the disagreement would be measured in deleted evidence.
+
+**A BODY IS DROPPABLE; A ROW IS A CITATION.** Every deletion goes through `pipeline/safe_delete.py` (R-D410): the bytes
+are copied and the copy is VERIFIED before anything is removed. Index row, meta and extract stay, so a pruned ref is
+still citable and reads as pruned, never empty (D-2957).
+
+**IT REFUSES TWICE.** `--apply` refuses (1) when the store is INSIDE its declared ceiling — pruning inside a budget
+destroys evidence to satisfy nobody — and (2) unless `--because` NAMES an in-effect decision, because R-D410 reserves
+deletion to a DECLARED ACT and an act with no owner is a favour. MEASURED live 2026-11-06:
+
+```
+store research/refs: 110 ref(s), 110 with a body, 21322391 B of 33554432 B declared; ceiling 250 ref(s); 82 protected ref(s)
+inside the declared ceiling: nothing to prune, and nothing was touched
+--apply --because "D-3347 clause 4"  ->  REFUSED: the store is INSIDE its declared ceiling
+```
+
+So the destructive path did NOT run against the live store today; the controls prove it on fixtures with a stubbed delete
+layer. A mechanism whose only proof is a deletion nobody needed is a mechanism nobody has tested.
+
+**BUILDING IT FOUND A DESTRUCTIVE DEFECT (BUG-1305, FIXED).** The plan's stop condition was `total - freed <= over_bytes
+and len(rows) <= over_refs`. `rows` is the INDEX and the unit of a prune is the BODY, so the second half could never
+become true: a store ONE ROW over its ref ceiling would have planned EVERY prunable body to zero and still printed an
+over-ceiling reading — the mechanism emptying the store to satisfy a number it cannot move. Unreachable at 110 rows,
+which is the cheapest moment to fix it and the most likely moment to inherit it.
+
+**A ROW-COUNT BREACH IS AN ALARM, NOT A LEVER.** `max_refs` can only be met by deleting rows, which D-3327 forbids. The
+reading now says exactly that and names the only two cures — a raised budget or a new store tier — both capacity
+decisions that belong to the owner. A ceiling whose mechanism cannot move it must not be allowed to LOOK like
+enforcement.
+
+**THE PRECONDITION WAS SETTLED FROM FIRST PRINCIPLES (BUG-1297, FIXED).** `oldest_first` sorts by `fetched_at`, and a
+re-resolve rewrote `meta.json#fetched_at` while the index row kept the first (8 of 99 refs disagreed) — "oldest" was
+defeatable by touching a ref. A ref IS its bytes (the directory is the sha256), so a re-fetch of different bytes lands in
+a DIFFERENT ref and a re-fetch of the same bytes is the same evidence seen again: `fetched_at` is the BIRTH of the
+identity and a re-resolve may only add `last_seen_at`. An unreadable meta REFUSES the resolve rather than inventing a
+birth.
+
+**EVERY ACT LEAVES A RECEIPT.** `--apply` appends to `governance/evidence/research_prune_runs.jsonl` (declared at
+`config/acquisition.yaml#research_ref.prune.receipt`) with the licence, each ref's outcome, the bytes before and after,
+and the reason it stopped; a delete-rail refusal STOPS the act and is recorded, never retried.
+
+**WHAT THIS DOES NOT DO:** it does not decide that the ceiling should be enforced (the standing owner question), it does
+not prune rows, it does not clean the backups `safe_delete` writes (a prune trades store bytes for `backup/deletions`
+bytes), and it does not reopen `scripts/research_ref.py` — that file stands at **99,067 of 100,000** deep-tier chars
+after the BUG-1297 fix, so T-337 is reclassified **MUST**: 933 chars is not room for a fix, it is room for one line and a
+mistake.
+
+**THE CONTROLS:** 9 in `tests/test_research_prune.py` — oldest-first ordering that stops at the ceiling; every body
+protected producing NO PRUNABLE REF; a one-row-over store planning NOTHING; apply deleting only the body while
+index/meta/extract stay; a delete-rail refusal stopping and being recorded; three licence refusals; and a re-resolve
+keeping ONE identity, ONE index row and ONE birth. `research_prune.py --selftest` 6/6; `research_ref.py --selftest`
+81/81 unchanged.

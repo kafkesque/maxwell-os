@@ -1636,3 +1636,20 @@ it. It also shows what `cosine_any` is for: the layer HOLDS a 0.5038 neighbour (
 so this gap is an ACQUISITION gap, not an adjudication one — the opposite of `information retrieval` above, whose held
 neighbour clears tau and whose gap is therefore a quarantine question (T-341).
 
+## 2026-11-06 (night) — the retention mechanism exists, and it can say "your ceiling is an alarm, not a lever"
+
+| superseded claim | now |
+|---|---|
+| "`prune_order`, `max_refs` and `max_body_bytes` are declared and NOTHING implements them" | **THE PRUNER EXISTS** (T-339, D-3347): `scripts/research_prune.py` executes `research_refs.prune_plan(protected)` — the SAME plan `research_ref.py --check` prints — and deletes only BODIES, through `pipeline/safe_delete.py` (R-D410). MEASURED 2026-11-06: store 110 refs / 110 bodies / 21,322,391 B of 33,554,432 B, **82 of the 110 refs protected**, 28 prunable, and the reading is `inside the declared ceiling: nothing was touched`. |
+| "a prune is a number reached and enforced" | **TWO GATES AND A LICENCE.** `--apply` refuses unless (1) the store is OVER the declared byte ceiling — pruning inside a budget destroys evidence to satisfy nobody — and (2) `--because` NAMES an in-effect decision (R-D410: deletion is a declared act, and an act with no owner is a favour). Both are live-tested: `--apply --because "D-3347 clause 4"` today prints `REFUSED … inside its declared ceiling`. |
+| "`max_refs` is enforced by the same plan" | **IT CANNOT BE, AND THAT IS NOW SAID OUT LOUD.** A row is a citation and a body is the unit of a prune (D-3327), so dropping bodies never lowers a row count. The plan's old stop condition tested `len(rows) <= max_refs`, which no prune can reach — a one-row-over store would have planned EVERY prunable body and stayed over (**BUG-1305**, fixed here). `max_refs` is now an ALARM with no prune remedy: the cures are a raised budget or a new store tier, an owner's decision. |
+| "`fetched_at` may be refreshed on a re-resolve" | **IT IS THE BIRTH OF THE IDENTITY** (BUG-1297 FIXED): a ref IS its bytes, so a re-fetch of different bytes lands in a different ref and a re-fetch of the same bytes may only add `last_seen_at`. The index kept the first stamp while the meta was rewritten to the last (8 of 99 refs disagreed), which made `oldest_first` defeatable by touching a ref — a trap armed for the first reader that trusted the second home. |
+| "a reading of the store is a plan" | **A PLAN IS AN ACT WITH A RECEIPT.** Every `--apply` appends to `governance/evidence/research_prune_runs.jsonl` (declared at `config/acquisition.yaml#research_ref.prune.receipt`) with the licence, each ref's outcome, the bytes before and after, and the reason it stopped. A pruner that stopped midway without saying so would be the same class of defect as a body that vanished with no reason. |
+
+**WHAT IS OWED NEXT, in order.** (1) **T-337 IS NOW THE WALL** — `scripts/research_ref.py` stands at **99,067 of the
+100,000** deep-tier chars after the BUG-1297 fix: the next edit to it must be a SPLIT, not an addition. (2) **T-336** —
+`claim_unsupported` still reads a report no stage writes (BUG-1299). (3) **The 91 unjudged `information retrieval`
+candidates** (+52 from the RAG brief): a brief that is never judged is a spend with no reading. (4) **T-340/T-341/T-338**
+— the calibration's `verify` runs nowhere, the held-but-quarantined distinction has no class, and the starvation census
+still has no `generated_at`.
+

@@ -3272,7 +3272,7 @@ tasks:
     today; the directory holds one diagnostic subdir from 2026-08-11.'
   state: open
 - id: T-337
-  priority: SHOULD
+  priority: MUST
   mover: pipeline
   title: SPLIT THE BRIEF VERB OUT OF scripts/research_ref.py - the file is 98,495 B against the 100,000 deep-tier cap, so the NEXT addition must be a split and not another edit
   source:
@@ -3286,6 +3286,8 @@ tasks:
   evidence: 'MEASURED 2026-11-06: wc -c scripts/research_ref.py = 98,495; config/r5_review_gate.yaml#max_source_chars = 100,000; the --from-gap wiring in D-3345 added ~1.2 KB and was the largest single
     addition the file could take. The rail that enforces it (scripts/check_r5_verdicts.py --census) compares the TRACKED blob at HEAD, so it goes RED the moment a new commit crosses the cap.'
   state: open
+  reclassified: '2026-11-06: priority SHOULD -> MUST - MEASURED 2026-11-06 after the BUG-1297 fix (D-3347): scripts/research_ref.py stands at 99,067 of the 100,000 max_source_chars its deep tier declares
+    - 933 chars, roughly 15 lines, and the file is now the only thing standing between a needed fix and a split. It was SHOULD while there was room; there is no room.'
 - id: T-338
   priority: SHOULD
   mover: pipeline
@@ -3323,7 +3325,27 @@ tasks:
     prints the plan and deletes nothing ("nothing was deleted - a body is dropped only by a declared act, D-3327"). Live store: 105 refs with a body, 20,310,206 B of 33,554,432 B (60.5%). The ceiling is
     not hypothetical any more either: the ask trigger (D-3345, T-334) can fire briefs on 17 starved disciplines, each resolving up to 5 bodies, which is why the ask reader already degrades to enumeration-only
     over the ceiling - a guard standing in for the mechanism this task builds.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'DECIDED AND LANDED 2026-11-06 (D-3347). (1) THE MECHANISM EXISTS AND HAS ONE PLAN: `scripts/research_prune.py` executes `research_refs.prune_plan(protected)` — the SAME structured plan
+    `retention_state` renders for `research_ref.py --check` — so the reading and the act cannot disagree about which bodies may go or in what order. The protection set is `research_judgement.protected_refs(verdicts)`
+    (decisions UNION standing verdicts, BUG-1296), never re-derived by the pruner. (2) IT DROPS BODIES ONLY, THROUGH R-D410: each body goes through `pipeline/safe_delete.py#backup_then_delete`, so the deletion
+    is backed up and verified before it happens, and the index row, the meta and the extract STAY — a pruned ref is still a citation and is reported as pruned, never empty (D-2957/D-3327). (3) IT CAN SAY
+    NO, TWICE: `--apply` refuses when the store is INSIDE its declared ceiling (pruning inside a budget destroys evidence to satisfy nobody) and refuses when `--because` does not NAME an in-effect decision
+    (R-D410: deletion is a declared act; an act with no owner is a favour). When every over-ceiling ref is protected the plan returns the declared NO PRUNABLE REF line and nothing is deleted. MEASURED LIVE
+    2026-11-06: plan reads 110 refs / 110 bodies / 21,322,391 B of 33,554,432 B, ceiling 250 refs, 82 protected refs, 28 prunable, "inside the declared ceiling: nothing to prune, and nothing was touched";
+    `--apply --because "D-3347 clause 4"` prints REFUSED inside its declared ceiling. (4) IT LEAVES A RECEIPT: every `--apply` appends to governance/evidence/research_prune_runs.jsonl (declared at config/acquisition.yaml#research_ref.prune.receipt)
+    with the licence, each ref outcome, bytes before/after and the reason it stopped if it stopped; a delete-rail refusal STOPS the act and is recorded rather than being retried. (5) THE PRECONDITION IS
+    SETTLED, NOT ASSUMED — BUG-1297 FIXED: a ref IS its bytes (the directory is the sha256), so `fetched_at` is the BIRTH of the identity and a re-resolve may only add `last_seen_at`; the index kept the
+    first stamp while the meta was rewritten to the last (8 of 99 refs disagreed), which made `prune_order: oldest_first` defeatable by touching a ref. A meta that exists but is unreadable REFUSES the resolve
+    instead of inventing a birth. (6) BUILDING IT FOUND A DESTRUCTIVE DEFECT (BUG-1305, FIXED): the plan stop condition included `len(rows) <= max_refs`, a count a body prune can never lower, so a store
+    ONE ROW over its ref ceiling would have planned EVERY prunable body and still been over. The plan now stops on the BYTE ceiling only, and a row-count breach is reported as an ALARM with no prune remedy
+    — its cures are a raised budget or a new store tier, an owner capacity decision (C12), never a deletion. (7) CONTROLS: 9 in tests/test_research_prune.py (oldest-first ordering and stop-at-ceiling; every
+    body protected → NO PRUNABLE REF; a one-row-over store planning NOTHING; apply deleting only the body and leaving index/meta/extract; a delete-rail refusal stopping and recording; three licence refusals;
+    and a re-resolve keeping ONE identity, ONE index row and ONE birth), plus `--selftest` 6/6 and `research_ref --selftest` still 81/81. NOT DONE, AND SAID: the destructive path has NOT been exercised
+    on the live store, because the store is inside its ceiling and both gates refuse — it is proven on fixtures with a stubbed delete layer plus the selftest; and `scripts/research_ref.py` now stands at
+    99,067 of 100,000 deep-tier chars after the BUG-1297 fix, so T-337 (split it) is the next edit it can take.'
+  closed_by: goose
 - id: T-340
   title: WIRE THE PRIMITIVE CALIBRATION INTO THE HEALTH LADDER — `verify` re-measures 39 questions and today NOTHING RUNS IT
   priority: SHOULD

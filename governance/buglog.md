@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1442 decisions (census stamp 1d56b876d8f3f9ba, 2026-11-06) · 1147 bugs (301 open / 844 closed / 2 held; highest OPEN = BUG-1303) · 77 open tasks (MUST 16 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1443 decisions (census stamp af67ad278884e17c, 2026-11-06) · 1148 bugs (300 open / 846 closed / 2 held; highest OPEN = BUG-1303) · 76 open tasks (MUST 16 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1442 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 722 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1442, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1443 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 723 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1443, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 45 · UNLABELLED 0 (BUG-757) of 300 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35317,4 +35317,39 @@ sibling — `gaps.tau_cosine` shipped as `0.55` `DEFAULT_UNMEASURED`), so a prod
 measured against an unfitted number. D-3346 calibrates it as the midpoint of a MEASURED band (0.511088 noise ceiling /
 0.551414 supply floor / separation 0.040326 / tau 0.531) and the class is executable for the first time against a
 threshold that exists.
+
+## BUG-1297 (LOW, FIXED 2026-11-06) — A RE-RESOLVE REWROTE A REF'S `fetched_at` WHILE ITS INDEX ROW KEPT THE FIRST, so `prune_order: oldest_first` was defeatable by touching a ref (D-3347/T-339)
+
+**WHAT HAPPENED.** `scripts/research_ref.py#resolve` is idempotent by construction: the directory is the sha256 of the
+bytes and the index append is guarded on `ref not in {existing}`, so re-resolving the same page wrote ONE row. But the
+`meta.json` write was unconditional and stamped `fetched_at` with `now`, so the store's two homes for one fact drifted
+apart - MEASURED when the bug was opened: 8 of 99 refs disagreed, the index holding the FIRST fetch and the meta the
+LATEST. Nothing read the meta's stamp (the plan sorts on the index row), which is why nothing broke: the defect was a
+trap armed for the first reader that trusted the second home, and the pruner is exactly that reader.
+
+**WHAT LANDED - THE ANSWER FROM FIRST PRINCIPLES, NOT A PREFERENCE.** A ref IS its bytes: a re-fetch of DIFFERENT bytes
+lands in a DIFFERENT directory, so this directory's birth never moves, and a re-fetch of the SAME bytes is the same
+evidence seen again. `fetched_at` is therefore the BIRTH of the identity and a re-resolve may only add `last_seen_at`.
+The meta is now written with the prior birth preserved and `last_seen_at` stamped now; a meta that exists but is not
+readable JSON REFUSES the resolve rather than inventing a birth (C16). MEASURED after: a re-resolve of one URL twice in
+`tests/test_research_prune.py` keeps one identity, one index row and one birth, with `last_seen_at` moved forward.
+
+## BUG-1305 (MED, FIXED 2026-11-06) — THE PRUNE PLAN'S STOP CONDITION INCLUDED A COUNT A BODY PRUNE CAN NEVER CHANGE, so a store ONE ROW over its ref ceiling would have planned EVERY prunable body and still been over (found while building T-339)
+
+**WHAT HAPPENED.** `research_refs.retention_state` decided when to stop planning with
+`if total - freed <= over_bytes and len(rows) <= over_refs: break`. `rows` is the INDEX, and the unit of a prune is the
+BODY (D-3327): dropping a body never drops a row, so the second half of that condition could not become true by any
+action the plan describes. A store at 251 refs with 20 MB of bodies under a 33 MB ceiling and a 250-row ceiling would
+have planned every unprotected body to zero and STILL printed an over-ceiling reading - the mechanism emptying the store
+to satisfy a number it cannot move, which is the most expensive possible way to fail to satisfy it.
+
+**UNREACHABLE TODAY, AND THAT IS THE WORST TIME TO LEAVE IT.** MEASURED 2026-11-06: 110 refs against the 250-row
+ceiling (and 82 of those 110 are protected by a decision or a standing verdict), so the branch had never run; the first
+brief campaign the ask trigger (D-3345) authorises is what would have reached it.
+
+**WHAT LANDED.** `research_refs.prune_plan(protected)` is now the ONE home of the executable plan (structured, consumed
+by `retention_state` for the reading and by `scripts/research_prune.py` for the act), and it stops on the BYTE ceiling
+only. A ROW-count breach is reported as what it is: an ALARM with no prune remedy, whose only cures are a raised budget
+or a new store tier - capacity decisions, which belong to the owner (C12). A control in `tests/test_research_prune.py`
+drives a one-row-over store and asserts the plan is EMPTY and the problem line says so.
 

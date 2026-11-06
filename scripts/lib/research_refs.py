@@ -235,6 +235,71 @@ def index_by_url(rows: list[dict[str, Any]] | None = None) -> dict[str, str]:
     return out
 
 
+def prune_plan(protected: Iterable[str]) -> dict[str, Any]:
+    """The EXECUTABLE prune plan, structured - the one home of "which bodies may go, in what order" (D-3327/D-3347).
+
+    `retention_state` renders this for the reading `--check` prints; the pruner executes it. Two consumers, ONE plan:
+    a pruner that re-derived the ordering and the protection set itself would be a second answer to "what may be
+    dropped", and the day the two disagreed the disagreement would be measured in deleted evidence.
+
+    THE UNIT IS THE BODY, NEVER THE ROW (D-3327). A pruned ref is still a citation - its extract, its meta and its
+    index row stay - so the loop stops on the BYTE ceiling only. Until D-3347 it also tested `len(rows) <= over_refs`,
+    a condition that a body prune can never change, so a store over its REF ceiling would have planned every prunable
+    body and still not satisfied it: a row-count breach has no prune remedy and must be REPORTED, never acted on.
+    """
+    block = settings()
+    rows = load_index()
+    sizes = held_bytes()
+    max_bytes = int(block["max_body_bytes"])
+    max_refs = int(block["max_refs"])
+    total = sum(sizes.values())
+    cited = {str(ref).strip().removeprefix(REF_PREFIX) for ref in protected}
+    problems: list[str] = []
+    if len(rows) > max_refs:
+        problems.append("the store holds " + str(len(rows)) + " ref(s) against a declared ceiling of "
+                        + str(max_refs) + " - and NO PRUNE CAN LOWER A ROW COUNT: rows are citations and only bodies "
+                        "are droppable (D-3327), so this ceiling is an ALARM whose remedy is a raised budget or a new "
+                        "store tier, an owner's decision, never a deletion")
+    if total > max_bytes:
+        problems.append("the store's bodies occupy " + str(total) + " B against a declared ceiling of "
+                        + str(max_bytes) + " B (over by " + str(total - max_bytes) + " B)")
+    order = str(block.get("prune_order") or "oldest_first")
+    by_ref = {str(row.get("ref") or ""): row for row in rows}
+    candidates = [ref for ref in sizes if ref not in cited]
+    if order == "largest_first":
+        candidates.sort(key=lambda ref: (-sizes[ref], str(by_ref.get(ref, {}).get("fetched_at") or "")))
+    else:
+        candidates.sort(key=lambda ref: str(by_ref.get(ref, {}).get("fetched_at") or ""))
+    entries: list[dict[str, Any]] = []
+    freed = 0
+    for ref in candidates:
+        if total - freed <= max_bytes:
+            break
+        row = by_ref.get(ref, {})
+        entries.append({
+            "ref": ref,
+            "bytes": int(sizes[ref]),
+            "fetched_at": str(row.get("fetched_at") or ""),
+            "url": str(row.get("url") or ""),
+        })
+        freed += int(sizes[ref])
+    return {
+        "problems": problems,
+        "entries": entries,
+        "refs": len(rows),
+        "bodies": len(sizes),
+        "total_bytes": total,
+        "max_refs": max_refs,
+        "max_body_bytes": max_bytes,
+        "freed_bytes": freed,
+        "order": order,
+        "protected": len(cited),
+        "refusal": ("NO PRUNABLE REF: every ref over the ceiling is cited by a decision or a standing verdict - the "
+                    "ceiling and the citation rule disagree, and the citation rule wins (D-3324, D-3342 cl. 7)")
+        if (total > max_bytes and not entries) else None,
+    }
+
+
 def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str]]:
     """Is the store inside its DECLARED ceiling? (problems, prune_plan) - pure, no write, no clock (D-3327).
 
@@ -246,40 +311,15 @@ def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str]]:
     verdict is never a prune candidate, so the narrow rule was the one the code implemented and the wide one was the
     one the config promised. A default here would let the next caller silently re-narrow it; instead the caller must
     hand in `research_judgement.protected_refs(...)`, which is the ONE reader of "which refs are load-bearing".
+
+    The rendering lives HERE and the plan itself lives in `prune_plan` above, so the reading and the act cannot drift.
     """
-    block = settings()
-    rows = load_index()
-    sizes = held_bytes()
-    over_bytes = int(block["max_body_bytes"])
-    over_refs = int(block["max_refs"])
-    total = sum(sizes.values())
-    cited = {str(ref).strip().removeprefix(REF_PREFIX) for ref in protected}
-    problems: list[str] = []
-    if len(rows) > over_refs:
-        problems.append("the store holds " + str(len(rows)) + " ref(s) against a declared ceiling of "
-                        + str(over_refs) + " - a ref that cannot be pruned is a ref nobody meant to keep")
-    if total > over_bytes:
-        problems.append("the store's bodies occupy " + str(total) + " B against a declared ceiling of "
-                        + str(over_bytes) + " B (over by " + str(total - over_bytes) + " B)")
-    order = str(block.get("prune_order") or "oldest_first")
-    by_ref = {str(row.get("ref") or ""): row for row in rows}
-    candidates = [ref for ref in sizes if ref not in cited]
-    if order == "largest_first":
-        candidates.sort(key=lambda ref: (-sizes[ref], str(by_ref.get(ref, {}).get("fetched_at") or "")))
-    else:
-        candidates.sort(key=lambda ref: str(by_ref.get(ref, {}).get("fetched_at") or ""))
-    plan: list[str] = []
-    freed = 0
-    for ref in candidates:
-        if total - freed <= over_bytes and len(rows) <= over_refs:
-            break
-        plan.append(ref + " (" + str(sizes[ref]) + " B, fetched "
-                    + str(by_ref.get(ref, {}).get("fetched_at") or "?") + ")")
-        freed += sizes[ref]
-    if not plan and (problems or total > over_bytes):
-        plan.append("NO PRUNABLE REF: every ref over the ceiling is cited by a decision or a standing verdict - "
-                    "the ceiling and the citation rule disagree, and the citation rule wins (D-3324, D-3342 cl. 7)")
-    return problems, plan
+    plan = prune_plan(protected)
+    lines = [str(entry["ref"]) + " (" + str(entry["bytes"]) + " B, fetched " + (entry["fetched_at"] or "?") + ")"
+             for entry in plan["entries"]]
+    if not lines and plan["refusal"]:
+        lines.append(str(plan["refusal"]))
+    return list(plan["problems"]), lines
 
 
 def store_dirs() -> list[str]:

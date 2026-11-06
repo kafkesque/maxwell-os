@@ -464,6 +464,14 @@ research_ref:
   #: against. MEASURED 2026-11-05 at the moment of the amendment: 47 unique bodies are cited by standing verdicts and
   #: all 47 are present (0 missing, 0 dangling refs), so nothing was lost before the rule caught up.
   prune_order: oldest_first
+  #: THE PRUNER (T-339, D-3347): the mechanism `prune_order` and the two ceilings have been waiting for. It is DECLARED
+  #: here so the act has a home a reviewer can read - the receipt path lives beside the budget it explains, and a prune
+  #: that wrote its receipt somewhere else would be a deletion nobody could join to a ceiling.
+  prune:
+    #: Rows = ACTS, one per `--apply`, carrying the licence, every ref with its outcome, the bytes before and after, and
+    #: the reason it stopped if it stopped. Append-only, like every ledger in this lane: a prune is a fact about a
+    #: store, and "why is this body gone" must be answerable a year later without re-deriving it from file mtimes.
+    receipt: governance/evidence/research_prune_runs.jsonl
   #: THE BRIEF (D-3330): the JOIN between the door's two halves. A brief ENUMERATES (rung A), RESOLVES the top N
   #: (rung C) and STOPS with every candidate unjudged. No model appears anywhere in the act - which is why the three
   #: ledgers and the vocabulary below are DECLARED rather than discovered by whoever fills them, and why a brief can

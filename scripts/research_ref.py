@@ -200,10 +200,24 @@ def resolve(url: str, *, source: str = "", query: str = "", lane: str = "") -> d
     content_type = str(landed.get("content_type") or "")
     extract = extract_text(body_path.read_bytes(), content_type, int(settings()["extract_chars"]))
     write_guard.write_document(target / "extract.txt", extract, writer=WRITER, owned_keys={write_guard.OWNED_ANY})
+    #: BUG-1297 (D-3347): `fetched_at` is the BIRTH of this identity, not the last time it was touched. A ref IS its
+    #: bytes (the directory is the sha256), so a re-fetch of the same bytes is the same evidence seen again, and
+    #: `oldest_first` must not be defeatable by touching a ref. The index row already kept the first stamp; the meta
+    #: is now the second home that AGREES with it instead of the one that disagreed (8 of 99 refs, MEASURED).
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    birth = stamp
+    meta_path = target / "meta.json"
+    if meta_path.exists():
+        try:
+            birth = str(json.loads(meta_path.read_text(encoding="utf-8")).get("fetched_at") or stamp)
+        except (OSError, json.JSONDecodeError) as error:
+            raise AcquisitionError("REFUSED (" + WRITER + "): " + str(meta_path) + " is not readable JSON ("
+                                   + type(error).__name__ + ") - its fetched_at is this ref's birth and a re-resolve "
+                                   "must not invent one") from error
     row = {
         "ref": ref, "url": canonical_url(url), "requested_url": url, "source": source, "lane": lane, "query": query,
         "http_status": 200, "content_type": content_type, "bytes": int(landed["bytes"]), "sha256": digest,
-        "fetched_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetched_at": birth, "last_seen_at": stamp,
         "extract_chars": len(extract), "extract_truncated": len(extract) >= int(settings()["extract_chars"]),
     }
     write_guard.write_document(target / "meta.json", json.dumps(row, indent=1, sort_keys=True) + "\n",

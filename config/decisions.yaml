@@ -29910,3 +29910,154 @@ decisions:
   - D-3319
   - D-3352
   - D-3353
+- id: D-3356
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: VERIFICATION / INSTRUMENT IDENTITY / THE FOURTH AXIS (BUG-1316, BUG-1123, BUG-1130, BUG-1194, D-3273, D-3034, D-2676)
+  title: THE FOURTH IDENTITY AXIS WAS COUNTED AND NEVER ENFORCED - `_bench_gate` excluded rows for transport, fixture id and generation config but only COUNTED whether a row's material+grader is the tree's,
+    so a role gate could confer PASS on a population measured by a superseded instrument; MEASURED live, Qwen3.6-35B-A3B-oQ4e-mtp read n=24 pass=True acc=0.8750 on r5_review with 24/24 rows off-instrument
+    and ZERO on the current one; the axis is now a NAMED set-aside, so n and all three ceilings are computed on ONE instrument
+  refines:
+  - D-3353
+  - D-3273
+  - D-3265
+  bugs:
+  - BUG-1316
+  - BUG-1123
+  - BUG-1130
+  - BUG-1194
+  tasks:
+  - T-351
+  - T-313
+  files:
+  - tools/model_eval_suite.py
+  - config/r5_review_gate.yaml
+  - config/rail_mutations.yaml
+  - governance/buglog.md
+  - governance/r5_review_gate_bench.jsonl
+  - governance/plan_quality_gate_bench.jsonl
+  decision: 'A STORED ROW IS EVIDENCE, AND EVIDENCE MEASURED BY A DIFFERENT INSTRUMENT IS NOT EVIDENCE FOR THIS ONE. The gate
+
+    had four identity axes and treated them as two classes: three were FILTERS (a transport error, an item no longer
+
+    in the fixture, a different generation lever set) and the fourth - whether the row''s material and grader are the
+
+    ones in the tree, which is the axis BUG-1123 was filed about - was a COUNT carried on the receipt. The receipt
+
+    therefore named the contamination while the rates were computed through it. Every ceiling this sitting touched is
+
+    a bound on a RATE, so a mixed population is not a cosmetic defect in the evidence: it is a defect in the thing
+
+    the bound is a bound on.
+
+
+    MEASURED, NOT ARGUED (2026-11-06, zero model calls, temp/instrument_purity_probe.py). Grouping the checkpoint by
+
+    instrument fingerprint and re-judging every stored cell both ways found exactly ONE verdict that the asymmetry
+
+    was holding up: Qwen3.6-35B-A3B-oQ4e-mtp on `r5_review` read `n=24 pass=True acc=0.8750` with ALL 24 pooled rows
+
+    off-instrument and ZERO on the current fingerprint `ee554da13c67296c`. That is, verbatim, the sentence BUG-1123''s
+
+    own docstring forbids - "a stale grader''s verdict survived the 2026-10-30 grader fix and was read as a model
+
+    result" - still true for that cell because the axis was never enforced. The repair was not a hypothesis about a
+
+    risk; it removed a live promotion resting on nothing the tree can reproduce.
+
+
+    THE SEAT WAS NOT TOUCHED, AND THAT WAS CHECKED BEFORE THE CHANGE RATHER THAN AFTER. The R5 deep and fast reviewer
+
+    is gpt-oss-20b-MXFP4-Q8 and Qwen3.8-27B is declared `not_candidates`; oQ4e holds no R5 seat, so the one verdict
+
+    that changes belongs to a model nobody is seated on. The seat re-reads `n=24` (was 72) with acc 0.8750, margin
+
+    +0.3750, false_approve 1/12 = 0.0833, false_reject 2/12 = 0.1667, false_insufficient 0/12 - PASS against all
+
+    three ceilings. THE PASS DID NOT MOVE AND THE ACCURACY DID NOT MOVE. What moved is the over-block reading, from
+
+    0.1389 pooled to 0.1667 on one instrument: the mixed population was DILUTING the rate, i.e. the ceiling
+
+    was being judged on a number 0.0278 better than the current instrument measures. A bound judged on a flattering
+
+    average is a bound that fires late.
+
+
+    WHY THE WORKAROUND IS RETIRED RATHER THAN OVERRULED. BUG-1123 first EXCLUDED these rows and every model went
+
+    `n=0, pass=False`, which revoked a measured 0.9167 reviewer pass - so "report, do not exclude" was CORRECT AT THE
+
+    TIME, because at that moment every row was off-instrument. Its forcing condition is now measurably gone: the
+
+    seated reviewer holds 24 on-instrument rows against `min_n=20`. And the cost it feared is gone too, for a reason
+
+    that was already in the tree: `_done_keys` keys on `ifp`, so a set-aside row is NOT done and the next run
+
+    re-measures it instead of freezing the old verdict (24 calls, ~216 s, measured). The honest verdict for a cell
+
+    with no current-instrument row is "no measurement" - which the existing `n=0` branch already names (BUG-1130) -
+
+    not a pass, and not a model failure. A workaround whose forcing condition has disappeared and which silently
+
+    outlives it is how a hole becomes permanent. Retiring it is the same act as D-3354''s: the declaration had to
+
+    MOVED to where the enforcement is.
+
+
+    ONE HOME, ONE ORDER, ONE CLOSED VOCABULARY (D-3353''s discipline applied to identity instead of thresholds). The
+
+    four checks are now `pool_decision()`, returning `POOL` or one of `SET_ASIDE_KEYS`; the order is declared and
+
+    `older_instrument` is tested LAST, so every count on a historical receipt keeps its value (`older_fixture_id` was
+
+    24 on the 2026-11-06T18:30 receipt and still reads 24). The vocabulary is closed by a control, because a name the
+
+    rule could return but the receipt does not declare would be a KeyError at run time - a gate that cannot report
+
+    what it threw away, which is strictly worse than one that pools it.
+
+
+    WHAT A SET-ASIDE ROW IS NOT: deleted. It stays in the checkpoint (the role gates are declared NOT regradable,
+
+    D-3265, so the row IS its only record) and is counted in `set_aside`, so `n=0` names its cause. `rows_off_instrument`
+
+    now counts EVERY off-instrument row for the cell rather than only the pooled ones - after the axis excludes, a
+
+    count taken over pooled rows would read 0 on every receipt, and a diagnostic that always reads zero has lost its
+
+    meaning in the opposite direction from BUG-1130''s blindness. Its reader (scripts/drift_gate.py) prints
+
+    "off-instrument rows=N" and is unaffected by which population the number came from; the two role gates are in
+
+    `not_regradable_suites`, so drift_gate has no second implementation of this rule and `_bench_gate` remains its
+
+    only home (C21 verified, not assumed).'
+  rationale: 'Three alternatives were available and each was refused on a measurement rather than on taste. (1) MOVE THE CEILINGS to accommodate the mixed population: refused because the dilution is directional
+    - pooling made the over-block rate 0.0278 BETTER than the instrument measures - so a ceiling set against the pooled number would be looser than its own declared meaning, which is the unit error BUG-1194
+    exists to prevent, committed deliberately. (2) KEEP POOLING AND ADD A WARNING STRING: refused because a printed caveat is a declaration with a reader and no control (D-3034) - the receipt has carried
+    `rows_off_instrument` for weeks and nothing consumed it, which is exactly how a `PASS` on 24 off-instrument rows survived. (3) EXCLUDE AND ACCEPT A FALSE RED if some cell empties: accepted for the one
+    cell it empties, because the red is TRUE - there is no current-instrument evidence - and it is named as a measurement gap, not as a model failure, and it is repairable for 24 calls. The thing that made
+    (3) wrong in October was that it revoked a REAL pass; it now revokes a verdict that nothing in the tree can reproduce, and it leaves the real pass untouched.'
+  measured: 'ZERO MODEL CALLS, 2026-11-06T18:52. temp/instrument_purity_probe.py grouped governance/model_eval_checkpoint.jsonl by instrument fingerprint and re-judged every (gate, model) cell twice, pooled
+    versus current-instrument-only, through the same partition and the same gold denominators as _bench_gate. STORED VERDICTS THAT WOULD FLIP: 1 - Qwen3.6-35B-A3B-oQ4e-mtp / r5_review, POOLED n=24 off=24
+    acc=0.8750 pass=True -> ON-INSTRUMENT n=0 (24/24 rows off-instrument, zero on ee554da13c67296c). Every other cell unchanged: r5 gpt-oss pooled n=72 off=48 acc=0.8750 fa=0.0833 fi=0.0278 fr=0.1389 ->
+    on-instrument n=24 acc=0.8750 fa=0.0833 fi=0.0000 fr=0.1667; plan gpt-oss, plan Qwen3.6-6bit, plan Qwen3.8-27B and plan oQ4e all n=24 both ways. AFTER THE REPAIR, re-judged with zero calls and receipts
+    appended: r5 gpt-oss n=24 off=96 (of 120 stored) acc=0.8750 margin=+0.3750 fa=0.0833 fr=0.1667 fi=0.0000 set_aside {older_fixture_id 24, older_instrument 48, other_generation_config 24} PASS; r5 oQ4e
+    n=0 set_aside {older_instrument 24} FAIL named "a MEASUREMENT gap, not a model failure"; plan oQ4e n=24 (was 48) fa=0.0000 fr=0.2500 EXACTLY at its ceiling and INSIDE it; plan 6bit / 27B / gpt-oss unchanged
+    n=24. selftest 13/13 (6 ceiling_reasons + 7 pool_decision).'
+  verification: 'python3 tools/model_eval_suite.py --selftest -> 13 ok, "ceiling_reasons controls: 6/6", "pool_decision controls: 7/7", rc 0. python3 temp/instrument_purity_probe.py -> "STORED VERDICTS
+    THAT WOULD FLIP: 1". python3 temp/regate_after_purity.py -> the nine cells above, zero model calls. python3 scripts/check_rail_mutations.py -> the new mutation `off_instrument_rows_are_excluded` reds
+    on its named control and the declared total rises to 73. python3 scripts/check_declaration_consumers.py -> 15 homes / 22 edges resolve.'
+  residual: '(1) The 24 off-instrument rows for oQ4e / r5_review are now a NAMED MEASUREMENT GAP and are NOT re-measured here: oQ4e holds no R5 seat, so spending 24 calls (~216 s) on its number is a cost
+    with no consumer. `_done_keys` keys on `ifp`, so the next run of `--suites reviewing_verdict` refreshes them for free if anyone asks. (2) THE SHARPER READING THIS EXPOSED, which belongs to the seat
+    and not to this decision: on a 12-item gold population the quantum is 0.0833, so ONE false_approve moves the seat from 0.0833 to 0.1667 against a 0.10 ceiling whose headroom is 0.0167 - the ceiling
+    cannot express any reading between "none" and "one" and is a one-item ceiling wearing a rate''s clothes. The lever is the fixture''s gold population, never a looser number, and growing it makes a NEW
+    INSTRUMENT that re-points every candidate''s evidence - a sitting with its own re-measurement budget, not a config edit. (3) Hunk- and point-level presentation order (T-322 limb 2) remains unmeasured
+    and unaffected.'
+  does_not_supersede:
+  - D-3265
+  - D-3266
+  - D-3269
+  - D-3270
+  - D-3295

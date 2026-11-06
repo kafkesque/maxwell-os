@@ -3821,7 +3821,8 @@ tasks:
   owner_note: 'Owner decision taken 2026-11-06 ("gave your S-tier recommendation for false rejection ... I approve that"), which is what BUG-1199 said the ceiling required: "a false_reject_ceiling decides
     which models may hold the seat, which is an owner-level act, not a rail''s".'
   closed: '2026-11-06'
-  closure_evidence: 'D-3353 landed, and the closure is measured rather than asserted. (1) DECLARED: config/r5_review_gate.yaml#bench.false_reject_ceiling 0.25 and config/plan_quality_gate.yaml#bench.false_reject_ceiling
+  closure_evidence: 'MEASURED 2026-11-06 (date added 2026-11-06 by BUG-1318''s repair, which taught gov_sync to read this field: the closure below carried numbered readings and no moment, and the check
+    could not see them): D-3353 landed, and the closure is measured rather than asserted. (1) DECLARED: config/r5_review_gate.yaml#bench.false_reject_ceiling 0.25 and config/plan_quality_gate.yaml#bench.false_reject_ceiling
     0.25, each derived from three intersecting bounds (noise: two item flips must not fire it -> >=0.2083; semantics: a quarter of clean work blocked is a wall -> <=0.2500; asymmetry: looser than false_approve
     0.10, because 0.10 would have refused the only gate passer today at 0.1250 and left the seat empty). (2) REQUIRED, NOT DEFAULTED: tools/model_eval_suite.py#_bench_gate refuses a bench block that declares
     no false_reject_ceiling and no ceiling has a literal default any more (false_approve_ceiling''s 0.10 fallback is gone). (3) ONE RULE, ONE HOME: ceiling_reasons(rates, ceilings), order CEILING_KEYS,
@@ -3868,3 +3869,55 @@ tasks:
     2600, first draw, sha256_16 61fdfc172061a559. (8) RESIDUALS NAMED: bench_preflight has no mutation entry (D-2676 (iv) unmet for that file) and was not given one here; and the documented invocation permanently
     prints ''PREFLIGHT INTERPRETER: could not read the interpreter declaration: ModuleNotFoundError No module named pipeline'' (sys.path[0] is tools/), which needs a sys.path decision under BUG-875.'
   closed_by: assistant
+- id: T-351
+  priority: SHOULD
+  mover: pipeline
+  title: MAKE THE FOURTH IDENTITY AXIS A SET-ASIDE - `_bench_gate` excluded rows for transport, fixture id and generation config but only COUNTED whether a row's material+grader is the tree's, so a role
+    gate conferred PASS on a population measured by a superseded instrument (Qwen3.6-35B-A3B-oQ4e-mtp read n=24 pass=True with 24/24 rows off-instrument and zero on the current fingerprint)
+  source:
+  - BUG-1316
+  - BUG-1123
+  - BUG-1130
+  - BUG-1194
+  - D-3356
+  - D-3034
+  - D-3273
+  - D-3265
+  state: done
+  evidence: 'python3 temp/instrument_purity_probe.py -> "STORED VERDICTS THAT WOULD FLIP: 1"; python3 tools/model_eval_suite.py --selftest -> 13/13 (6 ceiling + 7 pool_decision); python3 scripts/check_rail_mutations.py
+    -> 73 declared rules SEEN to red, including off_instrument_rows_are_excluded. The seat re-reads n=24 acc=0.8750 fa=0.0833 fr=0.1667 PASS.'
+  closed: '2026-11-06'
+  closure_evidence: 'MEASURED 2026-11-06: temp/instrument_purity_probe.py -> STORED VERDICTS THAT WOULD FLIP: 1; tools/model_eval_suite.py --selftest -> 13/13; scripts/check_rail_mutations.py -> 73 declared
+    rules SEEN to red including off_instrument_rows_are_excluded; the seat re-reads acc 0.8750, false_approve 0.0833, false_reject 0.1667, PASS.'
+  reclassified: '2026-11-06: priority HIGH -> SHOULD - gov_sync refused the row: a TITLE that restates a measured count gives one fact two homes (BUG-588/D-2692) and HIGH is not the declared vocabulary
+    [MUST, SHOULD, WORTH] (D-2985). The counts live in evidence with their date, which is where a measurement belongs.'
+- id: T-352
+  priority: WORTH
+  mover: pipeline
+  title: 'ALIGN `bench.status` ACROSS THE TWO ROLE GATES - config/r5_review_gate.yaml declared `status: PASS`, read by nothing and present tense, while its sibling config/plan_quality_gate.yaml declared
+    `DECLARED` with the invariant "never a claim about the gate itself"; two gates, one implementation, two meanings for one key'
+  source:
+  - BUG-1317
+  - D-3356
+  - D-3034
+  - D-2646
+  state: done
+  evidence: python3 -c "yaml.safe_load(open('config/r5_review_gate.yaml'))['bench']['status']" -> DECLARED; grep finds no consumer of the key anywhere in the tree, which is the whole defect.
+  closed: '2026-11-06'
+  closure_evidence: 'MEASURED 2026-11-06: the r5 gate''s bench.status now reads DECLARED, the same declaration and the same invariant its sibling config/plan_quality_gate.yaml carries; grep finds no consumer
+    of the key anywhere in the tree, which is the whole defect.'
+  reclassified: '2026-11-06: priority LOW -> WORTH - gov_sync refused the row: LOW is not the declared vocabulary [MUST, SHOULD, WORTH] (D-2985), and an off-vocab value is silently dropped from the census
+    the faces derive.'
+- id: T-353
+  priority: SHOULD
+  mover: pipeline
+  title: GIVE THE REGISTER ONE MINT-HYGIENE HOME AND AN AMENDMENT ROUTE - `task_register.py --add` validates structure while `gov_sync.py` validates mint hygiene, so a row can be born legal at the writer
+    and permanently illegal on the face, and an identity cell (id, title, source) can never be amended, retired or superseded in place
+  source:
+  - BUG-1318
+  - D-3034
+  - D-2692
+  - D-2660
+  - R-29
+  state: open
+  gate: none - the pipeline can move this alone; it needs no owner word. It is sequenced AFTER the bench work because it is register hygiene, not a measurement.

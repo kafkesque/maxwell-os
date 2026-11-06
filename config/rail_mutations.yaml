@@ -1477,3 +1477,41 @@ mutations:
       of BUG-1194's unit error (a ceiling that reads twice as strict as it was written). The control that catches it
       is the boundary one, and it is deliberately a SEPARATE control from the above-ceiling one, because the two
       failure modes are opposite directions of the same line.
+
+  - id: off_instrument_rows_are_excluded
+    subject: tools/model_eval_suite.py
+    op: replace
+    find: '        return "older_instrument"'
+    replace: '        return POOL  # MUTATION (BUG-1316)'
+    runner: tools/model_eval_suite.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a row graded by ANOTHER instrument is SET ASIDE, not pooled'
+    why: >-
+      BUG-1316/D-3356. The instrument axis was a COUNT that never excluded, so a gate could confer PASS on rows
+      measured by a fully superseded instrument - MEASURED 2026-11-06: Qwen3.6-35B-A3B-oQ4e-mtp read n=24 pass=True
+      acc=0.8750 on r5_review with 24/24 rows off-instrument and ZERO on the current fingerprint. This mutation
+      restores that behaviour exactly: a row whose material+grader is not the tree's is POOLED again. Nothing else
+      changes - the receipt still prints `rows_off_instrument`, the other three set-asides still fire, the gate still
+      returns a verdict - which is why a green run cannot see it and why the defect survived weeks of receipts that
+      named it. The oracle is the control that states the rule positively ("...is SET ASIDE, not pooled"), and the
+      closed-vocabulary control reds with it because `older_instrument` then appears in SET_ASIDE_KEYS with no rule
+      that can return it.
+
+  - id: the_dated_measurement_may_live_in_the_closure_field
+    subject: scripts/gov_sync.py
+    op: replace
+    find: '        ev = str(t.get("evidence", "")) + " " + str(t.get("closure_evidence", ""))'
+    replace: '        ev = str(t.get("evidence", ""))  # MUTATION (BUG-1318)'
+    runner: scripts/gov_sync.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  !!  a CLOSED row whose dated measurement lives in closure_evidence must NOT fire'
+    why: >-
+      BUG-1318. The date rule asks that a row's numbered claim carry the moment it was taken (D-2660), and it read
+      ONE field - `evidence` - while the register's own `--close` writes the dated measurement to `closure_evidence`.
+      The mutation restores the one-field read, so a closed row whose citation is dated exactly where this repository
+      puts it is flagged again; the positive control cannot see the difference (both versions fire on an undated
+      `evidence`), which is why the oracle has to be the NEGATIVE control.

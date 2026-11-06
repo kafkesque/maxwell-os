@@ -553,6 +553,69 @@ def ceiling_reasons(rates: dict[str, Any], ceilings: dict[str, Any]) -> list[str
     return out
 
 
+#: The ONE population a stored row can belong to, or the reason it belongs to none (BUG-1316). A stored row is
+#: measured evidence, and evidence measured by a DIFFERENT instrument is not evidence for this one - so the four
+#: non-`POOL` values are the complete, closed vocabulary of "why this row was set aside". `n` and every rate are
+#: computed over `POOL` rows only, and a row set aside is still REPORTED (counted in `set_aside`, never deleted):
+#: dropping it from the ledger would destroy the evidence, which is a different act from declining to read it.
+POOL = "pool"
+
+#: THE SET-ASIDE VOCABULARY, in the order a row is tested against it. Three of these five were already filters
+#: inside `_bench_gate`; the fourth (`older_instrument`) was a COUNT THAT NEVER EXCLUDED (BUG-1316), and this tuple
+#: is the one home that makes the set closed rather than incidental. ORDER IS LOAD-BEARING: a row that fails two
+#: axes is named by the FIRST one, so the counts on historical receipts keep their meaning (`older_fixture_id` was
+#: 24 on the 2026-11-06 receipt, and it still reads 24).
+SET_ASIDE_KEYS = ("transport_error", "older_fixture_id", "other_generation_config",
+                  "truncated_at_every_budget", "older_instrument")
+
+
+def pool_decision(record: dict[str, Any], *, current_ids: set[str], want_cfg: Any, want_ifp: str) -> str:
+    """Which population a stored row belongs to: `POOL`, or the name of the reason it is set aside.
+
+    ONE HOME, ONE ORDER (D-3353's discipline applied to identity instead of thresholds). Four identity axes decide
+    whether a stored row measures THIS gate's instrument: did it transport at all, is its item still in the fixture,
+    was it measured under the same generation levers (BUG-1112), and was it graded by the same material+grader
+    (BUG-1123). Until BUG-1316 the first two and the fourth were FILTERS and the last was a COUNT, so a gate could
+    confer a PASS on rows measured by a fully superseded instrument. MEASURED 2026-11-06: `Qwen3.6-35B-A3B-oQ4e-mtp`
+    read `n=24 pass=True acc=0.8750` on `r5_review` with 24 of 24 rows off-instrument and ZERO on the current one -
+    literally the sentence BUG-1123's own docstring forbids ("a stale grader's verdict survived the 2026-10-30
+    grader fix and was read as a model result"), still true for that cell because the axis was never enforced.
+
+    WHY THE WORKAROUND EXISTED, AND WHY IT IS RETIRED RATHER THAN OVERRULED. BUG-1123 first EXCLUDED these rows and
+    every model went `n=0, pass=False`, which revoked a real 0.9167 pass - so "report, do not exclude" was the right
+    call AT THE TIME, because every row was off-instrument then. Its forcing condition is now measurably gone: the
+    seated reviewer holds 24 on-instrument rows against `min_n=20`. And the revocation it feared is no longer the
+    cost: a set-aside row is NOT regarded as done by `_done_keys` (it keys on `ifp`), so the next run of the suite
+    re-measures it instead of freezing the old verdict - 24 calls, ~216 s, MEASURED 2026-11-06. The honest verdict
+    for a cell with no current-instrument row is "no measurement", which the existing `n=0` branch already names
+    (BUG-1130), not a pass and not a model failure. A workaround whose forcing condition has disappeared and which
+    has silently outlived it is how a hole becomes permanent.
+
+    Args:
+        record: one stored checkpoint row.
+        current_ids: the ids the tree's fixture builds today.
+        want_cfg: the generation-config fingerprint the gate requires for this model.
+        want_ifp: the instrument fingerprint (material + grader) of the tree today.
+
+    Returns:
+        `POOL`, or one of `SET_ASIDE_KEYS`.
+    """
+    if record.get("err"):
+        return "transport_error"  # a measurement we never took (mirrors _done_keys)
+    if str(record.get("id")) not in current_ids:
+        return "older_fixture_id"  # a superseded fixture is a DIFFERENT instrument
+    if record.get("cfg_fp") != want_cfg:
+        return "other_generation_config"  # BUG-1112: a different lever set
+    # BUG-1114: an item truncated at every budget is an unmeasured item. Pooling it would put the output budget
+    # back inside the accuracy figure, which is what this gate exists to stop.
+    if record.get("na"):
+        return "truncated_at_every_budget"
+    if record.get("ifp") != want_ifp:
+        # BUG-1316: placed LAST so every earlier count keeps its historical value, and named so `n=0` can say why.
+        return "older_instrument"
+    return POOL
+
+
 def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, receipt_path: Path,
                 fixture_module: str, baseline_kind: str) -> dict[str, Any]:
     """Enforce ONE role gate's declared promotion criteria against measured rows (D-3034).
@@ -632,20 +695,6 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # verdict survived the 2026-10-30 grader fix and was read as a model result.
     instrument_digest = _instrument_fp(suite)
 
-    def _off_instrument(record: dict[str, Any]) -> bool:
-        """True when a row was measured with a DIFFERENT instrument than the one in the tree (BUG-1123).
-
-        REPORTED, NOT EXCLUDED - and that distinction was learned the hard way in this same sitting. The first
-        version of this check EXCLUDED such rows, which made `reviewing_verdict` and `plan_quality` report
-        `n=0, pass=False` for EVERY model: a false RED that would have revoked a measured 0.9167 reviewer pass.
-        A gate that cannot read any row has not found a bad model; it has lost its instrument, and those are
-        different verdicts (D-3034). The two role gates are also declared NOT regradable (D-3265): their stored
-        verdict IS their only record, so dropping it destroys the evidence rather than refreshing it. The stale
-        count is therefore carried on the receipt, and the rows are replaced by the next run of the suite -
-        `_done_keys` no longer regards them as done.
-        """
-        return record.get("ifp") != instrument_digest
-
     rows: list[dict[str, Any]] = []
     truncated_rows = 0  # BUG-1114: items the harness could not grade at ANY budget — reported, never pooled
     # BUG-1112: a gate may only pool rows measured under the CURRENT generation config for this model. A row
@@ -655,8 +704,12 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     # BUG-1130: `n=0` names WHY it is zero. Without this, "never measured", "older fixture", "older generation
     # config" and "older instrument" were indistinguishable - and the one diagnostic on the receipt
     # (`rows_off_instrument`) only counted rows that had already survived the other two filters.
-    set_aside: dict[str, int] = {"transport_error": 0, "older_fixture_id": 0,
-                                 "other_generation_config": 0, "truncated_at_every_budget": 0}
+    set_aside: dict[str, int] = {key: 0 for key in SET_ASIDE_KEYS}
+    # BUG-1316: counted over EVERY stored row for this cell, not only the pooled ones - a count taken after the
+    # exclusions would read 0 on every receipt now that the axis excludes, and a diagnostic that always reads zero
+    # has lost its meaning in the opposite direction from BUG-1130's blindness. Its reader (scripts/drift_gate.py)
+    # prints it as "off-instrument rows=N" and is unaffected by which population the number came from.
+    off_instrument_total = 0
     if CKPT.exists():
         for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
             if not line.strip():
@@ -667,22 +720,16 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                 continue
             if record.get("model") != model or record.get("suite") != suite:
                 continue
-            if record.get("err"):
-                set_aside["transport_error"] += 1  # a measurement we never took (mirrors _done_keys)
-                continue
-            if str(record.get("id")) not in current_ids:
-                set_aside["older_fixture_id"] += 1  # a superseded fixture is a DIFFERENT instrument
-                continue
-            if record.get("cfg_fp") != expected_fp:
-                set_aside["other_generation_config"] += 1  # BUG-1112: a different lever set
-                continue
-            # BUG-1114: an item truncated at every budget is an unmeasured item. Pooling it would put
-            # the output budget back inside the accuracy figure, which is what this gate exists to stop.
-            if record.get("na"):
-                truncated_rows += 1
-                set_aside["truncated_at_every_budget"] += 1
-                continue
-            rows.append(record)
+            if record.get("ifp") != instrument_digest:
+                off_instrument_total += 1
+            decision = pool_decision(record, current_ids=current_ids, want_cfg=expected_fp,
+                                     want_ifp=instrument_digest)
+            if decision == POOL:
+                rows.append(record)
+            else:
+                set_aside[decision] += 1
+                if decision == "truncated_at_every_budget":
+                    truncated_rows += 1
 
     # THE PARTITION OF OUTCOMES, AND IT MUST BE COMPLETE (BUG-1194). Before this, a row that was neither ok nor
     # one of the two named error classes was counted NOWHERE - and that is exactly where every
@@ -805,9 +852,13 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "cfg_fp": expected_fp,
         # BUG-1128: `resolved` or `DEGRADED: <reason>` — the state of this verdict's measurement IDENTITY.
         "generation_config": generation_config_state(),
-        # BUG-1123: how many pooled rows were measured with a DIFFERENT instrument. Reported on the receipt so a
-        # verdict cannot silently rest on a superseded grader; the rows are replaced by the suite's next run.
-        "rows_off_instrument": sum(1 for row in rows if _off_instrument(row)),
+        # BUG-1123/BUG-1316: how many stored rows for this cell were measured with a DIFFERENT instrument. The
+        # count now covers EVERY such row (the ones that were pooled under a superseded grader AND the ones the
+        # other three axes had already set aside), because after BUG-1316 the axis EXCLUDES from `n` - and this
+        # receipt line is where a reader learns that the cell's evidence was measured somewhere else. SUPERSEDED
+        # READING, quoted by D-3038: until 2026-11-06 this field counted `sum(1 for row in rows if
+        # _off_instrument(row))` - rows that were off-instrument AND pooled, i.e. a mixed population.
+        "rows_off_instrument": off_instrument_total,
         "model": model,
         "pass": not reasons,
         "n": n,
@@ -968,6 +1019,51 @@ def _selftest() -> int:
                                    {"false_approve": 0.10, "false_insufficient": 0.10}))
 
     print(("ok " if not failures else "FAILED ") + "ceiling_reasons controls: " + str(6 - failures) + "/6", flush=True)
+
+    # ── THE POOLING RULE (BUG-1316) ───────────────────────────────────────────────────────────────────────────
+    # Which stored rows a rate may be computed from. Every control below has a hand-computed answer, and
+    # config/rail_mutations.yaml mutates the instrument axis and asserts that a NAMED one of them goes RED.
+    before = failures
+    ids = {"a", "b"}
+    cfg = "cfg"
+    ifp = "cur"
+    good = {"id": "a", "cfg_fp": cfg, "ifp": ifp}
+
+    # A row that satisfies every axis is the ONLY kind a rate may be computed from.
+    check("a row on the CURRENT instrument is pooled",
+          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp), POOL)
+    # THE DEFECT ITSELF. This row's item is in the fixture and its levers match, so it survives every filter that
+    # existed before BUG-1316 - and it was GRADED BY ANOTHER INSTRUMENT. Hand answer: set aside, by name.
+    check("a row graded by ANOTHER instrument is SET ASIDE, not pooled",
+          pool_decision(dict(good, ifp="old"), current_ids=ids, want_cfg=cfg, want_ifp=ifp), "older_instrument")
+    # ORDER IS DECLARED, so the counts on historical receipts keep their meaning: a row failing two axes is named
+    # by the first. Hand answer: an out-of-fixture row is `older_fixture_id` even though its ifp is old too.
+    check("a row that fails TWO axes is named by the FIRST one",
+          pool_decision({"id": "gone", "cfg_fp": "old", "ifp": "old"}, current_ids=ids,
+                        want_cfg=cfg, want_ifp=ifp), "older_fixture_id")
+    check("a TRANSPORT error is set aside before any instrument question is asked",
+          pool_decision(dict(good, err="timeout"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          "transport_error")
+    check("a row measured under OTHER generation levers is set aside (BUG-1112)",
+          pool_decision(dict(good, cfg_fp="other"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          "other_generation_config")
+    check("a row TRUNCATED at every budget is set aside (BUG-1114)",
+          pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+          "truncated_at_every_budget")
+    # THE VOCABULARY IS CLOSED (the partition discipline of BUG-1194). A name the rule could return but the receipt
+    # does not declare would make `set_aside[key] += 1` a KeyError at run time - a gate that cannot report what it
+    # threw away, which is strictly worse than one that pools it.
+    check("every set-aside name the rule returns is DECLARED in SET_ASIDE_KEYS",
+          sorted({pool_decision({"id": "a", "cfg_fp": "x", "ifp": "x", "err": "e"},
+                                current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+                  pool_decision({"id": "gone"}, current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+                  pool_decision(dict(good, cfg_fp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+                  pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
+                  pool_decision(dict(good, ifp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp)}),
+          sorted(SET_ASIDE_KEYS))
+
+    print(("ok " if failures == before else "FAILED ") + "pool_decision controls: "
+          + str(7 - (failures - before)) + "/7", flush=True)
     return 0 if not failures else 1
 
 

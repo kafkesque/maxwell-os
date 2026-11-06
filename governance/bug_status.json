@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1158,
-  "open_n": 301,
-  "closed_n": 855,
+  "total_ids": 1161,
+  "open_n": 302,
+  "closed_n": 857,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3053,6 +3053,17 @@
         "scripts/research_ref.py",
         "task_register.py"
       ]
+    },
+    {
+      "id": "BUG-1318",
+      "title": "(MED, OPEN \u2014 limb (a) FIXED 2026-11-06) \u2014 THE REGISTER'S WRITE GATE AND ITS FACE GATE DISAGREE ABOUT WHAT A LEGAL TASK ROW IS, and an",
+      "events": 1,
+      "artifacts": [
+        "config/rail_mutations.yaml",
+        "gov_sync.py",
+        "scripts/gov_sync.py",
+        "scripts/task_register.py"
+      ]
     }
   ],
   "closed": [
@@ -3910,7 +3921,9 @@
     "BUG-1312",
     "BUG-1313",
     "BUG-1314",
-    "BUG-1315"
+    "BUG-1315",
+    "BUG-1316",
+    "BUG-1317"
   ],
   "held": [
     {

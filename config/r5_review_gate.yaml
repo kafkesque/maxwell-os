@@ -249,7 +249,15 @@ capability_assumption:
 # THE MEASUREMENT THAT DECIDES A REVIEWER PROMOTION (OWED - BUG-738). A survey is not a measurement (D-2956);
 # D2556's 5-bug snippet is a smoke test, not a ranking.
 bench:
-  status: PASS
+  # CORRECTED 2026-11-06 (BUG-1317), by quotation (D-3038). This key read `PASS` - bare, present tense, and read by
+  # NOTHING: `grep` finds no consumer in the tree, while every actual pass/fail is computed per model per run by
+  # tools/model_eval_suite.py#_bench_gate and written to governance/r5_review_gate_bench.jsonl. A stored `PASS` in a
+  # config with no reader is a claim that survives every future measurement, so a reader could learn from this file
+  # that the gate was fine at a moment when it was refusing. THE SIBLING GATE ALREADY DECLARED THE INVARIANT
+  # (config/plan_quality_gate.yaml#bench.status): "becomes PASS/FAIL per model in bench_receipt; never a claim about
+  # the gate itself". Two gates that share ONE implementation said two different things about what this key means,
+  # which is the second home this repo prices at every drift. It now says what its sibling says.
+  status: DECLARED          # becomes PASS/FAIL per model in bench_receipt; never a claim about the gate itself
   harness: tools/model_eval_suite.py
   suite: reviewing_verdict
   min_n: 20
@@ -326,6 +334,27 @@ bench:
   # a fitted number would have needed re-fitting twice inside one hour. The noise bound only gets stronger as the
   # pooled denominator grows (it is 36 gold items now, so one item is 0.0278 and two flips read 0.1944, still inside).
   # Read the numbers above as the reading THIS KEY WAS DECLARED AGAINST; read the receipt for the current one.
+  #
+  # SUPERSEDED AGAIN, BY THE POPULATION ITSELF (BUG-1316/D-3356), quoted rather than edited away (D-3038): the two
+  # paragraphs above quote `n=72, rows_off_instrument 48` and a false_reject of 0.1389. BOTH NUMBERS CAME FROM A
+  # MIXED POPULATION. `_bench_gate` excluded rows for three identity axes (transport, fixture id, generation config)
+  # and only COUNTED the fourth - whether the row's material+grader is the tree's (BUG-1123's axis) - so 48 of those
+  # 72 rows were measured by an instrument this tree does not carry, and every rate above was an average over three
+  # instruments. MEASURED 2026-11-06T18:52 with ZERO model calls after the fourth axis became a set-aside: n=24 (all
+  # on the current instrument), acc 0.8750, margin +0.3750, false_approve 1/12 = 0.0833, false_reject 2/12 = 0.1667,
+  # false_insufficient 0/12, rows_off_instrument 96 of 120 stored rows - PASS against all three ceilings.
+  # TWO THINGS THAT DID NOT MOVE, and they are the reason this is a repair and not a revision: the seat's PASS, and
+  # its accuracy (0.8750 either way) - the staleness was bookkeeping debt, not a hidden capability change. What
+  # DID move is the over-block reading, from 0.1389 to 0.1667: the mixed population was DILUTING it, i.e. the bound
+  # was being judged on a number better than the current instrument measures. Still inside 0.25, with two items of
+  # headroom of the twelve.
+  # AND THE SHARPER READING, which is what a 12-item gold population costs: one false_approve moves this seat from
+  # 0.0833 to 0.1667 - a jump of a whole 0.0833 - because the quantum of a 12-item population IS 0.0833, against a
+  # 0.10 ceiling whose headroom is 0.0167. The ceiling therefore cannot express any reading between "none" and
+  # "one"; it is a ONE-ITEM ceiling wearing a rate's clothes. The lever is the fixture's gold population (grow the
+  # REJECT-gold side), never a looser number - the same conclusion config/plan_quality_gate.yaml already records for
+  # the plan seat. That growth is a NEW INSTRUMENT and re-points every candidate's evidence, so it is a sitting with
+  # its own re-measurement budget, not a config edit.
   #
   # WHAT A BREACH DOES, exactly, because a ceiling whose consequence is unstated is another declaration with no
   # reader: `pass` becomes False and "false_reject=... > 0.25" is printed AND written to the receipt, which is what

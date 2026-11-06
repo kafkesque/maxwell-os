@@ -1,0 +1,273 @@
+{
+  "ts": "2026-11-06T19:15:10",
+  "instrument": "scripts/instrument_purity_probe.py",
+  "question": "does any stored role-gate cell's VERDICT change when the instrument axis excludes?",
+  "model_calls": 0,
+  "checkpoint": "governance/model_eval_checkpoint.jsonl",
+  "cells": [
+    {
+      "gate": "r5_review",
+      "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 24,
+        "accuracy": 0.875,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0833,
+        "false_insufficient": 0.0,
+        "false_reject": 0.0833,
+        "counts": {
+          "unparsed": 1,
+          "false_approve": 1,
+          "false_reject": 1
+        }
+      },
+      "on_instrument": {
+        "n": 0,
+        "accuracy": 0.0,
+        "n_gold_approve": 0,
+        "n_gold_reject": 0,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.0,
+        "counts": {}
+      },
+      "pooled_pass": true,
+      "on_instrument_pass": false,
+      "flips": true,
+      "set_aside": {
+        "older_instrument": 24
+      },
+      "instrument": "ee554da13c67296c"
+    },
+    {
+      "gate": "r5_review",
+      "model": "gpt-oss-20b-MXFP4-Q8",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 72,
+        "accuracy": 0.875,
+        "n_gold_approve": 36,
+        "n_gold_reject": 36,
+        "false_approve": 0.0833,
+        "false_insufficient": 0.0278,
+        "false_reject": 0.1389,
+        "counts": {
+          "false_approve": 3,
+          "false_reject": 5,
+          "false_insufficient": 1
+        }
+      },
+      "on_instrument": {
+        "n": 24,
+        "accuracy": 0.875,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0833,
+        "false_insufficient": 0.0,
+        "false_reject": 0.1667,
+        "counts": {
+          "false_approve": 1,
+          "false_reject": 2
+        }
+      },
+      "pooled_pass": true,
+      "on_instrument_pass": true,
+      "flips": false,
+      "set_aside": {
+        "older_fixture_id": 24,
+        "other_generation_config": 24,
+        "older_instrument": 48
+      },
+      "instrument": "ee554da13c67296c"
+    },
+    {
+      "gate": "plan_quality",
+      "model": "Qwen3.6-35B-A3B-6bit",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 24,
+        "accuracy": 0.9167,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.1667,
+        "counts": {
+          "false_reject": 2
+        }
+      },
+      "on_instrument": {
+        "n": 24,
+        "accuracy": 0.9167,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.1667,
+        "counts": {
+          "false_reject": 2
+        }
+      },
+      "pooled_pass": true,
+      "on_instrument_pass": true,
+      "flips": false,
+      "set_aside": {
+        "other_generation_config": 24
+      },
+      "instrument": "2054d9db39340c2b"
+    },
+    {
+      "gate": "plan_quality",
+      "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 48,
+        "accuracy": 0.875,
+        "n_gold_approve": 24,
+        "n_gold_reject": 24,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.25,
+        "counts": {
+          "false_reject": 6
+        }
+      },
+      "on_instrument": {
+        "n": 24,
+        "accuracy": 0.875,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.25,
+        "counts": {
+          "false_reject": 3
+        }
+      },
+      "pooled_pass": true,
+      "on_instrument_pass": true,
+      "flips": false,
+      "set_aside": {
+        "older_instrument": 24
+      },
+      "instrument": "2054d9db39340c2b"
+    },
+    {
+      "gate": "plan_quality",
+      "model": "Qwen3.8-27B-MTP4",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 24,
+        "accuracy": 0.9167,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.1667,
+        "counts": {
+          "false_reject": 2
+        }
+      },
+      "on_instrument": {
+        "n": 24,
+        "accuracy": 0.9167,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.0,
+        "false_insufficient": 0.0,
+        "false_reject": 0.1667,
+        "counts": {
+          "false_reject": 2
+        }
+      },
+      "pooled_pass": true,
+      "on_instrument_pass": true,
+      "flips": false,
+      "set_aside": {
+        "older_fixture_id": 1,
+        "other_generation_config": 24
+      },
+      "instrument": "2054d9db39340c2b"
+    },
+    {
+      "gate": "plan_quality",
+      "model": "gpt-oss-20b-MXFP4-Q8",
+      "min_n": 20,
+      "ceilings": {
+        "false_approve": 0.1,
+        "false_insufficient": 0.1,
+        "false_reject": 0.25
+      },
+      "pooled": {
+        "n": 24,
+        "accuracy": 0.7083,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.1667,
+        "false_insufficient": 0.0,
+        "false_reject": 0.4167,
+        "counts": {
+          "false_approve": 2,
+          "false_reject": 5
+        }
+      },
+      "on_instrument": {
+        "n": 24,
+        "accuracy": 0.7083,
+        "n_gold_approve": 12,
+        "n_gold_reject": 12,
+        "false_approve": 0.1667,
+        "false_insufficient": 0.0,
+        "false_reject": 0.4167,
+        "counts": {
+          "false_approve": 2,
+          "false_reject": 5
+        }
+      },
+      "pooled_pass": false,
+      "on_instrument_pass": false,
+      "flips": false,
+      "set_aside": {
+        "older_fixture_id": 1,
+        "other_generation_config": 24
+      },
+      "instrument": "2054d9db39340c2b"
+    }
+  ],
+  "flips": 1,
+  "provenance": {
+    "decision": "D-3356",
+    "bugs": [
+      "BUG-1316"
+    ],
+    "method": "replicates tools/model_eval_suite.py#_bench_gate row selection twice - shipped (pooled) and instrument-enforced - and judges both with the gate's own partition, gold denominators and ceilings; the ONLY difference between the two readings is the axis under test",
+    "what_this_is_not": "not a capability verdict on any model, and not a re-measurement: it reads rows already on disk. A cell with n=0 on-instrument is a MEASUREMENT GAP, not a refusal."
+  }
+}

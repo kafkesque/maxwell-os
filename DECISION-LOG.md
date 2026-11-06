@@ -8038,3 +8038,105 @@ D-3354 repair.
 >
 > WHY NOT EDIT THE DECISION'S PROSE: a minted record that is silently re-pointed is a record whose readers cannot tell which version said what. One
 > append is cheaper than a second decision and leaves both facts visible — the citation as written, and where its referent actually is.
+## D-3356 — The fourth identity axis was counted and never enforced (2026-11-06)
+
+**THE DEFECT HAS ONE SENTENCE:** a role gate could confer `pass=True` on a population measured by a superseded
+instrument, because `_bench_gate` excluded rows for three identity axes and only *counted* the fourth.
+
+Four things decide whether a stored checkpoint row is evidence for *this* gate:
+
+| axis | the question | before | now |
+|---|---|---|---|
+| `transport_error` | did the call complete at all | **excluded** | excluded |
+| `older_fixture_id` | is the item still in the fixture | **excluded** | excluded |
+| `other_generation_config` | same lever set (BUG-1112) | **excluded** | excluded |
+| `ifp != _instrument_fp(suite)` | same material **and** grader (BUG-1123) | **counted only** | **excluded, by name** |
+
+The receipt therefore *named* the contamination in `rows_off_instrument` while every rate — including all three
+safety ceilings — was computed straight through it. A bound on a rate computed over a mixed population is a bound
+on something the instrument never measured.
+
+**MEASURED, NOT ARGUED.** Grouping the checkpoint by instrument fingerprint and re-judging every stored cell both
+ways found exactly one verdict resting on the hole:
+
+| cell | as shipped | on one instrument |
+|---|---|---|
+| `Qwen3.6-35B-A3B-oQ4e-mtp` / `r5_review` | `n=24 off=24 pass=True acc=0.8750` | `n=0` — **24/24 rows off-instrument, ZERO on `ee554da13c67296c`** |
+| `gpt-oss-20b-MXFP4-Q8` / `r5_review` | `n=72 off=48 acc=0.8750 fr=0.1389` | `n=24 acc=0.8750 fr=0.1667` |
+| `plan_quality` × 4 models | `n=24..48` | unchanged `n=24` |
+
+That first row is, verbatim, the sentence BUG-1123's own docstring forbids — *"a stale grader's verdict survived the
+2026-10-30 grader fix and was read as a model result"* — still true for that cell, because the axis was never
+enforced.
+
+**WHY IT SURVIVED: REAL DEFECT, ZERO BLAST RADIUS.** The R5 deep and fast reviewer is `gpt-oss-20b-MXFP4-Q8` and
+`Qwen3.8-27B` is declared `not_candidates`; oQ4e holds no R5 seat. Nothing red, nobody blocked, one receipt field
+quietly saying `off=24`. That combination is what lets a hole live.
+
+**THE DILUTION, WHICH IS THE PART THAT TOUCHES THE CEILINGS.** On the seat, pooling made the over-block rate read
+*better* than the instrument measures: `false_reject` 0.1389 pooled against 0.1667 on one instrument. The three
+ceilings landed in this repo hours earlier are bounds on rates, so a mixed denominator errs in the direction that
+makes a bound fire **late**.
+
+**WHY "REPORT, DO NOT EXCLUDE" WAS RIGHT AND IS NOW WRONG.** BUG-1123 first *excluded* these rows and every model
+went `n=0, pass=False`, revoking a measured 0.9167 reviewer pass — a false RED, because a gate that cannot read any
+row has not found a bad model, it has lost its instrument (D-3034). The workaround was **correct at the time**: then,
+every row was off-instrument. Its forcing condition is now measurably gone (the seat holds 24 on-instrument rows
+against `min_n=20`), and the cost it feared is gone for a reason already in the tree — `_done_keys` keys on `ifp`,
+so a set-aside row is **not done** and the next run re-measures it (24 calls, ~216 s, measured). The honest verdict
+for a cell with no current-instrument row is *"no measurement"*, which the existing `n=0` branch already names
+(BUG-1130) — not a pass, and not a model failure. A workaround whose forcing condition has disappeared and which
+silently outlives it is how a hole becomes permanent.
+
+**THE FIX, ONE HOME, ONE ORDER, ONE CLOSED VOCABULARY.** `pool_decision()` returns `POOL` or one of
+`SET_ASIDE_KEYS`; `older_instrument` is tested **last**, so every count on a historical receipt keeps its value
+(`older_fixture_id` read 24 before and reads 24 now). `rows_off_instrument` now counts *every* off-instrument row for
+the cell — a count over pooled rows would read 0 on every receipt once the axis excludes, and a diagnostic that
+always reads zero has lost its meaning in the opposite direction from BUG-1130's blindness. A set-aside row is
+**not deleted**: the role gates are declared not regradable (D-3265), so the row *is* its only record, and it is
+counted in `set_aside` so `n=0` names its cause. `scripts/drift_gate.py` keeps its reader role and has **no second
+implementation** (the two role gates are in `not_regradable_suites`) — C21 verified, not assumed.
+
+**THE CONTROL IS SEEN.** Seven known-answer controls, one of them the defect itself, one the declared order, one the
+closed vocabulary; `--selftest` prints `ceiling_reasons controls: 6/6` and `pool_decision controls: 7/7`.
+`config/rail_mutations.yaml#off_instrument_rows_are_excluded` flips the axis back to `POOL` and asserts a **named**
+control goes RED.
+
+**WHAT DID NOT MOVE, AND IT IS THE POINT.** The seat's PASS, and its accuracy — 0.8750 either way. The staleness was
+bookkeeping debt, not a hidden capability change. What moved is the over-block reading, and it moved *up*, toward
+honesty.
+
+**AND THE SHARPER READING THIS EXPOSED, WHICH IS THE NEXT SITTING'S SUBJECT.** On a 12-item gold population the
+quantum is 0.0833, so **one** `false_approve` moves the seat from 0.0833 to 0.1667 against a 0.10 ceiling whose
+headroom is 0.0167. The ceiling cannot express any reading between "none" and "one": it is a **one-item ceiling
+wearing a rate's clothes**. The lever is the fixture's gold population — never a looser number — and growing it
+makes a *new instrument* that re-points every candidate's evidence. That is a sitting with its own re-measurement
+budget, not a config edit.
+
+**ALSO FIXED IN THE SAME ACT (BUG-1317).** `config/r5_review_gate.yaml#bench.status` read `PASS` — bare, present
+tense, read by **nothing** — while its sibling `config/plan_quality_gate.yaml#bench.status` read `DECLARED` with the
+invariant stated: *"becomes PASS/FAIL per model in bench_receipt; never a claim about the gate itself"*. Two gates
+enforced by one implementation, disagreeing about what the same key means. The r5 block now says what its sibling
+says, with the superseded value quoted in place (D-3038).
+> NOTE (2026-11-06; APPENDED, because this region is append-only — D-824). D-3356's `verification` cites
+> `temp/instrument_purity_probe.py` and `temp/regate_after_purity.py`. **`temp/` is GITIGNORED** (`.gitignore:38`), so
+> both citations named a path that is not in the tree — the SAME defect this repository corrected for D-3355 one hour
+> earlier, made again by the same hand in the same sitting. The measurement was right; the referent was not.
+>
+> **THE DURABLE HOMES, NAMED HERE RATHER THAN EDITED INTO THE MINTED PROSE.** The instrument now lives at
+> `scripts/instrument_purity_probe.py` — re-runnable, four seconds, ZERO model calls, so the claim can be re-taken
+> after any change to the pooling rule, the fixture or the grader instead of being remembered. Its receipt is
+> `governance/INSTRUMENT_PURITY_PROBE_20261106.json`, carrying the same per-cell two-way readings with a `provenance`
+> block that states what the probe is NOT (not a capability verdict, not a re-measurement).
+>
+> **AND THE SAME DEFECT IS IN D-3355, WHICH THIS NOTE CORRECTS FOR THE RECORD.** D-3355's residual placed its paired
+> probe at `temp/presentation_probe_t322.py` and described `temp/` as "the repo's declared home for disposable probes".
+> That home is gitignored, so the SCRIPT is not in the tree and the phrase "declared home" was wrong: what `temp/`
+> is, is an undeclared scratch space. D-3355's CLAIM survives because its receipt is durable
+> (`governance/T322_PRESENTATION_PROBE_20261106.json`); its SCRIPT does not, and reproducing that probe now requires
+> re-writing it from the narrative. Recorded rather than repaired, because the alternative to a durable receipt is not
+> a rewritten history.
+>
+> **THE RULE THIS YIELDS, FOR THE NEXT SITTING.** A probe's script may be cited only if it is TRACKED; when it is not,
+> the durable referent must be the RECEIPT, and the receipt must therefore carry enough of the method that the
+> measurement is legible without the code.

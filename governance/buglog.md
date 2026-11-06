@@ -35705,3 +35705,116 @@ fingerprint change was not a capability change; (b) the pooled denominator grew 
 D-3353's noise bound holds - 2 item flips now read 0.1389 + 0.0556 = 0.1944, still inside 0.25 - and it is the
 argument FOR declaring a semantic wall instead of a number fitted to a reading: a fitted ceiling would have needed
 re-fitting twice in one hour.
+## BUG-1316 (HIGH, FIXED 2026-11-06) — THE FOURTH IDENTITY AXIS WAS COUNTED AND NEVER ENFORCED: a role gate could confer PASS on a population measured by a superseded instrument
+
+**SYMPTOM.** `tools/model_eval_suite.py#_bench_gate` decides which stored checkpoint rows a role gate may compute its
+rates from. It tested four identity axes and treated them as two classes. Three were FILTERS that removed the row:
+`transport_error` (an `err` field), `older_fixture_id` (an item the tree no longer builds), `other_generation_config`
+(`cfg_fp` differs, BUG-1112). The fourth - `record["ifp"] != _instrument_fp(suite)`, i.e. whether the row's MATERIAL
+and GRADER are the ones in the tree, the axis BUG-1123 was filed about - was a COUNT. `_off_instrument()` returned it,
+`rows_off_instrument` carried it onto the receipt, and nothing consumed it. The rates, the accuracy, the margin and all
+three ceilings were computed THROUGH the contamination the receipt was naming.
+
+**MEASURED (2026-11-06, zero model calls).** Grouping `governance/model_eval_checkpoint.jsonl` by instrument
+fingerprint and re-judging every stored (gate, model) cell both ways found exactly one verdict resting on it:
+`Qwen3.6-35B-A3B-oQ4e-mtp` on `r5_review` read `n=24 pass=True acc=0.8750` with **24 of 24 pooled rows
+off-instrument and ZERO on the current fingerprint `ee554da13c67296c`**. That is, verbatim, the sentence BUG-1123's own
+docstring forbids - *"a stale grader's verdict survived the 2026-10-30 grader fix and was read as a model result"* -
+still true for that cell because the axis was never enforced.
+
+**WHY IT WAS NOT AN OUTAGE, WHICH IS WHY IT SURVIVED.** The R5 deep and fast reviewer is `gpt-oss-20b-MXFP4-Q8`, and
+`Qwen3.8-27B` is declared `not_candidates`; oQ4e holds no R5 seat. So the stale PASS belonged to a model nobody is
+seated on, and the seat itself held 24 on-instrument rows. The defect was real and the blast radius was zero, which is
+the combination that lets a hole live: nothing red, nobody blocked, one receipt field quietly saying `off=24`.
+
+**THE DILUTION, WHICH IS THE PART THAT MATTERS FOR THE CEILINGS.** On the seat, pooling made the over-block rate read
+BETTER than the instrument measures: `false_reject` 5/36 = 0.1389 pooled against 2/12 = 0.1667 on the current
+instrument. Every ceiling this repository added on 2026-11-06 is a bound on a RATE, so a mixed population is not a
+cosmetic defect in the evidence - it is a defect in the thing the bound is a bound on, and it errs in the direction
+that makes a bound fire LATE.
+
+**WHY "REPORT, DO NOT EXCLUDE" WAS RIGHT AND IS NOW WRONG.** BUG-1123 first EXCLUDED these rows and every model went
+`n=0, pass=False`, which revoked a measured 0.9167 reviewer pass - a false RED, since a gate that cannot read any row
+has not found a bad model, it has lost its instrument (D-3034). So the workaround was CORRECT AT THE TIME: at that
+moment every row was off-instrument. Its forcing condition is measurably gone (the seated reviewer holds 24
+on-instrument rows against `min_n=20`), and the cost it feared is gone for a reason already in the tree: `_done_keys`
+keys on `ifp`, so a set-aside row is NOT done, and the next run re-measures it (24 calls, ~216 s, measured). The
+honest verdict for a cell with no current-instrument row is "no measurement" - which the existing `n=0` branch already
+names (BUG-1130) - not a pass, and not a model failure.
+
+**FIXED.** The four checks are one function, `pool_decision(record, current_ids, want_cfg, want_ifp)`, returning
+`POOL` or one of `SET_ASIDE_KEYS = (transport_error, older_fixture_id, other_generation_config,
+truncated_at_every_budget, older_instrument)`. `older_instrument` is tested LAST, so every count on a historical
+receipt keeps its value (`older_fixture_id` was 24 on the 2026-11-06T18:30 receipt and still reads 24).
+`rows_off_instrument` now counts EVERY off-instrument row for the cell rather than only the pooled ones: after the
+axis excludes, a count taken over pooled rows would read 0 on every receipt, and a diagnostic that always reads zero
+has lost its meaning in the opposite direction from BUG-1130's blindness. A set-aside row is NOT deleted - the role
+gates are declared not regradable (D-3265), so the row IS its only record, and it is counted in `set_aside` so `n=0`
+names its cause. `scripts/drift_gate.py` remains a reader of the count and has no second implementation of the rule
+(the two role gates are in `not_regradable_suites`), so `_bench_gate` is still the only home (C21 verified).
+
+**THE CONTROL IS SEEN (D-2676 clauses ii and iv).** Seven known-answer controls in `_selftest()`, one of them the
+defect itself ("a row graded by ANOTHER instrument is SET ASIDE, not pooled"), one the declared order, one the closed
+vocabulary. `config/rail_mutations.yaml#off_instrument_rows_are_excluded` flips the axis back to `POOL` and asserts a
+NAMED control goes RED. `--selftest` now prints `ceiling_reasons controls: 6/6` and `pool_decision controls: 7/7`.
+
+**REGRESSION SURFACE, MEASURED.** Every stored cell re-judged after the change: `r5_review` gpt-oss n=24 (was 72)
+acc 0.8750 margin +0.3750 false_approve 0.0833 false_reject 0.1667 false_insufficient 0.0000 PASS; `r5_review` oQ4e
+n=0 `set_aside {older_instrument 24}` FAIL as a MEASUREMENT GAP; `plan_quality` 6bit / 27B / gpt-oss unchanged at
+n=24; `plan_quality` oQ4e n=24 (was 48) with `false_reject` 0.2500 EXACTLY at its ceiling and INSIDE it. No seat
+emptied, no pass revoked, no model newly refused.
+
+## BUG-1317 (LOW, FIXED 2026-11-06) — `bench.status: PASS` was read by nothing and contradicted the sibling gate's own declared invariant
+
+**SYMPTOM.** `config/r5_review_gate.yaml#bench.status` read `PASS`: bare, present tense, and consumed by no code -
+`grep` finds no reader in the tree, while every actual pass/fail is computed per model per run by
+`_bench_gate` and written to `governance/r5_review_gate_bench.jsonl`. A stored `PASS` with no reader is a claim that
+survives every future measurement, so a reader could learn from the config that the gate was fine at a moment when it
+was refusing.
+
+**THE MISALIGNMENT, WHICH IS WHY IT IS A BUG AND NOT A TYPO.** `config/plan_quality_gate.yaml#bench.status` reads
+`DECLARED` and carries the invariant in a comment: *"becomes PASS/FAIL per model in bench_receipt; never a claim about
+the gate itself"*. The two gates are enforced by ONE implementation (C21), and they said two different things about
+what the same key means - a second home for one fact, in the exact place drift is cheapest to introduce.
+
+**FIXED.** `status: DECLARED`, with the superseded value quoted in place (D-3038) rather than deleted, and the sibling
+gate's invariant restated so the two configs now agree.
+
+**MEASURED.** `python3 -c "yaml.safe_load(config/r5_review_gate.yaml)['bench']['status']"` -> `DECLARED`. No reader
+changed behaviour, because there was no reader: that is the whole defect.
+## BUG-1318 (MED, OPEN — limb (a) FIXED 2026-11-06) — THE REGISTER'S WRITE GATE AND ITS FACE GATE DISAGREE ABOUT WHAT A LEGAL TASK ROW IS, and an identity cell cannot be amended, so the face shows a fault nothing can remove
+
+**SYMPTOM.** `scripts/task_register.py --add` accepted two rows (T-351, T-352) that `scripts/gov_sync.py --check`
+then flagged with `!!` on every face render. The write gate (`task_register.faults()`) and the face gate
+(`gov_sync.task_faults()`) validate the SAME register and do not share a single rule, so a row can be born legal at
+the writer and permanently illegal at the face.
+
+**MEASURED.** `--add` exited 0 and wrote `168` then `169` rows; `gov_sync.py --check` then returned rc 2 with four
+faults on those two rows (a title restating a measured count, and two evidence fields carrying numbers with no date).
+Neither gate's rules are the other's: the writer checks structure (required cells, id pattern, birth state, duplicate
+ids) and the face checks mint hygiene (vocabulary, mover coherence, census duplication, dated citations).
+
+**WHY IT MATTERS MORE THAN A NAGGING WARNING.** An identity cell - `id`, `title`, `source` - may never be re-assigned:
+`--reclass` refuses anything but `priority` and `mover`, on the stated principle that a statement is what makes a row
+that row. There is no retirement, no amendment and no supersede-in-place route (`--add` refuses a duplicate id and
+points at "append a SUPERSEDING row"), and no `--drop`. So a mint-hygiene fault created at birth is PERMANENT and
+not actionable, and a checkout agent reading the face learns that `!!` sometimes means "unfixable". That is how a rail
+trains its readers to skip it - the BUG-1233 class, applied to the register.
+
+**LIMB (a), FIXED 2026-11-06.** The date rule read ONE field (`evidence`) while the register's own `--close` writes the
+dated measurement to `closure_evidence`, so a closed row whose citation was dated exactly where this repository puts it
+was still flagged. The rule now reads both, with two new known-answer controls (one NEGATIVE - a dated
+`closure_evidence` must NOT fire - because the positive control cannot tell "reads both" from "reads neither"), and
+`config/rail_mutations.yaml#the_dated_measurement_may_live_in_the_closure_field` restores the one-field read and
+asserts the negative control goes RED. `gov_sync.py --selftest` 42 known answers; rail mutations 74 declared rules
+SEEN to red. The repair immediately surfaced a real pre-existing fault: T-349 (closed the previous sitting) carried a
+closure with numbered readings and no moment, now dated by re-closing through the lawful route.
+
+**LIMB (b), OPEN - the named remedy, deliberately not built here.** Move the mint-hygiene rules into ONE home that
+BOTH gates call (C21), so `--add` fails closed at birth on exactly what the face would flag; and add an amendment route
+for a row that is `done`, uncited by any decision, and structurally wrong - an amendment that keeps the pre-image in
+the journal, which is what `write_guard` already does for every other governed artifact.
+
+**RESIDUAL, STATED PLAINLY AND NOT HIDDEN.** One face warning survives this sitting and it is MINE: T-351's title
+restates a bench measurement (`24/24 rows`). The register cannot amend it, so it is recorded here rather than
+papered over, and it is the live instance limb (b) exists to remove.

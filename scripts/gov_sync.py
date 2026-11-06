@@ -159,7 +159,11 @@ def task_faults(tasks: list, d: dict) -> list[str]:
                 out.append(f"{tid}.{field} restates a measured count ({m.group(0)!r}) - a count a register "
                            f"owns has ONE home (BUG-588/D-2692): state it in `evidence` with its date, or "
                            f"leave it to the census the faces derive from the block")
-        ev = str(t.get("evidence", ""))
+        # CORRECTED 2026-11-06 (BUG-1318), because the check could not see the register's OWN convention: `--close`
+        # writes the dated measurement to `closure_evidence`, not to `evidence`, so a CLOSED row whose citation is
+        # dated exactly where this writer puts it was still flagged. Reading both fields tests the property the rule
+        # is actually about - the row's evidence carries a moment - instead of one field's spelling of it.
+        ev = str(t.get("evidence", "")) + " " + str(t.get("closure_evidence", ""))
         if re.search(r"\d", ev) and not DATE_RE.search(ev):
             out.append(f"{tid}.evidence carries a measurement with no date - a citation is a claim at the "
                        f"MOMENT OF MINT (D-2660): add the date it was measured")
@@ -900,6 +904,17 @@ def selftest() -> int:
          any("ONE home" in f for f in task_faults([{**base, "id": "T-1", "state": "open", "mover": "pipeline", "title": "108 of 185 open bugs"}], d))),
         ("an evidence line carrying a count with no date must fire",
          any("MOMENT OF MINT" in f for f in task_faults([{**base, "id": "T-1", "state": "open", "mover": "pipeline", "title": "t", "evidence": "185 open"}], d))),
+        # BUG-1318, both directions, because the rule now reads TWO fields and a one-directional control cannot
+        # tell "reads both" from "reads neither": `--close` writes the dated measurement to `closure_evidence`, so a
+        # check that reads only `evidence` flagged the register's OWN convention.
+        ("a CLOSED row whose dated measurement lives in closure_evidence must NOT fire",
+         not any("MOMENT OF MINT" in f for f in task_faults(
+             [{**base, "id": "T-1", "state": "done", "mover": "pipeline", "title": "t",
+               "evidence": "180 open", "closure_evidence": "MEASURED 2026-11-06: 180 open"}], d))),
+        ("a CLOSED row whose closure_evidence carries an UNDATED count MUST fire",
+         any("MOMENT OF MINT" in f for f in task_faults(
+             [{**base, "id": "T-1", "state": "done", "mover": "pipeline", "title": "t",
+               "evidence": "no digits here", "closure_evidence": "180 open"}], d))),
         ("the derived block LEADS with the OWNER LANE (before the pipeline lane)",
          render_block(d, x, decs=[]).index("OWNER LANE") < render_block(d, x, decs=[]).index("PIPELINE LANE")),
         ("a lane longer than face_list_limit MUST name the rows it did not print (BUG-842/T-142)",

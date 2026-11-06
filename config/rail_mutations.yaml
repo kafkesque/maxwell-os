@@ -26,7 +26,13 @@ fixture:
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
   # runner was red and the gate reported the MUTATION as the fault. A declared input that EXISTS is the point.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl]
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/eval_grading.py, tools/eval_suites.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py]
+  # ^ MEASURED 2026-11-06 (D-3353, `over_block_ceiling_is_load_bearing`): the bench ceilings' runner is
+  #   tools/model_eval_suite.py and its import chain is FLAT SIBLINGS (eval_grading, eval_suites) plus the two
+  #   fixture modules eval_suites imports at the bottom of its own file - `include_dirs` carries only scripts and
+  #   config, so without these five the runner would not exist in the fixture and the baseline would red for a
+  #   MISSING FILE rather than for the mutation (the BUG-589 shape, one declaration over). Carried
+  #   FILE-GRANULARLY, the discipline the note below states: a whole `tools/` would carry harnesses no runner reads.
   # ^ MEASURED 2026-10-31 (D-2679's mutation `registry_receipt_verdict_is_load_bearing`): the registry-receipt
   #   runner's FIFTH control asserts the LIVE registry is attributed, and `last_governed_write` answers that by
   #   joining the file's current sha256-16 against the governed-write JOURNAL. Without this line the baseline reds in
@@ -1432,3 +1438,42 @@ mutations:
       proves the splice, still reads the list back, and still prints its obligation. The ONLY thing that changes is
       that an unnamed pin has become movable, and the control that catches it is the one that asserts the NEGATIVE
       direction on a record whose payload really does not name the token.
+
+  - id: over_block_ceiling_is_load_bearing
+    subject: tools/model_eval_suite.py
+    op: replace
+    find: '        if rate > ceiling:'
+    replace: '        if False:  # MUTATION (D-3353)'
+    runner: tools/model_eval_suite.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a rate ABOVE its ceiling is refused, in CEILING_KEYS order'
+    why: >-
+      D-3353/BUG-1199. The over-block rate (`false_reject`) was MEASURED, printed and receipted on every run for
+      weeks and compared against NOTHING, so a reviewer that blocked legitimate work without limit could hold the
+      R5 seat. The mutation makes every ceiling inert, which is invisible in a green run: the r5_review and
+      plan_quality blocks still parse, the pooling still runs, the rates are still printed, `pass` still answers,
+      and the incumbent still passes - the ONLY thing that changes is that no rate can ever refuse anything. It is
+      therefore the negative control that has to be the witness, and `over_block_ceiling_is_load_bearing` names it.
+      MEASURED 2026-11-06: the same class held for the two ceilings that DID exist - no selftest, no receipt and no
+      mutation could make either of them fail on purpose.
+
+  - id: ceiling_comparison_is_strict_at_its_own_value
+    subject: tools/model_eval_suite.py
+    op: replace
+    find: '        if rate > ceiling:'
+    replace: '        if rate >= ceiling:'
+    runner: tools/model_eval_suite.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a rate EXACTLY equal to its ceiling is INSIDE it'
+    why: >-
+      D-3353. A ceiling is a BOUND, so it must permit its own value: 6 of 24 = 0.2500 is the declared over-block
+      ceiling and it is a permitted reading, not a breach. Making the comparison non-strict does not touch any
+      existing verdict - every current row sits strictly below its ceiling, so a green run cannot see it - and it
+      silently converts a declared bound into a bound one item stricter than declared, which is exactly the shape
+      of BUG-1194's unit error (a ceiling that reads twice as strict as it was written). The control that catches it
+      is the boundary one, and it is deliberately a SEPARATE control from the above-ceiling one, because the two
+      failure modes are opposite directions of the same line.

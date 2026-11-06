@@ -55,6 +55,21 @@ bench:
   # rather than left at 0.0, because a ceiling of zero would be a bar nobody measured and would refuse a
   # candidate for a single unparsed-adjacent answer.
   false_insufficient_ceiling: 0.10
+  # D-3353: the SAME inversion was live on THIS gate - it measures `false_reject` on every run and bounded it
+  # nowhere - so the ceiling is declared here too rather than only on the reviewer. The number is the same 0.25 and
+  # rests on the same three bounds (noise / semantics / asymmetry; derived in config/r5_review_gate.yaml#bench).
+  # MEASURED 2026-11-06 with ZERO model calls (`plan_quality_gate`, stored rows only), in the DECLARED unit: the
+  # plan seat's holder Qwen3.8-27B-MTP4 reads false_reject 2/12 = 0.1667 (the stored row printed 0.0833 because it
+  # predates `rate_unit` and is OF_ALL_ITEMS by record - BUG-1198's conversion, x2).
+  # gpt-oss reads 0.4167 and is already REFUSED here on false_approve 0.1667 > 0.10, so NO stored verdict changes
+  # status under this ceiling: the declaration binds future rows, never past ones.
+  # THE HONEST LIMIT, stated because it is the one place this number is TIGHT: 12 gold-APPROVE items resolve to
+  # 0.0833, so 0.25 leaves exactly ONE item of headroom on this gate while the reviewer's 24 items leave four. A
+  # ceiling that two item flips cannot fire would have to be >= 0.3333 here, which is above the quarter-of-clean-
+  # work wall (bound 2) - so the bound is deliberately NOT loosened to fit this population. The lever is the
+  # fixture's gold population, which re-points every candidate's evidence and is therefore its own decision, not a
+  # number chosen here (D-3353 residual).
+  false_reject_ceiling: 0.25
 
 # Where a row is written. One file per gate: the resolver keys rows by (gate, model), so a plan_quality PASS can
 # never satisfy the `review` role's r5_review gate (BUG-1063 limb 1).

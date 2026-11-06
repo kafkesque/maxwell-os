@@ -282,6 +282,46 @@ bench:
   # is the only way to buy resolution; it is not done here because a fixture bump re-points every candidate's
   # evidence (see the ids note in tools/model_eval_suite.py#_bench_gate) and that is its own decision.
   false_insufficient_ceiling: 0.10
+  # ── THE FOURTH CEILING: THE OVER-BLOCK RATE (BUG-1199's second half; D-3353; owner approval 2026-11-06) ───────
+  # `false_reject` was MEASURED on every run, printed on every receipt, and bounded NOWHERE. `bench` carried a
+  # margin floor and two ceilings, so the rate that costs rewrite cycles and human acknowledgements - rather than
+  # safety - was unbounded by declaration. That is D-3034 with the sign flipped: the number had a reader and no
+  # control. BUG-1199 named the repair as an OWNER-LEVEL act ("a `false_reject_ceiling` decides which models may
+  # hold the seat, which is an owner-level act, not a rail's"); the owner took it 2026-11-06.
+  #
+  # THE NUMBER IS DERIVED FROM THREE BOUNDS THAT INTERSECT, not chosen to fit a measurement - D-3295 refused
+  # exactly that on the sibling rate, and a ceiling fitted to today's reading would be a ceiling re-chosen the next
+  # time the reading moves:
+  #   (1) NOISE. The only draw-to-draw instability this seat has ever had documented is ONE ITEM (BUG-1199: one
+  #       fixture item flipped INSUFFICIENT -> REJECT between two runs at temperature 0.0; on production files the
+  #       same reviewer returned two different verdicts on one digest inside five minutes). At 24 gold-APPROVE
+  #       items, 1 item = 0.0417, so a ceiling within TWO items of the measured rate would be fired by the
+  #       instrument's own coin-flip rather than by a change in the model: ceiling >= 0.1250 + 2(0.0417) = 0.2083.
+  #   (2) SEMANTICS. Above a QUARTER of unambiguous legitimate artefacts blocked, the seat costs more than it saves
+  #       - a human acknowledgement or a re-draw cycle in every fourth clean artefact - so it is a wall, not a
+  #       gate: ceiling <= 0.2500.
+  #   (3) ASYMMETRY. It must be LOOSER than `false_approve_ceiling` (0.10), because a false approve lands bad
+  #       bytes in the corpus while a false reject costs a cycle. This bound is what REFUSES the house convention:
+  #       0.10 here would refuse the incumbent TODAY (measured 0.1250), evicting the only gate passer this fixture
+  #       has ever had and leaving the seat empty - an outage produced by a declaration, not by a model.
+  # (1) and (2) meet only in (0.2083, 0.2500]; 0.2500 is the top of that interval, so the ceiling fires only after
+  # FOUR more false rejects than the incumbent has today (7 of 24) - four times the instability ever documented.
+  # 0.20 is REFUSED on (1): two item flips (0.2083) would fire it.
+  #
+  # MEASURED 2026-11-06 with ZERO model calls (`tools/model_eval_suite.py reviewing_verdict_gate`, which only pools
+  # stored rows): false_reject 3/24 = 0.1250, false_approve 2/24 = 0.0833, false_insufficient 1/24 = 0.0417,
+  # acc 0.8750, margin +0.3750, n=48 (24 fixture items x 2 runs). CAVEAT, carried on the receipt and NOT repaired
+  # here: rows_off_instrument = 48/48 - the current instrument fingerprint `ee554da13c67296c` appears on NO row, so
+  # every pooled row was measured with an instrument this tree no longer carries. The ceiling is therefore declared
+  # against the only ADMISSIBLE evidence there is (the role gates are declared not regradable, D-3265) and the suite
+  # re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent in this sitting.
+  #
+  # WHAT A BREACH DOES, exactly, because a ceiling whose consequence is unstated is another declaration with no
+  # reader: `pass` becomes False and "false_reject=... > 0.25" is printed AND written to the receipt, which is what
+  # a seat's promotion or affirmation reads. It does NOT evict a seated model by itself (refusing a seat is the
+  # owner-level act this number informs), and it does NOT gate an individual commit: one file's verdict is n=1, and
+  # a rate over one draw is not a rate (D-3273).
+  false_reject_ceiling: 0.25
   why: >-
     measured 2026-10-27 on fixture v3 at whole-script granularity with the SCOPED reviewer clause (D-3168,
     receipt governance/r5_review_gate_bench.jsonl): gpt-oss acc 0.9167 / margin +0.4167 / false_approve 0.0000 /

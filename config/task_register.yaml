@@ -3802,3 +3802,37 @@ tasks:
 
     as T-322, which is now runnable because the rows carry their conditions.'
   closed_by: pipeline (check_r5_verdicts.py + r5_code_review.py + r5_review_gate.py + config/r5_review_gate.yaml)
+- id: T-349
+  priority: MUST
+  mover: pipeline
+  title: GIVE THE OVER-BLOCK RATE A DECLARED CEILING AND GIVE ALL THREE BENCH CEILINGS A CONTROL - `false_reject` was measured, printed and receipted on every gate run and bounded nowhere (BUG-1199's second
+    half), and the bounds that turn a rate into a refusal had no runner that could make any of them fail on purpose (D-2676 clause iv unmet for the whole bench family)
+  source:
+  - BUG-1199
+  - BUG-1313
+  - BUG-1314
+  - D-3353
+  - D-3034
+  - D-2957
+  - D-2676
+  - D-3295
+  - D-3273
+  state: done
+  owner_note: 'Owner decision taken 2026-11-06 ("gave your S-tier recommendation for false rejection ... I approve that"), which is what BUG-1199 said the ceiling required: "a false_reject_ceiling decides
+    which models may hold the seat, which is an owner-level act, not a rail''s".'
+  closed: '2026-11-06'
+  closure_evidence: 'D-3353 landed, and the closure is measured rather than asserted. (1) DECLARED: config/r5_review_gate.yaml#bench.false_reject_ceiling 0.25 and config/plan_quality_gate.yaml#bench.false_reject_ceiling
+    0.25, each derived from three intersecting bounds (noise: two item flips must not fire it -> >=0.2083; semantics: a quarter of clean work blocked is a wall -> <=0.2500; asymmetry: looser than false_approve
+    0.10, because 0.10 would have refused the only gate passer today at 0.1250 and left the seat empty). (2) REQUIRED, NOT DEFAULTED: tools/model_eval_suite.py#_bench_gate refuses a bench block that declares
+    no false_reject_ceiling and no ceiling has a literal default any more (false_approve_ceiling''s 0.10 fallback is gone). (3) ONE RULE, ONE HOME: ceiling_reasons(rates, ceilings), order CEILING_KEYS,
+    ''>'' not ''>='' so a bound permits its own value (6 of 24 = 0.2500 is inside), KeyError on an undeclared class (D-2957). (4) A CONTROL THAT CAN FAIL: ''python3 tools/model_eval_suite.py --selftest''
+    -> ''ok ceiling_reasons controls: 6/6'', no model calls; ''python3 scripts/check_rail_mutations.py'' -> ''72 declared rule(s) SEEN to red'' including over_block_ceiling_is_load_bearing and ceiling_comparison_is_strict_at_its_own_value
+    (the fixture gained five file-granular tools/ entries so the runner exists there rather than reding for a missing file, BUG-589). (5) THE CHAIN PROVEN END TO END: key removed -> refused; declared 0.05
+    -> reasons [''false_reject=0.1250 > 0.05''], pass False; real 0.25 -> pass True, reasons []. (6) NO STORED VERDICT FLIPS: eight models across both gates re-judged, every one ''same'' (r5 gpt-oss 0.1250
+    pass; plan Qwen3.8-MTP4 0.1667 pass, gpt-oss 0.4167 still refused on false_approve). (7) REVIEW: R5 APPROVE on tools/model_eval_suite.py at tier deep, max_tokens 2600, FIRST draw, sha256_16 e4a86344097eda97.
+    (8) REGISTERS: BUG-1313 and BUG-1314 appended and re-derived (OPEN 301 / CLOSED 854 / HELD 2 of 1157, DIVERGENT 0); BUG-1199 stays OPEN on its first limb by design. (9) RESIDUALS NAMED IN D-3353: the
+    plan gate leaves one item of headroom at 12 gold items (the lever is the fixture population, not a looser number); the pooled evidence is 48/48 off-instrument and the suite re-measures on its next pass.'
+  closed_by: assistant
+  reclassified: '2026-11-06: mover governance -> pipeline - D-2985 requires WHO must act on every entry, and this one is moved by the pipeline: the ceiling derived from the declared bounds, the harness
+    rule, its control and the two mutations are all repo edits, and the only owner-level act it depended on (the number itself) was taken 2026-11-06 by the owner and is cited in owner_note. The original
+    ''governance'' value named a FUNCTION rather than an actor, which the face cannot use.'

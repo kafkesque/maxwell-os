@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1448 decisions (census stamp 74ac6092a0a2d239, 2026-11-06) · 1155 bugs (301 open / 852 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1449 decisions (census stamp ce32a6038521d586, 2026-11-06) · 1157 bugs (301 open / 854 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1448 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 726 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1448, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1449 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 727 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1449, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -7845,3 +7845,73 @@ presentation. That last limb stays open as T-322, and it is now runnable.
 > is append-only and now stamps `tier` and `max_tokens` on every row; the rail certifies the bytes that are STAGED, not
 > the bytes any note remembers. Where this log or a register field names a digest, read it as "a draw that happened",
 > never as "the current file" — the file is its own witness.
+## D-3353 — The over-block rate had a reader and no control (2026-11-06)
+
+**A MEASURED RATE WITH NO CEILING IS D-3034 WITH THE SIGN FLIPPED.** `bench` declared a margin floor and two error
+ceilings — `false_approve_ceiling: 0.10` (*bad bytes land*) and `false_insufficient_ceiling: 0.10` (*the commit rail
+deadlocks*) — and **nothing** for `false_reject` (*correct work is blocked*, which costs cycles and human
+acknowledgements rather than safety). The third rate was nevertheless computed on every run, printed on every report
+and written into every receipt row. So the number had a **reader** and **no control**: at `0.0833` and at `0.4000`
+every surface in the repository reads identically, and a reviewer that blocked a quarter of clean work could hold the
+R5 seat with nothing in the register able to say otherwise.
+
+MEASURED from the declarations themselves, zero model calls: `grep -rn "false_reject_ceiling" config/` returned
+**nothing** before this decision, and the same hole existed at `config/plan_quality_gate.yaml`. That is what makes it a
+**class** and not an instance — the second gate was named by no bug.
+
+**BUG-1199 FOUND IT AND CORRECTLY REFUSED IT.** Its words: *"a `false_reject_ceiling` decides which models may hold
+the seat, which is an owner-level act, not a rail's."* A rail may measure and refuse; only the owner may decide which
+error rate disqualifies a model from a seat. The owner took that act on 2026-11-06.
+
+**THE NUMBER IS DERIVED, NOT FITTED — three bounds that intersect:**
+
+| bound | statement | gives |
+|---|---|---|
+| (1) NOISE | the only documented instability is ONE ITEM (BUG-1199), and 1 of 24 = 0.0417, so two flips must not fire the ceiling | `>= 0.2083` |
+| (2) SEMANTICS | above a quarter of clean artefacts blocked, the seat costs more than it saves — a wall, not a gate | `<= 0.2500` |
+| (3) ASYMMETRY | looser than `false_approve` (0.10): a false approve lands bad bytes, a false reject costs a cycle | `> 0.10` |
+
+(1) and (2) meet only in `(0.2083, 0.2500]`, so **0.2500** is taken. `0.10` was refused because it would have refused
+the incumbent **today** (`0.1250`) and left the R5 seat empty — an outage produced by a declaration rather than by a
+model. `0.20` was refused on (1): two item flips (`0.2083`) would fire it. At 0.25 the ceiling fires only after **four
+more** false rejects than the incumbent has today (7 of 24) — four times the instability ever documented.
+
+**THE SECOND FINDING IS SHARPER THAN THE FIRST (BUG-1314).** The three ceilings were compared **inline** inside a
+400-line function needing a fixture, a checkpoint and a resolved generation config, and **no runner could make any of
+them fail on purpose**: `grep -c model_eval_suite config/rail_mutations.yaml` was 0 (one comment mention) and
+`tools/model_eval_suite.py` had no `--selftest`. The standing rule's clause (iv) — a mutation that REDs the rule's own
+oracle (D-2676) — was unmet for the **entire bench family**, so a refactor that severed a ceiling, inverted its
+comparison or dropped a class would have left every gate printing `PASS` with an **empty** `reasons` list, which is
+indistinguishable from a good model.
+
+The rule is now one function, `ceiling_reasons(rates, ceilings)` — one order (`CEILING_KEYS`), `>` and not `>=` so a
+bound permits its own value (6 of 24 = 0.2500 is a permitted reading, not a breach), and a `KeyError` when a class is
+undeclared rather than silence (D-2957). `--selftest` drives six known answers with **no model call**; two mutations
+make it fail on purpose through their own markers.
+
+**THE THIRD, SMALL AND SYMBOLIC.** `false_approve_ceiling` fell back to a **literal** `0.10` in the harness while its
+two siblings were required — one of three safety bounds owned by a line of Python the config merely shadowed, which is
+the exact defect the adjacent `rate_unit` check criticises in its own comment two lines above. All three are now
+required, none has a default.
+
+**WHAT A BREACH DOES, AND DOES NOT DO.** `pass` becomes False and `false_reject=... > 0.25` is printed and written to
+the receipt, which is what a seat's promotion reads. It does **not** evict a seated model (that is the owner-level act
+the number informs) and it does **not** gate a commit: one file's verdict is `n=1`, and a rate over one draw is not a
+rate (D-3273).
+
+**PROOF, NOT ASSERTION.** A bench block with the key removed is refused; the same rows against a declared `0.05` return
+exactly `["false_reject=0.1250 > 0.05"]` with `pass=False`; against the real `0.25` they pass with an empty reasons
+list. **No stored verdict flips**: eight models across the two gates re-judged, every one `same`. `--selftest` 6/6;
+mutation rail **72 declared rules SEEN to red** including both new entries; R5 **APPROVE on the first draw** for
+`tools/model_eval_suite.py` (`e4a86344097eda97`), the row carrying `tier=deep` and `max_tokens=2600`.
+
+**THE CAVEAT THIS DECISION INHERITS.** `rows_off_instrument = 48/48`: the current instrument fingerprint
+`ee554da13c67296c` appears on **no** pooled row, so every figure above was measured with an instrument this tree no
+longer carries. The role gates are declared not regradable (D-3265), so this is the only admissible evidence there is,
+and the suite re-measures on its next pass — 48 calls, deliberately not spent here.
+
+**RESIDUALS, named rather than smoothed over.** BUG-1199's first limb (one run is one draw) is untouched and stays
+**OPEN** — a bound on the bias of a coin is not a fix for the coin. The plan gate's 12 gold-APPROVE items leave only
+**one** item of headroom under 0.25, so that declaration is at the tight end of its own noise bound by design: a
+ceiling two flips could not fire would have to be `>= 0.3333` there, which is above the quarter-of-clean-work wall, so
+the lever is the fixture's gold population rather than a looser number.

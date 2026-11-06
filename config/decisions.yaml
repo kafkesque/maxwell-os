@@ -29384,3 +29384,228 @@ decisions:
   - D-3318
   - D-3319
   - D-3323
+- id: D-3353
+  state: ACTIVE
+  date: '2026-11-06'
+  by: 'assistant (owner approval 2026-11-06: ''Gave your S-tier ... recommendation for false rejection (owner decision) I approve that'')'
+  category: GOV / VERIFIER MEASUREMENT / THE DECLARED CEILING (BUG-1199, BUG-1313, BUG-1314, D-3295, D-3352, D-3034, D-2676, D-3273)
+  title: THE OVER-BLOCK RATE HAD A READER AND NO CONTROL - `false_reject` was measured, printed and receipted on every gate run and bounded NOWHERE, so a reviewer that blocked legitimate work without limit
+    could hold the seat; the ceiling is now DECLARED (0.25, derived from three intersecting bounds, never fitted to the reading), REQUIRED (no default), applied through ONE rule that a selftest and two
+    mutations can make fail on purpose
+  refines:
+  - D-3295
+  - D-3352
+  - D-2962
+  bugs:
+  - BUG-1199
+  - BUG-1313
+  - BUG-1314
+  tasks:
+  - T-349
+  - T-313
+  files:
+  - config/r5_review_gate.yaml
+  - config/plan_quality_gate.yaml
+  - tools/model_eval_suite.py
+  - config/rail_mutations.yaml
+  - governance/buglog.md
+  decision: 'THE DEFECT IS D-3034 WITH THE SIGN FLIPPED. `bench` declared a margin floor and two error ceilings -
+
+    `false_approve_ceiling: 0.10` (bad bytes land) and `false_insufficient_ceiling: 0.10` (the commit rail deadlocks) -
+
+    and NOTHING for `false_reject` (correct work is blocked, which costs cycles and human acknowledgements rather
+
+    than safety). The third rate was nevertheless COMPUTED on every run (`fr_rate` in tools/model_eval_suite.py),
+
+    PRINTED on every report and WRITTEN into every receipt row. So the number had a reader and no control: at 0.0833
+
+    and at 0.4000 every surface in the repository reads identically, and a reviewer that blocked a quarter of clean
+
+    work could hold the R5 seat with nothing in the register able to say otherwise. MEASURED from the declarations
+
+    themselves, zero model calls: `grep -rn "false_reject_ceiling" config/` returned NOTHING before this decision, and
+
+    the same hole existed at config/plan_quality_gate.yaml - which is what makes it a CLASS and not an instance. The
+
+    second gate was named by no bug.
+
+
+    WHY IT WAS LEFT TO THE OWNER, AND WHY THAT WAS RIGHT. BUG-1199 found it and refused to repair it: "a
+
+    `false_reject_ceiling` decides which models may hold the seat, which is an owner-level act, not a rail''s." A rail
+
+    may measure and refuse; only the owner may decide which error rate disqualifies a model from a seat. The owner
+
+    took that act on 2026-11-06, on the recommendation below, and the recommendation is what this record fixes.
+
+
+    THE NUMBER IS DERIVED FROM THREE BOUNDS THAT INTERSECT - it is NOT fitted to the measurement, which D-3295
+
+    refused on the sibling rate and which would be re-chosen the next time the reading moved. (1) NOISE: the only
+
+    draw-to-draw instability this seat has ever had documented is ONE ITEM (BUG-1199: one fixture item flipped
+
+    INSUFFICIENT -> REJECT between two runs at temperature 0.0, and on production files the same reviewer returned
+
+    two different verdicts for one digest inside five minutes), so at 24 gold-APPROVE items a ceiling within TWO
+
+    items of the measured rate would be fired by the instrument''s own coin-flip rather than by a change in the model:
+
+    ceiling >= 0.1250 + 2(0.0417) = 0.2083. (2) SEMANTICS: above a QUARTER of unambiguous legitimate artefacts
+
+    blocked the seat costs more than it saves - one human acknowledgement or re-draw cycle in every fourth clean
+
+    artefact - so it is a wall rather than a gate: ceiling <= 0.2500. (3) ASYMMETRY: it must be LOOSER than
+
+    `false_approve` (0.10), because a false approve lands bad bytes in the corpus while a false reject costs a cycle;
+
+    this bound is what REFUSES the house convention, since 0.10 here would have refused the incumbent TODAY (0.1250)
+
+    and evicted the only gate passer this fixture has ever had, leaving the R5 seat EMPTY - an outage produced by a
+
+    declaration rather than by a model. (1) and (2) meet only in (0.2083, 0.2500], so 0.2500 is taken: the top of the
+
+    interval, the round reading, and the one that fires only after FOUR more false rejects than the incumbent has
+
+    today (7 of 24) - four times the instability ever documented. 0.20 was REFUSED on (1): two item flips (0.2083)
+
+    would fire it.
+
+
+    THE SECOND FINDING IS SHARPER THAN THE FIRST (BUG-1314). The three ceilings were compared INLINE inside a
+
+    400-line function that needs a fixture, a checkpoint and a resolved generation config to reach, and NO runner
+
+    could make ANY of them fail on purpose: `grep -c model_eval_suite config/rail_mutations.yaml` was 0 (the file
+
+    appears once, in a comment) and tools/model_eval_suite.py had no `--selftest` at all. The standing rule''s clause
+
+    (iv) - a mutation that REDs the rule''s own oracle (D-2676) - was therefore unmet for the ENTIRE bench family: a
+
+    refactor that severed a ceiling, inverted its comparison or dropped a class from the partition would have left
+
+    every gate printing PASS with an EMPTY reasons list, which is indistinguishable from a good model. The rule is now
+
+    ONE function (`ceiling_reasons(rates, ceilings)`), in ONE order (`CEILING_KEYS`), with `>` and not `>=` so a bound
+
+    permits its own value - 6 of 24 = 0.2500 is a permitted reading, not a breach - and a KeyError when a class is
+
+    UNDECLARED rather than silence (D-2957: absent is not zero, and it is not permissive either). `--selftest` drives
+
+    it with six known answers and makes no model call; two mutations make it fail on purpose through their own named
+
+    markers (`over_block_ceiling_is_load_bearing`, `ceiling_comparison_is_strict_at_its_own_value`).
+
+
+    THE THIRD, SMALL AND SYMBOLIC: `false_approve_ceiling` fell back to a LITERAL 0.10 in the harness while its two
+
+    siblings were required, so one of the three safety bounds was owned by a line of Python that the config merely
+
+    shadowed - the exact defect the adjacent `rate_unit` check criticises in its own comment, sitting two lines above
+
+    it. All three ceilings are now REQUIRED and none has a default.
+
+
+    WHAT A BREACH DOES, exactly, because a consequence nobody stated is another declaration with no reader: `pass`
+
+    becomes False, "false_reject=... > 0.25" is printed AND written to the receipt, and that is what a seat''s
+
+    promotion or affirmation reads. It does NOT evict a seated model by itself (refusing a seat is the owner-level act
+
+    this number informs) and it does NOT gate an individual commit: one file''s verdict is n=1, and a rate over one
+
+    draw is not a rate (D-3273). The ceiling is compared against a POOLED rate, which is the unit BUG-1199 itself
+
+    argued for, so this decision does not collide with that bug''s first limb - a bound on a coin''s bias is not a fix
+
+    for the coin.'
+  rationale: 'The cheapest correct instrument was already on disk: `reviewing_verdict_gate()` and `plan_quality_gate()` are
+
+    PURE READERS over stored checkpoint rows, so the whole measurement cost zero model calls and the ceiling could be
+
+    declared from evidence rather than from a fresh bench run. Two designs were refused. Declaring the ceiling as a
+
+    per-file rule at commit time was refused because n=1 makes the rate undefined - that is D-3273''s exact claim and
+
+    the place a future reader would most plausibly "improve" this into a defect. Declaring it only on the reviewer
+
+    was refused because the plan gate carries the identical inversion and leaving one of two live instances unfixed
+
+    is a gap a later reader trips on; the plan gate therefore declares the same number with ITS OWN measured reading
+
+    and its own honest limit (below), rather than inheriting a value from another instrument''s evidence.'
+  measured: 'ZERO MODEL CALLS, 2026-11-06 (stored rows only). R5 reviewer gpt-oss-20b-MXFP4-Q8: false_reject 3/24 = 0.1250,
+
+    false_approve 2/24 = 0.0833, false_insufficient 1/24 = 0.0417, acc 0.8750, margin +0.3750, n=48 (24 fixture items
+
+    x 2 runs), rate_unit of_gold_items, pass=True. Plan seat Qwen3.8-27B-MTP4: false_reject 2/12 = 0.1667 (the stored
+
+    row prints 0.0833 because it predates `rate_unit` and is OF_ALL_ITEMS by record - BUG-1198''s x2 conversion);
+
+    gpt-oss on the plan gate 0.4167, already REFUSED there on false_approve 0.1667 > 0.10.
+
+    NO STORED VERDICT CHANGES STATUS: eight models across the two gates were re-judged under the new declarations and
+
+    every one answered `same` (r5: gpt-oss pass, Qwen3.6-oQ4e pass, gemma and Ornith n=0 measurement gaps; plan:
+
+    Qwen3.8-MTP4 pass, Qwen3.6-6bit pass, gpt-oss refused on false_approve, unchanged).
+
+    THE CHAIN IS PROVEN END TO END, not asserted: a bench block with `false_reject_ceiling` removed is REFUSED
+
+    ("declares no `false_reject_ceiling` - a MEASURED error class with no ceiling is a declaration with no reader");
+
+    the same rows judged against a declared 0.05 return exactly ["false_reject=0.1250 > 0.05"] and pass=False; against
+
+    the real 0.25 they pass with an empty reasons list.
+
+    CAVEAT, carried on every receipt and NOT repaired here: rows_off_instrument = 48/48 - the current instrument
+
+    fingerprint ee554da13c67296c appears on NO pooled row, so the evidence was measured with an instrument this tree
+
+    no longer carries. The role gates are declared not regradable (D-3265), so this is the only admissible evidence
+
+    there is; the suite re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent here.'
+  verification: 'python3 tools/model_eval_suite.py --selftest -> "ok ceiling_reasons controls: 6/6".
+
+    python3 scripts/check_rail_mutations.py -> "72 declared rule(s) SEEN to red", including
+
+    over_block_ceiling_is_load_bearing and ceiling_comparison_is_strict_at_its_own_value (the 73rd entry is the
+
+    standing negative control, which stayed green).
+
+    python3 scripts/r5_review_gate.py --file tools/model_eval_suite.py --tier deep -> APPROVE on the FIRST draw,
+
+    sha256_16 e4a86344097eda97, row carrying tier=deep and max_tokens=2600 (BUG-1311''s conditions, live).
+
+    ruff on tools/model_eval_suite.py -> 7 findings, ALL pre-existing: HEAD carried 8 and the extraction removed one
+
+    percent-format line while introducing none.
+
+    python3 scripts/bug_status.py -> "OPEN 301 / CLOSED 854 / HELD 2 of 1157 | DIVERGENT 0" (BUG-1313 and BUG-1314
+
+    land in the closed register; BUG-1199 stays OPEN on its first limb, by design).'
+  residual: '(1) BUG-1199''s FIRST limb - one run is one draw, and the same reviewer returns two verdicts for one digest
+
+    minutes apart at temperature 0.0 - is UNTOUCHED and stays OPEN. A bound on the bias of a coin is not a fix for
+
+    the coin; the remedy there is an engine/stability question, not a ceiling.
+
+    (2) THE PLAN GATE''S RESOLUTION, stated because it is the one place 0.25 is TIGHT: 12 gold-APPROVE items resolve
+
+    to 0.0833, so 0.25 leaves exactly ONE item of headroom there while the reviewer''s 24 items leave four. A ceiling
+
+    that two flips cannot fire would have to be >= 0.3333 on that gate, which is above the quarter-of-clean-work wall
+
+    - so the bound was deliberately NOT loosened to fit. The lever is the fixture''s gold population, and a fixture
+
+    bump re-points every candidate''s evidence, which is its own decision and not a number chosen here.
+
+    (3) THE SEAT''S EVIDENCE IS DUE FOR RE-MEASUREMENT: 48/48 pooled rows are off-instrument. Nothing is blocked by
+
+    it (the gate reports the count and re-measures on its next pass) but every figure this decision rests on,
+
+    including the 0.1250, carries that provenance.'
+  does_not_supersede:
+  - D-3318
+  - D-3319
+  - D-3352

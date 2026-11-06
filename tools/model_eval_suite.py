@@ -506,6 +506,52 @@ _GATE_RECEIPT = ROOT / "governance" / "r5_review_gate_bench.jsonl"
 RATE_UNIT = "of_gold_items"
 _PLAN_GATE_CONFIG = ROOT / "config" / "plan_quality_gate.yaml"
 
+#: THE CEILINGS A BENCH BLOCK MUST DECLARE, in the order their reasons are printed (D-3353). The order is the
+#: order the first two were printed in before the rule was extracted, so no receipt's `reasons` list moved.
+CEILING_KEYS = ("false_approve", "false_insufficient", "false_reject")
+
+
+def ceiling_reasons(rates: dict[str, Any], ceilings: dict[str, Any]) -> list[str]:
+    """Apply the declared error ceilings. One reason per breached ceiling, in CEILING_KEYS order.
+
+    WHY THIS IS A FUNCTION AND NOT THREE INLINE COMPARISONS (D-3353, D-2676 clause iv). Until D-3353 the ceilings
+    were compared inline inside `_bench_gate` and NO runner could make them fail on purpose: no selftest, no
+    mutation, no control of any kind - the three bounds that turn a measured error rate into a refusal were, as a
+    class, unseen to red. Extracted so `--selftest` can drive them with known answers and
+    config/rail_mutations.yaml can red them deliberately. The third rate had no comparison at all, which is the
+    inversion BUG-1199 named: `false_reject` was measured, printed and written on every run and bounded nowhere.
+
+    `>` and not `>=`: a rate EQUAL to its ceiling is INSIDE it. The ceiling is a bound, so it must permit its own
+    value - a bound that refuses its own value is one item stricter than declared, which is how BUG-1194's unit
+    error read twice as strict as it was. This is load-bearing for the values themselves: 0.25 is a permitted
+    reading and 6 of 24 is not a breach.
+
+    An ABSENT rate or ceiling is a FAULT, not a pass (D-2957: absent is not zero, and it is not permissive
+    either). A caller that forgets a class must not get silence, because silence is exactly what the over-block
+    rate used to get.
+
+    Args:
+        rates: measured rates keyed by CEILING_KEYS.
+        ceilings: declared ceilings keyed by CEILING_KEYS.
+
+    Returns:
+        The reason strings for every rate STRICTLY above its ceiling, in CEILING_KEYS order.
+
+    Raises:
+        KeyError: a rate or a ceiling is undeclared; the message names every missing key.
+    """
+    missing = [k for k in CEILING_KEYS if k not in rates or k not in ceilings]
+    if missing:
+        raise KeyError("ceiling_reasons: no rate or no ceiling declared for " + ", ".join(missing)
+                       + " - an error class nobody bounded is the BUG-1199 inversion, and silence is not a bound")
+    out: list[str] = []
+    for key in CEILING_KEYS:
+        rate = float(rates[key])
+        ceiling = float(ceilings[key])
+        if rate > ceiling:
+            out.append(f"{key}={rate:.4f} > {ceiling:.2f}")
+    return out
+
 
 def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, receipt_path: Path,
                 fixture_module: str, baseline_kind: str) -> dict[str, Any]:
@@ -547,10 +593,17 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
                            + " but only '" + baseline_kind + "' is implemented - refusing to guess")
     min_n = int(bench.get("min_n", 20))
     min_margin = float(bench.get("min_margin_over_baseline", 0.15))
-    false_approve_ceiling = float(bench.get("false_approve_ceiling", 0.10))
     # BUG-1194/D-3295: the DENOMINATOR and the THIRD RATE are declared, not assumed. Both are REQUIRED rather
     # than defaulted, because a ceiling nobody declared is a ceiling nobody chose, and a default here would be a
     # value the config merely shadows (the `baseline` rule immediately above applies the same way).
+    # D-3353: EVERY ceiling is now REQUIRED and NONE has a literal default. `false_approve_ceiling` carried a
+    # 0.10 fallback in THIS file while its two siblings were required, so one of the three safety bounds was
+    # owned by a literal - the same defect the paragraph above describes, sitting two lines below it. The third
+    # RATE (`false_reject`) had no ceiling at all, so an error class that every receipt printed decided nothing.
+    for _name in ("false_approve_ceiling", "false_insufficient_ceiling", "false_reject_ceiling"):
+        if _name not in bench:
+            raise RuntimeError("role gate " + gate_id + " declares no `" + _name + "` - a MEASURED error class "
+                               "with no ceiling is a declaration with no consumer (D-3034)")
     if "rate_unit" not in bench:
         raise RuntimeError("role gate " + gate_id + " declares no `rate_unit` in its bench block - the rate's "
                            "population must be STATED, because the same number means different things over "
@@ -559,10 +612,9 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     if rate_unit != RATE_UNIT:
         raise RuntimeError("role gate " + gate_id + " declares rate_unit " + repr(rate_unit) + " but only "
                            + repr(RATE_UNIT) + " is implemented - refusing to guess a denominator")
-    if "false_insufficient_ceiling" not in bench:
-        raise RuntimeError("role gate " + gate_id + " declares no `false_insufficient_ceiling` - an abstention "
-                           "rate with no ceiling is a declaration with no consumer (D-3034)")
-    false_insufficient_ceiling = float(bench.get("false_insufficient_ceiling"))
+    false_approve_ceiling = float(bench["false_approve_ceiling"])
+    false_insufficient_ceiling = float(bench["false_insufficient_ceiling"])
+    false_reject_ceiling = float(bench["false_reject_ceiling"])
 
     # The baseline is RESOLVED from the fixture, never assumed (D-3034): a balanced 12/12 fixture makes
     # a constant answer worth exactly 0.50, and an unbalanced one makes it worth whatever it is.
@@ -729,10 +781,15 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
     if not gold["APPROVE"]:
         reasons.append("no APPROVE-gold row was pooled, so the over-block and false-insufficient rates are "
                        "UNCOMPUTABLE (BUG-1128)")
-    if fa_rate > false_approve_ceiling:
-        reasons.append("false_approve=%.4f > %.2f" % (fa_rate, false_approve_ceiling))
-    if fi_rate > false_insufficient_ceiling:
-        reasons.append(f"false_insufficient={fi_rate:.4f} > {false_insufficient_ceiling:.2f}")
+    # D-3353: the ceilings are ONE rule, applied in ONE place (`ceiling_reasons`) - three inline comparisons were
+    # three rules no runner could make fail on purpose, and the third rate had no comparison at all. Placed here,
+    # AFTER the population guards, so the order of `reasons` for an existing verdict is unchanged (false_approve
+    # then false_insufficient, exactly as printed before) and the new class is appended after them.
+    reasons.extend(ceiling_reasons(
+        {"false_approve": fa_rate, "false_insufficient": fi_rate, "false_reject": fr_rate},
+        {"false_approve": false_approve_ceiling, "false_insufficient": false_insufficient_ceiling,
+         "false_reject": false_reject_ceiling},
+    ))
 
     return {
         "gate": gate_id,
@@ -775,6 +832,9 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         "min_margin_over_baseline": min_margin,
         "false_approve_ceiling": false_approve_ceiling,
         "false_insufficient_ceiling": false_insufficient_ceiling,
+        # D-3353: the over-block bound travels ON the verdict, so a receipt can never show the rate without the
+        # ceiling it was judged against (BUG-1199's inversion, closed at the artifact rather than in prose).
+        "false_reject_ceiling": false_reject_ceiling,
         "reasons": reasons,
     }
 
@@ -850,6 +910,67 @@ def _report_plan_quality_gate(models: list[str]) -> None:
                  "PLANNING GATE (config/plan_quality_gate.yaml bench) - BUG-1055 / D-3189 limb b")
 
 
+def _selftest() -> int:
+    """Drive `ceiling_reasons` with known answers, printing one line per control (D-2676 clauses ii and iv).
+
+    WHY THIS EXISTS. The three bench ceilings are the only place a MEASURED error rate becomes a refusal, and until
+    D-3353 no runner could make any of them fail on purpose - so a refactor could have severed a ceiling and every
+    gate would still have printed PASS. Each control below has a known answer computed by hand in its own comment,
+    and config/rail_mutations.yaml mutates the rule and asserts that a named one of them goes RED.
+
+    Returns:
+        0 when every control passes, 1 otherwise (the mutation gate reads this exit code as its oracle).
+    """
+    failures = 0
+
+    def check(label: str, got: Any, want: Any) -> None:
+        nonlocal failures
+        ok = got == want
+        failures += 0 if ok else 1
+        print(("ok    " if ok else "FAIL  ") + label + ("" if ok else "   got=" + repr(got) + " want=" + repr(want)),
+              flush=True)
+
+    def raises(label: str, fn: Callable[[], Any]) -> None:
+        nonlocal failures
+        try:
+            got = fn()
+        except KeyError:
+            print("ok    " + label, flush=True)
+            return
+        failures += 1
+        print("FAIL  " + label + "   got=" + repr(got) + " want=KeyError", flush=True)
+
+    every_ceil = {"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.25}
+
+    # Two breaches, in CEILING_KEYS order: false_approve 0.2917 > 0.10 and false_reject 0.1250 > 0.05. Hand answer:
+    # exactly those two strings, in that order, and NO false_insufficient entry (0.0417 is inside 0.10).
+    check("a rate ABOVE its ceiling is refused, in CEILING_KEYS order",
+          ceiling_reasons({"false_approve": 0.2917, "false_insufficient": 0.0417, "false_reject": 0.1250},
+                          {"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.05}),
+          ["false_approve=0.2917 > 0.10", "false_reject=0.1250 > 0.05"])
+    # THE BOUNDARY. A ceiling that refuses its own value is one item stricter than declared (BUG-1194's unit
+    # error read twice as strict as it was), and 6 of 24 = 0.25 is precisely the reading this repo must permit.
+    check("a rate EXACTLY equal to its ceiling is INSIDE it",
+          ceiling_reasons({"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.25}, every_ceil), [])
+    check("a rate BELOW its ceiling is INSIDE it",
+          ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.0}, every_ceil), [])
+    # THE BUG-1199 CLASS ITSELF: the over-block rate must be a key the rule actually reads. Mutating only the two
+    # rates that always had ceilings leaves this control green, which is why it is separate.
+    check("the OVER-BLOCK class is judged, not only the two rates that had ceilings",
+          ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.3000}, every_ceil),
+          ["false_reject=0.3000 > 0.25"])
+    # ABSENT IS NOT PERMISSIVE (D-2957). A caller that drops a class must get a fault, never silence: silence is
+    # exactly what the over-block rate used to get.
+    raises("an UNDECLARED rate is a fault, not a pass",
+           lambda: ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0}, every_ceil))
+    raises("an UNDECLARED ceiling is a fault, not a pass",
+           lambda: ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.0},
+                                   {"false_approve": 0.10, "false_insufficient": 0.10}))
+
+    print(("ok " if not failures else "FAILED ") + "ceiling_reasons controls: " + str(6 - failures) + "/6", flush=True)
+    return 0 if not failures else 1
+
+
 def main() -> int:
     """Run the selected suites across the selected models, checkpointing each result."""
     ap = argparse.ArgumentParser()
@@ -857,7 +978,14 @@ def main() -> int:
     ap.add_argument("--models-file", default=None)
     ap.add_argument("--suites", nargs="*", default=None)
     ap.add_argument("--limit", type=int, default=0, help="cap items per suite (0 = all)")
+    # D-3353: the ceiling rule's own control. Runs before anything that needs a model, a network or a config:
+    # it is the ONE way to ask "are the benches' bounds real" without spending an inference (D-2676 (iv)).
+    ap.add_argument("--selftest", action="store_true",
+                    help="drive the bench-ceiling rule with known answers and exit; makes no model calls")
     args = ap.parse_args()
+
+    if args.selftest:
+        return _selftest()
 
     models = list(args.models or [])
     if args.models_file:

@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1448 decisions (census stamp 74ac6092a0a2d239, 2026-11-06) · 1155 bugs (301 open / 852 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1449 decisions (census stamp ce32a6038521d586, 2026-11-06) · 1157 bugs (301 open / 854 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1448 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 726 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1448, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1449 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 727 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1449, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -35579,3 +35579,77 @@ rather than the practice. It does not state a flip RATE: 44 repeated digests ove
 (named, dated, reproducible) and not a probability, and BUG-1199 already warned that n=4 in one sitting proves
 instability, never a rate. It also does not claim the reviewer is unstable under OPTION/HUNK ORDER — the journal
 records no presentation, so order effects remain UNMEASURED and are still T-322's open limb.
+## BUG-1313 (MED, FIXED 2026-11-06) — THE OVER-BLOCK RATE WAS MEASURED ON EVERY RUN AND BOUNDED NOWHERE, ON BOTH GATES THAT MEASURE IT: `false_reject` had a printed line, a receipt field and no ceiling, so a reviewer that blocked legitimate work without limit could still hold the R5 seat
+
+**MEASURED, from the declarations themselves, no model calls.** `config/r5_review_gate.yaml#bench` declared a ratio
+floor (`min_margin_over_baseline: 0.15`), a rubber-stamp ceiling (`false_approve_ceiling: 0.10`), an abstention
+ceiling (`false_insufficient_ceiling: 0.10`) - and NOTHING for `false_reject`, which `tools/model_eval_suite.py`
+computed on every run (`fr_rate`), printed on every receipt and wrote into `governance/r5_review_gate_bench.jsonl`.
+`grep -rn "false_reject_ceiling" config/` before this fix returned nothing: the key did not exist anywhere in the
+repository. `config/plan_quality_gate.yaml#bench` had the SAME hole, which is what makes this a class and not an
+instance - the second gate was never named by any bug.
+
+**WHY IT MATTERS MORE THAN A MISSING NUMBER.** The three rates are the whole output of the gate, and two of them
+could refuse a candidate. The third could not refuse anything, so the one error the reviewer commits that costs
+CYCLES rather than safety - blocking work that is correct - was unbounded in the only place a bound can be declared.
+That is D-3034 with the sign flipped: the number had a reader (a printed line, a receipt field) and no control. A
+reviewer that rejected everything on its way past the margin floor would have kept its seat, and nothing in the
+register would have said so; the seat is not free of that failure mode today either, because `false_reject` at
+0.0833 and at 0.4000 read the same on every surface that exists.
+
+**WHY IT WAS NOT FIXED WHEN IT WAS FOUND.** BUG-1199 named it in as many words and refused: "a
+`false_reject_ceiling` decides which models may hold the seat, which is an owner-level act, not a rail's". That
+refusal was correct - the number is a policy bound, not a measurement - and the owner took the act on 2026-11-06.
+
+**THE MEASUREMENT THE CEILING IS DECLARED AGAINST (zero model calls; `reviewing_verdict_gate` pools stored rows).**
+The seated reviewer gpt-oss-20b-MXFP4-Q8 reads `false_reject 3/24 = 0.1250` in the declared unit
+(`rate_unit: of_gold_items`, denominator = the 24 gold-APPROVE items), with `false_approve 2/24 = 0.0833`,
+`false_insufficient 1/24 = 0.0417`, `acc 0.8750`, `margin +0.3750`, `n=48` (24 fixture items x 2 runs). The plan
+seat's holder reads `2/12 = 0.1667` in the same unit. CAVEAT carried on every receipt and NOT repaired here:
+`rows_off_instrument = 48/48` - the current instrument fingerprint `ee554da13c67296c` appears on no pooled row, so
+the evidence was measured with an instrument this tree no longer carries. The role gates are declared not
+regradable (D-3265), so this is the only admissible evidence there is; the suite re-measures off-instrument rows on
+its next pass and that is 48 calls, deliberately not spent in this sitting.
+
+**FIXED BY D-3353.** `false_reject_ceiling: 0.25` on both gates, derived from three bounds that intersect rather
+than fitted to the reading (noise: two item flips must not fire it, `>= 0.1250 + 2(0.0417) = 0.2083`; semantics: a
+quarter of clean work blocked is a wall, `<= 0.2500`; asymmetry: looser than `false_approve`, because a false
+approve lands bad bytes while a false reject costs a cycle). The harness now REFUSES a bench block that declares no
+over-block ceiling, returns `under`/`over` decisions through one rule (`ceiling_reasons`), carries the ceiling on the
+verdict dict, and the two siblings lost their last unowned literal - `false_approve_ceiling` had a `0.10` default in
+the harness, a value the config merely shadowed. ZERO stored verdicts changed status: five r5 models and three plan
+models were re-judged and every one answered `same`.
+
+**WHAT REMAINS OPEN, named so this block cannot be read as closing it.** BUG-1199's FIRST limb - one run is one
+draw, and the same reviewer returns two verdicts for one digest minutes apart at temperature 0.0 - is untouched and
+stays OPEN. The ceiling is compared against a POOLED rate, which is the unit BUG-1199 itself argued for, so the two
+limbs do not collide; but a bound on a coin's bias is not a fix for the coin.
+
+## BUG-1314 (MED, FIXED 2026-11-06) — THE THREE BENCH CEILINGS WERE COMPARED INLINE INSIDE THE HARNESS, SO NO RUNNER COULD MAKE ANY OF THEM FAIL ON PURPOSE: the bounds that convert a measured error rate into a refusal had no selftest, no receipt and no mutation of their own
+
+**MEASURED.** Before this fix `grep -c "model_eval_suite" config/rail_mutations.yaml` = 0 entries (the file was
+mentioned once, in a comment), and `tools/model_eval_suite.py` had no `--selftest` argument at all. So the standing
+rule's clause (iv) - a MUTATION that REDs the rule's own oracle (D-2676) - was unmet for every ceiling in the
+repository: `false_approve_ceiling` and `false_insufficient_ceiling` were live rules whose teeth had never been seen
+to bite, and the over-block ceiling did not exist (BUG-1313).
+
+**WHY THAT IS A DEFECT AND NOT A GAP IN POLISH.** The comparison was three lines inside a 400-line function that
+needs a fixture, a checkpoint and a resolved generation config to reach. Nothing could drive it with a known answer,
+so a refactor that severed a ceiling - or inverted its comparison, or dropped a class from the partition - would have
+left every gate printing `PASS` with an EMPTY `reasons` list, which is indistinguishable from a good model. This is
+precisely the class the standing rule was adopted for: a rule whose declaration is read while its subject is never
+mutated.
+
+**FIXED BY D-3353.** The rule is extracted into `ceiling_reasons(rates, ceilings)` - one home, one order
+(`CEILING_KEYS`), one reason string per breached bound, `>` and not `>=` so a bound permits its own value, and a
+`KeyError` when a class is UNDECLARED rather than silence (D-2957). `tools/model_eval_suite.py --selftest` drives it
+with six known answers and makes no model call, and two mutations make it fail on purpose through their own named
+markers: `over_block_ceiling_is_load_bearing` (every ceiling inert) and
+`ceiling_comparison_is_strict_at_its_own_value` (`>` weakened to `>=`). MEASURED 2026-11-06: `--selftest` 6/6, and
+`check_rail_mutations.py` reports 72 declared rules SEEN to red with both new entries listed.
+
+**THE FIXTURE WAS THE REAL RISK, and it is named so the next entry does not rediscover it.** The mutation gate's
+fixture carries `scripts/` and `config/` wholesale but `tools/` only file-granularly, so a runner at
+`tools/model_eval_suite.py` did not exist inside the fixture - the baseline would have red for a MISSING FILE and the
+gate would have blamed the mutation (the BUG-589 shape). Five files were declared: the harness, its two flat siblings
+(`eval_grading`, `eval_suites`) and the two fixture modules `eval_suites` imports at the bottom of its own file.

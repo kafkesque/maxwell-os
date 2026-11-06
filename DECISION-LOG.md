@@ -13,7 +13,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1446 decisions (census stamp 405f43d3a08c0390, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1446 decisions (census stamp 405f43d3a08c0390, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1446 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1446, D-2987/BUG-765)
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

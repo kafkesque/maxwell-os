@@ -30,6 +30,7 @@ naming ONE door (C21), while a reader reviewing the plan reviews ~100 lines inst
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -234,3 +235,47 @@ def fanout_plan(policy: dict[str, Any], block: dict[str, Any], provider: str, mo
         # left is the receipt BUG-1198 named — a number without a denominator.
         "brief_provenance": provenance_record,
     }
+
+
+def free_tier_expiry_in_force(block: dict[str, Any], today: str) -> tuple[bool, str]:
+    """Is D-3350's DATED free-tier exception still in force on `today`? PURE, and the ONE reader of the date.
+
+    WHY THE DATE NEEDS A READER (T-346). D-3350 grants free-tier cloud models the right to draft and review
+    prose/docs/test skeletons ONLY UNTIL 2026-12-06, and then it is VOID. MEASURED 2026-11-06: the rail that
+    decides a free route read the CONTEXT CANARY and carried no date term, so the day after the expiry it would
+    still have answered ALLOW for a clean free route — a permission claiming a bound no instrument measured
+    (D-3273). The date now has ONE reader: this function.
+
+    PURE BY CONSTRUCTION (this module's charter: "no network, no write, no clock"). `today` is REQUIRED, so this
+    function never reads the clock itself — the door supplies datetime.now(UTC) as a YYYY-MM-DD string and a
+    control supplies a literal, which is what lets BOTH sides of the boundary be driven on a FIXTURE CLOCK with no
+    real waiting
+    (T-346 clause 5). It returns a BOOL (in force or not) rather than the gate's rc vocabulary on purpose: that
+    keeps this module free of a cycle back to the door and leaves the ALLOW/REFUSE mapping to the decider that
+    owns those words.
+
+    TRI-STATE, FAIL-CLOSED (T-346 clause 3): BEFORE the date = True (the caller proceeds to its canary/surface
+    gate); ON OR AFTER = False, naming the date and D-3350, because an expired permission that fails silently is
+    the same as no permission; ABSENT or UNPARSEABLE = False, never defaulted, because a default here would be
+    "permitted forever" (D-2957: absent is not zero). A malformed `today` is also False — "cannot measure the day"
+    must never read as "before the date".
+    """
+    raw = str(block.get("free_tier_expiry") or "").strip()
+    if not raw:
+        return False, ("the free-tier exception declares NO expiry date (D-3350/T-346) — a permission with no "
+                       "expiry is not 'no expiry', it is 'no permission proven' (D-2957) — REFUSED, never defaulted")
+    try:
+        expiry = datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        return False, (f"the declared free-tier expiry {raw!r} does not parse as YYYY-MM-DD (D-3350/T-346) — "
+                       f"REFUSED, never treated as 'no expiry'")
+    try:
+        when = datetime.strptime(today, "%Y-%m-%d").date()
+    except ValueError:
+        return False, (f"the day to measure {today!r} does not parse as YYYY-MM-DD, so the expiry cannot be read — "
+                       f"REFUSED, never treated as 'before the date' (D-3350/T-346)")
+    if when >= expiry:
+        return False, (f"the free-tier exception EXPIRED on {expiry.isoformat()} (D-3350) and today is "
+                       f"{when.isoformat()} — free-tier cloud delegation is REFUSED; continuing requires a NEW "
+                       f"owner word")
+    return True, f"the free-tier exception is in force until {expiry.isoformat()} (D-3350)"

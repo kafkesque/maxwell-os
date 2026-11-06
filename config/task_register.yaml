@@ -3601,4 +3601,24 @@ tasks:
   evidence: 'MEASURED 2026-11-06: `scripts/check_free_tier_delegate.py` decides on the context canary alone (its own docstring: "0 ALLOW - local/paid route, or a free route whose canary reads NONE | 1 REFUSE
     - a free route with an absent, stale or INJECTED canary") and contains no date term; `config/escalation_policy.yaml` carries the free-tier census and the task-class routing but no expiry for any permission.
     D-3350 was therefore minted WITH this gap stated in its own text rather than after a month of silent use.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'ENFORCED, SEEN ON BOTH SIDES OF THE DATE AND ON THE DOOR — D-3350 clause (5) is resolved: the date now has a reader, so it is a mechanism, not a sentence. (1) ONE HOME, ONE VALUE: config/escalation_policy.yaml#free_delegate_gate.free_tier_expiry
+    = ''2026-12-06'' (the RATIFIED D-3350 date; the owner''s pending "confirm or change" is a separate OWNER gate and the date was NOT altered here). The READER is free_tier_expiry_in_force() in scripts/lib/free_fanout_plan.py.
+    It lives THERE, not in the door, because the door stood at 97,804 of the R5 reviewer''s SHRINK-ONLY 100,000-BYTE cap (config/r5_review_gate.yaml#tiers.deep.max_source_chars, enforced by r5_review_gate.py
+    via path.stat().st_size and by check_r5_verdicts.py --census) and adding ~4.3 KB of reader to it breached the cap at 102,080 bytes; the cap''s OWN declared remedy is a split (T-221/BUG-746), and the
+    pure planner module is where a pure date reader belongs. Placed there, the door ends at 99,144 bytes (856 under cap) and the writer census reads "1 over-cap declared writer, all declared debt (pipeline/stage4_merge.py)",
+    rc 0. (2) PURE BY CONSTRUCTION: the reader takes `today` as a REQUIRED argument, so free_fanout_plan.py keeps its declared "no network, no write, no clock" charter — the door supplies datetime.now(UTC).strftime(''%Y-%m-%d''),
+    a control supplies a literal. It returns a BOOL + detail rather than the gate''s rc, which keeps the lib free of an import cycle back to the door and leaves the ALLOW/REFUSE mapping to the decider that
+    owns those words. (3) TWO CALLERS, ONE RULE (C12/C21): decide() reads it for the `--provider` ADVISORY and run_fanout() reads it for the DOOR that actually spends quota. Before this, --fanout read the
+    child state and NOTHING about time, so the day after the expiry the door would still have birthed a free child and shipped a brief while the advisory (had it been extended) refused — the exception enforced
+    on the advisory and not on the spend. (4) TRI-STATE, FAIL-CLOSED, MEASURED: BEFORE the date -> in force (proceeds to the canary/surface gate); ON the date and after -> REFUSED naming 2026-12-06 and
+    D-3350; an ABSENT date -> REFUSED ("a permission with no expiry is not ''no expiry'', it is ''no permission proven''", D-2957); a MALFORMED date -> REFUSED; a malformed `today` -> REFUSED (cannot-measure
+    never reads as before-the-date). Verified directly (before/on/after/absent/malformed-expiry/malformed-today = 6/6) and through decide() on fixture controls. (5) IT CAN ONLY NARROW (T-346 clause 4):
+    the check sits on the FREE branch only; LOCAL and PAID routes never read it (asserted ON the far side of the date in two controls), and the canary/surface gate still runs underneath — this change can
+    only refuse MORE, never widen the exception. (6) A FIXTURE CLOCK DRIVES BOTH SIDES (T-346 clause 5): seven new fixture controls use the fixture''s own ''2099-12-31'' — one day before ALLOW, ON the date
+    REFUSE, one day after REFUSE, absent REFUSE, malformed REFUSE, local ALLOW past the date, paid ALLOW past the date; one LIVE structural control asserts the live date is DECLARED and parses (probe day
+    fixed at 1990-01-01 so the control is NOT a calendar — it does not flip when 2026-12-06 passes). RAILS GREEN: check_free_tier_delegate.py --selftest 111/111 (98 fixture + 13 live); live --provider groq
+    / maxwell_omlx / deepseek all read ALLOW today (canary clean and today < 2026-12-06), so PRESENT behaviour is unchanged; config-defaults census 10/10; check_agent_surface --selftest 21/21; task_register
+    --check 163 rows / 86 done (6 pre-existing receipt gaps, unchanged); check_r5_verdicts --census rc 0. No new module; the config census is untouched.'
+  closed_by: pipeline (check_free_tier_delegate.py + lib/free_fanout_plan.py)

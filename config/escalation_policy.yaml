@@ -952,6 +952,23 @@ receipt:
 free_delegate_gate:
   authority: [BUG-1172, BUG-1176, BUG-1216, D-3034, D-3273, C3]
   recorded: '2026-11-01'
+  #: THE DATED EXCEPTION (D-3350, RATIFIED 2026-11-06 by owner). Free-tier cloud models may draft and review
+  #: PROSE, DOCUMENTS and TEST SKELETONS until this date, and then the permission is VOID — not "reviewed", VOID;
+  #: continuing requires a NEW owner word. This is a DATE A RAIL READS, not a calendar a human watches (T-346).
+  #: MEASURED 2026-11-06, before this key existed: check_free_tier_delegate.py decided per route on the context
+  #: canary ALONE and carried no date term, so the day after the expiry it would still have answered ALLOW for a
+  #: clean free route — a permission claiming a bound no instrument measured (D-3273). The reader is
+  #: free_tier_expiry_in_force() in scripts/lib/free_fanout_plan.py (the split the R5 source cap requires), and
+  #: it is the SAME decider that asks the canary. TRI-STATE, FAIL-CLOSED: BEFORE the date the free tier proceeds
+  #: to its canary/surface gate; ON OR AFTER the date every free-tier route is REFUSED naming this date and
+  #: D-3350; an ABSENT or unparseable date is REFUSED, never defaulted, because a default here would be
+  #: "permitted forever" (D-2957: absent is not zero). The exception can only ever make the permission SMALLER
+  #: (T-346 clause 4): local and paid routes are not the free-tier permission D-3350 grants and never read this
+  #: value, and the canary/surface gate still runs underneath.
+  #: WHERE IT IS ENFORCED (one home, two callers — C12/C21): decide() reads it for the `--provider` verdict and
+  #: run_fanout() reads it for the DOOR that actually spends quota, so the advisory and the spend cannot disagree
+  #: about whether the exception still holds. When the owner re-asks, THIS is the one value that changes.
+  free_tier_expiry: '2026-12-06'
   canary_receipt: governance/free_delegate_canary.json
   refuse_when_not_clean: true
   # a canary is a reading, not a property (D-3036): a clean answer from an older harness build does

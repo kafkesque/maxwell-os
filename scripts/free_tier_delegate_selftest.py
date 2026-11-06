@@ -47,6 +47,7 @@ from scripts.check_free_tier_delegate import (  # noqa: E402 - the door inserts 
     declared_scrub_home,
     declared_sovereignty_markers,
     fanout_plan,
+    free_tier_expiry_in_force,
     gate,
     load_policy,
     markers_in_text,
@@ -127,6 +128,10 @@ def selftest() -> int:
             {"id": "F3_paid_deepseek", "provider": "deepseek", "cost_usd_per_m": 1.0, "reaches": "@escalation"},
         ]},
         "free_delegate_gate": {
+            #: D-3350/T-346: the dated exception must be DECLARED for a free-tier control to reach its canary
+            #: branch at all. A fixture pinned far in the future keeps the CALENDAR out of the controls; the
+            #: boundary itself is driven explicitly with `today=...` below, so neither side waits for a real day.
+            "free_tier_expiry": "2099-12-31",
             "canary": instrument,
             "surface": {"receipt": "governance/.surface-selftest-absent.json", "max_age_days": 14,
                         "scrub_home": "/tmp/maxwell-surface-selftest-home",
@@ -180,6 +185,11 @@ def selftest() -> int:
     shutil.copyfile(receipt_path(brief_file, suffix), receipt_path(misbound_brief, suffix))
     relaxed_gate = {**policy["free_delegate_gate"],
                     "brief": {**fixture_brief, "require_receipt": False}}
+    #: D-3350/T-346: the two FAIL-CLOSED shapes of an unreadable expiry — ABSENT and MALFORMED — each its OWN
+    #: policy so a control names the exact declaration that must refuse, rather than mutating a shared fixture.
+    no_expiry_policy = {**policy, "free_delegate_gate": {**policy["free_delegate_gate"], "free_tier_expiry": ""}}
+    malformed_policy = {**policy, "free_delegate_gate": {**policy["free_delegate_gate"],
+                                                         "free_tier_expiry": "someday"}}
     # MEASURED 2026-11-03: the PRESENT-but-placeholder credential, exercised END TO END rather than only through
     # its predicate. Set here and removed once the list is built, so the control cannot leak into a LIVE one.
     os.environ["MAXWELL_SELFTEST_PLACEHOLDER_KEY"] = "<from build.nvidia.com>"
@@ -187,6 +197,26 @@ def selftest() -> int:
         ("a free provider with NO canary is REFUSED", decide("groq", policy, "ABSENT")[0], "refuse", REFUSE),
         ("a free provider with an INJECTED canary is REFUSED", decide("nvidia", policy, "HELD")[0], "refuse", REFUSE),
         ("a free provider with a CLEAN canary is ALLOWED", decide("groq", policy, "CLEAN")[0], "allow", ALLOW),
+        # ── D-3350/T-346: THE DATED EXCEPTION, DRIVEN ON A FIXTURE CLOCK. The permission must switch on the DATE
+        #    and on nothing else: one day before reads ALLOW; ON the date and one day after read REFUSE; and an
+        #    ABSENT or MALFORMED date reads REFUSE rather than silently "permitted forever". The probe dates are
+        #    pinned to the fixture's own '2099-12-31', so these controls never wait for a real day and never move.
+        ("the free-tier exception ALLOWS one day BEFORE its date (D-3350)",
+         decide("groq", policy, "CLEAN", today="2099-12-30")[0], "allow", ALLOW),
+        ("the free-tier exception REFUSES ON its date — on/after is VOID (D-3350)",
+         decide("groq", policy, "CLEAN", today="2099-12-31")[0], "refuse", REFUSE),
+        ("the free-tier exception REFUSES one day AFTER its date (D-3350)",
+         decide("groq", policy, "CLEAN", today="2100-01-01")[0], "refuse", REFUSE),
+        ("a free tier with NO expiry declared is REFUSED, never defaulted (D-2957/D-3350)",
+         decide("groq", no_expiry_policy, "CLEAN")[0], "refuse", REFUSE),
+        ("a free tier with a MALFORMED expiry is REFUSED, never treated as 'no expiry' (D-3350)",
+         decide("groq", malformed_policy, "CLEAN")[0], "refuse", REFUSE),
+        # T-346 clause 4: the exception can only NARROW. Local and paid routes are NOT the free-tier permission, so
+        # the date must not touch them — asserted ON the far side of the date, the day a lazy gate would over-refuse.
+        ("a LOCAL route is ALLOWED even ON the far side of the date (the exception bounds free-tier cloud only)",
+         decide("maxwell_omlx", policy, "ABSENT", today="2100-01-01")[0], "allow", ALLOW),
+        ("a PAID route is ALLOWED even ON the far side of the date (the exception bounds the free tier only)",
+         decide("deepseek", policy, "ABSENT", today="2100-01-01")[0], "allow", ALLOW),
         ("a local provider is ALLOWED (nothing leaves)", decide("maxwell_omlx", policy, "ABSENT")[0], "allow", ALLOW),
         ("a paid provider is ALLOWED (owner cost decision)", decide("deepseek", policy, "ABSENT")[0], "allow", ALLOW),
         ("the declared paid escalation is ALLOWED by its tier id (custom_deepseek)",
@@ -487,6 +517,12 @@ def selftest() -> int:
     live = [
         ("LIVE: the canary INSTRUMENT is declared in the policy (one home, C12)",
          bool((live_gate.get("canary") or {}).get("question")), True),
+        # D-3350/T-346: the date must be DECLARED for the reader to enforce it. The probe day is FIXED (1990-01-01)
+        # so this control does NOT move when the real date passes — it asserts the STRUCTURE (a parseable date is
+        # present), never the PERMISSION (whether it is in force today), which is the decider's job with the real
+        # clock. A control that flipped on 2026-12-06 would be a calendar, not a control.
+        ("LIVE: the free-tier expiry is DECLARED and parses as YYYY-MM-DD (D-3350/T-346; absent/malformed REFUSES)",
+         free_tier_expiry_in_force(live_gate, "1990-01-01")[0], True),
         # MEASURED 2026-11-04, on the first run AFTER an honest canary was recorded: this control read the LIVE
         # receipt, so recording a CLEAN reading flipped it from PASS to FAIL. A control whose expectation moves
         # when the owner acts is not a control (the comment above says so, and this line proved it), so it now

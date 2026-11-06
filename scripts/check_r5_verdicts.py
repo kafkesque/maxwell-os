@@ -33,7 +33,10 @@ and applies three readings the declaration always implied:
                  is the shopping BUG-1199 forbids; MEASURED once in 576 draws (5 REJECTs then 1 APPROVE).
   under_budget - an APPROVE drawn under a SMALLER budget than its tier declares. Truncation is what produced every
                  UNPARSED row, and until D-3352 the budget was on no artifact, so the fast tier (2000) and the deep
-                 tier (2600) shared one reviewer name and one indistinguishable row (BUG-1311).
+                 tier (2600) shared one reviewer name and one indistinguishable row (BUG-1311). A sub-budget APPROVE
+                 refuses ONLY when no at/above-budget APPROVE exists for the same bytes: a later full-budget verdict
+                 is the one that certifies, and an earlier truncated one must not poison it (else one careless early
+                 draw deadlocks a file forever).
   abstention   - NOT a verdict class here at all: it is the ground of the reading. An abstention is not a judgement,
                  so re-drawing one cannot shop for approval, and the run PRINTS how many it saw (`abstentions=`) on the
                  success line. It never refuses, because refusing it would deadlock every file the reviewer dislikes
@@ -162,6 +165,12 @@ def certify(rel: str, digest: str, size: int, cap: int, draws: list[dict],
     if terminal & {str(d.get("verdict")) for d in draws} and (rel, digest) not in acked:
         return "contested"
     field: str = str(policy.get("budget_field"))
+    # BUG-1311 (fixed): an APPROVE drawn at or above the declared budget certifies the file, and it does so even
+    # when an EARLIER sub-budget APPROVE exists on the same bytes. A truncated verdict is a verdict that may not
+    # have seen the whole file, so it must never itself certify; but it also must not POISON a later at-budget
+    # verdict, or one careless early draw would deadlock a file forever (the exact failure this rail's first live
+    # refusal produced). Only when NO at/above-budget APPROVE exists does a sub-budget draw force the refusal.
+    sub_budget: bool = False
     for draw in approves:
         raw = draw.get(field)
         if raw is None:
@@ -169,10 +178,13 @@ def certify(rel: str, digest: str, size: int, cap: int, draws: list[dict],
         try:
             drawn: int = int(raw)
         except (TypeError, ValueError):
-            return "under_budget"
+            sub_budget = True
+            continue
         if drawn < budget:
-            return "under_budget"
-    return "ok"
+            sub_budget = True
+            continue
+        return "ok"  # an at/above-budget APPROVE exists: the file is certified.
+    return "under_budget" if sub_budget else "ok"
 
 
 def staged_paths() -> list[str]:
@@ -403,6 +415,12 @@ def selftest() -> int:
                       "max_tokens": int(cfg["tiers"]["fast"]["max_tokens"])}) + "\n"
         # D-3352 shape 4: a PRE-D-3352 row with NO budget recorded (declared debt, admitted).
         + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/h.py", "sha256_16": "d8"}) + "\n"
+        # D-3352 shape 5 (BUG-1311): a sub-budget APPROVE then a later at-budget APPROVE on IDENTICAL bytes - the
+        # at-budget verdict certifies the file and the earlier truncated one must not poison it.
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/i.py", "sha256_16": "dA",
+                      "max_tokens": int(cfg["tiers"]["fast"]["max_tokens"])}) + "\n"
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/i.py", "sha256_16": "dA",
+                      "max_tokens": budget}) + "\n"
         + "{not json}\n",
         encoding="utf-8")
     draws = journal_draws(tmp, reviewer)
@@ -414,7 +432,7 @@ def selftest() -> int:
           == "no_approve", draws.get(("scripts/b.py", "d2")))
     check("an APPROVE from the FAST reviewer is not a deep draw (no tier laundering by NAME)",
           ("scripts/c.py", "d3") not in draws, sorted(draws))
-    check("a malformed journal line does not stop the scan (C16)", len(draws) == 6, len(draws))
+    check("a malformed journal line does not stop the scan (C16)", len(draws) == 7, len(draws))
     check("a changed digest is 'no_approve' (re-review owed)",
           certify("scripts/a.py", "dX", 1000, cap, [], policy, set(), budget) == "no_approve", "dX")
     check("at/under the cap is reviewable (not oversized)",
@@ -440,6 +458,10 @@ def selftest() -> int:
     check("a PRE-D-3352 APPROVE with NO budget recorded is ADMITTED (declared debt, shut out of history by nothing)",
           certify("scripts/h.py", "d8", 1000, cap, draws[("scripts/h.py", "d8")], policy, set(), budget) == "ok",
           draws.get(("scripts/h.py", "d8")))
+    check("an at-budget APPROVE certifies a DEEP file even when an earlier sub-budget APPROVE exists on the same "
+          "bytes (BUG-1311 - a later full-budget verdict is not poisoned by a prior truncated one)",
+          certify("scripts/i.py", "dA", 1000, cap, draws[("scripts/i.py", "dA")], policy, set(), budget) == "ok",
+          draws.get(("scripts/i.py", "dA")))
     check("the LIVE policy declares a REJECT terminal and an abstention re-drawable, and names the field",
           "REJECT" in [str(x) for x in policy["terminal"]]
           and "INSUFFICIENT" in [str(x) for x in policy["abstention"]]

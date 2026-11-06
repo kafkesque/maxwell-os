@@ -45,6 +45,12 @@ MODES
                        after the register's own audit caught T-323 filed mover: pipeline while its gate described an
                        OWNER judgement - a mis-classification that was PERMANENT while `mover` was classed as
                        identity, in a register whose whole purpose is accurate classification.
+  --amend T-n --set CELL=VALUE --because <reason> [--apply]
+                       NARROW ONE cell (gate | title) so the row leaves the mint-hygiene oracle with a STRICT
+                       SUBSET of its fault codes - the cell-mutability act (T-353). The pre-image is journalled
+                       under `narrowed`. A clean cell, a blanking, a fault that stays put, or a fault introduced
+                       is REFUSED. This is the one lawful repair for the rows the birth gate froze (T-351 title,
+                       T-353/T-354 gate).
   --selftest           known-answer controls over the pure parts: no disk write, no network, no LLM (BUG-492).
 """
 
@@ -95,6 +101,16 @@ DONE_STATE = "done"
 IDENTITY_CELLS: tuple[str, ...] = ("id", "title", "source")
 ATTRIBUTE_CELLS: tuple[str, ...] = ("priority", "mover")
 RECLASS_KEY = "reclassified"
+#: THIRD CELL CLASS — NARROWING-ONLY (T-353/BUG-1318, the cell-mutability act). `gate` was neither identity
+#: (frozen) nor attribute (reclassable), so no writer could amend the exact cell that carries the owner-gate
+#: fault the birth gate now refuses; `title` is identity-frozen, but a title that restates a measured count is
+#: the T-351 fault, and "frozen" must not mean "permanently illegal on a face". ONE mechanism serves both — a
+#: NARROWING amendment: the new value must leave the row with a STRICT SUBSET of its mint-hygiene fault CODES
+#: (measured by gov_sync.task_faults_coded, the ONE oracle), the pre-image is journalled under `narrowed`, and
+#: nothing is blanked. A narrowing that removes no fault, adds one, or touches a clean cell is refused. `id` and
+#: `source` stay frozen: no fault code is narrowable on them (see amend_row).
+NARROW_CELLS: tuple[str, ...] = ("gate", "title")
+NARROW_KEY = "narrowed"
 #: REQUIRED is not FROZEN: a row must CARRY these from birth, while only IDENTITY_CELLS may never move.
 REQUIRED_CELLS: tuple[str, ...] = IDENTITY_CELLS + ATTRIBUTE_CELLS + (STATE_KEY,)
 
@@ -243,6 +259,62 @@ def reclass_row(doc: dict, tid: str, cell: str, value: str, because: str,
     return new_doc, []
 
 
+def _hygiene_codes(record: dict, declared: dict) -> set[str]:
+    """The mint-hygiene fault CODES for one record, from the ONE oracle (gov_sync.task_faults_coded, C21/T-353).
+
+    A code is joinable where a message is not, so "narrowing" below is a SET comparison on codes, never a
+    substring match on prose (D-3359). The lazy import matches declared_hygiene's one-way direction.
+    """
+    from gov_sync import task_faults_coded  # noqa: PLC0415
+    return {code for _, code, _ in task_faults_coded([record], declared)}
+
+
+def amend_row(doc: dict, tid: str, cell: str, value: str, because: str, date: str,
+              declared: dict) -> tuple[dict, list[str]]:
+    """Narrow ONE cell (gate | title) — the ONLY route a frozen-or-unclassified cell may move (T-353).
+
+    A cell that already carries no hygiene fault may not be amended (that would be a rewrite, not a repair), and
+    an amendment must leave the row with a STRICT SUBSET of its pre-image fault codes, with the pre-image
+    journalled under `narrowed`. This is the cell-mutability act that repairs the rows the birth gate froze
+    (T-351 title, T-353/T-354 gate) WITHOUT deleting history (the pre-image is journalled) and WITHOUT weakening
+    a rule (the fault is measured away; the measurement is the gate). `state`, `priority`, `mover`, `id` and
+    `source` are never touched here.
+    """
+    if cell not in NARROW_CELLS:
+        return doc, [cell + " is not a narrowing cell - only " + ", ".join(NARROW_CELLS)
+                     + " may be amended (a measured fault there is repaired by narrowing); id and source are "
+                     "frozen, priority and mover reclass, and state moves only along the lifecycle"]
+    targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
+    if len(targets) != 1:
+        return doc, [tid + ": " + str(len(targets)) + " row(s) carry this id; an amendment names exactly one"]
+    pre = dict(targets[0])
+    if not value:
+        return doc, [tid + ": " + cell + " may not be blanked (the BUG-478 shape: an existing value is never "
+                     "emptied by a writer)"]
+    if str(pre.get(cell)) == value:
+        return doc, [tid + ": " + cell + " is already '" + value + "' - nothing to narrow"]
+    pre_codes = _hygiene_codes(pre, declared)
+    if not pre_codes:
+        return doc, [tid + ": " + cell + " carries no hygiene fault - an amendment of a clean cell is a rewrite, "
+                     "not a repair; there is nothing to narrow"]
+    post = dict(pre, **{cell: value})
+    post_codes = _hygiene_codes(post, declared)
+    if post_codes - pre_codes:
+        return doc, [tid + ": the amendment does NOT narrow - " + cell + " '" + str(pre.get(cell)) + "' -> '"
+                     + value + "' introduces fault(s) " + ", ".join(sorted(post_codes - pre_codes))
+                     + "; a repair may only REMOVE a declared fault"]
+    if post_codes == pre_codes:
+        return doc, [tid + ": the amendment changes " + cell + " but the row still carries the same fault(s) "
+                     + ", ".join(sorted(pre_codes)) + " - it narrows nothing"]
+    journal = list(pre.get(NARROW_KEY) or [])
+    journal.append({cell: {"before": pre.get(cell), "after": value, "date": date, "because": because}})
+    post[NARROW_KEY] = journal
+    new_doc = dict(doc)
+    new_doc[ROWS_KEY] = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
+    new_doc[UPDATED_KEY] = date
+    return new_doc, []
+
+
 def declared_hygiene() -> dict:
     """The mint-hygiene DECLARATIONS, read through the face rail's OWN loader so there is one home for them (C12).
 
@@ -385,6 +457,15 @@ def selftest() -> int:
     gate_names_owner = dict(clean, gate="none - the pipeline can move this alone; it needs no owner word")
     title_restates_count = dict(clean, title="closes 24 rows of the register")
     off_vocab_priority = dict(clean, priority="HIGH")
+    #: AMEND (T-353) fixtures: a record that is VALID except for the ONE narrowable fault. `state` is explicit so
+    #: the oracle sees a legal row; the fixture is PURE (no disk) so the narrow/refuse controls can be seen red.
+    amend_gate_bad = {"id": "T-11", "state": "open", "priority": "MUST", "mover": "pipeline",
+                      "title": "g", "source": ["D-1"], "gate": "none - the pipeline moves this alone; no owner word"}
+    amend_title_bad = {"id": "T-12", "state": "open", "priority": "MUST", "mover": "pipeline",
+                       "title": "closes 24 rows of the register", "source": ["D-1"]}
+    amend_clean = {"id": "T-13", "state": "open", "priority": "MUST", "mover": "pipeline",
+                   "title": "h", "source": ["D-1"]}
+    amend_base = {ROWS_KEY: [amend_gate_bad, amend_title_bad, amend_clean], UPDATED_KEY: "2026-01-01"}
 
     controls = [
         ("a legal register reports NO structural fault", faults(base), []),
@@ -432,6 +513,26 @@ def selftest() -> int:
         ("an attribute move with no note is REFUSED",
          bool(transition_faults(pre, dict(pre, mover="owner"))), True),
         ("reclass on an absent id changes nothing", reclass_row(base, "T-404", "mover", "owner", "w", "2026-03-03")[1] != [], True),
+        # ── THE CELL-MUTABILITY ACT (T-353): the ONE route a frozen-or-unclassified cell may move ────
+        ("AMEND: narrowing a gate that names the owner removes exactly that fault",
+         amend_row(amend_base, "T-11", "gate", "none - the pipeline moves this alone", "no owner word needed",
+                   "2026-04-04", declared)[1], []),
+        ("AMEND: narrowing a title that restates a count removes exactly that fault",
+         amend_row(amend_base, "T-12", "title", "a title that restates nothing", "counts live in evidence",
+                   "2026-04-04", declared)[1], []),
+        ("AMEND: the pre-image is journalled under `narrowed`",
+         bool(amend_row(amend_base, "T-11", "gate", "none - the pipeline moves this alone", "why",
+                        "2026-04-04", declared)[0][ROWS_KEY][0].get(NARROW_KEY)), True),
+        ("AMEND: a record with NO hygiene fault is REFUSED (a clean cell is a rewrite, not a repair)",
+         amend_row(amend_base, "T-13", "title", "y", "why", "2026-04-04", declared)[1] != [], True),
+        ("AMEND: BLANKING a cell is REFUSED (the BUG-478 shape)",
+         amend_row(amend_base, "T-11", "gate", "", "why", "2026-04-04", declared)[1] != [], True),
+        ("AMEND: a value that leaves the SAME fault is REFUSED (it narrows nothing)",
+         amend_row(amend_base, "T-11", "gate", "none - still needs the owner", "why", "2026-04-04", declared)[1] != [], True),
+        ("AMEND: a non-narrowing cell is REFUSED (id/source frozen; priority/mover reclass; state lifecycle)",
+         amend_row(amend_base, "T-11", "priority", "MUST", "why", "2026-04-04", declared)[1] != [], True),
+        ("AMEND: an absent id changes nothing",
+         amend_row(amend_base, "T-404", "gate", "none", "why", "2026-04-04", declared)[1] != [], True),
     ]
     failed = [name for name, got, want in controls if got != want]
     for name in failed:
@@ -448,6 +549,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--close", metavar="T-id")
     ap.add_argument("--add", metavar="RECORD.yaml")
     ap.add_argument("--reclass", metavar="T-id")
+    ap.add_argument("--amend", metavar="T-id")
     ap.add_argument("--set", metavar="CELL=VALUE")
     ap.add_argument("--because")
     ap.add_argument("--evidence")
@@ -457,7 +559,7 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
-    if args.check or not (args.close or args.add or args.reclass):
+    if args.check or not (args.close or args.add or args.reclass or args.amend):
         return check()
     date = args.date or today()
     if args.reclass:
@@ -467,6 +569,14 @@ def main(argv: list[str]) -> int:
             return 1
         cell, _, value = args.set.partition("=")
         doc, bad = reclass_row(load(), args.reclass, cell.strip(), value.strip(), args.because, date)
+    elif args.amend:
+        if not (args.set and "=" in args.set and args.because):
+            print("FAIL-CLOSED (C16): --amend requires --set CELL=VALUE and --because <reason> - a narrowing "
+                  "without a reason is a silent rewrite of what the row IS")
+            return 1
+        cell, _, value = args.set.partition("=")
+        doc, bad = amend_row(load(), args.amend, cell.strip(), value.strip(), args.because, date,
+                             declared_hygiene())
     elif args.close:
         if not args.evidence:
             print("FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause")

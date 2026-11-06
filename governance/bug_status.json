@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1164,
-  "open_n": 304,
-  "closed_n": 858,
+  "open_n": 302,
+  "closed_n": 860,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3055,17 +3055,6 @@
       ]
     },
     {
-      "id": "BUG-1318",
-      "title": "(MED, OPEN \u2014 limb (a) FIXED 2026-11-06) \u2014 THE REGISTER'S WRITE GATE AND ITS FACE GATE DISAGREE ABOUT WHAT A LEGAL TASK ROW IS, and an",
-      "events": 1,
-      "artifacts": [
-        "config/rail_mutations.yaml",
-        "gov_sync.py",
-        "scripts/gov_sync.py",
-        "scripts/task_register.py"
-      ]
-    },
-    {
       "id": "BUG-1320",
       "title": "(MED, OPEN 2026-11-06) \u2014 THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the",
       "events": 1,
@@ -3074,16 +3063,6 @@
         "free_fanout_plan.py",
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
-      ]
-    },
-    {
-      "id": "BUG-1321",
-      "title": "(HIGH, OPEN 2026-11-06) \u2014 THREE KNOWN `!!` SILENTLY FREEZE EVERY DERIVED FACE: the deriver raises on a register fault, so the faces stop",
-      "events": 1,
-      "artifacts": [
-        "agent/session_seed.yaml",
-        "gov_sync.py",
-        "scripts/gov_sync.py"
       ]
     }
   ],
@@ -3945,7 +3924,9 @@
     "BUG-1315",
     "BUG-1316",
     "BUG-1317",
-    "BUG-1319"
+    "BUG-1318",
+    "BUG-1319",
+    "BUG-1321"
   ],
   "held": [
     {

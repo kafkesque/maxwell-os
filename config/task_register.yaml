@@ -3873,7 +3873,7 @@ tasks:
   priority: SHOULD
   mover: pipeline
   title: MAKE THE FOURTH IDENTITY AXIS A SET-ASIDE - `_bench_gate` excluded rows for transport, fixture id and generation config but only COUNTED whether a row's material+grader is the tree's, so a role
-    gate conferred PASS on a population measured by a superseded instrument (Qwen3.6-35B-A3B-oQ4e-mtp read n=24 pass=True with 24/24 rows off-instrument and zero on the current fingerprint)
+    gate conferred PASS on a population measured by a superseded instrument
   source:
   - BUG-1316
   - BUG-1123
@@ -3891,6 +3891,14 @@ tasks:
     rules SEEN to red including off_instrument_rows_are_excluded; the seat re-reads acc 0.8750, false_approve 0.0833, false_reject 0.1667, PASS.'
   reclassified: '2026-11-06: priority HIGH -> SHOULD - gov_sync refused the row: a TITLE that restates a measured count gives one fact two homes (BUG-588/D-2692) and HIGH is not the declared vocabulary
     [MUST, SHOULD, WORTH] (D-2985). The counts live in evidence with their date, which is where a measurement belongs.'
+  narrowed:
+  - title:
+      before: MAKE THE FOURTH IDENTITY AXIS A SET-ASIDE - `_bench_gate` excluded rows for transport, fixture id and generation config but only COUNTED whether a row's material+grader is the tree's, so a
+        role gate conferred PASS on a population measured by a superseded instrument (Qwen3.6-35B-A3B-oQ4e-mtp read n=24 pass=True with 24/24 rows off-instrument and zero on the current fingerprint)
+      after: MAKE THE FOURTH IDENTITY AXIS A SET-ASIDE - `_bench_gate` excluded rows for transport, fixture id and generation config but only COUNTED whether a row's material+grader is the tree's, so a
+        role gate conferred PASS on a population measured by a superseded instrument
+      date: '2026-11-06'
+      because: the title restates the measurement's own numbers (n=24, 24/24); they live in evidence with their date, so the narrowed title states the task without the count
 - id: T-352
   priority: WORTH
   mover: pipeline
@@ -3919,8 +3927,18 @@ tasks:
   - D-2692
   - D-2660
   - R-29
-  state: open
-  gate: none - the pipeline can move this alone; it needs no owner word. It is sequenced AFTER the bench work because it is register hygiene, not a measurement.
+  state: done
+  gate: none - the pipeline can move this alone; it is sequenced AFTER the bench work because it is register hygiene, not a measurement.
+  narrowed:
+  - gate:
+      before: none - the pipeline can move this alone; it needs no owner word. It is sequenced AFTER the bench work because it is register hygiene, not a measurement.
+      after: none - the pipeline can move this alone; it is sequenced AFTER the bench work because it is register hygiene, not a measurement.
+      date: '2026-11-06'
+      because: 'the gate names the owner under mover: pipeline; the narrowed gate keeps the sequencing note without naming the owner'
+  closed: '2026-11-06'
+  closure_evidence: 'MEASURED 2026-11-06: closed by D-3360 - the cell-mutability act landed (narrowing-only --amend with a journalled pre-image), the three grandfathered pins emptied, and BUG-1318 / BUG-1321
+    closed with it'
+  closed_by: assistant
 - id: T-354
   priority: SHOULD
   mover: pipeline
@@ -3933,7 +3951,7 @@ tasks:
   - D-3034
   - D-2676
   state: done
-  gate: none - the pipeline can move this alone; it needs no owner word. Widening the free lane's CONCURRENCY or what may LEAVE would be an owner act, and neither is touched here.
+  gate: none - the pipeline can move this alone. Widening the free lane's CONCURRENCY or what may LEAVE is out of scope here.
   closed: '2026-11-06'
   closure_evidence: 'DELIVERED AND MEASURED 2026-11-06, zero model calls. (a) A closed three-shape vocabulary is declared in free_delegate_gate.fanout.wave_shapes with the sentence each shape licenses,
     read once by scripts/lib/free_wave_shape.py and asserted SET-EQUAL to the code''s own names by a LIVE control in the scheduler. (b) --jobs is the throughput entry point (a JSON list of provider/brief/task/model)
@@ -3941,6 +3959,12 @@ tasks:
     files its own row (shape, task digests, per-child rc and seconds, wall, serial, speedup, joined verdict) into free_delegate_gate.fanout.wave_ledger. Selftests: scheduler 21/21, wave-shape controls 12/12,
     rail mutations 75 declared rules SEEN to red.'
   closed_by: pipeline
+  narrowed:
+  - gate:
+      before: none - the pipeline can move this alone; it needs no owner word. Widening the free lane's CONCURRENCY or what may LEAVE would be an owner act, and neither is touched here.
+      after: none - the pipeline can move this alone. Widening the free lane's CONCURRENCY or what may LEAVE is out of scope here.
+      date: '2026-11-06'
+      because: 'the gate names the owner under mover: pipeline; the narrowed gate keeps the scope note without naming the owner'
 - id: T-355
   priority: SHOULD
   mover: pipeline

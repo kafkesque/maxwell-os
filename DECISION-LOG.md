@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1455 decisions (census stamp 6e3d9008d01d9718, 2026-11-06) · 1164 bugs (304 open / 858 closed / 2 held; highest OPEN = BUG-1321) · 78 open tasks (MUST 15 / SHOULD 58 / WORTH 5; OWNER-moved 0, pipeline-moved 78; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1456 decisions (census stamp baa85cb0978b3796, 2026-11-06) · 1164 bugs (302 open / 860 closed / 2 held; highest OPEN = BUG-1320) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1455 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 733 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1455, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1456 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 734 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1456, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (78) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 78 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -8299,3 +8299,40 @@ T-356, and it is not solved here. And the pin list is itself a second place a go
 only by the shrink-only controls and by `an_exemption_may_outlive_its_fault` — the mutation that lets a pin outlive
 its subject and makes the control that states the rule go RED. A mechanism whose entire purpose is to stop a red
 from blocking a face is the last place a silent failure may live.
+## D-3360 — A NARROWING-ONLY AMENDMENT ROUTE WITH A JOURNALLED PRE-IMAGE (2026-11-06)
+
+THE TWO PRIOR IN-FORCE ACTS NAMED THE SAME DEBT FROM TWO SIDES, AND THIS ACT IS THE ONLY VERB THAT PAYS IT
+(BUG-1318, BUG-1321). The register froze `title` as an identity cell and never classified `gate` at all, so a row
+born before the birth gate existed — carrying a mint-hygiene fault in `title` or in `gate` — was permanently
+illegal: no `--reclass`, no duplicate `--add`, no `--drop`, no amendment. The write gate and the face gate learned
+to share ONE oracle, and the pin list (`task_hygiene_grandfathered`) was declared the placeholder that EMPTIES once
+a cell-mutability route exists. This is that route, and it ACKNOWLEDGES both owners rather than superseding them
+(`does_not_supersede` names the two in-force decisions that own the two bugs).
+
+THE AMENDMENT IS NARROWING-ONLY AND JOURNALLED — the shape every other repair verb refuses, inverted into its
+safest form. `--amend <T-id> --set <CELL>=<VALUE> --because <reason>` is the ONLY route that may change a `gate` or
+a `title`. It refuses a cell outside those two; a blank value (blanking is never lawful); a value already present;
+a cell that carries no hygiene fault; and — the safety — any result whose fault set still equals the pre-image's OR
+gains any new fault, measured by the face's OWN oracle (`gov_sync.task_faults_coded`). An amendment can only ever
+REMOVE a fault, never add or trade one, and every accepted amendment appends `{cell: {before, after, date, because}}`
+to the row's `narrowed:` journal, so the pre-image is recoverable and the act is receipted.
+
+THE THREE HISTORICAL ROWS ARE REPAIRED, NOT DELETED. T-351's `title` dropped the restated bench count (n=24, 24/24)
+— the numbers live in evidence with their date. T-353's and T-354's `gate` dropped the owner-naming clause ("it
+needs no owner word"), keeping the sequencing and scope note. `task_hygiene_grandfathered` is now `{}` — the pins
+are what EMPTIES once the act lands, and they have. BUG-1318 and BUG-1321 close together because they name the same
+pair of defects: a write gate that disagreed with the face gate, and the faces frozen by the rows that disagreement
+made unfixable.
+
+WHAT THIS DELIBERATELY DID NOT DO. It did not delete the three rows or their faults (history loss, and the faults
+were true). It did not widen `--reclass` to cover `title` and `gate` (a re-label is a re-purpose, not a repair, and
+it would let identity or an unclassified cell be rewritten without the fault-set bound). It did not add a general
+`--edit` verb (a verb that may add, remove or trade faults is the "edit the ruler until the answer is right" move
+this repository refuses). And it does NOT cover a mint-hygiene fault born in any cell other than `gate` or `title`
+— that is a stated limit, not a discovered one.
+
+THE RESIDUAL, KEPT RATHER THAN TIDIED AWAY. `--close` and `--reclass` still do not read the mint oracle, so a
+lifecycle write can move a row into a fault the birth gate would have refused. T-356 (a frozen face must SAY it is
+frozen) remains open: this act removes the three faults that froze the faces, not the readability of a future
+freeze. And the six pre-existing closure-receipt gaps (T-104, T-139, T-183, T-186, T-199, T-317) remain untouched
+by this act.

@@ -30398,3 +30398,126 @@ decisions:
     that a named row has a named fault, and it is kept honest only by the shrink-only controls and the mutation that guards them - a future reader adding a pin for convenience is exercising the very mechanism
     this record bounds. (4) `--close` and `--reclass` still do not read the mint-hygiene oracle, so a lifecycle write can move a row into a fault the birth gate would have refused; that asymmetry is unchanged
     and stated in D-3358''s residual rather than fixed here.'
+- id: D-3360
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: GOVERNANCE / TASK REGISTER / CELL MUTABILITY (BUG-1318, BUG-1321, T-353, D-3358, D-3359, D-3034)
+  title: A NARROWING-ONLY AMENDMENT ROUTE WITH A JOURNALLED PRE-IMAGE - the register froze `title` and never classified `gate`, so the three rows born illegal could never be repaired; `--amend` now narrows
+    a `gate` or `title` only when it removes a mint-hygiene fault, adds none, and keeps the pre-image, and the three grandfathered pins empty
+  does_not_supersede:
+  - D-3358
+  - D-3359
+  bugs:
+  - BUG-1318
+  - BUG-1321
+  tasks:
+  - T-353
+  files:
+  - scripts/task_register.py
+  - scripts/gov_sync.py
+  - config/task_register.yaml
+  - config/gov_sync.yaml
+  - config/rail_mutations.yaml
+  - governance/MUTATION_JOURNAL.jsonl
+  - governance/r5_reviews.jsonl
+  - governance/buglog.md
+  - governance/bug_status.json
+  decision: 'THE REGISTER''S ONTOLOGY LEFT TWO CELLS WITH NO LAWFUL VERB, AND A RESIDUAL NO ACT COULD PAY (BUG-1318,
+
+    BUG-1321). `title` was frozen as an identity cell and `gate` was never classified at all, so a row born before
+
+    the birth gate existed - carrying a mint-hygiene fault in `title` or `gate` - was permanently illegal: no
+
+    `--reclass`, no duplicate `--add`, no `--drop`, no amendment. The two prior in-force acts named the gap and
+
+    declared the debt (D-3358 owned BUG-1318, D-3359 owned BUG-1321); the shrink-only pin list
+
+    (`task_hygiene_grandfathered`) was the placeholder that EMPTIES once a cell-mutability route exists. This is
+
+    that route, and it acknowledges both owners rather than superseding them (does_not_supersede: D-3358, D-3359).
+
+
+    THE AMENDMENT IS NARROWING-ONLY AND JOURNALLED - the BUG-478 shape, inverted. `--amend <T-id> --set
+
+    <CELL>=<VALUE> --because <reason>` is the ONLY route that may change a `gate` or a `title` (NARROW_CELLS). It
+
+    refuses: a cell outside those two; a blank value (blanking a value is never lawful); a value already present; a
+
+    cell that carries no hygiene fault; and - the safety - any result whose fault set still equals the pre-image''s
+
+    OR gains any new fault, measured by the face''s OWN oracle (`gov_sync.task_faults_coded`). An amendment can only
+
+    ever REMOVE a fault, never add or trade one (D-3034: a control that cannot be falsified is not a control). Every
+
+    accepted amendment appends `{cell: {before, after, date, because}}` to the row''s `narrowed:` journal, so the
+
+    pre-image is recoverable and the act is receipted.
+
+
+    THE THREE HISTORICAL ROWS ARE REPAIRED, NOT DELETED. T-351''s `title` dropped the restated bench count (n=24,
+
+    24/24) - the numbers live in evidence with their date. T-353''s and T-354''s `gate` dropped the owner-naming
+
+    clause ("it needs no owner word"), keeping the sequencing/scope note. `task_hygiene_grandfathered` is now `{}` -
+
+    the pins are what EMPTIES once the act lands, and they have. BUG-1318 and BUG-1321 close together because they
+
+    name the same pair of defects: a write gate that disagreed with the face gate, and the faces frozen by the rows
+
+    that disagreement made unfixable.
+
+    '
+  rationale: 'Three alternatives, each refused for a stated reason. (1) DELETE THE THREE ROWS OR THEIR FAULTS: refused - the
+
+    rows are real work and a deletion is history loss (R-D410), and the faults are true statements about them. (2)
+
+    WIDEN `--reclass` TO COVER `title` AND `gate`: refused - an attribute re-label with a note is a re-purpose, not a
+
+    repair, and it would let a row''s identity or an unclassified cell be rewritten without the fault-set bound that
+
+    makes an amendment safe. (3) ADD A GENERAL `--edit` VERB: refused - a verb that may add, remove or trade faults
+
+    is exactly the "edit the ruler until the answer is right" move this repository refuses (D-3034). The chosen
+
+    shape is the narrowest verb that pays the debt: it may only shrink the fault set, and it receipts the pre-image.
+
+    '
+  measured: 'ZERO MODEL CALLS, 2026-11-06. `scripts/task_register.py --selftest` -> 34/34 controls (the nine new controls are
+
+    the amend route''s own, including the narrowing invariant and the pre-image journal). The route is refused LIVE,
+
+    not only in fixtures: `--amend` of a non-narrowing cell, a blank value, a value already present, a clean cell, or
+
+    a result that keeps or adds a fault each returns rc 1 with a named fault. `scripts/task_register.py --check` ->
+
+    173 rows, 94 done, structurally legal, canonical at the declared width, the same 6 pre-existing
+
+    closure-receipt gaps (T-104, T-139, T-183, T-186, T-199, T-317). `scripts/gov_sync.py --selftest` -> 48/48;
+
+    `scripts/gov_sync.py --check` -> rc 0, 4 faces equal their re-derivation (1455 decisions / 1164 bugs / 78 open
+
+    tasks) with `task_hygiene_grandfathered: {}`. `scripts/check_rail_mutations.py` -> 77 declared rules SEEN to red,
+
+    1 negative control green. R5: scripts/task_register.py APPROVE (sha256_16 81cd9f482e2799ed) and
+
+    scripts/gov_sync.py APPROVE (fc8b9d497919dffd), reviewer gpt-oss-20b-MXFP4-Q8.
+
+    '
+  verification: python3 scripts/task_register.py --selftest ; python3 scripts/task_register.py --check ; python3 scripts/gov_sync.py --selftest ; python3 scripts/gov_sync.py --check ; python3 scripts/check_rail_mutations.py
+    ; python3 scripts/bug_status.py ; python3 scripts/recompute_decision_summary.py --check
+  residual: '(1) THE NARROWING ROUTE COVERS ONLY `gate` AND `title` (NARROW_CELLS): a mint-hygiene fault born in another cell
+
+    still has no amendment verb, which is a stated limit, not a discovered one. (2) `--close` and `--reclass` still
+
+    do not read the mint oracle - a lifecycle write can move a row into a fault the birth gate would have refused -
+
+    the asymmetry already stated in the prior act''s residual and unchanged here. (3) T-356 (a frozen face must SAY it
+
+    is frozen) remains open: this act removes the three faults that froze the faces, not the readability of a future
+
+    freeze. (4) THE SIX PRE-EXISTING CLOSURE-RECEIPT GAPS (T-104, T-139, T-183, T-186, T-199, T-317) remain and are
+
+    untouched by this act.
+
+    '

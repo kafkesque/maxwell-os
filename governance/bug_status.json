@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1169,
-  "open_n": 306,
-  "closed_n": 861,
+  "open_n": 305,
+  "closed_n": 862,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3078,16 +3078,6 @@
       ]
     },
     {
-      "id": "BUG-1323",
-      "title": "(MED, OPEN 2026-11-06) \u2014 A CAPABILITY OWNS A LEDGER THAT HAS NEVER EXISTED, SO THE ROUTE GRAPH READS RED ON EVERY RUN",
-      "events": 1,
-      "artifacts": [
-        "free_fanout_parallel.py",
-        "governance/free_fanout_waves.jsonl",
-        "scripts/resolve_route.py"
-      ]
-    },
-    {
       "id": "BUG-1325",
       "title": "(MED, OPEN 2026-11-06) \u2014 THE POLICY CALLS AN UNCLASSIFIED ARRIVAL \"AN OWNER-OWED DECISION\" WHILE THE RAIL CODES IT rc 1, AND `owner-owed`",
       "events": 1,
@@ -3970,6 +3960,7 @@
     "BUG-1318",
     "BUG-1319",
     "BUG-1321",
+    "BUG-1323",
     "BUG-1324"
   ],
   "held": [

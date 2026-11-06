@@ -102,6 +102,16 @@ capabilities:
     - scripts/check_seat_claim.py
     - scripts/check_session_plan.py
     - scripts/check_silent_repair.py
+    # 2026-11-06 (BUG-1322): THE TWO META-RAILS THAT PROVE A RAIL CAN FAIL, and the mutation home between them.
+    # They are in this bucket by D-3214's own DIRECTORY RULE - neither is named in any capability's
+    # entrypoint/check/receipt, so "is this rail a rail" is exactly the question this capability owns - and they were
+    # simply absent from the enumerated list. MEASURED: `resolve_route.py --route BUG-1322` read
+    # `unowned_artifact` over both rails and their two declarations, so a finding about the fixture that feeds
+    # `check_boundary_rehearsal.py` could not route, and the shrink-only debt moved 60 -> 61 for a GRAPH gap.
+    - scripts/check_rail_mutations.py
+    - config/rail_mutations.yaml
+    - scripts/check_boundary_rehearsal.py
+    - config/boundary_rehearsal.yaml
     - scripts/check_stale_toolcall_rows.py
     - scripts/check_store_authority.py
     - scripts/check_store_columns.py
@@ -222,6 +232,15 @@ capabilities:
            #: because the scheduler itself cannot run inside the mutation gate's fixture. Two artifacts of ONE
            #: concern, on the same argument this list already makes about its other four.
            scripts/lib/free_wave_shape.py, scripts/free_wave_shape_selftest.py,
+           #: 2026-11-06 (BUG-1323): THE ROW ABOVE WAS AN ASSERTION FOR AS LONG AS THE FILE DID NOT EXIST - the
+           #: route graph said so on every health run ("ownership of an absent path", D-405/BUG-488) and it was
+           #: right: a claim with no referent is not a claim. The referent existed all along on the OTHER side
+           #: (`escalation_policy.yaml#free_delegate_gate.fanout.wave_ledger` DECLARES this path as the wave row's
+           #: home, and `free_fanout_parallel.py::file_wave` creates it with `touch(exist_ok=True)` before its
+           #: first append), so the file was materialised as the ZERO-LINE pre-image both of them presuppose -
+           #: "a journal that has never been written is a zero-byte pre-image, not a missing subject". Creating it
+           #: is not the forbidden move here (that would be RAISING a ceiling): the ownership claim is now TRUE,
+           #: and a wave filed tomorrow appends to a real ledger instead of failing on a missing one.
            governance/free_fanout_waves.jsonl]
     note: 'the bound on WHERE work may run and WHAT it may cost'
 

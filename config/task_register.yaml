@@ -3686,3 +3686,119 @@ tasks:
     (8) WHAT WAS NOT DONE, DELIBERATELY: the marker floor was NOT relaxed to realise D-3350 (1)''s wider reading of "documents" — that floor has three measured refusals behind it (BUG-1170/1176/1220) and
     relaxing it is an owner act with its own instrument. It is recorded as D-3351''s residual.'
   closed_by: pipeline (lib/free_fanout_plan.py + check_free_tier_delegate.py + selftest)
+- id: T-348
+  priority: MUST
+  mover: pipeline
+  title: GIVE THE DECLARED RE-DRAW RULE A READER - the R5 commit rail certified BEST-OF-k (any APPROVE ever, on an append-only journal) while the ceiling it is compared against is PER-DRAW, so re-drawing
+    until green was sanctioned practice and an APPROVE could erase a REJECT that nobody had to read
+  source:
+  - BUG-1199
+  - BUG-1264
+  - BUG-1311
+  - BUG-1312
+  - D-3352
+  gate: 'A RAIL MUST READ THE DECLARATION IT IS COMPARED AGAINST. (1) THE GAP WAS MECHANICAL: approve_keys() built a set of (file, sha256_16) from the WHOLE append-only journal, so one APPROVE certified
+    those bytes regardless of how many REJECTs preceded it, and an abstention left no trace in the decision at all. (2) THE LINE IS DRAWN BY THE MEASUREMENT, NOT BY PREFERENCE: over 576 draws, 44 digests
+    were drawn more than once; of the disagreeing classes 18 turn only on an abstention and exactly 1 is substantive, so banning re-draws would have cost 16 legitimate approvals and banning nothing is what
+    was in force. (3) THE VOCABULARY CARRIES THE SPLIT: an ABSTENTION is not a judgement and may be re-drawn; a TERMINAL verdict is a judgement and a digest holding both a REJECT and an APPROVE on identical
+    bytes is CONTESTED and REFUSED unless a declared acknowledgement names it WITH A REASON. (4) NO KILL SWITCH AND NO CUTOVER DATE: a pre-D-3352 row with no budget is admitted and printed as a SHRINK-ONLY
+    count, because a rail cannot go red on history it inherits, and an expiring bound is the second kill switch this register has had to retire. (5) A CONTROL MUST DRIVE BOTH SIDES ON A FIXTURE: contested
+    and the same digest acknowledged, abstention-then-approve, fast-budget-on-deep, and no-budget debt, with an absent draw_policy REFUSED rather than defaulted.'
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'T-348 CLOSED 2026-11-06 - the declared rule now has a reader, and the reader was exercised in both directions.
+
+
+    (1) WHAT THE RAIL ACTUALLY DID BEFORE. scripts/check_r5_verdicts.py#approve_keys built a set[(file, sha256_16)] from
+
+    the WHOLE append-only journal, so one APPROVE on any draw at any time certified those bytes permanently, and an
+
+    abstention left no trace in the decision. The rule in force was "any APPROVE ever" - best-of-k - while
+
+    config/r5_review_gate.yaml#bench.false_approve_ceiling (0.10, measured 1/12 per draw) is a PER-DRAW rate. A per-draw
+
+    ceiling enforced over an unbounded number of draws is not a ceiling.
+
+
+    (2) THE MEASUREMENT THAT DREW THE LINE (governance/r5_reviews.jsonl, ZERO model calls, 576 rows from the seated
+
+    reviewer over 459 distinct digests): 44 digests drawn more than once (161 draws); 51 repeated (reviewer, file, digest)
+
+    groups across all reviewers, 29 of which DISAGREE; exactly 1 substantive collision - APPROVE and REJECT on IDENTICAL
+
+    bytes, scripts/dependent_chain_fixture.py @ 4183a7d487ec9cdc, REJECT x5 from 00:11 to 00:17 then APPROVE at 00:18 on
+
+    2026-10-30; 18 disagree only through an abstention; 12 were never approved in as many as 14 draws; and 16 of 391
+
+    approvals (4.1%) arrived only at draw 2, 3, 4, 5 or 6. Three same-day, same-digest flips are in the POST-BUG-738 era
+
+    (stress_test.py 2026-11-05 13:58 INSUFFICIENT/UNPARSED/INSUFFICIENT; research_ref.py 14:52; route_mint.py 18:39;
+
+    check_free_tier_delegate.py 2026-11-06 16:38/16:40) - so this is not an artifact of the old truncated gate.
+
+
+    (3) THE LINE, DRAWN BY THE MEASUREMENT. Because 18 of 19 disagreeing classes turn on an abstention, banning re-draws
+
+    would have cost those 16 legitimate approvals to buy nothing. So an ABSTENTION (INSUFFICIENT, UNPARSED) is not a
+
+    judgement and may be re-drawn; a TERMINAL verdict (REJECT) is a judgement, and a digest holding both a REJECT and an
+
+    APPROVE on identical bytes is CONTESTED and REFUSED unless #draw_policy.acknowledgements names that file, that exact
+
+    digest and a REASON. draw_policy.max_draws: 3 is declared with its independence ASSUMPTION named as an assumption.
+
+
+    (4) THE SECOND LIMB (BUG-1311). The reviewer''s output budget - the quantity whose exhaustion produced every UNPARSED
+
+    row - was on NO artifact: not the journal (7 fields), not the gate receipt (19 fields). Both tiers name the SAME
+
+    reviewer string, differing only in max_tokens 2000 vs 2600, so the rail''s reviewer filter could not tell a fast-budget
+
+    APPROVE from a deep one and --tier / --max-tokens overrides are both reachable. PROOF OF FIX IN THE ARTIFACT ITSELF:
+
+    the three rows written at 2026-11-06T17:43 carry tier=deep and max_tokens=2600, where all 749 rows before them carried
+
+    neither.
+
+
+    (5) NO KILL SWITCH, NO CUTOVER DATE. A pre-D-3352 row with no budget is ADMITTED, PRINTED on every --staged run as a
+
+    shrink-only count, and cannot grow because every new draw carries the field. A date was refused on purpose: the expiry
+
+    of a bound is another thing to enforce, and D-3351 has just retired one.
+
+
+    (6) THE CONTROL THAT WAS SUPPOSED TO CATCH IT DID NOT. The self-test already carried "an APPROVE from the FAST reviewer
+
+    is NOT a deep key (no tier laundering)" asserted against a gemma fixture row - and gemma is no longer the fast reviewer.
+
+    It proved a distinction the config had already abolished and passed while the defect was live. A control written against
+
+    a remembered config stops describing production the moment the config moves.
+
+
+    (7) MEASURED AFTER. python3 scripts/check_r5_verdicts.py --selftest -> "controls 25/25 held" (was 18; seven new
+
+    controls drive both sides of contested / acknowledged / abstention-then-approve / under_budget / no-budget debt / an
+
+    absent draw_policy). --census -> "ok writer census: 1 over-cap declared writer(s), all declared debt". --staged ->
+
+    "ok R5 commit rail: 0 staged deep-tier file(s) ... (draws=0, abstentions=0, pre-D-3352 unbudgeted rows=0
+
+    [shrink-only debt])". R5: scripts/check_r5_verdicts.py d6207ad6e25a4a74, scripts/r5_code_review.py 82d8c5fd75ad63e0 and
+
+    scripts/r5_review_gate.py 5cc0ff854fb9bc3e all APPROVE from gpt-oss-20b-MXFP4-Q8 at budget 2600, all three ON THE FIRST
+
+    DRAW. ruff clean on all three. check_buglog_coverage -> 1647 blocks, no duplicated copy. task_register --check -> 165
+
+    rows, 6 PRE-EXISTING closure-receipt gaps (unchanged, none introduced here).
+
+
+    (8) WHAT THIS CLOSURE MAY NOT CLAIM. That any committed artifact is defective; that a flip RATE exists (44 repeated
+
+    digests over 7 weeks is evidence of INSTABILITY, named and dated, not of a probability); or that the reviewer is
+
+    unstable under OPTION/HUNK ORDER - the journal records no presentation, so that limb remains UNMEASURED and stays open
+
+    as T-322, which is now runnable because the rows carry their conditions.'
+  closed_by: pipeline (check_r5_verdicts.py + r5_code_review.py + r5_review_gate.py + config/r5_review_gate.yaml)

@@ -112,20 +112,39 @@ mutations:
   - id: reject_is_not_an_approve_is_load_bearing
     subject: scripts/check_r5_verdicts.py
     op: replace
-    find: '        if str(entry.get("verdict")) == "APPROVE" and str(entry.get("reviewer")) == deep_reviewer:'
-    replace: '        if str(entry.get("verdict")) in ("APPROVE", "REJECT") and str(entry.get("reviewer")) == deep_reviewer:'
+    find: '    approves: list[dict] = [d for d in draws if str(d.get("verdict")) == "APPROVE"]'
+    replace: '    approves: list[dict] = [d for d in draws if str(d.get("verdict")) in ("APPROVE", "REJECT")]'
     runner: scripts/check_r5_verdicts.py
     runner_args: [--selftest]
     expect: red
     mutated_rc: 1
-    marker: 'FAIL  a REJECT from the deep reviewer is NOT a key'
+    marker: "FAIL  a REJECT with no APPROVE is 'no_approve'"
     why: >-
       BUG-1106/R5. The commit rail's whole teeth is that a staged deep-tier file must carry an APPROVE from the
-      DECLARED deep reviewer (gpt-oss-20b-MXFP4-Q8); a REJECT (or any non-APPROVE verdict) must NEVER count as a
-      key, or a reviewed-and-rejected deep-tier file lands anyway. The mutation launders a REJECT into an APPROVE
-      key, which is invisible in a green run (both verdicts still resolve to a key, no rc moves, the genuinely-
-      missing case still refuses). The control that catches it is the NEGATIVE direction that asserts a REJECT from
-      the deep reviewer is NOT a key, so it reds on the mutated build.
+      DECLARED deep reviewer (gpt-oss-20b-MXFP4-Q8); a REJECT (or any non-APPROVE verdict) must NEVER count as an
+      approval, or a reviewed-and-rejected deep-tier file lands anyway. The mutation launders a REJECT into an
+      approving draw, which is invisible in a green run (both verdicts resolve to a decision, no rc moves, the
+      genuinely-missing case still refuses). The control that catches it is the NEGATIVE direction that asserts a
+      REJECT with no APPROVE is 'no_approve', so it reds on the mutated build. RE-POINTED BY D-3352: the line this
+      mutation edits used to be inside approve_keys(), which D-3352 replaced with journal_draws() (a dict of draw
+      LISTS instead of a set of keys) - a mutation whose `find` no longer occurs is a mutation that silently stops
+      testing anything, so the subject line moved with the code it protects.
+  - id: contested_rule_is_load_bearing
+    subject: scripts/check_r5_verdicts.py
+    op: replace
+    find: '    if terminal & {str(d.get("verdict")) for d in draws} and (rel, digest) not in acked:'
+    replace: '    if False:  # MUTATION (D-3352)'
+    runner: scripts/check_r5_verdicts.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: "FAIL  a REJECT then an APPROVE on IDENTICAL bytes is 'contested'"
+    why: >-
+      D-3352/BUG-1199-BUG-1312. The rail's new load-bearing rule is that a digest holding both a REJECT and an APPROVE
+      on identical bytes is CONTESTED and refused, because a best-of-k APPROVE is not the one draw the per-draw
+      false_approve ceiling is declared over. With the rule inert, the rail falls back to the old behaviour ("any
+      APPROVE ever") and the shopping it was built to stop becomes legal again - and nothing else in a green run moves,
+      which is why the NEGATIVE control has to be the witness.
   # D-2677: the UNBORN branch of the HEAD rule (BUG-576). Reduced to a no-op, a FRESH repository is read as
   # broken metadata again and the rail REFUSES the first commit of a RECOVERED one - the BUG-574 class (a rule
   # that cannot fire on the legitimate case), caught because the control asserts ACCEPTANCE, not refusal.

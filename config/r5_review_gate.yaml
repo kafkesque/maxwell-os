@@ -310,4 +310,51 @@ writer_census:
     - pipeline/stage4_merge.py
   remedy: 'T-221: split the writer into R5-reviewable modules; never raise the cap (the dissolution test returns HTTP 400 at the larger size)'
 
+# ── DRAW POLICY (D-3352; BUG-1199, BUG-1264, BUG-1311) — WHAT A VERDICT IS, AND HOW MANY DRAWS MAY STAND BEHIND ONE
+# THE RULE WAS ALREADY DECLARED AND HAD NO READER (D-3034). BUG-1199 named "the shopping" — re-drawing until the
+# reviewer approves — and BUG-1264 lists "re-draw until green" as door (a) of three bad doors; D-3323 refused it and
+# reverted a one-line fix rather than take it. Nothing enforced any of that: scripts/check_r5_verdicts.py collected
+# APPROVEs into a SET, so one APPROVE anywhere in the append-only journal certified those bytes FOR EVER, no matter how
+# many REJECTs preceded it, and an abstention left no trace at all. MEASURED 2026-11-06 over 576 draws of the seated
+# reviewer: 44 digests were drawn more than once, 29 of the 51 repeated (reviewer, file, digest) groups disagree, and
+# 16 of 391 approvals (4.1%) arrived only after an earlier draw had failed to approve. This block is not a new policy;
+# it is the READER the existing one never had.
+draw_policy:
+  decision: D-3352
+  bugs: [BUG-1199, BUG-1264, BUG-1311]
+  #: AN ABSTENTION IS NOT A JUDGEMENT, so re-drawing one cannot shop for approval. MEASURED: of the 44 repeated
+  #: digests, 18 disagree only through an abstention and exactly ONE shows a substantive collision (5 REJECTs then 1
+  #: APPROVE, sha256_16 4183a7d487ec9cdc, 2026-10-30). The declared line therefore follows the measurement rather than
+  #: a preference — and it is why the policy does NOT simply ban re-draws, which would have cost those 16 approvals.
+  abstention: [INSUFFICIENT, UNPARSED]
+  #: A TERMINAL verdict is a judgement about the artefact. Re-drawing one on IDENTICAL bytes is the shopping BUG-1199
+  #: forbids, so the commit rail REFUSES such a digest unless an acknowledgement below names it. Refusing rather than
+  #: ignoring is what keeps this declaration from being a comment; the acknowledgement is the lawful way out, so a
+  #: single unfair REJECT cannot deadlock a file for ever (that deadlock is BUG-1264's, and its remedy is a
+  #: DIFF-SCOPED review, not a sixth draw).
+  terminal: [REJECT]
+  #: THE COST A RE-DRAW MAY ADD, declared so "how many times may we try" is answered by a file and not by whoever is
+  #: at the keyboard. NOT enforced as a wall: an abstention leaves the artefact uncertified, which is already fatal at
+  #: the commit boundary, so a fourth draw buys nothing the first three did not — the number is a READING for the
+  #: receipt, and a budget with a name is what turns "we tried it a few times" into a quantity.
+  max_draws: 3
+  max_draws_why: >-
+    MEASURED 2026-11-06: the seated reviewer's abstention rate is 75/576 = 0.1302, so three consecutive abstentions
+    are ~0.22% IF the draws are independent — and 5 of the 6 observed multi-draw approvals arrived by draw 3. The
+    independence is an ASSUMPTION and is named as one: 44 repeated digests cannot measure dependence between draws,
+    only bound it, and a population that small must not be quoted as a rate (D-3273).
+  #: THE FIELD a verdict row must carry to prove WHICH budget produced it. It is NOT optional: the reviewer's output
+  #: budget is the quantity whose truncation produced every UNPARSED row in this journal, and until D-3352 it appeared
+  #: on NO artifact — not the row, not the gate receipt — so a cut-off draw was indistinguishable from a considered
+  #: one (BUG-1311). A verdict drawn under a SMALLER budget than its tier declares does NOT certify a deep-tier file,
+  #: which is the truncation story made mechanical; a verdict drawn under a LARGER one does, because more room cannot
+  #: cost a verdict. A row with NO budget recorded is PRE-D-3352 debt: admitted, printed, and SHRINK-ONLY — it may not
+  #: grow, and every new draw carries the field, so the count falls on its own with no cutover date to enforce.
+  budget_field: max_tokens
+  #: ACKNOWLEDGEMENTS: the declared way to let a CONTESTED digest through, naming the file, the exact digest and the
+  #: REASON — a reader must be able to tell an examined collision from a waved-through one. EMPTY IS THE ACCURATE
+  #: STATE: the one measured collision is history (that file's bytes have changed since it was drawn six times), so
+  #: nothing here is being waved through. Adding an entry is a declared act with a reason, never an edit.
+  acknowledgements: []
+
 exit: {approve: 0, fail: 1, indecisive: 2}

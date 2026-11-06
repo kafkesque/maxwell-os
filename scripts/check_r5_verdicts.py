@@ -22,6 +22,25 @@ OVERSIZED FILES. A deep-tier file whose size exceeds the declared tier cap (max_
 whole-file APPROVE (the gate refuses to send it, BUG-746), so it is REFUSED with a message naming the declared
 remedy (T-221: split it into R5-reviewable modules), never silently passed.
 
+A VERDICT IS ONE DRAW, AND THIS RAIL NOW KNOWS IT (D-3352; BUG-1199, BUG-1264, BUG-1311). It used to collect APPROVEs
+into a SET, which answered "did this file ever pass" and could not answer "how many times was it asked" - and the
+difference is the whole of BUG-1199. Because the journal is append-only and nothing counted draws, ONE APPROVE
+certified those bytes for ever, however many REJECTs preceded it, and an abstention (INSUFFICIENT/UNPARSED) left no
+trace in the decision at all: the rule in force was "any APPROVE ever" = best-of-k, while `bench.false_approve_ceiling`
+is a PER-DRAW rate. That is the silent loosening this rail now refuses. It reads `#draw_policy` from the same config
+and applies three readings the declaration always implied:
+  contested    - a TERMINAL verdict (REJECT) and an APPROVE on IDENTICAL bytes, with no declared acknowledgement. This
+                 is the shopping BUG-1199 forbids; MEASURED once in 576 draws (5 REJECTs then 1 APPROVE).
+  under_budget - an APPROVE drawn under a SMALLER budget than its tier declares. Truncation is what produced every
+                 UNPARSED row, and until D-3352 the budget was on no artifact, so the fast tier (2000) and the deep
+                 tier (2600) shared one reviewer name and one indistinguishable row (BUG-1311).
+  abstention   - NOT a verdict class here at all: it is the ground of the reading. An abstention is not a judgement,
+                 so re-drawing one cannot shop for approval, and the run PRINTS how many it saw (`abstentions=`) on the
+                 success line. It never refuses, because refusing it would deadlock every file the reviewer dislikes
+                 (that deadlock is BUG-1264, and its remedy is a DIFF-SCOPED review, not a narrower rail).
+A row with NO budget recorded is PRE-D-3352 debt: admitted and printed as a SHRINK-ONLY count, because a rail cannot
+go red on history it inherits and a cutover date would be one more thing to enforce.
+
 THE CENSUS (T-320, BUG-1185). `--staged` judges only what it is GIVEN: an uncommittable writer stays green for as
 long as nobody stages it. `--census` closes that gap with ZERO model calls - it reads EVERY declared writer (the
 `writer_of_record` set in config/artifact_ownership.yaml plus the script named by every route in
@@ -64,13 +83,15 @@ def digest16(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()[:16]
 
 
-def approve_keys(journal: Path, deep_reviewer: str) -> set[tuple[str, str]]:
-    """{(file, sha256_16)} for every APPROVE verdict the DECLARED deep reviewer recorded in the journal.
+def journal_draws(journal: Path, deep_reviewer: str) -> dict[tuple[str, str], list[dict]]:
+    """{(file, sha256_16): [draw, ...]} - every DRAW the DECLARED deep reviewer recorded, in journal order.
 
-    A malformed line is not a verdict and must not stop the scan (C16). A verdict from any OTHER reviewer (gemma
-    fast-tier, or the retired Qwen3.8 advisory auditor) is deliberately NOT an APPROVE for the deep tier.
+    A drain of the same journal the old `approve_keys` read, un-collapsed: the set it built answered "did this file
+    ever pass", and D-3352's whole question is how many times it was asked. A malformed line is not a draw and must
+    not stop the scan (C16). A verdict from any OTHER reviewer (gemma fast-tier, or the retired Qwen3.8 advisory
+    auditor) is deliberately not a deep draw.
     """
-    out: set[tuple[str, str]] = set()
+    out: dict[tuple[str, str], list[dict]] = {}
     if not journal.exists():
         return out
     for line in journal.read_text(encoding="utf-8").splitlines():
@@ -78,20 +99,80 @@ def approve_keys(journal: Path, deep_reviewer: str) -> set[tuple[str, str]]:
             continue
         try:
             entry: dict = json.loads(line)
-        except Exception:  # noqa: BLE001 - a malformed line is not a verdict, and must not stop the scan
+        except Exception:  # noqa: BLE001 - a malformed line is not a draw, and must not stop the scan
             continue
-        if str(entry.get("verdict")) == "APPROVE" and str(entry.get("reviewer")) == deep_reviewer:
-            out.add((str(entry.get("file")), str(entry.get("sha256_16"))))
+        if str(entry.get("reviewer")) != deep_reviewer:
+            continue
+        out.setdefault((str(entry.get("file")), str(entry.get("sha256_16"))), []).append(entry)
     return out
 
 
-def classify(rel: str, digest: str, size: int, cap: int, approved: set[tuple[str, str]]) -> str:
-    """'ok' | 'oversized' | 'no_approve' - the ONE decision, pure (both modes share it, D-3036)."""
+def draw_policy(cfg: dict) -> dict:
+    """The declared draw policy, read from config and NEVER defaulted (C12/D-2957). Fails closed with a name.
+
+    A rail that guesses a retry rule is a rail a missing key can argue with, and an absent declaration is not "the
+    permissive one". `abstention` is validated as well as `terminal` and `budget_field`: the pair is what makes the
+    distinction between a judgement and a silence, so a policy holding only one half cannot answer the question.
+    """
+    block = cfg.get("draw_policy")
+    if not isinstance(block, dict):
+        raise SystemExit("FAIL-CLOSED: config/r5_review_gate.yaml declares no #draw_policy block, so this rail cannot "
+                         "tell an abstention from a judgement and would certify best-of-k as if it were one draw "
+                         "(D-3352). Declare abstention, terminal, budget_field and acknowledgements.")
+    for key in ("abstention", "terminal", "budget_field"):
+        if not block.get(key):
+            raise SystemExit("FAIL-CLOSED: config/r5_review_gate.yaml#draw_policy." + key + " is not declared "
+                             "(D-2957: absent is not empty, and it is not permissive either)")
+    return block
+
+
+def ack_keys(policy: dict) -> set[tuple[str, str]]:
+    """{(file, sha256_16)} the draw policy DECLARES as contested-yet-acknowledged.
+
+    An acknowledgement is a declared act, so it must name the file, the exact digest AND the reason: a reader has to
+    be able to tell an examined collision from a waved-through one (D-3273). An entry missing any of the three is
+    REFUSED rather than skipped - an acknowledgement that resolves to nothing answers "who examined this" with
+    silence (D-405).
+    """
+    out: set[tuple[str, str]] = set()
+    for item in policy.get("acknowledgements") or []:
+        if not isinstance(item, dict) or not item.get("reason") or not item.get("file") or not item.get("sha256_16"):
+            raise SystemExit("FAIL-CLOSED: an entry in config/r5_review_gate.yaml#draw_policy.acknowledgements names "
+                             "no file, digest or reason (D-405/D-3273) - an acknowledgement without a reason is a "
+                             "silent pass with a comment attached")
+        out.add((str(item["file"]), str(item["sha256_16"])))
+    return out
+
+
+def certify(rel: str, digest: str, size: int, cap: int, draws: list[dict],
+            policy: dict, acked: set[tuple[str, str]], budget: int) -> str:
+    """'ok' | 'oversized' | 'no_approve' | 'contested' | 'under_budget' - the ONE decision, pure (D-3036).
+
+    Both modes share it and so do the controls, so a control can hold it to account without git and without a model.
+    The ORDER is the argument: size (mechanical) before draws (whether a verdict exists) before contested (whether the
+    verdicts disagree about the artefact) before budget (whether the verdict could even fit). A contested digest is
+    reported as contested even when its budget is also wrong, because the collision is the finding a human must read.
+    """
     if size > cap:
         return "oversized"
-    if (rel, digest) in approved:
-        return "ok"
-    return "no_approve"
+    approves: list[dict] = [d for d in draws if str(d.get("verdict")) == "APPROVE"]
+    if not approves:
+        return "no_approve"
+    terminal: set[str] = {str(v) for v in policy.get("terminal") or []}
+    if terminal & {str(d.get("verdict")) for d in draws} and (rel, digest) not in acked:
+        return "contested"
+    field: str = str(policy.get("budget_field"))
+    for draw in approves:
+        raw = draw.get(field)
+        if raw is None:
+            continue  # PRE-D-3352 debt: admitted, and counted apart as shrink-only (D-2957: absent is not zero)
+        try:
+            drawn: int = int(raw)
+        except (TypeError, ValueError):
+            return "under_budget"
+        if drawn < budget:
+            return "under_budget"
+    return "ok"
 
 
 def staged_paths() -> list[str]:
@@ -213,37 +294,61 @@ def check_census() -> int:
 
 
 def check_staged() -> int:
-    """The live commit-boundary reading: every staged deep-tier file must carry a deep-reviewer APPROVE."""
+    """The live commit-boundary reading: every staged deep-tier file must carry an UNCORRUPTED deep-reviewer APPROVE."""
     cfg = load_config()
     deep: dict = cfg["tiers"]["deep"]
     reviewer: str = str(deep["reviewer"])
     cap: int = int(deep["max_source_chars"])
-    journal: Path = REPO / str(cfg["verdict_journal"])
-    approved: set[tuple[str, str]] = approve_keys(journal, reviewer)
-    problems: list[tuple[str, str, str]] = []
+    budget: int = int(deep["max_tokens"])
+    policy: dict = draw_policy(cfg)
+    acked: set[tuple[str, str]] = ack_keys(policy)
+    field: str = str(policy["budget_field"])
+    draws: dict[tuple[str, str], list[dict]] = journal_draws(REPO / str(cfg["verdict_journal"]), reviewer)
+    problems: list[tuple[str, str, str, int]] = []
     checked: int = 0
+    unbudgeted: int = 0
+    abstentions: int = 0
+    draws_total: int = 0
     for rel in staged_paths():
         if tier_for(rel, cfg) != "deep":
             continue
         checked += 1
         blob: bytes = staged_blob(rel)
         digest: str = digest16(blob)
-        verdict: str = classify(rel, digest, len(blob), cap, approved)
+        mine: list[dict] = draws.get((rel, digest)) or []
+        verdict: str = certify(rel, digest, len(blob), cap, mine, policy, acked, budget)
+        draws_total += len(mine)
+        unbudgeted += sum(1 for d in mine if d.get(field) is None)
+        abstentions += sum(1 for d in mine if str(d.get("verdict")) in {str(v) for v in policy["abstention"]})
         if verdict != "ok":
-            problems.append((rel, digest, verdict))
+            problems.append((rel, digest, verdict, len(mine)))
     if problems:
         print("FAIL R5 commit rail: " + str(len(problems)) + " of " + str(checked)
-              + " staged deep-tier file(s) lack a deep-reviewer APPROVE (R5, BUG-1106):")
-        for rel, digest, verdict in problems:
+              + " staged deep-tier file(s) carry no usable deep-reviewer APPROVE (R5, BUG-1106/D-3352):")
+        for rel, digest, verdict, ndraws in problems:
             if verdict == "oversized":
                 print("  - " + rel + "  OVERSIZED (" + str(len(staged_blob(rel))) + " bytes > declared cap "
                       + str(cap) + "): no whole-file APPROVE is possible (BUG-746). Split it into R5-reviewable "
                       + "modules (T-221), then re-review the parts.")
+            elif verdict == "contested":
+                print("  - " + rel + "  CONTESTED @sha256_16=" + digest + ": " + str(ndraws)
+                      + " draw(s) hold a REJECT and an APPROVE on IDENTICAL bytes, and no acknowledgement names it."
+                      + " Re-drawing a REJECT on unchanged bytes is the shopping BUG-1199 forbids and D-3352 refuses.")
+                print("    -> if the REJECT was examined and stands overturned, declare it under"
+                      " config/r5_review_gate.yaml#draw_policy.acknowledgements with a reason; if it was not, change"
+                      " the bytes (BUG-1264's remedy is a DIFF-SCOPED review, never a sixth draw).")
+            elif verdict == "under_budget":
+                print("  - " + rel + "  UNDER-BUDGET @sha256_16=" + digest + ": the APPROVE was drawn under a smaller"
+                      " output budget than tiers.deep.max_tokens=" + str(budget) + " declares, so it may be a"
+                      " TRUNCATED answer rather than a verdict (BUG-1311).")
+                print("    -> re-review at the declared budget: python3 scripts/r5_review_gate.py --file " + rel)
             else:
                 print("  - " + rel + "  no APPROVE from " + reviewer + " @sha256_16=" + digest
                       + "  -> run: python3 scripts/r5_review_gate.py --file " + rel)
         return 1
-    print("ok R5 commit rail: " + str(checked) + " staged deep-tier file(s) carry an APPROVE from " + reviewer)
+    print("ok R5 commit rail: " + str(checked) + " staged deep-tier file(s) carry an APPROVE from " + reviewer
+          + " (draws=" + str(draws_total) + ", abstentions=" + str(abstentions) + ", pre-D-3352 unbudgeted rows="
+          + str(unbudgeted) + " [shrink-only debt])")
     return 0
 
 
@@ -271,35 +376,84 @@ def selftest() -> int:
     check("the declared deep reviewer is present in the config", bool(str(cfg["tiers"]["deep"]["reviewer"]).strip()),
           cfg["tiers"]["deep"]["reviewer"])
 
-    # approve_keys over a synthetic journal (approve/reject/wrong-reviewer/malformed).
+    # journal_draws + certify over a synthetic journal (approve/reject/wrong-reviewer/malformed/D-3352 shapes).
     reviewer = str(cfg["tiers"]["deep"]["reviewer"])
+    budget = int(cfg["tiers"]["deep"]["max_tokens"])
+    policy = draw_policy(cfg)
+    cap = int(cfg["tiers"]["deep"]["max_source_chars"])
     tmp = Path(tempfile.mkdtemp(prefix="r5_commit_rail_selftest_")) / "journal.jsonl"
     tmp.write_text(
-        json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/a.py", "sha256_16": "d1"}) + "\n"
+        json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/a.py", "sha256_16": "d1",
+                    "max_tokens": budget}) + "\n"
         + json.dumps({"verdict": "REJECT", "reviewer": reviewer, "file": "scripts/b.py", "sha256_16": "d2"}) + "\n"
         + json.dumps({"verdict": "APPROVE", "reviewer": "gemma-4-E4B-it-MLX-4bit", "file": "scripts/c.py",
                       "sha256_16": "d3"}) + "\n"
+        # D-3352 shape 1: a REJECT and an APPROVE on IDENTICAL bytes (the shopping BUG-1199 forbids).
+        + json.dumps({"verdict": "REJECT", "reviewer": reviewer, "file": "scripts/e.py", "sha256_16": "d5",
+                      "max_tokens": budget}) + "\n"
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/e.py", "sha256_16": "d5",
+                      "max_tokens": budget}) + "\n"
+        # D-3352 shape 2: an ABSTENTION then an APPROVE on the same bytes (not a judgement, so not contested).
+        + json.dumps({"verdict": "UNPARSED", "reviewer": reviewer, "file": "scripts/f.py", "sha256_16": "d6",
+                      "max_tokens": budget}) + "\n"
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/f.py", "sha256_16": "d6",
+                      "max_tokens": budget}) + "\n"
+        # D-3352 shape 3: an APPROVE drawn at the FAST tier's budget against a DEEP-tier file (BUG-1311 laundering).
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/g.py", "sha256_16": "d7",
+                      "max_tokens": int(cfg["tiers"]["fast"]["max_tokens"])}) + "\n"
+        # D-3352 shape 4: a PRE-D-3352 row with NO budget recorded (declared debt, admitted).
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/h.py", "sha256_16": "d8"}) + "\n"
         + "{not json}\n",
         encoding="utf-8")
-    keys = approve_keys(tmp, reviewer)
-    check("an APPROVE from the deep reviewer is a key", ("scripts/a.py", "d1") in keys, sorted(keys))
-    check("a REJECT from the deep reviewer is NOT a key", ("scripts/b.py", "d2") not in keys, sorted(keys))
-    check("an APPROVE from the FAST reviewer is NOT a deep key (no tier laundering)",
-          ("scripts/c.py", "d3") not in keys, sorted(keys))
-    check("a malformed journal line does not stop the scan (C16)", len(keys) == 1, sorted(keys))
-
-    # classify: the pure decision shared by both modes.
-    appr = {("scripts/a.py", "d1")}
-    check("a matching APPROVE is 'ok'", classify("scripts/a.py", "d1", 1000, 100000, appr) == "ok",
-          classify("scripts/a.py", "d1", 1000, 100000, appr))
-    check("a changed digest is 'no_approve' (re-review owed)", classify("scripts/a.py", "dX", 1000, 100000, appr)
-          == "no_approve", classify("scripts/a.py", "dX", 1000, 100000, appr))
-    check("over the cap is 'oversized' (T-221), never silently passed",
-          classify("pipeline/stage4_merge.py", "d9", 152966, 100000, appr) == "oversized",
-          classify("pipeline/stage4_merge.py", "d9", 152966, 100000, appr))
+    draws = journal_draws(tmp, reviewer)
+    check("an APPROVE from the deep reviewer is 'ok'",
+          certify("scripts/a.py", "d1", 1000, cap, draws[("scripts/a.py", "d1")], policy, set(), budget) == "ok",
+          draws.get(("scripts/a.py", "d1")))
+    check("a REJECT with no APPROVE is 'no_approve'",
+          certify("scripts/b.py", "d2", 1000, cap, draws[("scripts/b.py", "d2")], policy, set(), budget)
+          == "no_approve", draws.get(("scripts/b.py", "d2")))
+    check("an APPROVE from the FAST reviewer is not a deep draw (no tier laundering by NAME)",
+          ("scripts/c.py", "d3") not in draws, sorted(draws))
+    check("a malformed journal line does not stop the scan (C16)", len(draws) == 6, len(draws))
+    check("a changed digest is 'no_approve' (re-review owed)",
+          certify("scripts/a.py", "dX", 1000, cap, [], policy, set(), budget) == "no_approve", "dX")
     check("at/under the cap is reviewable (not oversized)",
-          classify("scripts/a.py", "d9", 100000, 100000, appr) != "oversized",
-          classify("scripts/a.py", "d9", 100000, 100000, appr))
+          certify("scripts/a.py", "d1", cap, cap, draws[("scripts/a.py", "d1")], policy, set(), budget) != "oversized",
+          cap)
+    check("over the cap is 'oversized' (T-221), never silently passed",
+          certify("pipeline/stage4_merge.py", "d9", 152966, cap, [], policy, set(), budget) == "oversized", 152966)
+    check("a REJECT then an APPROVE on IDENTICAL bytes is 'contested' - one APPROVE may not erase a judgement "
+          "(BUG-1199/D-3352)",
+          certify("scripts/e.py", "d5", 1000, cap, draws[("scripts/e.py", "d5")], policy, set(), budget)
+          == "contested", draws.get(("scripts/e.py", "d5")))
+    check("the SAME contested digest is 'ok' once an acknowledgement names it (the lawful way out, not a sixth draw)",
+          certify("scripts/e.py", "d5", 1000, cap, draws[("scripts/e.py", "d5")], policy,
+                  {("scripts/e.py", "d5")}, budget) == "ok", "acknowledged")
+    check("an ABSTENTION then an APPROVE is 'ok' - an abstention is not a judgement, so re-drawing it shops for "
+          "nothing (D-3352)",
+          certify("scripts/f.py", "d6", 1000, cap, draws[("scripts/f.py", "d6")], policy, set(), budget) == "ok",
+          draws.get(("scripts/f.py", "d6")))
+    check("an APPROVE drawn at the FAST tier's budget does not certify a DEEP file (BUG-1311 truncation made "
+          "mechanical)",
+          certify("scripts/g.py", "d7", 1000, cap, draws[("scripts/g.py", "d7")], policy, set(), budget)
+          == "under_budget", draws.get(("scripts/g.py", "d7")))
+    check("a PRE-D-3352 APPROVE with NO budget recorded is ADMITTED (declared debt, shut out of history by nothing)",
+          certify("scripts/h.py", "d8", 1000, cap, draws[("scripts/h.py", "d8")], policy, set(), budget) == "ok",
+          draws.get(("scripts/h.py", "d8")))
+    check("the LIVE policy declares a REJECT terminal and an abstention re-drawable, and names the field",
+          "REJECT" in [str(x) for x in policy["terminal"]]
+          and "INSUFFICIENT" in [str(x) for x in policy["abstention"]]
+          and str(policy["budget_field"]) == "max_tokens",
+          {k: policy[k] for k in ("terminal", "abstention", "budget_field")})
+    check("the declared acknowledgements are empty, so nothing is being waved through (D-3273)",
+          ack_keys(policy) == set(), sorted(ack_keys(policy)))
+    try:
+        draw_policy({})
+        refused = False
+    except SystemExit:
+        refused = True
+    check("an ABSENT draw policy REFUSES the rail instead of defaulting to 'any APPROVE' (C16/D-2957)", refused,
+          "SystemExit" if refused else "no refuse")
 
     # T-320 CENSUS CONTROLS: the shrink-only debt decision, in BOTH directions (a rail never seen to refuse is a
     # comment, BUG-492). The 2026-11-02 shape: a NEW over-cap writer against a pin that declared only the pre-existing

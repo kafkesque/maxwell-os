@@ -538,10 +538,12 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     #: become a repo artifact), so its digest names bytes that this receipt alone can vouch for.
     record["evidence_file"] = {"path": str(evidence), "sha256_16": digest(evidence),
                                "bytes": evidence.stat().st_size}
+    record["max_tokens"] = max_tokens   # D-3352/BUG-1311: the budget is a CONDITION of the verdict, not a setting
     reviewer_argv: list = [
         sys.executable, str(REPO / cfg["reviewer_script"]),
         "--file", rel,
         "--reviewer", str(cfg["tiers"][tier_name]["reviewer"]),
+        "--tier", tier_name,
         "--task", str(cfg["task"]).strip(),
         "--max-tokens", str(max_tokens),
         "--out", str(cfg["verdict_journal"]),

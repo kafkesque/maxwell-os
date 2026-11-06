@@ -144,6 +144,9 @@ def main() -> int:
                          "script cannot be judged from its source alone and the reviewer will say INSUFFICIENT")
     ap.add_argument("--max-tokens", type=int, default=1400,
                     help="reviewer output budget; too small truncates the verdict JSON (UNPARSED)")
+    ap.add_argument("--tier", default=None,
+                    help="the declared tier this draw was run under (config/r5_review_gate.yaml#tiers); recorded on the"
+                         " row so the verdict can be read as the DRAW it is - absent means the caller declared none")
     args = ap.parse_args()
 
     reviewer = args.reviewer or default_reviewer()
@@ -158,7 +161,15 @@ def main() -> int:
     # Fail-loud append (C6/C16): the verdict journal is append-only evidence, so it must never be
     # written by a naive open().write() that can silently truncate or stall. The repo's own
     # PrincipleJournal.append does O_APPEND + loop-until-all-bytes-written + fsync (BUG-188 pattern).
-    PrincipleJournal(str(out)).append({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), **verdict})
+    # A VERDICT IS ONE DRAW, so the row records the CONDITIONS it was drawn under (D-3352/BUG-1311). The output budget
+    # is not decoration: it is the quantity whose truncation produced every UNPARSED row in this journal, and until now
+    # it appeared on NO artifact - neither this row nor the gate receipt - so a cut-off draw was indistinguishable from
+    # a considered one, and a verdict earned at the FAST tier's budget could certify a DEEP-tier file. The fields are
+    # additive and the journal is append-only, so pre-D-3352 rows keep their meaning and are admitted as declared debt.
+    row = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "tier": args.tier,
+           "max_tokens": args.max_tokens, **verdict}
+    PrincipleJournal(str(out)).append(row)
+    print("  conditions tier=" + str(args.tier) + " budget=" + str(args.max_tokens) + " tokens")
     print("  reviewer   " + str(verdict["reviewer"]))
     print("  file       " + str(verdict["file"]) + "  sha256_16=" + str(verdict["sha256_16"]))
     print("  VERDICT    " + str(verdict.get("verdict")))

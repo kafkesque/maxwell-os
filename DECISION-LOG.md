@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1447 decisions (census stamp e3788947b635ccfc, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1448 decisions (census stamp 74ac6092a0a2d239, 2026-11-06) · 1155 bugs (301 open / 852 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1447 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 725 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1447, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1448 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 726 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1448, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -7735,3 +7735,99 @@ its own instrument and its own owner act.
 > The register (`config/decisions.yaml`) holds D-356 and D-360 as two DISTINCT rows and is not in conflict; only
 > this rendering repeats a heading, because the second block was appended by hand under the first block's number.
 > Nothing was renumbered, deleted or re-worded: a duplicate heading is a smaller defect than a rewritten history.
+## D-3352 — The R5 commit rail certified best-of-k while its ceiling is per-draw (2026-11-06)
+
+**THE RULE WAS ALREADY DECLARED AND HAD NO READER (D-3034).** BUG-1199 named *the shopping* — re-drawing until the
+reviewer approves — and states its own conclusion: *"A gate that reads ONE run is reading one DRAW"*. BUG-1264 lists
+"re-draw until green" as door (a) of three bad doors, and D-3323 **refused** that door and reverted a one-line fix
+rather than walk through it. Nothing enforced any of it. `scripts/check_r5_verdicts.py#approve_keys` collected APPROVEs
+into a `set[tuple[str, str]]` keyed by `(file, sha256_16)` and `classify()` answered `'ok'` when that key was present —
+over the **whole** append-only journal — so ONE APPROVE, on any draw, at any time, certified those exact bytes
+permanently, and an abstention left no trace in the decision at all.
+
+The rule in force was therefore **"any APPROVE ever"**, i.e. best-of-k, while the ceiling it is compared against
+(`#bench.false_approve_ceiling: 0.10`, measured 1/12 per draw) is a **per-draw** rate. A per-draw ceiling enforced over
+an unbounded number of draws is not a ceiling; it is a ceiling divided by how patiently someone is willing to re-run.
+
+**MEASURED FIRST, ZERO MODEL CALLS — the journal is the instrument, not a model.** 576 rows from the seated reviewer
+across 459 distinct digests:
+
+| reading | count |
+|---|---|
+| digests drawn more than once | 44 (161 draws) |
+| repeated (reviewer, file, digest) groups, all reviewers | 51 |
+| of those, groups that disagree | 29 |
+| APPROVE **and** REJECT on IDENTICAL bytes | **1** |
+| APPROVE together with an abstention only | 18 |
+| never approved in as many as 14 draws | 12 |
+| approvals that arrived only at draw ≥ 2 | **16 of 391 (4.1%)** |
+
+The one substantive collision is `scripts/dependent_chain_fixture.py` @ `4183a7d487ec9cdc`: `REJECT` ×5 from 00:11 to
+00:17, then `APPROVE` at 00:18, 2026-10-30 — six draws over ONE set of bytes in seven minutes. Whether those five were
+right is not knowable from the journal and is **not claimed**; what is claimed is that the rail made the question
+unaskable. Three same-day, same-digest flips land in the **post-fix** era (2026-11-05/06), so this is not an artifact of
+the old truncated gate.
+
+**THE LINE IS DRAWN BY THE MEASUREMENT, NOT BY A PREFERENCE.** Because 18 of the 19 disagreeing classes turn on an
+abstention and only 1 is substantive, a policy that **banned** re-draws would have cost those 16 legitimate approvals to
+buy nothing — and a policy that banned nothing is what was in force. So the outcome vocabulary is split the way the data
+splits it:
+
+- an **ABSTENTION** (`INSUFFICIENT`, `UNPARSED`) is not a judgement about the artefact and may be re-drawn;
+- a **TERMINAL** verdict (`REJECT`) **is** a judgement: a digest holding both a REJECT and an APPROVE on identical bytes
+  is **CONTESTED** and is **REFUSED** unless `#draw_policy.acknowledgements` names that file and that exact digest
+  **with a reason**.
+
+The acknowledgement is the lawful way out rather than a sixth draw, so one unfair REJECT cannot deadlock a file for ever
+— that deadlock is BUG-1264's, and its remedy is a DIFF-SCOPED review, never another draw. `draw_policy.max_draws: 3` is
+declared with its reasoning **and its independence assumption named as an assumption**: 44 repeated digests can *bound*
+dependence between draws, not *measure* it (D-3273).
+
+**THE SECOND LIMB, A RECORDING DEFECT THAT CASCADES (BUG-1311).** The reviewer's output budget — the quantity whose
+exhaustion produced every `UNPARSED` row and the whole of BUG-738 — appeared on **NO artifact**: not the verdict journal
+(7 fields), not the gate receipt (19 fields). Both tiers name the **same** reviewer string, differing only in
+`max_tokens` 2000 vs 2600, so the rail's reviewer filter could not tell a fast-budget APPROVE from a deep one, and both
+`--tier` and `--max-tokens` overrides are reachable from the CLI. `r5_code_review.py` now stamps `tier` and `max_tokens`
+on every row it appends, the gate passes `--tier` and records `max_tokens` on its receipt, and the rail reads the budget
+through `draw_policy.budget_field` (C12), returning `under_budget` for an APPROVE drawn below its tier's declared budget
+— the truncation story made mechanical.
+
+**AND THE CONTROL THAT WAS SUPPOSED TO CATCH IT DID NOT, WHICH IS THE INSTRUCTIVE PART.** The self-test already carried
+*"an APPROVE from the FAST reviewer is NOT a deep key (no tier laundering)"* — asserted against a fixture row written
+with `gemma-4-E4B-it-MLX-4bit`. Gemma is no longer the fast reviewer (it is REFUSED for the seat); the config names
+gpt-oss in **both** tiers. The control proved a distinction the config had already abolished and passed while the defect
+it named was live. **A control written against a remembered config stops describing production the moment the config
+moves.**
+
+**NO KILL SWITCH AND NO CUTOVER DATE.** A pre-D-3352 row with no budget recorded is **admitted** — a rail cannot go red on
+history it inherits — **printed** on every `--staged` run as a shrink-only count, and it cannot grow, because every new
+draw carries the field. A date was refused on purpose: the expiry of a bound is another thing to enforce, and this
+register has just had to retire one (D-3351).
+
+**THE ARITHMETIC, QUOTED RATHER THAN ASSERTED.** On the bench's per-draw rate (a = 1/12), "at least one false APPROVE in
+k draws" reads 1-(1-a)^k = 0.1597 at k=2 and 0.2296 at k=3 — exact only while draws are independent and `a` is constant,
+and **not** a guaranteed bound under outcome-dependent stopping. Three free-tier readers were asked this question
+(2026-11-06, brief `9321a9136e4b6b66`, $0.00, three vendors, 121.15 s wall against 237.22 s serial = **1.96×**): two
+agreed on that shape and one stated the assumption requirement verbatim; the third answered that the commit-level rate is
+"simply the per-draw rate a, not 1-(1-a)^k, because we accept the first APPROVE we encounter" — an **inversion**, since
+stopping at the first APPROVE is exactly the mechanism that makes the union bound apply. That is why a free answer enters
+this file as **a question answered by a local measurement, never as the measurement itself** (D-3350 clause 2(a)). Every
+number above came from the journal.
+
+**WHAT THIS RECORD MAY NOT CLAIM.** That any committed artefact is defective; that a flip RATE can be stated (44 repeated
+digests over 7 weeks is evidence of INSTABILITY, named and dated, and not a probability — BUG-1199's own warning); or that
+the reviewer is unstable under **option/hunk order**, which remains **UNMEASURED** because the journal records no
+presentation. That last limb stays open as T-322, and it is now runnable.
+
+> NOTE (2026-11-06; APPENDED, because this region is append-only — D-824). D-3352's `measured` field and T-348's
+> closure receipt both cite `scripts/check_r5_verdicts.py` at `sha256_16 d6207ad6e25a4a74`. That digest was real and
+> was APPROVED by gpt-oss-20b-MXFP4-Q8 at budget 2600 on its first draw, and it is NOT the current bytes: the
+> docstring was corrected afterwards, because the paragraph describing the new reading listed `abstained` among the
+> verdict classes when `certify()` has no such return value — a stale symbol name inside the docstring of the rail that
+> was just written to stop exactly that. A docstring is part of the file, so the fix re-issued the digest.
+>
+> The current bytes are `983a3bcb1b61eadb`, APPROVED on its first draw at the same declared budget by the same
+> reviewer. Nothing else in either record moves: the counts, the one substantive collision, the 16-of-391 reading, the
+> four fixed sites and the 25/25 controls are unchanged, and the 25 controls were re-run after the edit (the selftest
+> is part of the file). Both digests are in `governance/r5_reviews.jsonl` with their rows carrying `tier` and
+> `max_tokens`, which is BUG-1311's fix working on the very first day it existed.

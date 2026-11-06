@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1445 decisions (census stamp e45791b9fe8e780e, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1446 decisions (census stamp 405f43d3a08c0390, 2026-11-06) · 1153 bugs (301 open / 850 closed / 2 held; highest OPEN = BUG-1306) · 78 open tasks (MUST 15 / SHOULD 58 / WORTH 5; OWNER-moved 0, pipeline-moved 78; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1445 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 157 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1445, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1446 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1446, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (78) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 78 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7638,3 +7638,51 @@ recoverable at read time by that same derivation, never by editing an append-onl
 **FIRST REAL USE.** `--query "graph-based retrieval over knowledge graphs"` returns, at rank 1, the verified RAG
 reading, and at rank 2 the `microsoft/graphrag` verdict with `adapt / capability`, its `why` and its ref — the answer
 that previously required a new brief, a new fetch and a new judgement.
+## D-3350 — A NARROW, DECLARED, EXPIRING FREE-TIER EXCEPTION: the owner buys speed with prose, never with verification
+
+**THE OWNER'S CONDITION, TAKEN AS THE DECISION.** *"I accept your temporary recommendations as well IF it is guaranteed
+that we can finish the workload significantly faster in a reliable way."* The guarantee cannot be made in advance, so the
+decision is shaped so that the risk it takes is bounded and the claim it makes is checkable: **prose may leave the
+machine; judgements may not.**
+
+**PERMITTED, AND ONLY THIS.** Drafting and reviewing **prose, documents and test skeletons** — non-executable text,
+where a wrong word costs an edit and never a fact. Four things stay local no matter how much faster the cloud is:
+
+- **Verification.** R5 stays local and stays a different model family from the generator; `verify_always_local` is
+  constitutional (C22) and this decision does not touch it. A free model judging truth is the one thing the free tier was
+  MEASURED wrong about — BUG-1220: the context surface must be probed in bytes, because a child's own report is not
+  evidence.
+- **Every governance write.** No decision, bug, task, ledger row or register cell may be AUTHORED by a cloud generator. A
+  cloud draft may be reviewed and then typed by a local hand; the register is the system's memory of what it decided, and
+  a vendor's model may not write into it.
+- **Execution and code generation.** `local_mandatory` keeps those classes; a cloud-authored diff is not admitted,
+  only prose ABOUT a diff.
+- **Secrets, keys, `.env`.** Unchanged and unchangeable (C22).
+
+**EVERY CALL STILL PASSES THE RAIL THAT EXISTS.** `scripts/check_free_tier_delegate.py` decides ALLOW/REFUSE per route on
+the **context canary**, and this decision does not relax it: a route whose canary is absent, stale or injected is
+REFUSED. That rail exists because the obvious remedy was disproven — BUG-1172 declared "a free delegate must run with
+`extensions: []`", and BUG-1176 measured a zero-tool child listing `AGENTS.md`, `CONSTITUTION.md`,
+`governance/CONTEXT_INDEX.md`, `feed.opml`, `.env`, `agent/session_seed.yaml` and every skill name. An extension list
+would have approved exactly that call. Every delegated call is still logged to `governance/free_delegate_fanout.jsonl`
+with its `gen_model` (30 rows today: zai 12, nvidia 10, groq 8), so the exception is auditable rather than believed.
+
+**THE EXPIRY IS THE DECISION.** It holds until **2026-12-06** and then it is **VOID** — not "reviewed", VOID — and
+continuing requires a new owner word. A temporary permission without a date becomes permanent within a month, and this
+repository has already paid for that lesson in other currencies.
+
+**AND THE BOUND TODAY IS WEAKER THAN IT LOOKS — DECLARED, NOT DRESSED UP.** No rail READS that date yet:
+`check_free_tier_delegate.py` decides per route by canary and would keep allowing free prose work past the expiry.
+**T-346** exists to give the date a reader. Until it lands, the bound is the owner's own review plus the date on this
+record — a weaker instrument, named as such (D-3273: a verdict may not claim more than its instrument measured).
+
+**WHY THE SPEED CLAIM IS PLAUSIBLE FOR PROSE AND IMPLAUSIBLE FOR DIAGNOSIS.** MEASURED this sitting: the four defects
+that actually blocked progress — a duplicated decision block, a state comparison that refused every real decision, a walk
+that could not be aimed, a shared scratch path — were all **deterministic**, and no cloud model would have found any of
+them faster. They were found by reading ledgers and rails. The volume the free tier can buy is prose, not diagnosis,
+which is exactly why the permission is prose-shaped. If the next month shows the workload did not move, the exception
+bought nothing and lapses on its own date.
+
+**WHAT THIS IS NOT.** It is not a permanent amendment of C3 by habit; it is not a task-class-wide exception (that is the
+shape that let a cloud-served model judge five verdicts — BUG-1288); and it is not a debugging licence, because debugging
+is where verifier trust is load-bearing.

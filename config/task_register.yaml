@@ -3503,7 +3503,16 @@ tasks:
     (10,421,552 B at the measured mean of 197,716 B). The pass that produced this reading judged 12 candidates and grew the store by 7 bodies - 0.58 bodies per judgement - so the 123 outstanding judgements
     want ~71 bodies against 52 of room: THE BACKLOG DOES NOT FIT, which makes re-judging a page that is already judged the most expensive form of waste the lane can commit. `per_question_max_briefs: 1`
     is MEASURED from the runs ledger (3 rows, one per question), never counted in a flag.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'FALSIFIED BY MEASUREMENT, NOT DELIVERED. T-343 asserted that ''nothing stops two near-identical questions from paying twice'' because IR (91 candidates) and RAG (92) ''found the same
+    pages twice and judged the same bodies twice''. MEASURED 2026-11-06: FALSE on all three tests. (1) canonical_url across the three questions: 0 shared URLs, jaccard 0.000 on every pair, and still 0 after
+    normalising scheme, www, trailing slash and query string. (2) Title: 0 normalised titles repeat across questions. (3) Stored ref (identical bytes): 0 shared refs (refs per question 5 / 5 / 2, intersection
+    empty). So the cross-question duplicate cost is ZERO at n=3, and the 0.58-bodies-per-judgement reading was right about the BUDGET and wrong about the CAUSE: the cost is the 123 outstanding judgements,
+    not a page paid for twice. THE SURVIVING CONCERN IS DIFFERENT AND IS MEASURED: 6 stored readings stand on 3 distinct evidence tables, i.e. half the readings are re-reads, carried as T-345 with a WRITE-time
+    guard while D-3349 collapses them at READ time. The shape risk remains for a FUTURE question that re-finds a page: relationaldedupe keys on (question, canonical_url), so a second question creates a
+    second candidate row and this measurement is the baseline any future join must be re-taken against.'
+  closed_by: measurement (three independent comparisons, all zero)
 - id: T-344
   priority: SHOULD
   mover: pipeline
@@ -3525,4 +3534,52 @@ tasks:
   evidence: 'MEASURED 2026-11-06: `scripts/research_recall.py --check` green over 127 standing verdicts and 3 distinct readings (84 citations answerable, 0 refused, 46 rows honestly uncited), and the surface
     is reachable ONLY through the recipe named in D-3349. `config/agent_surface.yaml` still lists zero research entries; `pipeline/retrieve.py` still serves the corpus classes only. The gap is a REACH gap,
     not a correctness gap — which is why the task is SHOULD and not MUST.'
+  state: open
+- id: T-345
+  priority: SHOULD
+  mover: pipeline
+  title: A SECOND READING OF THE SAME EVIDENCE TABLE IS A SPEND WITH NO NEW EVIDENCE — the analyzer records a reading over a table digest it has already read, so 6 stored readings stand on 3 tables and
+    every re-read cost two model calls to say the same thing in different words
+  source:
+  - D-3349
+  - D-3343
+  - T-332
+  - BUG-1310
+  - C1
+  gate: 'A GUARD AT THE WRITE, A COLLAPSE AT THE READ, AND A DOOR FOR THE LEGITIMATE RE-READ. (1) THE WASTE IS MEASURED, NOT ASSERTED: D-3349''s own `--check` reports 6 stored readings and 3 distinct evidence
+    tables — every reading is one analyst call plus one verifier call over the same table, so half of the recorded readings carry no evidence the other half does not already carry. This was DISCOVERED BY
+    RUNNING the retrieval surface, which served all six as separate evidence until it was made to collapse them. (2) TWO HALVES, AND THEY ARE DIFFERENT ACTS: the READ half already landed (D-3349 collapses
+    by `table_sha16`, latest wins, superseded count carried); the WRITE half is this task — `research_analyzer.py` should REFUSE to append a second reading for a `table_sha16` it already holds, because
+    a duplicate row in an append-only ledger can never be removed and the surface must then spend a rule hiding it forever. (3) THE LEGITIMATE RE-READ IS A NAMED DOOR, NOT A SILENT ONE: a model change,
+    a prompt change or a corrected table makes a re-read the RIGHT act, so the refusal carries `--reread --because <reason>` and the reason is written INTO the row — the same shape as the pruner''s `--because`
+    licence (D-3347: a destructive act names the decision that authorises it). (4) IT MUST NOT COMPARE ACROSS QUESTIONS: two questions legitimately produce two different tables over overlapping candidates,
+    and their digests differ by construction — so this guard cannot be widened into "no similar readings" without becoming T-343''s falsified premise again. (5) A REFUSAL PRINTS THE ROW IT MATCHED: the
+    existing reading''s `read_at`, its verifier and its table digest, because a refusal that does not name the duplicate teaches the next session to add `--reread` to everything.'
+  evidence: 'MEASURED 2026-11-06 on the live ledgers, three independent comparisons, all ZERO: `research_candidates.jsonl` (258 rows over 3 questions) shares no canonical_url with itself across questions
+    even after normalising scheme, `www`, trailing slash and query string (jaccard 0.000 on all three pairs); no normalised TITLE repeats across questions; and no stored `ref` is shared between two questions
+    (refs per question 5 / 5 / 2, intersection 0). The readings are the mirror image: 6 rows, 3 distinct `table_sha16`, so 3 of 6 readings are re-reads of a table already read. THE TWO MEASUREMENTS POINT
+    OPPOSITE WAYS, which is why T-343''s premise was falsified and this task exists instead.'
+  state: open
+- id: T-346
+  priority: SHOULD
+  mover: pipeline
+  title: THE EXPIRY DATE ON THE FREE-TIER EXCEPTION HAS NO READER — D-3350 lapses on 2026-12-06 and check_free_tier_delegate.py would keep allowing free prose work the day after, so "temporary" is currently
+    a sentence rather than a mechanism
+  source:
+  - D-3350
+  - D-3273
+  - BUG-1172
+  - BUG-1220
+  gate: 'A DATE READ BY THE DECIDER, NOT A CALENDAR WATCHED BY A HUMAN. (1) THE GAP IS EXACT: D-3350 declares that the permission is VOID after 2026-12-06, and the ONE rail that decides a free route (`scripts/check_free_tier_delegate.py`)
+    reads the CANARY and nothing about time — so on 2026-12-07 it would still answer ALLOW for a free route whose context is clean, i.e. the decision''s own expiry would be unenforced. (2) THE HOME IS THE
+    EXISTING DECIDER: the expiry belongs in the block that rail already reads (`config/escalation_policy.yaml`), beside the class routing it narrows — a second checker would be a second answer to "may this
+    call happen". (3) THE SHAPE IS TRI-STATE AND FAIL-CLOSED IN THE SAFE DIRECTION: before the date = the declared permission; ON OR AFTER the date = REFUSED for the permitted classes, and the refusal NAMES
+    the date and the decision, because an expired permission that fails silently is the same as no permission. An ABSENT or unparseable date is REFUSED, never defaulted (a default here would be "permitted
+    forever"). (4) IT MUST NOT WIDEN THE EXCEPTION: the rail reads the same class list D-3350 declares and refuses everything else exactly as it does today, so this task can only ever make the permission
+    SMALLER. (5) A CONTROL MUST DRIVE BOTH SIDES ON A FIXTURE CLOCK: one day before the date the reading is ALLOW and one day after it is REFUSED, with no real waiting — the same idiom the repo already
+    uses for temporal rules. EVIDENCE THE GATE IS THE RIGHT ONE: D-3273''s rule is that a verdict may not claim more than its instrument measured, and a decision whose expiry no instrument reads is a decision
+    claiming a bound it does not have.'
+  evidence: 'MEASURED 2026-11-06: `scripts/check_free_tier_delegate.py` decides on the context canary alone (its own docstring: "0 ALLOW - local/paid route, or a free route whose canary reads NONE | 1 REFUSE
+    - a free route with an absent, stale or INJECTED canary") and contains no date term; `config/escalation_policy.yaml` carries the free-tier census and the task-class routing but no expiry for any permission.
+    D-3350 was therefore minted WITH this gap stated in its own text rather than after a month of silent use.'
   state: open

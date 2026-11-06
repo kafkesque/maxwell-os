@@ -29074,3 +29074,60 @@ decisions:
     exactly the answer that used to require a new brief.'
   state_note: 'The decision does not make the surface an AGENT door: it is reachable by recipe, and the MCP/skill route is declared as T-344 so "built but unreachable" is a tracked gap rather than a discovery
     six weeks from now.'
+- id: D-3350
+  state: RATIFIED
+  date: '2026-11-06'
+  by: owner
+  category: A NARROW, DECLARED, EXPIRING FREE-TIER EXCEPTION — the owner buys speed with prose, never with verification or a governance write
+  refines:
+  - D-3023
+  - D-3284
+  bugs:
+  - BUG-1172
+  - BUG-1220
+  tasks:
+  - T-346
+  files:
+  - config/escalation_policy.yaml
+  - governance/free_delegate_fanout.jsonl
+  - scripts/check_free_tier_delegate.py
+  title: FREE-TIER CLOUD MODELS MAY DRAFT AND REVIEW PROSE, DOCS AND TEST SKELETONS UNTIL 2026-12-06 — verification stays local, every governance write stays local, and the expiry is a DATE the next session
+    must re-ask against
+  decision: 'OWNER WORD 2026-11-06: "in terms of free tier cloud models to go faster I accept your temporary recommendations as well IF it is guaranteed that we can finish the workload significantly faster
+    in a reliable way." The condition is the decision: the exception is permitted ONLY in the shape that cannot trade reliability for speed, and it EXPIRES.
+
+    (1) PERMITTED, AND ONLY THIS: drafting and reviewing PROSE, DOCUMENTS and TEST SKELETONS. Non-executable text, where a wrong word costs an edit and not a fact. That is where the measured bottleneck
+    is not: the local queue is long but the work is writing, and writing is what a free tier is good at.
+
+    (2) FORBIDDEN REGARDLESS OF SPEED, and each one for its own reason. (a) VERIFICATION: R5 stays LOCAL and stays a different model family from the generator (C22''s verify_always_local is constitutional
+    and this decision does not touch it) - a judgement about truth is exactly what the free tier was measured wrong about (BUG-1220: the context surface is MEASURED, never interviewed). (b) EVERY GOVERNANCE
+    WRITE: no decision, bug, task, ledger row or register cell may be AUTHORED by a cloud generator; a cloud DRAFT may be reviewed and then re-typed by a local hand, because the register is the system''s
+    memory of what it decided and a vendor''s model may not write into it. (c) EXECUTION AND CODE GENERATION: `local_mandatory` keeps those classes; a cloud-authored diff is not admitted by this decision,
+    only prose ABOUT a diff. (d) ANYTHING TOUCHING SECRETS, KEYS OR .env - unchanged and unchangeable.
+
+    (3) EVERY CALL STILL PASSES THE EXISTING RAIL. `scripts/check_free_tier_delegate.py` decides ALLOW/REFUSE per route on the CONTEXT CANARY, and it is not relaxed by this decision: a free route whose
+    canary is absent, stale or injected is REFUSED (BUG-1172''s remedy, measured, and the rail exists precisely because an extension list approved a leak). Every call is logged to governance/free_delegate_fanout.jsonl
+    with its gen_model, so the exception is AUDITABLE rather than believed.
+
+    (4) THE EXPIRY IS THE DECISION. It holds until 2026-12-06 and then it is VOID - not "reviewed", VOID - and continuing requires a NEW owner word. Stated plainly because a temporary permission without
+    a date is permanent within a month.
+
+    (5) THE BOUND TODAY IS HONESTLY WEAKER THAN IT LOOKS, AND THAT IS DECLARED RATHER THAN DRESSED UP. No rail READS this date yet: `check_free_tier_delegate.py` still decides per route by canary, and would
+    keep allowing free prose work after the expiry. T-346 exists to give the date a reader; until it lands, the bound is the owner''s own review plus the date on this record, which is a weaker instrument
+    and is named as such (D-3273: a verdict may not claim more than its instrument measured).'
+  rationale: 'WHY THIS IS A SOVEREIGNTY DECISION AND NOT A COST ONE. C1 ($0 marginal) was never the constraint - the local engine is free at the margin. C3 (all data and compute local) is, and it is what
+    the owner is amending: prose leaves the machine. So the exception is scoped to the class of work whose disclosure costs least (public-facing text, docs, test skeletons) and never to the class whose
+    disclosure costs most (the registers, the judgements, the corpus).
+
+    WHY IT IS PLAUSIBLE THAT THIS IS FASTER AT ALL. MEASURED this sitting: the four defects that actually blocked progress (a duplicated decision block, a state comparison that refused every real decision,
+    a walk that could not be aimed, a shared scratch path) were all DETERMINISTIC, and no cloud model would have found any of them faster - they were found by reading ledgers and rails. The speed the free
+    tier can buy is in VOLUME OF PROSE, not in diagnosis, which is why the permission is prose-shaped. If the next month shows the workload did not move, the exception bought nothing and lapses on its own
+    date.
+
+    WHY NOT THE ALTERNATIVES. A permanent exception is refused (it would be a silent amendment of C3 by habit). A task-class-wide exception is refused (it is exactly the shape that let a cloud-served model
+    judge five verdicts, the BUG-1288 finding). "Just for debugging" is refused, because debugging is where verifier trust is load-bearing.'
+  measured: 'The rail this decision defers to is already BUILT and was measured before this record: BUG-1172''s remedy (`extensions: []`) was DISPROVEN by BUG-1176 (a zero-tool child still listed AGENTS.md,
+    CONSTITUTION.md, governance/CONTEXT_INDEX.md, feed.opml, .env, agent/session_seed.yaml and every skill name), which is why the gate is the CANARY and the context surface is PROBED in bytes rather than
+    interviewed (BUG-1220). The fan-out ledger holds 30 rows (zai 12, nvidia 10, groq 8) from the 2026-11-01..02 experiments: the exception is therefore not a new mechanism, it is a NARROWED PERMISSION
+    over one that already has receipts. What remains unmeasured is the only thing that matters for the owner''s condition: whether the remaining workload finishes FASTER. That is measurable and is not claimed
+    here.'

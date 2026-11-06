@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1152,
-  "open_n": 301,
+  "total_ids": 1153,
+  "open_n": 302,
   "closed_n": 849,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3052,6 +3052,17 @@
         "scripts/research_brief.py",
         "scripts/research_ref.py",
         "task_register.py"
+      ]
+    },
+    {
+      "id": "BUG-1310",
+      "title": "(MED, OPEN 2026-11-06) \u2014 A READING NAMES ITS CANDIDATES AND CARRIES `refs: []`, so \"which bytes does this reading stand on\" is a JOIN the",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence/research_readings.jsonl",
+        "research_candidates.jsonl",
+        "research_verdicts.jsonl",
+        "scripts/research_analyzer.py"
       ]
     }
   ],

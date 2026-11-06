@@ -3479,3 +3479,28 @@ tasks:
     ever reaches net.download), plus the birth-stamp control in tests/test_research_prune.py extended to patch research_refs.store_dir/settings - without that patch it would have passed while measuring
     the LIVE store. research_ref --selftest 81/81, research_prune --selftest 6/6, pytest 17 passed. (6) MEASURED live by `research_ref --check`: 110 ref(s) / 110 body(ies) / 21,322,391 B of 33,554,432 B
     declared, ceiling 250 ref(s); admission 12,232,041 B and 140 row(s) of room = 63 more body(ies) at the measured mean of 193,839 B; 28 of 110 body(ies) prunable.'
+- id: T-343
+  priority: SHOULD
+  mover: pipeline
+  title: NOTHING STOPS TWO NEAR-IDENTICAL QUESTIONS FROM PAYING TWICE — the one-brief-per-question cap is keyed on a question's own words, so "information retrieval" and "retrieval augmented generation"
+    are two questions that found the same pages twice and judged the same bodies twice
+  source:
+  - D-3345
+  - D-3344
+  - T-342
+  - BUG-1310
+  - C12
+  gate: 'A JOIN BEFORE A SPEND, not a lower cap and not a new store. (1) THE WASTE IS MEASURED, NOT ASSERTED: the lane holds 3 questions over one ledger, `relationaldedupe` already prevents a second CANDIDATE
+    for the same (question, canonical_url), and `admission(url)` already admits a ref ALREADY HELD WITH ITS BODY for free - so the duplicate cost is not the BYTES, it is the JUDGEMENT: the same page is
+    read and graded once per question. (2) TWO DEFECTS, TWO REMEDIES, and the first is cheaper: (a) a REF ALREADY JUDGED FOR ANOTHER QUESTION should be carried into the new question as a PRIOR with a `carried_from`
+    marker rather than re-read, because the verdicts answer "what IS this source" more than "does it answer this question", and the two axes are already separate (D-3334: stance vs verdict) - so `stance`
+    transfers and `verdict` does not; (b) a QUESTION whose own embedding sits above a DECLARED cosine against an already-asked question is a CAPPED question by MEANING rather than by spelling, which makes
+    the cap reachable at all: today `per_question_max_briefs` is keyed on the question string (deliberately, so a slug truncation cannot merge two questions) and therefore cannot see a paraphrase. (3) RAISE
+    NOTHING: no new ledger, no new ceiling - `index_by_url` plus the candidate/verdict ledgers already carry every fact this needs. (4) THE THRESHOLD IS MEASURED OR IT IS A GUESS (C12): the cosine band
+    must be calibrated against the three questions this lane actually holds before any question is refused, and a refusal must PRINT the near-duplicate it matched.'
+  evidence: 'MEASURED 2026-11-06 after the first citable IR reading. Questions: 258 candidates over 3 questions (`information retrieval` 91, `retrieval augmented generation` 92, `agent harness that researches
+    a question end to end` 75). Judged: 12 / 40 / 75, so 123 still owe a judgement. Store: 117 ref(s) / 117 body(ies) / 23,132,880 B of 33,554,432 B, 90 protected (76.9 %), 27 prunable, 52 bodies of room
+    (10,421,552 B at the measured mean of 197,716 B). The pass that produced this reading judged 12 candidates and grew the store by 7 bodies - 0.58 bodies per judgement - so the 123 outstanding judgements
+    want ~71 bodies against 52 of room: THE BACKLOG DOES NOT FIT, which makes re-judging a page that is already judged the most expensive form of waste the lane can commit. `per_question_max_briefs: 1`
+    is MEASURED from the runs ledger (3 rows, one per question), never counted in a flag.'
+  state: open

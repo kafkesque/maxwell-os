@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**301 open** / 849 closed / 2 held of 1152 ids.
+**302 open** / 849 closed / 2 held of 1153 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -312,6 +312,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1299 | (MED, OPEN 2026-11-06) — THE `claim_unsupported` CLASS READS A REPORT **NO STAGE WRITES**: `gaps.verify_report` names | 1 |
 | BUG-1303 | (MED, OPEN 2026-11-06) — `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`, | 1 |
 | BUG-1306 | (LOW, OPEN 2026-11-06) — A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that | 1 |
+| BUG-1310 | (MED, OPEN 2026-11-06) — A READING NAMES ITS CANDIDATES AND CARRIES `refs: []`, so "which bytes does this reading stand on" is a JOIN the | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

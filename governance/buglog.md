@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1444 decisions (census stamp d0d13e767cd908e5, 2026-11-06) · 1152 bugs (301 open / 849 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1444 decisions (census stamp d0d13e767cd908e5, 2026-11-06) · 1153 bugs (302 open / 849 closed / 2 held; highest OPEN = BUG-1310) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1444 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1444, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35401,3 +35401,26 @@ redden a hundred legitimate titles is the BUG-457 shape.
 **WHAT HAPPENED.** `research_prune.licence` compared a record's `state` (the register's spelling, `ACTIVE`) against `config/gov_sync.yaml#decision_in_effect_states` (`[active, ratified]`) with `==`. Every real decision therefore failed the test, so the one gate that authorises a destructive act could never open. MEASURED 2026-11-06 while wiring the admission side of the same rule: `licence("D-3347 clause 4", ["active", "ratified"])` refused D-3347 — an in-force decision — with `whose state is 'ACTIVE', not one of ['active', 'ratified']`.
 **WHY NOBODY SAW IT.** Its own control hands in `["ACTIVE"]` by hand, so the test could never catch a spelling the register and the vocabulary disagree about; and the live `--apply` had only ever refused EARLIER (a store inside its ceiling), so the licence branch had never once been reached in anger. The failure direction is safe — a gate that cannot open deletes nothing — which is exactly why it could have sat there for a year: the OS would have reported "the licence is checked" while quietly forbidding every licensed act.
 **WHAT LANDED.** Case-folded comparison on both sides (`str(state).strip().upper()`), which is the norm `scripts/gov_sync.py` already applies to the same vocabulary; the refusal messages now quote the flag the caller actually typed (`--because` for a prune, `--override` for an admission), so a person is not sent looking for a flag they never wrote.
+
+## BUG-1310 (MED, OPEN 2026-11-06) — A READING NAMES ITS CANDIDATES AND CARRIES `refs: []`, so "which bytes does this reading stand on" is a JOIN the row never declares
+
+**WHAT HAPPENED.** Every row of `governance/evidence/research_readings.jsonl` carries `refs: []` and a
+`citations` list of `cand:<id>`. MEASURED 2026-11-06 across all 5 rows, including the first citable
+`information retrieval` reading: `refs` is 0 and `citations` is 3-8. The field is not broken - it answers a
+DIFFERENT question than its name suggests. `scripts/research_analyzer.py` populates `refs` by scanning the
+READING'S PROSE for `ref:<hex>` tokens, and the model cites `cand:<id>` (which is what the evidence table
+shows it), so `refs` is empty BY CONSTRUCTION. The bytes a reading rests on are reachable only by joining
+`citations` -> `research_candidates.jsonl#ref` (populated on 12 of 258 rows, because a candidate's ref is a
+BRIEF-TIME claim per D-3344) or `citations` -> `research_verdicts.jsonl#refs` (populated on 87 of 135).
+**WHY IT MATTERS.** The owner's open decision is whether a verdict becomes RETRIEVABLE knowledge. Any
+surface built to answer "what do I already know about X" reads the READINGS, and a reader that sees
+`refs: []` will conclude the reading rests on nothing - or, worse, a prune will drop a body that a reading
+cites and nothing will notice, because the citation is a pointer into a LEDGER and the protection set
+(`research_judgement.protected_refs`) is built from DECISIONS and STANDING VERDICTS, never from READINGS.
+**THE REMEDY IS DECLARED, NOT APPLIED (a derivation plus a rail, not a new field).** The reading row should
+carry `refs` DERIVED from its own `citations` through the two ledgers at write time, and a rail should assert
+that every citation resolves to a ref that is either HELD or PRUNED-BUT-CITED - the D-3344 distinction, so a
+pruned body with a live citation is a legal state and a dangling candidate is not. Until then a consumer must
+know the two-hop join, which is knowledge no row carries (C12: one home, and the row is not it).
+**NOT THE SAME AS D-3344.** That decision fixed the three legs of a BRIEF-TIME `body_ref` claim and named
+`resolve_state`; it never said what a READING points at, because the analyzer post-dates the enforcement.

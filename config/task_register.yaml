@@ -3313,3 +3313,35 @@ tasks:
     the docstring of pipeline/acquisition/gaps.py dates the same census "2026-10-17" - a claim carried by neither the
     file nor its payload, which is the D-3273 shape one level down. The ask plan FIREs 17 questions from it today.'
   state: open
+- id: T-339
+  priority: MUST
+  mover: pipeline
+  title: BUILD THE RETENTION PRUNER - prune_order, max_refs and max_body_bytes have been DECLARED since D-3324 and
+    NOTHING implements them, so the store's ceiling is a number with no mechanism behind it while the store sits at 60.5%
+  source:
+  - BUG-1296
+  - D-3324
+  - D-3342
+  - D-3344
+  - R-D410
+  gate: 'A DELETION MECHANISM, so it lands with its receipt or not at all. (1) It calls
+    research_refs.retention_state(protected_refs(verdicts)) - never its own citation join, and never with the narrow
+    decisions-only set BUG-1296 removed: a ref a decision cites OR a standing verdict rests on is never a candidate.
+    (2) It DELETES through pipeline/safe_delete.py (R-D410) and drops BODIES only: the index row, the meta and the extract
+    stay, because a pruned body is not a 0-byte body (D-2957) and a citation to it must still resolve to its metadata.
+    (3) It writes a prune RECEIPT naming every ref, its size, its age and the reason, so a prune is an act a session can
+    audit rather than a state. (4) PRECONDITION - BUG-1297: `prune_order: oldest_first` sorts by `fetched_at`, and today a
+    re-resolve rewrites meta.json#fetched_at to the LAST fetch while the index row keeps the FIRST (8 of 99 refs
+    disagree), so "oldest" is defeatable by touching a ref. The answer is derivable rather than a preference: a ref IS
+    its bytes (the directory is the sha256), a re-fetch of different bytes lands in a DIFFERENT ref, so `fetched_at` is
+    the BIRTH of the identity and a re-fetch may only add `last_seen_at` - settle that before the pruner runs, or the
+    ordering it rests on is a coincidence. (5) It must be able to say NO: when every ref over the ceiling is protected,
+    retention_state already prints that the ceiling and the citation rule disagree and that the citation rule wins -
+    the pruner must exit with that reading and delete nothing.'
+  evidence: 'DECLARED, UNBUILT, MEASURED 2026-11-06: config/acquisition.yaml#research_ref declares max_refs 250,
+    max_body_bytes 33554432 and prune_order oldest_first; `scripts/research_ref.py#ceiling_check` prints the plan and
+    deletes nothing ("nothing was deleted - a body is dropped only by a declared act, D-3327"). Live store: 105 refs with
+    a body, 20,310,206 B of 33,554,432 B (60.5%). The ceiling is not hypothetical any more either: the ask trigger
+    (D-3345, T-334) can fire briefs on 17 starved disciplines, each resolving up to 5 bodies, which is why the ask
+    reader already degrades to enumeration-only over the ceiling - a guard standing in for the mechanism this task builds.'
+  state: open

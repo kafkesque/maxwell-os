@@ -196,6 +196,15 @@ def selftest() -> int:
     check("the live reader names a state for every class (NOT_MEASURED is a state, not an absence)",
           all((row or {}).get("state") for row in (live.get("reading") or {}).values()))
 
+    #: THE DECLARED POINTER AND THE CALL SITE ARE TWO HOMES FOR "WHICH READER" (C12). The plan CARRIES the reader's own
+    #: authority precisely so a plan cannot drift from its reader - but `reader:` is a STRING, and a string naming a
+    #: different function than the one called is a declaration nobody can check. This control pins the two together:
+    #: point `gap_reading()` at another limb of that module and it fails on the next run.
+    from pipeline.acquisition import gaps as live_gaps
+
+    check("the declared reader string names the function this module actually calls",
+          str(block["reader"]) == "pipeline/acquisition/gaps.py#" + live_gaps.read_all.__name__, str(block["reader"]))
+
     width = max(len(name) for name, _, _ in checks)
     for name, ok, detail in checks:
         print(("  ok   " if ok else "  FAIL ") + name.ljust(width) + ("" if ok else "  [" + detail + "]"))

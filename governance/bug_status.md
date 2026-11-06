@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**305 open** / 860 closed / 2 held of 1167 ids.
+**306 open** / 861 closed / 2 held of 1169 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -315,7 +315,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1320 | (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the | 1 |
 | BUG-1322 | (HIGH, OPEN 2026-11-06) — THE BOUNDARY REHEARSAL STAGES A REPOSITORY WITH NO `scripts/` AND THEN BLAMES THE WRITE BOUNDARY FOR THE MISSING | 1 |
 | BUG-1323 | (MED, OPEN 2026-11-06) — A CAPABILITY OWNS A LEDGER THAT HAS NEVER EXISTED, SO THE ROUTE GRAPH READS RED ON EVERY RUN | 1 |
-| BUG-1324 | (MED, OPEN 2026-11-06) — TWO EXTENSION FAULTS ABORT `just health` AT LINE 40, SO EVERY LATER RAIL IS UNRUN AND THE LADDER READS GREEN-ISH | 1 |
+| BUG-1325 | (MED, OPEN 2026-11-06) — THE POLICY CALLS AN UNCLASSIFIED ARRIVAL "AN OWNER-OWED DECISION" WHILE THE RAIL CODES IT rc 1, AND `owner-owed` | 1 |
+| BUG-1326 | (LOW, OPEN 2026-11-06) — THE RESIDENCY POLICY FORBIDS RESTATING A COST AND THEN RESTATES NINE OF THEM, ONE OF WHICH IS MEASURABLY WRONG — | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

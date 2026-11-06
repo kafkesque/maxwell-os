@@ -98,6 +98,19 @@ on_demand:
       1 tool - a second execution surface beside developer.shell. Two homes for "run this code" is exactly the
       duplication C12 refuses; it is kept only for a session that must run code WITHOUT shell access.
     profiles: [sandbox]
+  maxwell:
+    why: >-
+      The OS's OWN corpus surface: query_knowledge, get_fb_detail, get_fb_reliability, delegate_local,
+      recall_research - the served knowledge base, not the internet. REFUSED as `always` by the FIRST test of the
+      rule above, measured rather than assumed: no act this OS performs in EVERY session needs one of these tools
+      (a governance sitting, a stage run and a config edit each read the REPOSITORY; the corpus is interrogated
+      when the act is "what does the library actually say", which is occasional). The SECOND test passes - the
+      cost is small, and the rail measures it into the receipt named by `measured_by`; it is deliberately NOT
+      restated here. So the rule assigns on_demand, and never would be a lie about a real capability.
+      IT ARRIVED UNDECLARED (BUG-1324): the harness declared and ENABLED it while no class carried it, so the
+      totality rail was right to refuse the state - and `just health` died at the extension lines until this row
+      existed, which is the finding that bug records.
+    profiles: [knowledge]
 
 never:
   tom:
@@ -146,6 +159,14 @@ profiles:
   research:
     adds: [youtubetranscript, reddit]
     when: 'a session whose act is finding something out. Costs ≈1.5k tokens/turn while it is open.'
+  knowledge:
+    adds: [maxwell]
+    when: >-
+      a session whose act is interrogating the OS's OWN corpus: what the knowledge base says, how reliable a
+      served claim is, what a past research pass found. Deliberately NOT folded into `research` - that profile is
+      the WEB surface (youtubetranscript, reddit), and "what the library contains" and "what the internet says"
+      are different acts with different authority: a corpus answer is served, stamped and reachability-checked,
+      while a web answer is a lead. One profile carrying both would make the surface unable to say which it was.
   documents:
     adds: [pdfreader]
     when: 'a session that must read one PDF in place (S0 converts for ingestion; this reads for a question).'

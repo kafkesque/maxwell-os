@@ -11,16 +11,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1167 bugs (305 open / 860 closed / 2 held; highest OPEN = BUG-1324) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1169 bugs (306 open / 861 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1457 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 735 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1457, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1458 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 736 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1458, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 306 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
 >
 > **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >

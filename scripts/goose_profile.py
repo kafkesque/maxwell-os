@@ -35,7 +35,10 @@ THREE FACTS DECIDE THE VERDICT, never a count:
     the owner's config is their act - and it is reported as a LIST, with the measured token cost of each, not as a
     number.
   * TOTALITY (C16). An extension the policy does not classify is not "fine" - it is an unowned decision, which is a
-    FAULT (rc 1), not a warning.
+    FAULT (rc 1), not a warning. And the fault NAMES the one command that clears it (`--adopt`), because a fatal whose
+    remedy cannot be found from its own message is a blackout rather than a control (D-3293; MEASURED 2026-11-06,
+    BUG-1324: the message named the arrival and no remedy, and `just health` died at the extension lines for a
+    one-command defect).
   * RESOLUTION (D-3034). A name in the policy that the harness config does not declare is a FAULT. So is a profile
     that adds a name it may not add (an unknown name, or one classified `never`).
 
@@ -204,7 +207,14 @@ def check(policy: dict[str, Any], config: dict[str, Any]) -> tuple[int, list[str
 
     for name in sorted(extensions):
         if name not in classes:
-            faults.append(f"{name} is declared by the harness and NOT classified by the policy - an unowned decision (C16)")
+            # D-3293 READ FROM THE OTHER SIDE: a fatal whose remedy nobody can find is a blackout, not a control.
+            # MEASURED 2026-11-06 (BUG-1324): this line printed the arrival and NAMED NO REMEDY, while the remedy
+            # (`--adopt`, which registers the name into quarantine and grants it NOTHING) had existed since D-3060
+            # and needs no owner word. `just health` died at the extension lines for a one-command defect.
+            faults.append(
+                f"{name} is declared by the harness and NOT classified by the policy - an unowned decision (C16);"
+                f" `python3 scripts/goose_profile.py --adopt` registers it into quarantine (granting NOTHING,"
+                f" refused by every profile), then classify it always / on_demand / never with a `why`")
 
     for profile in sorted(policy.get("profiles") or {}):
         try:
@@ -1013,6 +1023,9 @@ def _selftest() -> int:
     controls.append(("a name in two classes is a FAULT", check(doubled, config)[0] == 1))
     unclassified = {"extensions": dict(config["extensions"], stranger={"type": "stdio", "enabled": False})}
     controls.append(("an extension nobody classified is a FAULT, never silence", check(policy, unclassified)[0] == 1))
+    controls.append(("and that FAULT names the invocation that registers it (D-3293) - a fatal whose remedy "
+                     "cannot be found from its own message is a blackout",
+                     any("goose_profile.py --adopt" in f for f in check(policy, unclassified)[1])))
     unresolved = {"extensions": {"developer": {"type": "platform", "enabled": True}}}
     controls.append(("a policy name the harness does not declare is a FAULT",
                      any("does not declare" in f for f in check(policy, unresolved)[1])))

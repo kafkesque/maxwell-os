@@ -4015,3 +4015,29 @@ tasks:
   - D-3034
   state: open
   gate: none - the pipeline can move this alone.
+- id: T-357
+  priority: SHOULD
+  state: open
+  mover: owner
+  class: declaration
+  cost_tier: T0
+  title: 'DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: core`, and now that each names its own profile the reading is a REQUEST rather than a
+    contradiction'
+  source:
+  - D-3362
+  - BUG-1324
+  - D-2567
+  - D-3056
+  - D-3067
+  why: 'MEASURED 2026-11-06 (D-3362): `python3 scripts/goose_profile.py --check` reads rc 2 with four owner-owed residents - `maxwell` (now classified, profile `knowledge`), `reddit` and `youtubetranscript`
+    (profile `research`), `code_execution` (profile `sandbox`) - all ENABLED in the harness home against a `default_profile` that is `core` (the always set and nothing else). The rail is RIGHT to call that
+    drift and the declaration is not wrong: the owner''s live surface is a deliberate, repeated choice that no declared profile NAMES, so `--born` can only answer "no profile equals this surface" and every
+    health run restates the same four lines. Two lawful resolutions, and the choice is the owner''s because it decides what every session pays in schema tokens: (a) name the surface - add the members to
+    a new or existing profile and set it as `default_profile` (the per-turn cost is in `governance/evidence/EXTENSION_COST_20261017.json`, never restated here); or (b) restore the declared default - flip
+    the harness home off for the members the default excludes, through the three lines `goose_profile.py --render knowledge` prints as its persistent realisation. Either answer makes the reading 0, and
+    BOTH are one command or one word; what is not lawful is leaving a rail reporting a decision nobody made.'
+  evidence: 'MEASURED 2026-11-06: `--check` rc 2, 4 residents (code_execution, maxwell, reddit, youtubetranscript); `--render knowledge` prints 11 extensions and the persistent flips as disable code_execution
+    / youtubetranscript (frees ~1168 tok/request) / reddit (frees ~349 tok/request); the harness home declares code_execution as `type: platform` (`Code Mode`, bundled), which is why its schema cost is
+    ABSENT rather than zero (D-2957) and cannot be priced by the receipt.'
+  gate: 'THE OWNER''S ONE WORD: (a) NAME the surface as the declared default, or (b) RESTORE the default by flipping the harness home. `python3 scripts/goose_profile.py --render knowledge` prints (b) exactly.'
+  next_step_for_owner: say "name it" (and which profiles the default should carry) or "restore it" - the agent performs either; neither is performed on the owner's home without it

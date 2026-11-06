@@ -30702,3 +30702,170 @@ decisions:
     No new lint finding introduced in any touched file (ruff parity checked against HEAD per file).
 
     '
+- id: D-3362
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: EXTENSION RESIDENCY / RAIL REACHABILITY (BUG-1324, T-186, D-3056, D-3060, D-3067, D-3293, BUG-457)
+  title: A FATAL MUST NAME ITS OWN REMEDY - the harness-declared `maxwell` extension is classified FROM the policy's own rule (on_demand, in a new `knowledge` profile) instead of by taste, and the totality
+    fault now prints the one command that clears it, because a fault whose remedy cannot be found from its own message is a BLACKOUT
+  bugs:
+  - BUG-1324
+  tasks:
+  - T-186
+  files:
+  - config/extension_profiles.yaml
+  - scripts/goose_profile.py
+  - config/decisions.yaml
+  - governance/buglog.md
+  - config/task_register.yaml
+  decision: 'THE CONDITION. MEASURED 2026-11-06, zero model calls: `scripts/goose_profile.py --check` exited rc 1 with
+
+    "maxwell is declared by the harness and NOT classified by the policy - an unowned decision (C16)", and `just
+
+    health` therefore died at recipe line 40 (`error: Recipe ''health'' failed on line 40 with exit code 1`) with
+
+    every later rail unrun. `maxwell` is this OS''s OWN corpus surface - the stdio server at
+
+    maxwell_mcp_server.py exposing query_knowledge, get_fb_detail, get_fb_reliability, delegate_local and
+
+    recall_research - declared `enabled: true` in the harness home while no class carried it. It had ARRIVED
+
+    UNDECLARED: the totality rail was right, and had been right on every health run since the arrival.
+
+
+    THE CLASSIFICATION IS DERIVED, NOT CHOSEN. config/extension_profiles.yaml states the rule as two conditions
+
+    joined by AND: an extension is `always` only when an act the OS performs in EVERY session needs one of its
+
+    tools AND its schema cost is small. Tested, not asserted. (i) EVERY-SESSION ACT: FAILS. No act this OS
+
+    performs in every session needs one of these tools - a governance sitting, a pipeline stage run and a config
+
+    edit each read the REPOSITORY, and the corpus is interrogated when the act is "what does the library actually
+
+    say", which is occasional, which is the definition of on_demand in the same file. (ii) COST SMALL: PASSES -
+
+    measured 2026-11-06 by scripts/measure_extension_cost.py at 5 tools / 990 tokens per request (the receipt the
+
+    policy''s `measured_by` names; the number is deliberately NOT restated in the policy, which is that file''s own
+
+    rule and is the subject of BUG-1326). So the rule assigns `on_demand`; `never` would be a lie about a real
+
+    capability, and `always` is refused by test (i) rather than by preference.
+
+
+    AND IT LANDS IN A NEW PROFILE, NOT IN `research`. The obvious home was the existing `research` profile
+
+    (youtubetranscript, reddit), and it is wrong at the grain that matters: `research` is the WEB surface, and a
+
+    corpus answer and a web answer are not the same kind of thing - the corpus answer is SERVED, stamped and
+
+    reachability-checked (D-2939, D-2991), while a web answer is a LEAD. One profile carrying both would leave the
+
+    surface unable to say which a session was born with, which is exactly the category error that makes a
+
+    residency reading uninformative. `knowledge` is therefore declared as its own act: interrogating the OS''s own
+
+    corpus.
+
+
+    THE DEFECT BUG-1324 ACTUALLY NAMED, WHICH IS NARROWER THAN THE BUG''S OWN DIAGNOSIS. The bug blamed "a
+
+    prefix-stopping ladder". MEASURED: the prefix property is DECLARED at recipe line 20 BEFORE any rail can
+
+    abort, together with its whole-set entry point (`just health-full` = `run_ladder.py --collect health`, 222
+
+    lines, 902.9 s), so the ladder was hiding nothing - a reader had used the prefix reader, as declared. The real
+
+    defect is worse and simpler: the FATAL PRINTED ITS CONDITION AND NAMED NO REMEDY, while the remedy had existed
+
+    since D-3060, needs no owner word, grants NOTHING and clears the fatal in one command (`--adopt` registers the
+
+    name into quarantine, which is refused by every profile). A one-command condition blacked out every rail after
+
+    line 40. That is D-3293 read from the other side: a verdict must not claim more than its instrument measures -
+
+    and a fault must not demand more than its remedy requires.
+
+
+    WHAT THIS RECORD DOES NOT DO. It does NOT change the SEVERITY of an unclassified arrival. rc 1 stands, as
+
+    D-3060 declared it, because (a) it is a declared answer and reversing it is an answer-space act that belongs
+
+    to the owner, and (b) with the remedy printed the condition is a control with a one-command exit rather than a
+
+    trap. What it records instead is why the severity was never chosen against the mechanism that later made the
+
+    same state one command away from rc 2: the policy file calls this state "an owner-owed decision" while the
+
+    rail codes it rc 1, and `owner-owed` means rc 2 everywhere else in the ladder, so a reader cannot tell from the
+
+    prose which exit they will get (BUG-1325).
+
+    '
+  rationale: 'Three alternatives, each refused for a stated reason. (1) RUN `--adopt` AND STOP THERE: refused - adoption
+
+    registers the name into QUARANTINE, which is the correct answer when nobody has decided, and it would have left
+
+    a real capability permanently refused by every profile with a note saying "classify it", i.e. it would have
+
+    converted today''s fatal into tomorrow''s identical fatal. Adoption is the mechanical fallback; a decision was
+
+    available, so the decision was made. (2) CLASSIFY IT `always` TO MATCH THE LIVE STATE: refused - the live state
+
+    is not evidence for the rule, it is the thing the rule measures. `always` fails the every-session test, and
+
+    choosing a class to make a rail quiet is the definition of a policy that follows the harness instead of
+
+    governing it. (3) PUT IT IN `research`: refused - see the category error above; a profile whose name says one
+
+    act while carrying two different authorities is a second home for "finding something out" and would make
+
+    `--born` report a surface a session did not actually have. The fourth option - WIDEN `default_profile` TO
+
+    COVER THE FOUR RESIDENT on_demand EXTENSIONS - is refused here and handed to the owner, because what every
+
+    session is BORN with is the owner''s act, not a maintenance edit (T-357).
+
+    '
+  measured: 'MEASURED 2026-11-06, Apple M1 Max, zero model calls, /opt/homebrew/bin/python3 3.14.6.
+
+    BEFORE: `goose_profile.py --check` rc 1 - "FAIL extension-profiles: 1 structural fault(s): maxwell is declared
+
+    by the harness and NOT classified by the policy"; plus 3 owner-owed residents (code_execution, reddit,
+
+    youtubetranscript). `just health` aborted at recipe line 40.
+
+    COST: `measure_extension_cost.py` -> maxwell stdio, 5 tools, 990 tokens/request; the 5 enabled stdio extensions
+
+    measured 16 tool schemas = 13,340 B ~ 3,335 tokens per request.
+
+    AFTER: `goose_profile.py --check` rc 2 - "ok extension-profiles: every declared extension is classified, every
+
+    profile resolves (27 extension(s), 9 profile(s))", then 4 OWNER-OWED residents
+
+    (code_execution, maxwell, reddit, youtubetranscript). No structural fault. Recipe line 40 tolerates rc 2, so
+
+    the prefix ladder proceeds.
+
+    `--render knowledge` resolves to 11 extensions and prints the persistent realisation as THREE flips of the live
+
+    home (disable code_execution, youtubetranscript, reddit) - the owner''s own act, never performed by this script.
+
+    CONTROLS: `goose_profile.py --selftest` 49/49, of which the new control is that the totality fault NAMES the
+
+    invocation that clears it (`goose_profile.py --adopt`), and the pre-existing control that an unclassified name
+
+    is a FAULT and never silence still holds in the other direction.
+
+    LINT: ruff clean on scripts/goose_profile.py, at parity with HEAD (which was also clean) - no new finding.
+
+    '
+  consequences:
+  - The prefix ladder reaches every rail after line 40 again; the whole-set reading remains `just health-full`, and that entry point was already declared where the prefix is declared.
+  - An arriving extension can no longer black out a health run without saying how to clear it, because the fault carries the invocation. That is the limb that stops the class, not the instance.
+  - '`maxwell` is resident AND declared, so the residency reading is now a REQUEST rather than a contradiction: four on_demand extensions are enabled against `default_profile: core`, and each one names
+    its own profile (knowledge / research / sandbox). The owner''s decision is which of those the default should be (T-357).'
+  - '`code_execution` remains resident and its policy `why` is measurably WRONG (it is the harness''s bundled CODE MODE, `type: platform`, not "a second execution surface beside developer.shell"), recorded
+    as BUG-1326 rather than repaired here: a right classification resting on a wrong reason is a latent wrong classification.'

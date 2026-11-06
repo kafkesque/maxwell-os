@@ -13,16 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1167 bugs (305 open / 860 closed / 2 held; highest OPEN = BUG-1324) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1169 bugs (306 open / 861 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1457 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 735 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1457, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1458 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 736 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1458, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 306 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
 >
 > **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -8403,3 +8404,59 @@ the stage-2/4 judges — must now either declare its row or be refused at emissi
 since this rule landed. The constant-answer arithmetic in `t2_suffix_verifier.py` is now routed to the home; a
 fourth copy appearing anywhere is a fault this rail will not see until that metric is emitted, which is why the
 producer — not the reader — is the enforcement point.
+## D-3362 — A FATAL MUST NAME ITS OWN REMEDY: the arriving `maxwell` extension is classified from the rule, not for the convenience of the rail (2026-11-06)
+
+**The condition.** `scripts/goose_profile.py --check` exited rc 1 with *"maxwell is declared by the harness and
+NOT classified by the policy — an unowned decision (C16)"*, and `just health` therefore died at recipe line 40
+with every later rail unrun. `maxwell` is this OS's **own corpus surface** — the stdio server at
+`maxwell_mcp_server.py` exposing `query_knowledge`, `get_fb_detail`, `get_fb_reliability`, `delegate_local`,
+`recall_research` — declared `enabled: true` in the harness home while no class carried it. It had **arrived
+undeclared**: the totality rail was right, and had been right on every health run since the arrival.
+
+**The classification is derived, not chosen.** The policy states its rule as two conditions joined by AND: an
+extension is `always` only when an act the OS performs in **every** session needs one of its tools **and** its
+schema cost is small. Tested rather than asserted. *(i) Every-session act: FAILS.* A governance sitting, a stage
+run and a config edit each read the **repository**; the corpus is interrogated when the act is "what does the
+library actually say", which is occasional — which is the file's own definition of `on_demand`. *(ii) Cost small:
+PASSES.* Measured 2026-11-06 by `scripts/measure_extension_cost.py`: 5 tools, 990 tokens per request. So the rule
+assigns `on_demand`; `never` would be a lie about a real capability, and `always` is refused by test (i) rather
+than by preference.
+
+**And it lands in a new profile, not in `research`.** The obvious home was the existing `research` profile
+(`youtubetranscript`, `reddit`), and it is wrong at the grain that matters: `research` is the **web** surface, and
+a corpus answer and a web answer are not the same kind of thing — the corpus answer is served, stamped and
+reachability-checked, while a web answer is a lead. One profile carrying both would leave the surface unable to
+say which a session was born with.
+
+**The defect BUG-1324 actually named, which is narrower than the bug's own diagnosis.** The bug blamed "a
+prefix-stopping ladder". The prefix property is **declared** at recipe line 20, *before any rail can abort*,
+together with its whole-set entry point (`just health-full` = `run_ladder.py --collect health`, 222 lines,
+902.9 s) — so the ladder was hiding nothing; a reader had used the prefix reader, as declared. The real defect is
+worse and simpler: **the fatal printed its condition and named no remedy**, while the remedy had existed since
+D-3060, needs no owner word, grants NOTHING and clears the fatal in one command (`--adopt` registers the name into
+quarantine, which every profile refuses). A one-command condition blacked out every rail after line 40. That is
+D-3293 read from the other side: a verdict must not claim more than its instrument measures — and a fault must
+not demand more than its remedy requires.
+
+**What this record does not do.** It does **not** change the severity of an unclassified arrival: rc 1 stands, as
+D-3060 declared it, because reversing a declared answer is an answer-space act and because, with the remedy
+printed, the condition is a control with a one-command exit rather than a trap. What it records instead is why
+that severity was never chosen against the mechanism that later made the same state one command away from rc 2:
+the policy file calls this state *"an owner-owed decision"* while the rail codes it rc 1, and `owner-owed` means
+rc 2 everywhere else in the ladder, so a reader cannot tell from the prose which exit they will get (BUG-1325).
+
+**Measured.** Before: rc 1, one structural fault, three owner-owed residents, `just health` aborting at line 40.
+After: rc 2 — *"every declared extension is classified, every profile resolves (27 extension(s), 9 profile(s))"*
+— then four **owner-owed** residents (`code_execution`, `maxwell`, `reddit`, `youtubetranscript`), no structural
+fault, and recipe line 40 tolerates rc 2. `--render knowledge` resolves to 11 extensions and prints the
+persistent realisation as three flips of the owner's home, which this script never performs. `--selftest` 49/49,
+the new control being that the totality fault **names the invocation that clears it**. ruff clean at parity with
+HEAD.
+
+**Residual, stated so it is not read as complete.** (1) The owner's own default surface is still undecided: four
+`on_demand` extensions are enabled against `default_profile: core`, each now naming its own profile, so the
+reading is a request rather than a contradiction — that word is T-357 and it is the owner's. (2) `code_execution`
+is correctly classified and wrongly **justified**: it is the harness's bundled CODE MODE (`type: platform`), not
+"a second execution surface beside `developer.shell`", and its `why` restates a cost the file's own header forbids
+restating — BUG-1326. A right classification resting on a wrong reason is a latent wrong classification, so it is
+registered rather than quietly reworded.

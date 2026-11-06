@@ -8,16 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1167 bugs (305 open / 860 closed / 2 held; highest OPEN = BUG-1324) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1169 bugs (306 open / 861 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1457 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 735 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1457, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1458 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 736 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1458, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 306 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
 >
 > **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -36040,3 +36041,96 @@ this repository already named.
 owner-owed by design. What is degraded is the ONE instrument that says whether anything else is degraded.
 The remedy is a policy row for the harness-declared `maxwell` extension (the unowned decision is the
 structural one) — an owner-word act, not a code act.
+## BUG-1325 (MED, OPEN 2026-11-06) — THE POLICY CALLS AN UNCLASSIFIED ARRIVAL "AN OWNER-OWED DECISION" WHILE THE RAIL CODES IT rc 1, AND `owner-owed` MEANS rc 2 EVERYWHERE ELSE IN THIS LADDER
+
+**SYMPTOM.** Two things that should be one thing are two. (a) `config/extension_profiles.yaml` says of an
+unclassified arrival: *"An extension nobody classified is not 'unclassified', it is an owner-owed decision — and
+the rail refuses to call that state clean."* `scripts/goose_profile.py#check` codes that same state as a
+structural FAULT (rc 1), and `--check`'s own docstring declares it: *"an extension the policy does not classify
+is not 'fine' — it is an unowned decision, which is a FAULT (rc 1), not a warning."* (b) Everywhere else in this
+ladder `owner-owed` is the rc 2 vocabulary word (BUG-457: loud, never fatal), including in the SAME command's
+drift block and in the quarantine block, where the identical epistemic state — *no decision exists* — already
+reads rc 2.
+
+**WHY THAT IS EXPENSIVE, NOT PEDANTIC.** MEASURED 2026-11-06 (BUG-1324): `just health` died at recipe line 40
+on this very state, and the message named no remedy while `--adopt` — which clears it in one command, grants
+NOTHING and needs no owner word — had existed since D-3060. The severity was never CHOSEN against that mechanism;
+the two answers were introduced by one decision (D-3060 gives adoption rc 2 and keeps an unadopted arrival rc 1)
+and nobody has since asked which of the two describes the state. A reader cannot tell, from the policy's prose,
+which exit code they will get — and the bug that resulted was filed as *"an owner-word act, not a code act"*,
+which is false and is how a one-command fix sat in the register as an unowned decision.
+
+**REPRODUCTION (zero model calls).** `python3 -c` building a policy with `{developer, docguard, tom}` and a
+harness config carrying one extra name: `check()` returns rc 1 — the control `"an extension nobody classified is
+a FAULT, never silence"` is exactly this assertion, in `--selftest` (49/49). The SAME state, once the name is in
+`quarantine:`, returns rc 2 — the control `"quarantine is OWNER-OWED (rc 2) and never a structural fault"`. Two
+exit codes, one epistemic state, both asserted on every run.
+
+**SECOND LIMB — THE VERDICT WORD IS ALSO SHARED.** `goose_profile.py` line 1312: `verdict = "FAIL" if faults else
+"OWNER-OWED"`. So while any structural fault is present, four OWNER-OWED residents are PRINTED under the word
+`FAIL`. The information is there (the block header, the class name), but the one word a reader skims says the
+opposite of the class it labels.
+
+**NOT REPAIRED HERE, DELIBERATELY.** Changing a rail's severity is an answer-space act (the owner's), and this
+bug was discovered while repairing an unrelated instance of it; the D-3362 act printed the remedy instead, which
+makes the condition survivable without deciding it. The open question, stated so the owner can answer it in one
+word: **is "an extension arrived and nobody has decided" a DEFECT (rc 1 — the declaration has fallen behind
+reality) or a DECISION OWED (rc 2 — nothing is wrong, a word is missing)?** D-3060 says defect; the quarantine
+precedent says decision owed; the policy's prose says both.
+
+## BUG-1326 (LOW, OPEN 2026-11-06) — THE RESIDENCY POLICY FORBIDS RESTATING A COST AND THEN RESTATES NINE OF THEM, ONE OF WHICH IS MEASURABLY WRONG — SO A RIGHT CLASSIFICATION RESTS ON A WRONG REASON
+
+**SYMPTOM.** `config/extension_profiles.yaml` declares, in its own header: *"The numbers are NOT copied here on
+purpose: a cost that lives in two places is a cost that is wrong in one of them. The receipt is the measurement;
+this file is the policy."* Eight `why:` entries below it then quote token counts and tool counts
+(`filesystem` 14 tools / 3,727 tok, `gitmcp-mcp` 12 / 1,906, `youtubetranscript` 4 / 1,168, `reddit` 2 / 349,
+`pdfreader` 1 / 350, `puppeteer` 7 / 834, `tom` 0 tools, `scheduler` 0 tools, `gitmcp` 5 / 885), and two profile
+`when:` strings quote per-turn totals. Five copies of the same measurement, one of them already stale.
+
+**THE ONE THAT IS WRONG, MEASURED 2026-11-06.** `code_execution` is justified as *"1 tool — a second execution
+surface beside developer.shell. Two homes for 'run this code' is exactly the duplication C12 refuses."*
+The harness home declares it `type: platform`, `bundled: true`, `display_name: Code Mode`, description *"Goose
+will make extension calls through code execution, saving tokens"*, and
+`scripts/measure_extension_cost.py` reports it `NOT-A-SUBPROCESS` (a platform extension has no separable
+`tools/list`). So the entry describes neither its kind, nor its tool count, nor its act: it is the harness's
+token-saving BATCHING surface — the surface behind `execute_javascript` / `list_functions` /
+`get_function_details` — not a second shell. The CLASS is still right (`on_demand`: no every-session act needs
+it, and a platform extension's schema bytes are absent rather than zero, D-2957, so "cost is small" is
+unmeasurable and cannot be asserted). The REASON is not, and a right answer resting on a wrong reason is a
+latent wrong answer: change one fact and the justification stops supporting the classification.
+
+**WHY IT SURVIVED.** Nothing reads a `why:`. It is prose whose whole function is to be the record of a decision,
+and the file that forbids duplicating a measurement has no reader that notices a duplicated measurement —
+`goose_profile.py --list` prints the class and the cost from the receipt, and never the `why`.
+
+**REPRODUCTION (zero model calls).** `grep -n "tok\|tools" config/extension_profiles.yaml` returns the entries
+above; `grep -n "code_execution:" -A 6 ~/.config/goose/config.yaml` returns `type: platform` / `Code Mode`; and
+`python3 scripts/measure_extension_cost.py` prints `* code_execution platform tools= — tokens≈ —
+NOT-A-SUBPROCESS` beside the policy's claim of one tool.
+
+**NOT REPAIRED HERE.** Nine prose rewrites inside a protected policy file are not a by-product of an extension
+classification, and doing them inside D-3362 would have hidden a nine-site drift inside a one-row act. The
+remedy is one pass that strips every number from the file and points each `why:` at the receipt, plus a reader
+that refuses a `why:` carrying a token count — a census, not a one-off edit.
+
+## BUG-1324 (MED, CLOSED 2026-11-06) — the arrival is classified from the policy's own rule and the fatal now prints the one command that clears it; the bug's own diagnosis was wrong in two directions
+
+**WHAT WAS ACTUALLY BROKEN.** Not "a prefix-stopping ladder". `justfile` line 20 DECLARES the prefix property
+before any rail can abort, together with its whole-set entry point (`just health-full` = `run_ladder.py
+--collect health`, 222 lines, 902.9 s) — so no rail was hidden by the instrument; a reader had used the prefix
+reader, as declared. The defect was that the FATAL named its condition and NOT its remedy, while `--adopt`
+clears it in one command and needs no owner word (D-3060). A one-command condition blacked out every rail after
+line 40.
+
+**AND THE BUG'S LAST LINE WAS FALSE.** It closed with *"an owner-word act, not a code act"*. The policy's own
+rule is a two-condition test, and applying it to a measured fact is derivation, not a decision: the every-session
+test FAILS (a governance sitting, a stage run and a config edit read the repository, not the served corpus) and
+the cost test PASSES (5 tools, 990 tok/req, measured). `on_demand`, in a new `knowledge` profile — because
+`research` is the WEB surface and a corpus answer and a web answer are different authorities.
+
+**FIXED (D-3362).** `config/extension_profiles.yaml` gains the `maxwell` row and the `knowledge` profile;
+`scripts/goose_profile.py`'s totality fault now names `--adopt` and a new control asserts it (49/49).
+MEASURED AFTER: `--check` rc 2 — *"every declared extension is classified, every profile resolves (27
+extension(s), 9 profile(s))"* — four OWNER-OWED residents (`code_execution`, `maxwell`, `reddit`,
+`youtubetranscript`), no structural fault, and recipe line 40 proceeds. The residual is the owner's, and it is
+T-357: four `on_demand` extensions are enabled against `default_profile: core`.

@@ -6,6 +6,7 @@
  "fetched_at": "2026-11-06T09:55:11Z",
  "http_status": 200,
  "lane": "papers",
+ "last_seen_at": "2026-11-06T12:24:14Z",
  "query": "information retrieval",
  "ref": "0ff9667055952118",
  "requested_url": "http://arxiv.org/abs/1501.02646v1",

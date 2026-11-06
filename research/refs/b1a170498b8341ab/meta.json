@@ -1,0 +1,16 @@
+{
+ "bytes": 444509,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-06T12:26:07Z",
+ "http_status": 200,
+ "lane": "code",
+ "last_seen_at": "2026-11-06T12:26:07Z",
+ "query": "information retrieval",
+ "ref": "b1a170498b8341ab",
+ "requested_url": "https://github.com/gabriben/awesome-generative-information-retrieval",
+ "sha256": "b1a170498b8341ab9e7fb13e4e1f587df6a2ae3ceca3ef96f1efb7258bc20800",
+ "source": "gh_repos",
+ "url": "https://github.com/gabriben/awesome-generative-information-retrieval"
+}

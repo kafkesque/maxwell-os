@@ -294,13 +294,58 @@ def prune_plan(protected: Iterable[str]) -> dict[str, Any]:
         "freed_bytes": freed,
         "order": order,
         "protected": len(cited),
+        #: HOW MANY OF THE PROTECTED REFS ARE ACTUALLY HERE. `protected` counts the SET a caller handed in, which may
+        #: name refs this store never held (a citation of a foreign ref is still a citation), so a reader that printed
+        #: `protected` as if it were a count of local bodies would overstate what the pruner may not touch - and the
+        #: admission reading below reports `prunable` as `bodies - protected_present` for exactly that reason.
+        "protected_present": sum(1 for ref in cited if ref in sizes),
         "refusal": ("NO PRUNABLE REF: every ref over the ceiling is cited by a decision or a standing verdict - the "
                     "ceiling and the citation rule disagree, and the citation rule wins (D-3324, D-3342 cl. 7)")
         if (total > max_bytes and not entries) else None,
     }
 
 
-def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str]]:
+def admission_room(protected: Iterable[str], plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    """How much room the store still has for NEW evidence - the ADMISSION side of the ceiling `prune_plan` discharges.
+
+    WHY THE CEILING NEEDED A SECOND SIDE AT ALL (T-342). Until this function existed, `max_body_bytes`, `max_refs` and
+    `prune_order` were read by exactly two things: a reading that printed a plan, and a pruner that executed it. Both
+    answer "what may LEAVE". Nothing answered "may this go IN", so the store could be filled past its budget by the one
+    route a person types (`resolve`, `resolve-top`) while every reader still reported a lawful store - and the bodies
+    that filled it were the protected ones, because a judgement on a ref PROTECTS it (D-3344). That is the ratchet: an
+    act that spends headroom and an act that makes the spend unreclaimable were the same act, and neither asked.
+
+    THE UNIT IS STILL THE BODY, AND A ROW IS STILL A CITATION (D-3327). `room_rows` is reported because the row
+    ceiling is the one a prune can never move: at zero rows the store is FULL in a way no deletion can fix, and the
+    only cures are a raised budget or a new tier - both capacity decisions that belong to the owner (C12/C1). A
+    caller that only asked "is there byte room" would discover that at the moment it cannot act.
+
+    `room_bodies` IS A MEAN, AND SAYS SO BY BEING NULLABLE. The bodies it would admit are not the size of the bodies
+    already held, so an estimate is all it can be; `None` means "no body has ever been stored here, so no mean exists"
+    and NEVER zero (D-2957: absent is not zero, and a zero would read as "no room" on an empty store).
+
+    `plan` IS PASSED IN WHEN THE CALLER ALREADY HOLDS ONE, so the two readings of one ceiling are measurements of the
+    SAME moment rather than two samples microseconds apart - the numbers a session reviews and the numbers that stop
+    its write must not be able to differ.
+    """
+    plan = prune_plan(protected) if plan is None else plan
+    sizes = held_bytes()
+    total = int(plan["total_bytes"])
+    max_bytes = int(plan["max_body_bytes"])
+    room_bytes = max(0, max_bytes - total)
+    room_rows = max(0, int(plan["max_refs"]) - int(plan["refs"]))
+    mean_body = total // len(sizes) if sizes else 0
+    return dict(plan) | {
+        "room_bytes": room_bytes,
+        "room_rows": room_rows,
+        "mean_body_bytes": mean_body,
+        "room_bodies": (room_bytes // mean_body) if mean_body else None,
+        "prunable_refs": int(plan["bodies"]) - int(plan["protected_present"]),
+        "admit": bool(room_rows >= 1 and room_bytes > 0),
+    }
+
+
+def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str], dict[str, Any]]:
     """Is the store inside its DECLARED ceiling? (problems, prune_plan) - pure, no write, no clock (D-3327).
 
     The unit is the BODY, not the ref: a pruned ref is still a citation, so a store that is over its byte ceiling is
@@ -313,13 +358,18 @@ def retention_state(protected: Iterable[str]) -> tuple[list[str], list[str]]:
     hand in `research_judgement.protected_refs(...)`, which is the ONE reader of "which refs are load-bearing".
 
     The rendering lives HERE and the plan itself lives in `prune_plan` above, so the reading and the act cannot drift.
+
+    THE PLAN COMES BACK WITH THE LINES (T-342). A caller that wants the ADMISSION reading of the same ceiling must not
+    measure the store a second time to get it: two samples of a store taken microseconds apart are two facts, and the
+    reading a session reviews has to be the one that stops its write. The tuple grew one element for that reason and
+    has one caller, which is cheaper than either a second signature or a second measurement.
     """
     plan = prune_plan(protected)
     lines = [str(entry["ref"]) + " (" + str(entry["bytes"]) + " B, fetched " + (entry["fetched_at"] or "?") + ")"
              for entry in plan["entries"]]
     if not lines and plan["refusal"]:
         lines.append(str(plan["refusal"]))
-    return list(plan["problems"]), lines
+    return list(plan["problems"]), lines, plan
 
 
 def store_dirs() -> list[str]:

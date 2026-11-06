@@ -1,0 +1,16 @@
+{
+ "bytes": 394662,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-06T12:25:21Z",
+ "http_status": 200,
+ "lane": "web",
+ "last_seen_at": "2026-11-06T12:25:21Z",
+ "query": "information retrieval",
+ "ref": "6b2741618c531431",
+ "requested_url": "https://www.elastic.co/what-is/information-retrieval",
+ "sha256": "6b2741618c5314317558c7acffb8d06ec12abbe6f1fb2bcbf4d7e8067f5bbd75",
+ "source": "brave_api",
+ "url": "https://www.elastic.co/what-is/information-retrieval"
+}

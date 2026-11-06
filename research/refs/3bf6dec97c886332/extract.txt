@@ -1,0 +1,224 @@
+[1601.04605v1] Dynamic Information Retrieval: Theoretical Framework and Application 
+
+ Skip to main content 
+
+ Search 
+
+ Submit 
+ Donate 
+
+ Log in 
+
+ Search arXiv 
+
+ Press Enter to search · Advanced search 
+
+--> 
+
+ Computer Science > Information Retrieval 
+
+ arXiv:1601.04605v1 (cs)
+
+ [Submitted on 18 Jan 2016] 
+ Title: Dynamic Information Retrieval: Theoretical Framework and Application 
+ Authors: Marc Sloan , Jun Wang View a PDF of the paper titled Dynamic Information Retrieval: Theoretical Framework and Application, by Marc Sloan and 1 other authors 
+ View PDF 
+ HTML (experimental) 
+
+ Abstract: Theoretical frameworks like the Probability Ranking Principle and its more recent Interactive Information Retrieval variant have guided the development of ranking and retrieval algorithms for decades, yet they are not capable of helping us model problems in Dynamic Information Retrieval which exhibit the following three properties; an observable user signal, retrieval over multiple stages and an overall search intent. In this paper a new theoretical framework for retrieval in these scenarios is proposed. We derive a general dynamic utility function for optimizing over these types of tasks, that takes into account the utility of each stage and the probability of observing user feedback. We apply our framework to experiments over TREC data in the dynamic multi page search scenario as a practical demonstration of its effectiveness and to frame the discussion of its use, its limitations and to compare it against the existing frameworks.
+
+ Comments: 
+ ACM SIGIR International Conference on the Theory of Information Retrieval (ICTIR), 10 pages, 4 figures, 2 algorithms, 3 tables. in Proceedings of the 2015 International Conference on The Theory of Information Retrieval 
+
+ Subjects: 
+
+ Information Retrieval (cs.IR) 
+
+ ACM  classes: 
+ H.3.3 
+
+ Cite as: 
+ arXiv:1601.04605 [cs.IR] 
+
+ (or 
+ arXiv:1601.04605v1 [cs.IR] for this version)
+
+ https://doi.org/10.48550/arXiv.1601.04605 
+
+ Focus to learn more 
+
+ arXiv-issued DOI via DataCite 
+
+ Related DOI :
+
+ https://doi.org/10.1145/2808194.2809457 
+
+ Focus to learn more 
+
+ DOI(s) linking to related resources
+
+ Submission history From: Marc Sloan Mr [ view email ] [v1] 
+ Mon, 18 Jan 2016 17:01:34 UTC (1,240 KB) 
+
+ Full-text links: 
+ Access Paper: 
+
+View a PDF of the paper titled Dynamic Information Retrieval: Theoretical Framework and Application, by Marc Sloan and 1 other authors View PDF HTML (experimental) TeX Source
+
+ view license 
+
+ Additional Features 
+
+ Audio Summary 
+
+ Current browse context: 
+ cs.IR 
+
+ < prev 
+
+   |   
+ next > 
+
+ new 
+ | 
+ recent 
+ | 2016-01 
+
+ Change to browse by:
+
+ cs 
+
+ References & Citations 
+
+ SciX Google Scholar 
+ Semantic Scholar 
+
+ DBLP - CS Bibliography 
+
+ listing | bibtex 
+
+ Marc Sloan Jun Wang 
+
+ export BibTeX citation 
+ Loading... 
+
+ BibTeX formatted citation 
+ × 
+
+ loading... 
+
+ Data provided by: 
+
+ Bookmark 
+
+ Bibliographic Tools 
+
+ Bibliographic and Citation Tools 
+
+ Bibliographic Explorer Toggle 
+
+ Bibliographic Explorer ( What is the Explorer? ) 
+
+ Connected Papers Toggle 
+
+ Connected Papers ( What is Connected Papers? ) 
+
+ Litmaps Toggle 
+
+ Litmaps ( What is Litmaps? ) 
+
+ scite.ai Toggle 
+
+ scite Smart Citations ( What are Smart Citations? ) 
+
+ Code, Data, Media 
+
+ Code, Data and Media Associated with this Article 
+
+ alphaXiv Toggle 
+
+ alphaXiv ( What is alphaXiv? ) 
+
+ Links to Code Toggle 
+
+ CatalyzeX Code Finder for Papers ( What is CatalyzeX? ) 
+
+ DagsHub Toggle 
+
+ DagsHub ( What is DagsHub? ) 
+
+ GotitPub Toggle 
+
+ Gotit.pub ( What is GotitPub? ) 
+
+ Huggingface Toggle 
+
+ Hugging Face ( What is Huggingface? ) 
+
+ ScienceCast Toggle 
+
+ ScienceCast ( What is ScienceCast? ) 
+
+ Demos 
+
+ Demos 
+
+ Replicate Toggle 
+
+ Replicate ( What is Replicate? ) 
+
+ Spaces Toggle 
+
+ Hugging Face Spaces ( What is Spaces? ) 
+
+ Spaces Toggle 
+
+ TXYZ.AI ( What is TXYZ.AI? ) 
+
+ Related Papers 
+
+ Recommenders and Search Tools 
+
+ Link to Influence Flower 
+
+ Influence Flower ( What are Influence Flowers? ) 
+
+ Core recommender toggle 
+
+ CORE Recommender ( What is CORE? ) 
+
+ Author 
+ Venue 
+ Institution 
+ Topic 
+
+ About arXivLabs
+
+ arXivLabs: experimental projects with community collaborators 
+ arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website. 
+ Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them. 
+ Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs . 
+
+ Which authors of this paper are endorsers? |
+ Disable MathJax ( What is MathJax? )
+
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab) 
+
+ Major funding support from 
+
+ (opens in new tab) 
+
+ (opens in new tab) 
+
+ (opens in new tab)

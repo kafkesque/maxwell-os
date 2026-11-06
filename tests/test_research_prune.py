@@ -133,6 +133,12 @@ def test_the_birth_stamp_survives_a_re_resolve(tmp_path, monkeypatch):
     monkeypatch.setattr(research_ref, "index_path", lambda: index)
     #: the ledger guard reads through `research_refs`, its own module (ONE home for the path) - point BOTH at the fixture
     monkeypatch.setattr(research_refs, "index_path", lambda: index)
+    #: T-342: `resolve` now asks the ADMISSION gate, and that gate measures the store through `research_refs`'
+    #: primitives. Without these two lines the control would pass while measuring the LIVE store's bytes and ceilings -
+    #: a control that proves the fixture's write path and nothing at all about whether a resolve is allowed to write.
+    monkeypatch.setattr(research_refs, "store_dir", lambda: root)
+    monkeypatch.setattr(research_refs, "settings",
+                        lambda: {"max_body_bytes": 33554432, "max_refs": 250, "prune_order": "oldest_first"})
     def fake_download(url, scratch, cfg):
         scratch.write_bytes(body)
         return {"sha256": digest, "bytes": len(body), "content_type": "text/plain", "url": url}

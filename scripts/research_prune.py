@@ -85,14 +85,26 @@ def _jsonl(path: Path, what: str) -> list[dict[str, Any]]:
     return rows
 
 
-def knobs() -> dict[str, Any]:
-    """The declared paths this act needs, read FAIL-CLOSED (C12: no path and no budget typed into this module)."""
+def in_effect_states() -> list[str]:
+    """The decision states that may authorise an act, read FAIL-CLOSED from the one home that declares them (C12).
+
+    EXPORTED BECAUSE THE LICENCE HAS TWO DOORS AND MUST NOT GROW A SECOND RULE (T-342). A licence to DELETE evidence
+    and a licence to EXCEED the store's budget are the same shape, so `research_ref.py` admits past the ceiling with
+    the SAME `licence()` below rather than a copy of it; it needs the same vocabulary to judge with, and a second
+    reader of this key that drifted would make one door stricter than the other with nothing to compare them.
+    """
     if not GOV.exists():
         raise _refuse("config/gov_sync.yaml is missing — the in-effect state vocabulary has no home")
     declared = yaml.safe_load(GOV.read_text(encoding="utf-8")) or {}
     states = [str(state) for state in declared.get("decision_in_effect_states") or []]
     if not states:
         raise _refuse("config/gov_sync.yaml declares no decision_in_effect_states — a licence could not be judged")
+    return states
+
+
+def knobs() -> dict[str, Any]:
+    """The declared paths this act needs, read FAIL-CLOSED (C12: no path and no budget typed into this module)."""
+    states = in_effect_states()
     refs = {}
     config = yaml.safe_load((ROOT / "config/acquisition.yaml").read_text(encoding="utf-8")) or {}
     block = (config.get("research_ref") or {}).get("prune") or {}
@@ -111,24 +123,38 @@ def protection() -> set[str]:
     return research_judgement.protected_refs(_jsonl(verdicts, "verdict ledger"))
 
 
-def licence(because: str, states: list[str]) -> str:
-    """The `--because` must NAME an in-effect decision; an act with no owner is a favour (R-D410, D-2655)."""
+def licence(because: str, states: list[str], flag: str = "--because") -> str:
+    """The reason must NAME an in-effect decision; an act with no owner is a favour (R-D410, D-2655).
+
+    `flag` NAMES THE DOOR THE REASON ARRIVED THROUGH (T-342). This function is the ONE reader of "may this act happen
+    without the owner", and it now has two callers: a prune (`--because`) and an admission past the store's ceiling
+    (`--override`). The refusal has to quote the flag the caller actually typed, or the message sends a person looking
+    for a `--because` they never wrote - so the wording is parameterised and the RULE is not.
+    """
     named = LICENCE_RE.findall(because or "")
     if not named:
-        raise _refuse("--because names no decision id (D-nnn) — a prune is a DECLARED ACT, and a reason with no owner "
+        raise _refuse(flag + " names no decision id (D-nnn) — a prune is a DECLARED ACT, and a reason with no owner "
                       "is a favour (R-D410, D-2655)")
+    #: THE TWO SIDES SPELL A STATE DIFFERENTLY, AND THAT WAS A BUG, NOT A STYLE (BUG-1309). The register writes
+    #: `state: ACTIVE`; `config/gov_sync.yaml#decision_in_effect_states` declares `[active, ratified]`; and the
+    #: comparison here was EXACT — so the one gate that authorises a destructive act refused EVERY real decision, and
+    #: its own control never caught it because the control hands in `["ACTIVE"]` by hand. MEASURED 2026-11-06: the live
+    #: `--apply` had only ever refused EARLIER (inside the ceiling), so the licence branch had never been reached.
+    #: The declared norm is `gov_sync.py`'s own: `str(s).strip().upper()`. Case-folding here rather than in the config
+    #: keeps the declaration readable and makes this reader agree with the rail that owns the vocabulary.
+    wanted = {str(state).strip().upper() for state in states}
     document = yaml.safe_load(DECISIONS.read_text(encoding="utf-8")) or {}
     body = document.get("decisions") if isinstance(document, dict) else document
     by_id = {str(record.get("id")): record for record in body or [] if isinstance(record, dict)}
     for did in named:
         record = by_id.get(did)
         if record is None:
-            raise _refuse("--because names " + did + ", which is not in the register — a licence citing nothing is "
+            raise _refuse(flag + " names " + did + ", which is not in the register — a licence citing nothing is "
                           "not a licence")
         state = str(record.get("state") or "")
-        if state not in states:
-            raise _refuse("--because names " + did + " whose state is " + repr(state) + ", not one of " + str(states)
-                          + " — a retired decision cannot authorise a deletion")
+        if state.strip().upper() not in wanted:
+            raise _refuse(flag + " names " + did + " whose state is " + repr(state) + ", not one of " + str(states)
+                          + " — a retired decision cannot authorise an act")
     return named[0]
 
 

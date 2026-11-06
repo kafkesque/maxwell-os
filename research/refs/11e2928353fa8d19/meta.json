@@ -1,0 +1,16 @@
+{
+ "bytes": 333313,
+ "content_type": "text/html",
+ "extract_chars": 20000,
+ "extract_truncated": true,
+ "fetched_at": "2026-11-06T12:23:50Z",
+ "http_status": 200,
+ "lane": "web",
+ "last_seen_at": "2026-11-06T12:23:50Z",
+ "query": "information retrieval",
+ "ref": "11e2928353fa8d19",
+ "requested_url": "https://en.wikipedia.org/wiki/Information_retrieval",
+ "sha256": "11e2928353fa8d1988311234cbad66a88ae68333f1b7521ca1f8176b455001bc",
+ "source": "brave_api",
+ "url": "https://en.wikipedia.org/wiki/Information_retrieval"
+}

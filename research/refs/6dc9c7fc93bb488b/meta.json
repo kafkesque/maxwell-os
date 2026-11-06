@@ -1,0 +1,16 @@
+{
+ "bytes": 114,
+ "content_type": "text/html",
+ "extract_chars": 0,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-06T12:25:18Z",
+ "http_status": 200,
+ "lane": "discourse",
+ "last_seen_at": "2026-11-06T12:25:18Z",
+ "query": "information retrieval",
+ "ref": "6dc9c7fc93bb488b",
+ "requested_url": "http://www.scienceforseo.com/information-retrieval/10-papers-you-need-to-read/",
+ "sha256": "6dc9c7fc93bb488bb0520a6c780a8d3c0fb5486a4711aca49b4c53fac7393023",
+ "source": "hn_algolia",
+ "url": "http://www.scienceforseo.com/information-retrieval/10-papers-you-need-to-read"
+}

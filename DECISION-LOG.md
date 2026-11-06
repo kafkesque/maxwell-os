@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1443 decisions (census stamp af67ad278884e17c, 2026-11-06) · 1149 bugs (301 open / 846 closed / 2 held; highest OPEN = BUG-1306) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1444 decisions (census stamp d0d13e767cd908e5, 2026-11-06) · 1152 bugs (301 open / 849 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1443 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 723 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1443, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1444 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1444, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -24,7 +24,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -7509,3 +7509,69 @@ protected producing NO PRUNABLE REF; a one-row-over store planning NOTHING; appl
 index/meta/extract stay; a delete-rail refusal stopping and being recorded; three licence refusals; and a re-resolve
 keeping ONE identity, ONE index row and ONE birth. `research_prune.py --selftest` 6/6; `research_ref.py --selftest`
 81/81 unchanged.
+## D-3348 — THE CEILING NOW HAS TWO SIDES: A WALK THAT SPENDS THE STORE'S BUDGET ASKS FIRST AND IS TOLD WHICH QUESTION IT IS JUDGING, AND A LICENCE TO EXCEED IS THE PRUNER'S OWN LICENCE
+
+**Date:** 2026-11-06 · **State:** ACTIVE · **Authority:** T-342 (the admission side D-3327 declared and D-3347 gave a
+discharge mechanism for) · **Bugs:** BUG-1307 (FIXED), BUG-1308 (FIXED), BUG-1309 (FIXED)
+
+D-3327 declared a budget and D-3347 built its executor, and both answer one question: **what may LEAVE**. Nothing
+answered **may this go IN** — so the AUTOMATED route could not exceed the ceiling (a gap-fired brief takes its quota from
+`research_ask.resolve_top_for`, which goes enumeration-only over the ceiling) while the route a PERSON types could spend
+the last byte silently. The lane had a ceiling that bound the machine and not the hand.
+
+**ONE PLAN, TWO READINGS.** `research_refs.admission_room(protected, plan=None)` is `prune_plan` PLUS a derivation —
+byte room, row room, measured mean body, the bodies that room implies, and how many held bodies a prune can still reach.
+A caller holding the plan hands it in, so the number a session reviews and the number that stops its write describe the
+SAME moment; `retention_state` returns the plan it rendered for that reason. MEASURED live 2026-11-06:
+
+```
+store: 110 ref(s), 110 with a body, 21322391 B of 33554432 B declared, ceiling 250 ref(s)
+admission: 12232041 B and 140 row(s) of room = 63 more body(ies) at the measured mean of 193839 B; 28 of 110 body(ies) prunable
+```
+
+That 63 — not the 143 unjudged candidates — is the whole budget the lane has for its next reading.
+
+**IT ASKS TWICE, AND THE SECOND ASK BINDS.** Before the fetch the size is unknown, so the pre-flight can only refuse a
+store with NO room. So the gate asks again with the bytes in hand and nothing committed: too big for the remaining room
+and the body is DROPPED with a named refusal. The ceiling holds TO THE BYTE and the refusal costs only the fetch.
+
+**A REFUSAL IS ABOUT THE BUDGET, NEVER ABOUT THE SOURCE.** `StoreCeilingRefused` is a SUBCLASS of `AcquisitionError`
+because every caller already reads the base class as "this source could not be read". MEASURED: `research_judge_pass`
+catches `(net.NetworkRefused, AcquisitionError)` and writes `defer` + stance `unreadable` — so filling the store's last
+byte would have written a verdict calling innocent pages unreadable, one append-only row per candidate. It now catches
+the subclass first and STOPS, writing nothing.
+
+**A LICENCE TO EXCEED IS THE PRUNER'S LICENCE.** `--override` must NAME an in-effect decision and is judged by
+`research_prune.licence`, the ONE reader of "may this act happen without the owner" (R-D410/D-2655); the flag name is a
+parameter so the refusal quotes what the caller typed, and the RULE is not duplicated. A ref already held WITH its body
+is admitted free (a re-resolve adds no body and no row); a ref whose body was PRUNED is not, because restoring it
+re-occupies bytes the ceiling had counted as freed.
+
+**THREE DEFECTS FELL OUT OF BUILDING IT, AND TWO OF THEM MADE THE AUTHORISED WORK IMPOSSIBLE.**
+
+* **BUG-1309 (HIGH):** `licence()` compared the register's `ACTIVE` against the declared `[active, ratified]` with `==`,
+  so **every real decision failed it** — the one gate that authorises a destructive act could never open, and its own
+  control handed in `["ACTIVE"]` by hand so it could never see the disagreement. The live `--apply` had only ever
+  refused EARLIER, inside the ceiling, so the licence branch had never once been reached. Case-folded both sides now
+  (the norm `gov_sync.py` already applies) and D-3347 is accepted where it was refused this morning.
+* **BUG-1307:** `research_judge_pass#unjudged` filtered on `term_hits` and on no standing verdict and on **no question**,
+  while its docstring said "the ACTIVE question". Three questions share one ledger and `rank` restarts at 1 for each, so
+  the sort INTERLEAVED them: `--limit 2` returned one agent-harness row and one `information retrieval` row. The owner's
+  authorisation to judge `information retrieval` first could not be EXECUTED by the only tool that walks the backlog.
+  `--question` names the aim; the empty default still reaches everything, and the print says which mode ran.
+* **BUG-1308:** `resolve()` handed the transport the constant path `.incoming/body.part`, so two resolves in flight
+  wrote one file and the loser's `replace` found it already moved — an unhandled `FileNotFoundError` that aborts a whole
+  walk and reads like a transport fault. MEASURED by running the same dry-run twice: the second run died mid-walk. The
+  scratch name is per-call now, and a FAILED fetch removes its own file (the constant name did that by accident).
+
+**WHAT IT DOES NOT DO.** It raises no ceiling, tiers no store and prunes nothing. It does not decide what becomes
+RETRIEVABLE — a research verdict is still served to no advisory agent, and that remains the open strategic question
+behind the lane. Retention answers "what may leave", admission answers "may this go in", and both are rendered from ONE
+plan so they cannot disagree. A row-count breach still has no prune remedy and stays an alarm (D-3327).
+
+**THE CONTROLS.** 8 new in `tests/test_research_admission.py`, all on fixtures: the room reading equals the plan's own
+arithmetic; an empty store reports NO mean rather than a zero (D-2957); byte room and row room are separate budgets; a
+full store refuses BEFORE the transport is touched and blames the budget; a licence must name an id, an existing id and
+an id that is IN EFFECT; a held body is free, a pruned one pays, and a body too big for the remaining room is fetched and
+dropped without making its directory; the bulk pass is aimable and its unaimed default shows the interleaving; two
+resolves never share a scratch path. `research_ref --selftest` 81/81, `research_prune --selftest` 6/6, `lint_gate` 62 ≤ 62.

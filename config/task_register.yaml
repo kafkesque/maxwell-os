@@ -3465,4 +3465,17 @@ tasks:
     is already beyond the pruner''s reach. Backlog: 91 unjudged `information retrieval` candidates + 52 unjudged RAG candidates, from `governance/evidence/research_candidates.jsonl` (258 rows) against `research_verdicts.jsonl`
     (106 rows). The asymmetry is in the code, not inferred: `research_ref.py` runs `ceiling_check()` only under `--check`, and the brief branch takes its resolve quota from `research_ask.resolve_top_for(plan)`,
     while the `resolve` and `resolve-top` branches contain no call to it at all.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'CLOSED 2026-11-06 by D-3348 (ACTIVE) - the admission side is built, wired and measured; the ceiling now has both directions. (1) THE READING IS ONE HOME: `research_refs.admission_room(protected,
+    plan)` derives room_bytes/room_rows/mean_body_bytes/room_bodies/prunable_refs/admit from the SAME `prune_plan` the pruner uses, and `retention_state` now returns the plan as a third element so the ''what
+    may leave'' and ''what may enter'' readings describe the SAME instant rather than two clock readings that can disagree (C12). (2) THE FILL PATH ASKS TWICE: `research_ref.admission(url, override=)` runs
+    BEFORE the fetch (a store with no room spends no door''s metered quota) and AGAIN after it with the bytes in hand, dropping any body larger than the remaining room - so the ceiling holds to the byte,
+    and a re-resolve of a ref ALREADY held with its body is admitted free. `resolve` and `resolve-top` both carry --override, and `resolve-top` stops at the ceiling instead of walking past it. (3) A BUDGET
+    REFUSAL IS NOT A SOURCE VERDICT: `StoreCeilingRefused` is a SUBCLASS of AcquisitionError deliberately, because `research_judge_pass` catches (net.NetworkRefused, AcquisitionError) and writes defer/unreadable
+    - so the new handler sits BEFORE it and a full store STOPS the walk having written NO verdict; an append-only ledger never records ''this source is unreadable'' because OUR budget ran out. (4) THE LICENCE
+    TO EXCEED IS THE PRUNER''S OWN LICENCE: `research_prune.in_effect_states()` was split out of its knobs() so both verbs read the same vocabulary, and --override names an in-effect decision exactly as
+    --because must - a licence to DELETE and a licence to EXCEED are the same shape. (5) CONTROLS: 8 new in tests/test_research_admission.py (all on fixtures, with a tripwire that fails if a refused admission
+    ever reaches net.download), plus the birth-stamp control in tests/test_research_prune.py extended to patch research_refs.store_dir/settings - without that patch it would have passed while measuring
+    the LIVE store. research_ref --selftest 81/81, research_prune --selftest 6/6, pytest 17 passed. (6) MEASURED live by `research_ref --check`: 110 ref(s) / 110 body(ies) / 21,322,391 B of 33,554,432 B
+    declared, ceiling 250 ref(s); admission 12,232,041 B and 140 row(s) of room = 63 more body(ies) at the measured mean of 193,839 B; 28 of 110 body(ies) prunable.'

@@ -1,0 +1,326 @@
+GitHub - gabriben/awesome-generative-information-retrieval · GitHub 
+
+ Skip to content 
+
+ Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Team Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings 
+
+ You signed in with another tab or window. Reload to refresh your session. 
+ You signed out in another tab or window. Reload to refresh your session. 
+ You switched accounts on another tab or window. Reload to refresh your session. 
+
+ Dismiss alert 
+
+ {{ message }} 
+
+ gabriben awesome-generative-information-retrieval Repository navigation Code Issues 7  ( 7 ) Pull requests 3  ( 3 ) Actions Projects Security and quality Insights More items 
+
+ awesome-generative-information-retrieval Public Notifications You must be signed in to change notification settings Fork 52  ( 52 ) Star 729  ( 729 ) You must be signed in to star a repository About No description or website provided. Topics ai chatgpt deep-learning generative-ai information-retrieval machine-learning nlp Resources Readme Activity Stars 729 stars Watchers 22 watching Forks 52 forks Report repository main Branches Tags Go to file Code Open more actions menu Latest commit   History 287 Commits 287 Commits Folders and files Name Name Last commit message Last commit date README.md README.md     View all files Repository files navigation README More items awesome-generative-information-retrieval 
+ Conversational models started to be able to access the web or backup their claims with sources (a.k.a. attribution). These chatbots are thus arguably information retrieval machines, competing against or even substituing traditional search engines. We would like to dedicate a space to these models but also to the more general field of generative information retrieval. We tentatively devide the field in two main topics: Grounded Answer Generation and Generative Document Retrieval . We also include generative recommendation, generative grounded summarization etc. 
+ Pull-requests welcome! 
+ Table of Contents 
+
+ Blog Posts 
+ Datasets 
+ Tools 
+ Evaluation 
+ Workshops and Tutorials 
+ Epistemology Papers 
+ Grounded Answer Generation 
+
+ Retrieval Augmented Generation (RAG) (external grounding/retrieval at inference time) 
+ LLM Memory Manipulation (grounded in internal model weights at inference time) 
+ Re-Ranking 
+ Self-Correction 
+ Fact Uncertainty Estimates 
+ Constrained Generation 
+ Data Centric 
+ Utility Maximization 
+ Multimodal 
+ Prompting 
+ Generate Code 
+ Query Generation 
+ Summarization and Document Rewriting 
+ Table QA 
+
+ Generative Document Retrieval 
+
+ Generate a Document ID as an identifier 
+ Generate a string as an identifier 
+ Continual Learning for Generative Retrieval 
+ Applications 
+
+ Generative Recommendation 
+ Generative Knowledge Graphs 
+ Live Generative Retrieval 
+
+ Blog Posts 
+ Deterministic Quoting: Making LLMs Safer for Healthcare 
+ Matt Yeung 
+Personal Blog – Apr 2024 [ link ] 
+ Retrieval Augmented Generation Research: 2017-2024 
+ Moritz Mallawitsch 
+Scaling Knowledge – Feb 2024 [ link ] 
+ Mastering RAG: How To Architect An Enterprise RAG System 
+ Pratik Bhavsar 
+Galileo Labs – Jan 2024 [ link ] 
+ Running Mixtral 8x7 locally with LlamaIndex 
+ LlamaIndex 
+LlamaIndex Blog – Dec 2023 [ link ] 
+ Advanced RAG Techniques: An Illustrated Overview 
+ Ivan Ilin 
+Towards AI – Dec 2023 [ link ] 
+ Multimodal RAG pipeline with LlamaIndex and Neo4j 
+ Tomaz Bratanic 
+LlamaIndex Blog – Dec 2023 [ link ] 
+ Benchmarking RAG on tables 
+ LangChain 
+LangChain Blog – Dec 2023 [ link ] 
+ Advanced RAG 01: Small-to-Big Retrieval 
+ Sophia Yang 
+Towards Data Science – Nov 2023 [ link ] 
+ Query Transformations 
+ LangChain 
+LangChain Blog – Oct 2023 [ link ] 
+ What Makes a Dialog Agent Useful? 
+ Nazneen Rajani, Nathan Lambert, Victor Sanh, Thomas Wolf 
+Hugging Face Blog – Jan 2023 [ link ] 
+ Forecasting potential misuses of language models for disinformation campaigns and how to reduce risk 
+ Josh A. Goldstein, Girish Sastry, Micah Musser, Renée DiResta, Matthew Gentzel, Katerina Sedova 
+OpenAI Blog – Jan 2023 [ link ] 
+ Datasets 
+ Fact, Fetch, And Reason: A Unified Evaluation Of Retrieval-Augmented Generation 
+ Satyapriya Krishna, Kalpesh Krishna, Anhad Mohananey, Steven Schwarcz, Adam Stambler, Shyam Upadhyay, Manaal Faruqui 
+arXiv – Sep 2024 [ paper ] [ data ] 
+ LitSearch: A Retrieval Benchmark for Scientific Literature Search 
+ Anirudh Ajith, Mengzhou Xia, Alexis Chevalier, Tanya Goyal, Danqi Chen, Tianyu Gao 
+arXiv – Jul 2023 [ paper ] [ data ] 
+ BRIGHT: A Realistic and Challenging Benchmark for Reasoning-Intensive Retrieval 
+ Hongjin Su, Howard Yen, Mengzhou Xia, Weijia Shi, Niklas Muennighoff, Han-yu Wang, Haisu Liu, Quan Shi, Zachary S. Siegel, Michael Tang, Ruoxi Sun, Jinsung Yoon, Sercan O. Arik, Danqi Chen, Tao Yu 
+arXiv – Oct 2023 [ paper ] [ data ] [ code ] 
+ FreshLLMs: Refreshing Large Language Models with Search Engine Augmentation 
+ Tu Vu, Mohit Iyyer, Xuezhi Wang, Noah Constant, Jerry Wei, Jason Wei, Chris Tar, Yun-Hsuan Sung, Denny Zhou, Quoc Le, Thang Luong 
+arXiv – Oct 2023 [ paper ] [ code ] 
+ LegalBench: A Collaboratively Built Benchmark for Measuring Legal Reasoning in Large Language Models 
+ Neel Guha, Julian Nyarko, Daniel E. Ho, Christopher Ré, Adam Chilton, Aditya Narayana, Alex Chohlas-Wood, Austin Peters, Brandon Waldon, Daniel N. Rockmore, Diego Zambrano, Dmitry Talisman, Enam Hoque, Faiz Surani, Frank Fagan, Galit Sarfaty, Gregory M. Dickinson, Haggai Porat, Jason Hegland, Jessica Wu, Joe Nudell, Joel Niklaus, John Nay, Jonathan H. Choi, Kevin Tobia, Margaret Hagan, Megan Ma, Michael Livermore, Nikon Rasumov-Rahe, Nils Holzenberger, Noam Kolt, Peter Henderson, Sean Rehaag, Sharad Goel, Shang Gao, Spencer Williams, Sunny Gandhi, Tom Zur, Varun Iyer, Zehua Li 
+arXiv – Aug 2023 [ paper ] [ dataset ] 
+ OpenAssistant Conversations - Democratizing Large Language Model Alignment 
+ Andreas Köpf, Yannic Kilcher, Dimitri von Rütte, Sotiris Anagnostidis, Zhi-Rui Tam, Keith Stevens, Abdullah Barhoum, Nguyen Minh Duc, Oliver Stanley, Richárd Nagyfi, Shahul ES, Sameer Suri, David Glushkov, Arnav Dantuluri, Andrew Maguire, Christoph Schuhmann, Huu Nguyen, Alexander Mattick 
+arXiv – April 2023 [ paper ] 
+ ChatGPT-RetrievalQA 
+ Arian Askari, Mohammad Aliannejadi, Evangelos Kanoulas, Suzan Verberne 
+Github – Feb 2023 [ code ] 
+ KAMEL : Knowledge Analysis with Multitoken Entities in Language Models 
+ Jan-Christoph Kalo, Leandra Fichtel 
+AKBC 22 – [ paper ] 
+ TruthfulQA: Measuring How Models Mimic Human Falsehoods 
+ Stephanie Lin, Jacob Hilton, Owain Evans 
+arXiv – Sep 2021 [ paper ] [ code ] 
+ Complex Answer Retrieval 
+ Laura Dietz, Manisha Verma, Filip Radlinski, Nick Craswell, Ben Gamari, Jeff Dalton, John Foley 
+TREC – 2017-2019 [ link ] 
+ Tools 
+ GraphRAG 
+ Jonathan Larson, Steven Truitt 
+Microsoft – Feb 2024 [ code ] 
+ Narrowing the Knowledge Evaluation Gap: Open-Domain Question Answering with Multi-Granularity Answers 
+ Gal Yona, Roee Aharoni, Mor Geva 
+arXiv – Jan 2024 [ paper ] 
+ DHS LLM Workshop - Module 6 
+ Sourab Mangrulkar 
+GitHub – Dec 2023 [ code ] 
+ PrimeQA: The Prime Repository for State-of-the-Art Multilingual Question Answering Research and Development 
+ Avirup Sil, Jaydeep Sen, Bhavani Iyer, Martin Franz, Kshitij Fadnis, Mihaela Bornea, Sara Rosenthal, Scott McCarley, Rong Zhang, Vishwajeet Kumar, Yulong Li, Md Arafat Sultan, Riyaz Bhat, Radu Florian, Salim Roukos 
+arXiv – Jan 2023 [ paper ] [ code ] 
+ TRL: Transformer Reinforcement Learning 
+ Leandro von Werra, Younes Belkada, Lewis Tunstall, Edward Beeching, Tristan Thrush, Nathan Lambert, Shengyi Huang 
+GitHub – 2020 [ code ] 
+ Evaluation 
+ FACTSCORE: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation 
+ Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Wei Koh, Mohit Iyyer, Luke Zettlemoyer, Hannaneh Hajishirzi 
+Pypi – May 2023 [ paper ] [ code ] 
+ FACTKB: Generalizable Factuality Evaluation using Language Models Enhanced with Factual Knowledge 
+ Shangbin Feng, Vidhisha Balachandran, Yuyang Bai, Yulia Tsvetkov 
+arXiv – May 2023 [ paper ] [ code ] 
+ Evaluating Verifiability in Generative Search Engines 
+ Nelson F. Liu, Tianyi Zhang, Percy Liang 
+arXiv – April 2023 [ paper ] [ code ] 
+ Workshops and Tutorials 
+ Workshop on Generative AI for Recommender Systems and Personalization 
+ Narges Tabari, Aniket Deshmukh, Wang-Cheng Kang, Rashmi Gangadharaiah, Hamed Zamani, Julian McAuley, George Karypis 
+KDD 24 – Aug 2024 [ link ] 
+ Second Workshop on Generative Information Retrieval 
+ Gabriel Bénédict, Ruqing Zhang, Donald Metzler, Andrew Yates, Ziyan Jiang 
+SIGIR 24 – Jul 2024 [ link ] 
+ Personalized Generative AI 
+ Zheng Chen, Ziyan Jiang, Fan Yang, Zhankui He, Yupeng Hou, Eunah Cho, Julian McAuley, Aram Galstyan, Xiaohua Hu, Jie Yang 
+CIKM 23 – Oct 2023 [ link ] 
+ First Workshop on Recommendation with Generative Models 
+ Wenjie Wang, Yong Liu, Yang Zhang, Weiwen Liu, Fuli Feng, Xiangnan He, Aixin Sun 
+CIKM 23 – Oct 2023 [ link ] 
+ First Workshop on Generative Information Retrieval 
+ Gabriel Bénédict, Ruqing Zhang, Donald Metzler 
+SIGIR 23 – Jul 2023 [ link ] 
+ Retrieval-based Language Models and Applications 
+ Akari Asai, Sewon Min, Zexuan Zhong, Danqi Chen 
+ACL 23 – Jul 2023 [ link ] 
+ Epistemology Papers 
+ Agentic Information Retrieval 
+ Weinan Zhang, Junwei Liao, Ning Li, Kounianhua Du 
+arXiv – Oct 2024 [ paper ] 
+ Recite, Reconstruct, Recollect: Memorization in LMs as a Multifaceted Phenomenon 
+ USVSN Sai Prashanth, Alvin Deng, Kyle O'Brien, Jyothir S V, Mohammad Aflah Khan, Jaydeep Borkar, Christopher A. Choquette-Choo, Jacob Ray Fuehne, Stella Biderman, Tracy Ke, Katherine Lee, Naomi Saphra 
+arXiv – Jun 2024 [ paper ] 
+ ChatGPT is bullshit 
+ Michael Townsen Hicks, James Humphries, Joe Slater 
+Ethics Inf Technol – Jun 2024 [ paper ] 
+ Hallucination of Multimodal Large Language Models: A Survey 
+ Zechen Bai, Pichao Wang, Tianjun Xiao, Tong He, Zongbo Han, Zheng Zhang, Mike Zheng Shou 
+arXiv – Apr 2024 [ paper ] 
+ From Matching to Generation: A Survey on Generative Information Retrieval 
+ Xiaoxi Li, Jiajie Jin, Yujia Zhou, Yuyao Zhang, Peitian Zhang, Yutao Zhu, and Zhicheng Dou 
+arXiv – Apr 2024 [ paper ] 
+ Knowledge Conflicts for LLMs: A Survey 
+ Rongwu Xu, Zehan Qi, Cunxiang Wang, Hongru Wang, Yue Zhang, Wei Xu 
+arXiv – Mar 2024 [ paper ] 
+ Report on the 1st Workshop on Generative Information Retrieval (Gen-IR 2023) at SIGIR 2023 
+ Gabriel Bénédict, Ruqing Zhang, Donald Metzler, Andrew Yates, Romain Deffayet, Philipp Hager, Sami Jullien 
+SIGIR Forum – Dec 2023 [ paper ] 
+ Report on the 1st Workshop on Task Focused IR in the Era of Generative AI 
+ Chirag Shah, Ryen W. White 
+SIGIR Forum – Dec 2023 [ paper ] 
+ Towards Generative Search and Recommendation: A keynote at RecSys 2023 
+ Tat-Seng Chua 
+SIGIR Forum – Dec 2023 [ paper ] 
+ Large Search Model: Redefining Search Stack in the Era of LLMs 
+ Liang Wang, Nan Yang, Xiaolong Huang, Linjun Yang, Rangan Majumder, Furu Wei 
+SIGIR Forum – Dec 2023 [ paper ] 
+ Large Language Models for Generative Information Extraction: A Survey 
+ Derong Xu, Wei Chen, Wenjun Peng, Chao Zhang, Tong Xu, Xiangyu Zhao, Xian Wu, Yefeng Zheng, Enhong Chen 
+arXiv – Dec 2023 [ paper ] 
+ Dense Text Retrieval based on Pretrained Language Models: A Survey 
+ Wayne Xin Zhao, Jing Liu, Ruiyang Ren, Ji-Rong Wen 
+TOIS – Dec 2023 [ paper ] 
+ Retrieval-Augmented Generation for Large Language Models: A Survey 
+ Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi Dai, Jiawei Sun, Haofen Wang 
+arXiv – Dec 2023 [ paper ] 
+ Calibrated Language Models Must Hallucinate 
+ Adam Tauman Kalai, Santosh S. Vempala 
+arXiv – Nov 2023 [ paper ] 
+ Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models 
+ Yue Zhang, Yafu Li, Leyang Cui, Deng Cai, Lemao Liu, Tingchen Fu, Xinting Huang, Enbo Zhao, Yu Zhang, Yulong Chen, Longyue Wang, Anh Tuan Luu, Wei Bi, Freda Shi, Shuming Shi 
+arXiv – Sep 2023 [ paper ] 
+ The False Promise of Imitating Proprietary LLMs 
+ Arnav Gudibande, Eric Wallace, Charlie Snell, Xinyang Geng, Hao Liu, Pieter Abbeel, Sergey Levine, Dawn Song 
+arXiv – May 2023 [ paper ] 
+ Generative Recommendation: Towards Next-generation Recommender Paradigm 
+ Fengji Zhang, Bei Chen, Yue Zhang, Jin Liu, Daoguang Zan, Yi Mao, Jian-Guang Lou, Weizhu Chen 
+arXiv – April 2023 [ paper ] 
+ Augmented Language Models: a Survey 
+ Grégoire Mialon, Roberto Dessì, Maria Lomeli, Christoforos Nalmpantis, Ram Pasunuru, Roberta Raileanu, Baptiste Rozière, Timo Schick, Jane Dwivedi-Yu, Asli Celikyilmaz, Edouard Grave, Yann LeCun, Thomas Scialom 
+arXiv – Feb 2023 [ paper ] 
+ Generative Language Models and Automated Influence Operations: Emerging Threats and Potential Mitigations 
+ Josh A. Goldstein, Girish Sastry, Micah Musser, Renee DiResta, Matthew Gentzel, Katerina Sedova 
+arXiv – Jan 2023 [ paper ] 
+ Conversational Information Seeking. An Introduction to Conversational Search, Recommendation, and Question Answering 
+ Hamed Zamani, Johanne R. Trippas, Jeff Dalton and Filip Radlinski 
+arXiv – Jan 2023 [ paper ] 
+ Facts 
+ Kevin Mulligan and Fabrice Correia 
+The Stanford Encyclopedia of Philosophy – Winter 2021 [ url ] 
+ Truthful AI: Developing and governing AI that does not lie 
+ Owain Evans, Owen Cotton-Barratt, Lukas Finnveden, Adam Bales, Avital Balwit, Peter Wills, Luca Righetti, William Saunders 
+arXiv – Oct 2021 [ paper ] 
+ Rethinking Search: Making Domain Experts out of Dilettantes 
+ Donald Metzler, Yi Tay, Dara Bahri, Marc Najork 
+SIGIR Forum 2021 – May 2021 [ paper ] 
+ Grounded Answer Generation 
+ Attributed Question Answering: Evaluation and Modeling for Attributed Large Language Models 
+ Bernd Bohnet, Vinh Q. Tran, Pat Verga, Roee Aharoni, Daniel Andor, Livio Baldini Soares, Jacob Eisenstein, Kuzman Ganchev, Jonathan Herzig, Kai Hui, Tom Kwiatkowski, Ji Ma, Jianmo Ni, Tal Schuster, William W. Cohen, Michael Collins, Dipanjan Das, Donald Metzler, Slav Petrov, Kellie Webster 
+arXiv – Dec 2022 [ paper ] 
+ Retrieval Augmented Generation (RAG) 
+
+ external grounding/retrieval at inference time 
+
+ REFRAG: Rethinking RAG based Decoding 
+ Xiaoqiang Lin, Aritra Ghosh, Bryan Kian Hsiang Low, Anshumali Shrivastava, Vijai Mohan 
+arXiv – Sep 2025 [ paper ] 
+ RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval 
+ Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh Khanna, Anna Goldie, Christopher D. Manning 
+ICLR 24 – Jan 2024 [ paper ] 
+ Corrective Retrieval Augmented Generation 
+ Shi-Qi Yan, Jia-Chen Gu, Yun Zhu, Zhen-Hua Ling 
+arXiv – Jan 2024 [ paper ] 
+ It's About Time: Incorporating Temporality in Retrieval Augmented Language Models 
+ Anoushka Gade, Jorjeta Jetcheva 
+arXiv – Jan 2024 [ paper ] 
+ RAG vs Fine-tuning: Pipelines, Tradeoffs, and a Case Study on Agriculture 
+ Angels Balaguer, Vinamra Benara, Renato Luiz de Freitas Cunha, Roberto de M. Estevão Filho, Todd Hendry, Daniel Holstein, Jennifer Marsman, Nick Mecklenburg, Sara Malvar, Leonardo O. Nunes, Rafael Padilha, Morris Sharp, Bruno Silva, Swati Sharma, Vijay Aski, Ranveer Chandra 
+arXiv – Jan 2024 [ paper ] 
+ Sequencing Ma�tters: A Generate-Retrieve-Generate Model for Building Conversational Agents 
+ Quinn Patwardhan, Grace Hui Yang 
+TREC 23 – Nov 2023 [ paper ] 
+ Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ RA-DIT: Retrieval-Augmented Dual Instruction Tuning 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ In-Context Learning with Retrieval Augmented Encoder-Decoder Language Models 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Making Retrieval-Augmented Language Models Robust to Irrelevant Context 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Retrieval meets Long Context Large Language Models 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Reformulating Domain Adaptation of Large Language Models as Adapt-Retrieve-Revise 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ InstructRetro: Instruction Tuning post Retrieval-Augmented Pretraining 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ SuRe: Improving Open-domain Question Answering of LLMs via Summarized Retrieval 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ RECOMP: Improving Retrieval-Augmented LMs with Context Compression and Selective Augmentation 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Retrieval is Accurate Generation 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ PaperQA: Retrieval-Augmented Generative Agent for Scientific Research 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Understanding Retrieval Augmentation for Long-Form Question Answering 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ Personalized Language Generation via Bayesian Metric Augmented Retrieval 
+ Anonymous 
+ICLR 24 – Oct 2023 [ paper ] 
+ DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines 
+ Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav Santhanam, Sri Vardhamanan, Saiful Haq, Ashutosh Sharma, Thomas T. Joshi, Hanna Moazam, Heather Miller, Matei Zaharia, Christopher Potts 
+arXiv – Oct 2023 [ paper ] [ code ] 
+ RA-DIT: Retrieval-Augmented Dual Instruction Tuning 
+ Xi Victoria Lin, Xilun Chen, Mingda Chen, Weijia Shi, Maria Lomeli, Rich James, Pedro Rodriguez, Jacob Kahn, Gergely Szilvasy, Mike Lewis, Luke Zettlemoyer, Scott Yih 
+arXiv – Aug 2023 [ paper ] 
+ Tool Documentation Enables Zero-Shot Tool-Usage with Large Language Models 
+ Cheng-Yu Hsieh, Si-An Chen, Chun-Liang Li, Yasuhisa Fujii, Alexander Ratner, Chen-Yu Lee, Ranjay Krishna, Tomas Pfister 
+arXiv – Aug 2023 [ paper ] 
+ ReAugKD: Retrieval-Augmented Knowledge Distillation For Pre-trained Language Models 
+ Jianyi Zhang, Aashiq Muhamed, Aditya Anantharaman, Guoyin Wang, Changyou Chen, Kai Zhong, Qingjun Cui, Yi Xu, Belinda Zeng, Trishul Chilimbi, Yiran Chen 
+ACL 23 – Jul 2023 [ paper ] 
+ Surface-Based Retrieval Reduces Perplexity of Retrieval-Augmented Language Models 
+ Ehsan Doostmohammadi, Tobias Norlund, Marco Kuhlmann, Richard Johansson 
+ACL 23 – Jul 2023 [ paper ] 
+ Soft Prompt Tuning for Augmenting Dense Retrieval with Large Language Models 
+ Zhiyuan Peng, Xuyang Wu, Yi Fang 
+arXiv – Jun 2023 [ paper ] 
+ RETA-LLM: A Retrieval-Augmented Large Language Model Toolkit 
+ Jiongnan Liu, Jiajie Jin, Zihan Wang, Jiehan Cheng, Zhicheng Dou, Ji-Rong Wen 
+arXiv – Jun 2023 [ paper ] 
+ WebGLM: Towards An Efficient Web-Enhanced Question Answering System with Human Preferences 
+ Xiao Liu, Hanyu Lai, Hao Yu, Yifan Xu, Aohan Zeng, Zhengxiao Du, Peng Zhang, Yuxiao Dong, Jie Tang 
+arXiv – Jun 2023 [ paper ] 
+ WikiChat: Stopping the Hallucination of Large Language Model Chatbots by Few-Shot Grounding on Wikipedia 
+ Sina J. Semnani, Violet Z. Yao, Heid

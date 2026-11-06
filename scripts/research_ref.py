@@ -60,7 +60,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -116,8 +118,12 @@ from scripts.lib.research_parsers import (  # noqa: E402 - D-401/I1 (BUG-1287 sp
 )
 from scripts.lib.research_refs import (  # noqa: E402
     REF_PREFIX,
+    #: THE ADMISSION READING (T-342): "may this go IN" beside `retention_state`'s "what may LEAVE". Both are the
+    #: store's own arithmetic, which is why they live in the pure reader and not in this door.
+    admission_room,
     display,
     held_bytes,
+    index_by_url,
     index_path,
     load_index,
     problems_for_row,
@@ -141,6 +147,105 @@ WRITER = "scripts/research_ref.py"
 #: the mint must not import a transport (BUG-589: the mutation fixture carries scripts/ and config/ but NOT
 #: pipeline/, so a mint that imported the door turned four of that gate's baselines red for a missing input and the
 #: gate blamed the mutations). LANES and LIVE_LANES are DERIVED from the declared lane objects (D-3335) below.
+
+class StoreCeilingRefused(AcquisitionError):
+    """The store has no room for another BODY - a refusal about OUR BUDGET, never a claim about the source (T-342).
+
+    WHY THIS IS A SEPARATE CLASS AND NOT A MESSAGE. Every caller already catches `AcquisitionError` and treats it as
+    "this source could not be read", which is the right reading for a 403, a paywall or a dropped connection. A ceiling
+    refusal is the opposite fact: the source may be perfectly good and it is WE who have no room to keep it. MEASURED
+    2026-11-06 (this sitting): `scripts/research_judge_pass.py` catches `(net.NetworkRefused, AcquisitionError)` and
+    writes `defer` + stance `unreadable` - so without a distinct class, filling the store's last byte would have
+    written a verdict calling innocent sources unreadable, one row per candidate, and those rows are append-only.
+    A subclass lets the honest reading of a budget refusal survive a caller written before the ceiling had a gate.
+
+    IT IS STILL AN `AcquisitionError` ON PURPOSE. `resolve-top` and `brief()` catch that base class and record the
+    refusal in their own receipts, which is exactly what should happen to a fetch that did not happen. Only a caller
+    that can tell the two apart (the bulk pass) is required to; the rest inherit a correct, if coarser, reading.
+    """
+
+
+def protection() -> set[str]:
+    """Every ref the store may not treat as prunable: cited by a decision OR by a STANDING verdict (D-3344/BUG-1296).
+
+    ONE DERIVATION, TWO READERS (T-342). `ceiling_check` prints the retention reading and `admission()` stops a write
+    that would exceed it; a second derivation of "which refs are load-bearing" would be a second answer, and here the
+    disagreement would be measured either in deleted evidence or in headroom nobody counted. The verdict ledger is
+    handed to `protected_refs` - which has NO default for it - so an unreadable judgement ledger REFUSES rather than
+    deciding, from a corpus it could only half-read, which bodies are safe to lose.
+    """
+    verdicts, verdict_unreadable = jsonl_rows(ROOT / str(brief_knobs()["verdicts"]))
+    if verdict_unreadable:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + str(verdict_unreadable) + " unreadable verdict line(s) - a "
+                         "corrupt judgement ledger cannot decide which bodies are protected")
+    return protected_refs(verdicts)
+
+
+def admission(url: str, *, override: str = "") -> dict[str, Any]:
+    """REFUSE to add a body the store has no room for; every write of evidence lands through here (T-342).
+
+    THE HOLE THIS CLOSES. `max_body_bytes` was read by a reading and an executor - both answer "what may LEAVE" - and
+    by nothing that answers "may this go IN". So the one route a person types (`resolve`, `resolve-top`) could spend
+    the store's last byte silently, and the bodies that spent it were the ones a judgement makes unreclaimable
+    (D-3344: a standing verdict PROTECTS the ref it cites). T-342 calls that the judgement ratchet, and this is its
+    admission side.
+
+    IT ASKS BEFORE THE FETCH, NOT AFTER. A gate that ran after `net.download` would have already spent the wall time
+    and the door's quota; the ceiling is a budget, and a budget is consulted before the spend.
+
+    A URL ALREADY HELD WITH ITS BODY IS ADMITTED FOR FREE, and that is not an exemption - a re-resolve of held bytes
+    adds no body and no row (the directory IS the digest, D-3324), so charging it against the budget would refuse work
+    that costs nothing. A url whose body was PRUNED is NOT free: restoring it re-occupies bytes the ceiling counted as
+    freed, so it walks the same gate as a first sighting.
+
+    `override` MUST NAME AN IN-EFFECT DECISION, judged by `research_prune.licence` - the ONE reader of "may this act
+    happen without the owner" (R-D410/D-2655). A licence to DELETE evidence and a licence to EXCEED the budget are the
+    same shape, and giving only one of them a gate is how the other becomes a habit.
+
+    RETURNS THE READING rather than nothing, so a caller can print what the store had room for at the moment it
+    decided - a refusal that does not say how full the store was sends a person to measure it again.
+    """
+    canonical = canonical_url(url)
+    held = index_by_url()
+    ref = str(held.get(canonical) or held.get(canonical.rstrip("/")) or "")
+    if ref and ref in held_bytes():
+        #: `free` IS THE ONE FLAG THE CALLER NEEDS AFTER THE FETCH: nothing was added, so the body it is about to write
+        #: is already in the byte total and asking again whether it FITS would refuse a re-resolve on a full store.
+        return {"admitted": True, "free": True,
+                "why": "already held with its body: a re-resolve adds no body and no row"}
+    return room_for_write(override, about=canonical)
+
+
+def room_for_write(override: str = "", *, about: str = "") -> dict[str, Any]:
+    """The budget question alone: is there room for one more body, and if not, may this act proceed anyway?
+
+    SPLIT OUT SO A WALK CAN ASK IT ONCE (T-342). `resolve-top` runs a search before it resolves anything, and a search
+    spends a door's metered quota (D-3341). A store with no room would therefore pay for candidates it is going to
+    refuse, so the walk asks this first and stops at the refusal it would otherwise meet N times.
+
+    `about` NAMES WHAT WAS BEING ADMITTED in the refusal, and it is EMPTY on a pre-flight - there is no source yet, and
+    a message that named one would be inventing the thing it refused.
+    """
+    room = admission_room(protection())
+    if bool(room["admit"]):
+        return dict(room) | {"admitted": True, "free": False, "why": "inside the declared ceiling"}
+    if override:
+        #: THE LICENCE RULE HAS ONE HOME (T-342), and it is the pruner's: `research_prune.licence` is the ONE reader of
+        #: "may this act happen without the owner". Imported HERE rather than at module scope because the pruner imports
+        #: `pipeline.safe_delete` (the deletion path) and an admission has no business loading a delete rail.
+        from scripts import research_prune
+
+        research_prune.licence(override, research_prune.in_effect_states(), flag="--override")
+        return dict(room) | {"admitted": True, "free": False, "why": "OVER the declared ceiling under " + override}
+    raise StoreCeilingRefused(
+        "REFUSED (" + WRITER + "): the store has no room for another body - " + str(room["refs"]) + " ref(s), "
+        + str(room["bodies"]) + " with a body, " + str(room["total_bytes"]) + " B of " + str(room["max_body_bytes"])
+        + " B declared, ceiling " + str(room["max_refs"]) + " ref(s); room is " + str(room["room_bytes"]) + " B and "
+        + str(room["room_rows"]) + " row(s), and " + str(room["prunable_refs"]) + " of " + str(room["bodies"])
+        + " body(ies) are prunable. This says NOTHING about " + (about or "the source you asked for")
+        + " - it is a budget refusal. Prune a body (`scripts/research_prune.py --plan`), raise the ceiling (an owner's "
+        "capacity decision, C12), or admit past it with `--override` naming an in-effect decision")
+
 
 def _lane_state(lane: str) -> str:
     """The declared state of one lane: 'live' unless the register says otherwise."""
@@ -169,22 +274,67 @@ def verify_written(path: Path, digest: str, size: int) -> None:
                            "than an absent file (C6)")
 
 
-def resolve(url: str, *, source: str = "", query: str = "", lane: str = "") -> dict[str, Any]:
+def resolve(url: str, *, source: str = "", query: str = "", lane: str = "",
+            override: str = "") -> dict[str, Any]:
     """Fetch one URL through the lane's transport and store its bytes under their own sha256 (C6).
 
     IDEMPOTENT BY CONSTRUCTION: the directory is the digest, so resolving the same bytes twice writes the same
     paths and appends ONE index row - checked before the append, so a re-run cannot inflate the ledger.
+
+    THE CEILING IS ASKED HERE, BEFORE THE FETCH (T-342). Every write of evidence in this lane passes through this
+    function - `resolve`, `resolve-top` and the brief's rung C alike - so this is the one choke point that can make the
+    store's declared budget binding, and it asks `admission()` before spending a door's quota on bytes it would have to
+    throw away. The refusal is a `StoreCeilingRefused` and NOT a plain `AcquisitionError`, because it is a fact about
+    our budget and never about the source: a caller that cannot tell the two apart would record an innocent page as
+    unreadable (see the class docstring for the measured consequence).
     """
+    #: A URL already held with its body is admitted for free - a re-resolve of the same bytes adds no body and no row,
+    #: so charging it against the budget would refuse work that costs nothing. A PRUNED body is not free: restoring it
+    #: re-occupies bytes the ceiling had counted as freed, so it walks the gate like a first sighting.
+    room = admission(url, override=override)
     cfg = transport_cfg()
     incoming = store_dir() / ".incoming"
     incoming.mkdir(parents=True, exist_ok=True)
-    scratch = incoming / "body.part"
-    landed = net.download(canonical_url(url), scratch, cfg)
+    #: ONE SCRATCH NAME PER CALL, NOT ONE PER STORE (BUG-1308). This was the constant `body.part`, so two resolves in
+    #: flight at once - two sessions, or a bulk walk beside a hand-run verb - wrote the SAME path and the loser's
+    #: `replace` found the file already moved by the winner: `FileNotFoundError: ... body.part -> .../body`, an
+    #: unhandled crash that aborts the whole walk and reads like a transport fault. MEASURED 2026-11-06 by running the
+    #: same dry-run twice. `scripts/lib/write_guard.py --check-temp-names` bans exactly this shape for exactly this
+    #: reason, and the store's scratch directory is a temp directory in every sense but its name.
+    scratch = incoming / ("body." + str(os.getpid()) + "." + uuid.uuid4().hex[:12] + ".part")
+    try:
+        landed = net.download(canonical_url(url), scratch, cfg)
+    except Exception:
+        #: A scratch file left by a FAILED call is nobody's evidence, and the name is now unique per call - so unlike
+        #: the constant name it no longer overwrites itself, and a run that failed a thousand times would leave a
+        #: thousand orphans. Removed here, then the refusal is RE-RAISED unchanged: this is cleanup, not a rewording of
+        #: what the transport said (C16 - the error a caller sees is the transport's own).
+        if scratch.exists():
+            scratch.unlink()
+        raise
     digest = str(landed["sha256"])
     ref = ref_of(digest)
     target = store_dir() / ref
-    target.mkdir(parents=True, exist_ok=True)
     body_path = target / "body"
+    #: THE SECOND QUESTION, AND THE ONE THAT ACTUALLY BINDS (T-342). Before the fetch the size is unknown, so the
+    #: pre-flight can only refuse a store with NO room; a body bigger than the room left would then have been admitted
+    #: and pushed the store over its declared budget. Here the bytes are in hand, still in scratch, and nothing has been
+    #: committed - so the ceiling holds TO THE BYTE and the fetch is the only thing the refusal cost.
+    #: THE EXEMPTIONS ARE STATED RATHER THAN IMPLIED: a re-resolve of held bytes adds nothing (`free`), and a DIFFERENT
+    #: url whose bytes are byte-identical lands on an existing directory (the ref IS the sha256, D-3324) - neither can
+    #: move the byte total, so neither is charged.
+    size = int(landed["bytes"])
+    if (not room.get("free") and not body_path.exists() and room.get("room_bytes") is not None
+            and size > int(room["room_bytes"])):
+        if scratch.exists():
+            scratch.unlink()
+        raise StoreCeilingRefused(
+            "REFUSED (" + WRITER + "): " + canonical_url(url) + " is " + str(size) + " B and the store has only "
+            + str(room["room_bytes"]) + " B of room of " + str(room["max_body_bytes"]) + " B declared - the bytes were "
+            "fetched and DROPPED, so the ceiling holds to the byte. This says NOTHING about the source - it is a budget "
+            "refusal. Prune a body (`scripts/research_prune.py --plan`), raise the ceiling (an owner's capacity "
+            "decision, C12), or admit past it with `--override` naming an in-effect decision")
+    target.mkdir(parents=True, exist_ok=True)
     #: THE ONE WRITE THE GUARD CANNOT MAKE, AND WHY THAT IS NOT AN EXEMPTION. `write_guard` writes ROWS, LINES and
     #: whole TEXT documents; it has no binary writer (a PDF/EPUB body is not utf-8), and inventing one to satisfy a
     #: rail would be the rail wearing a fix. What replaces the guard here is a STRONGER proof: the destination path IS
@@ -410,21 +560,27 @@ def ceiling_check() -> int:
     #: THE PROTECTION SET IS HANDED IN, NEVER RE-DERIVED HERE (D-3344). `retention_state` has no default for it, so
     #: this call is the place that has to know the rule: a ref a decision cites AND a ref a STANDING verdict rests on.
     #: Before D-3344 this line read decisions only, and 13 verdict-cited bodies were one prune away from going.
-    verdicts, verdict_unreadable = jsonl_rows(ROOT / str(brief_knobs()["verdicts"]))
-    if verdict_unreadable:
-        raise SystemExit("FAIL-CLOSED (" + WRITER + "): " + str(verdict_unreadable) + " unreadable verdict line(s) - a "
-                         "corrupt judgement ledger cannot decide which bodies are protected")
-    problems, plan = retention_state(protected_refs(verdicts))
-    rows = load_index()
-    sizes = held_bytes()
-    block = settings()
-    print("store: " + str(len(rows)) + " ref(s), " + str(len(sizes)) + " with a body, " + str(sum(sizes.values()))
-          + " B of " + str(block["max_body_bytes"]) + " B declared, ceiling " + str(block["max_refs"]) + " ref(s)")
+    #: T-342: the derivation is now `protection()`, because `admission()` asks the same question before every write and
+    #: two derivations of "which refs are load-bearing" would eventually disagree about deleted evidence.
+    protected = protection()
+    problems, plan_lines, plan = retention_state(protected)
+    #: THE ADMISSION READING RIDES BESIDE THE RETENTION ONE (T-342). Until this line existed, a session could read
+    #: "110 ref(s), 21,322,391 B of 33,554,432 B" and still not know how many more bodies that is - the budget was
+    #: reported as a fraction with no denominator a person could act on. Both readings come from ONE `prune_plan`.
+    room = admission_room(protected, plan)
+    how_much = (str(room["room_bodies"]) + " more body(ies) at the measured mean of "
+                + str(room["mean_body_bytes"]) + " B") if room["room_bodies"] is not None else (
+                    "no body has ever been stored, so there is no mean to divide by")
+    print("store: " + str(room["refs"]) + " ref(s), " + str(room["bodies"]) + " with a body, "
+          + str(room["total_bytes"]) + " B of " + str(room["max_body_bytes"]) + " B declared, ceiling "
+          + str(room["max_refs"]) + " ref(s)")
+    print("admission: " + str(room["room_bytes"]) + " B and " + str(room["room_rows"]) + " row(s) of room = "
+          + how_much + "; " + str(room["prunable_refs"]) + " of " + str(room["bodies"]) + " body(ies) prunable")
     for problem in problems:
         print("OVER-CEILING " + problem)
     if problems:
         print("PRUNE PLAN (nothing was deleted - a body is dropped only by a declared act, D-3327):")
-        for step in plan:
+        for step in plan_lines:
             print("  would drop the body of " + step)
     return 2 if problems else 0
 
@@ -1012,11 +1168,17 @@ def main(argv: list[str] | None = None) -> int:
     resolve_parser.add_argument("--source", default="")
     resolve_parser.add_argument("--query", default="")
     resolve_parser.add_argument("--lane", default="")
+    #: T-342: the ADMISSION override. It must name an in-effect decision, exactly as the pruner's `--because` must -
+    #: a licence to EXCEED the store's budget and a licence to DELETE its evidence are the same shape (D-3347).
+    resolve_parser.add_argument("--override", default="",
+                                help="admit past the store ceiling, naming an in-effect decision (e.g. 'D-3348 because')")
 
     top_parser = sub.add_parser("resolve-top", help="search, then resolve the first N candidates")
     top_parser.add_argument("--query", required=True)
     top_parser.add_argument("--lanes", default=",".join(LIVE_LANES))
     top_parser.add_argument("--n", type=int, default=1)
+    top_parser.add_argument("--override", default="",
+                            help="admit past the store ceiling, naming an in-effect decision (T-342)")
 
     verify_parser = sub.add_parser("verify", help="prove every stored ref still resolves")
     verify_parser.add_argument("--re-fetch", action="store_true")
@@ -1090,7 +1252,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("NO CANDIDATE. An empty result is a finding about the lane, never an invitation to recollect.")
         return 0 if candidates else 2
     if args.verb == "resolve":
-        row = resolve(args.url, source=args.source, query=args.query, lane=args.lane)
+        row = resolve(args.url, source=args.source, query=args.query, lane=args.lane, override=args.override)
         print(REF_PREFIX + str(row["ref"]) + "  " + str(row["bytes"]) + " B  " + str(row["url"]))
         print("store: " + display(store_dir() / str(row["ref"]))
               + "  (quote from extract.txt; cite the ref, not the URL)")
@@ -1099,10 +1261,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.verb == "resolve-top":
         lanes = [lane.strip() for lane in args.lanes.split(",") if lane.strip()]
+        #: T-342: a FREE pre-flight, so a store with no room refuses BEFORE the search spends a door's quota. The gate
+        #: runs again per resolve (a body can be spent mid-walk); this one exists so the common case costs no query.
+        room_for_write(args.override)
         candidates, notes = search(args.query, lanes, max(args.n, 1))
         for candidate in candidates[: args.n]:
             try:
-                row = resolve(candidate.url, source=candidate.source, query=args.query, lane=candidate.lane)
+                row = resolve(candidate.url, source=candidate.source, query=args.query, lane=candidate.lane,
+                              override=args.override)
+            except StoreCeilingRefused as refusal:
+                #: STOP, do not repeat. The same refusal on every remaining candidate is one fact printed N times, and
+                #: a caller reading the tail would see a walk that looks like it tried everything and failed.
+                print("STOPPED at the store ceiling -> " + str(refusal)[:160])
+                break
             except (net.NetworkRefused, AcquisitionError) as error:
                 print("REFUSED " + candidate.url + " -> " + str(error)[:140])
                 continue

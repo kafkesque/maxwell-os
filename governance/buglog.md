@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1443 decisions (census stamp af67ad278884e17c, 2026-11-06) · 1149 bugs (301 open / 846 closed / 2 held; highest OPEN = BUG-1306) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1444 decisions (census stamp d0d13e767cd908e5, 2026-11-06) · 1152 bugs (301 open / 849 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1443 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 723 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1443, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1444 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 724 · ⚖ ratified 156 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1444, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -35383,3 +35383,21 @@ items and must stay - so its false-positive rate has to be MEASURED on the 158 e
 Recorded rather than guessed at, and deliberately NOT built in the sitting that found it: a rail whose first act is to
 redden a hundred legitimate titles is the BUG-457 shape.
 
+
+## BUG-1307 (MED, FIXED 2026-11-06) — THE ONLY TOOL THAT WALKS THE JUDGEMENT BACKLOG COULD NOT BE AIMED AT ONE QUESTION, while its docstring said it judged "the active question"
+
+**WHAT HAPPENED.** `scripts/research_judge_pass.py#unjudged` filtered on `term_hits >= 1` and on having no standing verdict, and on NO QUESTION AT ALL — while its docstring opened "The candidates of the ACTIVE question". The ledger holds three questions (75 + 91 + 92 candidate rows) and `rank` RESTARTS AT 1 for each of them, so the sort carried three interleaved sequences: every question's rank-1 row, then every rank-2 row. MEASURED 2026-11-06: `--limit 2` returned one row about an agent harness and one about `information retrieval`. There is no "active" question anywhere in the code; the word described an intention and no rail checked it.
+**WHY IT MATTERED THE SAME DAY.** The owner authorised judging `information retrieval` first, bounded to the store's headroom. That decision could not be EXECUTED: the walk that would spend the budget could not be pointed at the question it was authorised to judge, so `--limit N` spent its N on whatever the file order happened to hold — and a judgement is an append, so the wrong spend is permanent.
+**WHAT LANDED.** `--question` (exact words) and `unjudged(question="")`, with the empty default reaching every question — a real use (a sweep), named as such in the print so a reader can see which mode ran. A control in `tests/test_research_admission.py` builds a two-question fixture and asserts both reaches.
+
+## BUG-1308 (MED, FIXED 2026-11-06) — TWO RESOLVES SHARED ONE SCRATCH PATH, so the loser crashed with `FileNotFoundError` and aborted the whole walk
+
+**WHAT HAPPENED.** `resolve()` gave the transport the constant path `research/refs/.incoming/body.part`. Two resolves in flight at once — two sessions, or a bulk walk beside a hand-run verb — wrote the same file, and the slower one's `scratch.replace(body_path)` found the file already moved by the winner: an unhandled `FileNotFoundError` that looks like a transport fault and ends the run. MEASURED 2026-11-06 by running the same dry-run twice; the first run reported a clean outcome and the second died mid-walk.
+**THE RULE ALREADY EXISTED.** `scripts/lib/write_guard.py --check-temp-names` bans constant temp names for exactly this reason, and the store's scratch directory is a temp directory in every sense but its name.
+**WHAT LANDED.** A per-call scratch name (`body.<pid>.<12 hex>.part`), plus a cleanup on a FAILED fetch — which the constant name used to provide by accident, since it overwrote itself. The refusal the transport raised is re-raised unchanged: this is cleanup, not a rewording (C16).
+
+## BUG-1309 (HIGH, FIXED 2026-11-06) — THE LICENCE GATE REFUSED EVERY REAL DECISION: the register writes `ACTIVE` and the declared vocabulary says `active`, and the comparison was exact
+
+**WHAT HAPPENED.** `research_prune.licence` compared a record's `state` (the register's spelling, `ACTIVE`) against `config/gov_sync.yaml#decision_in_effect_states` (`[active, ratified]`) with `==`. Every real decision therefore failed the test, so the one gate that authorises a destructive act could never open. MEASURED 2026-11-06 while wiring the admission side of the same rule: `licence("D-3347 clause 4", ["active", "ratified"])` refused D-3347 — an in-force decision — with `whose state is 'ACTIVE', not one of ['active', 'ratified']`.
+**WHY NOBODY SAW IT.** Its own control hands in `["ACTIVE"]` by hand, so the test could never catch a spelling the register and the vocabulary disagree about; and the live `--apply` had only ever refused EARLIER (a store inside its ceiling), so the licence branch had never once been reached in anger. The failure direction is safe — a gate that cannot open deletes nothing — which is exactly why it could have sat there for a year: the OS would have reported "the licence is checked" while quietly forbidding every licensed act.
+**WHAT LANDED.** Case-folded comparison on both sides (`str(state).strip().upper()`), which is the norm `scripts/gov_sync.py` already applies to the same vocabulary; the refusal messages now quote the flag the caller actually typed (`--because` for a prune, `--override` for an admission), so a person is not sent looking for a flag they never wrote.

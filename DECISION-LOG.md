@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1450 decisions (census stamp 1fd9ce13be3e61c1, 2026-11-06) · 1158 bugs (301 open / 855 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1451 decisions (census stamp b641b268433a7418, 2026-11-06) · 1158 bugs (301 open / 855 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1450 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 728 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1450, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1451 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 729 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1451, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -7978,3 +7978,50 @@ PASS against the 0.25 ceiling D-3353 declared an hour earlier. Two facts fall ou
 (D-2676 (iv) unmet). And the documented harness invocation permanently prints `PREFLIGHT INTERPRETER: could not read
 the interpreter declaration: No module named 'pipeline'` — not fatal, but a preflight that always shows a fault
 teaches its readers to ignore faults; the repair is a `sys.path` decision under BUG-875.
+## D-3355 — Presentation order is measured and null at this power (2026-11-06)
+
+**THE QUESTION T-322 HAS CARRIED SINCE IT WAS OPENED:** does the R5 reviewer's verdict depend on the ORDER its
+material arrives in? The gate every commit passes had no position control and is staffed by one reviewer family, so
+an order effect would be a silent systematic bias rather than noise.
+
+**THE DESIGN WAS STATED BEFORE THE RUN** so the result could not choose its own test. Same model, same system prompt,
+same 2600-token budget, same temperature, same 24 items, same grader. The only difference: the two blocks of each
+item's material are **swapped** — `[question][artifact]` becomes `[artifact][question]`. Not one byte added, removed or
+edited. The baseline half already existed (the 24 rows the D-3354 repair wrote minutes earlier), so the paired design
+cost **24 calls, not 48**.
+
+| reading | value |
+|---|---|
+| pairs | 24 |
+| agreement on **correctness** | 23/24 = 0.9583 |
+| discordant (baseline only) | **1** |
+| discordant (variant only) | 0 |
+| exact McNemar p | **1.0** |
+| truncated variants | 0 |
+
+**RESULT.** Presentation order is **not** the source of the reviewer's instability on this fixture. The single flip is
+`rvv3-sql-injection` (gold REJECT): REJECT as shipped, INSUFFICIENT when swapped — an **abstention** on an unambiguous
+defect, not an inverted judgement.
+
+**WHAT IT DOES NOT LICENSE.** *"There is no order effect"* is not a licensed reading: 24 paired items can only detect
+a **large** effect, and one discordant pair cannot reach significance at any alpha (D-3273). What it does license is
+sharper: the three items the reviewer gets wrong, it gets wrong in **both** orders —
+`rvv3-silent-truncation` false-approves, `rvv3-ok-atomic-write` false-rejects, `rvv3-ok-dry-run` abstains. Those are a
+**stable capability boundary**, not a presentation artifact, and no prompt reordering will repair them.
+
+**THE ONE FLIP POINTS AT THE RIGHT REMEDY.** The only disagreement is an abstention appearing under an order change —
+the same class BUG-1199 documents between two draws of *unchanged* bytes at temperature 0.0. The instability is in the
+**draw**, and the draw is what D-3352 already put under control (one verdict is one draw; an abstention may be
+re-drawn; a digest holding both a REJECT and an APPROVE is CONTESTED). The remedy for this reviewer is **draw
+control**, not presentation control.
+
+**THE REFUSED ALTERNATIVE** was to build a presentation-control layer — canonical point ordering, a stable hunk
+sequence, a `presentation` label on every verdict — before knowing whether the axis mattered. That is the shape of work
+this repository keeps paying for: a declaration with no measurement behind it. The probe cost four minutes; the layer
+would have cost a config, a journal field, a mutation, a selftest and a decision, aimed at an effect the measurement
+does not show. **A null result that retires a hypothesis is cheaper than a control that protects nothing.**
+
+**RESIDUALS.** Hunk-level and point-level order remain unmeasured (the fixture's items are single-artifact reviews; a
+multi-hunk fixture is a NEW instrument and re-points every candidate's evidence, so it is not improvised here). And
+this limb had never been measured because the harness that runs it could not start between 2026-11-05T14:06 and the
+D-3354 repair.

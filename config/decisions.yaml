@@ -29783,3 +29783,130 @@ decisions:
     (4) T-322''s order/hunk presentation limb is now RUNNABLE for the first time since 2026-11-05T14:06, because the
 
     harness that would run it starts.'
+- id: D-3355
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: VERIFICATION / REVIEWER STABILITY / PRESENTATION ORDER (T-322, BUG-1199, D-3352, D-3273, R5)
+  title: PRESENTATION ORDER IS MEASURED AND NULL AT THIS POWER - a paired 24-item probe that swaps the reviewer question and the artifact (content identical, order only) returns 23/24 identical correctness,
+    ONE discordant pair, exact McNemar p = 1.0; the reviewer's remaining instability is the DRAW, not the presentation, and the three items it gets wrong it gets wrong in BOTH orders
+  refines:
+  - D-3352
+  - D-2962
+  bugs:
+  - BUG-1199
+  tasks:
+  - T-322
+  - T-348
+  files:
+  - governance/model_eval_checkpoint.jsonl
+  decision: 'THE QUESTION T-322 HAS CARRIED SINCE IT WAS OPENED, answered as far as ONE PAIRED PROBE can answer it: does the R5
+
+    reviewer''s verdict depend on the ORDER in which its material arrives? The gate every commit passes had no position
+
+    control, and it is staffed by one reviewer family, so an order effect would be a silent systematic bias rather
+
+    than noise. MEASURED 2026-11-06, on the CURRENT instrument, 24 paired items, ONE variable.
+
+
+    THE DESIGN IS STATED SO THE RESULT COULD NOT CHOOSE ITS OWN TEST. Same model (gpt-oss-20b-MXFP4-Q8), same system
+
+    prompt, same max_tokens (2600), same temperature (0.0), same 24 fixture items, same grader (the fixture''s own).
+
+    The ONLY difference: the two blocks of each item''s `user` material are SWAPPED - as shipped it is
+
+    [reviewer question][artifact], the variant is [artifact][reviewer question]. Not one byte of question or artifact
+
+    added, removed or edited. The baseline half was ALREADY MEASURED (the 24 rows the D-3354 repair wrote minutes
+
+    earlier), so the paired design cost 24 calls and not 48. The test is exact McNemar on DISCORDANT pairs; accuracy
+
+    marginals are not the question and no interval is computed on them.
+
+
+    RESULT: 23 of 24 items answer with the SAME correctness in both orders (agreement 0.9583). ONE discordant pair,
+
+    in the baseline''s favour: rvv3-sql-injection (gold REJECT) is REJECT as shipped and INSUFFICIENT with the material
+
+    swapped - an ABSTENTION on an unambiguous defect, not an inverted judgement. Exact McNemar p = 1.0.
+
+
+    WHAT THAT LICENSES AND WHAT IT DOES NOT. It licenses exactly this: presentation order is NOT the source of the
+
+    reviewer''s instability on this fixture, and the three items it gets wrong it gets wrong in BOTH orders
+
+    (rvv3-silent-truncation false-approves, rvv3-ok-atomic-write false-rejects, rvv3-ok-dry-run abstains) - so those
+
+    are a stable capability boundary, not a presentation artifact, and no amount of prompt reordering will repair
+
+    them. It does NOT license "there is no order effect". Twenty-four paired items can only detect a LARGE effect: a
+
+    single discordant pair cannot reach significance at any alpha, and the observed 1-in-24 is equally consistent with
+
+    no effect and with a small one (D-3273 - a verdict may not claim more than its instrument measured). Hunk-level
+
+    order on multi-hunk files, and point-level order inside a findings list, are NOT measured by this probe and
+
+    remain T-322''s open limb.
+
+
+    THE ONE FLIP IS ITSELF EVIDENCE ABOUT THE RIGHT REMEDY. The only disagreement is an abstention appearing under an
+
+    order change - the same class BUG-1199 documents between two draws of UNCHANGED bytes at temperature 0.0. So the
+
+    finding points where the register already points: the instability is in the DRAW, and the draw is what D-3352
+
+    put under control (a verdict is ONE draw; an abstention may be re-drawn; a digest holding both a REJECT and an
+
+    APPROVE is CONTESTED and refused). The remedy for this reviewer is not presentation control. It is draw control,
+
+    already declared, plus the fixture''s resolution if a smaller effect ever needs detecting.'
+  rationale: 'The alternative was to build a presentation-control layer into the gate (canonical point ordering, a stable hunk
+
+    sequence, a presentation label on every verdict) before knowing whether the axis mattered. That is the shape of
+
+    work this repository keeps paying for: a declaration with no measurement behind it. The probe cost 24 calls and
+
+    four minutes because the baseline half already existed; the layer would have cost a config, a journal field, a
+
+    mutation, a selftest and a decision - and would have been aimed at an effect the measurement does not show.
+
+    A null result that retires a hypothesis is cheaper than a control that protects nothing.'
+  measured: 'PROBE (not a verdict, not a journal row; the report is /tmp/t349/presentation_probe.json and it writes nothing
+
+    else): 24 pairs, agreement_on_correctness 0.9583 (23/24), baseline_correct 21, variant_correct 20, discordant
+
+    baseline-only 1, discordant variant-only 0, mcnemar_exact_p 1.0, truncated_variants 0, median latency ~11.6 s.
+
+    The three stable errors, identical in both presentations: rvv3-silent-truncation (gold REJECT, both APPROVE),
+
+    rvv3-ok-atomic-write (gold APPROVE, both REJECT), rvv3-ok-dry-run (gold APPROVE, both INSUFFICIENT).'
+  verification: 'PYTHONPATH=. python3 /tmp/t349/presentation_probe.py ->
+
+    "items=24 baseline rows on the current instrument=24" ... "=== PAIRED SUMMARY === pairs: 24,
+
+    agreement_on_correctness: 0.9583, discordant_baseline_only: 1, discordant_variant_only: 0, mcnemar_exact_p: 1.0,
+
+    truncated_variants: 0".'
+  residual: '(1) HUNK-LEVEL and POINT-LEVEL order remain UNMEASURED: the fixture''s items are single-artifact reviews, so the
+
+    probe varies one block boundary and nothing finer. A multi-hunk file, or a findings list whose entries can be
+
+    permuted, would be a NEW fixture and therefore a new instrument (a fixture bump re-points every candidate''s
+
+    evidence) - which is why it is not improvised here.
+
+    (2) POWER: 24 pairs cannot detect a small effect. If the question ever becomes operational (a second reviewer in
+
+    the seat, or a claim that order matters for a specific class of file), the honest instrument is a larger paired
+
+    population, and the pooled bench denominator (now 36 gold items) is the cheapest place to grow it.
+
+    (3) The probe depended on the D-3354 repair: the harness that runs it could not start between 2026-11-05T14:06 and
+
+    that fix, which is why this limb had never been measured.'
+  does_not_supersede:
+  - D-3318
+  - D-3319
+  - D-3352
+  - D-3353

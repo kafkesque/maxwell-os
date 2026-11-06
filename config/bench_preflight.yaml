@@ -18,8 +18,14 @@ omlx:
 
 environment:
   # BUG-1248: RENAMED, because the same NAME for a DIFFERENT quantity is worse than a duplicate - a full bench
-  # needs 15 GB and the host floor is 8 (config/pipeline_config.yaml#resources.memory_floor_gb). This key has no
-  # reader today; the rename keeps a future one from reading the wrong floor (C12).
+  # needs 15 GB and the host floor is 8 (config/pipeline_config.yaml#resources.memory_floor_gb).
+  # CORRECTED 2026-11-06 (BUG-1315), by quotation (D-3038): this note used to end "*This key has no reader today; the
+  # rename keeps a future one from reading the wrong floor (C12)*". THAT WAS FALSE WHEN IT WAS WRITTEN.
+  # tools/bench_preflight.py#check_environment has read a disk floor since 2026-09-21, and it read the OLD name - so the
+  # rename did not protect a future reader, it BROKE the live one, and from 2026-11-05T14:06 every bench run was
+  # refused with KeyError('min_free_gb') before measuring anything. The reader now asks for this key by its declared
+  # name and treats its absence as a named UNSAFE finding. A rename that asserts "no reader" is a claim about the
+  # tree, and the tree is the only thing that can settle it.
   bench_min_free_gb: 15
   # An oMLX reload EVICTS the resident model (BUG-255) => never probe while a
   # benchmark is live. Presence of any of these in the process table aborts a full run.

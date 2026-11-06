@@ -3836,3 +3836,35 @@ tasks:
   reclassified: '2026-11-06: mover governance -> pipeline - D-2985 requires WHO must act on every entry, and this one is moved by the pipeline: the ceiling derived from the declared bounds, the harness
     rule, its control and the two mutations are all repo edits, and the only owner-level act it depended on (the number itself) was taken 2026-11-06 by the owner and is cited in owner_note. The original
     ''governance'' value named a FUNCTION rather than an actor, which the face cannot use.'
+- id: T-350
+  priority: MUST
+  mover: pipeline
+  title: MAKE THE BENCH RUNNABLE AGAIN - the disk-floor reader kept the pre-rename key name (`min_free_gb` while the config declares `bench_min_free_gb`), so every non-static bench_preflight and every tools/model_eval_suite.py
+    run died on KeyError before measuring, and NO seat's evidence could be refreshed while the R5 reviewer's pooled rows stood at 48/48 off-instrument
+  source:
+  - BUG-1315
+  - BUG-1248
+  - D-3322
+  - D-3323
+  - D-3353
+  - D-3034
+  - BUG-589
+  - D-2676
+  state: done
+  owner_note: 'No owner act is involved: the floor''s VALUE (15 GB) is unchanged and already declared; only the name the reader asks for moved, which is what the rename said it was doing.'
+  closed: '2026-11-06'
+  closure_evidence: 'BUG-1315 fixed and the fix is SEEN, not asserted. (1) THE DEFECT, MEASURED: tools/bench_preflight.py#check_environment read cfg[''environment''][''min_free_gb''] while config/bench_preflight.yaml
+    declares bench_min_free_gb (renamed 2026-11-05T14:06 in 87e4824f, D-3322+D-3323; the reader dates from 32cb9fa3 2026-09-21 and was not moved). Reproduced: ''RAISES: KeyError KeyError(min_free_gb)''
+    with ''declared environment keys: [bench_min_free_gb, block_if_running, expected_models, expected_models_mode]''. tools/model_eval_suite.py#main catches it and prints ''PREFLIGHT GATE UNUSABLE: KeyError
+    min_free_gb'' and returns without measuring; bench_preflight.py''s own non-static entry does the same at line 483. (2) THE COST: no bench run could start from that commit onward, i.e. exactly while
+    the R5 reviewer''s pooled evidence stood at 48/48 off-instrument (current fingerprint ee554da13c67296c on no pooled row). D-3353''s residual ''the suite re-measures off-instrument rows on its next pass''
+    was not merely unspent, it was IMPOSSIBLE. (3) WHY IT WAS INVISIBLE: the rename''s own comment asserted ''This key has no reader today'' - false when written, and nothing in the tree checks such a claim.
+    (4) THE FIX: read the floor by its declared name; an ABSENT floor is now a NAMED finding and UNSAFE rather than a traceback (a preflight that raises has not checked the disk, it has failed to check
+    it, D-3034/C16); the false clause in config/bench_preflight.yaml is corrected BY QUOTATION (D-3038). (5) SEEN CONTROL, because the honest oracle for an availability defect is ''the instrument starts'':
+    check_environment(full=True) now prints 6 checks all ok, unsafe=False (''disk_free_gb 116.2 GiB (floor 15.0)''); ''python3 tools/model_eval_suite.py --models gpt-oss-20b-MXFP4-Q8 --suites reviewing_verdict''
+    ran 24 new results in 216 s and its gate printed PASS. (6) THE EVIDENCE REFRESHED: on the CURRENT instrument 24 rows - acc 21/24 = 0.8750, false_reject 2/12 = 0.1667, false_approve 1/12 = 0.0833, false_insufficient
+    0/12; pooled n=72 (36 of each class) - acc 0.8750, margin +0.3750, false_reject 0.1389, false_approve 0.0833, false_insufficient 0.0278, rows_off_instrument 48, PASS against D-3353''s 0.25 ceiling.
+    Accuracy is IDENTICAL across the instrument move (0.8750 before, 0.8750 after), so the fingerprint moved without a capability move. (7) REVIEW: R5 APPROVE on tools/bench_preflight.py at tier deep, max_tokens
+    2600, first draw, sha256_16 61fdfc172061a559. (8) RESIDUALS NAMED: bench_preflight has no mutation entry (D-2676 (iv) unmet for that file) and was not given one here; and the documented invocation permanently
+    prints ''PREFLIGHT INTERPRETER: could not read the interpreter declaration: ModuleNotFoundError No module named pipeline'' (sys.path[0] is tools/), which needs a sys.path decision under BUG-875.'
+  closed_by: assistant

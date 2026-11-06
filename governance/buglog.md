@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1449 decisions (census stamp ce32a6038521d586, 2026-11-06) · 1157 bugs (301 open / 854 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1450 decisions (census stamp 1fd9ce13be3e61c1, 2026-11-06) · 1158 bugs (301 open / 855 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1449 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 727 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1449, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1450 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 728 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1450, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -35653,3 +35653,55 @@ fixture carries `scripts/` and `config/` wholesale but `tools/` only file-granul
 `tools/model_eval_suite.py` did not exist inside the fixture - the baseline would have red for a MISSING FILE and the
 gate would have blamed the mutation (the BUG-589 shape). Five files were declared: the harness, its two flat siblings
 (`eval_grading`, `eval_suites`) and the two fixture modules `eval_suites` imports at the bottom of its own file.
+## BUG-1315 (MED, FIXED 2026-11-06) — THE BENCH COULD NOT RUN: the disk-floor reader kept the PRE-RENAME key name, so every non-static bench died on `KeyError('min_free_gb')` before measuring anything and no seat's evidence could be refreshed — exactly while the R5 reviewer's pooled evidence read 48/48 off-instrument
+
+**MEASURED, not inferred.** `tools/bench_preflight.py#check_environment` read `cfg["environment"]["min_free_gb"]`
+while `config/bench_preflight.yaml` declares `bench_min_free_gb` - renamed 2026-11-05T14:06 in 87e4824f (D-3322 +
+D-3323, "the memory floor has one home") because the same NAME meant 8 GB of HOST floor two files away. The reader
+appeared 2026-09-21 (32cb9fa3) and was not moved with the key. `check_environment(..., full=True)` therefore raises
+`KeyError: 'min_free_gb'`, `tools/model_eval_suite.py#main` catches it and prints
+`PREFLIGHT GATE UNUSABLE: KeyError 'min_free_gb'` and returns WITHOUT MEASURING, and `tools/bench_preflight.py`'s own
+non-static entry point does the same at line 483. Reproduced directly: `declared environment keys: ['bench_min_free_gb',
+'block_if_running', 'expected_models', 'expected_models_mode']` and `RAISES: KeyError KeyError('min_free_gb')`.
+
+**THE COST, WHICH IS THE WHOLE POINT.** From that commit until this block, NO bench run could start, so no seat's
+bench evidence could be refreshed - and the R5 reviewer's pooled evidence already read **48/48 OFF-INSTRUMENT** (the
+current instrument fingerprint `ee554da13c67296c` appeared on no pooled row). The only route by which a stale seat can
+be re-measured was closed at precisely the moment the register was carrying three decisions that rest on that
+evidence. D-3353 was minted one hour before this block with the 48/48 caveat named as a residual "the suite
+re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent here"; the truth was that the next
+pass COULD NOT RUN.
+
+**WHY IT STAYED INVISIBLE, WHICH IS THE MECHANISM WORTH KEEPING.** The rename's own comment asserted: *"This key has no
+reader today; the rename keeps a future one from reading the wrong floor (C12)."* THAT SENTENCE WAS FALSE WHEN IT WAS
+WRITTEN. A rename that declares "no reader" is a claim about the whole tree, and nothing in the tree checks such a
+claim - so the assertion made the breakage unreadable rather than unlikely. This is the same shape as D-3034 read
+backwards: the declaration had a reader (a comment) and no control (grep).
+
+**ALSO MEASURED, DELIBERATELY NOT FIXED HERE.** The invocation the module's own docstring documents -
+`python3 tools/model_eval_suite.py --models M --suites S` - prints `PREFLIGHT INTERPRETER: could not read the
+interpreter declaration: ModuleNotFoundError No module named 'pipeline'`, because `sys.path[0]` is `tools/` and
+`pipeline` is a NAMESPACE package resolved from the working directory. It is not fatal (`main` refuses only on
+"cannot import"), but it is a permanent fault line printed on every successful run, and a preflight that always shows
+a fault trains its readers to ignore faults - the BUG-1233 class. Repairing it means a `sys.path` decision under
+BUG-875 (a first-party namespace is CAPTURABLE BY CONSTRUCTION), which is a different sitting's subject.
+
+**FIXED.** The reader asks for the floor by its DECLARED name, and an ABSENT floor is a NAMED finding and UNSAFE
+rather than a traceback: a preflight that raises has not checked the disk, it has failed to check it (D-3034/C16). The
+false claim in the config is corrected BY QUOTATION (D-3038), never deleted.
+
+**THE CONTROL IS THE RUN ITSELF, AND IT IS SEEN.** D-2676 clause (iv) asks for a mutation that REDs the rule's oracle;
+for an availability defect the honest oracle is "the instrument starts", so the control is the event: the bench ran
+`24 new results` in 216 s and its gate printed PASS. bench_preflight has NO mutation entry today and that gap is named
+as a residual rather than bolted on here - a selftest invented under time pressure on a file that probes hardware is
+how a control becomes a decoration.
+
+**THE REFRESHED EVIDENCE (the reason this mattered).** On the CURRENT instrument, 24 rows, 12 gold-APPROVE / 12
+gold-REJECT: acc 21/24 = 0.8750, `false_reject` 2/12 = 0.1667, `false_approve` 1/12 = 0.0833, `false_insufficient`
+0/12. Pooled (n=72, 36 of each class): acc 0.8750, margin +0.3750, false_approve 0.0833, **false_reject 0.1389**,
+false_insufficient 0.0278, `rows_off_instrument` 48 - PASS against the 0.25 ceiling declared in D-3353. Two facts fall
+out: (a) the instrument MOVED but the model's measured accuracy did NOT (0.8750 before, 0.8750 after), so the
+fingerprint change was not a capability change; (b) the pooled denominator grew from 24 to 36 gold items, which is why
+D-3353's noise bound holds - 2 item flips now read 0.1389 + 0.0556 = 0.1944, still inside 0.25 - and it is the
+argument FOR declaring a semantic wall instead of a number fitted to a reading: a fitted ceiling would have needed
+re-fitting twice in one hour.

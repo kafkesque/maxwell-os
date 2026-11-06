@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1449 decisions (census stamp ce32a6038521d586, 2026-11-06) · 1157 bugs (301 open / 854 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1450 decisions (census stamp 1fd9ce13be3e61c1, 2026-11-06) · 1158 bugs (301 open / 855 closed / 2 held; highest OPEN = BUG-1306) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1449 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 727 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1449, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1450 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 728 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1450, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 161 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
@@ -7915,3 +7915,66 @@ and the suite re-measures on its next pass — 48 calls, deliberately not spent 
 **one** item of headroom under 0.25, so that declaration is at the tight end of its own noise bound by design: a
 ceiling two flips could not fire would have to be `>= 0.3333` there, which is above the quarter-of-clean-work wall, so
 the lever is the fixture's gold population rather than a looser number.
+## D-3354 — The bench could not run (2026-11-06)
+
+**A HALF-COMPLETED RENAME, AND ITS COST WAS AN INSTRUMENT THAT COULD NOT START.** BUG-1248/D-3322 renamed the bench
+disk floor `min_free_gb` → `bench_min_free_gb` on 2026-11-05T14:06, because the same NAME meant a *different* quantity
+(an 8 GB host floor) two files away. The rename moved the **declaration and not the reader**: `check_environment` had
+asked for `min_free_gb` since 2026-09-21, so it raised `KeyError`, the harness caught it, printed
+`PREFLIGHT GATE UNUSABLE: KeyError 'min_free_gb'` and **returned without measuring anything**.
+
+MEASURED directly: `check_environment(cfg, [...], full=True)` → `KeyError('min_free_gb')`, with the declared
+environment keys read back as `['bench_min_free_gb', 'block_if_running', 'expected_models',
+'expected_models_mode']`.
+
+**THE CONSEQUENCE IS WHY IT IS A DECISION AND NOT A TYPO FIX.** No bench run could start from that commit onward, so no
+seat's bench evidence could be refreshed — and the R5 reviewer's pooled evidence already stood at **48/48
+off-instrument**. D-3353 had been minted **one hour earlier** with that staleness named as a residual and the remedy
+described as *"the suite re-measures off-instrument rows on its next pass — 48 calls, deliberately not spent here."*
+The remedy was not unspent. It was **impossible**, and the record could not see that because it read the declaration
+instead of the route.
+
+**WHY IT STAYED INVISIBLE.** The rename's own comment asserted *"This key has no reader today; the rename keeps a
+future one from reading the wrong floor"*. **That sentence was false when it was written.** A rename that declares
+"no reader" is a claim about the whole tree, and nothing checks such a claim — so the assertion made the breakage
+*unreadable* rather than *unlikely*. D-3034 read backwards: the declaration had a reader (a comment) and no control (a
+grep).
+
+**THE FIX, AND WHY IT IS THIS SMALL.** The reader asks by the **declared** name, and an absent floor is a **named
+unsafe finding**, never a traceback — a preflight that raises has not checked the disk, it has *failed to check* it,
+and those are different verdicts a crash collapses into one. The floor's VALUE is untouched; only the name moved,
+which is what the rename said it was doing. The false clause is corrected **by quotation** (D-3038).
+
+Refused alternatives: adding `min_free_gb` back beside `bench_min_free_gb` (that is the duplicate BUG-1248 removed);
+defaulting the floor in code (the bound nobody declared, which D-3353 has just outlawed for the ceilings); and
+swallowing the KeyError into a skip (a preflight that silently declines to check the disk is worse than one that
+refuses to run).
+
+**THE CONTROL IS THE RUN ITSELF, AND IT IS SEEN.** For an *availability* defect the honest oracle is "the instrument
+starts", so the control is the event: six checks green with `unsafe=False` (`disk_free_gb 116.2 GiB (floor 15.0)`),
+then `24 new results` in **216 s** and `PASS` from the gate. A synthetic selftest invented under time pressure on a
+file that probes hardware is how a control becomes a decoration — so `bench_preflight`'s missing mutation entry is
+**named as a residual** instead of bolted on.
+
+**WHAT THE REFRESHED EVIDENCE SAYS.**
+
+| reading | on the CURRENT instrument (24 rows) | pooled (n=72, 36 per class) |
+|---|---|---|
+| accuracy | 21/24 = 0.8750 | 0.8750, margin +0.3750 |
+| false_approve | 1/12 = 0.0833 | 0.0833 |
+| **false_reject** | **2/12 = 0.1667** | **0.1389** |
+| false_insufficient | 0/12 | 0.0278 |
+
+PASS against the 0.25 ceiling D-3353 declared an hour earlier. Two facts fall out:
+
+1. The instrument **moved** and the model's measured accuracy **did not** (0.8750 before, 0.8750 after) — the
+   staleness was bookkeeping debt, not a hidden regression, and that is now *measured* rather than hoped.
+2. The pooled denominator grew from 24 to 36 gold items, so D-3353's noise bound still holds (two flips read
+   `0.1389 + 0.0556 = 0.1944`, inside 0.25) — the argument **for** declaring a semantic wall instead of a number
+   fitted to a reading: a fitted ceiling would have needed re-fitting twice inside one hour.
+
+**RESIDUALS.** BUG-1199's first limb (one run is one draw) is still OPEN — but a stability question can now be
+*measured* again, because the instrument that answers it starts. `bench_preflight` still has no mutation entry
+(D-2676 (iv) unmet). And the documented harness invocation permanently prints `PREFLIGHT INTERPRETER: could not read
+the interpreter declaration: No module named 'pipeline'` — not fatal, but a preflight that always shows a fault
+teaches its readers to ignore faults; the repair is a `sys.path` decision under BUG-875.

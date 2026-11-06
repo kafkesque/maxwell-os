@@ -29609,3 +29609,177 @@ decisions:
   - D-3318
   - D-3319
   - D-3352
+- id: D-3354
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: VERIFICATION / INSTRUMENT AVAILABILITY / THE DECLARED NAME (BUG-1315, D-3322, D-3323, D-3353, D-3034, D-2676, BUG-875)
+  title: THE BENCH COULD NOT RUN - the disk-floor reader kept the PRE-RENAME key name, so every non-static bench_preflight and every model_eval_suite run died on KeyError before measuring anything, and
+    no seat's evidence could be refreshed while the R5 reviewer's pooled rows stood at 48/48 off-instrument; the reader now asks by the DECLARED name and an absent floor is a NAMED unsafe finding, not a
+    traceback
+  refines:
+  - D-3353
+  - D-3322
+  - D-3323
+  bugs:
+  - BUG-1315
+  tasks:
+  - T-350
+  - T-313
+  - T-318
+  files:
+  - tools/bench_preflight.py
+  - config/bench_preflight.yaml
+  - governance/buglog.md
+  - governance/model_eval_checkpoint.jsonl
+  - governance/r5_review_gate_bench.jsonl
+  decision: 'THE DEFECT IS A HALF-COMPLETED RENAME, AND ITS COST WAS AN INSTRUMENT THAT COULD NOT START. BUG-1248/D-3322
+
+    renamed the bench disk floor `min_free_gb` -> `bench_min_free_gb` on 2026-11-05T14:06 because the same NAME meant
+
+    a DIFFERENT quantity (an 8 GB host floor) two files away. The rename moved the declaration and not the reader:
+
+    tools/bench_preflight.py#check_environment (present since 2026-09-21) still asked for `min_free_gb`, so it raised
+
+    KeyError, tools/model_eval_suite.py#main caught that and printed "PREFLIGHT GATE UNUSABLE: KeyError
+
+    ''min_free_gb''" and returned WITHOUT MEASURING, and bench_preflight''s own non-static entry did the same. MEASURED
+
+    directly: `check_environment(cfg, [...], full=True)` -> KeyError(''min_free_gb''), with the declared environment keys
+
+    read back as [''bench_min_free_gb'', ''block_if_running'', ''expected_models'', ''expected_models_mode''].
+
+
+    THE CONSEQUENCE IS WHAT MAKES IT WORTH A RECORD, AND IT IS THE SHAPE THIS REPOSITORY KEEPS FINDING. No bench run
+
+    could start from that commit onward, so no seat''s bench evidence could be refreshed - and the R5 reviewer''s pooled
+
+    evidence already stood at 48/48 OFF-INSTRUMENT (the current fingerprint ee554da13c67296c appeared on no pooled
+
+    row). D-3353 had been minted one hour earlier with that staleness named as a residual and with the remedy
+
+    described as "the suite re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent here".
+
+    The remedy was not unspent; it was IMPOSSIBLE, and the record could not see that because it read the declaration
+
+    rather than the route.
+
+
+    WHY IT STAYED INVISIBLE, WHICH IS THE PART TO KEEP. The rename''s own comment asserted "This key has no reader
+
+    today; the rename keeps a future one from reading the wrong floor (C12)". THAT SENTENCE WAS FALSE WHEN IT WAS
+
+    WRITTEN. A rename that declares "no reader" is a claim about the whole tree, and nothing in the tree checks such a
+
+    claim - so the assertion made the breakage unreadable rather than unlikely. This is D-3034 read backwards: the
+
+    declaration had a reader (a comment) and no control (a grep would have settled it in a second).
+
+
+    THE FIX, AND WHY IT IS THIS SMALL. The reader asks for the floor by its DECLARED name, and an ABSENT floor is a
+
+    NAMED finding and UNSAFE rather than a traceback: a preflight that raises has not checked the disk, it has FAILED
+
+    TO CHECK IT (D-3034/C16), and those are different verdicts that a crash resolves into one. The floor''s VALUE is
+
+    untouched (15 GB, already declared) - only the name the code asks for moved, which is exactly what the rename said
+
+    it was doing. The false clause in config/bench_preflight.yaml is corrected BY QUOTATION (D-3038), never deleted.
+
+
+    THE CONTROL IS THE RUN ITSELF AND IT IS SEEN. D-2676 clause (iv) asks for a mutation that REDs the rule''s oracle;
+
+    for an AVAILABILITY defect the honest oracle is "the instrument starts", so the control is the event:
+
+    check_environment(full=True) now reports six checks green with unsafe=False, and
+
+    `model_eval_suite.py --suites reviewing_verdict` produced 24 new results in 216 s and its gate printed PASS. A
+
+    synthetic selftest invented under time pressure on a file that probes hardware is how a control becomes a
+
+    decoration, so bench_preflight''s missing mutation entry is NAMED as a residual instead of bolted on here.
+
+
+    WHAT THE REFRESHED EVIDENCE SAYS, because this decision exists to unblock a measurement and must therefore report
+
+    it. On the CURRENT instrument (24 rows, 12 gold-APPROVE / 12 gold-REJECT): acc 21/24 = 0.8750, false_reject 2/12 =
+
+    0.1667, false_approve 1/12 = 0.0833, false_insufficient 0/12. Pooled (n=72, 36 of each class): acc 0.8750, margin
+
+    +0.3750, false_approve 0.0833, false_reject 0.1389, false_insufficient 0.0278, rows_off_instrument 48 - PASS
+
+    against the 0.25 ceiling D-3353 declared an hour earlier. TWO FACTS FALL OUT. (a) The instrument MOVED and the
+
+    model''s measured accuracy did NOT (0.8750 before the move, 0.8750 after), so the fingerprint change was not a
+
+    capability change - the staleness was a bookkeeping debt, not a hidden regression, and that is now measured rather
+
+    than hoped. (b) The pooled denominator grew from 24 to 36 gold items, so D-3353''s noise bound still holds (two
+
+    flips read 0.1389 + 0.0556 = 0.1944, inside 0.25) - and this is the argument FOR declaring a semantic wall instead
+
+    of a number fitted to a reading, since a fitted ceiling would have needed re-fitting twice inside one hour.'
+  rationale: 'The alternative - keep the reader''s name and add `min_free_gb` back to the config beside `bench_min_free_gb` -
+
+    was refused: that is the duplicate that BUG-1248/D-3322 removed, and two names for one floor is how a reader comes
+
+    to read the wrong one. Adding a DEFAULT floor in code was refused for the reason the bench gate now applies to its
+
+    own ceilings (D-3353): a bound the config merely shadows is a bound nobody declared. And swallowing the KeyError
+
+    into a try/except that skips the disk check was refused because a preflight that silently declines to check the
+
+    disk is worse than one that refuses to run.'
+  measured: 'BEFORE: check_environment(cfg, [''gpt-oss-20b-MXFP4-Q8''], full=True) -> KeyError(''min_free_gb''); the harness printed
+
+    "PREFLIGHT GATE UNUSABLE: KeyError ''min_free_gb''" and measured nothing.
+
+    AFTER: six checks green, unsafe=False - omlx healthy, portfolio all present, 0 phantoms, all requested models
+
+    served, "disk_free_gb 116.2 GiB (floor 15.0)", no concurrent benchmark.
+
+    THE RUN: "=== reviewing_verdict (24 items) === ... reviewing_verdict acc=0.875 n=24", gate
+
+    "PASS n=72 acc=0.875 margin=+0.375 false_approve=0.0833 false_reject=0.1389 false_insufficient=0.0278 unparsed=0
+
+    (rates of_gold_items: over 36 REJECT-gold / 36 APPROVE-gold)", "done in 216s, 24 new results".
+
+    Per-instrument reading (the honest one, since the pool still carries 48 older rows): 24 rows on the current
+
+    fingerprint ee554da13c67296c, ok 21/24, wrong_REJECT 2 (on gold-APPROVE items), wrong_APPROVE 1 (on gold-REJECT
+
+    items) - i.e. false_reject 2/12 = 0.1667, false_approve 1/12 = 0.0833, fals_insufficient 0/12, accuracy 0.8750.'
+  verification: 'python3 scripts/bug_status.py -> "OPEN 301 / CLOSED 855 / HELD 2 of 1158 | DIVERGENT 0" (BUG-1315 in the closed
+
+    register; BUG-1199 still OPEN on its own first limb).
+
+    python3 scripts/r5_review_gate.py --file tools/bench_preflight.py --tier deep -> APPROVE, first draw,
+
+    sha256_16 61fdfc172061a559, row carrying tier=deep and max_tokens=2600.
+
+    PYTHONPATH=. python3 tools/model_eval_suite.py --models gpt-oss-20b-MXFP4-Q8 --suites reviewing_verdict -> ran.
+
+    python3 tools/model_eval_suite.py --selftest -> 6/6; python3 scripts/check_rail_mutations.py -> 72 SEEN to red.'
+  residual: '(1) BUG-1199''s FIRST limb (one run is one draw; the same reviewer returns two verdicts for one digest minutes
+
+    apart at temperature 0.0) is still OPEN and this decision does not touch it. What has changed is that a stability
+
+    question can now be MEASURED again - the instrument that answers it was unrunnable.
+
+    (2) bench_preflight.py has NO mutation entry: D-2676 clause (iv) is unmet for the whole preflight, which is the
+
+    same gap D-3353 closed for the bench ceilings. Named, not bodged.
+
+    (3) The documented invocation of the harness permanently prints "PREFLIGHT INTERPRETER: could not read the
+
+    interpreter declaration: ModuleNotFoundError No module named ''pipeline''" because sys.path[0] is tools/ and
+
+    `pipeline` is a NAMESPACE package resolved from the working directory. It is not fatal, it is permanent, and a
+
+    preflight that always shows a fault teaches its readers to ignore faults. The repair is a sys.path decision under
+
+    BUG-875 (first-party namespaces are capturable by construction), which is a different subject.
+
+    (4) T-322''s order/hunk presentation limb is now RUNNABLE for the first time since 2026-11-05T14:06, because the
+
+    harness that would run it starts.'

@@ -226,9 +226,23 @@ def check_environment(cfg: dict[str, Any], models: list[str], full: bool) -> tup
     unsafe = unsafe or bool(unseen)
 
     free = disk_free_gb(REPO)
-    floor = float(cfg["environment"]["min_free_gb"])
-    findings.append({"check": "disk_free_gb", "ok": free >= floor, "detail": str(free) + " GiB (floor " + str(floor) + ")"})
-    unsafe = unsafe or free < floor
+    # BUG-1315: the floor is read by its DECLARED name. BUG-1248/D-3322 renamed `min_free_gb` -> `bench_min_free_gb`
+    # (the same name meant a DIFFERENT quantity 8 GB away) and this reader was not moved with it, so from
+    # 2026-11-05T14:06 every non-static bench_preflight and every tools/model_eval_suite.py run died on
+    # KeyError('min_free_gb') BEFORE measuring anything - silently closing the only route by which a seat's bench
+    # evidence can be refreshed. An ABSENT floor is now a NAMED finding and UNSAFE: a preflight that raises has not
+    # checked the disk, it has failed to check it (D-3034), and a traceback is not a verdict (C16).
+    floor_key = "bench_min_free_gb"
+    if floor_key in (cfg.get("environment") or {}):
+        floor = float(cfg["environment"][floor_key])
+        findings.append({"check": "disk_free_gb", "ok": free >= floor,
+                         "detail": str(free) + " GiB (floor " + str(floor) + ")"})
+        unsafe = unsafe or free < floor
+    else:
+        findings.append({"check": "disk_free_gb", "ok": False,
+                         "detail": "the environment block declares no `" + floor_key + "` (BUG-1315) - an "
+                                   "undeclared floor is not a floor that passed"})
+        unsafe = True
 
     busy = concurrent_benchmarks(cfg)
     findings.append({"check": "no_concurrent_benchmark", "ok": not busy,

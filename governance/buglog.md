@@ -35424,3 +35424,37 @@ pruned body with a live citation is a legal state and a dangling candidate is no
 know the two-hop join, which is knowledge no row carries (C12: one home, and the row is not it).
 **NOT THE SAME AS D-3344.** That decision fixed the three legs of a BRIEF-TIME `body_ref` claim and named
 `resolve_state`; it never said what a READING points at, because the analyzer post-dates the enforcement.
+## BUG-1310 (MED, FIXED 2026-11-06) — THE READING'S `refs` IS NOW DERIVED FROM ITS OWN CITATIONS, AND THE SIBLING THAT WOULD HAVE REFUSED EVERY EXPRESSED REF
+
+**WHAT WAS BUILT.** `scripts/research_analyzer.py` gains `refs_from_citations(rows, citations, prose)`: the row's
+`refs` is the set of `ref:<hex>` values the cited candidate rows RESOLVE to, plus any `ref:` token the reading names
+in its prose. It is a derivation from the SAME rows the table was shown, at write time, and it adds NO field (D-3344's
+rule that a reader should not have to know a join stays intact: the join is now performed where the row is written).
+`refs` therefore stops being a thing the generator has to remember and becomes a thing the row cannot get wrong.
+**SEEN TO FIRE, TWO-SIDED.** `python3 scripts/research_analyzer.py --check` before the change: "readings: 5 (0 declare
+a ref, 5 written before the derivation - BUG-1310 history) | citations: 25, 0 resolve to no body". A new reading was
+then taken over `retrieval augmented generation` - the question's FIRST reading, 6 citations, verified by
+gemma-4-E4B-it-MLX-4bit (R5: a different family from the gpt-oss-20b judge) - and --check now reports "readings: 6
+(1 declare a ref, 5 written before the derivation) ... declared refs: 6 HELD, 0 PRUNED-BUT-CITED". The historical five
+are MEASURED, never faulted: the ledger is append-only, so the absence is a fact about the past and a number is how a
+reader sees it; their refs remain recoverable by the same derivation at read time.
+**THE RAIL.** `--check` is the writer's own check and it fastens on exactly two faults: (1) a DECLARED ref that no
+citation in its own row resolves to (provenance the row does not support), and (2) a declared ref whose bytes are
+NEITHER on disk NOR recorded in `governance/evidence/research_prune_runs.jsonl` as `pruned`/`already_pruned` (a
+citation floating free of every body and every receipt). A pruned body with a live citation is a LEGAL state - the
+D-3344 distinction, implemented rather than quoted. The derivation used by the rail is deliberately
+EXISTENCE-AGNOSTIC: asking the store would turn every legitimate prune into a fault.
+**THE SIBLING DEFECT, FOUND WHILE FIXING IT AND FIXED IN THE SAME ACT.** `citation_problems` compared
+`REF_RE.findall(text)` (BARE `[0-9a-f]{16}`) against `{row["ref"]}` (`body_ref` returns `ref:<hex>`) - so the set
+difference was non-empty for EVERY explicit ref a reading could copy out of the table, and a model that obeyed the
+prompt would have been refused as an inventor. It had never fired because no stored reading has ever written a `ref:`
+token - which is the other half of the same bug. The prefix is now normalised on BOTH sides, once, and a control drives
+it two-sided: a ref the table carries passes, a ref it does not carry is still refused.
+**CONTROLS 23/23** (was 19): refs derived from citations; a table-carried ref is not an invention; a declared ref is
+HELD or PRUNED-BUT-CITED while a floating one faults; a pre-derivation row is measured, never faulted.
+**WIRED, NOT ORPHANED.** `just research-canary` now runs `research_analyzer.py --check` as a FATAL rail - a check no
+recipe runs is a comment (BUG-492), and this one is not owner-owed: a reading that declares provenance nobody can
+answer is not a matter of taste.
+**WHAT THIS DOES NOT DO.** It does not backfill the five historical rows (append-only), and it does not build the
+retrieval surface. It makes the surface POSSIBLE: "which bytes does this reading stand on" is now answerable from the
+row itself, which is the precondition the owner's retrievable-knowledge decision was waiting on.

@@ -55,12 +55,13 @@ from scripts.lib.research_judge_model import (  # noqa: E402
 )
 from scripts.lib.research_judgement import (  # noqa: E402
     body_ref,
+    brief_knobs,
     brief_time_gap,
     judge_parts,
     standing_verdicts,
     verdict_knobs,
 )
-from scripts.lib.research_refs import index_by_url, settings, store_dir  # noqa: E402
+from scripts.lib.research_refs import held_bytes, index_by_url, settings, store_dir  # noqa: E402
 from scripts.research_ref import get_git_commit, jsonl_rows  # noqa: E402
 
 WRITER = "scripts/research_analyzer.py"
@@ -338,7 +339,7 @@ def citation_problems(text: str, rows: list[dict[str, Any]], reading_cfg: dict[s
     """Every reason a reading may NOT be written, checked MECHANICALLY against the table it was shown."""
     problems: list[str] = []
     by_id = {row["candidate_id"]: row for row in rows}
-    refs = {row["ref"] for row in rows if row["ref"]}
+    refs = {("ref:" + str(row["ref"]).removeprefix("ref:")) for row in rows if row["ref"]}
     cited = list(dict.fromkeys(CAND_RE.findall(text)))
     unknown = [cid for cid in cited if cid not in by_id]
     if unknown:
@@ -348,7 +349,13 @@ def citation_problems(text: str, rows: list[dict[str, Any]], reading_cfg: dict[s
     if blocking:
         problems.append("cites UNCITABLE candidate(s) " + ", ".join(blocking[:5])
                         + " - stance `unreadable` means no body was read, so the citation names nothing (D-3329)")
-    unknown_refs = [ref for ref in REF_RE.findall(text) if ref not in refs]
+    #: BOTH SIDES SPELL A REF WITH ITS PREFIX, AND THIS COMPARISON DID NOT (BUG-1310's sibling, found 2026-11-06).
+    #: `body_ref` returns `ref:<hex>` and the table prints that token, while `REF_RE` captures the BARE digest - so the
+    #: set difference was non-empty for EVERY explicit ref a reading could ever name, and a model that copied the token
+    #: straight out of the table was refused as an inventor. It never fired only because no stored reading has ever
+    #: written a `ref:` token (their `refs` are empty, which is the other half of the same bug). The prefix is
+    #: normalised on BOTH sides here, once, rather than in each caller.
+    unknown_refs = [ref for ref in REF_RE.findall(text) if "ref:" + ref not in refs]
     if unknown_refs:
         problems.append("cites ref(s) the table does not carry: " + ", ".join(unknown_refs[:5]))
     if URL_RE.search(text):
@@ -433,6 +440,110 @@ def row_counts(rows: list[dict[str, Any]], text: str) -> dict[str, int]:
             "unjudged": sum(1 for row in rows if not row.get("judged"))}
 
 
+def refs_from_citations(rows: list[dict[str, Any]], citations: list[str], prose: str = "") -> list[str]:
+    """The refs a reading STANDS ON, DERIVED from the candidates it cites (BUG-1310).
+
+    WHY THIS IS A DERIVATION AND NOT A NEW FIELD. A reading cites `cand:<id>`; the bytes it stands on are a property
+    of that candidate row, resolved by the same three-leg rule the table was built with (`body_ref`). Until 2026-11-06
+    `refs` was filled by scanning the reading's PROSE for `ref:<hex>` while the model was asked for `cand:<id>` - so
+    the field was empty BY CONSTRUCTION on all five stored rows, and "which bytes does this reading stand on" was a
+    two-hop join nobody declared. The join is performed here, at WRITE time, from the SAME rows the table was shown.
+    A `ref:` token written in the prose is still honoured: a reading may name a stored body directly, and the table
+    prints the token precisely so it can be copied.
+    """
+    by_id = {str(row.get("candidate_id") or ""): str(row.get("ref") or "") for row in rows}
+    values: list[str] = [by_id.get(str(cid), "") for cid in citations]
+    values += ["ref:" + digest for digest in REF_RE.findall(prose or "")]
+    out: list[str] = []
+    for value in values:
+        token = str(value or "").strip()
+        if not token:
+            continue
+        if not token.startswith("ref:"):
+            token = "ref:" + token
+        if token not in out:
+            out.append(token)
+    return out
+
+
+def audit_rows(readings: list[dict[str, Any]], derive: Any, *, held: set[str], pruned: set[str]) -> dict[str, Any]:
+    """Whether every DECLARED ref can be ANSWERED: HELD, or PRUNED-BUT-CITED (the D-3344 distinction).
+
+    NOT A REWRITE OF HISTORY. Five rows carry `refs: []` because the derivation did not exist when they were written;
+    the ledger is append-only, so the absence is MEASURED (`without_refs`) and those refs are recoverable by the same
+    derivation at read time - never by editing a row. What IS a fault is a row that declares a ref no citation in that
+    row supports (a second, unbacked provenance claim) or a declared ref whose bytes are neither held nor recorded as
+    pruned (a citation floating free of any body and of any receipt saying what happened to it).
+
+    `derive` is a callable (candidate_id -> "ref:<hex>" | "") so a control drives this from fixtures, and it must be
+    EXISTENCE-AGNOSTIC: the question here is "what body does this candidate name", not "is it still on disk" - a
+    pruned body is still the body the reading stood on, and asking the store would turn every prune into a fault.
+    """
+    faults: list[str] = []
+    counts = {"readings": len(readings), "with_refs": 0, "without_refs": 0, "citations": 0,
+              "citations_without_body": 0, "held": 0, "pruned_but_cited": 0}
+    for index, row in enumerate(readings):
+        where = ("reading " + str(index + 1) + " (" + str(row.get("question") or "?") + ", "
+                 + str(row.get("read_at") or "?") + ")")
+        citations = [str(value) for value in row.get("citations") or []]
+        declared = [str(value) for value in row.get("refs") or []]
+        supported = {derive(cid) for cid in citations}
+        supported |= {"ref:" + digest for digest in REF_RE.findall(str(row.get("reading") or ""))}
+        supported.discard("")
+        counts["citations"] += len(citations)
+        counts["with_refs" if declared else "without_refs"] += 1
+        counts["citations_without_body"] += sum(1 for cid in citations if not derive(cid))
+        for value in declared:
+            token = str(value).strip()
+            token = token if token.startswith("ref:") else "ref:" + token
+            digest = token.removeprefix("ref:")
+            if token not in supported:
+                faults.append(where + " declares " + token + ", which NONE of its own citations resolves to - a "
+                              "provenance claim the row does not support")
+            elif digest in pruned:
+                counts["pruned_but_cited"] += 1
+            elif digest in held:
+                counts["held"] += 1
+            else:
+                faults.append(where + " declares " + token + ", whose bytes are NEITHER held NOR recorded as pruned - "
+                              "a citation floating free of every body and every prune receipt")
+    return {"counts": counts, "faults": faults}
+
+
+def pruned_digests(receipt: Path) -> set[str]:
+    """Digests a prune receipt records as GONE. `refused` and `SURVIVED` rows are excluded: those bytes are still there."""
+    rows, _unreadable = jsonl_rows(receipt)
+    out: set[str] = set()
+    for row in rows:
+        if str(row.get("outcome") or "") in {"pruned", "already_pruned"}:
+            digest = str(row.get("ref") or "").strip().removeprefix("ref:")
+            if digest:
+                out.add(digest)
+    return out
+
+
+def audit_readings() -> dict[str, Any]:
+    """The rail's I/O shell: the three ledgers, the store and the prune receipt, joined for `audit_rows`."""
+    knobs = brief_knobs()
+    readings, bad_read = jsonl_rows(ROOT / str(declared()["receipt"]))
+    candidates, bad_cand = jsonl_rows(ROOT / str(knobs["candidates"]))
+    verdicts, bad_verd = jsonl_rows(ROOT / str(knobs["verdicts"]))
+    standing = standing_verdicts(verdicts)
+    by_url = index_by_url()
+    by_id = {str(row.get("candidate_id") or ""): row for row in candidates}
+
+    def derive(candidate_id: str) -> str:
+        row = by_id.get(candidate_id)
+        return "" if row is None else body_ref(row, standing.get(candidate_id), by_url, exists=None)
+
+    prune = settings().get("prune") or {}
+    receipt = ROOT / str(prune.get("receipt") or "")
+    audit = audit_rows(readings, derive, held=set(held_bytes()), pruned=pruned_digests(receipt))
+    audit["unreadable_lines"] = {"readings": bad_read, "candidates": bad_cand, "verdicts": bad_verd}
+    audit["prune_receipt"] = str(receipt.relative_to(ROOT)) if receipt.is_relative_to(ROOT) else str(receipt)
+    return audit
+
+
 def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, Any], result: dict[str, Any]) -> dict:
     """Append ONE reading to the declared receipt. A reading is a NEW row, never an edit (append-only, R-D410)."""
     block = declared()
@@ -462,7 +573,10 @@ def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, An
         "candidates_in_table": meta.get("in_table"),
         "components_measured": meta.get("components"),
         "citations": citations,
-        "refs": list(dict.fromkeys("ref:" + ref for ref in REF_RE.findall(text))),
+        #: DERIVED, NOT SCANNED (BUG-1310). `citations` are `cand:<id>` tokens; each one names a row whose resolved ref
+        #: is the body the reading stands on. A prose `ref:` token is still honoured, but it is no longer the only way
+        #: a ref can enter the row - which is why all five rows written before this line carried `refs: []`.
+        "refs": refs_from_citations(rows, citations, text),
         "verified": bool(result.get("verified")),
         "verifier_reason": result.get("verifier_reason"),
         "envelope": result.get("envelope"),
@@ -586,6 +700,48 @@ def controls() -> list[tuple[str, Any]]:
         return row_counts(table, "cand:" + "a" * 16 + " and again cand:" + "a" * 16) == {"cite": 1, "junk": 1,
                                                                                         "unjudged": 1}
 
+    def refs_are_derived_from_the_citations() -> bool:
+        #: BUG-1310, the defect itself: a reading that cites a candidate with a stored body must CARRY that body's ref,
+        #: even though its prose names no `ref:` token. Seen from both sides - a row with no body contributes nothing.
+        rows = [{"candidate_id": "a" * 16, "ref": "ref:" + "b" * 16},
+                {"candidate_id": "c" * 16, "ref": ""}]
+        return (refs_from_citations(rows, ["a" * 16, "c" * 16]) == ["ref:" + "b" * 16]
+                and refs_from_citations(rows, ["c" * 16]) == [])
+
+    def a_ref_token_the_table_carries_is_not_an_invention() -> bool:
+        #: The sibling defect: `body_ref` returns `ref:<hex>` and `REF_RE` captures bare hex, so the old set difference
+        #: refused EVERY explicit ref a reading could copy out of the table. Two-sided: a ref the table does NOT carry
+        #: is still refused.
+        ok = citation_problems("cand:" + "a" * 16 + " ref:" + "b" * 16, clean, dict(cfg, min_citations=1)) == []
+        bad = citation_problems("cand:" + "a" * 16 + " ref:" + "d" * 16, clean, dict(cfg, min_citations=1))
+        return ok and any("does not carry" in problem for problem in bad)
+
+    def a_declared_ref_must_be_held_or_pruned_but_cited() -> bool:
+        #: THE RAIL, two-sided on fixtures: a held ref passes, a pruned-but-cited ref passes and is COUNTED as such, a
+        #: ref that exists nowhere is a fault, and a declared ref no citation supports is a fault of its own.
+        derive = lambda cid: {"a" * 16: "ref:" + "b" * 16, "f" * 16: "ref:" + "e" * 16}.get(cid, "")  # noqa: E731
+        held_row = {"question": "q1", "read_at": "t1", "citations": ["a" * 16], "refs": ["ref:" + "b" * 16],
+                    "reading": "cand:" + "a" * 16}
+        ok_held = audit_rows([held_row], derive, held={"b" * 16}, pruned=set())
+        pruned_row = dict(held_row, refs=["ref:" + "b" * 16])
+        ok_pruned = audit_rows([pruned_row], derive, held=set(), pruned={"b" * 16})
+        floating = audit_rows([dict(held_row, refs=["ref:" + "e" * 16], citations=["f" * 16])], derive,
+                              held={"b" * 16}, pruned=set())
+        unsupported = audit_rows([dict(held_row, refs=["ref:" + "e" * 16], citations=[], reading="")], derive,
+                                 held={"b" * 16, "e" * 16}, pruned=set())
+        return (ok_held["faults"] == [] and ok_held["counts"]["held"] == 1
+                and ok_pruned["faults"] == [] and ok_pruned["counts"]["pruned_but_cited"] == 1
+                and len(floating["faults"]) == 1 and "NEITHER held NOR" in floating["faults"][0]
+                and len(unsupported["faults"]) == 1 and "NONE of its own citations" in unsupported["faults"][0])
+
+    def a_reading_with_no_refs_is_MEASURED_not_faulted() -> bool:
+        #: An append-only ledger cannot be repaired by editing a row. A row that declares nothing is HISTORY (BUG-1310),
+        #: and the rail's job is to make the absence a number, not to turn every old row red forever.
+        derive = lambda cid: "ref:" + "b" * 16  # noqa: E731 - a one-line fixture
+        old = {"question": "q", "read_at": "t", "citations": ["a" * 16], "refs": [], "reading": ""}
+        audit = audit_rows([old], derive, held={"b" * 16}, pruned=set())
+        return audit["faults"] == [] and audit["counts"]["without_refs"] == 1
+
     return [
         ("a component that could not be measured is ABSENT, contributes nothing, and keeps its weight",
          absent_is_not_zero_and_not_free),
@@ -607,6 +763,10 @@ def controls() -> list[tuple[str, Any]]:
         ("ties are broken by id so a reading is reproducible", the_table_order_is_reproducible),
         ("a reading carrying the fence vocabulary is refused", a_fence_in_a_reading_is_refused),
         ("the receipt's counts are MEASURED from the table, not taken from the model's assertion", the_counts_are_measured_not_asserted),
+        ("a reading's refs are DERIVED from the candidates it cites (BUG-1310)", refs_are_derived_from_the_citations),
+        ("a ref token the table carries is not an invention (BUG-1310 sibling)", a_ref_token_the_table_carries_is_not_an_invention),
+        ("a declared ref is HELD or PRUNED-BUT-CITED, and a floating one is a fault", a_declared_ref_must_be_held_or_pruned_but_cited),
+        ("a row written before the derivation is MEASURED, never faulted", a_reading_with_no_refs_is_MEASURED_not_faulted),
     ]
 
 
@@ -619,7 +779,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-semantic", action="store_true", help="skip the embedder and DECLARE it absent")
     parser.add_argument("--json", action="store_true", help="print the reading row as JSON")
     parser.add_argument("--selftest", action="store_true", help="run the known-answer controls")
+    parser.add_argument("--check", action="store_true",
+                        help="audit every stored reading's declared refs (BUG-1310's rail): HELD or PRUNED-BUT-CITED")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
+
+    if args.check:
+        #: THE RAIL BUG-1310 OWED. It reads the ledger the analyzer WRITES - not a copy, not a rebuild - and it
+        #: faults only on declarations that cannot be answered. It never edits history: a row written before the
+        #: derivation existed is counted, because an append-only ledger's past is a fact and a number is how a reader
+        #: sees it (D-3344's brief-time-gap idiom).
+        audit = audit_readings()
+        counts = audit["counts"]
+        print("readings: " + str(counts["readings"]) + " (" + str(counts["with_refs"]) + " declare a ref, "
+              + str(counts["without_refs"]) + " written before the derivation - BUG-1310 history) | citations: "
+              + str(counts["citations"]) + ", " + str(counts["citations_without_body"]) + " resolve to no body")
+        print("declared refs: " + str(counts["held"]) + " HELD, " + str(counts["pruned_but_cited"])
+              + " PRUNED-BUT-CITED; prune receipt: " + str(audit["prune_receipt"]))
+        unreadable = {name: value for name, value in audit["unreadable_lines"].items() if value}
+        if unreadable:
+            print("unreadable ledger line(s), counted not skipped: " + json.dumps(unreadable, sort_keys=True))
+        for fault in audit["faults"]:
+            print("  !! " + fault)
+        if audit["faults"]:
+            print("FAIL research_analyzer --check: " + str(len(audit["faults"])) + " reading(s) declare provenance "
+                  "that cannot be answered")
+            return 1
+        print("ok research_analyzer --check: every declared ref is held or pruned-but-cited")
+        return 0
 
     if args.selftest:
         failed = 0

@@ -727,6 +727,7 @@ research-ref *ARGS:
 research-canary:
     @python3 scripts/research_ref.py --check || [ $? -eq 2 ]
     @python3 scripts/research_ref.py --canary || [ $? -eq 2 ]
+    @python3 scripts/research_analyzer.py --check || exit 1   # BUG-1310's rail: every stored reading's DECLARED ref must be HELD or PRUNED-BUT-CITED. It reads the ledger the analyzer writes, so it is the writer's own check - and it is declared HERE because a rail no recipe runs is a comment (BUG-492). Fatal, not owner-owed: a reading that declares provenance nobody can answer is not a matter of taste
 
 #: THE BRIEF (D-3330) - the JOIN that makes the three research roles real. Enumerate (rung A), resolve the top N
 #: (rung C), append the candidate set, STOP with every candidate unjudged. No model is called, so it costs no tokens

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1164 bugs (302 open / 860 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1457 decisions (census stamp ca7a7b26dc6fe969, 2026-11-06) · 1167 bugs (305 open / 860 closed / 2 held; highest OPEN = BUG-1324) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1457 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 735 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1457, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -35974,3 +35974,69 @@ the faces re-derive from the registers instead of publishing an older census in 
 FROZEN face must SAY it is frozen when a NEW fault appears — was filed as T-356 and is NOT closed here: the silence
 this bug names is gone because the fault that froze the faces is gone, and the readability of a future freeze is the
 next act's job.
+
+## BUG-1322 (HIGH, OPEN 2026-11-06) — THE BOUNDARY REHEARSAL STAGES A REPOSITORY WITH NO `scripts/` AND THEN BLAMES THE WRITE BOUNDARY FOR THE MISSING FILE
+
+**SYMPTOM.** `python3 scripts/check_boundary_rehearsal.py` (D-2675) reports, on a clean tree at
+`adc8619b`: `bootstrap.whole_tree_refused: refused (rc=1) but not for the declared reason 'lack a
+deep-reviewer APPROVE' (RAIL 6) - a refusal that does not name its cause cannot justify a bypass`. The
+rail is right to refuse that verdict. What it cannot see is that the refusal it observed is its OWN
+fixture's, not the boundary's.
+
+**MEASURED (2026-11-06, zero model calls, reproduction in the report).** Building the fixture through the
+rail's own `rehearse()` and then running the first commit-boundary rail against it:
+`bash -c "python3 scripts/check_repo_integrity.py"` in `<system_temp>/boundary_rehearsal_*/work` returns
+rc 2 with `python3: can't open file '.../work/scripts/check_repo_integrity.py': No such file or directory`.
+The materialized tree carries NO `scripts/` directory at all, so the hook's RAIL 0 cannot open its own
+subject and the hook exits 1 for a MISSING FILE — a refusal with no named cause, which is exactly what the
+rail reports as its fault. `config/boundary_rehearsal.yaml#temp` declares `materialize: [archive, HEAD]`
+and `overlay.subjects: [scripts]`, so the declaration SAYS scripts/ is carried; the bytes the fixture is
+built from do not.
+
+**WHY IT IS HIGH.** This is the BUG-589 shape one level up: a gate that reports a fault in its SUBJECT when
+the fault is in its FIXTURE teaches every reader to discount it, and it currently makes the write boundary
+unverifiable while printing a verdict about the write boundary. It is also the only rail in the ladder whose
+failure cannot be attributed without rebuilding the fixture by hand.
+
+**NOT CAUSED BY, AND NOT REPAIRED BY, D-3361.** The act that surfaced this (a new rail in `just health`)
+changed no `materialize`/`overlay` input, no `scripts/` path and no git layout; the fixture is built from
+declarations this bug does not touch. Filed rather than fixed: the remedy is to make the fixture PROVE it
+carries every path its hook opens (the same file-granular declaration `config/rail_mutations.yaml` learned
+in BUG-589), which is its own act.
+
+## BUG-1323 (MED, OPEN 2026-11-06) — A CAPABILITY OWNS A LEDGER THAT HAS NEVER EXISTED, SO THE ROUTE GRAPH READS RED ON EVERY RUN
+
+**SYMPTOM.** `python3 scripts/resolve_route.py --check` reports `Fail route graph: 1 fault(s) - capability
+provider_bounds: it claims to OWN 'governance/free_fanout_waves.jsonl', which does not exist - ownership of
+an absent path is an assertion (D-405/BUG-488)`.
+
+**MEASURED (2026-11-06).** `git log --oneline -- governance/free_fanout_waves.jsonl` returns NOTHING and the
+path is absent from the working tree, so the file has never been committed — this is not a deletion, it is
+an ownership claim with no referent, which is the class D-405 names.
+
+**WHY IT MATTERS.** A permanent red in the route graph is a stable red, and a stable red is what a reader
+learns to skim (BUG-1321's lesson). The remedy is one of two declared acts, never a raised pin: create the
+wave ledger (`free_fanout_parallel.py --record`, if that is its producer) or withdraw the claim in a
+decision. Deliberately NOT edited inside the D-3361 act: another capability's ownership claim is not a
+by-product of a measurement rail.
+
+## BUG-1324 (MED, OPEN 2026-11-06) — TWO EXTENSION FAULTS ABORT `just health` AT LINE 40, SO EVERY LATER RAIL IS UNRUN AND THE LADDER READS GREEN-ISH
+
+**SYMPTOM.** `just health` stops at recipe line 40 with `error: Recipe 'health' failed on line 40 with exit
+code 1`. The two faults are `FAIL extension-profiles: 1 structural fault(s) - maxwell is declared by the
+harness and NOT classified by the policy - an unowned decision (C16)` and `FAIL policy vs live state: 3
+extension(s) resident against the policy` (code_execution, reddit, youtubetranscript: each classified
+`on_demand`, each ENABLED).
+
+**MEASURED (2026-11-06, zero model calls).** `scripts/goose_profile.py --check` exits 1, not the 2 the recipe
+expects (`|| [ $? -eq 2 ]`), because the structural fault outranks the residency reading. Running the
+declared ladder directly (`scripts/run_ladder.py --collect health`, 222 lines, 902.9 s) shows the cost
+plainly: 285 lines green, and the faults that only appear AFTER line 40 include `check_rail_families`
+(caught, and it was real), `check_silent_repair` (debt 13 of ceiling 13), `check_boundary_rehearsal`
+(BUG-1322) and the route graph (BUG-1323). A prefix-stopping ladder hides all four — the BUG-777/778 class
+this repository already named.
+
+**WHY MED AND NOT HIGH.** No wrong data is written: the faults are loud and the residency ones are
+owner-owed by design. What is degraded is the ONE instrument that says whether anything else is degraded.
+The remedy is a policy row for the harness-declared `maxwell` extension (the unowned decision is the
+structural one) — an owner-word act, not a code act.

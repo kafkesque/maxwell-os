@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1164,
-  "open_n": 302,
+  "total_ids": 1167,
+  "open_n": 305,
   "closed_n": 860,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3063,6 +3063,37 @@
         "free_fanout_plan.py",
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
+      ]
+    },
+    {
+      "id": "BUG-1322",
+      "title": "(HIGH, OPEN 2026-11-06) \u2014 THE BOUNDARY REHEARSAL STAGES A REPOSITORY WITH NO `scripts/` AND THEN BLAMES THE WRITE BOUNDARY FOR THE MISSING",
+      "events": 1,
+      "artifacts": [
+        "config/boundary_rehearsal.yaml",
+        "config/rail_mutations.yaml",
+        "scripts/check_boundary_rehearsal.py",
+        "scripts/check_repo_integrity.py",
+        "work/scripts/check_repo_integrity.py"
+      ]
+    },
+    {
+      "id": "BUG-1323",
+      "title": "(MED, OPEN 2026-11-06) \u2014 A CAPABILITY OWNS A LEDGER THAT HAS NEVER EXISTED, SO THE ROUTE GRAPH READS RED ON EVERY RUN",
+      "events": 1,
+      "artifacts": [
+        "free_fanout_parallel.py",
+        "governance/free_fanout_waves.jsonl",
+        "scripts/resolve_route.py"
+      ]
+    },
+    {
+      "id": "BUG-1324",
+      "title": "(MED, OPEN 2026-11-06) \u2014 TWO EXTENSION FAULTS ABORT `just health` AT LINE 40, SO EVERY LATER RAIL IS UNRUN AND THE LADDER READS GREEN-ISH",
+      "events": 1,
+      "artifacts": [
+        "scripts/goose_profile.py",
+        "scripts/run_ladder.py"
       ]
     }
   ],

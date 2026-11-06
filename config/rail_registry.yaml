@@ -515,9 +515,12 @@ families:
     - scripts/r5_width_reading.py
     - scripts/resolve_route.py
     - scripts/tier_b_evidence.py
-  #: F7 RETRIEVAL GOLDENS, EVAL LEAKAGE & MENU AXES - the ruler is not leaked, stale or silently re-anchored.
+  #: F7 RETRIEVAL GOLDENS, EVAL LEAKAGE & MENU AXES - the ruler is not leaked, stale or silently re-anchored,
+  #: and a rate measured by a ruler is never published as a measurement without its baseline and its
+  #: ceiling (T-127/D-3361: an accuracy with no baseline is not a measurement - BoolQ, N19-1300).
   F7:
     - scripts/check_label_provenance.py
+    - scripts/check_measurement_baselines.py
     - scripts/check_menu_reclass_gate.py
     - scripts/check_s5_score_axis.py
     - scripts/check_serving_gate.py

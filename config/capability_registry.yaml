@@ -215,7 +215,14 @@ capabilities:
            #: `enforced_by`, and the LEDGER is the receipt the whole concern files into: four artifacts of ONE
            #: bound, which is the same argument this capability's own note already makes.
            scripts/lib/free_fanout_plan.py, scripts/free_tier_delegate_selftest.py,
-           scripts/free_fanout_parallel.py, governance/free_delegate_fanout.jsonl]
+           scripts/free_fanout_parallel.py, governance/free_delegate_fanout.jsonl,
+           #: ADDED 2026-11-06 (D-3357/BUG-1319): the wave's OWN row and the PURE rule that decides its shape. The
+           #: scheduler files one row per wave into the first (the child rows cannot express a wall clock — they
+           #: carry a second-resolution `ts`), and the second is the half of the rule a mutation can measure,
+           #: because the scheduler itself cannot run inside the mutation gate's fixture. Two artifacts of ONE
+           #: concern, on the same argument this list already makes about its other four.
+           scripts/lib/free_wave_shape.py, scripts/free_wave_shape_selftest.py,
+           governance/free_fanout_waves.jsonl]
     note: 'the bound on WHERE work may run and WHAT it may cost'
 
   # ── the delegation fleet (D-3020/D-3028) ──

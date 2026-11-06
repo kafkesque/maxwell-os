@@ -493,6 +493,11 @@ may_touch:
 - governance/INSTRUMENT_PURITY_PROBE_20261106.json
 - config/rail_mutations.yaml
 - scripts/gov_sync.py
+- scripts/lib/free_wave_shape.py
+- scripts/free_wave_shape_selftest.py
+- scripts/free_fanout_parallel.py
+- config/escalation_policy.yaml
+- governance/free_fanout_waves.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3076,5 +3081,45 @@ widening_log:
       the dated measurement to `closure_evidence`, so a closed row dated exactly where the writer puts it was still flagged.
       The rule now reads both, with two known-answer controls (one NEGATIVE, because the positive control cannot tell ''reads
       both'' from ''reads neither'') and the mutation above.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-06'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: the free-tier parallelism question answered by measurement, the highest-leverage
+    next step taken, a forensic audit before committing, and only the paths that audit forces.'
+  addendum: 'D-3357 / BUG-1319 - THE FREE WAVE''S SHAPE AND ITS OWN WALL. The scheduler had one shape: one task handed to
+    every child, so ''the three keys in parallel'' bought N drafts of ONE answer - MEASURED across all 8 waves in the fan-out
+    ledger, one distinct task digest each, and no wave''s wall/serial derivable afterwards because a child row''s ts is second-resolution.
+    The shape is now a closed, declared vocabulary with the licence each name grants; `--jobs` is the throughput mode; a mixed
+    wave is refused by name; and every wave files one row about itself. Five paths are granted as ONE NAMED PATH each - never
+    a glob - and three of them (capability_registry, rail_mutations, justfile) were already declared. Nothing here widens
+    WHAT MAY LEAVE the machine or how many children may be in flight: `free_cloud_ladder.sovereignty_rule` and `fanout.concurrency`
+    are untouched.'
+  additions:
+  - pattern: scripts/lib/free_wave_shape.py
+    why: 'D-3357''s PURE rule: what shape a wave is, in a closed three-name vocabulary. It sits on the pure side of the seam
+      (no clock, no network, no write, no config) for a MEASURED reason - the scheduler that uses it imports the free-tier
+      door, which imports pipeline.io_guard and agent.adapters.goose.child_env, so that runner''s BASELINE is red inside the
+      mutation gate''s fixture (which copies only scripts/ and config/). A rule whose mutation cannot be measured is prose
+      (D-2676), so the rule moved to where it can be.'
+  - pattern: scripts/free_wave_shape_selftest.py
+    why: the twelve offline known-answer controls for that rule, and the mutation's RUNNER. It imports almost nothing by design,
+      which is what makes it fixture-safe; a runner that needed the door could not carry `mixed_wave_reads_as_throughput`
+      at all.
+  - pattern: scripts/free_fanout_parallel.py
+    why: 'the scheduler gained the throughput mode: `--jobs` (one DIFFERENT task per child), ONE run path shared with the
+      legacy `--providers/--task` entry point so the two cannot drift, refusals for an undeclared job key and for a `mixed`
+      wave, one traversal into the policy block, and the wave''s OWN row filed on every run - a subject the child rows cannot
+      express, because a child row''s `ts` is second-resolution and the wall/serial saving was therefore underivable from
+      any artifact.'
+  - pattern: config/escalation_policy.yaml
+    why: '`free_delegate_gate.fanout.wave_shapes` - the three names with the LICENCE each one grants (D-3273), which is the
+      whole point of declaring a shape: `same_question_triangulation` licenses the DISAGREEMENT and never a vote, and that
+      sentence needed a home before it could be a control - plus `wave_ledger`, the declared home of the wave''s own row.
+      The concurrency cap and the sovereignty rule are UNTOUCHED.'
+  - pattern: governance/free_fanout_waves.jsonl
+    why: 'the declared home of one row per wave: shape, task digests, per-child rc and seconds, wall, serial, speedup, joined
+      verdict. It does not exist yet because no wave has run since the repair, and that is stated rather than papered over
+      - the first real wave creates it. Named, never globbed (D-3312).'
   may_touch_untouched: false
   will_not_touch_untouched: true

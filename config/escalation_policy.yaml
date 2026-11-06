@@ -1120,6 +1120,43 @@ free_delegate_gate:
     #: scripts/free_fanout_parallel.py, which ALSO refuses a provider named twice (a key with no reader reads as
     #: a capability — D-3034).
     concurrency: 3
+
+    #: ── THE WAVE'S SHAPE (D-3357, 2026-11-06) — what a wave may be CITED as (D-3273) ───────────────────────────
+    #: WHY THIS IS A DECLARATION AND NOT A CONVENTION. MEASURED 2026-11-06 on the 8 waves in
+    #: governance/free_delegate_fanout.jsonl: EVERY wave asked ONE question of every child (3-5 rows sharing one
+    #: task_sha256_16), because `--providers/--task` is the only shape the scheduler ever had. That shape buys N
+    #: DRAFTS of one answer, not N units of work — so the lane has been spent as an advisory oracle and never as
+    #: throughput, and nothing in the tree said which of the two a given wave was. The other shape (`--jobs`: one
+    #: DIFFERENT question per child) is the one that buys wall time, and it is the mode the owner's question —
+    #: "can the three keys be used in parallel?" — actually asks for.
+    #: THE VOCABULARY IS CLOSED AND READ IN ONE PLACE: scripts/free_fanout_parallel.py#shape_of, with a LIVE control
+    #: asserting the code's three names and these three keys are the SAME SET. A shape the rule can return and the
+    #: policy never declares is a code/config disagreement (CANNOT MEASURE); a shape declared here and never
+    #: returnable is a declaration with no reader (D-3034). Neither may exist quietly.
+    #: WHAT EACH SHAPE LICENSES IS THE POINT (D-3273). `distinct_tasks` licenses citing each child as its own
+    #: finding. `same_question_triangulation` licenses reporting the DISAGREEMENT and nothing else — a vote, a
+    #: majority, or "2 of 3 models agreed" is a verdict claiming a panel that no floor governs: the ONLY home that
+    #: can licence an agreement figure is config/agreement_floor.yaml, and it requires a DECLARED panel with its
+    #: floor written BEFORE the raters run. A free wave is not that panel, and this key exists so nobody has to
+    #: work that out from a ledger row.
+    wave_shapes:
+      distinct_tasks:
+        means: "one DIFFERENT question per child — N independent units of work in one wall clock"
+        licenses: "cite each child as its own finding; nothing joins them"
+      same_question_triangulation:
+        means: "one question asked of every child — N drafts of ONE answer, so ONE unit of work"
+        licenses: "report the DISAGREEMENT between children; never a vote, never a majority, never a pick"
+      mixed:
+        means: "some children repeat a task and others do not — neither of the above"
+        licenses: "nothing: the scheduler REFUSES it by name, because a wave that is half one shape can be cited as whichever of the two a reader prefers"
+    #: THE WAVE'S OWN ROW (D-3357): a subject the CHILD rows cannot express. A child row carries a
+    #: SECOND-RESOLUTION `ts`, so three children that started together are indistinguishable, after the fact, from
+    #: three children run one after another — and "did the parallel lane save wall time?" has had no answer in this
+    #: tree. One row per wave: shape, task digests, per-child rc and seconds, wall, serial, speedup, joined verdict.
+    #: The CHILD rows stay the door's alone (C21): this row NAMES that ledger (`child_rows_live_in`) rather than
+    #: copying any of its content, so the two can never disagree about what a child did.
+    wave_ledger: '@governance/free_fanout_waves.jsonl'
+
     #: THE CONTENT RULE. CORRECTED IN PLACE 2026-11-04 (D-3312; D-3038: the superseded wording is QUOTED, not
     #: deleted). It read: "The brief the free child sees must be AUTHORED for it, OUTSIDE this repository; a brief
     #: inside the tree would carry the repository's own text and defeat the very thing the canary measured."

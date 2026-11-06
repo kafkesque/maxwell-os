@@ -897,6 +897,19 @@ free-parallel providers brief task:
 free-parallel-selftest:
     @python3 scripts/free_fanout_parallel.py --selftest
 
+# N DIFFERENT QUESTIONS IN ONE WALL CLOCK (D-3357/BUG-1319). The recipe above asks ONE question of every child, so
+# its deliverable is the DISAGREEMENT between drafts — one unit of work, however many vendors answered. This asks a
+# JOBS FILE with a DIFFERENT task per child, which is the only shape that buys wall time: three rungs, three vendor
+# accounts, three findings. `--jobs` is a JSON list of {provider, brief, task, model?}; a wave whose children
+# half-repeat a task is REFUSED by name, because it can be cited as neither shape.
+#: ⚠️ NO `|| true`, NO `|| [ $? -eq 2 ]` (BUG-1228/BUG-1232): the scheduler's verdict IS its exit code.
+free-wave jobs:
+    @python3 scripts/free_fanout_parallel.py --jobs "{{jobs}}"
+
+#: the offline controls of the wave-shape rule (the PURE side of the seam, so the mutation gate can measure it)
+free-wave-selftest:
+    @python3 scripts/free_wave_shape_selftest.py
+
 # BUG-1220/BUG-1221: the SURFACE. Boots one child against a local endpoint that records the request it sends and
 # scans the system prompt for declared markers. No model is asked anything, nothing leaves the machine, nothing
 # costs anything — and it is the reading every free-rung verdict now rests on.

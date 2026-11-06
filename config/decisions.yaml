@@ -30061,3 +30061,135 @@ decisions:
   - D-3269
   - D-3270
   - D-3295
+- id: D-3357
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: DELEGATION / FREE LANE / WAVE SHAPE (BUG-1319, D-3273, D-3034, D-2676, D-3312, D-3350)
+  title: A FREE WAVE DECLARES ITS SHAPE AND FILES ITS OWN WALL - the scheduler passed one task to every child, so the lane bought drafts of one answer and neither the shape of a wave nor its wall-versus-serial
+    saving was readable from any artifact; the shape is now a closed three-name vocabulary with the licence each name grants, `--jobs` is the throughput mode, a mixed wave is refused by name, and every
+    wave files one row about itself
+  refines:
+  - D-3273
+  - D-3034
+  - D-2676
+  bugs:
+  - BUG-1319
+  tasks:
+  - T-354
+  files:
+  - scripts/lib/free_wave_shape.py
+  - scripts/free_wave_shape_selftest.py
+  - scripts/free_fanout_parallel.py
+  - config/escalation_policy.yaml
+  - config/rail_mutations.yaml
+  - config/capability_registry.yaml
+  - justfile
+  - governance/buglog.md
+  decision: 'A WAVE IS A SUBJECT, AND IT WAS A SUBJECT WITH NO RECORD (BUG-1319). MEASURED 2026-11-06, reading the 38 child rows in
+
+    governance/free_delegate_fanout.jsonl with zero model calls: the lane had run 8 waves and EVERY wave asked one
+
+    question of every child (one `task_sha256_16` across 3-5 children). The cause is structural, not habitual - the
+
+    scheduler''s only entry point hands one `--task` string to `run_one()` for every provider - so "the three keys in
+
+    parallel" could only ever produce N drafts of ONE answer, at a marginal cost of $0 and a marginal throughput of
+
+    one unit of work. And because a child row carries a SECOND-RESOLUTION `ts`, a wave''s children are afterwards
+
+    indistinguishable from children run one after another: `wall` and `serial` were not derivable at all.
+
+
+    THE SHAPE IS WHAT A WAVE MAY BE CITED AS (D-3273), so it is declared, not inferred. Three names, closed and
+
+    exhaustive: `distinct_tasks` (N different questions - N findings, which licenses citing each child as its own),
+
+    `same_question_triangulation` (one question - N drafts, which licenses reporting the DISAGREEMENT and nothing
+
+    else), and `mixed` (some repeating, some not - which licenses nothing). The third name exists for the reason the
+
+    first two are not enough: a half-repeating wave can be cited as whichever shape a reader prefers, and that
+
+    promotion is exactly what D-3273 forbids - so it is REFUSED by name instead. The sentences live in
+
+    `free_delegate_gate.fanout.wave_shapes`; the names live in `scripts/lib/free_wave_shape.py`; a LIVE control
+
+    asserts the two SETS are equal, so a name added on one side alone is a failure rather than a silent default.
+
+
+    AND A VOTE IS STILL FORBIDDEN, WHICH IS WHY THE LICENCE SENTENCE MATTERS MORE THAN THE LABEL. BUG-1241 forbids a
+
+    second draw from one question for a RETRY; a PANEL is a different subject and was simply undeclared, so "2 of 3
+
+    models agreed" was a verdict nobody had forbidden and nobody had licensed. It remains unlicensed: the only home
+
+    that can license an agreement figure is config/agreement_floor.yaml, which requires a DECLARED panel and a floor
+
+    written BEFORE the raters run, and a free wave is not that panel. A free wave may report that its children
+
+    disagreed; it may not report how many agreed as if the count were a measurement.
+
+
+    THE THROUGHPUT MODE IS `--jobs`, AND IT RUNS THROUGH ONE PATH WITH THE OLD ONE. `--jobs` takes a JSON list of
+
+    `{provider, brief, task, model?}`, one DIFFERENT question per child, and both entry points feed ONE list of jobs
+
+    into ONE run path - so the two cannot drift into two schedulers. A job carrying an UNDECLARED key is refused: a
+
+    typo''d `modle` would otherwise run on the tier''s default model and read as the run its author asked for, which is
+
+    D-3034''s declaration with no reader wearing a config''s clothes. The width and duplicate-vendor rules are
+
+    unchanged and were NOT touched: `free_delegate_gate.fanout.concurrency` still caps a wave, one child per VENDOR,
+
+    because a second child on one rung spends the same quota for the same wall clock (P4).
+
+
+    THE WAVE NOW FILES ONE ROW ABOUT ITSELF, and that row is not a second copy of anything: shape, task digests,
+
+    per-child rc and seconds, wall, serial, speedup, joined verdict. The CHILD rows stay the door''s alone (C21) and
+
+    the wave row NAMES that ledger rather than copying a line of it. Without this row the lane could never answer the
+
+    question it exists for; with it, the next wave''s saving is a reading instead of a claim.
+
+
+    WHERE THE RULE LIVES WAS DECIDED BY A MEASUREMENT, NOT BY TASTE (D-2676). The shape rule''s first version sat in
+
+    the scheduler with a mutation declared over it, and the mutation gate refused it - correctly. MEASURED:
+
+    `scripts/free_fanout_parallel.py --selftest` exits 1 in its BASELINE inside that gate''s fixture, because the
+
+    free-tier door imports `pipeline.io_guard` and `agent.adapters.goose.child_env` while the fixture copies only
+
+    `scripts/` and `config/`. A red the gate cannot attribute is the BUG-589 MISDIAGNOSIS - is the mutation wrong,
+
+    or the fixture? So the pure rule and its controls moved to the pure side of the seam
+
+    (`scripts/lib/free_wave_shape.py` + `scripts/free_wave_shape_selftest.py`), where both sides of the mutation are
+
+    measurable, and the scheduler keeps the controls only IT can hold (width, duplicate vendor, the joined verdict,
+
+    one run path for two entry points).'
+  rationale: 'Four alternatives were available. (1) TELL THE OWNER THE LANE IS PARALLEL AND LEAVE IT: refused on measurement - eight waves, one distinct task each, so the lane''s marginal throughput was
+    one unit of work per wave, and saying otherwise would be a verdict claiming more than its instrument measured (D-3273). (2) ADD `--jobs` AND NOTHING ELSE: refused because the missing fact was not a
+    flag but a LICENCE - without a declared shape, a mixed wave is citeable as whichever shape a reader prefers, and the answer-shopping hazard BUG-1241 closes for retries stays open for panels. (3) PUT
+    THE SHAPE RULE IN THE SCHEDULER AND ACCEPT THE MUTATION GATE''S REFUSAL AS A KNOWN GAP: refused because the gap is avoidable - the rule is pure by construction, so moving it moved the mutation with
+    it, and D-2676 (iv) is satisfied rather than waived. (4) RAISE CONCURRENCY so each vendor takes several jobs: refused flatly - a second child on one rung spends the same quota for the same wall clock
+    (P4), and the number is an owner act, not an edit an agent makes while routing around a question.'
+  measured: 'ZERO MODEL CALLS, 2026-11-06. governance/free_delegate_fanout.jsonl: 38 child rows, 8 waves, digest multiplicity Counter({1: 7, 3: 3, 4: 3, 5: 2}) - i.e. every wave carried ONE distinct task.
+    Children of a wave share one second-resolution ts, so wall and serial are not reconstructable: the lane''s saving to date is UNMEASURED. scripts/free_fanout_parallel.py --selftest -> 21/21 controls
+    (18 fixture + 3 live) rc 0. scripts/free_wave_shape_selftest.py -> 12/12 controls rc 0. scripts/check_rail_mutations.py -> 75 declared rules SEEN to red (was 74), 1 negative control green, 37/15 declared
+    subjects covered, 6 derived from the commit boundary. Refusals exercised end to end with no network: a mixed wave (rc 1), an undeclared job key (rc 1), --jobs plus --providers in one run (rc 1), a duplicate
+    vendor through the jobs path (rc 1, the SAME rule the --providers path uses), an unreadable brief (rc 2, CANNOT MEASURE).'
+  verification: python3 scripts/free_fanout_parallel.py --selftest ; python3 scripts/free_wave_shape_selftest.py ; python3 scripts/check_rail_mutations.py ; python3 scripts/check_free_tier_delegate.py --selftest
+    (122/122, unchanged - the door was not touched) ; python3 scripts/check_declaration_consumers.py ; python3 scripts/gov_sync.py --check.
+  residual: '(1) THE EIGHT HISTORICAL WAVES HAVE NO WAVE ROW AND NEVER WILL: their wall and serial are not reconstructable, so the lane''s saving to date is UNMEASURED and must not be cited as if it were.
+    (2) `scripts/free_fanout_parallel.py` still carries NO mutation entry for its OWN controls - width, duplicate vendor, joined verdict, one run path - because its runner cannot go green in the mutation
+    gate''s fixture; D-2676 clause (iv) is therefore UNMET for that file and the remedy is a fixture decision (widen `fixture.include_dirs`, or give the lane a fixture-safe controls entry), which is its
+    own act. (3) TWO DATES ALREADY GOVERN THIS LANE AND NEITHER IS NEW HERE, but both are worth stating where the shape is now declared: the surface receipts were measured 2026-11-03 against `max_age_days:
+    14`, so from 2026-11-17 every rung reads REFUSE until `just free-surface` re-measures them; and `free_tier_expiry: 2026-12-06` moves the lane to `privacy`, where `refuse_assertion_kinds: true` REFUSES
+    the `hand_authored` briefs that 2 of the 4 recorded derivations used. A throughput workflow built on authored briefs would therefore die on a date rather than on a decision. (4) THE SENDABLE SLICE IS
+    NARROW AND THIS DECISION DOES NOT WIDEN IT: free_cloud_ladder.sovereignty_rule admits only non-proprietary material, so the bug and task backlog - which is about this repository''s own registers, rails
+    and configs - is not delegable to a free tier at all, and the honest expectation is throughput on RESEARCH INPUTS, not on the backlog.'

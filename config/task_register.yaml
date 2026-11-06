@@ -3921,3 +3921,23 @@ tasks:
   - R-29
   state: open
   gate: none - the pipeline can move this alone; it needs no owner word. It is sequenced AFTER the bench work because it is register hygiene, not a measurement.
+- id: T-354
+  priority: SHOULD
+  mover: pipeline
+  title: GIVE THE FREE WAVE A DECLARED SHAPE AND A DISTINCT-TASK MODE - the scheduler passed one task to every child, so parallel utilisation bought drafts of one answer rather than throughput, and neither
+    the wave's shape nor its wall-versus-serial saving could be read from any artifact
+  source:
+  - BUG-1319
+  - D-3357
+  - D-3273
+  - D-3034
+  - D-2676
+  state: done
+  gate: none - the pipeline can move this alone; it needs no owner word. Widening the free lane's CONCURRENCY or what may LEAVE would be an owner act, and neither is touched here.
+  closed: '2026-11-06'
+  closure_evidence: 'DELIVERED AND MEASURED 2026-11-06, zero model calls. (a) A closed three-shape vocabulary is declared in free_delegate_gate.fanout.wave_shapes with the sentence each shape licenses,
+    read once by scripts/lib/free_wave_shape.py and asserted SET-EQUAL to the code''s own names by a LIVE control in the scheduler. (b) --jobs is the throughput entry point (a JSON list of provider/brief/task/model)
+    and both entry points run through ONE run path. (c) A mixed wave is REFUSED by name and an undeclared job key is REFUSED, because a typo''d key would otherwise run on the tier default. (d) The wave
+    files its own row (shape, task digests, per-child rc and seconds, wall, serial, speedup, joined verdict) into free_delegate_gate.fanout.wave_ledger. Selftests: scheduler 21/21, wave-shape controls 12/12,
+    rail mutations 75 declared rules SEEN to red.'
+  closed_by: pipeline

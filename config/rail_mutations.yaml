@@ -1515,3 +1515,36 @@ mutations:
       The mutation restores the one-field read, so a closed row whose citation is dated exactly where this repository
       puts it is flagged again; the positive control cannot see the difference (both versions fire on an undated
       `evidence`), which is why the oracle has to be the NEGATIVE control.
+
+  - id: mixed_wave_reads_as_throughput
+    subject: scripts/lib/free_wave_shape.py
+    op: replace
+    find: |-
+      if len(digests) == 1:
+              return SAME_QUESTION_TRIANGULATION
+          return MIXED
+    replace: |-
+      if len(digests) == 1:
+              return SAME_QUESTION_TRIANGULATION
+          return DISTINCT_TASKS  # MUTATION (BUG-1319)
+    runner: scripts/free_wave_shape_selftest.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '[FAIL] two of three repeating is MIXED'
+    why: >-
+      BUG-1319/D-3357. Before this repair a wave had NO declared shape: the scheduler passed one task to every
+      child, so nothing in the tree could say whether a wave was N units of work or N drafts of one, and nothing
+      could be cited as either. This mutation restores the shapes-blind behaviour in its most seductive form - a
+      wave with two children repeating and one differing reads as THROUGHPUT, i.e. as three independent findings -
+      while every other control stays green, because the refusal sentence is never reached and no name leaves the
+      closed vocabulary. The oracle is the control that states the rule positively ("two of three repeating is
+      MIXED"), which is the claim a reader would otherwise make from the ledger alone.
+      WHY THE SUBJECT IS THE PURE LIB AND NOT THE SCHEDULER: MEASURED 2026-11-06, `scripts/free_fanout_parallel.py
+      --selftest` run inside this gate's fixture exits 1 in its BASELINE (ModuleNotFoundError: pipeline, then
+      agent), because the fixture copies `scripts/` and `config/` while the free-tier door imports
+      `pipeline.io_guard` and `agent.adapters.goose.child_env`. A red the gate cannot attribute is exactly the
+      BUG-589 MISDIAGNOSIS - is the mutation wrong, or the fixture? - so the rule moved to the pure side of the
+      seam, where the control and its oracle are both measurable. The scheduler keeps its own controls (width,
+      duplicate vendor, the joined verdict, one run path for two entry points); they have no mutation entry, which
+      is a NAMED residual rather than an unstated one.

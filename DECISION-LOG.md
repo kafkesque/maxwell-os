@@ -7831,3 +7831,17 @@ presentation. That last limb stays open as T-322, and it is now runnable.
 > four fixed sites and the 25/25 controls are unchanged, and the 25 controls were re-run after the edit (the selftest
 > is part of the file). Both digests are in `governance/r5_reviews.jsonl` with their rows carrying `tier` and
 > `max_tokens`, which is BUG-1311's fix working on the very first day it existed.
+
+> NOTE (2026-11-06; APPENDED, because this region is append-only — D-824). CORRECTION OF THE NOTE ABOVE, BY QUOTATION
+> (D-3038), not by deletion. It ended by asserting: *"The current bytes are `983a3bcb1b61eadb`, APPROVED on its first
+> draw at the same declared budget by the same reviewer."* THAT SENTENCE IS NOW FALSE, and it was false within the same
+> sitting: `scripts/check_r5_verdicts.py` was edited again after it was written — the "acknowledgements are empty"
+> control became two controls (the exact declared set, and an acknowledgement with no reason REFUSING the rail) — so
+> one further digest was drawn and approved, `8e78ca55976c79ad` being the last at the time of this line.
+>
+> THE LESSON IS THE ONE THIS SITTING HAS BEEN ENFORCING AND STILL TRIPPED OVER: a digest is a MOVING quantity, so prose
+> that restates one goes stale the moment the file is touched, and a stale digest in a record reads exactly like a
+> verdict that was never earned (the BUG-1252 shape). The authoritative artifact is `governance/r5_reviews.jsonl`, which
+> is append-only and now stamps `tier` and `max_tokens` on every row; the rail certifies the bytes that are STAGED, not
+> the bytes any note remembers. Where this log or a register field names a digest, read it as "a draw that happened",
+> never as "the current file" — the file is its own witness.

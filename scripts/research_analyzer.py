@@ -544,8 +544,33 @@ def audit_readings() -> dict[str, Any]:
     return audit
 
 
-def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, Any], result: dict[str, Any]) -> dict:
-    """Append ONE reading to the declared receipt. A reading is a NEW row, never an edit (append-only, R-D410)."""
+def prior_reading(rows: list[dict[str, Any]], table_sha16: str) -> dict[str, Any] | None:
+    """The LAST stored reading over this exact evidence table, or None. Pure, so a control drives it from fixtures.
+
+    THE TABLE DIGEST IS THE IDENTITY OF AN ACT, not of a question: two questions make two tables, and a re-run over the
+    same ledgers makes the SAME table byte for byte (the table is sorted with an id tie-break for exactly this reason).
+    So a second reading over one digest is the same judgement set read twice - two model calls to say the same thing in
+    different words, and a duplicate row in an append-only ledger that can never afterwards be removed.
+    """
+    for row in reversed(rows):
+        if str(row.get("table_sha16") or "") == str(table_sha16):
+            return row
+    return None
+
+
+def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, Any], result: dict[str, Any],
+                   *, reread_because: str = "") -> dict:
+    """Append ONE reading to the declared receipt. A reading is a NEW row, never an edit (append-only, R-D410).
+
+    A SECOND READING OVER A TABLE ALREADY READ IS REFUSED (T-345/D-3349). MEASURED 2026-11-06: six stored readings stood
+    on three distinct evidence tables, so half of them carried nothing the other half did not - and because the ledger is
+    append-only, a duplicate can only ever be HIDDEN afterwards (which is what the retrieval surface must then do) and
+    never removed. The legitimate re-read exists and is NAMED: a model change, a prompt change or a corrected table makes
+    re-reading the RIGHT act, so the caller passes `reread_because` and the reason is written INTO the row - the same
+    shape as the pruner's `--because` licence (D-3347: a destructive act names its decision), because a spend is also an
+    act with an author. The refusal NAMES the row it matched: a refusal that does not would teach the next session to add
+    the flag to everything.
+    """
     block = declared()
     table = table_text(rows)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -559,6 +584,17 @@ def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, An
     #: bare `counts`, which is that older assertion; the ledger is append-only, so the correction lives in the field
     #: names and in BUG-1298, never as an edited row.
     measured_counts = row_counts(rows, text)
+    table_digest = hashlib.sha256(table.encode("utf-8")).hexdigest()[:16]
+    if not reread_because:
+        stored, _unreadable = jsonl_rows(ROOT / str(block["receipt"]))
+        prior = prior_reading(stored, table_digest)
+        if prior is not None:
+            raise SystemExit("REFUSED (" + WRITER + "): a reading over this evidence table already exists - table "
+                             + table_digest + ", read " + str(prior.get("read_at") or "?") + ", written by "
+                             + str(prior.get("gen_model") or "?") + " and verified by " + str(prior.get("gen_verifier")
+                             or "?") + ". A second reading of the SAME table is two model calls for no new evidence, and "
+                             "an append-only ledger cannot afterwards be cleaned (T-345). If this re-read is right (a "
+                             "model, prompt or table change), name it: --reread --because <reason>.")
     row: dict[str, Any] = {
         "schema_version": "1",
         "gen_model": result.get("judge"),
@@ -568,7 +604,8 @@ def record_reading(question: str, rows: list[dict[str, Any]], meta: dict[str, An
         "read_at": stamp,
         "instrument": {"embedder": EMBED_MODEL, "weights": block["score"]["weights"],
                        "semantic_requested": meta.get("semantic_requested")},
-        "table_sha16": hashlib.sha256(table.encode("utf-8")).hexdigest()[:16],
+        "table_sha16": table_digest,
+        "reread_because": reread_because,
         "candidates_total": meta.get("candidates_total"),
         "candidates_in_table": meta.get("in_table"),
         "components_measured": meta.get("components"),
@@ -734,6 +771,15 @@ def controls() -> list[tuple[str, Any]]:
                 and len(floating["faults"]) == 1 and "NEITHER held NOR" in floating["faults"][0]
                 and len(unsupported["faults"]) == 1 and "NONE of its own citations" in unsupported["faults"][0])
 
+    def a_second_reading_of_the_same_table_is_REFUSED() -> bool:
+        #: T-345, two-sided on fixtures: the SAME digest matches the stored row (so the caller must name a reason), a
+        #: DIFFERENT digest does not (so two questions that make two tables are untouched), and an empty ledger matches
+        #: nothing. The cost of the first case is measured: 6 stored readings stood on 3 tables.
+        stored = [{"table_sha16": "aaa", "read_at": "t1"}, {"table_sha16": "bbb", "read_at": "t2"}]
+        return (prior_reading(stored, "bbb") == {"table_sha16": "bbb", "read_at": "t2"}
+                and prior_reading(stored, "ccc") is None
+                and prior_reading([], "aaa") is None)
+
     def a_reading_with_no_refs_is_MEASURED_not_faulted() -> bool:
         #: An append-only ledger cannot be repaired by editing a row. A row that declares nothing is HISTORY (BUG-1310),
         #: and the rail's job is to make the absence a number, not to turn every old row red forever.
@@ -767,6 +813,8 @@ def controls() -> list[tuple[str, Any]]:
         ("a ref token the table carries is not an invention (BUG-1310 sibling)", a_ref_token_the_table_carries_is_not_an_invention),
         ("a declared ref is HELD or PRUNED-BUT-CITED, and a floating one is a fault", a_declared_ref_must_be_held_or_pruned_but_cited),
         ("a row written before the derivation is MEASURED, never faulted", a_reading_with_no_refs_is_MEASURED_not_faulted),
+        ("a second reading of the SAME evidence table is refused unless a reason is named (T-345)",
+         a_second_reading_of_the_same_table_is_REFUSED),
     ]
 
 
@@ -778,6 +826,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--table", metavar="QUESTION", help="print the evidence table only (no model is called)")
     parser.add_argument("--no-semantic", action="store_true", help="skip the embedder and DECLARE it absent")
     parser.add_argument("--json", action="store_true", help="print the reading row as JSON")
+    parser.add_argument("--reread", action="store_true",
+                        help="re-read an evidence table already read; REQUIRES --because, and the reason is written "
+                             "into the row (T-345: a second reading of one table is a spend with no new evidence)")
+    parser.add_argument("--because", default="", help="why the re-read is right (a model, prompt or table change)")
     parser.add_argument("--selftest", action="store_true", help="run the known-answer controls")
     parser.add_argument("--check", action="store_true",
                         help="audit every stored reading's declared refs (BUG-1310's rail): HELD or PRUNED-BUT-CITED")
@@ -840,6 +892,27 @@ def main(argv: list[str] | None = None) -> int:
             print("NOTE semantic is DECLARED ABSENT for this run (--no-semantic): the score is a two-component mean "
                   "and is NOT comparable with a three-component one")
         return 0
+    #: A REFUSAL BEFORE THE SPEND (T-345). The table is deterministic, so its digest is knowable BEFORE the analyst is
+    #: called - which means the duplicate can be caught for the price of an embedding pass instead of two model calls.
+    #: The writer keeps its own guard as well (`record_reading`), because a caller added later must not be able to skip
+    #: the one check that stands between the ledger and a row that can never be removed.
+    if not (args.reread and str(args.because or "").strip()):
+        digest = hashlib.sha256(table_text(rows).encode("utf-8")).hexdigest()[:16]
+        stored, _unreadable = jsonl_rows(ROOT / str(declared()["receipt"]))
+        prior = prior_reading(stored, digest)
+        if prior is not None:
+            print("REFUSED (nothing was spent): a reading over this evidence table already exists.")
+            print("  table " + digest + "  read " + str(prior.get("read_at") or "?") + "  by "
+                  + str(prior.get("gen_model") or "?") + "  verified by " + str(prior.get("gen_verifier") or "?"))
+            print("  A second reading of the SAME table is two model calls for no new evidence (T-345). If this re-read "
+                  "is right, name it: --reread --because <reason>.")
+            return 1
+    if args.reread and not str(args.because or "").strip():
+        #: A REFUSAL BEFORE THE SPEND, not after it: the model calls are the expensive half and a re-read with no reason
+        #: is exactly the act the guard exists to stop (T-345). Same rule as the pruner's licence (D-3347).
+        print("REFUSED: --reread names no reason. A re-read of an evidence table already read must say WHY it is right "
+              "(-model, prompt or table change) with --because <reason>, and the reason is written into the row.")
+        return 2
     result = reading_for(question, rows)
     if result["problems"]:
         print("REFUSED: the reading was NOT recorded:")
@@ -848,7 +921,7 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print(table_text(rows))
         return 1
-    row = record_reading(question, rows, meta, result)
+    row = record_reading(question, rows, meta, result, reread_because=str(args.because or "").strip())
     print("READING (" + str(row["gen_model"]) + ", verified by " + str(row["gen_verifier"]) + ", "
           + str(len(row["citations"])) + " citation(s))")
     print(row["reading"])

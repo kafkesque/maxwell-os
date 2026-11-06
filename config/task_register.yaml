@@ -3559,7 +3559,17 @@ tasks:
     even after normalising scheme, `www`, trailing slash and query string (jaccard 0.000 on all three pairs); no normalised TITLE repeats across questions; and no stored `ref` is shared between two questions
     (refs per question 5 / 5 / 2, intersection 0). The readings are the mirror image: 6 rows, 3 distinct `table_sha16`, so 3 of 6 readings are re-reads of a table already read. THE TWO MEASUREMENTS POINT
     OPPOSITE WAYS, which is why T-343''s premise was falsified and this task exists instead.'
-  state: open
+  state: done
+  closed: '2026-11-06'
+  closure_evidence: 'DELIVERED, SEEN TWO-SIDED ON THE LIVE LEDGER. The guard is TWO checks, and they sit on opposite sides of the spend: (1) BEFORE the model calls, in main - the table is deterministic,
+    so its digest is known for the price of an embedding pass; running ''research_analyzer.py --question "retrieval augmented generation"'' now prints ''REFUSED (nothing was spent): a reading over this
+    evidence table already exists. table eebd21cb2a622975 read 2026-11-06T13:04:00Z by gpt-oss-20b-MXFP4-Q8 verified by gemma-4-E4B-it-MLX-4bit'' - the row it matched, named, before a token was spent; (2)
+    IN the writer (record_reading), because a caller added later must not be able to skip the one check between the ledger and a row that can never be removed. THE LEGITIMATE RE-READ IS A NAMED DOOR: --reread
+    requires --because and the reason is written INTO the row as reread_because (the pruner''s --because shape, D-3347), and --reread with no reason returns 2 before spending. NOT COMPARED ACROSS QUESTIONS:
+    the digest is of the TABLE, so two questions over overlapping candidates make two different tables and are untouched - which is the half that keeps this from becoming T-343''s falsified premise again.
+    Controls 23 -> 24; research_analyzer --check still green (6 readings, 1 declaring a ref, 6 HELD). The read-time collapse (D-3349, supersession on table_sha16) stays as the second half: the guard stops
+    new duplicates, the collapse hides the three that already exist.'
+  closed_by: pipeline (scripts/research_analyzer.py)
 - id: T-346
   priority: SHOULD
   mover: pipeline

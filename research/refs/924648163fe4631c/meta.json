@@ -1,0 +1,15 @@
+{
+ "bytes": 305666,
+ "content_type": "text/html",
+ "extract_chars": 7599,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-06T09:55:09Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "information retrieval",
+ "ref": "924648163fe4631c",
+ "requested_url": "https://github.com/musicinformationretrieval/musicinformationretrieval.com",
+ "sha256": "924648163fe4631c8c6a5c54d0c75b63e814fdb341cd13999f40329cc109675e",
+ "source": "gh_repos",
+ "url": "https://github.com/musicinformationretrieval/musicinformationretrieval.com"
+}

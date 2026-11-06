@@ -1,0 +1,15 @@
+{
+ "bytes": 288964,
+ "content_type": "text/html",
+ "extract_chars": 15726,
+ "extract_truncated": false,
+ "fetched_at": "2026-11-06T09:55:13Z",
+ "http_status": 200,
+ "lane": "code",
+ "query": "information retrieval",
+ "ref": "cc446485dc9031a6",
+ "requested_url": "https://github.com/harpribot/awesome-information-retrieval",
+ "sha256": "cc446485dc9031a6729ae52e04e5107197b861f1b1b85eec8229d9bf69067f44",
+ "source": "gh_repos",
+ "url": "https://github.com/harpribot/awesome-information-retrieval"
+}

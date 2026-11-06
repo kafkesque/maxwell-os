@@ -316,6 +316,17 @@ bench:
   # against the only ADMISSIBLE evidence there is (the role gates are declared not regradable, D-3265) and the suite
   # re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent in this sitting.
   #
+  # SUPERSEDED BY ITS OWN REMEDY, ONE HOUR LATER (D-3354/BUG-1315), quoted rather than edited away (D-3038): the
+  # paragraph above ended "*re-measures off-instrument rows on its next pass - 48 calls, deliberately not spent in
+  # this sitting*". The next pass could not run - the harness died on KeyError('min_free_gb') before measuring - so
+  # those 48 calls were IMPOSSIBLE, not unspent. D-3354 repaired the reader and the pass ran. MEASURED after it, same
+  # zero-call reader: n=72, rows_off_instrument 48 (the 24 fresh rows are ON the current instrument), acc 0.8750,
+  # margin +0.3750, false_approve 0.0833, false_reject 0.1389, false_insufficient 0.0278 - PASS against 0.25.
+  # THE CEILING DID NOT MOVE, and that is the point of having derived it from three bounds instead of from a reading:
+  # a fitted number would have needed re-fitting twice inside one hour. The noise bound only gets stronger as the
+  # pooled denominator grows (it is 36 gold items now, so one item is 0.0278 and two flips read 0.1944, still inside).
+  # Read the numbers above as the reading THIS KEY WAS DECLARED AGAINST; read the receipt for the current one.
+  #
   # WHAT A BREACH DOES, exactly, because a ceiling whose consequence is unstated is another declaration with no
   # reader: `pass` becomes False and "false_reject=... > 0.25" is printed AND written to the receipt, which is what
   # a seat's promotion or affirmation reads. It does NOT evict a seated model by itself (refusing a seat is the

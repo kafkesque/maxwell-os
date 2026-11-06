@@ -3,7 +3,7 @@ session:
   pipeline_commit: 'v3.0-D2485'
   schema_version: '3.0'
   project_root: knowledge pipeline/
-  status: '2026-11-06 D-2981: the user-facing faces are DERIVED (scripts/gov_sync.py) and joined to the registers. Register: 1458 decisions (82 needing action) / 1171 bugs (306 open / 2 held) / 77 open tasks (1 OWNER-moved, 76 pipeline). YOURS: 🟠 T-357 DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions a. AGENT NEXT: 🔴 T-1 ADOPT llmfit''s 5-level confidence vocabulary in the resolver; 🔴 T-101 HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated); 🟠 T-105 REA tier A/B mining — DEVONthink 3 (related-document ranking) and Curs.'
+  status: '2026-11-06 D-2981: the user-facing faces are DERIVED (scripts/gov_sync.py) and joined to the registers. Register: 1459 decisions (82 needing action) / 1171 bugs (306 open / 2 held) / 77 open tasks (1 OWNER-moved, 76 pipeline). YOURS: 🟠 T-357 DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions a. AGENT NEXT: 🔴 T-1 ADOPT llmfit''s 5-level confidence vocabulary in the resolver; 🔴 T-101 HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated); 🟠 T-105 REA tier A/B mining — DEVONthink 3 (related-document ranking) and Curs.'
 # ── THE SITTING'S OWN DECLARATION (BUG-222 / D-3317) ────────────────────────────────────────────────────────
 # THE ONE FIELD IN THIS FILE THAT IS NOT DERIVED AND NOT A DEFAULT: the class THIS sitting asserts. It is read by
 # `just birth-preflight` (scripts/session_birth_preflight.py) and joined to the newest USER session's own

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1458 decisions (census stamp 025e3cf7af891a25, 2026-11-06) · 1171 bugs (306 open / 863 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1459 decisions (census stamp 0ddb5092b79aa2a8, 2026-11-06) · 1171 bugs (306 open / 863 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1458 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 736 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1458, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1459 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 737 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1459, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
@@ -8460,3 +8460,48 @@ is correctly classified and wrongly **justified**: it is the harness's bundled C
 "a second execution surface beside `developer.shell`", and its `why` restates a cost the file's own header forbids
 restating — BUG-1326. A right classification resting on a wrong reason is a latent wrong classification, so it is
 registered rather than quietly reworded.
+## D-3363 — A DERIVED FACE IS DATED BY THE REGISTER, NEVER BY THE CLOCK (2026-11-06)
+
+**The defect, measured rather than felt.** At 2026-11-07 00:03 `just health` stopped at recipe line 118 with
+*"FAIL gov-sync: 4 join fault(s) — the faces do not equal their re-derivation"* on a tree whose `git status` was
+**clean**. The registers were byte-identical across the boundary — the census stamp read `025e3cf7af891a25` in the
+committed face *and* in the re-derivation — and the derived blocks still differed, by **one token per face**: the
+date. `derive()` computed it with `yaml_guard.today()`, the wall clock. The join rail fired on the passage of time,
+not on a change to its subject.
+
+**Why that is a defect and not a reminder.** A face is stale when the census it publishes is no longer the
+registers'. At 00:03 that was false in the strictest sense this repository can state, because the digest that
+identifies the census had not moved. The red announced *"a day boundary passed"* — a fact about the clock, not
+about the artifacts — on the one instrument that says whether anything else is degraded, which is how a rail
+teaches its readers to skim it (BUG-457's argument, one hour after BUG-1324 paid it). The workaround
+(`gov_sync --apply`) rewrote four governance files to change one character, defeating the write guard's own
+property that a write which changes nothing should write nothing.
+
+**The rule.** A derived face's date is the task register's own `updated:` field, read through a new pure
+`face_date(tasks, override)`. That field is bumped by the register's **own writer** on every write, so it is a fact
+about the **data**: two derivations of one census produce identical bytes, and the date means *"the census I
+describe is as of this day"* rather than *"the day somebody happened to run the deriver"*. A register carrying no
+date **refuses** the derivation instead of falling back to the clock (C16), because the one thing this rule must
+never do is restore the defect it retires. `GOV_SYNC_DATE` remains an override, so a replay is a declared fact.
+
+**Why the task register and not a new field.** It is the only register that carries a writer-maintained date today
+(`decisions_summary.json` and `bug_status.json` carry digests and counts, no date), so choosing it costs no new
+declaration and no second home — and it is the face's dominant subject: the two lanes, the priorities and the
+counts a reader acts on are the task register's. Where it lags (a bug-only write), the census **stamp** still moves
+and the join still fires: the date is decoration, the stamp is identity, and this record makes that ordering
+explicit rather than incidental.
+
+**Measured.** After: `--apply` writes the faces dated `2026-11-06` — the register's day, not the clock's — a
+**second** `--apply` over the same registers writes nothing, and `--check` reads rc 0. Controls 51/51, three of
+them this rule in both directions (the register's date is used; an absent date is FATAL; the pin overrides). The
+whole-set reading that found it: `run_ladder.py --collect health`, 222 declaring lines, 849.0 s, receipt
+`temp/ladder_receipt.json` (coverage `e3cc51204b20df1e`), 3 faults — this one, BUG-1322's boundary rehearsal, and
+the commit-frontier reading the uncommitted faces produced. Lint at parity with HEAD (7 findings against 8, none
+added); R5 deep APPROVE.
+
+**Residual, stated so it is not read as complete.** T-356 asks a **frozen** face to *say* it is frozen; this record
+makes the date truthful so that "as of <day>" is a fact the face can be trusted to state, and it does **not**
+discharge T-356 — a face that was not re-derived must still name the census it is still showing. BUG-1328 is
+registered and untouched: three readers decode with `errors="replace"`, and routing them through
+`scripts/lib/artifact_encoding.py` would make a **scoring** reader fail closed where it currently substitutes, so
+each site needs its own judgement rather than a sweep inside an unrelated fix.

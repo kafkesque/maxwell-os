@@ -30869,3 +30869,122 @@ decisions:
     its own profile (knowledge / research / sandbox). The owner''s decision is which of those the default should be (T-357).'
   - '`code_execution` remains resident and its policy `why` is measurably WRONG (it is the harness''s bundled CODE MODE, `type: platform`, not "a second execution surface beside developer.shell"), recorded
     as BUG-1326 rather than repaired here: a right classification resting on a wrong reason is a latent wrong classification.'
+- id: D-3363
+  state: ACTIVE
+  date: '2026-11-06'
+  by: assistant
+  category: GOVERNANCE FACES / DERIVATION IDENTITY (BUG-1327, BUG-1328, D-2981, D-2648, D-3273, T-356)
+  title: A DERIVED FACE IS DATED BY THE REGISTER IT DESCRIBES, NEVER BY THE CLOCK - two derivations of one census are identical bytes, the date REFUSES rather than falling back to the clock, and a face's
+    date now means what a reader needs it to mean
+  bugs:
+  - BUG-1327
+  - BUG-1328
+  tasks:
+  - T-356
+  files:
+  - scripts/gov_sync.py
+  - governance/buglog.md
+  - DECISION-LOG.md
+  - agent/session_seed.yaml
+  - MASTER-TASK-REGISTER.md
+  - config/task_register.yaml
+  decision: 'THE DEFECT, MEASURED RATHER THAN FELT (BUG-1327). At 2026-11-07 00:03 `just health` stopped at recipe line 118 with "FAIL
+
+    gov-sync: 4 join fault(s) - the faces do not equal their re-derivation" on a tree whose `git status` was CLEAN.
+
+    The registers were BYTE-IDENTICAL across the boundary - the census stamp read 025e3cf7af891a25 in the committed
+
+    face AND in the re-derivation - and the derived blocks still differed, by ONE token per face: the date. The
+
+    cause was `derive()` computing it with `yaml_guard.today()`, the wall clock. So the join rail fired on the
+
+    passage of time, not on a change to its subject.
+
+
+    WHY THAT IS A DEFECT AND NOT A REMINDER. A face is stale when the census it publishes is no longer the
+
+    registers''. At 00:03 that was FALSE in the strictest sense this repository can state, because the digest that
+
+    identifies the census had not moved. The red announced "a day boundary passed" - a fact about the clock, not
+
+    about the artifacts - on the ONE instrument that says whether anything else is degraded, which is how a rail
+
+    teaches its readers to skim it (BUG-457''s argument, one hour after BUG-1324 paid it). The workaround
+
+    (`gov_sync --apply`) rewrote four governance files to change one character, defeating the write guard''s own
+
+    property that a write which changes nothing should write nothing.
+
+
+    THE RULE. A derived face''s date is the TASK REGISTER''s own `updated:` field, read through a new pure
+
+    `face_date(tasks, override)`. That field is bumped by the register''s OWN writer on every write, so it is a fact
+
+    about the DATA: two derivations of one census produce IDENTICAL BYTES, and the date means "the census I describe
+
+    is as of this day" rather than "the day somebody happened to run the deriver". A register carrying no date
+
+    REFUSES the derivation instead of falling back to the clock (C16), because the one thing this rule must never
+
+    do is restore the defect it retires. `GOV_SYNC_DATE` remains an override, so a replay is a declared fact.
+
+
+    WHY THE TASK REGISTER AND NOT A NEW FIELD. It is the only register that carries a writer-maintained date today
+
+    (`decisions_summary.json` and `bug_status.json` carry digests and counts, no date), so choosing it costs no new
+
+    declaration and no second home. It is also the face''s dominant subject: the two lanes, the priorities and the
+
+    counts a reader acts on are the task register''s. Where it lags (a bug-only write), the census STAMP still moves
+
+    and the join still fires - the date is decoration, the stamp is identity, and this record makes that ordering
+
+    explicit rather than incidental.
+
+    '
+  rationale: 'Three alternatives refused. (1) RELAX THE JOIN to ignore the date when the stamp matches: refused - it puts a
+
+    second, weaker definition of "stale" beside the byte comparison the writer''s own read-back relies on, and a rule
+
+    that says "equal except for this token" is precisely the shape a later reader misreads. (2) DROP THE DATE
+
+    entirely and print only the stamp: refused for now, not on principle - the stamp is a hex digest and the date is
+
+    the only human-readable "as of" on the face, and removing it is a face-shape change a reader may be relying on;
+
+    the derived date is now truthful, so the cheaper correction was to date it correctly. (3) DERIVE THE DATE FROM
+
+    THE FILE MTIME: refused - an mtime is filesystem state that a clone or a copy resets, so the face''s date would
+
+    be "when this checkout happened", the same clock defect wearing a different hat.
+
+    '
+  measured: 'MEASURED 2026-11-06/07, zero model calls, /opt/homebrew/bin/python3.
+
+    BEFORE: four faces stale on a clean tree; the only diff per face was 2026-11-06 -> 2026-11-07; the census stamp
+
+    identical on both sides.
+
+    AFTER: `--apply` writes the faces dated 2026-11-06 (the REGISTER''s day, not the clock''s), a SECOND `--apply` over
+
+    the same registers writes NOTHING (`unchanged` four times), and `--check` reads rc 0.
+
+    CONTROLS: `gov_sync.py --selftest` 51/51, three of them this rule in both directions - the register''s date is
+
+    used, an absent date is FATAL, and the reproducibility pin overrides.
+
+    WHOLE-SET READING that found it: `run_ladder.py --collect health`, 222 declaring lines, 849.0 s, receipt
+
+    temp/ladder_receipt.json (coverage e3cc51204b20df1e), 3 faults - this one, BUG-1322''s boundary rehearsal, and
+
+    the commit-frontier reading the uncommitted faces produced. Lint at parity with HEAD (7 findings against 8, none
+
+    added). R5 deep APPROVE, gpt-oss-20b-MXFP4-Q8, sha16 6e4a58785ae1b92a.
+
+    '
+  consequences:
+  - 'A face can no longer go stale by itself. The property is stated as a control, not as an intention: two derivations of one census are equal across a midnight.'
+  - This is T-356's requirement read from the other side, and does not discharge it. T-356 asks a FROZEN face to SAY it is frozen; this record makes the date truthful so that "as of <day>" is a fact the
+    face can be trusted to state. The remaining half - a face that was NOT re-derived must name the census it is still showing - is untouched.
+  - '`bug_status.json` and `decisions_summary.json` still carry no date of their own. Nothing needs one while the stamp identifies the census, and recording the gap here stops a future reader from thinking
+    the choice was overlooked.'

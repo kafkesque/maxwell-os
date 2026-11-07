@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1176 bugs (303 open / 871 closed / 2 held; highest OPEN = BUG-1333) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1178 bugs (304 open / 872 closed / 2 held; highest OPEN = BUG-1335) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36926,3 +36926,131 @@ rather than published.
 **WHAT STAYS OPEN, AND IT IS A DIFFERENT BUG.** `BUG-1333` — the golden set was anchored from the ranked list it
 is scored against, so `recall@10 = 1.000` is an arithmetic identity. That is the ruler's PROVENANCE, not its leg,
 and it is not fixed by anything here. Task: **T-116** (limb 2, pooled growth). Decision: **D-3371**.
+
+## BUG-1333 (MED, OPEN 2026-11-07) — CORRECTED FOUR HOURS AFTER FILING: the identity claim is DISPROVEN by measurement, and what survives is the ANCHOR PROVENANCE
+
+**WHAT THIS BLOCK IS.** The block above filed this as HIGH with the headline *"recall@10 = 1.000 is an
+ARITHMETIC IDENTITY"*. **THAT HEADLINE IS WRONG AND THIS BLOCK RETIRES IT.** It is kept verbatim above because
+R-D410 forbids tidying a record, and because the way it was wrong is more instructive than the finding it
+claimed.
+
+**MEASURED 2026-11-07, the same sitting, with the instrument that was being built to fix it.** While building
+T-116 limb (2) (`pipeline/retrieval_benchmark.py --pool-sheet`), the per-anchor ranks were printed instead of
+assumed. On the SERVED leg, at pool depth 20:
+
+| query | the four owner anchors' ranks in the served leg | recall@10 |
+|---|---|---|
+| `why is time treated like money` | 4, 7, 9, **11** | 0.750 |
+| `how does combining doing, thinking, and refining` | 3, 9, 10, **11**, **14** | 0.400 |
+| `why should you accept that problems are too…` | 2, 4, 8, 10 | 0.750 |
+
+So the anchors are **not** all inside the top 5 or the top 10, and `recall@10` **can** fall. The inference in
+the block above — *"anchor ⊆ production_top5 ⊆ production_top10 → recall@10 = 1.000 by set inclusion"* — was
+**arithmetic over the 2026-10-11 anchoring sheet read as if it described today's ranking.** It described the
+pool the anchors were CHOSEN from, not where they sit now.
+
+**AND THEN THE REAL FINDING, WHICH IS WHY THE NUMBER STILL READ 1.000 WHILE THE ANCHOR SAT AT RANK 11.**
+`search(conn, q, limit=10)` returns four anchors at ranks `3, 6, 8, 9`; `search(conn, q, limit=20)` returns the
+SAME four at `4, 7, 9, 11`. **The served path's top-10 is not the first ten of its top-20** — because
+`_rerank_pool_size(limit) = min(max(limit x 5, 20), 100)`, so asking for 10 sizes the rerank pool at 50 and
+asking for 20 sizes it at 100, and a wider pool can promote a document the narrower one never returned.
+**MEASURED over the whole ruler: 22 of 29 queries change their top-10 when asked for 20 instead of 10.** Filed
+separately as **BUG-1335**, because it is a defect of the SERVED PATH and not of the ruler.
+
+**WHAT ACTUALLY SURVIVES OF THIS BUG, AND IT IS NOT NOTHING.** (a) The 2026-10-11 candidate pool was **one leg**
+(`leg` = `vector+rerank`, 150 of 150 rows; 0 of 30 queries pooled), so the ruler's expected set was harvested
+from the leg it scores — the **provenance** defect, which is what D-2991 declared as a `by_construction`
+ceiling and what T-116 exists to fix. (b) The harness printed `production 1.000` in its human-facing table with
+nothing beside it, while the registry row that bounds it (`config/measurement_baselines.yaml#rails[retrieval]
+.ceiling`) had been there since 2026-10-13 — a reader in one path (`--emit`) and none in the other (BUG-1241's
+class). **BOTH ARE NOW FIXED**: the table prints its declared ceiling and refuses a metric with no registry row
+(`_declared_rail_or_refuse`, `_ceiling_sentence`, 5 new known-answer controls), and the pooled sheet measures
+provenance per query.
+
+**THE LESSON, FILED SO IT IS NOT REPEATED (D-3273, one level down).** *A number computed from an artifact's
+DESIGN is not a measurement of that artifact's BEHAVIOUR.* The 2026-10-11 sheet proved what the anchors were
+drawn from; it did not prove where they sit today, and the two are 3–6 months and one rechunk apart.
+**The remedy for this class is not more arithmetic over old artifacts — it is printing the quantity, per query,
+from the live store.** Which is exactly what the new `--pool-sheet` does, and it took eleven minutes.
+
+**STATUS.** MED, OPEN for (a) only, and (a) is fully owned by T-116 limb (2), whose instrument now exists:
+`python3 pipeline/retrieval_benchmark.py --pool-sheet <csv>` → **1342 pooled candidate rows over 29 queries;
+762 of them MISS from the served leg, across 29 of 29 queries** — i.e. every query in the ruler now has
+candidates that can make it fail.
+
+## BUG-1335 (HIGH, OPEN 2026-11-07) — THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path answers a different question at every k
+
+**THE DEFECT IN ONE LINE.** `pipeline/retrieve.py::_rerank_pool_size(limit) = min(max(limit x 5, 20), 100)`
+sizes the candidate pool FROM the requested limit, so `search(q, limit=10)` is not the first ten rows of
+`search(q, limit=20)` — it is a different ranking drawn from a smaller pool.
+
+**MEASURED 2026-11-07 (one store, one interpreter, the 29-query owner-signed ruler).**
+- `pool(10) = 50`, `pool(20) = 100`, `pool(50) = 100` (`RERANK_POOL_MULTIPLIER=5`, `FLOOR=20`, `CAP=100`).
+- **22 of 29 queries** return a top-10 that differs from the first ten of their own top-20 (9 of 10 rows shared,
+  one replaced).
+- One query, four owner anchors, ranks **3, 6, 8, 9 at limit=10** versus **4, 7, 9, 11 at limit=20/50** →
+  `recall@10` reads **1.000** or **0.750** for the same leg, the same query and the same store, decided ONLY by
+  how many rows the caller asked for.
+
+**WHY IT IS HIGH AND NOT COSMETIC.** A top-k contract has one property every caller assumes: *the first k of a
+larger answer is the smaller answer.* This path breaks it, so:
+1. **The benchmark's headline number is a property of the harness's `-k`, not of the served path.** T-127 exists
+   so an accuracy carries its baseline and ceiling; this bug means it must also carry its `k` AND its resulting
+   pool width, and it did not.
+2. **Two call sites in this tree ask with different limits and therefore get different rankings for the same
+   query**: `scripts/reanchor_retrieval_goldens.py` asks for `5` (pool **25**), `pipeline/retrieval_benchmark.py
+   --methods production` asks for `10` (pool **50**), and the CLI asks for whatever the user typed. So the
+   OWNER'S SIGNING SHEET was ranked by a DIFFERENT function than the one the ruler scores — the sheet's `rank`
+   column and the harness's `recall@k` do not describe the same retriever.
+3. **A paginating consumer would see it**: page 2 computed at a larger limit can contain a row that outranks
+   something on page 1.
+
+**WHAT IS *NOT* CLAIMED.** This is not a reranker defect: rerank scores are per (query, document), so a wider
+pool legitimately promotes documents the narrower pool never surfaced. The defect is the **coupling**: retrieval
+depth should be a declared CONSTANT of the served path, and `limit` should TRUNCATE it, never size it. D-2980
+introduced the coupling deliberately (it replaced a literal 30 with a policy that tracks `limit`) and it is
+right that one home owns the pool — it simply never declared this consequence, and nothing measured stability
+under `limit` until now.
+
+**THE REMEDY IS A DECISION, NOT A PATCH, AND IT IS PRICED.** Making the pool a fixed declared width
+(`serving.pool.width`) and letting `limit` truncate is a two-line change with three consequences that must be
+measured FIRST, because each one moves published numbers: (a) `recall@10` at pool 100 is **0.75** on a query that
+reads 1.000 at pool 50 — so every retrieval receipt in `governance/METRICS.jsonl` becomes incomparable to the
+next; (b) rerank wall-clock grows for small requests (a 10-row ask currently reranks 50, a fixed 100 doubles
+it — measured on 393-weight cross-encoder loads, not guessed); (c) the `-k` a caller passes becomes purely a
+projection, which is what every caller already assumes. **Filed for a decision; not patched blind.**
+
+**CONTROLS THAT MUST ACCOMPANY THE FIX (so the fix is falsifiable).** A `--selftest` control asserting
+`top(k) == top(k+n)[:k]` for k in {5,10,20} and n in {10,40}; and a metric note carrying `k` AND `pool_width`,
+because after this bug a recall without its pool width does not identify the function that produced it.
+
+## BUG-1334 (MED, FIXED 2026-11-07) — ALL THREE DECLARED YOUTUBE CHANNELS RETURNED HTTP 404: the research feed's conference had no reader, so nothing ever noticed it was dead
+
+**THE FINDING.** Adding the owner's fourth channel (`@code4AI`) exposed that the OTHER THREE entries in
+`feed.opml`'s `YouTube Channels` block were dead rather than quiet:
+
+| declared by this tree | what it actually resolved | the live id, verified the same day |
+|---|---|---|
+| AI Engineer — `UCkA3AB6Y4MQKu3NwAaZfB6g` | `<title>Error 404 (Not Found)!!1</title>`, **0 entries** | `UCLKPca3kwwd-B59HNr-_lvA` → **15 entries** |
+| IBM Technology — `UCKWaEZ-_VweaEx1jVdoCCRw` | **Error 404**, 0 entries | `UCKWaEZ-_VweaEx1j62do_vQ` → **15 entries** |
+| Blaizzy — `UCWg7K2a6BwCk1jNj9R2EeRg` | **Error 404**, 0 entries | `UCYQuKfK0Xm_bUIlWU5H3G-w` → title resolves, **0 entries** (IDLE, a different finding) |
+
+**WHY IT SURVIVED (three classes, each already paid for once in this tree).**
+1. **A `channel_id` is not a name.** It is a 24-character handle that survives a rename and dies on a migration,
+   so a DEAD feed and a QUIET channel are indistinguishable from the outside — and were indistinguishable from
+   the inside too, because nothing inside read the file (BUG-1241).
+2. **The IBM pair differs only after character 13** (`...Ex1jVdoCCRw` vs `...Ex1j62do_vQ`). A prefix comparison
+   would have called them EQUAL and passed. That is BUG-344/345 — a one-character typo in a sha256 pin that
+   passed for two sessions because every check compared a 16-char prefix — at the feed layer, one year later.
+3. **The consequence was invisible and benign-looking:** the "weekly review for techniques & talks" source
+   silently stopped delivering, and the OWNER began hand-delivering links. Two of the four sources classified in
+   `governance/NOT-YET-EVALUATED-RESEARCH.md` on 2026-11-07 arrived that way.
+
+**FIXED, AND THE FIX IS FALSIFIABLE.** The four entries now carry verified ids, `entries=` counts, the date, and
+a one-line re-verification command inside the OPML comment. `@code4AI` ("Discover AI", `UCfOvNb3xj28SNqPQ_JIbumg`)
+was ADDED as a SOURCE — a ranked query to be mined, never a sample (D-3161).
+
+**AND THE RAIL THAT WAS DELIBERATELY NOT BUILT.** A ladder line that curls 68 feed URLs would make the
+whole-set verdict depend on the network: a dead feed would turn a green ladder red on a plane, which is a false
+red that spends the rail's authority (D-3273). The honest state is a DATED MANUAL VERIFICATION whose command
+lives in the file it verifies — and the re-verification interval is the research cadence that already exists.

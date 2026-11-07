@@ -358,16 +358,36 @@
     <!-- YOUTUBE CHANNELS — weekly review for techniques & talks       -->
     <!-- D2116: Added 2026-07-26                                       -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════════════════════════════
+         BUG-1334 (2026-11-07): ALL THREE DECLARED YOUTUBE CHANNEL IDS RETURNED HTTP 404. THIS WHOLE SECTION WAS DEAD.
+         MEASURED 2026-11-07: `curl -s "https://www.youtube.com/feeds/videos.xml?channel_id=<declared>"`
+         answered `<title>Error 404 (Not Found)!!1</title>` with 0 <entry> nodes for ALL THREE ids below. A
+         channel_id is not a name: it is a 24-character handle that survives a rename and dies on a channel
+         migration, so a declared feed with a dead id looks exactly like a quiet channel and NOTHING in this tree
+         reads it (BUG-1241). The three ids were replaced with ones verified the same day, and each entry now
+         carries `entries=` — the number of <entry> nodes ACTUALLY returned — so a future reader can tell a live
+         feed from a dead one without re-deriving the history.
+         VERIFY (one line, network — deliberately NOT a ladder rail, because the ladder must run offline):
+           for id in $(grep -o 'channel_id=[A-Za-z0-9_-]*' feed.opml | cut -d= -f2 | sort -u); do
+             printf '%s ' "$id"; curl -s --max-time 20 \
+               "https://www.youtube.com/feeds/videos.xml?channel_id=$id" \
+               | grep -o '<entry>' | wc -l; done
+         A `0` beside a title of `Error 404` is DEAD. A `0` beside the real channel title is an idle channel —
+         the two are NOT the same finding.
+         ═══════════════════════════════════════════════════════════════════════════════════════════════════ -->
     <outline text="YouTube Channels" description="Weekly review for agentic/AI engineering techniques">
-      <outline type="rss" text="AI Engineer" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCkA3AB6Y4MQKu3NwAaZfB6g"
+      <outline type="rss" text="AI Engineer" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA"
                htmlUrl="https://www.youtube.com/@aiDotEngineer"
-               description="AI Engineering talks, agent architectures, production patterns. Source of Emil Eifrem/Neo4j talk, Daniel Chalef/Zep provenance talk."/>
-      <outline type="rss" text="IBM Technology" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCKWaEZ-_VweaEx1jVdoCCRw"
+               description="AI Engineering talks, agent architectures, production patterns. Source of Emil Eifrem/Neo4j talk, Daniel Chalef/Zep provenance talk. ID CORRECTED 2026-11-07 (BUG-1334): the declared id UCkA3AB6Y4MQKu3NwAaZfB6g answered HTTP 404; this one returns 15 entries (latest: 'How to Get Frontier Coding Results at 70% Lower Cost — Nouha Dziri, Cohere', 2026-11-07)."/>
+      <outline type="rss" text="IBM Technology" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCKWaEZ-_VweaEx1j62do_vQ"
                htmlUrl="https://www.youtube.com/@IBMTechnology"
-               description="IBM's agentic AI patterns, CoALA cognitive architecture, skill.md standard. Production-proven enterprise agent patterns."/>
-      <outline type="rss" text="Blaizzy (mlx-vlm/Nativ)" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCWg7K2a6BwCk1jNj9R2EeRg"
+               description="IBM's agentic AI patterns, CoALA cognitive architecture, skill.md standard. Production-proven enterprise agent patterns. ID CORRECTED 2026-11-07 (BUG-1334): the declared id UCKWaEZ-_VweaEx1jVdoCCRw answered HTTP 404 (it differs from the live one only after the 13th character — a prefix comparison would have called it equal and passed, the BUG-344/345 lesson at the feed layer); this one returns 15 entries."/>
+      <outline type="rss" text="Blaizzy (mlx-vlm/Nativ)" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCYQuKfK0Xm_bUIlWU5H3G-w"
                htmlUrl="https://www.youtube.com/@Blaizzy"
-               description="mlx-vlm author, Nativ app developer. MLX inference, local AI on Mac."/>
+               description="mlx-vlm author, Nativ app developer. MLX inference, local AI on Mac. ID CORRECTED 2026-11-07 (BUG-1334): the declared id UCWg7K2a6BwCk1jNj9R2EeRg answered HTTP 404; this one resolves the title 'BlaizZy' and returns 0 entries — an IDLE channel, which is a different finding from a dead id (see the verify block above)."/>
+      <outline type="rss" text="Discover AI (@code4AI)" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCfOvNb3xj28SNqPQ_JIbumg"
+               htmlUrl="https://www.youtube.com/@code4AI"
+               description="ADDED 2026-11-07 (owner link). Paper-review channel: one 15-25 min episode per arXiv paper, agent harnesses, memory, embeddings, RAG, local post-training. Verified the same day: 15 entries. It is a SOURCE and is therefore mined, not sampled (D-3161) — the first screen of 45 titles is a sample of a deeper back catalogue."/>
     </outline>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

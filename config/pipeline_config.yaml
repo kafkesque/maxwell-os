@@ -1109,6 +1109,19 @@ retrieval_benchmark:
     sample: 30
     order: fb_id          # deterministic sample (C12/C20: no unrecorded randomness)
     legs: [production, fts, vector, vector+rerank, hybrid, hybrid+rerank]   # D-2980: production = the SERVED path (the dispatcher) is the REFERENCE leg
+  #: T-116 LIMB (2) — THE POOL SHEET. BUG-1333's remedy needs one measurement the tree has never taken:
+  #: WHICH QUERIES THE SERVED LEG ACTUALLY MISSES, at what rank, and whether a candidate exists because SOME
+  #: OTHER leg found it. MEASURED 2026-11-07 over the committed artifacts: every one of the 120 signed anchors
+  #: sat at rank 1-5 of the SERVED leg's own top-5 (max anchor rank 5, harness k 10) and 150 of 150 candidate
+  #: rows came from ONE leg with 0 of 30 queries pooled — so `recall@10 = 1.000` was set inclusion, which is
+  #: what `config/measurement_baselines.yaml#rails[retrieval].ceiling` has declared since D-2991.
+  #: `depth` is the per-leg pool the sheet harvests. It MUST be >= top_k, or the sheet cannot express
+  #: "the served leg misses this candidate" (the miss is a rank beyond top_k). `legs` is the POOL order, and
+  #: the order is meaningful: the first declared leg that returns a candidate names it, so `served` must be
+  #: first or every pooled row's `leg` would be a control leg.
+  pool_sheet:
+    depth: 20
+    legs: [production, fts, vector, hybrid]
   reanchor:
     candidates: 5
     snippet_chars: 220

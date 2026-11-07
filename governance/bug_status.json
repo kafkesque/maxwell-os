@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1176,
-  "open_n": 303,
-  "closed_n": 871,
+  "total_ids": 1178,
+  "open_n": 304,
+  "closed_n": 872,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3068,10 +3068,22 @@
     {
       "id": "BUG-1333",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY,",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "config/measurement_baselines.yaml",
         "config/pipeline_config.yaml",
         "pipeline/retrieval_benchmark.py"
+      ]
+    },
+    {
+      "id": "BUG-1335",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path",
+      "events": 1,
+      "artifacts": [
+        "governance/METRICS.jsonl",
+        "pipeline/retrieval_benchmark.py",
+        "pipeline/retrieve.py",
+        "scripts/reanchor_retrieval_goldens.py"
       ]
     }
   ],
@@ -3946,7 +3958,8 @@
     "BUG-1329",
     "BUG-1330",
     "BUG-1331",
-    "BUG-1332"
+    "BUG-1332",
+    "BUG-1334"
   ],
   "held": [
     {

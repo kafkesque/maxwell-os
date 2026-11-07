@@ -498,6 +498,7 @@ may_touch:
 - scripts/free_fanout_parallel.py
 - config/escalation_policy.yaml
 - governance/free_fanout_waves.jsonl
+- governance/golden_pool_candidates_20261107.csv   # T-116 limb (2), 2026-11-07: the pooled sheet a HUMAN signs. NAMED, never globbed (D-3312) - the dated name is the artifact, so a glob would grant every future pool sheet without a widening.
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3121,5 +3122,25 @@ widening_log:
     why: 'the declared home of one row per wave: shape, task digests, per-child rc and seconds, wall, serial, speedup, joined
       verdict. It does not exist yet because no wave has run since the repair, and that is stated rather than papered over
       - the first real wave creates it. Named, never globbed (D-3312).'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-07'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest
+    leverage step ... and update and synchronise gov dependencies in the agreed clean structural organised manner, and do
+    the forensic audit before any serious implementation". This grant is a widening of PATH, not of scope: every named
+    path is either a file the measurement repair must write or the artifact a HUMAN must sign next, and nothing outside
+    the list becomes committable.'
+  addendum: 'BUG-1333 correction + BUG-1335 + T-116 limb (2). The pooled candidate sheet is a GOVERNANCE artifact by the
+    same argument that put MARKET_RESEARCH_*.md and the LOCAL_BRAIN_CAPABILITY_LADDER there: it is the sheet the owner
+    signs, not a temp product. It is written by `pipeline/retrieval_benchmark.py --pool-sheet`, which owns the leg
+    vocabulary the pooled columns are derived from.'
+  additions:
+  - pattern: governance/golden_pool_candidates_20261107.csv
+    why: 'the T-116 limb (2) pooled sheet: one row per (query, candidate) across production/fts/vector/hybrid, carrying
+      `served_rank` — BLANK means the SERVED leg misses that candidate, which is the only kind of row that can make the
+      ruler fail and therefore the only kind a human should spend attention signing. MEASURED on the governed run: 1342
+      rows / 29 queries, 762 misses across 29 of 29 queries. It sits beside governance/golden_reanchor_candidates_20261011
+      .reviewed.csv on purpose: the existing applier stays the only writer, so this is an INPUT to a human, never a golden.'
   may_touch_untouched: false
   will_not_touch_untouched: true

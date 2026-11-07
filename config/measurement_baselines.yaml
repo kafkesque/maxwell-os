@@ -69,7 +69,13 @@ rails:
       the fraction of a query's owner-signed anchors that the SERVED path returns in its top k,
       MICRO-averaged over expected anchors (pipeline/retrieval_benchmark.py::_recall_at_k)
     instrument: pipeline/retrieval_benchmark.py
-    invocation: /opt/homebrew/bin/python3 pipeline/retrieval_benchmark.py --emit
+    # INVOCATION CORRECTED 2026-11-07 (BUG-1332 follow-through). This line named
+    # /opt/homebrew/bin/python3, which was TRUE while the DECLARED pin could not import sqlite-vec and the
+    # vector leg only worked there (D-3371). The install landed 2026-11-07, so the DECLARED pin now serves
+    # the declared leg and there is no longer any reason for a second home to say "the python". Left
+    # uncorrected it would have been the exact class this tree keeps paying for: a registry that instructs
+    # the next reader to run a DIFFERENT interpreter than the repository declares (D-3034, BUG-1241).
+    invocation: python3 pipeline/retrieval_benchmark.py --emit   # `python3` = scripts/resolve_python.sh -> run.python_bin
     ruler: config/golden/retrieval_queries.yaml
     population: >-
       the owner-signed golden query set (version 5): 29 queries carrying 120 signed anchor names that

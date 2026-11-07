@@ -34,6 +34,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import sqlite3
 import sys
@@ -44,6 +46,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# D-2939: owner-approved NAMES -> current fb_ids (the pointer is mechanical).
+from pipeline.golden import resolve_golden_anchors, sample_self_retrieval  # noqa: E402
+
+# C6: crash-safe write (tempfile -> fsync -> os.replace). The ONE existing home; never a second one.
+from pipeline.io_guard import safe_write  # noqa: E402
 from pipeline.pipeline_paths import (  # noqa: E402
     CANONICAL_RUN,
     DB_PATH,
@@ -61,8 +68,6 @@ from pipeline.retrieve import (  # noqa: E402  D-2980: search() = the SERVED pat
     search_hybrid,
     search_vector,
 )
-# D-2939: owner-approved NAMES -> current fb_ids (the pointer is mechanical).
-from pipeline.golden import resolve_golden_anchors, sample_self_retrieval  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLDEN_PATH = PROJECT_ROOT / "config" / "golden" / "retrieval_queries.yaml"
@@ -86,6 +91,16 @@ GOLDEN_PATH = PROJECT_ROOT / "config" / "golden" / "retrieval_queries.yaml"
 # legitimate measurement and refusing it would be a false red that spends this guard's authority (D-3273).
 LEXICAL_ONLY_LEGS: frozenset[str] = frozenset({"fts"})
 
+# ══ THE POOL IS THE UNION OF THE LEGS, NOT ONE LEG'S TOP-N (T-116 limb 2 / BUG-1333) ═════════════════
+# A golden set is only a MEASUREMENT if a candidate can be in it because SOME leg found it. When the pool is
+# the served leg's own top-5 and the score is recall@10, the expected set is a subset of the list it is scored
+# against and the number is set inclusion (see config/measurement_baselines.yaml#rails[retrieval].ceiling).
+# `served_rank` is the number that decides whether a query is worth keeping: EMPTY means the served leg does
+# not return that candidate at ANY rank inside the pool — which is the only kind of row that can measure a
+# retrieval improvement, and the only kind T-116 limb 2 may hand a human to sign.
+_POOLABLE_LEGS: tuple[str, ...] = ("production", "fts", "vector", "hybrid")
+SERVED_LEG: str = "production"
+
 _CFG_PATH = PROJECT_ROOT / "config" / "pipeline_config.yaml"
 _CFG_HOME = str(_CFG_PATH.relative_to(_CFG_PATH.parent.parent))  # D-2982: derived, not a second copy
 with open(_CFG_PATH, encoding='utf-8') as _f:
@@ -104,6 +119,15 @@ DEFAULT_METHODS: list[str] = ["production", "fts", "vector", "hybrid"]
 DEFAULT_SERVING_SCOPE: str = str(required(_SERVING, "index_scope", where=_CFG_HOME))
 # C16/BUG-710: never report a recall number for a golden the harness cannot resolve.
 _REQUIRE_RESOLVABLE: bool = bool(required(_SERVING, "require_resolvable_goldens", where=_CFG_HOME))
+
+# T-116 limb (2): the pool sheet's declared shape. Config-first (C12) - depth and leg order are policy.
+_POOL_SHEET_CFG: dict = required_mapping(_BENCH, "pool_sheet", where=_CFG_HOME)
+POOL_SHEET_DEPTH: int = int(required(_POOL_SHEET_CFG, "depth", where=_CFG_HOME))
+POOL_SHEET_LEGS: list[str] = [str(x) for x in required(_POOL_SHEET_CFG, "legs", where=_CFG_HOME)]
+# The definition snippet the owner reads while signing: SAME key the reanchor generator reads
+# (`retrieval_benchmark.reanchor.snippet_chars`) — one home, two readers, never a second copy (C12).
+_REANCHOR_CFG: dict = required_mapping(_BENCH, "reanchor", where=_CFG_HOME)
+POOL_SNIPPET_CHARS: int = int(required(_REANCHOR_CFG, "snippet_chars", where=_CFG_HOME))
 
 
 def vec_leg_state(conn: sqlite3.Connection) -> tuple[bool, str]:
@@ -213,7 +237,63 @@ def _selftest() -> int:
         ok = got == want
         bad += 0 if ok else 1
         print(f"  {'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f" (got {got!r}, wanted {want!r})"))
-    print(f"  {'ok' if not bad else 'FAIL'} leg-guard selftest: {len(checks) - bad}/{len(checks)} control(s) fire")
+
+    # ── THE TABLE'S CEILING READER (BUG-1333, corrected 2026-11-07) — both directions, still pure ────────
+    # The table used to print `production 1.000` with nothing beside it while the registry had carried the
+    # `by_construction` ceiling since 2026-10-13 (D-2991). These controls prove the reader REFUSES a metric
+    # with no declared ceiling AND that it does not claim "ruler" evidence for a ceiling that is not
+    # by-construction (a false claim in the other direction would be worse than the omission it replaced).
+    def _refused(rail: dict | None) -> str:
+        """Return the refusal text, or '' when the rail was accepted. Never lets SystemExit escape."""
+        try:
+            _rail_or_refuse(rail, "selftest")
+        except SystemExit as e:
+            return str(e)
+        return ""
+
+    def _pool_refused(legs: list[str]) -> bool:
+        """True when the pool REFUSES a leg nobody classified (never inherit, never guess)."""
+        try:
+            fuse_pool({}, legs)
+        except ValueError:
+            return True
+        return False
+    extra: list[tuple[str, bool]] = [
+        ("a metric with NO registry row is REFUSED, not printed blank",
+         "no row in" in _refused(None)),
+        ("a DECLARED rail is accepted",
+         _refused({"ceiling": {"kind": "measured", "value": 0.9}}) == ""),
+        ("a by_construction ceiling names the RULER, not the retrieval",
+         "evidence about the RULER" in _ceiling_sentence(
+             {"ceiling": {"kind": "by_construction", "value": 1.0, "source": "D-2991"}})),
+        ("a MEASURED ceiling makes no such claim",
+         "evidence about the RULER" not in _ceiling_sentence(
+             {"ceiling": {"kind": "measured", "value": 0.92, "source": "D-X"}})),
+        ("the ceiling sentence always carries the value",
+         "0.92" in _ceiling_sentence({"ceiling": {"kind": "measured", "value": 0.92}})),
+        # ── THE POOLED CANDIDATE POOL (T-116 limb 2 / BUG-1333) — the pure fuse, both directions ────────
+        ("a candidate only a CONTROL leg returns carries NO served rank",
+         [r["served_rank"] for r in fuse_pool({"production": ["a"], "fts": ["b"]},
+                                              ["production", "fts"]) if r["fb_id"] == "b"] == [None]),
+        ("a candidate the SERVED leg returns carries its served rank",
+         [r["served_rank"] for r in fuse_pool({"production": ["a", "b"], "fts": ["b"]},
+                                              ["production", "fts"]) if r["fb_id"] == "b"] == [2]),
+        ("the pool DEDUPLICATES a candidate two legs both returned",
+         len(fuse_pool({"production": ["a"], "vector": ["a", "c"]}, ["production", "vector"])) == 2),
+        ("the FIRST declared leg names the candidate (why served must be first)",
+         [r["leg"] for r in fuse_pool({"production": ["b"], "vector": ["b"]},
+                                      ["vector", "production"]) if r["fb_id"] == "b"] == ["vector"]),
+        ("a leg nobody classified is REFUSED, never pooled",
+         _pool_refused(["a-leg-nobody-classified"])),
+        ("pool_stats counts the served MISSES, not the hits",
+         pool_stats(fuse_pool({"production": ["a"], "fts": ["b", "c"]},
+                              ["production", "fts"]))["served_misses"] == 2),
+    ]
+    for label, ok in extra:
+        bad += 0 if ok else 1
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}")
+    print(f"  {'ok' if not bad else 'FAIL'} leg-guard selftest: "
+          f"{len(checks) + len(extra) - bad}/{len(checks) + len(extra)} control(s) fire")
     return 0 if not bad else 1
 
 
@@ -294,6 +374,63 @@ def _precision_at_k(expected: list[str], got: list[str], k: int) -> float:
     return hits / k if k else 0.0
 
 
+def fuse_pool(per_leg: dict[str, list[list[str]]], legs: list[str]) -> list[dict]:
+    """UNION the legs' ranked lists into ONE candidate pool, keeping each candidate's BEST (first-leg) rank.
+
+    Pure: takes ``{leg: [fb_id, ...]}`` so every control below runs without a store, a model or a network
+    (BUG-492: a guard that needs the FAISS index is a guard that never runs).
+
+    The two numbers that decide whether a pooled row is worth a human's attention:
+      ``rank``        the candidate's rank in the FIRST declared leg that returned it (``legs[0]`` is the
+                      served leg, so this is the served rank whenever the served leg found it at all)
+      ``served_rank`` the candidate's rank in the SERVED leg, or ``None`` when the served leg MISSES it
+
+    ``None`` is the load-bearing value: a candidate the served leg does not return inside the pool is the only
+    kind of row that can measure a retrieval improvement, because the ruler can finally be failed. A pool whose
+    rows all carry a served rank is the BUG-1333 ruler one level out.
+
+    Args:
+        per_leg: ranked fb_id lists, one per leg name. A leg that was not run may be absent.
+        legs: the POOL ORDER. The first leg to return a candidate names it, so this order is a declaration,
+            not a preference — putting a control leg first would relabel every row.
+
+    Returns:
+        One dict per distinct fb_id, in first-seen order: ``{fb_id, leg, rank, served_rank}``. An unknown leg
+        name in ``legs`` is a ValueError: a leg nobody classified may not silently pool.
+    """
+    for leg in legs:
+        if leg not in _POOLABLE_LEGS:
+            raise ValueError("leg " + leg + " is not poolable (see _leg_results)")
+    seen: dict[str, dict] = {}
+    order: list[str] = []
+    for leg in legs:
+        for rank, fb_id in enumerate(per_leg.get(leg) or [], 1):
+            if fb_id not in seen:
+                seen[fb_id] = {"fb_id": fb_id, "leg": leg, "rank": rank, "served_rank": None}
+                order.append(fb_id)
+    served_ids = per_leg.get(SERVED_LEG) or []
+    served_rank = {fb_id: i for i, fb_id in enumerate(served_ids, 1)}
+    for fb_id in order:
+        seen[fb_id]["served_rank"] = served_rank.get(fb_id)
+    return [seen[fb_id] for fb_id in order]
+
+
+def pool_stats(pooled: list[dict]) -> dict:
+    """The MEASUREMENT BUG-1333 asked for: how many candidates, and how many the served leg MISSES.
+
+    Pure, so the sheet's headline can be controlled without a store.
+    """
+    total = len(pooled)
+    missed = sum(1 for r in pooled if r["served_rank"] is None)
+    return {
+        "candidates": total,
+        "served_hits": total - missed,
+        "served_misses": missed,
+        "deepest_served_rank": max((r["served_rank"] for r in pooled if r["served_rank"]), default=0),
+        "by_leg": {leg: sum(1 for r in pooled if r["leg"] == leg) for leg in _POOLABLE_LEGS},
+    }
+
+
 def _rrf_fuse(legs: list[list[dict]], k: int = 60) -> list[dict]:
     """Fuse ranked legs via Reciprocal Rank Fusion (D2176, mirror of search_hybrid).
 
@@ -353,20 +490,33 @@ def _generate_hypothetical(query: str) -> str:
     ).strip()
 
 
+def _leg_results(conn, leg: str, query: str, limit: int) -> list[dict]:
+    """The ONE vocabulary for the four POOLABLE legs — read by the benchmark AND by the pool sheet.
+
+    C12/D-3034: "what does leg X mean" has one home. The A/B labels `hybrid-ctx`, `vector+rerank`,
+    `hybrid+rerank`, `hyde` and `hybrid+hyde` are NOT here, deliberately: a pooled candidate sheet may only
+    contain candidates a leg actually returned at a rank, and a rerank/fusion leg's output is a TRANSFORM of
+    another leg's pool, so pooling it would count one candidate three times under three labels (the
+    single-leg 150-of-150 defect of BUG-1333, one level up).
+    """
+    if leg == "production":
+        # D-2980: EXACTLY what serving does - the dispatcher with its config-selected method, its own
+        # pool policy (_rerank_pool_size) and its rerank gate. The REFERENCE leg (BUG-710).
+        return search(conn, query, limit=limit)
+    if leg == "fts":
+        return search_fts(conn, query, limit=limit)
+    if leg == "vector":
+        return search_vector(conn, query, limit=limit)
+    if leg == "hybrid":
+        # rerank=False keeps this the raw-RRF baseline even when config rerank.enabled.
+        return search_hybrid(conn, query, limit=limit, rerank=False)
+    raise ValueError("leg " + leg + " is not poolable (see _leg_results)")
+
+
 def _run_method(conn, name: str, query: str, expected: list[str],
                 k: int, pool: int, rerank: bool) -> dict:
-    if name == "production":
-        # D-2980: EXACTLY what serving does - the dispatcher with its config-selected method,
-        # its own pool policy (_rerank_pool_size) and its rerank gate. Every other leg is an
-        # A/B control; this is the REFERENCE row (BUG-710: the harness could not bench it).
-        got = _ids(search(conn, query, limit=k))
-    elif name == "fts":
-        got = _ids(search_fts(conn, query, limit=pool))
-    elif name == "vector":
-        got = _ids(search_vector(conn, query, limit=pool))
-    elif name == "hybrid":
-        # rerank=False keeps this the raw-RRF baseline even when config rerank.enabled.
-        got = _ids(search_hybrid(conn, query, limit=pool, rerank=False))
+    if name in _POOLABLE_LEGS:
+        got = _ids(_leg_results(conn, name, query, k if name == "production" else pool))
     elif name == "hybrid-ctx":
         # S1 A/B: fuse FTS + CONTEXTUAL vector leg (vec_fbs_ctx) instead of vec_fbs.
         fts = search_fts(conn, query, limit=pool)
@@ -404,6 +554,168 @@ def _run_method(conn, name: str, query: str, expected: list[str],
     }
 
 
+_METRIC = "retrieval_recall_at_k"
+
+
+def _declared_rail_or_refuse(where: str) -> dict:
+    """The ONE reader of the metric registry (C12/D-3034) — a published number must have a declared ceiling.
+
+    MEASURED 2026-11-07 (BUG-1333 correction). D-2991 declared this ruler's ceiling `by_construction` and
+    `config/measurement_baselines.yaml` has carried it beside the number since 2026-10-13; `scripts/
+    check_measurement_baselines.py` even prints `REACHES its by_construction ceiling - the ruler is saturated`
+    on every run. So the fact was NOT undeclared. What was missing is a READER AT THE TABLE: `--emit` read the
+    registry and the human-facing table did not, so the one place a number is actually looked at printed
+    `production 1.000` with nothing beside it. A declaration with a reader in one path and none in the other is
+    the BUG-1241 class, one path over.
+
+    FAIL-CLOSED ON BOTH PATHS NOW: a metric with no registry row may not be printed by the TABLE either, which
+    is what makes this a reader rather than a decoration.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from lib.measure import declared_rail  # noqa: E402
+
+    rail = declared_rail(_METRIC)
+    return _rail_or_refuse(rail, where)
+
+
+def _rail_or_refuse(rail: dict | None, where: str) -> dict:
+    """PURE half of the reader, so the refusal can be SEEN to fire without a registry (BUG-492).
+
+    A guard that can only be exercised against live state is a guard that is never exercised.
+    """
+    if not rail:
+        raise SystemExit("FAIL-CLOSED (T-127 / BUG-1333): " + _METRIC + " has no row in "
+                         "config/measurement_baselines.yaml - an instrument may not publish an accuracy "
+                         "the registry does not declare (" + where + ")")
+    return rail
+
+
+def _ceiling_sentence(rail: dict) -> str:
+    """One line a human can act on: the ceiling, its kind, and whether reaching it is evidence about the ruler."""
+    ceiling = dict(rail.get("ceiling") or {})
+    kind = str(ceiling.get("kind") or "undeclared")
+    value = ceiling.get("value")
+    if kind == "by_construction":
+        return ("ceiling " + str(value) + " (by_construction, " + str(ceiling.get("source")) + "): reaching it "
+                "is evidence about the RULER, not about retrieval - the anchors were drawn from this leg's own "
+                "pool, so a degradation that stays inside the top k is INVISIBLE to this number")
+    return ("ceiling " + str(value) + " (" + kind + (", " + str(ceiling.get("source")) if ceiling.get("source") else "") + ")")
+
+
+def run_pool_sheet(conn, queries: list[dict], legs: list[str], depth: int, k: int,
+                   out_path: Path) -> int:
+    """T-116 limb (2): write the POOLED candidate sheet and MEASURE the ruler's remaining blindness.
+
+    WHAT IT DOES NOT DO, ON PURPOSE. It mints no label and writes no golden file (D-2898/D-2939: the query may
+    be proposed, the label is the owner's). It produces a CSV a human reads, beside the existing reviewed sheet,
+    so the same applier stays the only writer.
+
+    WHY THE ANCHOR RANKS ARE PRINTED BESIDE THE POOL. `invisible_ranks = k - deepest anchor rank` is the number
+    that says how far the served leg may DEGRADE before `recall@k` moves at all. When it is 0 the ruler can see;
+    when it is 5 the leg can lose five rank positions on its worst anchor and still print the same number. That
+    is BUG-1333's ceiling, measured per query instead of asserted once.
+
+    FAIL-CLOSED CHOICES: a depth below k is REFUSED (the sheet could not express a miss inside the scored
+    window); a leg that raises is NOT skipped (a silently narrowed pool is the defect this exists to remove);
+    a leg name nobody classified is refused by ``fuse_pool``.
+
+    Returns:
+        0 on a written sheet, 2 when the declared shape cannot answer the question.
+    """
+    if depth < k:
+        print("  ❌ CANNOT MEASURE — pool depth " + str(depth) + " < top_k " + str(k) +
+              ": a miss at rank > k is invisible to recall@k, so a sheet built at this depth cannot say "
+              "whether the served leg missed anything. Raise retrieval_benchmark.pool_sheet.depth.")
+        return 2
+    if not legs or legs[0] != SERVED_LEG:
+        print("  ❌ CANNOT MEASURE — the pool order must start with the served leg (" + SERVED_LEG +
+              "); otherwise every row is labelled with a control leg. Declared: " + str(legs))
+        return 2
+    rows: list[dict] = []
+    per_query: list[dict] = []
+    for q in queries:
+        query = str(q.get("query") or "")
+        by_leg = {leg: _leg_results(conn, leg, query, depth) for leg in legs}
+        by_id: dict[str, dict] = {}
+        for leg in legs:
+            for r in by_leg[leg]:
+                by_id.setdefault(r["fb_id"], r)
+        pooled = fuse_pool({leg: [r["fb_id"] for r in by_leg[leg]] for leg in legs}, legs)
+        stats = pool_stats(pooled)
+        anchors = set(q.get("expected") or [])
+        anchor_ranks = sorted(rank for rank in
+                              ({fb_id: i for i, fb_id in enumerate(([r["fb_id"] for r in by_leg[SERVED_LEG]]), 1)}
+                               .get(a) for a in anchors) if rank)
+        deepest = max(anchor_ranks) if anchor_ranks else 0
+        per_query.append({
+            "query": query,
+            "query_type": q.get("query_type", "?"),
+            "anchors": len(anchors),
+            "anchor_ranks": anchor_ranks,
+            "deepest_anchor_rank": deepest,
+            "invisible_ranks": (k - deepest) if deepest else None,
+            "candidates": stats["candidates"],
+            "served_misses": stats["served_misses"],
+        })
+        for p in pooled:
+            src = by_id.get(p["fb_id"]) or {}
+            rows.append({
+                "query": query,
+                "query_type": q.get("query_type", "?"),
+                "cand_fb_id": p["fb_id"],
+                "cand_name": src.get("name"),
+                "cand_definition": str(src.get("definition") or "")[:POOL_SNIPPET_CHARS].replace("\n", " "),
+                "cand_status": src.get("status"),
+                "cand_discipline": src.get("discipline"),
+                "cand_source_diversity": src.get("source_diversity"),
+                "leg": p["leg"],
+                "rank": p["rank"],
+                "served_rank": p["served_rank"],
+                "is_owner_anchor": "yes" if p["fb_id"] in anchors else "",
+            })
+    fields = ["query", "query_type", "cand_fb_id", "cand_name", "cand_definition", "cand_status", "cand_discipline",
+              "cand_source_diversity", "leg", "rank", "served_rank", "is_owner_anchor"]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # C6 (crash-safe write: tempfile -> fsync -> os.replace): the ONE existing home is pipeline/io_guard.py,
+    # so the sheet is rendered in memory and handed to it rather than opened here. R5 review 2026-11-07
+    # (gpt-oss-20b-MXFP4-Q8, verdict INSUFFICIENT) is what caught the direct `open(..., "w")`: a crash mid-write
+    # would leave a half-sheet that looks like a complete one, and a candidate sheet is the artifact a HUMAN signs.
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    safe_write(out_path, buf.getvalue())
+
+    n_q = len(per_query)
+    miss_rows = sum(1 for r in rows if r["served_rank"] is None)
+    q_with_miss = sum(1 for p in per_query if p["served_misses"])
+    failing = [p for p in per_query if p["invisible_ranks"] is not None and p["invisible_ranks"] < 0]
+    headroom = [p["invisible_ranks"] for p in per_query
+                if p["invisible_ranks"] is not None and p["invisible_ranks"] >= 0]
+    print("\n═══ T-116 limb (2) — POOLED CANDIDATE SHEET (depth " + str(depth) + ", legs "
+          + ",".join(legs) + ", k " + str(k) + ") ═══")
+    print("  wrote " + str(len(rows)) + " row(s) over " + str(n_q) + " query(ies) -> " + str(out_path))
+    print("  candidates the SERVED leg MISSES: " + str(miss_rows) + " row(s) across " + str(q_with_miss)
+          + " of " + str(n_q) + " query(ies)")
+    # D-3273: name the quantity exactly. `invisible_ranks` NEGATIVE means the query already reads BELOW 1.000 at
+    # this pool width — the anchor sits beyond rank k — and that is a different fact from "how much slack".
+    # The pool width is named in the line because BUG-1335 proved the same leg ranks differently at another width.
+    print("  at pool width " + str(depth) + " (limit " + str(depth) + " -> pool " + str(_rerank_pool_size(depth))
+          + ", BUG-1335):")
+    print("    · " + str(len(failing)) + " of " + str(n_q) + " query(ies) ALREADY read below 1.000 — an anchor "
+          "sits beyond rank " + str(k) + " at this width")
+    if headroom:
+        print("    · the other " + str(len(headroom)) + " can lose " + str(min(headroom)) + "-"
+              + str(max(headroom)) + " rank position(s) on their deepest anchor before recall@" + str(k)
+              + " moves at all")
+    print("  per-query (served-leg anchor ranks | missed candidates):")
+    for p in per_query:
+        print("    [{:<18}] {:<44} anchors {} at ranks {} | missed {}".format(
+            p["query_type"], str(p["query"])[:44], p["anchors"], p["anchor_ranks"],
+            p["served_misses"]))
+    return 0
+
+
 def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k: int,
                         leg_state: str = "live") -> None:
     """Emit the SERVED recall@k as a TRIPLE: constant-answer baseline | value | declared ceiling (T-127).
@@ -419,14 +731,10 @@ def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k
     a declaration (D-2956) and a copy of it in code would be a second home (D-2646).
     """
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-    from lib.measure import constant_answer_pool, declared_rail, emit_metric  # noqa: E402
+    from lib.measure import constant_answer_pool, emit_metric  # noqa: E402
 
-    metric = "retrieval_recall_at_k"
-    rail = declared_rail(metric)
-    if not rail:
-        raise SystemExit("FAIL-CLOSED (T-127): " + metric + " has no row in "
-                         "config/measurement_baselines.yaml - an instrument may not publish an "
-                         "accuracy the registry does not declare")
+    metric = _METRIC
+    rail = _declared_rail_or_refuse("--emit")          # ONE home for the refusal (D-3034)
     pool_ids = constant_answer_pool([q.get("expected") or [] for q in queries], k)
     per_query = [_recall_at_k(list(q.get("expected") or []), pool_ids, k) for q in queries]
     baseline = {"kind": "constant_answer",
@@ -544,6 +852,13 @@ def main() -> int:
     parser.add_argument("--methods", default=None,
                         help="comma-separated leg subset, e.g. 'fts' for a deliberately LEXICAL measurement "
                              "(default: the declared set production,fts,vector,hybrid)")
+    parser.add_argument("--pool-sheet", type=Path, default=None,
+                        help="T-116 limb (2): write the POOLED candidate sheet (union of the declared legs) to "
+                             "this CSV, with each candidate's served rank (blank = the SERVED leg MISSES it) and "
+                             "each query's remaining blindness. Mints no label: the owner signs.")
+    parser.add_argument("--pool-depth", type=int, default=POOL_SHEET_DEPTH,
+                        help="per-leg pool depth for --pool-sheet (must be >= top-k; config default "
+                             "retrieval_benchmark.pool_sheet.depth)")
     parser.add_argument("--selftest", action="store_true",
                         help="known-answer controls for the LEG-MUST-BE-THE-LEG-THAT-RAN guard; no store, no "
                              "model, no network (BUG-492: a guard never seen to fire is a comment)")
@@ -592,7 +907,6 @@ def main() -> int:
 
     if args.self_retrieval is not None:
         return _run_self_retrieval(conn, args, pool, vec_ok, vec_why)
-
     # D-2939 (label vs pointer): an owner approves a NAME, not a content hash.
     # Resolve expected_names -> ids in the serving scope so the anchor survives a
     # corpus reprocess. An unresolvable name is EXCLUDED from the denominator and
@@ -632,6 +946,12 @@ def main() -> int:
         if _REQUIRE_RESOLVABLE and not args.allow_unresolvable:
             return 2
 
+    # T-116 limb (2): the pooled sheet runs AFTER resolvability, because its per-query blindness is computed
+    # against the RESOLVED anchor ids — a sheet built on unresolvable anchors would name a miss that is really
+    # an out-of-scope id (the BUG-710 inversion, one level out).
+    if args.pool_sheet:
+        return run_pool_sheet(conn, queries, POOL_SHEET_LEGS, args.pool_depth, args.top_k, args.pool_sheet)
+
     agg: dict[str, dict[str, float]] = {m: {"recall": 0.0, "mrr": 0.0, "precision": 0.0} for m in methods}
     per_query: list[dict] = []
 
@@ -669,6 +989,10 @@ def main() -> int:
     for m in methods:
         a = agg[m]
         print(f"{m:<16} {a['recall']:>10.3f} {a['mrr']:>8.3f} {a['precision']:>8.3f}")
+
+    # BUG-1333 (corrected): THE NUMBER PRINTS WITH ITS DECLARED CEILING, IN THE TABLE A HUMAN READS.
+    # The registry row is read HERE, and a missing row is a REFUSAL, not a blank line (see the helper).
+    print("\n  ·   " + _ceiling_sentence(_declared_rail_or_refuse("table")))
 
     print("\nper-query recall:")
     for row in per_query:

@@ -2466,3 +2466,126 @@ the tree. Read, never copied.
 **WHAT THIS SWEEP CHANGED IN THE BUILD.** Nothing was adopted. The one actionable output is negative and worth more
 than a dependency: **the topic's flagship cost tool attacks the cheapest line in this OS's bill**, which is a
 finding about *where the remaining cost actually is* — output and compaction, not prompt bytes.
+
+
+## 2026-11-07 — TWO AI ENGINEER TALKS + THE @code4AI CHANNEL, CLASSIFIED (D-3038), AND THE DEAD FEED THEY WERE HANDED OVER BY HAND TO EXPOSE
+
+**EVIDENCE TIER, DECLARED BEFORE ANY VERDICT (D-3273).** The TRANSCRIPTS WERE **NOT** OBTAINED. `yt-dlp
+--write-auto-subs` returned `HTTP Error 429: Too Many Requests` on both videos across three attempts (per-client
+extractor args `ios/web_safari/mweb`, `android_vr/tv`, and a direct `timedtext` fetch of the 147 English `json3`
+track URLs), and the third-party mirror returned `403`. What was read is the AUTHORS' OWN ABSTRACT (the video
+description, retrieved via `yt-dlp -J`), plus title, channel, date and duration. So every "the talk STATES" below
+is a claim by its authors, NOT a measurement reproduced here — and **no number quoted from either talk has been
+reproduced in this tree.** That is the same tier D-3161 gives a vendor throughput claim: a HYPOTHESIS.
+
+### A. `maitMe9HCvw` — "How to Get Frontier Coding Results at 70% Lower Cost", Nouha Dziri (Cohere), 2026-11-07, 31:22
+
+**What it states.** Teams of coding agents — a LEAD splits the work, WORKERS explore/build/check in parallel —
+beat a single agent on long software tasks but cost several times more; hundreds of experiments on ProgramBench
+and Commit0 produced three transferable findings: *delegate the STAGE where the task is stuck*; *use a lead that
+WAITS for its workers instead of running ahead*; *pair a strong lead with cheaper planning workers* to get close
+to an all-frontier team at ~70 % lower cost.
+
+| # | The stated finding | Class | Maxwell's home today | Verdict and reason |
+|---|---|---|---|---|
+| A-1 | A lead+workers TEAM beats one agent on long tasks and costs several times more | REFERENCE | `delegate()` + T-140 fan-out executor + T-143 (the engine pool is a MUTEX) | **Nothing to adopt.** The architecture is already here and this tree has already paid its bill: D-3284 §1 measured a LOCAL conductor at 3.81 h of engine wall clock over 245 completions for **0 commits**. The talk's cost claim is a reason this OS already routes the conductor to the paid seat. |
+| A-2 | **Delegate the STAGE where the task is stuck** | **ADAPT — the only genuinely new lever in either talk** | `config/escalation_policy.yaml#activation` (default DENY + tripwire), `#role_assignment.seats` (conductor / delegate), D-3317 (the sitting declares its CLASS) | This OS routes by **SEAT** and by **CLASS**. It has no grain at TASK STATE — so an escalation is currently priced as a WHOLE RUN, which is why default-DENY is cheap to enforce and expensive to use. The talk's finding says the price belongs to the STUCK STAGE. **Not implemented, and deliberately not implemented blind:** the form it would take here is a tripwire that fires on a stage that has failed N times (`tripwires:` already exists as the home, and `receipt` already demands a declared reason vocabulary), and a tripwire added without a measured N is a preference. Recorded as the candidate, with its tripwire, so the next session prices it instead of re-deriving it. |
+| A-3 | **A lead that WAITS for its workers instead of running ahead** | REFERENCE — strong corroboration of two rails already here | `scripts/delegate_journal.py` REFUSES a `may_write` claim another open run holds (by equality or containment); T-143: any job that loads a fourth model changes the latency of every other job (BUG-803) | The talk supplies the **reason** for rails this tree already built for other reasons. A rail with a re-derivable reason is worth more than a rail obeyed: a lead that runs ahead splits the NEXT tranche on information it did not wait for, which is how two delegates get assigned overlapping files. No change; the reason is now citable. |
+| A-4 | **Strong lead + cheaper planning workers ≈ 70 % lower cost, close to all-frontier** | ADAPT — but the missing half is NOT the one it sounds like | `free_cloud_ladder` rungs (`rung_purpose: [fast_substep, summarisation_with_source, classification_rerank]`, measured tool-calling medians 0.16/0.24/0.53 s at $0), `free_delegate_gate`, C3 | A price gradient **already exists** — as the FREE rung ladder, bounded by C3 to non-proprietary material. What this OS does not have is a cheap tier *under the conductor*, and it must not: D-3370 declared the delegate a second HOSTING seat on the same paid host because a delegated child inherits the parent's context, and context IS the repo. So "cheaper planning workers" here means **the free rungs for non-proprietary substeps**, which is a routing question (`task_class_routing:`), not a purchase. The 70 % is a claim about a price sheet this OS does not share. |
+| A-5 | "How agents message each other"; ProgramBench / Commit0 | REFERENCE | — | The benchmarks measure code-task solving; a knowledge pipeline is not that task. The **method** worth noting (hundreds of trials with cost recorded beside quality) is already this OS's T-127 discipline: baseline \| value \| declared ceiling, emitted into `governance/METRICS.jsonl`. |
+
+**What this talk changes in the build: nothing today, and one ADAPT recorded (A-2).** The honest reason it is not
+adopted whole is that its operating point is a paid coding-agent fleet on English software tasks, every number in
+it is author-side, and the one lever that does transfer is a *grain of measurement*, which costs a tripwire rather
+than a dependency.
+
+### B. `SUqQlvyI3N8` — "Your AI Agent Keeps Making the Same Mistakes", Sparsh Jain (CentralAgent AI), 2026-11-06, 14:58
+
+**What it states.** More memory is not learning: after two years the same agent still repeated its mistakes, so
+memory was rebuilt as an EXPERIENTIAL system — (i) form notes from new experiences, (ii) update or deactivate old
+ones, (iii) **keep inactive notes as the record of how a judgment was reached**, (iv) forget what no longer
+matters, (v) a regular cleanup loop that works like a good night's sleep; and an agent that learns from every
+teammate keeps compounding.
+
+**The mapping is unusually exact, because this OS already has (i), (ii) and (iii) and has never implemented (iv)
+and (v) in the READ path.**
+
+| their element | Maxwell's instrument | state |
+|---|---|---|
+| form a note | the buglog / a decision record; the mint path is ONE act (R-29/D-3321) | **HELD** |
+| update or deactivate an old note | `state:` on a decision + TYPED `supersedes:` edges checked by `scripts/check_supersession_graph.py` R1–R8 (1467 records / 25 edges / 30 declared NON-edges) | **HELD** |
+| keep the inactive note as the record of WHY | R-D410 (never delete pipeline output), the OPEN block kept beside its CLOSURE, `does_not_supersede:` | **HELD, and STRICTER THAN THE TALK** — the talk's version permits deletion after forgetting; this tree forbids it |
+| forget what no longer matters | — | **ABSENT** |
+| a periodic cleanup loop | `scripts/gov_sync.py`, the census, the whole-set ladder | DERIVATION, not forgetting — it re-derives counts, it does not retire anything |
+| learn from every teammate | `governance/delegate_journal.jsonl` records the acts; a delegate's result does not persist into the NEXT delegate | PARTIAL |
+
+**The measurable defect their model names, with a receipt from THIS sitting.** `governance/AGENT_RULES.md` is
+**637 lines / 51,537 chars ≈ 12,884 tokens** and the loader declares that it *binds every turn*. It carries
+**22 superseded/correction banners**. This sitting was **BOUND BY A SUPERSEDED LINE** — `❌ NEVER use
+custom_deepseek: reasoning_content passthrough bug (DELEGATE-001)` — against a seat table (D-3370) that declares
+that same provider as the delegate's PRIMARY, until the line was appended over this afternoon. The file is
+append-only by D824 and that is CORRECT for the record; the defect is that **append-only makes a superseded rule
+more dangerous than a missing one**, because it is read FIRST and contradicted 440 lines later. That is precisely
+"the same mistake twice", with a receipt.
+
+**ADAPT — and it is the only adoption in this whole entry.** Separate **DEACTIVATED** from **DELETED**. R-D410
+forbids deletion and stays. What is missing is the verb *deactivate*: the hot path should carry the rules that
+bind, and a cold path should keep every superseded block citable. The shape that fits (and that adds no new
+mechanism): a **DERIVED active-face**, generated exactly the way `scripts/gov_sync.py` already derives four faces
+inside `GOV-INDEX` sentinels — never a hand edit to a protected file, never a change to *what* binds, and no rule
+text touched (the owner's standing rule against updating existing rules is untouched by it).
+
+**AND THE SAVING IS NOT PUBLISHED, BECAUSE IT WAS NOT MEASURED (D-3273).** Named correctly: the quantity is
+*"the tokens a session pays ONCE to read the rule corpus"*, not per turn. With the prefix cache measured at
+15.56× on a byte-identical prefix, a 12,884-token read is a one-time cost per session, and the file's share of it
+that is superseded is what a deactivation would save. **The first act is a measurement, not a refactor:** how much
+of the 637 lines is superseded history, and is the file read on demand or injected per turn. Until both are
+measured, the verdict is REFERENCE and the "12.9k tokens per turn" reading is exactly the kind of number this tree
+refuses everywhere else.
+
+### C. `https://www.youtube.com/@code4AI/videos` — "Discover AI", 45 titles retrieved (channel `UCfOvNb3xj28SNqPQ_JIbumg`)
+
+**It is a SOURCE, not an artefact.** One 15–45 min episode per arXiv paper, uploads most days. The 45 titles read
+are the first screen of a deeper back catalogue, so by D-3161 this is a **SAMPLE** and the feed is a **RANKED
+QUERY**, never a census. **ADOPTED into `feed.opml` (2026-11-07)**, verified live the same day (15 entries).
+
+**Five candidates, ranked by WHICH OPEN INSTRUMENT THEY WOULD MOVE — not by how interesting they sound.** A row
+that would move nothing is not a candidate, it is a bookmark.
+
+| # | Episode (duration) | Would move | Verdict |
+|---|---|---|---|
+| C-1 | **"A New Way to Distill Local AI Models: OPTD?"** (26:39) / **"Post-Train Your Local AI: Which Method Actually Works"** (37:23) | **THE R5 GATE — the binding constraint on the whole verification layer.** Today exactly ONE model is a measured gate passer (gpt-oss-20b-MXFP4-Q8: pass=True, acc 0.875, margin +0.375) and gemma-4-E4B was REFUSED as a reviewer (0.7083, false-approve 0.1250). A second local verifier **family** is the single highest-value missing component in the tree, and C1 ($0 marginal) leaves distillation as the only route to one | **WATCH — highest strategic value of the five, highest cost.** Gated on a device-matched receipt: a distilled student must be scored on the SAME gate as gpt-oss-20b, in its OWN family, or it is a second copy of the generator wearing a verifier's name |
+| C-2 | **"Your Embeddings Are Haunted: MAGE Exorcises Similarity"** (35:07) | **S1.5 clustering + the vector leg.** If embedding similarity is systematically distorted, every cluster (and `is_convergent`, the S1.5 merge criterion) and every vector-leg number inherits the distortion | **WATCH** — and the first test is cheap and local: are the vec_fbs neighbours of the 120 signed anchors sensible? No dependency needed to ask |
+| C-3 | **"NVIDIA Solves Context Rot, Invents New State Space Model"** (30:57) | The 12,884-token always-read corpus + **compaction**, measured at 3 events / $0.0798 = **23 % of the 2026-11-07 bill** and each one a cache-COLD 77k–159k prompt that destroys a live 15.56× prefix | **WATCH** — the lever here is *context growth*, which is the thing compaction pays for; a state-space model is an inference-engine swap (C2-legal, C27-costly) and is not proposed |
+| C-4 | **"JitMem: Optimizing AI Memory at Read Time"** (19:23) | Element (iv)/(v) of the Sparsh Jain model: read-time memory selection is the mechanism a "deactivate the hot path, keep the record" design needs | **WATCH** — same measurement first (§B); refused as a component until the read-path quantity is measured |
+| C-5 | **"MIT & Stanford Rethink RAG: AI Memory in 16 Soft Tokens"** (29:43) | Would replace text memory with LEARNED tokens | **REFUSE for the knowledge layer, REFERENCE for the agent layer.** A memory whose content cannot be read, diffed or cited cannot be audited: C12 (one declarable home) and D-3034 (a declaration must resolve) both fail on it. It may be a fine agent-state cache; it may never be the knowledge layer |
+| — | **REFUSED as a cluster, with the reason recorded because the channel will propose it again:** "Recursive Self Improvement (RSI) of an AI Harness" (33:43), "Recurrent Harness \| How AI Rewrites Its Own Memory" (36:42), "AI Agent Self-Learning per 1000 US$" (24:58), "The 'God Particle' of AI: Building Infinite Agents with One Command" (31:01), "Forget Token in AI: LLM Now Predicts DECISIONS" (41:03) | — | **REFUSE (C27 + D-3273).** An agent that rewrites the harness it is measured by is the exact defect BUG-1333 was filed for this morning — except BUG-1333 was found by hand, in one sitting, and was *correctable*. A self-rewriting harness produces the same class of tautology at a rate no human rail can audit. The refusal is a position, not a mood: this OS's whole claim is that a verdict may not claim more than its instrument measures, and a harness that re-authors its instrument cannot make that claim |
+
+**What this channel changes in the build: one feed entry and one ranked candidate list (C-1 is the strategic one).**
+Nothing was adopted as a component.
+
+### D. THE FINDING NOBODY ASKED FOR: THE YOUTUBE RESEARCH FEED WAS ENTIRELY DEAD (BUG-1334)
+
+**MEASURED 2026-11-07, while adding C above.** All THREE declared YouTube channels in `feed.opml` returned
+`HTTP 404 (Not Found)` with **0 `<entry>` nodes**:
+
+| declared by this tree | the feed it actually resolved | the LIVE id, verified the same day |
+|---|---|---|
+| AI Engineer — `UCkA3AB6Y4MQKu3NwAaZfB6g` | **Error 404** | `UCLKPca3kwwd-B59HNr-_lvA` → 15 entries, incl. the Dziri talk this entry classifies |
+| IBM Technology — `UCKWaEZ-_VweaEx1jVdoCCRw` | **Error 404** | `UCKWaEZ-_VweaEx1j62do_vQ` → 15 entries |
+| Blaizzy — `UCWg7K2a6BwCk1jNj9R2EeRg` | **Error 404** | `UCYQuKfK0Xm_bUIlWU5H3G-w` → title resolves, **0 entries** (an IDLE channel — NOT the same finding) |
+
+**Three structural notes, because each is a class this tree has already paid for once.**
+1. **A `channel_id` is not a name.** It is a 24-character handle that survives a rename and dies on a migration,
+   so a dead feed and a quiet channel look IDENTICAL — which is why this survived unread.
+2. **The IBM pair differs only after character 13** (`...Ex1jVdoCCRw` vs `...Ex1j62do_vQ`). A prefix comparison
+   would have called them equal and PASSED. That is BUG-344/345 (a one-character typo in a sha256 pin that
+   passed for two sessions because every check compared a 16-char prefix) at the feed layer, one year later.
+3. **Nothing in this tree reads `feed.opml`.** The "weekly review" section is a declaration with no reader
+   (BUG-1241) — the owner has been hand-delivering links, which is what produced this entry.
+
+**Remedy taken, and the remedy deliberately NOT taken.** The four ids are corrected/added above with their
+verified `entries=` counts and a one-line re-verification command in the OPML comment. **A ladder rail was
+refused on purpose:** the whole-set ladder must run OFFLINE, and a network-dependent rail would convert a dead
+feed into a red ladder on a plane, which is a false red that spends the rail's authority (D-3273). The honest
+state is a DATED MANUAL VERIFICATION whose command is in the file it verifies.

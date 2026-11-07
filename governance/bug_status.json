@@ -3027,8 +3027,10 @@
     {
       "id": "BUG-1343",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "temp/canary_live_20261107.json"
+      ]
     },
     {
       "id": "BUG-1345",

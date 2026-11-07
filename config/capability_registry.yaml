@@ -430,7 +430,12 @@ capabilities:
     check: python3 scripts/verify_handoffs.py
     receipt: config/handoffs.yaml#journal
     cost_tier: T1
-    owns: [pipeline/stage2_extract.py]
+    owns: [pipeline/stage2_extract.py, pipeline/stage2_schema.py, pipeline/stage2_prompts.py,
+           pipeline/stage2_dedup.py, pipeline/stage2_engine.py, pipeline/stage2_singletons.py]
+    #: BUG-1344/T-221 (2026-11-07): the extractor was ONE 168,512-byte file, which could not be committed at all
+    #: (the R5 whole-file review cap is 100,000 B). The split's modules are all the SAME capability's code - one
+    #: act, six files - so they are declared here: a reader asking "which files implement extraction" must not get
+    #: a partial answer, and an unowned artifact is what T-156's router reports as unroutable.
   - id: pipeline_merge
     kind: recipe
     entrypoint: just stage4

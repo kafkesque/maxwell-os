@@ -31,12 +31,17 @@ from pathlib import Path
 # This is the SINGLE ENFORCEMENT POINT — every configurable value must be registered.
 CONFIG_TO_CODE: dict[str, tuple[str, str, str]] = {
     # ── Stage 2 (extraction, T0.1) ──
-    "stage2.split_probe_enabled":              ("pipeline.stage2_extract", "SPLIT_PROBE_ENABLED", "bool"),
-    "stage2.split_probe_min_size":             ("pipeline.stage2_extract", "SPLIT_PROBE_MIN_SIZE", "int"),
-    "stage2.split_probe_max_cohesion":         ("pipeline.stage2_extract", "SPLIT_PROBE_MAX_COHESION", "float"),
-    "stage2.max_cluster_samples":              ("pipeline.stage2_extract", "MAX_CLUSTER_SAMPLES", "int"),
+    # BUG-1344/T-221 (2026-11-07): the split moved the CONSTANTS, so the registry names their NEW home. A
+    # re-export would still resolve here, which is exactly why this is edited rather than left alone: "resolves"
+    # is not the same claim as "is declared where it lives", and this registry is the ONE place that says where a
+    # configured value lives (F2). The probe constants belong to the cluster splitter, the sampling floor to the
+    # schema module that consumes it.
+    "stage2.split_probe_enabled":              ("pipeline.stage2_dedup", "SPLIT_PROBE_ENABLED", "bool"),
+    "stage2.split_probe_min_size":             ("pipeline.stage2_dedup", "SPLIT_PROBE_MIN_SIZE", "int"),
+    "stage2.split_probe_max_cohesion":         ("pipeline.stage2_dedup", "SPLIT_PROBE_MAX_COHESION", "float"),
+    "stage2.max_cluster_samples":              ("pipeline.stage2_schema", "MAX_CLUSTER_SAMPLES", "int"),
     "stage2.max_probe_samples":                ("pipeline.stage2_extract", "S2_MAX_PROBE_SAMPLES", "int"),
-    "stage2.split_probe_kmeans_random_state":  ("pipeline.stage2_extract", "SPLIT_KMEANS_RANDOM_STATE", "int"),
+    "stage2.split_probe_kmeans_random_state":  ("pipeline.stage2_dedup", "SPLIT_KMEANS_RANDOM_STATE", "int"),
     # ── Delegation guards (D-3020 / BUG-809, BUG-830) ──
     # research_run kept a SECOND copy of two values the guards already declare; preflight turned red
     # on them on 2026-10-15, which is how a second home is supposed to be found.

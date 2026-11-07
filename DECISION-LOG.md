@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1474 decisions (census stamp 1fa825ca4f19e2b0, 2026-11-07) · 1184 bugs (299 open / 883 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1475 decisions (census stamp 4fd2fafb2d5550cf, 2026-11-07) · 1184 bugs (299 open / 883 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1474 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 752 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1474, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1475 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 753 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1475, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
@@ -9560,3 +9560,113 @@ the money lands, the ledger row appears and the runway extends by itself.
 - No delegate fan-out: the verification that closed nine bugs was fourteen grep-and-rail readings over files
   already in this context. A delegate would have re-read them at per-token cost to return an opinion about a file
   where the grep returns the file's own answer (and T-143's engine-pool mutex is still open).
+# D-3379 — A quota is not a permission, and a query is not a subscription
+
+## The two questions the owner asked, and the one archive read each of them needed
+
+| question | the measurement | the verdict |
+|---|---|---|
+| "what do you recommend for BUG-159?" | the block in `governance/buglog.md` is a heading and **zero body lines**, but the 2026-08-21 body survives verbatim at `archive/governance_pre_tiered_2026-09-03/buglog.md:548` | **neither repair nor retire.** The body was never missing — the 2026-09-03 tiering dropped it and kept the heading. It is RESTORED word for word, and the bug stays OPEN because its subject is still in the code |
+| "and the (optional) GitHub PAT?" | the exact `xmlUrl` declared in `feed.opml` answers **200 / 202,983 B** unauthenticated; `/rate_limit` in the same minute shows **search 10 of 10, core 56 of 60**; `search/code` answers **401 / 120 B** and `grep.app` **429 / 24,732 B** | **no token.** The door was never refused; it was rate-limited. The one true wall is code search, and its sovereign route (`git clone --depth 1` + `rg`) is already written down |
+
+**Why both answers were sitting in the repository already.** This is the same discipline D-3378 named one sitting
+earlier — a closure is a reading — applied to two things that LOOK like settled facts from the register's side. An
+open bug with a body looks auditable until you try; a door marked REFUSED looks unavailable until you call it. Both
+were wrong for the same reason: nobody re-took the reading. Neither correction needed a new capability. One needed
+`sed` over the archive; the other needed one `curl`.
+
+## The register contradicted itself, and no rail reads two files together
+
+`config/research_sources.yaml#gh_repos`, measured 2026-11-05, says `code: 200` and, in its own note:
+
+> "unauth limit is 10 requests/min for search and 60/h for core ... Anonymous is enough for a handful of questions and
+> NOT for a sweep — the number is the budget, not an obstacle."
+
+`BUG-1337`, measured 2026-11-07, filed the same door as `REFUSED — 403 (unauthenticated search API)` and made a token
+the named repair. Both were true readings of the same URL a day apart, which is exactly the problem: GitHub answers an
+**exhausted search bucket** with `403`, so a *schedule* state was filed as a *permission* verdict. The quota row is the
+true one. This is BUG-524's shape — two fields of one record that no rail reads together — applied across two files,
+and it is recorded rather than patched with a new rail, because a rail built to catch the next instance of a defect you
+have seen once is a guess wearing a checker's coat (C27).
+
+## What the token would have bought, and why the place it would have lived is the worse defect
+
+| what a PAT adds | measured need today |
+|---|---|
+| `search/code` (auth-only by design, `401 / 120 B`) | `grep.app` was the keyless alternative and is **429** again today; the sovereign route is a local `--depth 1` clone + `rg`, which is unlimited and offline after the clone |
+| 5,000/h instead of 60/h core | the whole 44-topic sweep is **44 requests of a 10-per-minute bucket** — under five minutes of wall clock, once a week |
+| 30/min search instead of 10/min | nothing in the tree needs a sweep across strangers' repositories; the question this OS asks is "how does this project do X" |
+
+And the recommendation a previous sitting wrote — *`echo <token> >> .env`* — was wrong in a way that outlasts the
+token question: **the working tree is inside `~/Library/CloudStorage/Dropbox/`**, so `.env` is replicated to a third
+party by the filesystem itself, and this repo has **no secret-scan rail** that would ever notice. The declared secret
+home is goose's **keyring blob**, in the repo's own words "never a second secret home, never a plaintext file"
+(BUG-1161, read today by `scripts/cloud_route_health.py` and `scripts/vault_sync.py`). A token is not forbidden; it is
+simply not a declared default (C22), it would live in the keyring, and the trigger that would justify it is now named:
+the day a sweep across strangers' repositories is the question.
+
+## A file no parser can open is not a specification
+
+`feed.opml` did not parse. `xml.etree` failed at line 372 column 43: `not well-formed (invalid token)`. The cause was
+the `VERIFY` block added by BUG-1334 — an XML **comment** containing `curl -s --max-time 20` — and XML forbids `--`
+inside a comment. One token repaired, `--max-time` → `-m 20` (curl's documented short form, so the instruction and its
+meaning are identical). **MEASURED AFTER: parses, 117 `outline` elements, 69 `xmlUrl`.**
+
+This is D-3378's `.gitignore` finding in a second file. There, a negation under an excluded directory was believed to
+be working and had never once applied; here, a 69-subscription feed register was believed to be a specification and had
+never once been readable. In both cases the repair was one token and the *finding* was that nobody had ever checked.
+
+## The 69 rows, classified by what the reader can actually do with them
+
+| class | n | what it answers | disposition |
+|---|---|---|---|
+| `github.com/<repo>/releases.atom` | 8 | **200 / 107,506 B** for the one measured — real feeds with entries | keep; these are the only unquestionably live subscriptions |
+| `github.com/topics/<x>` | 44 | **200 text/html, zero `<rss>`** — GitHub has no topic RSS | **a QUERY in a subscription's field.** The same topic answers **200 JSON / 66,345 B / 8,020 total** through `gh_repos`, a door this repo already declares. Carrier change, not a drop; declared in the decision and **not applied silently** |
+| `rss.arxiv.org/rss/*` | 11 | 200 with **0 items** because their own `<skipDays>` names Saturday and Sunday | **IDLE, not dead.** A Friday-evening census manufactures eleven false deaths; a weekday re-measurement is owed |
+| `youtube.com/feeds/...` | 4 | BUG-1334's subject, untouched here | unchanged |
+| `api.github.com/search/repositories?q=topic:...` | 1 | **200 / 202,983 B**, 30 items — live, and the row this sitting had to defend | keep; it is the template for the 44 |
+| `rsshub.app/twitter/user/0xCodez` | 1 | 404 — the only X.com source | D-3340 already rules X an ATTENTION signal, never evidence; Bluesky replaced it on a measured 200 |
+
+**The headline this does NOT change.** "58 of 69 deliver nothing" is still accurate, and the damage BUG-1337 named is
+untouched: **nothing in the tree reads `feed.opml`**. A file that now parses is not a file that is consumed. The
+reader, the interval and the scheduler seat are the next acts, and none of them is a measurement this sitting owned.
+
+## The body of a CRITICAL, and the two options that were both wrong
+
+The closure audit asked the owner one question about BUG-159: repair it or retire it. Read against the archive, the
+question had no correct answer, because both options assumed the body was gone. It was not: **the 2026-08-21 block is
+preserved verbatim in the pre-tiered archive**, and the 2026-09-03 tiering kept the heading while dropping everything
+under it. Restoring a recorded reading needs no invention, so "repair" as posed offered a fabrication, and "retire"
+would have deleted a CRITICAL whose subject is still in the code.
+
+**Re-measured the same evening, and the class is live:**
+
+- `pipeline/stage2_extract.py:617` builds the passage block as `f"[{i+1}] ({book_short}): {text}"` — a bare numbered
+  list, with **no fence, no nonce, no marker**, and no statement anywhere in `SINGLE_SOURCE_SYSTEM` (line 1018) that
+  the passage is DATA. Grep for `fence|nonce|untrusted|is data|not an instruction` over the file: **zero hits.**
+- The same line carries D-3342's second defect one lane over: `text = seg.get("text", "")[:400]` — a hardcoded literal
+  (C12) that **cuts the passage silently**. Nothing on the row says a passage was truncated.
+- The remedy exists and is unreferenced here: `scripts/lib/research_envelope.py` (D-3342) — random per-call nonce,
+  invisible-character stripping with the codepoints named, a declared budget, a body that cannot close its own fence,
+  15/15 controls. Its own closing note is the reason BUG-159 stays open: *"it does not fence the BOOK pipeline —
+  `pipeline/stage2_extract.py` still carries BUG-159's prompt patch."*
+
+Arming the envelope in S2 is a decision with a **golden-delta gate**, not a mechanical edit: the S2 prompts are
+calibrated against a convergent golden whose hash is checked, so the change must prove the extraction delta is zero or
+explained before it lands. This record does not arm it.
+
+## One standing claim this sitting had to correct
+
+The previous sitting described two "zero-headroom pins" as blocking every future act. Read against their own rails:
+`lint_gate` is **rc 0** at `62 <= 62` and blocks only a *new* F841; `store-columns` is **rc 2 by declaration**, with
+the ladder's own `|| [ $? -eq 2 ]` tolerating it, and blocks only an *eighth* debt column. They are prospective pins on
+a narrow class of change, not on ordinary work. Saying so is cheaper than the next sitting discovering it, and the
+correction is recorded rather than quietly dropped — a superseded measurement left standing is the same defect as a
+superseded decision left standing.
+
+## What was not done, each an omission with a reason
+
+No feed reader built (BUG-1337's actual damage). No nightly scheduler (BUG-1336 owns the scheduler seat). No row of the
+owner's rewritten (44 rows is a declared edit with its own reading, and doing it silently is how a register becomes a
+guess). No token adopted. No extension touched. No ceiling moved anywhere. No new bug minted for the register defects
+found — they are repaired in place.

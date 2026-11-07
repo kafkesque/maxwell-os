@@ -369,7 +369,7 @@
          feed from a dead one without re-deriving the history.
          VERIFY (one line, network — deliberately NOT a ladder rail, because the ladder must run offline):
            for id in $(grep -o 'channel_id=[A-Za-z0-9_-]*' feed.opml | cut -d= -f2 | sort -u); do
-             printf '%s ' "$id"; curl -s --max-time 20 \
+             printf '%s ' "$id"; curl -s -m 20 \
                "https://www.youtube.com/feeds/videos.xml?channel_id=$id" \
                | grep -o '<entry>' | wc -l; done
          A `0` beside a title of `Error 404` is DEAD. A `0` beside the real channel title is an idle channel —

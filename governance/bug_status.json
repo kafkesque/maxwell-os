@@ -26,8 +26,13 @@
     {
       "id": "BUG-159",
       "title": "(CRITICAL, OPEN, 2026-08-21) \u2014 prompt-injection contamination (cluster_11649, 0.007%)",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "archive/governance_pre_tiered_2026-09-03/buglog.md",
+        "config/acquisition.yaml",
+        "pipeline/stage2_extract.py",
+        "scripts/lib/research_envelope.py"
+      ]
     },
     {
       "id": "BUG-160",
@@ -2994,8 +2999,10 @@
     {
       "id": "BUG-1337",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL",
-      "events": 1,
-      "artifacts": []
+      "events": 2,
+      "artifacts": [
+        "config/research_sources.yaml"
+      ]
     },
     {
       "id": "BUG-1338",

@@ -13,7 +13,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 |---|---|---|
 | BUG-099 | (MED, OPEN, 2026-08-13) — Model registry (`config/engine.yaml`) drift: gpt-oss/Phi misnamed 'verifier' (rename deferred) | 1 |
 | BUG-151 | (MED, OPEN, 2026-08-20) — taxonomy structural overlap (education dual-listed + 267 raw aliases) | 1 |
-| BUG-159 | (CRITICAL, OPEN, 2026-08-21) — prompt-injection contamination (cluster_11649, 0.007%) | 1 |
+| BUG-159 | (CRITICAL, OPEN, 2026-08-21) — prompt-injection contamination (cluster_11649, 0.007%) | 2 |
 | BUG-160 | (MED, OPEN, 2026-08-21) — evidence-passage topical relevance not verified | 1 |
 | BUG-169 | (MED, OPEN, 2026-08-24) — TI parameters empty on 31/143 single-source + 100/307 singleton | 1 |
 | BUG-182 | (MED, OPEN, 2026-08-27) — 48 singleton empty-shells re-return empty after S2 rerun | 1 |
@@ -307,7 +307,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1333 | (HIGH, OPEN 2026-11-07) — THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY, | 2 |
 | BUG-1335 | (HIGH, OPEN 2026-11-07) — THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path | 1 |
 | BUG-1336 | (HIGH, OPEN 2026-11-07) — THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS | 1 |
-| BUG-1337 | (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL | 1 |
+| BUG-1337 | (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL | 2 |
 | BUG-1338 | (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT | 1 |
 | BUG-1340 | (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS | 1 |
 

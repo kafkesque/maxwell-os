@@ -32242,3 +32242,189 @@ decisions:
     python3 pipeline/integrity_check.py --quick                                 # 10/10
 
     '
+- id: D-3379
+  date: '2026-11-07'
+  state: ACTIVE
+  category: GOVERNANCE / ONTOLOGY OF A READING / DOOR REGISTER / BUG-1337 / BUG-159 / BUG-1241 / BUG-1161 / D-3340 / D-3342 / D-3373 / C1 / C3 / C12 / C16 / C22
+  title: A QUOTA IS NOT A PERMISSION AND A QUERY IS NOT A SUBSCRIPTION - the door the register called REFUSED answered 200 once the minute reset (the two rows that contradicted each other never met), the
+    GitHub token is refused and so is the place it was going to live, the feed file that could not be parsed now parses, and a CRITICAL's body was never missing - the 2026-09-03 tiering dropped it
+  bugs:
+  - BUG-1337
+  - BUG-159
+  files:
+  - governance/buglog.md
+  - feed.opml
+  - config/decisions.yaml
+  - config/decisions_summary.json
+  description: The sitting that answered two owner questions by measuring instead of advising, and in doing so found that a door filed as "REFUSED" had been filed against an exhausted quota, that the same
+    register already contained the refutation in another row, and that the body of a CRITICAL bug was never missing at all - it was dropped by a tiering pass ten weeks earlier and published verbatim in
+    the archive.
+  decision: '1. A QUOTA IS A SCHEDULE, NOT A PERMISSION, AND THE TWO ROWS THAT CONTRADICTED EACH OTHER NEVER MET. BUG-1337
+
+    filed `api.github.com/search/repositories` as "REFUSED - 403 (unauthenticated search API)" and made a TOKEN the
+
+    named repair. Re-measured 2026-11-07 evening with the EXACT `xmlUrl` string declared in feed.opml: 200 / 202,983
+
+    B, 30 items, and `/rate_limit` in the same minute shows the search bucket at 10 of 10 (core 56 of 60). GitHub
+
+    answers an EXHAUSTED search bucket with 403, so a schedule state had been filed as a permission verdict. The
+
+    register already held the refutation and no rail reads two files together: `config/research_sources.yaml#gh_repos`
+
+    (2026-11-05) records `code: 200` with "unauth limit is 10 requests/min for search and 60/h for core ... the number
+
+    is the budget, not an obstacle." The quota row is the true one, and the REFUSED row is superseded, not deleted.
+
+
+    2. THE TOKEN IS REFUSED, AND THE PLACE IT WAS GOING TO LIVE WAS THE LARGER DEFECT. A PAT was going to be
+
+    recommended as "echo <token> >> .env". Measured: (a) nothing in this repo needs it - a 44-topic sweep costs 44 of
+
+    a 10-per-minute bucket, under five minutes a week, which is the entire justification the token was for; (b) the
+
+    working tree is inside `~/Library/CloudStorage/Dropbox/...`, so `.env` is synced to a third party by the
+
+    filesystem itself, and this repo has NO secret-scan rail that would ever notice a token added to a tracked-by-
+
+    sync file; (c) the declared secret home is goose''s KEYRING BLOB, in the repo''s own words "never a second secret
+
+    home, never a plaintext file" (BUG-1161, read by `scripts/cloud_route_health.py` and `scripts/vault_sync.py`).
+
+    So the recommendation of a previous sitting would have put a credential in the one place this OS had already
+
+    ruled out. A PAT is not forbidden - the owner may still adopt one - but it is not a declared default (C22), it
+
+    would go in the keyring, and the trigger that would justify it is named: the day a SWEEP across strangers''
+
+    repositories is the question, not "how does this project do X".
+
+
+    3. THE ONE TRUE WALL IS CODE SEARCH, AND IT ALREADY HAS A SOVEREIGN ROUTE. `api.github.com/search/code` ->
+
+    401 / 120 B ("Requires authentication") - auth-only BY DESIGN, not a wall to route around. Its keyless
+
+    alternative `grep.app/api/search` re-measured today -> 429 / 24,732 B (a challenge page, not JSON), so the
+
+    register''s "it may answer tomorrow" is still not today. The route `gh_code.why` already names stands unchanged:
+
+    `git clone --depth 1` the repositories that matter and `rg` them locally - unlimited, offline after the clone,
+
+    and the answer is the SOURCE rather than a snippet without context. The `gh` CLI is installed and NOT logged in,
+
+    and it does not need to be: the topic sweep is `curl` against a public bucket.
+
+
+    4. A FILE NO PARSER CAN OPEN IS NOT A SPECIFICATION. `feed.opml` did not parse: `xml.etree` failed at line 372
+
+    col 43 with "not well-formed (invalid token)". The cause was the BUG-1334 `VERIFY` block - an XML COMMENT
+
+    containing `curl -s --max-time 20` - and XML forbids `--` inside a comment. ONE token repaired, `--max-time` to
+
+    `-m 20` (curl''s own documented short form, so the instruction and its meaning are unchanged). MEASURED AFTER:
+
+    parses, 117 `outline` elements, 69 `xmlUrl`. This is D-3378''s `.gitignore` finding in a second file: a rule
+
+    believed to be obeyed by a file that could not even be read.
+
+
+    5. A QUERY IS NOT A SUBSCRIPTION, SO THE 44 TOPIC ROWS ARE MISCLASSIFIED RATHER THAN DEAD. `github.com/topics/<x>`
+
+    answers 200 text/html with zero `<rss>`/`<feed>`: correct mechanism, wrong verdict. GitHub has no topic RSS, but
+
+    the SAME topic answers 200 JSON through a door this repo already declares - `topic:vector-search` measured today
+
+    200 / 66,345 B, 8,020 total, newest pushed same-day. So the carrier is wrong and the intent is not, and the
+
+    repair is ONE declared carrier change (topic page -> search JSON), NOT "replace-or-drop". It is NOT applied
+
+    here: rewriting 44 of the owner''s rows is a declared edit with its own reading, and doing it silently is how a
+
+    register becomes a guess. The 8 `releases.atom` (200 / 107,506 B measured today) and the 11 arXiv rows stay as
+
+    they are.
+
+
+    6. A CENSUS MUST BE TAKEN ON A DAY THE DOOR IS SCHEDULED TO SPEAK. The 11 arXiv rows answer 200 with 0 items
+
+    because their own `<skipDays>` names Saturday and Sunday. This measurement was taken on a Friday evening, so
+
+    eleven rows were one measurement away from being reported DEAD for the second time. The rule is now written: a
+
+    scheduled door is measured on a day it speaks, or the reading is labelled with the day it was taken and the
+
+    uncertainty it carries.
+
+
+    7. THE BODY OF A CRITICAL WAS NEVER MISSING - A TIERING PASS DROPPED IT, AND THE TWO OPTIONS OFFERED WERE BOTH
+
+    WRONG. The closure audit put one question to the owner about BUG-159: repair it or retire it. It was neither. The
+
+    2026-08-21 body survives verbatim in `archive/governance_pre_tiered_2026-09-03/buglog.md:548`, and restoring a
+
+    recorded reading needs no invention, so "repair" as posed offered a fabrication and "retire" would have deleted a
+
+    CRITICAL whose subject is still in the code. RE-MEASURED the same evening: `pipeline/stage2_extract.py:617`
+
+    builds the passage block as `f"[{i+1}] ({book_short}): {text}"` with `text = seg.get("text", "")[:400]` - no
+
+    fence, no nonce, no statement in `SINGLE_SOURCE_SYSTEM` that the passage is DATA (grep for
+
+    fence|nonce|untrusted|is data returns zero hits) - and a SILENT 400-character truncation. The class is LIVE, the
+
+    remedy exists and is unreferenced here (`scripts/lib/research_envelope.py`, D-3342, 15/15 controls, whose own
+
+    closing note says it "does not fence the BOOK pipeline"), and arming it is a decision with a golden-delta gate,
+
+    not a mechanical edit.
+
+
+    8. WHAT WAS NOT DONE, AND ONE STANDING CLAIM THAT WAS OVERSTATED. Not done: no feed READER built (BUG-1337''s
+
+    actual damage is that nothing in the tree reads feed.opml, and that is untouched); no nightly scheduler (BUG-1336
+
+    owns the scheduler seat); no row of the owner''s rewritten; no token adopted; no extension touched; NO CEILING
+
+    MOVED ANYWHERE. Overstated, and corrected here: the two "zero-headroom pins" were described last sitting as
+
+    blocking every future act. Read against their own rails, lint_gate is rc 0 at 62 <= 62 (it blocks only a NEW
+
+    F841) and store-columns is rc 2 by declaration with the ladder''s own `|| [ $? -eq 2 ]` tolerating it (it blocks
+
+    only an EIGHTH debt column). They are prospective pins on a narrow class of change, not on ordinary work, and
+
+    calling them blockers would have sent the next sitting to fix a non-blocker first.
+
+    '
+  rationale: 'Both questions the owner put to this sitting had the same shape, and neither was answered by advice. BUG-159 looked like a CRITICAL with no body; the body was in the archive, because a tiering
+    pass ten weeks earlier had dropped it while keeping the heading - so the register was not missing a claim, it was missing the READING of a claim it still held. The GitHub token looked like a permission
+    the OS lacked; measured, the door answered 200 the moment the minute reset, and the same register contained a second row recording exactly that and a budget for it. In both cases the answer was one
+    archive read and one curl away, and in both cases the tempting action - invent a body, buy a token - would have created a permanent artefact to explain. That is the discipline this record adds to D-3378''s:
+    a closure is a reading, and so is an open. A bug whose body was dropped and a door whose quota was exhausted both LOOK like settled facts from the register''s side, and only a re-take separates them.
+    The secondary find is structural: the repo''s door register (`config/research_sources.yaml`, 80 rows) and its bug register agreed with each other and no rail reads both, which is BUG-524''s two-fields-of-one-record
+    shape applied across two files. It is recorded, not repaired by a new rail, because the correction is a reading and the rail that would catch the next one is not obvious enough to justify building blind
+    (C27).'
+  measured: "GITHUB, unauthenticated, 2026-11-07 18:48-18:55 local, curl from this machine:\n  exact declared xmlUrl (topic:llm-tools, per_page=30)   200 / 202,983 B, 30 items\n  search/repositories?q=topic:vector-search\
+    \             200 / 66,345 B, total 8,020, newest pushed 2026-11-07\n  repos/rust-lang/rust                                  200 /   6,839 B\n  repos/rust-lang/rust/releases?per_page=1             \
+    \ 200 /   2,649 B\n  search/code                                           401 /     120 B  (\"Requires authentication\")\n  user                                                  401 /     120 B\n \
+    \ rate_limit: search 10/10 (reset 1794074022), core 56/60\n  grep.app/api/search?q=hybrid+search+rerank            429 /  24,732 B (challenge page, not JSON)\n  github.com/rust-lang/rust/releases.atom\
+    \               200 / 107,506 B\nFEED FILE: before -> ET.parse fails \"not well-formed (invalid token)\" line 372 col 43; after the one-token repair\n  (-m 20) -> parses, 117 outline elements, 69 xmlUrl.\
+    \ Composition of the 69: 44 github topic HTML pages, 11 arXiv\n  rss, 8 releases.atom, 4 YouTube, 1 api.github.com search JSON row, 1 rsshub.app (dead, X.com).\nBUG-159: body restored verbatim from\
+    \ archive/governance_pre_tiered_2026-09-03/buglog.md:548; register re-derived\n  -> OPEN 299 / CLOSED 883 / HELD 2 of 1184, DIVERGENT 0; check_bug_status ok; the re-derivation harvests the\n  restored\
+    \ body's own artefacts (pipeline/stage2_extract.py, scripts/lib/research_envelope.py,\n  config/acquisition.yaml, the archive file). Live surface read: stage2_extract.py:617 (bare `[n] (book): text`),\n\
+    \  :619 (`[:400]` silent truncation), :1018 SINGLE_SOURCE_SYSTEM (no DATA law), grep for fence|nonce|untrusted|\n  is data|not an instruction = 0 hits.\nPINS, re-read rather than quoted: lint_gate rc\
+    \ 0 \"certified lint 62 <= ceiling 62 (0 headroom)\"; store-columns\n  rc 2 by declaration, debt 7 of ceiling 7, 21 CODE-CENSUS-MOVED items, tolerated by justfile:193\n  `|| [ $? -eq 2 ]`.\n"
+  verification: 'python3 -c "import xml.etree.ElementTree as ET; ET.parse(''feed.opml'')"          # parses now; failed before
+
+    curl -s -o /dev/null -w ''%{http_code}\n'' ''https://api.github.com/search/repositories?q=topic:vector-search''
+
+    python3 scripts/bug_status.py && python3 scripts/check_bug_status.py            # register == re-derivation
+
+    python3 scripts/check_buglog_coverage.py                                        # no unparsed heading
+
+    python3 scripts/lint_gate.py                                                    # 62 <= 62, unchanged
+
+    python3 scripts/check_store_columns.py --check                                  # rc 2 by declaration, debt 7 of 7
+
+    python3 scripts/goose_profile.py --check                                        # unchanged by this record
+
+    '

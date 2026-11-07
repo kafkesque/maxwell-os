@@ -758,6 +758,18 @@ unrouted:
   #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
   #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
+  #: BUG-1336 (2026-11-07): its READER landed this sitting (scripts/check_schedule_health.py), so the remaining act is
+  #: NOT the graph's — it is the owner's crontab cleanup, which needs a word and a shell on the machine. Declared
+  #: `owner_gate` rather than `bug_is_a_finding` because the work is real and named, and rather than routed because a
+  #: bug routes only when its TITLE names a declared capability's artifact and this one names none (it names a
+  #: MEASUREMENT: 27,368 mails). The escape goes inert the moment a capability owns the reader — which is the right
+  #: order anyway: a capability is declared when something NAMES it, not to retire a disposition.
+  BUG-1336: owner_gate
+  #: BUG-1337 (2026-11-07): the feed census. `feed.opml` is named by fourteen files and READ by no Python module, so no
+  #: declared capability owns the artifact the repair would write — the join has nothing to land on (MEASURED with one
+  #: grep, recorded in the bug). The reason is `route_graph_incomplete`, not `bug_is_a_finding`: the work is a repair
+  #: with three decisions in it, not a finding nobody owns.
+  BUG-1337: route_graph_incomplete
   #: RETIRED 2026-11-05, BY ITS OWN PREDICTION - and the original reason is kept verbatim below it, because a
   #: retirement a reader cannot check is a deletion wearing a date. The prediction was: "When T-327's first remedy
   #: lands, this escape becomes INERT and fault (v) will refuse it on the next run: the disposition leaves with the

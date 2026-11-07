@@ -96,6 +96,17 @@ keep_awake:
 #: Rails the ladder does NOT invoke. Each MUST name the thing that exercises it, and that path MUST exist: a
 #: dormancy claim is a declaration, and a declaration whose subject is absent is an assertion (D-405/BUG-488).
 dormant:
+  #: BUG-1336/D-3372 (2026-11-07): the scheduler reader. It is a RAIL (it returns a verdict over a declared
+  #: surface, fail-closed) but it CANNOT be a ladder member yet, and the reason is a MEASUREMENT, not convenience:
+  #: the surface it reads is the MACHINE's (crontab + LaunchAgents), that surface is owner-owned, and on 2026-11-07
+  #: three of three installed cron entries were broken by three different mechanisms. A ladder seat today would turn
+  #: a green ladder red on a fact the tree cannot repair and would spend the rail's authority on somebody else's
+  #: machine state (D-3273: the remedy must be reachable from the red). It is exercised by `just schedule-health`,
+  #: which is not one of the recipes this registry governs; the promotion condition lives in the registry it reads
+  #: (config/schedule_registry.yaml#jobs#cloud_balance_record) and in BUG-1336's numbered owner block.
+  scripts/check_schedule_health.py:
+    exercised_by: ['justfile']
+    reason: 'invoked by the `schedule-health` recipe in justfile and by nothing else. BUG-1336/D-3372: reads the MACHINE scheduler surface, which is owner-owned; 3 of 3 entries broken on first reading, so a ladder seat would be red on a fact the tree cannot repair. Promotes when the owner crontab cleanup lands.'
   scripts/check_stale_toolcall_rows.py:
     exercised_by: ['governance/p0_p1_criteria.yaml']
     reason: 'a CRITERION of drift_monitor.py, declared as an args/cmd line in governance/p0_p1_criteria.yaml (measured 2026-09-26)'

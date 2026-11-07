@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1175 bugs (303 open / 870 closed / 2 held; highest OPEN = BUG-1332) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1176 bugs (304 open / 870 closed / 2 held; highest OPEN = BUG-1333) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36835,3 +36835,50 @@ act.
 **THE PRECONDITION THIS SETS FOR T-116.** A pooled candidate sheet whose "vector" leg is FTS would be a lie inside
 the file that is supposed to end the lie. The golden-set growth work must run only where `vec_leg_state` reads
 LIVE, and must refuse otherwise.
+
+## BUG-1333 (HIGH, OPEN 2026-11-07) — THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY, NOT A MEASUREMENT
+
+**THE FINDING, IN ONE LINE.** Every one of the 120 owner-signed anchors was marked at **rank 1-5 of the SERVED
+leg's own top-5** (`governance/golden_reanchor_candidates_20261011.reviewed.csv`), and `pipeline/retrieval_benchmark.py`
+scores `recall@k` with **k = 10**. Every anchor is therefore, by construction, inside the list it is scored
+against — so the headline `production recall@10 = 1.000` cannot have been anything else.
+
+**MEASURED 2026-11-07 (arithmetic over the committed artifacts; no model, no store, no network).**
+- `rank` values present in the reviewed sheet: **[1, 2, 3, 4, 5]** — the generator emitted a top-5 per query.
+- rows marked `anchor`: **120**; **max anchor rank = 5**.
+- harness `k`: **10** (`config/pipeline_config.yaml#retrieval_benchmark.top_k`).
+- so `anchor ⊆ production_top5 ⊆ production_top10` → `recall@10 = 1.000` for every query, by set inclusion.
+
+**THE SECOND READING, WHICH IS WHY THIS IS NOT BUG-717 AGAIN.** BUG-717 (fixed 2026-10-11) was the *wrong leg*:
+the v1 pool came from the legacy RRF hybrid while production serves `vector+rerank`. That fix made the pool the
+**right** leg — and the ruler stayed saturated, because the defect underneath it is different: **the expected set
+is DRAWN FROM the ranked list it is scored against.** Measured on the sheet that v2 produced:
+`leg` = `{'vector+rerank': 150 of 150}` — **150 of 150 candidate rows came from ONE leg**, and **0 of 30 queries
+carried a pool mixing two legs**. Changing the leg did not widen the pool; it just made the tautology use the
+better leg.
+
+**WHAT IT COSTS, STATED AS A CLASS (D-3273).** `recall@10 = 1.000` claims to say *"the stack finds what the user
+means"*. It measures *"the owner can recognise a name in a list the stack produced"*. A number that cannot move is
+not a floor; it is a mirror. Every downstream consumer of that number — the S1/S2/S3 adoption questions, the
+"is retrieval good enough" question, T-101's gate — inherited a claim that was never at risk of being false.
+
+**WHAT IT IS NOT.** It is not a claim that retrieval is bad. MEASURED the same day: on the one query audited
+two-sided, the served leg recovers **4 of 4** owner anchors in its top-5 — retrieval is genuinely finding right
+answers. The defect is in the RULER, not in the retrieval. And no committed number is *wrong*; the number is
+simply **unfalsifiable**, which is worse than wrong because it cannot be corrected, only inherited.
+
+**THE REMEDY IS ALREADY SCOPED AND MUST BE TAKEN IN THIS ORDER (T-116).**
+1. **POOL ACROSS ALL LEGS**, so a candidate exists because SOME leg found it, not because the served leg did. This
+   is T-116 limb (2) and it is now the *substantive* half, not the mechanical one.
+2. **KEEP ONLY WHAT THE SERVED LEG MISSES.** A query whose anchor sits at rank 1 of production cannot measure a
+   retrieval change; a query whose anchor sits at rank 40 of production, or appears only in `fts`/`vector`/
+   `hybrid`, can. Difficulty must be MEASURED, never assumed — the type label `abstract` did not make a query hard
+   (8 of the 29 live queries are labelled `abstract` and the ruler still read 1.000).
+3. **THEN the human signs only the NEW rows** and the existing applier remains the only writer (T-116 limbs 1/3).
+
+**PRECONDITION, DECLARED THE SAME DAY (D-3371).** The pooled generation must run only where
+`pipeline.retrieval_benchmark.vec_leg_state` reads **LIVE**; under the declared pin `production`/`vector`/`hybrid`
+execute FTS (BUG-1332), so a pooled sheet built there would record the wrong legs under the right labels.
+
+**NEITHER THIS BUG NOR D-3371 LICENSES A MODEL TO SIGN AN ANCHOR.** D-2898/D-2939 stand: the query may be
+proposed, the label is the owner's.

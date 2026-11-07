@@ -528,6 +528,7 @@ families:
   #: and a rate measured by a ruler is never published as a measurement without its baseline and its
   #: ceiling (T-127/D-3361: an accuracy with no baseline is not a measurement - BoolQ, N19-1300).
   F7:
+    - pipeline/retrieval_benchmark.py
     - scripts/check_label_provenance.py
     - scripts/check_measurement_baselines.py
     - scripts/check_menu_reclass_gate.py

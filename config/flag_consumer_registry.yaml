@@ -291,22 +291,31 @@ flags:
   - D-339
   consumers:
   - pipeline/pipeline_paths.py
-  - pipeline/stage2_extract.py
   consumer_symbols:
     pipeline/pipeline_paths.py: S2_SINGLETON_PREFILTER_ENABLED
   note: 'WIRED 2026-09-23 (BUG-385): reader = pipeline/pipeline_paths.py::S2_SINGLETON_PREFILTER_ENABLED. required = value
-    observed at registration (D-338). singleton pre-filter; stage2_extract.py raises if the verdict file is missing.'
+    observed at registration (D-338). singleton pre-filter; stage2_extract.py raises if the verdict file is missing.
+    MOVED 2026-11-07 (BUG-1344/T-221/D-3381): the singleton pass now lives in pipeline/stage2_singletons.py, which
+    reads S2_SINGLETON_PREFILTER_ENABLED FROM pipeline_paths.py and never touches the config file itself. That is why
+    only the BINDER is a declared consumer and the reader is named here: this rail requires a consumer to MENTION the
+    config, so a module that binds through pipeline_paths.py can never satisfy it, and adding a comment to the reader
+    to satisfy a text match would be gaming the control rather than passing it.'
 - config: config/pipeline_config.yaml
   path: stage2.split_probe_enabled
   required: true
   decisions:
   - D-339
   consumers:
-  - pipeline/stage2_extract.py
+  - pipeline/pipeline_paths.py
   consumer_symbols:
-    pipeline/stage2_extract.py: SPLIT_PROBE_ENABLED
-  note: 'WIRED 2026-09-23 (BUG-385): reader = pipeline/stage2_extract.py::SPLIT_PROBE_ENABLED. required = value observed at
-    registration (D-338). split-probe path; also bound in pipeline/config_audit.py CONFIG_TO_CODE.'
+    pipeline/pipeline_paths.py: S2_SPLIT_PROBE_ENABLED
+  note: 'WIRED 2026-09-23 (BUG-385): reader = pipeline/pipeline_paths.py::S2_SPLIT_PROBE_ENABLED. required = value observed at
+    registration (D-338). split-probe path; also bound in pipeline/config_audit.py CONFIG_TO_CODE.
+    MOVED 2026-11-07 (BUG-1344/T-221/D-3381): SPLIT_PROBE_ENABLED is DERIVED in pipeline/stage2_dedup.py
+    (SPLIT_PROBE_ENABLED = S2_SPLIT_PROBE_ENABLED) and the driver re-exports it. The derived constant is deliberately
+    NOT listed as a consumer: a consumer here must MENTION the config file, and the deriving module reads it from
+    pipeline_paths.py. Naming the driver would have been a claim about a forwarding name, which is the D-3034 defect
+    (a value that merely MENTIONS a thing declares nothing) one level up.'
 - config: config/pipeline_config.yaml
   path: stage4.depth_batch_enabled
   required: true

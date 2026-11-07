@@ -8,17 +8,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1174 bugs (303 open / 869 closed / 2 held; highest OPEN = BUG-1331) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1466 decisions (census stamp 45fc8180e34eb96a, 2026-11-07) · 1174 bugs (302 open / 870 closed / 2 held; highest OPEN = BUG-1320) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1465 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 743 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1465, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1466 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 744 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1466, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-358 | 🟠 SHOULD | DECLARE THE DELEGATE SEAT - every other tier in the economy has a home and the one that runs a sub-agent is in | THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instru |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -36692,3 +36691,74 @@ off the dense family and applied to two A3B arms that measure 14.61x).
 **NOT CLAIMED.** That the dense 27B is *fast*: 47.56 tok/s cold means a 26K working set costs ~9.4 minutes to
 prefill from cold, so `prefill_seconds(working_set) <= prefill_budget_s` is the predicate that decides its
 affordability — exactly as D-3369 R2 says, and never a smaller declaration.
+
+**CLOSED 2026-11-07 — THE JOURNAL GAINED THE ABILITY TO SEE THE ACT THAT DID NOT DECLARE ITSELF (T-358/D-3370).**
+
+**THE REPAIR IS A JOIN, NOT A BIGGER READER.** `scripts/delegate_journal.py` gains one verb, `coverage`, and the
+join had to live on the END row: the harness assigns the child its session id **at birth**, so `start` (which runs
+BEFORE the call) cannot carry it — an id column on the start row would have been a field nobody could fill. So
+`end` accepts `--session-id`, `coverage` matches every `sub_agent` session in the harness store against the ids the
+journal's own end rows claim, and the **fifteen** past acts are declared SHRINK-ONLY legacy debt by id in
+`config/agent_surface.yaml#logging.coverage`. Any **sixteenth** act is a fault on the day it is born.
+
+**THE ARITHMETIC IN THE OPENING BLOCK WAS OFF BY ONE, AND THE RAIL IS WHAT CAUGHT IT (D-3273).** This block first
+said "14 sub_agent sessions born after 2026-11-02 18:38:02 — none of the 14 has a `start` row". The true reading,
+taken by the new verb and confirmed against the store: **16 sessions** were born from that moment, **one**
+(`20261102_3`, born 18:38:02) IS journaled by `DJ-20261102T183748Z-e3de` (started 18:37:48), and the remaining
+**fifteen** are unjournaled — **10 PAID (0.2954 USD)** and **5 LOCAL (0.0000 USD)**, not 10 and 4. The first account
+folded the one journaled child into the boundary. The prose is repaired here rather than quietly rewritten, because
+a count a new instrument contradicts is exactly what a new instrument is for.
+
+**THE RED LOOP NOW, AND WHAT GREEN ACTUALLY MEANS.** The opening block's command counted sessions; the governed
+reading is the verb itself:
+```
+python3 scripts/delegate_journal.py coverage
+```
+-> `rc 0`, `15 delegated session(s) examined after 2026-11-02 18:39:00; 15 declared legacy debt; 55 declared
+run(s)` — *every delegated act after the epoch either declared itself or is named legacy debt.* The epoch moved from
+`18:38:02` to `18:39:00` deliberately: it is set **one minute after** the one journaled child so the boundary itself
+can never be a false positive.
+
+**WHY GREEN IS HONEST RATHER THAN CONVENIENT — THREE LIMBS, EACH PROVED BY A CONTROL.** `rc 2 CANNOT MEASURE` is a
+real state, not decoration: the store may be absent, and `scan_depth` (300) may stop reaching the epoch once time
+passes — in which case the reader says so instead of answering "0 faults" over rows it never looked at (D-3273).
+`rc 1` names one line per uncovered act. The known-answer controls went from 38 to **50/50**
+(`--selftest`), ten of them new and refusal-shaped: an unjournaled act IS a fault, a journaled act is clean,
+declared legacy debt is clean, a session before the epoch is not examined, a **user** session is not a delegate,
+and — the limb that makes the debt safe — the legacy list may never *grow*.
+
+**WHAT IT DOES NOT DO.** It does not retro-journal the fifteen: a trace written AFTER the act is not a trace
+(D-3036/BUG-844), and fifteen plausible rows would have manufactured the very evidence this journal exists to
+provide. It does not make the journal's own `status` verb obsolete — `status` names runs that are open or past
+budget, `coverage` names acts that never declared at all, and the ladder now runs both (justfile:84-85,
+`config/rail_registry.yaml` declares both tri-state).
+
+**WIRED, NOT JUST WRITTEN.** `config/rail_registry.yaml` declares `scripts/delegate_journal.py coverage:
+tri_state` beside `status`, and the `health` ladder invokes it with `|| [ $? -eq 2 ]`, so CANNOT-MEASURE is loud
+and not fatal (BUG-457) while a real uncovered act fails. `check_rail_registry.py`, `check_rail_mutations.py` and
+`check_rail_families.py` all read green with the new line.
+
+## BUG-1331 (MED, CLOSED 2026-11-07) — THE JOURNAL CAN NOW SEE THE ACT THAT NEVER DECLARED ITSELF
+
+**WHY THIS HEADER FOLLOWS ITS OWN BLOCK (a note about the register, not about the bug).** The detailed closure
+block sits immediately ABOVE this line and begins with the word CLOSED in bold text. The register's status rule
+(`scripts/bug_status.py`) reads `##`/`###` HEADERS as status events and the last one wins — bold text is NOT an
+event, so the block above was read as prose belonging to the previous event and this bug stayed OPEN, which is why
+`bug_status.py` printed `DIVERGING 1`. Appended rather than rewritten because this log is append-only: the block is
+the evidence, this header is the EVENT that retires it.
+
+**WHAT WAS FIXED.** `scripts/delegate_journal.py` gained one verb, `coverage`, which joins the harness session store
+to the journal on the **child session id** carried by an `end` row (the harness assigns the id at birth, so `start`
+cannot carry it). The **fifteen** past unjournaled acts are declared SHRINK-ONLY legacy debt by id in
+`config/agent_surface.yaml#logging.coverage`; any sixteenth act is a fault on the day it is born.
+
+**THE NUMBERS, CORRECTED BY THE INSTRUMENT (D-3273).** 16 `sub_agent` sessions were born from 2026-11-02 18:38:02;
+one of them (`20261102_3`) IS journaled, and the remaining **15** are not — **10 PAID (0.2954 USD)** and **5 LOCAL
+(0.0000 USD)**. The first account said fourteen and ten-and-four; the rail examined fifteen. The prose was repaired,
+not the reading.
+
+**MEASURED 2026-11-07.** `delegate_journal.py coverage` -> rc 0, `15 delegated session(s) examined after 2026-11-02
+18:39:00; 15 declared legacy debt; 55 declared run(s)`. `--selftest` -> **50/50** known-answer controls, ten of them
+new and refusal-shaped. rc 2 CANNOT MEASURE is a real state (store absent, or `scan_depth` no longer reaching the
+epoch) so the rail cannot report a clean sheet over rows it never looked at. Wired at justfile:84 and declared
+`tri_state` in `config/rail_registry.yaml` beside `status`. Decision: **D-3370**. Task: **T-358 closed**.

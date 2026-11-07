@@ -2401,3 +2401,68 @@ Each row names the command that RE-DERIVES it. A lever whose state cannot be re-
 (local instrument, paid conductor, escalation denial, free-tier probe) has a home, and the delegate's provider is
 currently inherited from the parent with no declaration and no gate.
 
+
+## 2026-11-07 — topics/llm-tools SWEPT AND CLASSIFIED (D-3038), AND THE ONE MEASURED REASON ITS FLAGSHIP COST TOOL CANNOT PAY HERE
+
+**THE TOPIC IS A UNIVERSE, NOT A FEED.** `api.github.com/search/repositories?q=topic:llm-tools&sort=stars` reported
+**total_count = 5,891** on 2026-11-07. The topic PAGE shows **20** — 0.34 %. So D-3161's rule ("a topic feed is
+mined EXHAUSTIVELY") **cannot be satisfied for this topic by browsing**, and the honest form of the entry is a
+**RANKED QUERY** with the inability stated in the feed itself (`feed.opml`, added 2026-11-07, "SAMPLE ONLY"). The
+sweep below therefore covers **20 of 5,891** and is declared as a sample, not a census.
+
+**A-1 Ataraxy-Labs/weave — REFERENCE, and the strongest item in the sweep.** Apache-2.0, Rust, 1,351 stars, pushed
+2026-11-07. "Entity-level git merge driver. Resolves false conflicts git invents when independent agents edit the
+same file. ~95 % reduction vs line-based merge." **Why it matters:** parallel delegation is the owner's standing
+rule, and the failure mode of parallel delegation is exactly the one this tool names. **Why it is NOT adopted:**
+(a) it puts a Rust + tree-sitter toolchain **in the commit path**, the one place C27 forbids a new dependency;
+(b) 95 % is a **VENDOR CLAIM** — a hypothesis until a device-matched receipt exists (D-3161); (c) most importantly,
+this OS **prevents** the conflict rather than **resolving** it: a delegate declares `may_write` before it runs and
+`scripts/delegate_journal.py` already **REFUSES** a claim another open run holds, by equality or by containment.
+Weave is *resolution*, which is additive to *prevention*, not a replacement for it. WATCH.
+
+**A-2 open-compress/claw-compactor — REFERENCE, and its own flagship claim does not survive contact with THIS bill.**
+MIT, Python, 2,004 stars, **last push 2026-04-01** (seven months stale). "14-stage Fusion Pipeline for LLM token
+compression — reversible compression, AST-aware code analysis, intelligent content routing. Zero LLM inference."
+**The tempting part is real:** "reversible" removes the single strongest reason `rtk-ai/rtk` was refused on
+2026-11-07 (a LOSSY transform interposed between the receipt and the model). **The measured reason it still does not
+pay here:** this OS's own ledger reads **98.2 % of input tokens as CACHE READS** (session `20261105_1`: 546.3 M
+input, 98.2 % cached) at cache-read price, so the line a compressor attacks is **already the cheapest line in the
+bill**. The expensive lines are **OUTPUT** and **COMPACTION** (4 compactions = 0.1069 USD of 0.4425 USD on
+2026-11-07 = 24 % of the day), and a prompt-side compressor cannot shrink either. Refused as a dependency; recorded
+so it is not re-proposed from memory (D-3038).
+
+**A-3 latitude-dev/latitude-llm — REFERENCE (principle only).** MIT, 4,746 stars. "Observability for AI agents —
+find where your agents fail, dispatch your coding agent to fix it, verify the fix against real traces." The
+*principle* is already this repo's: a rail that goes red on the defect (D-3036), and the journal as the trace. A
+SELF-HOSTED observability PLATFORM would be a **second telemetry home** (C12) beside `governance/*.jsonl`, so the
+product is refused and the principle is already implemented.
+
+**A-4 deer-flow/llm-space — REFERENCE.** MIT, 2,104 stars. "Prototype agent ideas, inspect every harness step,
+replay failures, evaluate performance, local-first." **Replay** is the one capability this repo genuinely lacks —
+the journals record *what*, not a re-runnable *how*. A desktop app is a second surface; the idea is a candidate for
+T-140/T-143/T-155 (the parallel-debug harness), not a dependency.
+
+**A-5 SoMarkAI/OXR — WATCH, gated on a LICENCE READ.** 3,660 stars, **license NOASSERTION**. An open document-
+parsing model with "SOTA accuracy and speed". `stage0_convert.py` (Pandoc/Docling) is where a better parser would
+land, and parsing quality is upstream of every extracted fact. NOT usable until a human reads the licence: an
+unasserted licence is not a permissive one (and CC-BY-NC-shaped terms would forbid a commercial pipeline).
+
+**A-6 REFUSED, with reasons.** `Ar9av/obsidian-wiki` and `huohua325/Memslides` — a second MEMORY home is a second
+source of truth (C12), the same refusal `affaan-m/ECC` earned. `Nya-Foundation/NyaProxy` — a central API manager is
+a **router**, i.e. a second resolver beside `resolve_route.py`, the `freellmapi` refusal. `nizos/tdd-guard` —
+Claude-Code-specific enforcement, agent coupling C25 forbids. `UditAkhourii/adhd` — the same family as
+`ayghri/i-have-adhd`, already classified as a per-turn-paid style overlay on 2026-11-07. `Panniantong/Agent-Reach`
+(Twitter/Reddit/YouTube scraping — licence and C3 risk), `taylorwilsdon/google_workspace_mcp`,
+`simonlin1212/a-stock-data`, `simonlin1212/global-stock-data`, `patrickchugh/terravision`,
+`sergebulaev/linkedin-skills`, `KhazP/vibe-coding-prompt-template`, `ReScienceLab/opc-skills`,
+`Prismer-AI/PrismerCloud`, `nethical6/conversation-steganography`, `stackql/stackql`, `ashhart/TensorFold`
+(an inference engine swap is C2-legal but a swap of the one component every rail's timing rests on),
+`Mirascope/mirascope` ("anti-framework" is still a framework).
+
+**A-7 RyanAlberts/best-of-Agent-Harnesses — REFERENCE for POSITIONING ONLY.** CC-BY-SA-4.0, 1,467 stars, "ranked list
+of 187 AI agent harnesses". Useful as a **market census of competitors**, and the licence forbids vendoring it into
+the tree. Read, never copied.
+
+**WHAT THIS SWEEP CHANGED IN THE BUILD.** Nothing was adopted. The one actionable output is negative and worth more
+than a dependency: **the topic's flagship cost tool attacks the cheapest line in this OS's bill**, which is a
+finding about *where the remaining cost actually is* — output and compaction, not prompt bytes.

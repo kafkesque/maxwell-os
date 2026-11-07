@@ -294,6 +294,15 @@ guards:
   # 2026-10-16: the harness reported three delegates as cancelled and NOTHING ON DISK distinguished the one that had
   # already written its artifact from the two that had written nothing.
   scripts/delegate_journal.py status: tri_state
+  #: BUG-1331/T-358: THE READING THE JOURNAL COULD NOT TAKE ABOUT ITSELF. `status` names the runs that DECLARED
+  #: themselves; nothing named the delegated acts that never called `start`, and MEASURED 2026-11-07 fifteen had
+  #: not (10 PAID, 0.2954 USD). `coverage` joins the harness session store to the journal on the child session id
+  #: (which only the END row can carry - the harness assigns the id at birth), declares the fifteen past acts as
+  #: SHRINK-ONLY legacy debt, and names any NEW one. 0 covered | 1 a delegated act with no beginning | 2 CANNOT
+  #: MEASURE, either because the store is absent or because scan_depth no longer reaches the declared epoch - the
+  #: second is not decoration: a reader that answers 0 over rows it never reached is the blind spot wearing a
+  #: green light (D-3273), and it is loud-not-fatal by BUG-457.
+  scripts/delegate_journal.py coverage: tri_state
   # T-132: the contract's ONE reading - 0 the RUNNING env is bound | 2 OWNER-OWED (declared but not exported, so the
   # harness silently uses its own cloud price-tier defaults) | 1 FATAL (an env contradicts the declaration: a drift,
   # not a default). 2 is loud and NOT fatal, by the BUG-457 convention.

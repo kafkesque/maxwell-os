@@ -160,6 +160,45 @@ logging:
                                              # this reader NAMES this file (a reader that reads a copy is the
                                              # defect C12 names, one level out)
   budget_required: true                     # a run with no declared budget can never be OVERDUE, so never reported
+  #: T-358 (owner word 2026-11-07, "paid delegates, bounded"): THE RUN'S SECOND BOUNDED AXIS. Wall clock alone was
+  #: a weak proxy once the seat was declared PAID, because spend grows with TURNS and context, not with seconds.
+  #: REFUSED at `start`, never reconciled afterwards: a ceiling discovered from the ledger is a receipt, not a gate.
+  per_run_cost_ceiling_usd: 0.10            # MEASURED 2026-11-07: the 10 paid delegated runs since 2026-11-02
+                                            # range 0.0016..0.0519 USD (mean 0.02954, total 0.2954). The ceiling is
+                                            # the round step ABOVE the observed maximum: below it, a real run would
+                                            # have been blocked; far above it, the ceiling is a rubber stamp.
+                                            # A TURN ceiling is deliberately NOT declared - no receipt on this
+                                            # machine names a delegate's turn count, and an invented number is the
+                                            # magic value C20 forbids. Wall + cost are the two measured axes.
+  #: BUG-1331: WHAT THIS JOURNAL COULD NOT SEE. The reader names the runs that DECLARED themselves; nothing named
+  #: the delegated acts that never called `start`. MEASURED 2026-11-07: 15 sub_agent sessions were born after the
+  #: newest journaled start and NONE of the 15 carried a `start` row (10 PAID, 0.2954 USD; 5 local, 0 USD). `coverage` turns that
+  #: blind spot into a reading: the 15 are declared LEGACY DEBT by id (they cannot be retro-journaled honestly),
+  #: and any session born after `epoch` that is neither journaled nor named below is a NAMED fault.
+  coverage:
+    epoch: '2026-11-02 18:39:00'            # ONE MINUTE AFTER the child of the newest journaled start: session
+                                            # 20261102_3 was born 18:38:02 and IS journaled
+                                            # (DJ-20261102T183748Z-e3de started 18:37:48). The epoch is set AFTER
+                                            # that child so the boundary itself cannot be a false positive.
+    scan_depth: 300                         # how many of the NEWEST sessions the reading inspects. Passing it
+                                            # WITHOUT reaching the epoch is CANNOT-MEASURE (rc 2), never a green.
+    legacy_unjournaled:                     # the 15, by id, with its own date. Shrink-only: this list may never
+                                            # grow - a NEW unjournaled session is a fault, not a new row here.
+      - '20261103_1'
+      - '20261103_2'
+      - '20261103_3'
+      - '20261103_4'
+      - '20261103_48'
+      - '20261103_5'
+      - '20261103_6'
+      - '20261103_7'
+      - '20261103_8'
+      - '20261104_2'
+      - '20261104_25'
+      - '20261104_3'
+      - '20261105_2'
+      - '20261105_3'
+      - '20261106_9'
   verified_artifacts_required: true         # an artifact is VERIFIED ON DISK, and a claimed-but-absent one is refused
   id_prefix: DJ-                            # a run id is a WORD (stamp + 4 hex): it is quoted in a handoff, never counted
   row_schema_version: '1'

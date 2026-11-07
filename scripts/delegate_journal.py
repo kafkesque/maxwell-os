@@ -68,7 +68,7 @@ ARTIFACTS_KEY = "artifacts"
 ROW_KIND = "row"
 REQUIRED_KEYS: tuple[str, ...] = ("journal", "id_prefix", "row_schema_version", "end_states",
                                   "artifact_required_states", "read_only_token", "max_rows_read", "budget_required",
-                                  "verified_artifacts_required", "noop")
+                                  "verified_artifacts_required", "noop", "per_run_cost_ceiling_usd", "coverage")
 DIGEST_CHUNK = 1024 * 1024
 STAMP_LEN = 16
 PURPOSE_WIDTH = 78
@@ -76,6 +76,25 @@ ID_HEX = 4
 VERDICT_OK = 0
 VERDICT_FAULT = 1
 VERDICT_OWNER_OWED = 2
+
+
+def parse_stamp_local(text: str) -> datetime | None:
+    """Parse a LOCAL wall-clock stamp ('YYYY-MM-DD HH:MM:SS'), the clock `sessions.created_at` is written in.
+
+    WHY A SECOND PARSER EXISTS AT ALL (BUG-1331): the journal's own stamps are UTC ISO and the harness's session
+    store is local wall clock. Comparing one to the other without converting is how a coverage reading acquires a
+    silent one-hour hole - so the boundary is compared in the store's OWN clock and never converted.
+
+    Args:
+        text: the declared epoch.
+
+    Returns:
+        The naive local datetime, or None when the text is not that shape (the caller decides whether that is fatal).
+    """
+    try:
+        return datetime.strptime(str(text).strip(), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
 
 
 def _surface() -> dict[str, Any]:
@@ -116,6 +135,34 @@ def _surface() -> dict[str, Any]:
         raise SystemExit("FATAL (" + WRITER + "): noop.state " + repr(noop["state"])
                          + " is ALSO artifact-required - 'wrote nothing by design' and 'must show its artifact' "
                            "cannot both be true of one word (C16)")
+    # T-358: the run's bounded axis. A ceiling that is absent, zero, or non-numeric leaves every paid delegate
+    # unbounded while reading like a policy, which is the state this key was added to end (C16, never a default).
+    try:
+        ceiling = float(block["per_run_cost_ceiling_usd"])
+    except (TypeError, ValueError):
+        raise SystemExit("FATAL (" + WRITER + "): " + SURFACE_REL + "#" + LOGGING_KEY
+                         + ".per_run_cost_ceiling_usd is not a number - an unreadable ceiling bounds nothing") from None
+    if not ceiling > 0:
+        raise SystemExit("FATAL (" + WRITER + "): per_run_cost_ceiling_usd must be > 0 (got " + repr(ceiling)
+                         + ") - a zero ceiling would refuse every delegated run while claiming to bound it")
+    # BUG-1331: the coverage declaration. Every limb is required: an epoch that is absent makes every session a
+    # candidate, and a legacy list that is absent makes the 14 named acts vanish rather than being declared debt.
+    cov = block["coverage"]
+    if not isinstance(cov, dict):
+        raise SystemExit("FATAL (" + WRITER + "): " + SURFACE_REL + "#" + LOGGING_KEY
+                         + ".coverage is not a mapping - a blind spot declared as a word is still a blind spot")
+    for key in ("epoch", "scan_depth", "legacy_unjournaled"):
+        if cov.get(key) in (None, "", []):
+            raise SystemExit("FATAL (" + WRITER + "): coverage." + key + " is ABSENT - the reader cannot say what it "
+                             "covered and what it did not (BUG-1331/C16)")
+    if parse_stamp_local(str(cov["epoch"])) is None:
+        raise SystemExit("FATAL (" + WRITER + "): coverage.epoch " + repr(cov["epoch"])
+                         + " is not 'YYYY-MM-DD HH:MM:SS' - sessions.created_at is LOCAL time and the boundary is "
+                           "compared in that same clock, never against a UTC stamp (the BUG-1331 trap)")
+    if int(cov["scan_depth"]) <= len(cov["legacy_unjournaled"]):
+        raise SystemExit("FATAL (" + WRITER + "): coverage.scan_depth " + str(cov["scan_depth"])
+                         + " does not exceed the " + str(len(cov["legacy_unjournaled"]))
+                         + " declared legacy row(s) - the reading could never reach past them")
     return block
 
 
@@ -297,11 +344,16 @@ def claim_faults(new: Sequence[Path], runs: dict[str, dict[str, Any]], root: Pat
 
 
 def start_faults(run_id: str, purpose: str, model: str, claims: Sequence[Path], read_only: bool, budget_s: Any,
-                 runs: dict[str, dict[str, Any]], declared: str, rule: dict[str, Any], root: Path) -> list[str]:
+                 runs: dict[str, dict[str, Any]], declared: str, rule: dict[str, Any], root: Path,
+                 *, budget_usd: Any = None) -> list[str]:
     """PURE: what must hold for a delegated run to have a RECORDED BEGINNING (T-168: one control per limb).
 
     `declared` is the mutability the artifact register states for the journal - empty when the journal is not
     declared at all, which is D-401 drift rather than a policy choice.
+
+    `budget_usd` is the run's declared COST bound (T-358). It is refused ABOVE the declared ceiling rather than
+    clamped to it: a silently narrowed budget would make the run look compliant while spending what it asked for,
+    and a ceiling that rewrites a request is not a gate (C16).
     """
     faults: list[str] = []
     if run_id in runs:
@@ -325,6 +377,23 @@ def start_faults(run_id: str, purpose: str, model: str, claims: Sequence[Path], 
         faults.append("the journal " + rel_of(JOURNAL, REPO_ROOT) + " is NOT declared in " + OWNERSHIP_REL
                       + " - add it under 'artifacts:' with 'mutability: append_only' and this writer as "
                         "'writer_of_record' (D-401: a governed artifact with no declared home is a file nobody owns)")
+    # T-358: the COST bound. Absent is not fatal here because it resolves to the DECLARED ceiling (never to
+    # infinity): the run is bounded either way, so the gate the key exists for is closed without a caller learning
+    # a new required flag. A number ABOVE the ceiling is refused, because that is a request the policy cannot meet.
+    ceiling = float(rule["per_run_cost_ceiling_usd"])
+    if budget_usd not in (None, ""):
+        try:
+            asked = float(budget_usd)
+        except (TypeError, ValueError):
+            faults.append("--budget-usd " + repr(budget_usd) + " is not a number - an unreadable budget is not a bound")
+            asked = None
+        if asked is not None and asked <= 0:
+            faults.append("--budget-usd must be positive (got " + repr(asked) + ") - zero USD is not a budget")
+        elif asked is not None and asked > ceiling:
+            faults.append("--budget-usd " + repr(asked) + " exceeds the declared per-run ceiling " + repr(ceiling)
+                          + " USD (" + SURFACE_REL + "#" + LOGGING_KEY + ".per_run_cost_ceiling_usd) - a delegated run "
+                            "may not request more than the policy grants; raise the ceiling by decision, not by "
+                            "passing a bigger number")
     faults.extend(claim_faults(claims, runs, root))
     return faults
 
@@ -452,6 +521,8 @@ def start_main(argv: Sequence[str]) -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--may-write", action="append", default=None)
     ap.add_argument("--budget-s", type=int, default=None)
+    ap.add_argument("--budget-usd", type=float, default=None,
+                    help="the run's COST bound; defaults to the declared per-run ceiling and may never exceed it")
     ap.add_argument("--id", default="")
     args = ap.parse_args(list(argv))
 
@@ -476,19 +547,26 @@ def start_main(argv: Sequence[str]) -> int:
     ownership = yaml.safe_load((REPO_ROOT / OWNERSHIP_REL).read_text(encoding='utf-8')) or {}
     declared = declared_append_only(rel_of(JOURNAL, REPO_ROOT), ownership)
     faults.extend(start_faults(run_id, args.purpose, args.model, claims, read_only, args.budget_s, runs, declared,
-                               LOGGING, REPO_ROOT))
+                               LOGGING, REPO_ROOT, budget_usd=args.budget_usd))
     if faults:
         return refuse("start", faults)
 
     row = {"schema_version": str(LOGGING["row_schema_version"]), ROW_KIND: "start", "run": run_id,
            "started_utc": stamp(when), "purpose": str(args.purpose), "model": str(args.model),
-           "may_write": [rel_of(p, REPO_ROOT) for p in claims], "read_only": read_only, "budget_s": args.budget_s}
+           "may_write": [rel_of(p, REPO_ROOT) for p in claims], "read_only": read_only, "budget_s": args.budget_s,
+           "budget_usd": (float(args.budget_usd) if args.budget_usd not in (None, "")
+                          else float(LOGGING["per_run_cost_ceiling_usd"]))}
     append_row(JOURNAL, row, WRITER)
     print("RECORDED " + run_id + " OPEN - the row is written BEFORE the call, so a call that hangs is VISIBLE.")
-    print("  budget  " + str(args.budget_s) + "s | model " + str(args.model))
+    print("  budget  " + str(args.budget_s) + "s | " + str(row["budget_usd"]) + " USD"
+          + (" (the declared per-run ceiling)" if args.budget_usd in (None, "") else "") + " | model "
+          + str(args.model))
     print("  claims  " + (", ".join(row["may_write"]) if row["may_write"] else "NONE (read-only)"))
     print("  END the run with:")
-    print("    python3 " + WRITER + " end --id " + run_id + " --state done --artifact <the file it leaves>")
+    print("    python3 " + WRITER + " end --id " + run_id + " --state done --artifact <the file it leaves>"
+          + " --session-id <the child session id>")
+    print("  `--session-id` is what lets `coverage` see that this act WAS declared: the harness gives the child its")
+    print("  id only at birth, so the join lives on the end row (BUG-1331).")
     if read_faults or fold_faults:
         print("  note: the journal already carried " + str(len(read_faults) + len(fold_faults))
               + " fault(s) - 'status' names them")
@@ -501,6 +579,8 @@ def end_main(argv: Sequence[str]) -> int:
     ap.add_argument("--id", required=True)
     ap.add_argument("--state", required=True)
     ap.add_argument("--artifact", action="append", default=None)
+    ap.add_argument("--session-id", default="",
+                    help="the child session the harness gave this run - the JOIN KEY that lets `coverage` see it")
     ap.add_argument("--note", default="")
     args = ap.parse_args(list(argv))
 
@@ -515,7 +595,7 @@ def end_main(argv: Sequence[str]) -> int:
     run = runs[str(args.id)]
     row = {"schema_version": str(LOGGING["row_schema_version"]), ROW_KIND: "end", "run": str(args.id),
            "ended_utc": stamp(when), "state": str(args.state), "wall_s": elapsed_s(run, when), "artifacts": proofs,
-           "note": str(args.note)}
+           "session_id": str(args.session_id).strip(), "note": str(args.note)}
     append_row(JOURNAL, row, WRITER)
     print("RECORDED " + str(args.id) + " ended " + str(args.state) + " (wall " + str(row["wall_s"]) + "s)")
     print("  the wall time is MEASURED from the journal's own two rows, so the caller cannot restate it")
@@ -584,6 +664,101 @@ def status_main(argv: Sequence[str]) -> int:
     if not faults and not overdue:
         print("  ok   no run is open past its budget and the journal reads as a journal (T-168/D-3036).")
     return status_verdict(faults, overdue)
+
+
+def coverage_faults(sessions: Sequence[dict[str, Any]], runs: dict[str, dict[str, Any]],
+                    epoch: str, legacy: Sequence[str]) -> tuple[list[str], int]:
+    """PURE (BUG-1331): which DELEGATED ACTS were born and never declared. The join the journal never had.
+
+    A run is DECLARED when its end row names the child session the harness gave it. That is where the join has to
+    live: the child's id does not exist when `start` runs (the harness assigns it at birth), so `start` cannot carry
+    it and `status` cannot see the act that never called `start` at all. This function asks the harness's own store
+    the question the journal could not answer about itself.
+
+    Args:
+        sessions: rows from the harness session store (id, created, type).
+        runs: the folded journal.
+        epoch: the local wall-clock boundary, in the store's clock.
+        legacy: the declared, SHRINK-ONLY list of acts that are past and cannot be retro-journaled honestly.
+
+    Returns:
+        (faults, examined) where `examined` is how many delegated sessions the boundary actually covered - a reader
+        that reports "0 faults" over 0 examined rows would be the defect it exists to detect.
+    """
+    journaled = {str((run.get("end") or {}).get("session_id") or "").strip() for run in runs.values()}
+    journaled.discard("")
+    faults: list[str] = []
+    examined = 0
+    for row in sessions:
+        if str(row.get("type") or "") != "sub_agent":
+            continue
+        created = str(row.get("created") or "").replace("T", " ").rstrip("Z")
+        if created < epoch:
+            continue
+        examined += 1
+        sid = str(row.get("id") or "").strip()
+        if sid in legacy or sid in journaled:
+            continue
+        faults.append("session " + (sid or "<no id>") + " born " + created + " is a DELEGATED ACT with no declared "
+                      "beginning: no `start` row exists for it and no end row claims it. Declare the run BEFORE the "
+                      "call (D-3036/BUG-844) - an act that leaves no trace did not happen")
+    return faults, examined
+
+
+def coverage_main(argv: Sequence[str]) -> int:
+    """The READING BUG-1331 asked for: every delegated session since the declared epoch, declared or named as debt.
+
+    0  every delegated session after the epoch is either journaled or declared legacy debt
+    1  at least one delegated session was born and never declared itself (a NAMED fault, one line per act)
+    2  CANNOT MEASURE - the store is absent, or the declared scan depth never reached back past the epoch. A
+       reader that answers 0 without having seen the boundary is the blind spot wearing a green light (D-3273).
+    """
+    ap = argparse.ArgumentParser(prog=WRITER + " coverage",
+                                 description="name every delegated session that declared no beginning")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(list(argv))
+
+    cov = dict(LOGGING["coverage"])
+    epoch = str(cov["epoch"])
+    depth = int(cov["scan_depth"])
+    legacy = [str(x) for x in cov["legacy_unjournaled"]]
+    rows, faults = read_rows(JOURNAL)
+    runs, fold_faults = fold(rows)
+    faults = list(faults) + list(fold_faults)
+
+    # the ONE resolver of the store's home (C21) - this reader never restates a path of its own
+    from scripts.goose_profile import born_sessions, sessions_db
+    db = sessions_db()
+    if not db.exists():
+        print("CANNOT MEASURE (" + WRITER + " coverage): the harness session store " + str(db) + " does not exist - "
+              "the reading of nothing is not a reading (C16)")
+        return VERDICT_OWNER_OWED
+    seen = born_sessions(db, depth)
+    oldest = min((str(r.get("created") or "") for r in seen), default="")
+    if len(seen) >= depth and oldest and oldest.replace("T", " ").rstrip("Z") >= epoch:
+        print("CANNOT MEASURE (" + WRITER + " coverage): the newest " + str(depth) + " session(s) all postdate the "
+              "declared epoch " + epoch + " (oldest seen " + oldest + ") - the scan depth no longer reaches the "
+              "boundary, so 'no faults' would mean 'did not look' (raise scan_depth in " + SURFACE_REL + ")")
+        return VERDICT_OWNER_OWED
+
+    cover_faults, examined = coverage_faults(seen, runs, epoch, legacy)
+    faults = faults + cover_faults
+    if args.json:
+        print(json.dumps({"epoch": epoch, "scan_depth": depth, "examined": examined,
+                          "legacy_claimed": len(legacy), "journaled": len([r for r in runs.values() if r.get("end")]),
+                          "faults": faults}, indent=1, sort_keys=True))
+        return status_verdict(faults, [])
+
+    print("DELEGATE COVERAGE - " + rel_of(JOURNAL, REPO_ROOT) + " against the harness session store")
+    print("  " + str(examined) + " delegated session(s) examined after " + epoch + "; " + str(len(legacy))
+          + " declared legacy debt; " + str(len(runs)) + " declared run(s)")
+    if faults:
+        print("  !! " + str(len(faults)) + " FAULT(S):")
+        for fault in faults:
+            print("     - " + fault)
+        return VERDICT_FAULT
+    print("  ok   every delegated act after the epoch either declared itself or is named legacy debt (BUG-1331).")
+    return VERDICT_OK
 
 
 def refuse(verb: str, faults: Sequence[str]) -> int:
@@ -752,6 +927,49 @@ def selftest() -> int:
     control("artifact_absent_named", 1 if artifact_proof("temp/definitely-absent.md", REPO_ROOT)["present"] is False
             else 0, 1, "an absent artifact reads absent, never as an error and never as present")
 
+    # ── T-358: the run's COST bound, and BUG-1331: the coverage join ──────────────────────────────────────────
+    ceiling = float(rule["per_run_cost_ceiling_usd"])
+    base = ("DJ-cost", "p", "m", [], True, 60, {}, "append_only", rule, root)
+    control("cost_budget_above_ceiling_refused",
+            len(start_faults(*base, budget_usd=ceiling * 2)), 1,
+            "a run may not request more USD than the policy grants - raising a number is not raising a policy")
+    control("cost_budget_at_ceiling_accepted",
+            len(start_faults(*base, budget_usd=ceiling)), 0,
+            "the ceiling itself is the largest lawful request; refusing it would make the declared number unusable")
+    control("cost_budget_absent_is_the_ceiling",
+            len(start_faults(*base, budget_usd=None)), 0,
+            "an undeclared cost resolves to the DECLARED ceiling, so the run is bounded either way and the gate "
+            "the key exists for is closed without breaking every existing caller")
+    control("cost_budget_zero_refused", len(start_faults(*base, budget_usd=0)), 1,
+            "zero USD is not a budget - it is a run nobody may make")
+    control("cost_budget_not_a_number_refused", len(start_faults(*base, budget_usd="cheap")), 1,
+            "an unreadable budget is not a bound")
+
+    epoch = str(dict(rule["coverage"])["epoch"])
+    legacy = [str(x) for x in dict(rule["coverage"])["legacy_unjournaled"]]
+    born_after = {"id": "20261109_1", "created": "2026-11-09 10:00:00", "type": "sub_agent"}
+    born_before = {"id": "20260101_1", "created": "2026-01-01 10:00:00", "type": "sub_agent"}
+    ended = {"DJ-x": {"start": {"run": "DJ-x"}, "end": {"run": "DJ-x", "state": "done", "session_id": "20261109_2"}}}
+    declared = {"id": "20261109_2", "created": "2026-11-09 11:00:00", "type": "sub_agent"}
+    control("coverage_unjournaled_act_is_a_fault",
+            len(coverage_faults([born_after], {}, epoch, legacy)[0]), 1,
+            "a delegated session born after the epoch that declared no beginning - the exact act BUG-1331 names")
+    control("coverage_journaled_act_is_clean",
+            len(coverage_faults([declared], ended, epoch, legacy)[0]), 0,
+            "an end row naming the child session is what turns an act from invisible into declared")
+    control("coverage_legacy_debt_is_clean",
+            len(coverage_faults([{"id": legacy[0], "created": "2026-11-03 11:34:46", "type": "sub_agent"}],
+                                {}, epoch, legacy)[0]), 0,
+            "the 14 past acts are DECLARED debt, not faults - they cannot be retro-journaled honestly")
+    control("coverage_before_epoch_not_examined",
+            coverage_faults([born_before], {}, epoch, legacy)[1], 0,
+            "the boundary excludes what it does not claim to cover, and says how many it did examine")
+    control("coverage_a_user_session_is_not_a_delegate",
+            len(coverage_faults([{"id": "20261109_3", "created": "2026-11-09 12:00:00", "type": "user"}],
+                                {}, epoch, legacy)[0]), 0,
+            "the coverage question is about DELEGATED acts; a conductor sitting is not one")
+
+
     shutil.rmtree(root, ignore_errors=True)
     if failed:
         print("FAILED " + str(len(failed)) + " control(s) of " + str(passed + len(failed)) + ":")
@@ -776,7 +994,10 @@ def main(argv: Sequence[str]) -> int:
         return end_main(rest)
     if verb == "status":
         return status_main(rest)
-    print("FAIL-CLOSED (" + WRITER + "): unknown verb " + repr(verb) + " - use start|end|status|--selftest")
+    if verb == "coverage":
+        return coverage_main(rest)
+    print("FAIL-CLOSED (" + WRITER + "): unknown verb " + repr(verb)
+          + " - use start|end|status|coverage|--selftest")
     return VERDICT_FAULT
 
 

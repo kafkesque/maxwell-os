@@ -603,6 +603,36 @@ role_assignment:
         resident model stops the scheduler every resident shares — BUG-1181). The local engine keeps its seats:
         INSTRUMENT (one shot, bounded, preflight-checked), VERIFIER (gpt-oss-20b) and PRIVATE.
       why: 'allocation is decided by RELIABILITY PER WALL-MINUTE (D-3284 §1) — not by price, and not by banning the local model'
+
+    # ── THE DELEGATE SEAT (T-358; owner word 2026-11-07, "paid delegates, bounded") ───────────────────────────
+    # WHY THIS SEAT HAD TO EXIST AT ALL. A delegated call is recorded by the harness as a SESSION
+    # (`sessions.session_type='sub_agent'`), but this table had no line for it — so `scripts/route_seat.py`
+    # audited six seats and could not see the seventh act, and the seat was decided by the CLIENT DEFAULT
+    # (a child inherits its parent) rather than by a word. MEASURED 2026-11-07 from the harness ledger: 15
+    # delegated sessions since 2026-11-02 18:38:02, of which 10 sat on this paid host (0.2954 USD) and 5 on the
+    # local one because whoever made those calls remembered to name it. A seat chosen by inheritance is a seat
+    # nobody chose (D-3034), and the next reader cannot tell a deliberate paid delegate from an oversight.
+    # WHAT IS BOUNDED IS THE RUN, NOT THE SEAT (the owner's half of the ruling): `per_run_cost_ceiling_usd` in
+    # config/agent_surface.yaml#logging, refused at `start` by scripts/delegate_journal.py. C1's $0-marginal rule
+    # is a property of the INSTRUMENT lane; it was never a licence to make a HOST free.
+    - role: delegate
+      what: 'holds a BOUNDED SUB-PLAN handed down from the conductor and runs its OWN tool loop — a conversation,
+             not a call, which is why it is declared a HOSTING seat rather than an instrument (S1)'
+      proprietary: true          # the material is the repo (C3), so no free rung may carry it
+      hosts_a_session: true      # the harness records every delegated call as session_type='sub_agent'
+      primary: 'PAID custom_deepseek / deepseek-flash — the CONDUCTORs own host, inherited by DECLARATION now
+                rather than by the client default'
+      no_local_fallback: >-
+        NONE, for the conductor's own MEASURED reason (D-3284 §1/§2a): the local sitting spent 3.81 h of engine
+        wall clock over 245 completions to produce 0 commits, and a 34,282-token mandatory input was 52.3 % of a
+        65,536 window on top of a 13,961-token fixed overhead — 19 compactions, 12 of them in a 92-minute loop
+        that advanced nothing (BUG-1179). A local HOST is also refused outright by S2, not merely discouraged.
+      why: >-
+        the owner ruled "paid delegates, bounded" on 2026-11-07 (T-358): a sub-plan needs a loop, a loop needs a
+        host, and this repo has already measured what happens when that host is local. The alternative the same
+        ruling keeps alive is the INSTRUMENT lane — a bounded ONE-SHOT transform is not a delegate, it is a call,
+        and it stays at $0 on `deepseek_analysis`/`fast_substep` (never for proprietary material).
+
     - role: fast_substep
       what: 'one bounded agentic hop on PUBLIC material: draft, extract, normalise, re-rank'
       proprietary: false
@@ -674,7 +704,11 @@ role_assignment:
   # a hosting seat on a local link is a FAULT, a hosting seat on the paid link is not).
   seat_invariants:
     authority: [D-3284, D-3285, D-3273, C3, C1]
-    hosting_seats: [conductor]        # the only seat in this table that may hold a conversation
+    # TWO hosting seats, and the list is exhaustive (T-358, owner word 2026-11-07): the CONDUCTOR (the sitting
+    # that holds the plan) and the DELEGATE (a bounded sub-plan held by a sub-agent). Both are conversations; an
+    # INSTRUMENT is a call. S1 refuses a third one appearing by accident, which is the whole defect T-358 named:
+    # a delegated call was a conversation with NO line in this table, so S2 could not fire on it.
+    hosting_seats: [conductor, delegate]
     local_may_host_a_session: false   # D-3284 §3: a local model is an INSTRUMENT, never a CONDUCTOR
     rules:
       - id: S1_only_a_hosting_seat_hosts

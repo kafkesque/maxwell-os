@@ -31619,3 +31619,65 @@ decisions:
   - governance/buglog.md
   - DECISION-LOG.md
   - /Users/barn/.config/goose/custom_providers/maxwell_omlx.json
+- id: D-3370
+  date: '2026-11-07'
+  state: ACTIVE
+  by: 'owner (word 2026-11-07: "T-358 yes option C seems the most reasonable" - ratified as "paid delegates, bounded")'
+  category: DELEGATION ECONOMY / SEAT TABLE / TRACE COVERAGE (T-358, BUG-1331, D-3284, D-3285, D-3023, D-3036, D-3101, D-3273, C1, C3, C12, C16, C20, C21)
+  title: THE DELEGATE IS THE SECOND HOSTING SEAT, AND WHAT IS BOUNDED IS THE RUN - the last tier in the economy with no declaration now has a seat the rail can audit, a per-run cost ceiling REFUSED at `start`
+    rather than reconciled afterwards, and a coverage reading that can finally see the delegated acts which never declared themselves
+  bugs:
+  - BUG-1331
+  tasks:
+  - T-358
+  files:
+  - config/escalation_policy.yaml
+  - config/agent_surface.yaml
+  - scripts/delegate_journal.py
+  - config/rail_registry.yaml
+  - justfile
+  - governance/buglog.md
+  - config/task_register.yaml
+  - DECISION-LOG.md
+  decision: '1. THE DELEGATE IS A SEAT, AND A HOSTING ONE. `role_assignment.seats` gains `role: delegate` with `hosts_a_session: true`, `proprietary: true` and the PAID host as its ONLY link, and `hosting_seats`
+    becomes `[conductor, delegate]` because there are exactly two acts in this OS that hold a conversation - the sitting that holds the plan and the sub-agent that holds a bounded sub-plan. Before this,
+    a delegated call WAS a conversation (`sessions.session_type=''sub_agent''`) with no line in the table, so `scripts/route_seat.py` audited six seats and could not see the seventh act: the seat was decided
+    by the client default (a child inherits its parent) rather than by a word, and the next reader could not tell a deliberate paid delegate from an oversight (D-3034). 2. WHAT IS BOUNDED IS THE RUN, NOT
+    THE SEAT. C1''s $0-marginal rule is a property of the INSTRUMENT lane and was never a licence to make a HOST free; the owner''s half of the ruling is that the SPEND is bounded. So `config/agent_surface.yaml#logging.per_run_cost_ceiling_usd`
+    declares the ceiling and `scripts/delegate_journal.py start` REFUSES a request above it - an undeclared cost resolves to the DECLARED ceiling, which bounds the run without breaking every existing caller,
+    and a numeric request above it is refused rather than clamped, because a ceiling that rewrites a request is not a gate (C16). 3. THE JOURNAL MUST BE ABLE TO SEE THE ACT THAT DID NOT DECLARE ITSELF.
+    `status` could only name runs that called `start`, which is a reader asking a question about rows that exist only if the act it is looking for already happened. A new `coverage` verb joins the harness
+    session store to the journal on the CHILD SESSION ID - which only an `end` row can carry, because the harness assigns the id at birth and `start` runs before it exists - declares the past acts as a
+    SHRINK-ONLY legacy list, and names any NEW one. 4. ONE HOME PER OBJECT, NO NEW CONSUMER EDGE. The SEAT lives in `escalation_policy.yaml` where `route_seat.py` already reads it (zero new code); the RUN''s
+    contract lives in `agent_surface.yaml#logging` where `delegate_journal.py` is the declared and only reader; the economy''s monthly ceiling stays in `delegation_economy.yaml`, whose declared single-consumer
+    edge is deliberately NOT widened. That is why this act adds no second reader of any file and therefore no future tax of the kind T-358 exists to end. Closes BUG-1331 and T-358. D-3284 AND D-3285 ARE
+    DEPENDED ON, NOT REPLACED: this record adds the seat those two laws had no line for, and every invariant they state (S1, S2, S3, `local_may_host_a_session: false`, the conductor''s paid primary) is
+    read unchanged and is what forced this answer; D-3285''s `hosting_seats: [conductor]` is WIDENED to two by the owner''s word, which is an amendment to a list inside a record that stays in force. No
+    `does_not_supersede` entry is made because this record shares no bug with either (D-3291: an acknowledgement of an unrelated decision is the same bookkeeping claim in the other direction).'
+  evidence: 'MEASURED 2026-11-07, in this tree and against the harness ledger. (a) THE GAP: 16 `sub_agent` sessions were born from 2026-11-02 18:38:02 (the child of the newest journaled start, DJ-20261102T183748Z-e3de,
+    started 18:37:48); ONE of them - 20261102_3 - is journaled, and the other FIFTEEN are not: 10 PAID (0.2954 USD) and 5 LOCAL (0.0000 USD). The journal holds 110 rows / 55 starts and its newest start
+    is 2026-11-02T18:37:48Z. (b) THE ARITHMETIC WAS CORRECTED BY THE RAIL ITSELF, same day: the first written account said FOURTEEN, because the one journaled child was folded into the boundary; `coverage`
+    examined 15 and matched 15 legacy ids, so the rail is the authority and the prose was repaired to match (D-3273). (c) THE SEAT NOW AUDITS: `python3 scripts/route_seat.py --check` reads `delegate PAID:custom_deepseek
+    ... executable` and `VERDICT role table executable: 7/8 seat(s)` where it read 6/7 before - the eighth is the PRE-EXISTING `long_context` gap, which this act neither creates nor claims to fix. (d) THE
+    BOUND REFUSES: `python3 scripts/delegate_journal.py --selftest` -> 50/50 known-answer controls, including cost_budget_above_ceiling_refused, cost_budget_at_ceiling_accepted, cost_budget_absent_is_the_ceiling,
+    cost_budget_zero_refused, cost_budget_not_a_number_refused, coverage_unjournaled_act_is_a_fault, coverage_journaled_act_is_clean, coverage_legacy_debt_is_clean, coverage_before_epoch_not_examined and
+    coverage_a_user_session_is_not_a_delegate. (e) THE READING IS LIVE: `python3 scripts/delegate_journal.py coverage` -> rc 0, "15 delegated session(s) examined after 2026-11-02 18:39:00; 15 declared legacy
+    debt; 55 declared run(s)". (f) THE CEILING IS MEASURED, NOT CAPRICIOUS: the 10 paid runs range 0.0016..0.0519 USD (mean 0.02954, total 0.2954), so 0.10 is the round step above the observed maximum -
+    below it a real run would have been blocked, far above it the ceiling is a rubber stamp. NOT CLAIMED: that a paid delegate is cheaper per task than a local one in dollars - D-3284 decides allocation
+    by RELIABILITY PER WALL-MINUTE and this record follows that ruler, not a price comparison; and that the free fan-out lane is available, which BUG-1176 still HELDs.'
+  rationale: 'THE OWNER''S RULING WAS A THIRD OPTION BECAUSE THE TWO FILED ONES WERE A FALSE BINARY. Option (a) "local delegates" is not implementable as written: the harness records every delegated call
+    as a SESSION, and the ratified seat law says `local_may_host_a_session: false` with S2 naming a local host a FAULT - a law paid for by the 3.81 h / 245 completions / 0 commits sitting (D-3284 §1) and
+    by a 34,282-token mandatory input filling 52.3 % of a 65,536 window on top of a 13,961-token fixed overhead (19 compactions, 12 in a 92-minute loop that advanced nothing, BUG-1179). Option (b) "inherited
+    is fine" is lawful but unbounded: it writes down a seat with no ceiling, so the tier that spends without a prior gate keeps spending without one. Option (c) takes the lawful half of (b) and adds the
+    bound that makes it a policy rather than a habit, and it keeps the $0 lane ALIVE where it is actually correct - a bounded ONE-SHOT transform is not a delegate, it is a call, and it stays at $0 on `fast_substep`/`deep_analysis`
+    for public material. THE HIDDEN CONFLICT THAT DECIDED THE SHAPE: bounding cost by moving the seat LOCAL would have made every future delegate invisible, because a $0 delegate leaves a session row and
+    NOTHING else - no purpose, no budget, no may-write - so the move that fixes the bill would have widened the same blind spot BUG-1331 names. The two had to land together, which is why this record carries
+    both. FOUR REFUSALS, EACH WITH ITS REASON (D-3038), so none is re-proposed from memory: (1) option (a) as filed - run delegates on the LOCAL model - refused on two independent grounds. S2 of the ratified
+    seat law names a local host a FAULT, and the measurement behind that law (3.81 h / 245 completions / 0 commits; 19 compactions) is about exactly this shape. Five of the fifteen past unjournaled acts
+    were already that shape, silently, because no seat line existed for S2 to fire on. (2) declaring a max_turns ceiling alongside the cost ceiling - refused because NO receipt on this machine names a delegate''s
+    turn count. A 30 written into the declaration would be a magic number wearing a policy''s clothes (C20), and the two MEASURED axes - wall clock and cost - already bound the run. Recorded as a deliberate
+    absence so the next reader does not read silence as an oversight. (3) letting delegate_journal.py read config/delegation_economy.yaml for the ceiling - refused to protect a declared join. That file''s
+    registered consumer is exactly ONE module (pipeline/delegation_economy.py), and a second reader would either widen the edge or force the declaration''s own rationale to be rewritten. The RUN''s contract
+    already has a home whose ONLY reader is this script, so the bound was put where it costs nothing to read - the economy''s monthly ceiling is unchanged and still binds. (4) retro-journaling the fifteen
+    unjournaled acts - refused: a trace written AFTER the act is not a trace (D-3036/BUG-844), and writing fifteen plausible rows would have manufactured the very evidence the journal exists to provide.
+    They are declared SHRINK-ONLY debt by id instead, so the rail can go green honestly and any SIXTEENTH act is a fault on the day it is born.'

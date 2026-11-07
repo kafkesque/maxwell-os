@@ -4073,4 +4073,11 @@ tasks:
   gate: THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instrument (maxwell_omlx) for every delegate whose material is repo content, with the paid seat only on a declared reason, or (b)
     keep inheritance and DECLARE it as the paid conductor's own act. Either answer is a declared row; what is not lawful is a seat nobody chose.
   next_step_for_owner: say "local delegates" or "inherited is fine" - the agent writes the declaration and its check
-  state: open
+  state: done
+  closed: '2026-11-07'
+  closure_evidence: MEASURED 2026-11-07. route_seat.py --check -> 'delegate PAID:custom_deepseek ... executable' and VERDICT 7/8 seat(s) (6/7 before), rc 0. delegate_journal.py --selftest -> 50/50 controls,
+    10 new refusal-shaped ones (above-ceiling refused, at-ceiling accepted, absent-is-the-ceiling, zero refused, not-a-number refused, unjournaled-act-is-a-fault, journaled-act-is-clean, legacy-debt-is-clean,
+    before-epoch-not-examined, user-session-is-not-a-delegate). delegate_journal.py coverage -> rc 0, 15 examined / 15 legacy / 55 runs. Ceiling 0.10 USD from 10 paid runs measuring 0.0016..0.0519 (mean
+    0.02954, total 0.2954). config/agent_surface.yaml#logging gained per_run_cost_ceiling_usd + coverage; config/escalation_policy.yaml gained the delegate seat and hosting_seats [conductor, delegate];
+    rail_registry + justfile:84 wire the coverage reading. D-3370 minted; BUG-1331 closed.
+  closed_by: owner

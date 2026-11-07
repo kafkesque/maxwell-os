@@ -13,17 +13,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1174 bugs (303 open / 869 closed / 2 held; highest OPEN = BUG-1331) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1466 decisions (census stamp 45fc8180e34eb96a, 2026-11-07) · 1174 bugs (302 open / 870 closed / 2 held; highest OPEN = BUG-1320) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1465 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 743 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1465, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1466 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 744 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1466, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-358 | 🟠 SHOULD | DECLARE THE DELEGATE SEAT - every other tier in the economy has a home and the one that runs a sub-agent is in | THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instru |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -8933,3 +8932,76 @@ above 225,000 would change nothing observable (D-3273).
 - **T-132** carries the two remaining `--prefill-ab` runs, so that whichever way a future sitting needs to rule, each
   model carries a receipt of itself.
 - **T-357** (extension residency) is a separate act on a separate axis and is not touched here.
+
+## D-3370 — THE DELEGATE IS THE SECOND HOSTING SEAT, AND WHAT IS BOUNDED IS THE RUN (2026-11-07)
+
+**THE QUESTION, IN ONE LINE.** When this OS hands a piece of work to a sub-agent, *which model does the thinking,
+and therefore who pays?* Until this record the answer was: whichever model the child inherited from its parent, and
+nobody had chosen it.
+
+**WHAT THE LEDGER SAID.** `sessions.db#sessions` held **16 `sub_agent` sessions** born from 2026-11-02 18:38:02 —
+the birth of the child of the newest journaled start (`DJ-20261102T183748Z-e3de`, started 18:37:48). Exactly **one**
+of them, `20261102_3`, was journaled. The other **fifteen** were not: **10 PAID (`custom_deepseek`, 0.2954 USD)**
+and **5 LOCAL (`maxwell_omlx`, 0.0000 USD)**. The five local ones were not a policy — they were five acts in which
+whoever made the call remembered to name a provider by hand. A seat chosen by inheritance is a seat nobody chose,
+and the next reader cannot tell a deliberate paid delegate from an oversight (D-3034).
+
+**WHY THE TWO FILED OPTIONS WERE A FALSE BINARY.** T-358 offered the owner (a) local delegates or (b) inherited is
+fine. Option (a) is not implementable as written: the harness records **every** delegated call as a *session*, and
+the ratified seat law declares `local_may_host_a_session: false` with **S2** naming a local host a **FAULT**. That
+law was not a preference — it was paid for by a sitting that spent **3.81 h of engine wall clock over 245
+completions to produce 0 commits**, where a **34,282-token** mandatory input was **52.3 %** of a 65,536 window on
+top of a **13,961-token** fixed overhead, producing **19 compactions, 12 of them in a 92-minute loop that advanced
+nothing** (D-3284 §1/§2a, BUG-1179). Option (b) is lawful but unbounded: it writes down a seat with no ceiling, so
+the one tier that spends without a prior gate keeps spending without one.
+
+**THE OWNER CHOSE THE THIRD SHAPE** — "paid delegates, bounded" (2026-11-07). It takes the lawful half of (b) and
+adds the bound that turns a habit into a policy. Four limbs:
+
+1. **THE SEAT.** `role_assignment.seats` gains `role: delegate` with `hosts_a_session: true`, `proprietary: true`
+   and the **PAID** host as its **only** link; `hosting_seats` becomes `[conductor, delegate]`. There are exactly
+   two acts in this OS that hold a *conversation* — the sitting that holds the plan, and the sub-agent that holds a
+   bounded sub-plan. `route_seat.py` can now see both.
+2. **WHAT IS BOUNDED IS THE RUN.** C1's `$0` marginal rule is a property of the **INSTRUMENT** lane; it was never a
+   licence to make a **HOST** free. `config/agent_surface.yaml#logging.per_run_cost_ceiling_usd` declares the
+   ceiling and `delegate_journal.py start` **refuses** a request above it. An undeclared cost resolves to the
+   **declared** ceiling — so the run is bounded either way and no existing caller breaks — while a *numeric* request
+   above it is **refused rather than clamped**, because a ceiling that rewrites a request is not a gate (C16).
+3. **THE JOURNAL MUST SEE THE ACT THAT DID NOT DECLARE ITSELF.** `status` could only name runs that called
+   `start`, which is a reader asking about rows that exist only if the act it is looking for already happened. A
+   new `coverage` verb joins the harness session store to the journal on the **child session id** — which only an
+   `end` row can carry, because the harness assigns the id at birth and `start` runs before it exists — declares
+   the past fifteen as **shrink-only legacy debt by id**, and names any **sixteenth** on the day it is born.
+4. **ONE HOME PER OBJECT, NO NEW CONSUMER EDGE.** The SEAT lives where `route_seat.py` already reads it (zero new
+   code). The RUN's contract lives where `delegate_journal.py` is the declared and **only** reader. The economy's
+   monthly ceiling stays in `delegation_economy.yaml`, whose declared **single-consumer** edge is deliberately not
+   widened. This act therefore adds **no second reader of any file** — no future tax of the kind T-358 exists to end.
+
+**THE HIDDEN CONFLICT THAT DECIDED THE SHAPE.** The obvious way to cut the bill is to move the delegate seat
+locally. That would have made every future delegate **invisible**: a `$0` delegate leaves a session row and nothing
+else — no purpose, no budget, no `may-write` — so the move that fixes the bill would have **widened the same blind
+spot** `BUG-1331` names. The saving and the trace had to land together, which is why this record carries both.
+
+**THE ARITHMETIC WAS CORRECTED BY THE RAIL ITSELF, THE SAME DAY.** The first written account of this gap said
+**fourteen**. `coverage` examined **fifteen** and matched fifteen legacy ids. The defect was in the prose: the one
+journaled child had been folded into the boundary. The rail is the authority and the prose was repaired to match
+(D-3273) — recorded here because a count that a new instrument contradicts is exactly what a new instrument is for.
+
+**MEASURED AFTER THE ACT.** `route_seat.py --check` reads `delegate  PAID:custom_deepseek  executable` and
+`VERDICT role table executable: 7/8 seat(s)` where it read 6/7 (the eighth is the pre-existing `long_context` gap,
+neither created nor claimed here). `delegate_journal.py --selftest` → **50/50 known-answer controls**, ten of them
+new and refusal-shaped: above-ceiling refused, at-ceiling accepted, absent-is-the-ceiling, zero refused,
+not-a-number refused, unjournaled-act-is-a-fault, journaled-act-is-clean, legacy-debt-is-clean,
+before-epoch-not-examined, a-user-session-is-not-a-delegate. `delegate_journal.py coverage` → **rc 0, 15 examined,
+15 legacy debt, 55 declared runs**.
+
+**FOUR REFUSALS, WITH REASONS (D-3038).** (1) **Option (a) as filed** — refused on S2 and on the 3.81 h/0-commits
+geometry; five of the fifteen past acts were already that shape, silently, because no seat line existed for S2 to
+fire on. (2) **A `max_turns` ceiling** — refused because **no receipt on this machine names a delegate's turn
+count**; a `30` would be a magic number wearing a policy's clothes (C20), and wall clock plus cost already bound
+the run. The absence is *deliberate* and recorded, so the next reader does not read silence as an oversight.
+(3) **Letting `delegate_journal.py` read the economy file** — refused to protect a declared join: that file's
+registered consumer is exactly one module, and a second reader would widen the edge or force its own rationale to
+be rewritten. (4) **Retro-journaling the fifteen** — refused: a trace written *after* the act is not a trace
+(D-3036/BUG-844), and fifteen plausible rows would have manufactured the very evidence the journal exists to
+provide. Debt declared honestly beats a history that flatters.

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1174,
-  "open_n": 303,
-  "closed_n": 869,
+  "open_n": 302,
+  "closed_n": 870,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3064,21 +3064,6 @@
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
       ]
-    },
-    {
-      "id": "BUG-1331",
-      "title": "(MED, OPEN 2026-11-07) \u2014 A DELEGATED RUN THAT LEAVES NO JOURNAL ROW IS STILL AN ACT: fourteen delegated sessions since the journal's last",
-      "events": 1,
-      "artifacts": [
-        "goose_profile.py",
-        "governance/delegate_journal.jsonl",
-        "scripts/agent_context_probe.py",
-        "scripts/artifact_ownership.yaml",
-        "scripts/check_agent_surface.py",
-        "scripts/check_repo_integrity.py",
-        "scripts/delegate_journal.py",
-        "session_birth_preflight.py"
-      ]
     }
   ],
   "closed": [
@@ -3950,7 +3935,8 @@
     "BUG-1327",
     "BUG-1328",
     "BUG-1329",
-    "BUG-1330"
+    "BUG-1330",
+    "BUG-1331"
   ],
   "held": [
     {

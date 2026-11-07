@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from pipeline.pipeline_paths import DB_PATH, CANONICAL_RUN  # D-2881: serving canonical-run pin
+from pipeline.sqlite_vec_loader import load_sqlite_vec  # BUG-1346: same loader, same reason as the MCP door
 from pipeline.retrieve import _rank_sql  # D-2980: the ranking home (no second ORDER BY home, C12/D-2537)
 from pipeline.corroboration import corroboration_tuple  # D-2994/D-2995 (BUG-776): the graded tuple, not the retired scalar
 from pipeline.label_traceability import traceability_of  # BUG-497/D-2640
@@ -35,6 +36,11 @@ def get_conn() -> sqlite3.Connection:
         sys.exit(1)
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
+    #: BUG-1346: the vec0 module is per-CONNECTION, not per-database. A connection opened without the loader
+    #: has no vector leg, so every "hybrid" answer this browser gives is lexical — silently.
+    _vec = load_sqlite_vec(conn)
+    if not _vec.loaded:
+        print(f"  ⚠️  vector leg disabled ({_vec.method}): {_vec.error} — FTS only (C23)", file=sys.stderr)
     return conn
 
 

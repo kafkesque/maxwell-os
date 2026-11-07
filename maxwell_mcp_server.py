@@ -53,6 +53,7 @@ from pipeline.retrieve import search, graph_aware_search, agentic_search, Eviden
 from pipeline.feedback import get_fb_feedback_stats, feedback_wire
 from pipeline.corroboration import corroboration_tuple  # D-2993/T-107: the graded measure's ONE home (BUG-767)
 from pipeline.omlx_delegate import delegate_omlx  # BUG-063: file-grounded local delegation (C25)
+from pipeline.sqlite_vec_loader import load_sqlite_vec  # BUG-1346: the shared sqlite-vec loader (D-2915) — the door's connection must LOAD it or its hybrid is lexical
 from pipeline.stamp import get_git_commit  # R14: stamp the recall payload with the commit it was ranked from
 from scripts.research_recall import declared, rank, rows_from_ledgers  # T-344: the THIN binding to the retrievable evidence class (ONE door: `rank` — the scoring stays in the module)
 from pipeline.ollama_embed import EmbeddingQuarantineError  # D2196: engine-down raises this — the T-344 door catches-and-declares (semantic absent), never errors
@@ -76,6 +77,16 @@ def _get_readonly_conn() -> sqlite3.Connection:
         f"file:{DB_PATH}?mode=ro", uri=True
     )
     conn.row_factory = sqlite3.Row
+    #: BUG-1346 (measured 2026-11-07): this connection is opened HERE, so it does not inherit the loader
+    #: `pipeline/retrieve.py::connect` performs. Without this line the vec0 module is absent from the
+    #: connection, `search_vector`'s `definition_embedding MATCH` raises "no such module: vec0", the raise is
+    #: swallowed by its own `except Exception: pass`, and the door answers from FTS while the payload still
+    #: says `graph_aware: true`. 7,649 x 512-d vectors sat unconsulted behind every agent-facing query.
+    #: The fallback is C23-correct; the SILENCE was the defect (C16/D-3273), so it is now SAID — on stderr,
+    #: because stdout is this server's JSON-RPC channel and a warning written there corrupts the stream.
+    _vec = load_sqlite_vec(conn)
+    if not _vec.loaded:
+        print(f"  ⚠️  vector leg disabled ({_vec.method}): {_vec.error} — FTS only (C23)", file=sys.stderr)
     return conn
 
 
@@ -567,6 +578,7 @@ def _run_test() -> None:
         print("   Run the pipeline first: just smoke")
         sys.exit(1)
     print(f"✅ DB found: {DB_PATH}")
+    faults: list[str] = []
 
     for tool in TOOLS:
         name: str = tool.name
@@ -585,6 +597,17 @@ def _run_test() -> None:
         (CANONICAL_RUN,),
     ).fetchone()
     print(f"✅ FBs with graph edges: {graph_cols['cnt']}")
+
+    #: BUG-1346 (measured 2026-11-07): the vec0 module lives on the CONNECTION, not on the database, so a
+    #: smoke test that never asks this question cannot notice that every answer this door gives is lexical.
+    #: Asked here because `just mcp-test` already runs this function (BUG-492: a control nothing runs is a
+    #: comment). A vec-less door is not a crash — it is a wrong ANSWER with a confident face (C23 + D-3273).
+    try:
+        n_vec: int = conn.execute("SELECT COUNT(*) AS cnt FROM vec_fbs").fetchone()["cnt"]
+        print(f"✅ Vector leg: vec0 loaded on THIS connection — {n_vec} vector(s)")
+    except sqlite3.OperationalError as exc:
+        faults.append(f"vector leg: {exc} — every answer from this door is lexical (BUG-1346)")
+        print(f"❌ Vector leg: {exc} — every answer from this door is lexical (BUG-1346)")
     conn.close()
 
     # T-344: the evidence-class door — verify the handler answers without the embedder (a smoke test must not depend
@@ -597,8 +620,16 @@ def _run_test() -> None:
         print(f"✅ Tool 'recall_research' answers: {recall_payload['total_rows']} row(s) in class "
               f"(semantic: {recall_payload['semantic']}, returned: {len(recall_payload['rows'])})")
     except Exception as exc:  # noqa: BLE001 - a smoke test that raises must be REPORTED, not crash the test
+        faults.append(f"recall_research: {exc}")
         print(f"❌ Tool 'recall_research' failed: {exc}")
 
+    #: D-3273: "All checks passed" is a claim, so it may only be printed when every check DID. Before this
+    #: line the function printed it after a ❌ — the sentence was true of nothing but the print statement.
+    if faults:
+        print(f"\n❌ {len(faults)} check(s) failed:")
+        for f in faults:
+            print(f"   - {f}")
+        sys.exit(1)
     print("\n✅ All checks passed.")
     print("   Register with Claude Desktop or Goose:")
     print("   { 'mcpServers': { 'maxwell': {")

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1188 bugs (302 open / 884 closed / 2 held; highest OPEN = BUG-1345) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1191 bugs (304 open / 885 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1477 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 755 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1477, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37862,3 +37862,99 @@ change broke what. The two candidate remedies, neither taken yet: (1) give `run_
 `_process_cluster` that takes its dependencies explicitly (larger, and it touches the hot path), or (2) have
 probe_run.py drive the public entry point (`run_stage2`) with a probe-shaped cluster file instead of reaching into
 a closure - cheaper, and it makes the probe a user of the same door production uses.
+
+## BUG-1346 (HIGH, FIXED 2026-11-07) — THE AGENT-FACING DOOR ANSWERS LEXICALLY: ITS CONNECTION NEVER LOADS vec0, SO 7,649 VECTORS ARE UNCONSULTED AND "HYBRID" IS FTS
+
+**THE DEFECT IN ONE LINE.** The vec0 module lives on the CONNECTION, not on the database. `pipeline/retrieve.py::connect`
+loads it (the D-2915 shared loader, line 88); `maxwell_mcp_server.py::_get_readonly_conn` and `pipeline/query.py::get_conn`
+open their OWN connections and did not — so on those two connections `search_vector`'s `definition_embedding MATCH` raised
+`no such module: vec0`, the raise was swallowed by its own `except Exception: pass`, and the call fell through to
+`search_fts`. **Every agent-facing answer this repo serves was lexical, and the payload still said `graph_aware: true`.**
+
+**THE INDEX IS HEALTHY — measured, not assumed.** Known-answer control on the store's own vector: `vec_fbs` is a vec0
+virtual table over `definition_embedding float[512]` with **7,649 rows**; asking it for a vector it already holds returns
+that row at **distance 0.0000** with the next nearest at 0.8092. A 512-dim Matryoshka query embedding (D2509) against the
+same index returns rows WITH `distance`. So the vectors were never the problem; the loader was.
+
+**THE LEG'S ABSENCE CHANGED THE ANSWER — measured, same query, same store, two connections.**
+`"how does the attention mechanism work in transformer models"`:
+- connection without the loader → rank 1 `Attention Economy Persuasive Design` (the door's own answer);
+- connection with the loader → rank 1 `Attentional Reframing Through Mindful Engagement`, and the third row changes too.
+A second query moved rank 2 from `Hypnotic Memory Lock Mechanism` to `Neural Dormancy and Chunked Description Mechanism`.
+This is the class BUG-1303 recorded (a vector leg that answers with FTS rows and says nothing), at two NEW sites: BUG-1303's
+remedy landed in the measurement PRODUCER only and left both CONSUMERS untouched.
+
+**WHAT LANDED.** (1) Both consumers call the one shared loader (`pipeline.sqlite_vec_loader.load_sqlite_vec`, D-2915) —
+no second home, no restated constant (C12/C21). (2) The C23 fallback stays a fallback, but it is now SAID, and on **stderr**:
+stdout is this server's JSON-RPC channel, and a warning written there corrupts the stream a client is parsing (verified: 0
+non-JSON lines on stdout across `initialize` + `tools/call`). (3) `maxwell_mcp_server.py --test` — which `just` already runs
+(BUG-492: a control nothing runs is a comment) — now states the vector leg on THIS connection and counts a vec-less door as
+a FAULT. (4) That same function printed `✅ All checks passed.` unconditionally, including after a `❌`; the sentence is now
+printed only when every check did (D-3273: a line may not claim more than its instrument measured).
+
+**WHAT THIS DOES NOT CLAIM.** It does not make retrieval good, and it does not close the lexical ranking: the corpus has no
+answer for 3 of the 4 probe queries (`interest rate` 0 FBs, `memory consolidation` 0 FBs, and the only two "attention
+mechanism" FBs are marketing). That the door returns three confident rows anyway is **BUG-1348**, filed below, which is the
+consequence an agent actually pays.
+
+## BUG-1347 (MED, OPEN 2026-11-07) — THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE DELTA READS 0.1368
+
+**WHAT `--burn` SAID.** rate 0.0895 USD/h over the ACTIVE span, balance 6.78 USD, runway **75.8 h**, projected dry
+2026-11-11 02:26 CET, HORIZON VERDICT *ENDS EARLY*.
+
+**WHAT THE SAME LEDGER SAYS WHEN DIVIDED BY ANY OTHER SPAN** (one store, `~/.local/share/goose/sessions/sessions.db`,
+rows read 2026-11-07 22:42 local):
+
+| span | calls | est USD | USD/h |
+|---|---|---|---|
+| 2 h | 189 | 0.2320 | 0.1160 |
+| 4 h | 437 | 0.4974 | 0.1244 |
+| 6 h | 543 | 0.6828 | 0.1138 |
+| 12 h | 1,503 | 1.7198 | **0.1433** |
+| 24 h | 1,912 | 2.1416 | **0.0892** |
+| 48 h | 4,175 | 6.4909 | 0.1352 |
+
+**THE AUTHORITATIVE CROSS-CHECK.** The provider balance moved 6.78 → 5.22 USD between the ledger row at 10:15:08Z and
+`--record` at 21:41:56Z: **1.55 USD in 11.4 h = 0.1368 USD/h**. The ledger's own per-call ESTIMATE for the same window is
+1.5757 USD — within **1.7%** of the bill. So the estimate is sound and the defect is not the estimate; it is the SPAN.
+
+**WHY IT MATTERS.** The declared `burn.window_hours: 24` is justified in `config/delegation_economy.yaml` as "a day,
+because the failure this reading exists for is a DAY". But the number that leaves this instrument is a **RUNWAY** — an
+account quantity in hours — and a day-average lags whenever the rate rises. Same balance, three answers:
+58.5 h at the 24 h mean, **36.4 h** at the 12 h mean, **38.2 h** at the bill's own rate. The horizon verdict already says
+*ENDS EARLY*; the runway number is what the owner reads to decide a top-up, and it currently overstates by ~53%.
+
+**REMEDY, COSTED AND DELIBERATELY NOT LANDED HERE.** Take the rate over a LADDER of declared windows and project the runway
+from the **highest** measured rate (the conservative direction, which is the direction D-3273 asks for), keeping the 24 h
+reading as the DAY reading it was written to be. That needs a config cell, `BURN_KEYS`, and the horizon density all moved
+together, plus its own R5 pass — a change to a governed instrument, not a line edit. Not landed while a CRITICAL bug is
+open (BUG-159) and while the top-up decision does not depend on the difference.
+
+## BUG-1348 (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical neighbour as knowledge
+
+**MEASURED THROUGH THE SERVED DOOR (`maxwell_mcp_server.py::query_knowledge`, 4 domain queries, limit 3, 2026-11-07).**
+- `"what is the role of sleep in memory consolidation"` → `Memory As Storytelling`, `Hypnotic Memory Lock Mechanism`,
+  `Collective Memory Enhancement`.
+- `"how does the attention mechanism work in transformer models"` → `Attention Economy Persuasive Design`,
+  `Attentional Reframing Through Mindful Engagement`, `Symbol Activation and Integration Process`.
+- `"what limits the growth rate of a bacterial population"` → two demography FBs and one bacterial-mutant FB.
+- `"how do central banks use interest rates to control inflation"` → two macro-economics FBs, one on-topic.
+- **every row carries `score: None` / no `distance`** — the payload has no field in which a caller could find a confidence.
+
+**AND THE CORPUS AGREES WITH THE DOUBT, NOT WITH THE ANSWER.** `interest rate` → **0** FBs. `memory consolidation` → **0**
+FBs. `transformer` → 6 FBs, `machine learning` → 34, and the store's ONLY two "attention mechanism" FBs are
+`Strained Attention Mechanism` and `Purple Cow Attention Mechanism`. So three of the four queries had **no correct answer
+in the corpus** — and the door returned three confident rows for each of them, in a shape identical to a good answer.
+
+**WHY IT IS HIGH AND NOT COSMETIC.** This is not a ranking complaint (BUG-1335 owns top-k stability, BUG-285 owns the
+facet filters, BUG-300 owns the query-blind keyword leg). It is that the surface cannot **abstain**, so the *appearance* of
+grounding is manufactured from whatever is lexically nearest. An agent that inherits this will cite a marketing FB as
+"attention mechanism" and the failure is invisible at every downstream stage — which is the one property an
+ontologically-reliable knowledge layer may not have (D-3273: a claim may not exceed its instrument; here the instrument
+claims coverage it does not have).
+
+**REMEDY (not landed).** A declared relevance floor + an explicit absence in the payload (`abstained: true` with the reason
+and the floor that produced it), the score/distance exposed on every row, and the floor declared in config — never a magic
+number (C12). It must be measured on the same owner-signed ruler BUG-1335 uses, so the floor and the pool width cannot drift
+apart, and it needs a paired control: a query WITH a known answer must still answer (no false abstention). Filed rather than
+fixed because a threshold that is not measured on the ruler is exactly the class of number C12 forbids.

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1185,
-  "open_n": 300,
+  "total_ids": 1187,
+  "open_n": 302,
   "closed_n": 883,
   "held_n": 2,
   "c15_threshold": 5,
@@ -26,12 +26,15 @@
     {
       "id": "BUG-159",
       "title": "(CRITICAL, OPEN, 2026-08-21) \u2014 prompt-injection contamination (cluster_11649, 0.007%)",
-      "events": 2,
+      "events": 4,
       "artifacts": [
         "archive/governance_pre_tiered_2026-09-03/buglog.md",
         "config/acquisition.yaml",
+        "config/pipeline_config.yaml",
         "pipeline/stage2_extract.py",
-        "scripts/lib/research_envelope.py"
+        "scripts/check_prompt_injection.py",
+        "scripts/lib/research_envelope.py",
+        "temp/bug159_structural_proof.py"
       ]
     },
     {
@@ -3033,6 +3036,28 @@
         "governance/buglog.md",
         "scripts/bug_status.py",
         "scripts/check_buglog_coverage.py"
+      ]
+    },
+    {
+      "id": "BUG-1343",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
+      "events": 1,
+      "artifacts": []
+    },
+    {
+      "id": "BUG-1344",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE PIPELINE'S PRIMARY EXTRACTOR CANNOT BE COMMITTED: 178,909 B AGAINST A 100,000 B WHOLE-FILE REVIEW CAP, SO",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "pipeline/probe_run.py",
+        "pipeline/stage2_extract.py",
+        "pipeline/stage4_merge.py",
+        "scripts/arm2_gptoss_fair.py",
+        "scripts/arm4_benchmark.py",
+        "scripts/arm4_omlx.py",
+        "stage4_merge.py",
+        "tools/benchmark_s2_qwen38_vs_coder.py"
       ]
     }
   ],

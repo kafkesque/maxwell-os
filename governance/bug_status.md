@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**300 open** / 883 closed / 2 held of 1185 ids.
+**302 open** / 883 closed / 2 held of 1187 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -13,7 +13,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 |---|---|---|
 | BUG-099 | (MED, OPEN, 2026-08-13) — Model registry (`config/engine.yaml`) drift: gpt-oss/Phi misnamed 'verifier' (rename deferred) | 1 |
 | BUG-151 | (MED, OPEN, 2026-08-20) — taxonomy structural overlap (education dual-listed + 267 raw aliases) | 1 |
-| BUG-159 | (CRITICAL, OPEN, 2026-08-21) — prompt-injection contamination (cluster_11649, 0.007%) | 2 |
+| BUG-159 | (CRITICAL, OPEN, 2026-08-21) — prompt-injection contamination (cluster_11649, 0.007%) | 4 |
 | BUG-160 | (MED, OPEN, 2026-08-21) — evidence-passage topical relevance not verified | 1 |
 | BUG-169 | (MED, OPEN, 2026-08-24) — TI parameters empty on 31/143 single-source + 100/307 singleton | 1 |
 | BUG-182 | (MED, OPEN, 2026-08-27) — 48 singleton empty-shells re-return empty after S2 rerun | 1 |
@@ -311,6 +311,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1338 | (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT | 1 |
 | BUG-1340 | (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS | 1 |
 | BUG-1342 | (MED, OPEN 2026-11-07) — ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING | 1 |
+| BUG-1343 | (HIGH, OPEN 2026-11-07) — AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING | 1 |
+| BUG-1344 | (HIGH, OPEN 2026-11-07) — THE PIPELINE'S PRIMARY EXTRACTOR CANNOT BE COMMITTED: 178,909 B AGAINST A 100,000 B WHOLE-FILE REVIEW CAP, SO | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

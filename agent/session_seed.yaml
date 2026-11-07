@@ -14,16 +14,17 @@ session:
 # The home and key names are declared at config/escalation_policy.yaml#birth_preflight.sitting_declaration.
 sitting:
   class: orchestration
-  declared_at: '2026-11-05T12:07:35Z'
+  declared_at: '2026-11-07T11:48:05Z'
   because: >-
-    RE-DECLARED 2026-11-05 (owner word 2026-11-05, handoff 2026-11-05C §4.4) on a FRESH stamp: this sitting
-    re-asserts class `orchestration` in one act with the moment it was written. The prior declaration
-    (2026-11-05T08:57:28Z) belonged to the previous sitting and is superseded by this one. The work of this
-    sitting is conducting: reading the four registers, taking the two owner-approved manual gates (R5 width remedy
-    (c) — D-3319 — and this re-declaration), and handing implementation to instruments. That is the conductor
-    seat, and `orchestration` is the class that names it. The standing disagreement recorded in the prior
-    declaration (handoff 2026-11-04C §6.1) is unchanged and is preserved in the git history rather than restated.
-  evidence: 'python3 scripts/session_birth_preflight.py -> OK rc 0, expected on this re-declaration (class orchestration, declared_at 2026-11-05T12:07:35Z, joined to the newest USER session created_at). Re-run `just birth-preflight` to record the receipt.'
+    RE-DECLARED 2026-11-07 on a FRESH stamp (session 20261107_1, born 2026-11-07T11:46:23Z, the fresh sitting
+    handoff 20261107A §6 task A asked for): this sitting re-asserts class `orchestration` in one act with the moment
+    it was written. The prior declaration (2026-11-05T12:07:35Z) belonged to the previous sitting - it PREDATES this
+    session's birth, which is why `just health-boot` read CANNOT DECIDE at 12:46 and this edit is the remedy the
+    instrument itself named. The work of this sitting is conducting: verifying the 262,144 parity change at birth,
+    then taking the highest-leverage structural acts (the golden-set growth instrument T-116 and the decision-graph
+    admission gate T-325) with implementation handed to declared local instruments and every claim carried by a
+    receipt. That is the conductor seat, and `orchestration` is the class that names it.
+  evidence: 'just birth-preflight -> rc 0 expected on this re-declaration (class orchestration, declared_at 2026-11-07T11:48:05Z > newest USER session created_at 2026-11-07T11:46:23Z). The receipt row lands in governance/session_birth_preflight.jsonl.'
 
 models:
   generator:

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1174,
-  "open_n": 302,
+  "total_ids": 1175,
+  "open_n": 303,
   "closed_n": 870,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3063,6 +3063,18 @@
         "free_fanout_plan.py",
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
+      ]
+    },
+    {
+      "id": "BUG-1332",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 FOUR LEGS RAN THE LEXICAL PATH WHILE PRINTING A VECTOR LABEL, AND NOTHING READ THE STATE",
+      "events": 1,
+      "artifacts": [
+        "config/curation_withdrawal.yaml",
+        "config/pipeline_config.yaml",
+        "pipeline/retrieval_benchmark.py",
+        "pipeline/retrieve.py",
+        "reanchor_retrieval_goldens.py"
       ]
     }
   ],

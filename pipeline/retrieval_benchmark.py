@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -66,6 +67,25 @@ from pipeline.golden import resolve_golden_anchors, sample_self_retrieval  # noq
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLDEN_PATH = PROJECT_ROOT / "config" / "golden" / "retrieval_queries.yaml"
 
+# ══ THE LEG MUST BE THE LEG THAT RAN (D-3273 / BUG-1332) ═══════════════════════════════════════════════
+# MEASURED 2026-11-07 on this machine, two-sided on ONE query against ONE store:
+#   * under the DECLARED interpreter (config/pipeline_config.yaml#run.python_bin = miniforge3 3.13.12)
+#     `import sqlite_vec` raises, so `pipeline.retrieve.search_vector` catches the failure and RETURNS
+#     `search_fts(...)` (pipeline/retrieve.py: `except Exception: pass` then `⚠️ vec_fbs unavailable`)
+#     -> ['Institutional Response to Crisis', 'Community Care Enlarges Life', ...]   (2 of 4 anchors)
+#   * under /opt/homebrew/bin/python3.14 (sqlite_vec importable) the vector leg is LIVE
+#     -> ['Institutional Response to Crisis', 'Resilience in Adversity', ...]        (4 of 4 anchors)
+# So `vector`, `vector+rerank`, `hybrid` and `production` executed the LEXICAL leg while the table printed a
+# vector label. The fact was already DECLARED (config/curation_withdrawal.yaml#vec_loader, 2026-10-23) and the
+# module docstring even names the right interpreter in its Usage line - but a usage line is a preference and a
+# declaration with no reader is read as a capability (BUG-1241). THIS is the reader.
+#
+# THE SHAPE IS FAIL-CLOSED AND FORWARD-COMPATIBLE: `LEXICAL_ONLY_LEGS` is a WHITELIST of legs PROVEN lexical
+# (`fts` only). Every other leg name - including one added years from now - is treated as vector-dependent, so a
+# new leg can never inherit a silent FTS substitution. `fts` is exempt LOUDLY, because a lexical-only run is a
+# legitimate measurement and refusing it would be a false red that spends this guard's authority (D-3273).
+LEXICAL_ONLY_LEGS: frozenset[str] = frozenset({"fts"})
+
 _CFG_PATH = PROJECT_ROOT / "config" / "pipeline_config.yaml"
 _CFG_HOME = str(_CFG_PATH.relative_to(_CFG_PATH.parent.parent))  # D-2982: derived, not a second copy
 with open(_CFG_PATH, encoding='utf-8') as _f:
@@ -84,6 +104,119 @@ DEFAULT_METHODS: list[str] = ["production", "fts", "vector", "hybrid"]
 DEFAULT_SERVING_SCOPE: str = str(required(_SERVING, "index_scope", where=_CFG_HOME))
 # C16/BUG-710: never report a recall number for a golden the harness cannot resolve.
 _REQUIRE_RESOLVABLE: bool = bool(required(_SERVING, "require_resolvable_goldens", where=_CFG_HOME))
+
+
+def vec_leg_state(conn: sqlite3.Connection) -> tuple[bool, str]:
+    """Can THIS connection SERVE the vector leg, or would ``search_vector`` silently answer with FTS?
+
+    ASK THE AUTHORITY, NEVER RE-IMPLEMENT ITS RULE (D-3034). The answer is composed of three MEASURED facts,
+    each read from the thing that owns it:
+
+      1. the ONE loader (`pipeline.sqlite_vec_loader.load_sqlite_vec`) reports the extension registered — the
+         same call `get_conn` makes, so this can never disagree with the connection it is judging;
+      2. `vec_version()` executes ON THIS CONNECTION — a capability probe, not a package-lookup: an extension
+         that imports but failed to register `vec0` answers `no such function`, and a `find_spec` would miss it;
+      3. the store actually carries a vec table — a live extension over a store with no `vec_fbs` still
+         degrades every KNN query.
+
+    Args:
+        conn: a read-only connection from ``pipeline.retrieve.get_conn``.
+
+    Returns:
+        ``(True, "live")`` when all three hold; otherwise ``(False, why)`` where ``why`` names the FIRST failing
+        fact — a verdict may not claim more than its instrument measured (D-3273 clause 1).
+    """
+    from pipeline.sqlite_vec_loader import load_sqlite_vec  # the ONE loader (no second rule)
+
+    loaded = load_sqlite_vec(conn)
+    if not loaded.loaded:
+        return False, ("sqlite-vec is not loadable in " + sys.executable + " (" + str(loaded.error) + ")")
+    try:
+        conn.execute("select vec_version()").fetchone()
+    except sqlite3.Error as e:  # C16: the reason travels with the verdict, never swallowed
+        return False, "vec0 is not registered on this connection (" + str(e) + ")"
+    try:
+        tables = {
+            str(r[0])
+            for r in conn.execute(
+                "select name from sqlite_master where type='table' and name like 'vec_%'"
+            )
+        }
+    except sqlite3.Error as e:
+        return False, "the store's table list is unreadable (" + str(e) + ")"
+    if not tables:
+        return False, "the store carries no vec_* table"
+    return True, "live"
+
+
+def degraded_legs(legs: list[str], vec_ok: bool) -> list[str]:
+    """Which of the requested legs would execute a DIFFERENT function than the one it is labelled with.
+
+    PURE and store-free, so the ladder can control it without an index (BUG-492). Fail-closed by construction:
+    the exemption is a whitelist of legs PROVEN lexical, so a leg nobody has classified is treated as
+    vector-dependent rather than silently inheriting the FTS substitution.
+
+    Args:
+        legs: the leg names this run intends to measure, in the harness's own vocabulary.
+        vec_ok: the reading from :func:`vec_leg_state`.
+
+    Returns:
+        ``[]`` when the reading is live OR every requested leg is lexical-only; otherwise the offending legs,
+        in the caller's order. A live vector leg NEVER blocks a run — that would be the false red.
+    """
+    if vec_ok:
+        return []
+    return [leg for leg in legs if leg not in LEXICAL_ONLY_LEGS]
+
+
+def _leg_refusal(blocked: list[str], why: str) -> None:
+    """Print a refusal whose REMEDY IS REACHABLE in the very state it reports (D-3273 clause 3)."""
+    print("\n  ❌ CANNOT MEASURE — " + str(len(blocked)) + " requested leg(s) would execute FTS, not the leg "
+          "they are labelled with: " + ", ".join(blocked))
+    print("     reading: " + why)
+    print("     reason : pipeline.retrieve.search_vector catches the failure and RETURNS search_fts(...), so a")
+    print("              recall filed under 'vector' would be a LEXICAL recall wearing a vector label (D-3273).")
+    print("     remedy : config/curation_withdrawal.yaml#vec_loader.interpreter declares the interpreter that")
+    print("              CAN load sqlite-vec on this machine. Re-run under it, e.g.:")
+    print("                /opt/homebrew/bin/python3 pipeline/retrieval_benchmark.py")
+    print("              A deliberately lexical measurement needs no override: it asks for --methods fts only.")
+
+
+def _selftest() -> int:
+    """Known-answer controls for the LEG GUARD — pure: no store, no model, no network (BUG-492).
+
+    A guard that has never been seen to FIRE is a comment, and a guard that has never been seen to STAY QUIET
+    is a false alarm waiting to spend the rail's authority (D-3273). Five controls, both directions:
+
+      1. live vector leg, the full declared set            -> quiet (the guard must not block the normal run)
+      2. degraded vector leg, the full declared set        -> all four non-lexical legs, in caller order
+      3. degraded vector leg, `fts` only                   -> quiet (a lexical-only run is a REAL measurement)
+      4. degraded vector leg, a leg nobody classified      -> refused (fail-closed: a future leg cannot inherit
+                                                              the FTS substitution silently)
+      5. live vector leg, a leg nobody classified          -> quiet (readiness, never the leg's name, decides)
+
+    Returns:
+        0 when every control answers as declared; 1 otherwise. C16: a failing control prints its own name.
+    """
+    full = ["production", "fts", "vector", "hybrid"]
+    unknown = ["a-leg-nobody-classified"]
+    checks: list[tuple[str, bool, object, object]] = [
+        ("a LIVE vector leg lets the declared set through", degraded_legs(full, True), []),
+        ("a DEGRADED vector leg names every non-lexical leg", degraded_legs(full, False),
+         ["production", "vector", "hybrid"]),
+        ("a deliberately LEXICAL run is NOT refused", degraded_legs(["fts"], False), []),
+        ("a leg nobody classified is refused, never inherited", degraded_legs(unknown, False), unknown),
+        ("a LIVE vector leg does not block an unknown leg", degraded_legs(unknown, True), []),
+    ]
+    bad = 0
+    for label, got, want in checks:
+        ok = got == want
+        bad += 0 if ok else 1
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f" (got {got!r}, wanted {want!r})"))
+    print(f"  {'ok' if not bad else 'FAIL'} leg-guard selftest: {len(checks) - bad}/{len(checks)} control(s) fire")
+    return 0 if not bad else 1
+
+
 
 
 def _load_golden(path: Path) -> list[dict]:
@@ -271,7 +404,8 @@ def _run_method(conn, name: str, query: str, expected: list[str],
     }
 
 
-def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k: int) -> None:
+def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k: int,
+                        leg_state: str = "live") -> None:
     """Emit the SERVED recall@k as a TRIPLE: constant-answer baseline | value | declared ceiling (T-127).
 
     WHY THE BASELINE IS COMPUTED HERE. D274c records the class: an accuracy compared to a number that
@@ -301,15 +435,21 @@ def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k
                 "rate": round(sum(per_query) / len(per_query), 6) if per_query else None,
                 "pool_sha16": _sha16(pool_ids)}
     ceiling = dict(rail.get("ceiling") or {})
+    # D-3273 clause 1: THE RECEIPT NAMES ITS INSTRUMENT. MEASURED 2026-11-07 (BUG-1332): the same 29-query
+    # golden reads production recall 1.000 under a vector-capable interpreter and 0.408-equivalent lexical
+    # behaviour under one without sqlite-vec, and nothing in the emitted row said which one produced it. The
+    # interpreter and the leg state are now part of the note, so two receipts can never be silently compared
+    # across two interpreters again.
     emit_metric(metric, float(agg["production"]["recall"]),
                 population=str(rail.get("population")),
                 denominator=len(queries), ruler=str(rail.get("ruler")),
                 note="k=" + str(k) + "; legs " + ",".join(sorted(agg)) + "; ceiling "
-                     + str(ceiling.get("kind")) + " per " + str(ceiling.get("source")),
+                     + str(ceiling.get("kind")) + " per " + str(ceiling.get("source"))
+                     + "; vector_leg=" + leg_state + "; interpreter=" + sys.executable,
                 baseline=baseline, ceiling=ceiling)
     print("\nT-127 triple emitted for " + metric + ": baseline " + str(baseline["rate"]) + " | served "
           + str(agg["production"]["recall"]) + " | ceiling " + str(ceiling.get("value"))
-          + " (" + str(ceiling.get("kind")) + ")")
+          + " (" + str(ceiling.get("kind")) + ")   [vector_leg=" + leg_state + "]")
 
 
 def _sha16(items: list[str]) -> str:
@@ -318,7 +458,7 @@ def _sha16(items: list[str]) -> str:
     return hashlib.sha256("\n".join(items).encode("utf-8")).hexdigest()[:16]
 
 
-def _run_self_retrieval(conn, args, pool: int) -> int:
+def _run_self_retrieval(conn, args, pool: int, vec_ok: bool = True, vec_why: str = "live") -> int:
     """D-2940 — the LABEL-FREE slice: query every sampled FB by its own NAME.
 
     Why this exists: every recall number in this harness needs an owner-signed
@@ -337,6 +477,10 @@ def _run_self_retrieval(conn, args, pool: int) -> int:
     sc: dict = required_mapping(_BENCH, "self_retrieval", where=_CFG_HOME)
     n: int = args.self_retrieval or int(required(sc, "sample", where=_CFG_HOME))
     legs: list[str] = [str(x) for x in required_sequence(sc, "legs", where=_CFG_HOME)]
+    blocked = degraded_legs(legs, vec_ok)  # BUG-1332: the label-free slice is a leg measurement too
+    if blocked:
+        _leg_refusal(blocked, vec_why)
+        return 2
     rows = sample_self_retrieval(conn, n, order=str(sc.get("order", "fb_id")))
     if not rows:
         print("  ❌ self-retrieval sample is empty (C16)")
@@ -397,7 +541,16 @@ def main() -> int:
                         help="D-2940 label-free slice: query each sampled FB by its own NAME. "
                              "Mints no gold label, so it needs no owner gate; it is a REGRESSION rail, "
                              "not a substitute for the semantic golden slice (a name query is lexical).")
+    parser.add_argument("--methods", default=None,
+                        help="comma-separated leg subset, e.g. 'fts' for a deliberately LEXICAL measurement "
+                             "(default: the declared set production,fts,vector,hybrid)")
+    parser.add_argument("--selftest", action="store_true",
+                        help="known-answer controls for the LEG-MUST-BE-THE-LEG-THAT-RAN guard; no store, no "
+                             "model, no network (BUG-492: a guard never seen to fire is a comment)")
     args = parser.parse_args()
+
+    if args.selftest:
+        return _selftest()
 
     # D-2980: the A/B legs must be built at the SERVED pool width, not a literal, or they
     # measure a different function than the one production calls.
@@ -408,10 +561,37 @@ def main() -> int:
         print("  ❌ golden query set is empty")
         return 1
 
+    # D-3273/BUG-1332: the leg list is computed BEFORE the store is opened, because the guard below judges it.
+    # One home for the list — the loop further down reads THIS variable, never a second derivation.
+    methods: list[str] = (
+        [m.strip() for m in str(args.methods).split(",") if m.strip()]
+        if args.methods
+        else list(DEFAULT_METHODS)
+    )
+    if args.contextual:
+        methods.append("hybrid-ctx")
+    if args.rerank:
+        methods.append("hybrid+rerank")
+        methods.append("vector+rerank")
+    if args.hyde:
+        methods.append("hyde")
+        methods.append("hybrid+hyde")
+
     conn = get_conn()
 
+    # THE LEG MUST BE THE LEG THAT RAN (BUG-1332). A recall filed under a leg that answered with FTS is a
+    # verdict claiming more than its instrument measured, so it is REFUSED before a single query runs - the
+    # only cost of a false refusal is a re-run under the declared interpreter, and the cost of a silent one
+    # is every number in the receipt.
+    vec_ok, vec_why = vec_leg_state(conn)
+    print(f"  ·   vector leg: {'LIVE' if vec_ok else 'DEGRADED'} — {vec_why}   [interpreter {sys.executable}]")
+    blocked = degraded_legs(methods, vec_ok)
+    if blocked:
+        _leg_refusal(blocked, vec_why)
+        return 2
+
     if args.self_retrieval is not None:
-        return _run_self_retrieval(conn, args, pool)
+        return _run_self_retrieval(conn, args, pool, vec_ok, vec_why)
 
     # D-2939 (label vs pointer): an owner approves a NAME, not a content hash.
     # Resolve expected_names -> ids in the serving scope so the anchor survives a
@@ -452,16 +632,6 @@ def main() -> int:
         if _REQUIRE_RESOLVABLE and not args.allow_unresolvable:
             return 2
 
-    methods = list(DEFAULT_METHODS)
-    if args.contextual:
-        methods.append("hybrid-ctx")
-    if args.rerank:
-        methods.append("hybrid+rerank")
-        methods.append("vector+rerank")
-    if args.hyde:
-        methods.append("hyde")
-        methods.append("hybrid+hyde")
-
     agg: dict[str, dict[str, float]] = {m: {"recall": 0.0, "mrr": 0.0, "precision": 0.0} for m in methods}
     per_query: list[dict] = []
 
@@ -486,7 +656,8 @@ def main() -> int:
         return 0
 
     if args.emit:
-        _emit_served_recall(queries, agg, args.top_k)
+        _emit_served_recall(queries, agg, args.top_k,
+                            ("live" if vec_ok else "DEGRADED:" + vec_why))
     if args.json:
         print(json.dumps({"aggregate": agg, "per_query": per_query}, indent=2))
         return 0

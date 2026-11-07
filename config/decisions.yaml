@@ -31681,3 +31681,52 @@ decisions:
     already has a home whose ONLY reader is this script, so the bound was put where it costs nothing to read - the economy''s monthly ceiling is unchanged and still binds. (4) retro-journaling the fifteen
     unjournaled acts - refused: a trace written AFTER the act is not a trace (D-3036/BUG-844), and writing fifteen plausible rows would have manufactured the very evidence the journal exists to provide.
     They are declared SHRINK-ONLY debt by id instead, so the rail can go green honestly and any SIXTEENTH act is a fault on the day it is born.'
+- id: D-3371
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting; BUG-1332 found during the T-116 precondition audit) — owner lane owed only for the machine-level module install
+  category: MEASUREMENT INTEGRITY / RETRIEVAL RULER / INTERPRETER DECLARATION (BUG-1332, D-3273, BUG-1241, BUG-492, C12, C16, C21, C27)
+  title: A LEG THAT SILENTLY SUBSTITUTES FTS IS NOT A LEG - the retrieval benchmark now REFUSES to file a recall under a leg that executed a different function, the reading prints on every run, and the
+    receipt names its own interpreter
+  bugs:
+  - BUG-1332
+  tasks:
+  - T-116
+  - T-101
+  files:
+  - pipeline/retrieval_benchmark.py
+  - pipeline/retrieve.py
+  - pipeline/pipeline_paths.py
+  - config/pipeline_config.yaml
+  - config/curation_withdrawal.yaml
+  - justfile
+  - governance/buglog.md
+  decision: '1. THE LEG MUST BE THE LEG THAT RAN (BUG-1332). `pipeline/retrieval_benchmark.py` reads the vector leg''s state ON THE CONNECTION IT IS ABOUT TO MEASURE (`vec_leg_state`: the ONE `sqlite_vec_loader`
+    + a `vec_version()` capability probe + the store''s `vec_*` tables) and REFUSES with rc 2 CANNOT MEASURE when any requested leg would execute `search_fts` instead. The refusal is fail-closed by construction:
+    `degraded_legs` treats `fts` as the ONLY whitelisted lexical leg, so a leg added years from now cannot inherit the substitution silently. 2. A LEXICAL MEASUREMENT IS LEGITIMATE, AND IS ASKED FOR, NEVER
+    FALLEN INTO. `--methods fts` runs; nothing is inferred from a leg''s name and no override flag is needed, because an override flag would be a second way to say "I know this is lexical" beside the declaration
+    that already says it. 3. NO READING, NO RECEIPT. The leg state prints on EVERY run (live and degraded), and the T-127 `--emit` note carries `vector_leg=<state>; interpreter=<sys.executable>`, so two
+    receipts can never again be compared across two interpreters without that difference being visible in the row itself (D-3273 clause 1: name the quantity). 4. THE GUARD IS WIRED WHERE THE RULER LIVES.
+    `--selftest` (5/5, both directions) is on the health ladder at `justfile:191`, beside `reanchor_retrieval_goldens.py --selftest` - the golden-set judgment it feeds - because the previous state was a
+    ruler with no selftest and no ladder line, invoked by nobody (BUG-492). 5. WHAT IS EXPLICITLY *NOT* DECIDED HERE. `run.python_bin` is NOT repointed and `sqlite-vec` is NOT installed into miniforge.
+    Repointing would break the stage chain the pin exists for (miniforge carries `mcp` + `datasketch`, which `/opt/homebrew/bin/python3.14` does not); installing is a MACHINE act and is handed over as an
+    owner-lane task with its verification. This decision fixes the READING, which is the part a repo can own. 6. THE PRECONDITION IT SETS FOR T-116. Golden-set GROWTH must read `vec_leg_state` LIVE before
+    emitting a MERGED pooled sheet, and must refuse otherwise. A pooled sheet whose "vector" leg is FTS would be a lie inside the file written to end the lie.'
+  evidence: 'MEASURED 2026-11-07, two-sided on ONE query and ONE store, no model and no network. Under the DECLARED pin `config/pipeline_config.yaml#run.python_bin` = `/Users/barn/miniforge3/bin/python3`
+    (3.13.12), `import sqlite_vec` raises, `pipeline.retrieve.search_vector` catches the failure and RETURNS `search_fts(...)`, and `search(conn, "how do organizations recover from a major crisis", limit=5)`
+    answers [Institutional Response to Crisis, Community Care Enlarges Life, Global Pandemic Response Framework, Crisis-induced Narrative Convergence, Community Resilience Through Crisis] — 2 of that query''s
+    4 owner-signed anchors. Under `/opt/homebrew/bin/python3.14` (3.14.6, sqlite_vec importable) the same call answers [Institutional Response to Crisis, Resilience in Adversity, Mentorship Through Adversity,
+    Institutional Vision As Survival Mechanism, Global Pandemic Response Framework] — 4 of 4. 3 of 5 names differ, so this is not a tie. The full 29-query benchmark reproduces the T-101 receipt EXACTLY
+    under the vector-capable interpreter (production 1.000 / 0.954 / 0.414; fts 0.408 / 0.587 / 0.169; vector 0.694 / 0.759 / 0.290; hybrid 0.712 / 0.831 / 0.297) and REFUSES under the declared pin, which
+    means no committed number is known to be wrong — only unfalsifiable. The guard''s own controls: 5/5 from the repo root AND from a neutral cwd `/tmp`; declared pin -> rc 2 naming `production, vector,
+    hybrid`; `--methods fts` -> rc 0 (a real lexical run); homebrew -> rc 0 with `vector leg: LIVE`. `ruff` on the changed file reports the SAME 3 pre-existing findings as HEAD, 0 new. Module census, measured:
+    miniforge 3.13.12 has {yaml, mcp, pydantic, pytest, ruff, datasketch, numpy, psutil} and lacks sqlite_vec; homebrew 3.14.6 has sqlite_vec and lacks {mcp, datasketch}. The fact was already declared at
+    `config/curation_withdrawal.yaml#vec_loader` (2026-10-23) and already printed in the benchmark''s own Usage line — a declaration with no reader, and a usage line that is a preference.'
+  rationale: 'THE CLASS, NOT THE SYMPTOM (D-3274). The defect is not "miniforge lacks a module". It is that a served leg which substitutes a different function is INDISTINGUISHABLE in a receipt from the
+    leg it is labelled with, and this repo had three independent places that could have noticed and none that did: `search_vector` returned FTS with a terminal warning, `python_env_faults()` proved only
+    the modules the RAILS need, and the ruler had no selftest and no ladder line. So the fix is placed at the one point all three funnel through — the harness that PUBLISHES the number — and it is a refusal
+    rather than a louder warning, because a warning is a line a reader may skip and a refusal is a line a reader must answer (D-3273 clause 2/3). The alternative — a `--allow-degraded` override — was REFUSED:
+    `--methods fts` already expresses a lexical run in the vocabulary the tree already has, and a second way to say one thing is the C12 defect this OS keeps paying for. PRICED (D-3274 step 4): ~40 lines
+    inside one file, one ladder line, one bug, no new schema, no new consumer edge, and it is reversible by reverting one commit. The environment question is deliberately left OUT of the hands of the repo:
+    a pin that carries the stage chain and an interpreter that carries the vector extension are two DIFFERENT objects, and the honest resolution is to name both, not to pretend one of them is wrong. Same
+    discipline as D-3109 and D-3273, applied to the ruler.'

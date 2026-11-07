@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1466 decisions (census stamp 45fc8180e34eb96a, 2026-11-07) · 1174 bugs (302 open / 870 closed / 2 held; highest OPEN = BUG-1320) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1175 bugs (303 open / 870 closed / 2 held; highest OPEN = BUG-1332) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1466 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 744 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1466, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36762,3 +36762,76 @@ not the reading.
 new and refusal-shaped. rc 2 CANNOT MEASURE is a real state (store absent, or `scan_depth` no longer reaching the
 epoch) so the rail cannot report a clean sheet over rows it never looked at. Wired at justfile:84 and declared
 `tri_state` in `config/rail_registry.yaml` beside `status`. Decision: **D-3370**. Task: **T-358 closed**.
+
+## BUG-1332 (HIGH, OPEN 2026-11-07) — FOUR LEGS RAN THE LEXICAL PATH WHILE PRINTING A VECTOR LABEL, AND NOTHING READ THE STATE
+
+**THE CLASS, NAMED (D-3274 step 1).** Not "the benchmark is wrong": *a served leg that silently substitutes a
+different function is indistinguishable, in every receipt, from the leg it is labelled with.* This is the
+D-3273 shape — a verdict claiming more than its instrument measured — sitting inside the very instrument the
+retrieval ruler uses to publish accuracy.
+
+**MEASURED 2026-11-07, TWO-SIDED, ONE QUERY, ONE STORE (this tree, no model, no network).** Same
+`pipeline.retrieve.search(conn, "how do organizations recover from a major crisis", limit=5)`:
+
+| interpreter | vector leg | top-5 names |
+|---|---|---|
+| `/Users/barn/miniforge3/bin/python3` — **the DECLARED `config/pipeline_config.yaml#run.python_bin`** | DEGRADED to FTS | Institutional Response to Crisis · **Community Care Enlarges Life** · Global Pandemic Response Framework · **Crisis-induced Narrative Convergence** · **Community Resilience Through Crisis** |
+| `/opt/homebrew/bin/python3.14` | LIVE | Institutional Response to Crisis · **Resilience in Adversity** · **Mentorship Through Adversity** · **Institutional Vision As Survival Mechanism** · Global Pandemic Response Framework |
+
+**3 of 5 names differ**, and against the owner-signed anchor set for that query the declared pin recovers **2 of
+4** while the vector-capable interpreter recovers **4 of 4**. The full 29-query benchmark reproduces the T-101
+receipt **exactly** under the homebrew interpreter (`production 1.000 / 0.954 / 0.414`) and **refuses** under the
+declared pin. So the repo's established numbers were never produced by the interpreter the repo declares.
+
+**WHY IT WAS POSSIBLE — four independent facts, none of them a typo.**
+1. `pipeline/retrieve.py::search_vector` catches its own failure and **RETURNS `search_fts(...)`** — once as
+   `except Exception: pass` in the KNN block, once as an explicit fallback. It prints a warning to the TERMINAL, and
+   a terminal line is not an artifact (the same shape as the harness fact "a dead extension reports to the
+   terminal, never to the session").
+2. `run.python_required_modules: [yaml, mcp, pydantic, pytest, ruff]` does **not** name `sqlite_vec`, so
+   `pipeline.pipeline_paths.python_env_faults()` — the ONE prover that exists for exactly this class — reads the
+   declared pin as **CORRECT** while the served leg is FTS. The list names the modules the RAILS need, never the
+   modules the SERVED PATH needs.
+3. The fact was already **DECLARED** (`config/curation_withdrawal.yaml#vec_loader`, 2026-10-23: "the miniforge3
+   interpreter does NOT carry the package") and the benchmark's own docstring Usage line already said
+   `/opt/homebrew/bin/python3 pipeline/retrieval_benchmark.py`. A **declaration with no reader is read as a
+   capability** (BUG-1241) and a **usage line is a preference, not a gate**.
+4. `pipeline/retrieval_benchmark.py` had **no `--selftest` and no line on the health ladder**, so the ruler of the
+   retrieval ruler was invoked by nobody (BUG-492: a rail nobody runs is a comment).
+
+**CONSEQUENCE, STATED EXACTLY, NOT INFLATED.** No committed number is known to be wrong: the receipts reproduce
+under a vector-capable interpreter. What was broken is that **nothing distinguished** a run under one interpreter
+from a run under the other, so the next receipt could be filed either way and be believed. The cost is not a bad
+number, it is an **unfalsifiable** one.
+
+**WHAT LANDED (the fix is a READER, never a new declaration).** `pipeline/retrieval_benchmark.py` gains
+`vec_leg_state(conn)` (asks the authority: the ONE loader + a `vec_version()` capability probe ON THIS
+CONNECTION + the store's `vec_*` tables), `degraded_legs(legs, vec_ok)` (PURE, fail-closed: `fts` is the only
+whitelisted lexical leg, so a leg added years from now cannot inherit the substitution), a refusal that names a
+REACHABLE remedy, `--methods` (so a deliberately lexical measurement needs no override flag), and `--selftest`
+with **5/5** known-answer controls in both directions (a LIVE leg never blocks; a DEGRADED leg names every
+non-lexical leg; `fts`-only is NOT refused; an unclassified leg IS refused; a live leg does not block an unknown
+name). The reading prints on **every** run, and the T-127 `--emit` note now carries
+`vector_leg=<state>; interpreter=<sys.executable>` — a receipt names its instrument. Wired at `justfile:191`,
+beside `reanchor_retrieval_goldens.py --selftest` (the golden-set judgment it feeds).
+
+**VERIFIED WHERE IT RUNS (BUG-1240 follow-up).** `--selftest` green from the repo root AND from `/tmp`;
+`python3 pipeline/retrieval_benchmark.py` under the declared pin -> **rc 2 CANNOT MEASURE** naming
+`production, vector, hybrid`; the same command with `--methods fts` -> **rc 0**, a real lexical measurement; the
+same command under `/opt/homebrew/bin/python3.14` -> **rc 0**, `vector leg: LIVE`, `production 1.000 / 0.954 /
+0.414`. `ruff` on the file: the **same 3 pre-existing** findings as `HEAD`, 0 new.
+
+**WHAT THIS BUG DOES NOT DO, AND THE ONE REMAINING OWNER-LANE CHOICE.** It does not repoint `run.python_bin` and it
+does not install `sqlite-vec` into miniforge. Both are TRUE remedies, both are environment acts, and they are NOT
+interchangeable: miniforge carries `mcp` + `datasketch` (which `/opt/homebrew/bin/python3.14` does NOT carry), so
+re-pointing the pin would break the stage chain the pin was created for (BUG-607/BUG-1000). MEASURED module
+census: miniforge 3.13.12 = {yaml, mcp, pydantic, pytest, ruff, datasketch, numpy, psutil} minus `sqlite_vec`;
+homebrew 3.14.6 = `sqlite_vec` plus {yaml, pydantic, pytest, ruff, numpy, psutil} minus {mcp, datasketch}. The
+minimal coherent fix is to give the declared pin the ONE module it lacks:
+`/Users/barn/miniforge3/bin/python3 -m pip install sqlite-vec==0.1.9` (the version already pinned in
+`requirements.lock`). It is handed over as an OWNER-LANE manual task because it is a machine-level act, not a repo
+act.
+
+**THE PRECONDITION THIS SETS FOR T-116.** A pooled candidate sheet whose "vector" leg is FTS would be a lie inside
+the file that is supposed to end the lie. The golden-set growth work must run only where `vec_leg_state` reads
+LIVE, and must refuse otherwise.

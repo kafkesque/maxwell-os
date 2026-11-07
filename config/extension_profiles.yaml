@@ -300,3 +300,6 @@ adoption:
 # residency, it is the ABSENCE of one. Populated only by `--adopt`; drained only by a human moving the name up.
 quarantine:
   # (empty) - every declared extension currently carries a decision.
+  apify:
+    adopted: '2026-11-07'
+    seen: enabled=true, type=stdio

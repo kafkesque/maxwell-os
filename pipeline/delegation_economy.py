@@ -760,8 +760,8 @@ def _report_horizon(horizon: dict[str, Any] | None) -> None:
         print(f"    projected dry   {stamp:>20}  (runway / density — a PROJECTION OF ONE WINDOW, not a "
               f"forecast)")
     print(f"    HORIZON VERDICT {horizon.get('verdict', ''):>13}  {horizon.get('why', '')}")
-    print(f"                    ^ REPORTED, never gated (rc unchanged): the tree cannot repair a horizon, and "
-          f"a permanently red ladder line is D-3101's anti-pattern")
+    print("                    ^ REPORTED, never gated (rc unchanged): the tree cannot repair a horizon, and "
+          "a permanently red ladder line is D-3101's anti-pattern")
 
 
 def measure(config_path: pathlib.Path = CONFIG, *, ledger: pathlib.Path | None = None,

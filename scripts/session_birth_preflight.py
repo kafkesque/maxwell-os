@@ -596,6 +596,24 @@ def do_check(class_name: str, *, law: dict[str, Any], tiers: dict[str, Any], row
             runway_text = f"{runway:.1f} h" if runway is not None else "UNMEASURED"
             age_text = f"{age:.1f} h" if age is not None else "unreadable"
             out.append(_row("cost", f"{rate:.4f} USD/h", f"runway {runway_text}; balance age {age_text}"))
+            #: D-3375: the HORIZON, on the first screen of every sitting. `--burn` states it in full; a reader who
+            #: never runs `--burn` still has to meet the one fact that can invalidate a 29-day plan — the runway is
+            #: in ACTIVE hours and the deadline is in WALL hours, so the join goes through the measured density.
+            #: Skipped when COVERS or undeclared: a row that always says the same word is a row nobody reads.
+            #: DECLARED GAP: this file is NOT in D-3375's `files:` list, because the record was minted before this
+            #: line existed and a record's file list may only be amended by a decision that ORDERS the amendment
+            #: (the --amend route refuses a self-licence, D-2972). The tie is therefore declared HERE rather than
+            #: left as a silent mismatch, and a future amendment record folds it into the lineage.
+            horizon = (payload or {}).get("horizon") or {}
+            if horizon.get("verdict") in ("ENDS EARLY", "UNPROJECTABLE", "UNMEASURED", "PASSED"):
+                dry = horizon.get("depletion_at")
+                dry_text = (datetime.fromtimestamp(float(dry)).strftime("%Y-%m-%d %H:%M") if dry
+                            else "no date")
+                left = horizon.get("wall_hours_left")
+                out.append(_row("horizon", str(horizon["verdict"]),
+                                f"{dry_text} is the projected dry date ({left / 24.0:,.1f} d to the declared end)"
+                                f" — {horizon.get('why', '')}" if left is not None
+                                else str(horizon.get("why", ""))))
             if rc == EXIT_OK:
                 runway_note = f" with {runway:.1f} h of runway" if runway is not None else ""
                 out.append(f"  ACKNOWLEDGE     this sitting is BORN PAID at {rate:.4f} USD/h{runway_note} — the "

@@ -32601,3 +32601,147 @@ decisions:
     python3 scripts/gov_sync.py --apply
 
     '
+- id: D-3381
+  date: '2026-11-07'
+  state: ACTIVE
+  category: ENGINEERING / MODULE STRUCTURE / T-221 / BUG-1344 / BUG-1345 / C12 / C16 / C19 / C21 / D-3273
+  title: A MODULE IS WRITTEN FOR AN ACT - stage 2's extractor was split into six because it could not be committed at all, the partition is a declared DAG that refuses a cycle, mutable module state is read
+    as an ATTRIBUTE and never imported by value, and the module surface is DECLARED rather than left to a linter's pruning
+  bugs:
+  - BUG-1344
+  - BUG-1345
+  does_not_supersede:
+  - D-3380
+  files:
+  - pipeline/stage2_extract.py
+  - pipeline/stage2_schema.py
+  - pipeline/stage2_prompts.py
+  - pipeline/stage2_dedup.py
+  - pipeline/stage2_engine.py
+  - pipeline/stage2_singletons.py
+  - pipeline/config_audit.py
+  - config/capability_registry.yaml
+  - config/config_defaults_census.json
+  - governance/evidence/bug1344_deps.py
+  - governance/evidence/split_stage2.py
+  - governance/evidence/bug1344_fidelity.py
+  - governance/evidence/bug1344_seam_map.py
+  description: 'pipeline/stage2_extract.py stood at 168,512 bytes against a 100,000-byte whole-file review cap, and the rail refuses an oversized file BEFORE it looks at a verdict, so every change to the
+    pipeline''s primary extractor was unlandable - including BUG-159''s remedy and BUG-1343''s. T-221''s declared remedy is SPLIT, never a cap raise, and this record is the split: the partition''s rules,
+    the two import cycles that the first two candidate partitions measured, and the three invariants any future split of this kind inherits. It records no new finding about the world; it records HOW the
+    structure must be shaped so the invariant it was shaped FOR stays true.'
+  decision: '1. THE ACT DECIDES THE BOUNDARY, NOT THE SIZE. Six modules, each one act: stage2_schema.py (27,518 B - what a
+
+    valid Foundation Block IS, and the repair that makes one valid), stage2_prompts.py (45,854 B - how a passage,
+
+    cluster or probe is PRESENTED to a model), stage2_dedup.py (11,160 B - cluster splitting, near-duplicate identity,
+
+    the embedding cache), stage2_engine.py (6,503 B - the boundary with the outside world: read inputs, write
+
+    checkpoints, call the generator), stage2_singletons.py (23,925 B - the singleton pass), stage2_extract.py (65,348 B
+
+    - orchestration). This is the same rule D-3380 derived for a law, applied to a file: A MODULE IS WRITTEN FOR AN ACT,
+
+    and a module that serves two acts will be split along the seam that does not exist.
+
+
+    2. THE PARTITION IS A DECLARATION AND IT MUST BE A DAG. It has ONE home - governance/evidence/bug1344_deps.py
+
+    #partition - which both the audit and the performing script read, so the graph that was proved acyclic and the
+
+    split that was executed cannot drift apart. Layer order is the import order: schema -> prompts -> dedup -> engine
+
+    -> singletons -> driver, and a module may import only from a layer above it. THE FIRST TWO CANDIDATE PARTITIONS
+
+    WERE CYCLES, and both are recorded because both are the trap this rule exists for: (a) putting
+
+    S2_ARRAY_BODY_FIELDS / S2_BOOL_BODY_FIELDS with the prompt builders made a VALIDATOR depend on the prompt layer -
+
+    they are derived from the body schema and are schema DATA; (b) leaving the singleton pass in the driver made the
+
+    singleton pass and the driver import each other, because the singleton pass reads segments and calls the
+
+    generator - which is why an engine layer exists at all.
+
+
+    3. MUTABLE MODULE STATE IS READ AS AN ATTRIBUTE, NEVER IMPORTED BY VALUE. `from module import COUNTER` binds the
+
+    int the module held at import time. `_EXTRACTION_TYPE_DEFAULTED_COUNT` is incremented from worker threads, so a
+
+    foreign reader that imported it would report a FROZEN value forever - and the frozen value is 0, which reads
+
+    exactly like "no defaults happened". That is BUG-226''s instrument lying quietly, the class D-3273 names. Exactly
+
+    two read sites were rewritten to attribute reads, and split_stage2.py REFUSES to write a module that imports the
+
+    name by value, so the rule is enforced by the tool rather than remembered by the reader.
+
+
+    4. THE MODULE SURFACE IS DECLARED, NOT PRUNED. The driver carries `__all__` (127 names measured from the pre-split
+
+    file) because a re-export is not a redundancy: an import the file no longer USES is still an import its callers
+
+    may MAKE. MEASURED the hard way - an earlier attempt let `ruff --select F401 --fix` prune the driver to "what the
+
+    driver still uses" and silently narrowed the namespace 26 names below HEAD for the seven external importers.
+
+    UNIT FIDELITY IS NOT NAMESPACE FIDELITY: the first check passed while the second failed, which is why both exist.
+
+
+    5. A MOVE IS PROVED BY FIDELITY, NOT BY TESTS. Tests cover the branches they cover; a retyped file that keeps every
+
+    covered branch green can still have lost a comment, a docstring line or a local. The claim "not a rewrite" is
+
+    measured directly: 67 units before, 67 accounted for, 65 BYTE-IDENTICAL, 2 DECLARED rewrites (clause 3), and a
+
+    THIRD difference is a failure rather than a variation. The performing script is deterministic and copies AST spans;
+
+    no model retyped the code, because retyping 3,305 lines is the highest-risk, lowest-value way to earn a refactor.
+
+
+    6. HEADROOM IS PART OF THE REMEDY. The last legal TWO-WAY cut left the remaining file at 97,579 B - 2,421 B free
+
+    against a refused patch of 10,397 B. That split would have re-created the very bug it was fixing on its first real
+
+    change, and it would have looked like a fix. A file that lands with 2 kB of room has not been remedied; it has been
+
+    deferred with a smaller number. The chosen partition leaves 54,146 B free in the module the refused patch lands in.
+
+
+    7. THE CASCADE IS DECLARED IN THE SAME COMMIT. config_audit.py''s four probe constants rehomed to stage2_dedup and
+
+    the sampling floor to stage2_schema - a re-export would still RESOLVE there, which is exactly why it was edited:
+
+    that registry says where a value LIVES (F2), and "resolves" is not that claim. capability_registry#pipeline_extract
+
+    now owns all six files, because a reader asking "which files implement extraction" must not get a partial answer.
+
+    config_defaults_census re-recorded 733 -> 738 modules with 574 SITE(s) UNCHANGED - the move relocated sites, it
+
+    created none - and the ceilings did not move.
+
+
+    8. WHAT THIS DOES NOT DO. It changes no behaviour: the canary''s five controls pass 5/5 after the move with both
+
+    TRIPWIRES still firing, 57 stage2 tests pass, and the prompt bytes a model receives are identical. It does not
+
+    raise the cap, does not exempt a file, and does not weaken a rail - T-221''s "never a cap raise" is untouched, and
+
+    the census-debt route was DISPROVED by reading the code rather than assumed: `certify()` returns "oversized" on
+
+    size alone, so declaring the file as debt would have made the census honest and left it uncommittable.
+
+
+    9. THE DEBT THIS REMOVES AND THE DEBT IT NAMES. F-family lint 6 -> 6 (the same six pre-existing F841s moved with
+
+    their code; the shrink-only ceiling is untouched) and I-family 2 -> 0, because the repo''s own isort was applied to
+
+    the preambles - the split removes lint debt rather than adding it. The forensic audit that preceded it also found
+
+    BUG-1345: probe_run.py builds a `python -c` snippet importing `_process_cluster`, a CLOSURE that has never been a
+
+    module attribute, so the probe lane raises ImportError on every run - PRE-EXISTING at HEAD and deliberately NOT
+
+    fixed here, because a refactor that also changes behaviour has no witness that can say which change broke what.
+
+    '

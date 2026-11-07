@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**302 open** / 883 closed / 2 held of 1187 ids.
+**302 open** / 884 closed / 2 held of 1188 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -312,7 +312,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1340 | (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS | 1 |
 | BUG-1342 | (MED, OPEN 2026-11-07) — ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING | 1 |
 | BUG-1343 | (HIGH, OPEN 2026-11-07) — AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING | 1 |
-| BUG-1344 | (HIGH, OPEN 2026-11-07) — THE PIPELINE'S PRIMARY EXTRACTOR CANNOT BE COMMITTED: 178,909 B AGAINST A 100,000 B WHOLE-FILE REVIEW CAP, SO | 1 |
+| BUG-1345 | (MED, OPEN 2026-11-07) — `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1187,
+  "total_ids": 1188,
   "open_n": 302,
-  "closed_n": 883,
+  "closed_n": 884,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3045,19 +3045,13 @@
       "artifacts": []
     },
     {
-      "id": "BUG-1344",
-      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE PIPELINE'S PRIMARY EXTRACTOR CANNOT BE COMMITTED: 178,909 B AGAINST A 100,000 B WHOLE-FILE REVIEW CAP, SO",
+      "id": "BUG-1345",
+      "title": "(MED, OPEN 2026-11-07) \u2014 `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST",
       "events": 1,
       "artifacts": [
-        "config/r5_review_gate.yaml",
         "pipeline/probe_run.py",
-        "pipeline/stage2_extract.py",
-        "pipeline/stage4_merge.py",
-        "scripts/arm2_gptoss_fair.py",
-        "scripts/arm4_benchmark.py",
-        "scripts/arm4_omlx.py",
-        "stage4_merge.py",
-        "tools/benchmark_s2_qwen38_vs_coder.py"
+        "probe_run.py",
+        "stage2_extract.py"
       ]
     }
   ],
@@ -3944,7 +3938,8 @@
     "BUG-1332",
     "BUG-1334",
     "BUG-1339",
-    "BUG-1341"
+    "BUG-1341",
+    "BUG-1344"
   ],
   "held": [
     {

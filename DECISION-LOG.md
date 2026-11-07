@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1476 decisions (census stamp 55daa48647d84982, 2026-11-07) · 1187 bugs (302 open / 883 closed / 2 held; highest OPEN = BUG-1344) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1188 bugs (302 open / 884 closed / 2 held; highest OPEN = BUG-1345) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1476 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 754 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1476, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1477 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 755 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1477, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 73 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -9770,3 +9770,96 @@ rule to both builders and manufactured 303 more (the convergent builder round-ro
 single-source builder takes the first five by position, D2148). Both corrections are in the file's docstring: a
 checker that manufactures differences spends the authority the rail needs, and the next reader is better served by
 the correction than by the result.
+# D-3381 — a module is written for an act
+
+## The defect this is the remedy for
+
+`pipeline/stage2_extract.py` was 168,512 bytes. The R5 whole-file review cap is 100,000 bytes, and
+`certify()` returns `oversized` **before** it examines a single verdict. So the pipeline's primary extractor could
+not be committed at all: not a refactor, not a one-line fix, not BUG-159's remedy, not BUG-1343's. The health ladder
+did not report it, the writer census could not see it (it reads declared writers, and the extractor was not one),
+and the file had already been frozen for twelve days while three commits landed around it.
+
+That is why this outranked every other open item: **it sat on the critical path to the only CRITICAL bug in the
+register.**
+
+## Why a split and not an exemption
+
+Three routes were costed in BUG-1344. Route 3 — declare the file as shrink-only debt — was **disproved by reading
+the code, not by argument**: `scripts/check_r5_verdicts.py:167` returns `oversized` on size alone, and the debt list
+feeds only the census verdict. Declaring debt would have made the census honest and left the file uncommittable. A
+rail change is a decision, not an edit, and T-221 had already settled it: **split, never raise the cap.**
+
+## The partition, and the two cycles it refused
+
+| module | bytes | the act |
+|---|---:|---|
+| `stage2_prompts.py` | 45,854 | how a passage, cluster or probe is PRESENTED to a model |
+| `stage2_schema.py` | 27,518 | what a valid Foundation Block IS, and the repair that makes one valid |
+| `stage2_singletons.py` | 23,925 | the singleton pass, with the batch path that feeds it |
+| `stage2_dedup.py` | 11,160 | cluster splitting, near-duplicate identity, embedding cache |
+| `stage2_engine.py` | 6,503 | the boundary with the outside world |
+| `stage2_extract.py` | 65,348 | orchestration |
+
+The first two candidate partitions were **rejected by the dependency graph, not by taste**:
+
+- `schema -> prompts -> schema` — `S2_ARRAY_BODY_FIELDS` / `S2_BOOL_BODY_FIELDS` are derived from the body schema
+  and read by a *validator*. Putting them with the prompt builders moved a validator's dependency into the prompt
+  layer. They are schema **data**, not prompt text.
+- `singletons -> driver` — the singleton pass reads segments and calls the generator, so leaving it in the driver
+  made the two import each other. An `engine` layer had to exist below it.
+
+Both are recorded in `governance/evidence/bug1344_deps.py#partition`, which is the partition's one home: the audit
+that proved the graph acyclic and the script that performed the move read the same declaration, so they cannot
+drift apart.
+
+## The one edit that is not mechanical
+
+`_EXTRACTION_TYPE_DEFAULTED_COUNT` is module **state**, incremented from worker threads. `from module import
+COUNTER` binds the int that existed at import time, so a reader in another module would see a frozen value — and
+the frozen value is `0`, which reads exactly like *"no defaults happened"*. That is BUG-226's instrument lying
+quietly: the class D-3273 names, a claim outrunning its measurement.
+
+Exactly two read sites were rewritten to attribute reads, and `split_stage2.py` **refuses to write** a module that
+imports that name by value. The rule is enforced by the tool rather than remembered by the reader.
+
+## What caught what
+
+| witness | reading |
+|---|---|
+| unit fidelity (AST spans, pre-split file from git) | 67 units / 67 accounted / **65 byte-identical** / 2 declared rewrites |
+| module surface (every name bound at HEAD) | **129 of 130** preserved; 1 declared difference (the mutable counter) |
+| stage2 test suite | 57 passed |
+| BUG-159 canary (deterministic) | 5/5, both TRIPWIRES still firing — the prompt surface is unchanged |
+| R5 deep reviews | 6 APPROVE, then a 7th for `config_audit.py` — **refused by the commit rail first**, because it had been edited after its review. The rail was right. |
+| F-family lint | 6 -> 6 (the same pre-existing `F841`s moved with their code) |
+| I-family lint | 2 -> 0 (the repo's own isort on the preambles) |
+
+The finding only the *second* check could make is worth naming: an earlier attempt let `ruff --select F401 --fix`
+prune the driver's imports to "what the driver still uses", which silently narrowed the module namespace **26 names
+below HEAD** for the seven external importers. **Unit fidelity is not namespace fidelity.** The surface is now
+declared (`__all__`, 127 names measured from the pre-split file), because an import a file no longer *uses* is still
+an import its callers may *make*.
+
+## Headroom is part of the remedy
+
+The last legal two-way cut left the remaining file at **97,579 bytes** — 2,421 bytes free against a refused patch of
+10,397 bytes. That split would have re-created the bug it was fixing, on its first real change, and it would have
+looked like a fix. A file that lands with 2 kB of room has not been remedied; it has been *deferred with a smaller
+number*.
+
+## Cascade, declared in the same commit
+
+`config_audit.py` — four probe constants rehomed to `stage2_dedup`, the sampling floor to `stage2_schema`.
+A re-export would still **resolve** there, which is precisely why it was edited: that registry says where a value
+**lives** (F2), and "resolves" is not that claim.
+`capability_registry#pipeline_extract` — now owns all six files; a reader asking *which files implement extraction*
+must not get a partial answer.
+`config_defaults_census.json` — re-recorded 733 → 738 modules, **574 sites unchanged**, ceilings unmoved.
+
+## What this does not do
+
+No behaviour change. No cap raise. No file exempted. No rail weakened. And one bug found by the audit is
+deliberately left open: **BUG-1345** — `probe_run.py` imports `_process_cluster`, a closure that has never been a
+module attribute, so the probe lane raises `ImportError` on every run. It is pre-existing at HEAD and not fixed
+here, because a refactor that also changes behaviour has no witness that can say which change broke what.

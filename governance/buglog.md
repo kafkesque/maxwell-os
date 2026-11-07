@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1476 decisions (census stamp 55daa48647d84982, 2026-11-07) · 1187 bugs (302 open / 883 closed / 2 held; highest OPEN = BUG-1344) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1188 bugs (302 open / 884 closed / 2 held; highest OPEN = BUG-1345) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1476 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 754 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1476, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1477 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 755 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1477, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 73 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37791,3 +37791,74 @@ Every new rule lands in the same file because that is where the prompt it change
 **RELATION.** BUG-159's preparation cannot land because of this bug; BUG-1343 carries the verdict-side remedy that
 is independent of the extractor's size. Filing this as its own finding is what stops the next sitting from
 re-deriving "the change is ready, why is it refused" from scratch.
+
+## BUG-1344 (HIGH, CLOSED 2026-11-07) — THE PIPELINE'S PRIMARY EXTRACTOR CANNOT BE COMMITTED: 178,909 B AGAINST A 100,000 B WHOLE-FILE REVIEW CAP, SO EVERY S2 FIX IS UNLANDABLE AND NOTHING SAYS SO
+
+**FIXED 2026-11-07 by the remedy T-221 names: SPLIT, never a cap raise.** Commit `5b9b3f6a`.
+
+WHAT WAS MEASURED, IN ORDER, BECAUSE THE FIRST TWO ANSWERS WERE WRONG.
+
+(a) A PARTITION CHOSEN FOR SIZE IS NOT A PARTITION. The first two cuts were refused by the graph, not by taste:
+    `schema -> prompts -> schema` (S2_ARRAY_BODY_FIELDS / S2_BOOL_BODY_FIELDS are derived from the body schema and
+    read by a VALIDATOR, so they are schema DATA, not prompt text), then `singletons -> driver` (the singleton pass
+    reads segments and calls the generator, so an engine layer had to exist below it). Both cycles are now recorded
+    in `governance/evidence/bug1344_deps.py#partition`, which is the partition's ONE home and refuses a non-DAG.
+
+(b) THE REFUSED PATCH WAS 10,397 B, SO THE OBVIOUS TWO-WAY CUT WAS A TRAP. The last legal two-way cut left the
+    remaining file at 97,579 B: 2,421 B of headroom against a patch of 10,397 B. That split would have re-created
+    this bug on its first real change. The six-module partition keeps 54,146 B free in the module the patch lands
+    in (`stage2_prompts.py`, 45,854 B).
+
+(c) THE MOVE IS A MOVE, AND THAT IS A MEASUREMENT. `governance/evidence/bug1344_fidelity.py`: 67 units before, 67
+    accounted for, 65 BYTE-IDENTICAL, 2 DECLARED rewrites and no third. The two rewrites are
+    `_EXTRACTION_TYPE_DEFAULTED_COUNT` read as an ATTRIBUTE on its owning module: it is module STATE incremented
+    from worker threads, so `from module import COUNTER` binds a frozen int and a foreign reader reports zero
+    defaults forever, looking exactly like "no defaults happened". `split_stage2.py` REFUSES a module that imports it
+    by value.
+
+(d) UNIT FIDELITY IS NOT NAMESPACE FIDELITY - the finding only the second check could make. The first attempt let
+    `ruff --select F401 --fix` prune the driver's imports to what the driver still USES, silently narrowing the
+    module namespace 26 names below HEAD for the seven external importers. The surface is now DECLARED (`__all__`,
+    127 names measured from the pre-split file): 129 of 130 module-level names preserved, the one declared
+    difference being the mutable counter. A caller importing `S2_ROUTE_VALUES` from the extractor still can.
+
+SIZES: prompts 45,854 | schema 27,518 | singletons 23,925 | dedup 11,160 | engine 6,503 | driver 65,348 (all under
+the 100,000 B cap with real headroom; the driver's own worst case is the 34,652 B it no longer has to hold).
+
+WITNESSES: 57 stage2 tests pass; `check_prompt_injection.py` 5/5 with both TRIPWIRES still firing (the prompt
+surface is behaviourally unchanged); six deep-tier R5 APPROVE plus a seventh for `config_audit.py`, which the R5
+COMMIT RAIL refused on first attempt because it had been edited after its review - the rail was right and the
+refusal is recorded here rather than worked around; F-family lint 6 -> 6 (the same six pre-existing F841s moved
+with their code; the shrink-only ceiling is untouched) and I-family 2 -> 0 (ruff's own isort on the preambles).
+
+CASCADE, declared rather than discovered later. `config_audit.py`'s four probe constants rehomed to
+`stage2_dedup` and the sampling floor to `stage2_schema` - a re-export would still RESOLVE there, which is exactly
+why it was edited: that registry says where a value LIVES (F2), and "resolves" is not that claim.
+`capability_registry#pipeline_extract` now owns all six files. `config_defaults_census.json` re-recorded: 733 -> 738
+modules, 574 config-default SITE(s) unchanged (the move relocated sites, it created none).
+
+WHAT THIS UNBLOCKS: BUG-159's preparation (preserved as `governance/evidence/D-3380_stage2_preparation.patch`,
+which no longer applies to the old file and must be re-derived into `stage2_prompts.py`) and BUG-1343's
+validator-side remedy - both lived inside the one file that could not be committed. This bug was on the critical
+path to the only CRITICAL bug in the register, which is why it outranked every other open item.
+
+## BUG-1345 (MED, OPEN 2026-11-07) — `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST `python -c`
+
+Found during BUG-1344's forensic audit, and PRE-EXISTING: identical at HEAD, not introduced by the split.
+
+`pipeline/probe_run.py:131` builds a `python -c` snippet containing
+`from pipeline.stage2_extract import load_segments, _process_cluster, ...`. `_process_cluster` is defined at
+`stage2_extract.py:2345` INDENTED INSIDE `run_stage2` - it is a closure over `segments`, `prepared_ids`,
+`dedup_lock` and the hybrid gate, and it has never been a module-level name. The import therefore raises
+`ImportError` inside the subprocess on every probe run; the parent sees a non-zero child and reports whatever the
+child printed, which is a traceback the caller is invited to read as a probe failure rather than as a broken door.
+
+WHY IT SURVIVED: it is one string inside a subprocess argv, so no import-time rail, no test and no lint rule reads
+it. `python3 -c "import pipeline.probe_run"` imports the MODULE cleanly because the failing import lives in a child
+process's source text.
+
+NOT FIXED IN THE SPLIT, deliberately: a refactor that also changes behaviour has no witness that can tell which
+change broke what. The two candidate remedies, neither taken yet: (1) give `run_stage2` a module-level
+`_process_cluster` that takes its dependencies explicitly (larger, and it touches the hot path), or (2) have
+probe_run.py drive the public entry point (`run_stage2`) with a probe-shaped cluster file instead of reaching into
+a closure - cheaper, and it makes the probe a user of the same door production uses.

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1176,
-  "open_n": 304,
-  "closed_n": 870,
+  "open_n": 303,
+  "closed_n": 871,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3066,18 +3066,6 @@
       ]
     },
     {
-      "id": "BUG-1332",
-      "title": "(HIGH, OPEN 2026-11-07) \u2014 FOUR LEGS RAN THE LEXICAL PATH WHILE PRINTING A VECTOR LABEL, AND NOTHING READ THE STATE",
-      "events": 1,
-      "artifacts": [
-        "config/curation_withdrawal.yaml",
-        "config/pipeline_config.yaml",
-        "pipeline/retrieval_benchmark.py",
-        "pipeline/retrieve.py",
-        "reanchor_retrieval_goldens.py"
-      ]
-    },
-    {
       "id": "BUG-1333",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY,",
       "events": 1,
@@ -3957,7 +3945,8 @@
     "BUG-1328",
     "BUG-1329",
     "BUG-1330",
-    "BUG-1331"
+    "BUG-1331",
+    "BUG-1332"
   ],
   "held": [
     {

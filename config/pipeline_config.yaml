@@ -14,7 +14,19 @@ run:
   # yaml+mcp but no pydantic would PASS the prover and fail 5 rails deep (the BUG-1000 class, silently re-armed).
   # scripts/resolve_python.sh reads this list and PROVES the pin against it, so a pin missing ANY is refused with a
   # diagnostic instead of failing 40 rails later.
-  python_required_modules: [yaml, mcp, pydantic, pytest, ruff]
+  #
+  # BUG-1332 (2026-11-07): `sqlite_vec` IS IN THIS LIST, AND IT IS NOT A MODULE THE RAILS NEED - it is the module the
+  # SERVED PATH needs. MEASURED that day, two-sided on one query and one store: without it,
+  # `pipeline.retrieve.search_vector` catches its own failure and RETURNS `search_fts(...)`, so `production`,
+  # `vector`, `hybrid` and `vector+rerank` all execute the LEXICAL leg while printing a vector label - and this list,
+  # which named only {yaml, mcp, pydantic, pytest, ruff}, PROVED THE PIN CORRECT while the served leg was FTS. A
+  # prover that asks only what the rails need answers a narrower question than the one being asked of it. The
+  # install landed 2026-11-07 (`sqlite-vec==0.1.9`, the version pinned in requirements.lock): the declared pin now
+  # reproduces the canonical benchmark (production 1.000 / 0.954 / 0.414, `vector leg: LIVE`) for the first time in
+  # this repository's history, and this entry is what stops it regressing silently. The OTHER half of the fix lives
+  # where a number is PUBLISHED, not here: `pipeline/retrieval_benchmark.py::degraded_legs` refuses a leg-labelled
+  # measurement it cannot serve, because a config key cannot catch a shell that runs the right pin with a wrong flag.
+  python_required_modules: [yaml, mcp, pydantic, pytest, ruff, sqlite_vec]
 
 #: BUG-1248 (2026-11-05) - THE HOST'S MEMORY FLOOR HAS ONE HOME, AND IT IS THIS KEY. Before this block the ONE
 #: question ("may this host run model work right now?") had FOUR answers depending on which face a reader asked:

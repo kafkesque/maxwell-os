@@ -576,3 +576,62 @@ protected file; the correction itself is already made here.
   listener (server down)" for servers that are up, and `check_seat_claim.py` reads the live hardware as NOT RECORDED.
   A fault is re-run by hand before it is believed — 8 reported faults were 3 real and 2 measurement artifacts, and the
   artifact count would have doubled had each been "fixed" instead of re-measured.
+
+<!-- ════════════════════════════════════════════════════════════════════════════════════════════
+     CORRECTION ADDED 2026-11-07 (D-3370 / D-3284 / D-3285): THE DELEGATE SEAT IS PAID custom_deepseek,
+     SO THE BAN ON IT IS SUPERSEDED. Appended (this file is append_only per D824) — same mechanism as the
+     DELEGATE-002 and D-3176 blocks above. The lines this block supersedes, quoted exactly, are:
+       "- ALWAYS specify provider and model: delegate({provider: "maxwell_omlx", model: "..."})"
+       "- ❌ NEVER use custom_deepseek: reasoning_content passthrough bug (DELEGATE-001)."
+     ════════════════════════════════════════════════════════════════════════════════════════════ -->
+
+- **A STANDING RULE THAT CONTRADICTS A RATIFIED SEAT IS A TRAP, NOT A SAFEGUARD (2026-11-07).** This file is read by
+  every session and "binds every turn", and until today it carried a blanket prohibition —
+  *"❌ NEVER use custom_deepseek"* — against the provider that **two hosting seats now declare as their PRIMARY**:
+
+  | seat | declared primary | where |
+  |---|---|---|
+  | conductor | **PAID custom_deepseek / deepseek-flash** | `config/escalation_policy.yaml#role_assignment.seats.conductor` |
+  | delegate | **PAID custom_deepseek / deepseek-flash** — "the CONDUCTORs own host, inherited by DECLARATION now rather than by the client" | `...#seats.delegate`, ratified by **D-3370** (owner word 2026-11-07, T-358 option C) |
+
+  **THE CONTRADICTION WAS LIVE, NOT THEORETICAL.** This very sitting is BORN on `custom_deepseek`
+  (`just health-boot`: "tier PAID", "born on custom_deepseek, session 20261107_1") because the conductor seat has
+  lived there since D-3284. And the session handoff that opened it had to spend a section saying *"STAY ON
+  custom_deepseek — do NOT switch the sitting to maxwell_omlx"*, i.e. a prior session had to instruct its successor
+  to disobey a rule that binds every turn. A rule a handoff must talk you out of is worse than no rule: it trains
+  the reader to discount this file.
+
+  **WHAT IS SUPERSEDED, AND WHAT IS NOT.** DELEGATE-001 is not declared "not real". It was ONE observation of a
+  `reasoning_content` passthrough on ONE model/wire on 2026-07-26, and it is retired as a BLANKET BAN for three
+  measured reasons: (i) the seat table is the ONE home of who may be called for what (C12) — a prose list in this
+  file was a SECOND home, and the two disagreed, which is the defect; (ii) `custom_deepseek` is now the measured
+  incumbent of BOTH hosting seats, and the journal holds **10 paid delegated runs at 0.0016…0.0519 USD (mean
+  0.02954)** that completed without the passthrough symptom; (iii) the exposure is already bounded at the point of
+  spend — `config/agent_surface.yaml#logging.per_run_cost_ceiling_usd` refuses a run above the ceiling at `start`
+  (D-3370). **If the symptom returns it is still a fault**: a run whose only output is `reasoning_content` with an
+  empty `content` is the shape to file (BUG-836 limb 2 is the measured instance on a different model), and this
+  block licenses no exception to that.
+
+  **THE FORM THE RULE NOW TAKES — ROUTE BY SEAT, NOT BY PROSE.** A delegate is chosen by
+  `config/escalation_policy.yaml#role_assignment.seats` (which names a seat's primary, its fallbacks, its
+  `proprietary` flag and whether it may host a session), and the run is declared to
+  `scripts/delegate_journal.py start --purpose … --model … --may-write … --budget-s …` before the call. The
+  superseded line *"ALWAYS specify provider and model: delegate({provider: "maxwell_omlx", …})"* is retired for the
+  same reason: it hardcoded ONE provider in the instructions a session reads, so a seat change could not reach it —
+  which is exactly how the two faces drifted apart. **Never restate a seat in prose; name the seat.**
+
+  **WHAT THIS BLOCK DOES NOT LICENSE, AND THE HALF THAT STILL BITES.**
+  1. It does not license a LOCAL session host. `seats.conductor.no_local_fallback` and
+     `seat_invariants.local_may_host_a_session: false` stand, measured (D-3284 §2a: 3.81 h of engine wall clock,
+     245 completions, 0 commits, 19 compactions). "Use custom_deepseek" never meant "or use local instead".
+  2. It does not lift the per-run cost ceiling, the `may_write` overlap refusal, or the requirement to declare a
+     run before it starts (D-3036: an act that leaves no trace did not happen).
+  3. It does not touch the other stale lines in the `DELEGATE RULES` block, which the DELEGATE-002 and D-3176
+     blocks above already supersede (gemma as code reviewer; Qwen3-Coder as single-shot-only). Those remain
+     history with their corrections beside them, which is the point of an append-only file.
+
+  **WHY THIS IS A CORRECTION AND NOT A DELETION.** The provenance is the finding: a 2026-07-26 observation was
+  promoted into a permanent prohibition in the one file that binds every turn, and it survived four months because
+  nothing joined this file to `config/escalation_policy.yaml`. The remedy this file's own D-3262 rule implies —
+  re-examine a standing statement against current state before acting on it — is now applied BY the reader: when a
+  line here names a provider, a model or a tool, ask the seat table and the config whether it still says so.

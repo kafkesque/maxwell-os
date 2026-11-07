@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1176 bugs (304 open / 870 closed / 2 held; highest OPEN = BUG-1333) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1176 bugs (303 open / 871 closed / 2 held; highest OPEN = BUG-1333) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36882,3 +36882,47 @@ execute FTS (BUG-1332), so a pooled sheet built there would record the wrong leg
 
 **NEITHER THIS BUG NOR D-3371 LICENSES A MODEL TO SIGN AN ANCHOR.** D-2898/D-2939 stand: the query may be
 proposed, the label is the owner's.
+
+## BUG-1332 (HIGH, CLOSED 2026-11-07) — THE DECLARED PIN NOW SERVES THE DECLARED LEG, AND THE PROVER THAT MISSED IT NOW FIRES
+
+**NOTE ON THIS HEADER (the BUG-1331 lesson, applied).** The measured block is the one ABOVE, headed `OPEN 2026-11-07`.
+The register's status rule reads `##` HEADERS and the last one wins, so a closure written as bold text would leave
+this bug OPEN while looking closed. This is the EVENT that retires it; the block above is the evidence, kept in
+place (R-D410: never delete a record to tidy a verdict).
+
+**WHAT THE OPEN BLOCK LEFT UNDONE, AND WHY IT WAS RIGHT TO LEAVE IT.** It refused to repoint
+`run.python_bin` and refused to install `sqlite-vec`, because both are MACHINE acts and the second one is a
+one-line, reversible environment change — an OWNER decision, not an agent one. It was handed over as manual task A.
+
+**OWNER ACT, VERIFIED 2026-11-07 13:35.** `/Users/barn/miniforge3/bin/python3 -m pip install sqlite-vec==0.1.9`
+(the version already pinned in `requirements.lock:215`). The verification was a COMPARISON, not an exit code
+(BUG-1227): the top-5 for `"how do organizations recover from a major crisis"` against the five names the
+vector-capable interpreter produced — `identical = True`.
+
+**THE READING THAT DECIDES IT.** Under `/Users/barn/miniforge3/bin/python3`, the DECLARED pin:
+`vector leg: LIVE — live [interpreter /Users/barn/miniforge3/bin/python3]` and the full 29-query benchmark prints
+**production 1.000 / 0.954 / 0.414, fts 0.408 / 0.587 / 0.169, vector 0.694 / 0.759 / 0.290, hybrid 0.712 / 0.831 /
+0.297** — the T-101 receipt, reproduced for the first time under the interpreter the repository DECLARES. Before
+this act the same command returned **rc 2 CANNOT MEASURE** under that pin and the same numbers only under
+`/opt/homebrew/bin/python3.14`.
+
+**THE FUTUREPROOFING LIMB, AND WHY IT IS A LIST ENTRY RATHER THAN A NEW RAIL.** `config/pipeline_config.yaml#run.python_required_modules`
+now carries `sqlite_vec` — the module the **SERVED PATH** needs, which the list had never named because it was
+built to answer the narrower question "what do the RAILS need". The reader already existed and already runs on
+**every `just` invocation** (`justfile:15` exports PATH through `sh scripts/resolve_python.sh --dir`), so no new
+script and no new ladder line were added. Two-sided control, run on a COPY of the script against a synthetic config
+(no repository state touched): a module the pin cannot import → **rc 2**, naming the key, the value, the needed
+list, the `ModuleNotFoundError` and the remedy; a satisfiable list → **rc 0**, printing the directory. A guard that
+has been seen to refuse is a guard; the earlier state was a prover asked a narrower question than the one that
+mattered (D-3273's clause 1, one level up: the instrument named its quantity wrongly, not its value).
+
+**NOTHING ABOUT THE CLASS WAS LEFT TO THIS BUG.** The refusal that a PUBLISHER makes is still in place and is still
+the point: `pipeline/retrieval_benchmark.py::degraded_legs` refuses a leg-labelled measurement it cannot serve,
+because a config list cannot catch a caller that runs the right pin with a wrong flag, and a fallback that returns
+`search_fts` can be reached by more than one road (a missing module, an unregistered `vec0`, a store with no
+`vec_*` table). The bug is closed on BOTH limbs: the served path works, and a future substitution is refused
+rather than published.
+
+**WHAT STAYS OPEN, AND IT IS A DIFFERENT BUG.** `BUG-1333` — the golden set was anchored from the ranked list it
+is scored against, so `recall@10 = 1.000` is an arithmetic identity. That is the ruler's PROVENANCE, not its leg,
+and it is not fixed by anything here. Task: **T-116** (limb 2, pooled growth). Decision: **D-3371**.

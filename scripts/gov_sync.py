@@ -24,6 +24,15 @@ declaration or the registers are unreadable/incomplete (fail closed, C16).
     python3 scripts/gov_sync.py --apply    # rewrite the faces from the registers
     python3 scripts/gov_sync.py --selftest # known-answer controls (a stale block MUST be seen to fail)
 C6: every write is atomic (tempfile -> fsync -> os.replace) through the repo ONE home when available.
+
+A REFUSAL WRITES ITS OWN STATEMENT (T-356, BUG-1321 limb (b)). A register that breaks its own declared schema
+means NO count may be derived (C16), and that refusal is correct - but the face then kept printing the LAST
+supported census under a CURRENT date with nothing on it saying so, which is a verdict claiming more than its
+instrument measured (D-3273; MEASURED 2026-11-06: the seed read 1451 decisions / 1158 bugs / 75 live tasks while
+the registers read 1454 / 1163 / 77, dated today). So the refusal now WRITES: `--apply` on a faulted register
+leaves every count exactly as it was and places ONE tagged statement (`GOV-FROZEN (T-356) - NOT re-derived ...`)
+at the head of each face's live region, and EVERY write path strips it again, so a repaired register cannot leave
+a stale freeze behind (BUG-542). The rc stays 2: a broken register is still a defect and must never read as green.
 """
 from __future__ import annotations
 
@@ -31,6 +40,7 @@ import os
 import pathlib
 import re
 import sys
+from typing import Any
 
 import yaml
 
@@ -206,11 +216,13 @@ def task_faults(tasks: list, d: dict) -> list[str]:
 def task_hygiene(tasks: list, d: dict) -> tuple[list[str], list[str], list[str]]:
     """(live fault messages, honored grandfather lines, PIN faults) - the ONLY place a declared exemption is applied.
 
-    WHY THIS EXISTS AT ALL (BUG-1321, limb (a)). `derive()` raises `SystemExit` when this oracle returns anything,
-    and `derive()` is what writes every derived face - so ONE illegal row stopped EVERY face from being re-derived,
-    and the faces kept publishing an older census under a current date with nothing on them saying so (MEASURED:
-    the boot face read 1451 decisions / 1158 bugs / 75 live tasks against registers reading 1454 / 1163 / 77).
-    A local defect became a global outage, and four sittings inherited three `!!` as a tolerated state.
+    WHY THIS EXISTS AT ALL (BUG-1321, limb (a)). `derive()` used to raise `SystemExit` when this oracle returned
+    anything, and `derive()` is what writes every derived face - so ONE illegal row stopped EVERY face from being
+    re-derived, and the faces kept publishing an older census under a current date with nothing on them saying so
+    (MEASURED: the boot face read 1451 decisions / 1158 bugs / 75 live tasks against registers reading 1454 /
+    1163 / 77). A local defect became a global outage, and four sittings inherited three `!!` as a tolerated
+    state. LIMB (b) - the refusal now WRITES the freeze onto the faces (frozen_line/freeze_face) instead of
+    staying silent - is the other half, and this list is EMPTY today: the three rows were repaired, not pinned.
 
     WHAT A PIN MAY AND MAY NOT DO. A pin is (task id -> the FAULT CODES declared against it), and it exempts ONE
     code on ONE row - never a count, never a substring, never a whole register. It exists so a pre-existing row
@@ -336,7 +348,11 @@ def derive(d: dict) -> dict:
     for line in honored:
         print("  NOTE declared: " + line)
     if pin_faults or faults:  # C16: a register that breaks its own declared schema is not readable-as-true
-        raise SystemExit(EXIT_FAIL)
+        # T-356/BUG-1321 limb (b): THE REFUSAL STANDS AND IS NOW WRITTEN. A face must not publish counts its
+        # register cannot support, so no count is derived here - but a face that keeps printing the LAST census
+        # under a CURRENT date with nothing saying so is a verdict claiming more than its instrument measured
+        # (D-3273). The caller writes the FROZEN statement onto every face instead (freeze()/freeze_face()).
+        return {"frozen": list(pin_faults) + list(faults)}
     # D-2985: a RULE is never open work; a task's MOVER decides which lane of the face it belongs to.
     live = [t for t in all_tasks if str(t.get("state")) not in ("done", "superseded", "rule")]
     rules = [t for t in all_tasks if str(t.get("state")) == "rule"]
@@ -853,12 +869,123 @@ def _field(text: str, dotted: str) -> str | None:
     return None if value is None else str(value)
 
 
+FROZEN_TAG = "GOV-FROZEN (T-356)"
+
+
+def frozen_line(faults: list[str]) -> str:
+    """The ONE statement a face carries when the deriver refuses (T-356, BUG-1321 limb (b)).
+
+    A REFUSAL IS CORRECT HERE AND A SILENCE IS NOT. A face must not publish counts its register cannot support
+    (C16), so nothing is derived from a faulted register - but the face that keeps printing the LAST supported
+    census under a CURRENT date, with nothing on it saying so, is a verdict claiming more than its instrument
+    measured (D-3273). MEASURED 2026-11-06: the seed's status line read 1451 decisions / 1158 bugs / 75 live
+    tasks while the registers read 1454 / 1163 / 77, and the line carried TODAY'S date.
+
+    The statement carries NO DATE AND NO CENSUS OF ITS OWN: it is a fact about the DERIVER (how many register rows
+    it cannot support), so it is deterministic, it changes only when the fault set changes, and it never re-opens
+    the clock defect BUG-1327 closed.
+
+    Args:
+        faults: the live fault messages the deriver refused on.
+
+    Returns:
+        The statement, tagged so it can be found and WITHDRAWN the moment the faults are repaired.
+    """
+    return (FROZEN_TAG + " - NOT re-derived: the task register carries " + str(len(faults)) + " schema fault(s), "
+            "so every count on this face is the LAST census this deriver could support and may be BEHIND the "
+            "registers. `python3 scripts/gov_sync.py` prints the fault list; fix those rows, then re-run it.")
+
+
+def strip_frozen(text: str) -> str:
+    """The face with every FROZEN statement REMOVED - the withdrawal half of the rule (a declaration may not
+    outlive its subject, BUG-542). Called on EVERY write path, so a repaired register cannot leave a stale
+    statement claiming the face is frozen.
+
+    NARROW ON PURPOSE, AND MEASURED RATHER THAN ASSUMED (BUG-1329). The first version dropped every line that
+    merely CONTAINED the tag, and the first `--apply` after it deleted a buglog PARAGRAPH that QUOTED the statement
+    - leaving its orphaned continuation line behind. A face's prose is exactly where such a quote lives, so a
+    substring test is a writer that eats its own log. The statement is a COMMENT LINE and nothing else, so the test
+    is on the line's LEADING comment marker: prose that mentions the tag is never touched.
+    """
+    keep: list[str] = []
+    for ln in text.split("\n"):
+        s = ln.strip()
+        if (s.startswith("<!-- " + FROZEN_TAG) and s.endswith("-->")) or s.startswith("# " + FROZEN_TAG):
+            continue
+        keep.append(ln)
+    return "\n".join(keep)
+
+
+def freeze_face(text: str, line: str, face: dict[str, Any]) -> str:
+    """The face carrying the FROZEN statement FIRST in its live region, replacing any earlier one (T-356).
+
+    Placement is DECLARED, never guessed: inside the derived block when the face has one, because that block is
+    the ONE authority for the current state, and as a YAML comment above the derived keys when it does not
+    (agent/session_seed.yaml). A face whose insertion point cannot be found FAILS: a frozen face that cannot say
+    it is frozen is exactly the defect this closes, so a silent no-op would reproduce it.
+
+    Args:
+        text: the face's current bytes, decoded strictly.
+        line: the statement from frozen_line().
+        face: the face's declaration (its `derived_fields` name the YAML root when there is no block).
+
+    Returns:
+        The face with exactly ONE FROZEN statement in it - idempotent, so a second run writes nothing.
+    """
+    text = strip_frozen(text)
+    if IDX_S in text:
+        return text.replace(IDX_S, IDX_S + "\n" + "<!-- " + line + " -->", 1)
+    key = str((face.get("derived_fields") or [{}])[0].get("key", ""))
+    root = key.split(".")[0]
+    if root:
+        m = re.search(rf"(?m)^{re.escape(root)}:[ \t]*$", text)
+        if m:
+            return text[:m.start()] + "# " + line + "\n" + text[m.start():]
+    raise SystemExit("FAIL-CLOSED (" + str(face.get("path")) + "): no declared insertion point for the FROZEN "
+                     "statement - a face that cannot state its own freeze reproduces the defect T-356 closes")
+
+
+def freeze(d: dict[str, Any], x: dict[str, Any]) -> int:
+    """WRITE the refusal onto every face (T-356) and stay FATAL: the counts are NOT touched.
+
+    The last supported census stays exactly as it was and only the STATEMENT changes, so nothing unsupported is
+    published and the staleness is readable AT the face instead of only in a fault list every reader has learned
+    to skim (BUG-1321). The rc is EXIT_FAIL, because a register that breaks its own schema is still a defect and
+    this must never read as a green day.
+    """
+    line = frozen_line(x["frozen"])
+    for face in d["faces"]:
+        p = REPO / face["path"]
+        before = p.read_text(encoding="utf-8")  # D-2982 (C16): STRICT - the pre-image of a governed write
+        text = freeze_face(before, line, face)
+        if text != before and str(face.get("path", "")).endswith((".yaml", ".yml")):
+            yaml.safe_load(text)                # a writer that cannot read back its own output must not write it
+        if text != before:
+            _write(p, text)
+            print("  froze " + str(face["path"]))
+        else:
+            print("  frozen (unchanged) " + str(face["path"]))
+    print("FAIL gov-sync: " + line)
+    return EXIT_FAIL
+
+
+def check_frozen(d: dict[str, Any], x: dict[str, Any]) -> int:
+    """`--check` on a FROZEN run: is the statement actually ON every face? Reports, never writes."""
+    line = frozen_line(x["frozen"])
+    print("FAIL gov-sync: " + line)
+    for face in d["faces"]:
+        if line not in (REPO / face["path"]).read_text(encoding="utf-8"):
+            print("  !! " + str(face["path"]) + " does not carry the FROZEN statement - run --apply so the face "
+                  "STATES it (T-356): a frozen face that does not say so is the defect this closes")
+    return EXIT_FAIL
+
+
 def apply(d: dict, x: dict) -> int:
     block = render_block(d, x)
     for face in d["faces"]:
         p = REPO / face["path"]
         before = p.read_text(encoding="utf-8")  # D-2982 (C16): STRICT - the pre-image of a governed write
-        text = before
+        text = strip_frozen(before)   # T-356/BUG-542: a repaired register must NOT leave a stale FROZEN statement
         if face.get("index_block"):
             text, how = _replace_block(text, block)
             if how == "absent":
@@ -1019,6 +1146,22 @@ def selftest() -> int:
     div_within = divergence_ceiling_faults(
         {**d, "bug_divergence_grandfathered": 1},
         {**x, "bugs_divergent": 1, "divergent": [{"id": "BUG-777", "line": 1, "statement": "x"}]})
+    #: T-356 fixtures: the statement, a block face, a derived-fields face, and the refusal direction.
+    _LINE = frozen_line(["a fault", "another fault"])
+    _BLK = IDX_S + "\nbody\n" + IDX_E
+    _BLKFACE = {"path": "X.md", "index_block": True}
+    _SEEDFACE = {"path": "S.yaml", "derived_fields": [{"key": "session.status"}]}
+    _PROSE = ("a face states `" + FROZEN_TAG + " - NOT re-derived: the task register carries N schema fault(s)` "
+              "in its live region, and this sentence is PROSE, not the statement itself")
+
+    def _refuses_freeze() -> bool:
+        """True when a face with NO declared insertion point is REFUSED rather than silently left unfrozen."""
+        try:
+            freeze_face("nothing here\n", _LINE, {"path": "N.md"})
+        except SystemExit:
+            return True
+        return False
+
     rows = [
         ("no key in this fixture is absent from the live config - a second home for a RENAMED fact would"
          " drift here in silence (a key the fixture LACKS is caught by the renderer call below, which raises)",
@@ -1147,6 +1290,32 @@ def selftest() -> int:
         ("the reproducibility pin OVERRIDES the register's own date (a replay is a declared fact, not a clock read)",
          face_date({"updated": "2026-01-02"}, "2026-03-04") == "2026-03-04"
          and face_date({}, "2026-03-04") == "2026-03-04"),
+        #: T-356/BUG-1321 limb (b): A FROZEN FACE MUST SAY IT IS FROZEN. The controls below drive the pure
+        #: functions, so the statement's SHAPE, its IDEMPOTENCE, its REPLACEMENT and its WITHDRAWAL are all seen
+        #: on every run - and the last one asserts the failure direction: a face with nowhere to put the
+        #: statement REFUSES rather than quietly staying silent about its own freeze.
+        ("the FROZEN statement states HOW MANY register faults froze the face, and promises nothing else (T-356)",
+         FROZEN_TAG in frozen_line(["a", "b"]) and "2 schema fault(s)" in frozen_line(["a", "b"])
+         and "BEHIND" in frozen_line(["a", "b"])),
+        ("the FROZEN statement is DETERMINISTIC - a fact about the deriver, never about the clock (BUG-1327)",
+         frozen_line(["a"]) == frozen_line(["a"]) and frozen_line([]) == frozen_line([])),
+        ("freezing a block face is IDEMPOTENT: a second run writes the same bytes (C6)",
+         freeze_face(_BLK, _LINE, _BLKFACE) == freeze_face(freeze_face(_BLK, _LINE, _BLKFACE), _LINE, _BLKFACE)),
+        ("a NEW freeze REPLACES the old statement instead of accumulating a second one",
+         freeze_face(freeze_face(_BLK, _LINE, _BLKFACE), frozen_line(["one"]), _BLKFACE).count(FROZEN_TAG) == 1),
+        ("the statement is WITHDRAWN by every write path, so a repaired register cannot leave a stale freeze "
+         "(BUG-542: a declaration may not outlive its subject)",
+         FROZEN_TAG not in strip_frozen(freeze_face(_BLK, _LINE, _BLKFACE))),
+        ("...and PROSE that quotes the statement SURVIVES the withdrawal (BUG-1329: the first version dropped "
+         "every line CONTAINING the tag and ate the buglog paragraph that quoted it)",
+         strip_frozen(_PROSE) == _PROSE and strip_frozen("x " + _LINE) == "x " + _LINE),
+        ("...while the COMMENT form the writer inserts is withdrawn in BOTH face shapes (markdown and yaml)",
+         FROZEN_TAG not in strip_frozen(freeze_face(_BLK, _LINE, _BLKFACE))
+         and FROZEN_TAG not in strip_frozen(freeze_face("session:\n  status: x\n", _LINE, _SEEDFACE))),
+        ("a face with NO block states it as a comment above its derived root (agent/session_seed.yaml)",
+         freeze_face("session:\n  status: x\n", _LINE, _SEEDFACE).startswith("# " + FROZEN_TAG)),
+        ("a face with NOWHERE to state it REFUSES - a frozen face that cannot say so is the defect itself (T-356)",
+         _refuses_freeze()),
     ]
     for name, okk in rows:
         print(("  ok  " if okk else "  !!  ") + name)
@@ -1187,6 +1356,10 @@ def main(argv: list[str]) -> int:
         print("FAIL gov-sync: register-freshness guard refused the sync (BUG-945)")
         return EXIT_FAIL
     x = derive(d)
+    if x.get("frozen"):
+        if "--apply" in argv:
+            return freeze(d, x)
+        return check_frozen(d, x)
     if "--apply" in argv:
         return apply(d, x)
     return check(d, x)

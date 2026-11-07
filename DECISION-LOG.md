@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1462 decisions (census stamp 43c9a89002b707fa, 2026-11-06) · 1171 bugs (303 open / 866 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1463 decisions (census stamp 0cba8571738799c2, 2026-11-07) · 1172 bugs (303 open / 867 closed / 2 held; highest OPEN = BUG-1326) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1462 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 740 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1462, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1463 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 741 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1463, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -42,7 +42,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -8626,3 +8626,42 @@ to `debt` — a shrink-only ceiling pinned at its reading, so that would be a ra
 the checkpoint nor the extract store carries a declaration, so routing without declaring replaces a silent repair
 with a total outage. Strict decode with a named refusal gets the same guarantee (no laundering) with no new
 declaration to keep true.
+## D-3367 — A REFUSAL WRITES ITS OWN STATEMENT (2026-11-07)
+
+**The defect (BUG-1321 limb (b), T-356).** `derive()` aborted the whole derivation when the task register carried a
+schema fault, so **no face was re-cut** — and the faces therefore kept printing the last census they could support
+under a **current** date, with nothing on them saying so. Measured 2026-11-06: `agent/session_seed.yaml#session.status`
+read **1451** decisions / **1158** bugs / **75** live tasks while the registers read **1454 / 1163 / 77**, and the
+line carried today's date because the last successful derivation had happened that day, before the fault.
+
+**Why the refusal is right and the silence is not.** A face must not publish counts its register cannot support
+(C16) — that behaviour stays. But a face that publishes an **old** count in the **present tense** is a verdict
+claiming more than its instrument measured (D-3273), and the only signal was a fault list every reader had learned
+to skim **because it was stable**. A stable red is the cheapest way to hide a moving defect. The defect is not
+"the numbers are wrong"; it is that the face does not say **when its numbers stopped moving**.
+
+**The rule.** A refusal **writes its own statement**. On a faulted register, `--apply` leaves every count exactly as
+fault(s), so every count on this face is the LAST census this deriver could support and may be BEHIND the registers`
+— at the head of each face's **live region**: inside the derived block where the face has one, and as a YAML
+comment above the derived keys where it does not (`agent/session_seed.yaml`).
+
+**Five properties, each a control.** *(1)* No date and no census in the statement — it is a fact about the
+**deriver**, so it is deterministic and cannot re-open the clock defect D-3363 closed. *(2)* Idempotent: a second
+`--apply` writes nothing. *(3)* Replacing, not accumulating. *(4)* Withdrawn by **every** write path (`strip_frozen`
+runs inside `apply()` too), so a repaired register cannot leave a stale freeze (BUG-542). *(5)* A face with
+**nowhere** to state it **refuses** — a frozen face that cannot say it is frozen is the defect itself.
+
+**The rc does not move.** `--apply` on a faulted register still returns 2, and `--check` names the faces that do not
+carry the statement. The freeze is now **readable**, not forgiven.
+
+**Refused.** *(1)* Write the faces anyway with counts derived from the faulted register — that publishes numbers the
+register cannot support, the C16 violation the refusal exists to prevent. *(2)* Leave the refusal silent and let
+`--check` report it — the face is what the owner reads, and a reader who does not run the rail would still see old
+counts in the present tense, which is how BUG-1321 stayed invisible across four sittings. *(3)* Stamp the freeze
+with the day it happened — that date would come from the **clock**, the exact defect D-3363 retired, and a frozen
+face would then red itself at midnight for a reason unrelated to its own register.
+
+**Proven end-to-end** with a temporary `duplicate_id` in `config/task_register.yaml` (register restored,
+sha256_16 identical before and after): four faces froze with the statement, a second `--apply` wrote nothing, and
+restoring the register **withdrew** every statement (`grep GOV-FROZEN` → 0) with `--check` back to `ok`. `--selftest`
+58/58.

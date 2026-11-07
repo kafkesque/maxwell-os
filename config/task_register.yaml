@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-06'
+updated: '2026-11-07'
 tasks:
 - id: T-1
   priority: MUST
@@ -4013,8 +4013,14 @@ tasks:
   - D-2692
   - D-3273
   - D-3034
-  state: open
+  state: done
   gate: none - the pipeline can move this alone.
+  closed: '2026-11-07'
+  closure_evidence: 'MEASURED 2026-11-07: gov_sync.py#derive no longer raises on a register fault - it returns {"frozen": [...]} and --apply WRITES the refusal onto every face. Proven end-to-end with a
+    temporary duplicate_id in config/task_register.yaml: all four faces carried ''GOV-FROZEN (T-356) - NOT re-derived: the task register carries 1 schema fault(s)...'' at the head of their live region,
+    a SECOND --apply wrote NOTHING (idempotent), and restoring the register WITHDREW every statement (0 left, strip_frozen on every write path). rc stays 2, so a broken register never reads as green. --selftest
+    58/58 (6 new controls: the statement''s shape, its determinism, idempotence, replacement-not-accumulation, withdrawal, the no-block comment form, and REFUSAL when a face has nowhere to state it).'
+  closed_by: assistant
 - id: T-357
   priority: SHOULD
   state: open

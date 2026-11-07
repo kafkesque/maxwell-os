@@ -31360,3 +31360,118 @@ decisions:
   - No site in this repository repairs a byte on a path that publishes a rate or scores a text; the rail measures it (`unknown 0`) on every run rather than a comment asserting it.
   - 'The declarations stayed honest: `allowed` still means "foreign stream / runtime log", and `debt` did not grow to absorb a classification that was never debt.'
   - A new scored or published reader joins through the same shape - one named strict function per reader - instead of a `errors=` literal that the rail would report as DRIFT.
+- id: D-3367
+  state: ACTIVE
+  date: '2026-11-07'
+  by: assistant
+  category: GOVERNANCE FACES / REFUSAL SEMANTICS (T-356, BUG-1321, D-3273, D-3363, BUG-542, BUG-1327, C16)
+  title: A REFUSAL WRITES ITS OWN STATEMENT - a deriver that cannot publish counts must still publish the fact that it did not, so every frozen face carries ONE tagged `GOV-FROZEN ... NOT re-derived` line
+    that every write path withdraws, and the counts are never touched
+  bugs:
+  - BUG-1321
+  tasks:
+  - T-356
+  does_not_supersede:
+  - D-3359
+  - D-3360
+  files:
+  - scripts/gov_sync.py
+  - MASTER-TASK-REGISTER.md
+  - DECISION-LOG.md
+  - governance/buglog.md
+  - agent/session_seed.yaml
+  - config/task_register.yaml
+  decision: 'THE DEFECT (BUG-1321 limb (b), T-356). `derive()` aborted the whole derivation when the task register carried a
+
+    schema fault, so NO face was re-cut - and the faces therefore kept printing the LAST census they could support
+
+    under a CURRENT date, with nothing on them saying so. MEASURED 2026-11-06: `agent/session_seed.yaml#session.status`
+
+    read 1451 decisions / 1158 bugs / 75 live tasks while the registers read 1454 / 1163 / 77, and the line carried
+
+    today''s date because the last successful derivation had happened that day, before the fault. A reader comparing
+
+    face against register found three different numbers and no statement about which was current.
+
+
+    WHY THE REFUSAL IS RIGHT AND THE SILENCE IS NOT. A face must not publish counts its register cannot support
+
+    (C16) - that part of the behaviour stays. But a face that publishes an OLD count in the PRESENT TENSE is a
+
+    verdict claiming more than its instrument measured (D-3273), and the only signal was a fault list every reader
+
+    had already learned to skim because it was STABLE. A stable red is the cheapest way to hide a moving defect.
+
+    The defect is not "the numbers are wrong"; it is that the face does not say WHEN its numbers stopped moving.
+
+
+    THE RULE. A refusal WRITES ITS OWN STATEMENT. On a faulted register, `--apply` leaves every count exactly as it
+
+    was and places ONE tagged line - `GOV-FROZEN (T-356) - NOT re-derived: the task register carries N schema
+
+    fault(s), so every count on this face is the LAST census this deriver could support and may be BEHIND the
+
+    registers` - at the head of each face''s LIVE region: inside the derived block where the face has one, and as a
+
+    YAML comment above the derived keys where it does not (`agent/session_seed.yaml`).
+
+
+    FIVE PROPERTIES, EACH A CONTROL. (1) NO DATE AND NO CENSUS IN THE STATEMENT: it is a fact about the DERIVER, so
+
+    it is deterministic and cannot re-open the clock defect D-3363 closed. (2) IDEMPOTENT: a second `--apply`
+
+    writes nothing. (3) REPLACING, NOT ACCUMULATING: a new fault count replaces the old statement. (4) WITHDRAWN by
+
+    every write path (`strip_frozen` runs on `apply()` too), so a repaired register cannot leave a stale freeze - a
+
+    declaration may not outlive its subject (BUG-542). (5) A FACE WITH NOWHERE TO STATE IT REFUSES: a frozen face
+
+    that cannot say it is frozen is the defect itself, so a silent no-op is not available.
+
+
+    THE RC DOES NOT MOVE. `--apply` on a faulted register still returns 2 and `--check` still names the faces that do
+
+    not carry the statement. The freeze is now READABLE, not forgiven: a register that breaks its own schema is still
+
+    a defect, and the ladder must never read that day as green.
+
+
+    WHAT THIS IS NOT. It is not an amendment of the derivation: no count is derived from a faulted register, no
+
+    threshold or path entered the code (C12), and the grandfather-pin list (`task_hygiene_grandfathered`) stays EMPTY
+
+    - the three rows that caused the original freeze were REPAIRED, not pinned, and a pin would still be the
+
+    shrink-only escape it was declared to be.
+
+    '
+  rationale: 'Three alternatives refused. (1) WRITE THE FACES ANYWAY with the counts derived from the faulted register:
+
+    refused because that would publish numbers the register cannot support, which is the C16 violation the refusal
+
+    exists to prevent - the statement is the ONE thing the deriver still knows. (2) LEAVE THE REFUSAL SILENT and
+
+    make the CHECK report the freeze: refused because the face is what the owner reads - a reader who does not run
+
+    `gov_sync --check` would still see old counts in the present tense, which is precisely how BUG-1321 stayed
+
+    invisible across four sittings. (3) STAMP THE FACE WITH THE DATE OF THE FREEZE (`FROZEN since 2026-11-06`):
+
+    refused because that date would come from the CLOCK, which is the defect D-3363 retired one week earlier - and
+
+    a frozen face would then red itself at midnight for a reason unrelated to its own register, the exact false-red
+
+    shape the date-from-the-register rule was built to end.
+
+    '
+  measured: "BEFORE (2026-11-06, BUG-1321's own measurement): `gov_sync.py#derive` raised `SystemExit(2)` on\n`if pin_faults or faults`, so no face was written; the seed's status line read 1451 / 1158 /\
+    \ 75 against\nregisters reading 1454 / 1163 / 77 with TODAY'S date on it, and the write path returned 2 while writing nothing.\nAFTER (2026-11-07), end-to-end with a TEMPORARY `duplicate_id` in config/task_register.yaml\
+    \ (register restored,\nsha256_16 verified identical before and after):\n  `--apply` -> `froze MASTER-TASK-REGISTER.md`, `froze DECISION-LOG.md`, `froze governance/buglog.md`,\n  `froze agent/session_seed.yaml`;\
+    \ all four carried the statement at the head of their live region;\n  the register line printed `!! T-356 is declared twice in the same register`; rc 2.\n  a SECOND `--apply` -> `frozen (unchanged)`\
+    \ for all four (idempotent; nothing written).\n  the register restored -> `--apply` re-cut all four and `grep GOV-FROZEN` returned 0 (withdrawn), then\n  `--check` -> `ok gov-sync: 4 face(s) equal their\
+    \ re-derivation (1462 decisions / 1171 bugs / 77 open tasks)`.\n`--selftest` 58/58 (6 new controls). ruff at parity with HEAD (7 findings, none added).\n"
+  consequences:
+  - A stale face now says WHEN it stopped moving, in the face's own words, without a date that can go stale and without publishing a count the register cannot support.
+  - The withdrawal is on every write path, so the statement cannot become the next declaration that outlives its subject - the failure mode that made BUG-1321 expensive is now the failure mode the control
+    covers.
+  - A future fault freezes the faces loudly (rc 2 plus a tagged line on each) instead of silently, which is the difference between a control and a blackout (D-3293).

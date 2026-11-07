@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1462 decisions (census stamp 43c9a89002b707fa, 2026-11-06) · 1171 bugs (303 open / 866 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1463 decisions (census stamp 0cba8571738799c2, 2026-11-07) · 1172 bugs (303 open / 867 closed / 2 held; highest OPEN = BUG-1326) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1462 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 740 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1462, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1463 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 741 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1463, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +37,7 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -36361,4 +36361,90 @@ FOR NOW: that home fails closed on an artifact whose encoding is undeclared, and
 extract store carries a declaration, so the routing would have replaced a silent repair with a total outage. When
 those artifacts get a declared encoding, the routing becomes the better reader - the strict refusal gets the same
 guarantee today with no new declaration to keep true.
+
+## BUG-1321 (HIGH, CLOSED 2026-11-07) — both limbs are paid: the register carries no fault and no pin, and a frozen face now SAYS it is frozen
+
+**LIMB (a), THE UNFREEZE — MEASURED, NOT INFERRED.** `config/gov_sync.yaml#task_hygiene_grandfathered` is `{}` (an
+EMPTY pin list) and `python3 scripts/gov_sync.py --check` returns `ok gov-sync: 4 face(s) equal their re-derivation
+from the registers (1462 decisions / 1171 bugs / 77 open tasks)`. So the three rows that froze the face set are
+REPAIRED, not pinned: the faces can advance, and the grandfather mechanism stays available as the SHRINK-ONLY escape
+it was declared to be — with nothing in it.
+
+**LIMB (b), THE SILENCE — FIXED (D-3367).** The refusal is correct (a face must not publish counts its register
+cannot support, C16) and the silence was not: the faces kept printing the LAST supported census under a CURRENT date
+with nothing on them saying so, which is a verdict claiming more than its instrument measured (D-3273). The refusal
+now WRITES. `derive()` returns `{"frozen": [...]}` instead of raising, and `--apply` places ONE tagged line —
+`GOV-FROZEN (T-356) - NOT re-derived: the task register carries N schema fault(s), so every count on this face is
+the LAST census this deriver could support and may be BEHIND the registers.` — at the head of each face's LIVE
+region: inside the derived block where the face has one, and as a YAML comment above the derived keys for
+`agent/session_seed.yaml`.
+
+**PROVEN END TO END, WITH THE DEFECT REINTRODUCED AND THEN REMOVED.** A temporary `duplicate_id` in
+`config/task_register.yaml` (the T-357 row renamed to T-356), then `--apply`:
+`froze MASTER-TASK-REGISTER.md`, `froze DECISION-LOG.md`, `froze governance/buglog.md`,
+`froze agent/session_seed.yaml`, plus `!! T-356 is declared twice in the same register` and rc 2. A SECOND `--apply`
+printed `frozen (unchanged)` on all four — idempotent, no write. The register was then restored (sha256_16
+`8dc4c308cfc3a520` identical before and after) and `--apply` re-cut all four faces: `grep -rn GOV-FROZEN` over the
+four returned **0**, and `--check` returned `ok` again. So the statement is placed, is stable, and — the direction
+that matters more — is WITHDRAWN, because a declaration that outlives its subject is BUG-542.
+
+**FIVE CONTROLS, ALL NEW IN `--selftest` (58/58, was 52).** the statement states the fault COUNT and promises
+nothing else; it is DETERMINISTIC (no clock — the date RANGE rule D-3363 established, applied to a new line); freezing
+is IDEMPOTENT; a new freeze REPLACES rather than accumulates; `strip_frozen` withdraws it on every write path; a face
+with no block states it as a comment above its derived root; and a face with NOWHERE to put it REFUSES rather than
+staying silently unfrozen. That last one is the defect stated as a control: a frozen face that cannot say it is
+frozen must be impossible.
+
+**THE RC DID NOT MOVE.** `--apply` on a faulted register still returns 2 and `--check` still names the faces that do
+not carry the statement. The freeze is READABLE, not forgiven — a broken register must never read as a green day.
+
+## BUG-1321 (HIGH, CORRECTION TO THE BLOCK ABOVE, 2026-11-07) — the bug was CLOSED on 2026-11-06 by limb (a); the block above records limb (b)'s evidence as a FOLLOW-UP EVENT, not a second closure
+
+**WHY THIS CORRECTION EXISTS.** The block above is headed `CLOSED 2026-11-07` and opens "both limbs are paid", which
+a reader would take as the closure — but this bug was already closed on 2026-11-06 by the cell-mutability act that
+repaired the three `!!` rows (limb (a)). Appending a second `CLOSED` heading to a closed bug is the shape
+`bug_status.py` calls DIVERGENT when the event does not reconcile; here it reconciles (the census did not move:
+303 open / 866 closed before and after), so the defect is the HEADING'S CLAIM, not the register's arithmetic.
+Corrected by APPENDING, because the log is append-only and the register's own rule is "append the status EVENT,
+never edit the body" (BUG-481) — including when the body is one this sitting wrote minutes ago.
+
+**WHAT THE BLOCK ABOVE ACTUALLY ADDS.** Limb (b) finished: T-356 is done and D-3367 records the rule (a refusal
+WRITES its own statement; every write path withdraws it). Its evidence stands as written — a temporary `duplicate_id`
+froze all four faces, a second `--apply` wrote nothing, restoring the register withdrew every statement, and
+`--selftest` moved 52 -> 58. And the limb (a) claim is re-measured rather than inherited:
+`task_hygiene_grandfathered: {}` plus `gov_sync --check` = ok.
+
+## BUG-1329 (MED, CLOSED 2026-11-07) — the FROZEN withdrawal ate a PARAGRAPH that QUOTED the statement: a substring test made a face writer delete its own log
+
+**FOUND, MEASURED AND REPAIRED IN THE ACT THAT INTRODUCED IT (D-3367/T-356), BEFORE IT LANDED.** The first version
+of `strip_frozen()` — the function that WITHDRAWS the `GOV-FROZEN` statement from a face on every write path — was
+`"\n".join(ln for ln in text.split("\n") if FROZEN_TAG not in ln)`, i.e. a SUBSTRING test over whole lines.
+
+**SYMPTOM.** Ten minutes after the first `--apply`, `grep -n "GOV-FROZEN" governance/buglog.md` returned ONE hit
+(the line `` `grep -rn GOV-FROZEN` `` in a proof paragraph) instead of two, and
+`grep -c "GOV-FROZEN (T-356) - NOT re-derived: the task register carries N schema fault" governance/buglog.md`
+returned **0** where the entry written in the same sitting carried it.
+
+**WHAT IT DID.** The buglog entry that DOCUMENTED the statement quoted it, wrapped across two lines; the first of
+those two lines contained the tag, so `strip_frozen` dropped it on the next `--apply` and left its ORPHANED
+CONTINUATION (`the LAST census this deriver could support and may be BEHIND the registers.` …) as the opening of
+the paragraph. Nothing else was lost — `git diff -U0 governance/buglog.md` showed only derivation lines (`-> `
+census restatements) removed — but the log that exists to be read was silently edited by a rail, which is the worst
+place for a substring test to be wrong.
+
+**WHY THE CLASS MATTERS MORE THAN THE INSTANCE.** A governed writer that removes "any line containing X" is a writer
+that eats whatever the register happens to say about X — and a face's prose is exactly where such a mention lives
+(a buglog entry, a decision narrative, a hand-written note above a derived block). The withdrawal must recognise its
+OWN output, never a quotation of it.
+
+**THE FIX (measured in both directions, 60/60 controls).** `strip_frozen` now tests the line's LEADING COMMENT MARKER:
+the markdown form (`<!-- ` + tag … ` -->`) or the YAML form (`# ` + tag). Prose survives untouched; the inserted
+statement is still withdrawn in both face shapes. Two controls were added: one asserts a line that merely QUOTES the
+statement is untouched, one asserts both comment forms are removed. The deleted line was RESTORED in place, because
+the damage was done by this sitting to this sitting's own append minutes earlier and the alternative (appending a
+"restore" block) would leave a permanently broken paragraph in the middle of the log.
+
+**REPRODUCTION (zero model calls).** Before the fix: `python3 -c "import sys; sys.path.insert(0,'scripts'); import
+gov_sync as g; print(g.strip_frozen('a face states `' + g.FROZEN_TAG + ' - NOT re-derived ...`'))"` returns an EMPTY
+line. After: it returns the sentence unchanged.
 

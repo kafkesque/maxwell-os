@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1173 bugs (302 open / 869 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1174 bugs (303 open / 869 closed / 2 held; highest OPEN = BUG-1331) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1465 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 743 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1465, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36618,3 +36618,77 @@ probe never ran, which is why the act looked failed and was not. The lesson gene
 hands a human: **a trailing `#` comment after a pipe is not portable; a comment belongs on its own line.** Recorded
 here rather than in a new bug because the artefact that was wrong was the INSTRUCTION, not the system.
 
+
+## BUG-1331 (MED, OPEN 2026-11-07) — A DELEGATED RUN THAT LEAVES NO JOURNAL ROW IS STILL AN ACT: fourteen delegated sessions since the journal's last `start` carry none, and the only rail that reads the journal checks that its READER EXISTS, not that any delegate is IN it
+
+**FOUND WHILE EXPLAINING T-358, FROM TWO REGISTERS THAT ARE BOTH CORRECT AND NEVER COMPARED.**
+`governance/delegate_journal.jsonl` holds 110 rows / 55 `start` rows, and the newest `start` is
+`2026-11-02T18:37:48Z` (run `DJ-20261102T183748Z-e3de`, which closed `failed` after 64.4 s with the note "subagent
+20261102_3 returned 'Other' (no output)"). `sessions.db#sessions` holds **14 `sub_agent` sessions born after
+`2026-11-02 18:38:02`** — `20261103_1..4`, `20261103_48`, `20261103_5..8`, `20261104_2`, `20261104_3`,
+`20261104_25`, `20261105_2`, `20261105_3`, `20261106_9` — of which **10 are paid** (`custom_deepseek`,
+**0.2954 USD** accumulated) and **4 are local** (`maxwell_omlx`, 0.0000). **None of the 14 has a `start` row.**
+The journal is not stale by accident: it is stale because nothing ever asks it a question.
+
+**THE RULE IT BREAKS IS ALREADY WRITTEN AND ALREADY HAS A READER — THE READER IS JUST NOT BEING ASKED.**
+D-3036/BUG-844 says a delegated or detached run "declares its budget, its purpose and the exact files it MAY write
+BEFORE it starts", and `scripts/delegate_journal.py status` names every open run past its budget (rc 2). A `status`
+that only inspects rows that `start` wrote cannot see a run that never called `start`: it reports **zero open runs**
+while fourteen acts happened, which is the exact failure shape the journal was built to end — a STALL, a KILL and a
+SUCCESS reading as one state.
+
+**WHAT THE OTHER READERS ACTUALLY PROVE, CHECKED ONE BY ONE (so the gap is measured, not asserted).**
+`scripts/check_agent_surface.py` reads `delegate_journal` to verify `logging.journal` and `logging.reader` RESOLVE —
+its own `--selftest` names exactly two faults, "a declared journal reader that does not name the one home" and "a
+declared journal reader that does not exist". `scripts/check_repo_integrity.py` cites the journal only to describe a
+past `--selftest` failure. `scripts/artifact_ownership.yaml` gives the file a `writer_of_record`. `grep -rn sub_agent
+scripts/*.py` returns exactly two hits, and BOTH are fixtures (`goose_profile.py:1252`, a selftest row;
+`session_birth_preflight.py:869`, a fixture tier). **No script joins the two registers.**
+
+**WHY IT MATTERS MORE TODAY THAN YESTERDAY: IT IS THE LOAD-BEARING PRE-CONDITION OF T-358.**
+T-358 asks the owner to declare the delegate seat, and its option (a) is "local delegates". A paid delegate at least
+leaves a cost row, so the ledger can be audited after the fact. A **$0 local delegate leaves a session row and
+nothing else**: no purpose, no budget, no `may_write`, no artifact owed. So the move that fixes the COST moves the
+auditability the wrong way unless this bug is closed first or in the same act. That is the future tax, stated before
+the build rather than discovered after it (the shape D-3369 R3 names for the cap: a saving that raises another
+bill).
+
+**THE RED LOOP (one named command, run once, RED now and GREEN when it is fixed — D-3036).**
+```
+sqlite3 "file:$HOME/.local/share/goose/sessions/sessions.db?mode=ro" \
+ "select count(*) from sessions where session_type='sub_agent' and created_at > '2026-11-02 18:38:02';"
+```
+-> **14** today, against a journal whose newest `start` is that same moment. The GREEN state is not "0" — those 14
+acts are past and cannot be retro-journaled honestly — so the repair must **declare the 14 as named legacy debt**
+(the mechanism the 6 closure-receipt gaps already use) and rail only sessions born after a declared epoch. A rail
+written to demand 0 today would be a rail that can never go green, which is how a rail gets deleted.
+
+**NOT FATAL, AND DELIBERATELY SO (BUG-457).** Nothing is broken, no data is lost, and every one of the 14 sessions
+is visible in `sessions.db` with its provider, model and cost. What is missing is the DECLARATION that makes a
+delegated act reviewable before it spends. Registered rather than repaired here because the repair is a declaration
+of the delegate seat plus one reader, and that is T-358's own act.
+
+**FOLLOW-UP CLOSED, MEASURED 2026-11-07 (the two receipts the closure block above named as owed).** Both runs are
+`python3 scripts/agent_context_probe.py --prefill-ab --model <id>`, off the ladder, $0, local, 26,214 tokens sent.
+
+| model | cold | warm | cached | speedup | verdict |
+|---|---|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 116.9 s · 280.26 tok/s | **8.0 s** · 212.91 tok/s | 24,576 | **14.61x** | proven (bar 5.0x) |
+| Qwen3.8-27B-MTP4 | 562.7 s · 47.56 tok/s | **41.1 s** · 40.73 tok/s | 24,576 | **13.69x** | proven (bar 5.0x) |
+| control Phi-4-mini-instruct-8bit | — | 4.1 s / 2.4 s | 26,112 | — | the control arm |
+
+**WHAT IT SETTLES.** All four models whose declarations moved to 262,144 now carry a prefix-reuse A/B **of
+themselves**, so none of the four leans on a family inference. Both arms clear the declared 5.0x bar by ~3x margin.
+
+**ONE READING THAT MOVES, AND IT MATTERS TO WHY THE CAP WAS WRONG (stated as measured, D-3273).** The 1.42x that
+justified capping the DENSE family (`cache_accounting.proof.remeasured_20261016.Qwen3.8-27B-MLX-4bit`, quoted at
+36532 above) was taken on a **2,619-token prompt with 2,612 tokens cached**. The same family, on a **26,243-token
+prompt with 24,576 cached**, reuses at **13.69x**. The ratio is therefore bounded by the CACHE SIZE, not by the
+model: a 2.6K prefix leaves almost nothing to reuse, and a 26K one leaves almost everything. So D-3115 STEP B's cap
+rested on a reuse figure measured at a prefix **ten times smaller** than the working set it was then applied to —
+which is the second, independent reason D-3369 gives for retiring that clause (the first was that the cap was read
+off the dense family and applied to two A3B arms that measure 14.61x).
+
+**NOT CLAIMED.** That the dense 27B is *fast*: 47.56 tok/s cold means a 26K working set costs ~9.4 minutes to
+prefill from cold, so `prefill_seconds(working_set) <= prefill_budget_s` is the predicate that decides its
+affordability — exactly as D-3369 R2 says, and never a smaller declaration.

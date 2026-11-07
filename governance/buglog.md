@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1475 decisions (census stamp 4fd2fafb2d5550cf, 2026-11-07) · 1184 bugs (299 open / 883 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1475 decisions (census stamp 4fd2fafb2d5550cf, 2026-11-07) · 1185 bugs (300 open / 883 closed / 2 held; highest OPEN = BUG-1342) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1475 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 753 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1475, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 300 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37567,3 +37567,43 @@ was mistaken for a rule that was being obeyed.
 measurement was taken on a Friday evening, so a WEEKDAY re-measurement is still owed before any of them is called dead.
 The 4 YouTube ids and the dead `rsshub.app` X row are BUG-1334's and D-3340's respectively and are untouched here. No
 reader exists, so "58 of 69 deliver nothing" remains the accurate headline until one does.
+
+## BUG-1342 (MED, OPEN 2026-11-07) — ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING REFUSED IT
+
+**SYMPTOM, MEASURED.** A single `docguard__safe_append` call (target `governance/buglog.md`, content: the BUG-159 body
+restoration) returned **TWO** result objects — `{"ok":true,...,"note":"Append complete (fsync'd)."}` twice — and wrote
+the block twice. MEASURED AFTER: `grep -c "BODY RESTORED 2026-11-07"` = **2**, the two copies contiguous at the file's
+tail, byte-identical apart from one trailing newline (`t[idx0:idx1].strip() == t[idx1:].strip()`), 4,807 bytes each.
+
+**WHY THIS IS A BUG AND NOT A NUISANCE.** `governance/buglog.md` is the CANONICAL register: `scripts/bug_status.py`
+derives every state from it by "the LAST status event wins". An append-only file is the one place a duplicate is
+written *into history* — it cannot be cleaned by re-deriving, only by a rewrite, and a rewrite of an append-only file is
+the act the append-only policy exists to forbid. A tool whose retry is invisible to its caller can silently double every
+governance write in this repository, and the registers would still parse.
+
+**THE TWO CANDIDATE CAUSES, AND THE REGISTER MAY NOT CHOOSE BETWEEN THEM ON THIS EVIDENCE** (D-3273). (a) CALLER-SIDE
+DISPATCH: the harness dispatched the extension call twice (one `tools.call`, two round trips) — the two returned result
+objects are the strongest hint, since a pure extension-side retry would normally return one. (b) EXTENSION-SIDE RETRY:
+`docguard` re-attempted after a write it did not see acknowledged — `safe_write` is tempfile->fsync->os.replace, but a
+plain append has no idempotency key, so a retry cannot distinguish "already written" from "not yet". **The evidence does
+not separate them and this block does not pretend it does.** What is measured is the OUTCOME: one invocation, two
+appends.
+
+**WHAT CAUGHT IT, AND WHAT DID NOT.** Nothing in the write path. The rail that names the defect class is
+`scripts/check_buglog_coverage.py`, which asserts "no block is a byte-identical copy" — it went GREEN over 1,703 blocks
+*after* the hand-dedupe, i.e. it would have reported the duplicate only on a run, and no run was triggered by the append
+itself. So the coverage rail is the DETECTOR and the write path has no GUARD. That asymmetry is the whole finding: this
+repository guards WRITES heavily (`yaml_guard` duplicate keys, `safe_write` shrink guard, receipts on every governed
+write) and this path had none.
+
+**MITIGATION TAKEN IN THE SAME MINUTE (not a fix).** The duplicate was removed by a crash-safe rewrite
+(tempfile->fsync->os.replace) after asserting the two copies were identical, so no reading was lost — MEASURED:
+3,642,117 -> 3,637,310 bytes, one occurrence remaining. The removal is recorded here rather than done quietly, because a
+hand edit to the canonical register is exactly the act a reader must be able to audit.
+
+**OWED, AND THE CHEAPEST POSSIBLE EXPERIMENT.** One controlled call to `safe_append` against a THROWAWAY file with a
+counter, run once, twice more — if the count is 2 on the first call the cause is caller-side or unconditional; if it is
+1, the first observation was a transport retry and the defect narrows to "no idempotency key on retry". Until that
+measurement, any sitting that appends to a canonical register should re-read the block count before trusting the call,
+and the DERIVED registers (`bug_status.json|md`) will show the duplicate as an ordinary parse rather than a fault.
+NOT fixed here: the guard belongs in the write path (`docguard`) and this sitting did not own that surface.

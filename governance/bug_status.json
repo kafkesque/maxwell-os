@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1184,
-  "open_n": 299,
+  "total_ids": 1185,
+  "open_n": 300,
   "closed_n": 883,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3022,6 +3022,17 @@
         "scripts/lib/research_doors.py",
         "scripts/lib/research_parsers.py",
         "search.json"
+      ]
+    },
+    {
+      "id": "BUG-1342",
+      "title": "(MED, OPEN 2026-11-07) \u2014 ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING",
+      "events": 1,
+      "artifacts": [
+        "bug_status.json",
+        "governance/buglog.md",
+        "scripts/bug_status.py",
+        "scripts/check_buglog_coverage.py"
       ]
     }
   ],

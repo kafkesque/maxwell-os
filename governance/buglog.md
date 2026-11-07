@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1463 decisions (census stamp 0cba8571738799c2, 2026-11-07) · 1172 bugs (303 open / 867 closed / 2 held; highest OPEN = BUG-1326) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1172 bugs (302 open / 868 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1463 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 741 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1463, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1464 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 742 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1464, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36447,4 +36447,49 @@ the damage was done by this sitting to this sitting's own append minutes earlier
 **REPRODUCTION (zero model calls).** Before the fix: `python3 -c "import sys; sys.path.insert(0,'scripts'); import
 gov_sync as g; print(g.strip_frozen('a face states `' + g.FROZEN_TAG + ' - NOT re-derived ...`'))"` returns an EMPTY
 line. After: it returns the sentence unchanged.
+
+
+## BUG-1326 (LOW, CLOSED 2026-11-07) — the policy's nine restated costs were THIRTEEN, the diagnosis reproduced exactly, and the fix is a READER rather than a rewrite
+
+**STATUS OF THE DIAGNOSIS: REPRODUCED IN FULL, AND UNDERCOUNTED.** Unlike BUG-1322 (whose stated cause did not
+reproduce at all), every claim in the entry above held: eight `why:` entries and profile `when:` strings did quote
+token and tool counts, and `code_execution`'s reason did describe a surface the harness home contradicts. The COUNT
+did not. The bug said NINE. The reader written to enforce the rule finds **THIRTEEN** sites in the same file at
+`7f5e2e7e` — twelve `why:` (filesystem, gitmcp-mcp, youtubetranscript, reddit, pdfreader, puppeteer, chatrecall,
+code_execution, tom, scheduler, apps, gitmcp) and one `when:` (profiles.research) — plus twelve more outside a
+`why:`/`when:` (the file header's `37 tool schemas = 31,636 bytes ≈ 7,909 tokens`, the `never` rule's `0 tools`
+example, seven comments inside `default_profile`, two `#:` comment lines naming "the two LARGEST schemas", and
+`known_gap`'s "14 tools"). Twenty-five grep sites in total. **The bug that forbids restating a measurement had
+restated one, and was wrong by four.** That is the rule proving itself on its own register.
+
+**WHAT WAS PAID. (1) The prose.** Every one of the 25 sites now NAMES the receipt instead of quoting it
+(`measured_by`), so the file's header claim — "the receipt is the measurement; this file is the policy" — is
+finally true of the file. A `rule:` sentence that leaned on an example now reads "NO tool at all"; `known_gap` no
+longer carries a tool count. `grep -nE "[0-9][0-9,.]*\s*k?\s*(tok|token|tools?)\b|≈\s*[0-9]"
+config/extension_profiles.yaml` returns NOTHING and the file still parses. **(2) The wrong reason.** `code_execution`
+now names the bundled Code Mode platform surface (`type: platform`, `bundled: true`, `display_name: Code Mode`,
+NOT-A-SUBPROCESS) as the BATCHING surface behind `execute_javascript` / `list_functions` /
+`get_function_details`, explicitly "NOT a second shell beside `developer.shell`", with D-2957's absent-not-zero
+argument for why its cost cannot be asserted as small — the CLASS is unchanged (`on_demand`). **(3) The reader,
+which is the half the file never had.** `scripts/goose_profile.py#prose_faults` walks EVERY declared `why:` and
+`when:` recursively (any group, any depth) and faults a number carrying a COST unit. Four new controls, 52/52 →
+56/56: a cost in a `why:` is a fault naming the site · a per-turn total in a `when:` is the same fault · a count of
+CONDITIONS ("one command", "two conditions") is NEVER refused · naming the receipt (`measured_by`) is NOT the
+defect. The regex is deliberately narrow in both directions, because a rail that spends its authority on ordinary
+prose is a rail its readers learn to skim (D-3273, one layer down).
+
+**REPRODUCTION (zero model calls).** `git show 7f5e2e7e:config/extension_profiles.yaml` piped into
+`goose_profile.prose_faults()` → 13 sites, listed above; the same call on the current file → 0. `--selftest` 56/56.
+`--check` returns rc 2 with the SAME four owner-owed residents (code_execution, maxwell, reddit,
+youtubetranscript) — untouched by this act — and `--list` still prints each cost FROM the receipt. R5 deep
+reviewer `gpt-oss-20b-MXFP4-Q8` APPROVE on sha256_16 `ab6d9aad4cc2fa14`.
+
+**WHY THE FIX IS A READER AND NOT A CLEANUP.** A rewrite is correct for exactly one day. The prose had no reader
+for as long as it existed, which is how thirteen copies of five measurements came to disagree with each other
+without a single red cell. The cleanup is merely what the new reader finds on its first run; the durable change is
+that the next such copy is a build failure. This is also why nothing was refreshed to current values: a fresh copy
+is the defect refreshed, and the next measurement run would repeat this bug exactly.
+
+**DECISION.** D-3368 — A REASON MAY NOT CARRY A MEASUREMENT. No classification moved, no owner word was created or
+closed by this act.
 

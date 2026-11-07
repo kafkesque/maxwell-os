@@ -31475,3 +31475,129 @@ decisions:
   - The withdrawal is on every write path, so the statement cannot become the next declaration that outlives its subject - the failure mode that made BUG-1321 expensive is now the failure mode the control
     covers.
   - A future fault freezes the faces loudly (rc 2 plus a tagged line on each) instead of silently, which is the difference between a control and a blackout (D-3293).
+- id: D-3368
+  state: ACTIVE
+  date: '2026-11-07'
+  by: assistant
+  category: EXTENSION RESIDENCY / DECLARATION HYGIENE (BUG-1326, BUG-1324, D-3056, D-2957, C12, D-3034)
+  title: A REASON MAY NOT CARRY A MEASUREMENT - the residency policy's nine restated costs are replaced by a NAME of the receipt that owns them, `code_execution`'s reason is corrected from "a second shell"
+    to the bundled Code Mode surface it actually is, and a new reader REFUSES a cost restated inside any `why:` or `when:`
+  bugs:
+  - BUG-1326
+  tasks:
+  - T-186
+  files:
+  - config/extension_profiles.yaml
+  - scripts/goose_profile.py
+  - governance/buglog.md
+  - DECISION-LOG.md
+  decision: 'THE DEFECT (BUG-1326). config/extension_profiles.yaml declares in its own header that "the numbers are NOT copied
+
+    here on purpose: a cost that lives in two places is a cost that is wrong in one of them. The receipt is the
+
+    measurement; this file is the policy." MEASURED 2026-11-07: eight `why:` entries and two profile `when:` strings
+
+    quoted token or tool counts anyway - five copies of ONE measurement - and one of them was measurably WRONG.
+
+
+    THE ONE THAT WAS WRONG, AND WHY THAT IS THE REAL COST. `code_execution` was justified as "1 tool - a second
+
+    execution surface beside developer.shell. Two homes for ''run this code'' is exactly the duplication C12 refuses".
+
+    The harness home declares it `type: platform`, `bundled: true`, `display_name: Code Mode`, described as the
+
+    surface that saves tokens by BATCHING extension calls, and `measure_extension_cost.py` reports it
+
+    NOT-A-SUBPROCESS. So the entry described neither its kind, nor its tool count, nor its act. The CLASSIFICATION is
+
+    still right (`on_demand`: no act this OS performs in every session needs it, and a platform extension''s schema
+
+    bytes are ABSENT rather than zero, so "the cost is small" is unmeasurable and may not be asserted - D-2957). The
+
+    REASON was not, and a right answer resting on a wrong reason is a latent wrong answer: change one fact and the
+
+    justification silently stops supporting the classification.
+
+
+    WHY NOTHING CAUGHT IT. Nothing read a `why:`. `--list` prints the class and the cost from the RECEIPT and never
+
+    the reason, so a file that forbids duplicating a measurement had no reader that could find a duplicated one. The
+
+    prose was write-only, and write-only prose is where a reason decays without anyone noticing.
+
+
+    THE RULE. A reason has ONE job - say WHY this class is right - and a measurement is never part of it, because the
+
+    measurement already has a home (`measured_by` -> the receipt). Every restated cost is therefore REPLACED by a
+
+    NAME of that home, not by a bigger number or a fresher copy: a fresh copy is the defect refreshed, and the next
+
+    measurement run would repeat BUG-1326 exactly.
+
+
+    THE READER (the half the file never had). `scripts/goose_profile.py#prose_faults` walks EVERY declared `why:` and
+
+    `when:` in the policy - whatever group an author puts it in - and reports a FAULT for a number carrying a COST
+
+    unit (a token count or a tool count, with or without a `k` suffix or the `≈` marker). It is deliberately NARROW:
+
+    a count of CONDITIONS ("one command", "two conditions") is prose and must never be refused, because a rail that
+
+    spends its authority on that is a rail its readers learn to skim. Four controls pin it in both directions,
+
+    including that naming the receipt is NOT the defect.
+
+
+    WHAT DID NOT MOVE. No classification changed - this is not a re-decision of any extension''s class; `default_profile`
+
+    and the four resident-against-policy readings are untouched; no number was refreshed, so no second home was
+
+    created in the other direction.
+
+    '
+  rationale: 'Three alternatives refused. (1) UPDATE THE NINE NUMBERS to the current receipt values: refused because the copy is
+
+    the defect - it would be correct today and stale at the next measurement, which is exactly the shape the header
+
+    forbids and the reason five copies of one measurement were already inconsistent. (2) STRIP THE NUMBERS AND SAY
+
+    NOTHING: refused because a reason that loses its quantity silently loses its teeth - a reader needs to know WHERE
+
+    to look, so each site now NAMES the receipt (`measured_by`) instead of quoting it. (3) LET A REVIEWER CATCH IT:
+
+    refused because this prose had NO reader at all for as long as it existed, and an invariant no machine enforces
+
+    is a comment (BUG-492) - the reader is the change that makes the rule real, and the prose cleanup is only what it
+
+    finds on the first run.
+
+    '
+  measured: 'BEFORE (2026-11-07): `grep -nE "[0-9]\\s*(tok|tools?)\\b" config/extension_profiles.yaml` returned 20 sites
+
+    across `why:`, `when:`, `#:` commentary, the file header and `known_gap`; `--selftest` 52/52 with nothing reading
+
+    a reason; `code_execution`''s `why:` claimed "1 tool" and "a second execution surface beside developer.shell".
+
+    AFTER: the same grep over the file returns NOTHING (a `rule:` sentence that needed the example now says "no tool
+
+    at all"), the header points at `measured_by` instead of printing a total, and `code_execution`''s reason names the
+
+    bundled Code Mode platform surface with D-2957''s absent-not-zero argument for why the cost test cannot pass.
+
+    `--selftest` 56/56 (4 new controls: a cost in a `why:` is a fault naming the site; a per-turn total in a `when:`
+
+    is the same fault; a count of CONDITIONS is never refused; naming the receipt is not the defect).
+
+    `--check` unchanged at rc 2 by design: `ok extension-profiles ... 27 extension(s), 9 profile(s)` then
+
+    `OWNER-OWED policy vs live state: 4 extension(s) resident against the policy`. `--list` still prints each
+
+    extension''s cost from the RECEIPT (≈421 tok/req for docguard, NOT-A-SUBPROCESS for the platform members).
+
+    ruff: All checks passed.
+
+    '
+  consequences:
+  - 'A reason can no longer be wrong about a measurement, because it cannot carry one: the defect becomes a build failure instead of a slow decay.'
+  - A NEW group in the policy is scanned the moment it is added (the walker is recursive), so the rule cannot be confined to the groups that existed when it was written.
+  - The four resident-against-policy readings and every classification are untouched, so this act adds no owner word and closes none.

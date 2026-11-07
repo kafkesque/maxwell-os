@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1172,
-  "open_n": 303,
-  "closed_n": 867,
+  "open_n": 302,
+  "closed_n": 868,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3064,17 +3064,6 @@
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
       ]
-    },
-    {
-      "id": "BUG-1326",
-      "title": "(LOW, OPEN 2026-11-06) \u2014 THE RESIDENCY POLICY FORBIDS RESTATING A COST AND THEN RESTATES NINE OF THEM, ONE OF WHICH IS MEASURABLY WRONG \u2014",
-      "events": 1,
-      "artifacts": [
-        "config/extension_profiles.yaml",
-        "config/goose/config.yaml",
-        "goose_profile.py",
-        "scripts/measure_extension_cost.py"
-      ]
     }
   ],
   "closed": [
@@ -3942,6 +3931,7 @@
     "BUG-1323",
     "BUG-1324",
     "BUG-1325",
+    "BUG-1326",
     "BUG-1327",
     "BUG-1328",
     "BUG-1329"

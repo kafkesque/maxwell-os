@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1463 decisions (census stamp 0cba8571738799c2, 2026-11-07) · 1172 bugs (303 open / 867 closed / 2 held; highest OPEN = BUG-1326) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1172 bugs (302 open / 868 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1463 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 741 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1463, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1464 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 742 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1464, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -8665,3 +8665,162 @@ face would then red itself at midnight for a reason unrelated to its own registe
 sha256_16 identical before and after): four faces froze with the statement, a second `--apply` wrote nothing, and
 restoring the register **withdrew** every statement (`grep GOV-FROZEN` → 0) with `--check` back to `ok`. `--selftest`
 58/58.
+# D-3368 — A REASON MAY NOT CARRY A MEASUREMENT
+
+**Date:** 2026-11-07 · **By:** assistant · **State:** ACTIVE
+**Category:** EXTENSION RESIDENCY / DECLARATION HYGIENE (BUG-1326, BUG-1324, D-3056, D-2957, C12, D-3034)
+**Bugs:** BUG-1326 · **Tasks:** T-186 · **Acknowledges (no replacement):** D-3362
+
+---
+
+## 0. What this act is, in one sentence
+
+The residency policy forbade itself from copying a measurement, copied nine of them anyway — one of
+which was measurably wrong — and had no reader that could ever have found either fact. The nine copies
+are replaced by a **name** of the receipt that owns the measurement, the wrong reason is corrected, and a
+**new reader** makes the rule enforceable instead of aspirational.
+
+---
+
+## 1. The defect (BUG-1326)
+
+`config/extension_profiles.yaml` declares in its own header:
+
+> *the numbers are NOT copied here on purpose: a cost that lives in two places is a cost that is wrong in
+> one of them. The receipt is the measurement; this file is the policy.*
+
+**Measured 2026-11-07:** eight `why:` entries and two profile `when:` strings quoted token or tool counts
+anyway — five copies of *one* measurement, plus the header and `known_gap` printing the same totals again.
+A declaration that states a rule and then breaks it in the same file is not a style problem: the file is
+the applier's input, so its wrong half is consumed exactly like its right half.
+
+### 1.1 The copy that was not merely stale — it was wrong
+
+`code_execution` was justified as:
+
+> *1 tool — a second execution surface beside `developer.shell`. Two homes for "run this code" is exactly
+> the duplication C12 refuses.*
+
+Every clause of that is false to the measurement. The harness home declares it `type: platform`,
+`bundled: true`, `display_name: Code Mode`, described as the surface that saves tokens by **batching**
+extension calls into one turn, and `measure_extension_cost.py` reports it **NOT-A-SUBPROCESS**. So the
+entry described neither its *kind*, nor its *tool count*, nor its *act*.
+
+This is the whole argument for the decision: **a right classification resting on a wrong reason is a
+latent wrong classification.** The class (`on_demand`) is still right — no act this OS performs in every
+session needs a Code Mode batch, and a *platform* extension has no separable `tools/list`, so its schema
+bytes are **absent rather than zero** (D-2957), which means "*the cost is small*" is unmeasurable here and
+may not be asserted either. The answer survived; the support did not. Change one fact about the bundled
+surface and the justification silently stops supporting the classification, with nothing in the pipeline
+to notice.
+
+### 1.2 Why nothing caught it
+
+Nothing read a `why:`. `--list` prints the *class* and the *cost from the receipt*, never the reason. A
+file that forbids duplicating a measurement had **no reader capable of finding a duplicated one**. The
+prose was write-only — and write-only prose is precisely where a reason decays without anyone noticing:
+it keeps being printed in review diffs, keeps looking like justification, and never gets executed.
+
+---
+
+## 2. The rule
+
+> **A reason has ONE job — say WHY this class is right. A measurement is never part of it, because the
+> measurement already has a home** (`measured_by` → the receipt).
+
+Every restated cost is therefore replaced by a **name of that home**, not by a bigger number and not by a
+fresher copy. A fresh copy is the defect refreshed: it is correct on the day it is written and wrong at the
+next measurement run, which is BUG-1326 repeated, not repaired.
+
+Corollaries that fall out of it and are now true by construction:
+
+- **A cost that cannot be measured may not be described as small.** The platform members keep
+  `NOT-A-SUBPROCESS` and D-2957's absent-not-zero argument instead of a reassuring number.
+- **A count of CONDITIONS is not a measurement.** "one command", "two conditions", "a single word" are
+  prose about the *shape of a rule*, not quantities copied from a receipt. They must never be refused, or
+  the rail becomes noise and its readers learn to skim it (the D-3273 lesson, one layer down).
+
+---
+
+## 3. The reader — the half the file never had
+
+`scripts/goose_profile.py#prose_faults(policy)` walks **every** declared `why:` and `when:` in the policy,
+at any depth and in any group an author invents, and emits a fault for a number carrying a **cost unit**:
+
+```
+COST_RESTATEMENT = \d[\d,]*(?:\.\d+)?\s*k?\s*(?:tok\b|token|tools?\b) | ≈\s*\d
+```
+
+Deliberately narrow, in both directions:
+
+| Input in a `why:`/`when:` | Verdict | Why |
+|---|---|---|
+| `frees ≈1168 tok/request` | **FAULT** | a cost copied from the receipt |
+| `2600 tokens per turn` | **FAULT** | same defect per-turn |
+| `batches 5 tools` | **FAULT** | a tool count is a measurement |
+| `one command`, `two conditions` | pass | a count of *conditions*, not of cost |
+| `measured_by: <receipt key>` | pass | **naming** the home is the fix, not the defect |
+
+Four new controls pin exactly those five rows, so the rail is proven in the refusing direction *and* in
+the not-refusing direction — the second half is what keeps it from being over-engineered into a
+style-checker.
+
+This is the change that *makes the rule real*. An invariant no machine enforces is a comment (BUG-492);
+the prose cleanup is merely what the new reader finds on its first run.
+
+---
+
+## 4. What did NOT move (the anti-drift ledger)
+
+- **No classification changed.** This is not a re-decision of any extension's class — `code_execution`
+  stays `on_demand`, every other class is byte-identical.
+- **`default_profile` is untouched.** The four residents against policy (`code_execution`, `maxwell`,
+  `reddit`, `youtubetranscript`) still read exactly as before: `--check` rc 2, same four lines.
+- **No number was refreshed**, so no *second* home was created in the other direction. The receipt remains
+  the only place a cost lives.
+- **No owner word is added and none is closed.** This act creates no new decision owed.
+- **The bug's own scope was kept whole**: BUG-1326 named both the prose *and* the missing reader. Fixing
+  only the prose would have left the same defect able to re-enter on the next edit.
+
+---
+
+## 5. Measured before/after
+
+**Before:** `grep -nE "[0-9]\s*(tok|tools?)\b"` → 20 sites across `why:`, `when:`, `#:` commentary, the
+file header and `known_gap`; `--selftest` 52/52 with **nothing reading a reason**; `code_execution`'s
+reason claiming "1 tool" and "a second execution surface beside `developer.shell`".
+
+**After:** the same grep over `config/extension_profiles.yaml` returns **nothing** (a `rule:` sentence that
+leaned on an example now says "no tool at all"); the header points at `measured_by` instead of printing a
+total; `code_execution` names the bundled Code Mode platform surface with D-2957's absent-not-zero
+argument. `--selftest` **56/56**. `--check` **rc 2 by design**, unchanged: `ok extension-profiles … 27
+extension(s), 9 profile(s)` then `OWNER-OWED policy vs live state: 4 extension(s) resident against the
+policy`. `--list` still prints each extension's cost **from the receipt** (≈421 tok/req for `docguard`,
+`NOT-A-SUBPROCESS` for the platform members). `ruff`: **All checks passed**. R5 deep reviewer
+`gpt-oss-20b-MXFP4-Q8`: **APPROVE** on sha256_16 `ab6d9aad4cc2fa14` ($0 marginal, D-2962).
+
+---
+
+## 6. Three alternatives refused (rationale)
+
+1. **Update the nine numbers to the current receipt values.** Refused: the copy *is* the defect. It would be
+   correct today and stale at the next measurement — which is how five copies of one measurement came to
+   disagree with each other in the first place.
+2. **Strip the numbers and say nothing.** Refused: a reason that loses its quantity silently loses its
+   teeth. A reader still needs to know *where to look*, so each site now **names** the receipt
+   (`measured_by`) rather than quoting it.
+3. **Let a reviewer catch it.** Refused: the prose had **no reader at all** for as long as it existed, so
+   "a reviewer would catch it" is the claim the evidence contradicts. An invariant no machine enforces is a
+   comment (BUG-492); the reader is the substantive half of the fix.
+
+---
+
+## 7. Consequences
+
+- A reason can no longer be wrong **about a measurement**, because it cannot carry one: the defect becomes
+  a build failure instead of a slow decay.
+- A **new group** in the policy is scanned the moment it is added — the walker is recursive — so the rule
+  cannot be confined to the groups that existed when it was written.
+- The four resident-against-policy readings and every classification are untouched, so this act **adds no
+  owner word and closes none**: the outstanding words are still T-357 (*"name it"* or *"restore it"*) and
+  BUG-1325's opposite move (raising an unregistered arrival to rc 2), both untouched by D-3368.

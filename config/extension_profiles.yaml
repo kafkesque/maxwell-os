@@ -10,8 +10,8 @@ schema_version: "1.0"
 #             shim plus its interpreter). It is resident whether or not a single tool is called.
 #   CONTEXT - every tool an extension declares is shipped to the model WITH EVERY REQUEST as a schema. This is the
 #             expensive one: it is paid per turn, it competes with the corpus for the window, and it never appears in
-#             a memory reading. Measured 2026-10-17 (receipt below): the six enabled stdio extensions alone ship
-#             37 tool schemas = 31,636 bytes ≈ 7,909 tokens per request, before one word of work.
+#             a memory reading. MEASURED 2026-10-17 into the receipt named by `measured_by` - and deliberately NOT
+#             restated here, because a cost that lives in two places is a cost that is wrong in one of them.
 #
 # WHAT THIS FILE IS, AND WHAT IT IS NOT. It declares a CLASSIFICATION and nothing else. It does NOT restate any
 # extension's cmd, args or env - those live in the ONE home (the harness config, resolved through
@@ -39,7 +39,7 @@ measured_by:
 rule: >-
   An extension is `always` only when an act the OS performs in EVERY session needs one of its tools AND its schema
   cost is small. It is `on_demand` when the act is real but occasional - it is added for the session that needs it and
-  is absent otherwise. It is `never` when it is measured to contribute NOTHING (0 tools), DUPLICATES another
+  is absent otherwise. It is `never` when it is measured to contribute NOTHING (no tool at all), DUPLICATES another
   extension's server, or is refused on a governance ground already recorded. A new extension is UNCLASSIFIED on
   arrival, which the rail reports as owner-owed - never as allowed.
 
@@ -52,53 +52,60 @@ always:
   - developer          # the act surface: shell/edit/write. Nothing in this OS is done without it.
   - analyze            # code structure; the cheapest way to answer "what is in this file".
   - todo               # the plan surface a session writes its own steps to.
-  - docguard           # 4 tools / 421 tok - the write gate for protected files. Cheap, and the guard is the point.
-  - memory             # 4 tools - cross-session recall. The OS's own memory, not a convenience.
-  - skills             # 2 tools - the declared skill surface (this session's own rules live behind it).
-  - summon             # 2 tools - delegation is a standing rule, so the delegation surface is always resident.
-  - extensionmanager   # 3 tools - the RUNTIME switch: it is the mechanism by which an on-demand extension can be
+  - docguard           # the write gate for protected files. Cheap, and the guard is the point (cost: `measured_by`).
+  - memory             # cross-session recall. The OS's own memory, not a convenience.
+  - skills             # the declared skill surface (this session's own rules live behind it).
+  - summon             # delegation is a standing rule, so the delegation surface is always resident.
+  - extensionmanager   # the RUNTIME switch: it is the mechanism by which an on-demand extension can be
                        # added inside a session that was born without it. An on-demand policy needs it resident.
-  - fetch              # 1 tool / 338 tok - one URL to text. The cheapest research primitive that exists.
-  - summarize          # 1 tool - the harness's own compaction path. Removing it removes the harness's ability to
+  - fetch              # one URL to text. The cheapest research primitive that exists.
+  - summarize          # the harness's own compaction path. Removing it removes the harness's ability to
                        # shrink a long session, which is the opposite of memory optimisation.
 
 on_demand:
   filesystem:
     why: >-
-      14 tools / 3,727 tok - the single largest schema in the set, and the one that most overlaps `developer`
+      The single largest schema in the set, and the one that most overlaps `developer`
       (read/write) for ordinary edits. It earns its place for BULK work (media reads, directory sweeps, moves) and is
       dead weight in a session that only reads two YAML files.
     profiles: [workshop]
   gitmcp-mcp:
     why: >-
-      12 tools / 1,906 tok - repository history through a server, while `developer.shell` already runs `git` at zero
-      schema cost. It is the right tool for a session whose ACT is repository archaeology, and 1.9k tokens of pure
-      overhead for one that is not.
+      Repository history through a server, while `developer.shell` already runs `git` at zero schema cost. It is the
+      right tool for a session whose ACT is repository archaeology, and pure schema overhead for one that is not.
+      The cost is the receipt's, never this file's (`measured_by`).
     profiles: [workshop]
   youtubetranscript:
-    why: '4 tools / 1,168 tok - a research act (transcripts), never a pipeline act.'
+    why: 'A research act (transcripts), never a pipeline act.'
     profiles: [research, web]
   reddit:
     why: >-
-      2 tools / 349 tok - research. It was DEAD (ModuleNotFoundError: an HTTP transport library needs to be
+      Research. It was DEAD (ModuleNotFoundError: an HTTP transport library needs to be
       installed) while enabled, and is now REPAIRED by measurement (--with httpx); repaired is not the same as
       needed-every-session (BUG-873).
     profiles: [research]
   pdfreader:
     why: >-
-      1 tool / 350 tok - document reads. S0 already converts PDFs to MD (pandoc/Docling), so this is for READING one
+      Document reads. S0 already converts PDFs to MD (pandoc/Docling), so this is for READING one
       PDF in a session, not for ingesting it. Repaired by measurement and deliberately left absent (--with mcp<2).
     profiles: [documents]
   puppeteer:
-    why: '7 tools / 834 tok - browser automation; a deliberate, occasional act.'
+    why: 'Browser automation; a deliberate, occasional act.'
     profiles: [web]
   chatrecall:
-    why: '1 tool - recall across past sessions. Occasionally decisive, never per-turn.'
+    why: 'Recall across past sessions. Occasionally decisive, never per-turn.'
     profiles: [recall]
   code_execution:
     why: >-
-      1 tool - a second execution surface beside developer.shell. Two homes for "run this code" is exactly the
-      duplication C12 refuses; it is kept only for a session that must run code WITHOUT shell access.
+      The harness's BUNDLED Code Mode (`type: platform`, `display_name: Code Mode`): the token-saving BATCHING
+      surface behind execute_javascript / list_functions / get_function_details - NOT a second shell beside
+      developer.shell. That description was measurably WRONG (BUG-1326: the home declares a platform extension and
+      the cost rail reports NOT-A-SUBPROCESS) and is corrected here, because a right classification resting on a
+      wrong reason is a latent wrong classification. REFUSED as `always` by the FIRST test of the rule above: no
+      act this OS performs in every session needs it. The SECOND test cannot pass either, and that is the point
+      (D-2957): a PLATFORM extension has no separable tools/list, so its schema bytes are ABSENT rather than
+      zero - "the cost is small" is unmeasurable here and may not be asserted. The CLASS is unchanged: on_demand,
+      for a session whose act is batching many tool calls into one turn.
     profiles: [sandbox]
   maxwell:
     why: >-
@@ -116,13 +123,14 @@ on_demand:
 
 never:
   tom:
-    why: 'MEASURED 0 tools (2026-10-17 sweep). It contributes nothing and costs a start: the exact shape of BUG-873.'
+    why: 'MEASURED to contribute NO tool at all (2026-10-17 sweep, receipt in `measured_by`). It contributes nothing
+      and costs a start: the exact shape of BUG-873.'
   scheduler:
     why: >-
-      MEASURED 0 tools and ABSENT from 12/12 session surfaces. What a bundled platform scheduler could contribute to
+      MEASURED to contribute NO tool and ABSENT from every session surface swept. What a bundled platform scheduler could contribute to
       a CLI harness is still unmeasured; until it is, it is not resident.
   apps:
-    why: '4 tools of desktop-app launching. Not a knowledge-pipeline act, and a harness-coupled one (C25).'
+    why: 'Desktop-app launching. Not a knowledge-pipeline act, and a harness-coupled one (C25).'
   computercontroller:
     why: >-
       REFUSED as a placement actor (D-3049: an unwatched mover). A screen/keyboard surface is the widest write
@@ -135,15 +143,14 @@ never:
     why: 'Declared with no cmd/args to handshake - it has never been started, so nothing may claim it works.'
   gitmcp:
     why: >-
-      The SAME server as gitmcp-mcp (5 overlapping tools / 885 tok). Two extensions, one server: keeping both is a
+      The SAME server as gitmcp-mcp (overlapping tool names - cost in the receipt). Two extensions, one server: keeping both is a
       second home for one capability. RETIRE candidate - the live one stays available, the twin does not.
 
 profiles:
-  #: THE MINIMAL SESSION - AND, SINCE 2026-10-17, THE DECLARED DEFAULT (D-3067). MEASURED 2026-10-17: the two
-  #: members workshop adds are the two LARGEST schemas in the set (filesystem 14 tools / 3,727 tok, gitmcp-mcp 12
-  #: tools / 1,906 tok = 5,633 of the ~7,909 tok/request the six stdio extensions ship), and both duplicate what
-  #: `developer.shell` already does at ZERO schema cost. The choice "pay 5.6k tokens in every session" is now made
-  #: in favour of NOT paying it: `default_profile` reads core, and `filesystem` / `gitmcp-mcp` are DISABLED in the
+  #: THE MINIMAL SESSION - AND, SINCE 2026-10-17, THE DECLARED DEFAULT (D-3067). MEASURED 2026-10-17 (receipt in
+  #: `measured_by`): the two members workshop adds are the two LARGEST schemas in the whole set - together the
+  #: majority of every request's stdio schema bytes - and both duplicate what `developer.shell` already does at ZERO
+  #: schema cost. The choice "pay that in every session" is now made in favour of NOT paying it: `default_profile` reads core, and `filesystem` / `gitmcp-mcp` are DISABLED in the
   #: harness home (backup `config.yaml.bak.20261017134734.taskB-core`; only those two lines changed, read back).
   #: The escape hatch is real, not asserted: `just session workshop` births the full surface from a DISABLED
   #: declaration (measured, session 20261017_17, zero warnings) because the per-session form supplies the command
@@ -160,7 +167,7 @@ profiles:
     when: 'a session whose act is repository work: sweeping files, reading history, moving artifacts.'
   research:
     adds: [youtubetranscript, reddit]
-    when: 'a session whose act is finding something out. Costs ≈1.5k tokens/turn while it is open.'
+    when: 'a session whose act is finding something out, and pays its cost while it is open (`measured_by`).'
   knowledge:
     adds: [maxwell]
     when: >-
@@ -257,7 +264,7 @@ delegate_profiles:
       No delegate profile is granted `write` as its PURPOSE. A delegate that must write is doing work that belongs to
       the parent's plan (D-2860), with the parent's may_touch.
   known_gap: >-
-    This harness offers NO read-only surface: `developer` (shell/edit/write) and `filesystem` (14 tools incl. writes)
+    This harness offers NO read-only surface: `developer` (shell/edit/write) and `filesystem` (a wide read/write surface)
     are each atomic, so a reviewer's read-only constraint is DECLARED, not enforced. Recorded rather than pretended.
 
 # AN ARRIVAL IS NOT A DECISION - the adoption rule. An extension installed from the internet (or shipped by a harness

@@ -89,6 +89,12 @@ ALWAYS, ON_DEMAND, NEVER, UNCLASSIFIED = "always", "on_demand", "never", "UNCLAS
 QUARANTINE = "quarantine"
 CLASSES = ((ALWAYS, "always"), (ON_DEMAND, "on_demand"), (NEVER, "never"), (QUARANTINE, "quarantine"))
 
+#: A RESTATED MEASUREMENT inside a `why:` / `when:` (BUG-1326): a NUMBER carrying a COST unit. Deliberately narrow -
+#: a count of CONDITIONS ("one command", "two conditions") is prose and must NOT be refused, because a rail that
+#: spends its authority on that is a rail its readers learn to skim. It matches only what the file's own header
+#: forbids: a token count or a tool count, with or without a `k` suffix and with or without the `≈` marker.
+COST_RESTATEMENT = re.compile(r"\d[\d,]*(?:\.\d+)?\s*k?\s*(?:tok\b|token|tools?\b)|≈\s*\d")
+
 
 def declared_home() -> pathlib.Path:
     """The harness config path, RESOLVED from its one declared home (C21: one resolver).
@@ -190,6 +196,47 @@ def profile_members(policy: dict[str, Any], classes: dict[str, str], profile: st
     return members + [n for n in adds if n not in members]
 
 
+def prose_faults(policy: dict[str, Any]) -> list[str]:
+    """Every `why:` / `when:` that RESTATES a measurement (BUG-1326) - the reader this file never had.
+
+    The policy DECLARES, in its own header, that "the numbers are NOT copied here on purpose: a cost that lives in
+    two places is a cost that is wrong in one of them". Its `why:` / `when:` prose quoted those numbers anyway - and
+    one entry was measurably wrong about its subject (`code_execution` justified as "a second execution surface
+    beside developer.shell" while the harness home declares a bundled PLATFORM extension and the cost rail reports
+    NOT-A-SUBPROCESS). Nothing read a `why:`, so nothing noticed: a file that forbids duplicating a measurement had
+    no reader that found a duplicated one - which is the whole of BUG-1326, and why a right classification could
+    rest on a reason that had already stopped being true. The tally of offending sites was itself restated by hand
+    and came out wrong (D-3368), so it is NOT repeated here: re-run THIS function on the policy's git history to
+    measure it, because a reader that quotes its own count has become the defect it exists to refuse.
+
+    Args:
+        policy: the parsed policy, walked in FULL so a group added tomorrow cannot escape the scan (C16).
+
+    Returns:
+        One fault per offending site, naming the extension or profile and the exact fragment found.
+    """
+    out: list[str] = []
+
+    def walk(node: Any, path: str) -> None:
+        """Visit every declared REASON in the policy, wherever the author put it."""
+        if isinstance(node, dict):
+            for key, value in node.items():
+                here = (path + "." + str(key)) if path else str(key)
+                if key in ("why", "when") and isinstance(value, str):
+                    m = COST_RESTATEMENT.search(value)
+                    if m:
+                        out.append(here + " restates a measurement (" + repr(m.group(0)) + ") - a cost that lives in "
+                                   "two places is wrong in one of them (C12): the measurement's ONE home is the "
+                                   "receipt named by `measured_by`, so NAME it instead of copying a number")
+                walk(value, here)
+        elif isinstance(node, list):
+            for i, item in enumerate(node):
+                walk(item, path + "[" + str(i) + "]")
+
+    walk(policy, "")
+    return out
+
+
 def check(policy: dict[str, Any], config: dict[str, Any]) -> tuple[int, list[str], list[str], list[str]]:
     """Compare the POLICY against the harness STATE, in the three states the rail registry can report.
 
@@ -202,6 +249,7 @@ def check(policy: dict[str, Any], config: dict[str, Any]) -> tuple[int, list[str
         policy-vs-state; pending is every QUARANTINED extension (registered on arrival, no decision yet).
     """
     classes, faults = classify(policy)
+    faults.extend(prose_faults(policy))   # BUG-1326: a RESIDENT reason may not restate a measurement
     extensions = config.get("extensions") or {}
     if not isinstance(extensions, dict) or not extensions:
         return 1, ["the harness config declares no extensions - the comparison has no subject"], [], []
@@ -1001,7 +1049,7 @@ def _selftest() -> int:
     policy = {
         "always": ["developer", "docguard"],
         "on_demand": {"filesystem": {"why": "x", "profiles": ["work"]}},
-        "never": {"tom": {"why": "0 tools"}},
+        "never": {"tom": {"why": "no tool at all - it contributes nothing and costs a start"}},
         "profiles": {"work": {"adds": ["filesystem"]}, "bad": {"adds": ["tom"]}, "ghost": {"adds": ["nope"]}},
     }
     config = {
@@ -1045,6 +1093,19 @@ def _selftest() -> int:
                      and "FAIL policy vs live state" not in _reading))
     controls.append(("the structural headline still carries the worst class (the rc-1 verdict is not lost)",
                      _reading.startswith("FAIL extension-profiles: 1 structural fault(s)")))
+    # BUG-1326: the file forbids restating a cost AND restated them anyway (the tally it published was itself
+    # wrong - D-3368). The reader must be SEEN to fire on the exact shape that was in the file, and to stay SILENT
+    # on a number that is PROSE rather than a cost - a rail that spends its authority on "one command" is a rail
+    # its readers learn to skim.
+    _cost = {"on_demand": {"x": {"why": "4 tools / 421 tok - the write gate"}}}
+    controls.append(("a `why:` that RESTATES a cost is a FAULT that names the site and the fragment (BUG-1326)",
+                     len(prose_faults(_cost)) == 1 and "on_demand.x.why" in prose_faults(_cost)[0]))
+    controls.append(("a `when:` quoting a per-turn total is the same fault - one measurement, one home",
+                     len(prose_faults({"profiles": {"research": {"when": "costs ≈1.5k tokens/turn"}}})) == 1))
+    controls.append(("a COUNT OF CONDITIONS in prose is NOT a cost and must never be refused",
+                     prose_faults({"on_demand": {"x": {"why": "one command clears it; two conditions decide"}}}) == []))
+    controls.append(("the REASON may still NAME the receipt - that is the repair, not the defect",
+                     prose_faults({"on_demand": {"x": {"why": "cost in the receipt named by `measured_by`"}}}) == []))
     unresolved = {"extensions": {"developer": {"type": "platform", "enabled": True}}}
     controls.append(("a policy name the harness does not declare is a FAULT",
                      any("does not declare" in f for f in check(policy, unresolved)[1])))

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1183 bugs (309 open / 872 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1184 bugs (309 open / 873 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1473 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 751 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1473, D-2987/BUG-765)
 >
@@ -37250,3 +37250,32 @@ with its `measured:` cell copied verbatim from the table above. (4) The publishe
 has a home already claimed and unread: `feed.opml` (BUG-1337). Repairing that file is therefore a prerequisite of
 the attention lane, not a separate tidy-up — and it is why this bug is MED rather than HIGH: nothing is on fire, and
 the two links of the chain are both already in the register.
+
+## BUG-1341 (MED, CLOSED 2026-11-07) — THE LADDER STOPPED AT ITS FIRST FAULT, SO EVERY "RAILS GREEN" CLAIM HAD MEASURED A PREFIX: FOUR RED LINES WERE SITTING AT HEAD AND NO READER KNEW
+
+**MEASURED 2026-11-07 17:0x-17:4x CET.** `just health` is fail-fast: it exits at the first failing line. The last full
+scan on disk predated the current tree, and `run_ladder.py --receipt-check` could only say UNKNOWN, so the tree knew it
+could not measure and said so — loudly, rc 2, not fatal (BUG-457). Nobody acted on it. Running the collector instead
+(`python3 scripts/run_ladder.py --collect health`, 224 declaring lines, 828.7 s) reported the whole set and found
+**four** faults that the prefix could never have shown:
+
+| # | line | fault | repair |
+|---|---|---|---|
+| 1 | `just health` 35 | `integrity_check.py --quick` **[14] FAIL** — `scripts/check_schedule_health.py:410` hardcoded `/Users/b/x` (C12), inside the selftest fixture the crontab-cleanup sitting had just added | the line is SYNTHETIC fixture data (no user `b`) and the sanctioned route is the COUNTED exemption: `C12-FIXTURE:` marker, so the PASS message now reports 3 exemption(s) instead of hiding one |
+| 2 | 40 | `goose_profile.py --check` **FAIL** — `apify` is declared by the harness and NOT classified by the policy: a TOTALITY break (C16), the policy claiming to classify every extension and not doing it | `--adopt` put it in QUARANTINE (granted NOTHING, refused by every profile); its classification stays OWNER-OWED (D-3060) |
+| 3 | 102 | `check_buglog_coverage.py` **FAIL** — "1 heading names a bug but is not parsed", and the heading was the `# Maxwell OS 2.0 — cron surface … (BUG-1336)` COMMENT LINE INSIDE THE FENCED `crontab - <<'EOF'` BLOCK: a fence-unaware scanner read a shell comment as an H1 | the scanner learned fences (`fenced_lines`), one-directionally: a fenced line is a heading to NO markdown reader, so the fault is arithmetically impossible there, and the selftest's 11 controls hold both directions (the same line OUTSIDE a fence still fires) |
+| 4 | 248 | `lint_gate.py --check` **FAIL** — certified lint 64 EXCEEDS the shrink-only ceiling 62 by 2 (F541, placeholder-free f-strings in `pipeline/delegation_economy.py`) | the two `f` prefixes removed: 62 <= 62, no ceiling raised, no `noqa` added |
+
+**WHY THIS IS A BUG AND NOT FOUR CHORES.** Three of the four were introduced or exposed by the immediately preceding
+sittings and each was invisible for the same reason: the measurement that would have seen it was never run to the end.
+The defect is the CLASS — a fail-fast ladder plus a receipt that cannot be re-derived is a shape in which "all rails
+green" is a statement about a PREFIX, and the prefix is exactly the part that has already been exercised. The four
+repairs were cheap; the cost was carried by every reader who trusted the claim.
+
+**FIX (APPLIED, receipt inline).** All four lines repaired, each with its own R5 gate draw (`gpt-oss-20b-MXFP4-Q8`
+APPROVE on both `scripts/check_schedule_health.py` and `pipeline/delegation_economy.py`) and each in its own commit.
+Then the whole set was re-run with the collector: **`ok ladder scan: 224 line(s) RUN, 0 fault(s), 831.3s`**, and the
+receipt is now RECORDED at head `9c860856` (coverage fingerprint `64ab2a1c86f06d9d`), so the next `health-boot` reads
+a GREEN WHOLE-SET reading instead of UNKNOWN. Two consequences are named rather than fixed: `lint_gate` now sits at
+**0 headroom** (62 of a shrink-only 62 — the next certified finding BLOCKS, the `store-columns 7 of 7` shape), and
+`apify` remains an OWNER-OWED classification (quarantined, granting nothing, so the safe state is already in force).

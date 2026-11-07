@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1461 decisions (census stamp a6cc0a6026ef93f8, 2026-11-06) · 1171 bugs (304 open / 865 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1462 decisions (census stamp 43c9a89002b707fa, 2026-11-06) · 1171 bugs (303 open / 866 closed / 2 held; highest OPEN = BUG-1326) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1461 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 739 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1461, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1462 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 740 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1462, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36320,4 +36320,45 @@ present in the fixture`. `--selftest` **26/26** (was 24). R5 deep APPROVE on bot
 BUG-1322); accept any refusal the hook prints (that would accept the WRONG rail's refusal, which is what the
 declared `rail:` field exists to forbid); drop the marker and assert only `expect_rc` (a refusal that does not name
 its cause cannot justify a bypass, D-2677).
+
+## BUG-1328 (LOW, CLOSED 2026-11-07) — the three undeclared repair sites are PAID IN CODE, not declared `allowed`, and `unknown 3` is 0
+
+**THE SYMPTOM, CONFIRMED.** `check_silent_repair.py --check` exited 1 with `FAIL silent-repair: debt 13 of ceiling
+13 | unknown 3 | allowed 26 entry(ies)` — the debt AT its ceiling (allowed) and the rc from three sites that were
+detected and carried no declaration at all: `scripts/instrument_purity_probe.py:62`, `:88` and
+`scripts/research_analyzer.py:260`, each `read_text(encoding="utf-8", errors="replace")`.
+
+**WHY NEITHER DECLARATION BUCKET FIT (the part the bug left open).** `allowed` means "the bytes are a RUNTIME LOG or
+a FOREIGN producer, never an artifact whose encoding is a declared fact". Read individually, all three decode an
+ARTIFACT THIS REPOSITORY WRITES - `governance/model_eval_checkpoint.jsonl` (both probe sites) and `extract.txt`
+bodies out of the store. So `allowed` would have been a FALSE classification, and a right outcome resting on a false
+reason is a latent wrong outcome (the trap BUG-1326 records one file over). `debt` is a SHRINK-ONLY ceiling pinned
+AT its reading (13 of 13, zero headroom), so adding three would have been a RAISE - the one act the register forbids
+without a superseding decision (D-2642). No declaration was available that could be true, so the readers were fixed
+(D-3366).
+
+**WHY A REPAIR THERE CHANGES A NUMBER, NOT A STRING.** `replace` turns corruption into U+FFFD BEFORE the parse, so
+`json.loads` drops the line: the probe then computes an instrument rate over a population that silently NARROWED,
+or omits a model from the census of models with rows at all. The research analyzer's bodies are SCORED (lexical full
+hits, consensus doors, citation stance), so a repaired byte moves a rate with no line a human reads changing. That
+is the read-side twin of the defect the rail exists for: the reader is not protected from a crash, it is protected
+from NOTICING.
+
+**THE FIX, ONE NAMED FUNCTION PER READER.** `instrument_purity_probe.py` reads the checkpoint through ONE
+`checkpoint_lines()` (strict decode of the bytes, `SystemExit` naming the file and the byte offset); both sites call
+it. `research_analyzer.py` reads bodies through `body_text()`, which REFUSES by name for the same reason. Neither
+adds a declaration, so no new home can go stale.
+
+**MEASURED AFTER (2026-11-07).** `check_silent_repair.py --check` → `OWED silent-repair: debt 13 of ceiling 13 |
+unknown 0 | allowed 26 entry(ies)` — **rc 2**, loud and non-fatal (BUG-457), so `just health` passes the line that
+used to abort it and every rail below it runs again. `--selftest` 24/24. `research_analyzer.py --selftest` 24/24.
+`instrument_purity_probe.py` runs and prints its cells (rc 0). **INERTNESS MEASURED BEFORE COMMITTING:** the
+checkpoint and all 117 store bodies decode as UTF-8, so neither refusal can fire on today's corpus - a refusal SEEN
+to be unnecessary rather than asserted to be safe.
+
+**NOT DONE, DELIBERATELY.** Routing the three through `scripts/lib/artifact_encoding.py#open_artifact` was refused
+FOR NOW: that home fails closed on an artifact whose encoding is undeclared, and neither the checkpoint nor the
+extract store carries a declaration, so the routing would have replaced a silent repair with a total outage. When
+those artifacts get a declared encoding, the routing becomes the better reader - the strict refusal gets the same
+guarantee today with no new declaration to keep true.
 

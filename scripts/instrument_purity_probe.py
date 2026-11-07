@@ -56,10 +56,30 @@ GATES = (
 CEILINGS = ("false_approve", "false_insufficient", "false_reject")
 
 
+def checkpoint_lines() -> list[str]:
+    """The shared checkpoint's lines, decoded STRICTLY (BUG-1328).
+
+    This probe PUBLISHES an instrument rate, so it must never guess at a byte: `errors="replace"` turns an
+    undecodable byte into U+FFFD before the row is parsed, `json.loads` then drops that line, and the population a
+    rate is computed over - or the census of models that have rows at all - narrows SILENTLY. MEASURED 2026-11-07:
+    the file is written by this repository's own writers as UTF-8, so a decode failure means CORRUPTION, and
+    corruption is NAMED here instead of being laundered into a smaller census (C16).
+
+    Returns:
+        The checkpoint's lines, in file order.
+    """
+    try:
+        return CKPT.read_bytes().decode("utf-8").splitlines()
+    except UnicodeDecodeError as exc:
+        raise SystemExit(
+            "REFUSED (BUG-1328): " + str(CKPT) + " carries bytes that are not UTF-8 at offset " + str(exc.start)
+            + " - this probe publishes instrument rates and will not compute one over a census it guessed at") from exc
+
+
 def stored_models(suite: str) -> list[str]:
     """Every model with at least one stored row for this suite, sorted for a stable receipt."""
     out: set[str] = set()
-    for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in checkpoint_lines():
         if not line.strip():
             continue
         try:
@@ -85,7 +105,7 @@ def select(model: str, suite: str, fixture_module: str) -> dict[str, Any]:
     on: list[dict[str, Any]] = []
     off: list[dict[str, Any]] = []
     set_aside: Counter = Counter()
-    for line in CKPT.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in checkpoint_lines():
         if not line.strip():
             continue
         try:

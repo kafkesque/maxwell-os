@@ -166,6 +166,14 @@ allowed:
       engine_log EVIDENCE; a repaired byte becomes U+FFFD inside a displayed string and is never stored as truth.
 
 debt:
+  # 2026-11-07 (BUG-1328): the three UNDECLARED sites this file reported as `unknown 3` were PAID IN CODE, not
+  # declared, because `allowed` would have been a FALSE classification for all three - each reads an ARTIFACT whose
+  # encoding is a declared fact, never a foreign stream. scripts/instrument_purity_probe.py (:62, :88) now reads the
+  # shared checkpoint through ONE strict `checkpoint_lines()`: a probe that PUBLISHES a rate must not guess at a
+  # byte, since `replace` turns corruption into a line json.loads silently drops and the population narrows.
+  # scripts/research_analyzer.py:260 reads extract bodies through `body_text()`, which REFUSES BY NAME because a body
+  # there is SCORED. MEASURED 2026-11-07: the checkpoint and all 117 store bodies decode as UTF-8, so both refusals
+  # are inert on today's corpus. `unknown` 3 -> 0; the ceiling did not move and NOTHING was added to `debt`.
   # ARTIFACT/SOURCE reads that still repair silently. MEASURED 2026-09-26: every one is INERT today (the 3
   # non-UTF-8 artifacts in this repo are all declared, and no source file is non-UTF-8), so nothing is mis-read
   # right now. It is declared debt because a repair that never fired cannot be trusted to have been tested.

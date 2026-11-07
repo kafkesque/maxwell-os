@@ -31241,3 +31241,122 @@ decisions:
   - 'A gate that recognises its subject by a copy of the subject''s words is a second home, and it fails in the worst direction: it accuses the thing it audits. The declaration now names a home, not a sentence.'
   - A fixture that does not carry a rail's own file is named as a FIXTURE fault, so the write boundary can never again be reported broken because the rehearsal forgot a path.
   - 'The remedy generalises: any future scenario that must recognise another artifact''s message declares a marker_attribute on the module that artifact names, and a literal copy is refused by construction.'
+- id: D-3366
+  state: ACTIVE
+  date: '2026-11-07'
+  by: assistant
+  category: ARTIFACT ENCODING / SILENT REPAIR (BUG-1328, D-2644, D-2649, C16, D-2642, BUG-518, BUG-519)
+  title: A READER THAT PUBLISHES A RATE OR SCORES A TEXT MAY NOT REPAIR A BYTE - the three undeclared `errors="replace"` sites are PAID IN CODE with a strict decode and a NAMED refusal, never declared `allowed`,
+    because their bytes are artifacts whose encoding is a fact rather than foreign streams
+  bugs:
+  - BUG-1328
+  tasks: []
+  does_not_supersede:
+  - D-3363
+  files:
+  - scripts/instrument_purity_probe.py
+  - scripts/research_analyzer.py
+  - config/silent_repair.yaml
+  - governance/buglog.md
+  - DECISION-LOG.md
+  decision: 'THE THREE SITES, READ RATHER THAN CLASSIFIED BY SHAPE (BUG-1328). `check_silent_repair.py` reported `unknown 3`
+
+    - three
+
+    `errors="replace"` reads carrying NO declaration, which is neither "repair is correct" (`allowed`) nor
+
+    "still owes a fix" (`debt`). Read individually, all three decode an ARTIFACT this repository writes:
+
+    `scripts/instrument_purity_probe.py:62` and `:88` read `governance/model_eval_checkpoint.jsonl`, and
+
+    `scripts/research_analyzer.py:260` reads `extract.txt` bodies out of the store. None of them is a runtime log or
+
+    a foreign producer, so `allowed` would have been a FALSE classification - the register''s own definition of that
+
+    bucket excludes them - and `debt` is at its shrink-only ceiling with zero headroom, so there was no declaration
+
+    that could be TRUE. The remaining answer is the one the C16 rule already implies: FIX THE READER.
+
+
+    WHY THE REPAIR IS NOT A STYLE CHOICE. In both readers a repaired byte changes a NUMBER, not just a string: a
+
+    `replace` turns corruption into U+FFFD BEFORE the parse, `json.loads` then drops the line, and the probe computes
+
+    an instrument rate over a population that silently narrowed - or omits a model from the census of models with
+
+    rows at all. In the research analyzer the body is SCORED (lexical full hits, consensus doors, citation stance),
+
+    so a repaired byte moves a rate without changing any line a human reads. That is the exact defect
+
+    `check_silent_repair.py` exists for, seen from the read side: the reader is not protected from a crash, it is
+
+    protected from NOTICING.
+
+
+    THE RULE. A reader that PUBLISHES a rate or SCORES a text decodes STRICTLY and refuses BY NAME. Both readers now
+
+    go through one named function each - `checkpoint_lines()` and `body_text()` - which name the artifact and the
+
+    byte offset on failure, so the refusal is actionable from its own message (D-3293) and no threshold, count or
+
+    path entered the code (C12).
+
+
+    WHY THIS IS INERT ON TODAY''S CORPUS, MEASURED. The checkpoint and all 117 `extract.txt` bodies in the store
+
+    decode as UTF-8, so neither refusal can fire on the artifacts that exist now. The change therefore buys
+
+    protection for the next corpus and costs nothing today: it is a refusal that has been SEEN to be unnecessary
+
+    rather than one asserted to be safe.
+
+
+    WHAT DID NOT MOVE. The debt ceiling stayed at 13 (shrink-only, untouched); NOTHING was added to `allowed` or to
+
+    `debt`; the rail''s own census (`unknown` 3 -> 0) is the measurement, and the rail now reads rc 2 (declared debt
+
+    only, loud and non-fatal) instead of rc 1, so `just health` continues past the line that used to abort it.
+
+    '
+  rationale: 'Three alternatives refused. (1) DECLARE THEM `allowed`: refused because the bucket means "the bytes are a
+
+    runtime log or a foreign stream", and these bytes are this repository''s own artifacts - a right outcome resting
+
+    on a false reason is a latent wrong outcome, which is the trap BUG-1326 records one file over. (2) ADD THEM TO
+
+    `debt`: refused because `debt` is a SHRINK-ONLY ceiling pinned AT its reading (13 of 13), so adding three would
+
+    be a RAISE, and a raise is the one act the register forbids without a superseding decision. (3) ROUTE THEM
+
+    THROUGH scripts/lib/artifact_encoding.py#open_artifact: refused FOR NOW, because that home fails closed on an
+
+    artifact whose encoding is undeclared, and neither the checkpoint nor the extract store carries a declaration -
+
+    routing without declaring would replace a silent repair with a total outage. The strict-decode-with-a-named-
+
+    refusal gets the same guarantee (no laundering) with no new declaration to keep true.
+
+    '
+  measured: 'BEFORE (2026-11-07): `python3 scripts/check_silent_repair.py --check` -> rc 1,
+
+    `FAIL silent-repair: debt 13 of ceiling 13 | unknown 3 | allowed 26 entry(ies)`, naming
+
+    scripts/instrument_purity_probe.py:62, :88 and scripts/research_analyzer.py:260 as DRIFT. `just health` aborted
+
+    on that line, so every rail below it was unrun (the BUG-777/BUG-778 class).
+
+    AFTER: `OWED silent-repair: debt 13 of ceiling 13 | unknown 0 | allowed 26 entry(ies)` - rc 2, loud and
+
+    non-fatal (BUG-457), so the ladder continues. `--selftest` 24/24. `scripts/research_analyzer.py --selftest`
+
+    24/24. `python3 scripts/instrument_purity_probe.py` runs and prints its cells (rc 0; `STORED VERDICTS THAT REST
+
+    ON MORE THAN ONE INSTRUMENT: 1` unchanged). ruff: research_analyzer clean, instrument_purity_probe at parity with
+
+    HEAD (3 pre-existing findings, none added). MEASURED decodability: checkpoint utf-8, 117/117 store bodies utf-8.
+
+    '
+  consequences:
+  - No site in this repository repairs a byte on a path that publishes a rate or scores a text; the rail measures it (`unknown 0`) on every run rather than a comment asserting it.
+  - 'The declarations stayed honest: `allowed` still means "foreign stream / runtime log", and `debt` did not grow to absorb a classification that was never debt.'
+  - A new scored or published reader joins through the same shape - one named strict function per reader - instead of a `errors=` literal that the rail would report as DRIFT.

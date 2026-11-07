@@ -199,6 +199,31 @@ def _grade(row: dict[str, Any], knobs: dict[str, Any]) -> tuple[str, str]:
         return "unknown", "unknown"
 
 
+def body_text(path: Path) -> str:
+    """One extracted body as text, decoded STRICTLY (BUG-1328).
+
+    A body is SCORED here (lexical full hits, consensus doors, citation stance), so a repaired byte would move a
+    RATE without changing a line anyone reads: `errors="replace"` turns an undecodable byte into U+FFFD and the
+    scoring proceeds over text that no longer exists. An artifact that cannot be decoded cannot support a
+    measurement, so it REFUSES BY NAME (C16; the artifact-encoding rule, D-2644). MEASURED 2026-11-07: all 117
+    bodies in this repository's store decode as UTF-8, so the refusal is inert on today's corpus and protects the
+    next one - which is the only shape a new refusal is allowed to take here.
+
+    Args:
+        path: the artifact the store index resolved to.
+
+    Returns:
+        The body text, exactly as stored.
+    """
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise SystemExit(
+            "REFUSED (BUG-1328): " + str(path) + " carries bytes that are not UTF-8 at offset " + str(exc.start)
+            + " - a body is SCORED here, so a repaired byte would move a rate silently; re-extract the artifact or"
+            " declare its encoding in config/reconciliation.yaml") from exc
+
+
 def _semantic(question: str, texts: list[str]) -> list[float | None]:
     """Cosine of each extract against the question, using the pipeline's DECLARED embedder.
 
@@ -257,7 +282,7 @@ def evidence_rows(question: str, *, semantic: bool = True) -> tuple[list[dict[st
         digest = ref.removeprefix("ref:")
         extract = store / digest / "extract.txt"
         resolved.append(ref if digest else "")
-        bodies.append(extract.read_text(encoding="utf-8", errors="replace") if digest else "")
+        bodies.append(body_text(extract) if digest else "")
     sem = _semantic(question, [body for body in bodies if body]) if semantic else []
     sem_iter = iter(sem)
     lexical_full = int(score_cfg["lexical_full_hits"])

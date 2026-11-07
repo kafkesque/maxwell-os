@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1171,
-  "open_n": 304,
-  "closed_n": 865,
+  "open_n": 303,
+  "closed_n": 866,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3075,17 +3075,6 @@
         "goose_profile.py",
         "scripts/measure_extension_cost.py"
       ]
-    },
-    {
-      "id": "BUG-1328",
-      "title": "(LOW, OPEN 2026-11-06) \u2014 THREE READERS SUBSTITUTE REPLACEMENT CHARACTERS FOR UNDECODABLE BYTES AND NOBODY HAS DECLARED THAT, SO THE",
-      "events": 1,
-      "artifacts": [
-        "scripts/check_silent_repair.py",
-        "scripts/instrument_purity_probe.py",
-        "scripts/lib/artifact_encoding.py",
-        "scripts/research_analyzer.py"
-      ]
     }
   ],
   "closed": [
@@ -3953,7 +3942,8 @@
     "BUG-1323",
     "BUG-1324",
     "BUG-1325",
-    "BUG-1327"
+    "BUG-1327",
+    "BUG-1328"
   ],
   "held": [
     {

@@ -239,3 +239,48 @@ burn:
   #: `pricing.spend_instrument` and read from there (C12/D-2646) — the same shape `ratio.min_calls` already uses.
   #: MEASURED before it was one home (BUG-1208): a 46.2 h old balance read 10.05 USD where 5.33 existed.
   max_balance_age_hours: '@config/escalation_policy.yaml#pricing.spend_instrument.max_reading_age_hours'
+  #: The model the declaration NAMES as the default, and the ones it names as quality-only. Read as POINTERS
+  #: (C12): the names live in `pricing.cost_levers.model_choice`, which is the home that also carries their
+  #: price argument. A pointer that does not resolve is FATAL (C16) — the table's whole purpose is to compare
+  #: against a name somebody declared, so an unresolved name would measure against nothing.
+  by_model:
+    default: '@config/escalation_policy.yaml#pricing.cost_levers.model_choice.default_model'
+    quality: '@config/escalation_policy.yaml#pricing.cost_levers.model_choice.quality_models'
+
+#: ─────────────────────────────────────────────────────────────────────────────────────────────────────
+#: BY MODEL — the join that makes `pricing.cost_levers.model_choice` falsifiable (BUG-1338, D-3374).
+#: Declared INSIDE `burn:` because its only reader is `--burn`; a key holding a dot in its name is not a path,
+#: and a pointer into it would resolve to nothing (C16).
+#:
+#: WHY. The ledger records a model per row and a cost per row, but NO CLASS: which escalation reason a call
+#: carried is not a column, so "pro only for the strategic class" could not be checked after the fact.
+#: MEASURED 2026-11-07 over the last 3,000 ledger rows (a 24 h slice): deepseek-v4-pro carried 368 of 2,993
+#: calls (12.3 %) and 2.2864 of 5.1612 USD (44.3 %). The declaration was not FALSE, it was UNVERIFIABLE —
+#: and an unverifiable rule about money is the one that gets tuned by whoever is spending it.
+#:
+#: THE FLAG IS ARITHMETIC AGAINST A DECLARED NUMBER, never a taste: a non-default model whose own measured
+#: rate would exhaust `ceiling.cloud_cost_usd` inside one calendar month is NAMED, because at that share the
+#: claim "pro is never the default" has already stopped describing the bill. Nothing here is a threshold —
+#: the projection is derived from the window's own rate and the calendar's own length (C12).
+
+#: ─────────────────────────────────────────────────────────────────────────────────────────────────────
+#: THE HORIZON — the arrangement is TEMPORARY and it has a date (OWNER WORD 2026-11-07).
+#:
+#: WHY THIS IS NOT PROSE ANY MORE. The runway is measured in ACTIVE hours and the arrangement is bounded in
+#: CALENDAR days; those are different dimensions, and the comparison between them is the one fact that can
+#: invalidate the whole plan (D-3273: a number may not be compared to a number it did not measure). MEASURED
+#: 2026-11-07 15:29, window 24 h: 23.12 ACTIVE hours inside 23.12 elapsed — i.e. this machine spends almost
+#: every wall hour it is awake. At that density a 40.1 h runway is ~1.7 CALENDAR days, not the 29 days that
+#: remain to the deadline. The reading is a PROJECTION OF ONE WINDOW and says so; it is REPORTED, never gated,
+#: because a permanently red ladder line is D-3101's anti-pattern and this fact cannot be repaired by an edit.
+arrangement:
+  authority: 'OWNER WORD 2026-11-07 — the temporary cloud arrangement agreed for the remaining bug/task push'
+  ends_at: '2026-12-06T23:59:59+01:00'
+  what_ends: >-
+    the TEMPORARY cloud-API arrangement: paid frontier-class escalation for the bug/task backlog push. After
+    this instant a cloud call has no standing agreement behind it, so the default escalgate returns to
+    local-first and any further spend needs a fresh owner word.
+  ceiling_binds_note: >-
+    The ceiling ($50/month) and the balance ($6.78 MEASURED 2026-11-07) are DIFFERENT bounds and the balance is
+    the smaller one today — `capacity_reading()` already prints which one binds. This block declares only the
+    DATE, and does NOT restate the ceiling: `ceiling.cloud_cost_usd` is its one home (C12).

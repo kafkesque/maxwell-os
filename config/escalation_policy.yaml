@@ -194,6 +194,14 @@ pricing:
                 0.003 vs 0.022 (7.3x)"
       rule: "flash is the default escalation; pro only when the class is strategic/deep (its price is not
              the reason to avoid it — its 3-4x multiple is)"
+      #: MACHINE-READABLE, because a rule with no reader is a preference read as a capability (BUG-1241).
+      #: MEASURED 2026-11-07 (BUG-1338) the prose above could not be checked after the fact: the ledger has no
+      #: `class` column, so "pro is never the default" was unfalsifiable while v4-pro was carrying 43 % of a
+      #: 24 h window's cost on 12 % of its calls. The reader is `pipeline/delegation_economy.py --burn`, whose
+      #: BY MODEL table prints each model's share of calls, input and cost and flags a non-default model whose
+      #: own projected month would exhaust the ceiling. The FIELD is the join; the prose is the argument.
+      default_model: "deepseek-flash"
+      quality_models: ["deepseek-v4-pro"]
   determinism_conflict: >-            # a NAMED conflict, not a silent one    Thinking mode does NOT support temperature/presence_penalty/frequency_penalty, and per the API docs a
     value is accepted WITHOUT ERROR and has NO EFFECT. So R7's temp=0.0 is a NO-OP on a cloud escalation:
     an escalated generation is not reproducible and may not claim to be. The determinism anchor stays LOCAL

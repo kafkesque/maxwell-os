@@ -243,6 +243,102 @@ def census(declared: dict[str, dict], installed: dict[str, Job]) -> list[tuple[s
     return out
 
 
+def disabled_row(name: str, raw: bytes) -> tuple[str, str]:
+    """ONE disabled-agent row from its NAME and its BYTES — pure, so a control needs no file on disk (BUG-492)."""
+    label = name.split(".plist.", 1)[0]
+    try:
+        job = parse_plist(raw, fallback_label=label)
+    except Exception as exc:  # noqa: BLE001 - an unparsed disabled agent is still a state, and it must be named
+        return ("disabled_job", f"{label} is DISABLED by rename ({name}) and its plist does not parse ({exc})")
+    program = job.program
+    exists = "program present" if program and _expand(program).exists() else "program MISSING"
+    #: The interpreter is ProgramArguments[0]; the WORKLOAD is the first argument that looks like a path.
+    #: Checking only [0] would report "program present" for a job whose script sits in a checkout that no
+    #: longer runs anything — the exact shape MEASURED here, where both disabled agents name the old tree.
+    payload = next((a for a in job.args if str(a).endswith((".py", ".sh"))), "")
+    if payload:
+        exists += ("; workload present" if _expand(payload).exists()
+                   else f"; workload MISSING ({payload})")
+    return ("disabled_job",
+            f"{label} is DISABLED by rename ({name}) — launchd never reads it, so it is neither installed "
+            f"nor absent: {program or 'no program declared'} [{exists}]")
+
+
+def disabled_agents(agents_dir: Path, prefixes: tuple[str, ...]) -> list[tuple[str, str]]:
+    """THE THIRD STATE (D-3374). `/Library/LaunchAgents` reads only `*.plist`, so `<label>.plist.DISABLED` is
+    NEITHER installed NOR absent — it is a job somebody switched off by renaming, and every `*.plist` glob is
+    blind to it. MEASURED 2026-11-07: two of them sat in this home, both pointing at the OLD checkout.
+
+    Why this belongs to a CENSUS rather than to taste: `gather` iterates `*.plist`, and a census taken with a
+    glob that cannot see a file reports that file's absence as a fact (D-3273 — a verdict may not claim more
+    than its instrument measured). REPORTING the state is the whole repair; grading it is not, because
+    switching a job off is a legitimate owner act.
+    """
+    out: list[tuple[str, str]] = []
+    if not agents_dir.is_dir():
+        return out
+    for path in sorted(agents_dir.glob("*.plist.*")):
+        if prefixes and not path.name.startswith(prefixes):
+            continue
+        try:
+            out.append(disabled_row(path.name, path.read_bytes()))
+        except OSError as exc:
+            out.append(("disabled_job", f"{path.name} is DISABLED by rename and unreadable ({exc})"))
+    return out
+
+
+def count_scheduled(text: str) -> tuple[int, str]:
+    """How many jobs a JSON schedule store declares — pure, so the control needs no store on disk (BUG-492).
+
+    The store's SHAPE is not assumed: goose's own `schedule.json` has moved between versions, and a reader that
+    demanded one shape would report an unreadable store as an EMPTY one — absent-is-not-zero, one level up
+    (D-2957). A list, or a dict of lists/dicts under any key, is counted; anything else is UNRESOLVED and says so.
+    """
+    try:
+        doc = json.loads(text or "null")
+    except ValueError as exc:
+        return (-1, f"UNRESOLVED (not JSON: {exc})")
+    if isinstance(doc, list):
+        return (len(doc), "")
+    if isinstance(doc, dict):
+        total = 0
+        for value in doc.values():
+            if isinstance(value, list):
+                total += len(value)
+            elif isinstance(value, dict):
+                total += 1
+        return (total, "")
+    return (-1, f"UNRESOLVED (a {type(doc).__name__} declares no job)")
+
+
+def unread_store_rows(paths: list[str]) -> list[tuple[str, str]]:
+    """A SCHEDULER HOME THIS READER DOES NOT RESOLVE (D-3374) — the census's own blind spot, named.
+
+    Goose 1.57 keeps scheduled jobs in its OWN store and runs them INSIDE the goose process: a fourth scheduler
+    home, whose existence condition is "the app is open" rather than "the machine is up". Nothing here resolves
+    those jobs, so a job placed there would be invisible to every rail in this tree — which is BUG-1336's shape
+    with a new address. The repair is not to read another format; it is to make the store's CONTENT visible
+    enough that nobody can believe a job runs there unobserved.
+    """
+    out: list[tuple[str, str]] = []
+    for raw in paths:
+        path = _expand(raw)
+        if not path.exists():
+            continue                       # an absent store runs nothing: reported by the census, not here
+        try:
+            count, detail = count_scheduled(path.read_text(encoding='utf-8'))
+        except OSError as exc:
+            out.append(("unread_surface", f"{raw} exists and cannot be read ({exc}) — a store this reader "
+                                          f"does not resolve is NOT an empty store"))
+            continue
+        if count != 0:
+            out.append(("unread_surface",
+                        f"{raw} declares {count if count > 0 else 'an unknown number of'} scheduled job(s) "
+                        f"{detail}— this reader does NOT resolve them and nothing in this tree does (D-3374): "
+                        f"move the job to a read home, or declare the surface here"))
+    return out
+
+
 def read_launchctl(text: str) -> dict[str, int | None]:
     """`launchctl list` -> {label: last exit code}. Columns are PID, Status, Label; PID '-' means not running."""
     codes: dict[str, int | None] = {}
@@ -379,6 +475,30 @@ def _selftest() -> int:
        verdict(healthy, {"foreign_tree": "REPORT", "interpreter_drift": "REPORT"}) == 0
        and verdict(healthy + [("id", "missing_program", "m")], {"missing_program": "FAULT"}) == 1)
 
+    # D-3374: THE THIRD STATE. A `*.plist` glob is blind to a rename, so a census taken with it reports the
+    # job's absence as a fact. Both halves are proved: the glob's blindness, and the reader's sight.
+    ok("a `*.plist` glob is BLIND to a DISABLED agent while the census glob sees it (D-3273)",
+       not Path("com.maxwell.x.plist.DISABLED").match("*.plist")
+       and Path("com.maxwell.x.plist.DISABLED").match("*.plist.*"))
+
+    _disabled = plistlib.dumps({"Label": "com.maxwell.x", "ProgramArguments": ["/bin/sh", "/no/such/x.sh"]})
+    _cls, _msg = disabled_row("com.maxwell.x.plist.DISABLED", _disabled)
+    ok("a DISABLED agent is a THIRD state, named with its label AND its missing workload",
+       _cls == "disabled_job" and "com.maxwell.x" in _msg and "workload MISSING" in _msg
+       and "neither installed nor absent" in _msg)
+
+    ok("an UNPARSEABLE disabled agent is still reported, never dropped from the census",
+       disabled_row("com.maxwell.y.plist.DISABLED", b"not a plist")[0] == "disabled_job")
+
+    # D-3374: A SCHEDULER HOME THIS READER DOES NOT RESOLVE. Two-sided: an empty store is silence (nothing runs
+    # there), a store with jobs is a row, and an unreadable store is a row rather than an empty one (D-2957).
+    ok("a schedule store with jobs is REPORTED as an unread surface, and an empty one is silence",
+       count_scheduled('{"scheduled_recipes": [{"id": "a"}, {"id": "b"}]}') == (2, "")
+       and count_scheduled("[]") == (0, "")
+       and count_scheduled('{"other": 1}') == (0, ""))
+    ok("a store this reader cannot parse is UNRESOLVED_never_read_as_empty",
+       count_scheduled("not json")[0] == -1 and count_scheduled("42")[0] == -1)
+
     print(f"\n{passed}/{passed + failed} control(s) passed")
     return 0 if failed == 0 else 1
 
@@ -410,6 +530,12 @@ def main(argv: list[str] | None = None) -> int:
             rows.append((job.id, cls, msg))
     for cls, msg in census(declared, installed):
         rows.append(("(registry)", cls, msg))
+    for cls, msg in unread_store_rows(list(scheduler.get("unread_stores", []))):
+        rows.append(("(surfaces)", cls, msg))
+    # D-3374: the THIRD state, read from the same home with a glob that can see a rename.
+    for cls, msg in disabled_agents(_expand(scheduler["launchagents_dir"]),
+                                    tuple(scheduler.get("owned_launchagent_prefixes", []))):
+        rows.append(("(launchagents)", cls, msg))
     rows.sort(key=lambda r: (classes.get(r[1]) != "FAULT", r[0], r[1]))
 
     if args.json:

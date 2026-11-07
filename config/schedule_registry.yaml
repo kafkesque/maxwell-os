@@ -37,6 +37,11 @@ scheduler:
   system_program_roots: ['/bin', '/sbin', '/usr/bin', '/usr/sbin', '/usr/local/bin', '/opt/homebrew/bin', '/System']
   #: The ONE home for "which python this repo means" (D-3034). Read, never restated.
   interpreter_home: '@config/pipeline_config.yaml#run.python_bin'
+  #: SCHEDULER HOMES THIS READER DOES NOT RESOLVE (D-3374). Declared so their CONTENT is visible: a store that
+  #: exists and declares jobs is printed, because a job placed in a home no rail reads is BUG-1336's shape with a
+  #: new address. MEASURED 2026-11-07: goose 1.57's built-in scheduler runs INSIDE the goose process and keeps
+  #: its jobs here; the store did not exist, so 0 jobs — which is exactly why task B was NOT installed there.
+  unread_stores: ['~/.local/share/goose/schedule.json']
   #: macOS TCC-protected roots: launchd's background context is denied read/exec on these (MEASURED, BUG-940: the
   #: engine guard exited 126 "Operation not permitted" every 30 s for four days because its ProgramArguments
   #: resolved inside ~/Library/CloudStorage). A job installed here CANNOT run, however healthy its file bits are.
@@ -65,6 +70,18 @@ classes:
   declared_not_installed: REPORT  # an intent with no install — an owner act owed, not a fault
   foreign_tree: REPORT            # the program lives outside this repo root (a stale checkout): reported, not ours
   receipt_stale: REPORT           # the job's declared artifact is older than its period allows
+  #: D-3374: launchd reads only `*.plist`, so `<label>.plist.DISABLED` is a THIRD state — neither installed nor
+  #: absent. REPORT, never FAULT: switching a job off is a legitimate owner act, and MEASURED 2026-11-07 the two
+  #: disabled agents in this home both name the OLD checkout (already-known dead-tree conflict, not a new
+  #: defect). What the class repairs is the CENSUS — a `*.plist` glob reports those two as ABSENT, i.e. as a
+  #: fact, which is D-3273's failure in its smallest form.
+  disabled_job: REPORT
+  #: D-3374: Goose 1.57 keeps scheduled jobs in its OWN store and runs them INSIDE the goose process (measured:
+  #: `goose schedule services-status` — "the built-in scheduler runs within the goose process"). That is a fourth
+  #: scheduler home whose existence condition is "the app is open", not "the machine is up". This reader does not
+  #: resolve its jobs, so a job placed there is invisible to every rail here. The class makes the store's CONTENT
+  #: visible; it does not grade it, because an agent-hosted schedule is a legitimate choice for a JUDGMENT task.
+  unread_surface: REPORT
 
 #: THE DECLARED JOBS. `state: installed` means the registry asserts it SHOULD be on the machine; `state:
 #: intent` means the OS wants it and the install is an owner act. The census runs in BOTH directions, so an entry

@@ -31833,3 +31833,100 @@ decisions:
     do not is an EXISTING external evaluator with a human signature on it, so the admissible RSI here is narrower and cheaper than in the papers - and the cheapest admissible loop (L2, routing learned from
     a ledger that already exists) needs no new machinery at all. The record deliberately does NOT build a loop: the first act is to measure how much of the always-loaded context is superseded history and
     what the routing ledger can already predict, because on a 40-hour runway an unmeasured loop is the most expensive thing that could be built.'
+- id: D-3374
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting, answering the owner's direct question "can the goose scheduler feature do manual task B — is it not better, more reliable and simpler"). The DECLARATION is the agent's; the crontab
+    cleanup it depends on remains the owner's act, unchanged by this record.
+  category: SCHEDULING / HOSTING / CENSUS INTEGRITY / D-3272 / D-3273 / BUG-1336 / BUG-492 / C16
+  title: A SCHEDULE'S HOST IS CHOSEN BY ITS EXISTENCE CONDITION - the balance reading belongs on launchd, the goose built-in scheduler is REFUSED for it, DISABLED is a third census state, and a scheduler
+    home no rail reads is a blind spot with an address
+  bugs:
+  - BUG-1336
+  does_not_supersede:
+  - D-3372
+  - D-3373
+  files:
+  - scripts/check_schedule_health.py
+  - config/schedule_registry.yaml
+  decision: '1. THE QUESTION WAS RIGHT AND THE ANSWER IS STILL NO, FOR A MEASURED REASON. goose 1.57 ships a scheduler (`goose schedule add --cron --recipe-source`, state in its own store, `--params` for
+    recipe parameters) and it is genuinely SIMPLER to declare than a launchd agent: one command, no plist, no wrapper, and every run leaves a SESSION. It fails task B on three of the four conditions D-3372
+    defined, and each failure is a measurement rather than a preference. (a) EXISTENCE. `goose schedule services-status` answers "the built-in scheduler runs within the goose process and requires no external
+    services" - so its existence condition is THE APP IS OPEN, not THE MACHINE IS UP. MEASURED on this machine at 15:29: system uptime 8 days 2 h, `/Applications/Goose.app` started 12:44 the same day. A
+    12 h staleness ceiling hosted on an app-scoped clock is stale every night the app is closed, and it goes stale SILENTLY - there is no missed-run artifact, only a `scheduler_job_failed` telemetry counter
+    for runs that failed rather than runs that never happened (D-3036). (b) CENSUS. The ONE scheduler reader resolves two homes (`crontab -l`, `~/Library/LaunchAgents/*.plist` + `launchctl list`); a job
+    in goose''s store is invisible to it, so BUG-1336''s shape would return with a new address - a green automation nobody can see. (c) COST AND DETERMINISM. A scheduled recipe is an AGENT TURN: it costs
+    tokens to execute a deterministic `python3 scripts/cloud_balance.py --record`, and it puts a stochastic executor in front of an act whose entire product is a hash over an HTTP response. A model where
+    an instrument suffices is the substitution this tree exists to avoid. ONE GENUINE ADVANTAGE IS CONCEDED AND KEPT: a goose-scheduled run leaves a session row, which cron does not - so the host is chosen
+    per task, not banned. 2. THEREFORE THE HOST OF TASK B IS A LAUNCHD AGENT, and it stays DECLARED-BUT-NOT-INSTALLED until two preconditions land: the `attended: true|false` provenance bit on the ledger
+    row (a schema act: an automatic reading must not clear the human-attention clock, BUG-1208), and the owner''s crontab cleanup (BUG-1336). This record changes no schedule; it fixes which host the automation
+    belongs to when it is allowed. 3. WHERE THE GOOSE SCHEDULER IS THE RIGHT HOST, DECLARED SO IT IS NOT A BLANKET REFUSAL: a JUDGMENT-shaped, once-a-day, cost-bearing job whose missed day degrades gracefully
+    and whose session receipt is worth having - the periodic market-research SYNTHESIS over lane output, not the lane itself (the lane is zero-token and deterministic). Any such job must be declared in
+    `config/schedule_registry.yaml#scheduler.unread_stores`, which this record adds, so its CONTENT is visible to the one reader even though its jobs are not resolved. A scheduler home nobody can see is
+    the defect; a scheduler home that is seen and chosen is a host. 4. DISABLED IS A THIRD CENSUS STATE (the finding this question surfaced). launchd reads only `*.plist`, so `<label>.plist.DISABLED` is
+    neither installed nor absent - it is a job somebody switched off by renaming - and every `*.plist` glob is blind to it. MEASURED 2026-11-07 in `~/Library/LaunchAgents`: `com.maxwell.memoryguardian`
+    and `com.maxwellos.watchdog`, both renamed at the same second on 2026-06-29, and BOTH still naming the OLD checkout (`maxwell os/tools/memory_guardian.py`, `maxwell os/tools/watchdog_guard.py`) - i.e.
+    the dead second tree is wired in a third time, invisibly. A census taken with a glob that cannot see a file reports that file''s absence as a fact, which is D-3273 in its smallest form. The class is
+    REPORT, never FAULT: switching a job off is a legitimate owner act, and what the class repairs is the CENSUS, not the owner''s choice. 5. THE RULE THIS RECORD ADDS: no unattended job of this OS may
+    live in a scheduler home the census does not read. Its reader is `check_schedule_health.py::unread_store_rows`, which prints the job COUNT of every declared unread store, so the blind spot can never
+    again be a place where a job hides - and an unparseable store is UNRESOLVED, never read as empty (D-2957 one level up).'
+  evidence: 'MEASURED 2026-11-07, on this machine, in the order the claims were tested. (a) `goose --version` = 1.57.0; `goose schedule list` = "No scheduled jobs found"; `goose schedule services-status`
+    = "Service management has been removed ... The built-in scheduler runs within the goose process and requires no external services"; `goose schedule add --help` requires `--schedule-id --cron --recipe-source`;
+    the scheduler''s own storage strings are `schedule.json` / `scheduled_recipes` / `Failed to get scheduler storage path` / `scheduler_job_failed`, and no such store exists under `~/.local/share/goose`
+    or `~/Library/Application Support/Block/goose`. (b) Uptime 8 days 2:13 (boot 2026-10-30 13:17) against `Goose.app` start 2026-11-07 12:44:08 - the app is NOT continuous on this machine, so an app-scoped
+    scheduler cannot hold a 12 h ceiling. (c) `~/Library/LaunchAgents` holds two owned agents by rename: `com.maxwell.memoryguardian.plist.DISABLED` and `com.maxwellos.watchdog.plist.DISABLED`, both mtime
+    2026-06-29 10:58:49, both carrying `ProgramArguments` whose workload path is inside `/Users/barn/Library/CloudStorage/Dropbox/claude projects/maxwell os/tools/` - a tree that is no longer this OS. (d)
+    The reader after this record: 21/21 known-answer controls pass, including the two-sided control that a `*.plist` glob is BLIND to a DISABLED agent while the census glob sees it, and that a store with
+    jobs is reported while an empty one is silence.'
+  rationale: 'The owner asked the right question - a built-in scheduler is simpler than a plist - and the answer a senior systems architect owes is not "ours is better" but WHICH CONDITION EACH HOST GUARANTEES.
+    cron guarantees a clock the machine keeps and a user environment it does not (BUG-1336''s three mechanisms); launchd guarantees both and refuses TCC-protected roots (BUG-940, measured exit 126); the
+    goose scheduler guarantees an agent turn with a session receipt and guarantees NOTHING when the app is closed. For an act whose whole value is that a fact was read within 12 hours, the existence condition
+    IS the feature, so the host with the weakest one cannot carry it - however much code it saves. The same measurement direction caught the opposite error: the one reader now names the states it does NOT
+    resolve (DISABLED, and the agent-hosted store), because a census that silently omits a state is worse than one that reports too much.'
+- id: D-3375
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting). The DATE is the owner's word already given ("the agreed temporary period ends 6 December"); what this record adds is that the date is now a machine-readable instant with a reader,
+    and that the runway is computed against it instead of being described in prose.
+  category: COST / HORIZON / MEASUREMENT INTEGRITY / BUG-1338 / D-3273 / D-3101 / C12 / C16
+  title: THE ARRANGEMENT ENDS ON 6 DECEMBER AND THE RUNWAY IS THE SCHEDULE - the horizon is now computed from a declared instant, and the model the policy calls "never the default" has a reader that fires
+    on arithmetic alone
+  bugs:
+  - BUG-1338
+  does_not_supersede:
+  - D-3373
+  files:
+  - pipeline/delegation_economy.py
+  - config/delegation_economy.yaml
+  - config/escalation_policy.yaml
+  decision: '1. THE DATE IS DECLARED, IN ONE HOME, AS AN INSTANT. `config/delegation_economy.yaml#arrangement.ends_at` = 2026-12-06T23:59:59+01:00, with the authority, what ends, and the note that the ceiling
+    and the balance are different bounds. A timestamp carrying no UTC offset is REFUSED rather than assumed: an end in an unknown timezone is not an end. The ceiling is NOT restated in that block - `ceiling.cloud_cost_usd`
+    remains its one home (C12). Why it needed a home at all: until today the deadline existed only in conversation, and no instrument in the tree could compare it to anything, which made the one fact that
+    can invalidate the whole plan unreadable. 2. THE COMPARISON IS MADE IN THE RIGHT DIMENSION, THROUGH A MEASURED BRIDGE. A runway is in ACTIVE hours; a deadline is in WALL hours. Printing "40 h of runway
+    against 29 days" would be D-3273''s error in its purest form - a number claiming more than its instrument measured - because this machine does not spend one hour of work per hour of wall time. So `horizon_reading()`
+    divides by the density the window ALREADY measured (active span / elapsed span) and returns the projected depletion instant, labelled as a projection OF ONE WINDOW. Three non-answers are named rather
+    than guessed: UNPROJECTABLE (no density), UNMEASURED (no runway), PASSED (the declared end is already in the past, i.e. the declaration is stale). 3. THE READING, MEASURED 2026-11-07 15:47 (24 h window):
+    2,429 rows, 23.20 ACTIVE hours inside 23.21 elapsed (density 1.00 - this machine works the wall clock it is awake), rate 0.1704 USD/h, balance 6.7800 USD, spendable 6.7800 bound BY THE BALANCE (not
+    the 50 USD monthly ceiling), runway 39.8 h. HORIZON: 29.3 days to the declared end; the runway buys 39.8 active hours, i.e. 1.36 active hours for each of those days; PROJECTED DRY 2026-11-09 07:23 -
+    27.7 days short of the deadline. THE CONSEQUENCE, and it is the reason this record exists: the remaining work is a 40-AGENT-HOUR plan, not a 29-day plan. Any plan that only makes sense over 29 calendar
+    days is already impossible at the measured density, and the only three levers that move the horizon are the rate (cheaper seat), the balance (an owner top-up) and the density (fewer, denser sittings
+    - which is why D-3373''s "loops that SHRINK the context a sitting carries" is a budget line and not a preference). 4. THE BY MODEL JOIN MAKES `model_choice` FALSIFIABLE, WHICH BUG-1338 SAID WAS IMPOSSIBLE
+    AFTER THE FACT. The ledger records no CLASS column, so "pro is never the default" could not be checked. It does record a MODEL per row, and a cost per row, so the share IS checkable even where the class
+    is not. `pricing.cost_levers.model_choice` gains a machine-readable `default_model: deepseek-flash` and `quality_models: [deepseek-v4-pro]`; `--burn` prints calls %, cost %, input tokens and cache-hit
+    per model and FLAGS a non-default model whose own share of the window''s rate would exhaust the declared monthly ceiling. The flag is arithmetic against a number the owner already set - no invented
+    threshold, no taste. 5. IT FLAGS TODAY. MEASURED: deepseek-v4-pro 285 of 2,429 calls (11.7 %) carried 1.6295 of 3.9551 USD (41.2 %), which projects to 50.56 USD for a calendar month against the declared
+    50.00. The declaration was not false, it was UNVERIFIABLE - and an unverifiable rule about money is the one that gets tuned by whoever is spending it. The reader does not forbid the model (it is the
+    QUALITY seat by declaration); it makes the share impossible to hold silently. THE CLASS COLUMN REMAINS OPEN as BUG-1338: this repairs the join, not the metering. 6. IT IS REPORTED, NEVER GATED (rc unchanged).
+    A horizon the tree cannot repair must not turn a ladder line red - D-3101''s anti-pattern, where a permanently-red line disabled the whole ladder from line 54 - and the same reasoning applies to a non-default
+    model share that only the owner can change. Both print loudly on every `--burn`, which `just health-boot` runs at session start.'
+  evidence: 'MEASURED 2026-11-07 15:29, `python3 pipeline/delegation_economy.py --burn` and `--burn --json` on the real ledger and the real balance: rows in window 2,429 (2,429 priced, 0 UNKNOWN, 0 undated);
+    cost in window 3.9551 USD; span 23.20 h active / 23.21 h elapsed; rate 0.1704 USD/h; spent this month 5.8400 USD; balance 6.7800 USD; spendable 6.7800 bound by balance; balance age 4.4 h; runway 39.8
+    h. BY MODEL: deepseek-flash 2,137 calls / 88.0 % / 2.3227 USD / 58.7 % / 98.7 % cache hit; deepseek-v4-pro 285 / 11.7 % / 1.6295 USD / 41.2 % / 93.8 % cache hit; four further rows at 0.0000 USD (gpt-oss-20b,
+    nemotron-3-ultra, glm-4.7-flash, glm-4.5-flash). HORIZON: ends 2026-12-06 23:59 CET, 29.4 days / 704.4 h left, density 1.00, projected dry 2026-11-09 07:23 CET, verdict ENDS EARLY. Controls: `--selftest`
+    45/45, of which twelve are new - including that shares sum to one and calls and cost both reconcile to the window, that the model the declaration NAMES as default is never flagged, that an undeclared
+    block is UNVERIFIED rather than a silent no-flag, that active hours are converted to wall hours before comparison, and that a naive timestamp is refused.'
+  rationale: 'The owner''s standing instruction is that every decision is taken through a senior systems lens and that the progression must not mutate. The mutation risk here was not a wrong number; it
+    was that the plan''s own binding constraint lived in prose and therefore could not be contradicted by any instrument. A deadline with no reader is the same defect class as a rail with no exerciser (BUG-492)
+    or a declaration with no consumer (BUG-1241) - a sentence everybody believes because nothing can disagree with it. The fix is deliberately small: one declared instant, one pure function that joins two
+    dimensions through a measured density, and one table over data already on disk. It builds no new system, gates nothing, and its entire value is that from today the plan can be WRONG in a way somebody
+    sees - 40 hours of agent time, 1.36 hours a day, and a projected dry account two days out.'

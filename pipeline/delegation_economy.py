@@ -38,6 +38,7 @@ Usage: python3 pipeline/delegation_economy.py            # the reading
 from __future__ import annotations
 
 import argparse
+import calendar
 import collections
 import datetime
 import json
@@ -363,6 +364,146 @@ def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
     return resolved
 
 
+def by_model_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The declared default/quality model names, resolved (BUG-1338; authority C12).
+
+    WHY AN ABSENT BLOCK IS A NAMED GAP AND A MALFORMED ONE IS FATAL. `--burn` already answers a question
+    that has nothing to do with this one, and `burn_config`'s own docstring records why a new question may
+    not take an old reader down with it. So an undeclared block yields `declared: False` with a reason the
+    report PRINTS — absence must be visible, never silent (BUG-1241) — while a block that EXISTS and
+    resolves to nothing is a defect: a name resolving to nothing would measure against nothing (C16).
+    """
+    block = (cfg.get("burn") or {}).get("by_model")
+    if not isinstance(block, dict) or not block:
+        return {"declared": False,
+                "why": "burn.by_model is not declared — the BY MODEL table prints shares but cannot name a "
+                       "model NON-DEFAULT, so `pricing.cost_levers.model_choice` stays UNVERIFIED (BUG-1338)"}
+    missing = [key for key in ("default", "quality") if key not in block]
+    if missing:
+        raise SystemExit(f"FATAL: burn.by_model.{missing[0]} is not declared — a table with no declared "
+                         f"default has nothing to compare against (C12/C16)")
+    default = pointer(block["default"]).strip()
+    if not default or default.startswith("@"):
+        raise SystemExit("FATAL: burn.by_model.default does not resolve to a model name — the flag it feeds "
+                         "would compare against nothing (C16)")
+    raw = resolve(block["quality"])
+    quality = ([part.strip() for part in str(raw).split(",") if part.strip()] if isinstance(raw, str)
+               else [str(item).strip() for item in (raw or []) if str(item).strip()])
+    return {"declared": True, "default": default, "quality": quality}
+
+
+def arrangement_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The arrangement's declared END, as an instant — the one fact no ledger column can supply.
+
+    A timestamp with NO UTC OFFSET is refused rather than assumed: an end in an unknown timezone is not an
+    end, and the whole reason this block exists is that a date in prose could not be compared to a runway
+    (D-3273). The ceiling is NOT restated here — it is `ceiling.cloud_cost_usd`, its one home (C12).
+    """
+    block = cfg.get("arrangement")
+    if not isinstance(block, dict) or not block:
+        return {"declared": False,
+                "why": "arrangement.ends_at is not declared — the arrangement has no declared end, so a "
+                       "runway cannot be held against one"}
+    ends = block.get("ends_at")
+    if not ends:
+        raise SystemExit("FATAL: arrangement.ends_at is absent — an arrangement with no end is not "
+                         "temporary, and its date belongs in config, not in prose (C12/C16)")
+    try:
+        stamp = datetime.datetime.fromisoformat(str(ends))
+    except ValueError as exc:
+        raise SystemExit(f"FATAL: arrangement.ends_at '{ends}' is not an ISO-8601 timestamp ({exc}) (C16)") from exc
+    if stamp.tzinfo is None:
+        raise SystemExit(f"FATAL: arrangement.ends_at '{ends}' carries no UTC offset — an end in an unknown "
+                         f"timezone is not an end (C16)")
+    return {"declared": True, "ends_at": stamp.timestamp(), "ends_iso": str(ends)}
+
+
+def model_reading(inner: dict[str, Any], declared: dict[str, Any], ceiling_usd: float | None,
+                  days_in_month: float, rate: float | None = None) -> dict[str, Any]:
+    """The per-model split of the window, and the ONE flag that is arithmetic rather than taste (BUG-1338).
+
+    A SHARE IS A FACT AND IS ALWAYS PRINTED. The FLAG is narrower: a model the declaration does not name as
+    the default, whose own share of the window's rate would exhaust the declared monthly ceiling. No
+    threshold is invented — the projection is the window's own rate over the calendar's own length, and the
+    yardstick is the ceiling the owner already set. A window whose rate is unmeasured projects nothing.
+    """
+    total_cost = float(inner.get("cost_usd") or 0.0)
+    total_calls = int(inner.get("calls") or 0)
+    projected = (float(rate) * 24.0 * float(days_in_month)) if rate else None
+    rows: list[dict[str, Any]] = []
+    flagged: list[dict[str, Any]] = []
+    for model, bucket in inner.get("by_model") or []:
+        row = {"model": model, "calls": bucket["calls"],
+               "call_share": (bucket["calls"] / total_calls) if total_calls else None,
+               "input": bucket["input"], "cache_read": bucket["cache_read"], "output": bucket["output"],
+               "cost_usd": bucket["cost_usd"],
+               "cost_share": (bucket["cost_usd"] / total_cost) if total_cost else None,
+               "cache_hit": (bucket["cache_read"] / bucket["input"]) if bucket["input"] else None}
+        rows.append(row)
+        if (declared.get("declared") and model != declared["default"] and projected and ceiling_usd
+                and row["cost_share"] is not None):
+            own = row["cost_share"] * projected
+            if own > float(ceiling_usd):
+                flagged.append({"model": model, "projected_month_usd": own,
+                                "ceiling_usd": float(ceiling_usd),
+                                "cost_share": row["cost_share"], "call_share": row["call_share"]})
+    return {"rows": rows, "flagged": flagged, "projected_month_usd": projected,
+            "default": declared.get("default"), "quality": declared.get("quality") or [],
+            "why_no_flag": "" if declared.get("declared") else str(declared.get("why") or "")}
+
+
+def horizon_reading(reading: dict[str, Any], arrangement: dict[str, Any],
+                    now: float | None = None) -> dict[str, Any]:
+    """The runway held against the declared END — two quantities in DIFFERENT dimensions, joined honestly.
+
+    A RUNWAY IS IN ACTIVE HOURS AND A DEADLINE IS IN WALL HOURS. Comparing 40 h of runway to 29 days would
+    be the D-3273 error in its purest form (a number claiming more than its instrument measured), so the join
+    goes through the density the window already measured: active hours per elapsed hour. The depletion time
+    is then a PROJECTION OF ONE WINDOW, and it says so. Nothing here is gated: a horizon the tree cannot
+    repair must not turn a ladder line red (D-3101's anti-pattern), only be impossible to miss.
+    """
+    clock = time.time() if now is None else now
+    out: dict[str, Any] = {"verdict": "UNDECLARED", "why": "", "ends_at": None, "wall_hours_left": None,
+                           "density": None, "depletion_at": None, "shortfall_days": None,
+                           "runway_hours": reading.get("runway_hours")}
+    if not arrangement.get("declared"):
+        out["why"] = str(arrangement.get("why") or "")
+        return out
+    wall_left = (float(arrangement["ends_at"]) - clock) / 3600.0
+    out["ends_at"], out["wall_hours_left"] = arrangement["ends_at"], wall_left
+    active, elapsed = reading.get("active_hours"), reading.get("elapsed_hours")
+    density = (float(active) / float(elapsed)) if active and elapsed and float(elapsed) > 0 else None
+    out["density"] = density
+    runway = reading.get("runway_hours")
+    if wall_left <= 0:
+        out["verdict"] = "PASSED"
+        out["why"] = ("the declared end is already in the past — the declaration is STALE, and a stale "
+                      "horizon is worse than none because it would compare a current runway to a dead date")
+        return out
+    if runway is None:
+        out["verdict"] = "UNMEASURED"
+        out["why"] = "no runway in this window, so there is nothing to hold against the end"
+        return out
+    if not density:
+        out["verdict"] = "UNPROJECTABLE"
+        out["why"] = ("the window's active span is zero or absent, so active hours cannot be converted to "
+                      "wall hours — a projection over no elapsed time would be an invention (D-3273)")
+        return out
+    wall = float(runway) / density
+    out["depletion_at"] = clock + wall * 3600.0
+    if wall < wall_left:
+        out["verdict"] = "ENDS EARLY"
+        out["shortfall_days"] = (wall_left - wall) / 24.0
+        out["why"] = (f"at the density this window measured ({density:.2f} active h per wall h) the runway "
+                      f"buys {wall:,.1f} more wall-clock hours — {out['shortfall_days']:,.1f} days short of "
+                      f"the declared end")
+    else:
+        out["verdict"] = "COVERS"
+        out["why"] = (f"at the density this window measured ({density:.2f} active h per wall h) the runway "
+                      f"buys {wall:,.1f} wall-clock hours against {wall_left:,.1f} h to the declared end")
+    return out
+
+
 def capacity_reading(now: float | None = None) -> dict[str, Any]:
     """CAPACITY: what can actually be spent, from the ONE balance instrument — never `ceiling - spent`.
 
@@ -416,14 +557,28 @@ def burn_window(rows: list[dict[str, Any]], window_hours: float,
     cost, cost_rows, cost_unknown, calls = 0.0, 0, 0, 0
     stamps: list[float] = []
     by_session: dict[str, dict[str, float]] = {}
+    by_model: dict[str, dict[str, float]] = {}
     for row in inside:
         calls += 1
         value = row.get("cost")
+        # WHICH MODEL (BUG-1338): the ledger's own `model` column, counted for EVERY row — a model's call share
+        # is a fact about the bill even when its cost is unknown, and dropping those rows would make an
+        # expensive-but-unpriced model look cheap. A row with no model name is grouped under a NAMED absence,
+        # never dropped (D-2957) — the same discipline as `by_session`.
+        model_bucket = by_model.setdefault(str(row.get("model") or "(no model recorded)"),
+                                           {"calls": 0, "input": 0, "cache_read": 0, "output": 0,
+                                            "cost_usd": 0.0, "cost_rows": 0})
+        model_bucket["calls"] += 1
+        model_bucket["input"] += int(row.get("input") or 0)
+        model_bucket["cache_read"] += int(row.get("cache_read") or 0)
+        model_bucket["output"] += int(row.get("output") or 0)
         if value is None:
             cost_unknown += 1
         else:
             cost += float(value)
             cost_rows += 1
+            model_bucket["cost_usd"] += float(value)
+            model_bucket["cost_rows"] += 1
             # WHICH SITTING: the ledger's own column, never inferred from the model name. A row with no session
             # is grouped under a named absence rather than dropped (D-2957).
             bucket = by_session.setdefault(str(row.get("session") or "(no session recorded)"),
@@ -435,6 +590,7 @@ def burn_window(rows: list[dict[str, Any]], window_hours: float,
     last = max(stamps) if stamps else None
     return {"calls": calls, "cost_usd": cost, "cost_rows": cost_rows, "cost_unknown": cost_unknown,
             "undated": undated, "first_at": first, "last_at": last,
+            "by_model": sorted(by_model.items(), key=lambda kv: -kv[1]["cost_usd"]),
             "active_hours": (last - first) / 3600.0 if first is not None and last is not None else None,
             "elapsed_hours": (clock - first) / 3600.0 if first is not None else None,
             "by_session": sorted(by_session.items(), key=lambda kv: -kv[1]["cost_usd"])}
@@ -510,7 +666,8 @@ def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[st
 
 
 def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[str, Any],
-                block: dict[str, Any], state: str, reasons: list[str], rc: int) -> None:
+                block: dict[str, Any], state: str, reasons: list[str], rc: int,
+                by_model: dict[str, Any] | None = None, horizon: dict[str, Any] | None = None) -> None:
     """The reading, with every quantity labelled by what measured it (D-3273)."""
     print(f"session burn — RATE from the harness ledger, CAPACITY from the provider balance "
           f"(window {block['window_hours']:g}h)")
@@ -548,6 +705,63 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
     print(f"  VERDICT         {state:>13}  rc {rc}")
     for line in reasons:
         print(f"    {line}")
+    _report_by_model(by_model)
+    _report_horizon(horizon)
+
+
+def _pct(value: float | None) -> str:
+    """A share as a percentage, or a dash — a missing share is never printed as 0 % (D-2957)."""
+    return "—" if value is None else f"{float(value) * 100.0:,.1f}%"
+
+
+def _report_by_model(by_model: dict[str, Any] | None) -> None:
+    """The BY MODEL table: shares first, then the ONE arithmetic flag (BUG-1338)."""
+    if by_model is None:
+        return
+    named = by_model.get("default")
+    print(f"  BY MODEL        declared default: {named if named else 'NONE DECLARED'}")
+    print(f"    {'model':<26}{'calls':>7}{'calls%':>8}{'cost USD':>11}{'cost%':>8}{'in tok':>12}{'hit%':>8}")
+    for row in by_model.get("rows") or []:
+        print(f"    {row['model']:<26}{row['calls']:>7,}{_pct(row['call_share']):>8}"
+              f"{row['cost_usd']:>11,.4f}{_pct(row['cost_share']):>8}{row['input']:>12,}"
+              f"{_pct(row['cache_hit']):>8}")
+    for flag in by_model.get("flagged") or []:
+        print(f"    ^ NON-DEFAULT MODEL OVER THE CEILING: {flag['model']} alone projects "
+              f"{flag['projected_month_usd']:,.2f} USD for a calendar month against the declared "
+              f"{flag['ceiling_usd']:,.2f} — on {_pct(flag['cost_share'])} of the cost for "
+              f"{_pct(flag['call_share'])} of the calls, so 'it is never the default' has stopped "
+              f"describing the bill (BUG-1338)")
+    if by_model.get("why_no_flag"):
+        print(f"    UNVERIFIED  {by_model['why_no_flag']}")
+
+
+def _report_horizon(horizon: dict[str, Any] | None) -> None:
+    """The HORIZON block: the declared end, and the runway converted into the deadline's own dimension."""
+    if horizon is None:
+        return
+    ends = horizon.get("ends_at")
+    when = (datetime.datetime.fromtimestamp(float(ends)).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+            if ends else "NONE DECLARED")
+    print(f"  HORIZON         {when:>20}  the DECLARED end of the arrangement — a word, not a measurement")
+    left = horizon.get("wall_hours_left")
+    if left is not None:
+        print(f"    time left       {left / 24.0:>13,.1f} d  ({left:,.1f} h of wall clock)")
+    if horizon.get("density") is not None:
+        print(f"    density         {horizon['density']:>13,.2f}  active h per wall h (this window's own "
+              f"span — the ONLY bridge between the two dimensions)")
+    runway = horizon.get("runway_hours")
+    if runway is not None and left and left > 0:
+        per_day = float(runway) / (left / 24.0)
+        print(f"    runway buys     {runway:>13,.1f} active h  =  {per_day:,.2f} active h for each of the "
+              f"{left / 24.0:,.1f} days left")
+    dry = horizon.get("depletion_at")
+    if dry is not None:
+        stamp = datetime.datetime.fromtimestamp(float(dry)).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+        print(f"    projected dry   {stamp:>20}  (runway / density — a PROJECTION OF ONE WINDOW, not a "
+              f"forecast)")
+    print(f"    HORIZON VERDICT {horizon.get('verdict', ''):>13}  {horizon.get('why', '')}")
+    print(f"                    ^ REPORTED, never gated (rc unchanged): the tree cannot repair a horizon, and "
+          f"a permanently red ladder line is D-3101's anti-pattern")
 
 
 def measure(config_path: pathlib.Path = CONFIG, *, ledger: pathlib.Path | None = None,
@@ -955,6 +1169,62 @@ def _selftest() -> int:
                        and burn_state(zero_rd, CAP, BURN)[0] == RC_OK
                        and burn_state(zero_rd, CAP, BURN)[1] == "NO-COST"))
 
+        # ── BUG-1338 / D-3374 CONTROLS: THE BY MODEL SPLIT AND THE HORIZON ────────────────────────
+        # The claim: "pro is never the default" is CHECKABLE, and a runway can be held against a calendar
+        # date without pretending active hours are wall hours. Each control is a way that could be false.
+        DECL = {"declared": True, "default": "deepseek-flash", "quality": ["deepseek-v4-pro"]}
+        mix_inner = burn_window([dict(brow(6, 1.0), model="deepseek-flash"),
+                                 dict(brow(4, 3.0), model="deepseek-v4-pro"),
+                                 dict(brow(2, 0.0), model="deepseek-v4-pro")], BURN["window_hours"], NOW)
+        mix_rd = burn_reading(mix_inner, CAP, BURN, NOW)
+        share = model_reading(mix_inner, DECL, 300.0, 30, mix_rd["rate_usd_per_hour"])
+        checks.append(("the_by_model_table_splits_every_row_and_its_shares_sum_to_one",
+                       len(share["rows"]) == 2
+                       and abs(sum(row["cost_share"] for row in share["rows"]) - 1.0) < 1e-9
+                       and share["rows"][0]["model"] == "deepseek-v4-pro"))
+        checks.append(("every row lands in exactly ONE model bucket: calls and cost BOTH reconcile",
+                       sum(row["calls"] for row in share["rows"]) == mix_inner["calls"]
+                       and abs(sum(row["cost_usd"] for row in share["rows"]) - mix_inner["cost_usd"]) < 1e-9))
+        checks.append(("a_non_default_model_whose_own_month_would_bust_the_ceiling_is_FLAGGED",
+                       len(share["flagged"]) == 1
+                       and share["flagged"][0]["model"] == "deepseek-v4-pro"
+                       and share["flagged"][0]["projected_month_usd"] > 300.0))
+        named_as_default = model_reading(mix_inner, {"declared": True, "default": "deepseek-v4-pro",
+                                                    "quality": []}, 300.0, 30, mix_rd["rate_usd_per_hour"])
+        checks.append(("the_model_the_declaration_NAMES_as_default_is_never_flagged",
+                       named_as_default["flagged"] == []))
+        checks.append(("an_undeclared_by_model_block_is_UNVERIFIED_rather_than_a_silent_no_flag",
+                       model_reading(mix_inner, {"declared": False, "why": "not declared"}, 300.0, 30,
+                                     1.0)["flagged"] == []
+                       and model_reading(mix_inner, {"declared": False, "why": "not declared"}, 300.0, 30,
+                                         1.0)["why_no_flag"] == "not declared"))
+        rd_syn = {"runway_hours": 10.0, "active_hours": 4.0, "elapsed_hours": 8.0}
+        hz_early = horizon_reading(rd_syn, {"declared": True, "ends_at": NOW + 100 * 3600}, NOW)
+        checks.append(("the_horizon_converts_ACTIVE_hours_to_WALL_hours_before_comparing_them",
+                       hz_early["verdict"] == "ENDS EARLY" and abs(hz_early["density"] - 0.5) < 1e-9
+                       and abs(hz_early["depletion_at"] - (NOW + 20 * 3600)) < 1e-6))
+        checks.append(("the_horizon_COVERS_when_the_runway_outlasts_the_remaining_wall_clock",
+                       horizon_reading(rd_syn, {"declared": True, "ends_at": NOW + 10 * 3600},
+                                       NOW)["verdict"] == "COVERS"))
+        checks.append(("the_horizon_is_UNPROJECTABLE_never_a_guess_when_the_density_is_zero_or_absent",
+                       horizon_reading(dict(rd_syn, active_hours=None),
+                                       {"declared": True, "ends_at": NOW + 100 * 3600},
+                                       NOW)["verdict"] == "UNPROJECTABLE"
+                       and horizon_reading(dict(rd_syn, runway_hours=None),
+                                           {"declared": True, "ends_at": NOW + 100 * 3600},
+                                           NOW)["verdict"] == "UNMEASURED"))
+        checks.append(("a_declared_end_already_in_the_past_is_PASSED_and_never_compared",
+                       horizon_reading(rd_syn, {"declared": True, "ends_at": NOW - 3600},
+                                       NOW)["verdict"] == "PASSED"))
+        try:
+            arrangement_config({"arrangement": {"ends_at": "2026-12-06T23:59:59"}})
+            naive_refused = False
+        except SystemExit:
+            naive_refused = True
+        checks.append(("an_end_with_no_UTC_offset_is_REFUSED_never_assumed_local",
+                       naive_refused and not arrangement_config(
+                           {"arrangement": {"ends_at": "2026-12-06T23:59:59+01:00"}}).get("ends_at") is None))
+
         # THE SHIPPED JOIN: burn_report reads a ledger AND a capacity through the same path --burn takes.
         jdb = _synth(tmp / "burn", [dict(model="deepseek-v4-pro", input_tokens=1000, output_tokens=10,
                                          cache_read_tokens=900, cost=2.0, cost_source="estimated",
@@ -1060,7 +1330,14 @@ def burn_report(cfg: dict[str, Any], *, now: float | None = None,
     inner = burn_window(rows, float(block["window_hours"]), now)
     reading = burn_reading(inner, cap, block, now)
     rc, state, reasons = burn_state(reading, cap, block)
-    return rc, {"inner": inner, "reading": reading, "state": state, "reasons": reasons}, cap
+    clock = time.time() if now is None else now
+    month = datetime.datetime.fromtimestamp(clock, datetime.UTC)
+    days_in_month = float(calendar.monthrange(month.year, month.month)[1])
+    split = model_reading(inner, by_model_config(cfg), (cfg.get("ceiling") or {}).get("cloud_cost_usd"),
+                          days_in_month, reading["rate_usd_per_hour"])
+    horizon = horizon_reading(reading, arrangement_config(cfg), clock)
+    return rc, {"inner": inner, "reading": reading, "state": state, "reasons": reasons,
+                "by_model": split, "horizon": horizon}, cap
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1089,7 +1366,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"burn": payload, "capacity": cap}, indent=1, default=str))
         elif payload:
             report_burn(payload["inner"], payload["reading"], cap, burn_config(cfg),
-                        payload["state"], payload["reasons"], rc)
+                        payload["state"], payload["reasons"], rc,
+                        payload.get("by_model"), payload.get("horizon"))
         return rc
     try:
         readings = read_economy(cfg)

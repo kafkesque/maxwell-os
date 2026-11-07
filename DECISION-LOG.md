@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1469 decisions (census stamp ff193b641689d96a, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1471 decisions (census stamp 186ea8f0d7d90adc, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1469 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 747 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1469, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1471 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 749 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1471, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 307 open.
 >
@@ -9158,3 +9158,95 @@ the runway *is* the schedule, and nothing in the tree said so until now.
 **Web search, declared once:** never routed through a paid model API. Search has its own quota-accounted lanes
 (`config/research_sources.yaml#discovery_sources`) and a market-research pass through `scripts/research_ref.py` costs
 **zero model tokens** by design — MEASURED today, 92 candidates across five lanes for nothing.
+### D-3374 — A SCHEDULE'S HOST IS CHOSEN BY ITS EXISTENCE CONDITION: launchd for the balance reading, the goose scheduler refused for it
+
+The owner asked whether goose's own scheduler would not be **better, more reliable and simpler** for manual task B.
+It is simpler — one command, no plist, and every run leaves a session — and it is still the wrong host, for a
+measured reason rather than a preference.
+
+**The four conditions, and which host guarantees which.**
+
+| condition | cron | launchd | goose built-in scheduler |
+|---|---|---|---|
+| **form** (does it parse) | yes | yes | validated by the CLI (refuses an empty cron) |
+| **existence** (does the program run on a clock) | machine up | **machine up** | **the app is open** |
+| **permission** (may it run from there) | user env swallowed (BUG-1336) | refuses TCC roots (BUG-940) | inherits the app's grants — *not measured* |
+| **census** (can the one reader see it) | yes | yes | **no — invisible to every rail** |
+
+`goose schedule services-status` says it in its own words: *"the built-in scheduler runs within the goose process
+and requires no external services."* That is the whole finding. Measured at 15:29 today: system uptime **8 days**,
+`Goose.app` started **12:44 today** — the app is not continuous on this machine. A 12 h staleness ceiling hosted on
+an app-scoped clock is stale every night the app is closed, and it goes stale **silently**: there is no
+missed-run artifact, only a `scheduler_job_failed` telemetry counter for runs that failed rather than runs that
+never happened (D-3036).
+
+Two more, and they are cost, not taste: a scheduled **recipe is an agent turn** — tokens spent to run a
+deterministic `--record` — and it puts a stochastic executor in front of an act whose entire product is a hash over
+an HTTP response.
+
+**One advantage is conceded, not discarded.** A goose-scheduled run leaves a *session*, which cron never does. So
+the host is chosen **per task**: judgment-shaped, once-a-day, cost-bearing jobs whose missed day degrades
+gracefully (the market-research *synthesis*, not the zero-token lane itself) are exactly what that scheduler is
+for — provided the store is **declared** in `config/schedule_registry.yaml#scheduler.unread_stores` so its content
+is visible to the one reader.
+
+**Task B therefore goes to launchd** — and stays `state: intent` until two preconditions land: the
+`attended: true|false` provenance bit on the ledger row (an automatic reading must not clear the human-attention
+clock, BUG-1208), and the owner's crontab cleanup.
+
+**The question surfaced a real blind spot: DISABLED is a third census state.** launchd reads only `*.plist`, so
+`<label>.plist.DISABLED` is neither installed nor absent — and every `*.plist` glob is blind to it. Measured in
+`~/Library/LaunchAgents`: **two** owned agents by rename, both switched off at the same second on 2026-06-29, and
+**both still naming the OLD checkout** — the dead second tree, wired in a third time, invisibly. A census taken
+with a glob that cannot see a file reports that file's absence as a *fact*: D-3273 in its smallest form. The class
+is REPORT, not FAULT — switching a job off is a legitimate owner act; what the class repairs is the census.
+
+**The rule this record adds:** no unattended job may live in a scheduler home the census does not read. Reader:
+`check_schedule_health.py::unread_store_rows`, which prints the job count of every declared unread store, and reads
+an unparseable store as UNRESOLVED rather than empty.
+
+Reader after this record: **21/21 known-answer controls**, including the two-sided control that a `*.plist` glob is
+blind to a DISABLED agent while the census glob sees it.
+### D-3375 — THE ARRANGEMENT ENDS ON 6 DECEMBER, AND THE RUNWAY IS THE SCHEDULE
+
+The deadline existed only in conversation. It now exists as an instant in config, with a reader — because a date no
+instrument can compare to anything is the same defect class as a rail nothing exercises: a sentence everybody
+believes because nothing can disagree with it.
+
+**The comparison must be made in one dimension.** A runway is in **active** hours; a deadline is in **wall** hours.
+Printing "40 h of runway against 29 days" would be D-3273's error in its purest form. So the join goes through the
+density the window already measured — active span ÷ elapsed span — and the depletion instant is labelled a
+**projection of one window**.
+
+**The reading, 2026-11-07 15:29 (24 h window):**
+
+| quantity | measured |
+|---|---|
+| rows / cost in window | 2,429 / 3.9551 USD |
+| span | **23.20 h active in 23.21 h elapsed → density 1.00** |
+| rate | 0.1704 USD/h |
+| balance / spendable | 6.7800 USD — **bound by the balance**, not the 50 USD ceiling |
+| runway | **39.8 h** |
+| horizon | 29.3 days to 2026-12-06, runway buys **1.36 active h per remaining day** |
+| projected dry | **2026-11-09 07:23 CET — 27.7 days short of the deadline** |
+
+The consequence is not advice, it is a budget line: **the remaining work is a 40-agent-hour plan, not a 29-day
+plan.** Any plan that only makes sense over 29 calendar days is already impossible at the measured density. Only
+three levers move the horizon — the rate (a cheaper seat), the balance (an owner top-up) and the density (fewer,
+denser sittings) — which is exactly why D-3373's *"loops that shrink the context a sitting carries"* is a budget
+item rather than a taste.
+
+**And the model the policy calls "never the default" now has a reader.** The ledger has no `class` column, so
+BUG-1338 said the claim was unverifiable after the fact — but it *does* record a model per row, so the **share** is
+checkable even where the class is not. `--burn` now prints calls %, cost %, input and cache-hit per model, and flags
+a non-default model whose own share of the window's rate would exhaust the declared monthly ceiling — arithmetic
+against a number the owner already set, no invented threshold.
+
+It fires today: **deepseek-v4-pro, 11.7 % of calls, 41.2 % of cost, 50.56 USD projected against a 50.00 ceiling.**
+The declaration was not false; it was unverifiable — and an unverifiable rule about money is the one that gets
+tuned by whoever is spending it. The class column itself stays **OPEN** as BUG-1338: this repairs the join, not the
+metering.
+
+Both readings are **reported, never gated** (rc unchanged) — a horizon the tree cannot repair must not turn a
+ladder line red (D-3101's anti-pattern). They print on every `--burn`, which `just health-boot` runs at session
+start. Controls: **45/45**, twelve of them new.

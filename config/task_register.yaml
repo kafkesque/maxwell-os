@@ -4023,7 +4023,7 @@ tasks:
   closed_by: assistant
 - id: T-357
   priority: SHOULD
-  state: open
+  state: done
   mover: owner
   class: declaration
   cost_tier: T0
@@ -4047,3 +4047,30 @@ tasks:
     ABSENT rather than zero (D-2957) and cannot be priced by the receipt.'
   gate: 'THE OWNER''S ONE WORD: (a) NAME the surface as the declared default, or (b) RESTORE the default by flipping the harness home. `python3 scripts/goose_profile.py --render knowledge` prints (b) exactly.'
   next_step_for_owner: say "name it" (and which profiles the default should carry) or "restore it" - the agent performs either; neither is performed on the owner's home without it
+  closed: '2026-11-07'
+  closure_evidence: python3 scripts/goose_profile.py --check -> ok extension-profiles (27 extension(s), 9 profile(s)) + ok provider, rc 0, no OWNER-OWED resident line; python3 scripts/measure_extension_cost.py
+    --json governance/evidence/EXTENSION_COST_20261107.json -> RESIDENT 11, stdio measured 2, 5 tool schema(s) = 3309 B = 827 tokens PER REQUEST; backup ~/.config/goose/config.yaml.bak-20261107-T357, byte
+    delta +3 (three enabled:true -> false), read back
+  closed_by: agent
+- id: T-358
+  priority: SHOULD
+  mover: owner
+  class: declaration
+  cost_tier: T0
+  title: DECLARE THE DELEGATE SEAT - every other tier in the economy has a home and the one that runs a sub-agent is inherited
+  source:
+  - D-3284
+  - D-3369
+  why: 'MEASURED 2026-11-07 from the harness ledger: every sub_agent session since 2026-11-05 inherited the PARENT''s paid provider (custom_deepseek; deepseek-v4-flash and deepseek-v4-pro, 0.198 USD across
+    four sessions), because no config declares what a delegate''s seat should be. That is not a D-3284 violation - a delegate that holds a sub-plan is conductor-class, and the paid conductor is the owner-ratified
+    seat - but it is the only tier in the economy with NO declaration and NO gate: the local instrument lane has config/escalation_policy.yaml, the escalation route has its reason vocabulary in config/delegation_economy.yaml,
+    the free-tier probes have cloud_route_health.py, and the delegate is read only from the ledger AFTER it has spent. A seat chosen by inheritance is a seat nobody chose, and the next reader cannot tell
+    a deliberate paid delegate from an oversight (D-3034: a declaration must resolve).'
+  evidence: 'MEASURED 2026-11-07. `select id, provider_name, json_extract(model_config_json,''$.model_name''), accumulated_cost from sessions where session_type=''sub_agent'' order by id desc limit 20`
+    -> 20261106_9 custom_deepseek/deepseek-v4-pro 0.0469, 20261105_3 deepseek-v4-flash 0.0422, 20261105_2 deepseek-v4-flash 0.0434, 20261104_3 / 20261104_2 deepseek-v4-flash 0.0213 / 0.0243; the 20261104_25
+    and 20261103_5..8 sub-agents ran maxwell_omlx at cost 0. No config file names a delegate seat: the delegate rules live in governance/AGENT_RULES.md as PROSE ("ALWAYS specify provider and model"), which
+    is advisory and has no reader.'
+  gate: THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instrument (maxwell_omlx) for every delegate whose material is repo content, with the paid seat only on a declared reason, or (b)
+    keep inheritance and DECLARE it as the paid conductor's own act. Either answer is a declared row; what is not lawful is a seat nobody chose.
+  next_step_for_owner: say "local delegates" or "inherited is fine" - the agent writes the declaration and its check
+  state: open

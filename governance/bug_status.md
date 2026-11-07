@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**303 open** / 868 closed / 2 held of 1173 ids.
+**302 open** / 869 closed / 2 held of 1173 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -313,7 +313,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1303 | (MED, OPEN 2026-11-06) — `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`, | 1 |
 | BUG-1306 | (LOW, OPEN 2026-11-06) — A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that | 1 |
 | BUG-1320 | (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the | 1 |
-| BUG-1330 | (HIGH, OPEN 2026-11-07) — FOUR MODELS RUN AT 25-50% OF THE WINDOW THEY SERVE, THE LIVE DECLARATION MATCHES NEITHER IN-FORCE DECISION, AND | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -8,17 +8,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1173 bugs (303 open / 868 closed / 2 held; highest OPEN = BUG-1330) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1173 bugs (302 open / 869 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1464 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 742 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1464, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1465 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 743 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1465, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
+> | T-358 | 🟠 SHOULD | DECLARE THE DELEGATE SEAT - every other tier in the economy has a home and the one that runs a sub-agent is in | THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instru |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -36568,4 +36568,53 @@ summary cold. (4) The remaining cost is the FIRST fill of a large context (a 262
 ~21 minutes), which is exactly what the routing predicate's `prefill_seconds(working_set) <= prefill_budget_s`
 exists to bound — the route, not the wall. STILL UNMEASURED on this rail: `Qwen3.6-35B-A3B-6bit`,
 `Qwen3.8-27B-MTP4` (the MLX 4-bit sibling of the dense 27B is the one with the 32 tok/s measurement).
+
+
+## BUG-1330 (HIGH, CLOSED 2026-11-07) — the owner ruled PARITY: the four capped models now declare the window they serve, and the compaction trigger moved from 52,428 to 180,000
+
+**THE RULING WAS THE OWNER'S AND IT WAS AN ACT, NOT A SENTENCE.** The three-way choice filed with this bug was
+`parity` / `half` / `keep the cap`. The owner ran the `parity` block: `context_limit: 262144` for exactly the four
+models whose declaration was BELOW what the server serves. Backup present and read back:
+`~/.config/goose/custom_providers/maxwell_omlx.json.bak-20261107`.
+
+**THE RECEIPT.** `python3 scripts/agent_context_probe.py` → rc 0, LAYER 1/2 prints `ok` for all four at
+`served=262144`, and the verdict line is `ok agent-context: the four layers agree, and nothing measured was written`.
+Before the act the same rail carried four `wasted_window` verdicts and the ladder had been printing them as four
+anonymous faults for three days.
+
+| model | declared BEFORE | declared NOW | served |
+|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 65,536 | **262,144** | 262,144 |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 65,536 | **262,144** | 262,144 |
+| Qwen3.8-27B-MLX-4bit | 131,072 | **262,144** | 262,144 |
+| Qwen3.8-27B-MTP4 | 131,072 | **262,144** | 262,144 |
+
+**WHAT THE DECLARATION ACTUALLY CONTROLS — MEASURED, NOT ASSUMED.** The same rail prints the harness's compaction
+knobs: `threshold 0.8 from default (GOOSE_AUTO_COMPACT_THRESHOLD)` and `cap 225000 from default
+(GOOSE_AUTO_COMPACT_TOKEN_LIMIT)`. So the trigger is `0.8 x min(declared, 225,000)`:
+
+- before: `0.8 x 65,536` = **52,428** (the A3B pair) and `0.8 x 131,072` = **104,857** (the 27B pair);
+- now: `0.8 x 225,000` = **180,000** for all four — the harness's own cap binds first, which is the honest statement
+  of the new ceiling. A declaration above 225,000 would change nothing observable, and this record does not claim
+  otherwise (D-3273).
+
+**WHAT THIS DOES NOT SETTLE, AND IS NOT CLAIMED HERE.** (1) Two of the four — `Qwen3.6-35B-A3B-6bit` and
+`Qwen3.8-27B-MTP4` — still have no prefill receipt of their own: the 15.56x A/B was measured on
+`Qwen3.6-35B-A3B-oQ4e-mtp` and the 32 tok/s figure on the dense 27B. Their declaration now inherits parity from a
+measurement of their FAMILY, which is a weaker claim than a reading of themselves, and the follow-up is two
+`--prefill-ab` runs, not an argument. (2) The clause-level collision with D-3115 STEP B is resolved in D-3369, which
+supersedes that decision's **declaration cap** and nothing else: the residency steps A, C, D and E stand.
+
+**THE ROLLBACK IS ONE LINE** and is recorded because a declaration edited in the owner's home must be reversible
+from its own block: `cp ~/.config/goose/custom_providers/maxwell_omlx.json.bak-20261107
+~/.config/goose/custom_providers/maxwell_omlx.json`.
+
+**ONE OPERATIONAL FINDING, FROM THE ACT ITSELF (not a defect in the tree).** The parity command SUCCEEDED; its
+VERIFICATION line did not run as written. The instruction ended with
+`python3 scripts/agent_context_probe.py | head -3   # expect 0 declared faults`, and the paste was executed by
+**zsh**, which does not treat `#` as a comment when it follows a command on the same line in an interactive shell —
+so `head` received `#:`, `expect`, `0`, `declared`, `faults` as FILENAMES and printed five "No such file" errors. The
+probe never ran, which is why the act looked failed and was not. The lesson generalises to every instruction this OS
+hands a human: **a trailing `#` comment after a pipe is not portable; a comment belongs on its own line.** Recorded
+here rather than in a new bug because the artefact that was wrong was the INSTRUCTION, not the system.
 

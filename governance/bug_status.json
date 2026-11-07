@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1173,
-  "open_n": 303,
-  "closed_n": 868,
+  "open_n": 302,
+  "closed_n": 869,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3064,16 +3064,6 @@
         "scripts/free_fanout_parallel.py",
         "scripts/route_seat.py"
       ]
-    },
-    {
-      "id": "BUG-1330",
-      "title": "(HIGH, OPEN 2026-11-07) \u2014 FOUR MODELS RUN AT 25-50% OF THE WINDOW THEY SERVE, THE LIVE DECLARATION MATCHES NEITHER IN-FORCE DECISION, AND",
-      "events": 1,
-      "artifacts": [
-        "config/agent_context.yaml",
-        "config/goose/custom_providers/maxwell_omlx.json",
-        "scripts/agent_context_probe.py"
-      ]
     }
   ],
   "closed": [
@@ -3944,7 +3934,8 @@
     "BUG-1326",
     "BUG-1327",
     "BUG-1328",
-    "BUG-1329"
+    "BUG-1329",
+    "BUG-1330"
   ],
   "held": [
     {

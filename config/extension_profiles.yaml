@@ -28,9 +28,17 @@ schema_version: "1.0"
 # name is registered and refused by every profile and only the owner can classify it (rc 2). D-3364.
 
 measured_by:
-  date: '2026-10-17'
+  date: '2026-11-07'
   rail: 'python3 scripts/measure_extension_cost.py'
-  receipt: 'governance/evidence/EXTENSION_COST_20261017.json'
+  receipt: 'governance/evidence/EXTENSION_COST_20261107.json'
+  previous: 'governance/evidence/EXTENSION_COST_20261017.json'
+  #: RE-MEASURED 2026-11-07 (T-357) because the rail's own instruction is "re-run after any config change", and the
+  #: harness home changed the same day: maxwell, reddit and youtubetranscript were DISABLED there, so a receipt taken
+  #: before that edit no longer describes this machine. The two receipts are KEPT, because the pair is the evidence:
+  #: the 2026-10-17 file carries youtubetranscript at 1,169 and reddit at 349 tokens per request, and the 2026-11-07
+  #: file carries NEITHER - the same rail, the same four-bytes-per-token convention, one config edit apart. maxwell
+  #: (990) appears only in the 2026-11-07 file, because it arrived after the first receipt was cut (BUG-1324), so its
+  #: 990 is a FIRST reading and not a delta.
   note: >-
     The numbers are NOT copied here on purpose: a cost that lives in two places is a cost that is wrong in one of
     them. The receipt is the measurement; this file is the policy. Re-run the rail after any config change.
@@ -38,7 +46,10 @@ measured_by:
 # THE RESIDENCY RULE, stated so a future extension has somewhere to land:
 rule: >-
   An extension is `always` only when an act the OS performs in EVERY session needs one of its tools AND its schema
-  cost is small. It is `on_demand` when the act is real but occasional - it is added for the session that needs it and
+  cost is small. (A PLATFORM extension ships no separable tools/list, so for it the second half is satisfied BY
+  ABSENCE and not by a small number: the receipt reports NOT-A-SUBPROCESS, and the words are 'absent', never
+  'small' - D-2957. An absent cost is a reason the first half can be judged on its own; it is not a licence to
+  call an unmeasured cost small.) It is `on_demand` when the act is real but occasional - it is added for the session that needs it and
   is absent otherwise. It is `never` when it is measured to contribute NOTHING (no tool at all), DUPLICATES another
   extension's server, or is refused on a governance ground already recorded. A new extension is UNCLASSIFIED on
   arrival, which the rail reports as owner-owed - never as allowed.
@@ -61,6 +72,13 @@ always:
   - fetch              # one URL to text. The cheapest research primitive that exists.
   - summarize          # the harness's own compaction path. Removing it removes the harness's ability to
                        # shrink a long session, which is the opposite of memory optimisation.
+  - code_execution     # the BATCHING surface (Code Mode: execute_javascript / list_functions). Moved here from
+                       # `on_demand` 2026-11-07 (T-357) on the owner's measurement, not on taste: the harness home had
+                       # it ENABLED while this file classified it on_demand, so `--check` printed it as a resident
+                       # disagreement on every run. The earlier refusal used the FIRST half of the rule alone ('no act
+                       # this OS performs in every session needs it'), and the measurement contradicts it - every tool
+                       # call in an agent sitting is one. The SECOND half is satisfied by ABSENCE (platform extension,
+                       # NOT-A-SUBPROCESS), never by 'small' (D-2957).
 
 on_demand:
   filesystem:
@@ -95,18 +113,6 @@ on_demand:
   chatrecall:
     why: 'Recall across past sessions. Occasionally decisive, never per-turn.'
     profiles: [recall]
-  code_execution:
-    why: >-
-      The harness's BUNDLED Code Mode (`type: platform`, `display_name: Code Mode`): the token-saving BATCHING
-      surface behind execute_javascript / list_functions / get_function_details - NOT a second shell beside
-      developer.shell. That description was measurably WRONG (BUG-1326: the home declares a platform extension and
-      the cost rail reports NOT-A-SUBPROCESS) and is corrected here, because a right classification resting on a
-      wrong reason is a latent wrong classification. REFUSED as `always` by the FIRST test of the rule above: no
-      act this OS performs in every session needs it. The SECOND test cannot pass either, and that is the point
-      (D-2957): a PLATFORM extension has no separable tools/list, so its schema bytes are ABSENT rather than
-      zero - "the cost is small" is unmeasurable here and may not be asserted. The CLASS is unchanged: on_demand,
-      for a session whose act is batching many tool calls into one turn.
-    profiles: [sandbox]
   maxwell:
     why: >-
       The OS's OWN corpus surface: query_knowledge, get_fb_detail, get_fb_reliability, delegate_local,
@@ -120,6 +126,13 @@ on_demand:
       totality rail was right to refuse the state - and `just health` died at the extension lines until this row
       existed, which is the finding that bug records.
     profiles: [knowledge]
+    #: T-357 (2026-11-07): the home is now DISABLED for this entry, because policy says on_demand and state said
+    #: ENABLED - a disagreement the rail printed on every run. The escape hatch is measured, not asserted:
+    #: `just session knowledge` (justfile:818) births it from a DISABLED declaration. The server itself was probed
+    #: the same day and is ALIVE - `initialize` + `tools/list` over stdio returned 5 tools (query_knowledge,
+    #: get_fb_detail, get_fb_reliability, delegate_local, recall_research), so 'disable' here is a POLICY act and
+    #: never a claim that the server is broken. Its absence from the 2026-11-05 sitting's tool surface is the
+    #: birth-surface rule (AGENT_RULES: a session keeps the surface it was BORN with), not a fault.
 
 never:
   tom:

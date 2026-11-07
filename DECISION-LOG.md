@@ -13,17 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1173 bugs (303 open / 868 closed / 2 held; highest OPEN = BUG-1330) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1465 decisions (census stamp d10e883c2d8d20b6, 2026-11-07) · 1173 bugs (302 open / 869 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1464 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 742 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1464, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1465 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 743 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1465, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-357 | 🟠 SHOULD | DECIDE WHAT EVERY SESSION IS BORN WITH - four `on_demand` extensions are ENABLED against `default_profile: cor | THE OWNER'S ONE WORD: (a) NAME the surface as the declared default, or |
+> | T-358 | 🟠 SHOULD | DECLARE THE DELEGATE SEAT - every other tier in the economy has a home and the one that runs a sub-agent is in | THE OWNER'S ONE WORD on the default delegation seat - (a) LOCAL instru |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -8824,3 +8824,112 @@ policy`. `--list` still prints each extension's cost **from the receipt** (≈42
 - The four resident-against-policy readings and every classification are untouched, so this act **adds no
   owner word and closes none**: the outstanding words are still T-357 (*"name it"* or *"restore it"*) and
   BUG-1325's opposite move (raising an unregistered arrival to rc 2), both untouched by D-3368.
+# D-3369 — A DECLARATION MAY NOT BE SMALLER THAN THE WINDOW IT DECLARES
+
+## §0. One sentence
+
+**A model's declared context limit must EQUAL the window its server actually serves; a declaration below the served
+window buys nothing — it saves no token, it buys an earlier compaction — and the only instrument that may refuse an
+expensive turn is the ROUTING predicate, which is a statement about the work, not about the wall.**
+
+## §1. The defect this closes
+
+MEASURED 2026-11-07 on this machine (`scripts/agent_context_probe.py`): four of the harness's most capable models
+declared **25-50% of the window they serve**.
+
+| model | declared | served | harness compaction trigger |
+|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 65,536 | 262,144 | `0.8 x 65,536` = **52,428** |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 65,536 | 262,144 | `0.8 x 65,536` = **52,428** |
+| Qwen3.8-27B-MLX-4bit | 131,072 | 262,144 | `0.8 x 131,072` = **104,857** |
+| Qwen3.8-27B-MTP4 | 131,072 | 262,144 | `0.8 x 131,072` = **104,857** |
+
+The live home matched **neither** in-force authority: D-3000 (RATIFIED, measured 2026-10-16 — *"do not cap, compact
+rarely, and never compact a prefix that is still being appended to"*) and D-3115 STEP B (RESOLVED, owner-approved —
+*"cap at what the job needs (<=32K)"*). A live state that agrees with neither of two conflicting decisions is not a
+compromise; it is an **unowned** state.
+
+### §1.2 Why nothing caught it
+
+The rail was not missing. `config/agent_context.yaml#parity_rule` declares the invariant, the probe computes it, and
+the ladder printed `wasted_window` for the same four models for three days — **as four anonymous fault strings**.
+What was missing was a *classification*: a fault line in a 222-line ladder receipt names no owner, so nothing decides
+whether the next act is the agent's, the owner's, or nobody's. This is the D-3364 shape one register over: **an exit
+code / verdict that does not name the ACTOR of the next act is prose with a number attached.**
+
+## §2. The rule, and its corollaries
+
+**R1 — PARITY.** `declared == served`, in both directions. Declared < served is `wasted_window`: an unrequested,
+undeclared cost (earlier compaction). Declared > served is `truncation_risk`: a promise the server cannot keep, which
+is worse than a small window because it fails at the point of use. Neither direction is a preference.
+
+**R2 — AFFORDABILITY IS A ROUTE PREDICATE.** The bound on an expensive turn already exists and is declared:
+`prefill_budget.predicate: window >= class.min_window AND prefill_seconds(class.working_set) <= class.prefill_budget_s`,
+with `unknown_tps: refuse_route`. A turn pays prefill only for the tokens it **actually sends**, and the route is what
+decides how many those are. So the declaration is the *ceiling on what can be sent*; the route is the *bill*. Setting
+the ceiling below the ceiling saves nothing and removes headroom.
+
+**R3 — A CAP THAT SAVES NO TOKEN BUT LOWERS THE COMPACTION TRIGGER IS A NET COST.** MEASURED, and it is the whole
+argument: prefix reuse on this host is **15.56x** (`--prefill-ab`, byte-identical 26,241-token prefix: cold 127.6 s,
+warm 8.2 s, 24,576 cached tokens, against a declared 5.0x bar), and A3B prefills at **206-254 tok/s against the dense
+27B's 32 tok/s**. Compaction destroys exactly that prefix and re-prefills the summary cold. A smaller wall therefore
+*increases* the most expensive event in a session (D-3000's own hazard), which is why a cap cannot be justified by
+cost without a receipt that shows the compaction it forces.
+
+**R4 — IF A CAP IS EVER WANTED, IT MUST BE DECLARED, IN BOTH DIRECTIONS, FAIL-CLOSED.** A future cap is legitimate —
+a model whose measured prefill makes a large working set unaffordable is exactly such a case. But it must then be an
+**object with a `decision:` and a `measured_by:`**, so `parity` reports `parked` (with its reason) instead of
+`wasted_window`, and so removing the declaration removes the exemption. A bare smaller number is indistinguishable
+from the defect this record closes.
+
+## §3. The owner's act (this is the ruling)
+
+The three options filed with BUG-1330 were `parity` / `half` / `keep the cap`. The owner ran the **parity** block:
+`context_limit: 262144` for exactly the four models whose declaration was below what the server serves, with a backup
+(`maxwell_omlx.json.bak-20261107`) and a one-line rollback.
+
+**Receipt:** `python3 scripts/agent_context_probe.py` → rc 0, `ok` for all four at `served=262144`, verdict
+`ok agent-context: the four layers agree, and nothing measured was written`. The same rail prints the compaction
+knobs (`threshold 0.8`, `cap 225000`), so the trigger is now `0.8 x 225,000` = **180,000** — the harness's own cap
+binds first, and that is the honest ceiling. **This record does not claim headroom it does not have:** a declaration
+above 225,000 would change nothing observable (D-3273).
+
+## §4. What this supersedes, and what it does not
+
+- **SUPERSEDED (BOUNDED):** D-3115 **STEP B's declaration cap** ("cap at what the job needs (<=32K)") as a statement
+  about `context_limit`. It was a ruling about a **declaration**, made from a measurement of the **dense 27B's**
+  prefill (32 tok/s, 1.42x on a 32-token cache) — and it was then applied to two A3B families that prefill 6-8x
+  faster and reuse a prefix at 15.56x. A ruling that covers two families while measuring neither is a ruling about
+  neither.
+- **IN FORCE:** D-3115's residency steps **A, C, D and E** (the oMLX residency shrink, the unload-end work, the
+  approved-work record). This record touches one clause and retires nothing else. D-3115 stays in force, and its
+  state word is not rewritten here (R-D410: history is never re-cut).
+- **IN FORCE and now consistent:** D-3000's hazard — *"do not cap, compact rarely"* — was measured against a session
+  capped at 32,768 that felt both repeatedly compacted and slow. The owner's act makes the live home agree with it,
+  which is the first time the two have agreed on this axis.
+- **NOT CLAIMED:** that the four models are now cheap to run. The FIRST fill of a large context is a real bill
+  (~21 minutes for 262,144 tokens at ~207 tok/s), and it is bounded by the route, not by this declaration. Two of the
+  four (`Qwen3.6-35B-A3B-6bit`, `Qwen3.8-27B-MTP4`) still carry **no prefill receipt of their own** and inherit parity
+  from a family measurement; the follow-up is two `--prefill-ab` runs (T-132), not an argument.
+
+## §5. Alternatives refused
+
+1. **KEEP THE CAP AND BUILD A `declared_cap:` OBJECT** (a declared exemption, per R4) — refused *here*: it builds a
+   mechanism for a branch the owner did not take, and a second place where a window is stated is a second place that
+   can disagree (C12). R4 keeps the door open in one paragraph, which is the right size for a door.
+2. **RAISE THE DECLARATION ABOVE 225,000** — refused: the harness cap binds first, so the change would be invisible to
+   every instrument while reading, on the page, like headroom. A number that changes nothing is a false claim.
+3. **DELETE THE PARITY RAIL NOW THAT THE STATE IS GREEN** — refused: the four faults existed for three days precisely
+   because the rail's output was unclassified, not because the rail was wrong. A rail removed when it passes cannot
+   regress, and this defect is a *configuration* event that will recur the next time a model is added or re-served.
+
+## §6. Consequences
+
+- **BUG-1330 CLOSED** with its receipt, its rollback line, and an operational finding recorded where the act happened:
+  the verification line `... | head -3   # expect 0 declared faults` was pasted into **zsh**, which does not treat `#`
+  as a comment there, so `head` received the comment's words as filenames and the probe never ran. **The edit had
+  succeeded; only the check looked failed.** Every instruction this OS hands a human now puts a comment on its own
+  line — the artefact that was wrong was the instruction, not the system.
+- **T-132** carries the two remaining `--prefill-ab` runs, so that whichever way a future sitting needs to rule, each
+  model carries a receipt of itself.
+- **T-357** (extension residency) is a separate act on a separate axis and is not touched here.

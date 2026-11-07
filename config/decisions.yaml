@@ -31601,3 +31601,21 @@ decisions:
   - 'A reason can no longer be wrong about a measurement, because it cannot carry one: the defect becomes a build failure instead of a slow decay.'
   - A NEW group in the policy is scanned the moment it is added (the walker is recursive), so the rule cannot be confined to the groups that existed when it was written.
   - The four resident-against-policy readings and every classification are untouched, so this act adds no owner word and closes none.
+- id: D-3369
+  state: ACTIVE
+  date: '2026-11-07'
+  category: HARNESS CONTEXT / DECLARATION HONESTY (BUG-1330, D-3000, D-3115, D-3273, D-2957, C12)
+  title: A DECLARATION MAY NOT BE SMALLER THAN THE WINDOW IT DECLARES - the wall is parity with what is served, and affordability is a ROUTE predicate, never a smaller wall
+  decision: 'Every model''s declared context_limit EQUALS the window its server serves, because a declaration below the served window saves no token and only lowers the compaction trigger - and compaction
+    destroys a measured 15.56x prefix, which is the most expensive event in a session. Affordability is enforced by the ROUTING predicate (prefill_seconds(working_set) <= prefill_budget_s, unknown_tps:
+    refuse_route), never by a smaller wall. A future cap must be a DECLARED object carrying a decision and a measured_by, so parity reads it as `parked` with its reason and removing the declaration removes
+    the exemption; D-3115 STEP B''s declaration cap is superseded to that extent and nothing else, and D-3115''s residency steps A, C, D and E stay in force. Closes BUG-1330.'
+  bugs:
+  - BUG-1330
+  tasks:
+  - T-132
+  files:
+  - config/agent_context.yaml
+  - governance/buglog.md
+  - DECISION-LOG.md
+  - /Users/barn/.config/goose/custom_providers/maxwell_omlx.json

@@ -3,7 +3,7 @@
   <head>
     <title>Maxwell OS — Pipeline Technology Feeds</title>
     <dateCreated>2026-07-16T07:59:00Z</dateCreated>
-    <dateModified>2026-11-05T14:50:00Z</dateModified>
+    <dateModified>2026-11-07T10:25:00Z</dateModified>
     <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists.</description>
   </head>
   <body>
@@ -11,6 +11,10 @@
     <!-- GITHUB TOPIC FEEDS — weekly review for new tools             -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <outline text="GitHub Topic Feeds" description="Weekly review feeds">
+      <!-- Added 2026-11-07 at the owner's request (rtk-ai/rtk evaluation, D-3038). A topic feed is mined
+           EXHAUSTIVELY under D-3161, and the first screen is a SAMPLE, never a census. -->
+      <outline type="rss" text="Cost Reduction" xmlUrl="https://github.com/topics/cost-reduction"
+               description="Token/cost optimisation for agentic coding: output compression, prompt caching, routing, context discipline"/>
       <outline type="rss" text="Vector Search" xmlUrl="https://github.com/topics/vector-search" 
                description="New vector search libraries and tools"/>
       <outline type="rss" text="FAISS" xmlUrl="https://github.com/topics/faiss" 

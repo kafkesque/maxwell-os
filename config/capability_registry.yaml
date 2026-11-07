@@ -765,11 +765,17 @@ unrouted:
   #: MEASUREMENT: 27,368 mails). The escape goes inert the moment a capability owns the reader — which is the right
   #: order anyway: a capability is declared when something NAMES it, not to retire a disposition.
   BUG-1336: owner_gate
-  #: BUG-1337 (2026-11-07): the feed census. `feed.opml` is named by fourteen files and READ by no Python module, so no
-  #: declared capability owns the artifact the repair would write — the join has nothing to land on (MEASURED with one
-  #: grep, recorded in the bug). The reason is `route_graph_incomplete`, not `bug_is_a_finding`: the work is a repair
-  #: with three decisions in it, not a finding nobody owns.
-  BUG-1337: route_graph_incomplete
+  #: RETIRED 2026-11-07, BY ITS OWN REASON AND NOT BY A CEILING MOVE, the same sitting it was written in. The
+  #: original entry (kept verbatim so a reader can check the retirement) read: "BUG-1337 (2026-11-07): the feed census.
+  #: `feed.opml` is named by fourteen files and READ by no Python module, so no declared capability owns the artifact
+  #: the repair would write — the join has nothing to land on (MEASURED with one grep, recorded in the bug). The reason
+  #: is `route_graph_incomplete`, not `bug_is_a_finding`: the work is a repair with three decisions in it, not a
+  #: finding nobody owns." IT WAS TRUE WHEN WRITTEN AND IT STOPPED BEING TRUE THE SAME DAY: the correction of the
+  #: 403 row (D-3379 limb 1/5) established that the 44 topic rows are QUERIES whose carrier is
+  #: `config/research_sources.yaml#gh_repos` — a door `research_brief` already OWNS — so the repair no longer needs an
+  #: artifact nothing owns. `outcome()` now routes the bug to research_brief and fault (vii) refused the escape as
+  #: INERT on the next run. THE ESCAPE DID NOT BECOME WRONG; THE REPAIR BECAME CONCRETE. That is the order this block
+  #: asks for: declare a route the moment something NAMES one, never to retire a disposition.
   #: RETIRED 2026-11-05, BY ITS OWN PREDICTION - and the original reason is kept verbatim below it, because a
   #: retirement a reader cannot check is a deletion wearing a date. The prediction was: "When T-327's first remedy
   #: lands, this escape becomes INERT and fault (v) will refuse it on the next run: the disposition leaves with the
@@ -983,7 +989,16 @@ unrouted:
   #: a shortcut. Nothing here ASSIGNS ownership: the items below stay OPEN and stay counted as work where they are
   #: work; what is declared is only that their route is not MISSING (D-2941 - ownership is the owner's word).
   BUG-151: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
-  BUG-159: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
+  #: BUG-159 RETIRED FROM THIS MAP 2026-11-07 (D-3379 limb 7), AND THE RETIREMENT IS ITSELF THE FINDING. The entry
+  #: read "BUG-159: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)" — and it was
+  #: literally true for a mechanical reason nobody had noticed: THE BUG HAD NO BODY. `outcome()` joins the artifacts an
+  #: item NAMES, and a block that is one heading names none, so a CRITICAL sat in ROUTING DEBT instead of on the graph.
+  #: A bodyless bug is unroutable BY CONSTRUCTION, so the register's "no body" defect carried a second cost nobody had
+  #: priced: it was counted as unowned work forever. When the 2026-08-21 body was restored from the pre-tiered archive
+  #: it named pipeline/stage2_extract.py, scripts/lib/research_envelope.py and config/acquisition.yaml, which
+  #: pipeline_extract, research_brief and acquisition_lane already OWN; the bug routes, and fault (vii) refused this
+  #: escape as INERT on the very next run. The escape leaves with the defect it excused (D-3034) and the routing debt
+  #: SHRINKS by one — the ceiling did not move, which is the point.
   BUG-160: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-169: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-182: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)

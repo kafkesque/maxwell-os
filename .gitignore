@@ -46,7 +46,11 @@ temp/
 **/.zed/
 
 # Agent data
-.agents/
+#: `.agents/` was excluded as a DIRECTORY, and git cannot re-include a file whose PARENT DIRECTORY is
+#: excluded - so the skills could never be versioned by adding a `!` line under it. The wildcard form excludes the
+#: DIRECTORY'S ENTRIES instead, which leaves the negation able to work (measured 2026-11-07, BUG-1339 step 1).
+.agents/*
+!.agents/skills/
 .brv/
 .claude/
 .claudeignore

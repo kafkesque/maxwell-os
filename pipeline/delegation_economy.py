@@ -325,7 +325,8 @@ def report_text(summary: dict[str, Any], cfg: dict[str, Any]) -> str:
 
 
 #: The keys `burn` must declare. A rate with no window, or a floor with no number, is not a reading.
-BURN_KEYS = ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours")
+BURN_KEYS = ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours",
+             "notify_balance_below_usd")
 
 
 def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -356,7 +357,8 @@ def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
         if isinstance(resolved[key], str) and resolved[key].startswith("@"):
             resolved[key] = resolve(resolved[key])
     try:
-        for key in ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours"):
+        for key in ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours",
+                    "notify_balance_below_usd"):
             resolved[key] = float(resolved[key])
     except (TypeError, ValueError) as exc:
         raise SystemExit(f"FATAL: burn.{key} does not resolve to a number ({exc}) — a floor nobody can compare "
@@ -665,6 +667,56 @@ def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[st
     return RC_OK, "OK", reasons
 
 
+def notify_reading(capacity: dict[str, Any], block: dict[str, Any]) -> dict[str, Any]:
+    """Whether the OWNER'S BALANCE TRIGGER has fired — pure, so a control is exact (D-3378).
+
+    WHY A BALANCE AND NOT A RUNWAY. D-3377 clause 3 declared the top-up trigger as a runway and the owner replaced the
+    unit on 2026-11-07. A runway is spendable / rate, so it inherits the rate's ESTIMATE; a balance is the one MEASURED
+    quantity in this reading. A trigger that fires on a derivation can fire on a stale slope.
+
+    AN ABSENT READING IS NOT A QUIET 'NO'. With no balance in the window the trigger cannot be EVALUATED, which is a
+    different answer from 'not fired' and is reported as such — the D-2957 lesson (absent is not zero) applied to a
+    threshold rather than to a rate.
+
+    STALENESS IS REPORTED, NOT ABSORBED. Past `max_balance_age_hours` the balance is an UPPER BOUND, so a reading
+    above the trigger proves nothing; the caller names the command that refreshes it.
+    """
+    threshold = float(block["notify_balance_below_usd"])
+    balance = capacity.get("balance")
+    age = capacity.get("age_hours")
+    max_age = float(block["max_balance_age_hours"])
+    out: dict[str, Any] = {"threshold_usd": threshold, "balance_usd": balance, "age_hours": age,
+                           "fires": False, "stale": False, "why": ""}
+    if balance is None:
+        out["why"] = ("no balance reading in this calendar month — the trigger CANNOT BE EVALUATED, which is not the "
+                      "same as not fired (take one: python3 scripts/cloud_balance.py --record)")
+        return out
+    out["fires"] = float(balance) <= threshold
+    out["stale"] = age is not None and float(age) > max_age
+    if out["stale"]:
+        out["why"] = (f"the balance is {float(age):.1f} h old > the declared {max_age:g} h, so it is an UPPER BOUND: "
+                      f"a reading above the trigger does NOT prove the trigger has not fired "
+                      f"(refresh: python3 scripts/cloud_balance.py --record)")
+    return out
+
+
+def _report_notify(notify: dict[str, Any]) -> None:
+    """Print the owner's balance trigger — SILENT when a fresh reading sits above it (D-3378).
+
+    REPORTED, never gated: the rc of this mode is unchanged by a notification. A trigger is an alarm, and an alarm
+    that reddens the ladder is an alarm the next sitting disables (D-3101's anti-pattern).
+    """
+    if not (notify.get("fires") or notify.get("stale") or notify.get("balance_usd") is None):
+        return
+    balance = notify.get("balance_usd")
+    head = "TRIGGER" if notify.get("fires") else ("STALE" if notify.get("stale") else "UNMEASURED")
+    shown = "UNMEASURED" if balance is None else f"{float(balance):,.2f} USD"
+    print(f"  NOTIFY          {head:>13}  balance {shown} vs the owner's trigger "
+          f"{notify['threshold_usd']:,.2f} USD — TELL THE OWNER before spending more")
+    if notify.get("why"):
+        print(f"    {notify['why']}")
+
+
 def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[str, Any],
                 block: dict[str, Any], state: str, reasons: list[str], rc: int,
                 by_model: dict[str, Any] | None = None, horizon: dict[str, Any] | None = None) -> None:
@@ -705,6 +757,7 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
     print(f"  VERDICT         {state:>13}  rc {rc}")
     for line in reasons:
         print(f"    {line}")
+    _report_notify(notify_reading(capacity, block))
     _report_by_model(by_model)
     _report_horizon(horizon)
 
@@ -1092,7 +1145,7 @@ def _selftest() -> int:
         # from one point, a row smuggled in from outside the window, an unknown cost read as zero, a
         # capacity of unknown age read as verified, or a runway below the declared floor read as a pass.
         BURN = {"window_hours": 48, "min_rows_in_window": 3, "min_runway_windows": 2,
-                "max_balance_age_hours": 99}
+                "max_balance_age_hours": 99, "notify_balance_below_usd": 5.0}
         CAP = {"spendable": 200.0, "binding": "balance", "balance": 200.0, "remaining_ceiling": 300.0,
                "readings_in_month": 2, "spent_usd": 0.14, "age_hours": 1.0, "ceiling": 400.0,
                "ledger": "governance/cloud_balance_ledger.jsonl"}
@@ -1301,6 +1354,26 @@ def _selftest() -> int:
         ok = False
     checks.append(("the_declared_homes_resolve_to_a_registry_and_a_ledger", ok))
 
+    #: D-3378: the OWNER'S BALANCE TRIGGER, proved rather than declared. A threshold with no control is a number
+    #: nobody has seen fire (BUG-492), and the three states it must distinguish are the three the ledger can be in:
+    #: at the trigger, above it, or unmeasurable. The values are DERIVED from the declared cell so this module
+    #: still names none of its own (the needle above is the control on that).
+    try:
+        thr = float(burn_declared["notify_balance_below_usd"])
+        stale_age = float(burn_declared["max_balance_age_hours"]) * 2.0
+        at = notify_reading({"balance": thr, "age_hours": 0.0}, burn_declared)
+        above = notify_reading({"balance": thr * 2.0, "age_hours": 0.0}, burn_declared)
+        absent = notify_reading({"balance": None, "age_hours": None}, burn_declared)
+        old = notify_reading({"balance": thr * 2.0, "age_hours": stale_age}, burn_declared)
+        checks.append(("the_owner_balance_trigger_FIRES_at_the_declared_threshold_and_is_silent_above_it",
+                       at["fires"] and not above["fires"]))
+        checks.append(("an_absent_balance_is_UNMEASURED_and_never_reads_as_not_fired",
+                       absent["balance_usd"] is None and not absent["fires"] and bool(absent["why"])))
+        checks.append(("a_balance_older_than_the_declared_age_is_STALE_so_a_high_reading_proves_nothing",
+                       old["stale"] and not old["fires"]))
+    except (KeyError, TypeError, ValueError):
+        checks.append(("the_owner_balance_trigger_is_declarable_and_its_reader_runs", False))
+
     bad = 0
     for label, good in checks:
         print(("  PASS " if good else "  FAIL ") + label)
@@ -1337,7 +1410,7 @@ def burn_report(cfg: dict[str, Any], *, now: float | None = None,
                           days_in_month, reading["rate_usd_per_hour"])
     horizon = horizon_reading(reading, arrangement_config(cfg), clock)
     return rc, {"inner": inner, "reading": reading, "state": state, "reasons": reasons,
-                "by_model": split, "horizon": horizon}, cap
+                "by_model": split, "horizon": horizon, "notify": notify_reading(cap, block)}, cap
 
 
 def main(argv: list[str] | None = None) -> int:

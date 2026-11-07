@@ -158,6 +158,17 @@ never:
     why: >-
       The SAME server as gitmcp-mcp (overlapping tool names - cost in the receipt). Two extensions, one server: keeping both is a
       second home for one capability. RETIRE candidate - the live one stays available, the twin does not.
+  apify:
+    why: >-
+      REFUSED (owner decision 2026-11-07, D-3378). It is a PAID THIRD-PARTY MARKETPLACE of hosted scrapers: it needs
+      APIFY_TOKEN, bills per use, and runs its code on someone else's infrastructure. Three iron rules refuse it at
+      once - $0 marginal cost (C1), sovereignty (C3) and no vendor lock-in (C2/C4) - and the capability it sells is
+      one the research lane now grows WITHOUT buying it: BUG-1340 measured that an anonymous client is served a
+      LISTING of a publisher it can already name (Reddit `.rss` 200/122,770 B; Bluesky `getAuthorFeed` 200), so that
+      lane's real input is a CENSUS OF PUBLISHERS plus a poller honouring a declared interval, not a scraping vendor.
+      Adopting it would also make a paid non-local reader the answer to a captcha that cost the lane NOTHING (D-3377:
+      a blocked addition is not a blocked capability). Recorded as a refusal with a reason rather than left in
+      quarantine, because quarantine is the ABSENCE of a decision and this is one.
 
 profiles:
   #: THE MINIMAL SESSION - AND, SINCE 2026-10-17, THE DECLARED DEFAULT (D-3067). MEASURED 2026-10-17 (receipt in
@@ -299,7 +310,5 @@ adoption:
 # ADOPTED AUTOMATICALLY, AWAITING A DECISION. A name here is REFUSED by every profile: quarantine is not a class of
 # residency, it is the ABSENCE of one. Populated only by `--adopt`; drained only by a human moving the name up.
 quarantine:
-  # (empty) - every declared extension currently carries a decision.
-  apify:
-    adopted: '2026-11-07'
-    seen: enabled=true, type=stdio
+  # (empty) - every declared extension currently carries a decision. `apify` was the last tenant and was classified
+  # `never` by the owner on 2026-11-07 (D-3378); a drained quarantine is the state this section is supposed to reach.

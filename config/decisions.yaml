@@ -32022,3 +32022,223 @@ decisions:
     40`; bluesky getAuthorFeed 200 / 29,704 B, searchActors 200, popularFeedGenerators 200, searchPosts 403 (HTML WAF), getTimeline 401; bing news rss 200 / 8,489 B; `--burn` 0.1707 USD/h, balance 6.78,
     spendable 6.78 BOUND BY balance, headroom 44.16, runway 39.7 h, density 1.00, projected dry 2026-11-09 08:03 CET; `integrity_check.py --check 14` FAIL -> PASS with 3 counted synthetic-fixture exemptions
     after the C12 repair; register 1183 total / 309 open / DIVERGENT 0 after BUG-1340.'
+- id: D-3378
+  date: '2026-11-07'
+  state: ACTIVE
+  category: GOVERNANCE / OWNER DECISIONS / CLOSURE DISCIPLINE / CAPABILITY LAYER / CENSUS / D-3377 / D-3376 / D-3060 / BUG-1339 / BUG-1340 / C12 / C16 / C21
+  title: A CLOSURE IS A READING AND A CATALOGUE IS NOT A CANDIDATE LIST - nine CRITICALs closed only where a wired rail printed the receipt (the CRITICAL class was under-counted by a third), the skill layer's
+    home is settled by a doc line rather than a preference, and the owner's three words - apify never, notify at a BALANCE, the closure set - are recorded as readings that a reader can re-take
+  bugs:
+  - BUG-1339
+  - BUG-1340
+  does_not_supersede:
+  - D-3376
+  - D-3377
+  files:
+  - governance/buglog.md
+  - config/extension_profiles.yaml
+  - config/delegation_economy.yaml
+  - pipeline/delegation_economy.py
+  - scripts/session_birth_preflight.py
+  - .gitignore
+  - .agents/skills/workflow-audit/SKILL.md
+  - .agents/skills/zed-rules-scripting/SKILL.md
+  - archive/skills/gov-check-sync/WHY-THIS-IS-HERE.md
+  description: The sitting that answered the owner's question "are gov-check-sync and workflow-audit high leverage?" with a measurement instead of an opinion (both were 0 description / 0 content tokens
+    because goose had never loaded either), then spent the approval on the closure set rather than on more analysis.
+  decision: '1. THE OWNER''S THREE WORDS ARE READINGS, NOT WISHES, AND EACH ONE HAS A CONSUMER. "apify never" is now a
+
+    classification in config/extension_profiles.yaml#never WITH a reason, and the harness state was flipped to match
+
+    (goose_profile.py --check went from rc 2 "classified never ... but ENABLED" to rc 0), because a policy that
+
+    disagrees with the state is a policy nobody reads. "Notify me at 0.10 USD" is a BALANCE threshold in
+
+    config/delegation_economy.yaml#burn.notify_balance_below_usd, read by a pure function with three known-answer
+
+    controls (fires at the threshold, silent above it, and UNMEASURED rather than "not fired" when no reading
+
+    exists), printed by --burn and on the FIRST SCREEN of `just health-boot`. "I approve the closure set" is spent
+
+    below, and it is spent on readings, not on motion.
+
+
+    2. A CLOSURE IS A READING - NINE CLOSED, EIGHTEEN HELD, EACH HELD BY THE READING THAT HOLDS IT. The earlier
+
+    proposal was "verify each of the 18 CRITICALs against its own rail and close the ones that demonstrably hold".
+
+    The class turned out to be 27 (clause 3). Nine closed, each on a receipt a reader can re-run in one command:
+
+    BUG-261 (safe_delete 7/7 controls), BUG-462 (the agreement floor''s FIRST consumer, wired twice), BUG-500 (the
+
+    .git pointer file - the corruption vector REMOVED), BUG-511/514/521 (one encoding rail, debt 0 of ceiling 0),
+
+    BUG-525 (duplicate_keys home + write-time guard, 161 files clean), BUG-527 (the INDEX control that once FAILED
+
+    now REFUSES, with a control on the control), BUG-632 (the declared-failure count is persisted and consumed).
+
+    Eighteen are held, and the hold is a measurement: two were nearly closed and were RE-VERIFIED AS STILL TRUE
+
+    (BUG-455 has an index-level body hash but NO per-entry content hash; BUG-642''s alias_map.yaml is still 45,010 B
+
+    with six live consumers). One, BUG-651, is FIX LANDED BUT INERT: the dispatch exists, no live config cell sets
+
+    it, and D-2858 forbids the flip until the recalibration stamp is re-minted - the register already knew.
+
+
+    3. THE CRITICAL CLASS HAD BEEN UNDER-COUNTED BY A THIRD, AND THE RULE IS NOW WRITTEN DOWN. A strict
+
+    LEADING-TOKEN parse of the open titles gives 27 CRITICAL of 309 (MED 154, HIGH 64, LOW 45). The figure quoted
+
+    earlier - 18 - required the literal `OPEN` label and silently excluded BUG-261, BUG-264, BUG-500, BUG-521,
+
+    BUG-650, BUG-651 and BUG-677. Under-counting a backlog is safe; under-counting a PLAN is not, and the closure
+
+    set was a plan. The parse rule is recorded beside the count so the next reader re-derives it instead of quoting
+
+    it.
+
+
+    4. THE SKILL LAYER''S HOME IS SETTLED BY A DOC LINE, NOT A PREFERENCE. `goose-docs.ai/docs/guides/context-
+
+    engineering/using-skills.md` states the scopes: `~/.agents/skills/` (global), `.agents/skills/` (project-scoped).
+
+    Four Maxwell-OS-specific skills therefore moved INTO the repository and are now versioned and reviewable:
+
+    pipeline-monitor, session-resume, zed-rules-scripting, workflow-audit. THE REASON THEY WERE NEVER IN GIT WAS ONE
+
+    GITIGNORE LINE, and it had to be fixed twice: `.agents/` excludes the DIRECTORY, and git cannot re-include a
+
+    file whose parent directory is excluded, so no `!` line under it could ever have worked. The pattern became
+
+    `.agents/*` plus `!.agents/skills/` - the wildcard excludes the ENTRIES, which leaves the negation able to
+
+    apply. A finding that looked like a policy gap was a glob defect.
+
+
+    5. A DEAD FILE IN THE IMPERATIVE PRESENT TENSE IS WORSE THAN A MISSING ONE, SO ONE WAS RETIRED AND ONE REPAIRED.
+
+    `gov-check-sync` is RETIRED, not given frontmatter: it names a script that does not exist, three documents that
+
+    do not exist, a 5-face model where the live rail has 4, and its failure action is "fix the stale doc inline" on
+
+    files this repo marks PROTECTED. Reviving a second synchroniser beside `scripts/gov_sync.py` is the exact future
+
+    tax BUG-1339 exists to prevent. It is archived with a WHY-THIS-IS-HERE.md so the retirement is reviewable, and
+
+    it cost nothing to lose (0/0 tokens - goose never saw it). `workflow-audit` is REPAIRED because its FUNCTION is
+
+    the one the owner asked for, and its wiring was the only broken thing: it now has frontmatter, a description the
+
+    loader can match (55 tokens, 1,316 content - loaded on demand), a trigger that names the recipe that exists
+
+    (`just health`, not `health-check`), an output home that exists, and a door table in which every row carries a
+
+    200 measured today while the two doors its predecessor named (Reddit `search.json` 403, YouTube results pages)
+
+    are recorded as REFUSED. `zed-rules-scripting` gained the description that makes its 1,425 tokens reachable (50
+
+    tokens) instead of "(no description)". `maxwell-os-rules` stays in the GLOBAL home because it is about another
+
+    product, and its description now says so instead of claiming to be Maxwell OS rules in every project.
+
+
+    6. A CATALOGUE IS NOT A CANDIDATE LIST: 57 SERVERS MEASURED, ZERO ADOPTED. `goose-docs.ai/servers.json`
+
+    (200 / 29,571 B) is the machine-readable catalogue, and it was read in full. The tempting entries are REFUSED for
+
+    the reason this repo refuses most things: `memory`, `knowledge_graph_memory` and `beads` would each be a THIRD
+
+    home for a fact that SQLite+Parquet and `governance/buglog.md` already hold (D-3034''s disease, with
+
+    `store-columns 7 of 7` already AT its ceiling); `pdf_read` rivals stage0; `repomix-mcp` rivals the `analyze`
+
+    tool; `container-use` rivals the container launcher; `context7`/`tavily`/`exa`/`agentql` are hosted or paid
+
+    (C1/C3); `scholar-sidekick`''s function is already owned by the Crossref and OpenAlex doors; `gotoHuman` is a
+
+    hosted service for a human gate this repo already implements in governance. The one gap the catalogue named was
+
+    not a server: the declared github door answers 403 unauthenticated, and that is a TOKEN question for an existing
+
+    door, not an extension.
+
+
+    7. WHAT WAS NOT DONE, EACH OMISSION A DECISION. No extension adopted (clause 6). No new bug minted for the two
+
+    register defects the audit found (BUG-159 is a bodyless CRITICAL; BUG-524 still carries a second finding with no
+
+    home) - they are recorded in the closure audit block, because a bug whose subject is another bug''s quality is a
+
+    register arguing with itself. BUG-651 NOT flipped: the flip is one config cell and is FORBIDDEN until the
+
+    recalibration stamp is re-minted (D-2858), so the correct act was to hold it, not to arm it. No parallel
+
+    delegate fan-out: the verification that closed nine bugs was 14 grep/rail readings of files already in this
+
+    context, and a delegate would have re-read them at a per-token cost to return an opinion about a file where a
+
+    grep returns the file''s own answer (T-143''s engine-pool mutex is open too).
+
+    '
+  rationale: 'Three separate disciplines meet in this sitting, and each of them is a correction of an earlier habit. THE FIRST IS THAT A CLOSURE MUST BE A READING: the register had 309 open bugs and a well-known
+    smell that some of them already held; the only honest way to convert that smell into a number is to re-take each bug''s own criterion, which is why two candidate closures were REVERSED mid-audit on
+    evidence (BUG-455''s index-level hash is not a per-entry identity; BUG-642''s file is still 45 KB with six consumers). The second is that a CAPABILITY LAYER WITHOUT A CENSUS ACCUMULATES THE SAME DEFECT
+    AS A FEED LIST: `feed.opml` reached 69 subscriptions with no consumer, and the skill layer reached six files of which two could never load - so the answer to "should we add from the catalogue" is a
+    measurement of the layer first, and the measurement said the layer was 50% inaccurate about itself. The third is that A DECISION WITHOUT A CONSUMER IS A PREFERENCE: the owner''s "notify me at 0.10 USD"
+    would have been worthless as a config cell with no reader, which is exactly the objection D-3377 clause 4 raised against counting a promised top-up - so the trigger landed with three controls and a
+    boot-time row, and the promise STILL appears in no config cell.'
+  measured: 'CLOSURE AUDIT (2026-11-07, receipts inline in governance/buglog.md): 27 open CRITICALs re-read; 9 CLOSED, 18
+
+    HELD, 1 bodyless (BUG-159). Register after: 1184 total / 300 OPEN / 882 CLOSED / HELD 2 / DIVERGENT 0 (was 309 /
+
+    873). `check_bug_status` ok (register equals its re-derivation); `check_buglog_coverage` ok over 1,700 blocks.
+
+    Receipts: safe_delete 7/7; session-plan 25/25 (incl. the BUG-527 INDEX control); encoding-homes debt 0 of ceiling
+
+    0; duplicate config keys 161 files clean; agreement floor wired at justfile:220-221; declared_failed_count
+
+    persisted (stage4_merge.py:2558) and consumed (pre_s6_gate.py:65). Two closures REVERSED on re-reading:
+
+    BUG-455 (no per-entry content hash in archive/index.yaml), BUG-642 (config/alias_map.yaml still 45,010 B).
+
+    SKILL LAYER: `goose skills list` now resolves 4 project-scoped skills in-repo (workflow-audit 55/1,316 tokens,
+
+    zed-rules-scripting 50/1,425, pipeline-monitor 39/3,612, session-resume 61/1,264) plus maxwell-os-rules 39/1,199
+
+    globally; gov-check-sync is absent because it was retired. `.gitignore` had to change pattern (`.agents/*` +
+
+    `!.agents/skills/`) - a negation under an excluded DIRECTORY cannot fire.
+
+    EXTENSION CATALOGUE: goose-docs.ai/servers.json 200 / 29,571 B / 57 servers; goose-docs.ai/llms.txt 200 / 5,588
+
+    B; the extensions page itself is a JS shell ("Loading servers...") that serves nothing without an API. 0 adopted.
+
+    OWNER TRIGGER: notify_balance_below_usd = 0.10 USD in config/delegation_economy.yaml#burn; reader
+
+    notify_reading() with 3 controls; delegation_economy --selftest 48/48; the live reading at 2026-11-07 18:0x was
+
+    balance 6.78 USD, age 6.6 h, rate 0.1590 USD/h, runway 42.7 h, VERDICT OK, and NO notify line printed (correct -
+
+    the balance is above the trigger and the reading is fresh). apify: policy never + harness enabled=false, --check
+
+    rc 0.
+
+    '
+  verification: 'python3 scripts/bug_status.py && python3 scripts/check_bug_status.py        # register == re-derivation
+
+    python3 scripts/check_buglog_coverage.py                                    # 1,700 blocks, no unparsed heading
+
+    python3 pipeline/delegation_economy.py --selftest                           # 48/48, incl. the 3 notify controls
+
+    python3 pipeline/delegation_economy.py --burn                               # the reading; NOTIFY only when fired/stale
+
+    python3 scripts/goose_profile.py --check                                    # rc 0: policy and state agree, quarantine drained
+
+    goose skills list                                                           # 4 project-scoped skills, 1 global, 0 dead
+
+    git ls-files .agents/skills                                                 # non-zero: the skills are versioned
+
+    python3 pipeline/integrity_check.py --quick                                 # 10/10
+
+    '

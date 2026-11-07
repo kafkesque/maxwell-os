@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1184 bugs (309 open / 873 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1474 decisions (census stamp 1fa825ca4f19e2b0, 2026-11-07) · 1184 bugs (299 open / 883 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1473 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 751 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1473, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1474 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 752 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1474, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500 · 🟥 BUG-511.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -9466,3 +9466,97 @@ carries `C12-FIXTURE:` and the check reports **3 explicit synthetic-fixture exem
 exemption surface stays visible and countable. This is also the first confirmation of a conflict flagged last
 sitting: the ladder receipt was measured at an older commit, so a red iron-rule line sat at HEAD and nothing knew.
 A receipt that does not name its tree is a claim, not a reading — the same rule as everything above.
+# D-3378 — A closure is a reading, and a catalogue is not a candidate list
+
+## The two questions the owner asked, answered by measurement rather than by opinion
+
+| question | the measurement | the verdict |
+|---|---|---|
+| "are `gov-check-sync` and `workflow-audit` not high-leverage strategic priority? would those cut cost and time?" | both were **0 description tokens / 0 content tokens**, because goose had never loaded either one: `gov-check-sync` has no YAML frontmatter and `workflow-audit` has none either, so neither appeared in `goose skills list` | **they could not save a minute or a token, because they never ran.** Neither was a high-leverage item — one was a HAZARD, the other was a useful function wired to nothing |
+| "you haven't checked the community extensions" | `goose-docs.ai/servers.json` -> **200 / 29,571 B / 57 servers**, read in full; `llms.txt` -> 200 / 5,588 B; the HTML page is a JS shell that says "Loading servers..." and serves nothing without an API | **57 candidates, 0 adopted**, and the reasons are structural, not taste (below) |
+
+**Why retiring one and repairing the other is the leverage.** `gov-check-sync` did not merely fail to help: it
+names a script that does not exist (`tools/gov_check_sync.py`), three documents that do not exist
+(`CURRENT-STATE.md`, `DRIFT-CHECK.md`, `.rules`), a five-face model where the live rail writes four, and its
+instruction on failure is *"fix the stale doc inline"* on files this repo marks PROTECTED. Its first instruction
+fires at "remaining context < 10,000 tokens" — the moment a sitting is least able to check a claim. A file like
+that is a negative asset: 0 tokens of value, one landmine. `workflow-audit` is the opposite case — its FUNCTION
+is exactly the census the owner asked for, and every part of its wiring was broken (`just health-check` does not
+exist, `audit/workflow-scan/` does not exist, two of its five scan doors are measured dead). Repair is cheap
+because the function is right; retirement is right because the function is a rival.
+
+## The 57-server catalogue: what was refused, and by which rule
+
+| candidate | why refused |
+|---|---|
+| `memory`, `knowledge_graph_memory`, `beads` | each is a **third home for a fact** this tree already stores (SQLite+Parquet, `governance/buglog.md`). `store-columns` is already at its shrink-only ceiling of 7 of 7; a memory server would be D-3034's disease with a network port. |
+| `pdf_read` | rivals **stage0** (Pandoc/Docling). One home per capability (C21). |
+| `repomix-mcp` | rivals the `analyze` tool already resident, whose call-graph view a packed digest cannot replace. |
+| `container-use` | rivals the container launcher the pipeline already owns. |
+| `context7`, `tavily`, `exa`, `agentql`, `apify` | hosted or paid: C1 ($0 marginal), C3 (sovereign), C2/C4 (no vendor lock-in). `apify` is now classified `never` with a reason, by the owner. |
+| `scholar-sidekick` | its function (DOI/PMID/ISBN resolution) is already owned by the **Crossref** and **OpenAlex** doors in `config/research_sources.yaml#lanes.papers`. |
+| `browserbase-mcp`, `chrome-devtools-mcp`, `playwright`, `selenium-mcp` | the widest write surface on the machine, and BUG-1340 measured that the attention lane does not need a browser: the LISTING doors answer an anonymous `curl`. |
+| `gotoHuman-mcp` | a hosted service for a human gate this repo already implements in `governance/` (and a third-party copy of an approval is not an approval). |
+| `reddit-mcp` | needs the Reddit API credentials whose OAuth the owner was blocked from creating — and `BUG-1340` shows the `.rss` listing needs none. |
+
+**The one gap the catalogue named was not a server.** The declared `api.github.com` door answers 403
+unauthenticated (`BUG-1337`), and the fix is a token for a door that already exists, not an extension that
+reaches the same API through new code.
+
+## The closure set: 9 closed, 18 held, and the two that were nearly closed wrongly
+
+The owner approved the set. The audit re-took each CRITICAL's own criterion with one command, and the two most
+tempting closures were **reversed on evidence**:
+
+- **BUG-455** looked closed because `archive/index.yaml` carries a `body_sha256` — but that hashes the INDEX
+  DOCUMENT, and each entry is `{name, kind, bytes, files, dirs}` with **no per-entry content hash**. Same-size
+  corruption and duplication are still invisible, exactly as claimed. HELD.
+- **BUG-642** looked finished until the file was measured: `config/alias_map.yaml` is **still 45,010 B** with six
+  live consumers. HELD.
+
+That is what the ~0.01 USD-per-closure price buys: a closure that will not be re-opened next month.
+
+## The CRITICAL class had been under-counted by a third
+
+A strict **leading-token** parse of the open titles gives **27 CRITICAL** of 309 (MED 154, HIGH 64, LOW 45). The
+earlier figure — 18 — required the literal `OPEN` label and silently excluded BUG-261, BUG-264, BUG-500, BUG-521,
+BUG-650, BUG-651 and BUG-677. Under-counting a backlog is safe; under-counting a **plan** is not, and the closure
+set was a plan. The parse rule now sits beside the number so the next reader re-derives it.
+
+## The skill layer: the home was a doc line, and the reason it was outside git was a glob
+
+`goose-docs.ai/docs/guides/context-engineering/using-skills.md` declares the scopes: `~/.agents/skills/` is
+global, `.agents/skills/` is **project-scoped**. Four Maxwell-OS skills therefore moved into the repository.
+
+The finding that matters: **every skill was outside git because of one `.gitignore` line**, and fixing it took two
+attempts. `.agents/` excludes the **directory**, and git cannot re-include a file whose parent directory is
+excluded — so the obvious `!.agents/skills/` did nothing (measured: `git status` stayed silent). The pattern had
+to become `.agents/*` + `!.agents/skills/`, which excludes the directory's **entries** and leaves the negation
+able to fire. A defect that looked like a policy gap was a glob.
+
+## The trigger is a reading with a control, and the promise is still counted by nobody
+
+The owner replaced the runway trigger with a **balance**: 0.10 USD. That is now one cell
+(`burn.notify_balance_below_usd`), one pure reader, three known-answer controls, a `--burn` line, and a row on the
+**first screen** of `just health-boot`.
+
+Two pieces of discipline are built into it rather than promised:
+
+- **An absent balance is UNMEASURED, never "not fired."** A trigger that reads silence as safety is worse than no
+  trigger (D-2957's lesson, applied to a threshold).
+- **A stale balance is STALE, not a pass.** Past `max_balance_age_hours` the reading is an upper bound, so a
+  number above the trigger does not prove the trigger has not fired; the row names the refresh command.
+
+And the $10 top-up still appears in **no config cell**, because D-3377 clause 4 forbids counting a promise: when
+the money lands, the ledger row appears and the runway extends by itself.
+
+## What was not done, each omission a decision
+
+- No extension adopted (0 of 57) — clause 6 above.
+- **BUG-651 NOT flipped.** The dispatch is landed and inert; arming it is one config cell and is FORBIDDEN until
+  the recalibration stamp is re-minted (D-2858). The correct act was to hold it.
+- No new bug minted for the two register defects found (BUG-159 is a bodyless CRITICAL; BUG-524 carries a second
+  finding with no home). They are recorded in the audit block: a register arguing with itself is not a rail.
+- No delegate fan-out: the verification that closed nine bugs was fourteen grep-and-rail readings over files
+  already in this context. A delegate would have re-read them at per-token cost to return an opinion about a file
+  where the grep returns the file's own answer (and T-143's engine-pool mutex is still open).

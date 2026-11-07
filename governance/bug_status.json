@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1184,
-  "open_n": 309,
-  "closed_n": 873,
+  "open_n": 299,
+  "closed_n": 883,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -133,16 +133,6 @@
       "title": "(HIGH) \u2014 pipe_s4_classify_gold scored the RAW LLM label against CANONICAL gold (S4 swap gate [[G2]] was mis-measured)",
       "events": 1,
       "artifacts": []
-    },
-    {
-      "id": "BUG-261",
-      "title": "(CRITICAL) \u2014 safe_delete.py copies before deleting, so reclaiming space can FILL THE DISK",
-      "events": 1,
-      "artifacts": [
-        "pipeline/safe_delete.py",
-        "safe_delete.py",
-        "scripts/reclaim_optiq.sh"
-      ]
     },
     {
       "id": "BUG-264",
@@ -870,16 +860,6 @@
       ]
     },
     {
-      "id": "BUG-462",
-      "title": "(CRITICAL) - OPEN - the declared agreement floor (D-373) has no consumer",
-      "events": 2,
-      "artifacts": [
-        "config/agreement_floor.yaml",
-        "config/anchor_family.yaml",
-        "scripts/depth_pass_agreement.py"
-      ]
-    },
-    {
       "id": "BUG-464",
       "title": "(CRITICAL) - OPEN - a bookkeeping column that reads as 192 open items when 4 cells are open",
       "events": 1,
@@ -962,58 +942,12 @@
       ]
     },
     {
-      "id": "BUG-500",
-      "title": "(CRITICAL, CONFIRMED, systemic) \u2014 a Dropbox conflicted copy is silent drift, not a merge conflict",
-      "events": 1,
-      "artifacts": [
-        "config/conflict_policy.yaml",
-        "config/decisions.yaml",
-        "decisions.yaml",
-        "governance/CONFLICT_REGISTER.md",
-        "governance/bug_status.json",
-        "governance/bug_status.md",
-        "scripts/resolve_dropbox_conflicts.py"
-      ]
-    },
-    {
-      "id": "BUG-511",
-      "title": "(CRITICAL, OPEN in two orphan readers) \u2014 a reader that GUESSES an encoding does not crash, it silently changes text",
-      "events": 1,
-      "artifacts": [
-        "scripts/audit_human_verification.py",
-        "scripts/cross_examine_anchor_axes.py",
-        "scripts/lib/artifact_encoding.py",
-        "scripts/normalize_owner_workbook.py"
-      ]
-    },
-    {
-      "id": "BUG-514",
-      "title": "(CRITICAL, OPEN) \u2014 three readers still decide an encoding by GUESS",
-      "events": 1,
-      "artifacts": [
-        "scripts/audit_human_verification.py",
-        "scripts/cross_examine_anchor_axes.py",
-        "scripts/normalize_owner_workbook.py"
-      ]
-    },
-    {
       "id": "BUG-520",
       "title": "(MED, DETECTOR LANDED 2026-09-26) - a silent repair is not a protection from crashing; it is a protection from NOTICING",
       "events": 2,
       "artifacts": [
         "config/silent_repair.yaml",
         "scripts/check_silent_repair.py"
-      ]
-    },
-    {
-      "id": "BUG-521",
-      "title": "(CRITICAL, MEASURED 2026-09-26) - an encoding the ENVIRONMENT decides is UNDECLARED: 393 sites in 166 modules, and no rail could see them",
-      "events": 1,
-      "artifacts": [
-        "config/undeclared_encoding.yaml",
-        "scripts/check_encoding_homes.py",
-        "scripts/check_silent_repair.py",
-        "scripts/check_undeclared_encoding.py"
       ]
     },
     {
@@ -1040,21 +974,6 @@
       ]
     },
     {
-      "id": "BUG-525",
-      "title": "(CRITICAL, OPEN 2026-09-26) - the AMBIGUOUS-DECLARATION class: a key declared twice in one mapping is SILENTLY last-wins, and no rail could",
-      "events": 1,
-      "artifacts": [
-        "backups/decisions.PRE_config-first-data-edit_20260925T214936Z.yaml",
-        "backups/derivations.PRE_check_config_defaults_20260926T084048Z.yaml",
-        "columns_20260926T115814Z.yaml",
-        "config/pipeline_config.yaml",
-        "config/store_columns.yaml",
-        "evals/promptfooconfig.yaml",
-        "pipeline_paths.py",
-        "scripts/lib/yaml_guard.py"
-      ]
-    },
-    {
       "id": "BUG-526",
       "title": "(CRITICAL, OPEN 2026-09-26) - the pin invariant had a SCAN and no WRITE moment: a pinned artifact could be edited and committed with",
       "events": 1,
@@ -1064,18 +983,6 @@
         "governance/buglog.md",
         "install_git_hooks.sh",
         "scripts/definition_nli_verify.py",
-        "scripts/install_git_hooks.sh",
-        "scripts/verify_recalibration_pins.py"
-      ]
-    },
-    {
-      "id": "BUG-527",
-      "title": "(CRITICAL, OPEN 2026-09-26) - the staged-reading rails audit whichever index the ENVIRONMENT names, not the one being committed",
-      "events": 1,
-      "artifacts": [
-        "Scripts/check_session_plan.py",
-        "install_git_hooks.sh",
-        "scripts/check_session_plan.py",
         "scripts/install_git_hooks.sh",
         "scripts/verify_recalibration_pins.py"
       ]
@@ -1215,21 +1122,6 @@
         "config/discipline_domain_map.yaml",
         "pipeline/schemas.py",
         "pipeline/stage4_merge.py"
-      ]
-    },
-    {
-      "id": "BUG-632",
-      "title": "(CRITICAL, OPEN, 2026-10-04) \u2014 the D2496 \"authoritative expected FB count\" gate CANNOT DISTINGUISH a DECLARED failure from a SILENT drop,",
-      "events": 1,
-      "artifacts": [
-        "checkpoint.jsonl",
-        "checkpoint.jsonl.expected_count.json",
-        "config/pipeline_config.yaml",
-        "pipeline/stage4_merge.py",
-        "pipeline_resume.json",
-        "s4.manifest.json",
-        "scripts/pre_s6_gate.py",
-        "scripts/preflight_checkpoint_check.py"
       ]
     },
     {
@@ -3115,19 +3007,6 @@
       ]
     },
     {
-      "id": "BUG-1339",
-      "title": "(MED, OPEN 2026-11-07) \u2014 THE SKILL LAYER IS A SIXTH CAPABILITY SURFACE WITH NO CENSUS: TWO OF SIX FILES CAN NEVER LOAD, ONE DESCRIBES A",
-      "events": 1,
-      "artifacts": [
-        "CURRENT-STATE.md",
-        "DRIFT-CHECK.md",
-        "config/decisions.yaml",
-        "maxwell_os_cli.py",
-        "scripts/gov_sync.py",
-        "tools/gov_check_sync.py"
-      ]
-    },
-    {
       "id": "BUG-1340",
       "title": "(MED, OPEN 2026-11-07) \u2014 THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS",
       "events": 1,
@@ -3233,6 +3112,7 @@
     "BUG-243",
     "BUG-254",
     "BUG-256",
+    "BUG-261",
     "BUG-262",
     "BUG-263",
     "BUG-268",
@@ -3351,6 +3231,7 @@
     "BUG-459",
     "BUG-460",
     "BUG-461",
+    "BUG-462",
     "BUG-463",
     "BUG-467",
     "BUG-469",
@@ -3374,6 +3255,7 @@
     "BUG-493",
     "BUG-497",
     "BUG-499",
+    "BUG-500",
     "BUG-501",
     "BUG-502",
     "BUG-503",
@@ -3384,13 +3266,18 @@
     "BUG-508",
     "BUG-509",
     "BUG-510",
+    "BUG-511",
     "BUG-512",
     "BUG-513",
+    "BUG-514",
     "BUG-516",
     "BUG-517",
     "BUG-518",
     "BUG-519",
+    "BUG-521",
     "BUG-522",
+    "BUG-525",
+    "BUG-527",
     "BUG-528",
     "BUG-530",
     "BUG-531",
@@ -3485,6 +3372,7 @@
     "BUG-627",
     "BUG-628",
     "BUG-631",
+    "BUG-632",
     "BUG-633",
     "BUG-634",
     "BUG-637",
@@ -4012,6 +3900,7 @@
     "BUG-1331",
     "BUG-1332",
     "BUG-1334",
+    "BUG-1339",
     "BUG-1341"
   ],
   "held": [

@@ -502,6 +502,15 @@ may_touch:
 - scripts/check_schedule_health.py   # BUG-1336/D-3372, 2026-11-07: the scheduler's ONE reader. NAMED because a new rail is a new instrument, not a copy of one.
 - config/schedule_registry.yaml      # BUG-1336/D-3372, 2026-11-07: the registry the reader resolves against (declared jobs, TCC roots, class severities).
 - governance/evidence/research_door_calls.jsonl   # the quota-accounting journal `scripts/lib/research_access.py` appends to on every lane call. Written by THREE governed `research_ref.py search` passes this sitting (D-3373: the $0 market-research route); append-only rows, no cell edited.
+#: D-3378/BUG-1339 step 1, 2026-11-07: the skill layer's HOME moved into the repository, so the four Maxwell-OS
+#: skills are versioned for the first time. NAMED, never globbed (D-3312) - `.agents/skills/` as a pattern would grant
+#: every future skill without a widening, and a new skill is a new capability, not a copy of one. The other two skills
+#: stay where they are: `maxwell-os-rules` is about another product and belongs to the global home, and
+#: `gov-check-sync` was RETIRED rather than migrated, so it earns no path in this plan.
+- .agents/skills/pipeline-monitor/SKILL.md
+- .agents/skills/session-resume/SKILL.md
+- .agents/skills/workflow-audit/SKILL.md           # REPAIRED: frontmatter + the doors that printed a 200 today + a home that exists
+- .agents/skills/zed-rules-scripting/SKILL.md      # DESCRIBED: its 1,425 tokens were unreachable behind "(no description)"
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3163,5 +3172,32 @@ widening_log:
   - pattern: config/schedule_registry.yaml
     why: 'the declared jobs + the machine facts they are judged against (TCC roots, cron PATH, wrappers, and which
       defect CLASS is a fault). A class severity is a config fact, never a code fact.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-07'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting ("continue with the next critical step ... / update and synch gov
+    dependencies"), applied to the four files the skill layer now owns: the owner asked whether two skills were worth
+    keeping, which is a question about the layer, and answering it moved four skills into the repository where every
+    other governed file already lives.'
+  addendum: 'BUG-1339 step 1 — the home decision, taken on a DOC READING rather than a preference:
+    goose-docs.ai/docs/guides/context-engineering/using-skills.md declares `~/.agents/skills/` global and
+    `.agents/skills/` PROJECT-scoped. Four Maxwell-OS-specific skills therefore belong in the repository, where they
+    are diffable and reviewable. WHY THIS NEEDED A PLAN WIDENING AT ALL, measured: `.agents/` was excluded by
+    .gitignore as a DIRECTORY, and git cannot re-include a file whose parent directory is excluded, so no `!` line
+    under it could ever have worked (the obvious negation was tried first and did nothing). The pattern became
+    `.agents/*` + `!.agents/skills/`, which excludes the ENTRIES and leaves the negation able to fire. Four paths,
+    named not globbed; no pipeline/** path, no pinned artifact, no will_not_touch family.'
+  additions:
+  - pattern: .agents/skills/pipeline-monitor/SKILL.md
+    why: 'moved verbatim from the global home: 39 description tokens, 3,612 content tokens, loaded on demand.'
+  - pattern: .agents/skills/session-resume/SKILL.md
+    why: 'moved verbatim: the handoff/crash-resume procedure for THIS project, which no other project can use.'
+  - pattern: .agents/skills/workflow-audit/SKILL.md
+    why: 'REPAIRED rather than retired: its function is the tool census the owner asked for, and only its wiring was
+      broken (no frontmatter, a recipe that does not exist, an output directory that does not exist, two dead doors).'
+  - pattern: .agents/skills/zed-rules-scripting/SKILL.md
+    why: 'moved + DESCRIBED: 1,425 content tokens were reachable only by typing the exact name while the description
+      read "(no description)".'
   may_touch_untouched: false
   will_not_touch_untouched: true

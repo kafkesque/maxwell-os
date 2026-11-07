@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1184 bugs (309 open / 873 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1474 decisions (census stamp 1fa825ca4f19e2b0, 2026-11-07) · 1184 bugs (299 open / 883 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1473 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 751 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1473, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1474 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 752 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1474, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-261 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-462 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-500 · 🟥 BUG-511.
+> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -37279,3 +37279,187 @@ receipt is now RECORDED at head `9c860856` (coverage fingerprint `64ab2a1c86f06d
 a GREEN WHOLE-SET reading instead of UNKNOWN. Two consequences are named rather than fixed: `lint_gate` now sits at
 **0 headroom** (62 of a shrink-only 62 — the next certified finding BLOCKS, the `store-columns 7 of 7` shape), and
 `apify` remains an OWNER-OWED classification (quarantined, granting nothing, so the safe state is already in force).
+
+## BUG-261 (CRITICAL, CLOSED 2026-11-07) — safe_delete.py copied before deleting, so reclaiming space could FILL THE DISK
+
+**CLAIMED (near-miss, measured):** the backup copy ran on a volume with 24 GB free and drove it to 1.7 GB free
+(100% used), killed mid-copy, leaving a partial copy on the disk it was trying to free.
+
+**READING TODAY (2026-11-07 17:5x CET).** The four irreversibility axes are asked BEFORE any copy or delete
+(pipeline/safe_delete.py:230, the BUG-1102 gate), and a free-space reading (shutil.disk_usage(...).free, line 253)
+sits ahead of the copy at line 291 — the disk is measured before it is spent.
+
+**RECEIPT.** 'python3 pipeline/safe_delete.py --selftest' -> 'ok safe_delete selftest: 7/7 controls', including
+'PASS a short backup is REFUSED (never delete on hope)' and 'PASS a matching backup verifies'.
+
+**RESIDUAL, named:** a raw rm still bypasses the gate. That is the never-delete rail's job (R-D410), not this bug's.
+
+## BUG-462 (CRITICAL, CLOSED 2026-11-07) — the declared agreement floor (D-373) had no consumer
+
+**READING TODAY.** The consumer exists and is not a demonstration: scripts/depth_pass_agreement.py opens with the
+docstring 'the FIRST consumer of config/agreement_floor.yaml (BUG-462)', and the ladder invokes it TWICE —
+'--report-only' (justfile:220) and '--check-cohort || exit 1' (justfile:221).
+
+**WHY THE SECOND CALL IS THE ONE THAT CLOSES IT.** A floor that is measured and never enforced is the same defect
+one layer later. '--check-cohort' exits non-zero, so alpha below the owner-ruled floor stops the ladder.
+
+## BUG-500 (CRITICAL, CLOSED 2026-11-07) — a Dropbox conflicted copy is silent drift, not a merge conflict
+
+**CLAIMED:** Dropbox renamed .git/refs/heads/main, then .git/logs/HEAD, then rolled the log BACK to an older file.
+Every repair was a restoration; a rail can only make a recurrence loud.
+
+**READING TODAY.** The root-cause act the block itself named — 'take .git out of the synced domain' — was TAKEN
+under owner instruction 2026-09-25 and is present: the .git in the synced tree is a 58-byte POINTER FILE reading
+'gitdir: /Users/barn/maxwell_os_gitdirs/maxwell_os_2_0.git', and that git dir exists outside the synced tree.
+Dropbox now syncs 58 bytes of inert pointer and ZERO bytes of git metadata: the vector is REMOVED, not patched.
+The commit boundary resolves against the same relocated dir (check_rail_registry reports the pre-commit hook inside
+it), so the rails audit the subject git does.
+
+**RESIDUAL, named and NOT hidden:** the second client still syncs the WORKTREE. That is Dropbox doing its job; what
+this bug was about — git metadata moving under a commit — can no longer happen.
+
+## BUG-511 (CRITICAL, CLOSED 2026-11-07) — a reader that GUESSES an encoding does not crash, it silently changes text
+
+**READING TODAY.** The two orphan readers the block names no longer guess: scripts/audit_human_verification.py:34
+and :75, and scripts/cross_examine_anchor_axes.py:45 and :111 all import lib.artifact_encoding — the ONE declared
+home — and the second carries the fix in its own comment ('BUG-511: no silent U+FFFD; the declaration decides').
+
+**RECEIPT.** 'python3 scripts/check_encoding_homes.py --check' -> 'ok encoding-homes: debt 0 of ceiling 0 |
+unknown 0 | home scripts/lib/artifact_encoding.py'; the rail is wired at justfile:172, its controls at justfile:137.
+This closes one of three: BUG-514 and BUG-521 are the same defect at a different radius.
+
+## BUG-514 (CRITICAL, CLOSED 2026-11-07) — three readers still decide an encoding by GUESS
+
+**READING TODAY.** Same rail, same receipt as BUG-511 (debt 0 of ceiling 0 | unknown 0), and the third reader the
+block names — scripts/normalize_owner_workbook.py — imports the home at line 51 and uses it at line 71
+(artifact_encoding.open_artifact(path, REPO)). The only declared exemption is ONE file (scripts/legacy.py:
+mac_roman and cp1252), which the rail PRINTS as debt rather than hiding.
+
+## BUG-521 (CRITICAL, CLOSED 2026-11-07) — an encoding the ENVIRONMENT decides is UNDECLARED: 393 sites in 166 modules
+
+**READING TODAY.** The block's own residual was 'the rail is already wired into just health, but at the moment of
+this entry it has not landed on disk, so health is RED until it does'. It has landed:
+scripts/check_encoding_homes.py is the rail, scripts/lib/artifact_encoding.py is the home, and the census reads
+'debt 0 of ceiling 0 | unknown 0' — every environment-decided site in that population is now declared or gone.
+
+## BUG-525 (CRITICAL, CLOSED 2026-11-07) — a key declared twice in one mapping is SILENTLY last-wins
+
+**READING TODAY.** The root cause has ONE home AND a write-time moment, which is what the block asked for:
+scripts/lib/yaml_guard.py::duplicate_keys (line 52) is called by assert_yaml, so a writer can no longer CREATE the
+class, and scripts/check_config_duplicate_keys.py scans for it. Both are on the ladder — controls at justfile:167,
+live and FATAL at justfile:168 — and the current census is 'duplicate keys: 161 file(s) clean'.
+
+## BUG-527 (CRITICAL, CLOSED 2026-11-07) — the staged-reading rails audit whichever index the ENVIRONMENT names
+
+**READING TODAY.** The subject has one home — scripts/lib/git_subject.py, whose header states the finding verbatim
+('GIT_INDEX_FILE / GIT_DIR / GIT_WORK_TREE are inherited by every child process, so the subject of the audit was
+nobody's declared home') — and the control the block recorded as FAILING now fires in the other direction.
+
+**RECEIPT.** 'python3 scripts/check_session_plan.py --selftest' -> 'session-plan controls: 25/25 known-answer
+control(s) fire', including 'ok INDEX control: an inherited/synthetic GIT_INDEX_FILE is REFUSED, not obeyed
+(BUG-527)' and 'ok CONTROL ON THE CONTROL: the real index is untouched by that probe (it was not, on 2026-09-26:
+42 -> 43, observed by hand only)'. The second line is what closes it: the rail proves its own REFUSAL does not
+corrupt the thing it refused to audit.
+
+## BUG-632 (CRITICAL, CLOSED 2026-11-07) — the expected-FB-count gate could not distinguish a DECLARED failure from a SILENT drop
+
+**READING TODAY.** Both limbs of D-2817 are on disk and joined: S4 PERSISTS the declaration
+(pipeline/stage4_merge.py:2558 writes declared_failed_count, merged at 2603) and the gate CONSUMES it
+(scripts/pre_s6_gate.py:65 _declared_failed(), used at 95-99 so the verdict is 'record count n + declared-failed d
+== expected', and scripts/preflight_checkpoint_check.py:109 takes declared_failed plus failed_cluster_ids). An
+undeclared shortfall still fails; a declared one no longer has to be laundered into an expected-count edit.
+
+**CARRIED FORWARD, not dropped.** The block's SECONDARY FINDING — S4 exit-2 leaving no pipeline_receipt / resume
+marker — is BUG-636's own subject and stays OPEN there. No second home for it.
+
+## CLOSURE AUDIT 2026-11-07 — THE 27 OPEN CRITICALS RE-READ AGAINST THE ARTEFACT EACH ONE NAMES (9 CLOSED, 18 HELD, 1 WITH NO BODY)
+
+**THE CENSUS RULE, STATED SO IT CAN BE RE-RUN.** A strict LEADING-TOKEN parse of each open title (the severity
+token that opens the parenthetical) gives **27 CRITICAL** of 309 open (MED 154, HIGH 64, LOW 45, 18 with no
+leading token, 1 beginning with OPEN). The figure quoted earlier in this register for the CRITICAL class was 18
+because that count required the literal OPEN label; BUG-261, BUG-264, BUG-500, BUG-521, BUG-650, BUG-651 and
+BUG-677 carry a severity without it. The class was under-counted by a third — the safe direction for a backlog and
+the unsafe direction for a plan.
+
+**THE 18 HELD, AND THE READING THAT HOLDS EACH ONE** — a hold is a measurement, not a postponement:
+
+| bug | held by |
+|---|---|
+| BUG-159 | **NO BODY.** The block is a single heading ('prompt-injection contamination, cluster_11649, 0.007%') with zero body lines: no criterion, no artefact, no reader can audit it. A CRITICAL in the imperative with nothing under it is the worst artifact class in this register — give it a body or retire it; neither is mechanical. |
+| BUG-264 | 'poisoned rows survive every re-run' is about checkpoint rows; the applied process fixes (_cell_status / na_reason) are a DIFFERENT surface. Not joined. |
+| BUG-455 | **RE-VERIFIED AS STILL TRUE.** archive/index.yaml carries a top-level body_sha256 of the INDEX DOCUMENT; each entry is {name, kind, bytes, files, dirs} (build_archive_index.py:279-282) with NO per-entry content hash, so same-size corruption and duplication stay invisible exactly as claimed. It was nearly closed on the strength of that top-level field — it is not the same claim. |
+| BUG-464 | owed: rename to owner_answer_needed_at_generation and re-derive the owed set at read time. |
+| BUG-465 | owed: an owner ruling on ONE supersession policy across the four blank-cell states. |
+| BUG-468 | owed: a shelf-life stamp beside a sha256 of a file anything may still write. |
+| BUG-475 | STRUCTURAL FIX not applied: pipeline/** is production code and needs owner ack. |
+| BUG-484 | the CALLER now exists (just criteria, justfile:719) but the 3 DRIFT criteria are its content, and the recipe's own comment says a known-red rail does not belong in the fail-fast chain. The title ('nothing invoked the monitor') is now stale; the fault is not. |
+| BUG-523 | the reserved-fixture rule exists (config/decisions_policy.yaml#reserved_fixture_ids) but the bug's two hazards were not re-run this sitting. |
+| BUG-524 | limb (a), 'six of eight axes had no machine', IS closed — two registered rails, both on the ladder. It is held for its SECOND finding, which has no other home: classification_status constant CLEAN on every row while classification_errors records 2 and status QUARANTINEs 2972. Split or re-title it; closing it would drop that. |
+| BUG-526 | the pin invariant's WRITE moment was not re-measured this sitting. |
+| BUG-559 | owed: verify_handoffs must refuse a receipt whose bytes join no revision. |
+| BUG-636 | a WORKAROUND was applied, no code change — which is the bug. |
+| BUG-638 | root cause UNCONFIRMED; a record-count floor mitigates the symptom. |
+| BUG-642 | **RE-VERIFIED AS STILL TRUE.** config/alias_map.yaml is still 45,010 B and at least six modules still name it (apply_alias_corrections, demote_disciplines_to_domains, build_relabel_review_packet, stage4_merge, schemas, agent_context_probe). The shrink-then-remove has not finished. |
+| BUG-650 | the fail-closed pre-A/B guard was not found where the block says it must land; unverified, so not closed. |
+| BUG-651 | **FIX LANDED BUT INERT, AND THE REGISTER ALREADY KNOWS IT** (D-NEXT-A: 'config stage5.nli_aggregation is still majority, so an S4->S5 rerun re-quarantines the 506 ENTAIL-majority rows'). Re-read today: stage5_verify.py:594 defaults to 'majority', NO live config cell sets it, and D-2858 refuses the flip without a re-minted calibration stamp. The defect is REAL and LIVE; the fix is one config edit away and the edit is FORBIDDEN until recalibration. Correctly held. |
+| BUG-677 | the non-mutating fix (keep the sheet byte-identical, derive an authority-aligned artefact) is not applied. |
+
+**WHAT THE AUDIT ITSELF FOUND** — two defects in the REGISTER, not in the tree: (1) one CRITICAL, BUG-159, has no
+body at all; (2) two CRITICALs, BUG-524 and BUG-632, carry a SECOND finding inside the same block, which is how a
+bug becomes unclosable. BUG-632's second finding was resolved by pointing it at BUG-636's existing block; BUG-524's
+still needs a home. Both are BUG-1341's lesson at the register's own address: a report that cannot be closed is a
+report nobody reads.
+
+## BUG-1339 (MED, CLOSED 2026-11-07) — THE SKILL LAYER HAD NO CENSUS: FIVE OF ITS FIVE DECLARED STEPS ARE NOW DISCHARGED, AND THE REASON NOTHING WAS IN GIT WAS A GLOB
+
+**THE DECLARED ORDER WAS (1) home -> (2) retire gov-check-sync -> (3) retire-or-repair workflow-audit ->
+(4) describe zed-rules-scripting -> (5) narrow/retire maxwell-os-rules -> THEN consider additions.** All five are
+discharged, and additions were REFUSED after a census rather than before one (D-3378 clause 6).
+
+**(1) THE HOME IS A DOC READING, NOT A PREFERENCE.** goose's own page
+(goose-docs.ai/docs/guides/context-engineering/using-skills.md) declares two scopes: `~/.agents/skills/` global,
+`.agents/skills/` PROJECT-scoped. Four Maxwell-OS-specific skills moved into the repository and are now versioned:
+`pipeline-monitor`, `session-resume`, `zed-rules-scripting`, `workflow-audit`.
+
+**WHY THEY WERE NEVER IN GIT, FOUND AND FIXED.** It was ONE .gitignore line: `.agents/` excludes the DIRECTORY,
+and git cannot re-include a file whose parent directory is excluded — so the obvious `!.agents/skills/` negation
+did NOTHING (measured: `git status` stayed silent with the negation in place). The pattern had to become
+`.agents/*` (exclude the ENTRIES) plus `!.agents/skills/`, at which point `git check-ignore -v
+.agents/skills/pipeline-monitor/SKILL.md` returns clean and `git status` shows the tree. A finding that read as
+"nobody versioned these" was a glob defect, and it is now recorded in the file itself so the next negation is not
+written the same way.
+
+**(2) gov-check-sync RETIRED, not given frontmatter.** It named `tools/gov_check_sync.py` (missing),
+`CURRENT-STATE.md` (missing), `DRIFT-CHECK.md` (missing), `.rules` (missing) and a FIVE-face model where
+`scripts/gov_sync.py` writes FOUR. Its failure action was "fix the stale doc inline" on files this repo marks
+PROTECTED, delivered when "remaining context < 10,000 tokens". Reviving a second synchroniser beside the
+sanctioned rail is the future tax this bug exists to prevent. The file is archived verbatim at
+`archive/skills/gov-check-sync/` with a WHY-THIS-IS-HERE.md, and the global copy is deleted. It cost nothing to
+lose: 0 description / 0 content tokens — goose had never loaded it.
+
+**(3) workflow-audit REPAIRED, because its function is the one the owner asked for and only its wiring was broken.**
+Now: frontmatter with a matchable description (55 tokens; 1,316 content, loaded on demand), a trigger naming the
+recipe that EXISTS (`just health`, never `health-check`), no claim to run at session start, an output home that
+exists, and a door table in which EVERY row carries a 200 measured 2026-11-07 (hn.algolia 9,203 B; stackexchange
+21,032 B; github releases.atom; bing news rss 8,489 B; reddit .rss 122,770 B with its 40 s interval; Bluesky
+getAuthorFeed 29,704 B; goose-docs servers.json 29,571 B; llms.txt 5,588 B). Its predecessor's dead doors are now
+recorded as REFUSED with their codes (reddit search.json 403, Bluesky searchPosts 403, x.com mirrors 451/403/503,
+YouTube results and github.com/topics/<x> are HTML and not feeds).
+
+**(4) zed-rules-scripting DESCRIBED.** `description: (no description)` made 1,425 tokens unreachable unless the
+operator typed the exact name. It now reads: "Anti-loop scripting rules for Maxwell OS — write the DONE-WHEN /
+MAX STEPS / STOP-IF contract before any script task so a run cannot loop, pollute an API, or fail silently; use
+when writing or repairing a script." 50 description tokens.
+
+**(5) maxwell-os-rules NARROWED, not retired.** It stays in the GLOBAL home because it is about ANOTHER PRODUCT,
+and its 1,199 content tokens are Anytype law. What was wrong was its description claiming to be "Maxwell OS —
+Standing rules": it injected another system's laws into every project. It now names Anytype only.
+
+**RECEIPT.** `goose skills list` -> 4 project-scoped skills resolving from the repository, `maxwell-os-rules`
+global with its corrected description, `gov-check-sync` absent, and NO entry with 0 description tokens.
+`git ls-files .agents/skills` is non-zero once committed (it was 0 for every skill this repo had).
+
+**ADDITIONS: REFUSED AFTER COUNTING.** `goose-docs.ai/servers.json` (200 / 29,571 B) lists 57 servers; 0 were
+adopted, each refusal naming the rule that refused it (D-3378 clause 6). Adding before counting is how
+`feed.opml` reached 69 subscriptions with no consumer, and the census said this layer was already wrong about
+itself.

@@ -596,6 +596,21 @@ def do_check(class_name: str, *, law: dict[str, Any], tiers: dict[str, Any], row
             runway_text = f"{runway:.1f} h" if runway is not None else "UNMEASURED"
             age_text = f"{age:.1f} h" if age is not None else "unreadable"
             out.append(_row("cost", f"{rate:.4f} USD/h", f"runway {runway_text}; balance age {age_text}"))
+            #: D-3378: THE OWNER'S NOTIFY TRIGGER, on the first screen of the sitting. The owner asked to be TOLD at a
+            #: BALANCE rather than at a runway, and a trigger printed only by a recipe the owner may never run is a
+            #: trigger nobody hears (BUG-492's invocation gap). REPORTED, never gated: the birth verdict is unchanged,
+            #: because an alarm that reddens the boot is an alarm the next sitting disables (D-3101). The reading is
+            #: the burn payload's OWN `notify` cell — no second computation, no second home (C21), and the threshold is
+            #: read from that cell rather than restated here.
+            _notify = (payload or {}).get("notify") or {}
+            if _notify.get("fires") or _notify.get("stale") or _notify.get("balance_usd") is None:
+                _bal = _notify.get("balance_usd")
+                _head = "TRIGGER" if _notify.get("fires") else ("STALE" if _notify.get("stale") else "UNMEASURED")
+                _detail = (f"balance {float(_bal):,.2f} USD at/below the owner's "
+                           f"{float(_notify['threshold_usd']):,.2f} USD trigger — TELL THE OWNER"
+                           if _bal is not None else
+                           "no balance reading, so the owner's trigger cannot be evaluated")
+                out.append(_row("NOTIFY", _head, _detail + (f"; {_notify['why']}" if _notify.get("why") else "")))
             #: D-3375: the HORIZON, on the first screen of every sitting. `--burn` states it in full; a reader who
             #: never runs `--burn` still has to meet the one fact that can invalidate a 29-day plan — the runway is
             #: in ACTIVE hours and the deadline is in WALL hours, so the join goes through the measured density.

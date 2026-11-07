@@ -239,6 +239,21 @@ burn:
   #: `pricing.spend_instrument` and read from there (C12/D-2646) — the same shape `ratio.min_calls` already uses.
   #: MEASURED before it was one home (BUG-1208): a 46.2 h old balance read 10.05 USD where 5.33 existed.
   max_balance_age_hours: '@config/escalation_policy.yaml#pricing.spend_instrument.max_reading_age_hours'
+  #: THE OWNER'S NOTIFY TRIGGER, IN THE UNIT THE OWNER CHOSE (D-3378, amending D-3377 clause 3). D-3377 declared the
+  #: top-up trigger as a RUNWAY (<= 24 h) and left it with the owner to move. On 2026-11-07 the owner moved it to a
+  #: BALANCE: tell the owner when the spendable falls to or below this many USD.
+  #: WHY THE UNIT MATTERS AND IS NOT COSMETIC. A runway is spendable / rate, so it inherits the RATE'S ESTIMATE and
+  #: the balance's AGE - it is a derivation, and a trigger firing on a derivation can fire on a stale slope. A balance
+  #: is the one MEASURED quantity in this reading. The owner asked to be told when the money is nearly gone; the money
+  #: is what this cell names.
+  #: WHAT THIS IS NOT. It is NOT the pending top-up and it does not count it: D-3377 clause 4 forbids any config cell
+  #: from carrying the promise, because a promise that has not landed is counted by no reader. This cell names the
+  #: THRESHOLD that makes the existing balance reading speak - the same balance the ledger already records.
+  #: STALENESS IS PART OF THE ANSWER. The threshold is compared against a reading that may be older than
+  #: `max_balance_age_hours`, at which point the balance is an UPPER BOUND: a reading above the trigger then does NOT
+  #: prove the trigger has not already fired, so `notify_reading()` reports STALE with the refresh command instead of
+  #: reading a stale number as a fact.
+  notify_balance_below_usd: 0.10
   #: The model the declaration NAMES as the default, and the ones it names as quality-only. Read as POINTERS
   #: (C12): the names live in `pricing.cost_levers.model_choice`, which is the home that also carries their
   #: price argument. A pointer that does not resolve is FATAL (C16) — the table's whole purpose is to compare

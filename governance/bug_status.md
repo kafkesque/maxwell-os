@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**309 open** / 873 closed / 2 held of 1184 ids.
+**299 open** / 883 closed / 2 held of 1184 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -29,7 +29,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-258 | (HIGH) — model_eval_report.py counted transport errors as model failures (CORRUPTED THE DELIVERABLE TABLE) | 1 |
 | BUG-259 | (MED) — report tables quoted PRUNED models as if they were candidates | 1 |
 | BUG-260 | (HIGH) — pipe_s4_classify_gold scored the RAW LLM label against CANONICAL gold (S4 swap gate [[G2]] was mis-measured) | 1 |
-| BUG-261 | (CRITICAL) — safe_delete.py copies before deleting, so reclaiming space can FILL THE DISK | 1 |
 | BUG-264 | (CRITICAL) — poisoned rows survive every re-run (found by drift_monitor, 2026-09-17) | 1 |
 | BUG-265 | (HIGH) — toolcalling scored the HARNESS, not the model: native tool_calls ignored | 2 |
 | BUG-266 | (HIGH) — gpt-oss toolcalling is truncated, not incapable | 1 |
@@ -110,7 +109,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-454 | (LOW) - OPEN - the token `flags` names two different things; the flag-consumer rail cannot see the new consumer | 1 |
 | BUG-455 | (CRITICAL) - OPEN - the archive index has NO content identity: same-size corruption and duplication are both invisible | 1 |
 | BUG-456 | (MED) - OPEN - the S4 "rolling" backup held 6 byte-identical slots: one recovery point, six names | 1 |
-| BUG-462 | (CRITICAL) - OPEN - the declared agreement floor (D-373) has no consumer | 2 |
 | BUG-464 | (CRITICAL) - OPEN - a bookkeeping column that reads as 192 open items when 4 cells are open | 1 |
 | BUG-465 | (CRITICAL) - OPEN - a blank cell carries four meanings and the contract can only see one | 2 |
 | BUG-466 | (HIGH) - OPEN - 148 adjudicated rows against a declared 150-row cohort, with no exclusion rule | 1 |
@@ -121,16 +119,10 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-480 | OPEN (severity MED) - the CLAIM-SHAPE gate is a perfect screen and a weak classifier: 10/11, not shippable | 1 |
 | BUG-482 | OPEN (severity MED) - three checks built this week are invoked by nothing, so they cannot report | 1 |
 | BUG-484 | (CRITICAL) - OPEN | 1 |
-| BUG-500 | (CRITICAL, CONFIRMED, systemic) — a Dropbox conflicted copy is silent drift, not a merge conflict | 1 |
-| BUG-511 | (CRITICAL, OPEN in two orphan readers) — a reader that GUESSES an encoding does not crash, it silently changes text | 1 |
-| BUG-514 | (CRITICAL, OPEN) — three readers still decide an encoding by GUESS | 1 |
 | BUG-520 | (MED, DETECTOR LANDED 2026-09-26) - a silent repair is not a protection from crashing; it is a protection from NOTICING | 2 |
-| BUG-521 | (CRITICAL, MEASURED 2026-09-26) - an encoding the ENVIRONMENT decides is UNDECLARED: 393 sites in 166 modules, and no rail could see them | 1 |
 | BUG-523 | (CRITICAL, OPEN - found 2026-09-26 only because a human asked "what exactly must I ratify in D-2650?") - the reserved-fixture rule covered | 1 |
 | BUG-524 | (CRITICAL, OPEN 2026-09-26) - the STORES and COLUMNS axes had NO machine: two rails land, and their own controls found 3 defects in the | 1 |
-| BUG-525 | (CRITICAL, OPEN 2026-09-26) - the AMBIGUOUS-DECLARATION class: a key declared twice in one mapping is SILENTLY last-wins, and no rail could | 1 |
 | BUG-526 | (CRITICAL, OPEN 2026-09-26) - the pin invariant had a SCAN and no WRITE moment: a pinned artifact could be edited and committed with | 1 |
-| BUG-527 | (CRITICAL, OPEN 2026-09-26) - the staged-reading rails audit whichever index the ENVIRONMENT names, not the one being committed | 1 |
 | BUG-529 | (HIGH, OPEN 2026-09-26) - .pre-commit-config.yaml declares a C11/C12 gate that NOTHING invokes, and the hook slot has exactly ONE occupant | 1 |
 | BUG-532 | (MED, OPEN 2026-09-26) - one lock, two homes: the session plan RESTATED the owner-instrument lock that a rail already checks | 1 |
 | BUG-545 | (MED - OPEN, MEASURED 2026-09-26): 17 of the 60 rails the health ladder invokes are NOT tracked by git - the control plane has no history | 1 |
@@ -141,7 +133,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-604 | (HIGH, OPEN, 2026-09-30) — stage0_5 metadata extractor mis-splits "liber3.md" filenames, leaking title words into the author field (split | 1 |
 | BUG-629 | (HIGH, OPEN, 2026-10-04) — S4 discipline=emerging regression 26.9% on the v4 re-chunk corpus (above the 15% threshold); 1,253 DEMOTIONS | 1 |
 | BUG-630 | (MED, OPEN, 2026-10-04) — the cross-axis guard is TOO BLUNT: a raw label that is canonical on the OPPOSITE axis is forced to 'emerging' | 1 |
-| BUG-632 | (CRITICAL, OPEN, 2026-10-04) — the D2496 "authoritative expected FB count" gate CANNOT DISTINGUISH a DECLARED failure from a SILENT drop, | 1 |
 | BUG-635 | (HIGH, OPEN, 2026-10-04) — merged-call sparse classification is quarantined under D2371 as "empty application", masking the true failure | 1 |
 | BUG-636 | (CRITICAL, OPEN, 2026-10-04) — S4 exit-2 clears the resume sidecars before the failure check, so the documented "re-run to retry failed | 1 |
 | BUG-638 | (CRITICAL, OPEN, 2026-10-05) — governance/METRICS.jsonl append-only journal truncated 817→70 lines (747 samples lost); root cause | 1 |
@@ -318,7 +309,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1336 | (HIGH, OPEN 2026-11-07) — THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS | 1 |
 | BUG-1337 | (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL | 1 |
 | BUG-1338 | (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT | 1 |
-| BUG-1339 | (MED, OPEN 2026-11-07) — THE SKILL LAYER IS A SIXTH CAPABILITY SURFACE WITH NO CENSUS: TWO OF SIX FILES CAN NEVER LOAD, ONE DESCRIBES A | 1 |
 | BUG-1340 | (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are

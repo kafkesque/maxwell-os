@@ -57,6 +57,40 @@ def blocks(lines: list[str]) -> list[tuple[int, int, str]]:
     return out
 
 
+FENCE_RE = re.compile(r"^\s{0,3}(```|~~~)")
+
+
+def fenced_lines(lines: list[str]) -> set[int]:
+    """The 1-based line numbers that sit INSIDE a fenced code block - a `#` there is a COMMENT, not a heading.
+
+    WHY THIS MASK EXISTS (MEASURED 2026-11-07). The register quotes commands that can be RUN, and the block that
+    closed BUG-1336 installs a crontab whose heredoc body legitimately begins with `# Maxwell OS 2.0 - cron
+    surface ... (BUG-1336)`. Inside the fence that line is a shell comment; to a fence-unaware scanner it is an H1
+    naming a bug, so `just health` went RED at this rail while the file was CORRECT and every parser of it agreed.
+    THE MASK IS ONE-DIRECTIONAL AND CANNOT HIDE A REAL FAULT: a line inside a fence is a heading to NO markdown
+    reader, so `bug_status.py` could never have parsed it either - the fault this guard exists to catch (a
+    status event that no parser can see) is arithmetically impossible inside a fence. The selftest holds both
+    directions: the same line OUTSIDE a fence still fires.
+    """
+    inside: set[int] = set()
+    open_fence: str | None = None
+    for n, line in enumerate(lines, start=1):
+        m = FENCE_RE.match(line)
+        if m:
+            marker = m.group(1)
+            if open_fence is None:
+                open_fence = marker
+                continue
+            if marker == open_fence:  # a closing fence of the SAME marker (``` must not close ~~~)
+                open_fence = None
+                continue
+            inside.add(n)  # a fence line of the other marker is CONTENT, not a delimiter
+            continue
+        if open_fence is not None:
+            inside.add(n)
+    return inside
+
+
 def unparsed_heading_problems(lines: list[str]) -> list[tuple[int, str]]:
     """Headings that NAME a bug but that the status parser cannot see (BUG-428): the C15-invisible class.
 
@@ -64,9 +98,15 @@ def unparsed_heading_problems(lines: list[str]) -> list[tuple[int, str]]:
     ANNOTATES rather than declares (ANNOTATION_RE: CORRECTION/RECEIPT/REFINEMENT/VERIFICATION/NOTE/APPENDIX/
     ERRATUM/STATUS). Everything else is a fault, because a bug whose status no parser can read is absent from
     the C15 count and from every handoff - the guard class that fails this way is worse than no guard.
+
+    Lines inside a fenced code block are exempt by construction (fenced_lines): they are comments in a quoted
+    command, and no markdown reader would ever see them as a heading.
     """
+    fenced = fenced_lines(lines)
     unparsed: list[tuple[int, str]] = []
     for n, line in enumerate(lines, start=1):
+        if n in fenced:
+            continue
         if HEADING_RE.match(line) and not HEADER_RE.match(line) and not ANNOTATION_RE.match(line):
             unparsed.append((n, line.strip()[:110]))
     return unparsed
@@ -137,6 +177,15 @@ def selftest() -> int:
         # Backward: the DETECTION class must still fire, or the exemption would have swallowed it.
         ("a heading that names a bug with NO annotation word is STILL a fault (the guard is not disarmed)",
          bool(unparsed_heading_problems(["## Weekly notes about BUG-9001 and its children\n"]))),
+        # FENCE controls, both directions (MEASURED 2026-11-07): a quoted command may legitimately contain `# ... BUG-n`,
+        # and the register must be able to show an installable crontab without the ladder mistaking a shell comment
+        # for a status event. The same line OUTSIDE a fence is the fault the guard exists for, and it still fires.
+        ("a `#` COMMENT inside a fenced code block that names a bug is NOT a fault",
+         not unparsed_heading_problems(["```\n", "# Maxwell OS 2.0 - cron surface (BUG-1336)\n", "EOF\n", "```\n"])),
+        ("the SAME line OUTSIDE any fence is a fault - the mask cannot disarm the guard",
+         bool(unparsed_heading_problems(["# Maxwell OS 2.0 - cron surface (BUG-1336)\n"]))),
+        ("a fence is CLOSED by its own marker, so a heading after it is seen again (no runaway exemption)",
+         bool(unparsed_heading_problems(["```\n", "echo hi\n", "```\n", "## notes on BUG-9002\n"]))),
     ]
     for name, ok in rows:
         print(("  ok  " if ok else "  !!  ") + name)

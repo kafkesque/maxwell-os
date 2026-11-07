@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1182,
-  "open_n": 308,
+  "total_ids": 1183,
+  "open_n": 309,
   "closed_n": 872,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3125,6 +3125,17 @@
         "maxwell_os_cli.py",
         "scripts/gov_sync.py",
         "tools/gov_check_sync.py"
+      ]
+    },
+    {
+      "id": "BUG-1340",
+      "title": "(MED, OPEN 2026-11-07) \u2014 THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS",
+      "events": 1,
+      "artifacts": [
+        "config/research_sources.yaml",
+        "scripts/lib/research_doors.py",
+        "scripts/lib/research_parsers.py",
+        "search.json"
       ]
     }
   ],

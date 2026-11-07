@@ -504,6 +504,17 @@ lanes:
   discourse:
     state: live
     answers: what PRACTITIONERS SAY - a dated opinion about practice, with a thread to read
+    #: THE LANE IS LIVE ON TWO KEYLESS DOORS, AND THAT IS WHY NOTHING IS OWED TO A CAPTCHA (D-3377, BUG-1340).
+    #: MEASURED 2026-11-07 16:2x-16:4x CET, one unauthenticated client: `hn_algolia` 200/9,203 B and
+    #: `stackexchange` 200/21,032 B answer this lane today. Reddit would have been an ADDITION, so the reCAPTCHA at
+    #: `reddit.com/prefs/apps` cost the lane exactly nothing - a blocked addition is not a blocked capability.
+    #: WHAT THE LANE'S NEXT DOORS LOOK LIKE, MEASURED THE SAME HOUR AND ON TWO INDEPENDENT PLATFORMS: a LISTING is
+    #: served anonymously (`reddit.com/r/<sub>/.rss` 200 / 122,770 B / 25 Atom entries; `public.api.bsky.app/xrpc/
+    #: app.bsky.feed.getAuthorFeed` 200 / 29,704 B) while a QUERY is gated (`search.json` 403; `searchPosts` 403).
+    #: So this lane's growth is a CENSUS OF PUBLISHERS plus a poller, never a key - and Reddit's own headers declare
+    #: the poller's interval: `x-ratelimit-reset: 40` (one request per 40 s per client). The doors are NOT declared
+    #: yet on purpose: the `access` vocabulary has no `rss` and the parsers dispatch by door name, so a declared feed
+    #: door today would be a declaration with no reader - the feed.opml defect (BUG-1337) in a new address.
   web:
     state: live
     #: PARKED -> LIVE THE SAME DAY, AND THE MOVE IS THE WHOLE POINT OF THIS BLOCK (D-3335 -> D-3341). A park is a

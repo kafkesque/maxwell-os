@@ -407,7 +407,10 @@ def _selftest() -> int:
     ok("a well-formed line yields ONE job with a program and a cd target",
        (lambda j: len(j) == 1 and j[0].program == "/bin/echo" and j[0].cd == "/tmp" and not j[0].faults)(parse_cron(good)))
 
-    swallow = 'ANYTYPE_USER_TOKEN=$(cat "/Users/b/x") */5 * * * * cd /tmp && ./t.sh\n'
+    #: C12-FIXTURE: `/Users/b/x` is SYNTHETIC fixture data - the shape BUG-1336(a) actually failed on (a home path
+    #: inside a swallowed env assignment). C12 is about THIS machine's paths and no user `b` exists here; the marker is
+    #: the declared, COUNTED exemption route (BUG-353/D-326) and integrity_check prints the count on every PASS.
+    swallow = 'ANYTYPE_USER_TOKEN=$(cat "/Users/b/x") */5 * * * * cd /tmp && ./t.sh\n'  # C12-FIXTURE: synthetic crontab fixture, not a repo/env path
     j = parse_cron(swallow)
     ok("BUG-1336(b): an env assignment that swallowed the schedule is a MALFORMED line, not a job",
        len(j) == 1 and any(c == "malformed_line" for c, _ in j[0].faults) and j[0].program == "")

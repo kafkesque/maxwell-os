@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1472 decisions (census stamp 6f1d2125dc2c0ffd, 2026-11-07) · 1182 bugs (308 open / 872 closed / 2 held; highest OPEN = BUG-1339) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1183 bugs (309 open / 872 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1472 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 750 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1472, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1473 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 751 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1473, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37201,3 +37201,52 @@ only by hand, which is how this block came to be written by hand.
 **Why this is a bug and not a note.** The owner's question was whether a skill or extension is worth ADDING for auto on/off. The measured answer is that adding before counting is exactly how `feed.opml` reached 69 subscriptions with no consumer. Two of six entries cannot load, one describes another product, one cannot be selected — so any new skill is being added to a layer that is already 50% inaccurate about itself.
 
 **FIX (declared, not applied — the order is the fix).** (1) Decide the HOME: Maxwell-OS-specific procedures belong in the project `.agents/skills/` where they are versioned and reviewed; `~/.agents/skills/` is for genuinely cross-project skills. A global skill that describes one project injects that project's laws into every other one. (2) `gov-check-sync` DUPLICATES `scripts/gov_sync.py`, the sanctioned rail: retire it rather than give it frontmatter, because resurrecting a second synchroniser is the future tax this bug exists to prevent. (3) `workflow-audit` names four paths that no longer exist: retire or repair, but not by adding frontmatter alone — that would make a dead workflow invocable. (4) `zed-rules-scripting` needs a real description or retirement. (5) Then, and only then, consider additions (Reddit OAuth door, capability-lane feeds). None of it is applied here: (1) is a scope decision with a migration, and this sitting's remaining budget is committed to the closure-set decision.
+
+## BUG-1340 (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS TO AN UNAUTHENTICATED CLIENT AND WITHHOLDS SEARCH, SO THE DOOR'S REAL INPUT IS A CENSUS OF PUBLISHERS, NOT A QUERY
+
+**MEASURED 2026-11-07 16:2x-16:4x CET from this machine, one unauthenticated client, no keys, no session cookies:**
+
+| door | shape | reading |
+|---|---|---|
+| `reddit.com/r/LocalLLaMA/.rss` | listing | **HTTP 200, 122,770 B, `application/atom+xml`**, 25 entries parsed: title, `/comments/` href, `published` timestamp, 1,029 B of HTML body per entry |
+| `reddit.com/r/MachineLearning/.rss` | listing | 200, 65,805 B (same shape) |
+| `reddit.com/r/<sub>/top/.rss?t=week`, `/new/.rss` | listing | **429** on a burst, and the response headers say why: `x-ratelimit-used: 1`, `x-ratelimit-remaining: 0.0`, **`x-ratelimit-reset: 40`** — one request per 40 s per client, not a wall |
+| `reddit.com/r/<sub>/search.json` | **search** | **403** (BUG-1275, unchanged — a query is gated) |
+| `public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed` | listing | **200, 29,704 B** (keyless; `karpathy.bsky.social` also 200) |
+| `.../app.bsky.actor.searchActors`, `.../unspecced.getPopularFeedGenerators` | listing | 200 (keyless) |
+| `.../app.bsky.feed.searchPosts` | **search** | **403**, an HTML WAF page, not a JSON error |
+| `.../app.bsky.feed.getTimeline` | feed | 401 — an authenticated feed is correctly refused |
+| `bing.com/news/search?format=rss` | listing | 200, 8,489 B |
+| `x.com` free mirrors (2026-11-07 earlier sitting) | — | 451 / 403 / 503 / connection failure on every route tried; `api.fxtwitter.com` is robots-disallowed |
+
+**The asymmetry is the finding, and it is the same asymmetry on two independent platforms.** Reddit serves a
+subreddit LISTING to an anonymous client and refuses a QUERY. Bluesky serves an ACTOR's feed anonymously and refuses
+a QUERY. So BUG-1275's conclusion — *"the open web stopped serving server-rendered results to an unauthenticated
+client"* — is TRUE FOR SEARCH and FALSE FOR LISTINGS. That correction matters because the two shapes need different
+machines: a query door needs a key, a listing door needs a **census of publishers** and a poller that respects the
+declared interval.
+
+**Why the reCAPTCHA block is not a bug in this tree.** The owner followed the OAuth procedure and was stopped by a
+reCAPTCHA at `reddit.com/prefs/apps`. That is a fact about the world (the same class as BUG-1275's 403), not an
+owner error, and — the part that decides the priority — **the OAuth was never load-bearing**: `config/research_sources.yaml`
+declares the `discourse` lane `state: live` on two keyless doors (`hn_algolia` 200/9,203 B, `stackexchange`
+200/21,032 B). Reddit would have been an ADDITION to a working lane. A blocked addition is not a blocked capability,
+and treating it as one would have bought an evening of OAuth plumbing for zero new answers.
+
+**The actual defect is one vocabulary cell and one dispatch.** `access:` in `config/research_sources.yaml` has
+exactly seven values in use — `api` (25), `manual` (12), `scrape` (14), `credential` (7), `none` (8),
+`browser` (2), `captcha` (2) — and **no `rss`**. `scripts/lib/research_doors.py` will query any door whose
+`access` is in `QUERYABLE_ACCESS` and whose `api_url` is set, and `scripts/lib/research_parsers.py` dispatches
+by DOOR NAME (`_p_hn`, `_p_bing`, `_p_arxiv`, …). So the honest route — declare `reddit_rss` and
+`bsky_author_feed` as doors — cannot be taken today without creating exactly the artefact this tree keeps having to
+kill: **a declared input with no consumer** (feed.opml's 69 subscriptions and BUG-1337's 58 dead feeds; D-3374's
+schedule with no host). Adding the door first and the parser later is the same mistake in a new costume.
+
+**FIX (declared, not applied — the order is the fix).** (1) Add `rss` to the access vocabulary with its own
+documented quota cell, so a feed door can declare `reset_seconds: 40` instead of being polled at a rate the server
+punishes. (2) One `_p_atom` parser (Atom/RSS → Candidate: title, link, published, publisher) — Reddit, Bluesky and
+Bing News all reduce to it, so it is ONE parser for three doors, not three. (3) Only then declare the doors, each
+with its `measured:` cell copied verbatim from the table above. (4) The publisher census the listing shape requires
+has a home already claimed and unread: `feed.opml` (BUG-1337). Repairing that file is therefore a prerequisite of
+the attention lane, not a separate tidy-up — and it is why this bug is MED rather than HIGH: nothing is on fire, and
+the two links of the chain are both already in the register.

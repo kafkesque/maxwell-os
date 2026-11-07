@@ -31970,3 +31970,55 @@ decisions:
     WAS DELIBERATELY NOT DONE. No new rail, no new register, no fourth bug state, and no edit to ~/.agents/skills - each of those is a cascade that must be preceded by the audit the owner''s rules require,
     and none of them buys an hour of the 39.8 that remain. The register''s price is arithmetic over two existing instruments and needs no code to state; the skill repair is a SCOPE MIGRATION whose order
     is fixed in BUG-1339; and the cost lever is blocked on a decision (T-156) rather than on a reader. The binding constraint on this arrangement is money, and money is an owner act.'
+- id: D-3377
+  date: '2026-11-07'
+  state: ACTIVE
+  by: 'agent (this sitting), on two owner messages: "I will top 10usd when we reach our budget limit" and "I followed your reddit Oauth instruction but recaptcha blocks me", plus the owner''s acceptance
+    of the Bluesky recommendation in place of x.com. The record exists because both messages are the SAME question in two costumes - what may be planned against, a promise or a reading - and because the
+    second message dissolved a task rather than creating one.'
+  category: RESEARCH ACCESS / KNOWLEDGE LAYER / CAPACITY / MEASUREMENT DISCIPLINE / BUG-1275 / BUG-1337 / BUG-1340 / D-3330 / D-3340 / D-3341 / D-3372 / D-3376 / C1 / C22
+  title: A PROMISE IS NOT A READING - the open web serves a LISTING anonymously and withholds a QUERY, so the blocked OAuth cost the discourse lane nothing and its growth is a census of publishers rather
+    than a key; the owner's 10 USD top-up is priced and its trigger is placed BEFORE exhaustion, because a promise that has not landed is counted by no reader
+  bugs:
+  - BUG-1340
+  files:
+  - config/research_sources.yaml
+  - scripts/lib/research_doors.py
+  - scripts/lib/research_parsers.py
+  - governance/buglog.md
+  decision: '1. THE DOOR THIS TREE HAS IS A LISTING, NOT A SEARCH, AND THAT IS MEASURED RATHER THAN ASSUMED. One unauthenticated client, no keys, no cookies, 2026-11-07 16:2x-16:4x CET: `reddit.com/r/LocalLLaMA/.rss`
+    answered HTTP 200 / 122,770 B / `application/atom+xml` with 25 parsed entries carrying title, a `/comments/` href, a `published` timestamp and 1,029 B of HTML body; `reddit.com/r/MachineLearning/.rss`
+    answered 200 / 65,805 B; while `reddit.com/r/<sub>/search.json` answered 403 (BUG-1275, unchanged). The SAME asymmetry appeared independently on Bluesky in the same hour: `app.bsky.feed.getAuthorFeed`
+    200 / 29,704 B and `app.bsky.actor.searchActors` 200, while `app.bsky.feed.searchPosts` answered 403 and `app.bsky.feed.getTimeline` answered 401. THE RULE, and it corrects BUG-1275''s reach: an unauthenticated
+    client is served a LISTING of a publisher it can already name, and is refused a QUERY it composes itself. The consequence is architectural, not cosmetic - a query-shaped door needs a key, a listing-shaped
+    door needs a CENSUS OF PUBLISHERS and a poller that respects a declared interval. 2. THE BLOCKED THING WAS NEVER THE CAPABILITY, SO NOTHING URGENT IS OWED TO A CAPTCHA. The owner''s OAuth attempt ended
+    at a reCAPTCHA on `reddit.com/prefs/apps`. That is a fact about the world - D-3376''s third class, PARKED BY MEASUREMENT, the same class as BUG-1275''s 403 - and not an owner error. The deciding measurement
+    is the one that prices it: this file''s `lanes.discourse` is `state: live` on TWO keyless doors that answer today (`hn_algolia` 200 / 9,203 B, `stackexchange` 200 / 21,032 B). Reddit was an ADDITION
+    to a working lane, so the wall cost zero capability, and an evening of OAuth plumbing would have bought zero new answers. The 8-step procedure given last sitting is SUSPENDED, not withdrawn: it becomes
+    live again only if a QUERY-shaped door over a login-walled corpus is genuinely needed, and it must then be re-entered as a measurement rather than a plan. 3. THE 10 USD IS PRICED, AND ITS TRIGGER IS
+    PLACED BEFORE EXHAUSTION OR IT BUYS A RESUMPTION INSTEAD OF HOURS. The arithmetic, from the two instruments that already exist and are not restated here: 10.00 USD / 0.1707 USD per active hour = 58.6
+    agent-hours; at the measured 0.16 USD per closed bug that is about 62 closures, about 20% of the 309 open records. It is legal with no ceiling edit - spent 5.84 + 10.00 = 15.84 against the 50.00 monthly
+    ceiling - and the ceiling was never the binder anyway: `--burn` reports spendable = min(headroom 44.16, balance 6.78) = 6.78, BOUND BY: balance. THE TRIGGER IS THE WHOLE POINT. "When we reach our budget
+    limit" fails if the limit means ZERO, because the balance reading carries `max_reading_age_hours: 12`: a top-up executed at zero means the last valid decision point was up to twelve hours earlier and
+    the sitting that would have spent those hours has already ended. The trigger is therefore RUNWAY <= 24 H (one reading-age plus one sitting), which is about 4.10 USD at the measured rate. The owner''s
+    words are honoured; only the boundary is made explicit, and the owner may move it. 4. NO READER MAY COUNT THE PROMISE, AND NO CONFIG CELL MAY CARRY IT. The burn reader measures a provider balance; a
+    decision register must never become an input to a measurement, or the projection starts spending money that has not landed. So the 10 USD lives here as a DECLARED CONTINGENCY and nowhere else - no `pending_topup_usd`,
+    no shadow ceiling, no second ledger. The exit criterion is mechanical and needs no memory: when the money lands the delta appears in `governance/cloud_balance_ledger.jsonl`, the balance rises, and the
+    runway extends by itself. A decision that must be edited when reality moves is a decision that will be forgotten; this one is edited by the ledger. 5. WHAT WAS NOT DONE, EACH OMISSION A DECISION. (a)
+    No `rss` access kind, no Atom parser and no new door declared: `scripts/lib/research_doors.py` queries any door whose `access` is in `QUERYABLE_ACCESS` and whose `api_url` is set, while `scripts/lib/research_parsers.py`
+    dispatches by door NAME, so a feed door declared today would be a declaration with no reader - feed.opml''s 69 subscriptions (BUG-1337) and D-3374''s hostless schedule are the same artefact, and BUG-1340
+    carries the fix order. (b) No OAuth retried: the wall is server-side. (c) No x.com mirror adopted: six free routes returned 451 / 403 / 503 / connection failure and the syndication and fxtwitter hosts
+    are robots-disallowed, so the owner''s acceptance of Bluesky is honoured on the strength of a 200 rather than a reputation - and an attention signal stays an attention signal, never evidence (D-3340''s
+    denylist already says so). (d) No third home for a measurement: the reading lives in this record, in BUG-1340 and in the `discourse` lane''s own comment block, and nowhere else. 6. THE STRATEGIC CONSEQUENCE
+    FOR MARKET RESEARCH, WHICH IS WHY THIS RECORD IS NOT HOUSEKEEPING. If queries are the gated shape and listings are the open one, then the lane''s coverage grows with the SIZE AND QUALITY OF ITS CENSUS,
+    not with the NUMBER OF ITS KEYS. The next investment in the research door is therefore a reader for a publisher census - repair and point `feed.opml` (BUG-1337) at a poller that honours per-host intervals
+    - and it is cheaper, sovereign (C1: no key, no per-query cost) and more durable (C22: no vendor''s terms to renegotiate) than any credential. Credentials become worth buying only for the query shape,
+    and the query shape is the lane the keyed `web` door already covers.'
+  rationale: 'The two owner messages look unrelated and are the same claim: a promise about the future offered as if it were a fact about the present. One promised ACCESS (an OAuth grant that a captcha
+    withheld) and one promised CAPACITY (a top-up that has not landed). Treating either as a reading produces the two failure modes this tree has already named separately - a plan sized against money that
+    is not there (D-3376''s arithmetic) and a declared input with no consumer (BUG-1337, feed.opml, D-3374). The measurement discipline is one rule applied twice, and the rule is cheaper than either repair:
+    read the door before routing around it, and read the balance before promising hours.'
+  measured: 'Every reading in this record was taken on this machine this sitting and each names its instrument: reddit rss 200 / 122,770 B / 25 entries and 200 / 65,805 B; reddit 429 with `x-ratelimit-reset:
+    40`; bluesky getAuthorFeed 200 / 29,704 B, searchActors 200, popularFeedGenerators 200, searchPosts 403 (HTML WAF), getTimeline 401; bing news rss 200 / 8,489 B; `--burn` 0.1707 USD/h, balance 6.78,
+    spendable 6.78 BOUND BY balance, headroom 44.16, runway 39.7 h, density 1.00, projected dry 2026-11-09 08:03 CET; `integrity_check.py --check 14` FAIL -> PASS with 3 counted synthetic-fixture exemptions
+    after the C12 repair; register 1183 total / 309 open / DIVERGENT 0 after BUG-1340.'

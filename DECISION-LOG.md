@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1472 decisions (census stamp 6f1d2125dc2c0ffd, 2026-11-07) · 1182 bugs (308 open / 872 closed / 2 held; highest OPEN = BUG-1339) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1473 decisions (census stamp 86ab1eeb60b6c3ea, 2026-11-07) · 1183 bugs (309 open / 872 closed / 2 held; highest OPEN = BUG-1340) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1472 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 750 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1472, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1473 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 751 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1473, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -9354,3 +9354,115 @@ most recent, which is the recency drift the register's three-state machine silen
 
 No new rail, no new register, no fourth bug state, no edit to `~/.agents/skills`. Each is a cascade that must
 follow the audit the rules require, and none of them buys an hour of the 39.8 that remain.
+# D-3377 — A promise is not a reading
+
+## The two messages were one question
+
+Two owner messages arrived together and looked like different subjects. One reported a blocked task: the Reddit OAuth
+procedure, followed exactly, ended at a reCAPTCHA. The other reported a decision: *"I will top 10usd when we reach
+our budget limit."* A third message accepted Bluesky in place of x.com.
+
+Access, capacity, coverage. Three subjects, one shape. In each case a PROMISE about the future was being offered to
+the tree as though it were a fact about the present: a grant that a captcha withheld, money that had not landed, a
+platform whose content is presumed reachable because it is famous. The tree's failure modes divide along exactly this
+line — a plan sized against money that is not there, and a declared input that has no consumer. Both are already in
+the register under other names, which is the sign that a RULE is what is missing, not a fix.
+
+## What was measured first
+
+The honest question before any repair was not *how do I get around the captcha* but *what does the door actually
+serve*. One unauthenticated client, no keys, no session cookies, 2026-11-07 16:2x–16:4x CET:
+
+| door | shape | reading |
+|---|---|---|
+| `reddit.com/r/LocalLLaMA/.rss` | listing | **200**, 122,770 B, `application/atom+xml`, 25 entries with title, `/comments/` href, `published`, 1,029 B body |
+| `reddit.com/r/MachineLearning/.rss` | listing | 200, 65,805 B |
+| `reddit.com/r/<sub>/top/.rss`, `/new/.rss` | listing | 429 — and the headers name the reason: `x-ratelimit-reset: 40` |
+| `reddit.com/r/<sub>/search.json` | **search** | **403** (BUG-1275, unchanged) |
+| `app.bsky.feed.getAuthorFeed` | listing | **200**, 29,704 B, keyless |
+| `app.bsky.actor.searchActors`, `unspecced.getPopularFeedGenerators` | listing | 200 |
+| `app.bsky.feed.searchPosts` | **search** | **403**, an HTML WAF page |
+| `app.bsky.feed.getTimeline` | authenticated feed | 401 — correctly refused |
+| `bing.com/news/search?format=rss` | listing | 200, 8,489 B |
+
+THE ASYMMETRY IS THE FINDING, and it reproduced on two independent platforms inside one hour. An anonymous client is
+served a LISTING of a publisher it can already name and is refused a QUERY it composes itself. BUG-1275's conclusion —
+*"the open web stopped serving server-rendered results to an unauthenticated client"* — is therefore true of the
+QUERY shape and false of the LISTING shape. That is not a quibble: the two shapes need different machines. A query
+door needs a key. A listing door needs a census of publishers and a poller that respects a declared interval, and
+Reddit's own headers hand over that interval instead of leaving it to be guessed.
+
+## Why the 429 was my fault, and why that mattered
+
+The first burst returned 429 on four of five probes and it would have been easy to record "Reddit blocks feed
+readers". The headers said otherwise: `x-ratelimit-used: 1`, `x-ratelimit-remaining: 0.0`, `x-ratelimit-reset: 40`.
+One request per forty seconds, per client. Two probes taken ninety and a hundred and fifty seconds later both
+returned 200. So the wall was my own polling rate, and the difference between "blocked" and "rate-limited" is the
+difference between a lane that is parked and a lane that needs a clock. Had this been recorded as a block, the next
+sitting would have gone shopping for a proxy — which is precisely the D-3341 lesson re-learned at the cost of one
+`curl -D`.
+
+## The blocked thing was never the capability
+
+Here the record has to be blunt, because the alternative is a wasted evening. `config/research_sources.yaml`
+declares the `discourse` lane `state: live`, and its doors are `hn_algolia` (200 / 9,203 B) and `stackexchange`
+(200 / 21,032 B), both keyless, both answering today. Reddit was going to be an ADDITION to a working lane. A blocked
+addition is not a blocked capability, and the reCAPTCHA at `reddit.com/prefs/apps` cost the lane exactly nothing.
+The eight-step procedure is SUSPENDED rather than withdrawn: it comes back the moment a query over a login-walled
+corpus is genuinely needed, and when it does it must be re-entered as a measurement, not as a plan. The same
+judgement is what turns x.com from a research problem into a publisher-substitution problem: six free routes measured
+451 / 403 / 503 / connection failure, two syndication hosts robots-disallowed, and the owner's acceptance of Bluesky
+is honoured on the strength of a 200 rather than a reputation.
+
+## The 10 USD: priced, placed, and not counted
+
+10.00 USD at the measured 0.1707 USD per active hour is 58.6 agent-hours; at 0.16 USD per closed bug that is about
+62 closures, about 20% of the 309 open records. It is legal with no ceiling edit — 5.84 spent + 10.00 = 15.84 against
+the 50.00 monthly ceiling — and the ceiling was never the binder in the first place: `--burn` reports spendable =
+min(headroom 44.16, balance 6.78) = 6.78, BOUND BY: balance.
+
+The load-bearing sentence is about the TRIGGER. *"When we reach our budget limit"* fails if the limit is read as
+ZERO, and it fails in a way that looks like nothing. The balance reading carries `max_reading_age_hours: 12`: a
+top-up executed at zero means the last valid decision point was up to twelve hours earlier, and the sitting that
+would have spent those hours has already ended. The trigger is therefore RUNWAY ≤ 24 H — one reading-age plus one
+sitting, about 4.10 USD at the measured rate. This honours the owner's words and only makes the boundary explicit;
+the owner may move it.
+
+And the promise is counted by NO reader. The burn reader measures a provider balance, and a decision register must
+never become an input to a measurement — the moment a projection includes money that has not landed, the runway is
+fiction with a timestamp. So there is no `pending_topup_usd`, no shadow ceiling, no second ledger. The exit criterion
+is mechanical: when the money lands the delta appears in `governance/cloud_balance_ledger.jsonl`, the balance rises,
+and the runway extends by itself. A decision that must be edited when reality moves is a decision that gets
+forgotten; this one is edited by the ledger.
+
+## The strategic consequence — why this is not housekeeping
+
+If queries are the gated shape and listings are the open one, the lane's coverage grows with the SIZE AND QUALITY OF
+ITS CENSUS, not with the number of its keys. That redirects the next investment in the research door: a reader for a
+publisher census — repair and point `feed.opml` (BUG-1337) at a poller that honours per-host intervals — which is
+cheaper (C1: no key, no per-query cost), more durable (C22: no vendor's terms to renegotiate) and more sovereign than
+any credential. Credentials become worth buying only for the query shape, and the query shape is already covered by
+the keyed `web` door.
+
+## What was not done, and why each omission is a decision
+
+1. **No `rss` access kind, no Atom parser, no new door.** `research_doors.py` queries any door whose `access` is in
+   `QUERYABLE_ACCESS` with an `api_url`, and `research_parsers.py` dispatches by door NAME. A feed door declared
+   today would be a declaration with no reader — feed.opml's 69 subscriptions and D-3374's hostless schedule are the
+   same artefact in two other costumes. BUG-1340 carries the order: vocabulary first, one parser for three doors,
+   then the doors with their measured cells copied verbatim.
+2. **No OAuth retried.** The wall is server-side; retrying from the same machine is a coin toss dressed as diligence.
+3. **No x.com mirror adopted.** Measured dead or refused, and an attention signal stays an attention signal — D-3340's
+   denylist already encodes that discipline.
+4. **No fourth home for a measurement.** The reading lives in this record, in BUG-1340 and in the `discourse` lane's
+   own comment block, and nowhere else.
+
+## One repair that was applied
+
+`just health` was red at HEAD, item [14]: `scripts/check_schedule_health.py:410` carried `/Users/b/x` — synthetic
+crontab fixture data inside a selftest, the shape BUG-1336(a) actually failed on (a home path inside a swallowed env
+assignment). The sanctioned route is the counted exemption marker (BUG-353/D-326), not a quieter path: the line now
+carries `C12-FIXTURE:` and the check reports **3 explicit synthetic-fixture exemption(s)** in its PASS message, so the
+exemption surface stays visible and countable. This is also the first confirmation of a conflict flagged last
+sitting: the ladder receipt was measured at an older commit, so a red iron-rule line sat at HEAD and nothing knew.
+A receipt that does not name its tree is a claim, not a reading — the same rule as everything above.

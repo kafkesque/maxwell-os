@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1459 decisions (census stamp 0ddb5092b79aa2a8, 2026-11-06) · 1171 bugs (306 open / 863 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1461 decisions (census stamp a6cc0a6026ef93f8, 2026-11-06) · 1171 bugs (304 open / 865 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1459 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 737 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1459, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1461 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 739 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1461, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36246,3 +36246,78 @@ declared fact rather than a clock read.
 `--check` reads rc 0. That second run is the whole proof: before the fix, two derivations of one census could
 never be equal across a midnight, which is why `just health` died at recipe line 118 having found nothing. Lint at
 parity with HEAD (ruff 7 findings against HEAD's 8 — one fewer, none added).
+## BUG-1325 (MED, CLOSED 2026-11-07) — the exit code names the ACTOR of the next act; the prose is corrected and the code is deliberately left alone
+
+**THE ANSWER, IN ONE LINE.** Neither of the bug's two options: an unregistered arrival is a **DEFECT (rc 1)**
+because `--adopt` is an AGENT act, and the sentence calling it "an owner-owed decision" was the defect. The
+prose is corrected (D-3364); no severity moved.
+
+**WHY THE DERIVATION AND NOT A TASTE.** An exit code in this ladder names the actor of the next act — rc 1 the
+agent's, rc 2 the owner's (BUG-457: loud, never fatal). Three tests fail the rc-2 reading: REPAIRABILITY (rc 2
+asserts no agent action can improve the reading; `--adopt` improves it), AUTHORITY (rc 2 asserts a word is
+missing; adoption grants NOTHING and needs no word, D-3060), CONSEQUENCE (rc 2 is non-fatal by contract, so a
+policy that has fallen behind the harness would ride a green-ish ladder indefinitely — C16 says a missing value
+is FATAL, never zero). The owner's decision begins one state later, at quarantine, where only they can classify
+`always` / `on_demand` / `never` — so `rc 1` (`--adopt`) → `rc 2` (classify) is the declared shape of the rule.
+
+**MEASURED BEFORE.** `--check` printed `FAIL extension-profiles: 1 structural fault(s)` naming the arrival "an
+unowned decision (C16)" and, in the same run, `FAIL policy vs live state: 4 extension(s)` — the rc-2 word over a
+class of rc-1 readings. `--selftest` 49/49, asserting both readings in adjacent controls.
+
+**MEASURED AFTER (2026-11-07).** `--selftest` **52/52** — three new controls: *no FAULT speaks the rc-2
+vocabulary* (the words are partitioned by exit code), *a block's prefix names ITS OWN class* (limb (b): the drift
+block says `OWNER-OWED policy vs live state` even while a structural fault leads the reading, instead of the old
+`verdict = "FAIL" if faults else "OWNER-OWED"`), and *the structural headline still carries the worst class*.
+The reading is now a pure `_reading_lines()`, so the vocabulary is a known answer rather than inline print
+literals. `--check` on the owner's live home is rc 2 by design and reads: `ok extension-profiles ... 27
+extension(s), 9 profile(s)` / `OWNER-OWED policy vs live state: 4 extension(s) resident against the policy`.
+
+**WHAT WAS REFUSED.** Make the arrival rc 2 so code and prose agree on the kinder reading (rc 2 is non-fatal by
+contract, so the totality rule would be enforced by prose alone); keep both words since the block header names
+the class (the header is what a reader skims last — and this mislabel is the sentence that kept BUG-1324, a
+one-command fix, in the register as an unowned decision); describe both states as "undecided" (the two exit codes
+then become indistinguishable to automation, the only reader that cannot use a header).
+
+**THE ONE WORD STILL THE OWNER'S.** The OPPOSITE move — raising an arrival to rc 2 — remains available and one
+superseding decision can make it. Nothing in D-3364 forecloses it.
+
+**NOT CHANGED.** `--check` still exits 1 on an arrival and 2 on resident drift; no line of `check()` logic beyond
+the fault's sentence moved; the drift block's rc did not move (it was always 2 in `check()`, it only *printed*
+`FAIL`).
+
+## BUG-1322 (HIGH, CLOSED 2026-11-07) — the diagnosis did not reproduce; the defect was a COPY of another rail's sentence, and the fixture now PROVES what it carries
+
+**THE BUG'S DIAGNOSIS IS WRONG, AND THE FAULT IT REPORTED IS REAL (D-3365).** The bug said the rehearsal stages a
+repository with NO `scripts/`, so the hook's own RAIL 0 cannot open its subject. MEASURED 2026-11-07 through the
+rail's own `build()`: the fixture materializes **2,599** tracked HEAD entries and overlays **776** working-tree
+files, `work/scripts/check_repo_integrity.py` IS present, and every declared rail's `--selftest` runs inside it.
+
+**WHAT ACTUALLY FIRED.** The fault reproduced exactly as filed — `bootstrap.whole_tree_refused: refused (rc=1) but
+not for the declared reason 'lack a deep-reviewer APPROVE' (RAIL 6)` — and the refusal was **RAIL 6's own**:
+the captured text (116,831 bytes) contains `carry no usable deep-reviewer APPROVE` once and `lack a deep-reviewer
+APPROVE` zero times. D-3352 had rewritten RAIL 6's sentence; `config/boundary_rehearsal.yaml#temp.bootstrap.
+refusal.marker` still held a COPY of the old one. So the rehearsal reported a fault in its SUBJECT for a fault in
+its own DECLARATION — the BUG-589 shape with the gate's copy as the defect, in the file whose own header forbids
+second homes (C12).
+
+**THE REMEDY, BOTH LIMBS.** (1) The declaration names WHERE the marker lives, never WHAT it says:
+`marker_attribute: REFUSAL_MARKER`, resolved by importing the module the NAMED rail's own `invocation` declares,
+where `REFUSAL_MARKER` is now the constant `scripts/check_r5_verdicts.py` COMPOSES its refusal from. A literal
+`marker:` in that block FAILS CLOSED, so the copy cannot come back — the control that proves it carries the exact
+stale sentence. (2) The bug's own prescription is kept where it was right: `build()` emits `setup.subjects`, a
+FILE-GRANULAR census derived from the declared invocations, so a fixture that does not carry a path its hook opens
+reports `MISSING: <path>` instead of surfacing as an UNNAMED refusal. A missing subject is now a fixture fault, by
+name, one level below the class BUG-589 paid.
+
+**MEASURED AFTER.** `python3 scripts/check_boundary_rehearsal.py` → `ok boundary rehearsal: a FRESH repository
+FIRST commit, a real NORMAL commit and a real PARTIAL commit all PASSED through the hook (7 pinned note(s) at the
+normal commit, 7 at the partial one), the fixture BASE is REFUSED by RAIL 6 and is therefore declared as a BYPASS
+(D-2677), 2 planted violation(s) REFUSED by their declared rail, 6 rail selftest(s) fire, 0 declared debt(s) open;
+776 working-tree file(s) of the declared subjects overlaid onto the materialized HEAD bytes; N declared subject(s)
+present in the fixture`. `--selftest` **26/26** (was 24). R5 deep APPROVE on both changed scripts.
+
+**REFUSED.** Refresh the copied string (a fresh copy is the defect refreshed — the next message rewrite repeats
+BUG-1322); accept any refusal the hook prints (that would accept the WRONG rail's refusal, which is what the
+declared `rail:` field exists to forbid); drop the marker and assert only `expect_rc` (a refusal that does not name
+its cause cannot justify a bypass, D-2677).
+

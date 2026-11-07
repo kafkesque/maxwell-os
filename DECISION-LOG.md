@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1459 decisions (census stamp 0ddb5092b79aa2a8, 2026-11-06) · 1171 bugs (306 open / 863 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1461 decisions (census stamp a6cc0a6026ef93f8, 2026-11-06) · 1171 bugs (304 open / 865 closed / 2 held; highest OPEN = BUG-1328) · 77 open tasks (MUST 15 / SHOULD 57 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1459 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 737 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1459, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1461 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 739 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1461, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 163 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -8505,3 +8505,86 @@ discharge T-356 — a face that was not re-derived must still name the census it
 registered and untouched: three readers decode with `errors="replace"`, and routing them through
 `scripts/lib/artifact_encoding.py` would make a **scoring** reader fail closed where it currently substitutes, so
 each site needs its own judgement rather than a sweep inside an unrelated fix.
+## D-3364 — AN EXIT CODE NAMES THE ACTOR OF THE NEXT ACT, NOT THE ABSENCE OF A DECISION (2026-11-07)
+
+**The question.** BUG-1325 asked in one word: is *"an extension arrived and nobody has decided"* a **defect**
+(rc 1) or a **decision owed** (rc 2)? Two artifacts answered differently — `config/extension_profiles.yaml`'s prose
+called it an owner-owed decision, `goose_profile.py#check` coded it as a structural fault — and **both** readings
+were asserted by controls that pass on every run. Neither answer was ever chosen; D-3060 introduced both.
+
+**The rule that breaks the tie.** An exit code names the **actor of the next act**. `rc 0` — nothing to do; `rc 1`
+— the agent's next act (a condition the OS can close itself, in code or in a declaration); `rc 2` — the owner's next
+act (a judgement only they can make), loud and never fatal (BUG-457). Under that rule an unregistered arrival is
+**rc 1**, because `--adopt` is an agent act: one command, granting **nothing** (D-3060), exercising no judgement.
+The owner's decision begins at the **next** state — a quarantined name is registered, refused by every profile, and
+only the owner can classify it `always` / `on_demand` / `never` with a `why`.
+
+**Three tests, all failing the rc-2 reading.** *Repairability:* rc 2 asserts that no agent action can improve the
+reading, and `--adopt` improves it. *Authority:* rc 2 asserts that a word is missing, and adoption needs no word
+because it grants nothing. *Consequence:* rc 2 is non-fatal by contract, so a policy that has fallen behind the
+harness would ride a green-ish ladder indefinitely — the BUG-1321 lesson (a permanent warning teaches skim) in its
+worst form, and a direct contradiction of C16 (a missing value is FATAL, never zero).
+
+**What changed, and what was deliberately left alone.** The **code** is untouched: rc 1 stands, and the progression
+`rc 1` (`--adopt`) → `rc 2` (classify) is now the *declared* shape of the rule rather than an accident of two
+decisions. No severity moved. The **vocabulary** was partitioned instead — an rc-1 fault may not speak rc-2 words,
+and a new known-answer control asserts exactly that on the arrival fault. The two prose sites that called the state
+"an owner-owed decision" / "an unowned decision" now name it **UNREGISTERED** and say which actor owns the next act,
+and by which command.
+
+**Limb (b).** `verdict = "FAIL" if faults else "OWNER-OWED"` printed four rc-2 residents under the word `FAIL`
+whenever a structural fault was also present — the one word a reader skims said the opposite of the class it
+labelled. The reading is now a pure function (`_reading_lines`) where each block's prefix names **that block's**
+class, and the rail's verdict is its exit code plus the structural headline. Two controls fix it in both directions.
+
+**Why this is not an owner act after all.** Nothing here chooses a policy: the code is unchanged, the severity is
+unchanged, and the words are made to agree with behaviour already measured on every run. The decision that remains
+the owner's is the **opposite** move — to raise an arrival to rc 2 — and one superseding word can make it.
+
+**Refused.** *(1)* Make the arrival rc 2, so prose and code agree on the kinder reading — refused because rc 2 is
+non-fatal by contract, and the totality rule would then be enforced by prose alone. *(2)* Keep both words, since the
+block header names the class — refused because the header is what a reader skims last, and the mislabel kept
+BUG-1324 (a one-command fix) in the register as an unowned decision. *(3)* Describe both states as "undecided" —
+refused because the two exit codes then become indistinguishable to automation, the one reader that cannot use the
+block header.
+## D-3365 — A GATE MAY NOT RECOGNISE ITS SUBJECT BY A COPY OF ITS SUBJECT'S WORDS (2026-11-07)
+
+**The defect, measured rather than accepted.** BUG-1322 reported that the boundary rehearsal stages a repository
+with **no `scripts/`** and then blames the write boundary for the missing file. That diagnosis **does not
+reproduce**: the same `build()` materializes all **2,599** tracked HEAD entries and overlays **776** working-tree
+files, `work/scripts/check_repo_integrity.py` is present, and every rail's `--selftest` runs inside the fixture.
+What *does* reproduce is the fault the bug saw — `bootstrap.whole_tree_refused: refused (rc=1) but not for the
+declared reason 'lack a deep-reviewer APPROVE' (RAIL 6)` — with a different cause: the refusal in that
+116,831-character capture **is** RAIL 6's, and RAIL 6's own sentence had been rewritten by D-3352 to *"carry no
+usable deep-reviewer APPROVE"*. The rehearsal was matching a **copy** of the old sentence that it kept in
+`config/boundary_rehearsal.yaml#temp.bootstrap.refusal.marker`.
+
+**Why a copy is the defect.** The marker is a fact about *another rail's message*, so declaring it here created a
+**second home** — in the very file whose header forbids second homes — and a second home goes stale silently,
+because only the rail that owns the sentence changes it. The rehearsal then reported a fault in its **subject** for
+a fault in its own **declaration**: the BUG-589 shape (a gate blaming what it audits) with the gate's copy as the
+defect. It made the write boundary unverifiable while printing a verdict about the write boundary.
+
+**The rule.** The declaration names **where** the marker lives, never **what** it says:
+`marker_attribute: REFUSAL_MARKER`, resolved by importing the module the **named rail's own invocation** declares
+(`scripts/check_r5_verdicts.py`, where `REFUSAL_MARKER` is now the constant the rail composes its refusal from). A
+literal `marker:` in that block **fails closed**, so the copy cannot come back, and the join is a declaration rather
+than a convention.
+
+**The second limb — the bug's own remedy, kept.** A stale marker is one way a gate can blame its subject; a
+**missing subject** is the other, and the bug's prescription is right about the class even though its instance did
+not reproduce. `build()` now emits `setup.subjects`: a file-granular census, derived from the declared invocations,
+asserting that the fixture holds every path one of its declared rails opens. A fixture that does not carry a rail
+now reports *"MISSING: &lt;path&gt; (the fixture does not carry a path its own hook opens)"* instead of surfacing as the
+hook's refusal with no named cause. Same lesson `config/rail_mutations.yaml` learned in BUG-589, at the level where
+it had not yet been paid.
+
+**What did not move.** The bootstrap bypass keeps its justification and its re-measurement (D-2677); no
+`--no-verify` use was added or withdrawn; the fixture still writes only in the system temp dir (BUG-537); no
+threshold, path or count entered the code (C12).
+
+**Refused.** *(1)* Update the copied string to RAIL 6's current sentence — a fresh copy is the defect refreshed,
+and the next message rewrite repeats BUG-1322 exactly. *(2)* Accept any refusal printed by the hook — that would
+accept a refusal by the **wrong** rail, which is precisely what the declared `rail:` field forbids (RAIL 6 precedes
+RAIL 4 in the hook, so either can refuse a whole-tree commit). *(3)* Drop the marker and assert only `expect_rc` — a
+refusal that does not name its cause cannot justify a bypass (D-2677).

@@ -45,7 +45,14 @@ temp:
       observation: bootstrap.whole_tree_refused
       rail: RAIL 6        # the rail whose reason appears in the refusal text (RAIL 6 precedes RAIL 4 in the hook)
       expect_rc: 1        # the rc of the whole-tree COMMIT (the hook exits 1 on a rail refusal)
-      marker: 'lack a deep-reviewer APPROVE'
+      marker_attribute: REFUSAL_MARKER   # WHERE the marker lives, never WHAT it says (C12, BUG-1322):
+      #  the marker is a fact about the NAMED rail's own message, so it is read from the module that rail's
+      #  declared `invocation` names (scripts/check_r5_verdicts.py#REFUSAL_MARKER) and can never become a
+      #  second home. MEASURED 2026-11-07: the literal copy that used to live here said "lack a deep-reviewer
+      #  APPROVE" while D-3352 had already rewritten the rail's sentence to "carry no usable deep-reviewer
+      #  APPROVE", so this rehearsal reported "refused but not for the declared reason" about a refusal that WAS
+      #  RAIL 6's - the BUG-589 shape (a gate blaming its subject for its own defect) with the copy as the
+      #  defect. A literal `marker:` here now FAILS CLOSED.
 
 # TWO declared provenance fields PER RAIL, because provenance is a fact about the COMMIT SHAPE and not about
 # the rail: `ambient_note` = what git hands the hook at a NORMAL commit (this repository's OWN index),

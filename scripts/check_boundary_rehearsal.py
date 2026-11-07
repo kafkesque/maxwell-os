@@ -21,6 +21,9 @@ WHY THIS EXISTS (the CLASS, not the instance)
 WHAT IT DECIDES (0 clean | 1 FATAL fail-closed C16 | 2 owner-owed: a declared DEBT is PAID)
     1 FATAL the fixture does not hold the LANDING bytes of its declared overlay subjects (BUG-578: the verdict
             would then be about the LAST commit), or a declared overlay subject matches NO file (D-405).
+    1 FATAL the fixture does not hold a path one of its DECLARED rails opens (BUG-1322: a rail the fixture does not
+            carry cannot state its own verdict, and its absence surfaces as the HOOK's refusal with no named cause -
+            which this rail would then report as a fault in the write boundary, the BUG-589 shape).
     1 FATAL the rehearsal CRASHED while building or driving its fixture: a crash is a verdict, never a
             traceback (BUG-579 - the mutation gate's own rule, applied to the fixture builder).
     1 FATAL a declared fact about the boundary is not what the boundary DOES: a legitimate commit REFUSED, a
@@ -43,6 +46,7 @@ from __future__ import annotations
 import argparse
 import copy
 import fnmatch
+import importlib.util
 import os
 import re
 import shutil
@@ -104,11 +108,12 @@ def cfg() -> dict[str, Any]:
                                  + " - a provenance that is not declared is an assertion with no home (C12)")
     boot = doc["temp"].get("bootstrap") or {}
     if "--no-verify" in [str(x) for x in boot.get("flags") or []]:
-        for k in ("observation", "rail", "expect_rc"):
+        for k in ("observation", "expect_rc"):
             if k not in (boot.get("refusal") or {}):
                 raise SystemExit("FAIL-CLOSED (C16): temp.bootstrap declares --no-verify but no refusal." + k
                                  + " - a BYPASS enters this fixture only WITH the refusal that justifies it, and "
                                  "that justification is re-MEASURED every run (D-2677, the BUG-542 class)")
+        bootstrap_marker_source(doc)   # BUG-1322: the marker is READ from its one home, never copied here
     for key in ("fresh_commit", "normal_commit", "partial_commit"):
         if "note_field" not in (doc["scenarios"].get(key) or {}):
             raise SystemExit("FAIL-CLOSED (C16): scenario " + repr(key) + " declares no note_field - the "
@@ -163,6 +168,64 @@ def rail_by_role(doc: dict[str, Any], role: str) -> dict[str, Any]:
             return rail
     raise SystemExit("FAIL-CLOSED (C16): config/boundary_rehearsal.yaml names rail role " + repr(role)
                      + " which it does not declare")
+
+
+def bootstrap_marker_source(doc: dict[str, Any]) -> tuple[str, str]:
+    """(attribute, rail role) the bootstrap refusal's marker is read FROM - never the marker itself (BUG-1322).
+
+    The marker is a fact about another rail's own message, so declaring it here as a STRING is a second home:
+    MEASURED 2026-11-07, the copy said "lack a deep-reviewer APPROVE" while D-3352 had already rewritten RAIL 6's
+    sentence, and this rehearsal then blamed the boundary for a refusal that WAS the boundary's (the BUG-589 shape
+    with the gate's own copy as the defect). A literal `marker:` therefore FAILS CLOSED: a copy cannot come back.
+
+    Args:
+        doc: the parsed declaration.
+
+    Returns:
+        (attribute name, rail role) - both DECLARED, so the join is a declaration and not a convention.
+    """
+    ref = (doc["temp"].get("bootstrap") or {}).get("refusal") or {}
+    if "marker" in ref:
+        raise SystemExit("FAIL-CLOSED (C16): temp.bootstrap.refusal declares a literal `marker:` - a copied message "
+                         "is a SECOND HOME for another rail's vocabulary and it goes stale silently (BUG-1322: D-3352 "
+                         "rewrote RAIL 6's sentence and the copy outlived it, so the rehearsal blamed the boundary "
+                         "for its own stale copy). Declare `marker_attribute:` instead - the marker is then READ "
+                         "from the module the NAMED rail's own invocation names")
+    attr = str(ref.get("marker_attribute") or "")
+    if not attr:
+        raise SystemExit("FAIL-CLOSED (C16): temp.bootstrap.refusal declares no `marker_attribute:` - the bypass's "
+                         "justification would then be checked against nothing (C16: a missing value is FATAL)")
+    role = str(ref.get("rail") or "")
+    if not role:
+        raise SystemExit("FAIL-CLOSED (C16): temp.bootstrap.refusal names no rail role - a marker with no declared "
+                         "home rail is an assertion")
+    return attr, role
+
+
+def marker_module(invocation: str) -> Any:
+    """The module a declared rail invocation names, imported so its OWN constants can be read (C12, BUG-1322)."""
+    rel = invocation.split()[0]
+    path = REPO / rel
+    if not path.is_file():
+        raise SystemExit("FAIL-CLOSED (C16): " + rel + " is absent, so the refusal marker it is the declared home "
+                         "of cannot be read")
+    spec = importlib.util.spec_from_file_location("_declared_home_" + path.stem, path)
+    if spec is None or spec.loader is None:
+        raise SystemExit("FAIL-CLOSED (C16): " + rel + " cannot be loaded as the marker home")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def bootstrap_marker(doc: dict[str, Any]) -> str:
+    """The bootstrap refusal's marker, READ from its one home (the NAMED rail's own module, BUG-1322)."""
+    attr, role = bootstrap_marker_source(doc)
+    home = marker_module(str(rail_by_role(doc, role)["invocation"]))
+    value = getattr(home, attr, None)
+    if not isinstance(value, str) or not value.strip():
+        raise SystemExit("FAIL-CLOSED (C16): " + role + "'s declared home carries no " + repr(attr)
+                         + " - a marker that resolves to nothing would pass every refusal (C16)")
+    return value
 
 
 def live_will_not_touch(doc: dict[str, Any]) -> list[str]:
@@ -303,6 +366,18 @@ def build(doc: dict[str, Any], obs: dict[str, Obs], t: int) -> tuple[Path, Path,
                                str(copied) + " working-tree file(s) of the declared subjects overlaid onto the "
                                "materialized HEAD bytes"
                                + ("" if not errs else " - ERRORS: " + "; ".join(errs[:3])))
+    # THE FIXTURE MUST PROVE IT CARRIES EVERY PATH ITS HOOK OPENS (BUG-1322). A rail the fixture does not hold
+    # cannot state its own verdict: its absence surfaces as the HOOK's refusal with no named cause, and the
+    # rehearsal then reports a boundary fault about its own missing file (the BUG-589 shape). This census is
+    # FILE-GRANULAR and derived from the declared invocations, so a rail added to the declaration is covered the
+    # moment it is declared - and its absence is named HERE instead of being attributed to the write boundary.
+    declared_subjects = sorted({str(rail_cmd(str(r["invocation"]))[1]) for r in doc["rails"]}
+                               | {str(rail_cmd(str(doc["module"]["selftest"]))[1])})
+    absent = [s for s in declared_subjects if not (work / s).is_file()]
+    obs["setup.subjects"] = Obs(0 if not absent else 1,
+                                str(len(declared_subjects)) + " declared subject(s) present in the fixture"
+                                + ("" if not absent else " - MISSING: " + ", ".join(absent)
+                                   + " (the fixture does not carry a path its own hook opens)"))
     sh(["bash", "scripts/install_git_hooks.sh"], work, t)   # rc NOT asserted: it ends with its own self-check
     obs["setup.hooks_rederive"] = sh(["bash", "scripts/install_git_hooks.sh", "--check"], work, t)
     return root, work, gitdir
@@ -318,7 +393,7 @@ def rehearse(doc: dict[str, Any]) -> tuple[Path, dict[str, Obs]]:
     """Every declared fact, MEASURED at the boundary. A boundary fault is RECORDED, never raised."""
     t, obs = int(doc["temp"]["timeout_seconds"]), {}
     root, work, gitdir = build(doc, obs, t)
-    if any(obs[k].rc != 0 for k in ("setup.init", "setup.materialize", "setup.overlay",
+    if any(obs[k].rc != 0 for k in ("setup.init", "setup.materialize", "setup.overlay", "setup.subjects",
                                     "setup.hooks_rederive")):
         return root, obs      # a fixture that did not build cannot rehearse: reported, never papered over
     sc = doc["scenarios"]
@@ -389,6 +464,9 @@ def classify(obs: dict[str, Obs], doc: dict[str, Any]) -> tuple[int, list[str], 
                       ("setup.materialize", "the fixture must hold the TRACKED HEAD bytes"),
                       ("setup.overlay", "the fixture must hold the LANDING bytes of the declared overlay "
                        "subjects - otherwise every verdict below is a verdict about the LAST commit (BUG-578)"),
+                      ("setup.subjects", "the fixture must hold EVERY path its declared rails open - a rail the "
+                       "fixture does not carry cannot state its own verdict, and its absence surfaces as an "
+                       "UNNAMED refusal that this rail would then attribute to the boundary (BUG-1322)"),
                       ("setup.hooks_rederive", "the installed hook must EQUAL its own re-derivation (BUG-526)"),
                       ("bootstrap.commit", "the fixture must have a HEAD before a legitimate commit is rehearsed")):
         need(name, 0, why)
@@ -447,9 +525,10 @@ def classify(obs: dict[str, Obs], doc: dict[str, Any]) -> tuple[int, list[str], 
         got = need(str(ref["observation"]), int(ref["expect_rc"]), "the fixture BASE may only be created with "
                    "--no-verify while the boundary REFUSES the whole-tree commit; if it is ACCEPTED the bypass "
                    "has no justification and must be WITHDRAWN (D-2677)")
-        if got is not None and str(ref["marker"]) not in got.text:
+        if got is not None and bootstrap_marker(doc) not in got.text:
             fatal.append(str(ref["observation"]) + ": refused (rc=" + str(got.rc) + ") but not for the declared "
-                         "reason " + repr(str(ref["marker"])) + " (" + str(ref["rail"]) + ") - a refusal that "
+                         "reason " + repr(bootstrap_marker(doc)) + " (" + str(ref["rail"]) + ", read from "
+                         + str(bootstrap_marker_source(doc)[0]) + " in that rail's own module) - a refusal that "
                          "does not name its cause cannot justify a bypass")
     # DECLARED DEBT: a refusal the declaration NAMES is tolerated and re-measured; one it does NOT
     # name is a NEW instance of the class and must not hide behind the declared one; and a PAID debt must be
@@ -482,13 +561,13 @@ def clean_obs(doc: dict[str, Any]) -> dict[str, Obs]:
     """A synthetic rehearsal in which EVERY declared fact holds - the classifier's own positive control."""
     obs: dict[str, Obs] = {}
     sc = doc["scenarios"]
-    for k in ("setup.init", "setup.materialize", "setup.overlay", "setup.hooks_rederive", "bootstrap.commit",
-              "module.selftest"):
+    for k in ("setup.init", "setup.materialize", "setup.overlay", "setup.subjects", "setup.hooks_rederive",
+              "bootstrap.commit", "module.selftest"):
         obs[k] = Obs(0, "")
     boot = doc["temp"]["bootstrap"]
     if "--no-verify" in [str(x) for x in boot.get("flags") or []]:
         obs[str(boot["refusal"]["observation"])] = Obs(int(boot["refusal"]["expect_rc"]),
-                                                       str(boot["refusal"]["marker"]) + ": the whole tracked tree "
+                                                       bootstrap_marker(doc) + ": the whole tracked tree "
                                                        "is refused by " + str(boot["refusal"]["rail"]))
     for key, name in (("fresh_commit", "fresh.first_commit"), ("normal_commit", "commit.normal"),
                       ("partial_commit", "commit.partial")):
@@ -540,6 +619,11 @@ def selftest() -> int:
     del m["setup.overlay"]
     cases.append(("overlay_dropped_is_fatal (BUG-578: the verdict would be about the LAST commit)", m, EXIT_FATAL))
     m = dict(base)
+    m["setup.subjects"] = Obs(1, "6 declared subject(s) present in the fixture - MISSING: "
+                              "scripts/check_repo_integrity.py (the fixture does not carry a path its own hook opens)")
+    cases.append(("fixture_missing_a_declared_subject (BUG-1322: a rail the fixture does not carry cannot state "
+                  "its own verdict)", m, EXIT_FATAL))
+    m = dict(base)
     m["fresh.first_commit"] = Obs(1, "FAIL repo-integrity: 2 repository integrity defect(s)")
     cases.append(("fresh_repo_first_commit_rejected (BUG-576 shape)", m, EXIT_FATAL))
     m = dict(base)
@@ -581,6 +665,16 @@ def selftest() -> int:
         print("  " + ("ok  " if good else "FAIL") + " selftest/" + name + ": rc=" + str(rc) + " expected="
               + str(expect) + ("" if good else " :: " + "; ".join((fatal + owed)[:1])))
     ov_ok, ov_why = overlay_control(doc)
+    def refuses(fn: Any) -> bool:
+        """True when a declaration is REFUSED (fail closed, C16) rather than silently accepted."""
+        try:
+            fn()
+        except SystemExit:
+            return True
+        return False
+
+    copied = copy.deepcopy(doc)
+    copied["temp"]["bootstrap"]["refusal"]["marker"] = "lack a deep-reviewer APPROVE"   # the exact stale copy
     drift_doc = copy.deepcopy(doc)
     for p in drift_doc["scenarios"]["planted"]:
         if str(p.get("name")) == "will_not_touch":
@@ -595,6 +689,12 @@ def selftest() -> int:
               and not doc["declared_debt"]),
              ("the bypass names a rail THIS file declares",
               any(str(r["role"]) == str(doc["temp"]["bootstrap"]["refusal"]["rail"]) for r in doc["rails"])),
+             ("the bootstrap refusal's marker is READ from that rail's own module, never copied here (BUG-1322)",
+              bool(bootstrap_marker(doc))
+              and str(doc["temp"]["bootstrap"]["refusal"]["marker_attribute"]) == "REFUSAL_MARKER"),
+             ("a LITERAL `marker:` in the bootstrap refusal is REFUSED, so the copy that went stale cannot come "
+              "back (BUG-1322: D-3352 rewrote RAIL 6's sentence and this file kept the old one)",
+              refuses(lambda: bootstrap_marker_source(copied))),
              ("the overlay replaces the fixture bytes with the LANDING bytes, not the fixture's own (BUG-578)"
               + ("" if ov_ok else " :: " + ov_why), ov_ok),
              ("every rail subject the standing rule covers is inside the declared overlay (D-2676 x BUG-578)",
@@ -637,7 +737,8 @@ def main() -> int:
                   "is REFUSED by " + str(boot["refusal"]["rail"]) + " and is therefore declared as a BYPASS "
                   "(D-2677), " + str(len(doc["scenarios"]["planted"])) + " planted violation(s) REFUSED by their "
                   "declared rail, " + str(len(doc["rails"]) + 1) + " rail selftest(s) fire, "
-                  + str(len(doc["declared_debt"])) + " declared debt(s) open; " + obs["setup.overlay"].tail(1))
+                  + str(len(doc["declared_debt"])) + " declared debt(s) open; " + obs["setup.overlay"].tail(1)
+                  + "; " + obs["setup.subjects"].tail(1))
         else:
             print(("FAIL boundary rehearsal" if rc == EXIT_FATAL else "OWED boundary rehearsal")
                   + ": the write boundary is not what the declarations say it is:")

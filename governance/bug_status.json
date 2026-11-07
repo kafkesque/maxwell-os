@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1171,
-  "open_n": 306,
-  "closed_n": 863,
+  "open_n": 304,
+  "closed_n": 865,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3066,28 +3066,6 @@
       ]
     },
     {
-      "id": "BUG-1322",
-      "title": "(HIGH, OPEN 2026-11-06) \u2014 THE BOUNDARY REHEARSAL STAGES A REPOSITORY WITH NO `scripts/` AND THEN BLAMES THE WRITE BOUNDARY FOR THE MISSING",
-      "events": 1,
-      "artifacts": [
-        "config/boundary_rehearsal.yaml",
-        "config/rail_mutations.yaml",
-        "scripts/check_boundary_rehearsal.py",
-        "scripts/check_repo_integrity.py",
-        "work/scripts/check_repo_integrity.py"
-      ]
-    },
-    {
-      "id": "BUG-1325",
-      "title": "(MED, OPEN 2026-11-06) \u2014 THE POLICY CALLS AN UNCLASSIFIED ARRIVAL \"AN OWNER-OWED DECISION\" WHILE THE RAIL CODES IT rc 1, AND `owner-owed`",
-      "events": 1,
-      "artifacts": [
-        "config/extension_profiles.yaml",
-        "goose_profile.py",
-        "scripts/goose_profile.py"
-      ]
-    },
-    {
       "id": "BUG-1326",
       "title": "(LOW, OPEN 2026-11-06) \u2014 THE RESIDENCY POLICY FORBIDS RESTATING A COST AND THEN RESTATES NINE OF THEM, ONE OF WHICH IS MEASURABLY WRONG \u2014",
       "events": 1,
@@ -3971,8 +3949,10 @@
     "BUG-1318",
     "BUG-1319",
     "BUG-1321",
+    "BUG-1322",
     "BUG-1323",
     "BUG-1324",
+    "BUG-1325",
     "BUG-1327"
   ],
   "held": [

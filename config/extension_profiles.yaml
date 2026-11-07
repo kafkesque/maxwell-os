@@ -22,8 +22,10 @@ schema_version: "1.0"
 # letting it be discovered by a slow session.
 #
 # THE CLASSIFICATION IS TOTAL (C16: a missing value is FATAL, not zero). Every extension the harness config declares
-# must appear in exactly ONE of `always` / `on_demand` / `never`. An extension nobody classified is not "unclassified",
-# it is an owner-owed decision - and the rail refuses to call that state clean.
+# must appear in exactly ONE of `always` / `on_demand` / `never`. An extension nobody classified is not "unclassified"
+# and is NOT a decision owed: it is UNREGISTERED - a TOTALITY break the rail codes rc 1, because the next act is the
+# AGENT's (`--adopt`: one command, granting NOTHING). The owner's decision begins at the NEXT state, where a quarantined
+# name is registered and refused by every profile and only the owner can classify it (rc 2). D-3364.
 
 measured_by:
   date: '2026-10-17'
@@ -259,8 +261,9 @@ delegate_profiles:
     are each atomic, so a reviewer's read-only constraint is DECLARED, not enforced. Recorded rather than pretended.
 
 # AN ARRIVAL IS NOT A DECISION - the adoption rule. An extension installed from the internet (or shipped by a harness
-# upgrade) has no classification. The rail already fails closed on that (`--check` rc 1, an unowned decision, C16).
-# `--adopt` makes the REGISTRATION automatic while leaving the DECISION where it belongs:
+# upgrade) has no classification. The rail already fails closed on that (`--check` rc 1: UNREGISTERED, a totality break
+# and the AGENT's next act - not an owner-owed decision, D-3364). `--adopt` makes the REGISTRATION automatic while
+# leaving the DECISION where it belongs, one state later:
 adoption:
   mechanism: 'python3 scripts/goose_profile.py --adopt'
   lands_in: quarantine

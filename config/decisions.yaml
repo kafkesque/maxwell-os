@@ -30988,3 +30988,256 @@ decisions:
     face can be trusted to state. The remaining half - a face that was NOT re-derived must name the census it is still showing - is untouched.
   - '`bug_status.json` and `decisions_summary.json` still carry no date of their own. Nothing needs one while the stamp identifies the census, and recording the gap here stops a future reader from thinking
     the choice was overlooked.'
+- id: D-3364
+  state: ACTIVE
+  date: '2026-11-07'
+  by: assistant
+  category: EXTENSION RESIDENCY / EXIT-CODE TAXONOMY (BUG-1325, BUG-1324, D-3060, D-3293, BUG-457, T-186)
+  title: AN EXIT CODE NAMES THE ACTOR OF THE NEXT ACT - an unregistered extension is a TOTALITY break (rc 1, the AGENT's one-command `--adopt`), never a decision owed (rc 2), so the policy's PROSE is corrected
+    to match the measurement instead of the code being bent to match the prose
+  bugs:
+  - BUG-1325
+  tasks:
+  - T-186
+  files:
+  - scripts/goose_profile.py
+  - config/extension_profiles.yaml
+  - governance/buglog.md
+  - DECISION-LOG.md
+  decision: 'THE QUESTION, AND WHY IT IS NOT A TASTE. BUG-1325 asked in one word whether "an extension arrived and nobody has
+
+    decided" is a DEFECT (rc 1) or a DECISION OWED (rc 2). Two artifacts answered differently: the policy''s prose
+
+    called it an owner-owed decision while `check()` coded the same state as a structural fault, and BOTH readings
+
+    were asserted by controls that pass on every run. The tie is broken by what an exit code IS in this ladder, not
+
+    by which reading sounds kinder.
+
+
+    THE RULE. An exit code names the ACTOR OF THE NEXT ACT. rc 0 = nothing to do; rc 1 = the AGENT''s next act (a
+
+    condition the OS can close itself, in code or in a declaration); rc 2 = the OWNER''s next act (a judgement only
+
+    they can make), loud and never fatal (BUG-457). Under that rule an unregistered arrival is rc 1 and the PROSE is
+
+    wrong, because `--adopt` is an AGENT act - one command, granting NOTHING (D-3060), exercising no judgement - and
+
+    the owner''s decision begins only at the NEXT state, where a quarantined name is registered, refused by every
+
+    profile, and only the owner can classify it always / on_demand / never with a `why`.
+
+
+    THREE TESTS, ALL FAILING THE rc 2 READING. (i) REPAIRABILITY: rc 2 asserts that no agent action can improve the
+
+    reading; `--adopt` improves it. (ii) AUTHORITY: rc 2 asserts that a word is missing; adoption needs no word,
+
+    because it grants nothing - no authority is exercised on arrival. (iii) CONSEQUENCE: rc 2 is non-fatal by
+
+    contract, so a policy that has fallen behind the harness would ride a green-ish ladder indefinitely - the
+
+    BUG-1321 lesson (a permanent warning teaches skim) in its worst form, and a direct contradiction of C16 (a
+
+    missing value is FATAL, never zero).
+
+
+    WHAT WAS CHANGED, AND WHAT WAS NOT. The CODE was left alone: rc 1 stands, and the progression rc 1 (`--adopt`)
+
+    -> rc 2 (classify) is now the DECLARED shape of the rule rather than an accident of two decisions; no severity
+
+    moved. The VOCABULARY was partitioned instead: an rc-1 fault may not speak rc-2 words, and a known-answer control
+
+    asserts exactly that on the arrival fault. The two prose sites in config/extension_profiles.yaml that called the
+
+    state "an owner-owed decision" / "an unowned decision" now name it UNREGISTERED and say which actor owns the next
+
+    act and by which command.
+
+
+    LIMB (b), THE SHARED VERDICT WORD. `verdict = "FAIL" if faults else "OWNER-OWED"` printed four rc-2 residents
+
+    under the word FAIL whenever a structural fault was also present. The reading is now a pure function
+
+    (`_reading_lines`) in which each block''s prefix names THAT BLOCK''s class, and the rail''s verdict is its EXIT CODE
+
+    plus the structural headline. Two controls fix it in both directions: the drift block says OWNER-OWED even when a
+
+    fault is present, and the structural headline still leads with FAIL.
+
+
+    WHY THIS IS NOT AN OWNER ACT AFTER ALL. Nothing here chooses a policy: the code is unchanged, the severity is
+
+    unchanged, and the words are made to agree with behaviour that is already measured on every run. The one decision
+
+    that remains the owner''s is the OPPOSITE move - to raise an arrival to rc 2 - and that is one superseding word
+
+    away, stated here so it can be said in one line.
+
+    '
+  rationale: 'Three alternatives refused. (1) MAKE THE ARRIVAL rc 2, so code and prose agree on the kinder reading: refused
+
+    because rc 2 is non-fatal by contract, and a policy that has fallen behind the harness would then be able to ride
+
+    a green ladder indefinitely - the totality rule would be enforced by prose alone. (2) KEEP BOTH WORDS, since the
+
+    block header already names the class: refused because the block header is what a reader skims LAST, and the
+
+    mislabel is measurably expensive - "an owner-word act, not a code act" is the sentence that kept BUG-1324 (a
+
+    one-command fix) in the register as an unowned decision. (3) DESCRIBE BOTH STATES AS "undecided": refused because
+
+    the two exit codes then become indistinguishable to any automation, which is the only reader that cannot use the
+
+    block header.
+
+    '
+  measured: 'BEFORE (2026-11-06): `--check` printed `FAIL extension-profiles: 1 structural fault(s)` naming the arrival as "an
+
+    unowned decision (C16)" and, in the same run, `FAIL policy vs live state: 4 extension(s)` - rc-2 vocabulary under
+
+    an rc-1 word. `--selftest` 49/49, with the two readings asserted in adjacent controls.
+
+    AFTER (2026-11-07): `--selftest` 52/52, three new controls (no fault speaks the rc-2 vocabulary; a block''s
+
+    prefix names its own class; the structural headline still leads). `--check` against the owner''s live home is rc 2
+
+    by design and now reads `ok extension-profiles ... 27 extension(s), 9 profile(s)` then `OWNER-OWED policy vs live
+
+    state: 4 extension(s) resident against the policy` - one word, one meaning, four names under the class they
+
+    belong to. ruff: All checks passed.
+
+    '
+  consequences:
+  - An rc-1 fault that speaks rc-2 words is now a KNOWN-ANSWER CONTROL FAILURE, so the mislabel cannot be reintroduced in any future arrival message - the rule is asserted, not remembered.
+  - 'The two states are named: UNREGISTERED (rc 1, the agent''s `--adopt`) and QUARANTINED (rc 2, the owner''s classification), so a reader can tell which exit code they will get from the prose alone.'
+  - The owner's remaining word is the OPPOSITE move - raising an arrival to rc 2 - and one superseding decision can make it; nothing in this decision forecloses it.
+- id: D-3365
+  state: ACTIVE
+  date: '2026-11-07'
+  by: assistant
+  category: BOUNDARY REHEARSAL / DECLARATION JOIN (BUG-1322, BUG-589, BUG-542, BUG-578, D-2677, D-2675, C12, D-405)
+  title: A GATE MAY NOT RECOGNISE ITS SUBJECT BY A COPY OF ITS SUBJECT'S WORDS - the rehearsal's bootstrap marker is READ from the named rail's own module instead of restated, and the fixture now PROVES
+    it carries every path its hook opens, so a stale copy and a missing subject are each named instead of being attributed to the boundary
+  bugs:
+  - BUG-1322
+  tasks: []
+  files:
+  - scripts/check_boundary_rehearsal.py
+  - scripts/check_r5_verdicts.py
+  - config/boundary_rehearsal.yaml
+  - governance/buglog.md
+  - DECISION-LOG.md
+  decision: 'THE DEFECT, MEASURED RATHER THAN ACCEPTED. BUG-1322 reported that `check_boundary_rehearsal.py` stages a
+
+    repository with NO `scripts/` and then blames the write boundary for the missing file, and prescribed
+
+    file-granular fixture inputs. That diagnosis does NOT reproduce (2026-11-07): the same `build()` materializes
+
+    ALL 2,599 tracked HEAD entries and overlays 776 working-tree files, `work/scripts/check_repo_integrity.py` is
+
+    present, and every rail''s own `--selftest` runs inside the fixture. What DOES reproduce is the fault the bug saw
+
+    - `bootstrap.whole_tree_refused: refused (rc=1) but not for the declared reason ''lack a deep-reviewer APPROVE''
+
+    (RAIL 6)` - with a different cause: the refusal in that 116,831-character capture IS RAIL 6''s, and RAIL 6''s own
+
+    sentence had been rewritten by D-3352 to "carry no usable deep-reviewer APPROVE". The rehearsal was matching a
+
+    COPY of the old sentence that it kept in `config/boundary_rehearsal.yaml#temp.bootstrap.refusal.marker`.
+
+
+    WHY A COPY IS THE DEFECT AND NOT AN UNFORTUNATE STRING. The marker is a fact about ANOTHER RAIL''S message, so
+
+    declaring it here created a second home - in the file whose own header forbids second homes - and a second home
+
+    goes stale silently, because only the rail that owns the sentence changes it. The rehearsal then reported a fault
+
+    in its SUBJECT for a fault in its own DECLARATION: the BUG-589 shape (a gate blaming what it audits) with the
+
+    gate''s copy as the defect, and it made the write boundary unverifiable while printing a verdict about the write
+
+    boundary.
+
+
+    THE RULE. The declaration names WHERE the marker lives, never WHAT it says:
+
+    `temp.bootstrap.refusal.marker_attribute: REFUSAL_MARKER`, resolved by importing the module the NAMED rail''s own
+
+    `invocation` declares (`scripts/check_r5_verdicts.py`, where `REFUSAL_MARKER` is now the constant the rail
+
+    COMPOSES its refusal from). A literal `marker:` in that block FAILS CLOSED, so the copy cannot come back, and the
+
+    join is a declaration rather than a convention. The lookup is not a weak indirection: it is the same rail
+
+    instance the bootstrap commit drives, named by ONE field.
+
+
+    THE SECOND LIMB - THE BUG''S OWN REMEDY, KEPT. A stale marker is one way a gate can blame its subject; a MISSING
+
+    SUBJECT is the other, and the bug''s prescription is right about the class even though its instance did not
+
+    reproduce. `build()` now emits `setup.subjects`: a FILE-GRANULAR census, derived from the declared invocations,
+
+    asserting that the fixture holds every path one of its declared rails opens. A fixture that does not carry a rail
+
+    now reports "MISSING: <path> (the fixture does not carry a path its own hook opens)" instead of surfacing as the
+
+    HOOK''s refusal with no named cause. It is the same lesson `config/rail_mutations.yaml` learned in BUG-589, at the
+
+    one level where it had not been paid.
+
+
+    WHAT DID NOT MOVE. The bootstrap bypass keeps its justification and its re-measurement (D-2677); no `--no-verify`
+
+    use was added or withdrawn; the fixture still writes only in the system temp dir (BUG-537); no threshold, path or
+
+    count entered the code (C12).
+
+    '
+  rationale: 'Three alternatives refused. (1) UPDATE THE COPIED STRING to RAIL 6''s current sentence: refused because it repairs
+
+    today''s instance and leaves tomorrow''s - the copy is the defect, so a fresh copy is the defect refreshed, and the
+
+    next message rewrite repeats BUG-1322 exactly. (2) READ THE MARKER FROM THE RAIL''S PRINTED OUTPUT at run time
+
+    and accept "any refusal": refused because it would accept a refusal by the WRONG rail, which is the one thing the
+
+    declared `rail:` field exists to forbid (RAIL 6 precedes RAIL 4 in the hook, so a whole-tree commit is refused by
+
+    either). (3) DROP THE MARKER and assert only `expect_rc`: refused because a refusal that does not name its cause
+
+    cannot justify a bypass (D-2677) - the bypass would then rest on a bare exit code that any future rail could
+
+    produce for an unrelated reason.
+
+    '
+  measured: 'BEFORE (2026-11-07 09:5x): `python3 scripts/check_boundary_rehearsal.py` -> FAIL, one fault:
+
+    `bootstrap.whole_tree_refused: refused (rc=1) but not for the declared reason ''lack a deep-reviewer APPROVE''
+
+    (RAIL 6)`. The captured refusal was 116,831 characters and contained `carry no usable deep-reviewer APPROVE` 1
+
+    time and `lack a deep-reviewer APPROVE` 0 times - so the refusal was the declared rail''s and only the copy was
+
+    stale. The materialized fixture held 2,599 paths including `scripts/check_repo_integrity.py`.
+
+    AFTER: `python3 scripts/check_boundary_rehearsal.py` -> `ok boundary rehearsal: a FRESH repository FIRST commit,
+
+    a real NORMAL commit and a real PARTIAL commit all PASSED through the hook (7 pinned note(s) at the normal
+
+    commit, 7 at the partial one), the fixture BASE is REFUSED by RAIL 6 ..., 2 planted violation(s) REFUSED by
+
+    their declared rail, 6 rail selftest(s) fire, 0 declared debt(s) open; 776 working-tree file(s) ... overlaid;
+
+    N declared subject(s) present in the fixture`. `--selftest` 26/26 (was 24: a missing-subject fatal, a
+
+    literal-`marker:` refusal, and the marker-home join). `scripts/check_r5_verdicts.py --selftest` 27/27 unchanged,
+
+    its refusal composed from `REFUSAL_MARKER`.
+
+    '
+  consequences:
+  - 'A gate that recognises its subject by a copy of the subject''s words is a second home, and it fails in the worst direction: it accuses the thing it audits. The declaration now names a home, not a sentence.'
+  - A fixture that does not carry a rail's own file is named as a FIXTURE fault, so the write boundary can never again be reported broken because the rehearsal forgot a path.
+  - 'The remedy generalises: any future scenario that must recognise another artifact''s message declares a marker_attribute on the module that artifact names, and a literal copy is refused by construction.'

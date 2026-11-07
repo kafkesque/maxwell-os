@@ -76,6 +76,14 @@ from r5_review_gate import load_config, tier_for  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
+#: THE REFUSAL'S OWN VOCABULARY, in the rail that prints it (C12, BUG-1322). A refusal's marker is a FACT ABOUT
+#: THIS RAIL, so it has ONE home: the message below is COMPOSED from this constant, and any other artifact that
+#: needs to recognise this refusal READS it from here rather than copying the sentence. MEASURED 2026-11-07: the
+#: boundary rehearsal carried a COPY of this sentence in config/boundary_rehearsal.yaml#temp.bootstrap.refusal,
+#: D-3352 rewrote the sentence, the copy went stale, and the rehearsal then reported "refused but not for the
+#: declared reason" about a refusal that WAS this rail's - a gate blaming its subject for its own stale copy.
+REFUSAL_MARKER = "carry no usable deep-reviewer APPROVE"
+
 
 def digest16(data: bytes) -> str:
     """First 16 hex chars of the sha256 - the identity a verdict and a receipt share (D-2962).
@@ -336,7 +344,7 @@ def check_staged() -> int:
             problems.append((rel, digest, verdict, len(mine)))
     if problems:
         print("FAIL R5 commit rail: " + str(len(problems)) + " of " + str(checked)
-              + " staged deep-tier file(s) carry no usable deep-reviewer APPROVE (R5, BUG-1106/D-3352):")
+              + " staged deep-tier file(s) " + REFUSAL_MARKER + " (R5, BUG-1106/D-3352):")
         for rel, digest, verdict, ndraws in problems:
             if verdict == "oversized":
                 print("  - " + rel + "  OVERSIZED (" + str(len(staged_blob(rel))) + " bytes > declared cap "

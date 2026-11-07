@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**306 open** / 863 closed / 2 held of 1171 ids.
+**304 open** / 865 closed / 2 held of 1171 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -313,8 +313,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1303 | (MED, OPEN 2026-11-06) — `search_vector` CANNOT SAY WHICH MODE ANSWERED: the vector leg degrades to FTS, returns rows with NO `distance`, | 1 |
 | BUG-1306 | (LOW, OPEN 2026-11-06) — A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that | 1 |
 | BUG-1320 | (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the | 1 |
-| BUG-1322 | (HIGH, OPEN 2026-11-06) — THE BOUNDARY REHEARSAL STAGES A REPOSITORY WITH NO `scripts/` AND THEN BLAMES THE WRITE BOUNDARY FOR THE MISSING | 1 |
-| BUG-1325 | (MED, OPEN 2026-11-06) — THE POLICY CALLS AN UNCLASSIFIED ARRIVAL "AN OWNER-OWED DECISION" WHILE THE RAIL CODES IT rc 1, AND `owner-owed` | 1 |
 | BUG-1326 | (LOW, OPEN 2026-11-06) — THE RESIDENCY POLICY FORBIDS RESTATING A COST AND THEN RESTATES NINE OF THEM, ONE OF WHICH IS MEASURABLY WRONG — | 1 |
 | BUG-1328 | (LOW, OPEN 2026-11-06) — THREE READERS SUBSTITUTE REPLACEMENT CHARACTERS FOR UNDECODABLE BYTES AND NOBODY HAS DECLARED THAT, SO THE | 1 |
 

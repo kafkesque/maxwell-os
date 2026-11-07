@@ -34,11 +34,16 @@ THREE FACTS DECIDE THE VERDICT, never a count:
     the harness config declares `enabled`. Agreement is rc 0. A disagreement is OWNER-OWED (rc 2), because flipping
     the owner's config is their act - and it is reported as a LIST, with the measured token cost of each, not as a
     number.
-  * TOTALITY (C16). An extension the policy does not classify is not "fine" - it is an unowned decision, which is a
-    FAULT (rc 1), not a warning. And the fault NAMES the one command that clears it (`--adopt`), because a fatal whose
-    remedy cannot be found from its own message is a blackout rather than a control (D-3293; MEASURED 2026-11-06,
-    BUG-1324: the message named the arrival and no remedy, and `just health` died at the extension lines for a
-    one-command defect).
+  * TOTALITY (C16). An extension the policy does not classify is not "fine" - it is UNREGISTERED, which is a FAULT
+    (rc 1), not a warning, and NOT a decision owed (D-3364). An exit code names the ACTOR OF THE NEXT ACT: rc 1 is the
+    agent's act, rc 2 the owner's. UNREGISTERED is rc 1 because `--adopt` closes it in one command, grants NOTHING and
+    exercises no judgement - so rc 2's claim ("no agent action can improve this reading") would be false. The decision
+    owed arrives AT the next state and is rc 2 there: a quarantined name is registered and refused by every profile,
+    and only the owner can classify it always / on_demand / never. MEASURED 2026-11-06 (BUG-1325): the policy's prose
+    called the FIRST state "an owner-owed decision" while the rail coded it rc 1, and that mislabel is how a
+    one-command defect (BUG-1324) sat in the register as an unowned decision. The fault also NAMES the one command
+    that clears it, because a fatal whose remedy cannot be found from its own message is a blackout rather than a
+    control (D-3293).
   * RESOLUTION (D-3034). A name in the policy that the harness config does not declare is a FAULT. So is a profile
     that adds a name it may not add (an unknown name, or one classified `never`).
 
@@ -212,9 +217,12 @@ def check(policy: dict[str, Any], config: dict[str, Any]) -> tuple[int, list[str
             # (`--adopt`, which registers the name into quarantine and grants it NOTHING) had existed since D-3060
             # and needs no owner word. `just health` died at the extension lines for a one-command defect.
             faults.append(
-                f"{name} is declared by the harness and NOT classified by the policy - an unowned decision (C16);"
+                f"{name} is declared by the harness and NOT classified by the policy - a TOTALITY break (C16), not a"
+                f" decision owed: the policy claims to classify EVERY extension and does not, so the POLICY is"
+                f" incomplete and nothing is wrong with {name}. The next act is the AGENT's:"
                 f" `python3 scripts/goose_profile.py --adopt` registers it into quarantine (granting NOTHING,"
-                f" refused by every profile), then classify it always / on_demand / never with a `why`")
+                f" refused by every profile); the owner's decision begins only at that next state, where the name"
+                f" must be classified always / on_demand / never with a `why`")
 
     for profile in sorted(policy.get("profiles") or {}):
         try:
@@ -1026,6 +1034,17 @@ def _selftest() -> int:
     controls.append(("and that FAULT names the invocation that registers it (D-3293) - a fatal whose remedy "
                      "cannot be found from its own message is a blackout",
                      any("goose_profile.py --adopt" in f for f in check(policy, unclassified)[1])))
+    # BUG-1325: the EXIT CODES and the WORDS must be one vocabulary. rc 1 names the AGENT's next act, rc 2 the
+    # owner's, so an rc-1 fault that speaks the rc-2 vocabulary is a mislabel a reader cannot decode - and that
+    # mislabel is exactly how BUG-1324 sat in the register as "an owner-word act" for a one-command defect.
+    controls.append(("no FAULT speaks the rc-2 vocabulary (BUG-1325: the words are partitioned by exit code)",
+                     not any("owner-owed" in f.lower() for f in check(policy, unclassified)[1])))
+    _reading = "\n".join(_reading_lines(["a structural fault"], ["a resident"], ["a quarantined name"], 4, 2))
+    controls.append(("a block's prefix names ITS OWN class, never the rail's worst status (BUG-1325 limb (b))",
+                     "OWNER-OWED policy vs live state" in _reading
+                     and "FAIL policy vs live state" not in _reading))
+    controls.append(("the structural headline still carries the worst class (the rc-1 verdict is not lost)",
+                     _reading.startswith("FAIL extension-profiles: 1 structural fault(s)")))
     unresolved = {"extensions": {"developer": {"type": "platform", "enabled": True}}}
     controls.append(("a policy name the harness does not declare is a FAULT",
                      any("does not declare" in f for f in check(policy, unresolved)[1])))
@@ -1213,6 +1232,42 @@ def _refuses(fn: Any) -> bool:
     return False
 
 
+def _reading_lines(faults: list[str], drift: list[str], pending: list[str], n_classes: int,
+                   n_profiles: int) -> list[str]:
+    """The `--check` READING as text: one block per class, each prefixed with ITS OWN class (BUG-1325 limb (b)).
+
+    A block's prefix is a statement about THAT BLOCK, never about the worst status of the rail. While any structural
+    fault was present this used to print four rc-2 residents under the word `FAIL`, so the one word a reader skims
+    said the opposite of the class it labelled. The rail's verdict is its EXIT CODE (and the structural headline);
+    the drift block is rc 2 whatever else is red (BUG-457: owner-owed is loud, never fatal). Keeping the mapping
+    here rather than inline makes the vocabulary a known answer that `--selftest` can assert in both directions.
+
+    Args:
+        faults: structural faults (rc 1): the policy is incomplete or unresolvable.
+        drift: extensions resident against the declared policy (rc 2): an owner decision.
+        pending: quarantined arrivals (rc 2): registered, refused by every profile, undecided.
+        n_classes: how many extensions the policy classifies.
+        n_profiles: how many profiles the policy declares.
+
+    Returns:
+        The lines to print, in report order.
+    """
+    lines: list[str] = []
+    if faults:
+        lines.append(f"FAIL extension-profiles: {len(faults)} structural fault(s)")
+        lines.extend("   " + f for f in faults)
+    else:
+        lines.append(f"ok extension-profiles: every declared extension is classified, every profile resolves "
+                     f"({n_classes} extension(s), {n_profiles} profile(s))")
+    if drift:
+        lines.append(f"OWNER-OWED policy vs live state: {len(drift)} extension(s) resident against the policy")
+        lines.extend("   " + d for d in drift)
+    if pending:
+        lines.append(f"OWNER-OWED quarantine: {len(pending)} extension(s) arrived and carry no decision (D-3060)")
+        lines.extend("   " + p for p in pending)
+    return lines
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point.
 
@@ -1301,22 +1356,8 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         provider_drift = [f"the provider reading could not be taken: {exc}"]
         active = "?"
-    if faults:
-        print(f"FAIL extension-profiles: {len(faults)} structural fault(s)")
-        for f in faults:
-            print("   " + f)
-    else:
-        print(f"ok extension-profiles: every declared extension is classified, every profile resolves "
-              f"({len(classes)} extension(s), {len(policy.get('profiles') or {})} profile(s))")
-    if drift:
-        verdict = "FAIL" if faults else "OWNER-OWED"
-        print(f"{verdict} policy vs live state: {len(drift)} extension(s) resident against the policy")
-        for d in drift:
-            print("   " + d)
-    if pending:
-        print(f"OWNER-OWED quarantine: {len(pending)} extension(s) arrived and carry no decision (D-3060)")
-        for p in pending:
-            print("   " + p)
+    for line in _reading_lines(faults, drift, pending, len(classes), len(policy.get("profiles") or {})):
+        print(line)
     if provider_drift:
         print(f"OWNER-OWED provider (D-3023): {len(provider_drift)} reading(s) say this conversation is NOT on the "
               f"declared active provider {active}")

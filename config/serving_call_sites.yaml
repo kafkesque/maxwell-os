@@ -71,8 +71,20 @@ leg_callers:
   function: _run_method
   legs: [search_fts, search_vector, search_hybrid]
   why: >-
-    A/B CONTROL: the raw leg rows (rerank=False). They must stay OFF the dispatcher or the
-    control they provide disappears; the SERVED path is measured by the production leg (INV-6).
+    A/B CONTROL + the TRANSFORM legs: `hybrid-ctx`, `vector+rerank` and `hybrid+rerank` call a leg directly
+    because they are rerank/fusion TRANSFORMS of another leg's pool, not legs of their own. They must stay OFF the
+    dispatcher or the control they provide disappears; the SERVED path is measured by the `production` branch,
+    which goes through `_leg_results` -> `search()` (INV-6).
+- file: pipeline/retrieval_benchmark.py
+  function: _leg_results
+  legs: [search_fts, search_vector, search_hybrid]
+  why: >-
+    A/B CONTROL + THE POOL SHEET (T-116 limb 2, 2026-11-07): the raw leg rows (rerank=False). They must stay OFF
+    the dispatcher or the control they provide disappears; the SERVED path is measured by the `production` branch
+    of this same function, which calls `search()` (INV-6). MEASURED 2026-11-07: this function is the ONE vocabulary
+    for "what leg X means" and it is read by BOTH the benchmark's A/B legs and `--pool-sheet`, so a leg added here
+    is visible in the pool too - the alternative was a second copy of the four branches inside the sheet builder,
+    which is how two legs drift apart while both claim to measure the same thing (C12, D-3034).
 - file: scripts/measure_constraint_violation.py
   function: main
   legs: [search_hybrid]

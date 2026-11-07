@@ -166,8 +166,14 @@ def test_benchmark_measures_the_production_path():
     import pipeline.retrieval_benchmark as bench
 
     assert "production" in bench.DEFAULT_METHODS, f"no production leg in {bench.DEFAULT_METHODS}"
-    assert "search(conn" in inspect.getsource(bench._run_method), (
+    assert "search(conn" in inspect.getsource(bench._leg_results), (
         "the harness has no leg that calls the dispatcher - the served path is unbechable (BUG-710)"
+    )
+    # 2026-11-07: the dispatcher call moved ONE HOP (into `_leg_results`, the single vocabulary shared with the
+    # pool sheet), so this assertion follows the indirection instead of being weakened: BOTH halves must hold, or
+    # the served path silently stops being benched and the harness measures A/B controls forever.
+    assert "_leg_results(conn, name" in inspect.getsource(bench._run_method), (
+        "the A/B legs no longer reach the dispatcher helper - the hop this assertion follows is broken"
     )
     import yaml
 

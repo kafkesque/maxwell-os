@@ -2589,3 +2589,56 @@ verified `entries=` counts and a one-line re-verification command in the OPML co
 refused on purpose:** the whole-set ladder must run OFFLINE, and a network-dependent rail would convert a dead
 feed into a red ladder on a plane, which is a false red that spends the rail's authority (D-3273). The honest
 state is a DATED MANUAL VERIFICATION whose command is in the file it verifies.
+
+## 2026-11-07 (cont.) — "THE FUTURE OF AI (FROM HARNESS TO RSI)" + THE SELF-IMPROVEMENT LITERATURE, CLASSIFIED (D-3373)
+
+**EVIDENCE TIER, DECLARED BEFORE ANY VERDICT.** The source talk is `youtube.com/watch?v=T6HLeCiUyI0` — *"The Future of
+AI (From Harness to RSI)"*, Discover AI (@code4AI), 2026-08-12, 47m41s, 3,452 views. Its **transcript is unobtainable
+from this machine**: `youtube.com/api/timedtext` returns **HTTP 429** on the English track across every client set the
+prior sitting tried, so everything below rests on the **author's own description** ("my current view on the future of
+AI, especially AI training, AI optimisation and self-improving via RSI... Can AI improve itself? From LLM Harnesses to
+Recursive Self-Improvement") and on its **title and framing**. **No number from the talk is reproduced here.** The
+literature items below are a different tier: each was fetched once and confirmed resolvable (status 200 + title).
+
+### A. The talk's thesis, as far as it can be read
+
+The framing is *"from harness to RSI"* — i.e. the same arc as the previous sitting's two AI Engineer talks, arriving
+one step further: not "the scaffold matters more than the weights" but "**the scaffold is what get improved next**".
+That is a real and correct observation about the field, and it is also the exact place where this OS has to be
+*stricter* than the field, because its whole value proposition is drift-proof accuracy.
+
+### B. Classification against the four layers
+
+| # | candidate | where it would land | verdict | why |
+|---|---|---|---|---|
+| **1** | **The harness, not the weights, is the improvement surface** | scaffold / orchestrator | **ADOPT — already the bet** | It is C1+C12 restated: this OS spends its effort on rails, prompts, routing and context rather than on fine-tuning. Nothing to build; something to *name*, so the RSI boundary is explicit instead of implicit (D-3373 limb 2). |
+| **2** | **A fixed external evaluator is what makes self-improvement real** (SICA, arXiv 2504.15228) | scaffold | **ADOPT — exists, and is the load-bearing part** | SICA's gain comes from an agent editing its own codebase **against a benchmark it cannot edit**. This OS already owns that shape: the ladder (224 lines), the owner-signed golden ruler, the R5 reviewer from a *different* model family. The ADOPT is the *declaration* that these are the RSI boundary — not new machinery. |
+| **3** | **Learning the ROUTE from measured outcomes** (ADAS, arXiv 2408.08435; the ledger already in the tree) | orchestrator | **ADAPT — highest value per dollar, and it is free to start** | `usage_ledger` + `delegate_journal` + R5 verdicts already record which seat answered which class and what it cost. Nothing reads them as a *policy*. The loop is: class → measured outcome → route. No model training, no new service, one reader. |
+| **4** | **Reflective prompt evolution over a fixed eval set** (GEPA, arXiv 2507.19457; DSPy/MIPRO) | knowledge layer (S2 extraction prompts, R5 reviewer prompts) | **ADAPT — the only weight-free optimizer that fits C1** | It needs a fixed set of items with known answers and no weight updates. This tree has both (the golden ruler; the extraction fixtures) and has touched DSPy before. Cheap, bounded, and measurable on the ladder. |
+| **5** | **An evolving, PRUNED context** (ACE, arXiv 2510.04618) | scaffold (the always-loaded rules/context) | **ADAPT — and it is the cost lever too** | ACE's mechanism is a curator that grows *and prunes* a context. This tree's `governance/AGENT_RULES.md` is 637 lines / ≈12.9k tokens with **22 superseded banners**, and append-only policy makes a superseded rule MORE dangerous than a missing one (read first, contradicted 440 lines later — measured instance this sitting: a `❌ NEVER use custom_deepseek` ban binding against D-3370's seat table). A derived active-face (gov_sync-style sentinels, no rule text touched) is the honest form. **Blocked on a measurement**: is the file injected per turn or read on demand? Publishing "12.9k tokens per turn" before measuring would be the D-3273 class. |
+| **6** | **A verified skill library** (Voyager, arXiv 2305.16291) | knowledge layer / scaffold | **REFERENCE — the shape, not the growth** | A library of reusable procedures each carrying its own check is the right analogy for this tree's recipes+rails. Voyager's growth is unsupervised; ours cannot be. |
+| **7** | **Archive-based open-ended evolution** (Darwin Gödel Machine, arXiv 2505.22954) | governance | **REFERENCE — the ARCHIVE only** | A lineage of variants with measured outcomes is *already* `DECISION-LOG` + `config/decisions.yaml`, and it is the single most valuable thing this OS has that the papers do not. The **unbounded** evolution is refused: no termination criterion, no owner gate, and no way for a human rail to audit a rate of change. |
+| **8** | **Massively parallel evaluator search** (AlphaEvolve, DeepMind 2025) | orchestrator | **REFERENCE — precondition absent** | Its gains presuppose an evaluator farm. This machine has ONE engine pool that is a **mutex** (T-143, BUG-803), where a fan-out of nine schedules an eviction. A technique whose precondition inverts here is reference, never adapt — this is the clearest example in the whole sweep. |
+| **9** | **Weight-level self-editing** (SEAL, arXiv 2506.10943) | knowledge layer | **REFUSE** | It makes every claim untraceable to a commit, which is R14's whole purpose. Sovereignty (C3) and auditability are the products here, not benchmark deltas. |
+| **10** | **Self-proposed curricula with no external task** (Absolute Zero, arXiv 2505.03335) | knowledge layer | **REFUSE** | There is no fixed scorer to hold it. Its own claim is "zero data" — this OS's claim is "ontologically reliable labels against sources", which is the opposite bet. |
+| **11** | **A loop permitted to rewrite its own harness/measurement** | scaffold / governance | **REFUSE — this is the whole line** | MEASURED instance, four hours before this note: BUG-1333 filed a `recall@10 = 1.000` derived from an artifact's *design*; the live store read 0.400–0.750. The theory agrees — Goodhart (arXiv 1803.04585) and reward-model overoptimization (arXiv 2210.10760) both give **monotone** degradation of a proxy's correlation under optimization pressure, so an unbounded inner loop over a fixed ruler saturates at *wrong*, not at *perfect*. |
+| **12** | **Moving consolidation off the critical path** (sleep-time compute, arXiv 2504.13171) | orchestrator / knowledge layer | **ADAPT — a cost lever first** | A nightly, local, $0 pass that consolidates/compacts what the day produced. Directly attacks the measured 26% compaction share (BUG-1338) instead of the 0.6% output share. |
+| **13** | **Why multi-agent systems fail** (MAST, arXiv 2503.13657) | orchestrator | **REFERENCE — an argument for FEWER seats** | Its top failure modes are specification and coordination, not model capability. On a 40-hour runway that is an argument against adding seats and for specifying the ones we have. |
+| **14** | **Catastrophic forgetting under continual update** (arXiv 2308.08747) | knowledge layer | **REFERENCE — the reason supersession is the write model** | Every L1 loop that adds to the corpus must SUPERSEDE, never overwrite. This tree already does (R-D410 + typed `supersedes:`); the paper is the *why* it must keep doing it. |
+| **15** | **A second local verifier family** (OPTD distillation; carried from the previous sweep, C-1) | scaffold (R5 gate) | **WATCH — highest strategic value, gated on a device-matched receipt** | Unchanged from yesterday's classification and now *more* pointed: the measured state is exactly ONE passing R5 reviewer (gpt-oss-20b-MXFPQ4-Q8, acc 0.875) with gemma-4-E4B refused at 0.7083/0.1250. R5 is the gate that makes L1 admissible, and it is the thinnest instrument in the tree. |
+
+### C. What this sweep changes about the OS's own plan
+
+Three things, and none of them is "build a self-improving loop":
+
+1. **The boundary is now DECLARED** (D-3373): content and routing may improve; the instrument may not. Without that
+   sentence, a future sitting could propose a loop that moves its own scorer and nothing would call it a violation.
+2. **The cheapest admissible loop is a READER, not a trainer** (limb 3): the routing ledger already exists and nothing
+   reads it as policy. That is one script against data already on disk.
+3. **The cost arithmetic now bounds ambition**: 40.6 h of runway against 29 calendar days. Any loop that ADDS context
+   is negative-ROI by construction on this bill (BUG-1338), which turns the ACE/sleep-time items from "nice" into the
+   only two that pay for themselves.
+
+**One feed correction owed to the previous entry in this file:** @code4AI was added to `feed.opml` as a SOURCE on
+2026-11-07 and this talk is why — but see BUG-1337: the OPML is read by nothing in the tree, so "added as a source"
+currently means "recorded as intended", not "ingested". The distinction is stated here rather than papered over.

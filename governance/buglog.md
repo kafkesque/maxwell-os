@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1178 bugs (304 open / 872 closed / 2 held; highest OPEN = BUG-1335) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1469 decisions (census stamp ff193b641689d96a, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1469 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 747 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1469, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 307 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37054,3 +37054,126 @@ was ADDED as a SOURCE — a ranked query to be mined, never a sample (D-3161).
 whole-set verdict depend on the network: a dead feed would turn a green ladder red on a plane, which is a false
 red that spends the rail's authority (D-3273). The honest state is a DATED MANUAL VERIFICATION whose command
 lives in the file it verifies — and the re-verification interval is the research cadence that already exists.
+
+## BUG-1336 (HIGH, OPEN 2026-11-07) — THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS
+
+**What was measured, on this machine, by reading the trace the scheduler itself writes.** `/var/mail/barn` is 26 MB and
+carries **27,368** mails for one job and **46** for another; the oldest daily-brief failure is dated 2026-07-16. The
+three installed cron entries fail by three DIFFERENT mechanisms, and none of them was a configuration error anyone
+could see from inside the tree:
+
+| entry | class | the trace |
+|---|---|---|
+| `*/5 * * * * bash ".../maxwell os/tools/watchdog_cron.sh"` | **THE WRAPPER HOP** | `bash: ...: No such file or directory` — `bash` exists, the script it is handed does not, so nothing about the line looks wrong until it runs. 27,368 mails. |
+| `0 6 * * * cd .../claude projects/maxwell os && python3 tools/daily_brief.py` | **THE SPACE** | `/bin/sh: cd: /Users/barn/Library/CloudStorage/Dropbox/claude: No such file or directory` — an unquoted path with a space split `cd` into three arguments, so the command was never reached. 46 mails, every day since 16 July. |
+| `ANYTYPE_USER_TOKEN=$(cat ...) */5 * * * * cd ... && ./tools/token_rotator.sh` | **THE ENV SWALLOW** | it has **never fired once**: `crontab(5)` reads a leading `NAME=value` as an environment line and keeps the REST OF THE LINE as its value. The mail header proves it by echoing the schedule itself inside `X-Cron-Env`. |
+
+**Why it survived four months.** There was no instrument. Every other layer here has a reader for its own declaration
+(the ladder reads the rail registry, `gov_sync` re-derives the faces, `cloud_balance --check` reads an out-of-tree
+fact); the scheduler had none, so the only trace of its failure was a spool nothing reads. That is **D-3036** ("an act
+that leaves no trace") at the layer whose whole job is to act when nobody is watching, and **BUG-1241** ("a declaration
+with no reader") one level up. It is also why the prior generation's tree (`maxwell os`, HEAD `fa0936d8`) could be
+abandoned for months with three live jobs still pointed at it and **nothing anywhere noticed**.
+
+**Also measured while looking (and it changed the answer to a question the owner asked):** `launchd` is *healthy*.
+`com.maxwell.omlx-engine` exits 0 and its `ProgramArguments` is `~/.omlx/omlx_engine_guard.sh` — i.e. **BUG-940 was
+repaired on 2026-11-01** by relocating the guard out of the TCC-protected tree, exactly as that block prescribed.
+So the TCC constraint is real but no longer binding on this machine, and any new unattended job must still be installed
+OUTSIDE `~/Library/CloudStorage` or it will exit 126.
+
+**FIX (landed this sitting).** `scripts/check_schedule_health.py` — the ONE reader — plus `config/schedule_registry.yaml`
+(the declared jobs, the TCC roots, cron's own PATH, the wrapper set, and which defect CLASS is a fault) and
+`just schedule-health`. It answers four questions per entry and both census directions: **form** (does the line parse as
+a schedule plus a command), **existence** (does the program — *after the wrapper hop* — exist, and does `cd` resolve to
+one token), **permission** (TCC, claimed for **launchd only** because that is the only context measured; D-3273), and
+**census** (an installed owned job that nothing declares, a declared job that is not installed). 16 known-answer
+controls, one of which proves it can return HEALTHY (BUG-492), and the first control written was the wrapper hop —
+without it the rail could not see the very line that mailed 27,368 times.
+
+**The live verdict on this machine, first run:** 4 FAULT rows (cron:1 env-swallow, cron:2 wrapper-hop missing program,
+cron:4 unquoted `cd` + interpreter drift) and 2 notes. **It is deliberately NOT a ladder seat yet**, and the registry
+says so in its own bytes: the machine's cron set is OWNER-OWNED and today 3 of 3 entries are broken, so a ladder seat
+would turn a green ladder red on a fact the tree cannot repair — the same reasoning that kept `feed.opml`'s network
+check out of the ladder (BUG-1334). It promotes the moment the owner's cleanup lands.
+
+**OWNER ACT OWED (one block, verification included — BUG-1227: an instruction ends in a fingerprint, never an exit code).**
+The three entries point at a checkout that is not this OS. The one-line fix is to install the crontab below, which
+removes the two dead jobs and leaves the daily brief off until a live-tree equivalent exists:
+
+```
+crontab -l > ~/crontab.backup.$(date +%Y%m%dT%H%M%SZ)   # keep the old set; nothing is destroyed
+crontab - <<'EOF'
+# Maxwell OS 2.0 — cron surface. MEASURED CLEAN 2026-11-07 (BUG-1336): three prior entries failed 3/3 for four months.
+EOF
+crontab -l; python3 scripts/check_schedule_health.py --check
+```
+**VERIFICATION:** `crontab -l` prints only the comment line, and `just schedule-health` prints
+`VERDICT OK` with `0 own-prefix job(s) installed, 3 declared` plus the one `declared_not_installed` note for
+`cloud_balance_record`. Anything else is a different machine state — paste the output.
+
+## BUG-1337 (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL
+
+**MEASURED 2026-11-07 by fetching every declared `xmlUrl` once** (HTTP status, body kind, entry count):
+
+| class | n | detail |
+|---|---|---|
+| **live XML with entries** | **11** | 8 × `github.com/<repo>/releases.atom` (10 entries each) + 3 YouTube channels (15 each) |
+| **NOT A FEED AT ALL** | **44** | `github.com/topics/<topic>` is an **HTML topic page declared as `xmlUrl`** — `200 text/html`, zero `<rss>`/`<feed>`. No reader can ever parse these; they were 44 of the 52 "GitHub topic feeds". |
+| **EMPTY BY DESIGN** | 11 | `rss.arxiv.org/rss/*` answers `200` with **0 `<item>`** — the feed's own `<skipDays><day>Saturday</day><day>Sunday</day></skipDays>` says why. This is **IDLE, not DEAD**: a weekday re-measurement is owed and is the only thing that can distinguish them. |
+| **DEAD** | 1 | `rsshub.app/twitter/user/0xCodez` → **404**. The only X.com source. |
+| **REFUSED** | 1 | `api.github.com/search/repositories?...` → **403** (unauthenticated search API). |
+| **NOT DECLARED** | — | **Reddit: zero entries.** The corpus of record the owner asks about ("reddit, x.com, arxiv") has one dead X.com source, eleven weekend-idle arXiv categories, and no Reddit feed at all. |
+
+**The second half of the defect is the one that matters (BUG-1241).** `grep -rIn "feed.opml" --include="*.py"` returns
+**no reader**: the file is a SPEC in the shape of a deployment. So "58 deliver nothing" is not even the damage — the
+damage is that nothing was ever going to notice either way, which is how the owner came to be hand-delivering links to
+this OS instead of it ingesting them (the BUG-1334 story one file over).
+
+**Structural notes worth keeping.** (a) A `channel_id`/topic URL is *not* a name: the OPML cannot tell IDLE from DEAD,
+which is exactly why each row here carries a MEASURED count. (b) The 44 topic pages were the *intent* "mine GitHub by
+topic, exhaustively" (D-3161) written into a field that cannot express it — the intent was right, the carrier was wrong
+(GitHub has no topic RSS; the honest carrier is the search API with a token, or a weekly `gh search repos` run). (c) The
+arXiv zero is the reason a feed census must be taken on a weekday, or it manufactures 11 false deaths.
+
+**Status: OPEN, deliberately unimplemented beyond this census.** A repair has three separate decisions in it (which
+lanes to keep, whether to pay a GitHub token for the 44 topics, and whether a nightly ingest job is worth a scheduler
+seat given BUG-1336) and none of them is a measurement this sitting owns. Logged with the numbers so the next reader
+does not re-fetch 69 URLs to learn the same thing.
+
+## BUG-1338 (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT
+
+**MEASURED, last 3,000 rows of the harness's own `usage_ledger`, 24 h window at 2026-11-07 15:00Z:**
+
+| model | calls | input tokens | cache-read | cost USD |
+|---|---|---|---|---|
+| deepseek-flash | 2,625 | 319,457,440 | 315,124,352 | **2.8748** |
+| deepseek-v4-pro | 368 | 20,383,667 | 18,968,832 | **2.2864** |
+| every free-tier row combined (gpt-oss-20b, nemotron, glm ×2) | 8 | 14,455 | 109 | **0.0000** |
+| compaction rows (all models) | 29 | 3,123,742 | — | **1.3423** |
+
+Three facts follow, and they are facts about the OS, not about the models:
+
+1. **THE BILL IS A CONTEXT BILL.** 336,641,872 non-compaction input tokens produced the whole window's spend against
+   2,132,522 output tokens. Output is not a rounding error away from zero; it is 0.6% of it. Nobody can save money
+   here by generating less, and no amount of `max_tokens` tuning will move the number. Only the SIZE of what a sitting
+   carries can.
+2. **COMPACTION IS 26% OF THE WINDOW** — 29 rows carrying 3.12 M input tokens, i.e. ~107 k tokens PER compaction event.
+   A compaction is a full-context re-read, so it is the most expensive single act a sitting performs, and it is
+   triggered by exactly the thing (a large always-loaded context) that the rest of this file's finding is about.
+3. **THE ONE MODEL THE POLICY FORBIDS AS A DEFAULT PAID 43% OF THE WINDOW, AND NOTHING RECORDED WHY.** The policy
+   (`config/escalation_policy.yaml#pricing.cost_levers.model_choice`) reads *"deepseek-flash first; deepseek-v4-pro is
+   a QUALITY choice for architecture_decision, never the default"*. Session `20261105_1` spent 357 v4-pro calls /
+   2.2395 USD. That may have been entirely correct — a long sitting with architecture decisions in it is exactly what
+   the rule allows — **but the ledger carries no `class` column**, so after the fact no reader can tell a disciplined
+   escalation from a drift, and the rule is therefore a rule with no reader. That is BUG-1241's shape applied to
+   money: a declaration nothing can audit is a preference.
+
+**Why this is a bug and not advice.** On a 6.78 USD balance and a measured 0.1669 USD/h, the difference between those
+357 calls running on pro vs flash is ~1.84 USD — **36% of a day's runway, one sitting, invisible in every rail.** The
+runway number that `--burn` prints inherits the drift; it does not detect it.
+
+**FIX (declared, not applied).** One column, one reader: `usage_ledger` cannot gain a column from here (it belongs to
+the harness), but `pipeline/delegation_economy.py --burn` can report **calls by model against the declared default**
+and name any non-default model that carries more than a declared share of a window. That is a T0 reader over data
+that already exists, and it is priced before it is built (D-3274). Until it exists, the cost question is answerable
+only by hand, which is how this block came to be written by hand.

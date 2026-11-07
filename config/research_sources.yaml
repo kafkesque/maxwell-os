@@ -840,6 +840,31 @@ discovery_sources:
     why: 'The keyless code-search door, and a 429 is a state: it may answer tomorrow. Kept switched off with the
       reading rather than deleted, and superseded in practice by the local-clone route in gh_code.why.'
 
+  # ── REFUSED BY OWNER WORD (2026-11-07, D-3373 limb 5) — A ROUTE, NOT A DOOR ───────────────────────────────────
+  #: A refused route is recorded here for the same reason `blocked_without_key` is recorded in the routing policy:
+  #: so that no later sitting re-proposes it from memory (D-3038). The distinction matters — `usable: false` says a
+  #: door that WOULD answer is switched off; `refused: true` says a door that DOES answer must never be used for THIS
+  #: lane, because the price is for the wrong capability.
+  llm_api_as_search:
+    lane: web
+    role: refused
+    access: api
+    refused: true
+    why: >-
+      OWNER WORD: never route a web search through a PAID language-model API (named instance: DeepSeek, whose search
+      billing is higher than its chat billing). A chat seat answers "what do you already know about X" and bills by
+      the token to do it; this register's doors answer "what does the web say about X" against a declared quota
+      (Brave 2,000/month) or for nothing (DuckDuckGo HTML, Bing HTML, a local SearXNG, arXiv/Crossref/OpenAlex/PyPI/
+      npm/HN/Stack Exchange APIs). MEASURED 2026-11-07: one `research_ref.py search` pass returned 92 candidates
+      across five lanes with `gen_model: none-deterministic` — zero model tokens. Paying a chat-seat price for a web
+      query is paying twice for a capability the OS already owns, and the paid route also loses the quota ledger that
+      makes every other door auditable.
+      THE READERS, named so this is not a comment (BUG-1241): (1) `scripts/research_ref.py` is the ONLY lane runner and
+      calls no model on the discovery path at all, so no code path exists today; (2) the routing contract in
+      `config/escalation_policy.yaml` is a WHITELIST of task classes and a class it does not name is DEFAULT-DENY, so a
+      future `websearch` class routed to the paid seat is refused BY THE POLICY, not by this paragraph. This entry is the
+      REASON those two guards exist, so that the first sitting tempted to add a paid search door finds it already argued.
+
 #: THE CLAIM THIS ENTIRE LADDER STANDS ON, DECLARED AND READ (BUG-1258's shape, D-3318's mechanism, applied to
 #: research instead of to a reviewer width). The assumption is NOT "the internet is stable" - it is narrower and
 #: falsifiable: that at least one door per lane answers, and that a rung-B hit can be RESOLVED to bytes at rung C.

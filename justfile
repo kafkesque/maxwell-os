@@ -313,6 +313,14 @@ economy:
 economy-json:
     @python3 pipeline/delegation_economy.py --json || [ $? -eq 2 ]
 
+# ── BUG-1336/D-3372: THE SCHEDULER'S OWN READER — does every unattended job resolve (form, existence,
+#    permission, census)? 1 = a declared-FAULT class; 2 = CANNOT DECIDE (neither scheduler home readable).
+#    NOT a ladder line yet, and the reason is in config/schedule_registry.yaml: the machine's installed cron set
+#    is owner-owned and today 3 of 3 entries are broken, so a ladder seat would be red on a fact the tree cannot
+#    repair. Promote it the moment the owner's cleanup lands — then a green here means something.
+schedule-health:
+    @python3 scripts/check_schedule_health.py --check
+
 # ── BUG-1171: the session's own burn rate and runway (a preflight, not a ladder line) ──
 # 1 = the measured runway is below the declared floor (the account empties inside one window: stop, top up, or
 #     route to T0/T1); 2 = capacity or rate UNVERIFIED (take a reading: python3 scripts/cloud_balance.py --record)

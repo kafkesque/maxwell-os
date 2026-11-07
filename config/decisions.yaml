@@ -31730,3 +31730,106 @@ decisions:
     inside one file, one ladder line, one bug, no new schema, no new consumer edge, and it is reversible by reverting one commit. The environment question is deliberately left OUT of the hands of the repo:
     a pin that carries the stage chain and an interpreter that carries the vector extension are two DIFFERENT objects, and the honest resolution is to name both, not to pretend one of them is wrong. Same
     discipline as D-3109 and D-3273, applied to the ruler.'
+- id: D-3372
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting) — the machine-level crontab cleanup is an OWNER act and is named in BUG-1336 as a numbered block
+  category: UNATTENDED LAYER / SCHEDULER READER / D-3036 / BUG-1241 / BUG-492 / D-3273 / C12 / C16
+  title: THE UNATTENDED LAYER GETS A READER - a schedule entry is a CLAIM that a program runs on a clock, and the claim resolves only if the line parses, the program exists (AFTER the wrapper hop), the
+    scheduler may exec it, and the census agrees in BOTH directions
+  bugs:
+  - BUG-1336
+  - BUG-940
+  tasks: []
+  files:
+  - scripts/check_schedule_health.py
+  - config/schedule_registry.yaml
+  - justfile
+  - governance/buglog.md
+  decision: '1. THE CLAIM, DECLARED. An installed schedule entry asserts that a program RUNS on a clock. `scripts/check_schedule_health.py` is the ONE reader and it tests four separable conditions, because
+    MEASURED 2026-11-07 the three installed entries failed by three DIFFERENT mechanisms: FORM (does the line parse as a schedule plus a command - `NAME=value` alone on a line is an environment line, so
+    a line that starts with an assignment and has more tokens is an entry that has NEVER fired); EXISTENCE (does the program exist, and does `cd` resolve to ONE token - an unquoted path containing a space
+    hands `cd` three arguments and the command is never reached); PERMISSION (may the scheduler exec it - macOS denies launchd read/exec on TCC-protected roots, MEASURED in BUG-940 as exit 126); CENSUS
+    (an installed job under an owned label prefix that nothing declares, and a declared job that is not installed - both directions, so neither side can drift). 2. THE WRAPPER HOP IS THE CONTROL THAT MAKES
+    THE RAIL REAL. `bash "/no/such/x.sh"` names a wrapper that exists while its target does not - the exact line that mailed 27,368 times. A reader that checks `job.program` only cannot see it, so the effective
+    program is the wrapper''s first argument when that argument is a path, and the FIRST selftest control ever written was this one (BUG-492). 3. THE CLASS SEVERITY IS CONFIG, NOT CODE. `config/schedule_registry.yaml#classes`
+    decides which defect class is a FAULT and which is only a REPORT, so every red names an act somebody can complete (D-3273: the remedy must be reachable). `tcc_denied` is declared for LAUNCHD ONLY because
+    that is the only context this machine has measured - extending it to cron would be a verdict claiming more than the instrument observed. 4. THE RAIL IS NOT A LADDER SEAT YET, AND THE REASON IS WRITTEN
+    IN THE REGISTRY. The machine''s cron set is owner-owned and today 3 of 3 entries are broken; a ladder seat would turn a green ladder red on a fact the tree cannot repair. This is the same choice BUG-1334
+    made for `feed.opml`: an honest DATED MANUAL VERIFICATION beats a rail that spends its own authority. Promotion condition is stated, not implied. 5. THE ANSWER TO "CAN MANUAL TASK B BE AUTOMATED". Not
+    before this reader existed, and not as a naive cron. The balance reading is the ONE gate whose input lives outside the tree (BUG-1208), and the gate''s function is that a HUMAN looked. Automating the
+    reading is worth doing, but an automatic reading must not clear the human-attention clock: that requires an `attended` provenance bit on the ledger row, which is a schema act, and it is filed as a declared
+    INTENT (`jobs#cloud_balance_record`, `state: intent`) rather than installed. Installing a fourth job on a scheduler that had been 3/3 broken for four months would have manufactured a green automation
+    that never ran.'
+  evidence: 'MEASURED 2026-11-07 by reading the trace the scheduler writes (`/var/mail/barn`, 26 MB): 27,368 mails naming `bash: .../maxwell os/tools/watchdog_cron.sh: No such file or directory`; 46 mails,
+    oldest dated 2026-07-16, naming `/bin/sh: cd: .../claude: No such file or directory`; one entry that has never fired, proven by the mail header echoing the SCHEDULE ITSELF inside `X-Cron-Env` (cron
+    read the whole remainder as the assignment''s value). The same sitting measured `launchd` as HEALTHY - `com.maxwell.omlx-engine` exits 0 and its ProgramArguments is `~/.omlx/omlx_engine_guard.sh`, so
+    BUG-940 was repaired 2026-11-01 exactly as that block prescribed. First live run of the new reader: 4 FAULT rows (env-swallow; wrapper-hop missing program; unquoted `cd` plus interpreter drift) and
+    2 notes, rc 1; 16 known-answer controls pass, including one that proves the reader can return HEALTHY.'
+  rationale: 'Every other layer of this OS has a reader for its own declaration, and the layer that acts when nobody is watching had none - so three separate failures survived four months and the only trace
+    was a mail spool nothing reads. That is D-3036 (an act that leaves no trace) at the scheduler, and BUG-1241 (a declaration with no reader) one level up. It is also why a prior generation of this repo
+    could be abandoned with three live jobs still pointed at it and nothing anywhere noticed. The rail is deliberately narrow: it does not judge whether a job''s WORK is correct, only whether the job can
+    run at all and whether the machine agrees that it did - a rail that repairs what it measures can never be seen to refuse.'
+- id: D-3373
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting; owner asked for the literature, the classification and the hidden conflicts) — no owner act owed
+  category: ARCHITECTURE / SELF-IMPROVEMENT DOCTRINE / MEASUREMENT INTEGRITY / COST / D-3109 / D-3273 / C1 / C3 / C12
+  title: RECURSIVE SELF-IMPROVEMENT, CLASSIFIED - the OS may improve the CONTENT of the loop and the ROUTING of the loop, never the INSTRUMENT that measures the loop; three loops, one evaluator outside
+    each, and a bill that is a CONTEXT bill decides what is worth building
+  bugs:
+  - BUG-1333
+  - BUG-1336
+  - BUG-1338
+  does_not_supersede:
+  - D-3372
+  tasks:
+  - T-101
+  - T-116
+  files:
+  - governance/NOT-YET-EVALUATED-RESEARCH.md
+  - config/research_sources.yaml
+  decision: '1. THE TAXONOMY, DECLARED (the classification is the decision). "Self-improvement" is not one act. This OS has exactly three loops and each needs a DIFFERENT verdict, because what differs is
+    not how clever the loop is but WHO SCORES IT. (L1) THE CONTENT LOOP - the knowledge layer: intake, extraction, classification, merge, supersession. The OS already improves it every run and the scorer
+    is external to the loop by construction (the ladder, the golden ruler, the R5 reviewer from a DIFFERENT model family). ADOPT. (L2) THE ROUTING LOOP - which seat, model, leg and tier answers which CLASS
+    of task, learned from outcomes the ledger already records (`usage_ledger`, `delegate_journal`, R5 verdicts, the ladder). The scorer is a measured receipt, not the router''s opinion. ADOPT, and it is
+    the cheapest loop in the tree: the data already exists and nothing is being learned from it. (L3) THE INSTRUMENT LOOP - the rails, the ruler, the reviewer severity tables, the acceptance thresholds.
+    REFUSED to the agent. An agent that can edit the thing that scores it is not improving; it is moving the number (MEASURED instance: BUG-1333, where a claim checked against an ARTIFACT''S DESIGN instead
+    of its BEHAVIOUR read 1.000 and the live store read 0.400-0.750). Owner-signed change only, and every such change carries a known-answer control (BUG-492). 2. THE ONE RULE THAT MAKES THE TAXONOMY OPERATIONAL:
+    THE EVALUATOR IS OUTSIDE THE LOOP. A proposal may be generated by anything, including the agent, but it is admitted only by an instrument the proposing loop cannot write: the ladder''s 224 lines for
+    a code change, the signed golden ruler for a retrieval change, the R5 reviewer for a deep-tier file, a device-matched receipt for a hardware claim. This is already the architecture; what was missing
+    is that it was never NAMED as the RSI boundary, so a "self-improving loop" could be proposed tomorrow that quietly moved the scorer and no declaration would have called it a violation. 3. WHAT THE LITERATURE
+    LICENSES HERE, AND NOT ONE WORD MORE (each item is cited for a specific lever, with its precondition; a technique whose precondition this machine lacks is REFERENCE, never ADAPT). ADAPT: arXiv 2504.15228
+    (SICA) because its result depends on a FIXED external benchmark - that is the shape this OS already has; arXiv 2507.19457 (GEPA) and the DSPy optimizer family because reflective prompt evolution needs
+    a fixed eval set and no weight update, which is the only self-improvement that fits C1; arXiv 2510.04618 (ACE) because an evolving, PRUNED context is the mechanical answer to this tree''s own superseded-rule
+    problem; arXiv 2305.16291 (Voyager) for the VERIFIED skill library, not for its unverified growth. REFERENCE: arXiv 2505.22954 (Darwin Gödel Machine) for the ARCHIVE - a lineage of variants with measured
+    outcomes, which DECISION-LOG already is - and explicitly not for unbounded evolution; arXiv 2408.08435 (ADAS) for the finding that searched designs TRANSFER, which is the argument for L2; AlphaEvolve
+    (DeepMind, 2025) as the example of a technique whose gains come from a parallel evaluator farm - on one M1 behind a MUTEX engine pool (T-143) its economics invert. REFUSE: weight-level self-editing
+    (SEAL, arXiv 2506.10943) because it makes every claim untraceable to a commit (R14); self-proposed curricula with no external task (Absolute Zero, arXiv 2505.03335) because there is no fixed scorer
+    to hold it; and any loop permitted to rewrite its own harness. THE CITATION THAT MAKES THE REFUSAL NON-ARBITRARY: arXiv 1803.04585 (variants of Goodhart''s law) and arXiv 2210.10760 (scaling laws for
+    reward-model overoptimization) - optimization pressure against a proxy degrades the proxy''s correlation with the target MONOTONICALLY, so an unbounded inner loop over a fixed ruler does not saturate
+    at "perfect", it saturates at "wrong". The guard is the one this tree already has: human re-anchoring (D-315), a declared ceiling that says when a number has stopped meaning anything (D-2991), and held-out
+    items the proposal was never scored on. 4. THE COST FACT THAT DECIDES WHAT IS WORTH BUILDING (MEASURED this sitting, 24 h window): the bill is an INPUT bill. 336,641,872 non-compaction input tokens
+    produced 3.8223 USD, against 2,132,522 output tokens; 29 compaction rows alone carried 3,123,742 input tokens and 1.3423 USD - 26 percent of the whole window - and one model that the policy names "never
+    the default" (deepseek-v4-pro) carried 43 percent of it. CONSEQUENCE, and it is a design constraint, not advice: any self-improvement loop that ADDS CONTEXT (a larger always-loaded rules file, more
+    rails reprinting, a second ceremony layer) is negative-ROI by construction, whatever it claims to improve. The loops worth building are the ones that SHRINK the context a sitting carries (ACE-shaped
+    pruning, sleep-time consolidation) or that pick a cheaper seat for the same measured outcome (L2). The binding money constraint is the account BALANCE, not the monthly ceiling: 6.78 USD spendable at
+    0.1669 USD/h is a 40.6 h runway, and the declared end of the temporary arrangement is 29 calendar days away - so the runway is the schedule, and it is stated here because nothing in the tree stated
+    it. 5. THE WEB-SEARCH ROUTE, DECLARED ONCE: no search is ever routed through a PAID language-model API. Search has its own lanes with their own quota accounting (`config/research_sources.yaml#discovery_sources`:
+    Brave at a declared 2,000 queries/month, DuckDuckGo HTML, Bing HTML, a local SearXNG, arXiv/Crossref/OpenAlex/PyPI/npm/Hacker News/ Stack Exchange APIs) and a market-research pass through `scripts/research_ref.py`
+    costs ZERO model tokens by design (`gen_model: none-deterministic`). MEASURED this sitting: one pass returned 92 candidates across five lanes for nothing. Paying a chat-seat price for a web query is
+    paying for a capability the OS already owns twice over.'
+  evidence: 'MEASURED 2026-11-07. (a) Cost, from `pipeline/delegation_economy.py --burn` and the harness''s own `usage_ledger` (last 3,000 rows): deepseek-flash 2,625 calls / 319,457,440 input / 2.8748
+    USD; deepseek-v4-pro 368 calls / 20,383,667 input / 2.2864 USD; every free-tier row combined 8 calls / 0.0000 USD; compaction 29 rows / 1.3423 USD. Balance reading 6.7800 USD, staleness 3.9 h, rate
+    0.1669 USD/h, runway 40.6 h, month spend 5.8400 of a 50 USD ceiling - BOUND BY: balance. (b) The literature: twelve canonical references fetched once each and confirmed resolvable by status 200 and
+    title (SICA 2504.15228, DGM 2505.22954, STOP 2310.02304, ADAS 2408.08435, GEPA 2507.19457, Goodhart 1803.04585, reward-model overoptimization 2210.10760, ACE 2510.04618, MAST 2503.13657, catastrophic
+    forgetting 2308.08747, sleep-time compute 2504.13171, Voyager 2305.16291). (c) The source talk (youtube.com/watch?v=T6HLeCiUyI0, "The Future of AI (From Harness to RSI)", Discover AI, 2026-08-12, 47m41s):
+    its transcript is unobtainable from this machine (HTTP 429 on every client set, BUG-1334''s class), so every statement about it rests on the AUTHOR''S OWN DESCRIPTION and the evidence tier is declared
+    before the verdict - no number in it is reproduced here. (d) What the OS itself has already refused: the RSI/recurrent-harness cluster in the @code4AI sweep (NOT-YET-EVALUATED-RESEARCH, D-3038) - the
+    refusal stands and this record gives it its reason.'
+  rationale: 'The owner''s question was "how can the scaffold, the knowledge layer and the orchestrator adapt recursive self-improvement". The answer that a senior architect owes is not a catalogue of techniques
+    but the LINE: this OS is drift-proof only while the thing that measures it is not the thing being measured, and the whole value of the literature above is that it independently arrives at the same boundary
+    (SICA''s fixed benchmark, Goodhart''s monotone degradation, MAST''s finding that failures are specification and coordination rather than capability). What this OS has that the literature''s systems
+    do not is an EXISTING external evaluator with a human signature on it, so the admissible RSI here is narrower and cheaper than in the papers - and the cheapest admissible loop (L2, routing learned from
+    a ledger that already exists) needs no new machinery at all. The record deliberately does NOT build a loop: the first act is to measure how much of the always-loaded context is superseded history and
+    what the routing ledger can already predict, because on a 40-hour runway an unmeasured loop is the most expensive thing that could be built.'

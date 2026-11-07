@@ -5,3 +5,6 @@
 {"at": "2026-11-05T21:23:30+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
 {"at": "2026-11-06T09:54:58+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "information retrieval", "schema_version": "1.0"}
 {"at": "2026-11-06T13:36:12+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "retrieval augmented generation", "schema_version": "1.0"}
+{"at": "2026-11-07T14:09:59+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "self-improving coding agent", "schema_version": "1.0"}
+{"at": "2026-11-07T14:10:13+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "recursive self-improvement language model", "schema_version": "1.0"}
+{"at": "2026-11-07T14:10:22+00:00", "door": "brave_api", "outcome": "answered:5", "query_slug": "evolutionary code search LLM AlphaEvolve", "schema_version": "1.0"}

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**304 open** / 872 closed / 2 held of 1178 ids.
+**307 open** / 872 closed / 2 held of 1181 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -315,6 +315,9 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1320 | (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the | 1 |
 | BUG-1333 | (HIGH, OPEN 2026-11-07) — THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY, | 2 |
 | BUG-1335 | (HIGH, OPEN 2026-11-07) — THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path | 1 |
+| BUG-1336 | (HIGH, OPEN 2026-11-07) — THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS | 1 |
+| BUG-1337 | (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL | 1 |
+| BUG-1338 | (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -499,6 +499,9 @@ may_touch:
 - config/escalation_policy.yaml
 - governance/free_fanout_waves.jsonl
 - governance/golden_pool_candidates_20261107.csv   # T-116 limb (2), 2026-11-07: the pooled sheet a HUMAN signs. NAMED, never globbed (D-3312) - the dated name is the artifact, so a glob would grant every future pool sheet without a widening.
+- scripts/check_schedule_health.py   # BUG-1336/D-3372, 2026-11-07: the scheduler's ONE reader. NAMED because a new rail is a new instrument, not a copy of one.
+- config/schedule_registry.yaml      # BUG-1336/D-3372, 2026-11-07: the registry the reader resolves against (declared jobs, TCC roots, class severities).
+- governance/evidence/research_door_calls.jsonl   # the quota-accounting journal `scripts/lib/research_access.py` appends to on every lane call. Written by THREE governed `research_ref.py search` passes this sitting (D-3373: the $0 market-research route); append-only rows, no cell edited.
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3142,5 +3145,23 @@ widening_log:
       ruler fail and therefore the only kind a human should spend attention signing. MEASURED on the governed run: 1342
       rows / 29 queries, 762 misses across 29 of 29 queries. It sits beside governance/golden_reanchor_candidates_20261011
       .reviewed.csv on purpose: the existing applier stays the only writer, so this is an INPUT to a human, never a golden.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-07'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest
+    leverage step ... can we automate manual task B". This grant is a widening of PATH, not of scope: the two named
+    paths are the reader and the registry it reads, and nothing outside the list becomes committable.'
+  addendum: 'BUG-1336 — the unattended layer had NO instrument, and MEASURED on this machine it had been failing 3 of
+    3 entries for four months (27,368 + 46 cron mails, one entry that never fired). The pair of paths is ONE artifact
+    split the way this tree always splits one: the registry is the declaration, the script is its only reader (C12/
+    D-3034). Neither is a rail seat yet, and the registry says why in its own bytes.'
+  additions:
+  - pattern: scripts/check_schedule_health.py
+    why: 'the ONE reader of the scheduler surface: form, existence, permission, census, in both directions. 16
+      known-answer controls, one of which proves it can return HEALTHY (BUG-492).'
+  - pattern: config/schedule_registry.yaml
+    why: 'the declared jobs + the machine facts they are judged against (TCC roots, cron PATH, wrappers, and which
+      defect CLASS is a fault). A class severity is a config fact, never a code fact.'
   may_touch_untouched: false
   will_not_touch_untouched: true

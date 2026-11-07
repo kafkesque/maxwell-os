@@ -1,0 +1,110 @@
+# config/schedule_registry.yaml — WHAT THIS OS CLAIMS TO RUN UNATTENDED, AND WHAT EACH JOB MUST LEAVE BEHIND.
+#
+# WHY THIS FILE EXISTS (BUG-1336, measured 2026-11-07). The OS had THREE unattended jobs and NO instrument that read
+# them. Measured on this machine that afternoon: 27,368 cron failure mails for a job whose program does not exist,
+# 46 for a job whose `cd` never resolved, and 1 job that has never fired at all because its environment assignment
+# swallowed the whole line. Three different defect classes, four months, zero rails, and the only trace was a 26 MB
+# mail spool nobody reads. That is D-3036's shape ("an act that leaves no trace") applied to the layer that is
+# supposed to act when nobody is watching — and BUG-1241's shape ("a declaration with no reader") one level up.
+#
+# THE INVARIANT THIS REGISTRY IS THE HOME FOR: a schedule entry is a CLAIM that a program runs on a clock. The claim
+# resolves only if the program EXISTS, is PERMITTED to run from where the scheduler runs it, and is WELL-FORMED
+# enough to fire at all. `scripts/check_schedule_health.py` is the ONE reader.
+#
+# WHY A REGISTRY AND NOT A CHECK LIST IN CODE (C12/C12c). The values that vary — the paths macOS refuses to let
+# launchd exec, the labels this OS owns, which defect class is a fault versus a report — are machine and policy
+# facts, not code facts. A class that would make the ladder red on a machine fact the tree cannot repair is
+# DECLARED here, so a red rail always names a repair somebody can perform (D-3273: the remedy must be reachable).
+schema_version: '1'
+authority: D-3372          # minted with this file; the record carries the measurement and the reasoning
+decided: '2026-11-07'
+
+scheduler:
+  #: Where macOS keeps per-user LaunchAgents. Expanded at read time; never echoed as a literal path in code.
+  launchagents_dir: '~/Library/LaunchAgents'
+  #: The label prefixes this OS owns. A job under one of these prefixes is OURS even if nothing declares it: an
+  #: undeclared owned job is the "second home for who runs this" defect (T-164) and is reported as such.
+  owned_launchagent_prefixes: ['com.maxwell', 'com.maxwellos']
+  #: cron(5) executes with this PATH and nothing else. A bare `python3` in a cron line therefore resolves to the
+  #: SYSTEM interpreter, not to the interpreter this repo declares — the BUG-1000 class at the scheduler layer.
+  cron_path: ['/usr/bin', '/bin']
+  #: A program whose FIRST ARGUMENT is the real program. `bash "/no/such/x.sh"` names a wrapper that exists while
+  #: the script it runs does not — the WRAPPER HOP, and the exact reason 27,368 mails read "No such file or
+  #: directory" while the line's own command (`bash`) was perfectly healthy.
+  shell_wrappers: ['bash', 'sh', 'zsh', 'env', 'python3', 'python']
+  #: Absolute paths that are the OPERATING SYSTEM's, not a prior generation's. A program here is neither faulted
+  #: nor reported as foreign: /bin/launchctl belongs to macOS, not to an older Maxwell checkout.
+  system_program_roots: ['/bin', '/sbin', '/usr/bin', '/usr/sbin', '/usr/local/bin', '/opt/homebrew/bin', '/System']
+  #: The ONE home for "which python this repo means" (D-3034). Read, never restated.
+  interpreter_home: '@config/pipeline_config.yaml#run.python_bin'
+  #: macOS TCC-protected roots: launchd's background context is denied read/exec on these (MEASURED, BUG-940: the
+  #: engine guard exited 126 "Operation not permitted" every 30 s for four days because its ProgramArguments
+  #: resolved inside ~/Library/CloudStorage). A job installed here CANNOT run, however healthy its file bits are.
+  tcc_protected_roots:
+    - '~/Library/CloudStorage'
+    - '~/Desktop'
+    - '~/Documents'
+    - '~/Downloads'
+    - '~/Movies'
+    - '~/Music'
+    - '~/Pictures'
+
+#: WHICH CLASS IS A FAULT AND WHICH IS ONLY A REPORT. A FAULT returns 1; a REPORT prints and returns 0. The split
+#: exists so that every red names an act the repo (or the owner) can complete. Raising a REPORT to FAULT is an
+#: owner act with a reason — the same direction rule as every shrink-only ceiling in this tree (D-3023/D-2941).
+classes:
+  # -- a program that cannot be executed at all: the claim is false and no reader could have known.
+  missing_program: FAULT          # BUG-1336(a): the program named by the line does not exist
+  malformed_line: FAULT           # BUG-1336(b): an env assignment swallowed the schedule; the job never fires
+  unquoted_path: FAULT            # BUG-1336(c): a path with a space split `cd` into arguments; the job never fires
+  tcc_denied: FAULT               # BUG-940: the path is one macOS refuses to exec from launchd's context
+  nonzero_exit: FAULT             # the scheduler's own record says the last run failed
+  # -- a divergence that is real but whose repair is a routing decision, not a broken claim.
+  interpreter_drift: REPORT       # a bare python3 in cron resolves to the SYSTEM interpreter, not the declared one
+  undeclared_job: REPORT          # an owned job no entry here declares (T-164: a second home for "who runs this")
+  declared_not_installed: REPORT  # an intent with no install — an owner act owed, not a fault
+  foreign_tree: REPORT            # the program lives outside this repo root (a stale checkout): reported, not ours
+  receipt_stale: REPORT           # the job's declared artifact is older than its period allows
+
+#: THE DECLARED JOBS. `state: installed` means the registry asserts it SHOULD be on the machine; `state:
+#: intent` means the OS wants it and the install is an owner act. The census runs in BOTH directions, so an entry
+#: here that is absent from the machine and a machine job absent from here are each printed (no silent drift).
+jobs:
+  - id: com.maxwell.omlx-engine
+    kind: launchagent
+    state: installed
+    program: '~/.omlx/omlx_engine_guard.sh'
+    receipt: '~/.omlx/logs/boot_agent.out.log'
+    why: >-
+      The engine's reboot survivor. DECLARED HERE because it was installed and owned and nothing in the tree knew
+      it existed — the census read it as UNDECLARED-JOB. Its program was moved OUT of the Dropbox tree on
+      2026-11-01 (BUG-940: launchd cannot exec from ~/Library/CloudStorage), which is why this path is under `~`
+      and why `tcc_denied` is the class that would fire if anyone moved it back.
+
+  - id: com.maxwell.omlx-api-key
+    kind: launchagent
+    state: installed
+    program: '/bin/launchctl'
+    receipt: ''
+    why: >-
+      A one-shot env setter (`launchctl setenv OMLX_API_KEY ...`), not a job on a clock. Declared so the census
+      stops reporting it as undeclared: a declaration that names an artifact nobody meant to be a job is still the
+      right home for the fact, and silence about it is what BUG-1241 calls a preference read as a capability.
+
+  - id: cloud_balance_record
+    kind: cron
+    state: intent                 # task B automation: designed, deliberately NOT installed before the reader existed
+    period_hours: 3               # 4x margin under the declared 12 h staleness ceiling in config/delegation_economy.yaml
+    program: 'scripts/cloud_balance.py --record'
+    receipt: 'governance/cloud_balance_ledger.jsonl'
+    why: >-
+      The balance lives OUTSIDE the tree (it is a provider fact), so it is the one gate that can go blind while
+      every in-tree instrument reads green (BUG-1208). Automating the READING does not retire the gate: the gate's
+      function is that a HUMAN looked, so an automatic reading must not clear the human-attention clock. That is a
+      schema question (an `attended` provenance bit on the ledger row), which is why this entry is an intent and
+      not an install: automating a reading into a clock it is not allowed to reset, on a scheduler that had been
+      3/3 broken for four months, would have manufactured a green automation that never ran.
+
+#: The prior generation's crontab is NOT declared here. It points at `maxwell os` (a different checkout whose HEAD
+#: is fa0936d8), not at this tree. `check_schedule_health.py` reports it under `foreign_tree` with its own defect
+#: class, so the failure stays visible without this registry claiming a job it does not own.

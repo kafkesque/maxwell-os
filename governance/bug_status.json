@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1178,
-  "open_n": 304,
+  "total_ids": 1181,
+  "open_n": 307,
   "closed_n": 872,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3084,6 +3084,34 @@
         "pipeline/retrieval_benchmark.py",
         "pipeline/retrieve.py",
         "scripts/reanchor_retrieval_goldens.py"
+      ]
+    },
+    {
+      "id": "BUG-1336",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS",
+      "events": 1,
+      "artifacts": [
+        "config/schedule_registry.yaml",
+        "omlx/omlx_engine_guard.sh",
+        "os/tools/watchdog_cron.sh",
+        "scripts/check_schedule_health.py",
+        "tools/daily_brief.py",
+        "tools/token_rotator.sh"
+      ]
+    },
+    {
+      "id": "BUG-1337",
+      "title": "(HIGH, OPEN 2026-11-07) \u2014 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL",
+      "events": 1,
+      "artifacts": []
+    },
+    {
+      "id": "BUG-1338",
+      "title": "(MED, OPEN 2026-11-07) \u2014 THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT",
+      "events": 1,
+      "artifacts": [
+        "config/escalation_policy.yaml",
+        "pipeline/delegation_economy.py"
       ]
     }
   ],

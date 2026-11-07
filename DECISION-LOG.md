@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1467 decisions (census stamp 9e237aca523879d0, 2026-11-07) · 1178 bugs (304 open / 872 closed / 2 held; highest OPEN = BUG-1335) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1469 decisions (census stamp ff193b641689d96a, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1467 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 745 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1467, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1469 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 747 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1469, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 69 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 307 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -9085,3 +9085,76 @@ clause 2/3).
 **VERIFIED WHERE IT RUNS (BUG-1240 follow-up).** `--selftest` 5/5 from the repo root **and** from `/tmp`; declared
 pin → rc 2 naming `production, vector, hybrid`; `--methods fts` → rc 0; homebrew → rc 0 with `vector leg: LIVE`.
 `ruff` on the file: the same 3 pre-existing findings as `HEAD`, **0 new**.
+### D-3372 — THE UNATTENDED LAYER GETS A READER
+
+The scheduler was the one layer of this OS with no instrument. MEASURED 2026-11-07, by reading the trace the scheduler
+itself writes: **27,368** cron mails for a job whose *target* does not exist while its wrapper (`bash`) does, **46**
+for a job whose unquoted `cd` split a path with a space into three arguments, and **one entry that has never fired at
+all** because `crontab(5)` read the leading `NAME=value` as an environment line and kept the rest of the line as its
+value — a fact the mail header proves by echoing the schedule itself inside `X-Cron-Env`.
+
+D-3372 makes an installed entry a CLAIM with four separable conditions, and gives the claim one reader
+(`scripts/check_schedule_health.py`, 16 known-answer controls, one of which proves it can return healthy):
+**form** (does it parse as a schedule plus a command), **existence** (does the program exist *after the wrapper hop*,
+and does `cd` take one token), **permission** (TCC — declared for launchd only, because that is the only context this
+machine has measured), and **census** (installed-but-undeclared and declared-but-not-installed, both directions).
+
+The same reading found `launchd` **healthy**: `com.maxwell.omlx-engine` exits 0 from `~/.omlx/omlx_engine_guard.sh`,
+i.e. BUG-940 was repaired on 2026-11-01 exactly as prescribed. The constraint is real; it is no longer binding.
+
+The rail is **not** a ladder seat yet, and the registry says why in its own bytes: the machine's cron set is
+owner-owned and today 3 of 3 entries are broken, so a seat would turn a green ladder red on a fact the tree cannot
+repair (the same choice BUG-1334 made for `feed.opml`). Promotion condition is stated, not implied.
+
+**And the answer to "can manual task B be automated": not before this reader existed, and not as a naive cron.** The
+balance reading is the one gate whose input lives outside the tree, and its function is that a HUMAN looked — so an
+automatic reading must not clear the human-attention clock. That needs an `attended` provenance bit, which is a schema
+act; it is therefore declared as an INTENT (`jobs#cloud_balance_record`) and deliberately not installed.
+### D-3373 — RECURSIVE SELF-IMPROVEMENT, CLASSIFIED: CONTENT AND ROUTING MAY IMPROVE, THE INSTRUMENT MAY NOT
+
+The owner asked how the scaffold, the knowledge layer and the orchestrator could adopt recursive self-improvement,
+with the literature. The answer a senior architect owes is not a catalogue; it is **the line**, and every canonical
+paper independently draws the same one.
+
+**Three loops, three verdicts — what differs is not cleverness but WHO SCORES IT.**
+
+| loop | what improves | scorer | verdict |
+|---|---|---|---|
+| **L1 CONTENT** | intake, extraction, classification, merge, supersession | external by construction: the ladder, the signed golden ruler, the R5 reviewer from a *different* model family | **ADOPT** — already running |
+| **L2 ROUTING** | which seat / model / leg / tier answers which CLASS of task | a measured receipt (`usage_ledger`, `delegate_journal`, R5 verdicts) | **ADOPT** — cheapest loop here, and the data already sits unread |
+| **L3 INSTRUMENT** | rails, ruler, reviewer severities, thresholds | itself | **REFUSED to the agent**, owner-signed only |
+
+The one rule that makes this operational: **the evaluator is outside the loop.** A proposal may be generated by
+anything; it is admitted only by an instrument the proposing loop cannot write. That is *already* this architecture —
+what was missing is that it was never **named** as the RSI boundary, so a "self-improving loop" that quietly moved its
+own scorer could have been proposed tomorrow and no declaration would have called it a violation.
+
+**What the literature licenses, and not one word more.** ADAPT: SICA (arXiv 2504.15228) because its result rests on a
+**fixed external benchmark** — the shape this OS already has; GEPA/DSPy (2507.19457) because reflective prompt
+evolution needs a fixed eval set and **no weight update**, the only self-improvement that fits C1; ACE (2510.04618)
+because an evolving **pruned** context is the mechanical answer to this tree's own superseded-rule problem; Voyager
+(2305.16291) for the **verified** skill library only. REFERENCE: Darwin Gödel Machine (2505.22954) for the **archive** —
+DECISION-LOG already is one — explicitly not for unbounded evolution; ADAS (2408.08435) for "searched designs
+transfer", which is the argument for L2; AlphaEvolve as the case where the gains come from a parallel evaluator farm,
+whose economics **invert** on one M1 behind a mutex engine pool (T-143). REFUSE: weight-level self-editing (SEAL,
+2506.10943) because it makes every claim untraceable to a commit (R14); self-proposed curricula with no external task
+(Absolute Zero, 2505.03335); and any loop allowed to rewrite its own harness.
+
+**Why the refusal is not arbitrary:** Goodhart (1803.04585) and the scaling laws for reward-model overoptimization
+(2210.10760) show optimization pressure against a proxy degrades its correlation with the target **monotonically** —
+an unbounded inner loop over a fixed ruler does not saturate at "perfect", it saturates at "wrong". This OS's guard is
+already built: human re-anchoring (D-315), a declared ceiling that says when a number stopped meaning anything
+(D-2991), and **BUG-1333** as the measured instance — a claim read off an artifact's *design* said 1.000 where the
+live store read 0.400–0.750.
+
+**The cost fact that decides what is worth building.** MEASURED, 24 h: 336,641,872 non-compaction input tokens for
+$3.8223 against 2,132,522 output tokens; **29 compaction rows alone = $1.3423, 26% of the window**; and one model the
+policy names *never the default* (deepseek-v4-pro) carried **43%** of it. So **the bill is a CONTEXT bill**, and any
+self-improvement that ADDS context is negative-ROI by construction, whatever it claims. The loops worth building are
+the ones that SHRINK what a sitting carries, or that pick a cheaper seat for the same measured outcome. The binding
+constraint is the **balance**, not the ceiling: $6.78 at $0.1669/h is a **40.6 h runway** against 29 calendar days —
+the runway *is* the schedule, and nothing in the tree said so until now.
+
+**Web search, declared once:** never routed through a paid model API. Search has its own quota-accounted lanes
+(`config/research_sources.yaml#discovery_sources`) and a market-research pass through `scripts/research_ref.py` costs
+**zero model tokens** by design — MEASURED today, 92 candidates across five lanes for nothing.

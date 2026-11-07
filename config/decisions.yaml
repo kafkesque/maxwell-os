@@ -32585,6 +32585,12 @@ decisions:
 
     prompt to change at all - and that independence is why it is the cheaper of the two.
 
+    10(a). AMENDED LATER THE SAME DAY, because clause 10 described a state that no longer holds and a live decision that contradicts the register is the misalignment this registry exists to prevent. The
+    two acts clause 10 named as next both happened: the SPLIT made the extractor committable, and the preserved patch was RE-DERIVED into the split layout and MEASURED there over the whole corpus - 12,514
+    clusters, 34,500 passages, 0 rendered outside the declared rendering, 328 passages softened by sanitisation, 79.3% of bytes dropped - so BUG-159 is CLOSED on its OWN work and its residual exposure is
+    BUG-1343, one id for one debt. Sanitisation removes invisible BYTES; it does not disarm a directive the model can READ, and the canary asserts exactly that residual on purpose. The ruling below is unchanged
+    - the remedy is structural, never prompt-level - only its state is.
+
     '
   verification: 'python3 scripts/check_prompt_injection.py                 # 5/5 controls, no model calls
 
@@ -32745,3 +32751,119 @@ decisions:
     fixed here, because a refactor that also changes behaviour has no witness that can say which change broke what.
 
     '
+- id: D-3382
+  date: '2026-11-07'
+  state: ACTIVE
+  category: ENGINEERING / STAGE 2 / BUG-159 / BUG-1349 / BUG-1350 / D-3380 / D-3381 / BUG-492 / C12 / C16 / D-3273
+  title: A PRESERVED PATCH IS NOT A PLAN - the preparation D-3380 measured and BUG-1344 blocked was re-derived into the split layout, its tripwire fired exactly where the justfile said it would, and the
+    two defects the landing exposed were fixed instead of absorbed
+  bugs:
+  - BUG-159
+  - BUG-1349
+  - BUG-1350
+  does_not_supersede:
+  - D-3379
+  - D-3380
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/stage2_prompts.py
+  - pipeline/stage2_singletons.py
+  - pipeline/stage2_extract.py
+  - scripts/check_prompt_injection.py
+  - governance/evidence/bug1344_fidelity.py
+  - justfile
+  - governance/buglog.md
+  - config/decisions.yaml
+  - config/decisions_summary.json
+  - DECISION-LOG.md
+  description: D-3380 recorded a preparation that MEASURED well and could not be committed, and preserved it as governance/evidence/D-3380_stage2_preparation.patch against the day the extractor became committable.
+    D-3381's split made it committable the same evening, and the patch no longer resolved against the six-module layout. This record is the landing - where each hunk had to live, the two differences the
+    move required and why each was measured rather than tolerated, the canary's tripwire firing exactly as declared and being inverted afterwards, and the two defects the work exposed (a split-introduced
+    break in the primary entry point, and a resume checkpoint that was atomic but never read back).
+  decision: '1. A PRESERVED PATCH IS A SNAPSHOT OF AN INTENT, NOT AN INSTRUCTION. The hunks were re-derived by ACT, not by
+
+    offset: the preparation block and both builders went to stage2_prompts.py (the layer they already sit at, and the
+
+    layer the two fact-aggregating callers import), the singleton path to stage2_singletons.py, and the probe plus the
+
+    run aggregation to the driver. The config hunk applied UNCHANGED because its anchor still resolved - the one part
+
+    of the patch whose subject had not moved.
+
+
+    2. TWO DIFFERENCES FROM THE PRESERVED TEXT, BOTH DECLARED. (a) The fail-closed messages name stage2_prompts, not
+
+    stage2_extract: a message that names the wrong home is debugged in the wrong file. (b) An EMPTY prefix joins with
+
+    nothing instead of a space the singleton path then removed with .strip() - the patch altered passage bytes in a way
+
+    no fact counted, inside the one function whose claim is that everything it changes is sanitisation or the declared
+
+    truncation, and both are summed. The two builders are byte-identical to the patch; only the empty-prefix path
+
+    differs, by exactly that space.
+
+
+    3. THE TRIPWIRE FIRED, WHICH IS THE WHOLE POINT OF DECLARING ONE. At the moment the preparation landed the canary
+
+    returned 4/5: "the passage reaches the model with NO boundary" FAILED, exactly as the justfile line said it would.
+
+    It is now INVERTED rather than deleted, and it fails in BOTH directions from here: a revert to the literal slice
+
+    turns it red, and so does ARMING a fence the measurements refused (D-3380). Its second control was not a tripwire
+
+    and is kept PASSING on purpose - a VISIBLE directive survives sanitisation, which is why the class stays open as
+
+    BUG-1343 and not as this bug.
+
+
+    4. BUG-159 CLOSES ON ITS OWN WORK; THE CLASS DOES NOT CLOSE WITH IT. Two things were owed: the preparation (landed
+
+    and counted) and a defence that survives a directive the model can READ (measured insufficient at the prompt
+
+    level, and structural). The second is BUG-1343, OPEN at HIGH, and it now carries the residual as its single id.
+
+    One id per debt; a CRITICAL that can name no work of its own is a phantom at the top of the queue, which is the
+
+    class scripts/bug_status.py already records as the register''s recurring failure.
+
+
+    5. A WITNESS THAT IMPORTS CANNOT SEE AN ENTRY POINT (BUG-1349). The split moved a package import above the
+
+    sys.path bootstrap, so `python3 pipeline/stage2_extract.py` - the file''s own usage line, the runner''s stage table,
+
+    six justfile recipes - died before argparse. Every witness the split ran imports, parses, tests or lints, and by
+
+    then the root is already on sys.path; the one path no instrument walked was the one a human uses. The bootstrap now
+
+    precedes the first package import. The rail that would EXECUTE each declared entry point is a rail decision with
+
+    its own family registration and is deliberately NOT smuggled in under a bug fix.
+
+
+    6. A WRITE THAT CANNOT BE READ BACK IS A CLAIM (BUG-1350). The R5 review of this change rejected the driver for a
+
+    pre-existing shape: the segids/gated_ids checkpoint writes were atomic and never verified, in four copies that had
+
+    drifted apart. One _write_verified_json re-reads the file it just replaced; a mismatch is loud and not fatal, on
+
+    D2383''s own reasoning that a resume which re-does five clusters is safe while a run that dies is not. The rejection
+
+    was IMPLEMENTED, not negotiated - and the earlier non-decision was turned into a decision by handing the gate its
+
+    own declared input (--context-file, carrying the diff and a factual scope note), never by re-drawing for a
+
+    friendlier verdict.
+
+
+    7. WHAT THIS RECORD DOES NOT CLAIM. It does not claim the corpus changed: the corpus is not re-extracted, so no
+
+    existing Foundation Block moves. It does not claim the injection class is defended: sanitisation removes invisible
+
+    BYTES, not visible INSTRUCTIONS, and the canary asserts exactly that. And it does not re-open D-3380''s ruling,
+
+    which stands: the remedy is structural, and a fence that does not fence is bloat.'
+  verification: "python3 temp/bug159_structural_proof.py          # 12,514 clusters / 34,500 passages, 0 rendered outside\n                                                 # prefix + sanitise(text)[:budget],\
+    \ 328 softened, 79.3% dropped\npython3 scripts/check_prompt_injection.py        # 6/6 controls, 0 model calls\npython3 pipeline/stage2_extract.py --help        # BUG-1349: the entry point exits 0\n\
+    python3 -m pytest tests/test_stage2*.py -q       # 50 passed\npython3 pipeline/config_audit.py --check-unchecked --strict\npython3 scripts/lint_gate.py --check             # 62 <= ceiling 62\npython3\
+    \ scripts/check_r5_verdicts.py --staged    # four deep-tier APPROVEs at the staged bytes"

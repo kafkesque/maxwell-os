@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**304 open** / 885 closed / 2 held of 1191 ids.
+**304 open** / 888 closed / 2 held of 1194 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -13,7 +13,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 |---|---|---|
 | BUG-099 | (MED, OPEN, 2026-08-13) — Model registry (`config/engine.yaml`) drift: gpt-oss/Phi misnamed 'verifier' (rename deferred) | 1 |
 | BUG-151 | (MED, OPEN, 2026-08-20) — taxonomy structural overlap (education dual-listed + 267 raw aliases) | 1 |
-| BUG-159 | (CRITICAL, OPEN, 2026-08-21) — prompt-injection contamination (cluster_11649, 0.007%) | 4 |
 | BUG-160 | (MED, OPEN, 2026-08-21) — evidence-passage topical relevance not verified | 1 |
 | BUG-169 | (MED, OPEN, 2026-08-24) — TI parameters empty on 31/143 single-source + 100/307 singleton | 1 |
 | BUG-182 | (MED, OPEN, 2026-08-27) — 48 singleton empty-shells re-return empty after S2 rerun | 1 |
@@ -315,6 +314,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1345 | (MED, OPEN 2026-11-07) — `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST | 1 |
 | BUG-1347 | (MED, OPEN 2026-11-07) — THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE | 1 |
 | BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 1 |
+| BUG-1351 | (MED, OPEN 2026-11-07) — THE SPEND INSTRUMENT CAN HANG INSTEAD OF EXITING 2: ITS SECRET READ BLOCKS IN A NON-INTERACTIVE SHELL | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

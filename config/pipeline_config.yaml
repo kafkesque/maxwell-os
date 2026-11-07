@@ -573,6 +573,24 @@ stage2:
   max_cluster_samples: 5
   max_probe_samples: 8
   max_probe_per_book: 2
+  #: THE PER-PASSAGE CHARACTER BUDGET, one cell per prompt family (BUG-159 / D-3342). These were the literals
+  #: `[:400]` (convergent), `[:300]` (single-source and discovery probe) and `[:2000]` (singleton) in
+  #: pipeline/stage2_extract.py: one number declared in four places and none of them here (C12) — and the
+  #: truncation each performed was SILENT (C16): the model was shown a prefix and nothing on the row, in the log or
+  #: beside the FB said a cut had happened. The values are MOVED, NOT RAISED, so the passage bytes the model is
+  #: shown cannot change with the declaration itself.
+  #: MEASURED 2026-11-07 over the live corpus (12,514 clusters / 34,500 passages): the declared budgets drop 79.3%
+  #: of passage bytes, and 328 passages (0.95%) reach the model one or more characters shorter than the file holds
+  #: because invisible/control codepoints are stripped first (1,781 such characters across the corpus). A raise is
+  #: NOT taken here: it changes what the model sees, so it needs its own measured comparison.
+  #: MEASURED, and it decided which path matters: the one live passage in the corpus that carries instruction-
+  #: shaped text sits at char 541 — past the convergent and single-source budgets and INSIDE the singleton one, so
+  #: the singleton path is the surface contamination can reach.
+  passage_chars:
+    convergent: 400
+    single_source: 300
+    singleton: 2000
+    probe: 300
   split_probe_kmeans_random_state: 42
   omlx_retry_attempts: 2
   accept_conditional_within_tolerance: true   # BUG-609: advance to S4 when failed/total ≤ max_failed_ratio (deterministic schema failures never clear on re-run → would loop forever)

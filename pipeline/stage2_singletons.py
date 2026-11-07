@@ -22,9 +22,9 @@ import threading
 from collections import Counter
 from pathlib import Path
 
-from pipeline import stage2_schema
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # BUG-1349: before the first package import
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import stage2_schema
 
 from pipeline.content_types import (  # D2323: config-first enum source (C12)
     CONTENT_TYPES,  # P2-1: type-specific body fields (BUG-152 follow-up)
@@ -50,8 +50,12 @@ from pipeline.stage2_engine import (
 from pipeline.stage2_prompts import (
     SINGLETON_BATCH_SYSTEM,
     SINGLETON_SYSTEM,
+    _accumulate_facts,
+    _prepare_passages,
     format_golden_fewshot_single_source,
     load_golden_single_source,
+    passage_budgets,
+    passage_summary,
 )
 from pipeline.stage2_schema import (
     _blank_elaboration_for_non_principle,
@@ -254,6 +258,8 @@ def process_singletons(
     total_extracted: int = 0
     total_null: int = 0
     total_failed: int = 0  # BUG-181#3 (2026-08-27): schema-defective records (fail-closed)
+    prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
+    prep_lock: threading.Lock = threading.Lock()
     pipeline_commit: str = get_pipeline_commit()
 
     # Resume support (D2453): the singleton pass previously wrote FBs ONLY at the
@@ -359,7 +365,11 @@ def process_singletons(
 
     def _process_one(item: dict) -> dict | None:
         _hint = _code_hint(item["text"])
-        prompt = f"Text passage:\n{item['text'][:2000]}\n\nSource: {item['source_book'][:80]}"
+        # BUG-159/D-3381: prepared once — sanitised and cut at the DECLARED budget, the cut COUNTED. `Source:`
+        # stays outside the passage: it is a pipeline-derived slug, not evidence.
+        _lines, _prep = _prepare_passages([("", item["text"])], budget=passage_budgets()["singleton"])
+        _accumulate_facts(prep_total, _prep, prep_lock)
+        prompt = f"Text passage:\n{_lines[0]}\n\nSource: {item['source_book'][:80]}"
         if _hint:
             prompt = _hint + "\n\n" + prompt
         try:
@@ -381,7 +391,11 @@ def process_singletons(
         parts: list[str] = []
         for i, item in enumerate(batch, 1):
             _hint = _code_hint(item["text"])
-            _p = f"[{i}] Text passage:\n{item['text'][:2000]}\n\nSource: {item['source_book'][:80]}"
+            # BUG-159/D-3381: one preparation per passage; the facts are summed by the caller that owns the run
+            # total, so a batched call reports its drops exactly like a single-passage one.
+            _lines, _prep = _prepare_passages([("", item["text"])], budget=passage_budgets()["singleton"])
+            _accumulate_facts(prep_total, _prep, prep_lock)
+            _p = f"[{i}] Text passage:\n{_lines[0]}\n\nSource: {item['source_book'][:80]}"
             if _hint:
                 _p = f"[{i}] ⚠️ CODE DETECTED → tool_instruction (not process_template).\n" + _p
             parts.append(_p)
@@ -489,6 +503,7 @@ def process_singletons(
     print(f"   Schema-FAILED: {total_failed}")  # BUG-181#3 (2026-08-27): fail-closed
     print(f"   extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
     print(f"   Output:        {STAGE2_SINGLETON_OUTPUT}")
+    print(f"   {passage_summary(prep_total)}")   # BUG-159/D-3381: what preparation dropped and stripped (C16)
 
     # Content type distribution
     ct_dist = Counter(fb.get("content_type", "principle") for fb in all_fbs)

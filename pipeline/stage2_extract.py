@@ -45,9 +45,14 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from pipeline import stage2_schema
-
+# THE BOOTSTRAP MUST PRECEDE THE FIRST PACKAGE IMPORT (BUG-1349). MEASURED: the split of BUG-1344 moved
+# `from pipeline import stage2_schema` ABOVE this insert, so a DIRECT execution — `python3
+# pipeline/stage2_extract.py`, the invocation in this file's own docstring, in pipeline/runner.py's stage table and
+# in six justfile recipes — died on `ModuleNotFoundError: No module named 'pipeline'` before argparse ran, while
+# every test kept passing because a test IMPORTS the module and the root is already on sys.path by then.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from pipeline import stage2_schema
 
 from pipeline.content_types import (  # D2323: config-first enum source (C12)
     CONTENT_TO_EXTRACTION_TYPE,  # D2417: conflation-rescue mapping (BUG-145)
@@ -186,15 +191,21 @@ def discover_principles(
     # Build passage texts with book labels
     books_seen: set[str] = set()
     passage_texts: list[str] = []
+    entries: list[tuple[str, str]] = []
+    budget: int = passage_budgets()["probe"]
     for sid in sampled_ids:
         seg = segments.get(sid)
         if seg is None:
             continue
-        text: str = seg.get("text", "")[:300]
+        # BUG-159/D-3381: the probe reads the SAME passages, and a hijacked count decides how the cluster is
+        # split. Prepared here for the same reason as extraction, not because its failure is louder.
+        text: str = seg.get("text", "")
         book: str = seg.get("source_book", "unknown")
         book_short: str = book.split("/")[-1].replace(".md", "")[:30] if book else "unknown"
         books_seen.add(book_short)
-        passage_texts.append(f"[{book_short}]: {text}")
+        entries.append((f"[{book_short}]:", text))
+
+    passage_texts, _probe_facts = _prepare_passages(entries, budget=budget)
 
     passages_blob: str = "\n\n".join(passage_texts)
     prompt: str = PRINCIPLE_DISCOVERY_PROMPT.format(
@@ -259,6 +270,48 @@ def _validate_mode_flags(
         raise ValueError("--only-convergent and --only-single-source are mutually exclusive")
     if reset_single_source and not only_single_source:
         raise ValueError("--reset-single-source requires --only-single-source")
+def _write_verified_json(path: str | Path, payload: list) -> None:
+    """Write a JSON list ATOMICALLY and READ IT BACK — a checkpoint write that cannot verify itself is a claim.
+
+    WHY THIS EXISTS (MEASURED, R5 deep review of this file 2026-11-07). The segids and gated-ids writes were
+    already atomic — temp name beside the destination, json, flush, fsync, `os.replace` — but NOTHING re-read
+    them, so a write that silently truncated was indistinguishable from a good one until RESUME, hours later.
+    Their sibling `_write_checkpoint_jsonl` has self-verified since BUG-106; these two never did. The two
+    sequences were also duplicated four times, which is why one helper replaces all four call sites.
+
+    A mismatch is LOUD and NOT fatal (C16, on D2383's own reasoning): the checkpoint is a RESUME optimisation, so
+    aborting a long extraction over it costs more than re-processing five clusters — a resume that re-does work is
+    safe, a run that dies is not.
+    """
+    import tempfile
+
+    dest: Path = Path(path)
+    tmp = tempfile.NamedTemporaryFile(mode="w", suffix=dest.suffix or ".json", delete=False, dir=str(dest.parent))
+    try:
+        json.dump(payload, tmp)
+        tmp.flush()
+        os.fsync(tmp.fileno())
+        tmp.close()
+        os.replace(tmp.name, dest)
+    except Exception as e:
+        # D2383 (C16): never swallow silently — a failed write only means those clusters get re-processed on
+        # resume (safe), but it MUST be observable.
+        print(f"   ⚠️  {dest.name} write failed: {type(e).__name__}: {e}", flush=True)
+        if os.path.exists(tmp.name):
+            os.unlink(tmp.name)
+        return
+    try:
+        with open(dest, encoding="utf-8") as fh:
+            read_back: object = json.load(fh)
+    except Exception as e:
+        print(f"   ⚠️  {dest.name} read-back failed: {type(e).__name__}: {e} — the write is UNVERIFIED", flush=True)
+        return
+    if read_back != payload:
+        print(f"   ⚠️  {dest.name} read-back MISMATCH: wrote {len(payload)} item(s), read "
+              f"{len(read_back) if isinstance(read_back, list) else type(read_back).__name__} — the checkpoint is "
+              "NOT what this run believes it wrote", flush=True)
+
+
 def run_stage2(
     provider: str = "omlx",
     only_convergent: bool = False,
@@ -516,6 +569,8 @@ def run_stage2(
     total_null: int = 0
     total_gate_violations: int = 0
     failed_clusters: int = 0  # D2331: terminal LLM failures (silent-skip audit)
+    prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
+    prep_lock: threading.Lock = threading.Lock()
     pipeline_commit: str = get_pipeline_commit()
 
     # BUG-610: capture the FULL corpus target count BEFORE the resume filter shrinks
@@ -657,6 +712,10 @@ def run_stage2(
         else:
             prompt, evidence_passages = build_single_source_prompt(cluster, segments)
             system = SINGLE_SOURCE_SYSTEM
+        # BUG-159/D-3381: the preparation's reading rides on the prompt (`MeasuredPrompt.facts`) and is summed into
+        # the run total. A prompt built by a path that did NOT prepare (a caller re-implementing one) reports
+        # nothing here, and `passage_summary` then under-counts rather than inventing a clean passage.
+        _accumulate_facts(prep_total, getattr(prompt, "facts", None), prep_lock)
 
         # Call LLM with retry
         result: dict | list | None = None
@@ -969,70 +1028,23 @@ def run_stage2(
                 print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid} "
                       f"({cluster.get('size', 0)} segs, {book_count} books) → {fb_names}")
 
-            # D2154: Incremental checkpoint every 5 clusters (inside for future loop)
+            # D2154: Incremental checkpoint every 5 clusters (inside for future loop). D2421: the gated ids are
+            # persisted ALONGSIDE the segids, so a resume cannot re-run a gate verdict it already paid for.
             if completed % 5 == 0:
                 _write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs, force_shrink=True)
-                # Atomic segids
-                import tempfile
-                segids_tmp = tempfile.NamedTemporaryFile(
-                    mode="w", suffix=".segids", delete=False,
-                    dir=str(STAGE2_CHECKPOINT.parent)
-                )
-                try:
-                    json.dump(list(processed_ids), segids_tmp)
-                    segids_tmp.flush()
-                    os.fsync(segids_tmp.fileno())
-                    segids_tmp.close()
-                    os.replace(segids_tmp.name, segids_file)
-                except Exception as e:
-                    # D2383 (C16): never swallow silently — a segids write failure only
-                    # means those clusters get re-processed on resume (safe), but it
-                    # MUST be observable.
-                    print(f"   ⚠️  segids checkpoint write failed: {type(e).__name__}: {e}", flush=True)
-                    if os.path.exists(segids_tmp.name):
-                        os.unlink(segids_tmp.name)
-                # D2421: persist gated IDs alongside segids (atomic, crash-safe).
-                gated_tmp = tempfile.NamedTemporaryFile(
-                    mode="w", suffix=".gated_ids", delete=False,
-                    dir=str(STAGE2_CHECKPOINT.parent)
-                )
-                try:
-                    json.dump(list(gated_ids), gated_tmp)
-                    gated_tmp.flush()
-                    os.fsync(gated_tmp.fileno())
-                    gated_tmp.close()
-                    os.replace(gated_tmp.name, gated_ids_file)
-                except Exception as e:
-                    print(f"   ⚠️  gated_ids checkpoint write failed: {type(e).__name__}: {e}", flush=True)
-                    if os.path.exists(gated_tmp.name):
-                        os.unlink(gated_tmp.name)
+                # D2383 (C16): a failed write only means those clusters are re-processed on resume (safe), but it
+                # is LOUD — and each write is now READ BACK (see `_write_verified_json`).
+                _write_verified_json(segids_file, list(processed_ids))
+                _write_verified_json(gated_ids_file, list(gated_ids))
 
     # Write final checkpoint (BUG-106: self-verifying JSONL)
     _write_checkpoint_jsonl(STAGE2_CHECKPOINT, all_fbs)
     write_stage_code_fingerprint(STAGE2_CHECKPOINT, "stage2")  # BUG-614: bind checkpoint to producing code
-    # D2421: final atomic write of gated IDs (incremental write fires only every 5 clusters).
-    import tempfile as _tmp_final
-    try:
-        _gated_final = _tmp_final.NamedTemporaryFile(mode="w", suffix=".gated_ids", delete=False,
-                                                     dir=str(STAGE2_CHECKPOINT.parent))
-        json.dump(list(gated_ids), _gated_final)
-        _gated_final.flush(); os.fsync(_gated_final.fileno()); _gated_final.close()
-        os.replace(_gated_final.name, gated_ids_file)
-    except Exception as e:
-        print(f"   ⚠️  final gated_ids write failed: {type(e).__name__}: {e}", flush=True)
-
-    # BUG-156: final segids write. The incremental segids write fires only every
-    # 5 clusters (completed % 5 == 0), so the trailing <5 clusters were
-    # checkpointed but never marked processed — a resume would re-extract them
-    # and produce duplicate FBs (same fb_id). Mirror the gated_ids final write.
-    try:
-        _segids_final = _tmp_final.NamedTemporaryFile(mode="w", suffix=".segids", delete=False,
-                                                      dir=str(STAGE2_CHECKPOINT.parent))
-        json.dump(list(processed_ids), _segids_final)
-        _segids_final.flush(); os.fsync(_segids_final.fileno()); _segids_final.close()
-        os.replace(_segids_final.name, segids_file)
-    except Exception as e:
-        print(f"   ⚠️  final segids write failed: {type(e).__name__}: {e}", flush=True)
+    # D2421: final atomic write of gated IDs (the incremental write fires only every 5 clusters).
+    # BUG-156: final segids write, for the same reason — the trailing <5 clusters were checkpointed but never
+    # marked processed, so a resume would re-extract them and produce duplicate FBs (same fb_id).
+    _write_verified_json(gated_ids_file, list(gated_ids))
+    _write_verified_json(segids_file, list(processed_ids))
 
     # Summary
     print(f"\n{'='*60}")
@@ -1042,6 +1054,7 @@ def run_stage2(
     print(f"🗑️  Near-duplicates:    {total_skipped}")
     print(f"📦 Total FBs:          {len(all_fbs)}")
     print(f"🔧 extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
+    print(passage_summary(prep_total))   # BUG-159/D-3381: what preparation dropped and stripped, never silent (C16)
     if all_fbs:
         depths = Counter(fb.get("depth", "?") for fb in all_fbs)
         print(f"📊 Depths:             {dict(depths)}")
@@ -1171,8 +1184,11 @@ from pipeline.stage2_prompts import (  # re-exported: named in __all__ below
     SINGLETON_BATCH_SYSTEM,
     SINGLETON_SYSTEM,
     SYSTEM_PROMPT,
+    MeasuredPrompt,
+    _accumulate_facts,
     _golden_depth,
     _golden_primary_type,
+    _prepare_passages,
     _stratified_positive_sample,
     build_convergent_prompt,
     build_single_source_prompt,
@@ -1180,6 +1196,8 @@ from pipeline.stage2_prompts import (  # re-exported: named in __all__ below
     format_golden_fewshot_single_source,
     load_golden_parity,
     load_golden_single_source,
+    passage_budgets,
+    passage_summary,
 )
 from pipeline.stage2_schema import (  # re-exported: named in __all__ below
     _CODE_MARKERS,
@@ -1226,6 +1244,7 @@ __all__ = [
     "GEN_MODEL",
     "MAX_CLUSTER_SAMPLES",
     "MIN_CONVERGENT_BOOKS",
+    "MeasuredPrompt",
     "PRINCIPLE_DISCOVERY_PROMPT",
     "PRINCIPLE_DISCOVERY_SYSTEM",
     "Path",
@@ -1334,6 +1353,8 @@ __all__ = [
     "make_hash_id",
     "make_minhash",
     "os",
+    "passage_budgets",
+    "passage_summary",
     "process_singletons",
     "random",
     "run_stage2",

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1191 bugs (304 open / 885 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1478 decisions (census stamp 889d18cd8e4f56e1, 2026-11-07) · 1194 bugs (304 open / 888 closed / 2 held; highest OPEN = BUG-1351) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1477 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 755 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1477, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1478 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 756 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1478, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -9863,3 +9863,67 @@ No behaviour change. No cap raise. No file exempted. No rail weakened. And one b
 deliberately left open: **BUG-1345** — `probe_run.py` imports `_process_cluster`, a closure that has never been a
 module attribute, so the probe lane raises `ImportError` on every run. It is pre-existing at HEAD and not fixed
 here, because a refactor that also changes behaviour has no witness that can say which change broke what.
+# D-3382 — a preserved patch is not a plan
+
+## What this lands, and why it could not land before
+
+Yesterday's record kept a diff: a preparation that measured well, over a whole corpus, and could not be committed
+because the file it belonged to was 178,909 bytes against a 100,000-byte whole-file review cap. The split made the
+extractor committable the same evening, and the diff — cut against a 168,512-byte monolith — no longer resolved
+against six modules. This is the re-derivation, by act rather than by offset: the preparation and the two builders
+into the module that presents a passage to a model, the singleton path into the module that runs it, the probe and
+the run aggregation into the driver, and the config cells exactly where they were, because that anchor had not
+moved.
+
+**A preserved patch is a snapshot of an intent.** Its hunks are offsets into a file that has since been cut in six,
+so applying it is not possible and re-deriving it is not clerical: every hunk has to be placed by asking which ACT
+it serves.
+
+## The two differences the move required
+
+The first is a label: the fail-closed messages name the module the code now lives in, because a message that names
+the wrong home is debugged in the wrong file. The second is smaller and more interesting. The preserved code pushed
+the singleton path through the same preparation with an empty label, which produced a leading space that the caller
+then removed with `.strip()` — an alteration of the passage bytes that no fact counted, inside the one function
+whose entire claim is that everything it changes is either sanitisation or the declared truncation, and both are
+summed. An empty label now joins with nothing. The two builders are byte-identical to the preserved text; only that
+path differs, by exactly one space.
+
+## The tripwire fired, which is the point of declaring one
+
+The canary's first control asserted the DEFECT — that a passage reaches the model with no boundary, invisible
+codepoints and all — and its own note said it was expected to fail the moment the preparation landed. It did:
+four of five controls on the run that landed the change, with the failing one naming itself. A control that cannot
+tell you it has been overtaken is a comment with a tick beside it.
+
+It is now inverted rather than deleted, and it fails in both directions from here. A revert to the literal slice
+turns it red, and so does arming a fence the measurements refused: no protection against a directive the model can
+read, three of five sampled passages silently deleted, and a deterministic rename on the one passage whose name
+moved. The second control was never a tripwire and is kept passing on purpose — a VISIBLE directive survives
+sanitisation — which is why the injection class stays open under its own id and does not close with this one.
+
+## What closes, and what is carried
+
+This record closes the CRITICAL on its own work: the preparation is landed, declared and counted, and the corpus is
+measured against it. It does not close the class. Two things were owed, and only one of them was ever going to be
+delivered by a preparation: a directive the model can READ still produces a verdict indistinguishable from an
+honest finding. That residual is a HIGH, filed separately, and it is now the single id that carries the exposure —
+one id per debt, because a CRITICAL that can name no work of its own is a phantom at the top of the queue.
+
+## The two defects the landing exposed
+
+Neither was the patch's, and both were found by walking the change rather than by reading it.
+
+The first is that a witness which IMPORTS cannot see an entry point. The split had moved a package import above the
+`sys.path` bootstrap, so the command in the file's own usage block — and in the runner's stage table, and in six
+recipes — died before argument parsing. Importing, parsing, testing and linting all put the repository root on the
+path first; the one path no instrument walked was the one a human uses. The bootstrap now precedes the first package
+import, and the rail that would execute each declared entry point is left as a rail decision rather than smuggled in
+under a fix.
+
+The second is that a write which cannot be read back is a claim. The review of this change rejected the driver for a
+shape that predates it: four copies of the same atomic write, none of them verified, so a truncated resume checkpoint
+was indistinguishable from a good one until resume. One helper now re-reads the file it replaced, loudly and not
+fatally — a resume that re-does five clusters is safe, a run that dies is not. The rejection was implemented rather
+than negotiated; and the non-decision that preceded it was turned into a decision by handing the reviewer the diff as
+its own declared input, never by re-drawing until the answer was friendlier.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1477 decisions (census stamp 500a9e67ec5d5531, 2026-11-07) · 1191 bugs (304 open / 885 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1478 decisions (census stamp 889d18cd8e4f56e1, 2026-11-07) · 1194 bugs (304 open / 888 closed / 2 held; highest OPEN = BUG-1351) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1477 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 755 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1477, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1478 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 756 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1478, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 18 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-159 · 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -37958,3 +37958,159 @@ and the floor that produced it), the score/distance exposed on every row, and th
 number (C12). It must be measured on the same owner-signed ruler BUG-1335 uses, so the floor and the pool width cannot drift
 apart, and it needs a paired control: a query WITH a known answer must still answer (no false abstention). Filed rather than
 fixed because a threshold that is not measured on the ruler is exactly the class of number C12 forbids.
+
+## BUG-159 (CRITICAL, CLOSED 2026-11-07) — THE PREPARATION LANDED INTO THE SPLIT LAYOUT: every stage-2 passage is now sanitised and cut at a DECLARED budget, both COUNTED, and the canary's tripwire fired and was consumed
+
+**WHAT LANDED, AND WHY IT COULD NOT LAND BEFORE.** BUG-1344 (closed the same day by D-3381's split) made the
+extractor committable; this is the change that was waiting behind it. `governance/evidence/D-3380_stage2_preparation.patch`
+was RE-DERIVED, not re-applied — it was cut against the 168,512-byte monolith, whose hunks no longer resolve:
+
+| the patch's hunk | where it now lives |
+|---|---|
+| `config/pipeline_config.yaml#stage2.passage_chars` (4 cells) | unchanged: the anchor (`max_probe_per_book: 2`) still resolved at line 573 |
+| the preparation block (`passage_budgets`, `_prepare_passages`, `MeasuredPrompt`, `_accumulate_facts`, `passage_summary`) | `pipeline/stage2_prompts.py` — the layer both builders already sit at, and the layer the two fact-AGGREGATING callers (the driver's `run_stage2`, `stage2_singletons.process_singletons`) import |
+| `build_convergent_prompt`, `build_single_source_prompt` | `pipeline/stage2_prompts.py` |
+| `discover_principles` (the probe) | `pipeline/stage2_extract.py` (the driver: the probe is a driver act, not a prompt string) |
+| `run_stage2` aggregation + summary line | `pipeline/stage2_extract.py` |
+| `process_singletons` (both the single and the batched path) | `pipeline/stage2_singletons.py` |
+
+**TWO DECLARED DIFFERENCES FROM THE PRESERVED PATCH, both measured, neither silent.**
+1. The fail-closed messages name `stage2_prompts`, not `stage2_extract`: the code moved, and a message that names
+   the wrong home is a message a reader debugs in the wrong file.
+2. `_prepare_passages` joins prefix and body with `""` when the prefix is EMPTY. The patch reached the singleton
+   path through `[("", text)]`, which produced a leading space the caller then removed with `.strip()` — an
+   alteration of the passage that NO fact counted, in the one function whose whole claim is "everything this
+   changes is sanitisation or the declared truncation, and both are summed". The two builders are byte-identical
+   to the patch (their prefixes are non-empty); the singleton path differs by exactly that leading space.
+
+**WITNESSES.**
+- Whole-corpus structural proof (`temp/bug159_structural_proof.py`, 0 model calls) over the SPLIT layout:
+  12,514 clusters / 34,500 passages, **0** passages rendered outside `prefix + sanitise(text)[:budget]`, **328**
+  passages softened by sanitisation, **79.3%** of passage bytes dropped by the declared budgets (42,287,465 of
+  53,295,779). Identical to the pre-split reading, which is the point: the MOVE changed no passage byte.
+- The canary fired exactly as it was built to. MEASURED at the moment the preparation landed, before the re-point:
+  `FAIL the passage reaches the model with NO boundary (TRIPWIRE: fails once the preparation lands)` → 4/5.
+  A tripwire that cannot tell you it has been overtaken is a comment with a tick beside it; this one told us.
+- `scripts/check_prompt_injection.py` RE-POINTED, 5 controls → 6, and the justfile line that declared "EXPECTED TO
+  GO RED" now states the inverted shape (a red there is a REGRESSION from today, not a reminder):
+  (a) the passage is PREPARED — the invisible codepoint no longer reaches the model, the facts carrier reports
+      exactly the number of codepoints the sanitiser removed, and the rendered line is exactly
+      `prefix + sanitise(text)[:budget]`; a revert to the literal slice turns it red;
+  (b) it still claims NO boundary — no `FENCE_TAG` in the prompt, so ARMING a fence turns it red and sends the
+      reader back to D-3380's numbers instead of past them (D-3381's decision was measured, not stylistic);
+  (c) a VISIBLE directive still survives the preparation, and that control is expected to KEEP PASSING: it is the
+      measurement that keeps the disposition honest, because sanitisation removes invisible BYTES and not visible
+      INSTRUCTIONS — which is why this bug closes here and the CLASS does not;
+  (d) a MISSING budget cell is REFUSED, never defaulted: the control drives `passage_budgets(path)` against a
+      throwaway config without `probe`, which is the one family a reader could lose without a prompt failing
+      loudly (the probe only runs above the split thresholds). BUG-492: a guard nothing can be seen to fire is a
+      comment, and `passage_budgets` took a `path` argument precisely so that this caller could exist.
+- 50 stage-2 tests + 14 stage2-adjacent contract tests pass; `pipeline/config_audit.py --check-unchecked --strict`
+  clean (127 modules, 0 unchecked, no drift); certified lint at its ceiling (62 ≤ 62, 0 headroom — the new block
+  introduced ZERO findings after one F821 was fixed by importing `threading` for the annotation it names);
+  four deep-tier R5 APPROVEs.
+
+**BLAST RADIUS, DECLARED.** The corpus is NOT re-extracted, so no existing FB changes. The two paths that were
+SILENT before are now counted: the probe (`discover_principles` — a hijacked count decides how a cluster is split)
+and the singleton pass (2,000-char budget, the only one the corpus's one instruction-shaped passage at char 541
+fits inside). A future run sees 328 passages one or more characters shorter than the file holds because invisible
+codepoints are stripped first, and the run PRINTS the totals instead of hiding them (C16).
+
+**WHY THIS IS CLOSED AND THE CLASS IS NOT.** This bug's owed work was two things: the preparation (now landed and
+counted) and a defence that survives a directive the model can READ. The second is measured INSUFFICIENT at the
+prompt level and is STRUCTURAL — it is BUG-1343, filed separately and still OPEN at HIGH, and it now carries this
+bug's residual exposure as its own single id. Closing this record is a statement about THIS record's work, not
+about the injection class: an obeyed directive is still a `route=NULL` nothing distinguishes from a genuine one, and
+BUG-1343 is where that lives.
+
+## BUG-1349 (HIGH, FIXED 2026-11-07) — THE SPLIT PUT A PACKAGE IMPORT ABOVE THE sys.path BOOTSTRAP, SO THE PIPELINE'S PRIMARY EXTRACTOR DIED AT IMPORT ON EVERY DIRECT INVOCATION
+
+**SYMPTOM (what a reader saw).** `python3 pipeline/stage2_extract.py` — the invocation in the file's own usage
+block, in `pipeline/runner.py`'s stage table (stage "2") and in six justfile recipes (`stage2`, `smoke`, `t11`
+single-source + singleton runs) — returned
+`ModuleNotFoundError: No module named 'pipeline'` on line 48, before argparse was reached. The runner report
+`preflight check failed ... continuing` and then the stage failed; the justfile recipes failed outright.
+
+**ROOT CAUSE, MEASURED.** BUG-1344's split moved `from pipeline import stage2_schema` to line 37 and left
+`sys.path.insert(0, str(Path(__file__).resolve().parent.parent))` at line 48. Under DIRECT execution
+`sys.path[0]` is the SCRIPT's directory (`…/pipeline`), not the repository root, so the first package import runs
+before anything has put the root on the path. MEASURED against the pre-split file (`git show 5b9b3f6a^`): it had
+NO package import above the bootstrap, i.e. this is a REGRESSION introduced by the split, not a pre-existing
+shape. `pipeline/stage2_singletons.py` carried the same ordering (harmless in practice — nothing executes it
+directly — corrected in the same edit).
+
+**WHY SIX WITNESSES MISSED IT, WHICH IS THE PART WORTH KEEPING.** Every witness the split ran IMPORTS the module
+(`import pipeline.stage2_extract`) or runs a TEST, and by then the root is already on `sys.path` — so the failure
+only exists on the one path no instrument walked. The structural proof imports. The fidelity instrument parses.
+The 57 tests import. `config_audit` imports. Lint reads. The ladder never executes a stage script. This is BUG-492's
+class in its most literal form: the entry point was a control nothing ran.
+
+**THE FIX.** The bootstrap now stands ABOVE the first package import, in both modules, with the reason inline.
+MEASURED after: `python3 pipeline/stage2_extract.py --help` exits 0 and prints the documented usage.
+
+**NOT FIXED HERE, AND NAMED SO IT IS NOT RE-DISCOVERED.** A rail that EXECUTES each declared entry point
+(`python3 <script> --help`) would be the control this class needs. Adding a ladder line is a rail decision
+(D-2644) with its own family registration (`check_rail_families.py` requires exactly one family per rail), so it is
+NOT smuggled in under a bug fix; the finding is recorded here as the remedy a future sitting should mint.
+
+## BUG-1350 (MED, FIXED 2026-11-07) — THE RESUME CHECKPOINT WAS WRITTEN ATOMICALLY BUT NEVER READ BACK, IN FOUR DUPLICATED COPIES OF THE SAME SEQUENCE
+
+**FOUND BY THE R5 REVIEW OF BUG-159's CHANGE, AND IT IS PRE-EXISTING.** The deep reviewer returned INSUFFICIENT,
+then REJECT, on `pipeline/stage2_extract.py`: the `segids` and `gated_ids` state files were written with a manual
+`NamedTemporaryFile` + `flush` + `fsync` + `os.replace` and **nothing re-read them**, so a write that silently
+truncated was indistinguishable from a good one until RESUME — hours later, and in the one file whose corruption
+costs a re-extraction. Their sibling `_write_checkpoint_jsonl` has self-verified since BUG-106; these two never
+did, and the same 18-line sequence was duplicated FOUR times (incremental ×2, final ×2) with the arms drifting
+apart (the incremental pair had per-file error messages, the final pair had `try` blocks with no unlink).
+
+**THE FIX.** One module-level `_write_verified_json(path, payload)`: the SAME atomic sequence, followed by the half
+that was missing — the file is RE-READ and compared to the payload. A failed write, a failed read-back and a
+mismatch are each LOUD and NOT fatal (C16 on D2383's reasoning: the checkpoint is a RESUME optimisation, so a run
+that re-does five clusters is safe while a run that dies is not). Four call sites, one definition, no behaviour
+change on the happy path.
+
+**MEASURED.** The helper writes, overwrites, and survives a destination that cannot be replaced
+(`IsADirectoryError`: one loud line, no exception, temp file removed); `python3 pipeline/stage2_extract.py --help`
+exits 0; 50 stage-2 tests green; certified lint unchanged; the R5 deep review of the SAME session then returned
+APPROVE at the new hash (039bb04721c9c414).
+
+**THE METHOD NOTE, kept because it is the reusable part.** The reviewer rejected a change because of code the
+change did not touch, which would have blocked the register's only CRITICAL forever. The answer was not to argue
+with the verdict or to re-draw for a friendlier one: `--context-file` (the gate's own declared input, accounted
+with hash and bytes since BUG-1186) was given the DIFF and a factual scope note, which turned a non-decision into
+a decision; the decision was REJECT; the rejection was then IMPLEMENTED rather than negotiated. A verdict you can
+only pass by changing the code is a control doing its job.
+
+## BUG-1351 (MED, OPEN 2026-11-07) — THE SPEND INSTRUMENT CAN HANG INSTEAD OF EXITING 2: ITS SECRET READ BLOCKS IN A NON-INTERACTIVE SHELL
+
+**MEASURED WHILE VERIFYING A BALANCE.** `scripts/cloud_balance.py --record` did not finish in 90 s (and 300 s on
+the first attempt) with no output. The blocking call is `api_key()` -> `security find-generic-password -s goose
+-a secrets -w`; measured separately with a bounded child process: the METADATA read of the same item returns in
+0.0 s, and the `-w` (reveal the secret) read does not return within 6 s. Every `--check` path is unaffected
+(it is deliberately offline and answered in 0.3 s).
+
+**WHY IT MATTERS MORE THAN A SLOW READER.** This script's whole contract is TRI-STATE (BUG-457): 0 measured under
+the ceiling, 1 measured at/over, 2 UNKNOWN with a named reason. A `urlopen(timeout=30)` guards the NETWORK leg, so
+the author clearly intended "never block". The SECRET leg has no bound at all, and a hang is a FOURTH state the
+contract does not have — it produces no exit code, no reading and no UNKNOWN line, so a caller (a human at 23:00,
+or an agent that trusts exit codes) cannot tell it apart from a slow machine.
+
+**PROBABLE CAUSE, STATED AS PROBABLE.** macOS gates a keychain item's secret behind an authorization that, in a
+GUI session, appears as a dialog ("… wants to use your confidential information stored in …"). If that dialog is
+waiting on the owner's screen this is exactly the observed shape; that a dialog appeared is NOT measured here, and
+the fact that the same command SUCCEEDED at 21:41:56Z the same evening (ledger row 13) is consistent with an
+authorization granted at a TTY and absent in a non-interactive child.
+
+**REMEDY (costed, NOT landed — it needs a config cell and its own R5 pass).** Wrap the secret read in a bounded
+subprocess timeout whose value is DECLARED (`config/escalation_policy.yaml#pricing.spend_instrument`, beside
+`max_reading_age_hours`), and on timeout `SystemExit("UNKNOWN (cloud_balance.py): the secret store did not answer
+within Ns …")` so the tri-state contract holds and the ladder-facing `--check` never depends on it.
+
+**MANUAL INSTRUCTION FOR THE OWNER, because the reading is what the top-up decision rests on.** In Terminal, at
+the repository root:
+
+    python3 scripts/cloud_balance.py --record
+
+If a Keychain dialog appears, choose **Always Allow** so the agent can take this reading without you later. The
+live provider answer taken a different way at 23:15 CET was **5.11 USD**, against the ledger's 5.22 USD at
+21:41:56Z — so ~0.11 USD left the account in 0.6 h (~0.18 USD/h, the same order as the bill's own 0.1368 USD/h).

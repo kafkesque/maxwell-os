@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1191,
+  "total_ids": 1194,
   "open_n": 304,
-  "closed_n": 885,
+  "closed_n": 888,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -22,20 +22,6 @@
       "title": "(MED, OPEN, 2026-08-20) \u2014 taxonomy structural overlap (education dual-listed + 267 raw aliases)",
       "events": 1,
       "artifacts": []
-    },
-    {
-      "id": "BUG-159",
-      "title": "(CRITICAL, OPEN, 2026-08-21) \u2014 prompt-injection contamination (cluster_11649, 0.007%)",
-      "events": 4,
-      "artifacts": [
-        "archive/governance_pre_tiered_2026-09-03/buglog.md",
-        "config/acquisition.yaml",
-        "config/pipeline_config.yaml",
-        "pipeline/stage2_extract.py",
-        "scripts/check_prompt_injection.py",
-        "scripts/lib/research_envelope.py",
-        "temp/bug159_structural_proof.py"
-      ]
     },
     {
       "id": "BUG-160",
@@ -3069,6 +3055,16 @@
       "artifacts": [
         "maxwell_mcp_server.py"
       ]
+    },
+    {
+      "id": "BUG-1351",
+      "title": "(MED, OPEN 2026-11-07) \u2014 THE SPEND INSTRUMENT CAN HANG INSTEAD OF EXITING 2: ITS SECRET READ BLOCKS IN A NON-INTERACTIVE SHELL",
+      "events": 1,
+      "artifacts": [
+        "cloud_balance.py",
+        "config/escalation_policy.yaml",
+        "scripts/cloud_balance.py"
+      ]
     }
   ],
   "closed": [
@@ -3100,6 +3096,7 @@
     "BUG-156",
     "BUG-157",
     "BUG-158",
+    "BUG-159",
     "BUG-164",
     "BUG-165",
     "BUG-166",
@@ -3956,7 +3953,9 @@
     "BUG-1339",
     "BUG-1341",
     "BUG-1344",
-    "BUG-1346"
+    "BUG-1346",
+    "BUG-1349",
+    "BUG-1350"
   ],
   "held": [
     {

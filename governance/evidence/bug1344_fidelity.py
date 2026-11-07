@@ -13,6 +13,17 @@ script names them; a THIRD difference is a failure, not a variation.
 
 Usage: python3 temp/bug1344_fidelity.py [--orig <path>] [--audit <dir>]
 Exit: 0 every unit accounted for | 1 a unit changed, moved twice, or vanished
+
+RE-RUN AFTER THE PREPARATION LANDED (BUG-159, 2026-11-07), and the reading is kept here so a later reader does
+not mistake a known delta for drift. The default baseline is the PRE-SPLIT driver (temp/split_preview/pipeline/)
+and the six modules as the split left them, so any change committed afterwards reports as a fault. MEASURED after
+the D-3380 preparation was re-derived into the split layout: 5 units in the driver, 2 BYTE-IDENTICAL, 1 declared
+rewrite (run_stage2's mutable-state read), and exactly TWO changed units, both the patch's own: `__all__` (three
+names added - MeasuredPrompt, passage_budgets, passage_summary) and `discover_principles` (the probe path now reads
+its passages through the same preparation as extraction). So the expected fault set from 2026-11-07 onward is
+EXACTLY those two in stage2_extract.py; a THIRD is real drift and this instrument is still the thing that says so.
+A reader who wants the split's original claim re-verified must point --audit at the split commit instead:
+`git show 5b9b3f6a:pipeline/stage2_extract.py`.
 """
 from __future__ import annotations
 

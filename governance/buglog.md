@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1172 bugs (302 open / 868 closed / 2 held; highest OPEN = BUG-1320) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1464 decisions (census stamp f6e26a9812779429, 2026-11-07) · 1173 bugs (303 open / 868 closed / 2 held; highest OPEN = BUG-1330) · 76 open tasks (MUST 15 / SHOULD 56 / WORTH 5; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1464 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 742 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1464, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 67 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 68 · 🟨 MED 162 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -36492,4 +36492,80 @@ is the defect refreshed, and the next measurement run would repeat this bug exac
 
 **DECISION.** D-3368 — A REASON MAY NOT CARRY A MEASUREMENT. No classification moved, no owner word was created or
 closed by this act.
+
+
+## BUG-1330 (HIGH, OPEN 2026-11-07) — FOUR MODELS RUN AT 25-50% OF THE WINDOW THEY SERVE, THE LIVE DECLARATION MATCHES NEITHER IN-FORCE DECISION, AND THE LADDER HAS BEEN REPORTING IT AS FOUR ANONYMOUS FAULTS
+
+**SYMPTOM.** `python3 scripts/agent_context_probe.py` reports, on every health scan:
+
+```
+   wasted_window    Qwen3.6-35B-A3B-6bit                         served=262144
+   wasted_window    Qwen3.6-35B-A3B-oQ4e-mtp                     served=262144
+   wasted_window    Qwen3.8-27B-MLX-4bit                         served=262144
+   wasted_window    Qwen3.8-27B-MTP4                             served=262144
+FAIL agent-context: 4 declared fault(s)
+```
+
+The ladder line for that rail is `|| [ $? -eq 2 ]`, so rc 2 reads OWNER-OWED and the scan stays "not fatal". A stable red is the cheapest way to hide a moving defect (D-3273), and this one has been stable since the residency shrink.
+
+**WHAT IS ACTUALLY DECLARED (MEASURED 2026-11-07, the owner's home, read-only).**
+`~/.config/goose/custom_providers/maxwell_omlx.json#models[].context_limit`:
+
+| model | declared | served | harness compacts at 0.8 x declared |
+|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 65,536 | 262,144 | 52,428 |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 65,536 | 262,144 | 52,428 |
+| Qwen3.8-27B-MLX-4bit | 131,072 | 262,144 | 104,857 |
+| Qwen3.8-27B-MTP4 | 131,072 | 262,144 | 104,857 |
+
+(Two further models are at parity and read `ok`: `Qwen3-4B-Instruct-2507-4bit` 262144/262144 and `gpt-oss-20b-MXFP4-Q8` 32768/32768.)
+
+**THE CONFLICT — TWO IN-FORCE DECISIONS, OPPOSITE LEVERS, AND A THIRD STATE IN THE HOME.**
+- **D-3000 (RATIFIED)** owns this contract and its hazard list says, measured 2026-10-16 (BUG-872):
+  *"This is why a session capped at 32768 felt BOTH repeatedly compacted AND slow: the cap forced compactions, and each compaction threw away a prefix ~25x cheaper to reuse than to re-read. The counter-measure is the wall itself — **do not cap, compact rarely**, and never compact a prefix that is still being appended to."*
+- **D-3115 STEP B (RESOLVED 2026-10-20, owner-approved)** says: *"cap context + quantize KV: local models cap at what the job needs (<=32K); the 262144 declarations on Ornith-35B/9B/Qwen3.8-27B are the prefill killer."*
+- **The home implements neither.** It declares 64K and 128K — not `<=32K` as D-3115 rules, and not parity as D-3000's hazard demands. So the live state is a hand-edit that no decision describes, which is why no rail can enforce either one and the probe can only report an undifferentiated `wasted_window` four times.
+
+**WHY SHRINKING THE DECLARATION DOES NOT BUY WHAT IT WAS BOUGHT FOR.** The prefill bill of a turn is set by the prompt the turn actually sends — which the routing predicate already bounds (`prefill_budget.predicate`: `prefill_seconds(class.working_set) <= class.prefill_budget_s`, with `unknown_tps: refuse_route` for an unmeasured model). A declaration below the served window does not reduce that bill by one token: it only lowers the COMPACTION TRIGGER, and compaction is, by D-3000's own measurement, *the most expensive event in a session* — it destroys a live prefix cache and re-prefills the summary cold. The affordability lever is the ROUTE; the declaration is the WALL, and a smaller wall pays the larger bill.
+
+**THE MEASUREMENT THAT DISTINGUISHES THE TWO FAMILIES (and the one that is missing).**
+`cache_accounting.proof.remeasured_20261016.Qwen3.8-27B-MLX-4bit` measures that DENSE model at **32 tok/s prefill, cold 81.01 s and 111.14 s for a 2,619-token prompt, reuse speedup 1.42x against a 5x bar** — so a 262,144-token window on it cannot be filled in any useful time, and its protection must come from the routing predicate, not from a shrunken declaration. The two **A3B MoE arms carry NO measured prefill at all** (~3-4B active by shape, and this file's own ranking note says MoE arms read as 4B-class bills and are "the correct candidates for a HARNESS LOOP"), so their cap rests on an assumption inherited from a ruling about a different model family. An unmeasured model's affordability is `refuse_route` in this file's own vocabulary, and it is being neither measured nor routed — it is being capped and forgotten.
+
+**REPRODUCTION (zero model calls).**
+```
+python3 -c "import json,pathlib;d=json.loads((pathlib.Path.home()/'.config/goose/custom_providers/maxwell_omlx.json').read_text());print([(m['name'],m['context_limit']) for m in d['models']])"
+python3 scripts/agent_context_probe.py | sed -n '1,12p'        # served=262144 x4, verdict wasted_window x4
+grep -n "do not cap, compact rarely" config/agent_context.yaml  # D-3000's hazard, RATIFIED
+```
+A/B on an A3B arm (the measurement the cap lacks, declared rail, off-ladder, local, $0): `python3 scripts/agent_context_probe.py --prefill-ab --model Qwen3.6-35B-A3B-oQ4e-mtp`.
+
+**NOT REPAIRED HERE, AND WHY.** The remedy edits the OWNER's harness home (`context_limit` x4) and it decides which of two in-force authorities wins — D-3000 RATIFIED ("do not cap") or D-3115 RESOLVED ("cap at <=32K"). Superseding an owner-approved decision is an owner act (D-3060), and a declaration that lives in the owner's home is never written by an agent on its own judgement. The bug is filed UNOWNED so the choice cannot be mistaken for an unowned technical debt: it is a decision owed, and the next act is the owner's word, which D-3364's taxonomy codes rc 2.
+
+**RECOMMENDATION (S-tier, stated so it can be refused in one line).** Parity, all four: declare the served window, and let the ROUTING predicate enforce affordability per class — because (a) it is the only lever that touches the actual bill, (b) it restores the ~25x-cheaper prefix that each forced compaction destroys, (c) it makes both families verifiable by the one instrument the file already has, and (d) it removes a stable red that has been hiding a live mismatch for three weeks. The alternative — keep a cap — must then be DECLARED with the per-model prefill measurement that justifies it, and the three unmeasured models measured first, because a cap without a measurement is an assumption wearing a decision's clothes.
+
+
+**A/B RESULT, THE MEASUREMENT THE CAP LACKED (RUN 2026-11-07, declared rail, local, $0, three calls).**
+`python3 scripts/agent_context_probe.py --prefill-ab --model Qwen3.6-35B-A3B-oQ4e-mtp` on a 26,241-token
+byte-identical prefix:
+
+| call | model | prompt_tokens | cached_tokens | prefill tok/s | wall s |
+|---|---|---|---|---|---|
+| 1 (cold) | Qwen3.6-35B-A3B-oQ4e-mtp | 26,241 | 0 | 254.02 | 127.6 |
+| 2 (warm) | Qwen3.6-35B-A3B-oQ4e-mtp | 26,241 | 24,576 | 206.72 | 8.2 |
+| control | Phi-4-mini-instruct-8bit | 26,231 | 0 | 252.15 | 104.1 |
+
+`speedup 15.56x` against the declared 5.0x bar → **proven**, and the control call on a DIFFERENT model reused
+nothing (0 cached), so the reuse is a property of this prefix on this model and not a server artefact (D-2677's
+control shape).
+
+**WHAT IT SETTLES.** (1) Prefix reuse IS live on an A3B arm — 15.56x, not the 1.42x the DENSE 27B measures and not
+the 1.01x the 2026-10-14 doctrine recorded. (2) The A3B arm prefills at **206-254 tok/s against the dense 27B's 32
+tok/s** — the two families are 6-8x apart, so one ruling covering both was a ruling about neither. (3) The cost of a
+bigger WALL is not a bigger bill per turn: a turn pays prefill only for the tokens it actually sends, and every
+later turn on the same prefix is ~15x cheaper. What a bigger wall buys is the ABSENCE of the compaction that
+52,428-token cap forces — and per D-3000 that compaction destroys a live 15.56x-cheaper prefix and re-prefills the
+summary cold. (4) The remaining cost is the FIRST fill of a large context (a 262,144-token prompt at ~207 tok/s is
+~21 minutes), which is exactly what the routing predicate's `prefill_seconds(working_set) <= prefill_budget_s`
+exists to bound — the route, not the wall. STILL UNMEASURED on this rail: `Qwen3.6-35B-A3B-6bit`,
+`Qwen3.8-27B-MTP4` (the MLX 4-bit sibling of the dense 27B is the one with the 32 tok/s measurement).
 

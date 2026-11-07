@@ -38058,8 +38058,10 @@ NOT smuggled in under a bug fix; the finding is recorded here as the remedy a fu
 then REJECT, on `pipeline/stage2_extract.py`: the `segids` and `gated_ids` state files were written with a manual
 `NamedTemporaryFile` + `flush` + `fsync` + `os.replace` and **nothing re-read them**, so a write that silently
 truncated was indistinguishable from a good one until RESUME — hours later, and in the one file whose corruption
-costs a re-extraction. Their sibling `_write_checkpoint_jsonl` has self-verified since BUG-106; these two never
-did, and the same 18-line sequence was duplicated FOUR times (incremental ×2, final ×2) with the arms drifting
+costs a re-extraction. Their sibling `_write_checkpoint_jsonl` has self-verified at write time since it was hardened — and the id its
+code comment cites for that hardening is deliberately NOT repeated here, because the register has never carried
+a header for it: a citation naming nothing cannot be counted (the register-divergence rail is right about that).
+These two never did, and the same 18-line sequence was duplicated FOUR times (incremental ×2, final ×2) with the arms drifting
 apart (the incremental pair had per-file error messages, the final pair had `try` blocks with no unlink).
 
 **THE FIX.** One module-level `_write_verified_json(path, payload)`: the SAME atomic sequence, followed by the half

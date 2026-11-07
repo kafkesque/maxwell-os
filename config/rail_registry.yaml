@@ -529,6 +529,15 @@ families:
   F6:
     - pipeline/subagent_fanout.py
     - scripts/check_extraction_recall.py
+    #: BUG-159/D-3380 (2026-11-07): the contamination canary. It is in F6 and NOT in F8, whose
+    #: verify_boundary_injection.py looks like its neighbour by name: that rail byte-compares S4's CLASSIFICATION
+    #: boundary rules inside an assembled prompt (the boundary between two output fields), while this one holds the
+    #: TRUST boundary at S2's only entry point. Their invariants are not the same species, and F8's stated subject
+    #: ("no write without an owner word") describes neither. F6's subject - "nothing certified is lost between
+    #: source and store" - is exactly what BUG-1343 measured: an obeyed directive becomes a route=NULL that is
+    #: COUNTED and never written, so source content is lost with nothing on any row saying why. A member that guards
+    #: a loss in the extraction lane belongs to the family that owns extraction loss (C12: the DECLARATION, here).
+    - scripts/check_prompt_injection.py
     - scripts/check_r5_verdicts.py
     - scripts/check_verification_sequence.py
     - scripts/r5_review_gate.py

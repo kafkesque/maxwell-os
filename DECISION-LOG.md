@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1471 decisions (census stamp 186ea8f0d7d90adc, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1472 decisions (census stamp 6f1d2125dc2c0ffd, 2026-11-07) · 1182 bugs (308 open / 872 closed / 2 held; highest OPEN = BUG-1339) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1471 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 749 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1471, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1472 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 750 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1472, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 307 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -9250,3 +9250,107 @@ metering.
 Both readings are **reported, never gated** (rc unchanged) — a horizon the tree cannot repair must not turn a
 ladder line red (D-3101's anti-pattern). They print on every `--burn`, which `just health-boot` runs at session
 start. Controls: **45/45**, twelve of them new.
+# D-3376 — A closed bug is the unit, not the bug
+
+## The question, and why prose could not answer it
+
+The owner asked whether the remaining workload — 300+ open bugs and the open tasks — can be finished inside 40
+agent-hours, and asked for a recommendation on the owner decision rather than a plan. Both questions are
+arithmetic, and the tree already holds both terms: the register holds its own dated closure events, and
+`delegation_economy.py --burn` holds the rate. Nothing new had to be built to price the work. What had to be
+built was the willingness to put the two numbers next to each other.
+
+## The price
+
+MEASURED 2026-11-07 16:00. Nov 1–7 produced **176 closures** across seven calendar days, at a window cost of
+**4.0154 USD per 24 h** on a rate of **0.1703 USD/h**. The unit economics fall out directly:
+
+| quantity | value |
+|---|---|
+| closures per agent-hour | **1.05** |
+| cost per closed bug | **0.16 USD** |
+| open register (308) | **~293 agent-hours ≈ 50 USD** |
+| open register + open tasks (75) | **~365 agent-hours ≈ 62 USD ≈ 15 calendar days** |
+| what the 39.8 h runway buys | **~42 closures = 14% of the register** |
+
+Two conclusions, and the second is the important one. First, 40 agent-hours does not finish this register; it
+completes about one seventh of it. Second, **a top-up does not rescue the goal either** — clearing the register
+needs about 62 USD, which is more than the entire 50 USD monthly ceiling, and the ceiling is a month-long bound.
+"Finish the 300" was therefore never a plan that money could buy, and continuing to hold it as the goal is what
+makes every sitting feel like a failure.
+
+## Why the register over-reports, and by how much
+
+`OPEN 308 / CLOSED 872 / HELD 2` is a three-state machine over a domain with at least three kinds of object:
+
+- **DEFECT** — wrong, fixable, and a rail can verify the closure. This is the only category that is work.
+- **DECLARED DEBT** — a bounded liability under a shrink-only ceiling that is *supposed* to stay open. Routing
+  debt stands at 62 against a ceiling of 60; `store-columns` at 7 of 7, AT its limit where the next change is
+  blocked. Closing these means retiring a ceiling, which is an owner act.
+- **PARKED BY MEASUREMENT** — a fact about the world. BUG-1275/1276 measured Reddit's `search.json` at HTTP 403
+  and recorded that the open web stopped serving server-rendered results to an unauthenticated client. No parser
+  work reopens it; only a keyed door does.
+
+The register cannot say which is which, so its count is not a fact about remaining work — it is a fact about
+bookkeeping. D-3374's lesson, one domain over: a state that cannot distinguish *absent* from *switched off* from
+*never read* will report all three as the same nothing.
+
+## The unit of plan
+
+The runway is spent on **mission-blocking closures**: a failure that is silent and total (C16's shape), or a
+repair that restores a capability the mission needs. Severity is explicitly *not* the criterion — of the 27
+records labelled CRITICAL, at least one (BUG-464) is a bookkeeping column reading 192 open items where four cells
+are open. Everything outside the set is excluded **by name**, because an undeclared backlog is the drift the
+standing rules exist to prevent, and a declared exclusion is a decision rather than an omission.
+
+## The lever that is blocked, and the repair that was refused
+
+`model_choice` is the tree's largest cost lever: v4-pro is 11.5% of calls and **40.6% of the window's cost**. It
+cannot be audited, because the ledger carries no `class` column. The tempting move is to add one — a small
+project-side JSONL keyed by `session_id`, joined in `--burn`. **That move was refused**, and the reason is the
+whole point of this record:
+
+- the vocabulary already exists (D-3023's four escalation reasons), and its own note names **T-156's route
+  registry** as the durable home;
+- the ledger is a *foreign* home — the harness's `usage_ledger` — and will not gain a column from this repo;
+- so a project-side reason ledger would be a **third home for one fact**. D-3034's defect. The same defect this
+  same sitting found between `feed.opml` and `config/research_sources.yaml`, and the one that made a 69-entry
+  subscription list invisible.
+
+Building a cheaper imitation of T-156 would not buy an hour of runway and would guarantee that T-156 has to
+untangle it later. What this record does instead is attach the falsifier, measured from the same window:
+
+| seat | calls | USD per call | input tokens per call | cache hit |
+|---|---|---|---|---|
+| deepseek-flash | 2,184 | **0.00109** | 120k | 98.6% |
+| deepseek-v4-pro | 285 | **0.00572** | **55k** | 93.8% |
+
+The quality seat costs **5.2x per call while carrying less than half the context**. That is *consistent* with
+disciplined use on short, high-stakes prompts — it is not proof of it, and this record does not claim the
+stronger thing (D-3273). The BY MODEL flag already fires on arithmetic alone; the CLASS question remains
+**BLOCKED ON T-156**, and naming a block is better than routing around it.
+
+## The skill layer: the mechanism works, the census does not
+
+The owner asked whether a skill or extension exists that switches itself on and off as the model needs it. It
+exists, it is installed, and it is measurably efficient: **228 description tokens** in the prefix serve six
+skills whose **8,863 content tokens** stay on disk until a request matches — a 39x reduction against inlining.
+What has no reader is the layer's own census (BUG-1339): two files cannot load at all, one can never be
+selected, one describes Anytype — a different product — from the global home, and none of the six is in git.
+
+The general rule, stated once for capability: **a surface that no reading covers is a blind spot with an
+address** — and adding to it before counting it is how `feed.opml` reached 69.
+
+## The recommendation
+
+Not "top up" and not "hold" as absolutes, but: **hold the CLAIM, not the balance.** The recommendation to the
+owner is a modest top-up sized to a *defined closure set* (≈ +20 USD buys ≈ 117 agent-hours, enough for the
+mission-blocking set with margin), explicitly *not* a top-up sized to "the remaining bugs", which no amount of
+money clears inside the ceiling. The alternative — hold at 39.8 h — is legitimate and costs nothing but time,
+provided the closure set is named first. What is *not* legitimate is spending the next 39.8 h on whatever is
+most recent, which is the recency drift the register's three-state machine silently rewards.
+
+## What was deliberately not done
+
+No new rail, no new register, no fourth bug state, no edit to `~/.agents/skills`. Each is a cascade that must
+follow the audit the rules require, and none of them buys an hour of the 39.8 that remain.

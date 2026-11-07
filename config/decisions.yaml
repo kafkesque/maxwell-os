@@ -31930,3 +31930,43 @@ decisions:
     or a declaration with no consumer (BUG-1241) - a sentence everybody believes because nothing can disagree with it. The fix is deliberately small: one declared instant, one pure function that joins two
     dimensions through a measured density, and one table over data already on disk. It builds no new system, gates nothing, and its entire value is that from today the plan can be WRONG in a way somebody
     sees - 40 hours of agent time, 1.36 hours a day, and a projected dry account two days out.'
+- id: D-3376
+  date: '2026-11-07'
+  state: ACTIVE
+  by: agent (this sitting), on the owner's question "can you finish the remaining workload, 300+ bugs and the tasks, within 40 agent-hours". The owner asked for a priced answer and a recommendation, not
+    a plan; this record supplies the price, names what the register has been mixing together, and refuses the one repair it could have made by inventing a home.
+  category: COST / CAPACITY / WORKLOAD ACCOUNTING / CLOSURE CRITERION / BUG-1338 / BUG-1339 / D-3023 / D-3034 / D-3273 / C12 / C16
+  title: A CLOSED BUG IS THE UNIT, NOT THE BUG - the register is priced at about 50 USD against a 6.78 USD balance, so the remaining runway buys a CLOSURE SET and not a backlog; the model-mix lever is BLOCKED
+    ON T-156 rather than re-homed; and the skill layer is a sixth capability surface with no census
+  bugs:
+  - BUG-1339
+  files:
+  - governance/buglog.md
+  decision: '1. THE REGISTER HAS A PRICE, AND IT IS AN ORDER OF MAGNITUDE LARGER THAN THE RUNWAY. MEASURED 2026-11-07 16:00 from two instruments that already exist and neither of which is restated here:
+    the register''s own dated closure events (176 closures across 2026-11-01..07) and `delegation_economy.py --burn` (4.0154 USD per 24 h at 0.1703 USD/h). That is 1.05 closures per agent-hour and 0.16
+    USD per closed bug. The open register of 308 therefore costs about 293 agent-hours, or about 50 USD; with the 75 open tasks it is about 365 agent-hours, or about 62 USD, or about 15 calendar days at
+    the measured density of 1.00 active h per wall h. THE OWNER''S QUESTION IS ANSWERED BY ARITHMETIC, NOT BY OPINION: 40 agent-hours buys about 42 closures, which is 14% of the register. And the second
+    half of the answer matters more than the first - even the FULL 50 USD monthly ceiling cannot clear the register inside one month, so "finish the 300" is not a plan that a top-up makes possible; it is
+    a category error, and the error is in the REGISTER. 2. WHAT THE REGISTER HAS BEEN MIXING. Its three states (OPEN 308 / CLOSED 872 / HELD 2) cannot represent the three kinds of object that actually live
+    in OPEN. (a) DEFECT: something is wrong, is fixable, and a rail can verify the closure. (b) DECLARED DEBT: a bounded liability with a shrink-only ceiling, which is SUPPOSED to stay open - routing debt
+    is 62 against a ceiling of 60, and `store-columns` is 7 of 7, AT its limit. Closing those means retiring a ceiling, which is an owner act, not a fix. (c) PARKED BY MEASUREMENT: a fact about the world
+    that no code change reopens - BUG-1275/1276 measured Reddit `search.json` at HTTP 403 and recorded that the open web stopped serving server-rendered results to an unauthenticated client. Only (a) is
+    work. A plan sized against the sum of all three fails forever and blames itself, which is the failure mode this record exists to stop, and the same reason D-3374 refused to let DISABLED read as "neither
+    installed nor absent". 3. THE UNIT OF PLAN IS THE CLOSURE SET. The remaining runway is spent on MISSION-BLOCKING closures, defined as a bug whose failure is SILENT AND TOTAL (the C16 shape) or whose
+    repair RESTORES A CAPABILITY THE MISSION NEEDS. Severity alone is explicitly NOT the criterion: 27 records carry CRITICAL and at least one of them (BUG-464) is a bookkeeping column that reads as 192
+    open items when 4 cells are open. Everything outside the set is declared OUT OF SCOPE FOR THIS ARRANGEMENT BY NAME - not silently dropped, because an undeclared backlog is precisely the drift the owner''s
+    standing rules are written against, and a declared exclusion is a decision. 4. THE MODEL-MIX LEVER IS BLOCKED, AND THE BLOCK IS NAMED RATHER THAN ROUTED AROUND. `pricing.cost_levers. model_choice` is
+    the largest single cost lever the tree has - v4-pro is 11.5% of calls and 40.6% of the window''s cost - and BUG-1338 is right that it has no `class` column. But the vocabulary it would draw from ALREADY
+    EXISTS (D-3023: owner_visible_architecture / no_local_route_measured / local_route_refuted / owner_deadline) and its own note says the durable version of it is T-156''s route registry. The ledger is
+    a FOREIGN home (the harness''s `usage_ledger`) and will not gain a column from here. A project-side reason ledger would therefore be a THIRD home for one fact - D-3034''s defect, the same one this sitting
+    found between feed.opml and research_sources.yaml - and it would pre-empt T-156 with a cheaper imitation of it. THAT REPAIR IS REFUSED. What is attached instead is a falsifier measured from the same
+    window: v4-pro cost 5.2x per call (0.00572 vs 0.00109 USD) while carrying LESS context per call (55k vs 120k input tokens). That is CONSISTENT with disciplined use on short, high-stakes prompts; it
+    is not proof of it, and this record does not claim the stronger thing (D-3273). The BY MODEL flag already fires on arithmetic alone; the CLASS question stays open ON T-156. 5. THE SKILL LAYER IS A SIXTH
+    CAPABILITY SURFACE WITH NO CENSUS (BUG-1339). The owner asked whether a skill or extension exists that switches itself on and off when the model needs it. It does, it is already installed, and it is
+    measurably cheap: 228 description tokens sit in the prefix for six skills while 8,863 content tokens stay on disk until a request matches - a 39x reduction against inlining the same material. What has
+    no reader is the layer''s own census: 2 of 6 files are UNDISCOVERABLE (no YAML frontmatter, so `goose skills list` never sees them), 1 is UNSELECTABLE (`description: (no description)`), 1 describes
+    ANYTYPE - a different product - from the GLOBAL home, where it is injected into every project on this machine, and 0 of them are in git. The rule generalised here is D-3372''s and D-3374''s, now stated
+    once for capability: A SURFACE THAT NO READING COVERS IS A BLIND SPOT WITH AN ADDRESS, and adding to it before counting it is exactly how feed.opml reached 69 subscriptions with no consumer. 6. WHAT
+    WAS DELIBERATELY NOT DONE. No new rail, no new register, no fourth bug state, and no edit to ~/.agents/skills - each of those is a cascade that must be preceded by the audit the owner''s rules require,
+    and none of them buys an hour of the 39.8 that remain. The register''s price is arithmetic over two existing instruments and needs no code to state; the skill repair is a SCOPE MIGRATION whose order
+    is fixed in BUG-1339; and the cost lever is blocked on a decision (T-156) rather than on a reader. The binding constraint on this arrangement is money, and money is an owner act.'

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1471 decisions (census stamp 186ea8f0d7d90adc, 2026-11-07) · 1181 bugs (307 open / 872 closed / 2 held; highest OPEN = BUG-1338) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1472 decisions (census stamp 6f1d2125dc2c0ffd, 2026-11-07) · 1182 bugs (308 open / 872 closed / 2 held; highest OPEN = BUG-1339) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1471 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 749 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1471, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1472 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 750 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1472, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 163 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 307 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 27 · 🟧 HIGH 71 · 🟨 MED 164 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -37177,3 +37177,27 @@ the harness), but `pipeline/delegation_economy.py --burn` can report **calls by 
 and name any non-default model that carries more than a declared share of a window. That is a T0 reader over data
 that already exists, and it is priced before it is built (D-3274). Until it exists, the cost question is answerable
 only by hand, which is how this block came to be written by hand.
+
+
+## BUG-1339 (MED, OPEN 2026-11-07) — THE SKILL LAYER IS A SIXTH CAPABILITY SURFACE WITH NO CENSUS: TWO OF SIX FILES CAN NEVER LOAD, ONE DESCRIBES A DIFFERENT PRODUCT, ONE CAN NEVER BE SELECTED, AND NONE OF THEM IS IN GIT
+
+**MEASURED 2026-11-07 16:0x, by `goose skills list` (1.57.0) against `~/.agents/skills/` and `git ls-files`:**
+
+| skill | desc tokens | content tokens | loaded by goose? | defect |
+|---|---|---|---|---|
+| `goose-doc-guide` | 57 | 817 | yes (builtin) | — |
+| `web-search` | 47 | 546 | yes (builtin) | — |
+| `maxwell-os-rules` | 21 | 1,199 | yes | **WRONG PRODUCT**: its content is Anytype law (`typeKey`, `relationKey`, `bafyrei*` OIDs, `maxwell_os_cli.py`, "FB names are case-sensitive"). Nothing in this repo is Anytype. Global scope, so it is injected into every project. `disable-model-invocation: true`, so its 21 tokens are paid every turn for prose about another system. |
+| `pipeline-monitor` | 39 | 3,612 | yes | — |
+| `session-resume` | 61 | 1,264 | yes | — |
+| `zed-rules-scripting` | 3 | 1,425 | yes | **UNSELECTABLE**: frontmatter reads `description: (no description)`. goose adds a skill's NAME and DESCRIPTION to its instructions and loads content only when a request matches that description — a skill with no description can never be matched, so 1,425 tokens are reachable only if the operator types the exact name. |
+| `gov-check-sync` | 0 | 0 | **NO** | **UNDISCOVERABLE**: the file begins `# Governance CheckSync Skill` with no YAML frontmatter, and the docs require `name` + `description` frontmatter, so goose does not list it at all. Its body also declares a mechanism that no longer exists: `tools/gov_check_sync.py` is MISSING, `CURRENT-STATE.md` is MISSING, `DRIFT-CHECK.md` is MISSING, and it describes "all 5 Maxwell OS governance documents" where today's rail `scripts/gov_sync.py` writes 4 faces from `config/decisions.yaml`. |
+| `workflow-audit` | 0 | 0 | **NO** | **UNDISCOVERABLE and STALE**: no frontmatter; it declares "runs automatically during session start after `just health-check`" — there is no `health-check` target (the ladder is `health`, `health-boot`, `health-quick`, `health-full`, `health-deep`, `healthcheck`) — and it writes to `audit/workflow-scan/`, which does not exist. |
+
+**The mechanism the owner asked about already works, and that is the point.** 228 description tokens sit in the prefix for all six skills while 8,863 content tokens stay on disk until a request matches: progressive disclosure is a 39x reduction against inlining the same material. What has no reader is the layer's own CENSUS — exactly BUG-1241/D-3036's shape, applied to capability rather than to money or to schedules (D-3372 gave the scheduler this same address).
+
+**Two facts make this more than tidiness.** (1) `git ls-files .agents/skills` returns 0 and the project `.agents/skills/` does not exist: **every skill lives in the global home, outside the repository, unreviewable, undiffable, and outside every rail.** A file that governs how this OS behaves is the one class of file this repo ordinarily refuses to leave unversioned. (2) Two of the six files declare procedures that CANNOT RUN (missing scripts, missing targets, missing output directories) yet are written in the imperative present tense — `gov-check-sync` says "Runs automatically at 10K tokens before context limit", which was never true and is now less than ever. A dead file that says it is running is a worse artifact than a missing one.
+
+**Why this is a bug and not a note.** The owner's question was whether a skill or extension is worth ADDING for auto on/off. The measured answer is that adding before counting is exactly how `feed.opml` reached 69 subscriptions with no consumer. Two of six entries cannot load, one describes another product, one cannot be selected — so any new skill is being added to a layer that is already 50% inaccurate about itself.
+
+**FIX (declared, not applied — the order is the fix).** (1) Decide the HOME: Maxwell-OS-specific procedures belong in the project `.agents/skills/` where they are versioned and reviewed; `~/.agents/skills/` is for genuinely cross-project skills. A global skill that describes one project injects that project's laws into every other one. (2) `gov-check-sync` DUPLICATES `scripts/gov_sync.py`, the sanctioned rail: retire it rather than give it frontmatter, because resurrecting a second synchroniser is the future tax this bug exists to prevent. (3) `workflow-audit` names four paths that no longer exist: retire or repair, but not by adding frontmatter alone — that would make a dead workflow invocable. (4) `zed-rules-scripting` needs a real description or retirement. (5) Then, and only then, consider additions (Reddit OAuth door, capability-lane feeds). None of it is applied here: (1) is a scope decision with a migration, and this sitting's remaining budget is committed to the closure-set decision.

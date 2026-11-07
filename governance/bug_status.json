@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1181,
-  "open_n": 307,
+  "total_ids": 1182,
+  "open_n": 308,
   "closed_n": 872,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3112,6 +3112,19 @@
       "artifacts": [
         "config/escalation_policy.yaml",
         "pipeline/delegation_economy.py"
+      ]
+    },
+    {
+      "id": "BUG-1339",
+      "title": "(MED, OPEN 2026-11-07) \u2014 THE SKILL LAYER IS A SIXTH CAPABILITY SURFACE WITH NO CENSUS: TWO OF SIX FILES CAN NEVER LOAD, ONE DESCRIBES A",
+      "events": 1,
+      "artifacts": [
+        "CURRENT-STATE.md",
+        "DRIFT-CHECK.md",
+        "config/decisions.yaml",
+        "maxwell_os_cli.py",
+        "scripts/gov_sync.py",
+        "tools/gov_check_sync.py"
       ]
     }
   ],

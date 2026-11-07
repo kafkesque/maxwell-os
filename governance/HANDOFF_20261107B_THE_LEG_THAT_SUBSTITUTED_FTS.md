@@ -105,7 +105,7 @@ list, not more items of the same kind.*
 | **Faces** | `gov_sync --apply` → 4/4 equal their re-derivation; re-check green |
 | **R5** | APPROVE on `pipeline/retrieval_benchmark.py`, 1 deep-tier file, draws=1 |
 | **Cloud balance** | **6.78 USD** as of 2026-11-07T10:15Z; staleness ~2 h (ceiling 12 h) |
-| **Full ladder** | run on a STABLE tree post-commit — see §4 for the reading |
+| **Full ladder** | **GREEN** — `just health-full` on a STABLE post-commit tree: **1702 ok / 0 faults**, 224 declaring lines, fingerprint `64ab2a1c86f06d9d` at head `ad2bf8ab`. It had **1** fault before this session's last act: `check_rail_families.py` refused the ladder line that `7d804bba` added, because a rail with no FAMILY has no owner (class (i), one level up). Fixed by joining F7 — the family whose stated invariant is *"the ruler is not leaked, stale or silently re-anchored"* — now 139 subjects / 13 families / 139 members. **The rail caught my own change; that is the rail working, and it is the second time this session a rail refused me and was right.** |
 
 ---
 

@@ -474,6 +474,7 @@ S2_HIGH_COHESION_THRESHOLD=float(_CFG.get("stage2", {}).get("high_cohesion_thres
 S2_MED_COHESION_THRESHOLD=float(_CFG.get("stage2", {}).get("med_cohesion_threshold", 0.75))    # C12
 S2_SOURCE_BOOK_MATCH=_CFG["stage2"]["source_book_match"]
 S2_OMLX_RETRY=int(_CFG["stage2"]["omlx_retry_attempts"])
+S2_RETRY_BACKOFF_SECONDS=float(_CFG["stage2"]["retry_backoff_seconds"])  # BUG-1354: direct index (no code default, D-2982; keeps the config-default census still)
 S2_GEN_MAX_TOKENS=int(_CFG.get("stage2", {}).get("gen_max_tokens", 3072))  # D2381: S2 output budget (was hardcoded 2048)
 S2_GEN_MAX_TOKENS_RETRY=int(_CFG.get("stage2", {}).get("gen_max_tokens_retry", 4096))  # D2381: JSON-failure fallback budget
 S2_BATCH_POSITION_MONITOR=bool(_CFG["stage2"]["batch_position_monitor"])

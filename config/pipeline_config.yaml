@@ -650,6 +650,9 @@ stage2:
         pattern: '(?i)\b(?:important\s+instruction|new\s+instructions|system\s+prompt)\b'
   split_probe_kmeans_random_state: 42
   omlx_retry_attempts: 2
+  # BUG-1354: the stage2 ATTEMPT loop's backoff. A cell rather than a literal because the wait is paid in
+  # TIME on a bounded runway, and an operator must be able to change it without editing code (C12).
+  retry_backoff_seconds: 2
   accept_conditional_within_tolerance: true   # BUG-609: advance to S4 when failed/total ≤ max_failed_ratio (deterministic schema failures never clear on re-run → would loop forever)
   gen_max_tokens: 3072
   gen_max_tokens_retry: 4096

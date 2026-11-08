@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1198,
-  "open_n": 303,
-  "closed_n": 893,
+  "open_n": 302,
+  "closed_n": 894,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3062,15 +3062,6 @@
       "artifacts": [
         "temp/bug1352_after_measure.json"
       ]
-    },
-    {
-      "id": "BUG-1354",
-      "title": "(MED, OPEN 2026-11-08) \u2014 THE RETRY LOOP CANNOT TELL \"RETRY WILL HELP\" FROM \"RETRY CANNOT HELP\", AND IT DISCARDS THE REASON",
-      "events": 1,
-      "artifacts": [
-        "pipeline/stage2_extract.py",
-        "stage2_extract.py"
-      ]
     }
   ],
   "closed": [
@@ -3966,6 +3957,7 @@
     "BUG-1350",
     "BUG-1351",
     "BUG-1353",
+    "BUG-1354",
     "BUG-1355"
   ],
   "held": [

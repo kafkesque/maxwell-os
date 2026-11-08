@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1484 decisions (census stamp db5c324cce4c3edf, 2026-11-07) · 1198 bugs (303 open / 893 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (302 open / 894 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1484 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 762 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1484, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38696,3 +38696,92 @@ that duplication is now a COUNTABLE fact instead of an invisible one — countin
 declared cadence for the full-content reading, never a silent skip (that is the defect being repaired).
 (2) `UP035 Import from collections.abc instead: Callable` on this file is PRE-EXISTING and untouched: verified
 identical at HEAD, and `lint_gate` selects F so the certified 62 <= 62 is unchanged.
+
+
+## BUG-1354 (MED, FIXED 2026-11-08) — THE ATTEMPT LOOP NOW KEEPS THE REASON: every failed attempt is named,
+the terminal line carries the attempts spent, the distinct reasons seen and the last reason verbatim, and the
+reason survives the layer that was actually swallowing it
+
+**THE FILING WAS RIGHT ABOUT THE DEFECT AND WRONG ABOUT ITS SITE, AND THE CORRECTION IS THE USEFUL HALF.**
+The bug said the terminal `except Exception:` discarded the exception. MEASURED this sitting:
+`pipeline/stage2_engine.py::call_llm` catches every transport exception ITSELF, prints `❌ LLM error: …` and
+RETURNS None — so the driver's `except Exception:` at `stage2_extract.py:735` almost never fired, and the
+DOMINANT failure shape arrived as a bare `None` that the attempt loop never logged, never slept on, and could
+not tell apart from "the model answered and produced nothing". The reason died one layer BELOW the loop. Two
+layers, one failure, three different representations (a printed line, a `None`, an empty list) — the BUG-1343
+defect one register over.
+
+**THE THREE FACTS THE OLD LOOP COULD NOT REPORT, AND WHAT EACH ONE COSTS.**
+1. WHY an attempt failed — the terminal line read `LLM failed` whatever had happened, so an operator could not
+   tell a retry with a chance from one that was paid for nothing.
+2. HOW MANY attempts were spent — `S2_OMLX_RETRY + 1` was a silent iteration count; "failed once" and "failed
+   three times identically" read the same.
+3. WHETHER the failures REPEATED — the quantity that answers the bug's own title. At temp=0.0 an identical
+   request returns identical bytes, so a deterministic failure is retried to the same end. The record now
+   carries `_distinct_reasons`: 3 attempts / 1 distinct reason is that fact, as EVIDENCE.
+
+**THE REPAIR — four files, one home per fact.**
+1. `pipeline/stage2_engine.py:104` — `call_llm` takes an optional `on_error` SINK and hands the caught exception
+   to it before returning None. `None` is the default, so every existing caller keeps its contract
+   BYTE-FOR-BYTE (proved by a control that calls it with no sink). A printed reason is not a carried reason;
+   a caller that must name the failure now declares the interest. The MLX-fallback exception is deliberately
+   NOT reported: a fallback that then succeeds is not a failed attempt, and reporting it would double-count.
+2. `pipeline/stage2_extract.py:337` — the attempt loop is now ONE module-level function,
+   `call_llm_retrying(invoke, cid=…, attempts=…)`, for two reasons: it is TESTABLE without a model or a store
+   (the old inline closure was not), and it makes a `None` return and a raised exception the SAME event —
+   both logged, both followed by the same backoff, both skipped on the terminal attempt. (Inline, only the
+   RAISE slept; `None` fell straight through, unlogged and unwaited.)
+3. `pipeline/stage2_extract.py:1083` — the caller settles a failed cluster BEFORE `gated_ids.discard(cid)`,
+   which is where the branch it replaces already sat. THAT PLACEMENT IS LOAD-BEARING AND WAS FOUND BY
+   ASKING WHAT THE MOVE WOULD BREAK: the `_failed`/`_null` rows are handled INSIDE the per-row loop, i.e.
+   AFTER the discard, so routing a transport failure through that loop would have retired a previously GATED
+   cluster from the `--reprocess-gated` pool. A transient outage must not erase a gate decision.
+4. `pipeline/stage2_extract.py:333` — a transport failure gets its OWN marker, `_llm_failed`. It is not
+   `_failed` (a schema failure) and not `_null` (a judgement about the passage): three facts, three
+   representations, and the caller's line says `LLM failed — 3/3 attempt(s), 1 distinct reason(s), last:
+   RuntimeError: socket closed` instead of `LLM failed`.
+5. `config/pipeline_config.yaml#stage2.retry_backoff_seconds: 2` + `pipeline_paths.S2_RETRY_BACKOFF_SECONDS` —
+   the backoff was a literal `time.sleep(2)`; it is now a declared cell read by direct index, which is also
+   why the config-default census does NOT move (574, receipt 62dbab7f98e862c4 unchanged: a direct index
+   carries no code default, D-2982's loud-read idiom).
+
+**SEEN TO FIRE, BOTH DIRECTIONS (governance/evidence/bug1354_retry_demo.py drives the REAL paths).**
+The pre-fix body is reproduced verbatim in-process and driven with the same stub: it returns `[]`, with no
+reason, no attempt count and no terminal detail — and a call that returns NONE reaches the same empty list,
+which is the shape that was happening on the live path. The REAL `call_llm` through a raising client returns
+`None` without a sink (the reason exists only on stdout) and returns `None` WITH the exception when a sink is
+declared. The post-fix helper on the same stub returns a marker naming 3/3 attempts, 1 distinct reason and
+`RuntimeError: socket closed`.
+
+**CONTROLS — 10, all new, all pure (tests/test_stage2_retry_1354.py; no store, no model, no network).**
+A raise is kept verbatim; a `None` return is a failed attempt AND says so; the reason the CALL reported is the
+reason kept (the layer control); 3 identical failures read as ONE distinct reason while 3 different ones read
+as three and the LAST one is carried; success on a later attempt stops the loop and waits only BETWEEN
+attempts; `CircuitOpenError` propagates without a second attempt (D2211 preserved — the breaker's own verdict
+is never retried); the real `call_llm` hands its caught exception to the sink and its no-sink signature is
+unchanged; a transport failure is neither `_failed` nor `_null`; `llm_failure_of` finds the marker among mixed
+rows and leaves a clean list alone. Suite: 636 collected / 635 passed / 1 skipped, 0 declared red.
+
+**DELIBERATELY NOT DONE, AND WHY.** No transient-vs-deterministic classifier: a guessed one is the D-3381
+class (a rule the model is asked to obey about its own obedience), and the taxonomy has to be MEASURED out of
+these records first — this block is what makes that measurement possible. No automatic escalation of the
+budget on a failed attempt: `call_llm` already retries ONCE at `gen_max_tokens_retry` (D2381) and a second
+escalation layer would multiply the child wall-clock against `gate_one`'s timeout, i.e. a hidden failure
+created by the fix.
+
+**CASCADES CHECKED BEFORE EDITING.** `_process_cluster` never returns `[]` now, so the empty-return branch
+would have become dead code (C19): it is retained as a DEFENSIVE net that still COUNTS and still says
+"no row returned — contract violation", never silently marking a cluster processed. The singleton path
+(`pipeline/stage2_singletons.py:393`) has NO retry loop at all and logs its exception to stderr — a different
+defect, examined and left alone rather than "made consistent", because a second implementation of one rule
+drifts. All other `call_llm` callers (probe_run, check_prompt_injection, s2_contamination_audit,
+d2417_visual_test, stage2_singletons) pass keywords only and are unaffected by the new default. File sizes
+stay under the R5 100,000-char cap that forced the BUG-1344 split (stage2_extract.py 76,543).
+
+**RESIDUALS, NAMED RATHER THAN HIDDEN.** (a) The `_failed` row carries `_schema_errors` but the caller's line
+prints only `schema FAILED`; the errors reach stderr at the site, not the terminal line — the same class, one
+row over, and NOT fixed here because it changes a printed contract this bug did not name. (b) An empty JSON
+array from `call_omlx_json` still lands as `_failed` / "non-object result: list" (pre-existing mislabel).
+(c) Two layers still retry (call_llm's one JSON re-draw at a higher budget inside three stage2 attempts, up to
+6 calls per cluster in the worst case); the new `_attempts_failed` is the reading that makes that multiplication
+visible for the first time, and reducing it is a separate decision.

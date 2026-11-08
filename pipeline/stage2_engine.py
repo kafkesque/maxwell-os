@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -101,7 +102,8 @@ def load_segments() -> dict[str, dict]:
     return segments
 
 def call_llm(prompt: str, system: str, model: str, provider: str = "omlx",
-             few_shot: str | None = None) -> dict | None:
+             few_shot: str | None = None,
+             on_error: Callable[[BaseException], None] | None = None) -> dict | None:
     """Call LLM for convergent extraction. Returns parsed JSON dict or None.
 
     Args:
@@ -110,6 +112,11 @@ def call_llm(prompt: str, system: str, model: str, provider: str = "omlx",
         model: Model name to use.
         provider: 'omlx' or 'mlx'.
         few_shot: Optional formatted few-shot examples to inject into system prompt.
+        on_error: BUG-1354 — the sink this call hands a caught exception to BEFORE returning None.
+            `None` (the default) keeps every existing caller's contract byte-for-byte. A caller that
+            must NAME the failure declares the interest here, because a printed reason is not a
+            carried reason: the stage2 retry loop could only ever see the `None`, so its terminal line
+            read "LLM failed" whatever had actually happened.
     """
     # Inject golden few-shot examples into system prompt
     if few_shot:
@@ -143,5 +150,12 @@ def call_llm(prompt: str, system: str, model: str, provider: str = "omlx",
         # D2211: Circuit breaker open — abort, don't return None
         raise
     except Exception as e:
+        # BUG-1354: the reason is HANDED to the caller's sink as well as printed. Printing alone left
+        # the retry loop above with nothing but a `None`, so three attempts spent on a cold-reload
+        # failure and three attempts spent on a malformed prompt read identically at the terminal line.
+        # The MLX fallback's own exception above is deliberately NOT reported: a fallback that then
+        # succeeds is not a failed attempt, and reporting it would double-count the attempt.
+        if on_error is not None:
+            on_error(e)
         print(f"      ❌ LLM error: {e}")
         return None

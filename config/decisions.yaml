@@ -33249,3 +33249,64 @@ decisions:
     and the ladder line that already exists pays for it. THE COST IS THE INTERESTING PART, and it is declared rather than argued away: 19 s is real, it is linear in archive size, and it is the price of
     a rail that can fail for the reason it exists. If it ever dominates the ladder, the repair is a declared cadence for the full-content reading - never a silent skip, because a silent skip is the defect
     this record closes.'
+- id: D-3389
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / GENERATION-RELIABILITY / BUG-1354 / BUG-609 / D-2211 / D-2331 / D-3381 / D-2982 / C12 / C16 / C19
+  title: THE ATTEMPT LOOP COULD NOT SAY WHY - `call_llm` caught its own transport exceptions and RETURNED None, so the reason died one layer BELOW the retry loop, a None and a raise were not treated as
+    the same event, and the terminal line read `LLM failed` whatever had happened; the loop now carries the attempts spent, the distinct reasons seen and the last reason verbatim, without a guessed transient/deterministic
+    classifier
+  bugs:
+  - BUG-1354
+  - BUG-609
+  does_not_supersede:
+  - D-2746
+  files:
+  - pipeline/stage2_extract.py
+  - pipeline/stage2_engine.py
+  - pipeline/pipeline_paths.py
+  - config/pipeline_config.yaml
+  - tests/test_stage2_retry_1354.py
+  - governance/evidence/bug1354_retry_demo.py
+  - governance/buglog.md
+  description: 'BUG-1354 (MED, filed 2026-11-08 out of the TokenEconomizer/arXiv 2610.22732 sweep) recorded that `pipeline/stage2_extract.py`''s attempt loop retried a failed generation without keeping
+    the reason, and that at temp=0.0 an identical prompt returns identical bytes so a deterministic failure is retried to the same end. The severity was bounded by a check rather than a hope: the caller
+    counts the failure (`failed_clusters`, D2331), the cluster is not marked processed, and it re-enters on resume (D-2403) - diagnosability plus waste, not silent loss. Re-measuring the site before editing
+    corrected WHERE the reason is lost: the driver''s `except Exception:` almost never fired, because `pipeline/stage2_engine.py::call_llm` catches every transport exception itself, prints it and RETURNS
+    None. The dominant failure shape therefore arrived at the loop as a bare `None` - unlogged by the loop, unwaited, and indistinguishable from "the model answered and produced nothing" - while the reason
+    existed only as a printed line one layer down. Three representations for one fact (a printed line, a None, an empty list) is the BUG-1343 defect on the failure side, and it is the same class as this
+    sitting''s completed work: an instrument that cannot see its own failure mode reports success.'
+  decision: "1. THE REASON IS CARRIED, NOT PRINTED. `call_llm` takes an optional `on_error` sink and hands the caught\n   exception to it before returning None. The default is `None`, so every existing\
+    \ caller keeps its contract\n   byte-for-byte; a caller that must NAME the failure declares the interest. Printing alone was the defect:\n   the loop could only ever see the None.\n2. A `None` RETURN\
+    \ AND A RAISED EXCEPTION ARE ONE EVENT, and the attempts now have ONE HOME -\n   `call_llm_retrying(invoke, cid=..., attempts=...)` in the driver, injected `sleep`/`emit`. Inline, only the\n   RAISE\
+    \ slept and only the RAISE was skipped on the terminal attempt; `None` fell straight through, unlogged.\n   The extraction also makes the loop testable with no model, no store and no network, which\
+    \ the closure was\n   not: a control nothing runs is a comment (BUG-492).\n3. A TRANSPORT FAILURE GETS ITS OWN REPRESENTATION. `_llm_failed` is not `_failed` (a schema failure) and not\n   `_null` (a\
+    \ judgement about the passage). Three facts, three rows - the caller's line now reads\n   `LLM failed - 3/3 attempt(s), 1 distinct reason(s), last: RuntimeError: socket closed`, and the marker\n   carries\
+    \ `cluster_id` so the failure is actionable rather than merely visible.\n4. THE FAILURE IS SETTLED BEFORE `gated_ids.discard`, which is where the branch it replaces already sat. This\n   placement is\
+    \ load-bearing and was found by asking what the naive move would break: the `_failed`/`_null`\n   rows are handled INSIDE the per-row loop, i.e. AFTER the discard, so routing a transport failure through\n\
+    \   that loop would have retired a previously GATED cluster from the `--reprocess-gated` pool. A transient\n   outage must not erase a gate decision.\n5. `_distinct_reasons` IS THE READING THAT ANSWERS\
+    \ THE BUG'S TITLE, as EVIDENCE: 3 attempts / 1 distinct\n   reason says an identical request failed identically, which at temp=0.0 is what a retry cannot fix. It is\n   reported and never acted on.\n\
+    6. THE BACKOFF IS DECLARED, NOT A LITERAL: `config/pipeline_config.yaml#stage2.retry_backoff_seconds: 2` read\n   as `pipeline_paths.S2_RETRY_BACKOFF_SECONDS` by DIRECT INDEX. The direct index is the\
+    \ point, not a habit:\n   a `.get(..., default)` site would have carried a code default into the census (574 sites / receipt\n   62dbab7f98e862c4), and that census is shrink-only (D-2644/D-3023) - a\
+    \ new default would have needed a DECISION\n   to raise a rail for a number that already had a home. C12 asks for one home; D-2982's loud read is how.\n7. NO TRANSIENT-VS-DETERMINISTIC CLASSIFIER, and\
+    \ no automatic budget escalation. A guessed classifier is the\n   D-3381 class (a rule the model is asked to obey about its own obedience); the taxonomy must be MEASURED from\n   these records first,\
+    \ and this record is what makes that measurement possible. `call_llm` already re-draws\n   ONCE at `gen_max_tokens_retry` (D2381); a second escalation layer would multiply the child wall-clock\n   against\
+    \ the gate's timeout - a hidden failure created by the fix.\n8. `_process_cluster` NEVER RETURNS AN EMPTY LIST, and the empty branch is KEPT as a counting net that says\n   \"no row returned - contract\
+    \ violation\". Deleting it would have satisfied C19's letter and created a silent\n   path: a cluster with no rows and no marker would be marked PROCESSED with nothing extracted. C19 forbids dead\n\
+    \   code, not a guard that refuses to be silent."
+  verification: 'CONTROLS 10/10, all new, all pure (tests/test_stage2_retry_1354.py): a raise is kept verbatim; a None return is a failed attempt AND says so; the reason the CALL reported is the reason
+    kept (the layer control); 3 identical failures read as ONE distinct reason while 3 different ones read as three and the LAST is carried; success on a later attempt stops the loop and waits only BETWEEN
+    attempts; `CircuitOpenError` propagates without a second attempt (D2211 preserved); the REAL `call_llm` hands its caught exception to the sink, and its no-sink signature is unchanged; a transport failure
+    is neither `_failed` nor `_null`; `llm_failure_of` finds the marker among mixed rows and leaves a clean list alone. BOTH DIRECTIONS, on the REAL paths: governance/evidence/bug1354_retry_demo.py reproduces
+    the pre-fix body verbatim - it returns `[]` with no reason, no attempt count and no detail, and a None-returning call reaches the same empty list - then drives the real `call_llm` through a raising
+    client with and without a sink, then the post-fix helper on the same stub (3/3 attempts, 1 distinct reason, `RuntimeError: socket closed`). SUITE: 636 collected / 635 passed / 1 skipped / 0 declared
+    red (scripts/check_tests.py). lint_gate unchanged at 62 <= 62. check_config_defaults UNMOVED at 574 sites with the receipt key set identical (62dbab7f98e862c4) - the new read carries no code default.
+    pipeline/config_audit.py --check-unchecked --strict: no config-code drift. File sizes stay under the R5 100,000-char cap that forced the BUG-1344 split (pipeline/stage2_extract.py 76,543). R5: gpt-oss-20b-MXFP4-Q8
+    over the three changed pipeline modules, script under review with the scope note temp/r5_context_1354.md.'
+  rationale: 'THE THIRD INSTANCE OF ONE CLASS IN TWO SITTINGS, and the reason it was taken next: the R5 gate could not tell a reply the budget cut from a judgement, the archive rail could not tell bytes
+    that changed from bytes that did not, and this loop could not tell a failure it could name from one it could not. All three are "an instrument that cannot see its own failure mode reports success",
+    and all three were repaired the same way - make the reading carry the quantity it was silently ignoring (a finish reason, a content digest, an attempt count with its reasons) and let the existing consumer
+    do the work. WHY THIS WAS THE HIGHEST-LEVERAGE STEP LEFT: no model spend, no new dependency, no config surface beyond one cell, and it converts a class of unattended-run failures from "a number went
+    up" into "here is what happened, three times". Time is the binding resource on a bounded runway, and a retry whose outcome is unknowable is time spent twice - once generating, once investigating. WHY
+    NOT THE CLASSIFIER: the bug''s own finding (arXiv 2610.22732, 60 trajectories) is that repetition is NOT failure - 36 of 50 SUCCESSFUL runs repeated an earlier failure signature - so a rule that intervenes
+    on repetition would refuse work that succeeds. The honest instrument is a record of what was seen, which is exactly what a later taxonomy needs and what a guess would foreclose.'

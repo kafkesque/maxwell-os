@@ -43,6 +43,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 
 # THE BOOTSTRAP MUST PRECEDE THE FIRST PACKAGE IMPORT (BUG-1349). MEASURED: the split of BUG-1344 moved
@@ -90,6 +91,7 @@ from pipeline.pipeline_paths import (
     S2_MINHASH_NUM_PERM,
     S2_MINHASH_THRESHOLD,
     S2_OMLX_RETRY,
+    S2_RETRY_BACKOFF_SECONDS,  # BUG-1354: the attempt loop's declared backoff
     S2_ROUTE_VALUES,  # D2323/C12: S2 route gate (config-driven)
     S2_SINGLETON_BATCH_MAX_TOKENS_PER_ITEM,  # D2xxx: per-item output budget in a batch call
     S2_SINGLETON_BATCH_SIZE,  # D2xxx: batched singleton extraction
@@ -310,6 +312,95 @@ def _write_verified_json(path: str | Path, payload: list) -> None:
         print(f"   ⚠️  {dest.name} read-back MISMATCH: wrote {len(payload)} item(s), read "
               f"{len(read_back) if isinstance(read_back, list) else type(read_back).__name__} — the checkpoint is "
               "NOT what this run believes it wrote", flush=True)
+
+
+# ── BUG-1354: THE ATTEMPT LOOP AS A READING, NOT A COUNT OF TRIES ────────────────────────────────────
+# The defect was not "it retries". It was that the loop could not say WHY an attempt failed, so an
+# operator could not tell a retry that had a chance from one that was paid for nothing, and the terminal
+# line read `LLM failed` whatever the cause. THREE FACTS MADE THAT INVISIBLE, and they are why this lives
+# in one function rather than inline:
+#   * `call_llm` catches its own transport exceptions, prints them and returns None — so an outer
+#     `except Exception` almost never fires, and the reason died one layer BELOW the loop. It now hands
+#     the exception to the `on_error` sink its caller passes.
+#   * a None return and a raised exception are the SAME event (a failed attempt). Inline, only the raise
+#     slept and only the raise was skipped on the terminal attempt; None fell straight through, unlogged.
+#   * the loop threw away what it had spent: `S2_OMLX_RETRY + 1` attempts with no record of how many
+#     failed or whether the failure repeated. `_distinct_reasons` is the quantity that answers the
+#     question the bug's title asks, as EVIDENCE — 3 attempts / 1 distinct reason says the identical
+#     request failed identically, which at temp=0.0 is what a retry cannot fix.
+# NO CLASSIFIER IS ADDED (D-3381): a guessed transient-vs-deterministic rule would be a rule the model is
+# asked to obey about its own obedience. The taxonomy has to be MEASURED out of these records first.
+LLM_FAILED: str = "_llm_failed"
+NO_RESULT_REASON: str = "call returned no result (None) and reported no reason"
+
+
+def call_llm_retrying(
+    invoke: Callable[[Callable[[BaseException], None]], dict | list | None],
+    *,
+    cid: str,
+    attempts: int,
+    backoff_seconds: float = S2_RETRY_BACKOFF_SECONDS,
+    sleep: Callable[[float], None] = time.sleep,
+    emit: Callable[[str], None] = print,
+) -> tuple[dict | list | None, dict | None]:
+    """Call the model up to `attempts` times, keeping the REASON of every failure (BUG-1354).
+
+    `invoke(report)` performs one attempt and may call `report(exc)` to name an exception it caught
+    itself instead of raising it — that is `call_llm`'s shape, and without the sink its reason never
+    reaches this loop. A `None` result and a raised exception are treated identically: both are a
+    failed attempt, both are logged, both are followed by the same backoff.
+
+    Returns `(result, None)` on the first non-None result. Otherwise returns `(None, marker)` where the
+    marker names the attempts spent, how many DISTINCT reasons were seen (3 attempts / 1 distinct
+    reason is the evidence that retrying could not have changed the outcome) and the LAST reason
+    verbatim, so the caller's terminal line can carry the cause instead of the word "failed".
+
+    `CircuitOpenError` propagates untouched (D2211): the breaker has already made the judgement, and
+    retrying it here would spend attempts against an open circuit.
+    """
+    # Deferred local import, matching this module's existing pattern (BUG-193/D2525) — no module-level
+    # import of the client on a driver that must run under a bare interpreter.
+    from pipeline.omlx_call import CircuitOpenError
+
+    reasons: list[str] = []
+    for attempt in range(1, attempts + 1):
+        reported: list[str] = []          # at most one element: the reason the call itself caught
+        result: dict | list | None = None
+        try:
+            result = invoke(lambda exc: reported.append(f"{type(exc).__name__}: {exc}"))
+        except CircuitOpenError:
+            raise
+        except Exception as exc:
+            reported.append(f"{type(exc).__name__}: {exc}")
+        if result is not None:
+            return result, None
+        reason: str = reported[0] if reported else NO_RESULT_REASON
+        reasons.append(reason)
+        emit(f"      ⚠️  {cid}: attempt {attempt}/{attempts} failed — {reason}"
+             + ("" if attempt < attempts else " (NO further attempt)"))
+        if attempt < attempts:
+            sleep(backoff_seconds)
+    return None, {
+        LLM_FAILED: True,
+        "cluster_id": cid,
+        "_attempts_failed": len(reasons),
+        "_attempts_total": attempts,
+        "_distinct_reasons": len(dict.fromkeys(reasons)),
+        "_last_error": reasons[-1] if reasons else NO_RESULT_REASON,
+    }
+
+
+def llm_failure_of(rows: list[dict]) -> dict | None:
+    """The terminal model-failure row among a cluster's rows, or None — pure (BUG-1354).
+
+    A transport failure is NOT a schema failure (`_failed`) and NOT a judgement about the passage
+    (`_null`): the three facts get three representations, because one representation for three facts is
+    the defect BUG-1343 fixed on the NULL side.
+    """
+    for row in rows:
+        if row.get(LLM_FAILED):
+            return row
+    return None
 
 
 def run_stage2(
@@ -671,10 +762,13 @@ def run_stage2(
 
     # ── Worker: process one cluster (D2148: tiered + parallel) ──────────
     def _process_cluster(cluster: dict) -> list[dict]:
-        """Process one cluster and return list of FB dicts (empty list if nothing extracted).
+        """Process one cluster and return list of FB dicts — NEVER an empty list.
 
         D2178: Return type unified to list[dict] — no more dict|list ambiguity.
         Multi-principle extraction now handled uniformly by the caller loop.
+        BUG-1354: a cluster that yields nothing still yields a ROW saying why (`_null` for a judgement,
+        `_failed` for a schema failure, `_llm_failed` for a failed call), because an empty list is a
+        failure with no reason — the exact shape this bug was filed about.
         """
         cid: str = cluster.get("cluster_id", "?")
         is_conv: bool = cluster.get("is_convergent", False)
@@ -719,29 +813,23 @@ def run_stage2(
         # nothing here, and `passage_summary` then under-counts rather than inventing a clean passage.
         _accumulate_facts(prep_total, getattr(prompt, "facts", None), prep_lock)
 
-        # Call LLM with retry
-        result: dict | list | None = None
-        for attempt in range(S2_OMLX_RETRY + 1):
-            try:
-                result = call_llm(
-                    prompt, system, GEN_MODEL, provider,
-                    few_shot=(
-                        few_shot_text if (few_shot_text and is_conv)
-                        else (ss_few_shot_text if (ss_few_shot_text and not is_conv) else None)
-                    ),
-                )
-                if result is not None:
-                    break
-            except CircuitOpenError:
-                # D2211: Breaker open — abort extraction, preserve checkpoint
-                raise
-            except Exception:
-                if attempt < S2_OMLX_RETRY:
-                    time.sleep(2)
-                    continue
+        # Call LLM with retry — BUG-1354: the loop KEEPS the reason, the attempts spent and how many
+        # distinct reasons were seen, so a failure is diagnosable from the run log alone.
+        result, llm_failure = call_llm_retrying(
+            lambda report: call_llm(
+                prompt, system, GEN_MODEL, provider,
+                few_shot=(
+                    few_shot_text if (few_shot_text and is_conv)
+                    else (ss_few_shot_text if (ss_few_shot_text and not is_conv) else None)
+                ),
+                on_error=report,
+            ),
+            cid=cid,
+            attempts=S2_OMLX_RETRY + 1,
+        )
 
-        if result is None:
-            return []
+        if llm_failure is not None:
+            return [llm_failure]
 
         # BUG-157: non-object LLM responses (bare string/number) from
         # parse_json_robust. Retry ONCE with an explicit object-only instruction;
@@ -986,9 +1074,26 @@ def run_stage2(
             conv_tag: str = "🌐" if is_conv else "📖"
 
             # D2178: _process_cluster now always returns list[dict]
-            if not fb_results:
-                failed_clusters += 1  # D2331: terminal LLM failure (call_llm returned None)
-                print(f"  [{completed}/{len(target_clusters)}] ❌ {conv_tag} {cid}: LLM failed")
+            # BUG-1354: a cluster whose model call failed carries NO judgement, so it is settled HERE —
+            # before `gated_ids.discard` below, because a transport failure must not retire a previously
+            # gated cluster from the --reprocess-gated pool (the empty-return branch this replaces sat in
+            # this exact place for the same reason). The line now names the attempts spent, how many
+            # DISTINCT reasons were seen and the last reason: `LLM failed` alone could never tell an
+            # operator whether a re-run had any chance.
+            llm_failure: dict | None = llm_failure_of(fb_results)
+            if llm_failure is not None or not fb_results:
+                failed_clusters += 1  # D2331: terminal LLM failure
+                if llm_failure is not None:
+                    detail: str = (
+                        f"{llm_failure.get('_attempts_failed')}/{llm_failure.get('_attempts_total')} "
+                        f"attempt(s), {llm_failure.get('_distinct_reasons')} distinct reason(s), "
+                        f"last: {llm_failure.get('_last_error')}"
+                    )
+                else:
+                    # Defensive net, never silent (C16): _process_cluster returns a truth-bearing row on
+                    # every path, so reaching here means its non-empty contract was broken by an edit.
+                    detail = "no row returned — _process_cluster broke its non-empty contract"
+                print(f"  [{completed}/{len(target_clusters)}] ❌ {conv_tag} {cid}: LLM failed — {detail}")
                 continue
 
             added_names: list[str] = []

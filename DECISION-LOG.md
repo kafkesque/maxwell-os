@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1484 decisions (census stamp db5c324cce4c3edf, 2026-11-07) · 1198 bugs (303 open / 893 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (302 open / 894 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1484 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 762 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1484, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10365,3 +10365,79 @@ mode reports success. The review gate could not tell a reply the budget cut from
 could not tell bytes that changed from bytes that did not. Both were repaired the same way — make the reading carry
 the quantity it was silently ignoring — and in both cases **the existing rail then did the work**, because the body
 it already hashed became sensitive. One column, no second checker, no second home for the same question.
+## D-3389 — THE ATTEMPT LOOP COULD NOT SAY WHY (BUG-1354)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-1354, BUG-609
+
+### The defect, in one line
+The extraction retry loop could not report **why** an attempt failed, **how many** attempts it spent, or
+**whether they repeated** — so an operator could not tell a retry that had a chance from one that was paid for
+nothing, and the terminal line read **`LLM failed`** whatever had actually happened.
+
+### The one place the filing was wrong, and why that correction is the useful half
+BUG-1354 said the terminal `except Exception:` discarded the exception. Re-measured before editing: it almost
+**never fired**. `pipeline/stage2_engine.py::call_llm` catches every transport exception **itself**, prints it and
+**returns `None`**. So the dominant failure shape reached the loop as a **bare `None`** — never logged by the loop,
+never waited on, indistinguishable from "the model answered and produced nothing" — while the reason existed only
+as a printed line **one layer below**. Three representations for one fact (a printed line, a `None`, an empty list)
+is the **BUG-1343 defect on the failure side**.
+
+### The three facts the old loop could not report, and what each cost
+| fact | old reading | cost |
+|---|---|---|
+| **why** | `LLM failed` | no way to tell a transient outage from a malformed prompt |
+| **how many attempts** | a silent `range(S2_OMLX_RETRY + 1)` | "failed once" and "failed three times" read identically |
+| **whether they repeated** | nothing | at temp=0.0 an identical request returns identical bytes — the case a retry cannot fix |
+
+### The repair — four files, one home per fact
+1. **`call_llm` takes an `on_error` sink** (`stage2_engine.py:104`) and hands the caught exception to it before
+   returning `None`. The default is `None`, so every existing caller keeps its contract **byte-for-byte**; a
+   caller that must name the failure declares the interest. *A printed reason is not a carried reason.*
+2. **The attempt loop is one module-level function**, `call_llm_retrying(invoke, cid=…, attempts=…)`
+   (`stage2_extract.py:337`), with injected `sleep`/`emit` — so it is **testable with no model, no store and no
+   network**, which the inline closure was not. A `None` return and a raised exception are now **the same event**:
+   both logged, both followed by the same backoff, both skipped on the terminal attempt.
+3. **A transport failure gets its own row**: `_llm_failed` — not `_failed` (schema) and not `_null` (a judgement
+   about the passage). The caller's line reads `LLM failed — 3/3 attempt(s), 1 distinct reason(s), last:
+   RuntimeError: socket closed`.
+4. **The backoff is a declared cell** (`stage2.retry_backoff_seconds: 2`) read by **direct index** — no code
+   default, so the config-default census does not move (574, receipt `62dbab7f98e862c4`, shrink-only).
+
+### The cascade that the naive move would have introduced
+The failure is settled **before `gated_ids.discard(cid)`** — the same place the branch it replaces already sat.
+That placement is **load-bearing**: the `_failed`/`_null` rows are handled **inside** the per-row loop, i.e. after
+the discard, so routing a transport failure through that loop would have **retired a previously gated cluster from
+the `--reprocess-gated` pool**. A transient outage must not erase a gate decision. Found by asking what the move
+would break, not by testing it afterwards.
+
+### Seen to fire, both directions
+`governance/evidence/bug1354_retry_demo.py` drives the **real** paths:
+- the **pre-fix body reproduced verbatim in-process** returns `[]` — no reason, no attempt count, no detail — and
+  a `None`-returning call reaches the same empty list;
+- the **real `call_llm`** through a raising client returns `None` with **no** sink (the reason exists only on
+  stdout) and returns `None` **with** the exception when a sink is declared;
+- the **post-fix helper** on the same stub returns a marker naming **3/3 attempts, 1 distinct reason,
+  `RuntimeError: socket closed`**.
+
+**Controls:** 10/10 new and pure — the raise kept verbatim, the `None` return counted *and* named, the
+**layer** control (the reason the call reported is the reason kept), identical-vs-different reasons, success
+stopping the loop, `CircuitOpenError` **not** retried (D2211), the real `call_llm` sink + unchanged no-sink
+signature, `_llm_failed` ≠ `_failed` ≠ `_null`, and `llm_failure_of` on mixed and clean lists.
+
+### What this deliberately does not do
+- **No transient-vs-deterministic classifier.** A guessed one is the **D-3381 class** — a rule the model is asked
+  to obey about its own obedience. The taxonomy must be **measured** out of these records; this record is what
+  makes that measurement possible.
+- **No automatic budget escalation.** `call_llm` already re-draws once at `gen_max_tokens_retry` (D2381); a second
+  escalation layer would multiply the child wall-clock against the gate's timeout — a hidden failure created by
+  the fix.
+- **No "consistency" edit to the singleton path** (`stage2_singletons.py:393`), which has no retry loop at all and
+  logs its exception to stderr. A second implementation of one rule drifts.
+
+### Why this class was taken next
+It is the **third instance in two sittings** of one defect: **an instrument that cannot see its own failure mode
+reports success**. The review gate could not tell a reply the budget cut from a judgement; the archive rail could
+not tell bytes that changed from bytes that did not; this loop could not tell a failure it could name from one it
+could not. All three were repaired the same way — **make the reading carry the quantity it was silently ignoring**,
+and let the existing consumer do the work. No model spend, no new dependency, one config cell, and a class of
+unattended-run failures stops being "a number went up".

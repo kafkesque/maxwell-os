@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1198,
-  "open_n": 302,
-  "closed_n": 894,
+  "open_n": 301,
+  "closed_n": 895,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3025,16 +3025,6 @@
       ]
     },
     {
-      "id": "BUG-1345",
-      "title": "(MED, OPEN 2026-11-07) \u2014 `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST",
-      "events": 1,
-      "artifacts": [
-        "pipeline/probe_run.py",
-        "probe_run.py",
-        "stage2_extract.py"
-      ]
-    },
-    {
       "id": "BUG-1347",
       "title": "(MED, OPEN 2026-11-07) \u2014 THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE",
       "events": 1,
@@ -3952,6 +3942,7 @@
     "BUG-1339",
     "BUG-1341",
     "BUG-1344",
+    "BUG-1345",
     "BUG-1346",
     "BUG-1349",
     "BUG-1350",

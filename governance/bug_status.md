@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**302 open** / 894 closed / 2 held of 1198 ids.
+**301 open** / 895 closed / 2 held of 1198 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -309,7 +309,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1340 | (MED, OPEN 2026-11-07) — THE ATTENTION LANE HAS NO RSS DOOR, AND THE BLOCKED THING WAS NEVER THE CAPABILITY: THE OPEN WEB SERVES LISTINGS | 1 |
 | BUG-1342 | (MED, OPEN 2026-11-07) — ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING | 1 |
 | BUG-1343 | (HIGH, OPEN 2026-11-07) — AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING | 3 |
-| BUG-1345 | (MED, OPEN 2026-11-07) — `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST | 1 |
 | BUG-1347 | (MED, OPEN 2026-11-07) — THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE | 1 |
 | BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 2 |
 | BUG-1352 | (HIGH, OPEN 2026-11-08) — THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that | 1 |

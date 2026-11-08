@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (302 open / 894 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (301 open / 895 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38785,3 +38785,53 @@ array from `call_omlx_json` still lands as `_failed` / "non-object result: list"
 (c) Two layers still retry (call_llm's one JSON re-draw at a higher budget inside three stage2 attempts, up to
 6 calls per cluster in the worst case); the new `_attempts_failed` is the reading that makes that multiplication
 visible for the first time, and reducing it is a separate decision.
+
+
+## BUG-1345 (MED, FIXED 2026-11-08) — THE PROBE HARNESS IMPORTED A CLOSURE: every probe run died on
+`ImportError: cannot import name '_process_cluster'` before it read one cluster, and NOTHING in the tree could
+have noticed
+
+**THE DEFECT, AT ITS OWN WIDTH.** `pipeline/probe_run.py:131` built a `python -c` harness whose first line was
+`from pipeline.stage2_extract import load_segments, _process_cluster, build_convergent_prompt, …`.
+`_process_cluster` is a CLOSURE defined inside `run_stage2` — module-level nothing — so the very first probe run
+raised `ImportError` in the subprocess, `run_stage2_probe` printed an empty stdout and the failure surfaced as an
+absence, not an error.
+
+**WHY IT SURVIVED (MEASURED, AND IT IS THE MORE USEFUL FINDING).** `probe_run.py` is **not a ladder subject** —
+`grep probe_run justfile` returns nothing — and no test imports the harness body, so the import list was never
+executed by anything except a human running a probe. A control nothing runs is a comment (BUG-492); this was a
+control nothing ran.
+
+**THE REPAIR — one dead name removed, one missing reading added, and controls placed where the holes were.**
+1. `_process_cluster` is dropped from the harness import list. It was imported and NEVER USED in the body: the
+   harness builds prompts and calls `call_llm` itself, so the name was pure cargo and pure hazard.
+2. **THE R5 REVIEW FOUND THE HALF THAT LET THIS HIDE, AND THE IMPORT LIST WAS NOT IT.** `subprocess.run(…)` is
+   called three times (S2, S4, S5) with `capture_output=True` and `returncode` was **NEVER READ**. A child that
+   died on its first import printed nothing, the probe then loaded the checkpoint that child never wrote, and the
+   resulting ZERO COUNT was printed as if it were a measurement — which is precisely why BUG-1345 survived unseen.
+   `require_stage_ok(stage, result)` now raises naming the stage, the exit code and the child's last stderr line
+   (or says explicitly that the child wrote nothing), and each of the three call sites invokes it on its own
+   result. The reviewer's concern was a FINDING, not a scope argument: it was fixed, not re-drawn.
+3. `tests/test_probe_run_imports_1345.py` (7 controls, pure) reads the harness SOURCE out of `probe_run.py`,
+   parses every `from pipeline… import …` line, and RESOLVES each name against the real module. It fires on the
+   pre-fix text and passes on the post-fix text — BOTH DIRECTIONS, MEASURED: the same parse+resolve run over
+   `git show HEAD:pipeline/probe_run.py` reports `['pipeline.stage2_extract._process_cluster']`, and over the
+   fixed file reports none. A third control asserts the pre-fix name is STILL absent at module level, so a future
+   `_process_cluster` promotion cannot quietly disable the finding; and a fourth asserts the parser found the
+   imports at all, because a control that matches nothing always passes. The exit-code half adds four more: a zero
+   exit is accepted silently, a non-zero exit RAISES naming the code and the child's last line, a non-zero exit
+   with EMPTY stderr names the absence (the case that hid this bug), and a structural control asserts that the
+   number of `subprocess.run(` sites equals the number of checks — a helper nothing calls is a comment (BUG-492).
+
+**WHY A CONTROL AND NOT A LADDER LINE.** The harness body needs a store and a model to RUN, so it cannot be a
+ladder subject; its IMPORT SURFACE can be asserted for free, and that is the surface that was wrong. The control
+is the general form: any future name added to that import list is resolved at test time, not at probe time.
+
+**WHAT THIS DOES NOT DO, NAMED RATHER THAN HIDDEN.** The probe now fails loud on a failed CHILD, but a child that
+exits 0 while writing nothing still reads as an empty result — an exit code is a coarse reading, and tightening it
+means asserting the checkpoint's own shape, which is a separate decision. The harness also remains a THIRD home for extraction-shaped logic
+(prompt building, FB assembly, and its own `call_llm` call with a local `except`). Its failure path prints the
+exception and `LLM returned None`, so it is not as blind as the driver was before BUG-1354 — but it does not use
+the one attempt/failure home (`call_llm_retrying`) either. Unifying it would change the probe's failure
+SEMANTICS (one attempt against the driver's `S2_OMLX_RETRY + 1`, and its own 10%-error abort gate), which is a
+decision with a cost reading, not a tidy-up; it is left open deliberately.

@@ -112,6 +112,22 @@ def load_clusters(max_convergent: int = 200) -> list[dict]:
     return sampled + single
 
 # ── Stage runners ─────────────────────────────────────────────────────
+def require_stage_ok(stage: str, result: subprocess.CompletedProcess[str]) -> None:
+    """Raise unless a stage subprocess exited 0, naming the stage, the code and its last stderr line.
+
+    BUG-1345's SECOND HALF, raised by the R5 review rather than by the filing: every stage runs as a
+    `python -c` CHILD and `returncode` was never read. A child that died on its first import — which is
+    exactly what this bug was — printed nothing, and the probe then loaded a checkpoint the child never
+    wrote and reported the resulting count as if it were a measurement. A failure that produces an EMPTY
+    FILE is the shape that hides itself; the exit code is the reading that makes it say so.
+    """
+    if result.returncode == 0:
+        return
+    lines: list[str] = (result.stderr or "").strip().splitlines()
+    last: str = lines[-1] if lines else "(the child wrote nothing to stderr)"
+    raise RuntimeError(f"{stage} subprocess exited {result.returncode}: {last}")
+
+
 def run_stage2(clusters: list[dict], output_dir: Path) -> list[dict]:
     """Run S2 extraction on sampled clusters. Returns extracted FBs."""
     print(f"\n{'='*60}")
@@ -128,7 +144,7 @@ def run_stage2(clusters: list[dict], output_dir: Path) -> list[dict]:
         [sys.executable, "-c", f"""
 import sys, json
 sys.path.insert(0, '{PROJECT_ROOT}')
-from pipeline.stage2_extract import load_segments, _process_cluster, build_convergent_prompt, build_single_source_prompt, _write_checkpoint_jsonl
+from pipeline.stage2_extract import load_segments, build_convergent_prompt, build_single_source_prompt, _write_checkpoint_jsonl
 from pipeline.stage2_extract import SYSTEM_PROMPT, SINGLE_SOURCE_SYSTEM, GEN_MODEL, call_llm, load_golden_parity, format_golden_fewshot, S2_GOLDEN_PATH, S2_GOLDEN_POSITIVE, S2_GOLDEN_NEGATIVE, S2_GOLDEN_MAX, S2_GOLDEN_INJECT, enforce_gate, S2_GATE_ENABLED, S2_GATE_STRICT
 from pipeline.pipeline_paths import STAGE2_CHECKPOINT
 from pipeline.io_guard import safe_write
@@ -241,6 +257,7 @@ print(f'   📋 Copy: {{probe_s2}}')
     print(result.stdout)
     if result.stderr:
         print("STDERR:", result.stderr[-500:])
+    require_stage_ok("S2", result)   # BUG-1345: the exit code is the reading this probe was missing
     
     s2_elapsed = time.time() - s2_start
     print(f"   ⏱️  S2 elapsed: {s2_elapsed:.0f}s")
@@ -283,6 +300,7 @@ _run_s4()
     print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
     if result.stderr:
         print("STDERR:", result.stderr[-500:])
+    require_stage_ok("S4", result)   # BUG-1345: a failed child must not be read as an empty result
     
     s4_elapsed = time.time() - s4_start
     print(f"   ⏱️  S4 elapsed: {s4_elapsed:.0f}s")
@@ -325,6 +343,7 @@ run_stage5(strict=False)
     print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
     if result.stderr:
         print("STDERR:", result.stderr[-500:])
+    require_stage_ok("S5", result)   # BUG-1345: a failed child must not be read as an empty result
     
     s5_elapsed = time.time() - s5_start
     print(f"   ⏱️  S5 elapsed: {s5_elapsed:.0f}s")

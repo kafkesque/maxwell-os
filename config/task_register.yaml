@@ -68,7 +68,14 @@ tasks:
     0.862, hybrid 0.931 | the review as a SET (29x120 anchors, governance/golden_reanchor_proposed_v5.yaml): production 1.000/0.954/0.414, fts 0.408, vector 0.694, hybrid 0.712 (python3 pipeline/retrieval_benchmark.py,
     2026-10-13) | THE SHRINK GUARD ON THE SAME SURFACE LANDED 2026-10-23 (D-3131, spec INV-11, BUG-968): --apply writes the golden from the DRAFT alone, so before INV-11 a live query the draft omitted was
     DELETED with no verdict; the two remaining pointer-authority defects are BUG-969 (the stored id snapshot is unioned into the denominator) and BUG-970 (an ambiguous label excludes a whole query, loosening
-    a set-valued ruler).'
+    a set-valued ruler). | MEASURED 2026-11-08 (governance/evidence/golden_reanchor_gap_20261108.json): the 2026-11-08
+    re-anchor sheet is NOT 232 judgments - the live ruler is byte-for-byte the owner''s 2026-10-13 signature (29/29
+    queries, 120/120 names, same order, 0 mismatches), so 113 of its 232 rows REPLAY an owner-signed name and the only
+    new content is 7 signed names that fell to rank 9-14 of 40 on the same leg (they still exist and still PASS, so
+    they are a retrieval reading, not dead anchors) plus 119 candidates the owner has never judged. A pre-filled sheet
+    (governance/golden_reanchor_prefilled_20261108.csv, 120 anchor rows, owner_signature the ONLY empty cell, 0 faults
+    through judge_review) turns the owner lane into one column fill; keeping the 7 makes the ruler STRICTER
+    (D-2991), so nothing about this re-anchor loosens the instrument.'
   gate: 'THE SIGNATURE HALF IS COMPLETE AND THE WRITER HAS NOW RUN (2026-10-14). Declared: reanchor.anchor_mode: set, reviewed_sheet + reviewed_draft in config/pipeline_config.yaml. BUG-784 fixed the READER;
     BUG-787 fixed the WRITER, which was wired to the GENERATOR''s sheet (args.csv/args.yaml_out) while --check read the declared one - so --apply refused all 29 queries over a COMPLETED signed act. Both
     modes now resolve their inputs through ONE helper (reviewed_inputs) and the two files are printed. MEASURED: --check rc 0 (29/29 verdicts, 120 anchor names, 19 abstentions, every chosen anchor carrying

@@ -39135,3 +39135,71 @@ stored and this sample cannot recover it (shape needs the generator's own reply)
 failure and was excluded rather than counted as a NULL. (c) The 4 recovered FBs carry NAMES but are NOT verified; one
 of them came from `cluster_1341_s3`, a 505-segment cluster, which is a HINT that the generator bails hardest on the
 largest clusters — one row is not a rate (D-3295) and it is recorded as a hypothesis for the next sample.
+## BUG-1343 (HIGH, OPEN 2026-11-07) — UPDATE 2026-11-08 (OWNER WORD): REMEDY 2 IS ACCEPTED AS PRICED — NOT SWEPT, AND THE THREE PREREQUISITES ARE THE QUEUE
+
+THE WORD. The owner accepted the recommendation of the 2026-11-08 pricing sample verbatim: remedy 2 is
+**not** a sweep, and **not yet**. Nothing is built by this word; what it buys is that the cheapest
+available action stops being re-proposed as if it were free.
+
+WHAT STAYS NULL, ON PURPOSE. 4,415 rows (35.3% of the 8,217-FB population) remain `route=NULL`. They are
+not lost findings; they are findings with no address, because `_null_shape` / `_null_cue` /
+`_null_model_reason` live in memory only and no NULL row is persisted. A sweep today would produce
+verdicts that cannot be attached to anything, so nothing could be repaired from them.
+
+THE THREE PREREQUISITES, IN THE ORDER THEY MUST LAND (each one names its own instrument):
+  1. A NULL SIDECAR — persist the NULL rows (cluster id, shape, cue, model reason) at extraction time, so
+     a later sweep's verdicts have an address. Unblocks: repair, not just counting. Zero model calls.
+  2. A SECOND FAMILY WITH A MEASURED SENSITIVITY ABOVE THE GENERATOR'S — the control arm (clusters the
+     generator DID extract from) answered at 22.4% with gpt-oss-20b-MXFP4-Q8, so that family cannot be
+     used to price the generator's misses (C-1's second-verifier work). The receipt is a device-matched
+     control-arm reading on the SAME gate, in its OWN family.
+  3. A PER-CELL SAMPLE SIZED FOR THE CELL — band 2 reads 0.7% and band 4-5 reads 6.7%; that is consistent
+     with a real size effect AND with n=15 noise, so the next sample is sized per band, not per corpus.
+
+WHAT IS NOW FORBIDDEN, BY MEASUREMENT RATHER THAN BY PREFERENCE:
+  · quoting the NULL population as "~8.6k" — the reconstructed population is 4,415 and the old figure had
+    no measurement behind it;
+  · treating `contamination_cue()` as a free detector — 0 of 12 cued clusters produced an FB against 2.0%
+    for the 197 uncued, and the cue covers 1.4% of the population;
+  · quoting the raw 1.9%/2.0% as the false-NULL rate without its correction — 2.0/0.224 gives >=8.9% as a
+    LOWER bound, and the controls are the generator's HITS, which are plausibly easier than its misses;
+  · acting on the 6+ band hint (387 calls, ~1.1 h, ~97 FBs) as a rate — n=18 is a hint (D-3295).
+
+D-3034 APPLIES TO THIS BLOCK ITSELF: the reason for not sweeping is a MEASUREMENT, so the moment
+prerequisite 2 lands the price must be re-read, not inherited. The receipt is
+`governance/evidence/bug1343_null_sample.json` and `--recompute` re-derives every rate in it with ZERO
+model calls, so the re-read costs nothing but the will to do it.
+
+## BUG-803 (MED — OPEN 2026-10-15) — UPDATE 2026-11-08: THE SERIAL POOL IS NOW A NUMBER — 4 CONCURRENT REQUESTS TAKE 3.88x ONE, 8 TAKE ~7.0x
+
+WHAT WAS ASSERTED AND WHAT IS NOW MEASURED. `config/task_register.yaml#T-140` has said "the engine pool is
+serial" since 2026-10-15, with no number behind it. MEASURED 2026-11-08 against the running oMLX server
+(pid 38506, http://127.0.0.1:11435, gpt-oss-20b-MXFP4-Q8, temp 0.0, max_tokens 48, one warm-up discarded):
+
+    single request ......... 1.22 s
+    4 concurrent ........... 4.74 s wall = 3.88x   (per-request 4.57-4.73 s, i.e. every request paid the queue)
+    8 concurrent ........... 8.82 s / 8.44 s wall = 7.23x / 6.91x
+
+A perfectly batched engine lands near 1.0x; a fully serialised one lands at N. This engine lands at N.
+
+WHAT THAT CHANGES (and it is not a detail):
+  · T-140's `engine.fanout.max_parallel=3` is still correct as a CAP — it just buys no throughput. Fan-out
+    on this engine is a LATENCY/ISOLATION device (one long task cannot starve another's START), never a
+    speedup. Any plan, task or delegation strategy that assumes "4 agents in parallel = 4x the work done"
+    is false here by a factor of 3.9, and the correction is arithmetic, not opinion.
+  · BUG-803's own subject (adaptive eviction mid-request) is DOWNSTREAM of this: with one request in flight
+    per model, an eviction does not merely slow a sibling, it serialises the whole pool behind a re-prefill.
+  · The engine-pool mutex is therefore a SYMPTOM, not the cause. Removing it would move the queue from our
+    process into the server, and the ladder would show the same 3.9x with a cleaner conscience.
+
+WHAT IT DOES NOT SAY (D-3273 — the verdict names its instrument): single-stream speed is untouched by this
+reading, and nothing here says another engine is faster. It says only that THIS server, on THIS machine,
+serves concurrent requests one at a time at the measured width.
+
+THE MISSING DECLARATION (next instrument, not yet built): `config/engine.yaml` declares the pool's SIZE but
+not its BATCHING MODE, so "serial" is a sentence in a task's evidence instead of a declared, controlled
+fact. The remedy shape is one declaration (`engine.batching: serial | continuous`) plus ONE control that
+runs this 4-vs-1 ratio and REDS if a future engine swaps to continuous batching without the cap being
+re-read — because a cap sized for a serial engine becomes a throttle on a batching one (BUG-492: a limit
+nobody re-measures is a limit that outlives its reason).
+

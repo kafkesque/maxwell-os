@@ -1635,9 +1635,11 @@
     {
       "id": "BUG-803",
       "title": "(MED \u2014 OPEN 2026-10-15) \u2014 a prefill reading without the POOL STATE it was taken at is not comparable either",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "config/bench_preflight.yaml"
+        "config/bench_preflight.yaml",
+        "config/engine.yaml",
+        "config/task_register.yaml"
       ]
     },
     {
@@ -2995,7 +2997,7 @@
     {
       "id": "BUG-1343",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
-      "events": 4,
+      "events": 5,
       "artifacts": [
         "config/pipeline_config.yaml",
         "governance/evidence/bug1343_null_sample.json",

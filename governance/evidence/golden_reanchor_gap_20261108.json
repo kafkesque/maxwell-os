@@ -1,0 +1,346 @@
+{
+  "generated_utc": "2026-11-08T19:43:31+00:00",
+  "commit": "0cae370e",
+  "interpreter": "/Users/barn/miniforge3/bin/python3",
+  "canonical_run": "rechunk-v4-20260929",
+  "leg": {
+    "method": "vector",
+    "rerank": true,
+    "probe_depth": 40
+  },
+  "queries": 29,
+  "sheet_rows": 232,
+  "rows_that_REPLAY_an_owner_signed_name": 113,
+  "rows_that_are_NEW_candidates": 119,
+  "queries_fully_replayed": [],
+  "signed_names_outside_the_8_row_window": {
+    "why is time treated like money": [
+      "Daily Focus Hour Method",
+      "Humility in Sales Decision-making"
+    ],
+    "why should you accept that problems are too complex to fully solve": [
+      "Multi-perspective Problem Solving Approach"
+    ],
+    "how does combining doing, thinking, and refining produce creative change": [
+      "Design Thinking Refinement Process",
+      "Editorial Collaboration and Iterative Refinement",
+      "Iterative Refinement and Feedback Loops",
+      "Creative Disruption Through Unexpected Departures"
+    ]
+  },
+  "new_candidates_per_query": {
+    "how do organizations recover from a major crisis": [
+      "Community Resilience Through Crisis",
+      "Crisis-induced Narrative Convergence",
+      "Exploration-exploitation Tradeoff in Organizational Design",
+      "Mentorship Through Adversity"
+    ],
+    "what makes teams psychologically safe": [
+      "Creative Confidence Through Iterative Experimentation",
+      "Disciplined Team Advantage",
+      "Individualized Leadership Approach",
+      "Internalized Group Approval Habit Formation"
+    ],
+    "why do feedback loops stabilize a system": [
+      "Neurochemical Addiction Mechanism",
+      "Rapid Iteration Through Prototyping",
+      "Reactive Systemic Response Loop",
+      "Responsive Media Systems",
+      "Self-referential Systemic Patterns"
+    ],
+    "how to build resilient distributed systems": [
+      "Open Design Community Building",
+      "Redundancy As Insurance",
+      "Remote Communication Display System",
+      "Start Small, Think Long-term Growth Strategy"
+    ],
+    "how does the decoy effect influence choice": [
+      "Framing Influence on Decision Outcomes",
+      "Public Commitment Hardening",
+      "Scarcity and Contrast in Persuasion"
+    ],
+    "why is time treated like money": [
+      "Financial Ambition Suppression Mechanism",
+      "Priority-based Time Allocation",
+      "Social Sharing As Intrinsic Reward",
+      "Time Management Through Choice",
+      "Time-efficiency Heuristic for Daily Tasks",
+      "Time-value of Money Principle"
+    ],
+    "why is a task that matches your skill level more engaging": [
+      "Attentional Reframing Through Mindful Engagement",
+      "Multi-role Contribution Principle",
+      "Strategic Focus Through One Thing",
+      "Urgent Task Assignment to Busy Person Principle",
+      "Virtuous Cycle of Skill Development"
+    ],
+    "why does the same color mean different things in different cultures": [
+      "Color Perception in Design",
+      "Color Perception in Different Lighting Conditions",
+      "Red As Power Symbolism",
+      "Visual Color Symbolism in Sara's Journey"
+    ],
+    "how do signs and symbols get their meaning from context": [
+      "Baudelairean Symbol Significance",
+      "Indexical Reference in Language",
+      "Symbolic Representation Through Visual and Linguistic Systems"
+    ],
+    "why does too much information make it hard to understand a design": [
+      "Attention Window Contraction",
+      "Design As Content Mediator",
+      "Polar Interaction for Conceptual Clarity"
+    ],
+    "how does brainstorming produce more ideas": [
+      "Creative Reset Through Physical Activity",
+      "External Pattern Breaker Technique",
+      "Three-focus Rule"
+    ],
+    "why should you accept that problems are too complex to fully solve": [
+      "Innovation Through Simplicity and Market Alignment",
+      "Iterative Design Through Learning",
+      "Patience As Superpower",
+      "Puzzle-mystery Problem Classification",
+      "Reflective Conversation Leadership Principle"
+    ],
+    "how do decision makers gather information before choosing": [
+      "Analysis Paralysis in Decision Making",
+      "Opponent Intelligence Advantage",
+      "Preference Thresholds in Decision Making",
+      "Premature Assumption Bias in Client Work"
+    ],
+    "how do machine learning systems get better over time automatically": [
+      "Dimensionality Reduction Trade-offs",
+      "Iterative Ai Prototyping and Refinement",
+      "Iterative Refinement Through Failure",
+      "Shift Left Ai Automation",
+      "Vector Representation in Machine Learning"
+    ],
+    "why do myths and symbols carry shared meaning across a society": [
+      "National Identity Through Storytelling",
+      "Symbolic Resonance in Narrative",
+      "Symbolic Versatility and Meaning Manipulation"
+    ],
+    "why does creating knowledge require collaboration across contributors": [
+      "Collaborative Idea Development",
+      "Collaborative Infographic Production",
+      "Open Design Community Building"
+    ],
+    "how does the style of a typeface convey meaning": [
+      "Contrast-driven Design Character",
+      "Handmade Typography Emotional Impact",
+      "Hierarchical Heading Structure"
+    ],
+    "how does combining doing, thinking, and refining produce creative change": [
+      "Creative Confidence Through Iterative Experimentation",
+      "Creative Inspiration Through Disruption",
+      "Creative Journey As Personalized Path",
+      "Distributed Idea Consolidation",
+      "Interdisciplinary Cross-fertilization in Scientific Research",
+      "Psychological Halloweenism for Creative Breakthrough",
+      "Story Development Through Iterative Discovery"
+    ],
+    "why does ai not need full human intelligence to be useful": [
+      "Human Intellect Liberation Principle",
+      "Intelligent Automation with Human Oversight",
+      "Message Understanding Requires Physical Instantiation",
+      "Technological Containment of Ai"
+    ],
+    "why must charts accurately represent the underlying data": [
+      "Data Representation Through Narrative Mapping",
+      "Data-first Delivery Mantra",
+      "Measurement Artifact Bias",
+      "Mind-dependent Concepts and Reality Representation",
+      "Visual Encoding Hierarchy"
+    ],
+    "why does focused practice with feedback improve a skill": [
+      "Client Service Mastery Through Direct Experience",
+      "Creative Practice Through Public Engagement",
+      "Deliberate Practice Experimentation",
+      "Iterative Refinement Through Failure"
+    ],
+    "how does retrieval augmented generation keep answers coherent": [
+      "Chain of Thought Reasoning",
+      "RAG as a Retrieval-Augmentation Strategy",
+      "Rag System Query Behavior",
+      "Vector Search Limitations and Metadata Traceability"
+    ],
+    "how to make ai systems dependable before adding features": [
+      "Accounting Rule Adaptation in Ai Systems",
+      "Ai Engineering Lifecycle Integration",
+      "Ai-augmented Development Workflow",
+      "Chain of Thought Reasoning"
+    ],
+    "how do controlled experiments establish cause and effect": [
+      "Epidemiology Limitations in Nutrition Research",
+      "Policy Iteration Through Feedback Loops",
+      "Strategic Surprise Through Tactical Experimentation",
+      "Systematic Question Design for Real-world Querying"
+    ],
+    "how do ai systems amplify existing biases": [
+      "Accounting Rule Adaptation in Ai Systems",
+      "Explainable Ai Decision Transparency",
+      "Government System Conning and Surveillance State Expansion",
+      "Iterative Ai Prototyping and Refinement",
+      "Mistake Recognition Bias"
+    ],
+    "how do signs get their meaning from the relationship between sign, object, and interpreter": [
+      "Double Articulation Mechanism in Visual Sign Systems",
+      "Indexical Markers of Selfhood",
+      "Peircean Visual Semiotics Analysis Framework",
+      "Semiotic Integration and Cognitive Continuity"
+    ],
+    "why does the first piece of information anchor our judgment": [
+      "Contrast-misreaction Tendency",
+      "Fluency and Salience in Perception",
+      "Information Vs Understanding in Decision Making",
+      "Information-decision Quality Relationship",
+      "Intuitive Judgment Vs. Analytical Decision-making"
+    ],
+    "how do small consistent investments compound over time": [
+      "Long-term Investment Advantage",
+      "Missed Opportunity Cost",
+      "Virtuous Cycle of Skill Development"
+    ],
+    "how does visual tone and contrast shape a design": [
+      "Visual Hierarchy in Interface Design",
+      "Visual Identity Through Design Elements",
+      "Visual Representation As Cultural Mirror"
+    ]
+  },
+  "located": {
+    "why is time treated like money": [
+      {
+        "name": "Daily Focus Hour Method",
+        "rank_in_probe": 9,
+        "leg_score": -6.402187,
+        "cut_at_window_end": -6.186232,
+        "payload": {
+          "name": "Daily Focus Hour Method",
+          "definition": "A time management approach where individuals dedicate the first hour of their day to the most important topic, leading to increased productivity and a sense of early-day accomplishment.",
+          "discipline": "emerging",
+          "domains": [
+            "personal productivity",
+            "emerging"
+          ],
+          "source_diversity": 1,
+          "status": "PASS",
+          "fb_id": "9096bd04d7daca84f1cd803f156de83b6992823b9321120eb8610bc0c5de8361"
+        }
+      },
+      {
+        "name": "Humility in Sales Decision-making",
+        "rank_in_probe": 11,
+        "leg_score": -6.641487,
+        "cut_at_window_end": -6.186232,
+        "payload": {
+          "name": "Humility in Sales Decision-making",
+          "definition": "A principle recognizing that sales decisions often involve tradeoffs where immediate availability outweighs ideal preferences due to time constraints or opportunity costs.",
+          "discipline": "emerging",
+          "domains": [
+            "business development",
+            "marketing & communications"
+          ],
+          "source_diversity": 1,
+          "status": "PASS",
+          "fb_id": "c81c7e7ac734014ba24983307191b4d89257270afd3df96f06f0618f8171c749"
+        }
+      }
+    ],
+    "why should you accept that problems are too complex to fully solve": [
+      {
+        "name": "Multi-perspective Problem Solving Approach",
+        "rank_in_probe": 10,
+        "leg_score": -5.359638,
+        "cut_at_window_end": -4.809395,
+        "payload": {
+          "name": "Multi-perspective Problem Solving Approach",
+          "definition": "A method for addressing complex problems by examining them from multiple viewpoints, recognizing that each perspective may contain subcomponents that need to be considered.",
+          "discipline": "systems engineering",
+          "domains": [
+            "emerging",
+            "design strategy"
+          ],
+          "source_diversity": 1,
+          "status": "PASS",
+          "fb_id": "84a52bfcf7c5cbb95a6124f9c231d8ce70294b7bb6f2c6296714eb014739889d"
+        }
+      }
+    ],
+    "how does combining doing, thinking, and refining produce creative change": [
+      {
+        "name": "Design Thinking Refinement Process",
+        "rank_in_probe": 9,
+        "leg_score": -4.787428,
+        "cut_at_window_end": -4.767643,
+        "payload": {
+          "name": "Design Thinking Refinement Process",
+          "definition": "A method for improving creative designs by analyzing existing solutions in the target field and applying learned patterns to refine and develop new products or services.",
+          "discipline": "emerging",
+          "domains": [
+            "product design",
+            "user experience"
+          ],
+          "source_diversity": 1,
+          "status": "PASS",
+          "fb_id": "09e90eb4fe36c7adde707e32b58d4c05b20a9e43a714efe5adddca0ab96a25c3"
+        }
+      },
+      {
+        "name": "Editorial Collaboration and Iterative Refinement",
+        "rank_in_probe": 10,
+        "leg_score": -5.033316,
+        "cut_at_window_end": -4.767643,
+        "payload": {
+          "name": "Editorial Collaboration and Iterative Refinement",
+          "definition": "Successful creative projects benefit from iterative editorial collaboration that refines content through multiple rounds of feedback, correction, and structural improvement. This process involves dedicated editors who ensure clarity, flow, and coherence while maintaining the original vision.",
+          "discipline": "emerging",
+          "domains": [
+            "emerging",
+            "media & entertainment",
+            "arts & culture"
+          ],
+          "source_diversity": 4,
+          "status": "PASS",
+          "fb_id": "6269430dac05fae7fdef213914e39f1730c0cfc42e33dae81b363a94fa1413f3"
+        }
+      },
+      {
+        "name": "Iterative Refinement and Feedback Loops",
+        "rank_in_probe": 11,
+        "leg_score": -5.075024,
+        "cut_at_window_end": -4.767643,
+        "payload": {
+          "name": "Iterative Refinement and Feedback Loops",
+          "definition": "Repeated cycles of revision and external perspective yield progressively improved outputs by identifying hidden flaws and inconsistencies that were not apparent in initial iterations. This principle describes a process where successive refinements, informed by fresh viewpoints or distance from the work, systematically eliminate errors and enhance clarity.",
+          "discipline": "cognitive science",
+          "domains": [
+            "emerging",
+            "digital product"
+          ],
+          "source_diversity": 27,
+          "status": "PASS",
+          "fb_id": "3860ffff45cf233e6e462b18e4a9e5e02abbca9779d42977d106a443e8da09c2"
+        }
+      },
+      {
+        "name": "Creative Disruption Through Unexpected Departures",
+        "rank_in_probe": 14,
+        "leg_score": -5.362304,
+        "cut_at_window_end": -4.767643,
+        "payload": {
+          "name": "Creative Disruption Through Unexpected Departures",
+          "definition": "Great creative ideas often emerge from deliberately introducing unexpected disruptions or departures into familiar patterns, whether in visual design, narrative structure, or artistic process. This principle describes a method of creative exploration that uses surprise and deviation to challenge assumptions and unlock new conceptual territories.",
+          "discipline": "creative process",
+          "domains": [
+            "design strategy",
+            "personal productivity"
+          ],
+          "source_diversity": 2,
+          "status": "PASS",
+          "fb_id": "9f28c6a65a89ea6b28a9c89c5ce0dac43cbb3cb8e4cb4fbef5d28788e785044f"
+        }
+      }
+    ]
+  },
+  "why_this_matters": "reanchor_retrieval_goldens.py --apply writes `expected_names` from the MARKED ROWS ONLY, so a previously signed name that is absent from the sheet is dropped from the expected set - which LOWERS recall without a verdict. D-2991 allows a set to move only in the STRICTER direction, so every one of these names needs a row (this receipt measures its rank) or an explicit `ambiguous` abstention from the owner."
+}

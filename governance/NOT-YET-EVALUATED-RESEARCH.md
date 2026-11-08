@@ -2642,3 +2642,110 @@ Three things, and none of them is "build a self-improving loop":
 **One feed correction owed to the previous entry in this file:** @code4AI was added to `feed.opml` as a SOURCE on
 2026-11-07 and this talk is why — but see BUG-1337: the OPML is read by nothing in the tree, so "added as a source"
 currently means "recorded as intended", not "ingested". The distinction is stated here rather than papered over.
+
+---
+
+## 2026-11-08 — TokenEconomizer (arXiv 2610.22732) CLASSIFIED (D-3038), AND THE ONE MECHANISM OF ITS THREE THAT IS A LIVE DEFECT IN THIS TREE (BUG-1354)
+
+### A. The source, and why it is ONE source and not two
+
+The owner handed over two URLs: `github.com/microsoft/TokenEconomizer` and `huggingface.co/papers/2610.22732`.
+They are **the same work** — the HF page renders the arXiv HTML of the repo's own paper, "TokenEconomizer:
+Experience-Driven Black-Box Cost Control for Coding Agents" (Li, Xu, Singh, Chen, Inala, Siska, Tamersoy, Yu,
+Stoica, Galley, Gao — UC Berkeley + Microsoft Research + Microsoft Security), published **2026-10-19**, Apache 2.0.
+Recorded once, not twice, because a duplicate source row is how a register inflates without adding information
+(the same defect D-3376 found between `feed.opml` and `config/research_sources.yaml`).
+
+**Its claim, at its own width** (D-3273 — no claim may exceed its instrument): 18.4–30.9% lower **mean token cost**
+across five agent–model combinations on SWE-Bench tasks, cheaper in **all 30** repository × combination cells,
+Pass@1 up in **4 of 5**; and 6.4–21.2% on sequential web development and security auditing. The instrument is
+**billed tokens on frontier commercial agents** (Claude Code + Sonnet 5 / Opus 4.8, Codex + GPT-5.6 Terra / Sol,
+Copilot CLI + Sonnet 5). Nothing else.
+
+### B. The three mechanisms, and the one distinction that decides everything here
+
+The controller is **external and black-box** — it never modifies the agent. It acts through three surfaces:
+
+| mechanism | what the paper does | does it transfer to Maxwell OS? |
+|---|---|---|
+| **Micro-skills** | learns repo facts (a build step that must run first, the spelling of a working command, an env var a command needs) from repeated failures **and** from a model that reviews recent sessions every *k*=3 sessions; a fact is stated once **three sessions have confirmed it** and **dropped when later sessions contradict it** | **REFERENCE — the shape exists, the two disciplines do not.** This tree's equivalent is `governance/AGENT_RULES.md` + `CONTEXT_INDEX.md` + the session seed + handoffs. What it lacks is (i) a CONFIRMATION THRESHOLD and (ii) CONTRADICTION EVICTION. But **building a second eviction system would be two homes for one thing**: supersession is already the write model here (R-D410 + typed `supersedes:`, D-3373 §14). The paper is the argument *for* keeping that, not a reason to add a parallel curator. **Not adopted; no build.** |
+| **Tool pruning** | every loaded tool definition is sent with **every** request; a tool unused over *p*=10 prompts across ≥*m*=2 sessions, or over *s*=5 sessions of any length, is left out — and can be recovered | **REFERENCE — already owned by `workflow-audit`.** The paper's measured numbers are the useful part: of 19 tools, **16 are never called and 3 account for 98% of all calls**. This harness exposed **23 tools** in the 2026-11-08 session snapshot. That is one measurement `workflow-audit` can take; it is not new machinery. **Not adopted as code.** |
+| **Failure-loop intervention** | a guard that redirects **before** it terminates, on a repeated failure signature (the normalised first error line of a failing output), calibrated by a per-repo turn budget | **THIS IS A LIVE DEFECT IN THIS TREE — filed as BUG-1354.** See §C. |
+
+### C. The finding that is not about the paper: our retry loop cannot tell "retry will help" from "retry cannot help"
+
+Read the paper's own negative result first, because it is the part that stops a wrong fix:
+> "45 trajectories repeat an earlier failure signature … **36 of the 50 successful runs also repeat a signature**,
+> and more than half of the spend after a repetition falls in runs that go on to succeed. A guard must therefore
+> separate persistent loops from recoverable ones … and **should redirect before it terminates**."
+
+So **repetition is not failure.** The discriminator is not "did it happen again", it is "can another attempt change
+the answer". Applied to `pipeline/stage2_extract.py:722-742`, the loop is:
+
+```python
+for attempt in range(S2_OMLX_RETRY + 1):
+    try:
+        result = call_llm(...)
+        if result is not None:
+            break
+    except CircuitOpenError:
+        raise
+    except Exception:                       # <-- no log, no type, no message
+        if attempt < S2_OMLX_RETRY:
+            time.sleep(2)
+            continue
+if result is None:
+    return []                               # caller counts this as a terminal failure (D2331 holds)
+```
+
+Two defects, one region:
+1. **The last attempt's exception is DISCARDED** — nothing logs its type or message, so the run prints
+   `❌ <cid>: LLM failed` and the cause is unrecoverable from the log. C16 ("an except clause must log AND raise")
+   is violated in the narrow but real sense that the reason is lost. The failure is **counted**, so this is
+   diagnosability, not silent loss — stated at that width deliberately.
+2. **The retry cannot separate transient from deterministic.** At `temp=0.0` an identical prompt returns identical
+   bytes, so a *deterministic* failure (rejected generation, schema refusal) is retried to the same end — and
+   **BUG-609 already wrote this reasoning down**, but applied it only at the RUN level
+   (`accept_conditional_within_tolerance`), never at the ATTEMPT level inside `_process_cluster`. Each wasted
+   attempt costs a full local generation. Under C1 that is **$0 and therefore not a money cost — it is a TIME
+   cost**, and on a bounded calendar runway time is the binding resource.
+
+**Boundary stated so nobody over-reads it:** this is a MED, not a HIGH. The cluster is not lost, it is counted and
+not marked processed, so it re-enters on resume (D-2403). What is lost is (i) the reason and (ii) the wall-clock.
+
+### D. What is REFUSED from this paper, and why
+
+1. **The micro-skills proposer that writes facts into the always-loaded prefix.** It is a model proposing knowledge
+   with no owner gate, straight into the text every turn is measured against. D-3373's boundary — content and
+   routing may improve, **the instrument may not** — plus the measured ACE risk already recorded above (a
+   superseded rule in an append-only always-loaded file is *more* dangerous than a missing one) makes this a
+   REFUSE, not a watch.
+2. **The percentage, as a forecast for this box.** 18.4–30.9% is theirs, on SWE-Bench, on frontier models, against
+   **billed** tokens. **Maxwell OS's pipeline is $0 marginal (C1)** — the pipeline pays no token bill at all, so a
+   billing-optimiser is structurally inapplicable to it. The only layer here that bills is the **agent session and
+   the delegation economy** (measured 2026-11-08: 8.04 USD spent this calendar month). That is where any future
+   adoption would have to be measured, and it is not measured yet.
+3. **Its population.** Five commercial agent–model combinations; this tree has one local generator family and one
+   local R5 reviewer family (C-1). A technique whose precondition is five frontier agents on a rented harness does
+   not transfer to a two-family local stack by analogy — it transfers by receipt, and there is none.
+
+### E. Feed state after this sitting (measured, not asserted)
+
+`feed.opml` was checked for the owner's five topic URLs. **One was present** (`cost-reduction`); **four were
+absent**. Sized before added, per D-3161 + BUG-1337:
+
+| topic | measured `total_count` 2026-11-08 | form |
+|---|---|---|
+| `cost-reduction` | 116 | already declared **as a feed** (page is mineable) |
+| `agentic-coding` | 2,832 | added as a **RANKED QUERY** |
+| `cost-optimization` | 3,016 | added as a **RANKED QUERY** |
+| `ai-coding` | 8,694 | added as a **RANKED QUERY** |
+| `agentic-ai` | 28,611 | added as a **RANKED QUERY** — census declared out of reach |
+
+Four of five are **universes, not feeds**: a topic page lists 20 repos, which on `agentic-ai` is **0.07%** of the
+topic. They are recorded as ranked queries with their counts in the title, and `feed.opml` re-verified to PARSE
+after the edit (D-3379 found it non-parsing once; 121 outlines, 73 with `xmlUrl`, 0 duplicate URLs).
+
+**And the standing caveat applies unchanged (BUG-1337): nothing in the tree reads `feed.opml`.** Adding four rows
+to it makes the register more complete and makes **nothing** more measured. The file is a declared source map with
+no consumer; this sitting adds four honest rows to it and does not pretend that is ingestion.

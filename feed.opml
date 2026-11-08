@@ -3,7 +3,7 @@
   <head>
     <title>Maxwell OS — Pipeline Technology Feeds</title>
     <dateCreated>2026-07-16T07:59:00Z</dateCreated>
-    <dateModified>2026-11-07T12:20:00Z</dateModified>
+    <dateModified>2026-11-08T13:20:00Z</dateModified>
     <description>GitHub topic feeds, specific repos, YouTube channels, and X.com sources for pipeline technology evaluation. Updated 2026-07-27 with MLX + Apple Silicon ecosystem feeds; 2026-10-26 (D-3161) with the reference-class rule: a topic feed is mined EXHAUSTIVELY (every relevant repo in the topic, not the first screen) and a vendor throughput claim is a HYPOTHESIS until a device-matched receipt exists.</description>
   </head>
   <body>
@@ -15,6 +15,26 @@
            EXHAUSTIVELY under D-3161, and the first screen is a SAMPLE, never a census. -->
       <outline type="rss" text="Cost Reduction" xmlUrl="https://github.com/topics/cost-reduction"
                description="Token/cost optimisation for agentic coding: output compression, prompt caching, routing, context discipline"/>
+      <!-- 2026-11-08 (owner's request, cost/agentic sweep). SIZED BEFORE ADDED: every row below was measured
+           with `api.github.com/search/repositories?q=topic:<t>&sort=stars&per_page=1` on 2026-11-08, because
+           D-3161's exhaustiveness rule and BUG-1337's "no reader" debt both bite here. FOUR OF THE FIVE the
+           owner named are UNIVERSES, NOT FEEDS: a topic PAGE lists 20 repos, so on a 28,611-repo topic the
+           page is 0.07% of the topic and any reading of it is a SAMPLE BY CONSTRUCTION. Each entry therefore
+           points at the RANKED QUERY (the rank is the only thing that makes a sample honest) and carries its
+           measured total_count verbatim in the title. The fifth, `cost-reduction` (116), is ALREADY declared
+           above and is the one true feed; it is not repeated here. SIZES ARE A READING, NOT A CEILING. -->
+      <outline type="rss" text="Cost Optimization (ranked, 3,016 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:cost-optimization&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-08: total_count 3,016. A DIFFERENT population from Cost Reduction (116, above), not a superset — 26x larger and mostly non-LLM, so the two are not interchangeable"/>
+      <outline type="rss" text="Agentic Coding (ranked, 2,832 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:agentic-coding&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-08: total_count 2,832. Feeds the HARNESS/ORCHESTRATION axis. Overlaps Orchestration and Copilot above without duplicating them"/>
+      <outline type="rss" text="AI Coding (ranked, 8,694 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:ai-coding&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-08: total_count 8,694. The broadest coding-agent population; most of it has no relation to this pipeline's axes, so expect a low yield per row and read the top 30 only"/>
+      <outline type="rss" text="Agentic AI (ranked, 28,611 repos — SAMPLE ONLY)"
+               xmlUrl="https://api.github.com/search/repositories?q=topic:agentic-ai&amp;sort=stars&amp;order=desc&amp;per_page=30"
+               description="Measured 2026-11-08: total_count 28,611 — the largest population in this file, 247x Cost Reduction. A census is DECLARED OUT OF REACH; this is a ranked sample and must never be reported as a sweep"/>
       <!-- Added 2026-11-07 at the owner's request (topics/llm-tools sweep). THIS TOPIC IS NOT A FEED - IT IS A
            UNIVERSE: `api.github.com/search/repositories?q=topic:llm-tools&sort=stars` reported total_count = 5,891
            on 2026-11-07, so the topic PAGE lists 20 of them (0.34%) and any reading of it is a SAMPLE BY

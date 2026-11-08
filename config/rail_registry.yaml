@@ -365,6 +365,9 @@ guards:
   #: no number are all WRONG MEASUREMENTS, not debts the owner owes a word for - which is why it differs from
   #: the tri-state sibling above it (check_served_fields, whose rc 2 IS an owner word). No store, no model.
   scripts/check_relevance_disclosure.py: fatal
+  #: BUG-1351/D-3273: the SPEND INSTRUMENT's controls. FATAL: an UNKNOWN reading that exits 1 is a WRONG
+  #: MEASUREMENT (a breach claim about a reading never taken), not a debt. No network, no keychain, ~0.3 s.
+  scripts/cloud_balance.py --selftest: fatal
   #: D-2989/D-2642: the ledger<->cache parity rail. FATAL: a stored aggregate that no longer equals what its ledger
   #: recomputes is a WRONG VALUE, not a debt - nothing about it is the owner's to decide.
   scripts/check_feedback_parity.py: fatal
@@ -584,6 +587,7 @@ families:
   F9:
     - agent/adapters/goose/apply_provider_flip.py
     - pipeline/delegation_economy.py
+    - scripts/cloud_balance.py
     #: BUG-1276 (2026-11-05): BUG-1266 put `pipeline/research_run.py --selftest` on the ladder and gave it no family, so
     #: `check_rail_families.py` had been RED since that sitting - the second rail (with the route graph) to go red from
     #: one fix nobody re-ran. The runner is a HARNESS job: it declares, launches and collects detached workstreams, and

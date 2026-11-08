@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "what": "certification of the owner-signed 2026-11-08 re-anchor sheet against the live golden ruler",
+  "instrument": "scripts/reanchor_retrieval_goldens.judge_review (the ONE pure judgment, D-2991)",
+  "sheet": "governance/golden_reanchor_prefilled_20261108.csv",
+  "draft": "governance/golden_reanchor_proposed_v5.yaml",
+  "live": "config/golden/retrieval_queries.yaml",
+  "rows": 239,
+  "rows_marked": 120,
+  "rows_anchor": 120,
+  "rows_signed": 239,
+  "rows_signed_but_blank": 119,
+  "signature_rule": "a signature on a row whose decision is BLANK attests no proposition, so it is counted as SIGNED and never as judged (D-3273: a claim may not exceed its instrument). Nothing about the ruler changes: `--apply` reads expected_names from rows whose decision is `anchor` and from no other",
+  "faults": [],
+  "queries": 29,
+  "anchor_names": 120,
+  "abstentions": 0,
+  "unreviewed": [],
+  "dropped": [],
+  "dropped_by_omission": [],
+  "live_queries": 29,
+  "live_anchor_names": 120,
+  "delta": {
+    "added": {},
+    "removed": {},
+    "reordered": [],
+    "n": 0
+  },
+  "writes": [],
+  "writes_note": "NOTHING IS WRITTEN. A zero-delta sheet re-derives the ruler it already produced, so rewriting config/golden/retrieval_queries.yaml would replace an owner-signed artefact with the same bytes under a new stamp - and a new stamp is what makes two receipts incomparable (D-3273)"
+}

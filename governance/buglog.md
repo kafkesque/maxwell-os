@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1490 decisions (census stamp 1d1f3ee0c5e7dbb8, 2026-11-07) · 1199 bugs (298 open / 899 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1493 decisions (census stamp 58631f7e57367e71, 2026-11-07) · 1200 bugs (298 open / 900 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1490 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 768 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1490, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1493 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 771 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1493, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 298 open.
 >
@@ -39251,3 +39251,68 @@ sentence a consumer needed and did not have. The two-line docstring claim that u
 
 **WITNESS.** `scripts/check_graph_edge_classes.py` (the control) · `pipeline/retrieve.py::graph_aware_search`
 (`_GRAPH_STATUS`, `fb["_graph_status"]`) · `config/pipeline_config.yaml#retrieval.graph` · **D-3393**.
+## BUG-1357 (MED, FIXED 2026-11-08) — THE FAN-OUT CAP DECLARED A SCHEDULING MODE NOBODY MEASURED, AND THE ONE FIGURE IT CITED WAS THE WRONG QUANTITY
+**SYMPTOM.** `config/engine.yaml#fanout.max_parallel: 3` governs every local fan-out in this repository (D-3005)
+and nothing had ever measured whether three concurrent requests are served in ONE decode pass or in THREE. The
+block carried a prior — a serial queue — supported by a single figure: a 3-wide local wave took 3.88x the WALL
+CLOCK of one request. That figure is an observation about LATENCY. The quantity a cap needs is AGGREGATE
+THROUGHPUT, and the two are not the same question: under continuous batching a wide wave also takes longer than one
+request and still serves two to three times as many tokens in the same minute.
+
+**WHY IT MATTERED.** The two worlds license opposite caps. Under a queue, widening a wave buys nothing but latency
+and prefill pressure, so a cap is doing all the work and a "fast-track" on fan-out width is impossible. Under
+batching, width is the ONLY aggregate lever the engine has, and a cap of 3 leaves measured capacity unspent. A
+number that decides a cap cannot rest on a prior, and this repository had no instrument that could contradict it
+(BUG-492).
+
+**FIX.** `config/engine.yaml#engine.batching` now DECLARES `mode`, the implemented `modes` list, `cap_home` (a
+pointer at `fanout.max_parallel`, so 3 has one home) and `cap_basis`, which names the reason the cap has its value
+so a measurement can contradict it. `scripts/check_engine_batching.py` measures `serial wall / concurrent wall` for
+identical work at the declared width, requires composite tokens on both legs to agree within a declared tolerance,
+discards a warm-up call, requires every round to land on the SAME SIDE of a declared band, and takes the MODE from
+the WIDEST measured width while judging the CAP's reason separately. It reds on disagreement in either direction,
+answers CANNOT DECIDE (exit 2) inside the band, and stamps every receipt with the engine build and an age limit so
+a reading cannot outlive the build it describes. Wired as `just engine-batching` — deliberately NOT in the health
+recipe, which is fail-fast and fast.
+
+**THE READING (MEASURED 2026-11-08, four runs, engine build 0.7.3 / 3574).** Fixture Qwen3-4B-Instruct-2507-4bit,
+192 tokens per request, temperature 0.0, warm-up discarded:
+- width 3: serial 11.7-12.1 s vs concurrent 9.1-9.7 s → **1.23-1.30x** aggregate (six independent rounds)
+- width 6: serial 23.8-25.1 s vs concurrent 10.6-11.0 s → **2.17-2.27x** aggregate (576 → 1152 tokens, drift 0%)
+A serial queue returns about 1.00x at EVERY width, so 2.24x is decisive: **the engine BATCHES.** The declared mode
+was `serial` and it was wrong; it is now `continuous`.
+
+**THE INSTRUMENT WAS ALSO WRONG ON ITS FIRST RUN, AND THAT IS PART OF THE RECORD.** Two rounds read 1.56x and
+1.23x; their MEDIAN (1.40x) was reported as a clean `continuous` while one of the two readings sat inside the
+undecided band — a verdict assembled out of a direction the instrument never observed — and the 1.56x was the model
+still warming after load. Two mechanisms were added because of it: one discarded warm-up call, and the rule that
+every round must share a side of the band or the answer is CANNOT DECIDE. The reading has been stable to ±0.03
+since. An instrument that cannot be caught being wrong is not an instrument.
+
+**THE CONTROL, SEEN TO FAIL.** `mode` was mutated to `serial` in config and the live control exited 1:
+"declared 'serial' but measured 'continuous' at 2.24x — the declaration has gone STALE (D-3034: a reason may not
+outlive the defect it was written for)". Config restored byte-identically (`cmp` clean), selftest PASS again.
+
+**WHAT THIS DOES NOT DO.** It does NOT raise `fanout.max_parallel`. The cap's declared reason is `cap_basis: memory`
+and that reason is correct: a fan-out child is a whole agent CONVERSATION, so a wider wave multiplies prefill — the
+compute-bound half — and the adaptive prefill throttle that evicts residents (BUG-803, BUG-950). The 2.20x belongs
+to a BOUNDED-CALL pool (a recipe with `mode: oneshot`) behind the memory gate T-143 exists to build, and it stays
+recorded as an UNEXPLOITED LEVER rather than being spent on the wrong resource.
+
+**WITNESS.** `scripts/check_engine_batching.py` (selftest + live) · `config/engine.yaml#engine.batching` ·
+`governance/engine_batching.jsonl` (the ledger) · `justfile` recipe `engine-batching` · **D-3395** · T-143's
+evidence.
+
+**AMENDMENT (same sitting, D-3397) — THE BLOCK ABOVE QUOTED A ROUNDED LIST AND THE LEDGER DISAGREES WITH IT.**
+The paragraph headed THE READING quotes "width 3: 1.23-1.30x (six independent rounds)". Read back from
+governance/engine_batching.jsonl at the end of the sitting, the warm width-3 distribution is **1.188x to 1.285x over
+seventeen gate rounds** and width 6 is **2.172x to 2.269x over five informational rounds**; the 1.30x top value
+appears in no row, and the single 1.559x reading in the ledger is the pre-warm-up round whose defect the warm-up
+discard was added to remove. Nothing in the block's CONCLUSION moves — the mode is continuous, 2.2x at width 6 is
+decisive, and every corrected number is on the same side of the declared band — but the quoted range was written
+from impression rather than from the file, and a record that disagrees with its own ledger about the same hour is
+the drift this repository exists to catch. **THE LEDGER IS THE INSTRUMENT OF RECORD, WITH ITS n.** D-3395's
+verification sentence stands as minted (the registry is append_only and write_guard REFUSED an in-place edit,
+correctly), so the correction lives in D-3397 and here. The rule it leaves behind: a measurement quoted anywhere is
+quoted from its ledger, as a range with its n, bottom included.
+

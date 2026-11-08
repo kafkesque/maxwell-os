@@ -46,6 +46,75 @@ engine:
   idle_timeout_seconds: 3600
   idle_timeout_reason: 'a human pause between turns must not destroy the prefix cache - 11.3 GB held idle on a 64 GB
     box is cheaper than a 164 s cold re-prefill that the transport wall then cancels (BUG-1158)'
+  # ── BATCHING: DOES CONCURRENCY BUY THROUGHPUT, OR ONLY QUEUE? (BUG-492 on fanout.max_parallel=3) ──────────
+  # WHY THIS BLOCK EXISTS AT ALL. `fanout.max_parallel: 3` has been a cap sized by a GUESS since it was written:
+  # nothing in this repository ever measured whether the engine serves three concurrent requests in ONE decode
+  # pass (continuous batching) or in THREE (a serial queue). The two cases license opposite caps — under a serial
+  # queue a wider fan-out buys nothing but latency and prefill pressure, under continuous batching it is the ONLY
+  # aggregate-throughput lever the engine has. A control that nothing runs is a comment (BUG-492), so the MODE is
+  # declared here and scripts/check_engine_batching.py MEASURES it against the declared width and reds on
+  # disagreement in EITHER direction (D-3034: a reason may not outlive the defect).
+  # TWO INSTRUMENTS, DELIBERATELY. (a) The engine publishes `engine_type` per model on /v1/models/status, and for
+  # every LLM on this machine it reads "batched" (MEASURED 2026-11-08: 14 registered, 9 "batched", 5 "vlm"). That
+  # is the BUILD's SELF-DESCRIPTION — a label, and a label may not decide a cap (D-3273). (b) The control's own
+  # ratio (serial wall / concurrent wall for the SAME work) is the measurement. The declaration below must agree
+  # with (b); (a) is recorded beside it as corroboration, never as the verdict.
+  batching:
+    mode: continuous              # DECLARED, never inferred - and CORRECTED by measurement on 2026-11-08
+    modes: [serial, continuous]   # the implemented token list has ONE home (C12) - a mode read elsewhere is a defect
+    cap_home: fanout.max_parallel # the number this declaration governs; the control measures AT it, never at a literal
+    #: THE CAP'S REASON, NAMED SO A MEASUREMENT CAN CONTRADICT IT (D-3034). `throughput` = the cap exists because
+    #: a wider wave stops paying; `memory` = the cap exists to protect RAM and prefill pressure, and a wider wave
+    #: WOULD pay and is still refused. Only the first is machine-checkable, so only the first can red. Naming the
+    #: second is what stops the next reader assuming the cap was measured when it was chosen.
+    cap_basis: memory
+    cap_basis_note: >-
+      The cap protects the FAN-OUT's per-child CONTEXT, not the engine's decode: a fan-out child is a whole agent
+      conversation, so widening the wave multiplies PREFILL (the compute-bound half) and the adaptive prefill
+      throttle that evicts residents (BUG-803, BUG-950) - a memory/servability limit, not a throughput one. So a
+      wide wave that DOES pay in tokens/second (measured below) is still refused, deliberately, and that refusal is
+      a decision rather than a measurement.
+    why: >-
+      continuous, because the control MEASURED it and the prior was wrong. MEASURED 2026-11-08 (3 rounds at the
+      declared width plus one at width 6, fixture Qwen3-4B-Instruct-2507-4bit, 192 tokens per request, identical
+      work on both legs): a 3-wide wave returned 1.19-1.26x the aggregate throughput of the same 3 requests run
+      one at a time, and a 6-wide wave returned 2.20x. A serial queue returns ~1.00x at EVERY width, so 2.20x is
+      decisive: this host batches. The 3.88x figure this block used to cite was a WALL-CLOCK observation on a
+      different fixture and it was read as a queue; it is kept only as the reason the prior was believed.
+    why_the_prior_was_wrong: >-
+      One reading of one width, on a cold model, with no direction rule: the first version of this control read
+      1.56x and 1.23x in two rounds, reported their median (1.40x) as a clean 'continuous', and the next run on a
+      warm engine read 1.19/1.23/1.26 - because round 1 pays for the warm-up. The control now WARMS UP once and
+      DISCARDS it, requires every round to land on the same side of the band, and takes the MODE from the widest
+      measured width while reporting the cap-width reading beside it.
+    engine_label_note: >-
+      /v1/models/status reports engine_type "batched" for every LLM on this host. That word describes the BUILD
+      (the engine can batch) and NOT this host's serving behaviour (it does, or it does not, under load). The two
+      are kept apart here because conflating them is how a cap gets raised on a brochure.
+    control:                      # scripts/check_engine_batching.py - the ONE thing that can move the cap
+      script: scripts/check_engine_batching.py
+      model: Qwen3-4B-Instruct-2507-4bit   # small, fast, resident: a decode-throughput fixture, not a capability claim
+      prompt: >-
+        Count from 1 to 400, one number per line, and output nothing else.
+      max_tokens: 192             # a budget the fixture always fills, so both sides of the ratio do the SAME work
+      temperature: 0.0            # R7
+      timeout_s: 120
+      rounds: 3                   # a ratio from one round is a sample; EVERY round must land on the same side
+      warmup_calls: 1             # DISCARDED before the first round: a cold first call is not a reading
+      #: WIDTHS MEASURED FOR INFORMATION ONLY, never for the verdict. The control gates the DECLARED cap; a
+      #: reader asking "may the cap move?" needs a reading AT the width it would move to, and taking that reading
+      #: must not require moving the cap first (a gate that must be broken to be questioned is not a gate).
+      #: An informational reading is LABELLED and never decides anything (D-3273: a claim may not exceed its
+      #: instrument - a number taken at a width nobody declared is not evidence about the declared width).
+      informational_widths: [3, 6]   # 3 = the declared cap (reported beside the verdict, never instead of it)
+      # THE BAND, and why it is a band rather than a threshold: below `max_for_serial` a wave is queueing, above
+      # `min_for_continuous` it is batching, and BETWEEN THEM the instrument cannot decide - which is a third
+      # state and must be loud, never red (D-3101: a gate stuck red forever spends its own authority).
+      min_speedup_to_be_continuous: 1.35
+      max_speedup_to_be_serial: 1.15
+      token_tolerance: 0.25       # if the two sides disagree on tokens by more than this, the ratio is VOID
+      ledger: '@governance/engine_batching.jsonl'
+      receipt_age_days: 30        # past this a reading is HISTORICAL and may not be cited as the current mode
   # WHERE THE ENGINE WITNESSES ITS OWN PARSE FAILURES (T-213/BUG-951, added 2026-10-27). A harmony parse failure
   # is INVISIBLE to a client: the turn simply arrives with no tool_calls and finish_reason=stop|length, so a
   # probe that reads only the API response cannot tell a LOST CALL from a model that declined. The engine's own

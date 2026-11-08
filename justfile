@@ -714,6 +714,17 @@ instruments:
     python3 scripts/instrument_control.py --selftest
     python3 scripts/instrument_control.py --report
 
+# -- Engine batching: the control that may MOVE fanout.max_parallel (BUG-492) --
+# WHY: engine.fanout.max_parallel=3 governed every local fan-out and nothing ever measured whether concurrency
+# buys aggregate throughput or only queueing. engine.yaml#engine.batching now DECLARES the mode and
+# scripts/check_engine_batching.py MEASURES it at the declared width and reds when the two disagree.
+# NOT in the health recipe: it spends ~2 min of engine wall clock and writes a receipt, so it belongs where its
+# reading is visible (like `criteria` and `instruments`), not in the fail-fast boot chain.
+engine-batching:
+    @echo "=== engine batching (BUG-492): does concurrency buy throughput, or only queue? ==="
+    python3 scripts/check_engine_batching.py --selftest
+    python3 scripts/check_engine_batching.py --record
+
 # -- Criteria board (BUG-482/BUG-484) ------------------------------------------
 # WHY: governance/p0_p1_criteria.yaml has declared 28 executable criteria since 2026-09-17 and
 # scripts/drift_monitor.py evaluates every one of them - but NOTHING invoked the monitor, so 28 declarations

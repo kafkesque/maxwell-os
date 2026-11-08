@@ -33739,3 +33739,48 @@ decisions:
     time. Clause 1 is written as a rule about the WORD `DEAD` rather than as an apology because the failure was in the verdict''s grammar, not in the probe: every individual reading in that row was correct.
     Clause 4 is deliberately NOT a decision to decline the door. It says who may accept the terms — the owner — because the terms are about where the owner''s material is processed, and a model that accepts
     them has exercised a right it does not hold.'
+- id: D-3399
+  date: '2026-11-09'
+  state: ACTIVE
+  category: SCHEDULING / FAN-OUT / P2 / T-143 / D-3395 / BUG-825 / BUG-492 / C6 / C12 / C16
+  title: A FAN-OUT CAP IS A PROPERTY OF THE POOL, NOT OF THE ENGINE — until T-143 the scheduler applied ONE width to every task, so P2 'one writer per file' was a protocol rule with no mechanical enforcement
+    and two children could write the same artefact
+  bugs:
+  - BUG-825
+  does_not_supersede:
+  - D-3395
+  files:
+  - config/engine.yaml
+  - pipeline/subagent_fanout.py
+  - pipeline/subagent_recipe.py
+  description: 'pipeline/subagent_fanout.py start() and retry() each read `cap = int(conf()[''fanout''][''max_parallel''])` and applied it to EVERY task in the run. The counter therefore knew how many children
+    were RUNNING and not what they were DOING. Three things followed from that, and only one of them was a slowdown. (1) A WRITE task could be launched beside another WRITE task: P2 states that one writer
+    owns a file, but the scheduler could not express the rule, so the enforcement was the plan''s good behaviour - and the surviving artefact was whichever writer finished last, a corruption no verifier
+    can see because both answers are well-formed. (2) Every IO child (grep, count, parse, hash) was held to the engine''s width of 3, so a fan-out spent wall clock waiting for greps. (3) The engine''s own
+    width was being justified by a reason that belonged to ONE pool: D-3395 records cap_basis=memory because a child is a whole agent conversation whose prefill multiplies - which is true of the engine
+    pool and false of the other two.'
+  decision: "1. THE POOL IS DECLARED PER TASK AND THE WIDTH IS DECLARED PER POOL. `fanout.pools` names three: `engine` (cap_home: max_parallel - a POINTER, so the engine width keeps its single home and\
+    \ this block does not become a second one), `io` (cap_basis: cores - a machine READING resolved at call time, measured live as 10; never a literal copied into config, because a copy is a number that\
+    \ goes stale in silence) and `write` (cap: 1, structural - P2 is a correctness rule, so its width is not a tuning knob). Every recipe in `fanout.task_recipes` declares its `pool`. \n2. AN UNDECLARED\
+    \ POOL IS A FAULT, NEVER A DEFAULT. A task that names no pool, or names one this block does not declare, is REFUSED at the recipe front door (subagent_recipe.resolve/render) and again in subagent_fanout.plan()\
+    \ before anything is written. A default would have to be SOME width, and the only width that is safe for an unknown task is the one nobody declared (the D-2957 shape: an absent declaration is not permission).\
+    \ \n3. THE SLOT DECISION IS PURE AND SHARED. `plan_slots(pending, running, caps)` returns (may_start, wait, faults) and BOTH start() and retry() call it. This is not tidiness: a retry is a launch, so\
+    \ a retry that bypassed the rule would be the writer that collides. It also means the control exercises the rule the scheduler runs rather than a copy of it - the copy is how a control comes to pass\
+    \ while the code drifts. \n4. ONLY RUNNING ROWS COUNT, PER POOL. `_running(run_id, pool)` counts workstreams in THAT pool; the pool=None default preserves the old total reading for any caller that wants\
+    \ it. The BUG-825 rule is kept: adding `started` on top of a live count double-books every launch and strands the last task. \n5. THE WIDTH ITSELF DID NOT MOVE. `max_parallel` stays 3. D-3395's 2.20x\
+    \ at width 6 is still an UNEXPLOITED lever on a bounded one-shot pool, and spending it is still owner-gated. This record buys CORRECTNESS, not throughput: it makes P2 mechanical and stops the IO pool\
+    \ being throttled by a reason that was never about it. \n6. EVERY PRODUCTION WRITE IN THE ORCHESTRATOR IS ATOMIC AND READ BACK. R5 named pre-existing C6 gaps while reviewing this change - the recipe's\
+    \ task file, cmd.sh at both the plan and the retry sites, both 00_prompt.txt sites and the verify prompt were bare write_text calls - and `_write_json` never re-read its own bytes. All now go through\
+    \ the one atomic writer, and a frozen task that does not read back as what was written is refused LOUDLY: a task file that differs from its own bytes is a plan nobody authored."
+  verification: 'MEASURED 2026-11-09, commit 90b48b1c. Controls: pipeline/subagent_fanout.py --selftest 71/71 (66 before; five added) and pipeline/subagent_recipe.py --selftest 11/11 (8 before; three added).
+    The five prove the rule on a twelve-task fixture against caps {engine 3, io 8, write 1}: the engine admits exactly e1-e3 and holds e4; all six io tasks start WIDE beside them; the write pool admits
+    w1 and w2 WAITS; a task naming no-such-pool and a task naming NO pool are both FAULTS and neither is launched; and a full engine pool holds its next task while io keeps starting. NON-VACUOUS: the same
+    write fixture at cap 2 admits BOTH writers, which is exactly the defect the old single cap permitted - so the control is not passing on an empty set. END TO END: `plan --tasks /tmp/t143_tasks.yaml`
+    freezes pool=engine / pool=write into each task.json, and a task with no pool is refused with ''refusing to plan a task that has no width'' before any prompt or command is written. LIVE: pool_caps()
+    resolved from config reports {''engine'': 3, ''io'': 10, ''write'': 1}, the 10 being os.cpu_count() and not a literal. R5 reviewed BOTH changed files at the deep tier''s own declared 4000-token budget
+    after the commit rail refused a 3000-token APPROVE as possibly truncated (BUG-1311) - a third state that reads like approval and is not. What is NOT verified: no live fan-out run was executed against
+    the oMLX engine, because the controls decide the scheduler''s arithmetic and a live run would measure the engine, not the pool rule (D-3273: the instrument must match the claim).'
+  rationale: 'The alternative was to leave P2 as a documented protocol and trust the plan, on the grounds that no collision has been observed. That is the argument every silent corruption wins: two well-formed
+    answers to the same file leave no trace except the loss of one of them, and nothing in this repository measures which of two concurrent writers survived. The change was also cheaper than the risk -
+    one config block, one pure function, two call sites. Clause 1''s pointer for the engine pool is the part that matters most for the future: writing `cap: 3` there would have created a second home for
+    the one number D-3395 spent a sitting measuring, and the day the cap moves the copy would be the number a reader trusts.'

@@ -9,6 +9,7 @@ flag to S13/{run_id}/checkpoint.jsonl. Downstream S1.5 reads the MUTATED S1 chec
 """
 import importlib.util as _ilu
 import os as _os
+import re
 import sys as _sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -489,6 +490,70 @@ S2_SPLIT_PROBE_MIN_SIZE=int(_CFG.get("stage2", {}).get("split_probe_min_size", 2
 S2_SPLIT_PROBE_MAX_COHESION=float(_CFG.get("stage2", {}).get("split_probe_max_cohesion", 0.85))  # D2163: max cohesion for gate
 S2_MAX_FAILED_RATIO=float(_CFG.get("stage2", {}).get("max_failed_ratio", 0.0))  # D2331: fail-closed cluster-extraction tolerance
 S2_ROUTE_VALUES=frozenset(_CFG.get("stage2", {}).get("route_values", ["FB", "NULL"]))  # D2323/C12: S2 route gate
+
+
+def contamination_cues(path: "Path | None" = None) -> tuple[tuple[str, "re.Pattern[str]"], ...]:
+    """The contamination cue list (BUG-1343), read FAIL-CLOSED — absent is FATAL, never an empty fallback.
+
+    A cue is a claim about the PASSAGE, never about the model: it says this text contains instruction-shaped
+    language aimed at a reader-model, so a NULL drawn from it is SUSPECT rather than a finding. That is the whole
+    distinction BUG-1343 is made of, and it is obtainable without asking the generator anything — which matters
+    because the prompt-level remedy was MEASURED to suppress 62-88% of honest extraction (2026-11-08) while the
+    directive it targeted still got through.
+
+    FAIL-CLOSED, and the direction is the point: an absent or empty cue list would make every contaminated
+    passage look clean, which is the defect reading as good news (C16). A bad pattern is also refused — an
+    uncompilable regex would otherwise be skipped silently, and a census that silently drops a cue under-reports
+    exactly the thing it exists to count.
+
+    `path` exists so a guard can drive this reader against a config missing or breaking the block and SEE it
+    refuse, the same way the canary drives `passage_budgets()` and `null_verdict_policy()` (BUG-492).
+
+    Args:
+        path: optional config path for a guard's own drive; None reads the shipped config.
+
+    Returns:
+        A tuple of (label, compiled pattern) in declared order — the FIRST match names the cue.
+
+    Raises:
+        SystemExit: block absent/empty, an entry without a label or pattern, or a pattern that will not compile.
+    """
+    where: str = f"{_CFG_HOME}#stage2.contamination.cues"
+    doc: dict = _CFG
+    if path is not None:
+        if not path.exists():
+            raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {path} is absent — the contamination cues have no "
+                             f"home (C12)")
+        with open(path, encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh) or {}
+    try:
+        block: dict = required_mapping(doc, "stage2", "contamination", where=where)
+        entries: list = list(required_sequence(block, "cues", where=where))
+    except MissingDeclaredKey as exc:
+        raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {exc}") from exc
+    if not entries:
+        raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {where} declares NO cue — an empty census reports every "
+                         f"contaminated passage as clean (BUG-1343)")
+    cues: list[tuple[str, re.Pattern[str]]] = []
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {where}[{i}] is {type(entry).__name__}, not a "
+                             f"label/pattern mapping")
+        label: str = str(entry.get("label") or "").strip()
+        pattern: str = str(entry.get("pattern") or "").strip()
+        if not label or not pattern:
+            raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {where}[{i}] needs BOTH a label and a pattern — a cue "
+                             f"nobody can name is a hit nobody can act on")
+        try:
+            cues.append((label, re.compile(pattern)))
+        except re.error as exc:
+            raise SystemExit(f"FAIL-CLOSED (pipeline_paths): {where}[{i}] ({label}) does not compile: {exc}") from exc
+    return tuple(cues)
+
+
+# BUG-1343: one read, one home. The detector in stage2_schema and the run summary read these, so a cue cannot be
+# declared in config and silently unused by the census.
+CONTAMINATION_CUES: tuple[tuple[str, "re.Pattern[str]"], ...] = contamination_cues()
 S2_EXTRACTION_TYPE_DOMINANCE_WARN_RATIO=float(_CFG.get("stage2", {}).get("extraction_type_dominance_warn_ratio", 0.95))  # D2376: over-claim canary
 WATCHDOG_INTERVAL_SECS=int(_CFG.get("watchdog", {}).get("interval_secs", 60))  # D2384: S2 watchdog poll interval
 WATCHDOG_STALL_CHECKS=int(_CFG.get("watchdog", {}).get("stall_checks", 3))  # D2384: stall polls before flagging

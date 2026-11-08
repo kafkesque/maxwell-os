@@ -67,6 +67,8 @@ from pipeline.stage2_schema import (
     _normalize_role_fields,
     _sanitize_books,
     _warn_extraction_type_dominance,
+    contamination_cue,
+    null_shape,
 )
 from pipeline.stamp import get_pipeline_commit, make_hash_id, stamp_record
 
@@ -75,17 +77,30 @@ def _singleton_result_to_fb(result: dict, item: dict, gate_enabled: bool) -> dic
     """Convert one singleton LLM result into an FB record (D2xxx).
 
     Shared by the per-singleton and batched paths. Returns
-    None / {"_null": True} / {"_gate": True} / the FB dict.
+    None / {"_null": True} / {"_gate": True} / {"_failed": True} / the FB dict.
+
+    BUG-1343: the singleton path is the surface contamination can actually reach — measured 2026-11-07, the one
+    live passage in the corpus carrying instruction-shaped text sits at char 541, past the convergent (400) and
+    single-source (300) budgets and INSIDE the singleton one (2000). So the census is applied here too: a NULL
+    carries its SHAPE and, when its own passage contains instruction-shaped text, the CUE that named it. Nothing
+    is refused and nothing is rewritten — the model's verdict stands; what changes is that the row can now be told
+    apart from a genuine finding (and from the bare shape a blind directive produces).
     """
     route: str = result.get("route", "FB").strip().upper()
     if route == "NULL":
-        return {"_null": True}
+        return {"_null": True, "cluster_id": item.get("cluster_id", ""),
+                "_null_shape": null_shape(result),
+                "_null_cue": contamination_cue(str(item.get("text") or "")),
+                "_null_model_reason": str(result.get("null_reason") or "")[:200]}
     # D2417 (BUG-145): repair extraction_type/content_type conflation.
     result = _normalize_role_fields(result)
     name: str = result.get("name", "").strip()
     definition: str = result.get("definition", "").strip()
     if not name or len(definition) < 30:
-        return {"_null": True}
+        # BUG-1343: told apart at no cost — an incomplete FB is not an empty passage, and the two must not share
+        # one representation. Behaviour unchanged: still counted as a NULL, still marked processed.
+        return {"_null": True, "_null_shape": "incomplete_fb",
+                "_null_model_reason": "the reply carried no name or a definition under 30 chars — an incomplete FB"}
     is_summary: bool = result.get("is_summary", False)
     extraction_type: str = result.get("extraction_type", "").strip()  # D2376
     content_type: str = result.get("content_type", "principle").strip()
@@ -257,6 +272,8 @@ def process_singletons(
     all_fbs: list[dict] = []
     total_extracted: int = 0
     total_null: int = 0
+    null_shapes: Counter = Counter()  # BUG-1343: bare (the blind-directive shape) / reasoned / named / incomplete
+    total_null_cued: int = 0          # BUG-1343: NULLs drawn from passages carrying instruction-shaped text
     total_failed: int = 0  # BUG-181#3 (2026-08-27): schema-defective records (fail-closed)
     prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
     prep_lock: threading.Lock = threading.Lock()
@@ -474,6 +491,9 @@ def process_singletons(
                     continue
                 if fb.get("_null"):
                     total_null += 1
+                    null_shapes[str(fb.get("_null_shape") or "bare")] += 1
+                    if fb.get("_null_cue"):
+                        total_null_cued += 1
                     processed_ids.add(item["cluster_id"])
                     continue
                 if fb.get("_gate"):
@@ -499,7 +519,9 @@ def process_singletons(
 
     print("\n✅ Singleton extraction complete:")
     print(f"   Extracted FBs: {total_extracted}")
-    print(f"   NULL routes:   {total_null}")
+    print(f"   NULL routes:   {total_null} ({dict(sorted(null_shapes.items())) if null_shapes else 0})")
+    print(f"   NULL from cued passages: {total_null_cued} (instruction-shaped text in the passage — a CENSUS, "
+          f"nothing refused; BUG-1343)")
     print(f"   Schema-FAILED: {total_failed}")  # BUG-181#3 (2026-08-27): fail-closed
     print(f"   extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
     print(f"   Output:        {STAGE2_SINGLETON_OUTPUT}")

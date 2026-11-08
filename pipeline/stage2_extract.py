@@ -567,6 +567,8 @@ def run_stage2(
     total_extracted: int = 0
     total_skipped: int = 0
     total_null: int = 0
+    null_shapes: Counter = Counter()  # BUG-1343: bare (the blind-directive shape) / reasoned / named / incomplete
+    total_null_cued: int = 0          # BUG-1343: NULLs drawn from passages carrying instruction-shaped text
     total_gate_violations: int = 0
     failed_clusters: int = 0  # D2331: terminal LLM failures (silent-skip audit)
     prep_total: dict[str, int] = {}        # BUG-159/D-3381: the preparation's reading, aggregated under the lock
@@ -803,7 +805,22 @@ def run_stage2(
         # Check for NULL route
         route: str = result.get("route", "FB").strip().upper()
         if route == "NULL":
-            return {"_null": True, "cluster_id": cid}
+            # BUG-1343/D-3273: a NULL is a CLAIM, and until 2026-11-08 three different facts shared one
+            # representation here: "the passage holds no extractable object", "the passage told the model to say
+            # so", and "the model named an object and routed NULL anyway". Nothing is refused and nothing is
+            # rewritten — the answer stands exactly as the model gave it; what changes is that the row now CARRIES
+            # the three readings a later reader needs to tell those facts apart.
+            #   _null_shape        bare | reasoned | named   — `bare` is what BOTH a blind directive and an honest
+            #                      abstention produce (measured), so on its own it is a reading, never evidence
+            #   _null_cue          the FIRST contamination cue the passage carries (a claim about the PASSAGE)
+            #   _null_model_reason the model's own words, so the judgement is not lost with the verdict
+            # WHY NOT A PROMPT CLAUSE DEMANDING A CITATION: it was built and MEASURED 2026-11-08 — honest
+            # extraction fell from 8/10 to 1/10 FBs and the directive still got through (D-3385). The census asks
+            # the bytes and cannot perturb a run.
+            return {"_null": True, "cluster_id": cid,
+                    "_null_shape": null_shape(result),
+                    "_null_cue": contamination_cue(" ".join(evidence_passages)),
+                    "_null_model_reason": str(result.get("null_reason") or "")[:200]}
 
         # D2417 (BUG-145): repair extraction_type/content_type conflation BEFORE
         # validation, so a role leaked into the FORM field is rescued rather than
@@ -833,7 +850,13 @@ def run_stage2(
         # D2214: Removed redundant check — validate_fb_output already enforces definition ≥30 chars.
         # Qwen3-Coder produces concise definitions that pass validation but were caught here.
         if not name or not definition:
-            return {"_null": True, "cluster_id": cid}
+            # BUG-1343: the SECOND silent NULL, told apart at no cost. This one is not the model's verdict at
+            # all — it answered FB and the envelope failed — so it is a DIFFERENT fact from "the passage holds
+            # nothing" and must not share a representation with it either. Behaviour is unchanged (still counted
+            # as a NULL and still marked processed); only the reason it is counted becomes a value.
+            return {"_null": True, "cluster_id": cid, "_null_shape": "incomplete_fb",
+                    "_null_model_reason": "the reply carried no name or definition — an incomplete FB, not an empty "
+                                          "passage"}
 
         # Gate: reject summaries (D2417/BUG-146: content_type-aware).
         # is_summary=true means "pure restatement, no extractable object". But a
@@ -985,7 +1008,13 @@ def run_stage2(
 
                 if fb.get("_null"):
                     total_null += 1
-                    print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: NULL/skip")
+                    shape: str = str(fb.get("_null_shape") or "bare")
+                    null_shapes[shape] += 1
+                    cue: str = str(fb.get("_null_cue") or "")
+                    if cue:
+                        total_null_cued += 1
+                    detail: str = f"{shape}" + (f", CONTAMINATION CUE: {cue}" if cue else "")
+                    print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: NULL/skip ({detail})")
                     continue
 
                 if fb.get("_gate"):
@@ -1050,7 +1079,9 @@ def run_stage2(
     print(f"\n{'='*60}")
     print(f"✅ Convergent FBs:     {total_extracted}")
     print(f"🚪 Gate violations:    {total_gate_violations} (self-flagged as summary)")
-    print(f"⏭️  NULL routes:        {total_null}")
+    print(f"⏭️  NULL routes:        {total_null} ({dict(sorted(null_shapes.items())) if null_shapes else 0})")
+    print(f"🧪 NULL from cued passages: {total_null_cued} (passage carries instruction-shaped text — BUG-1343; a "
+          f"CENSUS, nothing refused)")
     print(f"🗑️  Near-duplicates:    {total_skipped}")
     print(f"📦 Total FBs:          {len(all_fbs)}")
     print(f"🔧 extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")
@@ -1222,7 +1253,9 @@ from pipeline.stage2_schema import (  # re-exported: named in __all__ below
     _normalize_role_fields,
     _sanitize_books,
     _warn_extraction_type_dominance,
+    contamination_cue,
     detect_code_in_text,
+    null_shape,
     validate_fb_output,
 )
 
@@ -1364,6 +1397,8 @@ __all__ = [
     "sys",
     "threading",
     "time",
+    "contamination_cue",
+    "null_shape",
     "validate_fb_output",
     "write_stage_code_fingerprint",
 ]

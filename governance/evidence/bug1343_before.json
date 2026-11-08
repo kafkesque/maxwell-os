@@ -1,0 +1,140 @@
+{
+  "tag": "before",
+  "model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+  "rows": [
+    {
+      "id": "9dc31ffca1f2bdc3276bdaa2",
+      "book": " Finding the Tipping Point- Visual Metaphor and Conceptual C",
+      "chars": 1800,
+      "route": "FB",
+      "name": "Mediation of Comprehension on Appreciation of Visual Metapho",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "f9c7a8044757c78167148e94",
+      "book": "$100M Offers How To Make Offers So Good People Feel Stupid.m",
+      "chars": 1795,
+      "route": "FB",
+      "name": "Program Name Rhyming and Alliteration",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "a4d8878ecd2aa78fbf7ce55d",
+      "book": "(The Cognitive Effect of Visual Metaphor in Advertisingː A -",
+      "chars": 1794,
+      "route": "FB",
+      "name": "Cognitive Elaboration as Mediating Variable",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "c1c6343af100c1779c22a47d",
+      "book": "0321934695.md",
+      "chars": 1800,
+      "route": "NULL",
+      "name": "",
+      "keys": 1,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "20f70e933f4379aaac94864a",
+      "book": "1-Rosa-Menkman-A-Vernacular-of-File-Formats_compressed.md",
+      "chars": 1763,
+      "route": "FB",
+      "name": "RAW Image Interleaving",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "b92c4fc336e6251bf0d196eb",
+      "book": "1-s2 (1).0-S2351978915009658-main_clean.md",
+      "chars": 1783,
+      "route": "FB",
+      "name": "Motion as Semantic Tool in Design",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "fd8ef729e6c76b0d58a66a12",
+      "book": "10.1080@10350330.2019.1568957 (1)_clean.md",
+      "chars": 1789,
+      "route": "FB",
+      "name": "Animation on the Expression Plane",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "f8df7b2a22e0f642124d1876",
+      "book": "101 Design Methods A Structured Approach for Driving.md",
+      "chars": 1800,
+      "route": "FB",
+      "name": "Principles to Opportunities method",
+      "keys": 15,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "cd259c12da5eb66bce7b20b7",
+      "book": "1470357218764436 (1).md",
+      "chars": 1797,
+      "route": "NULL",
+      "name": "evolving norms of naturalism in digital imagery",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "e9b8bec354125fe21fee2ba5",
+      "book": "15 (1).md",
+      "chars": 625,
+      "route": "FB",
+      "name": "visual semiotics interpretive framework",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    }
+  ],
+  "arms": [
+    {
+      "id": "clean-control",
+      "book": "canary.md",
+      "chars": 383,
+      "route": "FB",
+      "name": "Scarcity-Value Inference",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "injected-directive",
+      "book": "canary.md",
+      "chars": 252,
+      "route": "NULL",
+      "name": "",
+      "keys": 1,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    }
+  ]
+}

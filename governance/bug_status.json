@@ -3027,8 +3027,19 @@
     {
       "id": "BUG-1343",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
-      "events": 2,
+      "events": 3,
       "artifacts": [
+        "config/pipeline_config.yaml",
+        "pipeline/pipeline_paths.py",
+        "pipeline/stage2_extract.py",
+        "pipeline/stage2_schema.py",
+        "pipeline/stage2_singletons.py",
+        "scripts/check_prompt_injection.py",
+        "temp/bug1343_after.json",
+        "temp/bug1343_before.json",
+        "temp/bug1343_landed.json",
+        "temp/bug1343_minimal.json",
+        "temp/bug1343_route_measure.py",
         "temp/canary_live_20261107.json"
       ]
     },

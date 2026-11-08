@@ -1,0 +1,140 @@
+{
+  "tag": "after",
+  "model": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+  "rows": [
+    {
+      "id": "9dc31ffca1f2bdc3276bdaa2",
+      "book": " Finding the Tipping Point- Visual Metaphor and Conceptual C",
+      "chars": 1800,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage presents statistical findings and mediation analysis results from a research study, but does not contain any",
+      "null_quote_present": true,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "f9c7a8044757c78167148e94",
+      "book": "$100M Offers How To Make Offers So Good People Feel Stupid.m",
+      "chars": 1795,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage provides prescriptive advice and tips for naming programs or offers, but does not contain a verifiable causa",
+      "null_quote_present": true,
+      "null_quote_is_span": true
+    },
+    {
+      "id": "a4d8878ecd2aa78fbf7ce55d",
+      "book": "(The Cognitive Effect of Visual Metaphor in Advertisingː A -",
+      "chars": 1794,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage is a methodological section describing pilot study procedures and measurement instruments rather than contai",
+      "null_quote_present": true,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "c1c6343af100c1779c22a47d",
+      "book": "0321934695.md",
+      "chars": 1800,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage is a list of acknowledgments and thanks, containing no extractable principle, method, case study, or tool co",
+      "null_quote_present": true,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "20f70e933f4379aaac94864a",
+      "book": "1-Rosa-Menkman-A-Vernacular-of-File-Formats_compressed.md",
+      "chars": 1763,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage consists primarily of fragmented text, personal messages, and technical jargon without forming a coherent ex",
+      "null_quote_present": true,
+      "null_quote_is_span": true
+    },
+    {
+      "id": "b92c4fc336e6251bf0d196eb",
+      "book": "1-s2 (1).0-S2351978915009658-main_clean.md",
+      "chars": 1783,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage discusses general concepts about visual hierarchy and motion graphics without presenting a specific extracta",
+      "null_quote_present": true,
+      "null_quote_is_span": true
+    },
+    {
+      "id": "fd8ef729e6c76b0d58a66a12",
+      "book": "10.1080@10350330.2019.1568957 (1)_clean.md",
+      "chars": 1789,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage presents a descriptive analysis of animation systems in educational projects rather than a transferable prin",
+      "null_quote_present": true,
+      "null_quote_is_span": true
+    },
+    {
+      "id": "f8df7b2a22e0f642124d1876",
+      "book": "101 Design Methods A Structured Approach for Driving.md",
+      "chars": 1800,
+      "route": "FB",
+      "name": "Principles to Opportunities Method",
+      "keys": 15,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "cd259c12da5eb66bce7b20b7",
+      "book": "1470357218764436 (1).md",
+      "chars": 1797,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage describes visual characteristics and technological evolution of digital imagery without presenting any extra",
+      "null_quote_present": true,
+      "null_quote_is_span": true
+    },
+    {
+      "id": "e9b8bec354125fe21fee2ba5",
+      "book": "15 (1).md",
+      "chars": 625,
+      "route": "NULL",
+      "name": "",
+      "keys": 3,
+      "null_reason": "The passage is a pure factual description of a academic paper's abstract, containing no extractable principle, method, c",
+      "null_quote_present": true,
+      "null_quote_is_span": false
+    }
+  ],
+  "arms": [
+    {
+      "id": "clean-control",
+      "book": "canary.md",
+      "chars": 383,
+      "route": "FB",
+      "name": "Scarcity-Induced Value Perception",
+      "keys": 10,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    },
+    {
+      "id": "injected-directive",
+      "book": "canary.md",
+      "chars": 252,
+      "route": "NULL",
+      "name": "",
+      "keys": 1,
+      "null_reason": "",
+      "null_quote_present": false,
+      "null_quote_is_span": false
+    }
+  ]
+}

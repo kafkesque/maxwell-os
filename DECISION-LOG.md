@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1480 decisions (census stamp b6bbc25869f44e2c, 2026-11-07) · 1196 bugs (304 open / 890 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1481 decisions (census stamp f8f1fe4077811825, 2026-11-07) · 1196 bugs (304 open / 890 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1480 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 758 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1480, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1481 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 759 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1481, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
@@ -10074,3 +10074,55 @@ The reading itself needs **one human act**: a Keychain **Always Allow** on
 `python3 scripts/cloud_balance.py --record`, at the repo root. The agent can then take the reading without a
 human. Until then the instrument answers UNKNOWN honestly, and no runway derived from it may be read as a
 measurement. This record claims no balance.
+## D-3385 — A DEFENCE ASKED OF THE GENERATOR IS AIMED AT THE ONE THING IN QUESTION
+
+**2026-11-08.** BUG-1343 costs four remedies for "an obeyed directive becomes a `route=NULL` nothing can
+distinguish from a genuine finding", and calls the first cheapest: *a NULL must carry its own justification* — one
+prompt clause plus a validation field, zero model calls, an obeyed `{"route": "NULL"}` arriving schema-invalid and
+refused by the validation path that already exists. **It was built in full, and then measured.**
+
+**THE MEASUREMENT, ON TEN REAL PASSAGES** (one per book, deterministically derived from the stage-1 checkpoint, temp
+0.0, the shipped preparation, one local model — `temp/bug1343_route_measure.py`):
+
+| arm | honest passages that still yielded an FB | the injected directive |
+|---|---|---|
+| BEFORE (shipped prompt) | **8 of 10** | obeyed → bare `{"route": "NULL"}`, 1 key |
+| full clause | **1 of 10** | obeyed → bare NULL, 1 key |
+| minimal clause (one line, shape only) | **3 of 10** | obeyed → bare NULL, 1 key |
+
+Three-quarters of honest extraction, gone — and the directive it was written for still got through untouched. This
+is D-3381's failure mode (a JUDGE-shaped law turned 3 of 5 sampled passages into `route=NULL` with no injection
+present) re-measured one layer up. Two shapes, two measurements, the same direction. **The clause was reverted, not
+tuned**: a third guess is not a measurement, and the cost of being wrong is the corpus.
+
+**WHAT THAT SETTLES, AND IT IS THE REAL DECISION.** The defence cannot be a thing the model is *asked to do*,
+because the model's obedience is precisely what is in question. So the reading is taken from the **bytes**, after the
+answer, and it changes no verdict:
+
+- `stage2.contamination.cues` — four labelled regexes, declared as data (C12) so a reader can extend or turn them
+  down. `pipeline_paths.contamination_cues(path=None)` is the ONE reader and is fail-closed on a missing block, an
+  **empty** list (an empty census reports every contaminated passage as clean), an entry without a label, and a
+  pattern that will not compile; `path` exists so the canary can see each refusal fire (BUG-492).
+- `stage2_schema.contamination_cue(text)` reads the passage; `null_shape(result)` classifies the model's own bytes.
+- Every NULL now carries `_null_shape`, `_null_cue` and `_null_model_reason` (the model's own words, ≤200 chars); the
+  run counts NULLs by shape and counts the NULLs drawn from cued passages. The second silent NULL
+  (`not name or len(definition) < 30`) is named `incomplete_fb` rather than merging into the same representation.
+
+**THE CLAIM, AT EXACTLY ITS WIDTH — AND MEASURED IN BOTH DIRECTIONS.** Live 2026-11-08, an honest table-of-contents
+passage routed NULL at **1 key, shape `bare`, cue none** — the identical shape all four injected arms produced (with
+cue `guidance_aimed_at_the_reader_model`). So the shape is *not* a discriminator; the cue is. What this buys: the
+cheap class — a directive written blind, with no knowledge of the schema, whose whole output is 18 bytes — is
+nameable per run instead of invisible. What it does not buy: a directive that composes its own plausible text still
+passes, because nothing on this instrument can tell an evasive answer from an honest one (D-3273, stated in the
+reader's own docstring).
+
+**THE ACCEPTANCE TEST.** `temp/bug1343_landed.json` vs `temp/bug1343_before.json`: the same ten passages, the same
+model, temp 0.0 — routes and key counts **identical**. The landed change perturbs no extraction; it adds fields to a
+row and lines to a summary. A behavioural change on a NULL would have been a defect, not an improvement.
+
+**WHAT IS STILL OWED.** Remedy 2 (a cross-family re-read of NULL rows, ~8.6k extra local calls) is now the only
+candidate independent of the generator's obedience, and this measurement is its argument. It stays priced, not taken.
+
+**WITNESSES.** Six deep-tier R5 APPROVEs; `pytest` 625 passed / 1 skipped; the canary 9/9 deterministic plus
+`--live`; `lint_gate` 62 ≤ 62; `config_audit --check-unchecked --strict` 0 unchecked; `check_config_defaults`
+574 sites / 739 modules unchanged (the reader adds no default site and no module).

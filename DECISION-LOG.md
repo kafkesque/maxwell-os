@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1486 decisions (census stamp 55df7ce3421eff76, 2026-11-07) · 1198 bugs (299 open / 897 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1488 decisions (census stamp af8536614f092023, 2026-11-07) · 1199 bugs (299 open / 898 closed / 2 held; highest OPEN = BUG-1356) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1486 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 764 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1486, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1488 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 766 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1488, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10504,3 +10504,94 @@ beside **`runway 30.6 h`**. Verdict OK, rc 0. Controls **55/55** (was 49). R5 de
 owner's), never a cell for an agent to move. It does not average, smooth or weight the windows: an average would
 invent a span nobody declared. And it does not touch `burn_state`'s floor arithmetic or the BY MODEL split, which now
 inherits the hotter rate — the conservative direction, the same rule, not a second one.
+## D-3391 — A GRAPH-EXPANDED ROW MAY NEVER DISPLACE A MEASURED ONE (BUG-1352, BUG-1356)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-1352, BUG-1356
+
+BUG-1352's limb 1 landed the ordering rule — a row the query was compared to outranks a row it never was — and
+measured 661 → 0 inversions over 34 queries. It did not answer the question underneath. Expansion can only appear
+when the seed leg returns FEWER rows than `limit`, so inside a full answer D2205 P1 contributes nothing but
+metadata; making it contribute ROWS means letting an unmeasured row displace a measured one. That is a change to a
+ratified decision's served contract, so it waited for the owner rather than for a patch.
+
+**THE OWNER'S WORD (2026-11-08): OPTION (a).** Metadata-only expansion is the whole of P1's served value. Option
+(b) — `limit` means "measured rows" plus a separately named graph allowance — was rejected as future tax: it
+silently changes what `limit` means for every existing consumer, needs a new boundary rule, a new cap and new
+controls, and no consumer asked.
+
+**THE BUG'S COST WAS INVISIBLE FOR ONE REASON, AND THE FIX HAD THE SAME HOLE.** Nothing compared the served order to
+the score it was built on — which is how 661 inversions survived. Limb 1 repaired the order and left the repair
+guarded by nothing but the fact that nobody had touched the function since. That is the BUG-492 class exactly: a
+fact nothing runs is a comment. So limb 2 is a contract with three faces:
+
+| face | where | what it says |
+|---|---|---|
+| the CODE | `pipeline/retrieve.py::graph_aware_search` | which rows may precede which; zero expanded rows at `seeds == limit` is EXPECTED |
+| the CONTROL | `tests/test_served_order_contract_bug1352.py` | ten controls, pinned by `just test` |
+| the PROOF the controls can fail | `governance/evidence/bug1352_mutation_check.py` | three mutations, each reddening 1–3 of them |
+
+The controls are specific on purpose: a measured row beats an unmeasured one at prior 1e9 against a −50.0
+measurement; with no measurement at all the order is the prior EXACTLY (the declared degraded arm is the old
+behaviour, not a new invention); with `seeds == limit` an expansion reachable in ONE hop still does not appear; with
+room it appears LAST and names the seed that reached it; and at every `limit` in 1..4 no expanded row precedes a
+measured one.
+
+**THE METADATA IS COUNTED, AND COUNTING IT FOUND A SECOND BUG.** `governance/evidence/bug1352_graph_metadata_measure.py`
+drives the served path over the 29 owner-signed ruler queries at the production width:
+
+| reading | measured |
+|---|---|
+| served rows carrying ≥1 edge | **287 of 290 (99.0%)** |
+| edges published to a caller | **13,415** |
+| answers carrying metadata ON the owner-signed anchor | **29 of 29** |
+| expanded rows served | **0** — the contract, on the live store |
+| answers naming a contradiction | **0 of 29** |
+
+That last row is not an accident of the sample. The store's inventory, same receipt: of 7,649 canonical FBs,
+`related_fbs` is populated on 6,585, and `contradicts_fbs` and `prerequisite_fbs` on **zero**; all 131,163
+`related_fbs` edges are the four declared SYMMETRIC types (source_crossover 124,700 / domain_overlap 32,307 /
+discipline_overlap 21,071 / semantic_near 1,942). The neighbourhood says *another object sits near this one*; it
+never says *this claim is contradicted*. Two of the three edge classes the door publishes are empty on every row,
+which makes `contradicts: []` a negative nothing measured — filed as **BUG-1356**, and the docstring sentence that
+claimed otherwise was deleted rather than softened (D-3273).
+
+**WHAT DID NOT CHANGE, WHICH IS THE ACCEPTANCE TEST.** No ordering, no limit, no pool width, no payload key. Ten
+controls pass on both sides because both sides are the same code path; the six pre-existing BUG-1348/1352 readers
+were not touched. A contract declaration that altered behaviour would be a different bug wearing this one's number.
+
+**RESIDUAL, NAMED.** (a) The contract is enforced for the graph-aware door; `agentic_search` reaches rows by another
+route and these controls do not cover it. (b) `_graph_score` is still computed for every row although it now orders
+only the unmeasured band — a cleanup, not a defect, so it waits for one. (c) The metadata's VALUE is measured as a
+COUNT; whether an edge is useful is judged by no instrument here, and the receipt says so in `limits`.
+## D-3392 — THE OWNER'S NOTIFY TRIGGER IS 1.00 USD (BUG-1347)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-1347
+
+D-3378 clause 1 recorded the owner's words of 2026-11-07 — "notify me at 0.10 USD" — as a BALANCE threshold in
+`config/delegation_economy.yaml#burn.notify_balance_below_usd`. On 2026-11-08 the owner read the runway table and set
+the cell to **1.00 USD**. The unit, the rule that no agent may move it, and the STALE behaviour are unchanged.
+
+**WHY THE OLD NUMBER COULD NOT BE ACTED ON.** A threshold is a promise about the time available to act, and BUG-1347's
+ladder had just measured the burn that decides how much time a dollar buys:
+
+| threshold | runway at the measured rate (0.1516 USD/h) |
+|---|---|
+| 0.10 USD | **~40 minutes** — inside the shortest declared window (2 h) |
+| 1.00 USD | **~6.6 hours** — clears one short window with room to spare |
+
+The first row is the defect: the notice arrives, the money is gone, and the horizon between them is finer than the
+instrument's own resolution. The second is the smallest round number that does not have that property.
+
+**AND THE REGISTER WAS CARRYING A SECOND HOME FOR IT.** D-3378's clause quotes `= 0.10 USD` as a ratified sentence.
+That sentence is dated history and it stays, but a reader cannot tell a dated quote from a live declaration by
+looking at it — so this record says which one the cell is (C12: one declared home per number, and no decision text is
+that home). D-3378 is NOT superseded: its rule stands in full, which is why it is named in `does_not_supersede`
+alongside D-3390, whose ladder is the instrument the choice was priced on.
+
+**MEASURED AFTER.** `--selftest` 55/55 — the three notify controls read the declared cell, so a moved cell is
+exercised rather than assumed: fires at the threshold, silent above it, UNMEASURED with no reading, STALE when the
+reading is older than `max_balance_age_hours`. Direct read: `notify_balance_below_usd = 1.0`; `notify_reading` fires at
+1.00 and 0.99 and is silent at the measured balance (4.58 USD, 4.9 h old).
+
+**THE BOUNDARY, UNCHANGED.** The agent may not move this cell. An owner number is an owner act; this record only makes
+sure the register says the same thing the cell does.

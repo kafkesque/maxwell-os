@@ -189,6 +189,11 @@ def _served_order_key(fb: dict) -> tuple[int, float]:
     rows — fall back to the quality prior, which is the one thing true about them. When nothing was
     measured at all (rerank unavailable, lexical pool) every row takes the prior, so the degraded arm is
     exactly the previous behaviour rather than a new invention.
+
+    THE CONTROL (BUG-1352 limb 2, 2026-11-08): `tests/test_served_order_contract_bug1352.py` — ten
+    controls, and three mutations of this rule run against them in `temp/mutate_check_bug1352.py` so
+    each control is SEEN to fire. Until they existed, this rule's only guard was the memory of the
+    sitting that wrote it, which is the BUG-492 class: a fact nothing runs is a comment.
     """
     rel: dict = relevance_of(fb)
     if rel["scored"]:
@@ -1203,9 +1208,24 @@ def graph_aware_search(
          unavailable, lexical pool) every row takes that prior, which is the declared degraded arm.
       5. Return top-k with _graph metadata attached
 
-    Result: Retrieves FBs that are semantically close AND structurally
-    connected, not just semantically similar. Surfaces contradictions
-    alongside supporting evidence.
+    THE SERVED-VALUE CONTRACT (BUG-1352 limb 2, D-3391 — the owner's word, option (a)). Expansion's
+    served value is METADATA. A row reached by expansion may NEVER displace a row the query was
+    compared to, so when the seed leg already fills `limit` no expanded row can appear in an answer.
+    That is the contract, not a defect, and it is EXECUTED in `tests/test_served_order_contract_bug1352.py`
+    so the next reader does not repair it: the fix for a caller who wants expanded ROWS is a separately
+    named allowance on D2205 P1, never a relaxation of the ordering (option (b), rejected as future tax —
+    it would silently change what `limit` means for every existing consumer).
+
+    WHAT THE METADATA ACTUALLY IS, MEASURED (receipt:
+    governance/evidence/bug1352_graph_metadata_measure.json, 2026-11-08). Over the 29 owner-signed ruler
+    queries at the production width: 287 of 290 served rows (99.0%) carry at least one edge, 13,415
+    edges published, and the owner-signed anchor carries metadata in 29 of 29 answers. BUT the store's
+    edge inventory is one class, not three: of 7,649 canonical FBs, `related_fbs` is populated on 6,585
+    and `contradicts_fbs` / `prerequisite_fbs` on ZERO — and all 131,163 `related_fbs` edges are the four
+    declared SYMMETRIC types (source_crossover, domain_overlap, discipline_overlap, semantic_near), i.e.
+    co-location and nearness. So the neighbourhood says "another object sits near this one"; it does not
+    say "this claim is contradicted" or "this depends on that". A caller reading an empty `contradicts`
+    list as "nothing contradicts this" is reading a negative nothing measured (D-3273, BUG-1355).
 
     Args:
         conn: Read-only SQLite connection

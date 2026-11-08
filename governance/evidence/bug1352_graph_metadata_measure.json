@@ -1,0 +1,2466 @@
+{
+  "bug": "BUG-1352",
+  "decision": "D-3391",
+  "what": "D2205 P1 served value = METADATA: how much metadata a served answer actually carries",
+  "instrument": {
+    "interpreter": "/Users/barn/miniforge3/bin/python3",
+    "leg": "vec-loader present",
+    "canonical_run": "rechunk-v4-20260929",
+    "pool_width": 100,
+    "limit": 10,
+    "path": "pipeline.retrieve.graph_aware_search (the door's default: graph_aware=true)",
+    "ruler": "config/golden/retrieval_queries.yaml",
+    "queries": 29,
+    "commit": "c68e51d0"
+  },
+  "reading": {
+    "answers": 29,
+    "answers_with_any_metadata": 29,
+    "rows": 290,
+    "rows_with_metadata": 287,
+    "rows_with_metadata_pct": 99.0,
+    "expanded_rows_served": 0,
+    "edges_published": 13415,
+    "answers_carrying_a_contradiction": 0,
+    "anchors_carrying_metadata": 29
+  },
+  "inventory": {
+    "canonical_rows": 7649,
+    "rows_carrying": {
+      "related_fbs": 6585,
+      "contradicts_fbs": 0,
+      "prerequisite_fbs": 0
+    },
+    "related_edges": 131163,
+    "relationship_types": {
+      "source_crossover": 124700,
+      "domain_overlap": 32307,
+      "discipline_overlap": 21071,
+      "semantic_near": 1942
+    },
+    "declared_symmetric_types": [
+      "semantic_near",
+      "source_crossover",
+      "discipline_overlap",
+      "domain_overlap"
+    ],
+    "edge_classes_EMPTY": [
+      "contradicts_fbs",
+      "prerequisite_fbs"
+    ]
+  },
+  "limits": [
+    "counts adjacency the store holds; says NOTHING about whether an edge is useful, correct or non-obvious to the reader (no instrument here judges that)",
+    "an edge count is not a value count: one relation may be the only one worth having, and one row may carry ten that say nothing",
+    "`expanded_rows_served` is EXPECTED to be 0 when the seed leg fills `limit` — that is the D-3391 contract, not a defect (see tests/test_served_order_contract_bug1352.py)"
+  ],
+  "per_query": [
+    {
+      "query": "how do organizations recover from a major crisis",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 562,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "334e75a2f5d1d57ef40ecf864890b8a26aed71371a21a07a1ce043c73d9b6b44",
+          "is_seed": true,
+          "edges": 25,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d7b3deddf12d9b76e1af31fe98402f09b00123bd5cd349438a658525044cce7a",
+          "is_seed": true,
+          "edges": 31,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "bde5cff89fc34a64d75e57ccb03f1f95a0a813f6081d20aec11e278907c1fb9a",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "0c725b6702456359b4b053b7d27572b2323e6eeb4b92cba2227465ff98983936",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d5f80c6f01270a2cd1045dc06ba99c902efed556bbf54d9f67f3bab9a63c29c0",
+          "is_seed": true,
+          "edges": 29,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c558c8e223f6fb548f1db59bb5a04297fab58f5bfda829b099c609890e06dc1d",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "533764890644d9a83740c8d85120c7693d31bda145b9c1d8c4a51232685f2b8b",
+          "is_seed": true,
+          "edges": 364,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "51600d8375a641aa838d044c5d40f209445adf67e4272db07b475ebde0dee86d",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4b9b4d70fce5f38b80d8caaaed192c3e71c16d4c0da2f3b756d82af52bc54585",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6446129fcc914bd49bc6d6b5af881017f00cc781ff9d800abbf4b9dca9ecf4ce",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "what makes teams psychologically safe",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 222,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "790c8ced9e9d018d3a9c9b7b57ceb26704c4d96212673d38730d901fbf4d48e1",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "638d75b5b6f3f761f1da3dda00c38a554603339aeb464ea05944399f5cc292b3",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3e68051d4f553a219086d64dc5dadfff2e17dab1c55c6b9a0e3059cf0618b3d4",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "54a598765d4c067d0b7cffccc9481c9c741e09f81b83fda0ede3c24909e0d041",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "2ee98b436af8f4c919ec37ee7df3b4152958500dde786d6da574b5a6aafbb4cf",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "2363048bfdccec7e503dbd90ba1ffd82f949e5e43fdf00fc5b0adef1be3e4f74",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "02ed175468b193d1b38a76ac5ec2ea8935344701bd03c2178c2169647cffbd6a",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8d6162fb804a4bf21dd62ed7a781232f4d04f4b1ef6c6c9f7d28d8965fb9da66",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "010afcb6b4b9c4436a688805d6f51c8e5247e00d7808f62ebdbbbdefe6946812",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ddb7e3527b95943968219bbe422fc005f7bff3fb3a37accc4a5288760a103fab",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why do feedback loops stabilize a system",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 950,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "334c49ae6b7a2dadbc52e9e36f48006f77050062528d6a727127b211473262d5",
+          "is_seed": true,
+          "edges": 551,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "b8882357d487bac64309c399201d0fd29c64d3816b0d4ec63fb65b9cb5275fe4",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7475d0ed8d29c62ec77dc02b1490ffef99b46198216837bed6d0c794d172ecef",
+          "is_seed": true,
+          "edges": 1,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "98f25a79cd27e81353f7cdf97dd3e32727397fdb8482606e0404f03069fe6d21",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9b7577b0851ad4397a1996de9f3f422d3e2c76c9b4de954403b4b972bb199b70",
+          "is_seed": true,
+          "edges": 51,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3fd2cea27f1f0cb58df7debc3c8f7d8a6129b2f54b50b4699b73fa8b3ff05e96",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a92f6340e1aee71646e39027bbb69526736597f0f61bfa74b119b0190f20c96d",
+          "is_seed": true,
+          "edges": 9,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "beb265bd9b348dcaf20226b6a14c8c9f81f28dd23baabcf21691ea6e75b3215c",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a9722169ddca1c7dc2c34a677b490bf4f7dfe029aa467beada5763944310ecb3",
+          "is_seed": true,
+          "edges": 283,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "01a444c5eed39b08dd4c43bf351f62001a7d37f77e44f7dc9bbc58e6ed329d4c",
+          "is_seed": true,
+          "edges": 6,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how to build resilient distributed systems",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 239,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "124724124bc5d11951ab22085fe28c4d351aa4dd2f8475c4511d0b0e0c740cd8",
+          "is_seed": true,
+          "edges": 30,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c8e4c08192a2faa632a289a8e5c6fbdafb678fc4b21e05e5f39f16d1e4976a14",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "327e52d8a4f2e607c0cb7654055be3441d91a80ef5a9397bf6459cb9c9c61e29",
+          "is_seed": true,
+          "edges": 33,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e242daa9866dd7df5012642d8d479c1fcc20c196de33a6e5229c80dc54da082c",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "37d7834890d921fe0235489e7de0dd9fac2967a4bc1ffa147d4c588ac3a63374",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "74ae58d7d5afe8b4f2e15548496fa742f1c2436a81345fd1b7c5eac77115b0bf",
+          "is_seed": true,
+          "edges": 34,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "991e5cd763c6fe37380df8c4926551adf38a7befa03de991a55af05283905d36",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "94e89f1cda5ff647c82dd44d08ccaffbdd68c4a083c044d09872a73aa1347cfc",
+          "is_seed": true,
+          "edges": 13,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "0daa7359a851ebe56feeb926fa155e18cc4f8f6b05d58bef885f311242878bb4",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "2fa2cdbd10f2f7a83a013b41b219717f0ed7389e465e18c5494115a29e57b921",
+          "is_seed": true,
+          "edges": 10,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does the decoy effect influence choice",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 1173,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "1e76f09b3933ba9d8a5e4aa00e2ac49202f6a8f02a8a735953652805d2682d0b",
+          "is_seed": true,
+          "edges": 610,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ea33317107c8a4b71f16e1ab9c0ec4242e0dce7f06a162149dad7587631adebf",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ce1c081845043512e9b9057a8d8fa63c4f3baf68b5217fe8d9f80de0f64e6016",
+          "is_seed": true,
+          "edges": 443,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "b2e06813354735b246cd33fe6d12450e3a8adb9ad08d7c5db88e1dc9f0d27d48",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e4b2bcf75e0502ac7607b930d0befcf5711fc89300784645c4f0b21a8cdca01e",
+          "is_seed": true,
+          "edges": 6,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "becdc212d540da05e36e8204d517a9eeb7b3c8cd91ccf231d7ddcd36f8d94307",
+          "is_seed": true,
+          "edges": 10,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "53a221ed8a2ce2f871ce5c776d6db2b2da1f28e90854f02da8af8397c337a230",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "faf334ebcf27eb7c75ff2f4c6be26cae6d529653d0e7e48c64511417ce3eac0c",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c11fb24dbbef4a33e1d5ca4f91f6989b8a8d49cdc1dedfdcbbf41e1094e2604d",
+          "is_seed": true,
+          "edges": 4,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a80b7d140c37d2728b3b6dde801221428415421963edfcd894c52c8808e8bc69",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why is time treated like money",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 200,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "f95ab2de72689f2b5ce8598d7616e03aad49bbb7ef0f5b8357888ad1e417e472",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d6d67e838c37b50ccc2cd2e265edf900000f13d41d008b643d698269f8f3dd27",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d4c822d444eb6734dd86ccede178ddbe9487951cefccbe590b1609f1a74e6144",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "276c65432e9faaf9221f9fb43d40470e755007b299db4669113432e1f8305217",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "58203fa095440036495ce38cb7cb2cceda439df4d9be611e5b611f3cee932bec",
+          "is_seed": true,
+          "edges": 25,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "22ee715695c5cb52b82b0f77dc435240d0efc1d15595917f13d3b5e68d6a9bf1",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "61315c70ce714baba0c7e5decba939b58c12478e7fe0886ff6cd652668c420b8",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "bd05f543bb8e20c6844916c05f6190c8add323874d9a5a1d516170af91aa2dda",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9096bd04d7daca84f1cd803f156de83b6992823b9321120eb8610bc0c5de8361",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "24bb3c965df65c57024dd744657ffd9bdc82cfc538eb5e3df52443a47e353d30",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why is a task that matches your skill level more engaging",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 214,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "01a444c5eed39b08dd4c43bf351f62001a7d37f77e44f7dc9bbc58e6ed329d4c",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8330460b28468a6f6b299531b8098e2313e91e3fdfc07db1321050f601b2d655",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a2f1b07476c054e5d99c3f4bcc2f6fe2e71a80839b608ab3409bdf300e1d8809",
+          "is_seed": true,
+          "edges": 53,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a51a00f63e1db1c8abddece716cf8f10547ffde697ade820e85c0fa0e3e90427",
+          "is_seed": true,
+          "edges": 25,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "868e9fcafe6f1b703efe6c207533dd1f462bcf10d51f71498ccf1f3343b8f938",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "20f3e025d5db5f35f4d811f5622578289f4050cd04acd2a799158c4c0b3ad6fe",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5b18692c1f9a1bffbd2fa6b04bf1c03226d1cab34ff254e740876c5c2ab670c7",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "90232f23409c957908aa473b06290dd869a3350854c418aa52825c03da0b32e5",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "1cc9b0e659e960c801051e04214ed67c033aae315609745448ea747e745a5910",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d769eed325f89e0e74a6adf2317ed07297625b13fded723cc8698280730a59ad",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does the same color mean different things in different cultures",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 9,
+      "edges_published": 288,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "7293175317be70cc305f51a54b8915ed35f03110510b6537e4e79f1c4cb9a2b6",
+          "is_seed": true,
+          "edges": 168,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3f4e29a0878ce284ee4265b6edd31f5483a995a15d67cd7661cafbb380f3a97a",
+          "is_seed": true,
+          "edges": 9,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4616af3b3659ecc884e1ec6972b2365f6b4acd89cc6f0ccad262612a27334527",
+          "is_seed": true,
+          "edges": 7,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3cac5082e8f16f773781dda3a34f4991e72645e35985810a78ffa5918f2ae818",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a884e11d459f79f0c9cd44d8f3e4c341334ddf22ec126a842c34bd6c752b02a1",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "834a36472ac2093bd61c88390293067888946d913ed0c09afc9a3ef7541aed5f",
+          "is_seed": true,
+          "edges": 0,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "97661bd25e8555852b0c4c30a72e15517659c8f056fa5de6418be9953b059b58",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "82c74e50c0091403ca24ef8754adacc47dfc756fb0f628678def4d5326853353",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a928c092c52cf0af811fd48e820ace3216d1c04b7276a29fa2f064ebece4eddf",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "98d0a3277fb53ee48d1ca6cbe6664998f7a4502a3f8314ac56826c5b38ee7201",
+          "is_seed": true,
+          "edges": 50,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do signs and symbols get their meaning from context",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 957,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "efbc5010395c77acb29beda75e4bb8704ca95ae8d525449d617ee4e9633b5415",
+          "is_seed": true,
+          "edges": 359,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "64374fd69105090c420427bc7de32c65f432600507448f3ae1b7b8587438944a",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e53126fb5502b43fbd50162566e5a91a986e9d440b18d93cacdae1ceb2d5f423",
+          "is_seed": true,
+          "edges": 67,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "059685e3813295024b203e803410715f21e26e937276149d43c276d79ff7d46f",
+          "is_seed": true,
+          "edges": 6,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "93c83bebfa68a97a1abac4e151f91de5b5761618252b653fb5e60ab316e9a23c",
+          "is_seed": true,
+          "edges": 242,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "10eff42c899c74a8a8fe7d035f68887bbb611f7a7fa487fa6af880f504113a41",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f3ead1dc5703cccabf32c4cb36a2b6ebbb3b33dda2c004c713577f9a33be8362",
+          "is_seed": true,
+          "edges": 7,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7b6d031c3e35a403864354decf73a766316c8c5eb7cfcebee5459a36c718a197",
+          "is_seed": true,
+          "edges": 212,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "74f54eff06bfd0c47c9484a15b269b99a07e206378b981999133fab8b117bea9",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f3615f673ad6ff224582ff32899f6dd44f4b1fda2f9553dde2137c7c4689c42e",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does too much information make it hard to understand a design",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 459,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "9da66af3c99b1268bf48e124434193ddce7fa79caa6643464b559b4368f9783f",
+          "is_seed": true,
+          "edges": 38,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7f08af06b212a17cf1369a895e61756a458319fd5783737d6d47cf1304a6e5ab",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9b04e237f7fa44e2350fc84d350ce1ec4bb2477de074ad14d0f73f2c78f88d32",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "56e63f52d61872017fd70ec29d96e968ed368dccf05e43cbbba6fe2449700dbe",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "653879f070fa1758f7ae2e9222263d031f3b1098edc627dc82031fd1bffcfd46",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "30cb897616371c2ab7770b049dd28115f694a6fc55f72cc57014b7545d72c26d",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e6d8d16188005f58001b164fce5c82c3665e675ea65d9d512939220f8abba1ab",
+          "is_seed": true,
+          "edges": 7,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "795ea06b14c170280d8f4346a1a4da4008d4bacf0ee7435f76b36f8500b37757",
+          "is_seed": true,
+          "edges": 267,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d4fd33d23df3315cb8a8f3fe1410219bd37173f847f9ca4bc1bbd9e4463527d6",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "81483b86fe740df29a799131b674b1e561c2385025e997c02c8ec892b0e31dc0",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does brainstorming produce more ideas",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 177,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "b60729a5680ead8c7b5cb212d705bc0af62be0a2b9693a840fb4f9c024274fd9",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "62b70eebe5e3b4be823dfa971e89852f6f690a6589d0ae750427280a76bd5bc8",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a5366270146a855b1a9495aa84cb5220653a88787779bfc0a3aee1d3c36a5621",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ef4610ca1d43b341f1ce902bcdc17d393861b0c98b450f472da7cd7d1a44dacb",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e219e527f7bdbccb2fd062a1b2b495ee867a0389a874ad02f780c8b22cc2414d",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "52b9a816b908739b36bf119257c3454cdcd18f1ad15d03647104f0515ded5ef3",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e2b9ca81a5af731cf5f667ea55162b6d968f6285490ae322f361ffbd3953cf83",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "cf50eeda2c28b32133298ef926913716121ea824074238262e7e2b2dd71d469b",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ae267b2a4a99a47ed68732a181f6c280ec80f8eb193e31a44226ce4adb78c000",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "67c63a97a37b1754ee1e2f7c905a66514f910481f5f07e208635e1bc0ae94658",
+          "is_seed": true,
+          "edges": 10,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why should you accept that problems are too complex to fully solve",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 524,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "9c035a02c58d87d1cf58b8b398d326f767b7ccf84b738fe5c5b5fdfd166afb19",
+          "is_seed": true,
+          "edges": 313,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4b91d2b472486bd54b372d75680800eba806e5892c6b4552984987f47eaedf1b",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3180a8fcb257fb4cb899731970f7cdf847176c41204bc0c7a9c70f945c56b7ec",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5667e8769c16f96e5f389c0bc7d84aa30bfec946521635e6c95aea7011977f82",
+          "is_seed": true,
+          "edges": 42,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "27fd8dd1c68cb74d9e976a263f013e47b0014ccd963996dad2825cfce28dd4fd",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "cef0cc52e80857939329a27ca31d32c45fac4e870c2b124192894a103221efae",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "153c6a390d4dae9c1ef732e0fe7e40eebd88973138718797e5592a26b89c2dbf",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "36b77717189f38f16e053d6413fb53147b8dcdc5f9509c1fa62b1eaea900bd99",
+          "is_seed": true,
+          "edges": 45,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8f45d7336b9057060bdb73d6cf55c5e5909b61eaf4627b237e1712f901470ed6",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "84a52bfcf7c5cbb95a6124f9c231d8ce70294b7bb6f2c6296714eb014739889d",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do decision makers gather information before choosing",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 287,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "94032f5ddbce3b1fea11b1ecaa3d84c0103146f307bb431070ac88c32b55cdc8",
+          "is_seed": true,
+          "edges": 37,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "bb8515cd497960a9997b05bd6f2f3fa3fafda7c812fdb520547e86ef82fe2c93",
+          "is_seed": true,
+          "edges": 44,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "65c3a5241591eb270e111b1f8fcb1d0c6083c812c2a96a36607c0f293527921e",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6774fb68ffae76196e94c8a2d098102984a926b58089a8f0008f10a17d906a2a",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "653879f070fa1758f7ae2e9222263d031f3b1098edc627dc82031fd1bffcfd46",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6019b47b995f5805d25716396ad7a3bcb0b8a121767237187e81ffcc3b4c1dc1",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "50fff17b08d3cbdc79bcb9460216719489815c2616ebeafef129426413219c0c",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "17816a52fd919918df36ea60ea22eb27035c7a90d448bf7ed1fde9780b2b9c98",
+          "is_seed": true,
+          "edges": 74,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9da66af3c99b1268bf48e124434193ddce7fa79caa6643464b559b4368f9783f",
+          "is_seed": true,
+          "edges": 33,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d4118306e21f6c4aecbaf979051c4798eec83ce66601dfbaffa8561ef4f740db",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do machine learning systems get better over time automatically",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 546,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "9769ffc7acb192e0071a9136408ce495a6a7956e1499f40251529e50d30563eb",
+          "is_seed": true,
+          "edges": 320,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ce34cc7efce7d1c9be7ae11e65a133a0a3d927f69d4f269176ae2422eac67e35",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "34768b380dea034897bb4fa5eb5448bc980b7d1ee19beb2838032449662919a0",
+          "is_seed": true,
+          "edges": 81,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e63a840f2786c21312012ed9e0352f7e04fdf575d409786119eb5b38e1fdf8b8",
+          "is_seed": true,
+          "edges": 25,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9e477bb5b751cf34516c17b5841c534d306bd24daa873576dc0f63dce0b56f0e",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c5dccd5ec39d757095ee75d946c39d799e197a2dd39f827840f69a7c8e723ddd",
+          "is_seed": true,
+          "edges": 29,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f339dfee84afc14277b76b9c6a4ab02c15276fd4f1371955ac9b50573bf8c798",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "fb712f0fc9ac7a8d0d44a5ae67b05accabd9d99f554264ae343925baf4815a0c",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "97f987a53c5f13b666f7d4c840062a5385392446f7de0dbf69859951f57878a3",
+          "is_seed": true,
+          "edges": 6,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "efd398ec9d17bea2697ee3bd3f4a146f5ebd1ad56733c96d47847eae495fb34d",
+          "is_seed": true,
+          "edges": 8,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why do myths and symbols carry shared meaning across a society",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 718,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "7b6d031c3e35a403864354decf73a766316c8c5eb7cfcebee5459a36c718a197",
+          "is_seed": true,
+          "edges": 481,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6237a5541ee824892bed86bfcac21b6c45415fa3da7f3a2b7d58e55cffca7d90",
+          "is_seed": true,
+          "edges": 126,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f3a370d5d4e967f0002ba4d85fb219d24de86e80fefe96bec6642e86423c3e5a",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "74f54eff06bfd0c47c9484a15b269b99a07e206378b981999133fab8b117bea9",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6b5a0c8a524a45d7edaa1d842b75288d209ee163419c946ad6bb60bbd2c3c3a7",
+          "is_seed": true,
+          "edges": 6,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8ee34674bd6b8aec6f43932dc6e3ab7161c46f3d252a9a42a5ed14eb8e1bf111",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "10eff42c899c74a8a8fe7d035f68887bbb611f7a7fa487fa6af880f504113a41",
+          "is_seed": true,
+          "edges": 9,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "25261a7bdeb27910334955dc056f2fb6e948d6087cbc86cd200820e8c2af2e59",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a66167e8efdd9018912e8ca0aada91674ae770a196024d474e6c872e04dc8447",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4d3c71dc24c045c64ce066e91ad57f1c9f32ea0673725a7d28fc3e4ceb35e575",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does creating knowledge require collaboration across contributors",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 441,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "a13bab86d391537d29164dfcc174da2f6bd673bd1e0d0ce73c9055c115b83d05",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c59346d51e792b124e5201bc754687370c7c7f129e3acfa3a2575937a6149994",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a9722169ddca1c7dc2c34a677b490bf4f7dfe029aa467beada5763944310ecb3",
+          "is_seed": true,
+          "edges": 310,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6ef364b4005937b2d938df65ccde323fb48487f60dc0bf568b90e88ab1988516",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3d04b2183f87e26913754dca35c7a5bfdd30eb294c1100ce69d7849d0587e1cf",
+          "is_seed": true,
+          "edges": 13,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "837c77ef5dc8b9dc8196ce0991a9a903d117fbd6f390ceeb220c60f19d262d6f",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "dae9f80637a87fb5a1712704772c43eaac20b84331531a9274184267477a8328",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "94e89f1cda5ff647c82dd44d08ccaffbdd68c4a083c044d09872a73aa1347cfc",
+          "is_seed": true,
+          "edges": 7,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4dfeec35693605890ea9b1f683058dd56a73307049bf15a6572165860670957b",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "859ebdbe9ac371fa9d7d76c7a28e7b2a85253fc94f6673a169a78f4f6f9ad933",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does the style of a typeface convey meaning",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 422,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "eb60ca8cd5112b29068e04d7a8aac3d8bc421b33c732dcf1237c9b8cd2c33e8d",
+          "is_seed": true,
+          "edges": 53,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "0fd89a2ccb7b5448f712694500ab19d3f0a3414067a49ceb399f501a359bd44a",
+          "is_seed": true,
+          "edges": 146,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "64cba0957ca77a48d1df13fc29cc3be2ecec5ec5c05d9615e56d39f88c06c3da",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "22ff86de6518f4a22f2773f8a7283c99a7db2f8ce13266f68f5863419e225465",
+          "is_seed": true,
+          "edges": 9,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "73ca28a434ef14347458af8b8ad2d88df1dc56b1d874b44f804ea249373956a7",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "50f01f299c9db3261bf8e9a49a71c373d0e58e310aa2a09063d1ea4d2adafb88",
+          "is_seed": true,
+          "edges": 104,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a3a4417b801041bdde4ac13465b296377af92cf5a0fe91a082c1b133ff3f8bf2",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5c81c25ba46ca3cfb122b0f4365cad3511a95f5a4979ed94e9234587b1d99e08",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8f3e36f2b41d0591f47b48c54d8ec9b7cb6aca7c9fdb41bd05387ae443733a70",
+          "is_seed": true,
+          "edges": 35,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "067562c056d877fb9f835478c90f80cd5dfbf20c8d93e519e49fb9c151107541",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does combining doing, thinking, and refining produce creative change",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 183,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "2e8eaff84e11dffb243d4d3bf4e4544210f025852e2a5a745c3744e1ba95478c",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6b4534c3beab641a2b698697e3c6be04ca58ed15408fd8a298ca350d2be588d3",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9a242beda541a6d3e834b927c103459aacb37b10fc7d48768be4f87067b5a2dd",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "0ec07c55e32c2848bb43e7bae19af0705b603290ed93d4a476cf3576fac33f2c",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3d04b2183f87e26913754dca35c7a5bfdd30eb294c1100ce69d7849d0587e1cf",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8d6162fb804a4bf21dd62ed7a781232f4d04f4b1ef6c6c9f7d28d8965fb9da66",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6c576165dca8dd3362b21c1dab7c20745df31223539f34e572e62473c2306f98",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8030c254cf98c435b41154d4f84f68b25c8050de0a9c1e9d14242666cb2baf8b",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "09e90eb4fe36c7adde707e32b58d4c05b20a9e43a714efe5adddca0ab96a25c3",
+          "is_seed": true,
+          "edges": 13,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6269430dac05fae7fdef213914e39f1730c0cfc42e33dae81b363a94fa1413f3",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does ai not need full human intelligence to be useful",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 340,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "ce34cc7efce7d1c9be7ae11e65a133a0a3d927f69d4f269176ae2422eac67e35",
+          "is_seed": true,
+          "edges": 33,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c0b7a1693a45225907256d07e2fff5a8d6086ec5aa9d53d8f22167f4479a5465",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "fb10168c658050b76131103ba92cb96e6fbc160f0c5056ff2fb311c9fbd030d1",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9becf8f560eb5112a3549cd8ab3dbf8bc33b7d19232848a3485b063dc385cfa0",
+          "is_seed": true,
+          "edges": 140,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "fd16d1be7a706faa1201f8d5993be8d76065998e6f1689cd55f9a89c0d7509fb",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "b02fca8d7723be59ca2f194ba65e7133070a17a9896f14a76e113170e8ef584a",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3f5b84b7841b1088ea65aa154b66079936be4b3002f5a9a8c6df962c8bc59415",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "417e2de429c57fd27d93d2d41762a10a3577b0595d2bd49167cd78055487ac5a",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a2f1b07476c054e5d99c3f4bcc2f6fe2e71a80839b608ab3409bdf300e1d8809",
+          "is_seed": true,
+          "edges": 41,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "23244165762f573a054305c31e4913f9f36c52d9b2b61a0c56e5035889f05fae",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why must charts accurately represent the underlying data",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 439,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "0ac4cd9a80475a429ace9332a1d96146a5f8501291a594ff5e8839fbd6c151ff",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "2f38efc653b174dbd3341b478a2e83d1b674f09fc9ab74e3912a4210852e15a5",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "0678e9acd3303044b7c77d5b9cc5b0006a2b3c569f9bb625f9a4e7bff485699d",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "53322dabdca42be4b80e105f1bc87c243c3c64b1b57e642d7a0d92c10ca21837",
+          "is_seed": true,
+          "edges": 37,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "36152af2e8b8ff72bad702abbabb71af52adf5dad7d8dbc4722865e14bb94c79",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e8e99709a11bb254294b16b064948b8c83db4610e027733b38bf125615f4f8e7",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ce64c47713ce7462c84ead5abea85b288237f19806a9d36b2e4b8a04b3eb2cb0",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "afb66379d176317e9901dea0f2b8a901b0c8359ed8b1adce1bf034fcc128af1d",
+          "is_seed": true,
+          "edges": 246,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "4e428b2bf1a346debc94f5de0cdbb4ba8de251006252b0f08de0d39223901006",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "dd6d0584fdf49fc1c1884a3c1b451ff905416f322c2708a42bc5f587341686da",
+          "is_seed": true,
+          "edges": 25,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does focused practice with feedback improve a skill",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 164,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "01a444c5eed39b08dd4c43bf351f62001a7d37f77e44f7dc9bbc58e6ed329d4c",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ee5ce08c90c7d44cbfad36086358b2f11a02c06dddefbf08df00fbc4d67a16ba",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "49c671755d630f9aa98a9630329c85b17bedec5fa35c76f0ff7b572b73bf5df5",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8e06510f4c9a28d0dd5bf00ef5c66ac95d2518b88385f49de976e4cd5644196a",
+          "is_seed": true,
+          "edges": 14,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "90232f23409c957908aa473b06290dd869a3350854c418aa52825c03da0b32e5",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "755d9cedbe231bbd8a597790e971fbc2fcc02bfad3b14df79eeb54db5f63b7a7",
+          "is_seed": true,
+          "edges": 10,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e63a840f2786c21312012ed9e0352f7e04fdf575d409786119eb5b38e1fdf8b8",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "57a6bc8179f113fb3c5c8e2072c2d2bae56e30d256f23b425b86436c5274b41d",
+          "is_seed": true,
+          "edges": 30,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f339dfee84afc14277b76b9c6a4ab02c15276fd4f1371955ac9b50573bf8c798",
+          "is_seed": true,
+          "edges": 13,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f172f0cdf1d1a6da85a8388859fcce12973f5380da677b0caad798aa6629f352",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does retrieval augmented generation keep answers coherent",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 9,
+      "edges_published": 174,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "9c881a1bab7ea7f0a40a6f7e77209d27fef44b8aa7e6aa24d2bd69b76a0c66cf",
+          "is_seed": true,
+          "edges": 45,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "82059370fd643543f814e5cf1a27c098f7b853be08a300e9b7d98e3b817bfbb9",
+          "is_seed": true,
+          "edges": 0,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "78f2b11049bcf922fbbb17502982e3ec9001514d532eeb2b4677d1dfc1451acd",
+          "is_seed": true,
+          "edges": 41,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "fb033e9d3c1b6acb906b2fec6292fccf5efb0ac62e4481fe37396673ef44f756",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8f7919129e59a53c41e18f6b896c0094c4f80db2d771814140f7add57c0b993f",
+          "is_seed": true,
+          "edges": 8,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "53a221ed8a2ce2f871ce5c776d6db2b2da1f28e90854f02da8af8397c337a230",
+          "is_seed": true,
+          "edges": 7,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6c982503cd6ff0d4f92d98726873ab8c6bc783f2206d374388a47f80d1e7b1b1",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "eda0520ed7802367e09a1d9eb4942d4603e7c7da49cc272639badaaa627a363c",
+          "is_seed": true,
+          "edges": 36,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "879344632e2f754b7a93bb6737cfe5a23035a3270767bfdd267eb46d1770da7e",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d1f4ce1815e9e1929f0ed817cc8d6ba1e09deb9ee8017c1ea24802595c65bc28",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how to make ai systems dependable before adding features",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 9,
+      "edges_published": 237,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "ab908a54c432b6f5906ff48de748c3ddf0e08da5cabc3bc8eea2d81fb53c32f5",
+          "is_seed": true,
+          "edges": 20,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8cba28323841d3f7b20aab70db79f18d51b9fd8a4128239e48f36829db0e7732",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6c982503cd6ff0d4f92d98726873ab8c6bc783f2206d374388a47f80d1e7b1b1",
+          "is_seed": true,
+          "edges": 10,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f0bd37b0248017c0726afc1080184201b69ca53c95e10432dbd009fc7c94be5a",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9e477bb5b751cf34516c17b5841c534d306bd24daa873576dc0f63dce0b56f0e",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "bb8dcccdd738cb0b807df8f6aa86c0d0a84ea5a754b785ad4c2b553fe272e826",
+          "is_seed": true,
+          "edges": 85,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9f94de9264859951bbca70dbc5d6e2da6259bb51306538de7043f3664e4d323f",
+          "is_seed": true,
+          "edges": 0,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "aa33fa09c235ae213f4840b5c3e4b57d54981e15f15e22cd6d42f0f3c8f98de5",
+          "is_seed": true,
+          "edges": 38,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ce34cc7efce7d1c9be7ae11e65a133a0a3d927f69d4f269176ae2422eac67e35",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7f163dde74907197dd0e326d335f138e5004297e80290a04fb167c38fb35214e",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do controlled experiments establish cause and effect",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 650,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "c0ced3bc942a2c1cd3bc187aba77a08236ed2bdda665b85868a6dda301aa7a9f",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "70e9b802df629b7a7ec33b65bc182457cbcbf62ff17d1e89fa86a71932dd020a",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ac4969e603815c99e2a7c0251081e7fa99dfb2d72cd9e30df1ebc26a640d0fa3",
+          "is_seed": true,
+          "edges": 38,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "b0cc1602e6801d89c4404a1749592bcd956e40cd393ab234eaa551ba2e554c6d",
+          "is_seed": true,
+          "edges": 278,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7bd81c1c1e7c17eb7248292b175afdffe58ef136f3fc7064eecf27bf82ab7f15",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e1471093cd6c48fcf8002c89bfc2e3e625c065fd6f15f1443bed98aed035a183",
+          "is_seed": true,
+          "edges": 15,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "b452478ec2859a83a9574076bdbc50b490dda1101a4ed132b984123e3e7be73d",
+          "is_seed": true,
+          "edges": 26,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6d97af278e08dcc6bdfbb09c94717dcae13a4712c3617b873e4443d58e13ebd4",
+          "is_seed": true,
+          "edges": 175,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "28e299152d24a10f4dd99d40a94660e07cfb1bdcfd4b4d5f2374d4a50c79da75",
+          "is_seed": true,
+          "edges": 32,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "cbe3d3b95cde248a9173fd3e6a8cb77facdea36a0cbaf71f5fd71eaacff76ce4",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do ai systems amplify existing biases",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 185,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "50356efd05b249304b3f749f682bb81b51bec65125fca7e7c3347b0d4636274c",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d873459542ccec49f52c4ebeba78c0d132358c6b5accf6090ac0cd1213dc061a",
+          "is_seed": true,
+          "edges": 24,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "1b503eb70d9f8aed389e1e02240f4f3fc375edd3601981ff938fe33dafd2d8c7",
+          "is_seed": true,
+          "edges": 32,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5679ec9b6aaa98f16fcf9b0650010bf35f6fe701b7acc54dd1a97088fe55b339",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "606a9c47c7321edec8ca8e01d3cb2eeeba4615bb0a463eeb95bc24543615f991",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f0bd37b0248017c0726afc1080184201b69ca53c95e10432dbd009fc7c94be5a",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9e477bb5b751cf34516c17b5841c534d306bd24daa873576dc0f63dce0b56f0e",
+          "is_seed": true,
+          "edges": 30,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9f94de9264859951bbca70dbc5d6e2da6259bb51306538de7043f3664e4d323f",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8cba28323841d3f7b20aab70db79f18d51b9fd8a4128239e48f36829db0e7732",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f1cd25b937b0a2feec10b68414542a3f7a0a97f1f522d0c6e0dd09c0f9201589",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do signs get their meaning from the relationship between sign, object, and interpreter",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 707,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "efbc5010395c77acb29beda75e4bb8704ca95ae8d525449d617ee4e9633b5415",
+          "is_seed": true,
+          "edges": 356,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "56db07d1cd74eb55d303d49ba8d0d3834fb3c2f971ce109a570220ea65ab27ee",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e53126fb5502b43fbd50162566e5a91a986e9d440b18d93cacdae1ceb2d5f423",
+          "is_seed": true,
+          "edges": 64,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "13d8a45ebd17a9d80e12b20947b85d04593970c3f3524a8924e52c67e7e35080",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "93c83bebfa68a97a1abac4e151f91de5b5761618252b653fb5e60ab316e9a23c",
+          "is_seed": true,
+          "edges": 244,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c25c4e772b5f399efa6b5b4ad2e6b63cbafdbceeaadf353b0d9ffbc57882bd00",
+          "is_seed": true,
+          "edges": 2,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "1f87592e68f7e6e6dd4fc21ec1b6f4b73a33b7c1b22a69275263324138be30fc",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "43d101eb599707a42d07c57877042d4f49af5781d6286099757646ec12a1835a",
+          "is_seed": true,
+          "edges": 1,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "e44354c0c8b52ae30e6582dd8ecf06394e6f8bf516041c49bcfe5554df2ed537",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "8b03bd3946694bf80f618d9f380722331d569c734b2b82cb5776fe61427820b3",
+          "is_seed": true,
+          "edges": 1,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "why does the first piece of information anchor our judgment",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 967,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "fb47db46a18b5ee616e72be95acf1600e59a3bbbce2191ef5e719cee6144239b",
+          "is_seed": true,
+          "edges": 22,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7f08af06b212a17cf1369a895e61756a458319fd5783737d6d47cf1304a6e5ab",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "6b2b764224a3a1a0a166aa4352d52d9523da6a34b5a3f274cf4ee4392e283dc7",
+          "is_seed": true,
+          "edges": 43,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c33f5ead9799b70110bb0cb663baa1f3aeae6bea62add4f061834d044950c1b1",
+          "is_seed": true,
+          "edges": 27,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "90925070dde920828daaa357730d1e0bff4519d6beb2abc488d9e37b002dfe92",
+          "is_seed": true,
+          "edges": 28,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7e512050cd42525aa4448e3096d7f6adc09c3947e4a8e8107fb03ba8957dac95",
+          "is_seed": true,
+          "edges": 21,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9da66af3c99b1268bf48e124434193ddce7fa79caa6643464b559b4368f9783f",
+          "is_seed": true,
+          "edges": 33,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "3684184d64289f9f639dab91f1ed7121399e62fdda2dba536a50262f4bcf1640",
+          "is_seed": true,
+          "edges": 55,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "d5669fead8c2ac978156ed8dc6a0f041971741a3c63a789697af79b9157b6c68",
+          "is_seed": true,
+          "edges": 150,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "1e76f09b3933ba9d8a5e4aa00e2ac49202f6a8f02a8a735953652805d2682d0b",
+          "is_seed": true,
+          "edges": 567,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how do small consistent investments compound over time",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 158,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "a7808b2f0a47eb89c57040f9ad1f7ec3bea942eddb082efa6fbb1c1d22939760",
+          "is_seed": true,
+          "edges": 23,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "fca847084c3921bc672bd84153f84859a3edce8246e6375ecbc4b7f87d4f86cd",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "ecc9796ec613156c6660806ecda424118d2ebfbb515d41732e1fc6e0d5d56e77",
+          "is_seed": true,
+          "edges": 16,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "352f908374da95200f249097623ec4ab7c65fd193c4328a6de56eaad343ce5bf",
+          "is_seed": true,
+          "edges": 18,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "f64790514d2a1a9e4213c197f303f564bd60eae35e8a638f63c2e51a51344d13",
+          "is_seed": true,
+          "edges": 19,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "01a444c5eed39b08dd4c43bf351f62001a7d37f77e44f7dc9bbc58e6ed329d4c",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "2068d550715d195807068fad50efcba6c44cb294df3ee5b5ed28c61462ef7217",
+          "is_seed": true,
+          "edges": 12,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "c8ce3e82270913bdcfae6575fbdfd23bb1018ea47bdc9a8c9a8072a4e734489f",
+          "is_seed": true,
+          "edges": 38,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "90232f23409c957908aa473b06290dd869a3350854c418aa52825c03da0b32e5",
+          "is_seed": true,
+          "edges": 5,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a857b9cfab1b88a7693e7b024da29d28cf69d4f8414df5418e40eef7c3d53be1",
+          "is_seed": true,
+          "edges": 13,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    },
+    {
+      "query": "how does visual tone and contrast shape a design",
+      "rows": 10,
+      "seeds": 10,
+      "expanded": 0,
+      "rows_with_metadata": 10,
+      "edges_published": 832,
+      "contradiction_rows": 0,
+      "anchor_present": true,
+      "anchor_carries": true,
+      "per_row": [
+        {
+          "fb_id": "603a2de8b87986af40e42b21e7d360e6b50ed8b77866322f18812ebd23a79c03",
+          "is_seed": true,
+          "edges": 56,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5c81c25ba46ca3cfb122b0f4365cad3511a95f5a4979ed94e9234587b1d99e08",
+          "is_seed": true,
+          "edges": 17,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "795ea06b14c170280d8f4346a1a4da4008d4bacf0ee7435f76b36f8500b37757",
+          "is_seed": true,
+          "edges": 268,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "98d0a3277fb53ee48d1ca6cbe6664998f7a4502a3f8314ac56826c5b38ee7201",
+          "is_seed": true,
+          "edges": 41,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "9a6da1b93e100637238bbed54bec40551a00559853b07223192850ec1b9f4f41",
+          "is_seed": true,
+          "edges": 9,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "7677f01cbb5c7eea1fd6a3fd4b2b8e7e71c1af7cad372eb70c324788c19334e2",
+          "is_seed": true,
+          "edges": 183,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "cc3c0763028e614434f208635751ba53b14b73f4fc55dec5e57fc9faa6633fe2",
+          "is_seed": true,
+          "edges": 88,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "cfe61266f68c59e2cc45850d99c3a5640feb6c1f93b83074179ba0f3c4178827",
+          "is_seed": true,
+          "edges": 11,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "a86a795249888491bf66f1bd041699efe49a7cb22477007ae2f2b8d85910f6d1",
+          "is_seed": true,
+          "edges": 3,
+          "contradicts": 0,
+          "prerequisites": 0
+        },
+        {
+          "fb_id": "5936b4b51b6813e2a54dc70aacee13e6e3ad45b460db32f8bac996dfc8431bb4",
+          "is_seed": true,
+          "edges": 156,
+          "contradicts": 0,
+          "prerequisites": 0
+        }
+      ]
+    }
+  ]
+}

@@ -742,7 +742,15 @@ unrouted:
   #: bugs would be a route to nowhere (D-3034). The moment that lane owns those artifacts, fault (vii) will read
   #: these lines as INERT and refuse them — the intended lifecycle, not a loophole.
   BUG-1348: route_graph_incomplete
-  BUG-1352: route_graph_incomplete
+  #: RETIRED 2026-11-08, BY THE SAME PREDICTION THE BLOCK ABOVE MAKES. BUG-1352 is CLOSED, so this rail refuses its
+  #: disposition on the next run — exactly the "the reason outlived the item it explained" fault (D-405), and the
+  #: same lifecycle the BUG-1251 note below records. The original line, kept verbatim so a reader can check the
+  #: retirement, read: "BUG-1352: route_graph_incomplete". The escape was TRUE when written: the door's ordering was
+  #: a finding about pipeline/retrieve.py, an artifact no declared capability owned. It stopped being true when the
+  #: finding became a CONTRACT (D-3391) with an executed control, and a disposition whose item is closed is a dead
+  #: declaration, not a route. NOTE WHAT IS *NOT* RETIRED: BUG-1348's line stays above, because that item is still
+  #: open, and the retrieval lane T-326 declares is still the capability this graph lacks.
+  #: BUG-1352: route_graph_incomplete
   #: BUG-1251 WAS disposed here as `bug_is_a_finding` on 2026-11-04 - the remedy was a DECISION about WHICH instrument
   #: measures headroom, and three instruments with three error modes cannot be joined to a capability that did not
   #: exist. REMOVED 2026-11-05, because the bug is CLOSED and this rail refuses a disposition whose item is no longer

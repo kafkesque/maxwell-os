@@ -277,7 +277,18 @@ burn:
   #: `max_balance_age_hours`, at which point the balance is an UPPER BOUND: a reading above the trigger then does NOT
   #: prove the trigger has not already fired, so `notify_reading()` reports STALE with the refresh command instead of
   #: reading a stale number as a fact.
-  notify_balance_below_usd: 0.10
+  #: THE NUMBER MOVED ON 2026-11-08, AND IT MOVED BY THE ONLY HAND ALLOWED TO MOVE IT. 0.10 was the owner's word at
+  #: D-3378; on 2026-11-08 the owner read the runway table and set 1.00. The table it was read from, at the burn
+  #: measured that day (0.1690 USD/h from the highest ladder window, balance 4.58 USD): 0.10 buys ~36 MINUTES of
+  #: runway, 1.00 buys ~6 HOURS. The argument is not that more warning is better — it is that a threshold whose whole
+  #: runway sits INSIDE one ladder window (the shortest declared span is 2 h) cannot be acted on by the reader it
+  #: wakes: the notice would arrive, the money would be gone, and the horizon between the two is shorter than the
+  #: instrument's own resolution. 1.00 is the smallest round number that clears one 2 h window with room to spare.
+  #: WHAT DID NOT MOVE: the unit (a BALANCE, measured — D-3377 clause 3 / D-3378 clause 1), the rule that the agent
+  #: may not set this cell, and the fact that a STALE reading answers STALE rather than "not fired". A future reader
+  #: who wants to move it again moves THIS CELL and mints the record; no decision text is the home of this number
+  #: (C12), and D-3391 says so.
+  notify_balance_below_usd: 1.00
   #: The model the declaration NAMES as the default, and the ones it names as quality-only. Read as POINTERS
   #: (C12): the names live in `pricing.cost_levers.model_choice`, which is the home that also carries their
   #: price argument. A pointer that does not resolve is FATAL (C16) — the table's whole purpose is to compare

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**299 open** / 897 closed / 2 held of 1198 ids.
+**299 open** / 898 closed / 2 held of 1199 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -309,7 +309,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1342 | (MED, OPEN 2026-11-07) — ONE `safe_append` INVOCATION WROTE THE SAME 60-LINE BLOCK TWICE INTO THE CANONICAL BUG REGISTER, AND NOTHING | 1 |
 | BUG-1343 | (HIGH, OPEN 2026-11-07) — AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING | 3 |
 | BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 2 |
-| BUG-1352 | (HIGH, OPEN 2026-11-08) — THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that | 1 |
+| BUG-1356 | (MED, OPEN 2026-11-08) — TWO OF THE THREE EDGE CLASSES THE DOOR PUBLISHES ARE EMPTY ON EVERY ROW, SO AN EMPTY `contradicts` LIST IS A | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

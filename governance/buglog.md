@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1486 decisions (census stamp 55df7ce3421eff76, 2026-11-07) · 1198 bugs (299 open / 897 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1488 decisions (census stamp af8536614f092023, 2026-11-07) · 1199 bugs (299 open / 898 closed / 2 held; highest OPEN = BUG-1356) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1486 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 764 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1486, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1488 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 766 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1488, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38977,3 +38977,95 @@ visible rather than authoritative. (b) The `ladder_min_rows` floor of 30 is a DE
 measurement of this machine's variance — if the ladder ever reports a winner whose rows sit just above the floor,
 that is the reading to re-price it from. (c) The balance is still the only MEASURED quantity here; the rate remains an
 estimate and the runway remains their ratio (D-3273).
+
+## BUG-1352 (HIGH, CLOSED 2026-11-08) — THE SERVED ORDER IS NOW A CONTRACT WITH A CONTROL, AND EXPANSION'S SERVED VALUE IS METADATA BY THE OWNER'S WORD
+
+**WHAT LIMB 2 WAS, AND WHY IT WAS NOT A PATCH.** Limb 1 landed the ordering (`_served_order_key`: a row the
+query was compared to outranks a row it never was) and measured 661 -> 0 inversions on 34 queries. But it left a
+question no code change may answer: expansion can only appear when `search()` returns FEWER than `limit` seeds,
+so with `seeds == limit` D2205 P1's expansion is structurally unreachable inside an answer. Making it reachable
+means letting an unmeasured row DISPLACE a measured one — a change to a ratified decision's served contract.
+
+**THE OWNER'S WORD (2026-11-08): OPTION (a).** Metadata-only expansion is the whole of D2205 P1's served value.
+Option (b) — `limit` means "measured rows" plus a separate named allowance for graph rows — was REJECTED as
+future tax: it silently changes what `limit` means for every existing consumer, needs a new boundary order rule,
+a new cap and new controls, and no consumer has asked for it. If expanded rows are ever wanted, the clean form is
+an explicitly named parameter with its own declared allowance and printed evidence — minted as such, not slid in
+under an existing name. Recorded in **D-3391**.
+
+**THREE FACES, BECAUSE A CONTRACT WITH ONE FACE IS A COMMENT.**
+1. **THE CODE SAYS IT** (`pipeline/retrieve.py::graph_aware_search`): which rows may precede which, that zero
+   expanded rows at `seeds == limit` is EXPECTED, and that the remedy for a caller who WANTS rows is a new named
+   allowance on D2205 P1. The docstring also lost a sentence it could not support — see BUG-1356.
+2. **THE CONTROL ENFORCES IT** (`tests/test_served_order_contract_bug1352.py`, ten controls, pinned by `just test`):
+   a measured row beats an unmeasured one even at prior 1e9 vs a -50.0 measurement; among measured rows the best
+   measurement comes first; the prior orders ONLY the unmeasured band; with no measurement at all the order is the
+   prior exactly (the declared degraded arm); with seeds == limit an expansion reachable in one hop still does not
+   appear; with room it appears LAST and names the seed that reached it; and at every `limit` in 1..4 no expanded
+   row precedes a measured one. This is the guard limb 1 never had — its only protection was that nobody had
+   touched the function since (BUG-492: a control nothing runs is a comment).
+3. **THE CONTROLS ARE SEEN TO FIRE** (`temp/mutate_check_bug1352.py`): three mutations of the rule run against
+   them in-process — M1 prior-only (the original defect) reddens 3 controls, M2 band-without-negation reddens 2,
+   M3 prior-inside-the-measured-band reddens 1. No mutation passes unnoticed; the script exits 1 if one does.
+
+**WHAT THE METADATA ACTUALLY IS, COUNTED** (`governance/evidence/bug1352_graph_metadata_measure.py`, receipt
+`bug1352_graph_metadata_measure.json`; 29 owner-signed ruler queries, production width 100, `limit` 10,
+interpreter and leg recorded): **287 of 290 served rows (99.0%) carry at least one edge**, **13,415 edges published**,
+the owner-signed anchor carries metadata in **29 of 29** answers, and **0 expanded rows** are served — the contract,
+measured on the live store rather than asserted.
+
+**AND THE HALF OF IT THAT IS A NEW BUG.** The same receipt inverts the door's own promise: `contradicts_fbs` and
+`prerequisite_fbs` carry a value on **ZERO of 7,649 canonical FBs**, and all 131,163 `related_fbs` edges are the four
+declared SYMMETRIC types (source_crossover 124,700 / domain_overlap 32,307 / discipline_overlap 21,071 /
+semantic_near 1,942) — co-location and nearness, never claim-against-claim or dependency. So the served
+neighbourhood says "another object sits near this one"; it does not say "this is contradicted". Filed as
+**BUG-1356**; the docstring sentence claiming otherwise was removed rather than left standing (D-3273: a claim may
+not exceed its instrument).
+
+**WHAT DID NOT CHANGE, WHICH IS THE POINT.** No ordering, no limit, no pool, no payload key moved. Limb 2 is a
+declaration plus two instruments; a change that altered behaviour would have been a different bug wearing this one's
+number. `pytest tests/test_served_order_contract_bug1352.py` 10 passed; the six-pre-existing BUG-1348/1352 readers
+untouched.
+
+**RESIDUAL, NAMED.** (a) The contract is enforced for the graph-aware door; `agentic_search` reaches rows by a
+different route and is not covered by these controls. (b) `_graph_score` survives only as the unmeasured band's
+order and is computed for every row — including rows that never use it; removing that is a cleanup with no defect
+behind it, so it waits for one. (c) The metadata's VALUE is measured as a COUNT; whether an edge is useful is
+judged by no instrument here, and the receipt says so in `limits`.
+
+## BUG-1356 (MED, OPEN 2026-11-08) — TWO OF THE THREE EDGE CLASSES THE DOOR PUBLISHES ARE EMPTY ON EVERY ROW, SO AN EMPTY `contradicts` LIST IS A NEGATIVE NOTHING MEASURED
+
+**HOW IT WAS FOUND.** Not by a rail — by counting the metadata that BUG-1352 limb 2 had just declared to be D2205
+P1's whole served value. A claim with no reader is the class this tree keeps catching, and "the metadata is
+valuable" was the claim (`governance/evidence/bug1352_graph_metadata_measure.json`, 2026-11-08).
+
+**MEASURED, ON THE LIVE STORE, 7,649 canonical FBs.** `related_fbs` carries a value on 6,585 rows;
+`contradicts_fbs` and `prerequisite_fbs` carry one on **zero** rows. Every one of the 131,163 `related_fbs` edges is
+of a declared SYMMETRIC type — source_crossover 124,700, domain_overlap 32,307, discipline_overlap 21,071,
+semantic_near 1,942 — every one of which is a statement about WHERE two objects came from or how close they sit in
+embedding space, not about what they claim. Consequence in the served payload: `_graph["contradicts"]` is `[]` on
+every row of every answer (0 of 29 ruler answers name one), and `graph_expand(include_prerequisites=True)` traverses
+a column that holds nothing.
+
+**WHY MED AND NOT LOW.** The field is not merely empty; it is READABLE as a negative. An agent that receives
+`contradicts: []` has no field in which to find the difference between "nothing contradicts this claim" and "this
+class has never been populated", and the door's own docstring used to make the stronger claim outright ("surfaces
+contradictions alongside supporting evidence"). That is D-3273 on the serving path: a row publishing a fact it has
+no instrument for. The docstring sentence is gone; the payload shape is not yet fixed, which is why this stays open.
+
+**THE TWO REMEDIES, AND THE CHOICE IS DECISION-SIZED.**
+1. **DECLARE THE CLASS ABSENT** in the payload, at the precedent `config/pipeline_config.yaml#retrieval.relevance`
+   already sets for `abstention_floor: null`: a class the store does not populate is reported as NOT AVAILABLE with
+   its reason, so `contradicts: []` stops being able to mean two things. Zero model calls, zero store writes, and it
+   is honest the day it lands.
+2. **POPULATE IT.** `contradicts_fbs` is an S4/S5-shaped claim (a verified contradiction is a judgement, and R5
+   forbids the generator supplying its own verdict). This is the expensive route and it needs a producer, a floor
+   and its own measurement — not a schema field.
+
+**NOT A DEFECT IN THE EXTENSION, WHICH IS WORTH SAYING.** The four populated types are what a corpus can honestly
+produce without a judgement layer, and 99.0% of served rows carrying metadata means the graph leg is not idle — it is
+a SIMILARITY mesh wearing three relation names. The defect is the naming and the empty lists, not the mesh.
+
+**WITNESS.** `governance/evidence/bug1352_graph_metadata_measure.py` (+ `.json`, the inventory is in
+`inventory.rows_carrying` and `inventory.edge_classes_EMPTY`); the docstring correction in
+`pipeline/retrieve.py::graph_aware_search`; **D-3391**.

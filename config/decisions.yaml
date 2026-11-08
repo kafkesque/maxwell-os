@@ -33365,3 +33365,82 @@ decisions:
     too large to be handed to its reviewer is not a style problem, it is an uncommittable module, and the split is the remedy the file''s own seam already prescribed. What this decision deliberately does
     NOT do is move the owner''s notify threshold: at the measured rate the 0.10 USD trigger fires with ~40 minutes of runway left, which is a fact to REPORT to the owner (D-3378 made that number the owner''s),
     never a cell for an agent to move.'
+- id: D-3391
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / RETRIEVAL / SERVED CONTRACT / BUG-1352 / D2205 / BUG-1348 / D-3273 / BUG-492 / BUG-1356 / C12 / C16 / C19
+  title: A GRAPH-EXPANDED ROW MAY NEVER DISPLACE A MEASURED ONE — expansion's served value is METADATA by the owner's word, so zero expanded rows at seeds==limit is the CONTRACT rather than a defect, and
+    it is now a control that three mutations are seen to redden instead of a memory of the sitting that wrote it
+  bugs:
+  - BUG-1352
+  - BUG-1356
+  does_not_supersede:
+  - D-3383
+  files:
+  - pipeline/retrieve.py
+  - tests/test_served_order_contract_bug1352.py
+  - governance/evidence/bug1352_graph_metadata_measure.py
+  - governance/evidence/bug1352_graph_metadata_measure.json
+  - governance/evidence/bug1352_mutation_check.py
+  - governance/buglog.md
+  description: 'BUG-1352''s limb 1 landed the ordering (a row the query was compared to outranks a row it never was) and measured 661 -> 0 inversions on 34 queries, but it left a question no code change
+    may answer: expansion is only reachable when the seed leg returns FEWER rows than `limit`, so inside a full answer D2205 P1''s expansion is structurally absent — making it reachable would mean letting
+    an unmeasured row DISPLACE a measured one, i.e. trading a measurement for a guess on a ratified decision''s served contract. The owner''s word on 2026-11-08 was option (a): metadata-only expansion is
+    the whole of P1''s served value. Option (b) — redefining `limit` as "measured rows" plus a separate graph allowance — was rejected as future tax: it silently changes what `limit` means for every existing
+    consumer and no consumer asked. The measurement that makes the decision checkable rather than merely stated came out of counting the metadata itself, and it produced a second finding: of the three edge
+    classes the door publishes, two carry a value on ZERO canonical rows (BUG-1356).'
+  decision: "1. THE SERVED ORDER IS A BAND, NOT A SCORE. A row the query was COMPARED TO outranks a row it never was, at every\n   `limit`; among measured rows the cross-encoder's order stands; only rows\
+    \ with NO measurement take the quality\n   prior, which is the one thing true about them. When nothing is measured (rerank unavailable, lexical pool) every\n   row takes the prior, so the degraded arm\
+    \ is the previous behaviour and not a new invention.\n2. EXPANSION'S SERVED VALUE IS METADATA (the owner's word, 2026-11-08, option (a)). The neighbourhood (`related`,\n   `contradicts`, `prerequisites`)\
+    \ and the seed a row was reached from (`via_seed`) are the delivery. No expanded\n   row may displace a measured one, so with `seeds == limit` ZERO expanded rows appear in an answer — and that is\n\
+    \   EXPECTED. A reader who finds it and calls it a bug is reading the contract as a defect.\n3. OPTION (b) IS REJECTED AND NAMED SO IT IS NOT RE-PROPOSED AS A CONVENIENCE. `limit` keeps ONE meaning.\
+    \ If\n   expanded ROWS are ever wanted, the form is an explicitly named parameter (`expand: true`) with its own declared\n   allowance, its own boundary order rule and its own printed evidence — minted\
+    \ as such, never slid in under a name\n   every consumer already reads.\n4. THE CONTRACT HAS THREE FACES AND A CONTRACT WITH ONE IS A COMMENT. The CODE states it\n   (`pipeline/retrieve.py::graph_aware_search`\
+    \ docstring); the CONTROL enforces it\n   (`tests/test_served_order_contract_bug1352.py`, ten controls, pinned by `just test`); and the controls are SEEN\n   TO FIRE against three mutations of the rule\
+    \ (`governance/evidence/bug1352_mutation_check.py`: prior-only reddens 3, band-without-\n   negation reddens 2, prior-inside-the-band reddens 1, and the script exits non-zero if any mutation passes).\n\
+    5. THE METADATA IS COUNTED, NOT ASSUMED. `governance/evidence/bug1352_graph_metadata_measure.py` drives the served\n   path over the 29 owner-signed ruler queries at the production width and records\
+    \ the interpreter, the leg and the\n   canonical run with the numbers: 287 of 290 rows (99.0%) carry an edge, 13,415 edges are published, 29 of 29\n   answers carry metadata on the owner-signed anchor,\
+    \ and 0 expanded rows are served.\n6. A COUNTED FACT THAT CONTRADICTS THE DOOR'S OWN SENTENCE REPLACES THE SENTENCE (D-3273). The same receipt shows\n   `contradicts_fbs` and `prerequisite_fbs` populated\
+    \ on zero of 7,649 canonical rows and all 131,163 `related_fbs`\n   edges of the four declared SYMMETRIC types. The docstring's claim that the door \"surfaces contradictions\n   alongside supporting\
+    \ evidence\" was removed rather than softened, and the payload question it opens is its own\n   defect (BUG-1356) — never folded into this record.\n7. NO BEHAVIOUR CHANGED, AND THAT IS THE ACCEPTANCE\
+    \ TEST. No ordering, limit, pool width or payload key moved. A\n   contract declaration that alters behaviour is a different bug wearing this one's number; the ten controls pass\n   on both sides of\
+    \ the change because both sides are the same code path."
+  verification: '`pytest tests/test_served_order_contract_bug1352.py` 10 passed (also under `just test`, 643 collected / floor 261). `governance/evidence/bug1352_mutation_check.py` — "all mutations SEEN
+    to fire". `governance/evidence/bug1352_graph_metadata_measure.py` run on the live store: leg `vec-loader present`, 29 answers / 290 rows / 287 with metadata / 13,415 edges / 0 expanded / 0 answers naming
+    a contradiction; inventory `related_fbs` 6,585 of 7,649, `contradicts_fbs` 0, `prerequisite_fbs` 0. Receipt `governance/evidence/bug1352_graph_metadata_measure.json`.'
+  rationale: 'The bug''s cost was invisible for exactly one reason: nothing compared the served order to the score it was built on. Limb 1 fixed the order and left the fix guarded by nothing but the fact
+    that nobody had touched the function since — the BUG-492 class. The owner''s option (a) is the cheap, honest half: it costs no ranking change and buys a stated contract, an executed one, and a counted
+    metadata inventory that immediately produced a second finding. Option (b) would have bought rows nobody asked for at the price of redefining `limit` for every existing caller, which is the shape this
+    tree keeps paying for later.'
+- id: D-3392
+  date: '2026-11-08'
+  state: ACTIVE
+  category: GOVERNANCE / OWNER DECISION / MONEY-INSTRUMENT / D-3378 / BUG-1347 / BUG-1171 / D-3273 / C12
+  title: THE OWNER'S NOTIFY TRIGGER MOVED FROM 0.10 USD TO 1.00 USD — the threshold whose whole runway sat inside one declared ladder window could not be acted on by the reader it wakes, and the number
+    is the cell's, never a decision's
+  bugs:
+  - BUG-1347
+  does_not_supersede:
+  - D-3390
+  files:
+  - config/delegation_economy.yaml
+  - governance/buglog.md
+  description: 'D-3378 clause 1 recorded the owner''s words of 2026-11-07 ("notify me at 0.10 USD") as a BALANCE threshold in `config/delegation_economy.yaml#burn.notify_balance_below_usd`, read by a pure
+    function with three known-answer controls. On 2026-11-08 the owner read the runway table and set the cell to 1.00 USD. The reasoning is the instrument''s own arithmetic rather than a preference for
+    more warning: at the rate BUG-1347''s ladder had just measured (0.1516 USD/h from the highest eligible window) 0.10 USD buys about 40 MINUTES of runway, which is shorter than the shortest DECLARED window
+    in the ladder (2 h) — so the notice arrives, the money is gone, and the horizon between the two is finer than the instrument''s own resolution. 1.00 USD buys about 6.6 hours: the smallest round number
+    that clears one short window with room to act. Nothing about the UNIT, the rule that the agent may not set this cell, or the STALE behaviour changed.'
+  decision: "1. THE UNIT IS UNCHANGED. The trigger is a BALANCE in USD — a MEASURED quantity — and not a runway, for D-3378\n   clause 1's reason: a runway is spendable/rate and inherits the rate's estimate\
+    \ and the balance's age, so a\n   trigger firing on a derivation can fire on a stale slope.\n2. THE NUMBER IS THE OWNER'S, AND IT IS 1.00 USD FROM 2026-11-08. The cell is\n   `config/delegation_economy.yaml#burn.notify_balance_below_usd`.\
+    \ No agent may move it; this record moves nothing —\n   it records what the owner moved and why, one sitting later than the word itself.\n3. THE OLD VALUE FAILED THE ONE TEST A THRESHOLD HAS (BUG-1347's\
+    \ ladder is the instrument that showed it). A trigger must fire early enough for its reader to act. At the\n   measured burn, 0.10 USD leaves ~40 min while the shortest declared rate window is 2 h,\
+    \ so the reading the notice\n   is based on is coarser than the time it leaves. 1.00 USD leaves ~6.6 h, which clears a whole short window.\n4. NO DECISION TEXT IS THE HOME OF THIS NUMBER (C12). D-3378's\
+    \ clause quotes the owner's word AT that sitting and\n   is dated history, not the current value; a reader who needs the threshold reads the CELL. This record exists so\n   that a ratified sentence\
+    \ quoting 0.10 can never be mistaken for a live declaration — the number is single-homed\n   and every other mention of it is dated.\n5. D-3378 IS NOT SUPERSEDED. Its rule stands in full: the trigger\
+    \ is a balance, the agent may not move it, an absent\n   balance reads UNMEASURED rather than \"not fired\", and a reading older than `max_balance_age_hours` reads STALE\n   because an old high reading\
+    \ proves nothing about money that may have left since."
+  verification: '`pipeline/delegation_economy.py --selftest` 55/55 (the three notify controls fire at the DECLARED threshold, stay silent above it, and answer UNMEASURED with no reading — all three read
+    the cell, so a moved cell is exercised). Direct read on the live config: `cell notify_balance_below_usd = 1.0`; `notify_reading` fires at 1.00 and 0.99 and is silent at the measured balance (4.58 USD).
+    `--burn` prints the balance, the ladder, the runway and rc 0.'
+  rationale: 'A threshold is a promise about the time available to act, and the previous number promised about forty minutes to a reader who may look at the screen once a day. Moving it is an owner act
+    with no code path — which is exactly why it is recorded: the register carried a ratified sentence quoting the old number, and a register that quotes a live value is a second home for it.'

@@ -96,17 +96,16 @@ keep_awake:
 #: Rails the ladder does NOT invoke. Each MUST name the thing that exercises it, and that path MUST exist: a
 #: dormancy claim is a declaration, and a declaration whose subject is absent is an assertion (D-405/BUG-488).
 dormant:
-  #: BUG-1336/D-3372 (2026-11-07): the scheduler reader. It is a RAIL (it returns a verdict over a declared
-  #: surface, fail-closed) but it CANNOT be a ladder member yet, and the reason is a MEASUREMENT, not convenience:
-  #: the surface it reads is the MACHINE's (crontab + LaunchAgents), that surface is owner-owned, and on 2026-11-07
-  #: three of three installed cron entries were broken by three different mechanisms. A ladder seat today would turn
-  #: a green ladder red on a fact the tree cannot repair and would spend the rail's authority on somebody else's
-  #: machine state (D-3273: the remedy must be reachable from the red). It is exercised by `just schedule-health`,
-  #: which is not one of the recipes this registry governs; the promotion condition lives in the registry it reads
-  #: (config/schedule_registry.yaml#jobs#cloud_balance_record) and in BUG-1336's numbered owner block.
-  scripts/check_schedule_health.py:
-    exercised_by: ['justfile']
-    reason: 'invoked by the `schedule-health` recipe in justfile and by nothing else. BUG-1336/D-3372: reads the MACHINE scheduler surface, which is owner-owned; 3 of 3 entries broken on first reading, so a ladder seat would be red on a fact the tree cannot repair. Promotes when the owner crontab cleanup lands.'
+  #: BUG-1336/D-3372 PROMOTED 2026-11-08 — the entry that used to sit at this line is GONE from this section, and the
+  #: reason it gave is preserved because it is the whole story of why the seat took a day to earn. It was dormant by a
+  #: MEASUREMENT, not by convenience: it reads the MACHINE's scheduler surface (crontab + ~/Library/LaunchAgents),
+  #: that surface is owner-owned, and on 2026-11-07 all three installed cron entries were broken by three different
+  #: mechanisms, so a seat then would have turned a green ladder red on a fact the tree cannot repair (D-3273: the
+  #: remedy must be reachable from the red). D-3372 named the promotion condition — the owner's crontab cleanup —
+  #: and MEASURED 2026-11-08 that condition is satisfied (`crontab -l` prints a comment, the rail reads
+  #: `VERDICT OK`, 2 own-prefix job(s) installed, 3 declared). The reader therefore has a seat in `health` (both its
+  #: --selftest and its --check) and its family is F9 MACHINE SURFACE. Removing this dormancy is the OTHER half of the
+  #: promotion: an entry left here would now be the "(i) STALE dormancy" fault this rail exists to catch.
   scripts/check_stale_toolcall_rows.py:
     exercised_by: ['governance/p0_p1_criteria.yaml']
     reason: 'a CRITERION of drift_monitor.py, declared as an args/cmd line in governance/p0_p1_criteria.yaml (measured 2026-09-26)'
@@ -601,6 +600,12 @@ families:
     - scripts/agent_context_probe.py
     - scripts/check_agent_surface.py
     - scripts/check_harness_homes.py
+    #: BUG-1336/D-3372 promotion (2026-11-08): the SCHEDULER READER. It belongs to F9 and not to a new family for the
+    #: same reason cloud_balance.py does: its subject is a fact that lives OUTSIDE this tree (which jobs the machine
+    #: will actually run, and whether each one can execute at all) being contested against a declaration inside it
+    #: (config/schedule_registry.yaml). The invariant is this family's sentence — the machine surface matches its
+    #: declaration — one surface over from the engine and the model store.
+    - scripts/check_schedule_health.py
     - scripts/check_seat_claim.py
     #: T-313 increment 1 / BUG-1245 (2026-11-04): the seat's CITED CELL vs the receipt that produced it - the same
     #: species as check_seat_claim.py one level down. That rail contests the FACE against its derivation; this one

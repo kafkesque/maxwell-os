@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1198,
-  "open_n": 301,
-  "closed_n": 895,
+  "open_n": 300,
+  "closed_n": 896,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2954,19 +2954,6 @@
       ]
     },
     {
-      "id": "BUG-1336",
-      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS",
-      "events": 1,
-      "artifacts": [
-        "config/schedule_registry.yaml",
-        "omlx/omlx_engine_guard.sh",
-        "os/tools/watchdog_cron.sh",
-        "scripts/check_schedule_health.py",
-        "tools/daily_brief.py",
-        "tools/token_rotator.sh"
-      ]
-    },
-    {
       "id": "BUG-1337",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL",
       "events": 2,
@@ -3939,6 +3926,7 @@
     "BUG-1332",
     "BUG-1334",
     "BUG-1335",
+    "BUG-1336",
     "BUG-1339",
     "BUG-1341",
     "BUG-1344",

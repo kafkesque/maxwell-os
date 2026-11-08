@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (301 open / 895 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (300 open / 896 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 301 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 300 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38835,3 +38835,69 @@ exception and `LLM returned None`, so it is not as blind as the driver was befor
 the one attempt/failure home (`call_llm_retrying`) either. Unifying it would change the probe's failure
 SEMANTICS (one attempt against the driver's `S2_OMLX_RETRY + 1`, and its own 10%-error abort gate), which is a
 decision with a cost reading, not a tidy-up; it is left open deliberately.
+
+
+## BUG-1336 (HIGH, CLOSED 2026-11-08) — THE UNATTENDED LAYER NOW HAS A SEAT: the owner's cleanup landed, the promotion condition D-3372 wrote is satisfied, and the one layer whose whole job is to act when nobody is watching is read on EVERY scan instead of when a human remembers
+
+**THE OWNER ACT, MEASURED AND NOT ASSUMED.** `crontab -l` on this machine returns two comment lines and no schedule:
+the three entries that failed 3/3 for four months are gone, with the backup the block prescribed. The verification
+the block asked for is therefore satisfied in its own terms — `just schedule-health` prints `VERDICT OK`,
+`2 own-prefix job(s) installed, 3 declared`, and exactly the three notes it predicted (two `disabled_job`, one
+`declared_not_installed` for `cloud_balance_record`).
+
+**THE PROMOTION IS THREE EDITS, AND ONLY ONE OF THEM IS THE OBVIOUS ONE.**
+1. **Two ladder lines in `health`** — `--selftest` and then `--check` — because the controls and the reading are two
+   different guarantees and the second is worthless if the first has rotted. The `--check` guard is `|| [ $? -eq 2 ]`:
+   2 is CANNOT DECIDE (neither scheduler home readable), which is loud but must not redden a ladder on a machine whose
+   cron surface simply does not exist — the same shape `check_harness_homes.py` already uses one family over.
+2. **The `dormant:` entry REMOVED** — and this is not tidiness. `check_rail_registry.py` reports a rail that is
+   declared dormant AND invoked by the ladder as the `(i) STALE dormancy` fault, so promoting the rail without
+   retiring the dormancy would have replaced a hole with a red rail. The comment that entry carried is preserved in
+   place at the same line, because it is the whole story of why the seat took a day to earn.
+3. **The family assigned** — `check_rail_families.py` is a PARTITION and a CENSUS in both directions, so a new ladder
+   subject with no family is a RED rail. It went to **F9 MACHINE SURFACE**, whose sentence is *the machine surface
+   matches its declaration*: the same invariant `scripts/cloud_balance.py` (a balance that lives outside the tree) and
+   `scripts/check_harness_homes.py` (the harness's own homes) already own. A new family would have been a family of
+   one that says nothing a reader could not have read here.
+
+**MEASURED AFTER, EVERY RAIL THAT HAS AN OPINION.** `scripts/check_rail_registry.py` → *no rail is unowned … the
+registry's own schema is closed (12 declared key(s), no stray top-level declaration), and the commit boundary is the
+file git runs, executable, holding every line*; `scripts/check_rail_families.py` → **143 ladder subject(s), 13
+families, 143 declared member(s)** (was 142 — the one added subject, counted); the rail itself → **21/21 controls
+passed** and `VERDICT OK`; `just --list` parses.
+
+**WHY A SEAT AND NOT A RECIPE SOMEBODY TYPES.** The reading this bug was filed about is a reading that has to happen
+when nobody is looking. A rail reachable only from `just schedule-health` runs when a human remembers, and the defect
+was four months of nobody remembering — the file's own words: 27,368 mails and 46 mails, in a spool nothing reads.
+BUG-492 ("a control nothing runs is a comment") has no better illustration in this tree, because here the control's
+SUBJECT is the thing that was supposed to run unattended.
+
+**WHAT THE SEAT DOES NOT CLAIM (residuals, named rather than hidden).**
+- `cloud_balance_record` is still `state: intent`. Automating that reading must not clear the human-attention clock
+  (it needs an `attended` provenance bit — D-3372), so there is still no job on a clock for it, and the seat reports
+  `declared_not_installed` rather than manufacturing a green automation. That is the correct width, not an omission.
+- Both Maxwell launchd agents in this home are `.DISABLED` **and** name the PRIOR checkout (`maxwell os/tools/...`),
+  so their workloads are MISSING. The rail reports both as `disabled_job` notes: switching a job off is a legitimate
+  owner act, and a `*.plist` glob would have reported them as ABSENT, i.e. as a fact (D-3273's smallest form).
+- **Net effect, stated plainly: nothing of this OS currently runs unattended on a clock.** That is a DECLARED state —
+  the cron surface is empty by the owner's own cleanup and the two agents that would run are switched off — and the
+  daily brief has no live-tree equivalent yet. What the seat changes is that this state is now READ every scan; what
+  it does not do is invent a job.
+- The rail reads a job's DECLARATION and its launchd last-exit code; it does not run the job. A job that exits 0
+  having done nothing is invisible to an exit code — the same coarse reading BUG-1345's residual names one layer
+  over, and tightening it means asserting each job's own artifact, which is a separate decision.
+
+**THE ONE OWNER LINE STILL OWED, and it is the same defect class with a new address.** The installed crontab's first
+comment reads *“unattended jobs live in launchd (~/Library/LaunchAgents), not here.”* — the ENGINE GUARD does
+(`com.maxwell.omlx-engine`, exit 0); the two MAXWELL jobs do not. A comment is a declaration, and this one is false in
+the direction that matters. Proposed replacement (no schedule change; the surface stays empty):
+
+```
+crontab - <(crontab -l | sed '1s@.*@# Maxwell OS 2.0 — cron surface is EMPTY BY DECISION (BUG-1336/D-3372, cleaned 2026-11-07). The engine guard runs under launchd (com.maxwell.omlx-engine); the two Maxwell agents in ~/Library/LaunchAgents are DISABLED and name the prior checkout, and `just schedule-health` reports both on every ladder run.@')
+crontab -l; python3 scripts/check_schedule_health.py --check
+```
+
+**VERIFICATION FINGERPRINT** (BUG-1227: an instruction ends in a fingerprint, never an exit code): after the edit
+`crontab -l` prints exactly two comment lines starting `# Maxwell OS 2.0 — cron surface is EMPTY BY DECISION` and
+`# Removed 2026-11-07`, and `just schedule-health` still prints `VERDICT OK` with `2 own-prefix job(s) installed,
+3 declared`. Anything else is a different machine state — paste the output.

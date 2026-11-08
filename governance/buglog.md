@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (300 open / 896 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1486 decisions (census stamp 55df7ce3421eff76, 2026-11-07) · 1198 bugs (299 open / 897 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1486 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 764 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1486, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 300 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38901,3 +38901,79 @@ crontab -l; python3 scripts/check_schedule_health.py --check
 `crontab -l` prints exactly two comment lines starting `# Maxwell OS 2.0 — cron surface is EMPTY BY DECISION` and
 `# Removed 2026-11-07`, and `just schedule-health` still prints `VERDICT OK` with `2 own-prefix job(s) installed,
 3 declared`. Anything else is a different machine state — paste the output.
+
+
+## BUG-1347 (MED, FIXED 2026-11-08) — THE RUNWAY NO LONGER DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: the rate is taken over a DECLARED LADDER of windows and the projection is the HIGHEST measured one, because the old number overstated the hours left by ~53 % and it overstated them in the one direction a money instrument may not err in
+
+**WHAT WAS MEASURED, AND WHY THE NUMBER WAS THE WRONG ONE.** `--burn` reported a rate, a capacity and a runway
+(spendable / rate). The rate is a SLOPE over a span, and the span was ONE declared cell (`burn.window_hours: 24`).
+MEASURED 2026-11-07 on one ledger, one night, the same balance: 0.1160 (2 h), 0.1244 (4 h), 0.1138 (6 h), 0.1433
+(12 h), **0.0892 (24 h)**, 0.1352 (48 h) — against a provider balance delta of **0.1368 USD/h** over the same window.
+Same balance, three runways: 58.5 h at the 24 h mean, 36.4 h at the 12 h mean, 38.2 h at the bill's own rate. The
+owner reads that number to decide a top-up. The bug's own block prescribed this remedy and deliberately did not land
+it; this is that landing.
+
+**THE REPAIR, FIVE PARTS, ONE HOME EACH.**
+1. `config/delegation_economy.yaml#burn.rate_windows_hours: [2, 4, 6, 12, 24, 48]` — the ladder, declared as DATA
+   (C12) and read by DIRECT INDEX, so no code default can stand in for it (D-2982: the config-default census is
+   UNMOVED at 574 sites / coverage `62dbab7f98e862c4`).
+2. `burn.ladder_min_rows: 30` — the SAMPLING floor a window must clear to be a rate, separate from
+   `min_rows_in_window` (the floor for "one point is not a slope") because it answers a different question: "three
+   points in two hours is a burst, not a regime". A false BREACH spends the rail's authority exactly as a false green
+   does (D-3273).
+3. `burn_ladder_windows()` — validates the ladder fail-closed: non-empty, numeric, positive, no duplicate window, and
+   it MUST contain `window_hours`. Without that membership test "the day reading" and "the ladder" could disagree
+   about which span the day is, which is two names for one span — the defect this file keeps re-learning.
+4. `burn_rate_ladder()` — PURE: every declared window through the EXISTING `burn_window()` (no second arithmetic), each
+   with the three quantities that make its rate reviewable (rows, cost, ACTIVE span) and a reason when it has none. No
+   averaging, weighting or smoothing: each window is an independent estimate of one quantity, and an average would
+   invent a span nobody declared and nobody could check.
+5. `burn_ladder_reading()` — the reading the owner sees. `rate_usd_per_hour` is the HIGHEST eligible rate and
+   `rate_window_hours` NAMES the window that produced it; the ACTIVE and ELAPSED spans are taken from that same
+   window, because a rate from one span printed beside the active hours of another is the shape this instrument
+   exists to refuse. The day rate is carried beside it as `day_rate_usd_per_hour` precisely because it is NOT the
+   projection. When no window qualifies the projection fields are CLEARED and the reading is UNMEASURED naming every
+   window's own refusal — never zero, never a silent fallback to the day rate.
+
+**THE SECOND FINDING, WHICH THE FIRST ONE CREATED AND WHICH IS THE SAME WALL T-221 EXISTS BEHIND.** The ladder took
+`pipeline/delegation_economy.py` from **90,255 to 107,721 characters**, past the **100,000** cap the deep-tier reviewer
+can be handed, so `r5_review_gate.py` answered `INDECISIVE(SIZE_GUARD) — NO verdict was recorded` and the commit rail
+then refuses a staged deep-tier file with no APPROVE. The module did not become wrong; it became **UNREVIEWABLE**, and
+an unreviewable module is uncommittable. The split was taken along the seam the code had already drawn —
+**MEASUREMENT** vs **JUDGEMENT + PRINTING**: `split_window`, `window_since`, `burn_window`, `burn_reading` and the
+three ladder functions moved VERBATIM into `pipeline/burn_reading.py` (17,195 chars) and are re-imported, so every
+caller and every control resolves the same names; `burn_state` (the exit codes) and the `_report_*` printers stayed.
+`delegation_economy.py` is now **92,436** chars. The move's acceptance test was not the diff but the reading: `--burn`
+prints the same shape and the module's controls still pass, and the first attempt FAILED that test in a way worth
+recording — `NameError: name 'window_since' is not defined`, because a move that follows the call graph must follow
+ALL of it, and the controls caught what the diff would not.
+
+**MEASURED AFTER, ON THIS MACHINE (2026-11-08 18:0x).** `rate 0.1497 USD/h ^ from the highest measured window (2h)`;
+the ladder printed 2h 0.1497, 4h 0.1309, 6h 0.1368, 12h 0.1375, **24h 0.0702**, 48h 0.1160; `DAY reading: 24h at
+0.0702 USD/h = 65.2 h of runway (printed, NOT projected)`; **runway 30.6 h** where the old instrument would have said
+65.2 h. Verdict OK, rc 0. The gap between those two numbers is the bug, still present in the data, now visible in one
+screen.
+
+**CONTROLS: 55/55 (was 49).** Six are new and each is a way the statement could be false again — the projection
+silently reverting to the day rate, a window winning on a burst, a thin window reading as a rate, a ladder omitting
+the day it is supposed to be a superset of, an empty/non-numeric/duplicated/zero window being reconciled instead of
+refused, and one control asserting the ladder and the single-window reader agree on the DAY rate (one arithmetic, not
+two). The six BUG-1171 burn controls still call `burn_reading` unchanged and still pass, which is the proof that the
+old reader was not rewritten.
+
+**R5.** `pipeline/delegation_economy.py` sha256_16 `44bb17f31a0282a8` **APPROVE** and `pipeline/burn_reading.py`
+sha256_16 `637e939a74189bcd` **APPROVE** (deep tier, `gpt-oss-20b-MXFP4-Q8`, generated 272 / 279). `lint_gate` 62 <=
+62 (the split's first cut introduced one F401 — `window_since` re-imported and unused — found by the gate and
+removed, because a compatibility import nothing reads is dead code, C19).
+
+**WHAT IS DELIBERATELY NOT CHANGED.** `burn_window()`, `burn_reading()`, `burn_state()`'s floor arithmetic, the
+notify trigger and `min_rows_in_window` are untouched. `--burn` is a PREFLIGHT, not a ladder line (justfile:335,
+BUG-1171), so this change cannot redden the ladder; `--selftest` IS a ladder line and now runs the 55. The BY MODEL
+projection now inherits the hotter rate, which is the conservative direction and the same rule, not a second one.
+
+**RESIDUAL, NAMED.** (a) The projection is a MAXIMUM over estimates, so a genuine burst raises it and shortens the
+reported runway; that is the intended direction, and the ladder prints every window's row count so a thin winner is
+visible rather than authoritative. (b) The `ladder_min_rows` floor of 30 is a DECLARED sampling bound, not a
+measurement of this machine's variance — if the ladder ever reports a winner whose rows sit just above the floor,
+that is the reading to re-price it from. (c) The balance is still the only MEASURED quantity here; the rate remains an
+estimate and the runway remains their ratio (D-3273).

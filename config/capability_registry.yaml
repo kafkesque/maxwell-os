@@ -774,13 +774,17 @@ unrouted:
   #: BUG-1170, BUG-1172. BUG-1165 STAYS, and its reason is still true: it names a per-provider effort home that
   #: does not exist, so its work still has no artifact for a capability to own.
   BUG-1165: bug_is_a_finding
-  #: BUG-1336 (2026-11-07): its READER landed this sitting (scripts/check_schedule_health.py), so the remaining act is
-  #: NOT the graph's — it is the owner's crontab cleanup, which needs a word and a shell on the machine. Declared
-  #: `owner_gate` rather than `bug_is_a_finding` because the work is real and named, and rather than routed because a
-  #: bug routes only when its TITLE names a declared capability's artifact and this one names none (it names a
-  #: MEASUREMENT: 27,368 mails). The escape goes inert the moment a capability owns the reader — which is the right
-  #: order anyway: a capability is declared when something NAMES it, not to retire a disposition.
-  BUG-1336: owner_gate
+  #: RETIRED 2026-11-08, BY ITS OWN PREDICTION AND BY THE ACT IT NAMED. The original entry (kept verbatim so a reader
+  #: can check the retirement) read: "BUG-1336 (2026-11-07): its READER landed this sitting
+  #: (scripts/check_schedule_health.py), so the remaining act is NOT the graph's — it is the owner's crontab cleanup,
+  #: which needs a word and a shell on the machine. Declared `owner_gate` rather than `bug_is_a_finding` because the
+  #: work is real and named, and rather than routed because a bug routes only when its TITLE names a declared
+  #: capability's artifact and this one names none (it names a MEASUREMENT: 27,368 mails). The escape goes inert the
+  #: moment a capability owns the reader — which is the right order anyway: a capability is declared when something
+  #: NAMES it, not to retire a disposition." EVERY STEP OF THAT HAPPENED, IN THAT ORDER: the owner's crontab cleanup
+  #: landed and was measured, the reader was PROMOTED to a ladder seat (two lines in `health`, the dormancy removed,
+  #: family F9), and fault (v) then refused this line on the next run — "BUG-1336 is not an open item - the reason
+  #: outlived the item it explained". The escape leaves with the defect, as every one above it did (D-3034).
   #: RETIRED 2026-11-07, BY ITS OWN REASON AND NOT BY A CEILING MOVE, the same sitting it was written in. The
   #: original entry (kept verbatim so a reader can check the retirement) read: "BUG-1337 (2026-11-07): the feed census.
   #: `feed.opml` is named by fourteen files and READ by no Python module, so no declared capability owns the artifact

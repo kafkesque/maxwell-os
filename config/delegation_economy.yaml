@@ -222,10 +222,34 @@ ratio:
 #: estimate's weakness and the balance's age — both are printed beside it, never summarised away.
 burn:
   authority: [BUG-1171, D-3273, D-3023, C16]
-  #: The window a RATE is measured over. A day, because the failure this reading exists for is a DAY
-  #: (the month window is the defect, not the instrument), and because one sitting is the unit a
-  #: reader plans in.
+  #: The DAY window: the reading this block was written for. A day, because the failure this reading exists for
+  #: is a DAY (the month window is the defect, not the instrument), and because one sitting is the unit a reader
+  #: plans in. BUG-1347: it is now the DAY MEMBER of the ladder below rather than the only rate this instrument
+  #: takes, and `burn_config` REFUSES a ladder that does not contain it — otherwise "the day reading" and "the
+  #: ladder" could disagree about which span the day is, and two names for one span is the defect that started
+  #: this file.
   window_hours: 24
+  #: THE RATE LADDER (BUG-1347). A runway is spendable / rate, and the rate is a SLOPE over a span — so the span is
+  #: a CHOICE, and a day-average LAGS whenever the rate rises. MEASURED 2026-11-07 on ONE ledger, one night:
+  #: 0.1160 (2 h), 0.1244 (4 h), 0.1138 (6 h), 0.1433 (12 h), 0.0892 (24 h), 0.1352 (48 h), against a provider
+  #: balance delta of 0.1368 USD/h over the same window. Same balance, three answers: 58.5 h of runway at the 24 h
+  #: mean, 36.4 h at the 12 h mean, 38.2 h at the bill's own rate. A reading that OVERSTATES by ~53 % is the one
+  #: error a runway exists to prevent, so the runway now projects from the HIGHEST rate any declared window
+  #: measured (the conservative direction, which is the direction D-3273 asks for) and the 24 h rate is still
+  #: carried and printed as the DAY reading.
+  #: WHY A LIST AND NOT ONE BETTER WINDOW. A single replacement span would be the same defect with a shorter
+  #: window: the operator could not see what the others said and the choice would be invisible in the reading. The
+  #: whole ladder is printed, the winning window is NAMED beside the rate, and a skipped window prints why it was
+  #: skipped. Read by DIRECT INDEX in `burn_ladder_windows`, so no code default can stand in for this list (D-2982).
+  rate_windows_hours: [2, 4, 6, 12, 24, 48]
+  #: THE FLOOR A LADDER WINDOW MUST CLEAR TO BE A RATE (BUG-1347). `min_rows_in_window` below is the floor for
+  #: "one point is not a slope"; this is the floor for "three points in two hours is a burst, not a slope". Two
+  #: numbers because they answer different questions — one is about the SHAPE of a rate, the other about the
+  #: SAMPLING behind it. 30 rows puts roughly 1/sqrt(30) = 18 % standard error on the mean call rate; a window
+  #: thinner than that cannot tell a burst from a regime, and a false BREACH spends the rail's authority exactly as
+  #: a false green does (D-3273). MEASURED 2026-11-07: the 2 h window carried 189 rows, so the floor is satisfiable
+  #: at the shortest declared span on this machine. A window below it is REPORTED with its row count, never dropped.
+  ladder_min_rows: 30
   #: A rate needs TWO dated rows inside the window, exactly as a spend delta needs two balance rows:
   #: one point is a level, not a slope, and a slope invented from one point is a fabricated measurement.
   min_rows_in_window: 2

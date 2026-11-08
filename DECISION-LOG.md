@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1485 decisions (census stamp 1e92ddfcadf4517b, 2026-11-07) · 1198 bugs (300 open / 896 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1486 decisions (census stamp 55df7ce3421eff76, 2026-11-07) · 1198 bugs (299 open / 897 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1485 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 763 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1485, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1486 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 764 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1486, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 300 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10441,3 +10441,66 @@ not tell bytes that changed from bytes that did not; this loop could not tell a 
 could not. All three were repaired the same way — **make the reading carry the quantity it was silently ignoring**,
 and let the existing consumer do the work. No model spend, no new dependency, one config cell, and a class of
 unattended-run failures stops being "a number went up".
+## D-3390 — THE RUNWAY DIVIDES BY A LADDER, NOT BY ONE SPAN (BUG-1347)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-1347
+
+`--burn` divided the spendable balance by a rate taken over ONE declared span (24 h), so the number the owner reads
+to decide a top-up was a day-average at every moment. MEASURED on one ledger, one night, the same balance:
+
+| span | calls | cost USD | USD/h |
+|---|---|---|---|
+| 2 h | 189 | 0.2320 | 0.1160 |
+| 4 h | 437 | 0.4974 | 0.1244 |
+| 6 h | 543 | 0.6828 | 0.1138 |
+| 12 h | 1,503 | 1.7198 | 0.1433 |
+| **24 h** | 1,912 | 2.1416 | **0.0892** |
+| 48 h | 4,175 | 6.4909 | 0.1352 |
+
+against a provider balance delta of **0.1368 USD/h** over the same window. Same balance, three answers: **58.5 h**,
+**36.4 h**, **38.2 h**. The instrument printed the largest one.
+
+**The estimate was never the problem.** The ledger's own per-call cost for that window sat within **1.7 %** of the
+bill. The SPAN was wrong, and nothing asked whether it was the right span to divide by — the reading printed the
+window it used and every rail stayed green while the number was 53 % optimistic.
+
+| what the reading had | what it was missing |
+|---|---|
+| a rate, over a declared window | whether THAT window was the one to project from |
+| a runway | the same runway at any other span, to compare |
+| a window named on the line | any rule saying which window SHOULD be named |
+
+**One better window would have been the same defect.** Replacing 24 h with 12 h changes one number and hides the
+choice; the reader still cannot see what the other spans said. So the reading takes a **declared ladder**
+(`rate_windows_hours: [2, 4, 6, 12, 24, 48]`), measures every member, prints every member, and states its projection
+rule ONCE: **the highest measured rate wins**, because a runway projects an expenditure and the error is asymmetric
+(D-3273). The DAY reading is still printed beside it and is labelled as *not* the projection.
+
+**A floor for sampling, separate from the floor for shape.** `min_rows_in_window` exists so that "one point is not a
+slope". The ladder adds `ladder_min_rows` because "three points in two hours is a burst, not a regime" is a different
+question — the first is about the shape of a rate, the second about the evidence behind it. A window under the floor
+is **reported with its row count** and cannot win.
+
+**The second finding, which the first one created.** The ladder took `pipeline/delegation_economy.py` from 90,255 to
+**107,721** characters, past the **100,000** cap the deep-tier reviewer can be handed. The gate answered
+`INDECISIVE(SIZE_GUARD)` — *no verdict was recorded* — and the commit rail refuses a staged deep-tier file with no
+APPROVE. The module did not become wrong; it became **unreviewable**, and an unreviewable module is uncommittable.
+The split followed the seam the code had already drawn: **measurement** (`split_window`, `window_since`,
+`burn_window`, `burn_reading`, the ladder) in `pipeline/burn_reading.py`; **judgement** (`burn_state`, the exit codes)
+and **printing** in `delegation_economy.py` (92,436 chars). Every function moved VERBATIM and is re-imported, so no
+caller changed — and the move's acceptance test was not the diff but the reading.
+
+**That test failed once, in a way worth keeping.** `NameError: name 'window_since' is not defined`: a move that
+follows the call graph must follow ALL of it. The controls caught what a diff would not.
+
+**Measured after.** `rate 0.1497 USD/h ^ from the highest measured window (2h)`; ladder 2h 0.1497 / 4h 0.1309 /
+6h 0.1368 / 12h 0.1375 / **24h 0.0702** / 48h 0.1160; `DAY reading: 24h at 0.0702 = 65.2 h (printed, NOT projected)`
+beside **`runway 30.6 h`**. Verdict OK, rc 0. Controls **55/55** (was 49). R5 deep tier APPROVE on both files
+(`44bb17f31a0282a8`, `637e939a74189bcd`). lint 62 <= 62. Config-default census UNMOVED (574 sites,
+`62dbab7f98e862c4`).
+
+**What it deliberately does not do.** It does not move the owner's notify threshold: at the measured rate the
+**0.10 USD** trigger fires with roughly **40 minutes** of runway left — a fact to report (D-3378 made that number the
+owner's), never a cell for an agent to move. It does not average, smooth or weight the windows: an average would
+invent a span nobody declared. And it does not touch `burn_state`'s floor arithmetic or the BY MODEL split, which now
+inherits the hotter rate — the conservative direction, the same rule, not a second one.

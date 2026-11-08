@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1198,
-  "open_n": 300,
-  "closed_n": 896,
+  "open_n": 299,
+  "closed_n": 897,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3012,14 +3012,6 @@
       ]
     },
     {
-      "id": "BUG-1347",
-      "title": "(MED, OPEN 2026-11-07) \u2014 THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE",
-      "events": 1,
-      "artifacts": [
-        "config/delegation_economy.yaml"
-      ]
-    },
-    {
       "id": "BUG-1348",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE DOOR CANNOT SAY \"THE CORPUS HAS NO ANSWER\": no score, no distance, no abstention, so an agent reads a lexical",
       "events": 2,
@@ -3932,6 +3924,7 @@
     "BUG-1344",
     "BUG-1345",
     "BUG-1346",
+    "BUG-1347",
     "BUG-1349",
     "BUG-1350",
     "BUG-1351",

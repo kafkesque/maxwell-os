@@ -57,6 +57,8 @@ if str(ROOT) not in sys.path:      # the repo idiom: runnable directly AND impor
     sys.path.insert(0, str(ROOT))
 
 from pipeline.harness_env import resolve  # ONE resolver (C21) — never a second pointer reader
+from pipeline.burn_reading import (BURN_LADDER_KEY, burn_ladder_reading, burn_ladder_windows,
+                                 burn_rate_ladder, burn_reading, burn_window, split_window)
 
 CONFIG = ROOT / "config" / "delegation_economy.yaml"
 
@@ -168,41 +170,6 @@ def metering_classes(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise SystemExit(f"FATAL: metering class '{name}' declares window_unit "
                              f"'{spec.get('window_unit')}' — only rolling|calendar_month are computable (C16)")
     return classes
-
-
-def window_since(days: int, now: float | None = None, unit: str = "rolling") -> float:
-    """The epoch a window opens at.
-
-    `now` is injectable so a control's answer is known, not clock-dependent. `unit` decides WHERE a
-    window opens: "rolling" = `days` back from now; "calendar_month" = the first instant of the CURRENT
-    calendar month. A MONTHLY budget is a calendar-month budget (owner word 2026-11-01: cloud ceiling
-    $50/month), and a calendar-month window must RESET on the 1st rather than carry last month's spend —
-    a flat ceiling above historical spend is the D-3101 defect this window exists to avoid.
-    """
-    n = time.time() if now is None else now
-    if unit == "calendar_month":
-        d = datetime.datetime.fromtimestamp(n)
-        return datetime.datetime(d.year, d.month, 1).timestamp()
-    return n - float(days) * 86400.0
-
-
-def split_window(rows: list[dict[str, Any]], days: float,
-                 now: float | None = None, unit: str = "rolling") -> tuple[list[dict[str, Any]], int]:
-    """(rows inside the window, count of UNDATED rows). An undated row is never silently dropped.
-
-    It stays in the lifetime total, it is REPORTED as undated, and it is excluded from the window —
-    because a row that cannot be dated cannot be claimed inside a period (D-2957: absent is not zero).
-    """
-    since = window_since(days, now, unit)
-    inside: list[dict[str, Any]] = []
-    undated = 0
-    for row in rows:
-        at = row.get("at")
-        if at is None:
-            undated += 1
-        elif float(at) >= since:
-            inside.append(row)
-    return inside, undated
 
 
 def read_rows(db: pathlib.Path, table: str, fields: dict[str, str]) -> list[dict[str, Any]] | None:
@@ -325,8 +292,14 @@ def report_text(summary: dict[str, Any], cfg: dict[str, Any]) -> str:
 
 
 #: The keys `burn` must declare. A rate with no window, or a floor with no number, is not a reading.
+#: BUG-1347 adds `ladder_min_rows` — the SAMPLING floor a ladder window must clear — so the "no declared number is
+#: copied into this module" needle control covers it exactly as it covers every other scalar. The ladder's WINDOW
+#: LIST is required separately (BURN_LADDER_KEY) because a list is a SHAPE: the needle builder formats numbers, so a
+#: list in this tuple would be a control that crashes instead of one that fires.
 BURN_KEYS = ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours",
-             "notify_balance_below_usd")
+             "notify_balance_below_usd", "ladder_min_rows")
+
+#: The rate ladder's own required key (BUG-1347), named once and read by DIRECT INDEX in `burn_ladder_windows`.
 
 
 def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -358,11 +331,19 @@ def burn_config(cfg: dict[str, Any]) -> dict[str, Any]:
             resolved[key] = resolve(resolved[key])
     try:
         for key in ("window_hours", "min_rows_in_window", "min_runway_windows", "max_balance_age_hours",
-                    "notify_balance_below_usd"):
+                    "notify_balance_below_usd", "ladder_min_rows"):
             resolved[key] = float(resolved[key])
     except (TypeError, ValueError) as exc:
         raise SystemExit(f"FATAL: burn.{key} does not resolve to a number ({exc}) — a floor nobody can compare "
                          f"is not a floor (C16)") from exc
+    #: BUG-1347: the ladder is required by the mode that reads it, and validated as a SHAPE rather than coerced as a
+    #: scalar. Refusing here rather than at the projection keeps the failure at the declaration instead of at the
+    #: reading, where it would look like a measurement that could not be taken.
+    if BURN_LADDER_KEY not in block:
+        raise SystemExit(f"FATAL: burn.{BURN_LADDER_KEY} is not declared — the runway's rate must be taken over a "
+                         f"DECLARED ladder of windows, and a ladder this reader has to invent is a rate nobody can "
+                         f"review (BUG-1347/C12)")
+    resolved[BURN_LADDER_KEY] = burn_ladder_windows(resolved)
     return resolved
 
 
@@ -541,92 +522,6 @@ def capacity_reading(now: float | None = None) -> dict[str, Any]:
             "ledger": str(block["ledger"])}
 
 
-def burn_window(rows: list[dict[str, Any]], window_hours: float,
-                now: float | None = None) -> dict[str, Any]:
-    """The rows inside the window, their cost, and the two spans a rate can be taken over.
-
-    TWO SPANS, BECAUSE THEY ANSWER DIFFERENT QUESTIONS. `active_hours` is first-row -> last-row: the span the
-    work actually occupied. `elapsed_hours` is first-row -> now: the same span plus whatever idle time
-    followed. A projection down the ELAPSED rate is optimistic by exactly the idle time, and an optimistic
-    runway is the one error this reading exists to prevent — so the rate PROJECTS from the active span and
-    the elapsed one is printed beside it (D-3273: name what the number measured).
-
-    The window arithmetic is `split_window`'s, not a second copy of it: one home for "undated is never
-    silently dropped" (D-2957).
-    """
-    clock = time.time() if now is None else now
-    inside, undated = split_window(rows, float(window_hours) / 24.0, clock)
-    cost, cost_rows, cost_unknown, calls = 0.0, 0, 0, 0
-    stamps: list[float] = []
-    by_session: dict[str, dict[str, float]] = {}
-    by_model: dict[str, dict[str, float]] = {}
-    for row in inside:
-        calls += 1
-        value = row.get("cost")
-        # WHICH MODEL (BUG-1338): the ledger's own `model` column, counted for EVERY row — a model's call share
-        # is a fact about the bill even when its cost is unknown, and dropping those rows would make an
-        # expensive-but-unpriced model look cheap. A row with no model name is grouped under a NAMED absence,
-        # never dropped (D-2957) — the same discipline as `by_session`.
-        model_bucket = by_model.setdefault(str(row.get("model") or "(no model recorded)"),
-                                           {"calls": 0, "input": 0, "cache_read": 0, "output": 0,
-                                            "cost_usd": 0.0, "cost_rows": 0})
-        model_bucket["calls"] += 1
-        model_bucket["input"] += int(row.get("input") or 0)
-        model_bucket["cache_read"] += int(row.get("cache_read") or 0)
-        model_bucket["output"] += int(row.get("output") or 0)
-        if value is None:
-            cost_unknown += 1
-        else:
-            cost += float(value)
-            cost_rows += 1
-            model_bucket["cost_usd"] += float(value)
-            model_bucket["cost_rows"] += 1
-            # WHICH SITTING: the ledger's own column, never inferred from the model name. A row with no session
-            # is grouped under a named absence rather than dropped (D-2957).
-            bucket = by_session.setdefault(str(row.get("session") or "(no session recorded)"),
-                                           {"cost_usd": 0.0, "calls": 0})
-            bucket["cost_usd"] += float(value)
-            bucket["calls"] += 1
-        stamps.append(float(row["at"]))
-    first = min(stamps) if stamps else None
-    last = max(stamps) if stamps else None
-    return {"calls": calls, "cost_usd": cost, "cost_rows": cost_rows, "cost_unknown": cost_unknown,
-            "undated": undated, "first_at": first, "last_at": last,
-            "by_model": sorted(by_model.items(), key=lambda kv: -kv[1]["cost_usd"]),
-            "active_hours": (last - first) / 3600.0 if first is not None and last is not None else None,
-            "elapsed_hours": (clock - first) / 3600.0 if first is not None else None,
-            "by_session": sorted(by_session.items(), key=lambda kv: -kv[1]["cost_usd"])}
-
-
-def burn_reading(inner: dict[str, Any], capacity: dict[str, Any], block: dict[str, Any],
-                 now: float | None = None) -> dict[str, Any]:
-    """The rate, the runway, and WHY each is absent when it is absent — PURE, so a control is exact.
-
-    The three quantities are never collapsed: a RATE (estimated, from the ledger), a CAPACITY (measured, from
-    the provider, stale by construction) and a RUNWAY (their ratio, inheriting both weaknesses).
-    """
-    clock = time.time() if now is None else now
-    rate: float | None = None
-    why_no_rate = ""
-    if inner["cost_unknown"] and not inner["cost_rows"]:
-        why_no_rate = (f"{inner['cost_unknown']} row(s) in the window carry no cost — an unrecorded cost is "
-                       f"UNKNOWN, never zero (D-2957)")
-    elif inner["calls"] < int(block["min_rows_in_window"]):
-        why_no_rate = (f"{inner['calls']} dated row(s) in the {block['window_hours']:g}h window < the declared "
-                       f"floor of {block['min_rows_in_window']:g} — one point is a level, not a slope")
-    elif not inner["active_hours"]:
-        why_no_rate = ("every row in the window sits on the same second, so the span is zero — a rate taken "
-                       "over no time would be an invention, not a measurement")
-    else:
-        rate = inner["cost_usd"] / float(inner["active_hours"])
-    runway: float | None = None
-    if rate:
-        runway = float(capacity["spendable"]) / rate
-    return {"rate_usd_per_hour": rate, "runway_hours": runway, "why_no_rate": why_no_rate,
-            "active_hours": inner["active_hours"], "elapsed_hours": inner["elapsed_hours"],
-            "as_of": clock}
-
-
 def burn_state(reading: dict[str, Any], capacity: dict[str, Any], block: dict[str, Any]
                ) -> tuple[int, str, list[str]]:
     """(rc, STATE, reasons) — tri-state, in the order the facts bind. Fail-closed: unproven is never a pass.
@@ -733,9 +628,13 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
     print(f"  span            {('%.2f h active' % active) if active is not None else 'unknown':>13}"
           f"  ({('%.2f h elapsed' % elapsed) if elapsed is not None else 'unknown'} since the first row)")
     rate = reading["rate_usd_per_hour"]
+    window = reading.get("rate_window_hours")
+    source = (f"from the highest measured window ({float(window):g}h)" if window is not None
+              else "no declared window qualified")
     print(f"  rate            {('%.4f USD/h' % rate) if rate is not None else 'UNMEASURED':>13}"
-          f"  ^ taken over the ACTIVE span: a projection down the elapsed rate would be optimistic by the idle "
-          f"time")
+          f"  ^ {source}; taken over THAT window's ACTIVE span — a projection down the elapsed rate would be "
+          f"optimistic by the idle time")
+    _report_ladder(reading, block)
     print(f"  spent (month)   {capacity['spent_usd']:>13,.4f} USD  (balance deltas, {capacity['ledger']})")
     print(f"  balance         {capacity['balance']:>13,.4f} USD" if capacity["balance"] is not None
           else f"  balance         {'NO READING':>13}")
@@ -753,7 +652,9 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
               f"may all have left since")
     runway = reading["runway_hours"]
     print(f"  runway          {('%.1f h' % runway) if runway is not None else 'UNMEASURED':>13}"
-          f"  = spendable / rate; it inherits the rate's estimate and the balance's age")
+          f"  = spendable / the HIGHEST measured rate (BUG-1347: a day-average lags a rising rate, so the "
+          f"conservative direction is the only one a money instrument may take); it inherits the rate's estimate "
+          f"and the balance's age")
     print(f"  VERDICT         {state:>13}  rc {rc}")
     for line in reasons:
         print(f"    {line}")
@@ -761,6 +662,36 @@ def report_burn(inner: dict[str, Any], reading: dict[str, Any], capacity: dict[s
     _report_by_model(by_model)
     _report_horizon(horizon)
 
+
+def _report_ladder(reading: dict[str, Any], block: dict[str, Any]) -> None:
+    """The LADDER as printed evidence: every declared window, its three quantities, and which one is the projection.
+
+    WHY THE WHOLE TABLE AND NOT ONE NUMBER (BUG-1347). The defect was not that a day was chosen; it was that the
+    choice was INVISIBLE. Printing every window beside the one the runway used makes the reading reviewable after
+    the fact — an operator can see a thin window win, or a burst inside a short span — and it is the only form in
+    which "the highest measured rate" is a claim somebody can check instead of a number to be trusted.
+    """
+    ladder = reading.get("ladder") or []
+    if not ladder:
+        return
+    chosen = reading.get("rate_window_hours")
+    floor = float(block["ladder_min_rows"])
+    print(f"  RATE LADDER     {len(ladder)} declared window(s), floor {floor:g} row(s); the runway projects from "
+          f"the HIGHEST measured rate (BUG-1347)")
+    print(f"    {'window':>7}{'rows':>8}{'cost USD':>11}{'active h':>10}{'USD/h':>10}   note")
+    for row in ladder:
+        rate = f"{float(row['rate_usd_per_hour']):.4f}" if row["rate_usd_per_hour"] is not None else "—"
+        span = f"{float(row['active_hours']):.2f}" if row["active_hours"] is not None else "—"
+        note = row["why_no_rate"] or ("<- the projection" if chosen is not None
+                                      and float(chosen) == float(row["window_hours"]) else "")
+        print(f"    {float(row['window_hours']):>6g}h{row['calls']:>8,}{row['cost_usd']:>11,.4f}{span:>10}"
+              f"{rate:>10}   {note}")
+    day = reading.get("day_rate_usd_per_hour")
+    day_runway = reading.get("day_runway_hours")
+    if day is not None:
+        print(f"    DAY reading: {float(block['window_hours']):g}h at {float(day):,.4f} USD/h"
+              + (f" = {float(day_runway):,.1f} h of runway" if day_runway is not None else "")
+              + "  (the span this block was written for — printed, NOT projected)")
 
 def _pct(value: float | None) -> str:
     """A share as a percentage, or a dash — a missing share is never printed as 0 % (D-2957)."""
@@ -1145,7 +1076,8 @@ def _selftest() -> int:
         # from one point, a row smuggled in from outside the window, an unknown cost read as zero, a
         # capacity of unknown age read as verified, or a runway below the declared floor read as a pass.
         BURN = {"window_hours": 48, "min_rows_in_window": 3, "min_runway_windows": 2,
-                "max_balance_age_hours": 99, "notify_balance_below_usd": 5.0}
+                "max_balance_age_hours": 99, "notify_balance_below_usd": 5.0,
+                "rate_windows_hours": [12, 24, 48], "ladder_min_rows": 3}
         CAP = {"spendable": 200.0, "binding": "balance", "balance": 200.0, "remaining_ceiling": 300.0,
                "readings_in_month": 2, "spent_usd": 0.14, "age_hours": 1.0, "ceiling": 400.0,
                "ledger": "governance/cloud_balance_ledger.jsonl"}
@@ -1221,6 +1153,66 @@ def _selftest() -> int:
                        zero_rd["rate_usd_per_hour"] == 0.0 and zero_rd["runway_hours"] is None
                        and burn_state(zero_rd, CAP, BURN)[0] == RC_OK
                        and burn_state(zero_rd, CAP, BURN)[1] == "NO-COST"))
+
+        # ── BUG-1347 CONTROLS: THE RATE LADDER ────────────────────────────────────────────────────
+        # The bug is "the runway divides by the ONE span that disagrees with the bill". Each control below is a way
+        # that statement could be false again: the projection silently reverting to the day rate, a window winning on
+        # a burst rather than on a rate, a thin or unpriced window reading as a zero, or a ladder that omits the very
+        # span it is supposed to be a superset of.
+        HOT_ROWS = [brow(0.9, 3.0), brow(0.5, 3.0), brow(0.2, 3.0),      # three expensive rows, all inside an hour
+                    brow(20, 0.1), brow(18, 0.1), brow(16, 0.1)]         # three calm rows, inside the day only
+        LADDER = {"window_hours": 24, "min_rows_in_window": 2, "min_runway_windows": 1,
+                  "max_balance_age_hours": 99, "notify_balance_below_usd": 5.0,
+                  "rate_windows_hours": [1, 24], "ladder_min_rows": 3}
+        ladder_rows = burn_rate_ladder(HOT_ROWS, LADDER, NOW)
+        by_window = {w["window_hours"]: w for w in ladder_rows}
+        rd_ladder = burn_ladder_reading(HOT_ROWS, burn_window(HOT_ROWS, 24, NOW), CAP, LADDER, NOW)
+        checks.append(("the_runway_projects_from_the_HIGHEST_measured_rate_and_NAMES_the_window_that_produced_it",
+                       rd_ladder["rate_window_hours"] == 1.0
+                       and abs(float(rd_ladder["rate_usd_per_hour"])
+                               - float(by_window[1.0]["rate_usd_per_hour"])) < 1e-12
+                       and abs(float(rd_ladder["runway_hours"])
+                               - 200.0 / float(by_window[1.0]["rate_usd_per_hour"])) < 1e-9
+                       and float(rd_ladder["rate_usd_per_hour"]) > float(rd_ladder["day_rate_usd_per_hour"])))
+
+        checks.append(("the_DAY_reading_is_still_carried_and_is_DISTINGUISHED_from_the_projection",
+                       abs(float(rd_ladder["day_rate_usd_per_hour"])
+                           - float(by_window[24.0]["rate_usd_per_hour"])) < 1e-12
+                       and float(rd_ladder["day_runway_hours"]) > float(rd_ladder["runway_hours"])
+                       and abs(float(rd_ladder["day_runway_hours"])
+                               - 200.0 / float(rd_ladder["day_rate_usd_per_hour"])) < 1e-9))
+
+        checks.append(("the_ladder_and_the_single_window_reader_agree_on_the_DAY_rate_ONE_arithmetic",
+                       abs(float(by_window[24.0]["rate_usd_per_hour"])
+                           - float(burn_reading(burn_window(HOT_ROWS, 24, NOW), CAP, LADDER,
+                                                NOW)["rate_usd_per_hour"])) < 1e-12))
+
+        THIN = dict(LADDER, ladder_min_rows=10)
+        rd_thin = burn_ladder_reading(HOT_ROWS, burn_window(HOT_ROWS, 24, NOW), CAP, THIN, NOW)
+        checks.append(("a_window_BELOW_the_sampling_floor_is_REPORTED_with_its_row_count_and_cannot_win",
+                       all(w["rate_usd_per_hour"] is None and "ladder floor" in w["why_no_rate"]
+                           for w in burn_rate_ladder(HOT_ROWS, THIN, NOW))))
+        checks.append(("when_NO_window_clears_the_floor_the_reading_is_UNMEASURED_and_names_every_window",
+                       rd_thin["rate_window_hours"] is None and rd_thin["rate_usd_per_hour"] is None
+                       and rd_thin["runway_hours"] is None
+                       and burn_state(rd_thin, CAP, THIN)[0] == RC_UNMEASURED
+                       and "declared ladder" in rd_thin["why_no_rate"]))
+
+        def ladder_refused(block: dict[str, Any]) -> bool:
+            """True when the DECLARATION is refused — the only direction that may refuse, so each call is a check."""
+            try:
+                burn_ladder_windows(block)
+            except SystemExit:
+                return True
+            return False
+
+        checks.append(("a_ladder_that_OMITS_the_DAY_window_is_REFUSED_never_quietly_reconciled",
+                       ladder_refused({"window_hours": 24, "rate_windows_hours": [2, 4]})))
+        checks.append(("an_EMPTY_a_non_numeric_a_DUPLICATED_or_a_ZERO_window_is_REFUSED_C16",
+                       ladder_refused({"window_hours": 24, "rate_windows_hours": []})
+                       and ladder_refused({"window_hours": 24, "rate_windows_hours": [2, "x"]})
+                       and ladder_refused({"window_hours": 24, "rate_windows_hours": [24, 24]})
+                       and ladder_refused({"window_hours": 24, "rate_windows_hours": [0, 24]})))
 
         # ── BUG-1338 / D-3374 CONTROLS: THE BY MODEL SPLIT AND THE HORIZON ────────────────────────
         # The claim: "pro is never the default" is CHECKABLE, and a runway can be held against a calendar
@@ -1401,7 +1393,10 @@ def burn_report(cfg: dict[str, Any], *, now: float | None = None,
         return RC_UNMEASURED, {}, {}
     cap = capacity_reading(now) if capacity is None else capacity
     inner = burn_window(rows, float(block["window_hours"]), now)
-    reading = burn_reading(inner, cap, block, now)
+    #: BUG-1347: the reading the owner sees is the LADDER's, not one span's. `inner` stays the DAY window because the
+    #: BY SESSION / BY MODEL tables are about the day this block was written for; the RATE and the RUNWAY come from
+    #: whichever declared window measured the highest one, and the window is NAMED in the reading.
+    reading = burn_ladder_reading(rows, inner, cap, block, now)
     rc, state, reasons = burn_state(reading, cap, block)
     clock = time.time() if now is None else now
     month = datetime.datetime.fromtimestamp(clock, datetime.UTC)

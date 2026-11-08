@@ -33310,3 +33310,58 @@ decisions:
     up" into "here is what happened, three times". Time is the binding resource on a bounded runway, and a retry whose outcome is unknowable is time spent twice - once generating, once investigating. WHY
     NOT THE CLASSIFIER: the bug''s own finding (arXiv 2610.22732, 60 trajectories) is that repetition is NOT failure - 36 of 50 SUCCESSFUL runs repeated an earlier failure signature - so a rule that intervenes
     on repetition would refuse work that succeeds. The honest instrument is a record of what was seen, which is exactly what a later taxonomy needs and what a guess would foreclose.'
+- id: D-3390
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / MONEY-INSTRUMENT / BUG-1347 / BUG-1171 / T-221 / BUG-1344 / D-3273 / D-2982 / D-3377 / D-3378 / C12 / C16 / C19
+  title: THE RUNWAY PROJECTS FROM THE HIGHEST MEASURED RATE IN A DECLARED LADDER OF WINDOWS — a day-average lags a rising rate, so the one span the reading divided by was the one span that disagreed with
+    the bill and the reports overstated the hours left by ~53 %; the day reading is still printed, and it is no longer the projection
+  bugs:
+  - BUG-1347
+  files:
+  - pipeline/burn_reading.py
+  - pipeline/delegation_economy.py
+  - config/delegation_economy.yaml
+  - governance/buglog.md
+  description: 'BUG-1347 (MED, filed 2026-11-07) recorded that `--burn` divides the spendable balance by a rate taken over ONE declared span (`burn.window_hours: 24`), so the runway it prints is a day-average
+    at every moment. MEASURED on one ledger, one night, the same balance: 0.1160 USD/h over 2 h, 0.1244 over 4 h, 0.1138 over 6 h, 0.1433 over 12 h, 0.0892 over 24 h, 0.1352 over 48 h, against a provider
+    balance delta of 0.1368 USD/h over the same window. The same balance therefore read as 58.5 h, 36.4 h or 38.2 h of runway depending on the span, and the number the owner reads to decide a top-up was
+    the largest of them - i.e. the reading overstated the hours left by ~53 % and it overstated them in the one direction a money instrument may not err in. The defect is not the estimate: the ledger''s
+    own per-call cost for that window sat within 1.7 % of the bill, so the arithmetic was sound and the SPAN was wrong. Re-measuring also changed the shape of the remedy: a single "better" window (12 h)
+    would have been the same defect at a shorter span, invisible and unreviewable after the fact, so the reading now takes a LADDER of declared windows and states its projection rule once, instead of implying
+    one by whichever span happened to be declared.'
+  decision: "1. THE RATE IS TAKEN OVER A DECLARED LADDER, NOT ONE SPAN. `config/delegation_economy.yaml#burn.rate_windows_hours`\n   declares the windows and is read by DIRECT INDEX in `burn_ladder_windows`\
+    \ (no code default, D-2982: the\n   config-default census is unchanged at 574 sites / coverage 62dbab7f98e862c4). `burn.window_hours` remains the\n   DAY window and MUST be a member of the ladder: were\
+    \ it allowed to sit outside, \"the day reading\" and \"the\n   ladder\" would disagree about which span the day is, and two names for one span is the defect this file keeps\n   re-learning. An empty,\
+    \ non-numeric, non-positive or duplicated ladder is FATAL, never reconciled (C16).\n2. THE PROJECTION IS THE HIGHEST MEASURED RATE, AND IT NAMES ITS WINDOW. `rate_usd_per_hour` is the maximum over\n\
+    \   every ELIGIBLE window and `rate_window_hours` says which one produced it. This is not a preference for the\n   alarmist number: a runway PROJECTS an expenditure, the error is asymmetric, and a projection\
+    \ that understates\n   the rate understates nothing but the danger (D-3273's direction, applied to money).\n3. A WINDOW MUST CLEAR A DECLARED SAMPLING FLOOR (`burn.ladder_min_rows`). It is a separate\
+    \ cell from\n   `min_rows_in_window` because it answers a different question - that one is about the SHAPE of a rate (\"one point\n   is not a slope\"), this one about the SAMPLING behind it (\"three\
+    \ points in two hours is a burst, not a regime\").\n   A window below the floor is REPORTED with its row count and cannot win the projection.\n4. THE SPANS TRAVEL WITH THE RATE. The reading's active\
+    \ and elapsed hours are taken from the window that produced\n   the projection, because a rate from one span printed beside the active hours of another is the shape this\n   instrument exists to refuse.\n\
+    5. THE DAY READING IS PRINTED AND IS NOT THE PROJECTION. `day_rate_usd_per_hour` and `day_runway_hours` carry the\n   span the block was written for, labelled as such, so the operator sees both numbers\
+    \ and the difference between\n   them rather than a single figure whose provenance depends on a config cell they did not read.\n6. WHEN NO WINDOW QUALIFIES THE PROJECTION FIELDS ARE CLEARED and the\
+    \ reading is UNMEASURED, naming every window's\n   own refusal. Never zero, and never a silent fallback to the day rate: a fallback would restore the\n   single-window instrument this decision replaces,\
+    \ one line at a time.\n7. NO AVERAGING, WEIGHTING OR SMOOTHING. Each window is an independent estimate of one quantity; an average of them\n   would invent a span nobody declared and nobody could check,\
+    \ and it would hide a burst instead of reporting it.\n8. THE MEASUREMENT LAYER IS ITS OWN MODULE (T-221). The ladder took `pipeline/delegation_economy.py` from 90,255 to\n   107,721 characters - past\
+    \ the 100,000 that the deep-tier reviewer can be handed - so the module became\n   UNREVIEWABLE and therefore uncommittable (`r5_review_gate.py` answered INDECISIVE(SIZE_GUARD), and\n   `check_r5_verdicts.py`\
+    \ refuses a staged deep-tier file with no APPROVE). The split follows the seam the code had\n   already drawn: MEASUREMENT (`split_window`, `window_since`, `burn_window`, `burn_reading`, the three ladder\n\
+    \   functions) in `pipeline/burn_reading.py`; JUDGEMENT (`burn_state`, the exit codes) and PRINTING (`_report_*`) in\n   `delegation_economy.py` (92,436 chars). Every function moved VERBATIM and is\
+    \ re-imported, so no caller and no\n   control changed.\n9. `--burn` STAYS A PREFLIGHT, NOT A LADDER LINE (BUG-1171). A money reading that can redden the ladder on a\n   machine fact the tree cannot\
+    \ repair spends the ladder's authority; `--selftest` is the ladder line, and the new\n   controls run there."
+  verification: 'MEASURED 2026-11-08 on this machine: `--burn` reports `rate 0.1497 USD/h ^ from the highest measured window (2h)`, prints the ladder (2h 0.1497 / 4h 0.1309 / 6h 0.1368 / 12h 0.1375 / 24h
+    0.0702 / 48h 0.1160), and prints `DAY reading: 24h at 0.0702 USD/h = 65.2 h of runway (printed, NOT projected)` beside `runway 30.6 h`. Verdict OK, rc 0. `--selftest` 55/55 (six new controls: the highest
+    rate wins and is named; the day reading is carried and distinguished; the ladder and the single-window reader agree on the day rate; a window under the sampling floor is reported and cannot win; no-qualifying-window
+    is UNMEASURED naming each refusal; the ladder shape is refused when it omits the day, is empty, non-numeric, duplicated or zero). The six pre-existing BUG-1171 burn controls still call `burn_reading`
+    unchanged and still pass, which is the proof the old reader was not rewritten. The move''s acceptance test was run and FAILED once in a recorded way: `NameError: name ''window_since'' is not defined`
+    - a move that follows the call graph must follow all of it - then passed. R5 deep tier, gpt-oss-20b-MXFP4-Q8: `pipeline/delegation_economy.py` sha256_16 44bb17f31a0282a8 APPROVE (generated 272), `pipeline/burn_reading.py`
+    sha256_16 637e939a74189bcd APPROVE (generated 279). `lint_gate --check` 62 <= 62 (the split''s first cut introduced one F401 - `window_since` re-imported and unused - found by the gate and removed,
+    C19). `check_config_defaults` 574 sites / 740 modules, 300 shadowed-declared, 3 undeclared, key set equals receipt 62dbab7f98e862c4. `pipeline/config_audit.py --check-unchecked --strict`: no config-code
+    drift.'
+  rationale: 'A runway is a quotient of two quantities with different sorts of weakness - a MEASURED balance and an ESTIMATED rate - and the estimate''s weakness is not its arithmetic but its SPAN. The
+    instrument had been honest about the first and silent about the second: it printed the window it used, and nothing anywhere asked whether that window was the right one to divide by, so a number that
+    decides a top-up was 53 % optimistic while every rail stayed green. The repair keeps the discipline the rest of this tree already uses: declare the choice (C12), print the evidence for it, take the
+    conservative side where the error is asymmetric (D-3273), and refuse the shape that cannot be reviewed rather than reconciling it silently. The second finding is the same lesson one level up: a module
+    too large to be handed to its reviewer is not a style problem, it is an uncommittable module, and the split is the remedy the file''s own seam already prescribed. What this decision deliberately does
+    NOT do is move the owner''s notify threshold: at the measured rate the 0.10 USD trigger fires with ~40 minutes of runway left, which is a fact to REPORT to the owner (D-3378 made that number the owner''s),
+    never a cell for an agent to move.'

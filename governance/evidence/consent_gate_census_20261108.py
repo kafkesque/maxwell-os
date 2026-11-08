@@ -74,7 +74,14 @@ def splice_census() -> int:
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, P)
-    return len(after)
+    # R5 finding (second pass): the checks above validate the STRING that was composed, not the FILE that
+    # landed. A replace can succeed and still leave bytes nobody composed - the same read-back rule _write_json
+    # now applies to task files. Verified here, against the file (C16).
+    landed = yaml.safe_load(P.read_text(encoding="utf-8"))["free_tier_census"]["blocked_without_key"]
+    if landed != after:
+        raise SystemExit("REFUSED: config/escalation_policy.yaml did not read back as what was composed - the "
+                         "census is now bytes nobody authored")
+    return len(landed)
 
 
 # ── 2. THE DECISION ──────────────────────────────────────────────────────────────────────────────────────────

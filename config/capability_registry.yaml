@@ -732,6 +732,17 @@ unrouted:
   #: that block is read for STALENESS only, and the debt at (vi) subtracts `unrouted` — so the disposition moved no
   #: measurement and was itself fault (vii)'s next customer. Caught on the next `resolve_route --check`, not later.
   BUG-1239: route_graph_incomplete
+  #: BUG-1348 / BUG-1352 (2026-11-08). Two findings about the SERVED DOOR: the payload could not say "the corpus
+  #: has no answer" (and published `confidence_score: None` where a caller needed a relevance measure), and the
+  #: door's DEFAULT path ordered every answer by a query-independent quality prior while the cross-encoder it pays
+  #: for was discarded. Declared `route_graph_incomplete` rather than routed, and the class is MEASURED, not
+  #: convenient: this registry's own note on `owning(...)` records that pipeline/retrieve.py and
+  #: maxwell_mcp_server.py — the two artifacts these findings name — are owned by NO declared capability, and T-326
+  #: already declares the retrieval lane as the capability this graph LACKS. Inventing a capability to hold two
+  #: bugs would be a route to nowhere (D-3034). The moment that lane owns those artifacts, fault (vii) will read
+  #: these lines as INERT and refuse them — the intended lifecycle, not a loophole.
+  BUG-1348: route_graph_incomplete
+  BUG-1352: route_graph_incomplete
   #: BUG-1251 WAS disposed here as `bug_is_a_finding` on 2026-11-04 - the remedy was a DECISION about WHICH instrument
   #: measures headroom, and three instruments with three error modes cannot be joined to a capability that did not
   #: exist. REMOVED 2026-11-05, because the bug is CLOSED and this rail refuses a disposition whose item is no longer

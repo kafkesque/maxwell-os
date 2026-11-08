@@ -360,6 +360,11 @@ guards:
   #: because that is the class where an agent reads a fabricated measurement with nothing naming the debt.
   scripts/check_served_fields.py: tri_state
   scripts/check_served_fields.py --selftest: fatal
+  #: BUG-1348/D-3273: THE DOOR PUBLISHES WHAT IT MEASURED. FATAL, not tri-state: an undeclared floor, a
+  #: missing or unparseable receipt, a payload that stopped publishing `relevance`, or a `scored: true` carrying
+  #: no number are all WRONG MEASUREMENTS, not debts the owner owes a word for - which is why it differs from
+  #: the tri-state sibling above it (check_served_fields, whose rc 2 IS an owner word). No store, no model.
+  scripts/check_relevance_disclosure.py: fatal
   #: D-2989/D-2642: the ledger<->cache parity rail. FATAL: a stored aggregate that no longer equals what its ledger
   #: recomputes is a WRONG VALUE, not a debt - nothing about it is the owner's to decide.
   scripts/check_feedback_parity.py: fatal
@@ -518,6 +523,7 @@ families:
     - scripts/check_feedback_parity.py
     - scripts/check_human_instruments.py
     - scripts/check_instrument_cohorts.py
+    - scripts/check_relevance_disclosure.py
     - scripts/check_served_fields.py
     - scripts/check_store_authority.py
     - scripts/check_store_columns.py

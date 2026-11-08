@@ -48,8 +48,19 @@ from pipeline.pipeline_paths import (
     MCP_DELEGATE_ALLOWED_MODELS,
     MCP_DELEGATE_MAX_FILES,
     MCP_DELEGATE_MAX_SYSTEM_CHARS,
+    RELEVANCE_ABSTENTION_FLOOR,  # BUG-1348/D-3273: the declared absence of a relevance floor
+    RELEVANCE_ABSTENTION_REASON,
+    RELEVANCE_ABSTENTION_RECEIPT,
 )
-from pipeline.retrieve import search, graph_aware_search, agentic_search, EvidencePack  # D-2980: the non-graph branch DISPATCHES (was search_hybrid - the un-repointed 4th call site of D-2724)
+from pipeline.rerank import RERANK_MODEL  # D-3273: a measurement names its instrument (the logit's model)
+from pipeline.retrieve import (  # D-2980: the DISPATCHER, not the superseded RRF leg (D-2723/D-2724: vector+rerank
+    # 0.900 recall vs hybrid-RRF 0.867). Declared in config/serving_call_sites.yaml.
+    EvidencePack,
+    agentic_search,
+    graph_aware_search,
+    relevance_of,
+    search,
+)
 from pipeline.feedback import get_fb_feedback_stats, feedback_wire
 from pipeline.corroboration import corroboration_tuple  # D-2993/T-107: the graded measure's ONE home (BUG-767)
 from pipeline.omlx_delegate import delegate_omlx  # BUG-063: file-grounded local delegation (C25)
@@ -157,6 +168,12 @@ async def _tool_query_knowledge(args: dict) -> list[TextContent]:
                 "corroboration": corroboration_tuple(fb),
                 "feedback": feedback_wire(fb),
                 "confidence_score": fb.get("confidence_score"),
+                # BUG-1348/D-3273: WHAT WAS MEASURED about this row's relation to the query, beside the
+                # leg that measured it. Before this field the payload published ONLY `confidence_score`
+                # — a label-confidence that is NULL on 1,049 of 7,649 rows and is not a relevance measure
+                # at all — so a caller had no field in which to find how close the query came, and an
+                # unanswered query was indistinguishable from an answered one.
+                "relevance": relevance_of(fb),
             }
             if graph_aware and "_graph" in fb:
                 g = fb["_graph"]
@@ -177,6 +194,26 @@ async def _tool_query_knowledge(args: dict) -> list[TextContent]:
             "total_results": len(output),
             "graph_aware": graph_aware,
             "agentic": agentic,
+            #: BUG-1348/D-3273: a verdict names its instrument, and an ABSENCE names what it measured.
+            #: `abstention.available` is derived from the declared floor, never asserted: the day a floor
+            #: is measured the flag flips with it, and until then the door says so instead of letting a
+            #: caller infer a confidence from a row's presence.
+            "relevance_instrument": {
+                "legs": sorted({str(entry["relevance"]["leg"]) for entry in output}),
+                "scored_rows": sum(1 for entry in output if entry["relevance"]["scored"]),
+                "rerank_model": RERANK_MODEL,
+                "embed_model": EMBED_MODEL,
+                "direction": {
+                    "rerank_logit": "higher is more relevant — cross-encoder logit, per (query, row)",
+                    "vector_distance": "lower is closer — sqlite-vec distance on the stored embedding",
+                },
+                "abstention": {
+                    "available": RELEVANCE_ABSTENTION_FLOOR is not None,
+                    "floor": RELEVANCE_ABSTENTION_FLOOR,
+                    "reason": RELEVANCE_ABSTENTION_REASON,
+                    "receipt": RELEVANCE_ABSTENTION_RECEIPT,
+                },
+            },
             "results": output,
         }
         if agentic_meta:

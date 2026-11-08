@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1194,
-  "open_n": 304,
-  "closed_n": 888,
+  "total_ids": 1196,
+  "open_n": 305,
+  "closed_n": 889,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3053,9 +3053,14 @@
     {
       "id": "BUG-1348",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE DOOR CANNOT SAY \"THE CORPUS HAS NO ANSWER\": no score, no distance, no abstention, so an agent reads a lexical",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "maxwell_mcp_server.py"
+        "config/golden/retrieval_queries.yaml",
+        "config/pipeline_config.yaml",
+        "governance/evidence/bug1348_floor_measure.json",
+        "maxwell_mcp_server.py",
+        "pipeline/retrieve.py",
+        "scripts/check_relevance_disclosure.py"
       ]
     },
     {
@@ -3066,6 +3071,14 @@
         "cloud_balance.py",
         "config/escalation_policy.yaml",
         "scripts/cloud_balance.py"
+      ]
+    },
+    {
+      "id": "BUG-1352",
+      "title": "(HIGH, OPEN 2026-11-08) \u2014 THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that",
+      "events": 1,
+      "artifacts": [
+        "temp/bug1352_after_measure.json"
       ]
     }
   ],
@@ -3957,7 +3970,8 @@
     "BUG-1344",
     "BUG-1346",
     "BUG-1349",
-    "BUG-1350"
+    "BUG-1350",
+    "BUG-1353"
   ],
   "held": [
     {

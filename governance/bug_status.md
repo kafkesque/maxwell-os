@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**304 open** / 888 closed / 2 held of 1194 ids.
+**305 open** / 889 closed / 2 held of 1196 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -313,8 +313,9 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1343 | (HIGH, OPEN 2026-11-07) — AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING | 2 |
 | BUG-1345 | (MED, OPEN 2026-11-07) — `probe_run.py` IMPORTS A CLOSURE THAT HAS NEVER BEEN A MODULE ATTRIBUTE, SO ITS PROBE LANE DIES ON THE FIRST | 1 |
 | BUG-1347 | (MED, OPEN 2026-11-07) — THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE | 1 |
-| BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 1 |
+| BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 2 |
 | BUG-1351 | (MED, OPEN 2026-11-07) — THE SPEND INSTRUMENT CAN HANG INSTEAD OF EXITING 2: ITS SECRET READ BLOCKS IN A NON-INTERACTIVE SHELL | 1 |
+| BUG-1352 | (HIGH, OPEN 2026-11-08) — THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

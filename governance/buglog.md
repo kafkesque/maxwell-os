@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1478 decisions (census stamp 889d18cd8e4f56e1, 2026-11-07) · 1194 bugs (304 open / 888 closed / 2 held; highest OPEN = BUG-1351) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1479 decisions (census stamp baa34252cd4efaeb, 2026-11-07) · 1196 bugs (305 open / 889 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1478 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 756 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1478, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1479 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 757 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1479, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38148,3 +38148,117 @@ manufactured silently (one prompt clause + a validation field, zero model calls)
 (~8.6k extra local calls), grammar-constrained decoding (closes the shape, not the route), or writing the NULL so a
 spike is legible after the fact. Costed in the 2026-11-07 body above; none taken, and this re-measurement does not
 change which of them is cheapest to land first.
+
+## BUG-1348 (HIGH, OPEN 2026-11-07) — UPDATE 2026-11-08: the door now PUBLISHES what it measured; the relevance FLOOR the block prescribed WAS MEASURED AND REFUSED
+
+**WHAT LANDED (disclosure, both halves of the payload).** Every row of `maxwell_mcp_server.py::query_knowledge`
+now carries `relevance: {scored, leg, rerank_logit, vector_distance}` from ONE home
+(`pipeline/retrieve.py::relevance_of`), and the response carries `relevance_instrument: {legs, scored_rows,
+rerank_model, embed_model, direction, abstention}`. Two consumers had been dropping the only confidence a row
+ever had: the payload's key whitelist never named either number, and `graph_aware_search` re-fetched its rows
+with `SELECT *` over `fbs` — a query that cannot return a value computed by the vec JOIN (`distance`) or the
+cross-encoder (`_rerank_score`). The graph leg now carries a seed's own measurements across the re-fetch, and a
+row reached only by EXPANSION states `scored: false, leg: graph_expansion, via_seed: <id>` instead of inheriting
+a score it never earned. MEASURED through the served door 2026-11-08, `limit: 3`: a query whose key term occurs
+in ZERO store rows (`photosynthesis`) now answers with `-7.157`, `-7.391`, `-6.744` logits and the sentence
+`abstention: {available: false, floor: null, reason: …, receipt: …}` beside them.
+
+**WHY THERE IS NO FLOOR, AND IT IS NOT A JUDGEMENT CALL.** Measured 2026-11-08 on the owner-signed 29-query
+ruler (`config/golden/retrieval_queries.yaml`) plus 8 corpus-absence probes, served leg, `limit: 10`
+(`governance/evidence/bug1348_floor_measure.json`):
+
+| quantity | the ANSWER side | the ABSENCE side | verdict |
+|---|---|---|---|
+| best rerank logit in the answer | worst known-answer query **-5.447** | best absence probe **-1.584** | the absence scores HIGHER |
+| best vector distance in the answer | worst known-answer query **0.950** | best absence probe **0.816** | the absence is CLOSER |
+
+A floor between those two numbers abstains on a query whose answer the leg DID surface (all 29 ruler queries
+returned at least one expected row), and a floor outside them abstains on nothing. So `abstention_floor: null`
+in `config/pipeline_config.yaml#retrieval.relevance` is a DECLARED ABSENCE with its receipt, not an oversight —
+and the reason is structural, not a tuning miss: **semantic proximity is not answerability.** The corpus holds
+macro-economics FBs, so `how do central banks use interest rates to control inflation` sits CLOSE to it in
+embedding space while no FB answers the proposition asked. Similarity cannot separate "near the topic" from
+"answers the question", and a third attempt (query-term presence in the store) fails the same probe, whose
+words are all present. The remaining instrument is CONCEPT COVERAGE over the query, which is decision-sized
+work with its own ruler and a paired no-false-abstention control. Named here so nobody re-tries the threshold.
+
+**THE RAIL.** `scripts/check_relevance_disclosure.py` (ladder line beside `check_served_fields`), four arms:
+config coherence (a null floor needs a reason AND an on-disk receipt that parses; a numeric floor needs the
+same, T-101/C12), the AST of the payload (a comment cannot satisfy it, D-2989), known-answer controls on all
+five serviced row states INCLUDING the bug's own shape (a row with no number must never read `scored: true`)
+and a MEASURED ZERO (`distance: 0.0` is an exact match, never an absence — D-2994/BUG-511's class), and
+provenance (`_expanded_parent` resolves a 2-hop neighbour to the seed that WAS measured). All four were SEEN to
+fire in the fault direction before landing.
+
+## BUG-1352 (HIGH, OPEN 2026-11-08) — THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that justifies the path surfaced no rows at all
+
+**FOUND BY THE DISCLOSURE ABOVE, WHICH IS WHY IT COULD NOT BE SEEN BEFORE.** With `relevance` on every row the
+order became checkable. MEASURED 2026-11-08 on the 29-query ruler, `graph_aware_search(limit=10)` — the door's
+DEFAULT (`graph_aware: true`) — against the cross-encoder's own scores on the same rows:
+- **661 of 1,305 row pairs (50.7%) sit in the OPPOSITE order** to the cross-encoder;
+- **25 of 29 answers lead with a row that is not their best-scoring row**;
+- **29 of 29 queries** contain at least one inversion;
+- **0 of 290 returned rows were graph-expanded** — every answer is 10 seeds.
+
+**THE CAUSE, ONE LINE.** `_graph_score = quality × (1 + feedback) × seed_boost(1.2 / 0.9)` — a prior computed
+with **no reference to the query**. It was the ORDER BY of the graph path, so the rerank leg the served path
+pays for on every call (a 50-100 candidate pool, D-2980, D-2723's 0.900-recall leg) was computed and then
+DISCARDED: cost paid, value thrown away. Rows reached by expansion got a 0.9 boost against a seed's 1.2, so an
+expanded row needed 1.33× a seed's quality to appear at all, and with `seeds == limit` it could never appear.
+
+**LIMB 1 LANDED 2026-11-08 (ordering).** `_served_order_key`: a row the query WAS compared to outranks a row it
+never was (D-3273 one layer down), the measured order stands among measured rows, and only UNMEASURED
+(expanded) rows fall back to the quality prior. When nothing is measured (rerank unavailable, lexical pool)
+every row takes the prior — the degraded arm is exactly the old behaviour, not a new invention, and a declared
+one. MEASURED AFTER, 34 queries (29 ruler + 5 probes): **row SET identical to the served leg 34/34, row ORDER
+identical 34/34, inversions 661 → 0, content differences none** (`temp/bug1352_after_measure.json`). What a
+caller gets is now the D-2980 served leg's ranking, with graph metadata attached, and the rerank compute stops
+being discarded. `_graph_score` is retained and re-scoped: it orders unmeasured rows only.
+
+**LIMB 2 OPEN — and it is a CONTRACT question, not a patch.** Graph expansion can only appear when `search()`
+returns fewer than `limit` seeds, so with `seeds == limit` D2205 P1's expansion is structurally unreachable
+inside an answer; its real value today arrives as METADATA (`contradicted_by`, `prerequisites`, `related`),
+which the payload already publishes. Making expansion displace a measured row would trade a measurement for a
+guess, so the honest options are: (a) declare metadata-only expansion as the whole of P1's served value;
+(b) let `limit` mean "measured rows" and add a separately named allowance for graph rows. That is a change to a
+ratified decision's served contract and needs the owner's word, not a code edit here.
+
+**CONTROLS THAT MUST ACCOMPANY LIMB 2** if it is ever taken: an assertion that no unmeasured row ever precedes
+a measured one at any `limit`, and a ruler receipt recording rank-1 identity before/after — because the cost of
+this bug was invisible for exactly one reason: nothing compared the served order to the score it was built on.
+
+## BUG-1353 (MED, FIXED 2026-11-08) — TWO WRITERS CLAIMED WORK THEY NEVER VERIFIED: a usage counter that counted CALLS and a feedback recorder that returned True on an unread row
+
+**HOW THEY WERE FOUND.** Not by a rail — by the R5 reviewer of D-3383, twice, on a change set that was about
+something else. The first draw said the served CLI *"does not explicitly verify that the write succeeded"*; the
+second, after a partial answer, named the shape: the code *"simply sums the return values of that function and
+prints a count"*. The reviewer was right on both counts, and the second site was found by the same draw.
+
+**SITE 1 — `pipeline/retrieve.py`'s CLI counted CALLS AS WRITES.** The loop incremented `tracked` once per
+`fb_id` and then printed `Usage tracked: N FB(s)` — a claim about the store manufactured from the number of
+items in a list. `mark_fb_retrieved` swallowed its own exceptions and returned nothing, so a retired id, a store
+behind a different canonical run, or an unopenable database all produced the same sentence. This is D-3273 with
+a number in it: the line claimed what nothing measured. NOW: the loop counts `asked`, `written` (the writer's
+returned row count) and `failed` (an exception raised out of the writer, caught per id and named), and prints
+`N of M FB(s) written[, K raised]`. Telemetry still may not fail the query it decorates (C23) — what it may no
+longer do is overstate what it wrote.
+
+**SITE 2 — `pipeline/feedback.py::record_feedback` RETURNED `True` WITHOUT READING THE ROW.** `commit()` not
+raising is evidence that nothing was raised, not that a row exists, and the boolean went straight to callers as
+success. It now captures the INSERT's `rowcount` and `lastrowid`, reads the row back by `rowid` after the commit,
+and returns `False` with a named line on any mismatch. The connection also closes in `finally` instead of only
+on the success path — the previous shape leaked it whenever the INSERT raised.
+
+**THE SIBLING THAT WAS ALREADY RIGHT.** `mark_fb_retrieved` now returns its row count and SAYS a zero
+(`Usage tracking wrote NOTHING for <id>: the UPDATE matched no row`), which is the same declaration BUG-1350
+introduced for the resume checkpoint one layer over: an atomic write without a read-back is an assumption
+wearing a receipt.
+
+**WHY IT IS MED AND NOT LOW.** Both sites are on the SERVING path an agent reads, and both answered a question
+no one had asked them with a number that could not be wrong in a way anyone would notice. Measured before the
+fix: `record_feedback` returned `True` for a write that had never been looked at, and the CLI printed a count it
+had computed from its own loop variable.
+
+**VERIFIED.** A temp store: `mark_fb_retrieved` hit → 1, missed id → 0 with the named line, unopenable store → 0
+with the exception named, and the row's counter moved exactly once; `record_feedback` good write → `True` with one
+ledger row and the cache at 0.8/1, unopenable store → `False` with the exception named.

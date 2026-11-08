@@ -746,6 +746,22 @@ SYMMETRIC_RELATIONSHIP_TYPES = tuple(
     str(x) for x in required_sequence(_CFG, "retrieval", "symmetric_relationship_types", where=_CFG_HOME)
 )
 FTS_STOPWORDS = frozenset(_CFG.get("retrieval", {}).get("fts_stopwords", []))  # C12: FTS stopwords from config (D2561)
+# BUG-1348/D-3273: the door's ABSTENTION declaration, read FAIL-CLOSED so the RECEIPT and the REASON
+# cannot go missing while the door still answers. `abstention_floor: null` is a DECLARED ABSENCE, not a
+# missing value: measured 2026-11-08 no similarity threshold on this instrument separates an answer from
+# an absence (the receipt holds the numbers), so the floor is published as null instead of invented.
+# `relevance_of` (pipeline/retrieve.py) is the per-row record; these three are its door-level envelope.
+_RELEVANCE_CFG: dict = required_mapping(_CFG, "retrieval", "relevance", where=_CFG_HOME)
+RELEVANCE_ABSTENTION_FLOOR: float | None = (
+    None if _RELEVANCE_CFG.get("abstention_floor") is None
+    else float(_RELEVANCE_CFG["abstention_floor"])
+)
+RELEVANCE_ABSTENTION_REASON: str = str(
+    required(_RELEVANCE_CFG, "abstention_reason", where=f"{_CFG_HOME}#retrieval.relevance")
+).strip()
+RELEVANCE_ABSTENTION_RECEIPT: str = str(
+    required(_RELEVANCE_CFG, "abstention_receipt", where=f"{_CFG_HOME}#retrieval.relevance")
+).strip()
 
 # D2537/D-2995 (BUG-776): fused quality ranking. The MEASURE the ordering uses has ONE home in config
 # (`ranking.quality_field`), read FAIL-CLOSED - a code default here would move the value's effective

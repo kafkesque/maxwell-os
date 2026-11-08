@@ -1,0 +1,486 @@
+{
+  "rows": [
+    {
+      "query": "how do organizations recover from a major crisis",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -2.522843,
+      "best_rr": -2.522843,
+      "rank1_dist": 0.9730730056762695,
+      "min_dist": 0.9286481738090515,
+      "exp_hit": 4,
+      "best_exp_rr": -2.522843,
+      "best_exp_dist": 0.9286481738090515
+    },
+    {
+      "query": "what makes teams psychologically safe",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 1.039258,
+      "best_rr": 1.039258,
+      "rank1_dist": 0.8551054000854492,
+      "min_dist": 0.8551054000854492,
+      "exp_hit": 4,
+      "best_exp_rr": 1.039258,
+      "best_exp_dist": 0.8551054000854492
+    },
+    {
+      "query": "why do feedback loops stabilize a system",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 0.774301,
+      "best_rr": 0.774301,
+      "rank1_dist": 0.8646408915519714,
+      "min_dist": 0.8254839777946472,
+      "exp_hit": 3,
+      "best_exp_rr": 0.774301,
+      "best_exp_dist": 0.8646408915519714
+    },
+    {
+      "query": "how to build resilient distributed systems",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -3.134541,
+      "best_rr": -3.134541,
+      "rank1_dist": 0.967422366142273,
+      "min_dist": 0.931627631187439,
+      "exp_hit": 4,
+      "best_exp_rr": -3.134541,
+      "best_exp_dist": 0.9499737024307251
+    },
+    {
+      "query": "how does the decoy effect influence choice",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -4.974668,
+      "best_rr": -4.974668,
+      "rank1_dist": 0.9471920728683472,
+      "min_dist": 0.9471920728683472,
+      "exp_hit": 5,
+      "best_exp_rr": -4.974668,
+      "best_exp_dist": 0.9471920728683472
+    },
+    {
+      "query": "why is time treated like money",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -4.763783,
+      "best_rr": -4.763783,
+      "rank1_dist": 0.9876362085342407,
+      "min_dist": 0.9073365926742554,
+      "exp_hit": 4,
+      "best_exp_rr": -5.44715,
+      "best_exp_dist": 0.9073365926742554
+    },
+    {
+      "query": "why is a task that matches your skill level more engaging",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -5.39411,
+      "best_rr": -5.39411,
+      "rank1_dist": 0.9307848215103149,
+      "min_dist": 0.9115496873855591,
+      "exp_hit": 3,
+      "best_exp_rr": -5.39411,
+      "best_exp_dist": 0.9307848215103149
+    },
+    {
+      "query": "why does the same color mean different things in different cultures",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -1.977143,
+      "best_rr": -1.977143,
+      "rank1_dist": 0.8512524366378784,
+      "min_dist": 0.8025882244110107,
+      "exp_hit": 4,
+      "best_exp_rr": -1.977143,
+      "best_exp_dist": 0.8025882244110107
+    },
+    {
+      "query": "how do signs and symbols get their meaning from context",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 2.811014,
+      "best_rr": 2.811014,
+      "rank1_dist": 0.83100825548172,
+      "min_dist": 0.7753981351852417,
+      "exp_hit": 5,
+      "best_exp_rr": 2.811014,
+      "best_exp_dist": 0.8096079230308533
+    },
+    {
+      "query": "why does too much information make it hard to understand a design",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 0.244735,
+      "best_rr": 0.244735,
+      "rank1_dist": 0.8540602326393127,
+      "min_dist": 0.7858152985572815,
+      "exp_hit": 5,
+      "best_exp_rr": 0.244735,
+      "best_exp_dist": 0.7858152985572815
+    },
+    {
+      "query": "how does brainstorming produce more ideas",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -0.743041,
+      "best_rr": -0.743041,
+      "rank1_dist": 0.8978398442268372,
+      "min_dist": 0.8978398442268372,
+      "exp_hit": 5,
+      "best_exp_rr": -0.743041,
+      "best_exp_dist": 0.8978398442268372
+    },
+    {
+      "query": "why should you accept that problems are too complex to fully solve",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -3.451017,
+      "best_rr": -3.451017,
+      "rank1_dist": 0.8904019594192505,
+      "min_dist": 0.8749250769615173,
+      "exp_hit": 4,
+      "best_exp_rr": -3.451017,
+      "best_exp_dist": 0.8749250769615173
+    },
+    {
+      "query": "how do decision makers gather information before choosing",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 0.806015,
+      "best_rr": 0.806015,
+      "rank1_dist": 0.8955796360969543,
+      "min_dist": 0.8783726692199707,
+      "exp_hit": 4,
+      "best_exp_rr": 0.806015,
+      "best_exp_dist": 0.8783726692199707
+    },
+    {
+      "query": "how do machine learning systems get better over time automatically",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -2.860101,
+      "best_rr": -2.860101,
+      "rank1_dist": 0.8780812621116638,
+      "min_dist": 0.8780812621116638,
+      "exp_hit": 3,
+      "best_exp_rr": -2.860101,
+      "best_exp_dist": 0.8780812621116638
+    },
+    {
+      "query": "why do myths and symbols carry shared meaning across a society",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 0.961311,
+      "best_rr": 0.961311,
+      "rank1_dist": 0.8673276901245117,
+      "min_dist": 0.7726000547409058,
+      "exp_hit": 5,
+      "best_exp_rr": 0.961311,
+      "best_exp_dist": 0.7726000547409058
+    },
+    {
+      "query": "why does creating knowledge require collaboration across contributors",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -1.350042,
+      "best_rr": -1.350042,
+      "rank1_dist": 0.8200731873512268,
+      "min_dist": 0.7878532409667969,
+      "exp_hit": 5,
+      "best_exp_rr": -1.350042,
+      "best_exp_dist": 0.7878532409667969
+    },
+    {
+      "query": "how does the style of a typeface convey meaning",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 1.508547,
+      "best_rr": 1.508547,
+      "rank1_dist": 0.8473380208015442,
+      "min_dist": 0.7899315357208252,
+      "exp_hit": 5,
+      "best_exp_rr": 1.508547,
+      "best_exp_dist": 0.7899315357208252
+    },
+    {
+      "query": "how does combining doing, thinking, and refining produce creative change",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -2.878234,
+      "best_rr": -2.878234,
+      "rank1_dist": 0.9287588596343994,
+      "min_dist": 0.8752877116203308,
+      "exp_hit": 5,
+      "best_exp_rr": -4.181156,
+      "best_exp_dist": 0.8752877116203308
+    },
+    {
+      "query": "why does ai not need full human intelligence to be useful",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -3.749786,
+      "best_rr": -3.749786,
+      "rank1_dist": 0.9529172778129578,
+      "min_dist": 0.9262903332710266,
+      "exp_hit": 4,
+      "best_exp_rr": -3.749786,
+      "best_exp_dist": 0.9262903332710266
+    },
+    {
+      "query": "why must charts accurately represent the underlying data",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 0.169828,
+      "best_rr": 0.169828,
+      "rank1_dist": 0.7677890062332153,
+      "min_dist": 0.7677890062332153,
+      "exp_hit": 3,
+      "best_exp_rr": 0.169828,
+      "best_exp_dist": 0.7677890062332153
+    },
+    {
+      "query": "why does focused practice with feedback improve a skill",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -0.019626,
+      "best_rr": -0.019626,
+      "rank1_dist": 0.8014689087867737,
+      "min_dist": 0.7583516836166382,
+      "exp_hit": 4,
+      "best_exp_rr": -0.019626,
+      "best_exp_dist": 0.7583516836166382
+    },
+    {
+      "query": "how does retrieval augmented generation keep answers coherent",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 1.347772,
+      "best_rr": 1.347772,
+      "rank1_dist": 0.8325628638267517,
+      "min_dist": 0.8325628638267517,
+      "exp_hit": 4,
+      "best_exp_rr": 1.347772,
+      "best_exp_dist": 0.8325628638267517
+    },
+    {
+      "query": "how to make ai systems dependable before adding features",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -4.462779,
+      "best_rr": -4.462779,
+      "rank1_dist": 0.8987664580345154,
+      "min_dist": 0.8817503452301025,
+      "exp_hit": 4,
+      "best_exp_rr": -4.462779,
+      "best_exp_dist": 0.8979879021644592
+    },
+    {
+      "query": "how do controlled experiments establish cause and effect",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -1.428371,
+      "best_rr": -1.428371,
+      "rank1_dist": 0.8919895887374878,
+      "min_dist": 0.8919895887374878,
+      "exp_hit": 4,
+      "best_exp_rr": -1.428371,
+      "best_exp_dist": 0.8919895887374878
+    },
+    {
+      "query": "how do ai systems amplify existing biases",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 1.809793,
+      "best_rr": 1.809793,
+      "rank1_dist": 0.8106167316436768,
+      "min_dist": 0.8106167316436768,
+      "exp_hit": 3,
+      "best_exp_rr": 1.809793,
+      "best_exp_dist": 0.8106167316436768
+    },
+    {
+      "query": "how do signs get their meaning from the relationship between sign, object, and interpreter",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 2.369282,
+      "best_rr": 2.369282,
+      "rank1_dist": 0.8187251687049866,
+      "min_dist": 0.7811076045036316,
+      "exp_hit": 4,
+      "best_exp_rr": 2.369282,
+      "best_exp_dist": 0.8187251687049866
+    },
+    {
+      "query": "why does the first piece of information anchor our judgment",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -2.229039,
+      "best_rr": -2.229039,
+      "rank1_dist": 0.9395444989204407,
+      "min_dist": 0.8904736042022705,
+      "exp_hit": 3,
+      "best_exp_rr": -2.229039,
+      "best_exp_dist": 0.9272760152816772
+    },
+    {
+      "query": "how do small consistent investments compound over time",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": 2.489403,
+      "best_rr": 2.489403,
+      "rank1_dist": 0.89130699634552,
+      "min_dist": 0.8322519063949585,
+      "exp_hit": 5,
+      "best_exp_rr": 2.489403,
+      "best_exp_dist": 0.8322519063949585
+    },
+    {
+      "query": "how does visual tone and contrast shape a design",
+      "kind": "ruler",
+      "n": 10,
+      "rank1_rr": -0.137868,
+      "best_rr": -0.137868,
+      "rank1_dist": 0.7745599150657654,
+      "min_dist": 0.7745599150657654,
+      "exp_hit": 5,
+      "best_exp_rr": -0.137868,
+      "best_exp_dist": 0.7745599150657654
+    },
+    {
+      "query": "how does the attention mechanism work in transformer models",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -4.179691,
+      "best_rr": -4.179691,
+      "rank1_dist": 0.9136285185813904,
+      "min_dist": 0.9136285185813904,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "what is the role of sleep in memory consolidation",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -5.960303,
+      "best_rr": -5.960303,
+      "rank1_dist": 1.0518972873687744,
+      "min_dist": 1.0002528429031372,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "how do central banks use interest rates to control inflation",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -1.583529,
+      "best_rr": -1.583529,
+      "rank1_dist": 0.8158538341522217,
+      "min_dist": 0.8158538341522217,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "what limits the growth rate of a bacterial population",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -3.506118,
+      "best_rr": -3.506118,
+      "rank1_dist": 1.021884560585022,
+      "min_dist": 0.936396062374115,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "how does photosynthesis work at a mechanistic level",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -6.472024,
+      "best_rr": -6.472024,
+      "rank1_dist": 1.0170297622680664,
+      "min_dist": 0.9332916736602783,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "how does quantum entanglement work at a mechanistic level",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -6.358481,
+      "best_rr": -6.358481,
+      "rank1_dist": 1.0104286670684814,
+      "min_dist": 0.9607975482940674,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "how does tectonic plate work at a mechanistic level",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -6.157237,
+      "best_rr": -6.157237,
+      "rank1_dist": 1.0152685642242432,
+      "min_dist": 0.9864464998245239,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    },
+    {
+      "query": "how does carburetor work at a mechanistic level",
+      "kind": "absence",
+      "n": 10,
+      "rank1_rr": -5.083764,
+      "best_rr": -5.083764,
+      "rank1_dist": 0.9969375133514404,
+      "min_dist": 0.9834551811218262,
+      "exp_hit": 0,
+      "best_exp_rr": null,
+      "best_exp_dist": null
+    }
+  ],
+  "floor_max_safe_rerank": -5.44715,
+  "floor_min_effective_rerank": -1.583529,
+  "max_safe_distance": 0.9499737024307251,
+  "min_effective_distance": 0.8158538341522217,
+  "absence_terms": [
+    [
+      "photosynthesis",
+      0
+    ],
+    [
+      "quantum entanglement",
+      0
+    ],
+    [
+      "tectonic plate",
+      0
+    ],
+    [
+      "carburetor",
+      0
+    ],
+    [
+      "mycorrhizal",
+      0
+    ],
+    [
+      "ketosis",
+      0
+    ],
+    [
+      "turbofan",
+      0
+    ],
+    [
+      "crispr",
+      0
+    ]
+  ]
+}

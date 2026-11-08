@@ -32867,3 +32867,74 @@ decisions:
     \ 328 softened, 79.3% dropped\npython3 scripts/check_prompt_injection.py        # 6/6 controls, 0 model calls\npython3 pipeline/stage2_extract.py --help        # BUG-1349: the entry point exits 0\n\
     python3 -m pytest tests/test_stage2*.py -q       # 50 passed\npython3 pipeline/config_audit.py --check-unchecked --strict\npython3 scripts/lint_gate.py --check             # 62 <= ceiling 62\npython3\
     \ scripts/check_r5_verdicts.py --staged    # four deep-tier APPROVEs at the staged bytes"
+- id: D-3383
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / RETRIEVAL / C25 / C12 / C16 / D-3273 / BUG-1348 / BUG-1352 / BUG-1353 / D-2980 / D-2723 / D-2989 / BUG-1335
+  title: THE DOOR PUBLISHES WHAT IT MEASURED, AND THE FLOOR IT WAS TOLD TO ADD WAS MEASURED AND REFUSED - a relevance floor cannot separate an answer from an absence on this instrument, the disclosure that
+    made the floor checkable also exposed a served order 50.7% inverted against the cross-encoder it pays for
+  bugs:
+  - BUG-1348
+  - BUG-1352
+  - BUG-1353
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/retrieve.py
+  - pipeline/pipeline_paths.py
+  - pipeline/feedback.py
+  - maxwell_mcp_server.py
+  - scripts/check_relevance_disclosure.py
+  - governance/evidence/bug1348_floor_measure.json
+  - justfile
+  - governance/buglog.md
+  - config/decisions.yaml
+  - config/decisions_summary.json
+  description: 'BUG-1348 recorded that the C25 door cannot say "the corpus has no answer" - 3 of 4 probes whose answer the store does not hold came back as three confident rows with score None and no distance
+    - and prescribed a declared relevance floor as the remedy, filing rather than fixing because a threshold that is not measured on the ruler is exactly the class of number C12 forbids. This record does
+    the two things that prescription could not be landed without doing in order: it publishes the measurement that already existed upstream (and that two consumers were dropping), and it MEASURES whether
+    a floor can exist at all. It cannot. The same measurement then exposed a second defect at the same door (BUG-1352) which is larger in effect than the one being fixed.'
+  decision: "1. THE MEASUREMENT IS PUBLISHED, THE FLOOR IS NOT INVENTED. Measured 2026-11-08, served leg, on the\n   owner-signed 29-query ruler and 8 corpus-absence probes (governance/evidence/bug1348_floor_measure.json):\n\
+    \   the WORST known-answer query's best row scores -5.447 rerank logit while the BEST absence probe scores\n   -1.584, and vector distance overlaps the same way (0.950 vs 0.816). Any floor between those\
+    \ two abstains\n   on a query whose answer the leg DID surface; any floor outside them abstains on nothing. So\n   config/pipeline_config.yaml#retrieval.relevance carries `abstention_floor: null` WITH\
+    \ its reason and the\n   receipt that measured it, and the door publishes `abstention: {available: false, floor, reason, receipt}`.\n   The cause is structural, not a tuning miss: semantic proximity\
+    \ is not answerability - the corpus holds\n   macro-economics FBs, so \"central banks / interest rates\" sits CLOSE to it while nothing answers the\n   proposition, and a third candidate instrument\
+    \ (query-term presence) fails the same probe, whose words are\n   all present. The remaining instrument is CONCEPT COVERAGE over the query, which needs its own ruler and a\n   paired no-false-abstention\
+    \ control. Declaring a number here would have been the drift this tree spends its\n   rails preventing.\n2. A ROW STATES WHAT WAS MEASURED ABOUT IT AND NOTHING ELSE. pipeline/retrieve.py::relevance_of\
+    \ is the ONE\n   home: `scored: true` with `leg`, `rerank_logit` and `vector_distance` when a query-to-document measure\n   exists; `scored: false` with a stated cause when it does not, and the two\
+    \ causes are NOT the same thing -\n   a lexical leg measures no similarity at all, while a graph-EXPANDED row was never compared to the query,\n   only the seed it came from was, and inheriting a seed's\
+    \ score would be a fabricated measurement\n   (`via_seed` is resolved by fixed point over the adjacency, so \"not measured\" is followable). Two consumers\n   had been dropping these numbers: the payload's\
+    \ key whitelist never named them, and graph_aware_search\n   re-fetched its rows with SELECT * over fbs - a query that cannot return a value computed by the vec JOIN\n   or the cross-encoder.\n3. THE\
+    \ ORDER FOLLOWS THE MEASUREMENT (BUG-1352 limb 1). MEASURED before: the door's DEFAULT\n   (graph_aware: true) ordered every answer by _graph_score = quality x (1 + feedback) x seed-boost, a prior\n\
+    \   with NO query term in it, so 661 of 1,305 row pairs (50.7%) sat opposite to the cross-encoder's own order,\n   25 of 29 answers led with a row that was not their best-scoring row, and 0 of 290 returned\
+    \ rows were\n   graph-expanded - the rerank leg the served path pays for (a 50-100 candidate pool) was computed and then\n   discarded. _served_order_key: a measured row outranks an unmeasured one,\
+    \ the measured order stands among\n   measured rows, and the quality prior orders only what nothing measured. MEASURED after, 34 queries: row\n   set identical to the served leg 34/34, order identical\
+    \ 34/34, inversions 661 -> 0, no content change.\n   With no measurement at all (rerank unavailable, lexical pool) every row takes the prior, which is the\n   declared degraded arm and exactly the previous\
+    \ behaviour.\n4. BUG-1352 LIMB 2 IS DELIBERATELY LEFT TO THE OWNER. Graph expansion can only appear when search() returns\n   fewer than `limit` seeds, so with seeds == limit D2205 P1's expansion is\
+    \ structurally unreachable inside\n   an answer and its served value arrives as METADATA (contradicted_by, prerequisites, related). Making an\n   expansion displace a measured row would trade a measurement\
+    \ for a guess. Declaring metadata-only expansion\n   as the whole of P1's served value, or widening the limit contract, changes a ratified decision's served\n   surface and needs the owner's word, not\
+    \ a code edit.\n5. THE TWO WRITERS THE REVIEW EXPOSED (BUG-1353). The R5 reviewer refused this change set twice, and both\n   refusals were findings, not scope arguments: the served CLI counted CALLS\
+    \ as WRITES (its `tracked`\n   increment was the length of a list, printed as `Usage tracked: N FB(s)`) and `feedback.record_feedback`\n   returned True without reading the row it had just committed.\
+    \ Both are D-3273 with a number in them, both\n   are on the serving path, and both are fixed: the CLI now counts asked/written/failed from the writer's\n   returned row count and prints all three,\
+    \ `mark_fb_retrieved` returns the count and SAYS a zero, and\n   `record_feedback` reads its row back by rowid after the commit and returns False with a named line on a\n   mismatch. Usage telemetry\
+    \ still cannot fail the query it decorates (C23) - what it can no longer do is\n   overstate what it wrote.\n6. WHAT THIS DOES NOT CLAIM. Retrieval is not good: recall on the ruler is unchanged (the\
+    \ same rows, in the\n   measured order), the corpus still cannot answer 8 of 8 absence probes, and nothing here measures whether\n   a row ANSWERS the question - only whether it was compared to it,\
+    \ and by what."
+  verification: "python3 temp/bug1348_floor_measure.py            # the two numbers: floor_max_safe=-5.447 < floor_min_effective=-1.584\npython3 temp/bug1352_order_measure.py            # BEFORE: 661/1305\
+    \ pairs inverted, 25/29 rank-1 wrong, 0 expanded rows\npython3 temp/bug1352_after_measure.py            # AFTER: 34/34 same set, 34/34 same order, 0 inversions\npython3 scripts/check_relevance_disclosure.py\
+    \    # 4 arms clean; every arm SEEN to fire in the fault direction\npython3 maxwell_mcp_server.py --test             # live door: vec0 loaded, 7,649 vectors, all checks passed\n/Users/barn/miniforge3/bin/python3\
+    \ -m pytest tests/ -q -k \"served or retrieve or graph or pipeline_paths or mcp\"\n                                                # 30 passed\npython3 scripts/lint_gate.py --check             # certified\
+    \ lint 62 <= ceiling 62\npython3 pipeline/config_audit.py --check-unchecked --strict   # 0 unchecked, no config-code drift\npython3 scripts/check_served_fields.py           # 51 fields joined, 0 undeclared,\
+    \ new keys name no store column"
+  rationale: 'The bug prescribed a floor. The floor was measured and cannot exist, and the difference between those two
+
+    sentences is the whole of this record: a door that publishes a number nobody measured is BUG-511''s class with
+
+    outward harm, and an abstention that fires on a real answer costs more than the fiction it replaces. So the
+
+    measurement went where the number would have gone, and the disclosure that made the floor checkable was
+
+    landed instead - which immediately paid for itself by exposing an ordering defect (BUG-1352) that had been
+
+    invisible for the same reason the floor could not be checked: nothing compared the served order to the score
+
+    it was built on.'

@@ -202,15 +202,16 @@ def record_feedback(
         db_path: Override DB path.
 
     Returns:
-        True if recorded successfully.
+        True if the feedback row is VERIFIED present after the commit; False otherwise (C16/D-3273).
     """
     db = db_path or DB_PATH
+    conn: sqlite3.Connection | None = None
 
     try:
         conn = sqlite3.connect(str(db))
         _ensure_feedback_table(conn)
 
-        conn.execute(
+        cursor = conn.execute(
             f"""INSERT INTO {FEEDBACK_TABLE}
                 (fb_id, agent_id, task_id, rating, was_correct,
                  was_actionable, was_timely, notes, created_at)
@@ -224,16 +225,36 @@ def record_feedback(
                 datetime.now(UTC).isoformat(),
             ),
         )
+        inserted: int = int(cursor.rowcount or 0)
+        row_id: int | None = cursor.lastrowid
 
         # ── Update FB aggregated scores ──
         _update_fb_aggregates(conn, fb_id)
 
         conn.commit()
-        conn.close()
+
+        #: D-3273 (R5 2026-11-08): the ledger row is READ BACK before this function claims it. `commit()`
+        #: returning without raising is not evidence that a row exists — it is evidence that nothing was
+        #: raised — and the caller in `pipeline/retrieve.py` prints the resulting count as a fact. One
+        #: indexed read of the row this transaction just claimed to write is the cheapest possible
+        #: instrument, and a mismatch is reported instead of returned as success.
+        read_back: int = (
+            int(conn.execute(
+                f"SELECT COUNT(*) FROM {FEEDBACK_TABLE} WHERE rowid = ?", (row_id,)
+            ).fetchone()[0])
+            if row_id is not None else 0
+        )
+        if inserted != 1 or read_back != 1:
+            print(f"⚠️  Feedback for {fb_id} was NOT recorded: INSERT changed {inserted} row(s), "
+                  f"read-back found {read_back} (D-3273)")
+            return False
         return True
     except Exception as e:
         print(f"⚠️  Feedback recording failed for {fb_id}: {e}")
         return False
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _update_fb_aggregates(conn: sqlite3.Connection, fb_id: str) -> None:
@@ -354,23 +375,38 @@ def get_retirement_candidates(db_path: Path | None = None) -> list[dict]:
         return []
 
 
-def mark_fb_retrieved(fb_id: str, db_path: Path | None = None) -> None:
-    """Update usage_count and last_retrieved_at when an FB is retrieved."""
-    db = db_path or DB_PATH
+def mark_fb_retrieved(fb_id: str, db_path: Path | None = None) -> int:
+    """Record one retrieval against an FB. Returns the number of rows the UPDATE actually changed.
 
+    D-3273 (BUG-1348, R5 2026-11-08): the statement was fired and its result never read. `commit()`
+    succeeds on ZERO rows, so a retired `fb_id`, a store behind a different canonical run, or any
+    condition where the UPDATE matched nothing was indistinguishable from a recorded retrieval — and
+    the caller counted the CALL, not the write, then printed the count as a fact. A zero is now SAID
+    and RETURNED so the caller can count writes; it stays NON-fatal, because usage telemetry may never
+    fail the read path it decorates (C23), only fail to claim.
+    """
+    db = db_path or DB_PATH
+    conn: sqlite3.Connection | None = None
     try:
         conn = sqlite3.connect(str(db))
-        conn.execute(
+        cursor = conn.execute(
             """UPDATE fbs SET
                 usage_count = usage_count + 1,
                 last_retrieved_at = ?
             WHERE fb_id = ?""",
             (datetime.now(UTC).isoformat(), fb_id),
         )
+        changed: int = int(cursor.rowcount or 0)
         conn.commit()
-        conn.close()
     except Exception as e:
         print(f"⚠️  Usage tracking failed for {fb_id}: {e}")
+        return 0
+    finally:
+        if conn is not None:
+            conn.close()
+    if changed == 0:
+        print(f"⚠️  Usage tracking wrote NOTHING for {fb_id}: the UPDATE matched no row (D-3273)")
+    return changed
 
 
 # ── CLI ────────────────────────────────────────────────────────────────────

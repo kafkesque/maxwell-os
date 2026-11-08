@@ -1104,6 +1104,25 @@ retrieval:
   # inherently undirected.
   symmetric_relationship_types: [semantic_near, source_crossover, discipline_overlap, domain_overlap]
   fts_stopwords: [a, an, the, and, or, of, to, in, on, for, with, is, are, was, were, be, been, how, what, why, when, where, which, who, do, does, did, can, could, should, would, will, this, that, these, those, it, its, as, at, by, from, about, into, than, then, so, if, but, not, no, have, has, had, i, me, my, we, our, you, your, they, them, their]
+  # BUG-1348 / D-3273: THE DOOR MUST BE ABLE TO SAY "the corpus has no answer", and it must say it only
+  # from something it MEASURED. The bug block's prescribed remedy was a relevance FLOOR; MEASURED
+  # 2026-11-08 it cannot be built on this instrument, so the floor is declared ABSENT with its receipt
+  # rather than invented as a number (C12: a threshold that is not measured on the ruler is exactly the
+  # class of number this rule forbids). `abstention_floor: null` is a declaration, not a default: the
+  # door publishes it, so a caller reads "abstention is not available" instead of inferring a confidence
+  # from a row's presence. The per-row numbers (rerank logit, vector distance) ARE exposed — that is the
+  # half of the bug this instrument can carry. `scripts/check_relevance_disclosure.py` is the reader.
+  relevance:
+    abstention_floor: null
+    abstention_receipt: governance/evidence/bug1348_floor_measure.json
+    abstention_reason: >-
+      no similarity threshold separates an answer from an absence on this instrument. Measured
+      2026-11-08 over the 29-query owner-signed ruler and 8 corpus-absence probes: the worst
+      known-answer query's best row scored -5.447 rerank logit while a query whose key term occurs
+      in ZERO store rows scored -1.584, and vector distance overlaps the same way (0.950 vs 0.816).
+      Any floor between those two abstains on a query whose answer the leg DID surface, which is a
+      worse failure for a knowledge layer than answering. The remedy is a concept-coverage instrument
+      over the query, not a threshold over the answer.
 retrieval_eval:
   model: Phi-4-mini-instruct-8bit
   provider: omlx

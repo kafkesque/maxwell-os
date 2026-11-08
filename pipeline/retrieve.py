@@ -92,6 +92,114 @@ def get_conn() -> sqlite3.Connection:
 
 
 
+# ── BUG-1348 / D-3273: the served RELEVANCE record ─────────────────────
+#: The three states a row can be in with respect to "was this compared to the query?" — a vocabulary,
+#: so a reader branches on a token the code owns instead of on the absence of a key.
+RELEVANCE_GRAPH_EXPANSION: str = "graph_expansion"
+RELEVANCE_UNMEASURED: str = "unmeasured"
+RELEVANCE_VECTOR_RERANK: str = "vector+rerank"
+RELEVANCE_RERANK_ONLY: str = "rerank"
+RELEVANCE_VECTOR_ONLY: str = "vector"
+
+
+def _measured(value: object) -> float | None:
+    """Read a score the leg attached, or None when the leg did not produce one.
+
+    A missing measurement and a measurement of zero are different facts, so nothing here defaults
+    to 0.0 (the fabricated-constant class D-2994/BUG-511).
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def relevance_of(fb: dict) -> dict:
+    """The served relevance RECORD for ONE answer row — the ONE home for it (BUG-1348, D-3273).
+
+    THE DEFECT THIS REPLACES. Measured 2026-11-07 through the served door: every row carried
+    `confidence_score: None` and no distance, so a caller had NO field in which to find how close the
+    query came to that row — and 3 of 4 queries whose answer the corpus does not hold came back as
+    three confident rows in a shape identical to a good answer.
+
+    THE RULE, and it is one sentence: a row states what was MEASURED about it and nothing else.
+      * `scored: True` — a query-to-this-document measure exists, and BOTH numbers are published
+        beside the leg that produced them, because a score without its leg does not identify the
+        function that produced it (BUG-1335's lesson, one layer down).
+      * `scored: False` — no such measure exists for this row, and the record says WHY. Two ways that
+        happens, and they are not the same thing: a lexical (FTS) leg measures no similarity at all,
+        while a graph-expanded row was never compared to the query — it was reached from a seed that
+        was. Publishing a seed's score on its neighbour would be a fabricated measurement.
+
+    WHAT THESE NUMBERS ARE NOT. They are per (query, document): not a confidence, not a probability,
+    and not a coverage claim. Measured 2026-11-08 over the owner-signed ruler and 8 corpus-absence
+    probes, an absence can score HIGHER than a real answer on both numbers, which is why no floor
+    exists (config/pipeline_config.yaml#retrieval.relevance abstention_floor: null) and why a caller
+    may not read `scored: True` as "the corpus answers this".
+    """
+    rerank: float | None = _measured(fb.get("_rerank_score"))
+    distance: float | None = _measured(fb.get("distance"))
+    source: str = str(fb.get("_relevance_source") or "")
+
+    if source == RELEVANCE_GRAPH_EXPANSION:
+        return {
+            "scored": False,
+            "leg": RELEVANCE_GRAPH_EXPANSION,
+            "rerank_logit": None,
+            "vector_distance": None,
+            "via_seed": fb.get("_via_seed") or None,
+            "note": "reached by graph expansion: this row was never compared to the query, only the "
+                    "seed it came from was (D-3273)",
+        }
+    if rerank is None and distance is None:
+        return {
+            "scored": False,
+            "leg": source or RELEVANCE_UNMEASURED,
+            "rerank_logit": None,
+            "vector_distance": None,
+            "note": "this leg produced no query-similarity measure for the row (lexical path): its "
+                    "presence in the answer is not a coverage claim (BUG-1348)",
+        }
+    if rerank is not None and distance is not None:
+        leg = RELEVANCE_VECTOR_RERANK
+    elif rerank is not None:
+        leg = RELEVANCE_RERANK_ONLY
+    else:
+        leg = RELEVANCE_VECTOR_ONLY
+    return {
+        "scored": True,
+        "leg": leg,
+        "rerank_logit": rerank,
+        "vector_distance": distance,
+    }
+
+
+def _served_order_key(fb: dict) -> tuple[int, float]:
+    """The served ORDER for a graph-aware answer: measured rows first, best measurement first.
+
+    MEASURED 2026-11-08 over the owner-signed 29-query ruler, before this key existed: the door's
+    DEFAULT path ordered every answer by `_graph_score` = quality × (1 + feedback) × seed-boost, which
+    contains NO query term at all — so 661 of 1,305 row pairs (50.7%) sat in the opposite order to the
+    cross-encoder's own scores, 25 of 29 answers led with a row that was not their best-scoring row, and
+    the rerank leg the served path PAYS for (50-100 candidates per query, D-2980) was computed and then
+    discarded. That is not a ranking preference: it is a measurement thrown away after it is bought.
+
+    THE RULE. A row the query was compared to outranks a row it never was (D-3273 one layer down), and
+    among measured rows the measured order stands. Only rows with NO measurement — i.e. graph-expanded
+    rows — fall back to the quality prior, which is the one thing true about them. When nothing was
+    measured at all (rerank unavailable, lexical pool) every row takes the prior, so the degraded arm is
+    exactly the previous behaviour rather than a new invention.
+    """
+    rel: dict = relevance_of(fb)
+    if rel["scored"]:
+        if rel["rerank_logit"] is not None:
+            return (0, -rel["rerank_logit"])
+        return (0, float(rel["vector_distance"] or 0.0))
+    return (1, -float(fb.get("_graph_score") or 0.0))
+
+
 def _status_predicate(include_quarantine: bool) -> str:
     """D2330: quarantine is opt-in — never surfaced by default.
 
@@ -1005,6 +1113,45 @@ def graph_expand(
     return result
 
 
+def _neighbour_ids(edges: dict) -> list[str]:
+    """The ids one graph node's edges name (related/contradicts/prerequisites), in edge order."""
+    out: list[str] = []
+    for rel in edges.get("related", []) or []:
+        rid: str | None = rel.get("fb_id") if isinstance(rel, dict) else str(rel)
+        if rid:
+            out.append(rid)
+    out.extend(str(cid) for cid in edges.get("contradicts", []) or [])
+    out.extend(str(pid) for pid in edges.get("prerequisites", []) or [])
+    return out
+
+
+def _expanded_parent(graph: dict[str, dict], seed_ids: list[str]) -> dict[str, str]:
+    """Map every EXPANDED fb_id to the SEED it was reached from, by fixed point over the adjacency.
+
+    BUG-1348/D-3273: a graph-expanded row was never compared to the query, so its relevance is
+    UNMEASURED — but the seed it came from WAS measured, and saying which seed turns "not measured"
+    into something a caller can follow. The fixed point is iterated to stability rather than assuming
+    seeds are visited first: `graph` is an adjacency dict whose key order is the producer's, and a
+    provenance map that depends on dict insertion order is a claim shaped by an accident (C21).
+    """
+    seed_set: set[str] = set(seed_ids)
+    parent: dict[str, str] = {}
+    for _ in range(len(graph) + 1):
+        changed = False
+        for fid, edges in graph.items():
+            root: str = fid if fid in seed_set else parent.get(fid, "")
+            if not root:
+                continue
+            for nb in _neighbour_ids(edges):
+                if nb in seed_set or nb in parent or nb == root:
+                    continue
+                parent[nb] = root
+                changed = True
+        if not changed:
+            break
+    return parent
+
+
 def graph_aware_search(
     conn: sqlite3.Connection,
     query: str,
@@ -1022,8 +1169,11 @@ def graph_aware_search(
       1. search_hybrid → top-N seed FBs (RRF fusion of FTS + vector + keyword)
       2. graph_expand → 1-2 hop graph traversal over related/contradicts/prerequisite edges
       3. Deduplicate by fb_id
-      4. Rerank by: <ranking.quality_field> × (1.0 + feedback_score) × graph_closeness
-         (seed FBs weighted higher than 2-hop neighbors)
+      4. Order by MEASURED relevance first (BUG-1352): a row the query was compared to outranks a
+         row it never was, and among measured rows the cross-encoder's order is kept. Rows reached
+         only by expansion follow, ordered by the quality prior
+         (<ranking.quality_field> × (1.0 + feedback_score)); with no measurement at all (rerank
+         unavailable, lexical pool) every row takes that prior, which is the declared degraded arm.
       5. Return top-k with _graph metadata attached
 
     Result: Retrieves FBs that are semantically close AND structurally
@@ -1061,6 +1211,19 @@ def graph_aware_search(
         for s in seeds
         if s.get("fb_id") or s.get("id")
     ]
+
+    #: BUG-1348/D-3273: the ONLY confidence a row ever had is computed by the vec JOIN (`distance`) and
+    #: the cross-encoder (`_rerank_score`). Step 4 below re-fetches by id with `SELECT *` over `fbs`,
+    #: which cannot return either — so before this map existed, a graph-aware answer had dropped every
+    #: measurement and could not be told apart from an answer nobody had measured.
+    seed_relevance: dict[str, dict] = {
+        str(s.get("fb_id", s.get("id", ""))): {
+            "rerank_logit": _measured(s.get("_rerank_score")),
+            "vector_distance": _measured(s.get("distance")),
+        }
+        for s in seeds
+        if s.get("fb_id") or s.get("id")
+    }
 
     # 2. Graph expansion
     graph: dict[str, dict] = graph_expand(
@@ -1111,6 +1274,7 @@ def graph_aware_search(
     ).fetchall()
 
     results: list[dict] = [dict(r) for r in rows]
+    expanded_from: dict[str, str] = _expanded_parent(graph, seed_ids)
 
     # 5. Attach graph metadata and compute graph-aware score
     for fb in results:
@@ -1118,15 +1282,28 @@ def graph_aware_search(
         is_seed: bool = fid in seed_ids
         fb["_graph"] = graph.get(fid, {"related": [], "contradicts": [], "prerequisites": []})
         fb["_is_seed"] = is_seed
+        if is_seed:
+            #: BUG-1348/D-3273: the seed's own measurements, restored across the re-fetch.
+            carried: dict = seed_relevance.get(fid) or {}
+            if carried.get("rerank_logit") is not None:
+                fb["_rerank_score"] = carried["rerank_logit"]
+            if carried.get("vector_distance") is not None:
+                fb["distance"] = carried["vector_distance"]
+        else:
+            #: This row was never compared to the query. `relevance_of` reads this and says so.
+            fb["_relevance_source"] = RELEVANCE_GRAPH_EXPANSION
+            fb["_via_seed"] = expanded_from.get(fid, "")
 
-        # Graph-aware score: boost seed FBs, penalize distant ones
+        # The QUALITY PRIOR: a row's standing in the corpus, computed with no reference to the query.
+        # It is a true statement about the row and it is deliberately NOT the ordering when a
+        # measurement exists (see `_served_order_key`); it orders only rows nothing measured.
         quality: float = float(fb.get(_quality_field(), NEUTRAL_PRIOR) or NEUTRAL_PRIOR)
         feedback: float = float(fb.get("feedback_score", NEUTRAL_PRIOR) or NEUTRAL_PRIOR)
         graph_boost: float = 1.2 if is_seed else 0.9  # D2205: seed bias
         fb["_graph_score"] = quality * (1.0 + feedback) * graph_boost
 
-    # Re-sort by graph-aware score
-    results.sort(key=lambda fb: fb.get("_graph_score", 0.0), reverse=True)
+    # ORDER — measured relevance first, the quality prior only where nothing was measured.
+    results.sort(key=_served_order_key)
 
     return results[:limit]
 
@@ -1490,16 +1667,28 @@ def main():
 
     conn.close()
 
-    # D2188 (P1-2): Usage tracking
+    # D2188 (P1-2): Usage tracking. D-3273/BUG-1348: count the WRITES, not the calls — `tracked` used to
+    # increment per fb_id regardless of what the UPDATE did, and the line below printed it as a fact. A raise
+    # is caught HERE as well as inside the writer: usage telemetry decorates a read path and may never turn a
+    # successful query into a failed one (C23), but it must also never disappear silently, so failures are
+    # counted and named rather than folded into the total.
     if results and not args.no_track:
-        tracked: int = 0
+        asked: int = 0
+        written: int = 0
+        failed: int = 0
         for fb in results:
             fid = fb.get("fb_id")
             if fid:
-                mark_fb_retrieved(fid)
-                tracked += 1
-        if tracked and not args.json:
-            print(f"   📈 Usage tracked: {tracked} FB(s) (--no-track to disable)")
+                asked += 1
+                try:
+                    written += mark_fb_retrieved(fid)
+                except Exception as exc:  # C23: degrade, and SAY it
+                    failed += 1
+                    print(f"   ⚠️  usage tracking raised for {fid}: {type(exc).__name__}: {exc}")
+        if asked and not args.json:
+            print(f"   📈 Usage tracked: {written} of {asked} FB(s) written"
+                  + (f", {failed} raised" if failed else "")
+                  + " (--no-track to disable)")
 
     # ── Output ─────────────────────────────────────────────────────
     if args.json:

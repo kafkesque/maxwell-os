@@ -104,3 +104,56 @@ in a task's evidence instead of a declared, controlled fact.
 measures Ollama vs LM Studio on an M5 Ultra Mac Studio and names GitHub issue 17280 for the serial MLX
 runner. Treated as a hypothesis about *engines in general* and as a prompt to measure *ours* — which we
 then did.*
+
+---
+
+## 6. Addendum, 2026-11-08 (second sitting): "isn't Ollama or LM Studio better than oMLX or llama.cpp at *anything*?"
+
+Asked directly by the owner, so answered engine by engine rather than by scenario. First, what is actually on
+this machine — a comparison that does not start from the installed inventory is a comparison of brochures:
+
+| engine | installed | version | what it can be measured on | status |
+|---|---|---|---|---|
+| **oMLX** | yes | pid 38506, :11435 | 14 registered models, 2 resident | the incumbent; the numbers in §0 are its numbers |
+| **llama.cpp** | as a library, not a server | bundled inside oMLX/MLX toolchain | nothing standalone | no `llama-server` on PATH to measure |
+| **Ollama** | yes | **0.40.15** | **only 2 embedding models** (`qwen3-embedding`, `bge-m3`) | ≥0.40.0, so it ships the MLX runner — but there is no LLM pulled, and pulling one is a multi-GB download that has to be justified before it is spent |
+| **LM Studio** | **NO** | — | nothing | `/Applications/LM Studio.app` does not exist here |
+
+**So the honest answer is bounded by the inventory: two of the four cannot be measured on this machine today.**
+What can be said without pretending otherwise:
+
+**Ollama — better at nothing we need.** Since 0.40 it runs supported models on the *same* substrate (MLX), so
+it is not a different engine with different arithmetic; it is the same arithmetic behind a different scheduler
+and a model registry. Its scheduler is the problem: SOURCE — GitHub issue 17280, Ollama's MLX runner processes
+requests **one at a time regardless of `OLLAMA_NUM_PARALLEL`**. That is precisely the behaviour §0 measured on
+oMLX. Moving would trade one serial queue for another and add a model re-download. **No case.**
+
+**LM Studio — better at exactly one thing, and it is the thing we deliberately do not do.** SOURCE — LM
+Studio's MLX engine has batched parallel requests since 0.4.2 and measured ≈5.4x at 16 concurrent on an M5
+Ultra. That is the only real aggregate-throughput lever in §1 and LM Studio is the only one of these four that
+demonstrably pulls it on Apple Silicon. But: (a) it is not installed, so the claim is a source claim at 16-wide
+concurrency on *different hardware*; (b) Maxwell OS caps fan-out at 3 (T-140), where a batching engine's
+advantage is small and the measured serial queue is already the binding constraint; (c) adopting it means a new
+install, a new model store and a new set of served paths to re-verify — real future tax for a workload we do not
+run. **WATCH, not adopt.** The trigger that would change this is a sitting that genuinely needs >8 concurrent
+agent calls.
+
+**llama.cpp — better at two specific jobs, and both of them are ours.** This is the one real finding of the
+addendum, and it is narrow on purpose:
+1. **Prompt-cache state save/restore.** llama.cpp can persist the KV/prefix state and restore it, so a *repeated
+   long system prompt* skips re-prefill. That is BUG-1158 exactly: our cold re-prefill was **164 s**, and oMLX
+   destroys its KV cache on the TTL unload (`TTL expired … idle 301s > ttl 300s`, then 26,112 of 37,265 tokens
+   had to be prefilled again before the transport wall cancelled the call). The R5 reviewer and the adjudicator
+   paths both re-send a long fixed system prompt. **llama.cpp is the right tool for those two paths** — as a
+   sidecar with its own declared reach, not as a replacement engine.
+2. **GBNF grammar-constrained decoding.** llama.cpp enforces an output grammar at the sampler, so a JSON shape is
+   guaranteed rather than hoped for. This is BUG-1343 remedy 3, and the reason it is a *partial* remedy is worth
+   restating: a grammar closes the SHAPE and not the ROUTE — a perfectly-shaped wrong answer is still wrong.
+
+**What this does not change:** the §0 conclusion. Neither Ollama nor LM Studio nor a llama.cpp sidecar makes
+parallel delegation buy throughput on this machine today; the only lever that does is a batching engine at
+≥8 concurrent, and we do not have that workload. The next instrument stays what §5 says: declare
+`engine.batching: serial | continuous` and add ONE control that runs the 4-vs-1 ratio at the declared width and
+REDS when the mode and the measurement disagree. **A cap sized for a serial engine is a throttle on a batching
+one** (BUG-492), and today the declaration does not exist, which is why the cap is still a guess.
+

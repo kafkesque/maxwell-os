@@ -830,6 +830,40 @@ RELEVANCE_ABSTENTION_REASON: str = str(
 RELEVANCE_ABSTENTION_RECEIPT: str = str(
     required(_RELEVANCE_CFG, "abstention_receipt", where=f"{_CFG_HOME}#retrieval.relevance")
 ).strip()
+# BUG-1356/D-3393 (2026-11-08): THE DOOR PUBLISHES THREE EDGE CLASSES AND POPULATES ONE, so an empty
+# `contradicts` list was readable as "nothing contradicts this claim" when the truth was "this class has
+# never been written" (D-3273: a row publishing a fact it has no instrument for). MEASURED this sitting on
+# the live store: of 7,649 canonical FBs, related_fbs carries a value on 6,585 and contradicts_fbs /
+# prerequisite_fbs on ZERO. The declaration below is the ONE home for WHICH classes exist, WHICH are
+# populated, and WHY the others are not — read FAIL-CLOSED (a door that publishes a class status it cannot
+# find must refuse, not guess a status), and read by `graph_aware_search` as `_graph_status` so a caller
+# has a field in which the two facts differ.
+# THREE STATUS TOKENS, NOT TWO: the empty classes are empty for DIFFERENT reasons and only one of them is
+# a decision. `absent_no_producer` = nothing in this repo can ever write it (contradicts_fbs needs an
+# S4/S5 judgement, R5). `absent_producer_disabled` = the machinery exists and is switched off
+# (prerequisite_fbs, stage4_5.enabled false), so it needs a RUN, not a new layer. Collapsing them into one
+# "absent" would throw away the only actionable half of the declaration.
+_GRAPH_CFG: dict = required_mapping(_CFG, "retrieval", "graph", where=_CFG_HOME)
+GRAPH_EDGE_CLASS_STATUSES: tuple[str, ...] = tuple(
+    str(x) for x in required_sequence(_GRAPH_CFG, "edge_class_statuses", where=f"{_CFG_HOME}#retrieval.graph")
+)
+GRAPH_EDGE_CLASSES: dict[str, dict] = required_mapping(
+    _GRAPH_CFG, "edge_classes", where=f"{_CFG_HOME}#retrieval.graph"
+)
+for _class_name, _class in GRAPH_EDGE_CLASSES.items():
+    _home = f"{_CFG_HOME}#retrieval.graph.edge_classes.{_class_name}"
+    for _field in ("payload_key", "column", "status", "reason"):
+        if not str(_class.get(_field) or "").strip():
+            raise MissingDeclaredKey(
+                f"config-read: {_home} declares no {_field} - a class published without a status or a "
+                f"reason is the exact defect BUG-1356/D-3393 exists to prevent (C16/D-3273)."
+            )
+    if str(_class["status"]) not in GRAPH_EDGE_CLASS_STATUSES:
+        raise MissingDeclaredKey(
+            f"config-read: {_home}.status is {_class['status']!r}, which is not one of the declared "
+            f"{list(GRAPH_EDGE_CLASS_STATUSES)} - the status vocabulary has ONE home (D-2987) and a "
+            f"reader may not invent a token (C16)."
+        )
 
 # D2537/D-2995 (BUG-776): fused quality ranking. The MEASURE the ordering uses has ONE home in config
 # (`ranking.quality_field`), read FAIL-CLOSED - a code default here would move the value's effective

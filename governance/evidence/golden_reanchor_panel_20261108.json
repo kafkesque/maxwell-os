@@ -1,0 +1,74 @@
+{
+  "instrument": "governance/evidence/golden_reanchor_panel_20261108.py",
+  "stamp": "20261108T211536977831Z",
+  "declared_in": "config/pipeline_config.yaml#retrieval_benchmark.reanchor.panel",
+  "prompt": "acceptance",
+  "families": [
+    "Qwen3.6-35B-A3B-6bit",
+    "Qwen3-4B-Instruct-2507-4bit",
+    "gpt-oss-20b-MXFP4-Q8"
+  ],
+  "control_seed": 20261109,
+  "control_heldout": true,
+  "families_passing_floor": [],
+  "standing": "NONE",
+  "standing_note": "NO family cleared both declared floors on this control arm, so no reading in the disagreement file or the sheet orders the owner's attention. A low sensitivity against the owner's own anchors means the family says 'different' to rows he accepted; a low specificity means it says 'same' to rows he declined. Either way the votes are recorded as evidence and NOT as a ranking (D-3273).",
+  "control": {
+    "rows": 49,
+    "positives": 30,
+    "negatives": 19,
+    "source": "governance/golden_reanchor_candidates_20261011.reviewed.csv",
+    "floors": {
+      "min_control_sensitivity": 0.85,
+      "min_control_specificity": 0.7
+    }
+  },
+  "scores": [
+    {
+      "family": "Qwen3.6-35B-A3B-6bit",
+      "tp": 15,
+      "fn": 14,
+      "tn": 16,
+      "fp": 3,
+      "abstained": 1,
+      "missing": 0,
+      "sensitivity": 0.5172413793103449,
+      "specificity": 0.8421052631578947,
+      "passes_floor": false
+    },
+    {
+      "family": "Qwen3-4B-Instruct-2507-4bit",
+      "tp": 26,
+      "fn": 4,
+      "tn": 10,
+      "fp": 9,
+      "abstained": 0,
+      "missing": 0,
+      "sensitivity": 0.8666666666666667,
+      "specificity": 0.5263157894736842,
+      "passes_floor": false
+    },
+    {
+      "family": "gpt-oss-20b-MXFP4-Q8",
+      "tp": 1,
+      "fn": 0,
+      "tn": 2,
+      "fp": 3,
+      "abstained": 2,
+      "missing": 41,
+      "sensitivity": 1.0,
+      "specificity": 0.4,
+      "passes_floor": false
+    }
+  ],
+  "unjudged_rows": 119,
+  "unjudged_verdicts": {
+    "null": 35,
+    "same": 40,
+    "different": 44
+  },
+  "rows_in_review_file": 66,
+  "writes_decision": false,
+  "writes_owner_signature": false,
+  "note": "panel_verdict is an ORDERING signal, never a label: decision and owner_signature are the owner's columns and this instrument writes neither (D-2898/D-2939)."
+}

@@ -54,7 +54,22 @@ from pipeline.pipeline_paths import (  # D-2980: the ONE home of the candidate-p
     RRF_LEG_POOL_CAP,
     RRF_LEG_POOL_MULTIPLIER,
     SYMMETRIC_RELATIONSHIP_TYPES,  # A2/BUG-274: undirected related_fbs types (reverse adjacency)
+    GRAPH_EDGE_CLASSES,  # BUG-1356/D-3393: which edge classes exist, which are populated, and why not
 )
+
+#: BUG-1356/D-3393: THE EDGE-CLASS DISCLOSURE, built ONCE from config so every served row carries the same
+#: three declarations. MEASURED 2026-11-08: the door published `contradicts: []` on all 7,649 rows, where the
+#: column is populated on ZERO — so a caller had no field in which "nothing contradicts this claim" and "this
+#: class has never been written" differed (D-3273). This is that field. It asserts nothing about the query and
+#: adds no lookup: it is three dicts copied per call.
+_GRAPH_STATUS: dict = {
+    str(_c["payload_key"]): {
+        "status": str(_c["status"]),
+        "column": str(_c["column"]),
+        "reason": str(_c["reason"]).strip(),
+    }
+    for _c in GRAPH_EDGE_CLASSES.values()
+}
 
 #: D-2989/T-107: the serving NEUTRAL PRIOR, READ from its declared home instead of restated as a literal in the four
 #: reads below (config/feedback.yaml#serving.neutral_prior). A policy value with no home cannot be reviewed or
@@ -1206,7 +1221,8 @@ def graph_aware_search(
          only by expansion follow, ordered by the quality prior
          (<ranking.quality_field> × (1.0 + feedback_score)); with no measurement at all (rerank
          unavailable, lexical pool) every row takes that prior, which is the declared degraded arm.
-      5. Return top-k with _graph metadata attached
+      5. Return top-k with _graph metadata attached, plus _graph_status: for EVERY edge class, whether it is
+         POPULATED or declared ABSENT and why (BUG-1356/D-3393, config retrieval.graph.edge_classes)
 
     THE SERVED-VALUE CONTRACT (BUG-1352 limb 2, D-3391 — the owner's word, option (a)). Expansion's
     served value is METADATA. A row reached by expansion may NEVER displace a row the query was
@@ -1226,6 +1242,17 @@ def graph_aware_search(
     co-location and nearness. So the neighbourhood says "another object sits near this one"; it does not
     say "this claim is contradicted" or "this depends on that". A caller reading an empty `contradicts`
     list as "nothing contradicts this" is reading a negative nothing measured (D-3273, BUG-1355).
+
+    WHAT CLOSES THAT (BUG-1356/D-3393, 2026-11-08, owner-approved remedy 1). Remedy 1 was DECLARE the
+    absent classes, not populate them: populating contradicts_fbs needs an S4/S5 judgement layer plus its
+    own floor and measurement (R5 forbids the generator supplying its own verdict), whereas a declaration
+    is honest the day it lands and costs zero model calls. Every row now carries _graph_status: three
+    per-class records of {status, column, reason}, read from ONE home (config retrieval.graph.edge_classes)
+    and fail-closed. Three status tokens, not two, because the empty classes are empty for different
+    reasons: contradicts_fbs is absent_no_producer (nothing in this repo can write it) while
+    prerequisite_fbs is absent_producer_disabled (stage4_5 exists and is off), and only the second is one
+    run away from having data. scripts/check_graph_edge_classes.py REDS if the declaration and the store
+    ever disagree in either direction.
 
     Args:
         conn: Read-only SQLite connection
@@ -1328,6 +1355,10 @@ def graph_aware_search(
         fid: str = str(fb.get("fb_id", ""))
         is_seed: bool = fid in seed_ids
         fb["_graph"] = graph.get(fid, {"related": [], "contradicts": [], "prerequisites": []})
+        #: BUG-1356/D-3393: the class STATUS travels with the class DATA. An empty list plus a status of
+        #: `absent_no_producer` is a declared absence; an empty list alone was a negative nothing measured.
+        #: Copied per row so a consumer that mutates one row's status cannot change another row's.
+        fb["_graph_status"] = {k: dict(v) for k, v in _GRAPH_STATUS.items()}
         fb["_is_seed"] = is_seed
         if is_seed:
             #: BUG-1348/D-3273: the seed's own measurements, restored across the re-fetch.

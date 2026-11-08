@@ -33444,3 +33444,94 @@ decisions:
     `--burn` prints the balance, the ladder, the runway and rc 0.'
   rationale: 'A threshold is a promise about the time available to act, and the previous number promised about forty minutes to a reader who may look at the screen once a day. Moving it is an owner act
     with no code path — which is exactly why it is recorded: the register carried a ratified sentence quoting the old number, and a register that quotes a live value is a second home for it.'
+- id: D-3393
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / RETRIEVAL / EDGE DISCLOSURE / BUG-1356 / D-3391 / D-3273 / BUG-492 / D-2987 / C12 / C16
+  title: THE DOOR PUBLISHES A STATUS BESIDE EVERY EDGE CLASS — an empty contradicts list stops being able to mean two things, and the two absent classes are declared APART because only one of them is one
+    run away from data
+  bugs:
+  - BUG-1356
+  does_not_supersede:
+  - D-3391
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/pipeline_paths.py
+  - pipeline/retrieve.py
+  - scripts/check_graph_edge_classes.py
+  - governance/buglog.md
+  description: 'D-3391 recorded that expansion''s served value is its metadata, and the act of counting that metadata produced BUG-1356: of the three edge classes the door publishes, related_fbs carries
+    a value on 6,585 of 7,649 canonical FBs while contradicts_fbs and prerequisite_fbs carry one on ZERO, so every served row shipped contradicts: [] — a list that cannot distinguish "nothing contradicts
+    this claim" from "this class has never been written". That is D-3273 on the serving path: a row publishing a fact it has no instrument for. The owner was offered two remedies and the choosing is the
+    decision: (1) DECLARE the empty classes absent in the payload with their reasons, zero model calls; or (2) POPULATE contradicts_fbs, which needs an S4/S5 judgement layer plus its own floor and measurement
+    because R5 forbids the generator supplying its own verdict. Remedy 1 was taken.'
+  decision: "1. EVERY SERVED ROW CARRIES _graph_status, one record per edge class of {status, column, reason}, read from ONE\n   home\n   (config/pipeline_config.yaml#retrieval.graph.edge_classes) FAIL-CLOSED.\
+    \ The declaration travels with the data, so a\n   caller\n   never has to know which surface to ask.\n2. THE STATUS VOCABULARY IS THREE TOKENS, NOT TWO: populated | absent_no_producer |\n   absent_producer_disabled.\n\
+    \   The two empty classes are empty for DIFFERENT reasons and a caller can act on the difference. contradicts_fbs has NO\n   PRODUCER — nothing in this repo can write it, by design (R5) — whereas prerequisite_fbs\
+    \ HAS ONE THAT IS OFF\n   (stage4_5\n   edge enrichment; stage4_5.enabled is false), so it needs a RUN and not a new judgement layer. Collapsing both into\n   \"absent\"\n   would throw away the only\
+    \ actionable half of the declaration.\n3. THE DECLARATION IS NOT A COMMENT: scripts/check_graph_edge_classes.py\n   reds in BOTH\n   directions — a class declared populated that the store leaves empty\
+    \ (the door promising data it does not serve) and a\n   class declared absent that has since been populated (the declaration gone stale, which is BUG-1356 with the sign\n   flipped,\n   D-3034). It\
+    \ measures the DOOR as well as the store: it runs one real graph-aware answer and compares the keys the\n   payload actually publishes against the keys the declaration names, so a fourth class added\
+    \ in code without being\n   declared\n   reds too. It was seen to RED on a mutated declaration before this record was written.\n4. NO MODEL IS CALLED AND NOTHING IS WRITTEN\n   TO THE STORE.\n   The\
+    \ absent classes stay absent; what changes is that their absence is now stated, with its cause, where a consumer\n   reads it.\n5.\n   D-3391 IS NOT SUPERSEDED. Its ordering contract stands untouched:\
+    \ this record adds a field to the payload and moves no\n   row."
+  verification: 'scripts/check_graph_edge_classes.py on the live store, 2026-11-08: related populated 6,585/7,649; contradicts absent_no_producer 0/7,649; prerequisites absent_producer_disabled 0/7,649;
+    payload _graph keys and _graph_status keys both exactly {related, contradicts, prerequisites}; VERDICT OK. The control was then mutated — contradicts.status set to populated in config — and it reddened
+    with the expected message ("declared POPULATED but contradicts_fbs is empty on all 7649 canonical rows"), exit 1; the config was restored byte-identically and the check returned to VERDICT OK. pipeline.retrieve
+    imports clean and _GRAPH_STATUS reads {related: populated, contradicts: absent_no_producer, prerequisites: absent_producer_disabled}.'
+  rationale: 'A declaration that can only fail in one direction is half a control. The reason this record exists at all is that the cheap remedy was TAKEN and made checkable before the expensive one was
+    considered: populating contradicts_fbs would have been a judgement layer wearing a schema field, and its accuracy would have been unmeasurable on the day it landed. Declaring the absence costs nothing
+    and is honest immediately — and the three-token vocabulary is the part that earns its keep, because "the machinery is off" and "the machinery does not exist" are different answers to an agent asking
+    whether it should wait.'
+- id: D-3394
+  date: '2026-11-08'
+  state: ACTIVE
+  category: GOVERNANCE / OWNER LANE / EVALUATION INSTRUMENT / BUG / T-101 / D-2898 / D-2939 / D-2991 / D-3273 / D-3295 / C12 / C16
+  title: A LOCAL MODEL PANEL MAY NOT ORDER THE OWNER'S ATTENTION ON THE RE-ANCHOR SHEET — six control readings across three families and two questions, none clearing a declared floor, so the panel writes
+    readings and never a ranking
+  bugs:
+  - BUG-1352
+  does_not_supersede:
+  - D-2939
+  files:
+  - config/pipeline_config.yaml
+  - governance/evidence/golden_reanchor_panel_20261108.py
+  - governance/evidence/golden_reanchor_panel_20261108.json
+  - governance/evidence/golden_reanchor_panel_20261108.calls.jsonl
+  - governance/golden_reanchor_sheet_20261108_panel.csv
+  - governance/golden_reanchor_panel_disagreements_20261108.csv
+  - governance/golden_reanchor_instructions_20261108.md
+  description: 'The owner asked for the fast-track: let the strongest local and free-tier models judge the 119 unjudged re-anchor rows and surface only the disagreements so he reviews a handful. The request
+    is methodologically sound and was built as specified - three local families, temp 0.0, resumable, a declared floor (sensitivity >= 0.85 and specificity >= 0.70), and the owner''s own 2026-10-13 labels
+    as the control, which is the only honest calibrator because all 150 reviewed rows carry a candidate name DIFFERENT from that query''s old anchor. It failed. Pass 1 (question: "is this the SAME principle")
+    scored sensitivity 0.33 (Qwen3.6-35B-A3B) and 0.12 (gpt-oss-20b) with specificity 0.95/1.00: the families called two of every three rows the owner had marked anchor "different", and the why-strings
+    showed they were answering a narrower question than he did ("specific application, not the general mechanism"). Pass 2 re-asked the question in the owner''s terms (a narrower INSTANCE is an acceptable
+    answer) and was scored on a HELD-OUT positive sample, because a prompt validated on the rows that motivated it has no control left: sensitivity rose (0.52, and 0.87 for Qwen3-4B) and specificity fell
+    with it (0.84, 0.53). No family cleared both floors under either question.'
+  decision: '1. THE PANEL HAS NO STANDING AND THE ARTIFACTS SAY SO. Every row of governance/golden_reanchor_sheet_20261108_panel.csv carries review_priority 0-NO-STANDING, the receipt records standing:
+    NONE with its reason, and the disagreements file is named a disagreement inventory rather than a review file. A shortlist produced by an instrument that failed its own control is a worse product than
+    no shortlist, because it tells the owner that the rows absent from it need no attention.
+
+    2. THE FLOORS ARE THE CONTROL AND THEY ARE DECLARED IN CONFIG, not in the instrument (retrieval_benchmark.reanchor.panel). A family below them is recorded and may not order anything - the reading is
+    evidence, the ranking it would have produced is not.
+
+    3. THE QUESTION IS PART OF THE INSTRUMENT AND HAS ONE HOME. Two questions now exist in config with the active one named, because pass 1 proved a hardcoded prompt puts two incompatible readings of one
+    benchmark in one file with no way to tell which ran. The cache is keyed by the question as well as the answer, without which pass 2 would have read pass 1''s verdicts and reported the failed prompt''s
+    calibration as the fixed one''s.
+
+    4. NO FURTHER PROMPT TUNING AGAINST THE SAME CONTROL. Iterating until the families agree with the 30 labels that motivated the change fits the instrument to its own test set; after that the number means
+    nothing. The next legitimate experiment is a DIFFERENT instrument shape - the full definition instead of a 220-character snippet, on fewer rows - not another wording.
+
+    5. THE OWNER''S WORK IS NOT REDUCED AND THE INSTRUCTIONS SAY SO. The 120 anchor rows need his signature and no judgment (113 replay his own 2026-10-13 names, 7 are names he signed that had fallen outside
+    the 8-row window and still PASS); the 119 are optional, and leaving them blank keeps the ruler exactly as it is. Marking them anchor would take the expected set from 120 names to 239 (mean 4.14 to 8.24
+    per query), which is the STRICTER direction under D-2991, so it is a decision about what the ruler demands and not a formality.
+
+    6. D-2939 IS NOT SUPERSEDED. Anchors remain owner-signed and this record re-confirms it with a measurement instead of a principle.'
+  verification: 'governance/evidence/golden_reanchor_panel_20261108.py --selftest PASS (7 checks, including the one that caught a real defect on first run: a 1-1 tie was returning a verdict via Counter.most_common,
+    so the owner''''s attention would have been ordered by dictionary order). --emit --heldout on 2026-11-08 prints six control readings, all BELOW floor, and PANEL STANDING: NONE. Receipt governance/evidence/golden_reanchor_panel_20261108.json
+    records prompt=acceptance, control_heldout=true, families_passing_floor=[] and the per-family tp/fn/tn/fp. All 306+81 calls are in .calls.jsonl with their raw text, so the failure is auditable rather
+    than asserted.'
+  rationale: 'The value of this record is the negative result. The owner asked for a shortcut that sounds obviously good, and the only way to know it is not available here is to measure the models against
+    HIS standard rather than against a rubric someone wrote. Six readings say the distance between his "this is an answer" and his "I cannot decide" is finer than three local families resolve from a 220-character
+    snippet: the question can be made strict, in which case it rejects two thirds of what he accepted, or loose, in which case it accepts what he declined. Recording that stops the next sitting from rebuilding
+    the panel to reach the same wall, and it protects the ruler from a shortcut that would have made it LOOSER in the one direction D-2991 forbids.'

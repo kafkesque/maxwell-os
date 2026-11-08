@@ -1183,6 +1183,50 @@ retrieval:
       Any floor between those two abstains on a query whose answer the leg DID surface, which is a
       worse failure for a knowledge layer than answering. The remedy is a concept-coverage instrument
       over the query, not a threshold over the answer.
+  # BUG-1356 / D-3393 (2026-11-08) — THREE EDGE CLASSES ARE PUBLISHED AND ONE IS POPULATED.
+  # MEASURED on the live store this sitting (not restated from the bug block): of 7,649 canonical FBs,
+  # related_fbs carries a value on 6,585 and contradicts_fbs / prerequisite_fbs on 0. The door served
+  # `contradicts: []` on every row, and an empty list cannot distinguish "nothing contradicts this claim"
+  # from "this class has never been populated" — two different facts, one representation (D-3273).
+  # THE REMEDY, and why it is this one: a class the store does not populate is DECLARED, with its reason,
+  # beside a class that is. Zero model calls, zero store writes, honest the day it lands — the same shape
+  # `retrieval.relevance.abstention_floor: null` already sets. POPULATING contradicts_fbs is the expensive
+  # route and it needs a producer, a floor and its own measurement (R5), so it is not declared here as
+  # though it existed.
+  # THE STATUS VOCABULARY IS THREE TOKENS, NOT TWO, because the two empty classes are empty for DIFFERENT
+  # reasons and a caller can act on the difference: one is blocked by a DECISION (no judgement layer
+  # exists), the other by a SWITCH (the machinery exists and is off). Collapsing them into "absent" would
+  # lose the only actionable half of this declaration.
+  graph:
+    edge_class_statuses: [populated, absent_no_producer, absent_producer_disabled]
+    edge_classes:
+      related:
+        payload_key: related
+        column: related_fbs
+        status: populated
+        reason: >-
+          populated on 6,585 of 7,649 canonical FBs (measured 2026-11-08). Every edge is one of the four
+          declared SYMMETRIC types (similarity and co-location), so the class says "another object sits
+          near this one". It does NOT say what either object claims, and a caller must not read proximity
+          as agreement.
+      contradicts:
+        payload_key: contradicts
+        column: contradicts_fbs
+        status: absent_no_producer
+        reason: >-
+          NO PRODUCER EXISTS. A verified contradiction is a JUDGEMENT (S4/S5) and R5 forbids the generator
+          supplying its own verdict, so nothing in this repo can write the column; measured 0 of 7,649
+          rows on 2026-11-08. An empty list here means NEVER POPULATED. It does not mean "nothing
+          contradicts this claim", and this field is the difference.
+      prerequisites:
+        payload_key: prerequisites
+        column: prerequisite_fbs
+        status: absent_producer_disabled
+        reason: >-
+          A PRODUCER EXISTS AND IS SWITCHED OFF. stage4_5 edge enrichment writes this column and
+          stage4_5.enabled is false; measured 0 of 7,649 rows on 2026-11-08. Unlike contradicts this class
+          needs a RUN, not a new judgement layer, so it can be populated from this repo's own offline
+          machinery. Until then an empty list means NEVER POPULATED.
 retrieval_eval:
   model: Phi-4-mini-instruct-8bit
   provider: omlx
@@ -1271,6 +1315,94 @@ retrieval_benchmark:
     # a durable home 2026-10-14; its header records how it was built (judge_review(mode='set') over the reviewed
     # sheet) so it stays reproducible rather than becoming a new single copy of record.
     reviewed_draft: governance/golden_reanchor_proposed_v5.yaml
+    # 2026-11-08 (owner word: "pick the free tier models either local or cloud and do the judgement on
+    # those and only provide me the csv where there are misalignments"). THE ATTENTION-ORDERING PANEL.
+    # WHY IT IS NOT A LABEL MINT: D-2898 forbids an agent minting a LABEL, and D-2939 forbids a model signing
+    # an anchor. This block therefore declares what the panel may and may not write. It writes
+    # `panel_verdict` and `panel_agreement`. It writes NOTHING into `decision` - the owner's column - and
+    # nothing into `owner_signature`. Its product is an ORDERING (which rows deserve his eye) plus a
+    # measured reading of its own accuracy, not a verdict that stands on its own authority.
+    # WHY IT IS DEFENSIBLE AT ALL (MEASURED 2026-11-08 against the 2026-10-13 signed sheet): all 150 reviewed
+    # rows carry a candidate name DIFFERENT from that query's old anchor, so the 120 `anchor` rows are real
+    # positives for THIS exact question ("is a different-named block a legitimate answer?") and the 19
+    # `ambiguous` rows are real negatives. The control arm is therefore the owner's own judgment about the
+    # same kind of decision, not a synthetic proxy.
+    # WHY THE CLOCK-ORDER MATTERS: the first two families run the whole sheet; any further family runs ONLY
+    # where the first two disagree. A third opinion is most informative on the rows that split the panel and
+    # least informative on the rows that did not, so paying for it everywhere buys nothing.
+    panel:
+      # Model ids served by config/engine.yaml (local, $0, sovereign - C1+C3). Ordered: full pass first,
+      # tie-break after. Different FAMILIES on purpose (R5): a panel of one family is one opinion with
+      # several accents.
+      families: [Qwen3.6-35B-A3B-6bit, Qwen3-4B-Instruct-2507-4bit, gpt-oss-20b-MXFP4-Q8]
+      # MEASURED 2026-11-08, PASS 1 - THE FIRST PROMPT FAILED ITS CONTROL AND THE FAILURE WAS DIAGNOSTIC. Under
+      # "same_principle" the two full-pass families reproduced the owner's own anchor judgments at sensitivity
+      # 0.33 (Qwen3.6) and 0.12 (gpt-oss) with specificity 0.95/1.00 - i.e. they said "different" to 2 of every 3
+      # rows he had marked anchor. The why-strings say why, and it is not noise: on 20 of 30 they answered
+      # "specific application, not the general mechanism", "focuses on white, not cross-cultural color meaning",
+      # "a specific example, not general compounding". They were answering the question that was asked; the
+      # question was not the one the owner answered. HIS standard, read off his own labels, is that a block which
+      # is a NARROWER INSTANCE of the principle the query names IS an acceptable answer (he marked "Meal Plan
+      # Development Return on Investment" as an anchor for "how do small consistent investments compound").
+      # So "acceptance" is the declared prompt: the SAME question about the owner's standard, asked properly.
+      # It is NOT tuned against the control - it is validated on a HELD-OUT positive sample (control_seed_heldout)
+      # that pass 1 never saw, because a prompt fitted to its own control set has no control left to test with.
+      active_prompt: acceptance
+      prompts:
+        same_principle: >-
+          You are auditing a retrieval benchmark. A query is answered by ONE stored principle (a 'feedback block').
+          Decide whether the candidate principle below is a legitimate answer to the query - the SAME principle the
+          query is asking about, not merely a related one. Query: {query} Candidate principle: "{name}.
+          {definition}" Answer rules: "same" = the candidate states the principle this query asks for; a reader
+          asking the query would accept it as the answer. "different" = related subject matter, but a DIFFERENT
+          principle; it would not answer the query. "unclear" = the snippet is too thin to decide. Return ONLY a
+          JSON object, no prose: {{"verdict": "same|different|unclear", "why": "<=10 words"}}
+        acceptance: >-
+          You are auditing a retrieval benchmark. A query is answered by a stored 'feedback block', and a block is
+          an acceptable answer when a careful reader asking the query would accept it - INCLUDING when the block
+          states a NARROWER INSTANCE, a specific application, or one concrete case of the principle the query names.
+          A specific case that demonstrates the answer counts as an answer; it does not have to restate the general
+          rule. Judge only whether the block's content would satisfy the reader's question. Query: {query}
+          Candidate principle: "{name}. {definition}" Answer rules: "same" = a reader asking the query would accept
+          this block as an answer to it, including a narrower instance or a concrete example of the principle.
+          "different" = it is about adjacent subject matter but would NOT answer the question asked. "unclear" =
+          the snippet is too thin to decide. Return ONLY a JSON object, no prose: {{"verdict": "same|different|unclear", "why": "<=10 words"}}
+      # The three readings the panel may return. Closed vocabulary, ONE home (D-2987 precedent): the
+      # instrument refuses a reading outside this list rather than storing whatever the model emitted.
+      verdicts: [same, different, unclear]
+      # `unclear` is a DECLARED abstention, not a third opinion: it neither votes nor counts as agreement.
+      abstention: unclear
+      # The positive/negative control arms, drawn from reanchor.reviewed_sheet. The negatives are taken
+      # WHOLE (19 - too few to sample and still say anything, D-3295); the positives are sampled because
+      # how well 120 rows fit an instrument is not something 120 rows can tell you that 30 cannot.
+      control_positives: 30
+      control_negative_decision: ambiguous
+      control_positive_decision: anchor
+      control_seed: 20261108
+      # The HELD-OUT positive sample pass 2 is scored on: drawn with this seed from the same 120 owner-signed
+      # anchors, so it is disjoint from the 30 that scored pass 1. Two random samples of 30 from one population
+      # of 120 is the strongest control this sheet can offer (D-3295: 30 rows bound what can be claimed, and the
+      # bound is printed, not implied).
+      control_seed_heldout: 20261109
+      # Generation settings. temp 0.0 is R7. `enable_thinking: false` is MEASURED, not taste: with thinking
+      # ON, Qwen3.8-27B-MLX-4bit emitted a single reasoning token stream and returned finish_reason=length
+      # with EMPTY content after 49 s, and Qwen3-Coder-30B burned 171 tokens of reasoning to answer a
+      # one-word question. OFF, the same rows answer in 1.0-5.0 s with the JSON intact.
+      temperature: 0.0
+      enable_thinking: false
+      # MEASURED 2026-11-08: 120 is TOO SMALL for this panel and the first run proved it - gpt-oss-20b-MXFP4-Q8
+      # emits reasoning tokens even with enable_thinking false, so at 120 it hit finish_reason=length with EMPTY
+      # content on 37 of its 153 rows and returned no verdict at all. 400 costs nothing on the families that answer
+      # in ~20 tokens (the budget is a ceiling, not an allocation) and it is the number at which the same model
+      # answered the same probe correctly in 5.0 s.
+      max_tokens: 400
+      call_timeout_seconds: 180
+      # The instrument's own verdict floor, applied to the CONTROL arm only and PRINTED either way. If a
+      # family's control reading falls below it, that family's votes are recorded but NOT allowed to order
+      # the owner's attention - an instrument that cannot reproduce the owner's own known answers has no
+      # standing on his unknown ones. Both numbers are printed with the family that produced them.
+      min_control_sensitivity: 0.85
+      min_control_specificity: 0.70
 rerank:
   enabled: true
   model: BAAI/bge-reranker-v2-m3

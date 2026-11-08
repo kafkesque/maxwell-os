@@ -11,6 +11,15 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row
   text, silver consensus + needs_review, owner adjudicates; no domains_final is ever written by a script
 may_touch:
+- pipeline/pipeline_paths.py
+- pipeline/retrieve.py
+- governance/evidence/golden_reanchor_panel_20261108.py
+- governance/evidence/golden_reanchor_panel_20261108.json
+- governance/evidence/golden_reanchor_panel_20261108.calls.jsonl
+- governance/golden_reanchor_sheet_20261108_panel.csv
+- governance/golden_reanchor_review_20261108.csv
+- governance/evidence/bug1356_close.py
+- scripts/check_graph_edge_classes.py
 - governance/ENGINE_THROUGHPUT_BRIEF_20261108.md
 - governance/golden_reanchor_prefilled_20261108.csv
 - governance/golden_reanchor_candidates_20261108.csv
@@ -3234,5 +3243,49 @@ widening_log:
   - pattern: config/escalation_policy.yaml
     why: 'the three owner-supplied keys measured into the census that already owns provider verdicts (C12: a new home
       would be a second home). Two rows are DEAD/UNMEASURABLE, one is WATCH with its free-plan model list measured.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+
+- date: '2026-11-08'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: "continue with the next critical step starting with the highest
+    leverage step ... dont stop the sequence until you need human in the loop". This grant widens FORM only (the artifacts
+    the sitting actually produced), never scope.'
+  addendum: 'TWO OWNER QUESTIONS TURNED INTO ARTIFACTS. (1) "why are all 232 rows empty if 120 already have anchor ... do I
+    have to redo all 232 ... do the judgement on those and only provide me the csv where there are misalignments": the
+    first half was a FILE problem - the path the owner had been given pointed at the raw generator output in the
+    git-ignored temp/, in which decision and owner_signature are empty BY CONSTRUCTION, while the pre-filled sheet sits in
+    governance/ with 120 decisions already carried over from his own signature. The second half is a governed instrument:
+    a local panel whose accuracy is SCORED on his 2026-10-13 labels before its votes are allowed to order anything, and
+    which writes panel_verdict/panel_agreement and never decision or owner_signature (D-2898/D-2939). (2) BUG-1356 was
+    implemented on the owner word (remedy 1) and the declaration is now read back by a control that reds in both
+    directions. The pipeline/config/scripts paths below are that implementation: they are the only files outside
+    governance/ this sitting touches.'
+  additions:
+  - pattern: governance/evidence/golden_reanchor_panel_20261108.py
+    why: 'the panel instrument plus its --selftest, which caught a real defect on first run (a 1-1 tie was reporting a
+      verdict, so attention would have been ordered by dictionary order). Resumable through a JSONL cache.'
+  - pattern: governance/golden_reanchor_review_20261108.csv
+    why: 'the answer to the owner''s actual request: only the rows the panel did not settle, so his attention lands where
+      it changes the answer.'
+  - pattern: governance/golden_reanchor_sheet_20261108_panel.csv
+    why: 'the same 239 rows with the panel reading attached and decision/owner_signature still his - a projection of the
+      one sheet, not a second sheet.'
+  - pattern: scripts/check_graph_edge_classes.py
+    why: 'the BUG-1356 control. A declaration nothing reads is a comment (BUG-492), so the remedy ships with the reader
+      that measures the store AND the served payload against it.'
+  - pattern: pipeline/retrieve.py
+    why: 'the _graph_status disclosure on every served row; the ordering contract D-3391 set is untouched.'
+  - pattern: pipeline/pipeline_paths.py
+    why: 'the fail-closed reader for the edge-class declaration (C12/C16).'
+  - pattern: config/pipeline_config.yaml
+    why: 'two declared homes added: retrieval.graph.edge_classes (D-3393) and retrieval_benchmark.reanchor.panel (the
+      panel roster, floors and vocabulary).'
+  - pattern: config/decisions.yaml
+    why: 'D-3393.'
+  - pattern: governance/buglog.md
+    why: 'the BUG-1356 closure block.'
+  - pattern: governance/evidence/
+    why: 'receipts for the above. Directory pattern, same shape as the existing governance/evidence entries.'
   may_touch_untouched: false
   will_not_touch_untouched: true

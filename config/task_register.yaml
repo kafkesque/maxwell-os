@@ -75,7 +75,19 @@ tasks:
     they are a retrieval reading, not dead anchors) plus 119 candidates the owner has never judged. A pre-filled sheet
     (governance/golden_reanchor_prefilled_20261108.csv, 120 anchor rows, owner_signature the ONLY empty cell, 0 faults
     through judge_review) turns the owner lane into one column fill; keeping the 7 makes the ruler STRICTER
-    (D-2991), so nothing about this re-anchor loosens the instrument.'
+    (D-2991), so nothing about this re-anchor loosens the instrument.
+    || MEASURED 2026-11-08 (D-3394, the fast-track this task''s own handoff asked for): a LOCAL PANEL CANNOT ORDER HIS
+    ATTENTION ON THE 119 UNJUDGED ROWS. Three local families, two declared questions, six control readings against his
+    2026-10-13 labels - the 120 anchor rows are true positives for the question because all 150 reviewed rows carry a
+    DIFFERENT candidate name, and the 19 ambiguous rows are the negatives. Sensitivity 0.33 and 0.12 under ''is this the
+    SAME principle''; 0.52 / 0.87 / 1.00 under ''would a reader ACCEPT this, including a narrower instance''. Specificity
+    0.95 / 1.00, then 0.84 / 0.53 / 0.40. NO family cleared the declared floor (sens >= 0.85, spec >= 0.70) under either
+    question, so every row of governance/golden_reanchor_sheet_20261108_panel.csv is marked 0-NO-STANDING and the 66-row
+    disagreement file is an INVENTORY, not a work queue. What that changes HERE: the 120 anchor rows need a signature and
+    no judgment (113 replay his own names; 7 are names he signed that had fallen outside the 8-row window and still PASS),
+    and the 119 are OPTIONAL - leaving them blank keeps the ruler byte-for-byte as it is today. Marking them all would
+    take the expected set from 120 names to 239 (mean 4.14 -> 8.24 per query), the STRICTER direction under D-2991, so it
+    is a decision about what the ruler demands rather than a formality.'
   gate: 'THE SIGNATURE HALF IS COMPLETE AND THE WRITER HAS NOW RUN (2026-10-14). Declared: reanchor.anchor_mode: set, reviewed_sheet + reviewed_draft in config/pipeline_config.yaml. BUG-784 fixed the READER;
     BUG-787 fixed the WRITER, which was wired to the GENERATOR''s sheet (args.csv/args.yaml_out) while --check read the declared one - so --apply refused all 29 queries over a COMPLETED signed act. Both
     modes now resolve their inputs through ONE helper (reviewed_inputs) and the two files are printed. MEASURED: --check rc 0 (29/29 verdicts, 120 anchor names, 19 abstentions, every chosen anchor carrying

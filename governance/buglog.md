@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1488 decisions (census stamp af8536614f092023, 2026-11-07) · 1199 bugs (299 open / 898 closed / 2 held; highest OPEN = BUG-1356) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1490 decisions (census stamp 1d1f3ee0c5e7dbb8, 2026-11-07) · 1199 bugs (298 open / 899 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1488 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 766 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1488, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1490 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 768 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1490, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 166 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 298 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -39203,3 +39203,51 @@ runs this 4-vs-1 ratio and REDS if a future engine swaps to continuous batching 
 re-read — because a cap sized for a serial engine becomes a throttle on a batching one (BUG-492: a limit
 nobody re-measures is a limit that outlives its reason).
 
+## BUG-1356 (MED, FIXED 2026-11-08) — REMEDY 1 LANDED: THE DOOR NOW PUBLISHES EACH EDGE CLASS'S STATUS BESIDE ITS DATA, SO AN EMPTY `contradicts` LIST CANNOT MEAN TWO THINGS
+
+**THE OWNER'S WORD WAS "GIVE YOUR MOST FUTUREPROOF AND RELIABLE RECOMMENDATION AND IMPLEMENT".** The recommendation
+was remedy 1, DECLARE the absent classes, and the reason is a cost/accuracy asymmetry rather than caution: a
+declaration is honest the day it lands and calls no model, while populating `contradicts_fbs` needs an S4/S5
+judgement layer plus its own floor and measurement (R5 forbids the generator supplying its own verdict), i.e. an
+accuracy nobody could state on the day it shipped. Populating the class remains a legitimate FUTURE capability; it
+is not the fix for this defect, and the defect is what closes here.
+
+**WHAT LANDED.**
+1. `config/pipeline_config.yaml#retrieval.graph.edge_classes` — ONE home (C12) for which edge classes exist, which
+   are populated, and why the others are not — with `edge_class_statuses` declaring the closed vocabulary
+   (D-2987 pattern: a vocabulary that exists only inside its reader is a vocabulary the writer guesses at).
+2. `pipeline/pipeline_paths.py` reads both FAIL-CLOSED (`required_mapping` / `required_sequence`) and
+   validates every class carries payload_key, column, status, reason, and a status drawn from the declared tokens. A
+   class published without a reason is the exact defect this bug is about, so it is an import-time error.
+3. `pipeline/retrieve.py::graph_aware_search` attaches `_graph_status` to EVERY served row — {status,
+   column, reason} per class, copied per row so one consumer cannot mutate another's — and the docstring says what
+   closes the old reading and why the tokens are three rather than two.
+4. `scripts/check_graph_edge_classes.py` is the control, and it reds in BOTH directions.
+
+**THREE STATUS TOKENS, NOT TWO — THE ONE PLACE THIS GOES BEYOND THE BUG BLOCK'S OWN FRAMING.** The block named two
+remedies and treated both empty classes as one phenomenon. Measured, they are two different facts and only one is
+actionable: `contradicts_fbs` is `absent_no_producer` (nothing in this repo can ever write it, by design)
+while `prerequisite_fbs` is `absent_producer_disabled` (stage4_5 edge enrichment exists and
+`stage4_5.enabled` is false). The second is ONE RUN away from having data and the first needs a new layer, so an
+agent asking "should I wait?" gets a different answer depending on which. Collapsing them into "absent" would discard
+the only actionable half.
+
+**THE CONTROL, SEEN TO FAIL (BUG-492).** Measured on the live store 2026-11-08: related 6,585/7,649; contradicts
+0/7,649; prerequisites 0/7,649; payload `_graph` keys and `_graph_status` keys both exactly {related,
+contradicts, prerequisites} → VERDICT OK, exit 0. It checks the DOOR and not the source: it runs one real
+graph-aware answer and compares the keys the payload publishes against the keys the declaration names, so a fourth
+class added in code without being declared reds as well — grepping retrieve.py for literals would have been a
+control on formatting, not on behaviour. Then `contradicts.status` was mutated to `populated` in config:
+RED, exit 1, "declared POPULATED but contradicts_fbs is empty on all 7649 canonical rows — the door tells every
+caller this data is here while serving none of it". Config restored byte-identically; the check returned to OK. Both
+directions are therefore exercised: a class declared absent that is later populated reds as a STALE declaration
+(D-3034: a reason may not outlive the defect).
+
+**WHAT THIS DOES NOT DO.** It does not populate anything, does not call a model, and does not write to the store. It
+does not claim the similarity mesh is a knowledge graph — the four populated `related_fbs` types remain
+co-location/nearness, and `_graph_status.related.reason` now says so in the payload itself, which is the
+sentence a consumer needed and did not have. The two-line docstring claim that used to overstate it stays removed
+(D-3273).
+
+**WITNESS.** `scripts/check_graph_edge_classes.py` (the control) · `pipeline/retrieve.py::graph_aware_search`
+(`_GRAPH_STATUS`, `fb["_graph_status"]`) · `config/pipeline_config.yaml#retrieval.graph` · **D-3393**.

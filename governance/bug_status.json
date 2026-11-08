@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1199,
-  "open_n": 299,
-  "closed_n": 898,
+  "open_n": 298,
+  "closed_n": 899,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3027,17 +3027,6 @@
         "pipeline/retrieve.py",
         "scripts/check_relevance_disclosure.py"
       ]
-    },
-    {
-      "id": "BUG-1356",
-      "title": "(MED, OPEN 2026-11-08) \u2014 TWO OF THE THREE EDGE CLASSES THE DOOR PUBLISHES ARE EMPTY ON EVERY ROW, SO AN EMPTY `contradicts` LIST IS A",
-      "events": 1,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "governance/evidence/bug1352_graph_metadata_measure.json",
-        "governance/evidence/bug1352_graph_metadata_measure.py",
-        "pipeline/retrieve.py"
-      ]
     }
   ],
   "closed": [
@@ -3938,7 +3927,8 @@
     "BUG-1352",
     "BUG-1353",
     "BUG-1354",
-    "BUG-1355"
+    "BUG-1355",
+    "BUG-1356"
   ],
   "held": [
     {

@@ -56,12 +56,14 @@ from pipeline.pipeline_paths import (  # noqa: E402
     DB_PATH,
     HYDE_MAX_TOKENS,
     HYDE_MODEL,
+    RERANK_POOL_WIDTH,  # D-3386/BUG-1335: the served pool is a constant width
     required,
     required_mapping,
     required_sequence,
 )
 from pipeline.retrieve import (  # noqa: E402  D-2980: search() = the SERVED path; the rest are A/B controls
     _rerank_pool_size,
+    _rrf_leg_pool_size,  # D-3386/BUG-1335: the CONTROL leg's shape, asserted still limit-dependent
     get_conn,
     search,
     search_fts,
@@ -258,6 +260,33 @@ def _selftest() -> int:
         except ValueError:
             return True
         return False
+
+    # ── THE SERVED POOL WIDTH (D-3386/BUG-1335) — the top-k contract, both directions ────────────────
+    # A guard that has never been seen to fire is a comment. The width control below was RED before this
+    # change (the pool read {25, 50, 100} for k in {5, 10, 20}), which is the demonstration that it fires.
+
+    def _served_prefix(cands: list[tuple[str, float]], k: int) -> list[str]:
+        """Mirror the served path: ONE pool width, a STABLE sort over it, then TRUNCATE to k.
+
+        These are the same three operations `search()` performs (size the pool -> stable re-rank ->
+        `top_k`), so an edit that re-couples the width to `limit` reds the identity control below.
+        """
+        pool = cands[:_rerank_pool_size(k)]
+        ranked = sorted(pool, key=lambda t: t[1], reverse=True)  # stable, as pipeline/rerank.py sorts
+        return [c[0] for c in ranked[:k]]
+
+    def _over_refused(n: int) -> bool:
+        """True when the served pool REFUSES an over-ask instead of clamping it (C16)."""
+        try:
+            _rerank_pool_size(n)
+        except ValueError:
+            return True
+        return False
+
+    # A fixture with DELIBERATE TIES (i % 7): the prefix property must survive equal scores, because
+    # the re-rank tie-break is input position and the input is the pool.
+    fixture: list[tuple[str, float]] = [(f"fb{i:03d}", 1.0 - (i % 7) * 0.05) for i in range(RERANK_POOL_WIDTH)]
+
     extra: list[tuple[str, bool]] = [
         ("a metric with NO registry row is REFUSED, not printed blank",
          "no row in" in _refused(None)),
@@ -288,6 +317,18 @@ def _selftest() -> int:
         ("pool_stats counts the served MISSES, not the hits",
          pool_stats(fuse_pool({"production": ["a"], "fts": ["b", "c"]},
                               ["production", "fts"]))["served_misses"] == 2),
+        # ── D-3386/BUG-1335: the served pool is ONE WIDTH and `limit` only TRUNCATES ────────────────────
+        ("the served pool is ONE width for every k, including the declared width",
+         {_rerank_pool_size(k) for k in (1, 5, 10, 20, 50, RERANK_POOL_WIDTH)} == {RERANK_POOL_WIDTH}),
+        ("the first k rows ARE the first k of a larger answer (k in 5,10,20; n in 10,40)",
+         all(_served_prefix(fixture, k) == _served_prefix(fixture, k + n)[:k]
+             for k in (5, 10, 20) for n in (10, 40))),
+        ("that identity survives EQUAL scores (the fixture carries ties by construction)",
+         len({s for _, s in fixture}) < len(fixture)),
+        ("an over-ask is REFUSED, never silently clamped at the cap",
+         _over_refused(RERANK_POOL_WIDTH + 1)),
+        ("the raw-RRF CONTROL leg still VARIES with limit (D-2980 shape preserved)",
+         _rrf_leg_pool_size(10) != _rrf_leg_pool_size(20)),
     ]
     for label, ok in extra:
         bad += 0 if ok else 1
@@ -717,7 +758,7 @@ def run_pool_sheet(conn, queries: list[dict], legs: list[str], depth: int, k: in
 
 
 def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k: int,
-                        leg_state: str = "live") -> None:
+                        leg_state: str = "live", *, pool_width: int) -> None:
     """Emit the SERVED recall@k as a TRIPLE: constant-answer baseline | value | declared ceiling (T-127).
 
     WHY THE BASELINE IS COMPUTED HERE. D274c records the class: an accuracy compared to a number that
@@ -751,7 +792,8 @@ def _emit_served_recall(queries: list[dict], agg: dict[str, dict[str, float]], k
     emit_metric(metric, float(agg["production"]["recall"]),
                 population=str(rail.get("population")),
                 denominator=len(queries), ruler=str(rail.get("ruler")),
-                note="k=" + str(k) + "; legs " + ",".join(sorted(agg)) + "; ceiling "
+                note="k=" + str(k) + "; pool_width=" + str(pool_width) + "; legs " + ",".join(sorted(agg))
+                     + "; ceiling "
                      + str(ceiling.get("kind")) + " per " + str(ceiling.get("source"))
                      + "; vector_leg=" + leg_state + "; interpreter=" + sys.executable,
                 baseline=baseline, ceiling=ceiling)
@@ -977,7 +1019,8 @@ def main() -> int:
 
     if args.emit:
         _emit_served_recall(queries, agg, args.top_k,
-                            ("live" if vec_ok else "DEGRADED:" + vec_why))
+                            ("live" if vec_ok else "DEGRADED:" + vec_why),
+                            pool_width=pool)
     if args.json:
         print(json.dumps({"aggregate": agg, "per_query": per_query}, indent=2))
         return 0

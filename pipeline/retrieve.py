@@ -48,9 +48,7 @@ from pipeline.pipeline_paths import (  # D-2980: the ONE home of the candidate-p
     RANKING_QUALITY_FIELD,  # D-2995 (BUG-776): the measure's ONE home (fail-closed read)
     RANKING_QUALITY_SCORE_ENABLED,
     RERANK_ENABLED,  # D2521 (S2): production rerank adoption gate
-    RERANK_POOL_CAP,
-    RERANK_POOL_FLOOR,
-    RERANK_POOL_MULTIPLIER,
+    RERANK_POOL_WIDTH,  # D-3386/BUG-1335: the served candidate pool is a CONSTANT width; limit truncates
     RETRIEVAL_METHOD,  # D-2724: production retrieval default (C21 swappable)
     RETRIEVE_CONFIDENCE_THRESHOLD,  # D2231: C12 compliance
     RRF_LEG_POOL_CAP,
@@ -253,14 +251,43 @@ def _rank_sql() -> str:
 
 
 def _rerank_pool_size(limit: int) -> int:
-    """D-2980: the served/rerank candidate-pool size. ONE home (config serving.pool).
+    """D-2980/D-3386: the served candidate-pool WIDTH. ONE home (config serving.pool.width).
 
     Both the served path (search()) and the retrieval benchmark's A/B legs read THIS
     function, so an A/B leg is CONSTRUCTED to equal the served path instead of nearly
     matching it (the harness used a literal 30 while production used 50-100, which is why
     it could not bench production - BUG-710 residual).
+
+    D-3386/BUG-1335: the width is a CONSTANT and `limit` does NOT size it. A pool sized from
+    `limit` made a wider ask search a SUPERSET, so a 10-row answer was not the first 10 rows
+    of a 20-row answer - measured on the 29 owner-anchored goldens, 22 of 29 queries
+    disagreed with their own top-20 and one query's recall@10 read 1.000 or 0.750 on the -k
+    alone. `limit` now only TRUNCATES, which is the contract every caller already assumed.
+
+    `limit` stays in the signature because every caller passes one AND because the over-ask
+    must be refused here, in ONE home. The old behaviour clamped at the cap silently, which
+    is precisely what made the defect invisible (C16).
+
+    Args:
+        limit: the number of rows the caller intends to TRUNCATE to. It never widens the pool.
+
+    Returns:
+        The declared served pool width (``serving.pool.width``).
+
+    Raises:
+        ValueError: the caller asks for more rows than the served pool can hold. Fail-loud by
+            design - a caller told 200 rows exist when the pool holds 100 is the BUG-1335
+            class one layer out, and a silent clamp hides it. Raise the declared width, or a
+            benchmark wanting a wider pool passes ``--pool`` deliberately.
     """
-    return min(max(limit * RERANK_POOL_MULTIPLIER, RERANK_POOL_FLOOR), RERANK_POOL_CAP)
+    if limit > RERANK_POOL_WIDTH:
+        raise ValueError(
+            f"limit {limit} exceeds the served pool width {RERANK_POOL_WIDTH} "
+            f"(config serving.pool.width): the served path cannot rank more rows than its "
+            f"candidate pool holds. Raise the declared width rather than clamping, and note "
+            f"that a benchmark wanting a different width passes --pool explicitly (BUG-1335/C16)"
+        )
+    return RERANK_POOL_WIDTH
 
 
 def _rrf_leg_pool_size(limit: int) -> int:

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1481 decisions (census stamp f8f1fe4077811825, 2026-11-07) · 1196 bugs (304 open / 890 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1482 decisions (census stamp 1f15e220965ced07, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1481 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 759 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1481, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1482 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 760 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1482, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -38373,3 +38373,181 @@ extracts, honest-null routes bare with no cue, 4/4 injected arms carry the cue);
 `stage2_singletons` 309df161bf8efe6c, `check_prompt_injection` bad462e7e3d334dc); `lint_gate --check` 62 <= 62;
 `config_audit --check-unchecked --strict` 0 unchecked, no drift; `check_config_defaults --check` 574 sites / 739
 modules unchanged (the reader adds no default site and no module).
+
+## BUG-1335 (HIGH, FIXED 2026-11-08) — UPDATE 2026-11-08: THE SERVED POOL IS NOW A DECLARED CONSTANT WIDTH AND `limit` ONLY TRUNCATES — the top-k contract is restored, PAIR-MEASURED 5 of 29 queries -> 29 of 29
+
+**THE FIX (D-3386).** `serving.pool.width: 100` replaces `rerank_multiplier`/`rerank_floor`/`rerank_cap`
+in `config/pipeline_config.yaml` (the three deleted cells lose their only reader — an unread cell is dead
+config, C19, and a second home for a number, C12). `pipeline_paths.RERANK_POOL_WIDTH` is the ONE
+fail-closed read (`required()`, which cannot express a default). `_rerank_pool_size(limit)` returns the
+constant and **REFUSES** an over-ask with `ValueError` instead of clamping at the cap — the silent clamp is
+precisely what made the defect invisible (C16). `ValueError` and not `SystemExit`: `search()` is called by
+the MCP server, and a `SystemExit` in library code would kill the server process.
+
+**THE PAIRED MEASUREMENT.** Same store, same 29 owner-anchored goldens, same process, ONLY the pool
+function differing (`governance/evidence/bug1335_prefix_check.py`, receipts
+`governance/evidence/bug1335_prefix_before.json` / `_after.json`, `k` in {5,10,20}, 3 pairs per query):
+
+| | queries whose top-k IS the prefix of a larger answer | pair violations |
+|---|---|---|
+| **BEFORE** (limit-coupled pool) | **5 of 29** | 57 of 87 |
+| **AFTER** (constant width 100) | **29 of 29** | 0 of 87 |
+
+**THE COST, MEASURED THE SAME WAY** (`governance/evidence/bug1335_bench_before.py` re-installs the old
+body in-process and runs the SAME harness, `-k 10`; both module bindings patched, because
+`retrieval_benchmark` holds its own imported copy of the function):
+
+| leg | before (pool 50) | after (pool 100) |
+|---|---|---|
+| **production (served)** | 1.000 / 0.954 / 0.414 | **0.978 / 0.917 / 0.403** |
+| fts (control) | 0.408 / 0.587 / 0.169 | **identical** |
+| vector (control) | 0.694 / 0.759 / 0.290 | **identical** |
+| hybrid (control) | 0.712 / 0.831 / 0.297 | **identical** |
+
+The three control legs are BYTE-IDENTICAL, and that is the proof the change moves ONLY the served path. An
+earlier run appeared to show fts 0.655 -> 0.408, vector 0.862 -> 0.694, hybrid 0.931 -> 0.712; re-measuring
+the OLD function against TODAY's corpus returned exactly today's control numbers, so that apparent drop was
+**corpus drift between 2026-11-06 and 2026-11-08**, not this change. Named because the two-day-old receipt
+is the kind of confound that gets attributed to whatever landed most recently.
+
+**WHAT THE SERVED DROP MEANS, AT ITS OWN WIDTH.** production recall@10 falls 1.000 -> 0.978, i.e. ONE
+query's anchor leaves the top 10. Not a regression: the ruler's anchors were drawn from the OLD width
+(D-2991 `by_construction`), and a wider pool can legitimately promote a document that outranks an anchor.
+The reading now comes from a `k`-invariant instrument, which is the entire point (D-3273) — the previous
+number was a property of the harness's `-k`.
+
+**CONTROLS THAT ACCOMPANY THE FIX, THREE OF THEM SEEN TO FIRE.** Five new `--selftest` controls in
+`pipeline/retrieval_benchmark._selftest` (pinned on the ladder by `justfile:193`): the width control reads
+**{20,25,50,100}** on the pre-fix body and **{100}** after; the prefix control violates **4 of 6** pairs
+before and **0 of 6** after; the over-ask control proves the refusal; one asserts the prefix survives EQUAL
+scores; and one asserts the raw-RRF **control leg still VARIES** with `limit` — so a later "consistency"
+edit cannot silently delete the control and leave an A/B comparing two instruments.
+
+**RESIDUALS, NAMED AND NOT FIXED HERE.** (1) `_rrf_leg_pool_size` stays `limit`-dependent by design
+(D-2980 preserved its D2176 shape), so an A/B delta quoted without its `-k` is still incomplete. (2) The
+vector leg still has no DECLARED tie-break (`ORDER BY v.distance`, no secondary key); the prefix property
+now holds because both calls sort the SAME pool, not because of a declared order — a separate change that
+would move served order. (3) **The golden RULER is not width-neutral**: its anchors were drawn at the old
+width, so re-anchoring is OWED — and it is an owner-signed act (`config/golden/retrieval_queries.yaml` v5,
+120 owner-signed anchor names, 19 abstentions), not an agent's.
+
+**R5.** `retrieval_benchmark` APPROVE, `pipeline_paths` APPROVE (at `--max-tokens 4000`; the 2600 draw was
+UNPARSED, i.e. the gate's own documented truncation mode), `tests/test_retrieval_serving_spec.py` APPROVE,
+and `pipeline/retrieve.py` **INSUFFICIENT x4** — see BUG-1355: the reviewer refuses a concern BUG-1353
+already closed, deterministically at the same digest, so the refusal is RECORDED rather than argued, and
+it is not readable as approval.
+
+**VERIFICATION.** `pytest tests/` 625 passed / 1 skipped (identical to the pre-change baseline; an earlier
+623/2 run was my own error — pytest under `/opt/homebrew/bin/python3` 3.14, which has no `datasketch`, not
+the declared `run.python_bin`). lint_gate 62 <= 62. `config_audit --check-unchecked --strict` 0 unchecked,
+no config-code drift. `check_config_defaults` 574 sites / 739 modules unchanged.
+
+## BUG-1354 (MED, OPEN 2026-11-08) — THE RETRY LOOP CANNOT TELL "RETRY WILL HELP" FROM "RETRY CANNOT HELP", AND IT DISCARDS THE REASON
+
+**FOUND** while classifying TokenEconomizer (arXiv 2610.22732) for the 2026-11-08 sweep. The paper's own
+negative result is the lens: of 60 trajectories, 45 repeat an earlier failure signature — but **36 of the 50
+SUCCESSFUL runs also repeat one**, and more than half the spend after a repetition lands in runs that go on
+to succeed. So **repetition is not failure**; a guard must "separate persistent loops from recoverable ones
+… and redirect before it terminates."
+
+**THE CODE** (`pipeline/stage2_extract.py:722-742`):
+
+```python
+for attempt in range(S2_OMLX_RETRY + 1):
+    try:
+        result = call_llm(...)
+        if result is not None: break
+    except CircuitOpenError: raise
+    except Exception:                      # <-- the terminal attempt's exception is DISCARDED
+        if attempt < S2_OMLX_RETRY:
+            time.sleep(2); continue
+if result is None: return []               # the caller DOES count this (D2331 holds — verified)
+```
+
+**TWO DEFECTS, AND THE SEVERITY IS BOUNDED BY A CHECK I RAN RATHER THAN ASSUMED.** (1) The terminal
+exception's type and message are lost: the run prints `❌ <cid>: LLM failed` and the cause is unrecoverable,
+so C16's "log AND raise" is violated in the narrow sense that the REASON disappears. (2) At `temp=0.0` an
+identical prompt returns identical bytes, so a DETERMINISTIC failure is retried to the same end. **BUG-609
+already wrote this reasoning down** and applied it at the RUN level (`accept_conditional_within_tolerance`);
+it was never applied at the ATTEMPT level. Each wasted attempt costs a full local generation — $0 marginal
+under C1, so the cost is **TIME**, and time is the binding resource on a bounded calendar runway.
+
+**WHY MED AND NOT HIGH — VERIFIED, NOT HOPED.** I traced the empty-list return through its consumer:
+`stage2_extract.py:989-991` increments `failed_clusters` on the empty result and `continue`s BEFORE the
+checkpoint mark, and D2331's gate prints it. So there is **no silent data loss**: the failure is COUNTED, the
+cluster is NOT marked processed, and it re-enters on resume (D-2403). This is diagnosability plus waste, not
+loss — stated at that width deliberately.
+
+**REMEDY (not yet taken).** Log the exception on every attempt and carry the last one into the terminal
+line. Do **NOT** add a transient/deterministic classifier until the exception taxonomy is MEASURED — a
+guessed classifier is the D-3381 class (a rule the model is asked to obey about its own obedience).
+
+## BUG-1355 (MED, OPEN 2026-11-08) — THE SINGLE R5 REVIEWER REFUSES `pipeline/retrieve.py` DETERMINISTICALLY ON A CONCERN THAT WAS ALREADY CLOSED, SO ONE 1,746-LINE SERVING FILE CAN NO LONGER BE APPROVED AT ALL
+
+**MEASURED 2026-11-08** while landing D-3386. `governance/r5_reviews.jsonl` holds 10 verdicts for
+`pipeline/retrieve.py`: three INSUFFICIENT at earlier digests, then ONE APPROVE (digest `1dbd022f59eecd75`),
+then **FOUR INSUFFICIENT at the SAME digest `b1a12302c0fffb64`**. The fourth was drawn AFTER a scope note
+that quotes the exact lines answering it.
+
+**THE CONCERN:** "The script performs external state mutation via the `mark_fb_retrieved` call, but it does
+not explicitly verify that the write succeeded beyond catchi[ng]".
+
+**THE ANSWER IS ALREADY IN THE TREE, AND IT IS BUG-1353 (MED, FIXED 2026-11-08) VERBATIM.** The writer
+reads the UPDATE's own result — `pipeline/feedback.py:394` `changed: int = int(cursor.rowcount or 0)` — prints
+when the UPDATE matched no row (`:406`), and returns the count (`:409-410`). The caller counts **rows**, not
+calls: `pipeline/retrieve.py:1709-1718` accumulates `written += mark_fb_retrieved(fid)`, keeps a separate
+`failed` count, names each raise (`:1716`), and prints `"N of M FB(s) written"` (`:1718`). The reviewer's
+concern describes the code that BUG-1353 replaced.
+
+**WHY THE REPETITION IS ITSELF THE BUG.** At `temp=0.0` the same (file, context) returns the same verdict, so
+re-drawing is not a strategy — it is the same non-answer paid for repeatedly. That is **BUG-1354's defect one
+layer up**, which is why the two are filed together. The consequence is concrete and blocks work: the file
+cannot reach APPROVE at any digest until the question is scoped or the loop is recognised.
+
+**OPTIONS (cheapest first, none patched here).** (a) Review the **DIFF**, with the pre-existing state supplied
+as declared context — this would have prevented all four draws in this sitting; (b) give each concern a stable
+**ID** so a repeat refusal of the same id is reported as a LOOP rather than as a fresh verdict; (c) widen the
+reviewer (C-1: gpt-oss-20b-MXFP4-Q8 is the single R5 passer). **NOT PATCHED IN THIS SITTING**: the reviewer's
+question set is the instrument, and D-3373 forbids moving the instrument mid-landing.
+
+## BUG-1355 (MED, FIXED 2026-11-08) — UPDATE 2026-11-08, same sitting, ~40 minutes later: THE "STALE-CONCERN LOOP" WAS BUDGET STARVATION, AND THE BLOCK ABOVE OVER-READ THE EVIDENCE
+
+**THE CORRECTION.** The verdict at digest `b1a12302c0fffb64` came back INSUFFICIENT **five** times at
+`--max-tokens 2600`, and the block above files the cause as "the reviewer refuses a concern BUG-1353 already
+closed, deterministically". **That was an INFERENCE, not a measurement, and the next draw refuted it:**
+`--max-tokens 4000` returned **APPROVE** on the SAME digest, with no change to the file, to the question, or to
+the context note. `pipeline/pipeline_paths.py` behaved IDENTICALLY in the same sitting — UNPARSED at 2600,
+APPROVE at 4000.
+
+**THE ACTUAL MECHANISM IS TRUNCATION**, the condition the gate's own docstring already records for UNPARSED
+("every UNPARSED was a TRUNCATION of the verdict JSON"), except that at 2600 tokens the cut lands INSIDE the
+reviewer's reasoning rather than inside the verdict object. The `concern` field then carries a partial thought
+about an unrelated line, and the verdict falls to INSUFFICIENT. It cost five draws.
+
+**WHY THIS IS WORSE THAN A TRUNCATION ERROR.** The failure PRESENTS AS A PLAUSIBLE CONTENT OBJECTION, so it
+sends the author to answer something that was never the objection — I wrote a 600-word scope note quoting
+`feedback.py:394` and `retrieve.py:1709-1718` to rebut it, and that work changed nothing. A gate that says
+"TRUNCATED" wastes one draw; a gate that says "here is my concern…" and stops mid-sentence wastes an hour.
+
+**THREE THINGS THAT ARE ACTUALLY TRUE, AND ARE KEPT.**
+1. Reviewability depends on a budget the CALLER must guess, and the observed floor for a ~1,750-line module is
+   above the deep tier's declared default of 2600.
+2. The reviewer is **NOT** deterministic across a re-draw, so "re-draw is not a strategy" — which the block above
+   asserts — is FALSE. It is a strategy; it was simply not attempted with a different budget until after the
+   filing.
+3. The concern it raised was still stale on the merits: `pipeline/feedback.py:394` returns `cursor.rowcount` and
+   `pipeline/retrieve.py:1709-1718` counts rows rather than calls, which is BUG-1353 verbatim. Stale AND
+   truncated; the truncation is the part that CAUSED the refusal.
+
+**THE HONEST LESSON, and it is this sitting's own subject one layer up.** I read a repeated verdict as a stable
+opinion when it was a truncated one, and filed a bug about the instrument's CONTENT when the defect was in its
+BUDGET. **Both blocks are kept rather than the wrong one replaced, because the wrong reading is the evidence** —
+a register that quietly deletes its own misreading teaches nothing to the next reader who is about to make it.
+
+**REMEDY (cheapest, NOT patched here).** Raise the deep tier's default budget above a declared file-size floor in
+`config/r5_review_gate.yaml`, and have the gate **print the finish reason** so a truncation can never again be
+reported as an objection. The second half is the one that matters: it costs no tokens and it converts a
+misleading signal into a named one.
+
+**STATUS OF THE UNDERLYING WORK.** `pipeline/retrieve.py` reached APPROVE at digest `b1a12302c0fffb64` and the
+D-3386 commit rail passed. Nothing about D-3386 changed as a result of this correction.

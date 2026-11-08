@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**304 open** / 890 closed / 2 held of 1196 ids.
+**304 open** / 892 closed / 2 held of 1198 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -304,7 +304,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1306 | (LOW, OPEN 2026-11-06) — A REGISTER ROW'S TITLE RESTATED A MEASUREMENT, AND NOBODY RE-MEASURED IT: T-337 said 98,495 chars for a file that | 1 |
 | BUG-1320 | (MED, OPEN 2026-11-06) — THE LADDER DECLARES WHAT EACH FREE RUNG IS FOR, AND NOTHING READS IT: a wave may put the 1M-token question on the | 1 |
 | BUG-1333 | (HIGH, OPEN 2026-11-07) — THE GOLDEN SET WAS ANCHORED FROM THE LIST IT IS SCORED AGAINST, SO recall@10 = 1.000 IS AN ARITHMETIC IDENTITY, | 2 |
-| BUG-1335 | (HIGH, OPEN 2026-11-07) — THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path | 1 |
 | BUG-1336 | (HIGH, OPEN 2026-11-07) — THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS | 1 |
 | BUG-1337 | (HIGH, OPEN 2026-11-07) — 58 OF 69 DECLARED FEEDS DELIVER NOTHING, AND NOTHING IN THE TREE READS feed.opml AT ALL | 2 |
 | BUG-1338 | (MED, OPEN 2026-11-07) — THE BILL IS AN INPUT BILL, AND THE ONE POLICY THAT GOVERNS WHICH MODEL PAID FOR IT CANNOT BE CHECKED AFTER THE FACT | 1 |
@@ -315,6 +314,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1347 | (MED, OPEN 2026-11-07) — THE RUNWAY DIVIDES BY THE ONE SPAN THAT DISAGREES WITH THE BILL: A 24 h MEAN READS 0.0892 USD/h WHERE THE BALANCE | 1 |
 | BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 2 |
 | BUG-1352 | (HIGH, OPEN 2026-11-08) — THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that | 1 |
+| BUG-1354 | (MED, OPEN 2026-11-08) — THE RETRY LOOP CANNOT TELL "RETRY WILL HELP" FROM "RETRY CANNOT HELP", AND IT DISCARDS THE REASON | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

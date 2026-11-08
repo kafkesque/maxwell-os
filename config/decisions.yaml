@@ -33048,3 +33048,96 @@ decisions:
     defence that reads as solved while the corpus quietly stops extracting, is the failure this whole repository is
 
     built to make impossible.'
+- id: D-3386
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / RETRIEVAL-INSTRUMENT / BUG-1335 / D-2980 / D-2991 / D-3273 / C12 / C16 / C19
+  title: THE RULER'S READING DEPENDED ON HOW THE RULER WAS HELD - the served candidate pool was a FUNCTION OF the caller's `limit`, so top(10) was not top(20)[:10] on 5 of 29 goldens; it is now a DECLARED
+    CONSTANT WIDTH and `limit` only TRUNCATES, pair-measured 5 of 29 -> 29 of 29 for a served recall@10 move of 1.000 -> 0.978 that re-bases the instrument and is not a regression
+  bugs:
+  - BUG-1335
+  files:
+  - config/pipeline_config.yaml
+  - pipeline/pipeline_paths.py
+  - pipeline/retrieve.py
+  - pipeline/retrieval_benchmark.py
+  - tests/test_retrieval_serving_spec.py
+  - specs/retrieval_serving.spec.md
+  - governance/buglog.md
+  - governance/evidence/bug1335_prefix_check.py
+  - governance/evidence/bug1335_prefix_before.json
+  - governance/evidence/bug1335_prefix_after.json
+  - governance/evidence/bug1335_bench_before.py
+  description: 'BUG-1335 recorded that the served retrieval candidate pool was `clamp(limit*5, 20, 100)`, i.e. a FUNCTION OF the caller''s `limit`. A request for k=10 therefore drew from a 50-wide candidate
+    set and a request for k=20 from a 100-wide one, so a wider ask searched a SUPERSET and could promote a document the narrower ask never held. The top-k contract every caller assumes - the first k of
+    a larger answer IS the smaller answer - did not hold, and the retrieval benchmark''s headline number was consequently a property of the harness''s `-k` rather than of the served path: one owner-anchored
+    query read recall@10 = 1.000 or 0.750 decided ONLY by the number of rows the caller asked for. The bug costed the remedy and declared it a DECISION rather than a patch, because three published consequences
+    move with it (receipts become incomparable, rerank wall-clock grows for small requests, and `-k` becomes purely a projection). This record takes that decision.'
+  decision: "1. THE WIDTH IS A CONSTANT AND ONE HOME OWNS IT. `config/pipeline_config.yaml#serving.pool.width: 100`\n   replaces `rerank_multiplier` / `rerank_floor` / `rerank_cap`, which are DELETED rather\
+    \ than left behind:\n   they lose their only reader, and an unread config cell is both dead config (C19) and a second home for a\n   number (C12). `pipeline_paths.RERANK_POOL_WIDTH` is the ONE read\
+    \ and is fail-closed through `required()`,\n   which cannot express a default. The value 100 is the OLD CAP: it preserves every existing caller's\n   behaviour at limit <= 100 and only widens the small-k\
+    \ requests that were being read off a narrower pool.\n2. `limit` TRUNCATES; AN OVER-ASK IS REFUSED, NOT CLAMPED. `_rerank_pool_size(limit)` keeps its signature\n   (all four call sites pass an int)\
+    \ and its name, returns the constant, and raises `ValueError` when\n   `limit > width`. The clamp at the old cap is precisely what made the defect invisible: a caller told 200\n   rows exist when the\
+    \ pool holds 100 read a lie. `ValueError` and NOT `SystemExit`, matching this module's\n   existing fail-loud idiom, because `search()` is called by the MCP server and a `SystemExit` in library\n  \
+    \ code would terminate the server process.\n3. THE CONTROL LEG IS NOT MADE CONSISTENT, DELIBERATELY. `_rrf_leg_pool_size` keeps its D2176\n   `limit`-dependent shape (D-2980 preserved it) because it\
+    \ is the raw-RRF CONTROL, not the served path. A\n   \"consistency\" edit there would silently delete the control and leave an A/B comparing two instruments.\n   There is now a `--selftest` control\
+    \ asserting it still VARIES with `limit`, so that edit is caught.\n4. THE RECEIPT NAMES ITS POOL WIDTH. `_emit_served_recall` takes `pool_width` as a KEYWORD-ONLY parameter\n   with no default, so a\
+    \ caller that does not declare it gets a `TypeError` rather than a silent 0, and the\n   value recorded is the ACTUAL pool (`args.pool` when `--pool` is passed), never the declared width. Two\n   receipts\
+    \ in `governance/METRICS.jsonl` can share a `name`, `ruler_sha` and `population` and still have\n   been written by two different instruments; after this the note separates them.\n5. THE MEASUREMENT\
+    \ IS PAIRED, NOT REMEMBERED. `governance/evidence/bug1335_prefix_check.py` drives the\n   SERVED path at k in {5,10,20} on the same store and the same 29 goldens, and `bug1335_bench_before.py`\n   re-installs\
+    \ the pre-fix pool body IN-PROCESS (both module bindings, because the harness holds its own\n   imported copy) and runs the SAME harness. Result: the prefix property holds for 5 of 29 queries before\n\
+    \   and 29 of 29 after, 57 of 87 pair violations -> 0; served recall@10 1.000 -> 0.978 with MRR 0.954 ->\n   0.917; and the three control legs are BYTE-IDENTICAL, which is the proof the change moves\
+    \ ONLY the\n   served path.\n6. WHAT THE DROP MEANS, AT ITS OWN WIDTH. Served recall@10 falls 1.000 -> 0.978 - one query's anchor leaves\n   the top 10. That is NOT a regression: the ruler's anchors\
+    \ were drawn from the OLD width (D-2991\n   `by_construction`), and a wider pool can legitimately promote a document that outranks an anchor. The\n   reading now comes from a `k`-invariant instrument,\
+    \ which is the whole point (D-3273). The residual is\n   named rather than hidden: THE RULER IS NOT WIDTH-NEUTRAL, re-anchoring is OWED, and it is an owner-signed\n   act (config/golden/retrieval_queries.yaml\
+    \ v5, 120 owner-signed anchor names, 19 abstentions).\n7. THREE CONTROLS WERE SEEN TO FIRE, WHICH IS THE ONLY THING THAT MAKES THEM CONTROLS. Five controls were\n   added to `retrieval_benchmark._selftest`\
+    \ (pinned on the ladder at justfile:193). On the pre-fix body the\n   width control reads {20,25,50,100} and the prefix control violates 4 of 6 pairs; on the post-fix body\n   they read {100} and 0\
+    \ of 6. `_selftest` stays pure (no store, no model, no network), so the store-backed\n   proof lives in the separate paired driver.\n8. WHAT DOES NOT CHANGE. `pipeline/rerank.py` is untouched: `rerank_candidates(query,\
+    \ pool, top_k=limit)`\n   already truncates and its sort is stable, so the prefix property needs no change there. No golden file was\n   edited (a golden change would be a RULER change, D-2898/D-2939,\
+    \ not a serving fix). `--pool` still\n   bypasses the width deliberately for A/B legs."
+  verification: "/Users/barn/miniforge3/bin/python3 governance/evidence/bug1335_prefix_check.py before   # 5 of 29 quer(ies):\n                                                       # 30/87 pair(s) hold,\
+    \ 57 violation(s)\n/Users/barn/miniforge3/bin/python3 governance/evidence/bug1335_prefix_check.py after    # 29 of 29 quer(ies):\n                                                       # 87/87 pair(s)\
+    \ hold, 0 violation(s)\n/Users/barn/miniforge3/bin/python3 governance/evidence/bug1335_bench_before.py          # -k 10, pool=50:\n                                                       # production\
+    \ 1.000/0.954/0.414; fts 0.408; vector 0.694;\n                                                       # hybrid 0.712\n/Users/barn/miniforge3/bin/python3 pipeline/retrieval_benchmark.py -k 10       \
+    \         # -k 10, pool=100:\n                                                       # production 0.978/0.917/0.403; fts 0.408; vector 0.694;\n                                                      \
+    \ # hybrid 0.712  <- controls BYTE-IDENTICAL\n/Users/barn/miniforge3/bin/python3 pipeline/retrieval_benchmark.py --selftest           # 21/21 controls fire\n                                        \
+    \               # (5 new; width {20,25,50,100}->{100}, prefix 4/6->0/6)\n/Users/barn/miniforge3/bin/python3 -m pytest tests/                                     # 625 passed, 1 skipped\n/Users/barn/miniforge3/bin/python3\
+    \ scripts/lint_gate.py --check                         # 62 <= 62\n/Users/barn/miniforge3/bin/python3 pipeline/config_audit.py --check-unchecked --strict   # 0 unchecked, no drift\n/Users/barn/miniforge3/bin/python3\
+    \ scripts/check_config_defaults.py --check             # 574 sites / 739 modules\n/Users/barn/miniforge3/bin/python3 scripts/r5_review_gate.py --file pipeline/retrieval_benchmark.py \\\n    --file tests/test_retrieval_serving_spec.py\
+    \ --context-file temp/r5_context_1335.md   # 2 APPROVE\n/Users/barn/miniforge3/bin/python3 scripts/r5_review_gate.py --file pipeline/pipeline_paths.py \\\n    --context-file temp/r5_context_1335.md\
+    \ --max-tokens 4000                             # APPROVE (2600 = UNPARSED)\n/Users/barn/miniforge3/bin/python3 scripts/r5_review_gate.py --file pipeline/retrieve.py \\\n    --context-file temp/r5_context_1335.md\
+    \                                              # INSUFFICIENT x4, SAME digest -\n                                                       # a STALE concern BUG-1353 closed; filed as BUG-1355 and\n   \
+    \                                                    # NOT readable as approval"
+  rationale: 'The temptation this record refuses is the one that looks cheapest: leave the pool as a function of `limit` and
+
+    "declare" that callers must always ask for the same k. That would have made the defect a convention instead of
+
+    a contract, and the tree already has the measurement showing conventions of this shape do not hold - two call
+
+    sites in it ask with different limits (`scripts/reanchor_retrieval_goldens.py` asks 5, the benchmark asks 10),
+
+    so the OWNER''S SIGNING SHEET was ranked by a different function than the one the ruler scores.
+
+    The second temptation is to treat the recall@10 drop as a regression and revert. That reading is exactly
+
+    backwards: the number fell because the ruler''s anchors were drawn at the old width, and a ruler that saturates
+
+    at by-construction 1.000 by drawing its anchors from the thing it measures cannot detect a degradation that
+
+    stays inside the top k - it is D-2991''s own stated limit, now made concrete. Reverting would restore a number
+
+    that was never a property of the served path.
+
+    The third temptation is to make `_rrf_leg_pool_size` constant "for consistency". That is the destructive one:
+
+    it would delete the control silently, and an A/B that compares two instruments still prints a number.
+
+    What this record does NOT claim: that retrieval got better. It did not move; the INSTRUMENT moved, and it moved
+
+    from one whose reading depended on how it was held to one that does not. Two residuals are stated in the bug
+
+    rather than fixed - the RRF control''s reading is still `limit`-dependent, and the vector leg still has no
+
+    DECLARED tie-break, so the prefix property now holds because both calls sort the SAME pool rather than because
+
+    of a declared order. Both are separate changes and both would move served order.'

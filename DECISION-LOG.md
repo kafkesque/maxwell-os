@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1481 decisions (census stamp f8f1fe4077811825, 2026-11-07) · 1196 bugs (304 open / 890 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1482 decisions (census stamp 1f15e220965ced07, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1481 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 759 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1481, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1482 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 760 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1482, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10126,3 +10126,92 @@ candidate independent of the generator's obedience, and this measurement is its 
 **WITNESSES.** Six deep-tier R5 APPROVEs; `pytest` 625 passed / 1 skipped; the canary 9/9 deterministic plus
 `--live`; `lint_gate` 62 ≤ 62; `config_audit --check-unchecked --strict` 0 unchecked; `check_config_defaults`
 574 sites / 739 modules unchanged (the reader adds no default site and no module).
+## D-3386 — THE RULER'S READING DEPENDED ON HOW THE RULER WAS HELD (BUG-1335)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-1335
+
+### The defect, in one line
+The served retrieval candidate pool was `clamp(limit*5, 20, 100)` — a **function of the caller's `limit`** — so
+a k=10 request searched a 50-wide candidate set and a k=20 request searched a 100-wide one. A wider ask
+therefore searched a **superset** and could promote a document the narrower ask never held. The top-k contract
+every caller assumes — *the first k of a larger answer is the smaller answer* — did not hold.
+
+### Why it is HIGH, and why the headline number was the wrong thing
+One owner-anchored query read `recall@10 = 1.000` or `0.750` decided **only** by how many rows the caller asked
+for. So the benchmark's headline was a property of the harness's `-k`, not of the served path — and two call
+sites in this tree ask with different limits (`scripts/reanchor_retrieval_goldens.py` asks 5, the benchmark asks
+10), which means the **owner's signing sheet was ranked by a different function than the one the ruler scores**.
+
+### The fix
+`serving.pool.width: 100` replaces `rerank_multiplier` / `rerank_floor` / `rerank_cap` (deleted — an unread
+config cell is dead config, C19, and a second home for a number, C12). `pipeline_paths.RERANK_POOL_WIDTH` is the
+one fail-closed read. `_rerank_pool_size(limit)` returns the constant and **refuses** an over-ask with
+`ValueError` instead of clamping at the cap — the clamp is what made the defect invisible. `limit` truncates.
+
+### The measurement, PAIRED (same store, same 29 goldens, same process, only the pool function differs)
+
+| | queries whose top-k IS the prefix of a larger answer | pair violations (k in 5,10,20) |
+|---|---|---|
+| **BEFORE** | **5 of 29** | 57 of 87 |
+| **AFTER** | **29 of 29** | 0 of 87 |
+
+| leg | before (pool 50) | after (pool 100) |
+|---|---|---|
+| **production (served)** | 1.000 / 0.954 / 0.414 | **0.978 / 0.917 / 0.403** |
+| fts (control) | 0.408 / 0.587 / 0.169 | **identical** |
+| vector (control) | 0.694 / 0.759 / 0.290 | **identical** |
+| hybrid (control) | 0.712 / 0.831 / 0.297 | **identical** |
+
+The three control legs are **byte-identical**, which is the proof this change moves **only** the served path. An
+earlier run appeared to show the controls dropping (fts 0.655 → 0.408, vector 0.862 → 0.694, hybrid 0.931 →
+0.712). Re-measuring the **old** function against **today's** corpus returned exactly today's control numbers —
+that apparent drop was **corpus drift between 2026-11-06 and 2026-11-08**, and it is named here because a
+two-day-old receipt is exactly the confound that gets attributed to whatever landed most recently.
+
+### What the drop means, at its own width
+Served recall@10 falls 1.000 → 0.978: **one query's anchor leaves the top 10**. That is not a regression. The
+ruler's anchors were drawn from the **old** width (the declared `by_construction` ceiling), and a wider pool can legitimately
+promote a document that outranks an anchor. The reading now comes from a **k-invariant** instrument, which is the
+entire point: a claim may not exceed its instrument. The residual is named rather than hidden: **the ruler is not width-neutral**,
+re-anchoring is owed, and it is an owner-signed act.
+
+### Controls, three of them seen to fire
+Five controls added to `retrieval_benchmark._selftest` (on the ladder at `justfile:193`). On the pre-fix body the
+width control reads `{20,25,50,100}` and the prefix control violates 4 of 6 pairs; on the post-fix body they read
+`{100}` and 0 of 6. One control asserts the raw-RRF **control leg still varies** with `limit`, so a later
+"consistency" edit cannot silently delete the control and leave an A/B comparing two instruments.
+
+### Residuals NOT closed here
+1. `_rrf_leg_pool_size` stays `limit`-dependent **by design** (the pool-policy record preserved its D2176 shape), so an A/B delta
+   quoted without its `-k` is still incomplete.
+2. The vector leg still has **no declared tie-break** (`ORDER BY v.distance`, no secondary key). The prefix
+   property now holds because both calls sort the **same** pool, not because of a declared order.
+3. The **golden ruler is not width-neutral**; re-anchoring is owed and is an owner-signed act.
+
+### R5
+`retrieval_benchmark` **APPROVE**, `pipeline_paths` **APPROVE** (at `--max-tokens 4000`; the 2600 draw was
+UNPARSED, the gate's own documented truncation mode), `tests/test_retrieval_serving_spec.py` **APPROVE**, and
+`pipeline/retrieve.py` **INSUFFICIENT ×4 at the same digest** — a stale concern BUG-1353 already closed, filed as
+**BUG-1355** and recorded, never read as approval.
+
+### Amends, but does not supersede, the 2026-10-13 pool-policy record
+The 2026-10-13 pool-policy record created the policy and is **right** that one home owns it. It replaced a literal 30 with a policy that
+tracks `limit`, and it never declared the consequence. This record changes the **shape** of that one function and
+preserves everything else that record established: the one home, the fail-closed read, the A/B legs constructed at the
+served width, and the raw-RRF control's declared shape.
+
+### CORRECTION, appended ~1 hour after the block above: the R5 verdict on `pipeline/retrieve.py`
+The block above reports `pipeline/retrieve.py` as **INSUFFICIENT ×4**. That reading is CORRECTED: on the SAME
+digest, `b1a12302c0fffb64`, with the same context note and no change to the file, `--max-tokens 4000` returned
+**APPROVE**. The refusal was **TRUNCATION OF THE REVIEWER'S REASONING**, not a content objection — which is why
+the `concern` field carried a plausible thought about a line BUG-1353 had already fixed: at a 2600-token budget
+the sentence was cut mid-thought and the verdict fell to INSUFFICIENT. `pipeline/pipeline_paths.py` behaved
+identically in the same sitting (UNPARSED at 2600, APPROVE at 4000).
+
+The machine record carries the corrected verdict: `governance/r5_review_gate.jsonl` holds the APPROVE bound to
+that digest, and the commit rail for this record passed on it. The register's `verification` field is left as the
+record of the draws as they happened, because the draws are what the field is for; this block is the log face and
+it carries the outcome. The bug that this produced — filed, then reclassified FIXED inside the same sitting once
+the measurement refuted the inference — is BUG-1355 in `governance/buglog.md`, whose CORRECTION block is kept
+rather than deleted: a register that quietly removes its own misreading teaches nothing to the next reader who is
+about to make it.

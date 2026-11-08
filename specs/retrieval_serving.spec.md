@@ -82,11 +82,22 @@ its test module; history lives in git plus the D-number that changed it.
   different functions; the ranking and rerank changes could not be validated against the served path.
 - **Status:** ✅ SATISFIED (D-2980).
 
-### INV-7 — The candidate-pool policy has ONE home (C12/C20)
-- **Correct:** serving.pool in config/pipeline_config.yaml; read fail-closed (no code default, since
-  a default moves the value out of config — D-2644/BUG-504 class); applied by _rerank_pool_size()
-  and _rrf_leg_pool_size(), which BOTH the dispatcher and the harness call.
-- **Status:** ✅ SATISFIED (D-2980 retired the two inline literals).
+### INV-7 — The candidate-pool policy has ONE home (C12/C20), and the served width is a CONSTANT
+- **Correct:** serving.pool.width in config/pipeline_config.yaml; read fail-closed through `required()`
+  (no code default, since a default moves the value out of config — D-2644/BUG-504 class); applied by
+  `_rerank_pool_size()`, which BOTH the dispatcher and the harness call. `limit` **TRUNCATES** the served
+  answer; it never **sizes** the candidate pool. A caller asking for more rows than the width is REFUSED
+  (fail-loud), never clamped.
+- **`_rrf_leg_pool_size()` is the exception, and deliberately so:** it keeps the D2176 limit-dependent
+  shape (`min(limit * rrf_leg_multiplier, rrf_leg_cap)`) because it is the raw-RRF **control leg**, not the
+  served path. A "consistency" edit that makes it constant silently deletes the control and leaves an A/B
+  comparing two instruments. D-2980 preserved this shape on purpose.
+- **Failure it prevents:** BUG-1335. A pool sized from `limit` made a wider ask search a SUPERSET, so a
+  10-row answer was not the first 10 rows of a 20-row answer — measured on the 29 goldens, top(k) was the
+  prefix of a larger answer for **5 of 29** queries before this change and **29 of 29** after it, and one
+  query's recall@10 read 1.000 or 0.750 decided only by the `-k` the caller passed. The benchmark's
+  headline was therefore a property of the harness's `-k`, not of the served path.
+- **Status:** ✅ SATISFIED (D-2980 retired the two inline literals; D-3386/BUG-1335 made the width a constant).
 
 ## Non-goals (out of scope for this spec)
 - BUG-712 content_type routing collapse — a separate surface.

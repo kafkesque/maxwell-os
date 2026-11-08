@@ -101,12 +101,31 @@ serving:
   # (min(max(limit*5,20),100) for the rerank/production pool, min(limit*5,100) for the RRF
   # leg pool), so the benchmark's A/B legs could not be CONSTRUCTED to equal the served
   # path and the served path could not be benched at all (BUG-710 residual).
-  #   rerank pool  = clamp(limit * rerank_multiplier, rerank_floor, rerank_cap)
+  #   served pool  = width (a CONSTANT; `limit` TRUNCATES, it never sizes)   <-- D-3386/BUG-1335
   #   rrf leg pool = min(limit * rrf_leg_multiplier, rrf_leg_cap)   (D2176 shape, preserved)
+  # D-3386/BUG-1335 — WHY THE SERVED POOL IS A CONSTANT AND NOT A FUNCTION OF `limit`.
+  # It used to be clamp(limit*5, 20, 100), so a k=10 request drew from a 50-wide candidate
+  # pool and a k=20 request from a 100-wide one: a wider ask searched a SUPERSET and could
+  # promote a document the narrower ask never held. Measured on the 29 owner-anchored
+  # goldens: 22 of 29 queries returned a top-10 that differed from their own top-20, and one
+  # query's recall@10 read 1.000 or 0.750 decided ONLY by the -k the caller passed. The
+  # top-k contract every caller assumes — the first k of a larger answer IS the smaller
+  # answer — did not hold, so the benchmark's headline was a property of the harness's -k
+  # rather than of the served path. `width` fixes the candidate set for every caller.
+  # CONSEQUENCE THE OWNER ACCEPTED KNOWINGLY: served recall@k is NOT monotone in width, so
+  # the headline reading may DROP when this lands. That drop is the instrument being
+  # re-based (D-3273), not a quality regression — and every receipt written before this
+  # change carries no width, so it is INCOMPARABLE to one written after.
+  # The value 100 is the OLD CAP: it preserves every existing caller's behaviour at
+  # limit <= 100 and only widens the small-k requests that were being read off a narrower
+  # pool. A caller asking for MORE than this is REFUSED (fail-loud), never silently clamped
+  # — the clamp is precisely what made the defect invisible (C16).
   pool:
-    rerank_multiplier: 5
-    rerank_floor: 20
-    rerank_cap: 100
+    width: 100
+    # D2176 SHAPE PRESERVED (D-2980). This is the raw-RRF CONTROL leg, not the served path:
+    # it must keep measuring the same limit-dependent function it always measured, or the
+    # A/B stops being an A/B. Do NOT make it a constant "for consistency" — that edit
+    # silently deletes the control and leaves an A/B comparing two instruments.
     rrf_leg_multiplier: 5
     rrf_leg_cap: 100
   # C16/BUG-710: a benchmark or census whose reference ids fall outside index_scope must

@@ -799,9 +799,11 @@ RETRIEVAL_METHOD = str(_CFG.get("retrieval", {}).get("method", "rrf"))  # D-2724
 # D-2982: the same act through the ONE loud-read idiom. The hand-rolled try/except here was the pattern
 # `required()` generalises; keeping both would leave two idioms for one rule, which is how a rule rots.
 _POOL_CFG: dict = required_mapping(_CFG, "serving", "pool", where=_CFG_HOME)
-RERANK_POOL_MULTIPLIER: int = int(_POOL_CFG["rerank_multiplier"])  # served/rerank pool = clamp(limit*mult, floor, cap)
-RERANK_POOL_FLOOR: int = int(_POOL_CFG["rerank_floor"])
-RERANK_POOL_CAP: int = int(_POOL_CFG["rerank_cap"])
+# D-3386/BUG-1335: the served pool is a CONSTANT WIDTH and `limit` only truncates. Read through
+# `required()` so a missing cell is an error at import, never a silent default (C12/C16/D-2644). The old
+# clamp(limit*mult, floor, cap) made the candidate set depend on the caller's -k, so top(10) was not the
+# first 10 of top(20) and the served recall@k was a property of the harness rather than of the path.
+RERANK_POOL_WIDTH: int = int(required(_POOL_CFG, "width", where=_CFG_HOME))
 RRF_LEG_POOL_MULTIPLIER: int = int(_POOL_CFG["rrf_leg_multiplier"])  # D2176 leg pool = min(limit*mult, cap)
 RRF_LEG_POOL_CAP: int = int(_POOL_CFG["rrf_leg_cap"])
 # A2/BUG-274: undirected related_fbs types (reverse adjacency). D-2982 (C16/D-2644): declared read - the

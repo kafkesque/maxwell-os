@@ -2,9 +2,9 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1196,
+  "total_ids": 1198,
   "open_n": 304,
-  "closed_n": 890,
+  "closed_n": 892,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -2962,17 +2962,6 @@
       ]
     },
     {
-      "id": "BUG-1335",
-      "title": "(HIGH, OPEN 2026-11-07) \u2014 THE TOP-k IS NOT THE FIRST k OF THE TOP-(k+n): the rerank pool width is a FUNCTION of `limit`, so the served path",
-      "events": 1,
-      "artifacts": [
-        "governance/METRICS.jsonl",
-        "pipeline/retrieval_benchmark.py",
-        "pipeline/retrieve.py",
-        "scripts/reanchor_retrieval_goldens.py"
-      ]
-    },
-    {
       "id": "BUG-1336",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 THE UNATTENDED LAYER HAD NO READER, AND MEASURED IT HAD BEEN FAILING 3 OF 3 ENTRIES FOR FOUR MONTHS",
       "events": 1,
@@ -3080,6 +3069,15 @@
       "events": 1,
       "artifacts": [
         "temp/bug1352_after_measure.json"
+      ]
+    },
+    {
+      "id": "BUG-1354",
+      "title": "(MED, OPEN 2026-11-08) \u2014 THE RETRY LOOP CANNOT TELL \"RETRY WILL HELP\" FROM \"RETRY CANNOT HELP\", AND IT DISCARDS THE REASON",
+      "events": 1,
+      "artifacts": [
+        "pipeline/stage2_extract.py",
+        "stage2_extract.py"
       ]
     }
   ],
@@ -3966,6 +3964,7 @@
     "BUG-1331",
     "BUG-1332",
     "BUG-1334",
+    "BUG-1335",
     "BUG-1339",
     "BUG-1341",
     "BUG-1344",
@@ -3973,7 +3972,8 @@
     "BUG-1349",
     "BUG-1350",
     "BUG-1351",
-    "BUG-1353"
+    "BUG-1353",
+    "BUG-1355"
   ],
   "held": [
     {

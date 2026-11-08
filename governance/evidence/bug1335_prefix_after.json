@@ -1,0 +1,304 @@
+{
+  "tag": "after",
+  "pool_width": 100,
+  "ks": [
+    5,
+    10,
+    20
+  ],
+  "queries": 29,
+  "pairs_checked": 87,
+  "violations": 0,
+  "per_query": [
+    {
+      "i": 0,
+      "text": "how do organizations recover from a major crisis",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 1,
+      "text": "what makes teams psychologically safe",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 2,
+      "text": "why do feedback loops stabilize a system",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 3,
+      "text": "how to build resilient distributed systems",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 4,
+      "text": "how does the decoy effect influence choice",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 5,
+      "text": "why is time treated like money",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 6,
+      "text": "why is a task that matches your skill level more engaging",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 7,
+      "text": "why does the same color mean different things in different cultures",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 8,
+      "text": "how do signs and symbols get their meaning from context",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 9,
+      "text": "why does too much information make it hard to understand a design",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 10,
+      "text": "how does brainstorming produce more ideas",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 11,
+      "text": "why should you accept that problems are too complex to fully solve",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 12,
+      "text": "how do decision makers gather information before choosing",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 13,
+      "text": "how do machine learning systems get better over time automatically",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 14,
+      "text": "why do myths and symbols carry shared meaning across a society",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 15,
+      "text": "why does creating knowledge require collaboration across contributors",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 16,
+      "text": "how does the style of a typeface convey meaning",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 17,
+      "text": "how does combining doing, thinking, and refining produce creative change",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 18,
+      "text": "why does ai not need full human intelligence to be useful",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 19,
+      "text": "why must charts accurately represent the underlying data",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 20,
+      "text": "why does focused practice with feedback improve a skill",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 21,
+      "text": "how does retrieval augmented generation keep answers coherent",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 22,
+      "text": "how to make ai systems dependable before adding features",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 23,
+      "text": "how do controlled experiments establish cause and effect",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 24,
+      "text": "how do ai systems amplify existing biases",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 25,
+      "text": "how do signs get their meaning from the relationship between sign, object, and interpreter",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 26,
+      "text": "why does the first piece of information anchor our judgment",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 27,
+      "text": "how do small consistent investments compound over time",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    },
+    {
+      "i": 28,
+      "text": "how does visual tone and contrast shape a design",
+      "lens": {
+        "5": 5,
+        "10": 10,
+        "20": 20
+      },
+      "violations": []
+    }
+  ]
+}

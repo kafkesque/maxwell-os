@@ -183,13 +183,32 @@ def test_benchmark_measures_the_production_path():
 
 
 def test_candidate_pool_policy_has_one_home():
-    """INV-7 (D-2980): the pool policy lives in config with ONE code home (C12/C20)."""
+    """INV-7 (D-2980, corrected by D-3386/BUG-1335): the served pool is a CONSTANT width.
+
+    The old pin asserted the defect — `_rerank_pool_size(10)` had to EQUAL
+    `clamp(10*mult, floor, cap)`, i.e. the pool had to be a function of the caller's `limit`.
+    That is what made top(10) differ from top(20)[:10] on 22 of 29 goldens. The pin now
+    asserts the property callers actually rely on.
+    """
     import pipeline.pipeline_paths as pp
 
-    assert retrieve._rerank_pool_size(10) == min(
-        max(10 * pp.RERANK_POOL_MULTIPLIER, pp.RERANK_POOL_FLOOR), pp.RERANK_POOL_CAP
-    )
+    # (a) A CONSTANT: every k, including one at the declared width, returns the same pool.
+    pools = {retrieve._rerank_pool_size(k) for k in (1, 5, 10, 20, 50, pp.RERANK_POOL_WIDTH)}
+    assert pools == {pp.RERANK_POOL_WIDTH}, f"the served pool still varies with `limit`: {sorted(pools)}"
+
+    # (b) An over-ask is REFUSED, never clamped. The silent clamp at the old cap is what hid
+    #     the defect: a caller told 200 rows exist when the pool holds 100 read a lie.
+    for over in (pp.RERANK_POOL_WIDTH + 1, pp.RERANK_POOL_WIDTH * 2):
+        with pytest.raises(ValueError):
+            retrieve._rerank_pool_size(over)
+
+    # (c) The RRF CONTROL leg keeps its D2176 limit-dependent shape (D-2980). If this ever goes
+    #     constant "for consistency", the A/B compares two instruments and the control is gone.
     assert retrieve._rrf_leg_pool_size(10) == min(10 * pp.RRF_LEG_POOL_MULTIPLIER, pp.RRF_LEG_POOL_CAP)
+    assert retrieve._rrf_leg_pool_size(10) != retrieve._rrf_leg_pool_size(20), (
+        "the raw-RRF control leg became limit-INVARIANT — D-2980 preserved its shape on purpose"
+    )
+
     src = inspect.getsource(retrieve)
     for literal in ("min(max(limit * 5, 20), 100)", "min(limit * 5, 100)"):
         assert literal not in src, f"hardcoded pool literal is back in pipeline/retrieve.py: {literal!r}"

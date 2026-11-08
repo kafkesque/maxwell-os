@@ -22,9 +22,7 @@ PLAN = REPO / "governance" / "session_plan_20260924.yaml"
 MARKER = "D-3395 / D-3396 - THE FAN-OUT CAP'S MODE IS MEASURED"
 
 PATHS = [
-    "scripts/check_engine_batching.py",
-    "governance/engine_batching.jsonl",
-    "governance/evidence/golden_reanchor_certify_20261108.py",
+    "governance/evidence/unorouter_census_20261108.py",
     "governance/evidence/golden_reanchor_certification_20261108.json",
 ]
 

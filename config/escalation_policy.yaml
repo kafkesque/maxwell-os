@@ -146,6 +146,14 @@ pricing:
       service: goose                 # "could not be found" and was read as "no key exists" — the instrument
       account: secrets               # must name the store it looks in, not the one it assumes)
       field: DEEPSEEK_API_KEY
+    #: BUG-1351 (MEASURED 2026-11-08): A METER THAT CAN HANG IS NOT TRI-STATE. The network leg has carried
+    #: `urlopen(timeout=30)` since it was written, but the KEYCHAIN leg had no bound at all: `security
+    #: find-generic-password ... -w` does not return in this environment (macOS gates the reveal behind a GUI
+    #: authorization dialog that a non-interactive child never sees), so `--record` blocked forever and emitted
+    #: NO exit code — the one state (UNKNOWN, 2) the contract exists to produce. MEASURED on this host: the
+    #: metadata read answers in 0.0 s, the same query with `-w` returns nothing in 10 s. Bounded here, in the
+    #: ONE home, so the reader exits 2 with the reason instead of holding a terminal open.
+    secret_read_timeout_seconds: 8
     ceiling_home: '@config/delegation_economy.yaml#ceiling.cloud_cost_usd'
     #: BUG-1208 — HOW OLD A READING MAY BE BEFORE IT STOPS DECIDING ANYTHING, and the ONE home of that number.
     #: A balance is a SAMPLE and spend is the sum of NEGATIVE DELTAS between samples, so money that left after the

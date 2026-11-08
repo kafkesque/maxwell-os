@@ -32938,3 +32938,45 @@ decisions:
     invisible for the same reason the floor could not be checked: nothing compared the served order to the score
 
     it was built on.'
+- id: D-3384
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / GOVERNANCE / BUG-1351 / BUG-1208 / BUG-457 / D-3273 / C12 / C16
+  title: A METER THAT CAN HANG IS NOT TRI-STATE, AND A METER THAT EXITS 1 WHERE ITS CONTRACT SAYS 2 IS WORSE THAN ONE THAT HANGS - the spend instrument's secret read is bounded, and its UNKNOWN state finally
+    has the code it declares
+  bugs:
+  - BUG-1351
+  files:
+  - config/escalation_policy.yaml
+  - scripts/cloud_balance.py
+  - governance/buglog.md
+  - config/decisions.yaml
+  - config/decisions_summary.json
+  description: 'BUG-1351 recorded that `scripts/cloud_balance.py --record` blocks instead of exiting 2, because the macOS keychain reveal (`security find-generic-password ... -w`) does not return for a
+    non-interactive child: the metadata read answers in 0.0 s and the same query with `-w` answers in neither 6 s nor 10 s, measured twice on two days. The consequence was not a stuck script but a DEAD
+    instrument - every balance reading went stale behind it (13.5 h against the declared 12 h ceiling), and a stale reading correctly refuses a GREEN verdict, so the whole spend lane answered UNVERIFIED.
+    Fixing the hang exposed a second half of the same defect: with the hang gone the exit code could finally be read, and it was 1 - the BREACH state.'
+  decision: "1. THE BOUND IS DECLARED, NOT LITERAL. `pricing.spend_instrument.secret_read_timeout_seconds: 8` is added to\n   config/escalation_policy.yaml and to the reader's REQUIRED_KEYS, so an absent\
+    \ cell is FATAL at import rather\n   than a code default (D-2644/C12). `_run_quiet(cmd, timeout)` runs the secret read under it; a timeout arrives\n   as UNKNOWN naming the cause AND the remedy (grant\
+    \ the dialog once with Always Allow), never as a held\n   terminal. MEASURED after: `--record` returns in 8.2 s.\n2. AN UNKNOWN READING EXITS 2. Every UNKNOWN path in this file raised SystemExit(\"\
+    UNKNOWN (...)\") and CPython\n   exits 1 for a string payload, so the tri-state declared in the docstring (0 ok / 1 breach / 2 UNKNOWN,\n   BUG-457) was implemented for the DERIVED verdicts and silently\
+    \ NOT for the READINGS. `unknown_is_exit_2()`\n   maps the TOKEN (`UNKNOWN (` at position 0, not the word appearing anywhere in prose), `main` PRINTS the\n   message before replacing the code, and a\
+    \ FATAL keeps CPython's own code. MEASURED after: `--record` -> 2,\n   `--check` -> 2 on the stale reading (its documented behaviour), `--selftest` 38/38.\n3. WHY THE SECOND HALF IS THE WORSE ONE. A\
+    \ hang is loud: an operator sees it. rc 1 is quiet and WRONG - it says\n   \"measured, and the ceiling is breached\" about a reading that was never taken, which is D-3273 at the exit\n   code and survived\
+    \ five weeks of ladder runs because nothing asserted the CODE instead of the text.\n4. WHAT IS STILL OWED, AND BY WHOM. The reading itself needs one human act: a Keychain **Always Allow** on\n   `python3\
+    \ scripts/cloud_balance.py --record`. Until then the instrument answers UNKNOWN honestly and no\n   runway derived from it may be read as a measurement. This record does not claim a balance."
+  verification: "python3 scripts/cloud_balance.py --selftest              # 38/38 known-answer controls (4 new: the bound both ways, the code map three ways)\npython3 scripts/cloud_balance.py --record;\
+    \ echo $?      # rc 2 in ~8.2 s with the reason (was: never returned)\npython3 scripts/cloud_balance.py --check; echo $?       # rc 2 - a 13.5 h reading against the declared 12 h ceiling\npython3 scripts/r5_review_gate.py\
+    \ --file scripts/cloud_balance.py --context-file temp/r5_context_1351.md\n                                                        # deterministic layers PASS, reviewer APPROVE\npython3 scripts/lint_gate.py\
+    \ --check                    # certified lint 62 <= ceiling 62"
+  rationale: 'The instrument exists so that a CEILING is a measurement rather than arithmetic over a vendor table. A meter
+
+    that can block, and a meter that reports the breach code for a reading it never took, both break that in the
+
+    same direction: the operator cannot tell a measurement from an absence. Bounding the read makes the absence
+
+    reachable; mapping the code makes it legible to whatever branches on rc. Neither invents a number, and neither
+
+    can take a reading - only the owner''s one-time keychain grant can do that, which is why it is named here rather
+
+    than automated around.'

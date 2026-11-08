@@ -52,7 +52,7 @@ SURFACE_REL = "config/escalation_policy.yaml"
 PRICING_KEY = "pricing"
 INSTRUMENT_KEY = "spend_instrument"
 REQUIRED_KEYS: tuple[str, ...] = ("reader", "endpoint", "ledger", "method", "fail_mode", "secret_store",
-                                  "ceiling_home", "max_reading_age_hours")
+                                  "ceiling_home", "max_reading_age_hours", "secret_read_timeout_seconds")
 ROW_SCHEMA = "1"
 REF_RE = re.compile(r"^@?(?P<path>[^#]+)#(?P<dotted>.+)$")
 MONTHLY_WINDOW = "calendar_month"
@@ -96,10 +96,27 @@ def resolve_ref(ref: str) -> Any:
     return doc
 
 
-def api_key(store: dict[str, Any]) -> str:
+def _run_quiet(cmd: list[str], timeout: float) -> subprocess.CompletedProcess:
+    """Run a command with a HARD bound; a timeout is UNKNOWN, never a hang (BUG-1351, D-3273).
+
+    The bound is an argument because the caller reads it from the declaration: a literal here would be a second
+    home for a number the config owns (C12). A command that does not answer in time is the same fact as one
+    that answers with an error — *no reading was taken* — so both arrive as the tri-state's UNKNOWN, with the
+    reason named rather than a terminal left holding.
+    """
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise SystemExit("UNKNOWN (" + WRITER + "): the secret store did not answer within " + str(timeout)
+                         + "s — no reading was taken, so nothing is claimed. The keychain reveal is gated "
+                         "behind a GUI authorization dialog here; grant it once (Always Allow) and re-run "
+                         "(BUG-1351)") from exc
+
+
+def api_key(store: dict[str, Any], timeout: float) -> str:
     """Read the key from the store the CONFIG names — never the class of item this script assumes (BUG-1161)."""
-    raw = subprocess.run(["security", "find-generic-password", "-s", str(store["service"]),
-                          "-a", str(store["account"]), "-w"], capture_output=True, text=True)
+    raw = _run_quiet(["security", "find-generic-password", "-s", str(store["service"]),
+                      "-a", str(store["account"]), "-w"], timeout)
     if raw.returncode != 0:
         raise SystemExit("UNKNOWN (" + WRITER + "): the secret store did not answer ('"
                          + raw.stderr.strip().splitlines()[-1] + "') — no reading was taken, so nothing is claimed")
@@ -113,7 +130,9 @@ def api_key(store: dict[str, Any]) -> str:
 def fetch_balance(block: dict[str, Any]) -> dict[str, Any]:
     """Take ONE authoritative reading. Raises SystemExit(UNKNOWN) rather than returning a fabricated zero."""
     req = urllib.request.Request(str(block["endpoint"]),
-                                 headers={"Authorization": "Bearer " + api_key(block["secret_store"])})
+                                 headers={"Authorization": "Bearer "
+                                          + api_key(block["secret_store"],
+                                                    float(block["secret_read_timeout_seconds"]))})
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
             payload = json.loads(response.read())
@@ -391,6 +410,35 @@ def selftest() -> int:
     control("instrument_declares_reader", str(instrument()["reader"]), WRITER,
             "the declared reader IS this file (a meter that names another script is a second home)")
     control("money_parse_refuses_junk", _as_float("abc"), None, "junk is None, never 0.0")
+
+    # ── BUG-1351: A METER THAT CAN HANG IS NOT TRI-STATE ────────────────────────────────────────────
+    # `--record` used to block forever on a keychain reveal the OS gates behind a GUI dialog, emitting no exit
+    # code at all — the one state (UNKNOWN, 2) the contract exists to produce, and the reason both readings had
+    # gone stale. The bound is proven in BOTH directions: a command that answers is read, a command that does
+    # not is UNKNOWN within its declared bound and never holds the terminal.
+    timed_out = "did not raise"
+    try:
+        _run_quiet(["sleep", "5"], 0.2)
+    except SystemExit as exc:
+        timed_out = "UNKNOWN" if "UNKNOWN" in str(exc) else "OTHER: " + str(exc)[:40]
+    control("a_hung_secret_read_is_UNKNOWN_not_a_hang", timed_out, "UNKNOWN",
+            "MEASURED 2026-11-08: the keychain reveal does not answer in 10 s, so --record blocked silently")
+    answered = _run_quiet(["echo", "ok"], 5.0)
+    control("a_command_that_answers_is_still_read", (answered.returncode, answered.stdout.strip()), (0, "ok"),
+            "the bound may not turn a working read into a refusal")
+    control("the_bound_is_declared_in_its_one_home",
+            float(instrument()["secret_read_timeout_seconds"]) > 0, True,
+            "a literal bound in code would be a second home for a number the config owns (C12)")
+    #: The OTHER half of the same defect: the tri-state was implemented for DERIVED verdicts only. Every UNKNOWN
+    #: reading raised SystemExit("UNKNOWN (...") and CPython exits 1 for a string payload — an UNKNOWN a reviewer
+    #: reads as a BREACH. The marker is the token, not the word appearing somewhere in the text.
+    control("an_UNKNOWN_reading_exits_2_not_1", unknown_is_exit_2("UNKNOWN (" + WRITER + "): no reading"), 2,
+            "BUG-1351: rc 1 is the BREACH state; an UNKNOWN reading may not borrow it (BUG-457)")
+    control("a_FATAL_is_not_an_UNKNOWN", unknown_is_exit_2("FATAL (" + WRITER + "): a missing declaration"), None,
+            "only the UNKNOWN marker maps; a FATAL keeps CPython's own code")
+    control("the_word_alone_is_not_the_token",
+            unknown_is_exit_2("an UNKNOWN-ish thing happened"), None,
+            "a substring test would map prose about UNKNOWN onto the UNKNOWN code")
     balance_binds = spendable({"rows": 2, "spent_usd": 0.07,
                                "last": {"total_balance": "0.37"}}, 50.0)
     control("balance_binds_capacity", round(balance_binds["spendable"], 4), 0.37,
@@ -482,6 +530,21 @@ def selftest() -> int:
     return 0 if not failed else 1
 
 
+def unknown_is_exit_2(code: object) -> int | None:
+    """Map a raised `SystemExit` payload to the tri-state's exit code; None when it is not an UNKNOWN (BUG-1351).
+
+    THE DEFECT THIS EXISTS FOR. Every UNKNOWN path in this file raised `SystemExit("UNKNOWN (...)")`, and CPython
+    exits **1** for a string payload — so the docstring's contract (0 ok / 1 breach / 2 UNKNOWN, BUG-457's
+    tri-state) was implemented for the DERIVED verdicts and silently not for the READINGS. A reviewer that
+    branches on rc saw an UNKNOWN reading as a breach, and `just health` would have read it as a hard failure
+    rather than the loud-but-not-red state the contract exists to provide. A string that merely CONTAINS the word
+    is not the token: the marker is `UNKNOWN (` at position 0.
+    """
+    if isinstance(code, str) and code.startswith("UNKNOWN ("):
+        return VERDICT_UNKNOWN
+    return None
+
+
 def main(argv: list[str]) -> int:
     """One verb exactly: --record (network), --check (offline), --selftest (controls)."""
     ap = argparse.ArgumentParser(description="Measured cloud spend ceiling (see docstring).")
@@ -493,7 +556,16 @@ def main(argv: list[str]) -> int:
     if args.selftest:
         return selftest()
     block = instrument()
-    return do_record(block) if args.record else do_check(block)
+    try:
+        return do_record(block) if args.record else do_check(block)
+    except SystemExit as exc:
+        unmapped: int | None = unknown_is_exit_2(exc.code)
+        if unmapped is None:
+            raise
+        #: BUG-1351: the message is PRINTED before the code replaces it — a code without its reason is the
+        #: fabricated-absence class, and the reason is the only thing that tells an operator what to do.
+        print(str(exc.code), file=sys.stderr)
+        raise SystemExit(unmapped) from None
 
 
 if __name__ == "__main__":

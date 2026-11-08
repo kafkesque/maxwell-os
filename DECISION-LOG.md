@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1479 decisions (census stamp baa34252cd4efaeb, 2026-11-07) · 1196 bugs (305 open / 889 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1480 decisions (census stamp b6bbc25869f44e2c, 2026-11-07) · 1196 bugs (304 open / 890 closed / 2 held; highest OPEN = BUG-1352) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1479 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 757 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1479, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1480 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 758 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1480, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10023,3 +10023,54 @@ sit on the serving path, both are D-3273 with a number in them, and both are now
 its count and **says a zero**; `record_feedback` reads its row back by `rowid` after the commit and returns `False`
 with a named line on a mismatch. Usage telemetry still may not fail the query it decorates (C23) — what it may no
 longer do is overstate what it wrote.
+# D-3384 — a meter that can hang is not tri-state, and a meter that exits 1 where its contract says 2 is worse
+
+## The hang, measured twice
+
+`security find-generic-password -s goose -a secrets` (metadata) answers in **0.0 s**. The same query with `-w`
+(the reveal) returned nothing in 6 s on 2026-11-07 and nothing in 10 s on 2026-11-08. macOS gates the reveal
+behind a GUI authorization dialog that a non-interactive child never sees, so `--record` blocked forever and
+emitted **no exit code at all** — the one state the contract exists to produce (UNKNOWN, 2) was the one state it
+could not emit.
+
+The consequence was not a stuck script, it was a **dead instrument**: no reading could be taken, the newest ledger
+row aged past the declared 12 h ceiling, and a stale reading correctly refuses a GREEN verdict — so the whole
+spend lane answered UNVERIFIED while the balance itself was unknown.
+
+## The bound
+
+`_run_quiet(cmd, timeout)` runs the secret read under a hard bound read from
+`config/escalation_policy.yaml#pricing.spend_instrument.secret_read_timeout_seconds`, declared beside
+`max_reading_age_hours` and listed in `REQUIRED_KEYS` so an absent cell is FATAL rather than a code default. A
+timeout arrives as UNKNOWN **naming the cause and the remedy**, never as a held terminal.
+
+MEASURED after: `--record` returns in **8.2 s**.
+
+## The half that was still wrong, found because the hang stopped hiding it
+
+With the hang gone the exit code could finally be read, and it was **1** — the BREACH state. Every UNKNOWN path
+in this file raised `SystemExit("UNKNOWN (...)")`, and CPython exits 1 for a string payload. The tri-state declared
+in the docstring (0 ok / 1 breach / 2 UNKNOWN, BUG-457) was implemented for the **derived** verdicts —
+`verdict()`, `resolve_state()` — and silently not for the **readings**.
+
+A reviewer branching on rc read an UNKNOWN as a breach; a ladder line written `|| exit 1` would have reddened on
+the loud-but-not-red state the contract provides for. `unknown_is_exit_2()` maps the **token** (`UNKNOWN (` at
+position 0 — a substring test would map prose *about* UNKNOWN onto the code), `main` prints the message before
+replacing the code, and a FATAL keeps CPython's own code.
+
+MEASURED after: `--record` → **2** with the reason; `--check` → **2** on the 13.5 h stale reading (its documented
+behaviour); `--selftest` → **38/38**, four of them new.
+
+## Why the second half is the worse one
+
+A hang is **loud**: the operator sees it, and a stuck terminal says something is wrong. rc 1 is **quiet and
+wrong**: it says *measured, and the ceiling is breached* about a reading that was never taken. That is D-3273 at
+the exit code, and it survived five weeks of ladder runs because nothing asserted the **code** instead of the
+text.
+
+## What is still owed, and by whom
+
+The reading itself needs **one human act**: a Keychain **Always Allow** on
+`python3 scripts/cloud_balance.py --record`, at the repo root. The agent can then take the reading without a
+human. Until then the instrument answers UNKNOWN honestly, and no runway derived from it may be read as a
+measurement. This record claims no balance.

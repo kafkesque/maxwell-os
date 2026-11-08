@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1196,
-  "open_n": 305,
-  "closed_n": 889,
+  "open_n": 304,
+  "closed_n": 890,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3064,16 +3064,6 @@
       ]
     },
     {
-      "id": "BUG-1351",
-      "title": "(MED, OPEN 2026-11-07) \u2014 THE SPEND INSTRUMENT CAN HANG INSTEAD OF EXITING 2: ITS SECRET READ BLOCKS IN A NON-INTERACTIVE SHELL",
-      "events": 1,
-      "artifacts": [
-        "cloud_balance.py",
-        "config/escalation_policy.yaml",
-        "scripts/cloud_balance.py"
-      ]
-    },
-    {
       "id": "BUG-1352",
       "title": "(HIGH, OPEN 2026-11-08) \u2014 THE DOOR'S DEFAULT ORDER WAS ~50% INVERTED AGAINST THE CROSS-ENCODER IT PAYS FOR, and the graph leg that",
       "events": 1,
@@ -3971,6 +3961,7 @@
     "BUG-1346",
     "BUG-1349",
     "BUG-1350",
+    "BUG-1351",
     "BUG-1353"
   ],
   "held": [

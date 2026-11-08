@@ -235,8 +235,40 @@ fanout:
   # ── done_check RESOLVES; human_free: true with done_check: null is REFUSED by the runner
   # ── (pipeline/subagent_recipe.py), because an LLM judging an LLM is not a verifier (R5). A recipe that cannot
   # ── yet be run declares what it OWES instead of pretending (D-3038).
+
+  # ── T-143: THE POOL A CAP APPLIES TO. `max_parallel` above is not a pool-independent number and never was: a
+  # ── fan-out child is a whole agent conversation, so the width that protects the ENGINE's per-child context
+  # ── (BUG-803/BUG-950) says nothing about how many `grep`-and-count children may run, and says the WRONG thing
+  # ── about how many children may WRITE. Until this block existed the scheduler applied ONE cap to every task
+  # ── (pipeline/subagent_fanout.py `cap = conf()["fanout"]["max_parallel"]`), which made P2 "one writer per file"
+  # ── a protocol rule with no mechanical enforcement: two writers could be launched at once.
+  # ── A POOL IS DECLARED PER TASK (`task_recipes.*.pool` below), and a task whose pool is not declared HERE is
+  # ── REFUSED by the planner - an undeclared pool is not `engine`, it is no width proven (D-2957 shape).
+  pools:
+    engine:
+      cap_home: max_parallel      # a POINTER: the engine pool's width is `fanout.max_parallel`, its ONE home
+      cap_basis: memory           # the same reason engine.batching.cap_basis records: per-child CONTEXT, not decode
+      why: >-
+        A child in this pool sends a whole conversation through the engine, so widening the wave multiplies PREFILL
+        and trips the adaptive throttle that evicts residents (BUG-803, BUG-950). The width is not a throughput
+        choice here even though the engine BATCHES (measured 2.20x at width 6, D-3395) - that reading is a lever on
+        a BOUNDED one-shot pool, not on this one.
+    io:
+      cap_basis: cores            # a READING, resolved from os.cpu_count(); never a literal, never a config copy
+      why: >-
+        A child in this pool does not call a model: it greps, counts, parses, hashes. Its ceiling is the machine,
+        and holding it to the engine's width of 3 is how a fan-out spends wall clock waiting for greps.
+    write:
+      cap: 1                      # structural, not tuning: P2 is a rule about correctness, so its width is 1
+      cap_basis: p2_one_writer_per_file
+      why: >-
+        Two children that write the same artefact overwrite each other and the survivor is whichever finished last -
+        a corruption no verifier can see, because both answers are well-formed. P2 states the rule; this makes the
+        scheduler enforce it instead of trusting the plan.
+
   task_recipes:
     review-artifact:
+      pool: engine
       question: >-
         Review the artefact {target}. Report the DEFECTS you can point at, each one as <file>:<line> followed by
         the reasoning that says what is WRONG there. A list of locations with no claim about them is not a review.
@@ -247,6 +279,7 @@ fanout:
       done_check: 'python3 pipeline/subagent_fanout.py verify --run {run} --model {model} --out {out}'
       human_free: true
     read-and-report:
+      pool: engine
       question: >-
         Read {target} and report what it CONTAINS as an inventory: every item you name must carry its
         <file>:<line>. Make no claim beyond what the bytes say.
@@ -257,6 +290,7 @@ fanout:
       human_free: true
       caveat: 'a TRUE listing is not an answer to a question that needs a claim - use it only where an inventory IS the deliverable'
     summarize-with-source:
+      pool: engine
       question: >-
         Summarise {target} USING ONLY ITS OWN TEXT, and cite the span each sentence comes from as <file>:<line>.
         If the file does not support a statement, do not make it.
@@ -266,6 +300,7 @@ fanout:
       done_check: 'python3 pipeline/subagent_fanout.py citations --answer {answer}'
       human_free: true
     draft-then-verify:
+      pool: write
       question: >-
         Change {target} so that it does what this asks: {question_extra}. Return the COMPLETE edited file.
       model_role: AGENT_TOOL_SHORT_ONESHOT
@@ -275,6 +310,7 @@ fanout:
       human_free: true
       note: 'human-free ONLY on the DETERMINISTIC layers (syntax, lint, C11/C12). The advisory reviewer verdict is recorded beside it and is never the decider (R5).'
     measure-two-point:
+      pool: engine
       question: >-
         Run the measurement for {target} TWICE under the same conditions and report BOTH readings with the
         exact command each came from, then their ratio.
@@ -285,6 +321,7 @@ fanout:
       human_free: false
       owed: 'a slope reader: the two receipts exist (scripts/measure_subagent_loop.py writes one per model) but no command yet computes their ratio and refutes/accepts it. Until that command exists this recipe is NOT runnable - and it says so rather than borrowing confidence.'
     grind-a-register:
+      pool: write
       question: >-
         Apply the ACCEPTED rows of {target}. Dry-run first; refuse a row the plan does not carry.
       model_role: null

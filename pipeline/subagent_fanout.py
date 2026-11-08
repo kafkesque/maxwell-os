@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -60,10 +61,11 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.lib import artifact_encoding  # noqa: E402
 # ONE class resolver (C21): the workstream contract lives in pipeline/research_run.py, which reads it from
 # config/agent_context.yaml. A second reader here would be a second home for the same vocabulary (C12).
 from pipeline.research_run import class_for_mode, resolve_class  # noqa: E402
+from pipeline.io_guard import safe_write  # noqa: E402  C6: the ONE atomic writer
+from scripts.lib import artifact_encoding  # noqa: E402
 
 RUNS = ROOT / "temp" / "runs"
 RUNNER = ROOT / "pipeline" / "research_run.py"
@@ -554,6 +556,16 @@ def _write_json(path: pathlib.Path, obj: dict) -> None:
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, path)
+    # R5 finding (T-143 sitting): the write is atomic but it was never READ BACK, so a retry could
+    # relaunch a model against bytes that differ from the plan. Verified here, loudly (C16).
+    try:
+        back = json.loads(path.read_text(encoding='utf-8'))
+    except Exception as exc:
+        raise SystemExit(f"REFUSED: {path} cannot be read back after writing it: "
+                         f"{type(exc).__name__}: {exc}") from exc
+    if back != obj:
+        raise SystemExit(f"REFUSED: {path} read back as {back!r}, not as what was written - a frozen "
+                         f"task that differs from its own bytes is a plan nobody authored (C16)")
 
 
 def _job_row(ws_class: str) -> dict:
@@ -666,6 +678,77 @@ def _prompt_for(task: dict, cap: int) -> str:
     return "\n".join(parts)
 
 
+POOL_READING_BASIS = "cores"
+
+
+def pool_caps() -> dict[str, int]:
+    """The declared width of EVERY pool - T-143. One home: config/engine.yaml#fanout.pools.
+
+    Three shapes, each declared: a pool POINTS at a sibling number (`cap_home: max_parallel` - the engine's width
+    keeps its one home, D-3395), a pool READS the machine (`cap_basis: cores` - a reading, never a literal copied
+    into config), or a pool declares a structural `cap` (the write pool's 1, because P2 is correctness not tuning).
+    An absent declaration is FATAL: inventing a width is how two writers get launched at once.
+    """
+    fan = conf()["fanout"]
+    pools = fan.get("pools")
+    if not isinstance(pools, dict) or not pools:
+        raise SystemExit("FATAL: config/engine.yaml#fanout.pools is absent - every task would fall back to one "
+                         "width, which is the T-143 defect itself (P2 has no mechanical enforcement)")
+    caps: dict[str, int] = {}
+    for name, spec in pools.items():
+        if not isinstance(spec, dict):
+            raise SystemExit(f"FATAL: pool {name!r} is not a mapping - a pool is a declared width")
+        if spec.get("cap_home"):
+            home = str(spec["cap_home"])
+            if home not in fan:
+                raise SystemExit(f"FATAL: pool {name!r} points at fanout.{home}, which the document does not "
+                                 f"declare - a pointer that resolves to nothing is a second home (C12)")
+            caps[str(name)] = int(fan[home])
+        elif str(spec.get("cap_basis") or "") == POOL_READING_BASIS:
+            caps[str(name)] = max(1, int(os.cpu_count() or 1))
+        elif spec.get("cap") is not None:
+            caps[str(name)] = int(spec["cap"])
+        else:
+            raise SystemExit(f"FATAL: pool {name!r} declares neither cap_home, cap nor cap_basis={POOL_READING_BASIS} "
+                             f"- a pool with no width declared is not a pool")
+    return caps
+
+
+def plan_slots(pending: list[tuple[str, str]], running: dict[str, int],
+               caps: dict[str, int]) -> tuple[list[str], list[str], list[str]]:
+    """PURE: which pending (id, pool) tasks may start NOW, which must WAIT, and which are REFUSED. T-143.
+
+    A cap is per POOL, and a pool is declared per task. Three consequences the old single-cap scheduler could not
+    express: an ENGINE task waits on the engine's width (per-child context, BUG-803), an IO task runs as wide as the
+    machine, and a WRITE task never overlaps another write - which is P2, finally enforced rather than trusted.
+    A task whose pool is UNDECLARED is a FAULT and never a default: the default would be some width, and the only
+    width that is safe for an unknown task is the one nobody declared.
+    """
+    may, wait, faults = [], [], []
+    used = dict(running)
+    for wid, pool in pending:
+        if pool not in caps:
+            faults.append(f"task {wid} declares pool {pool!r}, which config/engine.yaml#fanout.pools does not "
+                          f"declare ({sorted(caps)}) - an undeclared pool is no width proven (D-2957), and it is "
+                          f"certainly not the widest one")
+            continue
+        if used.get(pool, 0) >= caps[pool]:
+            wait.append(wid)
+            continue
+        used[pool] = used.get(pool, 0) + 1
+        may.append(wid)
+    return may, wait, faults
+
+
+def _task_pool(run_id: str, ws: str) -> str:
+    """The pool a PLANNED workstream runs in, read from its own frozen task.json (never re-derived)."""
+    p = RUNS / run_id / ws / "task.json"
+    try:
+        return str((json.loads(p.read_text(encoding='utf-8')) or {}).get("pool") or "")
+    except Exception:
+        return ""
+
+
 def plan(tasks_file: pathlib.Path, run_id: str) -> int:
     """Validate a task file and freeze one command + one prompt per task (artefact-partitioned).
 
@@ -719,14 +802,23 @@ def plan(tasks_file: pathlib.Path, run_id: str) -> int:
                           f"chars - this is a PARTIAL review by construction and the prompt SAYS SO to the "
                           f"model; refusing a review whose prompt exceeds a measured size is the registry's job "
                           f"(T-156/BUG-836)")
-        (wsd / "00_prompt.txt").write_text(_prompt_for(t, cap), encoding='utf-8')
-        _write_json(wsd / "task.json", {"id": wid, "model": t["model"], "mode": str(t.get("mode", "oneshot")),
+        safe_write(wsd / "00_prompt.txt", _prompt_for(t, cap), shrink_guard=False)
+        # T-143: the POOL is frozen beside the shape, validated here - a task that reached the scheduler with no
+        # pool would be refused there, but the cheaper place to be told is before anything is written.
+        pool = str(t.get("pool") or "").strip()
+        caps = pool_caps()
+        if pool not in caps:
+            print(f"FATAL: task {wid} declares pool {pool!r}, which config/engine.yaml#fanout.pools does not "
+                  f"declare ({sorted(caps)}) - refusing to plan a task that has no width")
+            return FATAL
+        _write_json(wsd / "task.json", {"id": wid, "pool": pool,
+                                        "model": t["model"], "mode": str(t.get("mode", "oneshot")),
                                         "class": class_for_mode(str(t.get("mode", "oneshot"))),
                                         "max_tokens": t.get("max_tokens"), "attempt": 1,
                                         "timeout_s": t.get("timeout_s"), "shape": shape or None,
                                         "files": [str(f) for f in (t.get("files") or [])],
                                         "retry_of": None, "question": str(t.get("question", ""))})
-        (wsd / "cmd.sh").write_text(_cmd_for(t, str(wsd), g, str(t["model"])), encoding='utf-8')
+        safe_write(wsd / "cmd.sh", _cmd_for(t, str(wsd), g, str(t["model"])), shrink_guard=False)
     print(f"planned {len(tasks)} task(s) for run {run_id}")
     return OK
 
@@ -767,9 +859,16 @@ def _start_one(run_id: str, wid: str, g: dict, task: dict, note: str = "") -> No
     subprocess.run(cmd, check=True, cwd=str(ROOT))
 
 
-def _running(run_id: str) -> int:
-    """How many workstreams of this run are RUNNING right now (the pool cap is theirs)."""
-    return sum(1 for r in _rows(run_id) if r["state"] == "RUNNING")
+def _running(run_id: str, pool: str | None = None) -> int:
+    """How many workstreams of this run are RUNNING right now - ALL of them, or only one POOL's. T-143.
+
+    The old body counted every RUNNING row against one global cap, which is exactly how a WRITE task came to be
+    launched beside another WRITE task: the cap knew how many children were running and not what they were doing.
+    """
+    rows = [r for r in _rows(run_id) if r["state"] == "RUNNING"]
+    if pool is None:
+        return len(rows)
+    return sum(1 for r in rows if _task_pool(run_id, r["ws"]) == pool)
 
 
 def start(run_id: str, watch: bool = True) -> int:
@@ -779,9 +878,10 @@ def start(run_id: str, watch: bool = True) -> int:
     started and walked away from is the exact shape of the 2026-10-15 stall (BUG-809).
     """
     g = guards()
-    cap = int(conf()["fanout"]["max_parallel"])
+    caps = pool_caps()                  # T-143: one width PER POOL, never one width for every task
     _rows(run_id)                       # reconcile before deciding what to launch
-    started, waiting = 0, []
+    pending: list[tuple[str, str]] = []
+    tasks_by_id: dict[str, dict] = {}
     for t in sorted([p for p in (RUNS / run_id).glob("fan_*") if p.is_dir()]):
         state = {}
         sp = t / "state.json"
@@ -793,19 +893,31 @@ def start(run_id: str, watch: bool = True) -> int:
                 return FATAL
         if state.get("state") in ("RUNNING", "DONE", "FAILED", "TIMEOUT", "EMPTY", "STALLED"):
             continue
-        if _running(run_id) >= cap:
-            # The cap counts workstreams that are ALREADY RUNNING, and only those. Adding `started`
-            # on top double-books every launch in this loop and silently strands the last task in
-            # PENDING - measured live: 3 tasks, cap 3, started 2 (BUG-825).
-            waiting.append(t.name)
-            continue
         meta = t / "task.json"
-        task = json.loads(meta.read_text(encoding='utf-8')) if meta.exists() else {"mode": "oneshot"}
-        _start_one(run_id, t.name.removeprefix("fan_"), g, task)
+        if not meta.exists():
+            print(f"FATAL: planned workstream {t.name} has no task.json - it cannot say which POOL it runs in, "
+                  f"and a task with no pool has no width (T-143)")
+            return FATAL
+        task = json.loads(meta.read_text(encoding='utf-8'))
+        wid = t.name.removeprefix("fan_")
+        pending.append((wid, str(task.get("pool") or "")))
+        tasks_by_id[wid] = task
+    # The slot decision is PURE and lives in plan_slots, so the control exercises the rule the scheduler runs
+    # rather than a copy of it. Only RUNNING rows are counted - adding `started` on top double-books every launch
+    # and silently strands the last task in PENDING (BUG-825, measured live: 3 tasks, cap 3, started 2).
+    running = {p: _running(run_id, p) for p in caps}
+    may, waiting, faults = plan_slots(pending, running, caps)
+    if faults:
+        for f in faults:
+            print(f"FATAL: {f}")
+        return FATAL
+    started = 0
+    for wid in may:
+        _start_one(run_id, wid, g, tasks_by_id[wid])
         started += 1
-    print(f"started {started} (cap {cap})")
+    print(f"started {started} (pools {caps}; running before {running})")
     if waiting:
-        print(f"waiting on the declared cap of {cap}: {waiting} - retry/run will pick them up")
+        print(f"waiting on the declared pool widths {caps}: {waiting} - retry/run will pick them up")
     if watch:
         budget = int(g["agent_timeout_s"]) + int(g["deadline_s"])
         subprocess.Popen([sys.executable, str(RUNNER), "watch", "--run", run_id, "--budget", str(budget)],
@@ -829,7 +941,7 @@ def retry(run_id: str) -> int:
     g = guards()
     retry_on = set(g["retry_on"])
     fallback = str(g["fallback_model"])
-    cap = int(conf()["fanout"]["max_parallel"])
+    caps = pool_caps()                  # T-143: a retry is a launch, so it obeys the same per-pool widths
     launched = 0
     for t in sorted([p for p in (RUNS / run_id).glob("fan_*") if p.is_dir()]):
         if re.search(r"_r\d+$", t.name):
@@ -868,13 +980,18 @@ def retry(run_id: str) -> int:
             print(f"retry refused: the retry model for {task['id']} ({fallback}) IS the model that failed - "
                   f"a second attempt by the same model adds no information (declare another fallback)")
             return 0
-        if _running(run_id) >= cap:
-            print(f"retry: {task['id']} waits - the pool cap of {cap} is in use")
+        pool = str(task.get("pool") or "")
+        if pool not in caps:
+            print(f"retry: {task['id']} declares pool {pool!r}, which config/engine.yaml#fanout.pools does not "
+                  f"declare ({sorted(caps)}) - refusing to relaunch a task that has no width (T-143)")
+            return 0
+        if _running(run_id, pool) >= caps[pool]:
+            print(f"retry: {task['id']} waits - the {pool!r} pool is at its declared width of {caps[pool]}")
             break
         wid = f"{task['id']}_r2"
         wsd = RUNS / run_id / f"fan_{wid}"
         wsd.mkdir(parents=True, exist_ok=True)
-        (wsd / "00_prompt.txt").write_text((t / "00_prompt.txt").read_text(encoding='utf-8'), encoding='utf-8')
+        safe_write(wsd / "00_prompt.txt", (t / "00_prompt.txt").read_text(encoding='utf-8'), shrink_guard=False)
         retried = dict(task, model=fallback, attempt=int(task.get("attempt", 1)) + 1, retry_of=t.name)
         # A retry does NOT inherit the per-task budget that just proved insufficient: re-asking the
         # same question with the same impossible clock is a way to spend the pool twice and call it
@@ -882,7 +999,7 @@ def retry(run_id: str) -> int:
         relaxed = retried.pop("timeout_s", None)
         retried["timeout_relaxed_from"] = relaxed
         _write_json(wsd / "task.json", retried)
-        (wsd / "cmd.sh").write_text(_cmd_for(retried, str(wsd), g, fallback), encoding='utf-8')
+        safe_write(wsd / "cmd.sh", _cmd_for(retried, str(wsd), g, fallback), shrink_guard=False)
         _start_one(run_id, wid, g, retried, note=f"retry of {t.name} after {state}")
         print(f"retry: {task['id']} ({state}) re-asked on {fallback} as fan_{wid}")
         launched += 1
@@ -1026,7 +1143,7 @@ def verify(run_id: str, model: str, out: pathlib.Path) -> int:
               "and name any claim that the cited file would contradict. End with a table "
               "(task | verdict | one-line reason).\n\n" + "\n\n".join(answers))
     tmp = RUNS / run_id / "99_verify_prompt.txt"
-    tmp.write_text(prompt, encoding='utf-8')
+    safe_write(tmp, prompt, shrink_guard=False)
     rc = subprocess.run([sys.executable, str(ASKER), "--model", model, "--prompt-file", str(tmp),
                          "--max-tokens", "1200", "--out", str(out)], cwd=str(ROOT)).returncode
     print("verify: " + ("ok" if rc == 0 else "FAILED") + f" -> {out}")
@@ -1285,6 +1402,25 @@ def selftest() -> int:
     cap_leak = "started" + " + _running"
     checks.append(("the_pool_cap_counts_each_running_workstream_exactly_once",
                    cap_leak not in pathlib.Path(__file__).read_text(encoding='utf-8')))
+    # ── T-143: THE POOL IS THE UNIT OF THE CAP, AND AN UNDECLARED POOL IS A FAULT ────────────────────────────
+    # The task this control replaces could not be stated before: with ONE width for every task, "the second writer
+    # waits" was a sentence about the plan and not about the scheduler. Here it is a sentence about the scheduler.
+    caps = {"engine": 3, "io": 8, "write": 1}
+    wave = [("e1", "engine"), ("e2", "engine"), ("e3", "engine"), ("e4", "engine"),
+            ("i1", "io"), ("i2", "io"), ("i3", "io"), ("i4", "io"), ("i5", "io"), ("i6", "io"),
+            ("w1", "write"), ("w2", "write")]
+    may, wait, faults = plan_slots(wave, {}, caps)
+    checks.append(("T143: the ENGINE pool admits exactly its declared width and holds the fourth",
+                   [w for w in may if w[0] == "e"] == ["e1", "e2", "e3"] and "e4" in wait))
+    checks.append(("T143: a twelve-task wave of six IO tasks runs WIDE beside the engine's three - not held to 3",
+                   [w for w in may if w[0] == "i"] == ["i1", "i2", "i3", "i4", "i5", "i6"]))
+    checks.append(("T143: the WRITE pool admits exactly ONE writer and the second WAITS - P2, enforced",
+                   [w for w in may if w[0] == "w"] == ["w1"] and "w2" in wait and not faults))
+    may2, _w2, f2 = plan_slots([("e9", "engine"), ("x1", "no-such-pool"), ("x2", "")], {"engine": 3}, caps)
+    checks.append(("T143: an UNDECLARED or ABSENT pool is a FAULT and is never launched",
+                   may2 == [] and len(f2) == 2 and "no width proven" in f2[0]))
+    checks.append(("T143: a FULL engine pool holds its next task while the IO pool keeps starting",
+                   plan_slots([("e9", "engine"), ("i9", "io")], {"engine": 3}, caps)[:2] == (["i9"], ["e9"])))
 
     # A CHECK THAT DECIDED NOTHING MUST NOT READ AS A PASS (BUG-826). doctor was reading the LEDGER OF
     # EVERY RUN EVER as if it were the plan, so the R5 check failed against a historical plan while the

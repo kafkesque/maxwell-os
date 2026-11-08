@@ -41,6 +41,8 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from pipeline.io_guard import safe_write  # noqa: E402
+
 ENGINE = ROOT / "config/engine.yaml"
 ASSIGNMENTS = ROOT / "config/model_assignments.yaml"
 
@@ -75,7 +77,7 @@ def _harness_roles() -> dict[str, Any]:
     return roles
 
 
-def role_class(role: str) -> "str | None":
+def role_class(role: str) -> str | None:
     """The BUDGET CLASS a role is declared to run as, or None when its declaration makes no such claim (T-219).
 
     T-219 (BUG-1090/D-3210): `class:`, `mode:` and `not_a_loop:` sat beside the model as annotations NO READER
@@ -127,6 +129,34 @@ def check_command(command: str) -> list[str]:
     return parts
 
 
+def declared_pools() -> dict[str, dict[str, Any]]:
+    """The declared pools, or a FATAL - T-143: a pool is a WIDTH, and a width nobody declared is not `engine`.
+
+    One home (C12): `config/engine.yaml#fanout.pools`. A task that names a pool this block does not declare is
+    REFUSED here rather than defaulted, because the default would be the widest pool and the whole point of the
+    block is that the WIDEST pool is the one that corrupts files.
+    """
+    pools = ((_yaml(ENGINE).get("fanout") or {}).get("pools"))
+    if not isinstance(pools, dict) or not pools:
+        raise SystemExit("FATAL: config/engine.yaml#fanout.pools is absent - a task with no declared pool has no "
+                         "width, and inventing one is how two writers get launched at once (T-143, P2)")
+    return pools
+
+
+def pool_of(name: str, spec: dict[str, Any]) -> str:
+    """The pool a recipe RUNS IN, validated against the declaration - absent is FATAL, never `engine`."""
+    pools = declared_pools()
+    pool = str(spec.get("pool") or "").strip()
+    if not pool:
+        raise SystemExit(f"FATAL: recipe {name!r} declares no `pool` - config/engine.yaml#fanout.pools declares "
+                         f"{sorted(pools)}; an undeclared pool is no width proven (D-2957), not the widest one")
+    if pool not in pools:
+        raise SystemExit(f"FATAL: recipe {name!r} declares pool {pool!r}, which config/engine.yaml#fanout.pools "
+                         f"does not declare ({sorted(pools)}) - refusing to schedule against a width nobody "
+                         f"declared (C12)")
+    return pool
+
+
 def resolve(name: str, spec: dict[str, Any]) -> dict[str, Any]:
     """VALIDATE one recipe and return what it resolved to - the whole reason this file exists."""
     shape = spec.get("shape") or ""
@@ -146,8 +176,9 @@ def resolve(name: str, spec: dict[str, Any]) -> dict[str, Any]:
                          f"an LLM is not a verifier (R5). Owed: {spec.get('owed') or 'a deterministic decider'}")
     if done:
         check_command(str(done))
+    pool = pool_of(name, spec)
     return {"shape": shape or None, "model_role": spec.get("model_role"), "model": model or None,
-            "run_class": run_class or None,
+            "run_class": run_class or None, "pool": pool,
             "human_free": human_free, "done_check": done or None, "owed": spec.get("owed") or None}
 
 
@@ -168,11 +199,18 @@ def render(name: str, spec: dict[str, Any], values: dict[str, str], stamp: str) 
         task["shape"] = spec["shape"]
     if spec.get("timeout_s"):
         task["timeout_s"] = int(spec["timeout_s"])
+    # T-143: the pool travels WITH the task file, validated HERE. A rendered task that reached the scheduler
+    # without a pool would be refused there instead - the front door is the cheaper place to be told.
+    task["pool"] = pool_of(name, spec)
     run = f"recipe_{name}_{stamp}"
     directory = ROOT / "temp" / run
     directory.mkdir(parents=True, exist_ok=True)
     out = directory / "tasks.yaml"
-    out.write_text(json.dumps([task], indent=2) + "\n", encoding="utf-8")
+    # R5 finding (T-143 sitting): a bare write_text is not crash-safe (C6), and a HALF-WRITTEN task file is
+    # precisely the artefact a fan-out would then plan against. It goes through the one atomic writer.
+    # shrink_guard is OFF because a task file is GENERATED per stamp and never edited, so a shorter question on a
+    # re-render is a legitimate write - refusing it would fail a caller for doing the right thing.
+    safe_write(out, json.dumps([task], indent=2) + "\n", shrink_guard=False)
     print(f"task file {out}\nnext (starts nothing by itself):\n"
           f"  python3 pipeline/subagent_fanout.py doctor --tasks {out}\n"
           f"  python3 pipeline/subagent_fanout.py run --tasks {out} --run {run}")
@@ -200,6 +238,27 @@ def selftest() -> int:
         except SystemExit as exc:
             if want not in str(exc):
                 bad.append(f"{label}: refused for the wrong reason: {exc}")
+    # ── T-143's GATE: a POOL is a WIDTH, and an undeclared one is not "the widest" ──────────────────────────
+    # The four controls above never REACH the pool check - each is refused earlier for its own reason - so without
+    # these three the pool rule would be a guard nothing exercises, which is a comment (BUG-492).
+    try:
+        resolve("no-pool", {"question": "q", "human_free": False})
+        bad.append("T-143: a recipe declaring NO pool was ACCEPTED - it would have defaulted to a width")
+    except SystemExit as exc:
+        if "pool" not in str(exc):
+            bad.append(f"T-143: the absent pool was refused for the WRONG reason: {exc}")
+    try:
+        resolve("bad-pool", {"question": "q", "human_free": False, "pool": "no-such-pool"})
+        bad.append("T-143: a recipe naming an UNDECLARED pool was ACCEPTED - the declaration is decoration")
+    except SystemExit as exc:
+        if "pool" not in str(exc):
+            bad.append(f"T-143: the undeclared pool was refused for the WRONG reason: {exc}")
+    # the INVERSE: every LIVE recipe carries a declared pool. A guard that refuses the lawful set is a wall.
+    for _name in recipes():
+        try:
+            resolve(_name, dict(recipes()[_name]))
+        except SystemExit as exc:
+            bad.append(f"T-143: the LIVE recipe {_name!r} was refused: {exc}")
     # ── T-219's GATE: the LIVE pair, plus the inverse that keeps the guard from firing on every honest caller ──
     # (1) the annotated role asked for a LOOP class must be REFUSED - this is the BUG-1090 defect itself: a
     #     26,214-token role run as an interactive loop is unpayable by ANY served model, and until this reader
@@ -224,7 +283,7 @@ def selftest() -> int:
     except SystemExit as exc:
         bad.append(f"T-219: an unannotated role was refused - a guard that fires on every honest caller is noise: "
                    f"{exc}")
-    total = 5 + 3
+    total = 5 + 3 + 3
     for problem in bad:
         print(f"  FAIL control: {problem}")
     print(f"{'OK' if not bad else 'FAILED'} subagent-recipe controls: {total - len(bad)}/{total} known-answer")

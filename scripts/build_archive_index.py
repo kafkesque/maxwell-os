@@ -10,6 +10,17 @@ drifts silently — that is BUG-342's class (never re-derive a governance count 
 This script READS the bytes on disk and WRITES the index. It never moves, edits or deletes an
 archive entry: it registers them. Deletion is a separate, owner-gated act.
 
+CONTENT IDENTITY (BUG-455, 2026-11-08). Until this landed, an entry was identified by NAME AND SIZE - `bytes`,
+`files`, `dirs` and a DAY-granular `modified` - so the index could not see the one failure it exists for: bytes
+that change without changing the size (and on the same day, or with a preserved mtime, without changing anything
+the index records). `--check` could detect ADDED / REMOVED / RENAMED entries and nothing else, and `body_sha256`
+could say that SOMETHING had drifted while being unable to say WHAT. Every entry now carries `content_sha256`:
+a file's sha256, and for a directory a MERKLE ROOT over its sorted (relative path, leaf sha256) pairs - so a
+nested byte change, a nested rename, an addition and a removal each move the root. That makes `--check` a real
+integrity check with no new rail logic at all (the body it hashes is now content-sensitive), and it makes
+duplication a countable fact instead of an invisible one. Cost, MEASURED on this host before it was adopted:
+1,424 MB/s -> ~19 s to hash 27.41 GB, which is what the ladder line pays.
+
 Usage:
     python3 scripts/build_archive_index.py            # regenerate archive/index.yaml
     python3 scripts/build_archive_index.py --check    # exit 1 if the index does not match the bytes
@@ -26,6 +37,8 @@ import datetime as dt
 import hashlib
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -39,6 +52,52 @@ sys.path.insert(0, str(_ROOT))
 # tempfile->fsync->os.replace re-implementation was replaced by this call so the index is written
 # by the same fail-loud path as every other derived artifact (C21/D-2646), never a second copy.
 from pipeline.io_guard import safe_write  # noqa: E402
+
+#: BUG-455: the read block for streaming a leaf digest. 4 MiB is the size at which a local SSD is already
+#: bandwidth-bound rather than syscall-bound; MEASURED 1,424 MB/s over 2,147 MB of this archive at this size.
+READ_BLOCK_BYTES: int = 4 << 20
+#: The domain separator that keeps a DIRECTORY's Merkle root structurally distinct from a FILE's sha256 (both
+#: are hex digests, and an empty directory and an empty file would otherwise share one - the collision that
+#: makes an identity ambiguous exactly where it is least examined).
+DIR_ROOT_TAG: str = "archive-dir-merkle-v1"
+
+
+def leaf_sha256(path: Path) -> str:
+    """sha256 of one file's bytes, streamed so a 95 MB archive entry never lands in memory whole.
+
+    Args:
+        path: the file to digest.
+
+    Returns:
+        The hex digest. Raises OSError if the bytes cannot be read - the caller DECIDES what an unreadable
+        leaf means, because silently substituting a placeholder would publish a content identity that is a
+        lie (D-3273/C16).
+    """
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(READ_BLOCK_BYTES), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def dir_merkle_root(leaves: list[tuple[str, str]]) -> str:
+    """The content identity of a DIRECTORY: one digest over its sorted (relative path, leaf sha256) pairs.
+
+    WHY PATHS AND NOT JUST THE SET OF DIGESTS: two files swapping contents inside one directory leave the
+    multiset of leaf digests unchanged, and a rename leaves the set unchanged too. Both are content changes a
+    reader must be able to see, so the RELATIVE PATH is part of the pre-image and the sort is over (path, digest).
+
+    Args:
+        leaves: (posix relative path, leaf digest) for every non-ignored file under the entry.
+
+    Returns:
+        The hex root. Empty input still yields a stable root, and the DIR_ROOT_TAG keeps it from ever being
+        mistaken for the digest of an empty FILE.
+    """
+    preimage = DIR_ROOT_TAG + "\n" + "\n".join(
+        sorted(rel + "\t" + leaf for rel, leaf in leaves)
+    )
+    return hashlib.sha256(preimage.encode("utf-8")).hexdigest()
 
 
 def load_cfg() -> dict[str, Any]:
@@ -203,23 +262,98 @@ def selftest() -> int:
     except ValueError as exc:
         check("claim_fail_closed", "must declare" in str(exc), f"an incomplete ignore block REFUSES: {exc}")
 
+    # ── BUG-455 (2026-11-08): CONTENT IDENTITY. Every control below is SILENT on the pre-fix code, which is
+    # the point: identity was name-and-size, so a same-size byte change produced an identical record and
+    # `--check` stayed GREEN. A control that only passes after the fix is the only kind that could have
+    # caught this, and none of these existed while the rail was "in sync" over 27 GB.
+    no_ignore = make_ignore({"ignore": {"names": [], "globs": []}})
+    with tempfile.TemporaryDirectory(prefix="bug455_") as box:
+        root = Path(box)
+        leaf_file = root / "a.bin"
+        leaf_file.write_bytes(b"A" * 16)
+        first = measure(leaf_file, no_ignore)["content_sha256"]
+        leaf_file.write_bytes(b"B" * 16)          # SAME SIZE, DIFFERENT BYTES
+        second = measure(leaf_file, no_ignore)["content_sha256"]
+        check(
+            "same_size_byte_change_moves_the_file_digest",
+            first != second and len(str(first)) == 64,
+            f"{str(first)[:12]} -> {str(second)[:12]} (16 bytes either side)",
+        )
+
+        tree = root / "entry"
+        (tree / "nested").mkdir(parents=True)
+        (tree / "nested" / "part.bin").write_bytes(b"C" * 32)
+        before = measure(tree, no_ignore)["content_sha256"]
+        (tree / "nested" / "part.bin").write_bytes(b"D" * 32)   # SAME SIZE, DIFFERENT BYTES
+        after = measure(tree, no_ignore)["content_sha256"]
+        check(
+            "same_size_byte_change_moves_the_DIRECTORY_root",
+            before != after,
+            f"a nested 32-byte change moved the Merkle root {str(before)[:12]} -> {str(after)[:12]}",
+        )
+
+        (tree / "nested" / "part.bin").rename(tree / "nested" / "renamed.bin")
+        renamed = measure(tree, no_ignore)["content_sha256"]
+        check(
+            "a_rename_inside_a_directory_moves_the_root",
+            renamed != after,
+            f"identical bytes, different relative path -> {str(renamed)[:12]} (paths are in the pre-image)",
+        )
+
+        empty = root / "empty"
+        empty.mkdir()
+        empty_file = root / "empty.txt"
+        empty_file.write_bytes(b"")
+        empty_root = measure(empty, no_ignore)["content_sha256"]
+        check(
+            "an_empty_directory_root_is_STABLE_and_distinct_from_an_empty_file",
+            empty_root == measure(empty, no_ignore)["content_sha256"]
+            and empty_root != leaf_sha256(empty_file),
+            f"stable {str(empty_root)[:12]}, distinct from sha256('') {str(leaf_sha256(empty_file))[:12]}",
+        )
+
+        stored_row = {"name": "session_x", "bytes": 32, "modified": "2026-11-08",
+                      "category": "session_scratch", "disposition": "external_move_candidate",
+                      "content_sha256": before}
+        fresh_row = dict(stored_row, content_sha256=after)
+        same_row = dict(stored_row)
+        named_faults = inventory_faults([stored_row], [fresh_row])
+        check(
+            "inventory_faults_NAMES_the_entry_whose_content_changed",
+            len(named_faults) == 1 and "session_x" in named_faults[0] and "CONTENT" in named_faults[0],
+            named_faults[0] if named_faults else "NOT FIRED",
+        )
+        check(
+            "inventory_faults_is_SILENT_when_the_inventories_agree",
+            inventory_faults([stored_row], [same_row]) == [],
+            inventory_faults([stored_row], [same_row]),
+        )
+
     print(f"archive-index controls: {fired}/{total} known-answer control(s) fire")
     return 0 if fired == total else 1
 
 
 def measure(path: Path, ignore: Callable[[str], bool]) -> dict[str, Any]:
-    """Measure one entry: bytes, child counts and the newest NON-IGNORED date (BUG-469).
+    """Measure one entry: bytes, child counts, the newest NON-IGNORED date AND its content identity.
 
     A directory's own mtime moves when a browser writes '.DS_Store' into it, so it is NOT the date this
     index records: `modified` is the newest non-ignored descendant. A directory with no measurable
     descendant falls back to its own mtime, which is then a fact about bytes and not about a browse.
+
+    BUG-455: the same walk that counts also DIGESTS, so content identity costs one pass over the bytes and
+    no second traversal. An unreadable leaf is a FAULT, not a skip: the entry's identity would otherwise be
+    computed from the files that happened to be readable, and the index would publish a digest that cannot
+    reproduce (C16/D-3273).
     """
     if not path.is_dir():
-        return {"kind": "file", "bytes": path.stat().st_size, "files": 1, "dirs": 0} if not ignore(
-            path.name) else {"kind": "file", "bytes": 0, "files": 0, "dirs": 0}
+        if ignore(path.name):
+            return {"kind": "file", "bytes": 0, "files": 0, "dirs": 0, "content_sha256": None}
+        return {"kind": "file", "bytes": path.stat().st_size, "files": 1, "dirs": 0,
+                "content_sha256": leaf_sha256(path)}
     files = dirs = 0
     total = 0
     newest = 0.0
+    leaves: list[tuple[str, str]] = []
     for sub in path.rglob("*"):
         if ignore(sub.name):
             continue
@@ -233,6 +367,7 @@ def measure(path: Path, ignore: Callable[[str], bool]) -> dict[str, Any]:
         elif sub.is_file():
             files += 1
             total += st.st_size
+            leaves.append((sub.relative_to(path).as_posix(), leaf_sha256(sub)))
     if newest == 0.0:
         newest = path.stat().st_mtime
     return {
@@ -241,7 +376,48 @@ def measure(path: Path, ignore: Callable[[str], bool]) -> dict[str, Any]:
         "files": files,
         "dirs": dirs,
         "modified": dt.datetime.fromtimestamp(newest).strftime("%Y-%m-%d"),
+        "content_sha256": dir_merkle_root(leaves),
     }
+
+
+def inventory_faults(stored: list[dict[str, Any]], fresh: list[dict[str, Any]]) -> list[str]:
+    """Name WHICH entries moved when two inventories disagree - the diagnostic half of BUG-455.
+
+    `body_sha256` can only say that SOMETHING drifted, and the coverage invariant only sees whole entries
+    appearing and disappearing. So the pre-fix rail could report "STALE" about an archive of 27 GB and leave a
+    reader to find the changed byte by hand. This compares the two inventories by name and says what moved:
+    CONTENT (same size, different bytes - the failure that was invisible), SIZE, DATE, or the classification.
+
+    Args:
+        stored: the `index` list read from the index on disk.
+        fresh: the `index` list measured from the bytes now.
+
+    Returns:
+        One readable line per differing entry, empty when the two agree.
+    """
+    mine: dict[str, dict[str, Any]] = {str(e.get("name")): e for e in fresh}
+    faults: list[str] = []
+    for entry in stored:
+        name = str(entry.get("name"))
+        now = mine.get(name)
+        if now is None:
+            continue  # a whole entry present/absent is the COVERAGE invariant's finding, not this one
+        was_sha, now_sha = entry.get("content_sha256"), now.get("content_sha256")
+        if was_sha is None or now_sha is None:
+            faults.append(f"{name}: content identity MISSING on one side ({str(was_sha)[:12]} vs "
+                          f"{str(now_sha)[:12]}) - regenerate the index so both sides are comparable")
+        elif was_sha != now_sha:
+            faults.append(f"{name}: CONTENT changed {str(was_sha)[:12]} -> {str(now_sha)[:12]} "
+                          f"(bytes {entry.get('bytes')} -> {now.get('bytes')}, "
+                          f"modified {entry.get('modified')} -> {now.get('modified')})")
+        elif entry.get("bytes") != now.get("bytes"):
+            faults.append(f"{name}: SIZE changed {entry.get('bytes')} -> {now.get('bytes')}")
+        elif entry.get("modified") != now.get("modified"):
+            faults.append(f"{name}: DATE changed {entry.get('modified')} -> {now.get('modified')}")
+        elif (entry.get("disposition"), entry.get("category")) != (now.get("disposition"), now.get("category")):
+            faults.append(f"{name}: CLASSIFICATION changed {entry.get('category')}/{entry.get('disposition')}"
+                          f" -> {now.get('category')}/{now.get('disposition')}")
+    return faults
 
 
 def scan_local(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, int]]:
@@ -285,6 +461,10 @@ def scan_local(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, int
                 "dirs": m["dirs"],
                 "modified": m.get("modified")
                 or dt.datetime.fromtimestamp(child.stat().st_mtime).strftime("%Y-%m-%d"),
+                # BUG-455: the entry's CONTENT identity. Without it this whole record is identity-by-name-
+                # and-size, which is the class BUG-450 and BUG-378(b) already priced: an object whose
+                # identity is not reproducible from the record.
+                "content_sha256": m.get("content_sha256"),
                 **claim,
             }
         )
@@ -314,7 +494,10 @@ def build_body(cfg: dict[str, Any]) -> dict[str, Any]:
             "Regenerated by scripts/build_archive_index.py; every entry is MEASURED from the bytes on "
             "disk, and every object the index DECLINES to count is listed under `excluded` with its bytes - "
             "an on-disk object is either indexed or declared excluded, never silently absent (BUG-537). "
-            "Nothing here is hand-written, and this script never moves or deletes an entry."
+            "Every entry also carries `content_sha256` (a file's sha256; a directory's MERKLE ROOT over its "
+            "sorted relative paths and leaf digests), so this record identifies CONTENT and not merely name "
+            "and size - a same-size byte change moves it (BUG-455). Nothing here is hand-written, and this "
+            "script never moves or deletes an entry."
         ),
         "local_archive": {
             "path": cfg["local_archive"],
@@ -372,9 +555,19 @@ def main() -> int:
             print(f"  {fault}", file=sys.stderr)
         return 2
     try:
+        #: BUG-455: the measurement is TIMED and the time is PRINTED, because content identity costs one full
+        #: read of the archive and an unstated cost is how a rail gets waived. MEASURED before adoption:
+        #: 1,424 MB/s on this host, ~19 s for 27.41 GB.
+        started = time.monotonic()
         body = build_body(cfg)
+        elapsed = time.monotonic() - started
     except FileNotFoundError as exc:
         print(f"ERROR declared input: {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        #: An UNREADABLE leaf is a fault, not a skip (C16/D-3273): an entry whose identity was computed from
+        #: the files that happened to be readable is a digest that cannot reproduce, i.e. a lie in the record.
+        print(f"ERROR unreadable bytes: {exc}", file=sys.stderr)
         return 1
     except ValueError as exc:
         print(f"ERROR declaration: {exc}", file=sys.stderr)
@@ -432,12 +625,25 @@ def main() -> int:
                 f"!= measured {want[:12]}. Run: python3 scripts/build_archive_index.py",
                 file=sys.stderr,
             )
+            #: BUG-455's diagnostic half: name what moved instead of leaving a reader to diff 27 GB by hand.
+            #: A mismatch with NO named entry is itself reported, because "something changed and I cannot say
+            #: what" is a reading a rail is allowed to be honest about - it is not allowed to be silent.
+            named = inventory_faults(stored_items, body["local_archive"]["index"])
+            for fault in named:
+                print(f"  {fault}", file=sys.stderr)
+            if not named:
+                print(
+                    "  no entry differs on content, size, date or classification: the drift is in the "
+                    "DERIVED totals or the declared vocabulary, so regenerate and read the diff",
+                    file=sys.stderr,
+                )
             return 1
         la = body["local_archive"]
         print(
             f"  ok   archive index in sync ({la['entries']} entries, "
             f"{la['excluded']['entries']} declared exclusion(s), "
-            f"{la['bytes'] / 1e9:.1f} GB, dispositions {la['dispositions']})"
+            f"{la['bytes'] / 1e9:.1f} GB, dispositions {la['dispositions']}), "
+            f"content identity verified over {la['bytes'] / 1e9:.1f} GB in {elapsed:.1f}s (BUG-455)"
         )
         return 0
 

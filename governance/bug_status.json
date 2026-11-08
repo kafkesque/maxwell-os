@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1198,
-  "open_n": 304,
-  "closed_n": 892,
+  "open_n": 303,
+  "closed_n": 893,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -834,14 +834,6 @@
         "audit_flag_consumers.py",
         "config/flag_consumer_registry.yaml",
         "scripts/validate_depth_domain_contract.py"
-      ]
-    },
-    {
-      "id": "BUG-455",
-      "title": "(CRITICAL) - OPEN - the archive index has NO content identity: same-size corruption and duplication are both invisible",
-      "events": 1,
-      "artifacts": [
-        "archive/index.yaml"
       ]
     },
     {
@@ -3290,6 +3282,7 @@
     "BUG-447",
     "BUG-449",
     "BUG-453",
+    "BUG-455",
     "BUG-457",
     "BUG-458",
     "BUG-459",

@@ -33202,3 +33202,50 @@ decisions:
     a quality signal" (BUG-1112). That declaration is what makes an instrument change of this shape admissible at all, and it was written for a different bug two weeks before this one. WHAT IT REFUSES TO
     DO, recorded so it cannot be re-proposed as an obvious follow-up: no size->token coefficient (D-3295), no automatic escalation before the gate''s child timeout moves with it, and no relabelling of a
     real verdict by the consumer. The last is the one a future reader is most likely to "fix": it would look like tidiness and would delete the boundary that keeps a producer bug visible as a producer bug.'
+- id: D-3388
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / ARCHIVE-INTEGRITY / BUG-455 / D-365 / BUG-537 / C16 / D-3273 / R5
+  title: THE ARCHIVE RAIL COULD NOT SEE THE FAILURE IT EXISTS FOR - every entry was identified by NAME AND SIZE, so a same-size byte change produced an identical record and `--check` said "in sync"; every
+    entry now carries `content_sha256` (a file's sha256, a directory's Merkle root over its sorted paths and leaf digests), which turns the existing rail into a real integrity check with no new rail logic
+    and names WHICH entry moved
+  bugs:
+  - BUG-455
+  files:
+  - scripts/build_archive_index.py
+  - config/archive_index.yaml
+  - governance/buglog.md
+  - governance/evidence/bug455_same_size_demo.py
+  description: 'BUG-455 (CRITICAL, filed 2026-09-25) recorded that `archive/index.yaml` identified each entry by name, kind, bytes, files, dirs and a DAY-granular `modified`, plus one `body_sha256` over
+    the index itself, and NO per-entry content identity. Two consequences were measured then and both still held this morning: duplication was invisible (1 `purge_candidate` by disposition against 30 exact-duplicate
+    groups covering 2.99 GB by content), and corruption was invisible. BUG-455''s own words overstate the window slightly, and the record states it precisely rather than repeating it: `modified` was day-granular,
+    so the strictly invisible case was a byte change that preserved the size AND the recorded date (or the mtime, e.g. a restore or an rsync `--times`). A same-size change on a later day DID turn the rail
+    red - as `STALE`, which is the defect''s other half: `body_sha256` could say that something had drifted across 27.4 GB and was structurally unable to say what. The fix is one column, and the reason
+    it is a decision rather than a patch is that it changes what the record IDENTIFIES and what the ladder rail is therefore able to fail on.'
+  decision: "1. EVERY ENTRY CARRIES `content_sha256`: a file's sha256; for a DIRECTORY a Merkle root over its sorted\n   (relative path, leaf sha256) pairs. The RELATIVE PATH is in the pre-image on purpose\
+    \ - two files swapping\n   contents inside one directory leave the multiset of leaf digests unchanged, and a rename leaves the set\n   unchanged, and both are content changes a reader must be able to\
+    \ see. The root is prefixed with\n   `archive-dir-merkle-v1` so an empty directory can never share a digest with an empty FILE.\n2. ONE PASS, NOT TWO. The walk that counts bytes and dates also digests,\
+    \ so content identity costs one read\n   of the bytes and no second traversal.\n3. THE RAIL NEEDED NO NEW LOGIC, and that is the argument for this shape: `--check` already compares a\n   `body_sha256`\
+    \ over a body that now CONTAINS the content digests, so the existing comparison became a\n   content verification. What was added is the DIAGNOSTIC half - `inventory_faults()` compares the two\n   inventories\
+    \ by name and prints CONTENT / SIZE / DATE / CLASSIFICATION, and says explicitly when no entry\n   differs. A rail that reports \"something changed\" about 27 GB and cannot say what is a rail that costs\
+    \ a\n   human a manual diff.\n4. AN UNREADABLE LEAF IS A FAULT, NOT A SKIP (C16/D-3273). An entry whose identity was computed from the\n   files that happened to be readable is a digest that cannot\
+    \ reproduce, i.e. a lie in the record. The build\n   now exits 1 naming the file.\n5. THE COST IS DECLARED AND PRINTED. MEASURED before adoption: 2,147 MB sampled at 1,424 MB/s -> ~19 s for\n   27.41\
+    \ GB; MEASURED after: build 19.5 s, `--check` 19.1 s over 52 entries / 27.4 GB. The check prints the\n   volume and the seconds, so the ladder's new cost is a reading rather than a surprise.\n6. THE\
+    \ SCHEMA MOVES WITH IT: config/archive_index.yaml#schema_version 1.0 -> 2.0, so a reader can tell an\n   index that CAN see content drift from one that cannot.\n7. WHAT THIS DOES NOT DO, and the filing\
+    \ already priced it: it does not remove duplicates. 2.99 GB is 17% of\n   the archive and the byte-identical copies carry distinct NAMES that are the audit trail\n   (`pre_cascade_dereg`, `pre_axis_decision`,\
+    \ `pre_domain_swap`); deleting the older of two identical DB\n   backups destroys the fact that a step was a byte no-op, which is itself evidence. Duplication becomes a\n   COUNTABLE fact here; acting\
+    \ on it is a separate, owner-gated act with its own receipt."
+  verification: 'CONTROLS, all of them SILENT on the pre-fix code (the only kind that could have caught this): `--selftest` 13/13 (was 7/7) - a same-size 16-byte change moves a file''s digest; a same-size
+    nested 32-byte change moves a DIRECTORY root (f489c2a47375 -> 451eb085ebd1); a rename at identical bytes moves it again; an empty directory root is stable AND distinct from sha256(""); `inventory_faults`
+    names the changed entry and is silent when the inventories agree. END TO END on a throwaway tree, never the archive: governance/evidence/bug455_same_size_demo.py drives the REAL main() - build rc=0,
+    check rc=0, then ONE byte changed at an unchanged 4,096-byte size -> rc=1 with "session_demo: CONTENT changed 8e8eeda8cb56 -> 73bc55c3e24f (bytes 4096 -> 4096, modified 2026-11-08 -> 2026-11-08)". The
+    pre-fix code prints "in sync" on that last step; that comparison is the acceptance criterion. LIVE: archive/index.yaml rebuilt at schema 2.0 (52 entries, 27.4 GB, 19.5 s) and `--check` GREEN with content
+    identity verified in 19.1 s. lint_gate unchanged at 62 <= 62 (the file''s one UP035 finding is PRE-EXISTING, verified identical at HEAD, and lint_gate selects F). R5: gpt-oss-20b-MXFP4-Q8, script under
+    review with the scope note temp/r5_context_455.md.'
+  rationale: 'THIS IS THE SAME DEFECT CLASS AS THE R5 GATE''S BUDGET, ONE REGISTER OVER, and that is why it was taken next: an instrument that cannot see its own failure mode reports success. The review
+    gate could not tell a reply the budget cut from a judgement; the archive rail could not tell bytes that changed from bytes that did not. Both were repaired by making the reading carry the quantity it
+    was silently ignoring - a finish reason there, a content digest here - and in both cases the existing rail then did the work, because the body it already hashed became sensitive. WHY IDENTITY AND NOT
+    A SECOND CHECKER: a separate "content audit" script would be a second home for the same question and would drift from the index the moment either changed. One column in the record is the whole of it,
+    and the ladder line that already exists pays for it. THE COST IS THE INTERESTING PART, and it is declared rather than argued away: 19 s is real, it is linear in archive size, and it is the price of
+    a rail that can fail for the reason it exists. If it ever dominates the ladder, the repair is a declared cadence for the full-content reading - never a silent skip, because a silent skip is the defect
+    this record closes.'

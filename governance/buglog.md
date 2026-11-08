@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1483 decisions (census stamp eb0dba0e2536fdd0, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1484 decisions (census stamp db5c324cce4c3edf, 2026-11-07) · 1198 bugs (303 open / 893 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1483 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 761 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1483, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1484 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 762 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1484, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -63,7 +63,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636 · 🟥 BUG-638.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -38634,3 +38634,65 @@ so on the row, the receipt and the console. (2) `r5_code_review.py --max-tokens`
 DIRECT invocation; untouched deliberately, because the gate always passes the tier's budget and changing the default
 would make a direct draw silently heavier than the caller asked. (3) Truncation RATE on the historical journal is
 UNMEASURED and now unmeasurable: the field was never written before today.
+
+
+## BUG-455 (CRITICAL, FIXED 2026-11-08) — THE ARCHIVE RAIL NOW IDENTIFIES CONTENT: every entry carries
+`content_sha256`, `--check` is a real integrity check with no new rail logic, and a SAME-SIZE byte change now reads
+RED and names the entry
+
+**WHAT WAS MEASURED (2026-09-25, and still true this morning).** `archive/index.yaml` recorded per entry: name,
+kind, bytes, files, dirs, modified, category, disposition, authority, reason — and ONE `body_sha256` over the index
+itself. It recorded NO per-entry content identity, so the rail could see added / removed / renamed entries and
+nothing else. The bug's own two consequences stood: DUPLICATION invisible (1 `purge_candidate` by disposition, but
+30 exact-duplicate groups covering 2.99 GB by content), CORRUPTION invisible.
+
+**THE PRECISION THE FIX ADDS TO THE FILING, because the original phrasing is slightly WIDER than the defect.**
+`modified` was DAY-granular, so the strictly invisible window was "bytes change, size does not, AND the recorded
+date does not" (or the mtime was preserved by a restore/rsync). A same-size change on a later day DID turn the
+rail red — as "STALE", which is the other half of the defect: `body_sha256` could say that SOMETHING had drifted
+across 27 GB while being structurally unable to say WHAT. Both halves are closed, and neither is closed by
+depending on the clock.
+
+**THE REPAIR — one column, and the rail becomes real without a second rail.**
+1. `content_sha256` per entry: a file's sha256; for a DIRECTORY a MERKLE ROOT over its sorted
+   (relative path, leaf sha256) pairs. Paths are in the pre-image on purpose: two files swapping contents inside
+   one directory leave the multiset of leaf digests unchanged, and a rename leaves the set unchanged — both are
+   content changes a reader must see. The root carries a `archive-dir-merkle-v1` domain tag so an empty directory
+   can never share a digest with an empty FILE.
+2. The same walk that counts also DIGESTS, so identity costs one pass over the bytes and no second traversal.
+3. `--check` needed NO new rail logic: the body it hashes is now content-sensitive, so the existing
+   `body_sha256` comparison became a content verification. What was ADDED is the diagnostic half —
+   `inventory_faults()` compares the two inventories by name and prints `CONTENT changed <a> -> <b>`,
+   `SIZE`, `DATE` or `CLASSIFICATION`, and says so explicitly when no entry differs (a mismatch with no named
+   entry is reported, never left silent).
+4. `config/archive_index.yaml#schema_version` 1.0 -> 2.0, so a reader can tell an index that CAN see content
+   drift from one that cannot.
+5. An UNREADABLE leaf is now a FAULT (exit 1, naming the file), never a skip: an entry whose identity was
+   computed from the files that happened to be readable is a digest that cannot reproduce — a lie in the record
+   (C16/D-3273).
+
+**THE COST, MEASURED BEFORE IT WAS ADOPTED (D-3273: a rail may not cost more than the reading it buys without
+saying so).** Sampled 2,147 MB of this archive at 1,424 MB/s -> a projected 19 s for 27.41 GB. MEASURED live
+afterwards: build 19.5 s, `--check` 19.1 s, 52 entries / 27.4 GB, and the check now PRINTS both the volume and
+the seconds, so the price is a reading rather than a surprise. That is what ladder line 225 pays from now on.
+
+**SEEN TO FIRE, twice, and the controls are SILENT on the pre-fix code (the only kind that could have caught
+this).** `--selftest`: **13/13** (was 7/7) — a same-size 16-byte change moves a file's digest; a same-size nested
+32-byte change moves a DIRECTORY root (`f489c2a47375 -> 451eb085ebd1`); a rename at identical bytes moves it
+again; an empty directory root is stable and distinct from `sha256("")`; `inventory_faults` names the changed
+entry and is silent when the inventories agree. END TO END, on a throwaway tree (never the archive):
+`governance/evidence/bug455_same_size_demo.py` drives the REAL `main()` — build rc=0, check rc=0, then ONE byte
+changed at an unchanged 4,096-byte size -> rc=1 and
+`session_demo: CONTENT changed 8e8eeda8cb56 -> 73bc55c3e24f (bytes 4096 -> 4096, modified 2026-11-08 ->
+2026-11-08)`. The pre-fix code prints "in sync" on that last step; that comparison IS the acceptance criterion.
+
+**WHAT IS DELIBERATELY NOT DONE, and the filing already said why.** Duplicates are not removed: 2.99 GB is 17% of
+the archive and the byte-identical copies carry distinct NAMES that are the audit trail (`pre_cascade_dereg`,
+`pre_axis_decision`, `pre_domain_swap`); deleting the older of two identical DB backups destroys the fact that a
+step was a byte no-op, which is itself evidence. Prevention belongs at the backup layer. What this fix adds is
+that duplication is now a COUNTABLE fact instead of an invisible one — counting it is a separate, owner-facing act.
+
+**RESIDUALS.** (1) The hashing cost is linear in archive size; if it ever dominates the ladder the answer is a
+declared cadence for the full-content reading, never a silent skip (that is the defect being repaired).
+(2) `UP035 Import from collections.abc instead: Callable` on this file is PRE-EXISTING and untouched: verified
+identical at HEAD, and `lint_gate` selects F so the certified 62 <= 62 is unchanged.

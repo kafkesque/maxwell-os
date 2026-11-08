@@ -14,7 +14,11 @@
 # R-D410: an archive entry is REGISTERED, never rewritten or removed by this
 #      script. It reads bytes and writes an index; it never touches archive/.
 # =============================================================================
-schema_version: "1.0"
+schema_version: "2.0"
+# 2.0 (2026-11-08, BUG-455): every entry carries `content_sha256` - a file's sha256, or a directory's MERKLE
+# ROOT over its sorted relative paths and leaf digests. 1.0 identified an entry by NAME AND SIZE (bytes, files,
+# dirs, a day-granular `modified`), so a same-size byte change produced an identical record and `--check` said
+# "in sync". The bump is what lets a reader tell an index that CAN see content drift from one that cannot.
 decision: D-365
 
 # The archive this index governs: inside the repo, covered by .gitignore line 64.

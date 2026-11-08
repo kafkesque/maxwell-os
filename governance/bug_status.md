@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**304 open** / 892 closed / 2 held of 1198 ids.
+**303 open** / 893 closed / 2 held of 1198 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -106,7 +106,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-451 | (MED) - OPEN - MEASURED: FORM (1-4) has ZERO discriminative power for depth-class-1 admission | 1 |
 | BUG-452 | (LOW) - OPEN - the FORM panel is raw-agreement only, and it is 2 of 4 models | 1 |
 | BUG-454 | (LOW) - OPEN - the token `flags` names two different things; the flag-consumer rail cannot see the new consumer | 1 |
-| BUG-455 | (CRITICAL) - OPEN - the archive index has NO content identity: same-size corruption and duplication are both invisible | 1 |
 | BUG-456 | (MED) - OPEN - the S4 "rolling" backup held 6 byte-identical slots: one recovery point, six names | 1 |
 | BUG-464 | (CRITICAL) - OPEN - a bookkeeping column that reads as 192 open items when 4 cells are open | 1 |
 | BUG-465 | (CRITICAL) - OPEN - a blank cell carries four meanings and the contract can only see one | 2 |

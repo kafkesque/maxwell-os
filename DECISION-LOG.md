@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1483 decisions (census stamp eb0dba0e2536fdd0, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1484 decisions (census stamp db5c324cce4c3edf, 2026-11-07) · 1198 bugs (303 open / 893 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1483 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 761 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1483, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1484 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 762 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1484, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -68,7 +68,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-455 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636 · 🟥 BUG-638.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -10298,3 +10298,70 @@ every stored row was drawn at 2600. That is safe **by declaration, not by luck**
 escalation must not change a row's identity" (BUG-1112). A budget change therefore cannot pool two instruments into
 one reading — a sentence written for a different bug two weeks before this one is the reason this one could move
 its instrument at all.
+## D-3388 — THE ARCHIVE RAIL COULD NOT SEE THE FAILURE IT EXISTS FOR (BUG-455)
+
+**Date:** 2026-11-08 | **State:** ACTIVE | **Bugs:** BUG-455
+
+### The defect, in one line
+`archive/index.yaml` identified every entry by **name and size** — bytes, files, dirs, a day-granular `modified` —
+and carried **no per-entry content identity**. So a byte change that preserved the size (and, with a day-granular
+date or a restored mtime, the date) produced an **identical record**, and the rail that exists to guard the
+archive printed **"in sync"**.
+
+### What the filing said, and the one place this record states it more precisely
+BUG-455 (CRITICAL, 2026-09-25) named both consequences and both still held this morning: **duplication invisible**
+(1 `purge_candidate` by disposition against **30 exact-duplicate groups covering 2.99 GB** by content) and
+**corruption invisible**. Its phrasing — "bytes change but size does not" — is slightly **wider** than the defect:
+with a day-granular `modified`, a same-size change on a later day *did* turn the rail red. But it turned it red as
+**`STALE`**, which is the other half of the same defect: `body_sha256` could say that **something** had drifted
+across 27.4 GB and was structurally unable to say **what**.
+
+### The repair — one column, and the rail becomes real without a second rail
+1. **`content_sha256` per entry**: a file's sha256; for a **directory** a **Merkle root** over its sorted
+   *(relative path, leaf sha256)* pairs. Paths are in the pre-image **on purpose**: two files swapping contents
+   inside one directory leave the multiset of leaf digests unchanged, and a rename leaves the set unchanged — both
+   are content changes a reader must see. A `archive-dir-merkle-v1` tag keeps an empty directory from ever sharing
+   a digest with an empty **file**.
+2. **One pass, not two.** The walk that counts bytes and dates also digests.
+3. **The rail needed no new logic** — `--check` already compares a `body_sha256` over a body that now *contains*
+   the content digests. What was added is the **diagnostic half**: `inventory_faults()` names `CONTENT`, `SIZE`,
+   `DATE` or `CLASSIFICATION` per entry, and says so explicitly when no entry differs.
+4. **An unreadable leaf is a FAULT** (exit 1, naming the file), never a skip: an entry whose identity was computed
+   from the files that happened to be readable is a digest that cannot reproduce (C16/D-3273).
+5. `config/archive_index.yaml#schema_version` **1.0 → 2.0**, so a reader can tell an index that *can* see content
+   drift from one that cannot.
+
+### The cost, measured before adoption and printed after
+Sampled **2,147 MB at 1,424 MB/s → ~19 s** projected for 27.41 GB. Measured live: **build 19.5 s**, **`--check`
+19.1 s**, 52 entries / 27.4 GB. The check now prints the volume **and** the seconds, so the ladder line's new cost
+is a reading rather than a surprise (D-3273: a rail may not cost more than the reading it buys without saying so).
+
+### Seen to fire — and silent on the pre-fix code, which is the only kind that could have caught this
+`--selftest` **13/13** (was 7/7): a same-size 16-byte change moves a file digest; a same-size **nested** 32-byte
+change moves a **directory** root (`f489c2a47375 → 451eb085ebd1`); a **rename** at identical bytes moves it again;
+an empty-directory root is stable **and** distinct from `sha256("")`; `inventory_faults` names the changed entry
+and stays silent when the inventories agree.
+
+**End to end on a throwaway tree — never the archive** (`governance/evidence/bug455_same_size_demo.py` drives the
+real `main()`): build `rc=0`, check `rc=0`, then **one byte changed at an unchanged 4,096-byte size** → `rc=1`
+with
+
+```
+session_demo: CONTENT changed 8e8eeda8cb56 -> 73bc55c3e24f (bytes 4096 -> 4096, modified 2026-11-08 -> 2026-11-08)
+```
+
+The pre-fix code prints **"in sync"** on that last step. That comparison *is* the acceptance criterion.
+
+### What this deliberately does not do
+It does not remove duplicates, and the filing already priced why: 2.99 GB is 17% of the archive and the
+byte-identical copies carry **distinct names that are the audit trail** (`pre_cascade_dereg`,
+`pre_axis_decision`, `pre_domain_swap`); deleting the older of two identical DB backups destroys the fact that a
+step was a **byte no-op**, which is itself evidence. Duplication becomes **countable** here; acting on it is a
+separate, owner-gated act with its own receipt.
+
+### Why this class was taken next
+It is the **same defect as the R5 gate's budget, one register over**: an instrument that cannot see its own failure
+mode reports success. The review gate could not tell a reply the budget cut from a judgement; the archive rail
+could not tell bytes that changed from bytes that did not. Both were repaired the same way — make the reading carry
+the quantity it was silently ignoring — and in both cases **the existing rail then did the work**, because the body
+it already hashed became sensitive. One column, no second checker, no second home for the same question.

@@ -429,6 +429,15 @@ def selftest() -> int:
                       "max_tokens": int(cfg["tiers"]["fast"]["max_tokens"])}) + "\n"
         + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/i.py", "sha256_16": "dA",
                       "max_tokens": budget}) + "\n"
+        # D-3352 shape 6 (BUG-1355): the NEW value, and the two things it must never do. A TRUNCATED row is what a
+        # draw the BUDGET cut is written as (scripts/r5_code_review.py#review); it is an ABSTENTION, so it cannot
+        # certify these bytes and it cannot CONTEST a later APPROVE on them either.
+        + json.dumps({"verdict": "TRUNCATED", "reviewer": reviewer, "file": "scripts/j.py", "sha256_16": "dB",
+                      "max_tokens": budget, "finish_reason": "length"}) + "\n"
+        + json.dumps({"verdict": "TRUNCATED", "reviewer": reviewer, "file": "scripts/k.py", "sha256_16": "dC",
+                      "max_tokens": budget, "finish_reason": "length"}) + "\n"
+        + json.dumps({"verdict": "APPROVE", "reviewer": reviewer, "file": "scripts/k.py", "sha256_16": "dC",
+                      "max_tokens": budget, "finish_reason": "stop"}) + "\n"
         + "{not json}\n",
         encoding="utf-8")
     draws = journal_draws(tmp, reviewer)
@@ -440,7 +449,7 @@ def selftest() -> int:
           == "no_approve", draws.get(("scripts/b.py", "d2")))
     check("an APPROVE from the FAST reviewer is not a deep draw (no tier laundering by NAME)",
           ("scripts/c.py", "d3") not in draws, sorted(draws))
-    check("a malformed journal line does not stop the scan (C16)", len(draws) == 7, len(draws))
+    check("a malformed journal line does not stop the scan (C16)", len(draws) == 9, len(draws))
     check("a changed digest is 'no_approve' (re-review owed)",
           certify("scripts/a.py", "dX", 1000, cap, [], policy, set(), budget) == "no_approve", "dX")
     check("at/under the cap is reviewable (not oversized)",
@@ -459,6 +468,20 @@ def selftest() -> int:
           "nothing (D-3352)",
           certify("scripts/f.py", "d6", 1000, cap, draws[("scripts/f.py", "d6")], policy, set(), budget) == "ok",
           draws.get(("scripts/f.py", "d6")))
+    # BUG-1355: TRUNCATED is a THIRD abstention and it must behave like the other two at this rail, or the repair
+    # trades a misleading verdict for a deadlocked one. Both directions, because they fail differently: a truncated
+    # draw that CERTIFIED would let a cut reply approve a file, and one that CONTESTED would make every budget fault
+    # unfixable without an acknowledgement.
+    check("the declared abstention vocabulary HOLDS the truncated value (a config that loses it would count a budget "
+          "fault as a judgement - BUG-1355)",
+          "TRUNCATED" in {str(v) for v in policy["abstention"]}, policy["abstention"])
+    check("a TRUNCATED draw NEVER certifies bytes no reviewer approved (it is not a judgement about the file)",
+          certify("scripts/j.py", "dB", 1000, cap, draws[("scripts/j.py", "dB")], policy, set(), budget)
+          == "no_approve", draws.get(("scripts/j.py", "dB")))
+    check("a TRUNCATED draw does not CONTEST a later APPROVE on the same bytes - a budget fault must be fixable by a "
+          "re-draw, not by an acknowledgement (BUG-1355)",
+          certify("scripts/k.py", "dC", 1000, cap, draws[("scripts/k.py", "dC")], policy, set(), budget) == "ok",
+          draws.get(("scripts/k.py", "dC")))
     check("an APPROVE drawn at the FAST tier's budget does not certify a DEEP file (BUG-1311 truncation made "
           "mechanical)",
           certify("scripts/g.py", "d7", 1000, cap, draws[("scripts/g.py", "d7")], policy, set(), budget)

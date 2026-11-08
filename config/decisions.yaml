@@ -33141,3 +33141,64 @@ decisions:
     DECLARED tie-break, so the prefix property now holds because both calls sort the SAME pool rather than because
 
     of a declared order. Both are separate changes and both would move served order.'
+- id: D-3387
+  date: '2026-11-08'
+  state: ACTIVE
+  category: ENGINEERING / REVIEW-INSTRUMENT / BUG-1355 / BUG-1114 / D-3273 / D-3352 / C12 / C16 / R5
+  title: THE GATE COULD NOT TELL A REPLY THE BUDGET CUT FROM A JUDGEMENT ABOUT THE FILE - the production review path discarded `finish_reason` (BUG-1114's field, one layer out), so five truncated draws
+    at 2600 tokens read as five content objections; a cut reply is now a NAMED abstention (TRUNCATED), the deep budget is the smallest MEASURED sufficient value (2600 -> 4000), and the gate names the reason
+    instead of implying one
+  bugs:
+  - BUG-1355
+  - BUG-1114
+  files:
+  - scripts/r5_code_review.py
+  - scripts/r5_review_gate.py
+  - scripts/check_r5_verdicts.py
+  - config/r5_review_gate.yaml
+  - governance/buglog.md
+  description: 'BUG-1355 was filed, and twice corrected, against the R5 review path. Its first reading ("the reviewer refuses one file deterministically on a concern already closed") was an INFERENCE from
+    a repeated verdict. The measurement that refuted it: the same digest returned APPROVE at `--max-tokens 4000` with no change to the file, the question or the context. The mechanism under both is that
+    `scripts/r5_code_review.py` called `model_eval_suite.call`, which returns the TEXT of a reply and DISCARDS `finish_reason` - the only field that says whether the reply ENDED. A cut reply was therefore
+    written to the verdict journal as an ordinary verdict, and the gate reported it in the same words it uses for a reviewer that CHOSE to abstain. The cost is not the wasted draws: it is that the failure
+    PRESENTED AS A PLAUSIBLE CONTENT OBJECTION, so the author wrote a 600-word rebuttal of a `concern` that was a fragment of an unfinished thought. The field was already available in the tree - `call_ex`
+    has returned it since BUG-1114 - and unused on the one path where a budget fault costs a human an hour. D-3273 is the rule both bugs share: a claim may not exceed its instrument, and a verdict emitted
+    by a budget that had not finished is not a judgement about the code.'
+  decision: "1. THE FINISH REASON IS READ ON THE PRODUCTION PATH, AND `call` IS NOT THE PATH. `scripts/r5_code_review.py`\n   calls `model_eval_suite.call_ex`. `call` keeps its signature for its other callers,\
+    \ so nothing else moves; the\n   review path stops being one of the callers that cannot see the field.\n2. A CUT REPLY IS A NAMED ABSTENTION, NOT A VERDICT. `finish_reason == \"length\"` makes the draw\
+    \ `TRUNCATED`, and\n   `TRUNCATED` joins `config/r5_review_gate.yaml#draw_policy.abstention` (with `INSUFFICIENT`, `UNPARSED`). It is\n   deliberately NOT terminal: nothing was judged, so re-drawing\
+    \ it at a larger budget is not the shopping BUG-1199\n   forbids. It also cannot CONTEST a later APPROVE on the same bytes, because a budget fault must be fixable by a\n   re-draw and never by an acknowledgement.\n\
+    3. THE DEMOTION HAPPENS ONCE, IN THE PRODUCER, AND APPLIES TO A PARSED APPROVE TOO. What a cut draw parsed to is\n   kept beside it as `verdict_parsed`, because that value is evidence about the INSTRUMENT\
+    \ (five INSUFFICIENTs\n   became an APPROVE at a larger budget on identical bytes), and deleting it would erase the only trace of the\n   mechanism. A rule that demoted only the truncations which FAILED\
+    \ to parse would keep exactly the dangerous half.\n4. THE GATE NAMES THE REASON; IT DOES NOT RE-DECIDE. `scripts/r5_review_gate.py#refine_verdict` relabels an\n   outcome that was ALREADY indecisive\
+    \ as `INDECISIVE(TRUNCATED)` - the third mechanical way this gate can end\n   without a judgement, beside `INDECISIVE(SIZE_GUARD)` - and a control asserts it never relabels an APPROVE or a\n   REJECT\
+    \ (D-2646: this gate restates no verdict; a consumer that overruled one would bury the same class of bug\n   one layer down). The draw's conditions (`finish_reason`, `completion_tokens`, the budget\
+    \ actually used, and\n   what the cut reply had said) are copied from the journal - their ONE home - onto every receipt by\n   `journal_row()`, so \"no verdict\" has three distinguishable causes on\
+    \ the artifact instead of two.\n5. THE BUDGET IS THE SMALLEST MEASURED SUFFICIENT VALUE, AND NO COEFFICIENT IS DECLARED. `tiers.deep.max_tokens`\n   2600 -> 4000. The plan recorded in BUG-1355 (\"above\
+    \ a declared file-size floor\") is REFUSED: one data point\n   cannot fit a function, D-3295 refused exactly that on a sibling rate, and a number fitted to a reading is\n   re-fitted every time the\
+    \ reading moves. The post-fix draws are the reason a constant cannot be safe and a field\n   can be: the seated reviewer ENDED at 189-279 generated tokens on the files this decision edits, so a truncation\n\
+    \   is CONTENT-dependent (how much the reviewer finds), not a system near-miss. A future module that needs more\n   will now SAY so, which is the data a coefficient would have to rest on.\n6. THE MOVE\
+    \ IS ONE-WAY. Every deep-tier APPROVE drawn at 2600 is now SUB-BUDGET under\n   `check_r5_verdicts.py#certify` and cannot certify a file alone. Nothing committed is re-gated (the rail reads\n   STAGED\
+    \ paths, and a changed file owes a fresh draw at a new digest anyway), but the cell may be RAISED by a\n   decision and never LOWERED by an edit (D-2644/D-3023) - lowering it re-admits truncation as\
+    \ certification the\n   moment the declaration falls below the need.\n7. AUTOMATIC ESCALATION IS REFUSED FOR THIS ROUND, on the failure it would create rather than on cost:\n   `call_with_escalation`\
+    \ exists with a declared policy, but up to three attempts multiply the child's wall clock\n   and `gate_one` kills the child at 1800 s - so a large-file review could die at the gate's own timeout AFTER\n\
+    \   being retried, recording \"no verdict\" for a reason two layers from the cause. If escalation is ever taken, the\n   timeout moves in the same commit.\n8. WHAT DOES NOT MOVE. The verdict rule (an\
+    \ exit code is still never a verdict, BUG-746); `certify()`'s decision\n   order and every draw-policy class; one reviewer per file and one verdict per file+digest (R5); the\n   acknowledgement route\
+    \ for a contested digest; and the deterministic layers' order and fatality."
+  verification: 'MEASURED, one sitting, one instrument: five consecutive INSUFFICIENT draws at `--max-tokens 2600` on pipeline/retrieve.py @sha256_16 b1a12302c0fffb64, APPROVE on the SAME digest at 4000;
+    pipeline/pipeline_paths.py UNPARSED at 2600, APPROVE at 4000. SEEN TO FIRE end to end on the live path, not in a unit test: a deliberately tiny draw (`--max-tokens 64` on scripts/r5_code_review.py)
+    returns `finish=length generated=64`, writes {"verdict": "TRUNCATED", "finish_reason": "length", "verdict_parsed": "UNPARSED", "truncated": true}, exits 2, and the GATE receipt for the same draw reads
+    verdict INDECISIVE(TRUNCATED) with reviewer_draw.finish_reason=length - where the pre-fix code recorded the identical draw as UNPARSED. CONTROLS: scripts/r5_review_gate.py --selftest 44/44 held (was
+    38; six new, including "a judgement is never relabelled by this gate" and the three directions of the truncation label); scripts/check_r5_verdicts.py --selftest 30/30 held (was 27; TRUNCATED never certifies,
+    never contests, and the declared abstention vocabulary still holds it). Both are ladder lines (justfile 104-105). POST-FIX DEEP DRAWS on the three edited files: APPROVE at budget 4000, finish=stop,
+    generated 279 / 279 / 189 - which is also the reading that a size coefficient could not have been derived from. R5: gpt-oss-20b-MXFP4-Q8 on all three files against a written scope note (temp/r5_context_1355.md),
+    digests fa91f337a086bb6d, 1ff036a1b4fec0f4, fc2bfe18e3b9f616.'
+  rationale: 'WHY THIS IS AN INSTRUMENT REPAIR AND NOT A BUDGET TWEAK. The defect was not that a reply got cut; a bounded budget must cut something eventually. It was that the reading could not distinguish
+    "the model considered this file and withheld judgement" from "the model was interrupted", and those two facts call for opposite actions: the first is answered by evidence about the file, the second
+    by a larger budget and nothing else. Everything in this record is the same distinction made mechanical in three places - the row that carries the field, the policy that classes the value as an abstention,
+    and the gate that prints the reason next to the verdict it did not reach. WHY IT COSTS NOTHING TO KEEP. The field is free (it is already on the wire), the label is a string, and the budget only rises
+    where a draw was going to be cut anyway. The cost that IS paid, and is declared: raising the cell raises the BENCH''s per-call budget too (tools/r5_reviewer_fixture.py:97 reads it), so the seat''s future
+    rows are drawn at 4000 while its stored rows were drawn at 2600 - which is safe only because `_gen_cfg_fp` declares that "`max_tokens` is deliberately NOT in the fp: the budget is a retry lever, not
+    a quality signal" (BUG-1112). That declaration is what makes an instrument change of this shape admissible at all, and it was written for a different bug two weeks before this one. WHAT IT REFUSES TO
+    DO, recorded so it cannot be re-proposed as an obvious follow-up: no size->token coefficient (D-3295), no automatic escalation before the gate''s child timeout moves with it, and no relabelling of a
+    real verdict by the consumer. The last is the one a future reader is most likely to "fix": it would look like tidiness and would delete the boundary that keeps a producer bug visible as a producer bug.'

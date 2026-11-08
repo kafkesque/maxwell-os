@@ -7,6 +7,20 @@ artifact instead of being remembered as a conversation.
 
     python3 scripts/r5_code_review.py --file scripts/purge_stale_rows.py
     # --reviewer defaults to the R5 gate's deep-tier reviewer from config/r5_review_gate.yaml (C12: never hardcoded)
+
+A DRAW CUT BY THE BUDGET IS NOT A VERDICT (BUG-1355, 2026-11-08). This path called
+`model_eval_suite.call`, which returns the TEXT of a reply and discards the one field that says whether
+the reply ENDED - exactly the BUG-1114 defect one layer out: that bug taught the EVAL harness to read
+`finish_reason`, and the PRODUCTION review path kept throwing it away. MEASURED, one sitting, one
+instrument: the seated reviewer returned INSUFFICIENT on FIVE consecutive draws of one 81,079-char module
+at --max-tokens 2600, and returned APPROVE on the SAME digest at 4000 with no other change. The cut lands
+INSIDE the reviewer's reasoning, so the reply is a PARSED verdict produced by an UNFINISHED deliberation -
+which is why a budget defect PRESENTED AS A CONTENT OBJECTION and cost an hour of rebuttal against a
+concern that was never the objection (D-3273: a judgement may not exceed the instrument that made it).
+So: every row now carries `finish_reason`, and a reply whose finish_reason is `length` is recorded as
+TRUNCATED - an ABSTENTION (config/r5_review_gate.yaml#draw_policy) that can neither approve nor reject -
+with whatever it parsed to preserved beside it as `verdict_parsed`, because what a cut draw SAID is
+evidence about the instrument.
 """
 from __future__ import annotations
 
@@ -21,11 +35,42 @@ REPO: Path = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
-from model_eval_suite import call  # noqa: E402
+from model_eval_suite import call_ex  # noqa: E402
 
 from pipeline.io_guard import PrincipleJournal  # noqa: E402
 
 R5_GATE_CONFIG: Path = REPO / "config" / "r5_review_gate.yaml"
+
+#: BUG-1355: the finish reason that means "the BUDGET ended this reply, not the model". oMLX reports it per
+#: response (BUG-1114) and this path discarded it until now. Compared by NAME rather than by truthiness so an
+#: ABSENT finish reason stays absent: unknown is not "truncated", and it is not "stop" either (D-2957).
+FINISH_TRUNCATED: str = "length"
+#: The verdict value a truncated draw is recorded under. It is an ABSTENTION in
+#: config/r5_review_gate.yaml#draw_policy.abstention, never a terminal verdict: nothing was judged here, so
+#: re-drawing at a larger budget shops for nothing.
+VERDICT_TRUNCATED: str = "TRUNCATED"
+#: BUG-1355: how much larger a re-draw should ask for, used ONLY in the advisory line printed when a draw is cut. It
+#: is a named constant and not a config cell because it decides NOTHING - a rail that read it would be a rail with an
+#: unowned threshold, and this repo prices those at every drift. A doubling is not fitted: the measured proof that the
+#: budget caused the refusal is that 2600 -> 4000 (1.54x) already sufficed on the largest module this host reviews,
+#: so 2x over-asks by a margin instead of re-deriving the one reading we have.
+REDRAW_GROWTH: float = 2.0
+
+
+def max_tokens_for_redraw(verdict: dict) -> float:
+    """The budget the advisory line suggests for a re-draw of a TRUNCATED draw (never used in a decision).
+
+    Args:
+        verdict: a draw's row, carrying the budget it ran under.
+
+    Returns:
+        That budget times ``REDRAW_GROWTH``. Defensive on a missing/invalid value so a malformed row cannot make a
+        diagnostic line crash the script that exists to REPORT a fault (C16: loud is not the same as fatal).
+    """
+    try:
+        return float(verdict.get("max_tokens") or 0) * REDRAW_GROWTH
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def default_reviewer() -> str:
@@ -108,7 +153,25 @@ def extract_verdict(raw: str) -> dict:
 
 
 def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list) -> dict:
-    """Send the script to a different-family reviewer and parse the verdict."""
+    """Send the script to a different-family reviewer and return the draw, parsed AND measured.
+
+    THE READING IS THE FULL ONE, not the text (BUG-1355). `call_ex` returns finish_reason,
+    completion_tokens, prompt_tokens and the budget actually drawn under; a row that records the
+    budget it ASKED for rather than the budget it GOT is a row that can describe a truncated draw
+    as a considered one (BUG-1311, D-3352).
+
+    Args:
+        path: the file under review.
+        reviewer: the served model id (never hardcoded; resolved from config by the caller).
+        task: the reviewer question from config/r5_review_gate.yaml#task.
+        max_tokens: the declared output budget for this draw.
+        context: (name, body) pairs the reviewer needs; a config-driven script is unreviewable without them.
+
+    Returns:
+        The parsed verdict dict plus the draw's own conditions: reviewer, file, sha256_16,
+        finish_reason, completion_tokens, max_tokens, and - when the budget ended the reply -
+        truncated=True with the parsed value preserved as verdict_parsed and verdict set to TRUNCATED.
+    """
     text = path.read_text(encoding="utf-8")
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     prompt = (
@@ -122,11 +185,22 @@ def review(path: Path, reviewer: str, task: str, max_tokens: int, context: list)
         + ("".join(chr(10) + chr(10) + "CONTEXT FILE " + name + ":" + chr(10) + body
                    for name, body in context))
     )
-    raw = call(reviewer, SYSTEM, prompt, max_tokens)
-    verdict: dict = extract_verdict(raw)
+    reading: dict = call_ex(reviewer, SYSTEM, prompt, max_tokens)
+    verdict: dict = extract_verdict(str(reading.get("text") or ""))
     verdict["reviewer"] = reviewer
     verdict["file"] = str(path.relative_to(REPO))
     verdict["sha256_16"] = digest
+    #: THE CONDITIONS OF THE DRAW, recorded on the row rather than inferred later (D-3352/BUG-1311).
+    verdict["finish_reason"] = reading.get("finish_reason")
+    verdict["completion_tokens"] = reading.get("completion_tokens")
+    verdict["max_tokens"] = reading.get("max_tokens", max_tokens)
+    if str(reading.get("finish_reason")) == FINISH_TRUNCATED:
+        # THE DEMOTION LIVES HERE, and only here: one home for "a cut reply is not a judgement". The parsed value is
+        # KEPT because what a truncated draw said is evidence about the INSTRUMENT (five INSUFFICIENT draws became
+        # an APPROVE at a larger budget on identical bytes), and deleting it would erase the only trace of that.
+        verdict["verdict_parsed"] = verdict.get("verdict")
+        verdict["truncated"] = True
+        verdict["verdict"] = VERDICT_TRUNCATED
     return verdict
 
 
@@ -167,19 +241,38 @@ def main() -> int:
     # a considered one, and a verdict earned at the FAST tier's budget could certify a DEEP-tier file. The fields are
     # additive and the journal is append-only, so pre-D-3352 rows keep their meaning and are admitted as declared debt.
     row = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "tier": args.tier,
-           "max_tokens": args.max_tokens, **verdict}
+           #: `max_tokens` is the budget this draw ACTUALLY ran under, and it comes from the reading (verdict), not
+           #: from the argument: BUG-1355's whole point is that the ask and the instrument can differ, and a row that
+           #: restates the argument cannot describe a draw the budget cut. The ask is kept beside it, because "we
+           #: asked 4000 and the reply ended at 2600" is a reading a reader may need and must not have to infer.
+           "max_tokens_requested": args.max_tokens, **verdict}
     PrincipleJournal(str(out)).append(row)
-    print("  conditions tier=" + str(args.tier) + " budget=" + str(args.max_tokens) + " tokens")
+    print("  conditions tier=" + str(args.tier) + " budget=" + str(row.get("max_tokens")) + " tokens"
+          + "  finish=" + str(verdict.get("finish_reason"))
+          + "  generated=" + str(verdict.get("completion_tokens")))
     print("  reviewer   " + str(verdict["reviewer"]))
     print("  file       " + str(verdict["file"]) + "  sha256_16=" + str(verdict["sha256_16"]))
-    print("  VERDICT    " + str(verdict.get("verdict")))
+    if verdict.get("truncated"):
+        #: LOUD ON PURPOSE. This line is the whole remedy for BUG-1355's cost: the defect was not that the draw was
+        #: cut, it was that a cut draw was indistinguishable from a considered one, so a budget fault got answered as
+        #: a content objection for an hour.
+        print("  VERDICT    " + VERDICT_TRUNCATED + "  <- THE BUDGET ENDED THIS REPLY (finish_reason="
+              + str(verdict.get("finish_reason")) + " at max_tokens=" + str(verdict.get("max_tokens")) + ")")
+        print("             This is NOT a judgement about the file and NOT an objection to it. The reviewer had not"
+              " finished thinking; what it had said so far was " + str(verdict.get("verdict_parsed")) + ".")
+        print("             -> re-draw with a larger budget: python3 scripts/r5_code_review.py --file "
+              + str(verdict["file"]) + " --max-tokens " + str(int(max_tokens_for_redraw(verdict))) + "   (or raise"
+              " tiers." + str(args.tier or "deep") + ".max_tokens in config/r5_review_gate.yaml, which is the"
+              " declared home - BUG-1355)")
+    else:
+        print("  VERDICT    " + str(verdict.get("verdict")))
     for c in (verdict.get("concerns") or [])[:6]:
         print("     concern: " + str(c)[:150])
     print("  artifact   " + str(out.relative_to(REPO)) + " (append-only)")
     answer = str(verdict.get("verdict")).upper()
     if answer == "APPROVE":
         return 0
-    if answer in ("INSUFFICIENT", "UNPARSED"):
+    if answer in ("INSUFFICIENT", "UNPARSED", VERDICT_TRUNCATED):
         print("  NOTE: the reviewer did not approve or reject — do not read this as approval")
         return 2
     return 1

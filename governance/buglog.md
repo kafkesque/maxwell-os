@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1482 decisions (census stamp 1f15e220965ced07, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1483 decisions (census stamp eb0dba0e2536fdd0, 2026-11-07) · 1198 bugs (304 open / 892 closed / 2 held; highest OPEN = BUG-1354) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1482 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 760 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1482, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1483 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 761 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1483, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 17 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 304 open.
 >
@@ -38551,3 +38551,86 @@ misleading signal into a named one.
 
 **STATUS OF THE UNDERLYING WORK.** `pipeline/retrieve.py` reached APPROVE at digest `b1a12302c0fffb64` and the
 D-3386 commit rail passed. Nothing about D-3386 changed as a result of this correction.
+
+
+## BUG-1355 (MED, FIXED 2026-11-08) — UPDATE 2026-11-08, the REMEDY LANDED: the FINISH REASON is now read on the
+production review path, a cut reply is a named ABSTENTION rather than a content objection, and the deep budget is
+the smallest MEASURED sufficient one (2600 -> 4000)
+
+**WHAT THE DEFECT ACTUALLY WAS, one layer under the two blocks above.** `scripts/r5_code_review.py` called
+`model_eval_suite.call`, which returns the TEXT of a reviewer reply and DISCARDS `finish_reason` — the one field
+that says whether the reply ENDED. So a draw the OUTPUT BUDGET cut was written to `governance/r5_reviews.jsonl` as
+an ordinary verdict, and `scripts/r5_review_gate.py` reported it with the same words it uses for a reviewer that
+CHOSE to abstain. That is the whole of the cost recorded above: not that a draw was cut, but that a cut draw was
+INDISTINGUISHABLE FROM A CONSIDERED ONE.
+
+**AND THE FIX WAS ALREADY IN THE TREE, ON THE WRONG PATH.** BUG-1114 (2026-10-30, FIXED) taught the EVAL harness
+this exact lesson and `call_ex` has returned `finish_reason, completion_tokens, prompt_tokens, max_tokens` ever
+since. `call` kept its old signature for its other callers — and the PRODUCTION review path was one of them. The
+field was available for weeks and unused where a budget fault costs a human an hour.
+
+**THE REPAIR, four files, no new dependency and no second review system.**
+1. `scripts/r5_code_review.py` — calls `call_ex`; every row now carries `finish_reason`, `completion_tokens` and
+   the budget the draw ACTUALLY ran under (`max_tokens`, beside `max_tokens_requested`, because a row that records
+   the ASK cannot describe a draw the budget cut); a reply whose `finish_reason` is `length` is recorded as
+   **TRUNCATED** with whatever it had parsed to preserved as `verdict_parsed`; the console prints the finish reason
+   on EVERY draw and a three-line TRUNCATED block naming the re-draw command.
+2. `config/r5_review_gate.yaml` — `tiers.deep.max_tokens: 2600 -> 4000`; `TRUNCATED` joins
+   `draw_policy.abstention`; the fast-tier sentence that RESTATED the deep number as "2600" now points at the cell
+   (a number with two homes is a number a reader can quote against itself, C12).
+3. `scripts/r5_review_gate.py` — `journal_row()` (a draw's conditions, read from the journal, which is their ONE
+   home), `refine_verdict()` (names an already-indecisive outcome `INDECISIVE(TRUNCATED)`, beside the existing
+   `INDECISIVE(SIZE_GUARD)` — the THIRD mechanical way this gate can end without a judgement), the draw's
+   conditions copied onto every receipt, a loud TRUNCATED line, and six new controls.
+4. `scripts/check_r5_verdicts.py` — three new controls: TRUNCATED never CERTIFIES, and it never CONTESTS a later
+   APPROVE (a budget fault must be fixable by a re-draw, not by an acknowledgement). No rail logic moved: `certify`
+   already refuses a non-APPROVE.
+
+**SEEN TO FIRE, end to end, on the live path (not a unit test).** A deliberately tiny draw —
+`--max-tokens 64` on `scripts/r5_code_review.py` — returns `finish=length generated=64`, writes
+`{"verdict": "TRUNCATED", "finish_reason": "length", "verdict_parsed": "UNPARSED", "truncated": true}` and exits 2;
+the GATE receipt for the same draw reads `verdict: INDECISIVE(TRUNCATED)` with `reviewer_draw.finish_reason:
+length`. BEFORE this change that identical draw was recorded as `UNPARSED` — an abstention that reads like a
+content failure and cannot be told from one. Controls: `r5_review_gate.py --selftest` 44/44 held (was 38);
+`check_r5_verdicts.py --selftest` 30/30 held (was 27). Both are ladder lines (justfile 104-105), so a control
+nothing runs is not the state of this repair (BUG-492).
+
+**THE NEW MEASUREMENT THAT CHANGES HOW THE NUMBER SHOULD BE READ.** The three post-fix deep draws on the files
+this repair edits came back `finish=stop` having generated **279, 279 and 189 tokens** — i.e. the seated reviewer
+does NOT normally approach its budget; it ends when it is finished. So the 2600-token truncations were CONTENT-
+dependent (one 81,079-char serving module with many concerns to enumerate), not a systemic near-miss. THIS IS THE
+ARGUMENT AGAINST A COEFFICIENT and for the FIELD: there is no constant that is safe for a reply whose length is a
+property of how much the reviewer finds, and there is a reliable way to know when you hit the limit.
+
+**WHAT WAS REFUSED, and each refusal is the reason it was refused.**
+- **A size -> token COEFFICIENT** (the plan recorded in the block above: "raise the budget above a declared
+  file-size floor"). ONE data point cannot fit a function, and D-3295 refused exactly that on a sibling rate — a
+  number fitted to a reading is re-fitted every time the reading moves. 4000 is the smallest MEASURED sufficient
+  budget, not a fit; a future module that needs more now SAYS so, which is the data a coefficient would have to
+  rest on.
+- **AUTOMATIC ESCALATION** (`call_with_escalation` already exists with a declared policy in
+  `config/eval_integrity.yaml#harness_budget`). Refused FOR THIS ROUND, on a hidden failure it would have created:
+  up to three attempts multiply the child's wall clock, and `scripts/r5_review_gate.py#gate_one` kills the child at
+  1800 s — so a large-file review could die at the gate's timeout AFTER being retried, recording INDECISIVE with no
+  verdict, which is the same class of confusion one layer out. If escalation is ever wanted, the timeout is the
+  thing that must move in the same commit.
+
+**THE CASCADES CHECKED BEFORE EDITING, and how each resolves.**
+- `tools/r5_reviewer_fixture.py:97` READS `tiers.deep.max_tokens`, so the reviewer BENCH now draws at 4000 while
+  every stored row was drawn at 2600. Resolved BY DECLARATION, not by luck: `model_eval_suite._gen_cfg_fp` states
+  "`max_tokens` is deliberately NOT in the fp: the budget is a retry lever (BUG-1114), not a quality signal, and
+  escalation must not change a row's identity" (BUG-1112) — so a budget change cannot pool two instruments into one
+  reading, and 4000 is a superset of what 2600 permitted.
+- Every historical DEEP-tier APPROVE at 2600 is now SUB-BUDGET under `check_r5_verdicts.py#certify` and cannot
+  certify a file on its own. The rail reads STAGED paths only, and a changed file owes a fresh draw at a new digest
+  anyway, so nothing committed is re-gated — but the move is ONE-WAY and is recorded in the config cell
+  (D-2644/D-3023: raised by a decision, never lowered by an edit).
+- `capability_assumption.re_test` names "a change to `tiers.deep.max_tokens`" as a re-test trigger. The claim it
+  re-tests is the WIDTH's wall-clock return, and the width is 1 (D-3319) — a reading cannot return a different
+  verdict about a width nothing uses. Recorded rather than silently skipped.
+
+**RESIDUALS.** (1) A module that needs more than 4000 tokens of deliberation will truncate again — and will now say
+so on the row, the receipt and the console. (2) `r5_code_review.py --max-tokens` still defaults to 1400 for a
+DIRECT invocation; untouched deliberately, because the gate always passes the tier's budget and changing the default
+would make a direct draw silently heavier than the caller asked. (3) Truncation RATE on the historical journal is
+UNMEASURED and now unmeasurable: the field was never written before today.

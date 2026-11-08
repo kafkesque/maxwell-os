@@ -119,10 +119,33 @@ tiers:
       (acc 0.8750 on the CURRENT instrument, 2026-11-02 - see the reading appended to #deep.why); gemma-4-E4B is
       REFUSED (false_approve 0.1250 OF ALL 24 ITEMS, which is 0.2500 of its 12 REJECT-gold items - the declared
       unit, BUG-1198 - > 0.10). The fast tier reuses the deep-tier reviewer because there is no
-      second cross-family passer yet; only the output budget stays lighter (2000 vs 2600 tokens).
+      second cross-family passer yet; only the output budget stays lighter (2000, against the deep cell's own
+      number - this sentence used to RESTATE that number as 2600 and would now be a second home for 4000, C12).
   deep:
     reviewer: gpt-oss-20b-MXFP4-Q8
-    max_tokens: 2600
+    # BUG-1355 (2026-11-08): 2600 -> 4000. THE NUMBER IS THE SMALLEST MEASURED SUFFICIENT BUDGET, NOT A FIT.
+    # MEASURED, one sitting, one instrument: at 2600 the seated reviewer returned INSUFFICIENT on FIVE consecutive
+    # draws of ONE 81,079-char module (pipeline/retrieve.py @sha256_16 b1a12302c0fffb64) and UNPARSED on
+    # pipeline/pipeline_paths.py (74,048 chars); at 4000 the SAME digests returned APPROVE with no change to the
+    # file, to the question or to the context note. The cut lands INSIDE the reviewer's reasoning, not inside the
+    # verdict object, so what comes back is a PARSED verdict from an UNFINISHED deliberation - which is why the
+    # failure PRESENTED AS A CONTENT OBJECTION, sent the author to rebut a concern that was never the objection,
+    # and cost an hour of work that changed nothing.
+    # THE SIGNAL IS THE LOAD-BEARING HALF. scripts/r5_code_review.py now records finish_reason on every row and
+    # names a budget-cut draw TRUNCATED instead of INSUFFICIENT; this number only removes the need for the signal
+    # on today's largest module. A gate that says TRUNCATED wastes one draw; a gate that stops mid-sentence and
+    # calls it a concern wastes an hour.
+    # NO SIZE -> TOKEN COEFFICIENT IS DECLARED, deliberately: one data point cannot fit one (D-3295 refuses a
+    # number fitted to a reading, and did on a sibling rate), and a formula nothing has measured is the D-3381
+    # class. If a future module still truncates at 4000, the finish reason now SAYS so, and the coefficient can be
+    # derived from real readings instead of guessed here. Until then the declared knob for one large file stays
+    # what it always was: --max-tokens on the command line.
+    # CONSEQUENCE, DECLARED: every deep-tier APPROVE drawn at the old 2600 now reads SUB-BUDGET under #draw_policy
+    # (scripts/check_r5_verdicts.py#certify) and cannot certify a file on its own. Nothing committed is re-gated -
+    # the rail reads STAGED paths and a changed file owes a fresh draw at a new digest anyway - so the practical
+    # cost is zero, but the move is ONE-WAY: this cell may be RAISED by a decision, never LOWERED by an edit
+    # (D-2644/D-3023), or truncated draws certify again the moment the declaration falls below the need.
+    max_tokens: 4000
     max_source_chars: 100000   # measured anchor: 98,664 chars reviewed; 152,853 crashed the server (BUG-746)
     status: PROMOTED_20261027
     why: >-
@@ -406,7 +429,14 @@ draw_policy:
   #: digests, 18 disagree only through an abstention and exactly ONE shows a substantive collision (5 REJECTs then 1
   #: APPROVE, sha256_16 4183a7d487ec9cdc, 2026-10-30). The declared line therefore follows the measurement rather than
   #: a preference — and it is why the policy does NOT simply ban re-draws, which would have cost those 16 approvals.
-  abstention: [INSUFFICIENT, UNPARSED]
+  #: TRUNCATED JOINS THE ABSTENTIONS (BUG-1355, 2026-11-08), and it belongs here for a reason the other two do not
+  #: have: a truncated reply may PARSE. MEASURED at the old 2600-token deep budget: five INSUFFICIENT draws on one
+  #: digest, and the same digest APPROVEd at 4000 - i.e. the instrument was cut mid-deliberation and emitted its
+  #: tentative verdict. So a draw whose finish_reason is `length` is not a judgement ABOUT THE FILE whatever it says
+  #: it is, and scripts/r5_code_review.py writes it as TRUNCATED (keeping the parsed value beside it under
+  #: `verdict_parsed`, because what a cut draw said is evidence about the INSTRUMENT). It is an abstention and not a
+  #: terminal verdict precisely so that a re-draw at a larger budget is not "shopping": nothing was judged here.
+  abstention: [INSUFFICIENT, UNPARSED, TRUNCATED]
   #: A TERMINAL verdict is a judgement about the artefact. Re-drawing one on IDENTICAL bytes is the shopping BUG-1199
   #: forbids, so the commit rail REFUSES such a digest unless an acknowledgement below names it. Refusing rather than
   #: ignoring is what keeps this declaration from being a comment; the acknowledgement is the lawful way out, so a

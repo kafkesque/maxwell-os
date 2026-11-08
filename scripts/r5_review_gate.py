@@ -68,6 +68,14 @@ VERDICT_LAYER_FAIL: str = "LAYER_FAIL"
 VERDICT_BY_RC: dict = {0: "APPROVE", 1: "REJECT", 2: "INDECISIVE"}
 VERDICT_NO_VERDICT: str = "INDECISIVE"
 VERDICT_SIZE_GUARD: str = "INDECISIVE(SIZE_GUARD)"
+#: BUG-1355: the third way a gate can end WITHOUT a judgement, named instead of implied. A draw whose reply the BUDGET
+#: ended is not an abstention ON THE FILE, so reporting it as INSUFFICIENT sends the author to answer a concern that
+#: was never the objection - MEASURED 2026-11-08: five INSUFFICIENT draws of one digest at --max-tokens 2600, APPROVE
+#: on the same digest at 4000. It sits beside VERDICT_SIZE_GUARD because both are "no verdict, and here is the
+#: mechanical reason", and neither is a reading of the code.
+VERDICT_TRUNCATED: str = "INDECISIVE(TRUNCATED)"
+#: The finish reason the reviewer reports when the BUDGET, not the model, ended a reply (model_eval_suite.call_ex).
+FINISH_TRUNCATED: str = "length"
 
 #: D-3311: at a width above 1 two workers write into ONE stdout, so a line is emitted under a lock and TAGGED with
 #: the file its worker is gating. The tag is per-THREAD, so the call sites inside gate_one are still the plain
@@ -101,10 +109,31 @@ def verdict_of(rc: int, journal_gained_verdict: bool) -> str:
     return VERDICT_BY_RC.get(rc, "INDECISIVE")
 
 
-def journal_has_verdict(journal: Path, rel: str, digest16: str) -> bool:
-    """Whether the reviewer's journal holds a verdict line for THIS file and digest (the verdict's ONE home)."""
+def journal_row(journal: Path, rel: str, digest16: str) -> dict | None:
+    """The LAST journal row for THIS file and digest, or None - the draw's own conditions, read from its one home.
+
+    BUG-1355: the gate could tell WHETHER a verdict existed but not WHAT it was drawn under, so a reply the budget cut
+    was reported with the same words as a reply the reviewer chose to abstain from. The row carries finish_reason, the
+    budget actually used and the value the cut draw had parsed to; copying them onto the receipt is what lets a reader
+    (and this gate's own label) tell a budget fault from a content objection.
+
+    THE LAST ROW WINS, deliberately: the journal is append-only and a digest may be drawn more than once (D-3352), so
+    the most recent draw is the state of the evidence now. An earlier row is still there for a reader who wants the
+    history, which is the whole point of not rewriting it.
+
+    Args:
+        journal: the verdict journal path (config/r5_review_gate.yaml#verdict_journal).
+        rel: repo-relative file the verdict is about.
+        digest16: first 16 hex chars of the reviewed bytes.
+
+    Returns:
+        The last matching row as a dict, or None when the journal has no row for these bytes.
+    """
     if not journal.exists():
-        return False
+        return None
+    found: dict | None = None
+    #: The scan window is the tail, not the whole file: a journal is append-only and can be years long, and this runs
+    #: immediately after the reviewer appended its row. A row older than the last 50 lines is not this run's draw.
     for line in journal.read_text(encoding="utf-8").splitlines()[-50:]:
         if not line.strip():
             continue
@@ -113,8 +142,38 @@ def journal_has_verdict(journal: Path, rel: str, digest16: str) -> bool:
         except Exception:  # noqa: BLE001 - a malformed line is not a verdict, and must not stop the scan
             continue
         if str(entry.get("file")) == rel and str(entry.get("sha256_16")) == digest16:
-            return True
-    return False
+            found = entry
+    return found
+
+
+def journal_has_verdict(journal: Path, rel: str, digest16: str) -> bool:
+    """Whether the reviewer's journal holds a verdict line for THIS file and digest (the verdict's ONE home)."""
+    return journal_row(journal, rel, digest16) is not None
+
+
+def refine_verdict(verdict: str, finish: object) -> str:
+    """NAME the mechanical reason a gate ended without a judgement, when there is one (BUG-1355).
+
+    The DEMOTION - a cut reply is not a verdict - happens in the reviewer, once, at the point the reply is parsed
+    (scripts/r5_code_review.py#review). This function does NOT re-decide that; it only relabels an already-indecisive
+    outcome with the reason, so an operator reads "the budget cut this" instead of "the reviewer objected".
+
+    The asymmetry is deliberate and is the reason this is not a rewrite of `verdict_of`: an APPROVE or a REJECT is a
+    judgement that exists, and this gate restates no verdict (D-2646). If a cut draw ever arrived here reading APPROVE
+    the defect would be in the producer, and silently relabelling a verdict in the consumer is how the same class of
+    bug gets buried one layer down.
+
+    Args:
+        verdict: the verdict label this gate computed (APPROVE / REJECT / INDECISIVE / LAYER_FAIL / ...).
+        finish: the finish_reason recorded on the draw, or None when the row predates the field.
+
+    Returns:
+        ``INDECISIVE(TRUNCATED)`` when the outcome was already indecisive and the reply was cut by the budget;
+        otherwise ``verdict`` unchanged.
+    """
+    if verdict in (VERDICT_NO_VERDICT, VERDICT_BY_RC.get(2, "INDECISIVE")) and str(finish or "") == FINISH_TRUNCATED:
+        return VERDICT_TRUNCATED
+    return verdict
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -558,7 +617,28 @@ def gate_one(rel: str, cfg: dict, tier_name: str, no_llm: bool, context: list, m
     # BUG-746: a VERDICT exists only if the reviewer WROTE one for this file+digest - never because a process
     # exited 0 or 1. A crash, a timeout or an empty stdout must not be readable as a decision in either direction.
     gained: bool = journal_has_verdict(REPO / cfg["verdict_journal"], rel, str(record["sha256_16"]))
+    row: dict | None = journal_row(REPO / cfg["verdict_journal"], rel, str(record["sha256_16"]))
     record["verdict"] = verdict_of(proc.returncode, gained)
+    #: BUG-1355: the DRAW's conditions go on the receipt, because "no verdict" has three mechanically different causes
+    #: here - a crash, a source too large to send, and a reply the budget cut - and until this line landed only the
+    #: first two were named. The row is the verdict's own home, so the values are COPIED rather than re-derived.
+    record["reviewer_draw"] = ({
+        "finish_reason": row.get("finish_reason"),
+        "completion_tokens": row.get("completion_tokens"),
+        "max_tokens": row.get("max_tokens"),
+        "verdict_in_journal": row.get("verdict"),
+        "verdict_parsed": row.get("verdict_parsed"),
+        "truncated": bool(row.get("truncated")),
+    } if row else None)
+    record["verdict"] = refine_verdict(record["verdict"], (row or {}).get("finish_reason"))
+    if record["verdict"] == VERDICT_TRUNCATED:
+        _emit("  TRUNCATED  finish_reason=" + str((row or {}).get("finish_reason")) + " at max_tokens="
+              + str((row or {}).get("max_tokens")) + " (generated " + str((row or {}).get("completion_tokens"))
+              + "): THE BUDGET ENDED THIS REPLY. It is NOT a judgement about " + rel + " and NOT an objection to it"
+              + (" - the cut reply had said " + str((row or {}).get("verdict_parsed"))
+                 if (row or {}).get("verdict_parsed") else "")
+              + ". Re-draw: python3 scripts/r5_review_gate.py --file " + rel + " --max-tokens <larger>"
+              + " (or raise tiers." + tier_name + ".max_tokens, the declared home - BUG-1355)")
     record["verdict_exit"] = (cfg["exit"]["approve"] if record["verdict"] == "APPROVE"
                               else cfg["exit"]["fail"] if record["verdict"] == "REJECT"
                               else cfg["exit"]["indecisive"])
@@ -652,6 +732,40 @@ def selftest() -> int:
           verdict_of(0, False) == "INDECISIVE", verdict_of(0, False))
     check("an unknown exit with NO verdict is INDECISIVE",
           verdict_of(137, False) == "INDECISIVE", verdict_of(137, False))
+    # BUG-1355: a reply the BUDGET ended is NAMED, and it is named only where it is true. Three directions, because a
+    # relabel that fires too widely is as misleading as one that never fires - the first would turn a real abstention
+    # into a budget complaint, the second is the defect this repairs.
+    check("a draw the BUDGET cut is named INDECISIVE(TRUNCATED), never left reading as an abstention on the file "
+          "(BUG-1355)",
+          [refine_verdict("INDECISIVE", "length"), refine_verdict(VERDICT_NO_VERDICT, "length")]
+          == [VERDICT_TRUNCATED, VERDICT_TRUNCATED],
+          [refine_verdict("INDECISIVE", "length"), refine_verdict(VERDICT_NO_VERDICT, "length")])
+    check("a reply that ENDED is left reading exactly as it read (a content abstention is not a budget complaint)",
+          [refine_verdict("INDECISIVE", "stop"), refine_verdict("INDECISIVE", None)]
+          == ["INDECISIVE", "INDECISIVE"],
+          [refine_verdict("INDECISIVE", "stop"), refine_verdict("INDECISIVE", None)])
+    check("a JUDGEMENT is never relabelled by this gate - the demotion is the reviewer's act, one home, so a cut "
+          "APPROVE can only arrive here as a producer BUG and must stay visible as one (D-2646)",
+          [refine_verdict("APPROVE", "length"), refine_verdict("REJECT", "length")] == ["APPROVE", "REJECT"],
+          [refine_verdict("APPROVE", "length"), refine_verdict("REJECT", "length")])
+    # journal_row is the ONE reader of a draw's conditions: it must return the LAST row for the bytes (D-3352 says the
+    # journal is append-only and may hold several draws), and nothing at all for bytes nobody drew on.
+    _jrow: Path = tmp / "journal_rows.jsonl"
+    _jrow.write_text(chr(10).join(json.dumps(r) for r in (
+        {"file": "scripts/z.py", "sha256_16": "aa", "verdict": "INSUFFICIENT", "finish_reason": "length",
+         "max_tokens": 2600},
+        {"file": "scripts/z.py", "sha256_16": "bb", "verdict": "APPROVE", "finish_reason": "stop", "max_tokens": 4000},
+        {"file": "scripts/z.py", "sha256_16": "aa", "verdict": "APPROVE", "finish_reason": "stop", "max_tokens": 4000},
+    )) + chr(10), encoding="utf-8")
+    check("the gate reads a draw's CONDITIONS from the journal's LAST row for those bytes (a re-draw supersedes the "
+          "reading, never the artifact)",
+          (journal_row(_jrow, "scripts/z.py", "aa") or {}).get("max_tokens") == 4000,
+          journal_row(_jrow, "scripts/z.py", "aa"))
+    check("bytes nobody drew on have NO row, so 'no verdict' stays distinguishable from 'no draw'",
+          journal_row(_jrow, "scripts/z.py", "cc") is None, journal_row(_jrow, "scripts/z.py", "cc"))
+    check("a TRUNCATED draw exists in the journal as a row, so the ledger cannot say 'no verdict' about a draw the "
+          "budget cut",
+          journal_has_verdict(_jrow, "scripts/z.py", "aa") is True, "aa")
     check("every tier declares a source cap that a reviewer can actually be sent (BUG-746)",
           all(int(t.get("max_source_chars") or 0) >= 1000 for t in cfg["tiers"].values()),
           {n: t.get("max_source_chars") for n, t in cfg["tiers"].items()})

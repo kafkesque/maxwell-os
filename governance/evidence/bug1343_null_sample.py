@@ -231,13 +231,66 @@ def _re_read(cluster: dict, segments: dict[str, dict], model: str, few: tuple[st
     return row
 
 
+def _sensitivity(rd: dict) -> dict:
+    """THE CORRECTION THE TWO NUMBERS DEMAND, and the reason the raw rate may not be quoted alone.
+
+    MEASURED 2026-11-08: the raw false-NULL rate is 1.9-2.0%, and the control arm pass rate is 22.4%. Those two
+    numbers are not independent. The control arm is 49 clusters the GENERATOR extracted from, so a second family
+    that re-extracts only 22.4% of them has a SENSITIVITY of 0.224 on this task — and a re-read of the NULL
+    population only ever sees `sensitivity x (rows that really held an object)`. Dividing the observed rate by the
+    sensitivity is therefore the smallest correction the data supports:
+
+        P(second family extracts | generator said NULL) = false-NULL rate
+        false-NULL rate = true false-NULL rate x sensitivity      [if B invents none from empty passages]
+        true false-NULL rate ~= observed / sensitivity
+
+    THE ASSUMPTION IS NAMED, NOT BURIED: this assumes B is as sensitive to an object the GENERATOR MISSED as to one
+    it FOUND. The controls are A's hits, which are plausibly the more explicit passages, so B would be LESS sensitive
+    on A's misses and the corrected rate is a LOWER BOUND. That direction is stated in `why` because a correction
+    that flatters its own arithmetic is the class this repo keeps paying for.
+    """
+    sens = rd.get("control_pass_pct")
+    raw = rd.get("false_null_rate_population_weighted_pct")
+    if not sens or raw is None:
+        return {"second_family_sensitivity_pct": sens, "implied_false_null_rate_pct": None,
+                "why": "the control arm did not answer, so the raw rate cannot be corrected and must not be quoted"}
+    implied = round(raw / (float(sens) / 100.0), 1)
+    return {
+        "second_family_sensitivity_pct": sens,
+        "implied_false_null_rate_pct": implied,
+        "why": f"raw {raw}% / sensitivity {sens}% = {implied}%. A LOWER BOUND: the controls are the generator's "
+               f"HITS, plausibly easier than its misses, so a second family is less sensitive on the population "
+               f"this divides — the true rate, if it differs, is higher. An implied rate above 100% is not an "
+               f"error: it says the second family is too insensitive for the correction to mean anything, which "
+               f"is itself the finding.",
+    }
+
+
+def _recompute(path: Path) -> dict:
+    """Re-derive the corrected fields from an EXISTING receipt — zero model calls, so the artefact can be
+    completed without re-running 259 of them (and so the correction has exactly one home)."""
+    receipt: dict = json.loads(path.read_text(encoding="utf-8"))
+    receipt["reading"].update(_sensitivity(receipt["reading"]))
+    path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return receipt
+
+
 def main(argv: list[str] | None = None) -> int:
     """Draw the sample, then re-read it with a second family and report the coefficient."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="deterministic phases only: strata + sample, 0 calls")
     ap.add_argument("--limit", type=int, default=SAMPLE_N, help="re-read only the first N of the sample (smoke)")
     ap.add_argument("--controls", type=int, default=CONTROL_N, help="how many control clusters to re-read")
+    ap.add_argument("--recompute", action="store_true",
+                    help="complete an EXISTING receipt's corrected fields; 0 model calls")
     args = ap.parse_args(argv)
+
+    if args.recompute:
+        done = _recompute(ROOT / "governance" / "evidence" / "bug1343_null_sample.json")
+        rd0: dict = done["reading"]
+        print(f"recomputed: sensitivity {rd0['second_family_sensitivity_pct']}% -> implied false-NULL rate "
+              f"{rd0['implied_false_null_rate_pct']}%")
+        return 0
 
     nulls, with_fb, census = _population()
     print(f"population: {census['clusters']:,} clusters, {census['stage2_rows']:,} stage-2 rows, "
@@ -354,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
             "anything would pass the control and inflate the rate — read the two numbers together",
         ],
     })
+    receipt["reading"].update(_sensitivity(receipt["reading"]))
     out = ROOT / "governance" / "evidence" / "bug1343_null_sample.json"
     out.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     rd: dict = receipt["reading"]
@@ -363,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
           f"(the sweep is priced on THIS number — the sample over-weights rare cue cells by design)")
     print(f"cue ABSENT        {rd['cue_absent']['rate_pct']}%  (n={rd['cue_absent']['n']})")
     print(f"cue PRESENT       {rd['cue_present']['rate_pct']}%  (n={rd['cue_present']['n']})")
+    print(f"CORRECTED         {rd['implied_false_null_rate_pct']}% implied true rate = raw / the control arm's own "
+          f"sensitivity ({rd['second_family_sensitivity_pct']}%) — a LOWER bound")
     print(f"control           {rd['control_pass_pct']}% still extracted ({rd['control_still_FB']} of "
           f"{rd['control_answered']}) — the guard against a dead second family")
     print(f"→ {out.relative_to(ROOT)}")

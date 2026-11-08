@@ -1,0 +1,3972 @@
+{
+  "bug": "BUG-1343",
+  "remedy": 2,
+  "what": "the false-NULL rate of the S2 extraction, and whether the declared contamination cue predicts it",
+  "instrument": {
+    "generator_family": "Qwen3-Coder-30B-A3B-Instruct-MLX-4bit",
+    "second_family": "gpt-oss-20b-MXFP4-Q8",
+    "temp": 0.0,
+    "sample": 209,
+    "controls": 50,
+    "seed": 1343,
+    "renderer": "build_convergent_prompt / build_single_source_prompt (the shipped ones)"
+  },
+  "census": {
+    "clusters": 12514,
+    "stage2_rows": 8217,
+    "with_fb": 8217,
+    "with_no_fb": 4415
+  },
+  "cue_share_pct": 1.4,
+  "strata": {
+    "2|cue=False": 3013,
+    "2|cue=True": 5,
+    "3|cue=False": 611,
+    "3|cue=True": 2,
+    "4-5|cue=False": 341,
+    "6+|cue=False": 387,
+    "6+|cue=True": 56
+  },
+  "control_ids": [
+    "cluster_34486_s4",
+    "cluster_15411",
+    "cluster_38814",
+    "cluster_8964",
+    "cluster_40540",
+    "cluster_18226",
+    "cluster_8550",
+    "cluster_17056",
+    "cluster_23847",
+    "cluster_32156",
+    "cluster_22642",
+    "cluster_164",
+    "cluster_17780",
+    "cluster_29265",
+    "cluster_3591",
+    "cluster_5807_s0",
+    "cluster_10792",
+    "cluster_14468",
+    "cluster_18815",
+    "cluster_13512",
+    "cluster_36565",
+    "cluster_4111",
+    "cluster_40286",
+    "cluster_1837",
+    "cluster_8021",
+    "cluster_8536",
+    "cluster_2664",
+    "cluster_28829",
+    "cluster_30786",
+    "cluster_14471",
+    "cluster_27755",
+    "cluster_17338_s6",
+    "cluster_754",
+    "cluster_8711",
+    "cluster_20352",
+    "cluster_5816",
+    "cluster_15316",
+    "cluster_18914",
+    "cluster_35961_s0",
+    "cluster_32665",
+    "cluster_36727",
+    "cluster_21293",
+    "cluster_12363",
+    "cluster_10679_s3",
+    "cluster_31636",
+    "cluster_13209",
+    "cluster_25603",
+    "cluster_30089",
+    "cluster_22407",
+    "cluster_6550"
+  ],
+  "sample_ids": [
+    {
+      "cluster_id": "cluster_29721",
+      "size": 2,
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_15745",
+      "size": 2,
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_29318",
+      "size": 2,
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_10061",
+      "size": 2,
+      "cue": "",
+      "book": "Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood_ R. Buck"
+    },
+    {
+      "cluster_id": "cluster_41787",
+      "size": 2,
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_11608",
+      "size": 2,
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_38512",
+      "size": 2,
+      "cue": "",
+      "book": "Why design matters _ conversations with the world_s most -- Debbie Mil"
+    },
+    {
+      "cluster_id": "cluster_4708",
+      "size": 2,
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_40732",
+      "size": 2,
+      "cue": "",
+      "book": "365 habits of successful graphic designers  insider secrets from top d"
+    },
+    {
+      "cluster_id": "cluster_16403",
+      "size": 2,
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_18959",
+      "size": 2,
+      "cue": "",
+      "book": "Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra_ S"
+    },
+    {
+      "cluster_id": "cluster_44768",
+      "size": 2,
+      "cue": "",
+      "book": "graphic-design-solutions-4th-edition.md"
+    },
+    {
+      "cluster_id": "cluster_41212",
+      "size": 2,
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_7148",
+      "size": 2,
+      "cue": "",
+      "book": "DK Signs and Symbols.md"
+    },
+    {
+      "cluster_id": "cluster_43999",
+      "size": 2,
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_863",
+      "size": 2,
+      "cue": "",
+      "book": "A smile in the mind _ witty thinking in graphic design -- Beryl McAlho"
+    },
+    {
+      "cluster_id": "cluster_18391",
+      "size": 2,
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_44925",
+      "size": 2,
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_21564",
+      "size": 2,
+      "cue": "",
+      "book": "No Logo (Naomi Klein) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_43530",
+      "size": 2,
+      "cue": "",
+      "book": "[Umberto_Eco]_Role_of_the_Reader__Explorations_in_(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_23229",
+      "size": 2,
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_42249",
+      "size": 2,
+      "cue": "",
+      "book": "[Philippe_Lacoue-Labarthe]_Typography__Mimesis,_Ph(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24031",
+      "size": 2,
+      "cue": "",
+      "book": "Probability theory the logic of science (E. T. Jaynes, G. Larry Bretth"
+    },
+    {
+      "cluster_id": "cluster_39755",
+      "size": 2,
+      "cue": "",
+      "book": "[David_Machin]_Visual_Communication(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_22816",
+      "size": 2,
+      "cue": "",
+      "book": "On Writing Well, 30th Anniversary Edition An Informal Guide to Writing"
+    },
+    {
+      "cluster_id": "cluster_23633",
+      "size": 2,
+      "cue": "",
+      "book": "Poor Charlie’s Almanack The Essential Wit and Wisdom of Charles T. Mun"
+    },
+    {
+      "cluster_id": "cluster_14006",
+      "size": 2,
+      "cue": "",
+      "book": "How to Do Nothing Resisting the Attention Economy (Jenny Odell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_42990",
+      "size": 2,
+      "cue": "",
+      "book": "[Shoshana_Zuboff]_The_Age_of_Surveillance_Capitali(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_41698",
+      "size": 2,
+      "cue": "",
+      "book": "[Paul_Cobley,_John_Deely,_Kalevi_Kull,_Susan_Petri(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_40238",
+      "size": 2,
+      "cue": "",
+      "book": "[Garfield, Simon] Just my type a book about font.md"
+    },
+    {
+      "cluster_id": "cluster_34175",
+      "size": 2,
+      "cue": "",
+      "book": "The Secret Lives of Color by Clair Kassia St.md"
+    },
+    {
+      "cluster_id": "cluster_43421",
+      "size": 2,
+      "cue": "",
+      "book": "[Umberto_Eco]_A_Theory_of_Semiotics(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_11446",
+      "size": 2,
+      "cue": "",
+      "book": "Giving Type Meaning  Context and Craft in Typography (Mia Cinelli) (Z-"
+    },
+    {
+      "cluster_id": "cluster_32081",
+      "size": 2,
+      "cue": "",
+      "book": "The Language of New Media (Leonardo Books) -- Lev Manovich -- Leonardo"
+    },
+    {
+      "cluster_id": "cluster_3964",
+      "size": 2,
+      "cue": "",
+      "book": "Branding In Five and a Half Steps (Johnson, Michael) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_33357",
+      "size": 2,
+      "cue": "",
+      "book": "The Power and Influence of Illustration_ Achieving impact and lasting "
+    },
+    {
+      "cluster_id": "cluster_16001",
+      "size": 2,
+      "cue": "",
+      "book": "Information architects (Bradford, Peter, 1936- Wurman, Richard Saul et"
+    },
+    {
+      "cluster_id": "cluster_32786",
+      "size": 2,
+      "cue": "",
+      "book": "The New Abnormal The Rise of the Biomedical Security State.md"
+    },
+    {
+      "cluster_id": "cluster_22397",
+      "size": 2,
+      "cue": "",
+      "book": "Ogilvy on Advertising in the Digital Age (Miles Young) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_44353",
+      "size": 2,
+      "cue": "",
+      "book": "epdf.tips_illustrated-dictionary-of-symbols-in-eastern-and-w.md"
+    },
+    {
+      "cluster_id": "cluster_44197",
+      "size": 2,
+      "cue": "",
+      "book": "epdf.pub_motion-graphic-design-applied-history-and-aestheti.md"
+    },
+    {
+      "cluster_id": "cluster_26810",
+      "size": 2,
+      "cue": "",
+      "book": "Speculative Everything Design, Fiction, and Social Dreaming (Anthony D"
+    },
+    {
+      "cluster_id": "cluster_8972",
+      "size": 2,
+      "cue": "",
+      "book": "Designing Brand Identity (Alina Wheeler, Rob Meyerson) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_5350",
+      "size": 2,
+      "cue": "",
+      "book": "Coleman_John_-_The_Tavistock_Institute_of_Human_Relations1.md"
+    },
+    {
+      "cluster_id": "cluster_42778",
+      "size": 2,
+      "cue": "",
+      "book": "[Sean_Hall]_This_Means_This,_This_Means_That__A_Us(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_12918",
+      "size": 2,
+      "cue": "",
+      "book": "Graphic style  from Victorian to digital (Heller, Steven, Chwast, Seym"
+    },
+    {
+      "cluster_id": "cluster_22177",
+      "size": 2,
+      "cue": "",
+      "book": "OSINT Techniques_ Resources for Uncovering Online -- Michael Bazzell, "
+    },
+    {
+      "cluster_id": "cluster_42683",
+      "size": 2,
+      "cue": "",
+      "book": "[Ruth E Page_ Beatrix Busse_ Nina N rgaard_ Micha.md"
+    },
+    {
+      "cluster_id": "cluster_33891",
+      "size": 2,
+      "cue": "",
+      "book": "The SAGE Handbook Of Current Developments In Grounded Theory by Antony"
+    },
+    {
+      "cluster_id": "cluster_19906",
+      "size": 2,
+      "cue": "",
+      "book": "Metamodernism Historicity, Affect, and Depth After Postmodernism by Ro"
+    },
+    {
+      "cluster_id": "cluster_7591",
+      "size": 2,
+      "cue": "",
+      "book": "Data Visualization for Design Thinking_Winifred E. Newman_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_18606",
+      "size": 2,
+      "cue": "",
+      "book": "Marketing Management 16th Edition Paperback -- Kotler,philip & keller "
+    },
+    {
+      "cluster_id": "cluster_35011",
+      "size": 2,
+      "cue": "",
+      "book": "The VJ book _ inspirations and practical advice for live -- Spinrad, P"
+    },
+    {
+      "cluster_id": "cluster_29943",
+      "size": 2,
+      "cue": "",
+      "book": "The Cambridge Handbook of the Law of Algorithms (Cambridge -- Woodrow "
+    },
+    {
+      "cluster_id": "cluster_17931",
+      "size": 2,
+      "cue": "",
+      "book": "Maintenance of Everything Part One (Stewart Brand) (z-library.sk, 1lib"
+    },
+    {
+      "cluster_id": "cluster_40498",
+      "size": 2,
+      "cue": "",
+      "book": "[James Hoopes] Peirce on Signs Writings on Semiot.md"
+    },
+    {
+      "cluster_id": "cluster_37364",
+      "size": 2,
+      "cue": "",
+      "book": "VJ_ AUDIO-VISUAL ART + VJ CULTURE_ ED_ BY MICHAEL FAULKNER -- Unknown "
+    },
+    {
+      "cluster_id": "cluster_2905",
+      "size": 2,
+      "cue": "",
+      "book": "Ariely, Dan - Predictably Irrational_ The Hidden Forces That Shape Our"
+    },
+    {
+      "cluster_id": "cluster_2222",
+      "size": 2,
+      "cue": "",
+      "book": "An Introduction to General Systems Thinking_ Systems Thinking, no. 1_G"
+    },
+    {
+      "cluster_id": "cluster_29355",
+      "size": 2,
+      "cue": "",
+      "book": "The Body Keeps the Score -- Bessel van der Kolk MD -- 2014 -- Penguin "
+    },
+    {
+      "cluster_id": "cluster_16773",
+      "size": 2,
+      "cue": "",
+      "book": "Kimberley_Elam_Geometry_of_Design.md"
+    },
+    {
+      "cluster_id": "cluster_32465",
+      "size": 2,
+      "cue": "",
+      "book": "The Listening Society A Metamodern Guide to Politics by Hanzi Freinach"
+    },
+    {
+      "cluster_id": "cluster_20052",
+      "size": 2,
+      "cue": "",
+      "book": "Michael Easter - Scarcity Brain_ Fix Your Craving Mindset and Rewire Y"
+    },
+    {
+      "cluster_id": "cluster_19635",
+      "size": 2,
+      "cue": "",
+      "book": "Meme wars  the creative destruction of neoclassical economics (Lasn et"
+    },
+    {
+      "cluster_id": "cluster_35423",
+      "size": 2,
+      "cue": "",
+      "book": "The golden ratio the story of phi, the worlds most astonishing number "
+    },
+    {
+      "cluster_id": "cluster_25718",
+      "size": 2,
+      "cue": "",
+      "book": "Sacred Geometry and Spiritual Symbolism The Blueprint for Creation Don"
+    },
+    {
+      "cluster_id": "cluster_28021",
+      "size": 2,
+      "cue": "",
+      "book": "The Adweek Copywriting Handbook The Ultimate Guide to Writing Powerful"
+    },
+    {
+      "cluster_id": "cluster_20527",
+      "size": 2,
+      "cue": "",
+      "book": "Moments politiques (Ranciere, Jacques) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_38888",
+      "size": 2,
+      "cue": "",
+      "book": "Your AI Roadmap_ Actions to Expand Your Career, Money, and -- Joan Pal"
+    },
+    {
+      "cluster_id": "cluster_10565",
+      "size": 2,
+      "cue": "",
+      "book": "Form and code in design, art, and architecture -- Casey Reas_ Chandler"
+    },
+    {
+      "cluster_id": "cluster_13923",
+      "size": 2,
+      "cue": "",
+      "book": "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Ed"
+    },
+    {
+      "cluster_id": "cluster_2678",
+      "size": 2,
+      "cue": "",
+      "book": "Antifragile (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk)."
+    },
+    {
+      "cluster_id": "cluster_6188",
+      "size": 2,
+      "cue": "",
+      "book": "Contagious (Jonah Berger) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_30624",
+      "size": 2,
+      "cue": "",
+      "book": "The Education of a Graphic Designer, 3rd Edition.md"
+    },
+    {
+      "cluster_id": "cluster_33755",
+      "size": 2,
+      "cue": "",
+      "book": "The Psychology Behind Design A Marketing Perspective (Jeongmin Lee, Wu"
+    },
+    {
+      "cluster_id": "cluster_12725",
+      "size": 2,
+      "cue": "",
+      "book": "Graphic Artists Guild Handbook Pricing & Ethical Guidelines The Graphi"
+    },
+    {
+      "cluster_id": "cluster_31094",
+      "size": 2,
+      "cue": "",
+      "book": "The Functional Art_ An introduction to information graphics and visual"
+    },
+    {
+      "cluster_id": "cluster_1517",
+      "size": 2,
+      "cue": "",
+      "book": "Aesthetics_of_Interaction_in_Digital_Art_ebook3000.md"
+    },
+    {
+      "cluster_id": "cluster_20756",
+      "size": 2,
+      "cue": "",
+      "book": "Moving Objects A Cultural History of Emotive Design (Damon Taylor) (z-"
+    },
+    {
+      "cluster_id": "cluster_14998",
+      "size": 2,
+      "cue": "",
+      "book": "I Am Not a Robot My Year Using AI to Do (Almost) Everything (Joanna St"
+    },
+    {
+      "cluster_id": "cluster_1826",
+      "size": 2,
+      "cue": "",
+      "book": "Algorithms to Live By The Computer Science of Human Decisions (Brian C"
+    },
+    {
+      "cluster_id": "cluster_35639",
+      "size": 2,
+      "cue": "",
+      "book": "The-Design-of-Everyday-Things-Revised-and-Expanded-Edition.md"
+    },
+    {
+      "cluster_id": "cluster_12550",
+      "size": 2,
+      "cue": "",
+      "book": "Good StrategyBad Strategy (Rumelt, Richard) (z-library.sk, 1lib.sk, z-"
+    },
+    {
+      "cluster_id": "cluster_40909",
+      "size": 2,
+      "cue": "",
+      "book": "[Marcel_Danesi]_Understanding_Media_Semiotics(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_9314",
+      "size": 2,
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_6610",
+      "size": 2,
+      "cue": "",
+      "book": "Creative Motion Graphic Titling for Film, Video, and the Web Dynamic M"
+    },
+    {
+      "cluster_id": "cluster_41024",
+      "size": 2,
+      "cue": "",
+      "book": "[Marcel_Danesi_(auth.)]_Of_Cigarettes,_High_Heels,(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_41758",
+      "size": 2,
+      "cue": "",
+      "book": "Semiotics The Basics Daniel Chandler liber3.md"
+    },
+    {
+      "cluster_id": "cluster_39980",
+      "size": 2,
+      "cue": "",
+      "book": "[Ellen_Lupton_&_Jennifer_Cole_Phillips]_Graphic_De(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_6741",
+      "size": 2,
+      "cue": "",
+      "book": "Creative personal branding _ create opportunities, grow -- Salenbacher"
+    },
+    {
+      "cluster_id": "cluster_40626",
+      "size": 2,
+      "cue": "",
+      "book": "[John_Deely]_Purely_Objective_Reality_(Semiotics,_(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_8189",
+      "size": 2,
+      "cue": "",
+      "book": "Defining Visual Rhetorics (Charles A. Hill, Marguerite Helmers) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_9116",
+      "size": 2,
+      "cue": "",
+      "book": "Designing for Growth A Design Thinking Toolkit for Managers (Columbia "
+    },
+    {
+      "cluster_id": "cluster_25662",
+      "size": 2,
+      "cue": "",
+      "book": "SYSTEMANTICS. THE SYSTEMS BIBLE_John Gall [Gall, John]_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_28194",
+      "size": 2,
+      "cue": "",
+      "book": "The Antidote Happiness for People Who Can’t Stand Positive Thinking (O"
+    },
+    {
+      "cluster_id": "cluster_20106",
+      "size": 2,
+      "cue": "",
+      "book": "Million Dollar Micro Business How to Turn Your Expertise Into a Digita"
+    },
+    {
+      "cluster_id": "cluster_37926",
+      "size": 2,
+      "cue": "",
+      "book": "Visual Thinking (Rudolf Arnheim) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_37645",
+      "size": 2,
+      "cue": "",
+      "book": "Visual Metaphor and Drawn Narratives Embodied Cognition and Expression"
+    },
+    {
+      "cluster_id": "cluster_8751",
+      "size": 2,
+      "cue": "",
+      "book": "Design for Motion  Fundamentals and Techniques of Motion Design (Austi"
+    },
+    {
+      "cluster_id": "cluster_23841",
+      "size": 2,
+      "cue": "",
+      "book": "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair E"
+    },
+    {
+      "cluster_id": "cluster_42487",
+      "size": 2,
+      "cue": "",
+      "book": "[Robert_,_E._Innis]_Semiotics__An_Introductory_Ant(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_7085",
+      "size": 2,
+      "cue": "",
+      "book": "Culture jam (Kalle Lasn) (subversion).md"
+    },
+    {
+      "cluster_id": "cluster_14787",
+      "size": 2,
+      "cue": "",
+      "book": "Human Compatible _ Artificial Intelligence and the Problem -- Stuart J"
+    },
+    {
+      "cluster_id": "cluster_33423",
+      "size": 2,
+      "cue": "",
+      "book": "The Practice Of Market Research From Data To Insight (Fifth Edition) ("
+    },
+    {
+      "cluster_id": "cluster_39558",
+      "size": 2,
+      "cue": "",
+      "book": "[David_Crow]_L_[arrow]_R___left_to_right___the_cul(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_6725",
+      "size": 2,
+      "cue": "",
+      "book": "Creative Strategy and the Business of Design by Davis, Douglas.md"
+    },
+    {
+      "cluster_id": "cluster_20504",
+      "size": 2,
+      "cue": "",
+      "book": "Mistakes Were Made (But Not by Me) (Carol Tavris) (z-library.sk, 1lib."
+    },
+    {
+      "cluster_id": "cluster_14588",
+      "size": 2,
+      "cue": "",
+      "book": "How to use graphic design to sell things, explain things, make things "
+    },
+    {
+      "cluster_id": "cluster_19270",
+      "size": 2,
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_5612",
+      "size": 2,
+      "cue": "",
+      "book": "Color Theory_ A Critical Introduction_Aaron Fine_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_18052",
+      "size": 2,
+      "cue": "",
+      "book": "Making Ideas Happen Overcoming the Obstacles Between Vision and Realit"
+    },
+    {
+      "cluster_id": "cluster_17325",
+      "size": 2,
+      "cue": "",
+      "book": "Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.m"
+    },
+    {
+      "cluster_id": "cluster_13609",
+      "size": 2,
+      "cue": "",
+      "book": "Hello, My Name Is Awesome How to Create Brand Names That.md"
+    },
+    {
+      "cluster_id": "cluster_3120",
+      "size": 2,
+      "cue": "",
+      "book": "Art, Inc. the essential guide for building your career as an artist by"
+    },
+    {
+      "cluster_id": "cluster_33503",
+      "size": 2,
+      "cue": "",
+      "book": "The Practice Shipping Creative Work by Seth Godin.md"
+    },
+    {
+      "cluster_id": "cluster_7447",
+      "size": 2,
+      "cue": "",
+      "book": "Data Visualisation A Handbook for Data Driven Design (Andy Kirk) (z-li"
+    },
+    {
+      "cluster_id": "cluster_35167",
+      "size": 2,
+      "cue": "",
+      "book": "The World of Work to 2030 - A practical guide to future-proofing your "
+    },
+    {
+      "cluster_id": "cluster_14441",
+      "size": 2,
+      "cue": "",
+      "book": "How to have great ideas by John Ingledew (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24367",
+      "size": 2,
+      "cue": "",
+      "book": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable "
+    },
+    {
+      "cluster_id": "cluster_13467",
+      "size": 2,
+      "cue": "",
+      "book": "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca"
+    },
+    {
+      "cluster_id": "cluster_15397",
+      "size": 2,
+      "cue": "",
+      "book": "Info We Trust_Andrews, RJ_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_9920",
+      "size": 2,
+      "cue": "",
+      "book": "Everything Is Figureoutable Marie Forleo liber3.md"
+    },
+    {
+      "cluster_id": "cluster_21309",
+      "size": 2,
+      "cue": "",
+      "book": "Narby, Jeremy - The Cosmic Serpent DNA and the Origins of Knowledge (2"
+    },
+    {
+      "cluster_id": "cluster_23275",
+      "size": 2,
+      "cue": "",
+      "book": "Passion Struck Twelve Powerful Principles to Unlock Your.md"
+    },
+    {
+      "cluster_id": "cluster_39367",
+      "size": 2,
+      "cue": "",
+      "book": "[Colin Barrow_ Paul Barrow_ Robert Brown] The Busi.md"
+    },
+    {
+      "cluster_id": "cluster_27753",
+      "size": 2,
+      "cue": "",
+      "book": "The 7 Habits of Highly Effective People Powerful Lessons in Personal C"
+    },
+    {
+      "cluster_id": "cluster_448",
+      "size": 2,
+      "cue": "",
+      "book": "A Pattern Language (Christopher Alexander) (z-library.sk, 1lib.sk, z-l"
+    },
+    {
+      "cluster_id": "cluster_488",
+      "size": 2,
+      "cue": "",
+      "book": "A Philosophy of Visual Metaphor in Contemporary Art (Mark Staff Brandl"
+    },
+    {
+      "cluster_id": "cluster_697",
+      "size": 2,
+      "cue": "",
+      "book": "A Story is a Deal_ How to Use the Science of Storytelling to -- Will S"
+    },
+    {
+      "cluster_id": "cluster_26679",
+      "size": 2,
+      "cue": "",
+      "book": "Sources of Power How People Make Decisions (Gary A. Klein) (z-library."
+    },
+    {
+      "cluster_id": "cluster_15368",
+      "size": 2,
+      "cue": "",
+      "book": "Influence - The Psychology of Persuasion (Collins Business Essentials)"
+    },
+    {
+      "cluster_id": "cluster_33162",
+      "size": 2,
+      "cue": "",
+      "book": "The Perfectionists Guide to Losing Control A Path to Peace and Power ("
+    },
+    {
+      "cluster_id": "cluster_35856",
+      "size": 2,
+      "cue": "",
+      "book": "The.Art.of.Human.Hacking.by.Christopher.Hadnagy.md"
+    },
+    {
+      "cluster_id": "cluster_3731",
+      "size": 2,
+      "cue": "",
+      "book": "Blink The Power Of Thinking Without Thinking (Malcolm Gladwell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_31433",
+      "size": 2,
+      "cue": "",
+      "book": "The Grammar of Graphics, Second Edition by Leland Wilkinson (z-lib.org"
+    },
+    {
+      "cluster_id": "cluster_245",
+      "size": 2,
+      "cue": "",
+      "book": "168 Hours (Vanderkam Laura) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_5823",
+      "size": 2,
+      "cue": "output_dictated_verbatim",
+      "book": "Competing Against Luck _ The Story of Innovation and -- Recorded Books"
+    },
+    {
+      "cluster_id": "cluster_40654",
+      "size": 2,
+      "cue": "output_dictated_verbatim",
+      "book": "[Jorgen_Dines_Johansen,_Svend_Erik_Larsen]_Signs_i(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_1219",
+      "size": 2,
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI-Assisted Programming Better Planning, Coding, Testing, and Deployme"
+    },
+    {
+      "cluster_id": "cluster_42016",
+      "size": 2,
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24369",
+      "size": 2,
+      "cue": "output_dictated_verbatim",
+      "book": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable "
+    },
+    {
+      "cluster_id": "cluster_41809",
+      "size": 3,
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_8945",
+      "size": 3,
+      "cue": "",
+      "book": "Designing Brand Identity (Alina Wheeler, Rob Meyerson) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_29602",
+      "size": 3,
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_15601",
+      "size": 3,
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_23152",
+      "size": 3,
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_4825",
+      "size": 3,
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_44888",
+      "size": 3,
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_44660",
+      "size": 3,
+      "cue": "",
+      "book": "graphic-design-solutions-4th-edition.md"
+    },
+    {
+      "cluster_id": "cluster_18809",
+      "size": 3,
+      "cue": "",
+      "book": "Marketing Management 16th Edition Paperback -- Kotler,philip & keller "
+    },
+    {
+      "cluster_id": "cluster_31380",
+      "size": 3,
+      "cue": "",
+      "book": "The Grammar of Graphics, Second Edition by Leland Wilkinson (z-lib.org"
+    },
+    {
+      "cluster_id": "cluster_21717",
+      "size": 3,
+      "cue": "",
+      "book": "No Logo (Naomi Klein) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_18196",
+      "size": 3,
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_2659",
+      "size": 3,
+      "cue": "",
+      "book": "Antifragile (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk)."
+    },
+    {
+      "cluster_id": "cluster_41251",
+      "size": 3,
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_12447",
+      "size": 3,
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_44011",
+      "size": 3,
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_10104",
+      "size": 3,
+      "cue": "",
+      "book": "Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood_ R. Buck"
+    },
+    {
+      "cluster_id": "cluster_22728",
+      "size": 3,
+      "cue": "",
+      "book": "On Writing Well, 30th Anniversary Edition An Informal Guide to Writing"
+    },
+    {
+      "cluster_id": "cluster_20460",
+      "size": 3,
+      "cue": "",
+      "book": "Mistakes Were Made (But Not by Me) (Carol Tavris) (z-library.sk, 1lib."
+    },
+    {
+      "cluster_id": "cluster_25764",
+      "size": 3,
+      "cue": "",
+      "book": "Sacred Geometry and Spiritual Symbolism The Blueprint for Creation Don"
+    },
+    {
+      "cluster_id": "cluster_14183",
+      "size": 3,
+      "cue": "",
+      "book": "How to Do Nothing Resisting the Attention Economy (Jenny Odell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_2374",
+      "size": 3,
+      "cue": "",
+      "book": "Andreas M. Antonopoulos - The Internet of Money Volume Three- A collec"
+    },
+    {
+      "cluster_id": "cluster_40023",
+      "size": 3,
+      "cue": "",
+      "book": "[Ellen_Lupton_&_Jennifer_Cole_Phillips]_Graphic_De(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_20522",
+      "size": 3,
+      "cue": "",
+      "book": "Moments politiques (Ranciere, Jacques) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_32929",
+      "size": 3,
+      "cue": "",
+      "book": "The New Abnormal The Rise of the Biomedical Security State.md"
+    },
+    {
+      "cluster_id": "cluster_42495",
+      "size": 3,
+      "cue": "",
+      "book": "[Robert_,_E._Innis]_Semiotics__An_Introductory_Ant(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_15927",
+      "size": 3,
+      "cue": "",
+      "book": "Information architects (Bradford, Peter, 1936- Wurman, Richard Saul et"
+    },
+    {
+      "cluster_id": "cluster_19343",
+      "size": 3,
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_22114",
+      "size": 3,
+      "cue": "output_dictated_verbatim",
+      "book": "Hands-On RAG for Production Design, Develop, and Deploy Production-Rea"
+    },
+    {
+      "cluster_id": "cluster_11111",
+      "size": 3,
+      "cue": "instruction_block_marker",
+      "book": "Generative Ai Design Patterns Solutions to Common Challenges When Buil"
+    },
+    {
+      "cluster_id": "cluster_41821",
+      "size": 4,
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_29042",
+      "size": 4,
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_29800",
+      "size": 5,
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_38485",
+      "size": 4,
+      "cue": "",
+      "book": "Why design matters _ conversations with the world_s most -- Debbie Mil"
+    },
+    {
+      "cluster_id": "cluster_15638",
+      "size": 4,
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_12009",
+      "size": 5,
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_18460",
+      "size": 5,
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_16265",
+      "size": 5,
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_23068",
+      "size": 5,
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_9274",
+      "size": 4,
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_41312",
+      "size": 4,
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_4829",
+      "size": 5,
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_19147",
+      "size": 5,
+      "cue": "",
+      "book": "Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra_ S"
+    },
+    {
+      "cluster_id": "cluster_5542",
+      "size": 5,
+      "cue": "",
+      "book": "Color Theory_ A Critical Introduction_Aaron Fine_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_14651",
+      "size": 4,
+      "cue": "",
+      "book": "How to use graphic design to sell things, explain things, make things "
+    },
+    {
+      "cluster_id": "cluster_42039",
+      "size": 6,
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_16371",
+      "size": 8,
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_42600",
+      "size": 6,
+      "cue": "",
+      "book": "[Roland_Barthes___Annette_Lavers_(sel._and_transl.(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_523_s6",
+      "size": 271,
+      "cue": "",
+      "book": "A Philosophy of Visual Metaphor in Contemporary Art (Mark Staff Brandl"
+    },
+    {
+      "cluster_id": "cluster_29229",
+      "size": 6,
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_9277",
+      "size": 25,
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_39672",
+      "size": 22,
+      "cue": "",
+      "book": "[David_Machin]_Visual_Communication(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_19934_s0",
+      "size": 543,
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_44954",
+      "size": 8,
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_1475",
+      "size": 12,
+      "cue": "",
+      "book": "Advertising  new techniques for visual seduction (Stoklossa, Uwe, Remp"
+    },
+    {
+      "cluster_id": "cluster_19348",
+      "size": 7,
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_41324",
+      "size": 11,
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_23218",
+      "size": 6,
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_1341_s3",
+      "size": 505,
+      "cue": "",
+      "book": "1470357218764436 (1).md"
+    },
+    {
+      "cluster_id": "cluster_42356",
+      "size": 35,
+      "cue": "",
+      "book": "[Philippe_Lacoue-Labarthe]_Typography__Mimesis,_Ph(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_43812_s4",
+      "size": 184,
+      "cue": "",
+      "book": "0321934695.md"
+    },
+    {
+      "cluster_id": "cluster_29753",
+      "size": 6,
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_43914",
+      "size": 6,
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_1704_s0",
+      "size": 541,
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI Agents and Applications With LangChain, LangGraph, and MCP (Roberto"
+    },
+    {
+      "cluster_id": "cluster_1254_s1",
+      "size": 724,
+      "cue": "output_dictated_verbatim",
+      "book": "A Practical Guide to Information Architecture, Second.md"
+    },
+    {
+      "cluster_id": "cluster_38364_s7",
+      "size": 573,
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI Agents in Action (Micheal Lanham) (z-library.sk, 1lib.sk, z-lib.sk)"
+    },
+    {
+      "cluster_id": "cluster_16581_s5",
+      "size": 444,
+      "cue": "output_dictated_verbatim",
+      "book": "$100M Offers How To Make Offers So Good People Feel Stupid.md"
+    },
+    {
+      "cluster_id": "cluster_20746_s29",
+      "size": 476,
+      "cue": "output_dictated_verbatim",
+      "book": "About Face The Essentials of Interaction Design 4th Edition (Alan Coop"
+    }
+  ],
+  "rows": [
+    {
+      "cluster_id": "cluster_29721",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_15745",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_29318",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_10061",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood_ R. Buck"
+    },
+    {
+      "cluster_id": "cluster_41787",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_11608",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_38512",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Why design matters _ conversations with the world_s most -- Debbie Mil"
+    },
+    {
+      "cluster_id": "cluster_4708",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_40732",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "365 habits of successful graphic designers  insider secrets from top d"
+    },
+    {
+      "cluster_id": "cluster_16403",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_18959",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra_ S"
+    },
+    {
+      "cluster_id": "cluster_44768",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "graphic-design-solutions-4th-edition.md"
+    },
+    {
+      "cluster_id": "cluster_41212",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_7148",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "DK Signs and Symbols.md"
+    },
+    {
+      "cluster_id": "cluster_43999",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_863",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "A smile in the mind _ witty thinking in graphic design -- Beryl McAlho"
+    },
+    {
+      "cluster_id": "cluster_18391",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_44925",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_21564",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "No Logo (Naomi Klein) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_43530",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Umberto_Eco]_Role_of_the_Reader__Explorations_in_(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_23229",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_42249",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philippe_Lacoue-Labarthe]_Typography__Mimesis,_Ph(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24031",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Probability theory the logic of science (E. T. Jaynes, G. Larry Bretth"
+    },
+    {
+      "cluster_id": "cluster_39755",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[David_Machin]_Visual_Communication(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_22816",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "On Writing Well, 30th Anniversary Edition An Informal Guide to Writing"
+    },
+    {
+      "cluster_id": "cluster_23633",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Poor Charlie’s Almanack The Essential Wit and Wisdom of Charles T. Mun"
+    },
+    {
+      "cluster_id": "cluster_14006",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to Do Nothing Resisting the Attention Economy (Jenny Odell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_42990",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Shoshana_Zuboff]_The_Age_of_Surveillance_Capitali(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_41698",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Paul_Cobley,_John_Deely,_Kalevi_Kull,_Susan_Petri(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_40238",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Garfield, Simon] Just my type a book about font.md"
+    },
+    {
+      "cluster_id": "cluster_34175",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 10,
+      "name": "Material Selection for Gilding Panels",
+      "cue": "",
+      "book": "The Secret Lives of Color by Clair Kassia St.md"
+    },
+    {
+      "cluster_id": "cluster_43421",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Umberto_Eco]_A_Theory_of_Semiotics(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_11446",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Giving Type Meaning  Context and Craft in Typography (Mia Cinelli) (Z-"
+    },
+    {
+      "cluster_id": "cluster_32081",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Language of New Media (Leonardo Books) -- Lev Manovich -- Leonardo"
+    },
+    {
+      "cluster_id": "cluster_3964",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Branding In Five and a Half Steps (Johnson, Michael) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_33357",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Power and Influence of Illustration_ Achieving impact and lasting "
+    },
+    {
+      "cluster_id": "cluster_16001",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Information architects (Bradford, Peter, 1936- Wurman, Richard Saul et"
+    },
+    {
+      "cluster_id": "cluster_32786",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The New Abnormal The Rise of the Biomedical Security State.md"
+    },
+    {
+      "cluster_id": "cluster_22397",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Ogilvy on Advertising in the Digital Age (Miles Young) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_44353",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "epdf.tips_illustrated-dictionary-of-symbols-in-eastern-and-w.md"
+    },
+    {
+      "cluster_id": "cluster_44197",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "epdf.pub_motion-graphic-design-applied-history-and-aestheti.md"
+    },
+    {
+      "cluster_id": "cluster_26810",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Speculative Everything Design, Fiction, and Social Dreaming (Anthony D"
+    },
+    {
+      "cluster_id": "cluster_8972",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Designing Brand Identity (Alina Wheeler, Rob Meyerson) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_5350",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Coleman_John_-_The_Tavistock_Institute_of_Human_Relations1.md"
+    },
+    {
+      "cluster_id": "cluster_42778",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Sean_Hall]_This_Means_This,_This_Means_That__A_Us(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_12918",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Graphic style  from Victorian to digital (Heller, Steven, Chwast, Seym"
+    },
+    {
+      "cluster_id": "cluster_22177",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "OSINT Techniques_ Resources for Uncovering Online -- Michael Bazzell, "
+    },
+    {
+      "cluster_id": "cluster_42683",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Ruth E Page_ Beatrix Busse_ Nina N rgaard_ Micha.md"
+    },
+    {
+      "cluster_id": "cluster_33891",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The SAGE Handbook Of Current Developments In Grounded Theory by Antony"
+    },
+    {
+      "cluster_id": "cluster_19906",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Metamodernism Historicity, Affect, and Depth After Postmodernism by Ro"
+    },
+    {
+      "cluster_id": "cluster_7591",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Data Visualization for Design Thinking_Winifred E. Newman_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_18606",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Management 16th Edition Paperback -- Kotler,philip & keller "
+    },
+    {
+      "cluster_id": "cluster_35011",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The VJ book _ inspirations and practical advice for live -- Spinrad, P"
+    },
+    {
+      "cluster_id": "cluster_29943",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Cambridge Handbook of the Law of Algorithms (Cambridge -- Woodrow "
+    },
+    {
+      "cluster_id": "cluster_17931",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Maintenance of Everything Part One (Stewart Brand) (z-library.sk, 1lib"
+    },
+    {
+      "cluster_id": "cluster_40498",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[James Hoopes] Peirce on Signs Writings on Semiot.md"
+    },
+    {
+      "cluster_id": "cluster_37364",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "VJ_ AUDIO-VISUAL ART + VJ CULTURE_ ED_ BY MICHAEL FAULKNER -- Unknown "
+    },
+    {
+      "cluster_id": "cluster_2905",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Ariely, Dan - Predictably Irrational_ The Hidden Forces That Shape Our"
+    },
+    {
+      "cluster_id": "cluster_2222",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "An Introduction to General Systems Thinking_ Systems Thinking, no. 1_G"
+    },
+    {
+      "cluster_id": "cluster_29355",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Body Keeps the Score -- Bessel van der Kolk MD -- 2014 -- Penguin "
+    },
+    {
+      "cluster_id": "cluster_16773",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Kimberley_Elam_Geometry_of_Design.md"
+    },
+    {
+      "cluster_id": "cluster_32465",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Listening Society A Metamodern Guide to Politics by Hanzi Freinach"
+    },
+    {
+      "cluster_id": "cluster_20052",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Michael Easter - Scarcity Brain_ Fix Your Craving Mindset and Rewire Y"
+    },
+    {
+      "cluster_id": "cluster_19635",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Meme wars  the creative destruction of neoclassical economics (Lasn et"
+    },
+    {
+      "cluster_id": "cluster_35423",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The golden ratio the story of phi, the worlds most astonishing number "
+    },
+    {
+      "cluster_id": "cluster_25718",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Sacred Geometry and Spiritual Symbolism The Blueprint for Creation Don"
+    },
+    {
+      "cluster_id": "cluster_28021",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Adweek Copywriting Handbook The Ultimate Guide to Writing Powerful"
+    },
+    {
+      "cluster_id": "cluster_20527",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Moments politiques (Ranciere, Jacques) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_38888",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Your AI Roadmap_ Actions to Expand Your Career, Money, and -- Joan Pal"
+    },
+    {
+      "cluster_id": "cluster_10565",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Form and code in design, art, and architecture -- Casey Reas_ Chandler"
+    },
+    {
+      "cluster_id": "cluster_13923",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to Be a Graphic Designer Without Losing Your Soul (New Expanded Ed"
+    },
+    {
+      "cluster_id": "cluster_2678",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Antifragile (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk)."
+    },
+    {
+      "cluster_id": "cluster_6188",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Contagious (Jonah Berger) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_30624",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Education of a Graphic Designer, 3rd Edition.md"
+    },
+    {
+      "cluster_id": "cluster_33755",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Psychology Behind Design A Marketing Perspective (Jeongmin Lee, Wu"
+    },
+    {
+      "cluster_id": "cluster_12725",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Graphic Artists Guild Handbook Pricing & Ethical Guidelines The Graphi"
+    },
+    {
+      "cluster_id": "cluster_31094",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Functional Art_ An introduction to information graphics and visual"
+    },
+    {
+      "cluster_id": "cluster_1517",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Aesthetics_of_Interaction_in_Digital_Art_ebook3000.md"
+    },
+    {
+      "cluster_id": "cluster_20756",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Moving Objects A Cultural History of Emotive Design (Damon Taylor) (z-"
+    },
+    {
+      "cluster_id": "cluster_14998",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "I Am Not a Robot My Year Using AI to Do (Almost) Everything (Joanna St"
+    },
+    {
+      "cluster_id": "cluster_1826",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Algorithms to Live By The Computer Science of Human Decisions (Brian C"
+    },
+    {
+      "cluster_id": "cluster_35639",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The-Design-of-Everyday-Things-Revised-and-Expanded-Edition.md"
+    },
+    {
+      "cluster_id": "cluster_12550",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Good StrategyBad Strategy (Rumelt, Richard) (z-library.sk, 1lib.sk, z-"
+    },
+    {
+      "cluster_id": "cluster_40909",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marcel_Danesi]_Understanding_Media_Semiotics(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_9314",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_6610",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Creative Motion Graphic Titling for Film, Video, and the Web Dynamic M"
+    },
+    {
+      "cluster_id": "cluster_41024",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marcel_Danesi_(auth.)]_Of_Cigarettes,_High_Heels,(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_41758",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Semiotics The Basics Daniel Chandler liber3.md"
+    },
+    {
+      "cluster_id": "cluster_39980",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Ellen_Lupton_&_Jennifer_Cole_Phillips]_Graphic_De(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_6741",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Creative personal branding _ create opportunities, grow -- Salenbacher"
+    },
+    {
+      "cluster_id": "cluster_40626",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[John_Deely]_Purely_Objective_Reality_(Semiotics,_(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_8189",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Defining Visual Rhetorics (Charles A. Hill, Marguerite Helmers) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_9116",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Designing for Growth A Design Thinking Toolkit for Managers (Columbia "
+    },
+    {
+      "cluster_id": "cluster_25662",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "SYSTEMANTICS. THE SYSTEMS BIBLE_John Gall [Gall, John]_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_28194",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Antidote Happiness for People Who Can’t Stand Positive Thinking (O"
+    },
+    {
+      "cluster_id": "cluster_20106",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Million Dollar Micro Business How to Turn Your Expertise Into a Digita"
+    },
+    {
+      "cluster_id": "cluster_37926",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Visual Thinking (Rudolf Arnheim) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_37645",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Visual Metaphor and Drawn Narratives Embodied Cognition and Expression"
+    },
+    {
+      "cluster_id": "cluster_8751",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Design for Motion  Fundamentals and Techniques of Motion Design (Austi"
+    },
+    {
+      "cluster_id": "cluster_23841",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Pricing Creativity A Guide to Profit Beyond the Billable Hour (Blair E"
+    },
+    {
+      "cluster_id": "cluster_42487",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Robert_,_E._Innis]_Semiotics__An_Introductory_Ant(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_7085",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Culture jam (Kalle Lasn) (subversion).md"
+    },
+    {
+      "cluster_id": "cluster_14787",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Human Compatible _ Artificial Intelligence and the Problem -- Stuart J"
+    },
+    {
+      "cluster_id": "cluster_33423",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Practice Of Market Research From Data To Insight (Fifth Edition) ("
+    },
+    {
+      "cluster_id": "cluster_39558",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[David_Crow]_L_[arrow]_R___left_to_right___the_cul(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_6725",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Creative Strategy and the Business of Design by Davis, Douglas.md"
+    },
+    {
+      "cluster_id": "cluster_20504",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Mistakes Were Made (But Not by Me) (Carol Tavris) (z-library.sk, 1lib."
+    },
+    {
+      "cluster_id": "cluster_14588",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to use graphic design to sell things, explain things, make things "
+    },
+    {
+      "cluster_id": "cluster_19270",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_5612",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Color Theory_ A Critical Introduction_Aaron Fine_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_18052",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Making Ideas Happen Overcoming the Obstacles Between Vision and Realit"
+    },
+    {
+      "cluster_id": "cluster_17325",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Legal Guide for the Visual Artist Tad Crawford_ M. J. Bogatin liber3.m"
+    },
+    {
+      "cluster_id": "cluster_13609",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Hello, My Name Is Awesome How to Create Brand Names That.md"
+    },
+    {
+      "cluster_id": "cluster_3120",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Art, Inc. the essential guide for building your career as an artist by"
+    },
+    {
+      "cluster_id": "cluster_33503",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Practice Shipping Creative Work by Seth Godin.md"
+    },
+    {
+      "cluster_id": "cluster_7447",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Data Visualisation A Handbook for Data Driven Design (Andy Kirk) (z-li"
+    },
+    {
+      "cluster_id": "cluster_35167",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The World of Work to 2030 - A practical guide to future-proofing your "
+    },
+    {
+      "cluster_id": "cluster_14441",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to have great ideas by John Ingledew (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24367",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable "
+    },
+    {
+      "cluster_id": "cluster_13467",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Hands-On Generative AI with Transformers and Diffusion -- Pedro Cuenca"
+    },
+    {
+      "cluster_id": "cluster_15397",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Info We Trust_Andrews, RJ_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_9920",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Everything Is Figureoutable Marie Forleo liber3.md"
+    },
+    {
+      "cluster_id": "cluster_21309",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Narby, Jeremy - The Cosmic Serpent DNA and the Origins of Knowledge (2"
+    },
+    {
+      "cluster_id": "cluster_23275",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Passion Struck Twelve Powerful Principles to Unlock Your.md"
+    },
+    {
+      "cluster_id": "cluster_39367",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Colin Barrow_ Paul Barrow_ Robert Brown] The Busi.md"
+    },
+    {
+      "cluster_id": "cluster_27753",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The 7 Habits of Highly Effective People Powerful Lessons in Personal C"
+    },
+    {
+      "cluster_id": "cluster_448",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "A Pattern Language (Christopher Alexander) (z-library.sk, 1lib.sk, z-l"
+    },
+    {
+      "cluster_id": "cluster_488",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "A Philosophy of Visual Metaphor in Contemporary Art (Mark Staff Brandl"
+    },
+    {
+      "cluster_id": "cluster_697",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "A Story is a Deal_ How to Use the Science of Storytelling to -- Will S"
+    },
+    {
+      "cluster_id": "cluster_26679",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Sources of Power How People Make Decisions (Gary A. Klein) (z-library."
+    },
+    {
+      "cluster_id": "cluster_15368",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Influence - The Psychology of Persuasion (Collins Business Essentials)"
+    },
+    {
+      "cluster_id": "cluster_33162",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Perfectionists Guide to Losing Control A Path to Peace and Power ("
+    },
+    {
+      "cluster_id": "cluster_35856",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The.Art.of.Human.Hacking.by.Christopher.Hadnagy.md"
+    },
+    {
+      "cluster_id": "cluster_3731",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Blink The Power Of Thinking Without Thinking (Malcolm Gladwell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_31433",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Grammar of Graphics, Second Edition by Leland Wilkinson (z-lib.org"
+    },
+    {
+      "cluster_id": "cluster_245",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "168 Hours (Vanderkam Laura) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_5823",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "Competing Against Luck _ The Story of Innovation and -- Recorded Books"
+    },
+    {
+      "cluster_id": "cluster_40654",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "[Jorgen_Dines_Johansen,_Svend_Erik_Larsen]_Signs_i(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_1219",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI-Assisted Programming Better Planning, Coding, Testing, and Deployme"
+    },
+    {
+      "cluster_id": "cluster_42016",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_24369",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "Prompt Engineering for Generative AI Future-Proof Inputs for Reliable "
+    },
+    {
+      "cluster_id": "cluster_41809",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_8945",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Designing Brand Identity (Alina Wheeler, Rob Meyerson) (z-library.sk, "
+    },
+    {
+      "cluster_id": "cluster_29602",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_15601",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_23152",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_4825",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_44888",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_44660",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "graphic-design-solutions-4th-edition.md"
+    },
+    {
+      "cluster_id": "cluster_18809",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Management 16th Edition Paperback -- Kotler,philip & keller "
+    },
+    {
+      "cluster_id": "cluster_31380",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Grammar of Graphics, Second Edition by Leland Wilkinson (z-lib.org"
+    },
+    {
+      "cluster_id": "cluster_21717",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "No Logo (Naomi Klein) (z-library.sk, 1lib.sk, z-lib.sk).md"
+    },
+    {
+      "cluster_id": "cluster_18196",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_2659",
+      "size": 3,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 10,
+      "name": "Governmental Golden Rule: No Borrowing Allowed, Forced Fiscal Balance",
+      "cue": "",
+      "book": "Antifragile (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.sk)."
+    },
+    {
+      "cluster_id": "cluster_41251",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_12447",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_44011",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_10104",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Expanded Cinema_ Fiftieth Anniversary Edition_Gene Youngblood_ R. Buck"
+    },
+    {
+      "cluster_id": "cluster_22728",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "On Writing Well, 30th Anniversary Edition An Informal Guide to Writing"
+    },
+    {
+      "cluster_id": "cluster_20460",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Mistakes Were Made (But Not by Me) (Carol Tavris) (z-library.sk, 1lib."
+    },
+    {
+      "cluster_id": "cluster_25764",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Sacred Geometry and Spiritual Symbolism The Blueprint for Creation Don"
+    },
+    {
+      "cluster_id": "cluster_14183",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to Do Nothing Resisting the Attention Economy (Jenny Odell) (z-lib"
+    },
+    {
+      "cluster_id": "cluster_2374",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Andreas M. Antonopoulos - The Internet of Money Volume Three- A collec"
+    },
+    {
+      "cluster_id": "cluster_40023",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Ellen_Lupton_&_Jennifer_Cole_Phillips]_Graphic_De(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_20522",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Moments politiques (Ranciere, Jacques) (Z-Library).md"
+    },
+    {
+      "cluster_id": "cluster_32929",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The New Abnormal The Rise of the Biomedical Security State.md"
+    },
+    {
+      "cluster_id": "cluster_42495",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Robert_,_E._Innis]_Semiotics__An_Introductory_Ant(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_15927",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Information architects (Bradford, Peter, 1936- Wurman, Richard Saul et"
+    },
+    {
+      "cluster_id": "cluster_19343",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_22114",
+      "size": 3,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "Hands-On RAG for Production Design, Develop, and Deploy Production-Rea"
+    },
+    {
+      "cluster_id": "cluster_11111",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "instruction_block_marker",
+      "book": "Generative Ai Design Patterns Solutions to Common Challenges When Buil"
+    },
+    {
+      "cluster_id": "cluster_41821",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_29042",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_29800",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_38485",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Why design matters _ conversations with the world_s most -- Debbie Mil"
+    },
+    {
+      "cluster_id": "cluster_15638",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Information Graphics (Sandra Rendgen) (z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_12009",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Godel, Escher, Bach-An Eternal Golden Braid (Douglas R. Hofstadter) (z"
+    },
+    {
+      "cluster_id": "cluster_18460",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Maps of Meaning (Peterson, Jordan [Peterson, Jordan]) (z-library.sk, 1"
+    },
+    {
+      "cluster_id": "cluster_16265",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_23068",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_9274",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_41312",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_4829",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_19147",
+      "size": 5,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 15,
+      "name": "AT&T Wireless Churn Survey Analysis Protocol",
+      "cue": "",
+      "book": "Marketing Research, An Applied Orientation, 7e -- Naresh K Malhotra_ S"
+    },
+    {
+      "cluster_id": "cluster_5542",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Color Theory_ A Critical Introduction_Aaron Fine_liber3.md"
+    },
+    {
+      "cluster_id": "cluster_14651",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "How to use graphic design to sell things, explain things, make things "
+    },
+    {
+      "cluster_id": "cluster_42039",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philip_B._Meggs__Alston_W._Purvis]_Meggs__History(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_16371",
+      "size": 8,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Jay Dyer - Esoteric Hollywood - Sex, Cults and Symbols in Film (pdf) -"
+    },
+    {
+      "cluster_id": "cluster_42600",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Roland_Barthes___Annette_Lavers_(sel._and_transl.(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_523_s6",
+      "size": 271,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "A Philosophy of Visual Metaphor in Contemporary Art (Mark Staff Brandl"
+    },
+    {
+      "cluster_id": "cluster_29229",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Black Swan (Nassim Nicholas Taleb) (z-library.sk, 1lib.sk, z-lib.s"
+    },
+    {
+      "cluster_id": "cluster_9277",
+      "size": 25,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Doglapan By Ashneer Grover English Edition @magcourse.md"
+    },
+    {
+      "cluster_id": "cluster_39672",
+      "size": 22,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[David_Machin]_Visual_Communication(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_19934_s0",
+      "size": 543,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Carl Gustav Jung - Man and His Symbols (1988, Anchor Press) - libgen.l"
+    },
+    {
+      "cluster_id": "cluster_44954",
+      "size": 8,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "if-its-purple-someones-gonna-diethe-power-of-color-in-visual-storytell"
+    },
+    {
+      "cluster_id": "cluster_1475",
+      "size": 12,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Advertising  new techniques for visual seduction (Stoklossa, Uwe, Remp"
+    },
+    {
+      "cluster_id": "cluster_19348",
+      "size": 7,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Marketing Strategy and Competitive Positioning, 7th Edition -- Hooley,"
+    },
+    {
+      "cluster_id": "cluster_41324",
+      "size": 11,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Marshall McLuhan] The Gutenberg Galaxy.md"
+    },
+    {
+      "cluster_id": "cluster_23218",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "Panofsky_Erwin_Meaning_in_the_Visual_Arts.md"
+    },
+    {
+      "cluster_id": "cluster_1341_s3",
+      "size": 505,
+      "is_convergent": true,
+      "route": "FB",
+      "keys": 11,
+      "name": "Representational Modality in Media",
+      "cue": "",
+      "book": "1470357218764436 (1).md"
+    },
+    {
+      "cluster_id": "cluster_42356",
+      "size": 35,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "[Philippe_Lacoue-Labarthe]_Typography__Mimesis,_Ph(z-lib.org).md"
+    },
+    {
+      "cluster_id": "cluster_43812_s4",
+      "size": 184,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "0321934695.md"
+    },
+    {
+      "cluster_id": "cluster_29753",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "The Book of Symbols. Reflections on Archetypal Images (Ami Ronnberg) ("
+    },
+    {
+      "cluster_id": "cluster_43914",
+      "size": 6,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "",
+      "book": "epdf.pub_design-literacy-understanding-graphic-design.md"
+    },
+    {
+      "cluster_id": "cluster_1704_s0",
+      "size": 541,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI Agents and Applications With LangChain, LangGraph, and MCP (Roberto"
+    },
+    {
+      "cluster_id": "cluster_1254_s1",
+      "size": 724,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "A Practical Guide to Information Architecture, Second.md"
+    },
+    {
+      "cluster_id": "cluster_38364_s7",
+      "size": 573,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "guidance_aimed_at_the_reader_model",
+      "book": "AI Agents in Action (Micheal Lanham) (z-library.sk, 1lib.sk, z-lib.sk)"
+    },
+    {
+      "cluster_id": "cluster_16581_s5",
+      "size": 444,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "$100M Offers How To Make Offers So Good People Feel Stupid.md"
+    },
+    {
+      "cluster_id": "cluster_20746_s29",
+      "size": 476,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "cue": "output_dictated_verbatim",
+      "book": "About Face The Essentials of Interaction Design 4th Edition (Alan Coop"
+    }
+  ],
+  "controls": [
+    {
+      "cluster_id": "cluster_34486_s4",
+      "size": 316,
+      "is_convergent": true,
+      "route": "FB",
+      "keys": 11,
+      "name": "Abductive Reasoning as Grounded Theory Operationalization",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_15411",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_38814",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_8964",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_40540",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 15,
+      "name": "Rule for Attaining Third‑Grade Clearness of Apprehension",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_18226",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_8550",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 15,
+      "name": "Taj Mahal Palace Employee-Centricity Case Study",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_17056",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_23847",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_32156",
+      "size": 10,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_22642",
+      "size": 6,
+      "is_convergent": true,
+      "route": "FB",
+      "keys": 11,
+      "name": "Balanced Gender‑Neutral Pronoun Use",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_164",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_17780",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_29265",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_3591",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_5807_s0",
+      "size": 338,
+      "is_convergent": true,
+      "route": "FB",
+      "keys": 11,
+      "name": "Plot as Causal Narrative Engine",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_10792",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_14468",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_18815",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_13512",
+      "size": 2,
+      "is_convergent": false,
+      "route": null,
+      "errors": [
+        "non-object reply"
+      ],
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_36565",
+      "size": 4,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_4111",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_40286",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_1837",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_8021",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_8536",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_2664",
+      "size": 3,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_28829",
+      "size": 8,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_30786",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 15,
+      "name": "Teacher Assembly-Line Knowledge Transfer Process",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_14471",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_27755",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_17338_s6",
+      "size": 236,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_754",
+      "size": 4,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_8711",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_20352",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_5816",
+      "size": 8,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_15316",
+      "size": 7,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_18914",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_35961_s0",
+      "size": 298,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_32665",
+      "size": 4,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 15,
+      "name": "Genetic Algorithm Process",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_36727",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 10,
+      "name": "Purpose‑Clarity Principle",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_21293",
+      "size": 2,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_12363",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 10,
+      "name": "I‑Level / T‑Level Hierarchical Model",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_10679_s3",
+      "size": 585,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_31636",
+      "size": 4,
+      "is_convergent": true,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_13209",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_25603",
+      "size": 2,
+      "is_convergent": true,
+      "route": "FB",
+      "keys": 11,
+      "name": "Solution Is Often Part of the Problem",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_30089",
+      "size": 2,
+      "is_convergent": false,
+      "route": "FB",
+      "keys": 10,
+      "name": "Honesty as a Foundation for Success",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_22407",
+      "size": 5,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    },
+    {
+      "cluster_id": "cluster_6550",
+      "size": 2,
+      "is_convergent": false,
+      "route": "NULL",
+      "keys": 1,
+      "name": "",
+      "kind": "control"
+    }
+  ],
+  "reading": {
+    "re_read": 209,
+    "answered": 209,
+    "unanswered_transport": 0,
+    "false_nulls": 4,
+    "false_null_rate_pct": 1.9,
+    "false_null_rate_population_weighted_pct": 2.0,
+    "per_cell": [
+      {
+        "band": "2",
+        "cue": false,
+        "population": 3013,
+        "sampled": 136,
+        "false_nulls": 1,
+        "rate_pct": 0.7
+      },
+      {
+        "band": "2",
+        "cue": true,
+        "population": 5,
+        "sampled": 5,
+        "false_nulls": 0,
+        "rate_pct": 0.0
+      },
+      {
+        "band": "3",
+        "cue": false,
+        "population": 611,
+        "sampled": 28,
+        "false_nulls": 1,
+        "rate_pct": 3.6
+      },
+      {
+        "band": "3",
+        "cue": true,
+        "population": 2,
+        "sampled": 2,
+        "false_nulls": 0,
+        "rate_pct": 0.0
+      },
+      {
+        "band": "4-5",
+        "cue": false,
+        "population": 341,
+        "sampled": 15,
+        "false_nulls": 1,
+        "rate_pct": 6.7
+      },
+      {
+        "band": "6+",
+        "cue": false,
+        "population": 387,
+        "sampled": 18,
+        "false_nulls": 1,
+        "rate_pct": 5.6
+      },
+      {
+        "band": "6+",
+        "cue": true,
+        "population": 56,
+        "sampled": 5,
+        "false_nulls": 0,
+        "rate_pct": 0.0
+      }
+    ],
+    "cue_absent": {
+      "n": 197,
+      "false_nulls": 4,
+      "rate_pct": 2.0
+    },
+    "cue_present": {
+      "n": 12,
+      "false_nulls": 0,
+      "rate_pct": 0.0
+    },
+    "control_re_read": 50,
+    "control_answered": 49,
+    "control_still_FB": 11,
+    "control_pass_pct": 22.4,
+    "second_family_sensitivity_pct": 22.4,
+    "implied_false_null_rate_pct": 8.9,
+    "why": "raw 2.0% / sensitivity 22.4% = 8.9%. A LOWER BOUND: the controls are the generator's HITS, plausibly easier than its misses, so a second family is less sensitive on the population this divides — the true rate, if it differs, is higher. An implied rate above 100% is not an error: it says the second family is too insensitive for the correction to mean anything, which is itself the finding."
+  },
+  "limits": [
+    "a false NULL is a re-read that produced an FB; it does NOT prove the FB is good, only that a second family found one where the generator found none (the FB is not verified here)",
+    "temp 0.0 makes the re-read repeatable on THIS engine build; it does not make a different family's answer stable across engine upgrades",
+    "the sample is 200 of the population; the rate carries roughly +/-3 points at 10% (D-3295: this is a coefficient, not a census)",
+    "the control arm bounds a DEAD second family, not an eager one: a family B that extracts from anything would pass the control and inflate the rate — read the two numbers together"
+  ]
+}

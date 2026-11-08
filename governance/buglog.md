@@ -39069,3 +39069,69 @@ a SIMILARITY mesh wearing three relation names. The defect is the naming and the
 **WITNESS.** `governance/evidence/bug1352_graph_metadata_measure.py` (+ `.json`, the inventory is in
 `inventory.rows_carrying` and `inventory.edge_classes_EMPTY`); the docstring correction in
 `pipeline/retrieve.py::graph_aware_search`; **D-3391**.
+
+## BUG-1343 (HIGH, OPEN 2026-11-07) — UPDATE 2026-11-08: REMEDY 2 IS PRICED, AND THE PRICE SAYS NOT YET — with three measurements the next sitting must not re-derive
+
+**WHAT WAS APPROVED AND WHAT RAN.** The cross-family re-read (remedy 2) was priced at "~8.6k local calls" with no
+coefficient behind it — a sweep whose value nobody could state (D-3295: one data point cannot fit a coefficient).
+The owner approved a 200-row stratified sample instead of the sweep, with abstention allowed and ~50 known-good
+passages in the acceptance arm. `governance/evidence/bug1343_null_sample.py` ran exactly that: 209 sample clusters +
+50 controls, temp 0.0, second family `gpt-oss-20b-MXFP4-Q8` (`VERIFY_MODEL`), through the SHIPPED rendering
+(`build_convergent_prompt` / `build_single_source_prompt`, the passage budgets, the golden few-shot, the real system
+prompts). Receipt: `governance/evidence/bug1343_null_sample.json`. 259 calls, ~10.5 s each.
+
+**MEASUREMENT 1 — THE POPULATION IS 4,415, NOT ~8,600, AND IT IS NOT STORED.** 12,514 clusters, 8,217 stage-2 rows,
+**4,415 clusters produced no FB (35.3%)**. The 8.6k figure has no measurement behind it. Worse for the remedy as
+originally shaped: `_null_shape`, `_null_cue` and `_null_model_reason` are attached in memory and **kept nowhere** —
+the stage-2 checkpoint holds produced FBs only, so a historical NULL row cannot be read off a file and had to be
+RECONSTRUCTED as "a cluster Stage 1.5 formed that Stage 2 never returned an FB for". Consequence, stated plainly:
+**`_null_shape` cannot be a stratum** (it is an observation of the re-read, not an input to it), and **remedy 4 (a
+NULL sidecar) is not merely a cheaper census — without it the rows a re-read finds cannot be REPAIRED**, because the
+sweep can name its verdicts and not their addresses.
+
+**MEASUREMENT 2 — THE FALSE-NULL RATE IS 1.9%, AND THAT NUMBER MUST NOT BE QUOTED ALONE.** 4 of 209 re-reads
+produced an FB (population-weighted 2.0%; 0 transport failures). But the control arm — 49 clusters the generator DID
+extract from — re-extracted at only **22.4%** (11 of 49). That is the second family's SENSITIVITY on this task, and a
+re-read of the NULL population only ever sees `sensitivity × (rows that really held an object)`. Correcting the one
+number by the other is the smallest correction the data supports:
+
+| quantity | measured |
+|---|---|
+| raw false-NULL rate (population-weighted) | **2.0%** |
+| control-arm sensitivity (generator's own hits still extracted by family B) | **22.4%** |
+| implied true false-NULL rate = 2.0 / 0.224 | **>= 8.9% (a LOWER BOUND)** |
+
+The correction's assumption is named in the receipt (`reading.why`): it assumes family B is as sensitive to an object
+the GENERATOR missed as to one it found. The controls are A's HITS — plausibly the more explicit passages — so B is
+less sensitive on A's misses and the true rate, if it differs, is HIGHER. **An instrument this insensitive cannot
+price a sweep**: 22.4% is a family that abstains on three of every four passages the generator already judged
+extractable, so its "confirmation" of a NULL carries almost no information.
+
+**MEASUREMENT 3 — THE CUE IS DEAD AS A FREE DETECTOR, WHICH CLOSES THE CHEAP ROUTE.** The declared contamination cue
+(the only zero-call discriminator this bug has) is recomputable for historical rows, so the sample could ask the
+question directly: of the 12 cued clusters re-read, **0 produced an FB** (0.0%), against 2.0% for the 197 uncued. The
+cue does not predict false NULLs at all, and it covers only **1.4% of the population** (62 clusters), so even a
+perfect separation would explain almost nothing. The cheap class BUG-1343 named — a directive written blind, whose
+whole output is 18 bytes — is real but RARE, and it is not where the 4,415 NULLs are.
+
+**THE ARITHMETIC THE OWNER ASKED FOR, SO THE DECISION IS NOT A FEELING.**
+
+| path | calls | local GPU time | expected FBs recovered |
+|---|---|---|---|
+| sweep the whole population with family B | 4,415 | **~12.9 h** at the measured 10.5 s/call | ~393 at the 8.9% lower bound |
+| sweep only the 6+ band (where the sample hinted highest) | 387 | ~1.1 h | ~97, and n=18 makes that a HINT, not a rate |
+
+**RECOMMENDATION, AND IT IS NOT THE SWEEP.** ~393 FBs is 4.8% of the corpus before S5 verification — the second
+family's rows are UNVERIFIED, so the real cost is the re-read plus S4 plus S5 for every row it recovers, on top of
+13 GPU-hours, and the recovering family is demonstrably the less sensitive of the two. Three things must exist
+first, in this order: (1) **a NULL sidecar** (remedy 4) so a sweep's verdicts can be attached to rows and repaired;
+(2) **a second family with a control-arm sensitivity measured ABOVE the generator's own** — that is C-1's
+second-verifier-family work, and gpt-oss-20b at 22.4% is not it; (3) **a per-cell rate from a sample sized for the
+cell**, because the band difference in this sample (0.7% at size 2 against 6.7% at size 4-5) is consistent with a
+real effect and with n=15 noise. The instrument is what was missing all along, not the calls.
+
+**RESIDUAL, NAMED.** (a) `_null_shape` distribution for the historical population remains UNKNOWN — it was never
+stored and this sample cannot recover it (shape needs the generator's own reply). (b) 1 control of 50 hit a transport
+failure and was excluded rather than counted as a NULL. (c) The 4 recovered FBs carry NAMES but are NOT verified; one
+of them came from `cluster_1341_s3`, a 505-segment cluster, which is a HINT that the generator bails hardest on the
+largest clusters — one row is not a rate (D-3295) and it is recorded as a hypothesis for the next sample.

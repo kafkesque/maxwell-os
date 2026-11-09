@@ -1,6 +1,6 @@
 {
  "what": "the R5 candidate census, taken from the SERVED ROSTER rather than from the bench history",
- "taken_at": "2026-11-09T14:46:07+01:00",
+ "taken_at": "2026-11-09T15:25:11+01:00",
  "roster_source": "http://127.0.0.1:11435/v1/models (a generated face)",
  "ledger_source": "governance/r5_review_gate_bench.jsonl (suite reviewing_verdict, n >= 20 rows only)",
  "generator_family_declared_at": "config/model_assignments.yaml#roles.S5_GENERATOR (family: qwen)",
@@ -163,16 +163,16 @@
    "admissible": "SEATED",
    "reason": "the only measured passer; promoted 2026-10-27, current instrument since 2026-11-02",
    "best_ledger_reading": {
-    "ts": "2026-10-27T10:03:35",
-    "n": 24,
-    "margin": 0.4167,
-    "false_approve": 0.0,
+    "ts": "2026-11-09T15:04:04",
+    "n": 48,
+    "margin": 0.4375,
+    "false_approve": 0.0417,
     "false_reject": 0.0833,
-    "false_insufficient": null,
+    "false_insufficient": 0.0,
     "rate_unit": "of_gold_items",
     "as_recorded": {
-     "false_approve": 0.0,
-     "rate_unit": null
+     "false_approve": 0.0417,
+     "rate_unit": "of_gold_items"
     },
     "pass": true
    }
@@ -213,16 +213,16 @@
    "admissible": "SEATED",
    "reason": "alias of gpt-oss-20b-MXFP4-Q8 (same model, another path) \u2014 the only measured passer; promoted 2026-10-27, current instrument since 2026-11-02",
    "best_ledger_reading": {
-    "ts": "2026-10-27T10:03:35",
-    "n": 24,
-    "margin": 0.4167,
-    "false_approve": 0.0,
+    "ts": "2026-11-09T15:04:04",
+    "n": 48,
+    "margin": 0.4375,
+    "false_approve": 0.0417,
     "false_reject": 0.0833,
-    "false_insufficient": null,
+    "false_insufficient": 0.0,
     "rate_unit": "of_gold_items",
     "as_recorded": {
-     "false_approve": 0.0,
-     "rate_unit": null
+     "false_approve": 0.0417,
+     "rate_unit": "of_gold_items"
     },
     "pass": true
    }

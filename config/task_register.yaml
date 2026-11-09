@@ -4489,3 +4489,35 @@ tasks:
     itself is REAL and is BUG-1364''s surviving fact, owned by T-322''s bench measurement; it belongs to no row of this one. This is the first row ever to occupy L1_receipt - the lane D-3413 declared NOT
     machine-assignable and EMPTY - and it was placed there by a human reading, which is exactly how that lane is populated.'
   closed_by: pipeline
+- id: T-371
+  priority: SHOULD
+  mover: owner
+  state: open
+  title: RESTATE THE SECOND-VERIFIER WORD NOW THAT THE BENCH CAN RESOLVE ONE ITEM — the `hold` you gave rested on a saturated instrument, and T-362 removed that ground
+  source:
+  - D-3415
+  - D-3405
+  - D-3400
+  - T-362
+  - T-363
+  - research/MARKET_RESEARCH_20261109.md
+  why: 'A park is only honest while its precondition is unmet. `hold` was given on the explicit ground that a reviewer measured on a saturated bench has not been measured; T-362 then doubled the gold population
+    on both sides, so that ground is gone and the question is live again. It is asked here rather than reopened inside T-363 because a closed row''s closure evidence is a RECORD, not a control - the next
+    reader does not look at a done row, which is why T-363''s own closure named the birth of this one as the follow-through (D-3405 corollary). What is being chosen is not a purchase in the abstract: it
+    is whether one named cross-family model is fetched onto this disk so the verifier seat stops being empty, and the pipeline then measures it under the protocol T-362 already declared rather than a protocol
+    invented after the numbers arrive.'
+  evidence: 'MEASURED 2026-11-09 (T-362 closure; governance/r5_review_gate_bench.jsonl, fixture_n 48): the REJECT-gold population doubled to 24 and the APPROVE-gold with it, so the bench resolution is 4.17%
+    (1 of 24) and the 0.10 ceiling now tolerates TWO false approves instead of one - a single item no longer decides a seat, which was the whole ground for `hold`. The seated reviewer RE-BENCHED on that
+    instrument reads PASS acc 0.9375 (45 of 48), margin +0.4375, false_approve 0.0417 (1 of 24), false_reject 0.0833, unparsed 0 (instrument 996259aa5f875d83, 48 fresh calls, 421 s). The candidate set is
+    unchanged and already priced: Devstral-Small-2-24B-Instruct-2512-4bit as primary (23.6B, apache-2.0, 393,216 context, roughly 14 GB, MLX-ready) and Seed-OSS-36B-Instruct-4bit as the independent family
+    (36.2B, apache-2.0, 524,288 context), after memory, context and lineage filters applied to model CARDS rather than to a leaderboard (research/MARKET_RESEARCH_20261109.md section 6, re-priced in section
+    7). Free disk reads 131 GiB, so this is not a space question. WHAT IS NOT PROVEN EVEN NOW: the incumbent clears its safety ceiling with one false approve of 24, so a second verifier is still a candidate
+    and never a replacement decided by this word.'
+  gate: 'THE OWNER''S WORD, and nothing else can substitute for it: a download is disk on your machine and a promotion into the verifier seat, and neither is the pipeline''s act. THE WORD IS ONE OF: `download
+    devstral` (the primary, roughly 14 GB), `download seed` (the independent-family second, chosen on purpose so that a second failure is evidence about the BENCH rather than about Mistral), or `hold` (the
+    seat stays empty; the row closes with its reason recorded - and this time the reason must be something other than saturation, because saturation is spent). WHAT THE PIPELINE DOES WITH EACH WORD, declared
+    here rather than improvised after the numbers: a fetch through the acquisition lane (config/acquisition.yaml: gap, map, fetch, status) behind a disk pre-check; then the bench protocol T-362 declared,
+    read BEFORE the first call - margin at least 0.15, false_approve at most 0.10, false_reject at most 0.25, temp 0.0, budget 4000, kill criterion declared first, no re-prompt and no re-run at another
+    budget (BUG-1199, BUG-1264, D-3323); then a receipt naming the instrument digest and the gold population it was read over. THE PROMOTION IS NOT GRANTED BY THIS WORD - moving a model into the seat is
+    a separate owner act, taken only after that reading exists.'
+  no_command_reason: word_owed

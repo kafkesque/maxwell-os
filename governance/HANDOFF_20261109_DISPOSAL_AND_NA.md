@@ -1,0 +1,114 @@
+# HANDOFF 2026-11-09 — THE DISPOSAL, AND THE BENCH THAT CAN NO LONGER LIE ABOUT A DEAD ENGINE
+
+**Written:** 2026-11-09 22:40 +01:00 | **Commits:** 3b2542f7, 63f2480f, f8a046c8 (+ this one)
+**Sitting's scope:** the owner's word `delete devstral` executed end to end, and BUG-1369's remedy landed.
+
+---
+
+## 1. WHAT LANDED, AND WHAT IT COST
+
+**THE DISPOSAL (D-3419, T-372 closed, receipt `governance/DELETION_RECEIPT_DEVSTRAL_20261109.json`).**
+The 14.10 GiB of the candidate the R5 gate REFUSED (D-3417) are gone: 34 files, 15,136,821,700 B, `~/.omlx/_unloaded`
+now holds 0 entries, disk 110 GiB → 124 GiB free (a measured delta of 14 GiB against a 14.10 GiB payload — they agree
+here because no engine writer ran during the removal). The registration is pruned (15 → 14 rows, backup
+`model_settings.json.bak-phantom-prune-20261109-204814`) and `tools/bench_preflight.py --static` now reads
+`phantom_models 0 phantoms / requested_models_served all served / disk_free_gb 124.1`.
+
+**The durable finding is not the deletion, it is the LANE.** All four deletion rails were read first and NONE of them
+can dispose of a PARKED store: `pipeline/model_store_sweep.py --plan` offered 0 repos (its classes are SHADOW/ORPHAN and
+`config/engine.yaml#model_store.sweep` says a PARKED name is a NAME, not a proved copy), `model_store_census.py`
+reported 0 owner-owed, `pipeline/safe_delete.py` COPIES the tree into `backup/deletions` first (wrong shape for 14 GiB;
+its own docstring says weights route around the backup), and `pipeline/omlx_retire_model.sh` cannot reach an entry
+outside the serving tree. The act therefore ran on the D-3268 precedent — the non-bypassable four-axis gate
+(`scripts/check_delete_target.py`: SAFE_TO_DELETE rc 0 before, ABSENT_ALREADY rc 0 after), `copy_policy:
+none-for-weights`, and a governance receipt. **D-3419 declares the rule: where no rail reaches, the gate IS the lane —
+`rm -rf` without it is not.** The order is gate → bytes → registration, and it is load-bearing: while the bytes sat in
+`parked_dir` the id was PARKED and the prune correctly refused it (BUG-1368); only with the bytes gone did it resolve
+as MISSING, the shape the prune owns.
+
+**THE REMEDY (BUG-1369 FIXED, commits 63f2480f + f8a046c8).** A bench cell now reconciles its pooled population with
+its own instrument before any rate is read as a reading. `population_reconciliation()` answers COVERAGE
+(`instrument_items − pooled`, with `transport_failed` naming how much of the gap was a dead engine) and GOLD SIDES
+(pooled per side vs the fixture's declared per side — the BUG-1128 shape caught at the population instead of at the
+rate). A cell that does not reconcile carries `na: True`, `na_reason: POPULATION_INCOMPLETE`, and the receipt's first
+word is `NA`, not `PASS`/`REFUSED`. Six selftest controls, one declared rail mutation proved RED by hand (forced
+`complete = True` → rc 1 on the named marker; file restored byte-identically), and re-measured live: `gpt-oss-20b`
+still PASSES at 48/48 (no drift in the seated reviewer), `Seed-OSS-36B` now reads NA on the draw that died at item 20.
+
+**Two R5 draws on the same bytes, both on disk.** Draw 1 INSUFFICIENT (a malformed verdict asking the CALLER to prove a
+write that `_append_jsonl` inherits from `tools/eval_grading.py` → `write_guard.append_lines`, the helper class the
+reviewer's own task names as already verified — the BUG-1209 false-reject class). Draw 2 APPROVE at the SAME reviewer,
+SAME 4000-token budget, SAME task, with ONE added `--context-file tools/eval_grading.py` so the reviewer could open the
+callee. The commit rail publishes `draws=2, abstentions=1`.
+
+---
+
+## 2. FACES (re-derived, never typed)
+
+1515 decisions · 1212 bugs · **303 OPEN** / 907 CLOSED / 2 HELD · **75 open tasks** / 190 rows · DIVERGENT 0.
+`gov_sync --apply` reports the four faces equal to their re-derivation.
+
+---
+
+## 3. WHAT THIS SITTING DID **NOT** TOUCH — read this before assuming otherwise
+
+- **T-116** (golden-set growth) is untouched: the instrument is still `996259aa5f875d83`, and D-3415's grow-in-pairs
+  rule still governs any change to it.
+- **D-3418's UNMEASURED cell stands.** Seed-OSS-36B was NOT re-run, no third download was taken, and the bench-evidence
+  branch did not fire.
+- **BUG-1367** (the lane census classifies by "the path exists", not "the instrument can decide") is still OPEN with its
+  five measured limbs; none of its remedies were taken here.
+- **The 13 runnable L2 units** from the delegated audit, the 28 human-judgement rows and the 22 `L1_receipt` candidates
+  are unchanged.
+- **Carried debt** (git-duplex rotation, T-365 doc lifecycle, 4.98 GiB of stale session checkpoints, the 15 non-id-shaped
+  citation values, 6 pre-existing closure-receipt gaps) unchanged.
+- **`tools/model_eval_suite.py:43` still carries a pre-existing lint finding** (`UP035: import Callable from
+  collections.abc`). It predates this remedy, it is not BUG-1369's subject, and it is named in the FIXED block so the
+  next reader does not mistake it for drift.
+
+---
+
+## 4. THE ONE MANUAL TASK — NUMBERED, IN ORDER (T-373, owner act, ~10 minutes)
+
+**Context.** `~/.omlx/ssd_cache` holds **103 GB** against `cache.ssd_cache_max_size = auto` (resolved to 105.93 GB) on a
+volume of 926 GiB that is 87% used. It is the leading suspect for the 2026-11-09 jetsam that killed the Seed draw, and
+it did not shrink when the models were evicted. Nothing in the repo may edit that file for you: the oMLX app is its
+writer, and editing it under a running engine is the corruption shape the engine guard exists to prevent.
+
+1. Quit any running bench/eval first (nothing may be mid-draw). Confirm with `just status`.
+2. Open **oMLX** (Spotlight → `oMLX`). If it does not open, `open -a oMLX`.
+3. In the app: **Settings → Cache** (the panel showing the paged-SSD cache and the 8 GB hot cache).
+4. Change the **paged-SSD cache size** from `auto` to a **fixed ~40 GB**, and leave `hot_cache_max_size` at `8GB`
+   (the hot tier is what buys the speed; the SSD tier is what filled the disk).
+5. Apply, then **quit oMLX completely** (⌘Q — not just close the window) and reopen it, so the ceiling is re-derived
+   from the new setting rather than from the old `auto` resolution.
+6. Verify the ceiling took: `python3 -c "import json,pathlib;print(json.load(open(pathlib.Path.home()/'.omlx/settings.json'))['cache']['ssd_cache_max_size'])"`
+   — it must print your new value, not `auto`.
+7. Verify the disk: `du -sh ~/.omlx/ssd_cache` (must fall toward the new ceiling as the cache is re-used) and
+   `df -h /System/Volumes/Data` (should read ~120+ GiB free).
+8. Only then re-run a multi-hour bench, and start with `python3 tools/bench_preflight.py` (no `--static`) so the
+   live-model probes run before the draw does.
+
+**Why this is an owner act and not a script:** the ceiling is a value in the app's own settings document; a script
+writing it while the engine runs is a write to a live process's state. T-373's gate says the acceptance is the
+MEASUREMENT in steps 6–7, not the edit.
+
+---
+
+## 5. NEXT CRITICAL STEPS, IN CONSEQUENTIAL ORDER
+
+1. **T-373 — cap the paged-SSD cache (§4 above).** MUST, owner, ~10 minutes, and it must land before any multi-hour
+   bench. This is the only item on the board that makes a future measurement *safer* rather than merely more complete.
+2. **BUG-1367 limb (b)** — a `bugs` cell declared as a STRING silently vanishes from the lane census (12 ACTIVE records
+   D-3001…D-3012; it misplaces BUG-802/803/812/815/817). Highest-leverage of the five limbs because it is a silent
+   misclassification in the register that other closures REST on. Deep tier: red loop + R5.
+3. **The re-measurement D-3418 did not license, now that the engine is cappable:** a fresh Seed draw is *still* not
+   licensed (the criterion's kill fired on model-side evidence, counts only grow). What IS licensed is the
+   **output-contract declaration** (D-3418 clause 6: budget AND whether reasoning counts) — declare it once, centrally,
+   before any future candidate draw, so the next candidate cannot fail on FORM and be read as judgement.
+4. **T-116 — golden-set growth**, ended by an owner signature, which is what would let a future candidate be judged by an
+   instrument that can resolve a one-item difference.
+5. **The 13 runnable L2 units** (proofs in parallel, closures SERIAL, U10 last and alone, U9 ⊂ U10, U4 colliding with
+   U10's journal writes).
+
+Nothing on this list is blocked on me. Item 1 is blocked on the owner; items 2 and 4 are not.

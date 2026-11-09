@@ -4603,3 +4603,25 @@ tasks:
     and deleting a model does not un-measure it. Receipt: governance/DELETION_RECEIPT_DEVSTRAL_20261109.json. A future code-generation seat would need a RE-DOWNLOAD: these weights exist nowhere else on
     this machine.'
   closed_by: owner
+- id: T-373
+  priority: MUST
+  mover: owner
+  state: open
+  title: CAP THE PAGED-SSD CACHE BEFORE THE NEXT MULTI-HOUR BENCH — 103 GB against an 'auto' ceiling on an 87%-used volume is the leading suspect for the jetsam that destroyed the Seed draw, and it is an
+    owner act in the oMLX GUI
+  source:
+  - D-3419
+  - governance/DELETION_RECEIPT_DEVSTRAL_20261109.json
+  - D-3418
+  why: 'A bench that dies mid-draw does not fail loudly: measured 2026-11-09, the oMLX app was jetsammed at item 20 of 48, the harness published a scored-looking row over the 19 survivors, and the whole
+    sitting''s reading was UNMEASURED (D-3418, BUG-1369). The cache did not cause that alone - three models were resident at 38.3 GB on a 64 GB machine - but it is the one hazard that can be REMOVED before
+    the next run rather than measured around: ~/.omlx/ssd_cache holds 103 GB against `cache.ssd_cache_max_size = auto` (resolved to 105.93 GB) on a volume that reads 926 GiB total / 778 GiB used / 124 GiB
+    free after the Devstral disposal. A cache sized to fill the disk is a cache that will compete with the page file exactly when a multi-hour draw needs it, and it did not shrink when the models were evicted.'
+  evidence: 'MEASURED 2026-11-09 (this sitting, read-only): `du -sh ~/.omlx/ssd_cache` = 103G; `df -h /System/Volumes/Data` = 926Gi total, 778Gi used, 124Gi free (87% capacity); ~/.omlx/settings.json#cache
+    = {enabled true, hot_cache_only false, ssd_cache_dir /Users/barn/.omlx/ssd_cache, ssd_cache_max_size auto, hot_cache_max_size 8GB, gdn_ssd_split_enabled true, initial_cache_blocks 256}. At the jetsam
+    the same engine reported loaded_count 3, current_model_memory 38.3 GB, process RSS 33.3 GB, and a Metal compiler service failure logged in the same minute. No cap exists in any declaration: the setting
+    is `auto`, so nothing in the repo states what the cache may grow to.'
+  gate: 'THE OWNER ACTS, and there is no script that may substitute for it: the ceiling lives in the oMLX app''s own settings document, the app is the writer of that file, and editing it under a running
+    engine is the corruption shape the engine guard exists to prevent. The acceptance is a MEASUREMENT, not the edit: `du -sh ~/.omlx/ssd_cache` under the new ceiling after one restart, and `df -h /System/Volumes/Data`
+    showing the reclaimed space. Numbered steps are in governance/HANDOFF_20261109_DISPOSAL_AND_NA.md section 4.'
+  no_command_reason: word_owed

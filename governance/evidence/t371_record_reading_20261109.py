@@ -278,6 +278,56 @@ def _probe_context(model: str, criterion: dict[str, Any], criterion_path: Path) 
     }
 
 
+def _cost_of_the_draw(model: str, instrument: str) -> dict[str, Any]:
+    """Quote what the draw COST: per-item seconds, from the harness's own rows. No threshold.
+
+    WHY THIS BLOCK EXISTS AND WHY IT DECLARES NO CEILING. The criterion asks whether a model is
+    ADMISSIBLE (margin, false_approve, false_reject, context) and says nothing about how long a verdict
+    takes - yet the seat is exercised on every commit, so a candidate that answers correctly in six
+    minutes is a different proposition from one that answers in ten seconds. MEASURED 2026-11-09: the
+    incumbent's readings run ~10 s per item and the second candidate's first item took 409.9 s (it
+    reasons before it answers, 2,462 completion tokens at 5.2-6.0 tok/s). A latency bar invented NOW,
+    after those numbers exist, would be a threshold chosen by its result (the BUG-1199/D-3323 class),
+    so none is declared here. What is quoted instead is the measurement itself, so that the PROMOTION
+    decision - which is the owner's, and which is the only decision this fact bears on - is made with
+    the cost in view rather than discovered afterwards.
+    """
+    import eval_grading  # noqa: PLC0415
+
+    rows = _load_jsonl(Path(eval_grading.CKPT))
+    mine = [
+        float(r["secs"])
+        for r in rows
+        if str(r.get("model")) == model
+        and str(r.get("suite")) == SUITE
+        and str(r.get("ifp")) == instrument
+        and r.get("ok")
+        and isinstance(r.get("secs"), (int, float))
+    ]
+    if not mine:
+        return {"quoted": False, "why": "the checkpoint carries no per-item row for this model+instrument"}
+    ordered = sorted(mine)
+    middle = len(ordered) // 2
+    median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+    return {
+        "quoted": True,
+        "source": str(Path(eval_grading.CKPT).relative_to(REPO))
+        + " (rows for this model, this suite, this instrument digest, ok only)",
+        "items_quoted": len(ordered),
+        "secs_per_item": {
+            "min": round(ordered[0], 1),
+            "median": round(median, 1),
+            "mean": round(sum(ordered) / len(ordered), 1),
+            "max": round(ordered[-1], 1),
+        },
+        "wall_s_of_the_quoted_items": round(sum(ordered), 1),
+        "why_it_is_quoted_and_not_judged": (
+            "the criterion declares no latency ceiling; declaring one after these numbers exist would be a "
+            "threshold chosen by its result. This block carries the cost so the PROMOTION decision can weigh it."
+        ),
+    }
+
+
 def main(argv: list[str]) -> int:
     """Quote the candidate's bench row into the pre-declared receipt, or write nothing and refuse."""
     if len(argv) < 2:
@@ -401,6 +451,8 @@ def main(argv: list[str]) -> int:
         "context_admissibility": probe,
         "verdict": verdict,
         "refused_on": refused_on,
+        "cost_of_the_draw": _cost_of_the_draw(
+            model, str(row.get("instrument_sha256_16") or "")),
         "measured_on": {
             "instrument_sha256_16": row.get("instrument_sha256_16"),
             "fixture_n": row.get("fixture_n"),
@@ -482,6 +534,20 @@ def main(argv: list[str]) -> int:
         detail = str((probe.get("probe") or {}).get("detail") or "")
         if detail:
             print("                " + detail[:160])
+    cost = receipt["cost_of_the_draw"]
+    if cost.get("quoted"):
+        per = cost["secs_per_item"]
+        print(
+            "cost            "
+            + str(cost["items_quoted"])
+            + " item(s) quoted  median "
+            + str(per["median"])
+            + " s/item  mean "
+            + str(per["mean"])
+            + " s/item  max "
+            + str(per["max"])
+            + " s  (no latency ceiling is declared)"
+        )
     print("receipt         " + str(receipt_path.relative_to(REPO)))
     return 0
 

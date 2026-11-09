@@ -4535,3 +4535,30 @@ tasks:
     of 24, so a second verifier is a candidate and never a replacement decided by a download. If the candidate fails the criterion it is recorded as REFUSED with its readings and the seat does not move;
     if it passes, the row closes with a promotion proposal awaiting the owner''s word.'
   closed_by: owner
+- id: T-372
+  priority: SHOULD
+  mover: owner
+  state: open
+  title: RULE ON THE 14.07 GiB OF A REFUSED CANDIDATE — park it out of the serving list, keep it served, or send it through the safe-delete lane; the bytes are proved, the decision is not
+  source:
+  - D-3417
+  - D-3035
+  - BUG-1366
+  - T-371
+  why: 'The owner word `download devstral` bought a MEASUREMENT, and the measurement came back REFUSED: false_approve 0.1250 (3 of 24 unambiguous defects approved) against the declared 0.10 ceiling, while
+    margin +0.3958, false_reject 0.0833, unparsed 0 and a 100,162-char context probe all ADMIT the model (D-3417). So 14.07 GiB now sits in /Users/barn/.omlx/models/Devstral-Small-2-24B-Instruct-2512-4bit
+    with its provenance proved by CONTENT digest - the three shards sha256 equal the hub LFS oids at revision 97228558fcbdd1adefd39d515155db3a894b37f7 - and no decision attached to it. Leaving it exactly
+    as it is has a live cost that is easy to miss: while the directory is present the engine''s DERIVED default_model is Devstral (BUG-1366, measured twice in one sitting), it is loadable by any caller
+    that omits a model, and it occupies memory beside the generator. Deleting it is the one option D-3035/T-167 forbids taking casually, and it destroys the only copy of weights that were paid for in time
+    and are the sole artefact of the first acquisition this repo has measured end to end.'
+  evidence: 'MEASURED 2026-11-09. READING: governance/evidence/t371_devstral_reading_20261109.json - REFUSED, false_approve 0.1250 (3 of 24 REJECT-gold), false_reject 0.0833, acc 0.8958, margin +0.3958,
+    unparsed 0, n=48, instrument 996259aa5f875d83, one draw per item, 962 s, no re-run. CONTEXT: ADMITTED at 100,162 chars (VALID, graded gold=APPROVE got=APPROVE, 633 s). INCUMBENT on the same population:
+    0.0417 (1 of 24). PROVENANCE: 16 files, 15,102,679,040 declared tensor bytes, three shard digests equal to the hub''s own lfs.oid. STORE TODAY: 14.07 GiB on disk against 117 GiB free; engine model_count
+    15, default_model Devstral, current_model_memory 20,137,785,880 B with 2 residents.'
+  gate: 'THE OWNER''S WORD, and nothing else can substitute for it - the store is on the owner''s machine and D-3035 makes a model store the one artefact this repo never removes on its own authority. THE
+    WORD IS ONE OF: `park devstral` (RECOMMENDED - move the directory to the declared parked_dir /Users/barn/.omlx/_unloaded, restart through the control socket, confirm the engine no longer offers it AND
+    that the default_model moves off it, then record the new value from /health; the bytes stay, the title stops moving, and moving it back is one command whenever a code-generation seat is measured), `keep
+    devstral served` (the bytes and the seat stay as they are, and the default_model keeps being re-derived to it at every restart - acceptable only if something is given the job of reading /health), or
+    `delete devstral` (the safe-delete lane with a receipt, the last resort: the weights exist nowhere else and BUG-151''s lane is the only sanctioned route). WHATEVER THE WORD, THE REFUSAL STANDS: no word
+    here promotes it into the R5 seat, because a store decision and a seat decision are two different acts and the second one already has an answer (REFUSED, D-3417).'
+  no_command_reason: word_owed

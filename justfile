@@ -740,6 +740,18 @@ reclaim-audit:
     python3 scripts/reclaim_audit.py --selftest
     python3 scripts/reclaim_audit.py --receipt
 
+# -- The gate oracle (BUG-1363 / T-366 / D-3410) --------------------------------
+# WHY: a `gate` cell is the only place a task states what must be RUN and what it will COST, and nothing read
+# either. Four instances in two sittings (a dead tool path, an inverted price, a denominator 5x wrong, a floor 10x
+# wrong) were all caught by a human re-reading. This recipe is the reader. It is NOT in the boot chain because it
+# indexes 6,300 command basenames and reads the whole register, and it is NOT inside gov_sync's oracle because
+# that oracle is declared PURE and an existence test is I/O (D-3410). A NOTE (a path that exists nowhere) never
+# fails the recipe: a row naming the file it is about to create must not be punished for saying so.
+gate-oracle:
+    @echo "=== gate oracle (BUG-1363): the commands a gate names, and the receipts its numbers come from ==="
+    python3 scripts/check_gate_oracle.py --selftest
+    python3 scripts/check_gate_oracle.py
+
 # -- Criteria board (BUG-482/BUG-484) ------------------------------------------
 # WHY: governance/p0_p1_criteria.yaml has declared 28 executable criteria since 2026-09-17 and
 # scripts/drift_monitor.py evaluates every one of them - but NOTHING invoked the monitor, so 28 declarations

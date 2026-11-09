@@ -4303,7 +4303,7 @@ tasks:
 - id: T-366
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   title: MAKE THE GATE ORACLE READ THE TWO THINGS A GATE ACTUALLY ASSERTS — the commands it names and the receipts its numbers come from
   source:
   - BUG-1363
@@ -4326,3 +4326,27 @@ tasks:
     CODES in the closed catalogue rather than ad-hoc prints, so the faces rail can render them and a grandfather pin can never name one that does not exist. The evidence is already in the tree: the two
     live instances above are the known-answer controls, and the check must FIND both. NOT IN SCOPE: retro-editing any existing gate (a factual correction route is a SEPARATE decision, and inventing a second
     mutation verb while --amend is still unmeasured is the future tax this repository keeps paying), and refusing a gate that names a command inside a fenced example rather than an instruction.'
+  closed: '2026-11-09'
+  closure_evidence: 'DONE 2026-11-09 (D-3410): scripts/check_gate_oracle.py built — 9/9 known answers, and the live tree reads 0 faults / 1 note over 78 live rows of 183. THREE CODES declared in the rail''s
+    own catalogue: gate_command_mispathed (FAULT, BUG-1363 instance 1 exactly), gate_literal_unreceipted (FAULT), gate_command_absent (NOTE, never a fault — T-359 names the script it exists to create).
+    ONE DOCUMENTED DEVIATION FROM THIS GATE''S LETTER: the codes are NOT in gov_sync.task_faults_coded, because that oracle is declared PURE and an existence test is I/O — wiring it there would have false-faulted
+    every synthetic control. The intent (declared codes, never prose) is met in the rail. Scope is live rows only: a done row''s gate is history and cannot be amended (BUG-1363). Enforcement is NOT wired
+    into the commit rails — the hook lives outside the synced tree — so that is T-367, born shrink-only.'
+  closed_by: pipeline
+- id: T-367
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source:
+  - D-3410
+  - BUG-1363
+  - T-366
+  - T-353
+  title: WIRE THE GATE ORACLE INTO THE COMMIT RAILS — the seventh rail, shrink-only, so a mispathed command cannot land
+  why: D-3410 built the reader and deliberately did not enforce it, because the pre-commit hook lives in the git dir OUTSIDE the synced tree and adding a rail is a change to an enforcement surface. Until
+    it is wired, the reader runs only when a human runs the recipe, which is the shape BUG-482 named (a declaration with no caller).
+  gate: 'RED LOOP FIRST (D-3036): the named commands are `python3 scripts/check_gate_oracle.py --selftest` (must be 9/9 known answers) and `python3 scripts/check_gate_oracle.py` (must exit 0 on the tree
+    as it stands today). GREEN when (a) the pre-commit hook runs the rail over the STAGED config/task_register.yaml only when that file is staged, (b) the rail''s FAULT exits are non-zero and its NOTES
+    never fail the commit, (c) the wiring is SHRINK-ONLY — a declared ceiling of tolerated faults that may only decrease, so a rail born red cannot be muted by raising the ceiling, and (d) the hook''s own
+    controls show a mispathed gate refused and a created-tool gate allowed. NOT IN SCOPE: adding any other rule to the rail, and editing a closed row''s prose (BUG-1363).'
+  evidence: 'MEASURED 2026-11-09 (D-3410): the rail is 9/9 selftest with 0 faults and 1 note over 78 live rows of 183, so a shrink-only ceiling of zero faults is achievable on day one.'

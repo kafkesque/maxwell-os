@@ -109,8 +109,15 @@ def null_shape(result: dict) -> str:
                      contents arm routed NULL at 1 key with no cue). So `bare` is NOT evidence of contamination —
                      it is the shape you must read ALONGSIDE the cue, and nothing else here can separate them.
 
+        "gated"    - produced by the CALLER, never by this function: a NULL that came from the pre-extraction
+                     hybrid gate rather than from the model's bytes, so it is not a reading of a reply at all.
+                     BUG-1343 forensic fix (2026-11-09): before this the gate returned a NULL with no shape, the
+                     counting site defaulted it to `bare`, and `bare` is precisely the one shape an HONEST
+                     abstention also produces - so gate decisions were diluting the only bucket the
+                     blind-directive census can read.
+
     Returns:
-        "named" | "reasoned" | "bare".
+        "named" | "reasoned" | "bare" - and the caller may set "gated" itself.
     """
     if str(result.get("name") or "").strip() or str(result.get("definition") or "").strip():
         return "named"
@@ -619,3 +626,22 @@ def _sanitize_books(books: list[str]) -> list[str]:
     """D2449: strip piracy-site noise from the `source_books` display field."""
     from pipeline.book_metadata import sanitize_source_book
     return [sanitize_source_book(b) for b in (books or [])]
+
+
+def merge_null_rows(previous: list[dict], fresh: list[dict]) -> list[dict]:
+    """BUG-1343: merge an earlier run's NULL rows with this run's, keyed on (cluster_id, leg), last write wins.
+
+    The ledger is a CENSUS that must survive a resume. A run that rewrote the file would erase the rows an earlier
+    attempt resolved, and a run that appended blindly would duplicate every re-processed cluster - both make the
+    one question the sidecar exists to answer ("which NULLs can we still repair?") unanswerable. Keyed on
+    (cluster_id, leg) because a cluster can yield a NULL in the convergent pass and again in the singleton pass,
+    and those are two different facts about the same id.
+
+    Pure: no clock, no path, no model, no write - so a control can decide it.
+    """
+    merged: dict[tuple[str, str], dict] = {}
+    for row in list(previous) + list(fresh):
+        if not isinstance(row, dict):
+            continue
+        merged[(str(row.get("cluster_id") or ""), str(row.get("leg") or ""))] = row
+    return [merged[k] for k in sorted(merged)]

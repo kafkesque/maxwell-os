@@ -195,6 +195,9 @@ STAGE6_CHECKPOINT=_ckpt(S6_DIR,6)
 # D2211: Scoped by run_id for cross-run isolation (was flat S2_DIR)
 STAGE2_SINGLETON_OUTPUT = S2_DIR / _rid() / "singleton_fbs.jsonl"   # D2176: singleton FB integration
 STAGE2_PROBE_CACHE      = S2_DIR / _rid() / "probe_targets.jsonl"   # D2xxx: resumable probe cache (crash-safe)
+# BUG-1343 prerequisite 1: the NULL sidecar. Declared in stage_files like every other stage artefact - a
+# filename written here by hand would be the second home this repository keeps paying for (see the row above).
+STAGE2_NULL_LEDGER      = _sp(S2_DIR, "stage2_null")
 
 STAGE_CHECKPOINTS={0:STAGE0_CHECKPOINT,1:STAGE1_CHECKPOINT,2:STAGE2_CHECKPOINT,4:STAGE4_CHECKPOINT,5:STAGE5_CHECKPOINT,6:STAGE6_CHECKPOINT}
 

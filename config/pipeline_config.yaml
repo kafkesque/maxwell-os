@@ -182,6 +182,7 @@ stage_files:
   stage0: null
   stage1: chunks.jsonl
   stage2: principles.jsonl
+  stage2_null: null_rows.jsonl      # BUG-1343: the NULL sidecar (id, shape, cue, model reason)
   stage4: fbs.jsonl
   stage5: verified.jsonl
   stage5_human_review: human_review/

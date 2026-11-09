@@ -61,7 +61,7 @@ from pipeline.content_types import (  # D2323: config-first enum source (C12)
     EXTRACTION_TYPES,
     S2_BODY_FIELDS,  # P2-1: type-specific body fields (BUG-152 follow-up)
 )
-from pipeline.io_guard import load_jsonl, safe_write
+from pipeline.io_guard import load_jsonl, safe_write, safe_write_jsonl
 from pipeline.pipeline_paths import (
     CHECKPOINT_DIR,
     GEN_MODEL,
@@ -103,6 +103,7 @@ from pipeline.pipeline_paths import (
     STAGE1_5_CHECKPOINT,
     STAGE1_CHECKPOINT,
     STAGE2_CHECKPOINT,
+    STAGE2_NULL_LEDGER,
     STAGE2_PROBE_CACHE,
 )
 from pipeline.stamp import (
@@ -659,6 +660,8 @@ def run_stage2(
     total_skipped: int = 0
     total_null: int = 0
     null_shapes: Counter = Counter()  # BUG-1343: bare (the blind-directive shape) / reasoned / named / incomplete
+    null_rows: list[dict] = []        # BUG-1343 prerequisite 1: the rows the sidecar persists (was counters only)
+    null_lock: threading.Lock = threading.Lock()
     total_null_cued: int = 0          # BUG-1343: NULLs drawn from passages carrying instruction-shaped text
     total_gate_violations: int = 0
     failed_clusters: int = 0  # D2331: terminal LLM failures (silent-skip audit)
@@ -790,7 +793,13 @@ def run_stage2(
                 )
                 gate_route = _hybrid_gate.decide(seg_text, cluster.get("source_books", []))
                 if gate_route == "NULL":
-                    return [{"_null": True, "cluster_id": cid, "_gate_reason": "hybrid-gate-NULL"}]
+                    # BUG-1343 forensic fix (2026-11-09): this NULL comes from the PRE-EXTRACTION GATE, not from
+                    # the model's bytes. Without a shape it fell through to `bare` at the counting site, and `bare`
+                    # is exactly the shape an HONEST abstention also produces - so every gate decision was being
+                    # counted into the one bucket the blind-directive census reads. `_gate_reason` was written here
+                    # and READ NOWHERE until the sidecar below gave it a consumer.
+                    return [{"_null": True, "cluster_id": cid, "_null_shape": "gated",
+                             "_gate_reason": "hybrid-gate-NULL"}]
             except Exception as _gate_err:
                 # Fail-open by design (prefer false-positive extraction to data loss),
                 # but NEVER silent (C16): the gate is a cheap negative filter — its
@@ -1118,6 +1127,22 @@ def run_stage2(
                     cue: str = str(fb.get("_null_cue") or "")
                     if cue:
                         total_null_cued += 1
+                    # BUG-1343 prerequisite 1: PERSIST the three readings. Until now they existed only as
+                    # counters in this loop, so the run that produced them was the only place they ever existed -
+                    # a NULL could be COUNTED and never REPAIRED. Zero model calls: every field is already here.
+                    # Stamped through the ONE stamping helper (R14), not by hand: schema_version, gen_model,
+                    # pipeline_commit and the manifest hash are added there, so this row cannot drift from the
+                    # rows every other stage writes.
+                    with null_lock:
+                        null_rows.append(stamp_record({
+                            "cluster_id": cid,
+                            "leg": "convergent" if is_conv else "singleton",
+                            "shape": shape,
+                            "cue": cue,
+                            "model_reason": str(fb.get("_null_model_reason") or ""),
+                            "gate_reason": str(fb.get("_gate_reason") or ""),
+                            "source_books": list(cluster.get("source_books") or []),
+                        }, gen_model=GEN_MODEL))
                     detail: str = f"{shape}" + (f", CONTAMINATION CUE: {cue}" if cue else "")
                     print(f"  [{completed}/{len(target_clusters)}] {conv_tag} {cid}: NULL/skip ({detail})")
                     continue
@@ -1180,6 +1205,22 @@ def run_stage2(
     _write_verified_json(gated_ids_file, list(gated_ids))
     _write_verified_json(segids_file, list(processed_ids))
 
+    # BUG-1343 prerequisite 1: THE NULL SIDECAR. Written LAST, so a run killed mid-way still leaves every NULL it
+    # had resolved, and MERGED with what an earlier attempt of the same run_id left, so a resume ADDS rather than
+    # replaces. Keyed on (cluster_id, leg): a re-processed cluster UPDATES its row instead of duplicating it.
+    # C23 applies: this is a census decorating the run, so a failure here may not fail the run - but it may not
+    # vanish either, so it is counted, printed, and named as LOST.
+    null_ledger_rows = 0
+    try:
+        previous = load_jsonl(STAGE2_NULL_LEDGER) if STAGE2_NULL_LEDGER.exists() else []
+        rows_out = stage2_schema.merge_null_rows(previous, null_rows)
+        safe_write_jsonl(STAGE2_NULL_LEDGER, rows_out, force_shrink=False)
+        null_ledger_rows = len(rows_out)
+    except Exception as _ledger_err:  # noqa: BLE001 - C16 says log AND surface; C23 says do not fail the run
+        print(f"   ⚠️  NULL LEDGER NOT WRITTEN ({type(_ledger_err).__name__}: {_ledger_err}) - this run's NULL "
+              f"census is LOST; the extraction itself is unaffected (C23)")
+        null_ledger_rows = -1
+
     # Summary
     print(f"\n{'='*60}")
     print(f"✅ Convergent FBs:     {total_extracted}")
@@ -1187,6 +1228,8 @@ def run_stage2(
     print(f"⏭️  NULL routes:        {total_null} ({dict(sorted(null_shapes.items())) if null_shapes else 0})")
     print(f"🧪 NULL from cued passages: {total_null_cued} (passage carries instruction-shaped text — BUG-1343; a "
           f"CENSUS, nothing refused)")
+    print("🧾 NULL sidecar:       " + (f"{null_ledger_rows} row(s) → {STAGE2_NULL_LEDGER}" if null_ledger_rows >= 0
+          else "NOT WRITTEN — see the warning above (C23)"))
     print(f"🗑️  Near-duplicates:    {total_skipped}")
     print(f"📦 Total FBs:          {len(all_fbs)}")
     print(f"🔧 extraction_type defaulted: {stage2_schema._EXTRACTION_TYPE_DEFAULTED_COUNT} (BUG-226)")

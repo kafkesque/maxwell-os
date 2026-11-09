@@ -534,6 +534,7 @@ may_touch:
 - governance/evidence/decisions_registry_mint_3397.py
 - governance/evidence/unorouter_census_20261108.py
 - governance/evidence/consent_gate_census_20261108.py
+- governance/evidence/bug1343_null_sidecar_20261109.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3367,6 +3368,26 @@ widening_log:
   - pattern: governance/evidence/decisions_registry_mint_3397.py
     why: the mint path the D-3397 receipt names. It was first run from /tmp - the unattributable shape the rail exists to
       refuse - and it is preserved here so the attribution resolves.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-08'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: answer the sheet question with a measurement, pick the most capable
+    free models per door and say what they may carry, then take the highest-leverage next step and stop only for a human.
+    This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'D-3395 / D-3396 - THE FAN-OUT CAP''S MODE IS MEASURED, AND THE THREE CLOUD DOORS ARE ANSWERED AS SEATS. (1)
+    THE OWNER''S SHEET IS DONE AND NOTHING ELSE IS OWED ON IT: he signed owner_signature on all 239 rows of governance/golden_reanchor_prefilled_20261108.csv
+    and wrote no new token on the 119 blank ones, so the sheet was read through the ONE judgment and diffed against the
+    served ruler - 0 added, 0 removed, 0 reordered. Nothing is applied, because a zero-delta apply is churn on an owner-signed
+    artefact, and the 119 signatures that sit on blank decisions are recorded as SIGNED and never JUDGED. (2) THE FAN-OUT
+    CAP STOPPED BEING A GUESS: engine.batching declares the scheduling mode and its cap''s REASON, and scripts/check_engine_batching.py
+    measures it - width 3 = 1.23-1.30x, width 6 = 2.17-2.27x aggregate, so this host BATCHES and the cap of 3 is kept for
+    MEMORY with the width-6 gain recorded as an unexploited lever (BUG-1357 FIXED, D-3395). (3) THE FREE-TIER QUESTION IS
+    ANSWERED AS AN ALLOCATION AND NOT AS A CAPABILITY LIST: one of the three doors is real, none of them may carry repo-derived
+    material, and the expiry is a property of the PERMISSION rather than of a vendor, so a new key does not reset the clock
+    (D-3396). FOUR paths are granted, each as ONE named path; the sitting touches no existing path outside governance/ that
+    was not already declared.'
+  additions: []
   may_touch_untouched: false
   will_not_touch_untouched: true
 - date: '2026-11-08'

@@ -232,6 +232,40 @@ def controls() -> list[tuple[str, Any]]:
                 tmp.unlink(missing_ok=True)
         return True
 
+    def a_GATE_null_is_not_counted_as_bare() -> bool:
+        """BUG-1343 forensic fix: the pre-extraction gate's NULL is not a reading of the model's bytes.
+
+        Until 2026-11-09 that path returned `_null: True` with NO shape, so the counting site's `or "bare"` default
+        folded every GATE decision into `bare` - which is precisely the one shape an HONEST abstention also
+        produces. The bucket the whole blind-directive census depends on was being diluted by a pre-filter. Both
+        halves are asserted, because either alone is satisfiable while the defect stands: the gate must NAME its
+        shape, and the counting site must still default (which is why the gate has to name one).
+        """
+        src = Path(s2.__file__).read_text(encoding="utf-8")
+        return ('"_null_shape": "gated"' in src
+                and 'fb.get("_null_shape") or "bare"' in src)
+
+    def the_NULL_sidecar_MERGES_a_resume_and_never_replaces_or_duplicates() -> bool:
+        """BUG-1343 prerequisite 1: the sidecar must survive a resume, or it is a counter with a filename.
+
+        A REWRITE erases the rows an earlier attempt resolved; a BLIND APPEND duplicates every re-processed cluster.
+        Both make the one question the sidecar exists to answer - which NULLs can we still repair - unanswerable.
+        Keyed on (cluster_id, leg) because one cluster can NULL in BOTH passes, and those are two different facts
+        about the same id rather than a collision.
+        """
+        from pipeline.stage2_schema import merge_null_rows
+        # c0 exists ONLY in the earlier run: a REPLACE drops it, and that is the half the first version of this
+        # control could not see - its `fresh` alone already produced the expected answer, so the control would
+        # have passed on a merge that replaced everything. Caught by trying to make it fail (BUG-492).
+        previous = [{"cluster_id": "c0", "leg": "convergent", "shape": "reasoned"},
+                    {"cluster_id": "c1", "leg": "convergent", "shape": "bare"}]
+        fresh = [{"cluster_id": "c1", "leg": "convergent", "shape": "named"},
+                 {"cluster_id": "c2", "leg": "singleton", "shape": "gated"}]
+        out = merge_null_rows(previous, fresh)
+        return (len(out) == 3
+                and {str(r["cluster_id"]): str(r["shape"]) for r in out}
+                == {"c0": "reasoned", "c1": "named", "c2": "gated"})
+
     return [
         ("the passage is PREPARED (sanitised + counted) and still claims NO boundary",
          the_passage_is_PREPARED_and_NO_boundary_is_claimed),
@@ -247,6 +281,10 @@ def controls() -> list[tuple[str, Any]]:
         ("a NULL carries its SHAPE and the model's own words (bare / reasoned / named told apart)",
          a_NULL_carries_its_shape_and_the_model_s_own_words),
         ("a MISSING or EMPTY cue list is REFUSED, never defaulted (C12/BUG-492)", a_MISSING_or_EMPTY_cue_list_is_REFUSED),
+        ("a GATE null is NOT counted as bare (BUG-1343: the bucket an honest abstention owns)",
+         a_GATE_null_is_not_counted_as_bare),
+        ("the NULL sidecar MERGES a resume - never replaces, never duplicates (BUG-1343 prereq 1)",
+         the_NULL_sidecar_MERGES_a_resume_and_never_replaces_or_duplicates),
     ]
 
 

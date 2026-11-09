@@ -22,7 +22,7 @@ PLAN = REPO / "governance" / "session_plan_20260924.yaml"
 MARKER = "D-3395 / D-3396 - THE FAN-OUT CAP'S MODE IS MEASURED"
 
 PATHS = [
-    "governance/evidence/consent_gate_census_20261108.py",
+    "governance/evidence/bug1343_null_sidecar_20261109.py",
     "governance/evidence/golden_reanchor_certification_20261108.json",
 ]
 

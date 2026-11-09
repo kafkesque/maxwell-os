@@ -30,6 +30,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(
     0, "."
 )  #: the guarded writer lives under scripts/, which is not cwd-relative on this entrypoint
@@ -40,6 +42,12 @@ WRITER = "governance/evidence/db_preimage_census_20261109.py"
 OUT = Path("governance/evidence/db_preimage_census_20261109.json")
 SIDECAR = ("-wal", "-shm")
 MODEL_GLOB = "archive/bloat_20260929/knowledge pipeline/classifier_*/model_state.pt"
+#: The DECLARED stores (config/store_authority.yaml), read rather than restated (C12). A DIFFERENT database that
+#: happens to be named maxwell.db is not a state of THIS one: `data/maxwell.db` is a 19-row legacy export that the
+#: authority register already calls a `stale` wrong-answer hazard (BUG-524), so counting it as one of the live
+#: store's 131 states would be an address reading wearing an object's clothes - the very defect this census exists
+#: to end. Read from the declaration so the day the owner deletes it (D-2650 gate) nothing here has to change.
+STORE_AUTHORITY = Path("config/store_authority.yaml")
 CHUNK = 8 << 20
 
 
@@ -55,11 +63,19 @@ def sha256_of(path: Path) -> str:
     return h.hexdigest()
 
 
-def db_objects() -> list[dict]:
-    """Every `maxwell.db*` file that is not the live database and not a WAL sidecar."""
+def declared_other_stores() -> set[str]:
+    """Paths the store-authority register declares as stores in their own right (hazard included)."""
+    if not STORE_AUTHORITY.exists():
+        return set()
+    doc = yaml.safe_load(STORE_AUTHORITY.read_text(encoding="utf-8")) or {}
+    return {s["path"].strip("/") for s in doc.get("stores", []) if s.get("path")}
+
+
+def db_objects(exclude: set[str]) -> list[dict]:
+    """Every `maxwell.db*` file that is not the live database, not a WAL sidecar and not a declared store."""
     out: list[dict] = []
     for p in ROOT.rglob("maxwell.db*"):
-        if p.is_dir() or p == LIVE:
+        if p.is_dir() or p == LIVE or str(p).lstrip("./") in exclude:
             continue
         if p.name.endswith(SIDECAR):
             continue
@@ -102,7 +118,8 @@ def census(items: list[dict]) -> dict:
 
 def main() -> int:
     t0 = time.time()
-    dbs = db_objects()
+    other_stores = declared_other_stores()
+    dbs = db_objects(other_stores)
     pts = model_objects()
     print(
         f"census: {len(dbs)} DB pre-image(s) {sum(d['bytes'] for d in dbs) / 2**30:.2f} GiB; "
@@ -129,6 +146,12 @@ def main() -> int:
             "(D-3273). A hash is what turns 'probably redundant' into 'measured redundant'."
         ),
         "live": {"path": str(LIVE), "bytes": live_size, "sha256": live_sha},
+        "excluded_by_declaration": {
+            "note": ("Not every file named maxwell.db is a state of this database. These are declared stores in "
+                     "config/store_authority.yaml and are excluded by READING that declaration (C12), not by a "
+                     "name test here."),
+            "paths": [p for p in other_stores if Path(p).name.startswith("maxwell.db")],
+        },
         "db_preimages": {
             "n": len(dbs),
             "bytes": sum(d["bytes"] for d in dbs),

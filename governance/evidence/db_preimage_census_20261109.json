@@ -8,10 +8,17 @@
   "bytes": 219467776,
   "sha256": "839db5a7f1db9a9f758f4aad105e0627b4ffabd57e3a3ef857e0a916ca9caf71"
  },
+ "excluded_by_declaration": {
+  "note": "Not every file named maxwell.db is a state of this database. These are declared stores in config/store_authority.yaml and are excluded by READING that declaration (C12), not by a name test here.",
+  "paths": [
+   "knowledge pipeline/maxwell.db",
+   "data/maxwell.db"
+  ]
+ },
  "db_preimages": {
-  "n": 187,
-  "bytes": 33131855872,
-  "distinct_states": 131,
+  "n": 186,
+  "bytes": 33131724800,
+  "distinct_states": 130,
   "identical_to_live": {
    "n": 0,
    "bytes": 0,
@@ -80,12 +87,6 @@
    ]
   },
   "objects": [
-   {
-    "path": "data/maxwell.db",
-    "bytes": 131072,
-    "mtime": "2026-07-20T11:12:15",
-    "sha256": "93a010d32f0367c17d784ee51cda80152b6417577e6fdd659a9ccf94000015cf"
-   },
    {
     "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.pre_s6_fix.bak",
     "bytes": 11137024,

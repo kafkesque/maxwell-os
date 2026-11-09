@@ -131,6 +131,12 @@ dormant:
   scripts/check_engine_batching.py:
     exercised_by: ['justfile']
     reason: 'the `engine-batching` recipe (justfile) is its only invoker; it spends ~2 min of engine wall clock and WRITES a receipt, so it cannot be a health line (D-3395, measured 2026-11-09)'
+  scripts/check_gate_oracle.py:
+    exercised_by: ['justfile']
+    reason: 'the `gate-oracle` recipe (justfile) AND the COMMIT BOUNDARY (RAIL 8, `--staged`) are its invokers; it cannot be a health line because one run indexes every command basename in the tree, and health is a fail-fast boot chain (measured 2026-11-09: 0 faults over 78 live rows)'
+  scripts/check_bug_lanes.py:
+    exercised_by: ['justfile']
+    reason: 'the `bug-lanes` recipe (justfile) is its only invoker; it reads the bug census and writes a dated receipt, so it is a measurement a session takes rather than a boot-time gate (T-369, D-3413, measured 2026-11-09: 302 rows split, 4.4 s)'
   scripts/check_delete_target.py:
     exercised_by: ['justfile']
     reason: 'the `delete-check *PATHS` recipe in justfile (justfile:328) is its only invoker; needs caller-supplied paths, so it cannot be a ladder line (measured 2026-10-28)'
@@ -686,6 +692,13 @@ commit_boundary:
   - 'python3 scripts/check_r5_verdicts.py --staged'
   - 'python3 scripts/check_registry_receipt.py --staged'
   - 'python3 scripts/check_session_plan.py --staged'
+  #: RAIL 8 (T-367, BUG-1363) — THE GATE ORACLE AT THE COMMIT BOUNDARY. It reads the two claims a task gate makes
+  #: that a machine can check (the command it names, the price it quotes) and it was built green and called by
+  #: nobody, which is BUG-482's shape. The line is plain and UNCONDITIONAL on purpose: the "act only when the
+  #: register is staged" condition lives inside the script under `--staged`, where a selftest can prove it, rather
+  #: than in a shell `if` that no control could ever exercise. Its ceiling is declared in config/gate_oracle.yaml
+  #: and may only DECREASE - the reader refuses a raised ceiling, so this rail cannot be muted by editing config.
+  - 'python3 scripts/check_gate_oracle.py --staged'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

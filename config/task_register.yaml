@@ -4336,7 +4336,7 @@ tasks:
 - id: T-367
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source:
   - D-3410
   - BUG-1363
@@ -4350,6 +4350,18 @@ tasks:
     never fail the commit, (c) the wiring is SHRINK-ONLY — a declared ceiling of tolerated faults that may only decrease, so a rail born red cannot be muted by raising the ceiling, and (d) the hook''s own
     controls show a mispathed gate refused and a created-tool gate allowed. NOT IN SCOPE: adding any other rule to the rail, and editing a closed row''s prose (BUG-1363).'
   evidence: 'MEASURED 2026-11-09 (D-3410): the rail is 9/9 selftest with 0 faults and 1 note over 78 live rows of 183, so a shrink-only ceiling of zero faults is achievable on day one.'
+  closed: '2026-11-09'
+  closure_evidence: 'WIRED AND PROVEN 2026-11-09. The seventh commit rail is RAIL 8 in the hook''s ONLY home (scripts/install_git_hooks.sh, rendered by bash scripts/install_git_hooks.sh and byte-verified
+    by --check: ''the installed pre-commit hook equals its re-derivation''), and the line is DECLARED in config/rail_registry.yaml#commit_boundary.must_contain so a deletion is a rail fault rather than
+    a silent disarm. (a) IT ACTS ONLY WHEN THE REGISTER IS STAGED: the condition is inside the script under --staged, not in a shell if, and it printed ''no subject in this commit (config/task_register.yaml
+    is not staged)'' at rc 0 on the rehearsal; a control can exercise a script, no control can exercise a missing shell conditional. (b) FAULTS EXIT NON-ZERO, NOTES NEVER FAIL: gate_faults are counted against
+    the ceiling and REFUSED at rc 1; gate_command_absent stays a NOTE by construction (D-3410). (c) SHRINK-ONLY IS ENFORCED, NOT COMMENTED: the ceiling lives in config/gate_oracle.yaml#commit_rail.tolerated_faults
+    (0, measured on 78 live rows before wiring) and ceiling_fault() REFUSES a ceiling raised above the count a previous run observed, writing each observation atomically to temp/gate_oracle_last.json (C6).
+    (d) CONTROLS: --selftest is now 13/13, the four added answers being ''a fault under a zero ceiling is REFUSED'', ''notes never fail a commit'', ''a RAISED ceiling is REFUSED above what a previous run
+    observed'' and ''a first run with no recorded observation is ALLOWED''; the original nine (including the mispathed/absent distinction and the receipt rule in both directions) are unchanged. The registry
+    rail is green: ''no rail is unowned ... and the COMMIT BOUNDARY is the file git runs ... executable, holding every line''. This commit is the rail''s own birth test: it stages config/task_register.yaml,
+    so it ran for real at zero tolerance.'
+  closed_by: pipeline
 - id: T-368
   priority: SHOULD
   mover: owner

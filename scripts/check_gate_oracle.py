@@ -44,12 +44,16 @@ Run:  python3 scripts/check_gate_oracle.py            # report (exit 1 when a FA
 from __future__ import annotations
 
 import argparse
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTER = ROOT / "config" / "task_register.yaml"
+#: The rail's tolerated-fault ceiling and its trigger path: ONE home, read at run time (T-367, C12).
+GATE_CFG = ROOT / "config" / "gate_oracle.yaml"
 LIVE_STATES = frozenset({"open", "blocked", "doing"})
 #: Directories whose contents are NOT candidate command targets: historical, generated, or a corpus. A basename
 #: found only here does not establish that a gate's path is "wrong" - it establishes nothing.
@@ -238,6 +242,33 @@ def selftest() -> int:
             == {"gate_command_mispathed", "gate_command_absent", "gate_literal_unreceipted"},
         )
     )
+    # 10-12. THE COMMIT RAIL'S TWO DECISIONS (T-367). The rail must refuse a mispathed gate and ALLOW a gate that
+    # names its own deliverable - the distinction D-3410 turned on - and it must refuse a RAISED ceiling, because
+    # that is the one move that mutes a rail born red.
+    checks.append(
+        (
+            "a fault under a zero ceiling is REFUSED",
+            ceiling_fault(0, 1, 0) != "",
+        )
+    )
+    checks.append(
+        (
+            "notes never fail a commit - zero faults is ALLOWED whatever the note count",
+            ceiling_fault(0, 0, 0) == "",
+        )
+    )
+    checks.append(
+        (
+            "a RAISED ceiling is REFUSED above what a previous run observed",
+            ceiling_fault(1, 0, 0) != "",
+        )
+    )
+    checks.append(
+        (
+            "a first run with no recorded observation is ALLOWED (monotonicity is stated, not invented)",
+            ceiling_fault(0, 0, None) == "",
+        )
+    )
 
     bad = [n for n, ok in checks if not ok]
     for n, ok in checks:
@@ -255,26 +286,125 @@ CODES: tuple[str, ...] = (
 )
 
 
+def declared_ceiling(path: Path = GATE_CFG) -> tuple[int | None, str]:
+    """Read the commit rail's tolerated-fault ceiling from its declared home, or say why it cannot.
+
+    The number lives in config/gate_oracle.yaml and NOT in this file, for the reason T-367 gives: a rail born
+    red is muted by raising a constant, so the constant must sit in a declaration a reader can see change.
+    An unreadable declaration returns (None, cause) and the caller fails CLOSED - the same discipline
+    `scripts/reclaim_audit.py#declared_floor` uses, because inventing a ceiling is how a tolerance becomes one.
+    """
+    import yaml  # local: --selftest must run without site-packages yaml
+
+    if not path.is_file():
+        return None, f"ceiling UNRESOLVED: {path.relative_to(ROOT)} is missing - not inventing one"
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        value = doc["commit_rail"]["tolerated_faults"]
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            return (
+                None,
+                f"ceiling UNRESOLVED: commit_rail.tolerated_faults={value!r} is not a count",
+            )
+        return value, ""
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        return None, f"ceiling UNRESOLVED: commit_rail.tolerated_faults ({exc}) - not inventing one"
+
+
+def ceiling_fault(ceiling: int, observed: int, previous: int | None) -> str:
+    """The shrink-only rule: a ceiling may not be RAISED above the count a previous run observed.
+
+    Returns a fault sentence or ''. A rail born red is muted in exactly one move - someone raises the
+    tolerated count - so the move itself has to be refused, not merely discouraged (T-367 clause c).
+    """
+    if previous is None:
+        return ""
+    if ceiling > previous:
+        return (
+            f"ceiling RAISED to {ceiling} while the previous run observed {previous} fault(s): "
+            "a ceiling may only decrease, so a rail born red cannot be muted by editing config"
+        )
+    if observed > ceiling:
+        return f"{observed} fault(s) exceed the declared ceiling of {ceiling}"
+    return ""
+
+
+def staged_paths() -> set[str]:
+    """The staged set, as git answers it. Used only to decide whether this rail has a subject this commit."""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--name-only"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return {line.strip() for line in out.stdout.splitlines() if line.strip()}
+
+
+def state_path() -> Path:
+    """Where the last observed fault count is kept - runtime state, gitignored, same disposition as the ladder."""
+    return ROOT / "temp" / "gate_oracle_last.json"
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(
         description="read the two claims a gate makes that a machine can check"
     )
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--json", action="store_true", help="emit the findings as JSON for a caller")
+    ap.add_argument(
+        "--staged",
+        action="store_true",
+        help="commit-rail mode: act only when config/task_register.yaml is staged, and honour the ceiling",
+    )
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
 
     import yaml  # local import: --selftest must run without site-packages yaml
 
+    if args.staged and "config/task_register.yaml" not in staged_paths():
+        print("gate oracle: no subject in this commit (config/task_register.yaml is not staged)")
+        return 0
+
     doc = yaml.safe_load(REGISTER.read_text(encoding="utf-8")) or {}
     tasks = doc.get("tasks") or []
     index = basename_index()
     faults, notes = scan(tasks, index)
 
-    if args.json:
-        import json
+    if args.staged:
+        ceiling, why = declared_ceiling()
+        if ceiling is None:
+            print(f"FAIL-CLOSED (C16): {why}", file=sys.stderr)
+            return 1
+        previous: int | None = None
+        if state_path().is_file():
+            try:
+                previous = int(
+                    json.loads(state_path().read_text(encoding="utf-8"))["observed_faults"]
+                )
+            except (OSError, ValueError, KeyError, TypeError):
+                previous = None
+        verdict = ceiling_fault(ceiling, len(faults), previous)
+        print(
+            f"gate oracle (commit rail): {len(faults)} fault(s) against a declared ceiling of {ceiling}, "
+            f"{len(notes)} note(s) - notes never fail a commit"
+        )
+        for _, code, msg in faults:
+            print(f"  FAULT [{code}] {msg}")
+        if verdict:
+            print(f"REFUSED: {verdict}", file=sys.stderr)
+            return 1
+        state_path().parent.mkdir(parents=True, exist_ok=True)
+        tmp = state_path().with_suffix(".tmp")
+        tmp.write_text(
+            json.dumps({"observed_faults": len(faults), "ceiling": ceiling}) + "\n",
+            encoding="utf-8",
+        )
+        tmp.replace(state_path())  #: C6 - atomic replace, never a torn count
+        return 0
 
+    if args.json:
         print(
             json.dumps(
                 {

@@ -1,0 +1,28 @@
+# config/gate_oracle.yaml — THE COMMIT RAIL'S TOLERATED-FAULT CEILING, AND ITS TRIGGER.
+#
+# WHY THIS FILE EXISTS (T-367, BUG-1363, D-3410/D-3413). `scripts/check_gate_oracle.py` reads the two claims a
+# task gate makes that a machine can check: the command it names, and the price it quotes. It was built green and
+# then called by nobody — BUG-482's exact shape, a declaration with no caller — and the remedy was a commit rail.
+# A rail needs TWO numbers and neither may live in the code that enforces them:
+#   * WHAT IT WATCHES. A rail that runs on every commit pays for a 6,331-basename index each time; the oracle's
+#     subject is the task register, so it acts only when that file is in the commit.
+#   * HOW MANY FAULTS IT TOLERATES. Measured on the day the rail was wired: 0 faults over 78 live rows. A ceiling
+#     of zero is achievable NOW, and that is the only honest moment to declare one — a tolerance written after the
+#     rail went red is a mute button with a comment.
+# SHRINK-ONLY is enforced BY THE RAIL, not by this comment: the reader refuses a ceiling that is HIGHER than the
+# fault count a previous run observed (`scripts/check_gate_oracle.py#ceiling_fault`), so raising the number is the
+# one edit that cannot quietly disarm it. A missing or unreadable file fails CLOSED with a named cause.
+#
+# NOTHING HERE IS A POLICY ABOUT WHICH FAULTS ARE ACCEPTABLE: 0 is not "tolerable", it is the measured count.
+schema_version: '1'
+authority: [T-367, BUG-1363, D-3410, D-3413]
+
+commit_rail:
+  #: The staged path that gives this rail a subject. Any other commit set is skipped, loudly and at rc 0.
+  trigger_path: config/task_register.yaml
+  #: The count of FAULTS (never notes) this rail may see and still let a commit through. Notes are a different
+  #: kind: `gate_command_absent` marks a row CREATING its own tool, and a rail that faults that would teach the
+  #: next author to stop naming their deliverable (D-3410).
+  tolerated_faults: 0
+  #: Declared so the rule is readable at the same address as the number it constrains.
+  shrink_only: true

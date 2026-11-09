@@ -752,6 +752,15 @@ gate-oracle:
     python3 scripts/check_gate_oracle.py --selftest
     python3 scripts/check_gate_oracle.py
 
+# -- Bug lanes (D-3411/D-3413, T-369) ------------------------------------------
+# WHY THIS IS A RECIPE AND NOT A HEALTH LINE: it reads the census and WRITES a dated receipt, and a receipt
+# written on every boot is a receipt nobody reads. It is also the instrument that DECLARES L1_receipt not
+# machine-assignable, so running it must be a deliberate reading rather than a boot side effect.
+bug-lanes:
+    @echo "=== bug lanes (D-3411/T-369): the four lanes as a READING, never an assertion ==="
+    python3 scripts/check_bug_lanes.py --selftest
+    python3 scripts/check_bug_lanes.py --receipt
+
 # -- Criteria board (BUG-482/BUG-484) ------------------------------------------
 # WHY: governance/p0_p1_criteria.yaml has declared 28 executable criteria since 2026-09-17 and
 # scripts/drift_monitor.py evaluates every one of them - but NOTHING invoked the monitor, so 28 declarations

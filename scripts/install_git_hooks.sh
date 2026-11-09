@@ -56,6 +56,13 @@ python3 scripts/check_r5_verdicts.py --staged || exit 1
 # (handoff.last_governed_write) whether the registry's LIVE bytes carry a receipt, and refuses the commit when
 # they do not: the bypass is stopped at the door instead of diagnosed a day later.
 python3 scripts/check_registry_receipt.py --staged || exit 1
+# RAIL 8 - refuse a commit whose live task gate names a command that does not exist, or prices work with no
+# receipt (T-367 / BUG-1363). The reader is scripts/check_gate_oracle.py; the README-shaped version of this fix
+# is a rail that runs only when a human remembers, which is what BUG-482 names. It acts only when
+# config/task_register.yaml is staged (the condition lives in the script, where a selftest proves it), its NOTES
+# never fail a commit, and its tolerated-fault ceiling is declared in config/gate_oracle.yaml where the reader
+# refuses to let it be RAISED. Measured before wiring: 0 faults over 78 live rows.
+python3 scripts/check_gate_oracle.py --staged || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

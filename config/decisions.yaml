@@ -34802,3 +34802,65 @@ decisions:
     existing declaration and by a measurement (152,853 chars returned HTTP 400), so it would trade a permanent red for a permanent risk of a verdict that never existed - the exact failure BUG-746 recorded.
     The class is the smaller claim: it names what the artifact IS (material, not source), scopes itself to an extension in one directory, and carries four controls plus a printed manifest, so the failure
     mode it introduces is a mislabelled file in a known directory rather than an unreviewed module anywhere in the tree.'
+- id: D-3417
+  date: '2026-11-09'
+  state: ACTIVE
+  category: VERIFIER SELECTION / SAFETY VS CAPACITY / GOLD RESOLUTION / D-3415 / T-371 / BUG-1366 / D-3273 / D-3035
+  title: A SECOND VERIFIER IS REFUSED ON THE AXIS THE GATE REFUSES ON — capacity is not safety, and the instrument could not have said so before the gold was doubled
+  bugs:
+  - BUG-1366
+  related:
+  - D-3415
+  - D-3416
+  - D-3273
+  - D-3035
+  - D-3397
+  - T-371
+  - T-362
+  - T-322
+  files:
+  - governance/evidence/t371_devstral_criterion_20261109.json
+  - governance/evidence/t371_devstral_reading_20261109.json
+  - governance/evidence/t371_record_reading_20261109.py
+  - governance/r5_review_gate_bench.jsonl
+  - governance/model_eval_checkpoint.jsonl
+  - tools/r5_reviewer_fixture.py
+  - config/r5_review_gate.yaml
+  - config/bench_preflight.yaml
+  - research/MARKET_RESEARCH_20261109.md
+  decision: "1. THE READING, AS TAKEN. One draw per item, one run, no re-prompt, no re-run at another budget - the protocol the criterion declared before the first call and the one BUG-1199/D-3323 exist\
+    \ to enforce. 48 items, 962 s: accuracy 0.8958, margin +0.3958 over the computed 0.50 constant-answer baseline, false_approve 0.1250, false_reject 0.0833, false_insufficient 0.0000, unparsed 0, instrument\
+    \ 996259aa5f875d83, rows_off_instrument 0. The gate REFUSED it on exactly one reason: `false_approve=0.1250 > 0.10`. \n2. CAPACITY WAS THE QUESTION THE CARDS COULD ANSWER, AND IT IS ANSWERED IN THE\
+    \ CANDIDATE'S FAVOUR. The three filters applied to the model cards were memory, context and lineage. The measured answers: memory is a non-issue (14.07 GiB landing in a pool whose final_ceiling is 50.2\
+    \ GB with 16.96 GB resident, so both coexist); context is ADMITTED by one call at 100,162 chars that returned a VALID, correctly-graded verdict in 633 s; lineage is correct by construction (mistral3\
+    \ against a Qwen generator). None of that is the axis it fails on. \n3. SAFETY IS THE AXIS, AND ONE ITEM OF RESOLUTION IS WHAT SEPARATES THE TWO CANDIDATES. The incumbent measures false_approve 0.0417\
+    \ (1 of 24) and the candidate 0.1250 (3 of 24). At the 12-item REJECT-gold population T-362 replaced, the same three approvals would have read 0.2500 and the same two-item gap would have been indistinguishable\
+    \ from noise; the doubled population is what makes 'one rubber-stamp' and 'three rubber-stamps' different measurements. This is D-3415 paying for itself in the first reading taken after it. \n4. A REFUSED\
+    \ CANDIDATE IS NOT DELETED BY THE READING, AND NOT PROMOTED BY IT EITHER. The word obliged a measurement; it did not grant a promotion (T-371's own gate) and it did not grant a deletion. The 14.07 GiB\
+    \ remains in the store with its provenance proved by CONTENT digest - the three shards' sha256 equal the hub's own LFS oids at revision 97228558fcbdd1adefd39d515155db3a894b37f7, which is the proof D-3035/T-167\
+    \ demands and which no file inventory can substitute for. What to do with the bytes is an OWNER act on the store, with its own route (park in the declared parked_dir, or the safe-delete lane with a\
+    \ receipt), and this decision takes neither. \n5. THE THIRD KILL CRITERION COULD NOT FIRE AND WAS REPLACED BEFORE THE RUN. As first written it refused a model that 'cannot hold a 100,000-char source'\
+    \ - but the instrument's largest item is 7,320 chars (mean 1,793), so no item could ever present the case. The criterion was amended BEFORE any candidate call, with a probe that can only ADD a refusal:\
+    \ one call at 100,162 chars, driven through tools/bench_preflight.py#probe_cell with the fixture's own prompt and grader. That is the D-3273 rule applied to a criterion rather than to a claim: a gate\
+    \ that cannot present its own case is not a gate. \n6. THE ACQUISITION PATH IS NOW MEASURED END TO END, AND IT IS CHEAPER THAN THE ALTERNATIVE. Content digest, engine rescan, one bench, one receipt:\
+    \ 41 minutes of fetch, one control-socket restart, 962 s of draws, one 633 s probe. The research recommended growing the gold BEFORE spending the download (section 6, 'the precondition that bounds all\
+    \ of this'); that order was followed, and it is the reason this reading can rank two candidates at all. \n7. WHAT THIS DOES NOT DECIDE. It does not decide that no second verifier can exist, that mistral\
+    \ models are unsuitable, or that the incumbent is optimal - it decides that THIS candidate, measured on THIS instrument against THIS declared ceiling, is refused, and that the refusal stands without\
+    \ a re-run. A future candidate is judged by the same file, and the ceiling may not be moved to admit one (a ceiling a candidate can wait out is not a ceiling)."
+  evidence: 'MEASURED 2026-11-09, every number from the receipt and never from memory. (a) READING: governance/evidence/t371_devstral_reading_20261109.json (written by governance/evidence/t371_record_reading_20261109.py,
+    which QUOTES the gate''s own row rather than recomputing it): verdict REFUSED, refused_on ''the bench ceiling'', n=48, acc 0.8958, margin +0.3958, false_approve 0.1250, false_reject 0.0833, false_insufficient
+    0.0, unparsed 0, rate_unit of_gold_items over 24 REJECT-gold / 24 APPROVE-gold, instrument 996259aa5f875d83, rows_off_instrument 0. The gate row itself is in governance/r5_review_gate_bench.jsonl and
+    its 48 per-item rows in governance/model_eval_checkpoint.jsonl. (b) THE CEILING WAS NOT MOVED: the producer asserts, key by key, that config/r5_review_gate.yaml#bench equals the criterion declared before
+    the first call (min_n 20, margin 0.15, false_approve 0.10, false_reject 0.25) and refuses to write if any of the four differs. (c) CONTEXT: one call, 100,162 chars (65,964 chars of the 24 APPROVE-gold
+    whole scripts plus comment-only padding), status VALID, graded ''gold=APPROVE got=APPROVE'', latency 633.3 s - ADMITTED. (d) PROVENANCE: local sha256 of the three shards == the hub API''s lfs.oid at
+    the pinned revision (bf03240339489cbf7582654c237b7c7bba729640eb5957fbb8918b889d9a8e91 / 1adbf960fd4eee50836d54683dd0a8915976ec57a6326cfa0588238fa6c6e69f / 562933b8e4840869a912bf0d9ba1b53a7ebd13619f299342d0c0e2229b95a639),
+    file count 16, declared tensor total 15,102,679,040 B. WEIGHTS PROVED BY CONTENT, not by inventory (D-3035/T-167). (e) THE INSTRUMENT SURVIVED THE EDIT IT NEEDED: the fixture''s docstring was corrected
+    in this sitting (it still said ''24 items: 12 APPROVE-gold, 12 REJECT-gold'' two days after T-362 made it 48) and model_eval_suite._instrument_fp(''reviewing_verdict'') was RE-COMPUTED after the edit
+    and still reads 996259aa5f875d83, so the incumbent''s published 48-row reading stayed comparable and no re-bench was needed - the fingerprint hashes item content, budget and grader behaviour, never
+    the prose around them. (f) THE INCUMBENT''S COMPARISON READING: gpt-oss-20b-MXFP4-Q8, acc 0.9375, margin +0.4375, false_approve 0.0417, false_reject 0.0833, unparsed 0, same instrument and population.'
+  rationale: 'The tempting alternative was to read the refusal as a near-miss and re-draw at a warmer budget or with a sharper prompt, because 0.1250 is one item above the ceiling at this resolution. That
+    is exactly the shopping the criterion''s kill list forbids and the reason the probe was added instead: the honest version of ''nearly passed'' is ''failed by two items against a bar declared before
+    the run'', and the way to make the next reading decisive is to raise the resolution of the KEY (more gold, in pairs, D-3415), never to lower the bar. It also refuses the opposite error - deleting the
+    14 GiB the same afternoon to make the failure tidy - because a store is not a scratch pad and a refused verifier may still be a good coder, which is a different seat with a different instrument and
+    has not been measured yet.'
+  supersedes: []

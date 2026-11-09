@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1208,
-  "open_n": 303,
+  "total_ids": 1209,
+  "open_n": 304,
   "closed_n": 903,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3087,6 +3087,17 @@
         "scripts/check_task_decidability.py",
         "scripts/r5_code_review.py",
         "scripts/r5_review_gate.py"
+      ]
+    },
+    {
+      "id": "BUG-1366",
+      "title": "(LOW, OPEN 2026-11-09) \u2014 A RESTART RE-DERIVES THE ENGINE'S `default_model`, WHILE TWO CONFIG FILES CARRY HAND-WRITTEN CLAIMS ABOUT WHICH",
+      "events": 1,
+      "artifacts": [
+        "config/agent_context.yaml",
+        "config/model_assignments.yaml",
+        "omlx/settings.json",
+        "settings.json"
       ]
     }
   ],

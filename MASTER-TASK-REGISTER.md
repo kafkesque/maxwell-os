@@ -11,17 +11,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1512 decisions (census stamp dc47104ba7ae1aad, 2026-11-09) · 1208 bugs (303 open / 903 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1209 bugs (304 open / 903 closed / 2 held; highest OPEN = BUG-1366) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1512 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 790 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1512, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-371 | 🟠 SHOULD | RESTATE THE SECOND-VERIFIER WORD NOW THAT THE BENCH CAN RESOLVE ONE ITEM — the `hold` you gave rested on a sat | THE OWNER'S WORD, and nothing else can substitute for it: a download i |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >

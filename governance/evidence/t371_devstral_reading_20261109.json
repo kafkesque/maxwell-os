@@ -1,0 +1,148 @@
+{
+ "what": "THE SECOND-VERIFIER READING, recorded against the criterion declared before the first call (T-371)",
+ "why_this_file_exists": "The criterion is only a control if the reading is recorded AGAINST it, by something that cannot recompute the number it is copying. This file quotes the gate's own row and refuses to write if the enforced ceilings are not the declared ones or if the instrument moved.",
+ "owner_word": "download devstral",
+ "declared_criterion": {
+  "path": "governance/evidence/t371_devstral_criterion_20261109.json",
+  "declared_at": "2026-11-09T15:35:00+01:00",
+  "criterion": {
+   "margin_over_baseline_min": 0.15,
+   "false_approve_max": 0.1,
+   "false_reject_max": 0.25,
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "min_n": 20,
+   "all_must_hold": true
+  },
+  "kill_criterion_declared_first": [
+   "INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule), and the candidate is not ranked.",
+   "false_approve at or above 0.10 (3 or more of 24) -> REFUSED on the safety ceiling, and no re-run at another budget or with another prompt may rescue it (BUG-1199, BUG-1264, D-3323).",
+   "the model cannot hold a 100,000-char source at the declared budget -> REFUSED as inadmissible on CONTEXT, with the crash or refusal recorded rather than retried at a smaller source."
+  ]
+ },
+ "criterion_cross_check": {
+  "margin_over_baseline_min": {
+   "declared": 0.15,
+   "enforced": 0.15,
+   "gate_key": "min_margin_over_baseline",
+   "equal": true
+  },
+  "false_approve_max": {
+   "declared": 0.1,
+   "enforced": 0.1,
+   "gate_key": "false_approve_ceiling",
+   "equal": true
+  },
+  "false_reject_max": {
+   "declared": 0.25,
+   "enforced": 0.25,
+   "gate_key": "false_reject_ceiling",
+   "equal": true
+  },
+  "min_n": {
+   "declared": 20,
+   "enforced": 20,
+   "gate_key": "min_n",
+   "equal": true
+  }
+ },
+ "candidate": {
+  "role": "second verifier, R5 seat candidate",
+  "hub_id": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
+  "revision": "97228558fcbdd1adefd39d515155db3a894b37f7",
+  "license": "apache-2.0",
+  "params_b": 23.6,
+  "family": "mistral",
+  "why_this_one": "the primary named by research/MARKET_RESEARCH_20261109.md section 6 after three filters applied to model CARDS rather than a leaderboard: MEMORY (must coexist with the generator), CONTEXT (max_source_chars 100000 implies roughly 25-30k tokens of source plus the question, so a 16k model cannot review a deep-tier file at all), LINEAGE (the generator is Qwen3-Coder, so a same-family verifier is inadmissible)"
+ },
+ "incumbent_for_comparison": {
+  "model": "gpt-oss-20b-MXFP4-Q8",
+  "status": "SEATED",
+  "reading_on_this_instrument": {
+   "acc": 0.9375,
+   "margin_over_baseline": 0.4375,
+   "false_approve": 0.0417,
+   "false_reject": 0.0833,
+   "false_insufficient": 0.0,
+   "unparsed": 0.0,
+   "n": 48,
+   "instrument_sha256_16": "996259aa5f875d83",
+   "measured": "2026-11-09, 48 fresh calls, 421 s"
+  }
+ },
+ "source_row": "governance/r5_review_gate_bench.jsonl (last r5_review/reviewing_verdict row for this id)",
+ "reading": {
+  "pass": false,
+  "n": 48,
+  "accuracy": 0.8958,
+  "baseline": 0.5,
+  "margin": 0.3958,
+  "rate_unit": "of_gold_items",
+  "n_gold_reject": 24,
+  "n_gold_approve": 24,
+  "false_approve": 0.125,
+  "false_reject": 0.0833,
+  "false_insufficient": 0.0,
+  "abstain_on_defect": 0,
+  "unparsed": 0,
+  "instrument_sha256_16": "996259aa5f875d83",
+  "fixture_n": 48,
+  "rows_off_instrument": 0,
+  "cfg_fp": "e3fe903f1114daa7",
+  "generation_config": "resolved",
+  "set_aside": {
+   "transport_error": 0,
+   "older_fixture_id": 0,
+   "other_generation_config": 0,
+   "truncated_at_every_budget": 0,
+   "older_instrument": 0
+  },
+  "reasons": [
+   "false_approve=0.1250 > 0.10"
+  ],
+  "ts": "2026-11-09T16:31:18"
+ },
+ "bench_verdict": "REFUSED",
+ "context_admissibility": {
+  "declared_in": "governance/evidence/t371_devstral_criterion_20261109.json#context_admissibility_probe",
+  "source_construction": {
+   "material": "the 24 APPROVE-gold whole scripts, in fixture order, each already proven clean by the fixture selftest",
+   "padding": "comment lines only, appended to reach the declared source length; no code, no statement",
+   "chars_code": 65964,
+   "chars_padding": 34198,
+   "chars_total": 100162
+  },
+  "temperature": 0.0,
+  "max_tokens": 4000,
+  "calls": 1,
+  "probe": {
+   "model": "Devstral-Small-2-24B-Instruct-2512-4bit",
+   "suite": "reviewing_verdict",
+   "item_id": "t371-context-100k",
+   "max_tokens": 4000,
+   "ctx_tokens": null,
+   "latency_s": 633.3,
+   "content_chars": 77,
+   "status": "VALID",
+   "detail": "gradable: gold=APPROVE got=APPROVE"
+  },
+  "admitted": true,
+  "verdict": "ADMITTED"
+ },
+ "verdict": "REFUSED",
+ "refused_on": "the bench ceiling (see reasons)",
+ "measured_on": {
+  "instrument_sha256_16": "996259aa5f875d83",
+  "fixture_n": 48,
+  "gold": {
+   "reject": 24,
+   "approve": 24
+  },
+  "resolution_one_item": 0.0417,
+  "rate_unit": "of_gold_items"
+ },
+ "no_re_prompt_no_re_run": "declared: one draw per item, one run. A refusal is a reading. A second attempt at a different budget is the shopping BUG-1199 forbids and D-3352 refuses.",
+ "what_this_pass_does_not_mean": "A pass means the candidate is worth a promotion decision on a 48-item instrument whose resolution is 4.17% and whose ceiling tolerates 2 items. It does NOT mean the candidate is better: two rows inside one interval are the same measurement, and any difference is quoted with its population.",
+ "promotion": "NOT GRANTED BY THIS READING. Moving a model into the R5 seat is a separate OWNER ACT; the incumbent keeps the seat until that word is given (T-371 gate).",
+ "receipt_written_by": "governance/evidence/t371_record_reading_20261109.py"
+}

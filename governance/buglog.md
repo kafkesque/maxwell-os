@@ -8,17 +8,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1512 decisions (census stamp dc47104ba7ae1aad, 2026-11-09) · 1208 bugs (303 open / 903 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1209 bugs (304 open / 903 closed / 2 held; highest OPEN = BUG-1366) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1512 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 790 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1512, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-371 | 🟠 SHOULD | RESTATE THE SECOND-VERIFIER WORD NOW THAT THE BENCH CAN RESOLVE ONE ITEM — the `hold` you gave rested on a sat | THE OWNER'S WORD, and nothing else can substitute for it: a download i |
 >
 > **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -39741,3 +39740,36 @@ nothing else. Verified by re-running the census: `--receipt-only` re-took the re
 
 **WHAT IT DOES NOT CLAIM.** It does not claim any receipt in the tree is truncated today - the file was intact
 when read. It claims the writer could produce one, and that the fix is one line in one file rather than a new rail.
+
+## BUG-1366 (LOW, OPEN 2026-11-09) — A RESTART RE-DERIVES THE ENGINE'S `default_model`, WHILE TWO CONFIG FILES CARRY HAND-WRITTEN CLAIMS ABOUT WHICH MODEL HOLDS THAT TITLE AND NOTHING READS EITHER
+
+**MEASURED, twice in one sitting.** Before the restart that made the new weights visible, `/health` reported
+`"default_model":"Qwen3.6-35B-A3B-oQ4e-mtp"`. After it: `"default_model":"Devstral-Small-2-24B-Instruct-2512-4bit"`,
+with nothing else asked of the engine. `~/.omlx/settings.json` has **no** `default_model` key at all - its top-level
+keys are `version, server, model, memory, scheduler, cache, auth, mcp, huggingface, modelscope, network, sampling,
+logging, claude_code, integrations, ui, usage, idle_timeout`, and the `server`/`ui`/`usage`/`scheduler` blocks carry
+no default either - so the value is DERIVED from the model scan at startup, not declared anywhere a human can see.
+
+**WHY THAT IS A DEFECT AND NOT A CURIOSITY.** The repository carries two hand-written claims about that exact title:
+`config/agent_context.yaml:891` says `MiniCPM5-2B-MLX: "the engine's OWN default_model — served, and until today
+invisible to goose"`, and `config/model_assignments.yaml:300` describes another model as "the engine's own
+default_model". Neither was true before this sitting (the value was Qwen3.6) and neither is true after it (the value
+is Devstral), and **no code reads either claim**, so the drift is invisible until a human notices. This is the
+BUG-482 class: a rule that exists, is declared, and is consulted by nobody at the point where the fact changes.
+
+**THE SECOND HALF, WHICH IS THE DANGEROUS ONE.** Adding a model DIRECTORY therefore changes a served default on the
+next restart - silently, and as a side effect of an act (adopting weights) that has nothing to do with routing. Any
+consumer that omits the model is now answered by a 24B code model instead of the 3B helper. Today's consumers pin
+their model explicitly (the bench passes `--models`, the rails pass their own ids), which is the only reason nothing
+broke; that is a property of the callers, not of the engine, and it is not enforced.
+
+**WHAT NOT TO DO ABOUT IT.** Do not invent a `default_model` key in `settings.json` to pin the value: the engine
+declares no such key, so a hand-added one would be an undeclared lever that silently stops working at the next
+version bump - the future tax this repository keeps paying. The honest fixes, in order: (1) read the derived value
+from `/health` wherever a consumer needs a default instead of restating it in config; (2) delete or correct the two
+hand-written claims, since they are now false in both directions; (3) if a pinned default is genuinely required,
+declare it in the engine's own settings vocabulary once that vocabulary exists, not before.
+
+**WHAT IT DOES NOT CLAIM.** Nothing broke. No measurement was invalidated (the bench names its model on every row,
+and the receipt quotes the row). This is recorded because a fact changed without a reader, which is how the next
+silent behaviour change gets born.

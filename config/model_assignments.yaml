@@ -297,7 +297,7 @@ harness_roles:
     model: MiniCPM5-2B-MLX
     basis: "adopted 2026-10-15: 110.1 tok/s decode, 66.7 tok/s prefill, TTFT 0.25s, load 1.26s at a 17-token prompt"
     unmeasured: "long-context prefill - BUG-805 forbids generalising a 17-token spot reading"
-    exposed_to_harness: "DECLARED in the goose provider file 2026-10-17 (the BUG-874 act): it is the engine's own default_model, it was SERVED all along and invisible to goose. Exposure changes what may be delegated to it, never what it is good at"
+    exposed_to_harness: "DECLARED in the goose provider file 2026-10-17 (the BUG-874 act): it was SERVED all along and invisible to goose. Exposure changes what may be delegated to it, never what it is good at. CORRECTED 2026-11-09 (BUG-1366): this clause also claimed the id 'is the engine's own default_model' — that title is DERIVED from the model scan at startup, is declared in no settings key, and moved twice in one sitting when a directory was added, so it is read from /health and never asserted here."
   CLASSIFIER_S4:
     model: gpt-oss-20b-MXFP4-Q8
     basis: "D2249 routing"

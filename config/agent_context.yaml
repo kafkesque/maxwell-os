@@ -888,7 +888,7 @@ measured_20261017:
     Qwen3.5-9B-4bit: 'NOT PRESENT under that name; only hub repos Qwen3.5-9B-MLX-4bit / -8bit exist, and NEITHER is served'
     gemma-4-31B-it-MLX-8bit: 'NOT PRESENT: no directory under ~/.omlx/models and no hub repo under that name'
   added_and_why:
-    MiniCPM5-2B-MLX: "the engine's OWN default_model — served, and until today invisible to goose"
+    MiniCPM5-2B-MLX: "served, and invisible to goose until 2026-10-17. This line ALSO called it 'the engine's OWN default_model' and that title is NOT durable state (BUG-1366, 2026-11-09): the engine DERIVES default_model from the model scan at startup, ~/.omlx/settings.json declares no such key, and it moved twice in one sitting — Qwen3.6-35B-A3B-oQ4e-mtp, then Devstral-Small-2-24B-Instruct-2512-4bit the moment a directory was added. Read /health for the live value; never restate it here."
     Ornith-1.5-35B-A3B-REAP-19B: 'served; stays BATCH_ONLY (model_assignments#harness_roles) - exposure is not a licence to drive it interactively'
     Ornith-1.5-9B-MLX-8bit: 'served; stays BATCH_ONLY for the same measured reason'
   still_owed: >-

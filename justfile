@@ -730,6 +730,16 @@ engine-batching:
     python3 scripts/check_engine_batching.py --selftest
     python3 scripts/check_engine_batching.py --record
 
+# -- Disk reclaim (D-3406/BUG-1362) --------------------------------------------
+# NOT in the health recipe, and for a different reason than engine-batching: the audit walks every entry of eight
+# declared homes and reads five registers to find citations, so it belongs where its reading is visible, not in the
+# fail-fast boot chain. It is READ-ONLY by construction - there is no --apply and no deletion path in the file - so
+# the recipe that recommends a deletion can never perform one (D-3013).
+reclaim-audit:
+    @echo "=== reclaim audit (D-3406): what may leave the disk, and on whose word? ==="
+    python3 scripts/reclaim_audit.py --selftest
+    python3 scripts/reclaim_audit.py --receipt
+
 # -- Criteria board (BUG-482/BUG-484) ------------------------------------------
 # WHY: governance/p0_p1_criteria.yaml has declared 28 executable criteria since 2026-09-17 and
 # scripts/drift_monitor.py evaluates every one of them - but NOTHING invoked the monitor, so 28 declarations

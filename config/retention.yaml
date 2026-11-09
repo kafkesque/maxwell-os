@@ -1,0 +1,128 @@
+# config/retention.yaml — WHERE BYTES MAY LEAVE, AND ON WHOSE WORD (D-3406)
+#
+# WHY THIS FILE EXISTS. BUG-276 (2026-09-17, RESOLVED) fixed the C13 backup path and, in the same paragraph,
+# ordered "a retention policy that respects the F-08 disk floor ... rotate, do not accumulate". The DB backup
+# was built; the rotation was not. MEASURED 2026-11-09: 37 full DB snapshots (7.2 GB) across TWO homes, a
+# 2.4 GB deletion vault and 883 MB of registry pre-images — i.e. the accumulation the fix forbade, over seven
+# weeks, with nothing in the tree able to see it because no file declared a limit. A policy that lives in a
+# closed bug's paragraph is a policy nothing reads (D-3034, and BUG-1361's shape one register over).
+#
+# THE ONE IDEA THIS FILE ENCODES. A byte may leave only if it is REDUNDANT BY CONTENT, and redundancy is
+# established by a READING, never by age alone. There are exactly four such readings, and each class routes
+# differently because each is redundant for a different reason:
+#
+#   REGENERABLE   — the content is a pure function of a command that runs in seconds (caches, 7-day scratch).
+#                   Redundant by construction. ROUTE: delete, with a receipt.
+#   GIT_DUPLEX    — a pre-image of a file that git TRACKS. Git already holds every pre-image ever committed, so
+#                   the copy is redundant by content with the object store. ROUTE: rotate to `keep_newest_per_name`
+#                   and delete the remainder, with a receipt naming the git evidence.
+#   SOLE_COPY     — bytes that exist nowhere else (an untracked DB state copy, an archived tombstone). Redundant
+#                   by NOTHING. ROUTE: owner word. This class is the ONLY one that can be a real decision, and it
+#                   is deliberately the largest, so the tree never mistakes "big" for "safe".
+#   CITED         — the name appears in a register, a decision or a bug. A cited name is EVIDENCE: it may be
+#                   rotated only when a receipt supersedes the citation. ROUTE: never automatically.
+#
+# D-3013 governs the ORDER once a word is given: retire the NAME first, delete the BYTES second. D-2714 governs
+# the SCALE: archive-first for anything load-bearing, direct deletion only for the regenerable class.
+#
+# NOTHING HERE DELETES. This file is read by scripts/reclaim_audit.py, which is READ-ONLY and has no deletion
+# path at all: it measures, classifies and writes a proposal. The act is a separate receipted step, after the
+# word, so the instrument that recommends can never be the instrument that executes.
+
+schema_version: '1'
+authority: D-3406
+bugs: [BUG-276, BUG-1361]
+measured: '2026-11-09'
+
+# WHERE THE AUDIT LOOKS. Every path is relative to the repo root and every one of them is a place bytes have
+# been observed to accumulate. A home not named here is not audited, and that is a deliberate silence rather
+# than an omission: an audit that walks the whole tree would propose the corpus for deletion.
+homes:
+  - path: backups
+    role: write_guard pre-images (C13/R-D410) plus DB snapshots made beside them
+    classes:
+      - name: pre_image
+        match: PRE_
+        route: git_duplex
+      - name: db_snapshot
+        match: maxwell.db
+        route: sole_copy
+  - path: knowledge pipeline/backups
+    role: the SECOND DB snapshot home (pipeline-stage pre-write copies)
+    classes:
+      - name: db_snapshot
+        match: maxwell.db
+        route: sole_copy
+  - path: backup/deletions
+    role: the safe_delete vault (R-D410 copies made before a sanctioned deletion)
+    classes:
+      - name: deletion_vault
+        match: ''
+        route: sole_copy
+  - path: archive
+    role: 'the tombstone store: material already removed from the tree by an owner-ratified act'
+    classes:
+      - name: tombstone
+        match: ''
+        route: sole_copy
+  - path: temp
+    role: session scratch, declared auto-purge at 7 days by governance/folder_protocol.md
+    classes:
+      - name: scratch
+        match: ''
+        route: regenerable
+  - path: __pycache__
+    role: 'bytecode (C19: none in the repo)'
+    classes:
+      - name: bytecode
+        match: ''
+        route: regenerable
+  - path: .pytest_cache
+    role: test cache
+    classes:
+      - name: cache
+        match: ''
+        route: regenerable
+  - path: .ruff_cache
+    role: lint cache
+    classes:
+      - name: cache
+        match: ''
+        route: regenerable
+
+# THE KEEP RULES. `keep_newest` is a COUNT of the newest entries, per class per name-group, because a rule
+# expressed in days cannot be checked without a clock and a rule expressed in bytes cannot be checked without
+# a size that changes under it. A count is checkable by listing the directory, which is what the audit does.
+keep:
+  git_duplex:
+    keep_newest_per_name: 2
+  db_snapshot:
+    #: NOT a keep rule - a FLOOR the audit refuses to cross silently. Three snapshots across two homes is the
+    #: fewest that survives one bad restore, so any proposal below it is refused rather than argued.
+    floor_total: 3
+  deletion_vault:
+    keep_newest: 3
+  scratch:
+    older_than_days: 7
+  bytecode:
+    keep_newest: 0
+  cache:
+    keep_newest: 0
+
+# WHERE CITATIONS ARE SOUGHT. A name found in any of these is CITED and is never proposed for deletion, whatever
+# its class says, because a register that names a byte is the byte's only claim to being evidence.
+citation_surfaces:
+  - config/decisions.yaml
+  - governance/buglog.md
+  - config/task_register.yaml
+  - config/artifact_ownership.yaml
+  - governance/CONTEXT_INDEX.md
+  - MASTER-TASK-REGISTER.md
+  - DECISION-LOG.md
+
+# THE DISK FLOOR. Read live from the volume, never from this file: a floor copied into config is a number that
+# goes stale in silence (C12's own rule, D-3399 clause 1). This key names only WHICH measurement to take.
+disk_floor:
+  measure: free_gib
+  source: shutil.disk_usage(repo_root)
+  report_below_gib: 150

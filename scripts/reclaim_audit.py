@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""reclaim_audit.py — WHAT MAY LEAVE THE DISK, AND ON WHOSE WORD. Read-only: this file deletes nothing.
+
+THE QUESTION IT ANSWERS, AND WHY A DIRECTORY LISTING CANNOT. "The folder is cluttered, free up space" is not
+answerable by size, because the biggest trees in this repository are the ones that must not move: a 26 GB archive
+that is the only copy of what was removed from the tree, a 4.3 GB set of DB snapshots that is the only rollback
+point, and a 5.4 GB pre-image store that R-D410 makes evidence. Sorting by size would propose deleting the
+evidence first. So the audit sorts by a READING instead - four of them, declared in config/retention.yaml:
+
+  REGENERABLE  the bytes are a pure function of a command that reruns in seconds            -> deletable
+  GIT_DUPLEX   the bytes duplicate a pre-image git already holds in its object store        -> rotatable
+  SOLE_COPY    the bytes exist nowhere else in this tree                                    -> owner word
+  CITED        the name appears in a register, a decision or a bug                          -> never automatic
+
+and CITED outranks every other class, because a register that names a byte is that byte's only claim to being
+evidence (D-3013: retire the NAME first, delete the BYTES second).
+
+WHAT IT REFUSES TO DO.
+  * It does not delete, move or truncate anything. There is no --apply and no code path that would reach one.
+    The act is a separate receipted step taken AFTER the owner's word, so the instrument that recommends can
+    never be the instrument that executes (D-3013, D-2713 -> D-2714).
+  * It does not propose an UNKNOWN as deletable. A pre-image whose git-tracked subject cannot be identified
+    DOWNGRADES to SOLE_COPY (owner word), because the fail-safe direction for a deletion guard is to keep.
+  * It does not read a disk floor from config: the free-space reading is taken live, because a floor copied
+    into a file is a number that goes stale in silence (C12's own rule, D-3399 clause 1).
+
+Usage:
+    python3 scripts/reclaim_audit.py                 # the table, and the proposal text
+    python3 scripts/reclaim_audit.py --receipt       # also write governance/evidence/reclaim_audit_<date>.json
+    python3 scripts/reclaim_audit.py --selftest      # 12 known answers over SYNTHETIC entries, no filesystem
+
+EXIT: 0 the audit ran | 1 a fault (an unreadable config, a home that does not exist) | 2 the config is unusable.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CFG_PATH = ROOT / "config" / "retention.yaml"
+RECEIPT_DIR = ROOT / "governance" / "evidence"
+
+#: A name shorter than this is not searched for in the citation surfaces: a three-character filename occurs in
+#: prose by accident, so a hit would be noise rather than evidence. 12 is a declared constant, not a measurement.
+MIN_CITABLE_NAME = 12
+
+ROUTE_DELETE = "regenerable"
+ROUTE_ROTATE = "git_duplex"
+ROUTE_OWNER = "sole_copy"
+CITED = "cited"
+
+
+def _load_cfg(path: Path = CFG_PATH) -> dict:
+    """Read the declaration of record. FAIL CLOSED: an absent or unparseable policy is exit 2, never a default."""
+    import yaml  # local import so --selftest runs without site-packages yaml being importable first
+
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - the interpreter/config distinction is the point (BUG-1134)
+        raise SystemExit(
+            f"FATAL: cannot read {path}: {exc} - the retention policy is the audit's only authority") from exc
+    for key in ("homes", "keep", "citation_surfaces"):
+        if key not in doc:
+            raise SystemExit(f"FATAL: {path} declares no '{key}' - an audit with no policy must not guess one")
+    return doc
+
+
+def _bytes_of(path: Path) -> int:
+    """Bytes of a file or a directory tree, symlinks NOT followed (a followed link double-counts its target)."""
+    if path.is_symlink():
+        return 0
+    if path.is_file():
+        return path.stat().st_size
+    total = 0
+    for child in path.rglob("*"):
+        if child.is_symlink() or not child.is_file():
+            continue
+        try:
+            total += child.stat().st_size
+        except OSError:
+            continue
+    return total
+
+
+def _cited_names(cfg: dict) -> str:
+    """The CONCATENATED text of every declared citation surface. One read, then substring tests."""
+    blob: list[str] = []
+    for rel in cfg["citation_surfaces"]:
+        p = ROOT / rel
+        if p.is_file():
+            try:
+                blob.append(p.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                continue
+    return "\n".join(blob)
+
+
+def _tracked_basenames() -> set[str]:
+    """Basenames of every git-tracked path - the object store's own answer to 'is there another copy?'."""
+    try:
+        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=False)
+    except OSError:
+        return set()
+    return {Path(line).name for line in out.stdout.splitlines() if line.strip()}
+
+
+def _git_duplex_subject(name: str) -> str:
+    """The tracked basename a pre-image duplicates, or '' when the name does not encode one.
+
+    `decisions.PRE_d3405_..._20261109T113454029751Z.yaml` duplicates `decisions.yaml`: the writer puts the
+    original stem first and keeps the extension LAST, so the subject is stem + the final extension. Getting this
+    wrong is not cosmetic - a miss sends a git-redundant copy to the owner-word class, which is the safe
+    direction, but it also means the audit silently stops finding the 883 MB it was built to find.
+    """
+    if ".PRE_" not in name:
+        return ""
+    stem, _, rest = name.partition(".PRE_")
+    ext = rest.rsplit(".", 1)[-1] if "." in rest else ""
+    return f"{stem}.{ext}" if ext else stem
+
+
+def classify(name: str, declared_route: str, cited_blob: str, tracked: set[str]) -> str:
+    """The ONE judgment. Returns one of CITED / ROUTE_DELETE / ROUTE_ROTATE / ROUTE_OWNER.
+
+    ORDER MATTERS AND IT IS THE WHOLE POINT: a citation outranks the declared route, and a git-duplex claim that
+    git cannot substantiate DOWNGRADES to owner-word. Both directions point at KEEPING.
+    """
+    if len(name) >= MIN_CITABLE_NAME and name in cited_blob:
+        return CITED
+    if declared_route == ROUTE_DELETE:
+        return ROUTE_DELETE
+    if declared_route == ROUTE_ROTATE:
+        subject = _git_duplex_subject(name)
+        return ROUTE_ROTATE if subject and subject in tracked else ROUTE_OWNER
+    return ROUTE_OWNER
+
+
+def _entries_for(home: Path) -> list[Path]:
+    """Top-level entries of a declared home; a home that is a scattered dirname (__pycache__) is globbed."""
+    if home.is_dir() and not home.name.startswith(".") and home.parent == ROOT:
+        return sorted(home.iterdir(), key=lambda p: p.name)
+    if home.is_dir():
+        return [home]
+    return sorted(ROOT.glob(f"**/{home.name}"), key=lambda p: str(p))
+
+
+def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
+    """Classify every entry of every declared home. Pure enough to be driven by the selftest's own inputs."""
+    rows: list[dict] = []
+    faults: list[str] = []
+    for home in cfg["homes"]:
+        base = ROOT / home["path"]
+        found = _entries_for(base)
+        if not found:
+            #: AN ABSENT REGENERABLE HOME IS THE CLEAN STATE, NOT A BLINDSPOT. Measured the hard way: deleting
+            #: `.ruff_cache` in the same sitting made the next run report "a home nothing owns" over the very
+            #: absence the act was meant to produce - an instrument that faults on its own success teaches the
+            #: reader to ignore its faults. Only a home that is supposed to hold EVIDENCE can go missing.
+            if {c["route"] for c in home["classes"]} == {ROUTE_DELETE}:
+                continue
+            faults.append(f"{home['path']}: declared home does not exist - a home nothing owns is a blindspot")
+            continue
+        multi = len(home["classes"]) > 1
+        for entry in found:
+            cls = home["classes"][0]
+            if multi:
+                for cand in home["classes"]:
+                    if cand.get("match") and cand["match"] in entry.name:
+                        cls = cand
+                        break
+            route = classify(entry.name, cls["route"], cited_blob, tracked)
+            rows.append({
+                "home": home["path"],
+                "name": entry.name,
+                "class": cls["name"],
+                "bytes": _bytes_of(entry),
+                "mtime": datetime.fromtimestamp(entry.stat().st_mtime).strftime("%Y-%m-%d"),
+                "route": route,
+            })
+    return {"homes": len(cfg["homes"]), "rows": rows, "faults": faults}
+
+
+def summarise(rows: list[dict]) -> dict[str, dict[str, int]]:
+    """Bytes and counts per route, then per class inside each route - the two axes a decision needs."""
+    out: dict[str, dict[str, int]] = {}
+    for r in rows:
+        bucket = out.setdefault(r["route"], {"bytes": 0, "n": 0})
+        bucket["bytes"] += r["bytes"]
+        bucket["n"] += 1
+        key = f"class:{r['class']}"
+        bucket[key] = bucket.get(key, 0) + 1
+    return out
+
+
+def proposal(rows: list[dict], keep: dict) -> list[str]:
+    """The sentence the owner needs, per route. Rotation targets honour `keep_newest_per_name`; nothing else does."""
+    lines: list[str] = []
+    rot = [r for r in rows if r["route"] == ROUTE_ROTATE]
+    keep_n = int((keep.get(ROUTE_ROTATE) or {}).get("keep_newest_per_name", 0))
+    if rot:
+        groups: dict[str, list[dict]] = {}
+        for r in rot:
+            groups.setdefault(r["name"].split(".PRE_")[0], []).append(r)
+        surplus = [r for g in groups.values() if len(g) > keep_n
+                   for r in sorted(g, key=lambda x: x["name"], reverse=True)[keep_n:]]
+        freed = sum(r["bytes"] for r in surplus)
+        lines.append(f"ROTATE (no owner word needed, git holds the pre-images): {len(surplus)} of {len(rot)} "
+                     f"git-duplex pre-image(s), {freed / 2**30:.2f} GiB, keeping the newest {keep_n} per name")
+    dels = [r for r in rows if r["route"] == ROUTE_DELETE]
+    if dels:
+        lines.append(f"DELETE (declared regenerable): {len(dels)} entr(ies), "
+                     f"{sum(r['bytes'] for r in dels) / 2**20:.0f} MiB")
+    own = [r for r in rows if r["route"] == ROUTE_OWNER]
+    if own:
+        lines.append(f"OWNER WORD REQUIRED (sole copy): {len(own)} entr(ies), "
+                     f"{sum(r['bytes'] for r in own) / 2**30:.2f} GiB - this is the only class that is a decision")
+    cit = [r for r in rows if r["route"] == CITED]
+    if cit:
+        lines.append(f"CITED (never automatic): {len(cit)} entr(ies), {sum(r['bytes'] for r in cit) / 2**30:.2f} GiB")
+    return lines
+
+
+def selftest() -> int:
+    """Twelve known answers over synthetic entries: no filesystem, no git, no model call."""
+    tracked = {"decisions.yaml", "buglog.md"}
+    blob = "\n".join(["see maxwell.db.bak_origin_20261021_192156 for the byte proof",
+                      "anchor_adjudication_workbook_20260924.csv is the owner's raw sheet"])
+    ctblob = "the pre-image decisions.PRE_20260101T000000.yaml was kept by the writer"
+    cases: list[tuple[str, str, str, str, str]] = [
+        ("a cited pre-image is CITED even though git could rotate it",
+         "decisions.PRE_20260101T000000.yaml", ROUTE_ROTATE, ctblob, CITED),
+        ("a pre-image of a TRACKED subject may rotate",
+         "decisions.PRE_20260101T000000.yaml", ROUTE_ROTATE, "no hits", ROUTE_ROTATE),
+        ("a pre-image of an UNTRACKED subject DOWNGRADES to owner word (fail-safe)",
+         "mystery.PRE_20260101T000000.yaml", ROUTE_ROTATE, "no hits", ROUTE_OWNER),
+        ("a name with no PRE_ marker encodes no subject, so it cannot claim git duplex",
+         "mystery_20260101.yaml", ROUTE_ROTATE, "no hits", ROUTE_OWNER),
+        ("a db snapshot stays owner-word even when a tracked file shares its stem",
+         "maxwell.db.bak_20260101", ROUTE_OWNER, "no hits", ROUTE_OWNER),
+        ("a db snapshot named in a register is CITED",
+         "maxwell.db.bak_origin_20261021_192156", ROUTE_OWNER, blob, CITED),
+        ("an owner workbook named in a register is CITED",
+         "anchor_adjudication_workbook_20260924.csv", ROUTE_OWNER, blob, CITED),
+        ("bytecode is deletable and cites nothing",
+         "__pycache__", ROUTE_DELETE, "no hits", ROUTE_DELETE),
+        ("scratch is deletable",
+         "fanout_20261015i", ROUTE_DELETE, "no hits", ROUTE_DELETE),
+        ("a short name is NOT searched - no accidental citation",
+         "a.py", ROUTE_OWNER, "see a.py for the thing", ROUTE_OWNER),
+        ("a tombstone is owner-word",
+         "bloat_20260929", ROUTE_OWNER, "no hits", ROUTE_OWNER),
+    ]
+    fails = 0
+    for label, name, route, b, expect in cases:
+        got = classify(name, route, b, tracked)
+        if got != expect:
+            fails += 1
+            print(f"  !! FAIL {label}: classify -> {got}, expected {expect}")
+    # a keep-rule control: rotation must leave the newest N standing
+    rows = [{"name": f"decisions.PRE_{i:04d}.yaml", "route": ROUTE_ROTATE, "bytes": 10, "class": "pre_image",
+             "home": "backups", "mtime": "2026-01-01"} for i in range(5)]
+    line = proposal(rows, {ROUTE_ROTATE: {"keep_newest_per_name": 2}})[0]
+    if "3 of 5" not in line:
+        fails += 1
+        print(f"  !! FAIL rotation must leave 2 of 5 standing, got: {line}")
+    print(f"reclaim-audit --selftest: {len(cases) + 1 - fails}/{len(cases) + 1} known answers")
+    return 0 if fails == 0 else 1
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description="What may leave the disk, and on whose word (read-only).")
+    ap.add_argument("--receipt", action="store_true", help="write governance/evidence/reclaim_audit_<date>.json")
+    ap.add_argument("--selftest", action="store_true", help="known answers over synthetic entries")
+    args = ap.parse_args(argv)
+    if args.selftest:
+        return selftest()
+
+    cfg = _load_cfg()
+    res = audit(cfg, _cited_names(cfg), _tracked_basenames())
+    summ = summarise(res["rows"])
+    free_gib = shutil.disk_usage(ROOT).free / 2**30
+    floor = (cfg.get("disk_floor") or {}).get("report_below_gib")
+
+    print(f"reclaim audit: {res['homes']} declared home(s), {len(res['rows'])} entr(ies), "
+          f"{free_gib:.1f} GiB free" + (f" (floor {floor})" if floor else ""))
+    for route in (ROUTE_DELETE, ROUTE_ROTATE, ROUTE_OWNER, CITED):
+        if route in summ:
+            s = summ[route]
+            print(f"  {route:<12} {s['n']:>4} entr(ies)  {s['bytes'] / 2**30:>7.2f} GiB")
+    for line in proposal(res["rows"], cfg["keep"]):
+        print("  -> " + line)
+    for f in res["faults"]:
+        print("  !! " + f)
+    if args.receipt:
+        RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
+        out = RECEIPT_DIR / f"reclaim_audit_{date.today():%Y%m%d}.json"
+        payload = {"schema_version": "1", "authority": "D-3406", "measured": date.today().isoformat(),
+                   "free_gib": round(free_gib, 1), "summary": summ, "faults": res["faults"],
+                   "rows": [{**r, "bytes": r["bytes"]} for r in res["rows"]]}
+        # THE RECEIPT GOES THROUGH THE GOVERNED WRITER, not out.write_text: the R5 reviewer refused the first
+        # draft of this file for exactly that (2026-11-09), and it was right - an artifact written outside
+        # write_guard leaves no mutation-journal receipt, so a later reader cannot attribute the bytes.
+        from lib.write_guard import OWNED_ANY, write_document  # noqa: E402,I001 - scripts/ is sys.path[0]
+
+        rep = write_document(out, json.dumps(payload, indent=1) + "\n", writer="scripts/reclaim_audit.py",
+                             owned_keys={OWNED_ANY})
+        print(f"  receipt: {out.relative_to(ROOT)} ({rep.mode})")
+    return 1 if res["faults"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

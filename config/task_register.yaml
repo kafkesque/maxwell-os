@@ -4237,3 +4237,54 @@ tasks:
     (the primary), `download seed` (the independent-family second), or `hold` (keep the seat empty and record why). What the pipeline does with each word is declared, not improvised: the download is one
     authorisation through the acquisition lane (config/ acquisition.yaml, four acts gap/map/fetch/status) with a disk pre-check; the bench run is T-362''s declared protocol with its floors and its kill
     criterion read BEFORE the first call; and the promotion is a separate owner act that this word does NOT grant.'
+- id: T-364
+  priority: SHOULD
+  mover: owner
+  state: open
+  title: DECIDE WHAT LEAVES THE DISK — the sole-copy class, where your keep-rule IS the rotation policy the tree has never had
+  source:
+  - D-3406
+  - BUG-1362
+  - BUG-276
+  - D-3013
+  - config/retention.yaml
+  - governance/evidence/reclaim_audit_20261109.json
+  why: 'Every byte that is still reclaimable is a byte that exists exactly once. The audit cannot delete them and should not: a rollback point, a deletion vault and an archive tombstone are not clutter,
+    they are the only copies, and how many copies are enough is a judgement about how much safety you want to pay disk for. What is genuinely missing is the NUMBER: no file in the tree has ever said how
+    many DB snapshots should exist, which is why 37 of them accumulated across two homes while every other artefact in this repository got a declared ceiling. Your word does two things at once — it releases
+    a bounded amount of disk now, and it turns an unbounded accumulation into a rotation, because the number you pick becomes the keep-rule the audit reads.'
+  evidence: 'MEASURED 2026-11-09 (governance/evidence/reclaim_audit_20261109.json, 12/12 selftest): 107.7 GiB free against the declared 150 GiB floor. SOLE-COPY class, 84 entries, 8.89 GiB: 23 maxwell.db
+    snapshots in backups/ (4.3 GB), 14 more in "knowledge pipeline/backups/" (2.9 GB), 19 timestamped directories in backup/deletions/ (2.4 GB). Separately CITED and therefore never automatic: 234 entries,
+    26.24 GiB, which is the archive/ tombstone store already ratified by D-2714. ROTATABLE with no word needed: 926 pre-images, 1.09 GiB, of which 1.07 GiB is surplus over two per name - and the audit DOWNGRADES
+    that class to owner-word for any pre-image whose git-tracked subject it cannot identify, so the fail-safe direction is already baked in. BUG-276 (RESOLVED 2026-09-19) ordered a retention policy in the
+    same paragraph that fixed the backup path; the path was built and the policy was not (BUG-1362).'
+  gate: 'THE OWNER''S WORD, and the three options are already priced so the decision is a choice and not a study. Say one of: `keep all` (nothing leaves; the accumulation continues and the audit keeps reporting
+    it - a legitimate answer if the snapshots are the safety net you rely on); `keep three` (rotate to the newest three DB snapshots across the two homes, keeping every deletion-vault directory that is
+    younger than the newest three and every archive tombstone - frees roughly 6 GiB and fixes the keep-rule for every future backup); or `delete oldest five` (the same act, deeper, frees roughly 7.4 GiB).
+    Whatever you choose is written into config/retention.yaml as the keep-rule, so the NEXT backup is governed by it instead of adding to a pile. NOT IN SCOPE OF ANY OPTION: the corpus (knowledge pipeline/
+    docs and store), the archive tombstones D-2714 ratified, and any cited byte. Order of the act when the word comes: retire the NAME first, delete the BYTES second, receipt in governance/evidence/reclaim_receipt_<date>.json
+    (D-3013).'
+- id: T-365
+  priority: WORTH
+  mover: pipeline
+  state: open
+  title: ENFORCE THE DOC LIFECYCLE ON governance/ — the dated one-off reports have a declared home and nothing reads the rule
+  source:
+  - D-3406
+  - BUG-1362
+  - governance/folder_protocol.md
+  - D-2937
+  why: 'The document lifecycle table in governance/folder_protocol.md declares ''reports: 5 newest, overflow to archive/'' and nothing in the tree enforces it, so the same defect that let DB snapshots accumulate
+    one register over has been quietly filling governance/ with dated one-off reports. This is a WORTH and not a MUST because the cost is navigational rather than operational - but it is the same missing-reader
+    shape, and the cheap fix is the same: a rule with a home, an instrument that counts against it, and a move that is refused when a file has an inbound reference. Moving is also the ONLY route here: a
+    dated report is a tombstone of a sitting and cannot be deleted, so this task frees no disk and must not be sold as a cleanup.'
+  evidence: 'MEASURED 2026-11-09: governance/ holds 414 *.md of which 248 carry a date in the filename; the oldest dated reports reach back to 2026-09-15 (governance/pruned_models_20260915.md, governance/voting_verdict_20260916.md,
+    governance/SYNC_20260917.md) while the lifecycle table declares a 5-newest window for reports, audits and handoffs. ALSO MEASURED, and the reason this task is not a sweep: root carries 8 *.md against
+    the protocol''s "6 canonical", and two of the three extras (KNOWLEDGE-PIPELINE-ARCHITECTURE.md with 12 inbound refs, MASTERPROMPT.md with 12) are cited by config/decisions.yaml and governance/buglog.md,
+    which are APPEND-ONLY - so moving them would manufacture dead pointers inside records that may never be edited (D-2937''s 0-inbound-ref precondition, D-3406 clause 7).'
+  gate: 'RED LOOP FIRST (D-3036): the named command is `python3 scripts/reclaim_audit.py --receipt`, which today audits BYTES and not documents, so the red is that a documents home does not appear in its
+    output at all. It goes GREEN when (a) config/retention.yaml gains the documents home with the 5-newest keep rule read from governance/folder_protocol.md rather than restated (C12: one home for the window),
+    (b) the audit counts dated reports against that rule and names the surplus, (c) any proposed move is REFUSED when the filename appears in a declared citation surface - the guard scripts/reclaim_audit.py
+    already implements for bytes, applied to documents with the same direction of failure, and (d) the act is a MOVE to archive/<family>_<date>/ with a manifest, never a deletion, because a dated report
+    is the only record of the sitting that produced it. NOT IN SCOPE: rewriting governance/folder_protocol.md (protected, and its roster being behind the tree is a protected-file change), and moving any
+    cited file.'

@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**300 open** / 902 closed / 2 held of 1204 ids.
+**301 open** / 902 closed / 2 held of 1205 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -311,6 +311,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1348 | (HIGH, OPEN 2026-11-07) — THE DOOR CANNOT SAY "THE CORPUS HAS NO ANSWER": no score, no distance, no abstention, so an agent reads a lexical | 2 |
 | BUG-1358 | (LOW, OPEN 2026-11-09) — FOUR MODULES APPLY THE `reasoning_off_prefix` THE CONFIG DECLARES AND THE S2 EXTRACTION PATH APPLIES NONE OF IT | 1 |
 | BUG-1361 | (MED, OPEN 2026-11-09) — THE OWNER LANE HAS READ ZERO SINCE IT WAS BUILT, BECAUSE AN OWNER ACT IS NEVER PARKED AS A ROW | 1 |
+| BUG-1362 | (MED, OPEN 2026-11-09) — THE DB BACKUP WAS FIXED AND THE ROTATION IT WAS ORDERED WITH WAS NEVER BUILT, SO SEVEN WEEKS OF SNAPSHOTS | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

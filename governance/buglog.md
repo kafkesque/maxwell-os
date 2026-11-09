@@ -8,19 +8,20 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1501 decisions (census stamp b7d7548bc6dccd40, 2026-11-09) · 1204 bugs (300 open / 902 closed / 2 held; highest OPEN = BUG-1361) · 77 open tasks (MUST 14 / SHOULD 58 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1502 decisions (census stamp 62d1989549823f4a, 2026-11-09) · 1205 bugs (301 open / 902 closed / 2 held; highest OPEN = BUG-1362) · 79 open tasks (MUST 14 / SHOULD 59 / WORTH 6; OWNER-moved 2, pipeline-moved 77; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1501 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 779 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1501, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1502 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 780 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1502, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 166 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 300 open.
+> Open BUGS by severity (population = the census's 301 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 167 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 301 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (2) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 > | T-363 | 🟠 SHOULD | RELEASE THE SECOND R5 VERIFIER DOWNLOAD — one named model, priced, and parked until the bench can tell it apar | THE OWNER'S WORD, and nothing else can substitute for it: a download i |
+> | T-364 | 🟠 SHOULD | DECIDE WHAT LEAVES THE DISK — the sole-copy class, where your keep-rule IS the rotation policy the tree has ne | THE OWNER'S WORD, and the three options are already priced so the deci |
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +38,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39605,3 +39606,43 @@ and the specificity claim stays withdrawn (D-3400).
 **WHAT IS STILL FORBIDDEN, UNCHANGED.** Quoting the raw 1.9-2.0% as the false-NULL rate; quoting the withdrawn 8.9%
 coefficient as anything; using `contamination_cue()` as a free detector; treating the 6+ band hint as a rate. The
 sweep's own yield remains the only number that prices a sweep.
+## BUG-1362 (MED, OPEN 2026-11-09) — THE DB BACKUP WAS FIXED AND THE ROTATION IT WAS ORDERED WITH WAS NEVER BUILT, SO SEVEN WEEKS OF SNAPSHOTS ACCUMULATED ACROSS TWO HOMES WITH NOTHING ABLE TO SEE THEM
+
+**FOUND BY ASKING FOR A CLEANUP.** The owner asked whether the folder could be tidied and the bloat removed. The
+honest first step is a measurement, and the measurement produced this: `backups/` holds 23 full copies of
+`maxwell.db` (4.3 GB) and `knowledge pipeline/backups/` holds 14 more (2.9 GB) — 37 snapshots of one database, in
+two homes nobody had reconciled, plus a 2.4 GB `backup/deletions/` vault. None of it was hidden; all of it was
+unowned.
+
+**THE ORDER THAT WAS NEVER CARRIED OUT IS ON THE RECORD.** BUG-276 (HIGH, RESOLVED 2026-09-19) fixed a
+non-functional C13 backup path and, in the same paragraph, ordered *"a retention policy that respects the F-08 disk
+floor (46 GiB free vs floor 150 GiB — rotate, do not accumulate)"*. The path was fixed. The rotation was not built.
+Seven weeks later the disk reads 107.7 GiB free against that same 150 GiB floor and the accumulation the fix
+forbade is the single largest reclaimable class in the tree. This is not a forgotten sentence: it is a sentence
+with no reader. A policy that lives inside a closed bug's paragraph is not a policy, it is a wish (D-3034 — a
+reason may not outlive its defect), and the repository has now paid for that shape three times this week: a
+declaration with no reader (BUG-1356), a lane with no rows (BUG-1361), and a retention rule with no home.
+
+**WHY NOTHING COULD HAVE NOTICED.** No file declared a limit. `pipeline/backup_guardian.sh` writes a consistent
+copy and integrity-checks it, which is exactly its job; nothing in the tree asks how MANY exist. The census that
+counts everything else counts bugs, decisions and tasks, not bytes. So the growth was invisible by construction,
+which is the same defect as a rail nothing runs, one register over.
+
+**THE REMEDY, AND WHAT PART OF IT LANDED.**
+1. `config/retention.yaml` — the policy now has ONE home with four CLASSES and a route per class (regenerable /
+   git-duplex / sole-copy / cited). It is a declaration, so a future agent can read the rule instead of
+   re-deriving it from a closed bug.
+2. `scripts/reclaim_audit.py` — the instrument, READ-ONLY by construction (no `--apply`, no deletion path), with a
+   twelve-answer selftest. MEASURED 2026-11-09 on the live tree: 2,830 entries, 107.7 GiB free — regenerable
+   118 MiB, git-duplex 1.09 GiB, sole-copy 8.89 GiB, cited 26.24 GiB.
+3. The regenerable class was RECLAIMED in the same sitting (1,402 targets, ~124 MiB, receipt
+   `governance/evidence/reclaim_receipt_20261109.json`), and 255 targets / 19 MiB were EXCLUDED because a register
+   names them — including `temp/OWNER_WORD_register_divergence_20261015.md`, an owner-word record. The guard was
+   built before the act and refused nothing it should have taken.
+4. What did NOT land, and cannot without a word: the 37 snapshots, the deletion vault and the archive tombstones
+   are SOLE copies (or cited), so their removal is a decision, not a cleanup. Parked as T-364 in the OWNER LANE.
+
+**WHAT IT DOES NOT CLAIM.** It does not claim the snapshots are worthless: each is a rollback point, and a
+rollback point is only worthless if a newer one exists — which is precisely the keep-rule the project never
+declared. It does not claim `backups/` is bloat: that store is R-D410 evidence of every governed write, and the
+audit classifies 234 entries / 26.24 GiB as CITED for that reason.

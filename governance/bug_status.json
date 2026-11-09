@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1204,
-  "open_n": 300,
+  "total_ids": 1205,
+  "open_n": 301,
   "closed_n": 902,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3050,6 +3050,18 @@
         "governance/CONTEXT_INDEX.md",
         "governance/SEQUENCE_STATUS_20260917.md",
         "scripts/gov_sync.py"
+      ]
+    },
+    {
+      "id": "BUG-1362",
+      "title": "(MED, OPEN 2026-11-09) \u2014 THE DB BACKUP WAS FIXED AND THE ROTATION IT WAS ORDERED WITH WAS NEVER BUILT, SO SEVEN WEEKS OF SNAPSHOTS",
+      "events": 1,
+      "artifacts": [
+        "config/retention.yaml",
+        "governance/evidence/reclaim_receipt_20261109.json",
+        "pipeline/backup_guardian.sh",
+        "scripts/reclaim_audit.py",
+        "temp/OWNER_WORD_register_divergence_20261015.md"
       ]
     }
   ],

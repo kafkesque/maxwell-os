@@ -1,0 +1,8358 @@
+{
+ "schema_version": "1",
+ "authority": "D-3406",
+ "writer": "governance/evidence/reclaim_regenerable_20260909.py",
+ "kept_because_cited": [
+  {
+   "class": "cache",
+   "path": ".pytest_cache",
+   "bytes": 72380
+  },
+  {
+   "class": "scratch",
+   "path": "temp/GATE_config_layer_20261028.md",
+   "bytes": 10122
+  },
+  {
+   "class": "scratch",
+   "path": "temp/OWNER_WORD_register_divergence_20261015.md",
+   "bytes": 5126
+  },
+  {
+   "class": "scratch",
+   "path": "temp/PLUGIN_SURVEY_20261017.md",
+   "bytes": 20639
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ab_heading_fix.py",
+   "bytes": 9111
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ab_sanitizer.py",
+   "bytes": 2694
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bloat_execute_20260929.py",
+   "bytes": 7492
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug595_residue_scan.py",
+   "bytes": 3103
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_build_form.py",
+   "bytes": 4387
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_gov_sync.py",
+   "bytes": 7745
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_passage_strategic_diagnosis.txt",
+   "bytes": 422
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_r5_economy_cmd.sh",
+   "bytes": 842
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_r5_economy_prompt.txt",
+   "bytes": 903
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_rechunk_v4_driver.py",
+   "bytes": 1653
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_recover_ornith_votes.py",
+   "bytes": 4266
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_resolve_v4_authoritative.py",
+   "bytes": 8530
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/argname/records.json",
+   "bytes": 84
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/argname/records.json",
+   "bytes": 84
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_uncarried_home_join.py",
+   "bytes": 2977
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_verify_v4.py",
+   "bytes": 3642
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_dedup_results.json",
+   "bytes": 14482
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_heading_fix_results.json",
+   "bytes": 7668
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_test_s2_vs_s4.py",
+   "bytes": 6565
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_test_s2_vs_s4_result.json",
+   "bytes": 7786
+  },
+  {
+   "class": "scratch",
+   "path": "temp/audit_form_2026-08-22.md",
+   "bytes": 3359
+  },
+  {
+   "class": "scratch",
+   "path": "temp/b568_probe.py",
+   "bytes": 7012
+  },
+  {
+   "class": "scratch",
+   "path": "temp/b569_probe.py",
+   "bytes": 4074
+  },
+  {
+   "class": "scratch",
+   "path": "temp/battery_20261027_gptoss_rc1.json",
+   "bytes": 3506
+  },
+  {
+   "class": "scratch",
+   "path": "temp/brain_test_1177.py",
+   "bytes": 5719
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1020_probe.txt",
+   "bytes": 23
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1020_probe3_result.txt",
+   "bytes": 396
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1020_probe4_result.txt",
+   "bytes": 253
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1020_probe5_result.txt",
+   "bytes": 114
+  },
+  {
+   "class": "scratch",
+   "path": "temp/build_depth_58_worksheet.py",
+   "bytes": 8379
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chatgpt0020.md",
+   "bytes": 10595
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chatgpt0080.md",
+   "bytes": 56361
+  },
+  {
+   "class": "scratch",
+   "path": "temp/classification_claude.csv",
+   "bytes": 20309
+  },
+  {
+   "class": "scratch",
+   "path": "temp/claude sonnet labels.jsonl",
+   "bytes": 30387
+  },
+  {
+   "class": "scratch",
+   "path": "temp/claude0080.md",
+   "bytes": 25752
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cloud_route_probe_20261101.json",
+   "bytes": 4800
+  },
+  {
+   "class": "scratch",
+   "path": "temp/coarse_measure_gate_204_20261002.log",
+   "bytes": 622
+  },
+  {
+   "class": "scratch",
+   "path": "temp/config_layer_sim.json",
+   "bytes": 21087
+  },
+  {
+   "class": "scratch",
+   "path": "temp/config_layer_sim.py",
+   "bytes": 5591
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cost_lever_probe_20261101.json",
+   "bytes": 3183
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ct818_oa_joined_partial.json",
+   "bytes": 140766
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_gov.py",
+   "bytes": 17655
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_land.py",
+   "bytes": 19107
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_land2.py",
+   "bytes": 10565
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_diag.py",
+   "bytes": 1915
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_fix_ctrl.py",
+   "bytes": 2658
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_fix_mut.py",
+   "bytes": 2715
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_bound.py",
+   "bytes": 7609
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_mutcheck.py",
+   "bytes": 2098
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_entry.yaml",
+   "bytes": 1868
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_mutcheck.py",
+   "bytes": 2620
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_revert.py",
+   "bytes": 1193
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2783_mint.yaml",
+   "bytes": 3205
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2785_mint.yaml",
+   "bytes": 1884
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2786_mint.yaml",
+   "bytes": 2401
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decode_measure_20261015.py",
+   "bytes": 8990
+  },
+  {
+   "class": "scratch",
+   "path": "temp/deepseek_210 depth.csv",
+   "bytes": 10681
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_58_mapped_adjudication_20261002.csv",
+   "bytes": 9575
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_audit_results.json",
+   "bytes": 1463
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_audit_summary.py",
+   "bytes": 4095
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_classification_claude.csv",
+   "bytes": 17236
+  },
+  {
+   "class": "scratch",
+   "path": "temp/diag_gate_filter.py",
+   "bytes": 2490
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_ceiling_menu.csv",
+   "bytes": 9784
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_ceiling_sample_30.csv",
+   "bytes": 26790
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_ceiling_sample_30.numbers",
+   "bytes": 179019
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_knn_ab_20261003.json",
+   "bytes": 1695
+  },
+  {
+   "class": "scratch",
+   "path": "temp/download_s4_candidates.py",
+   "bytes": 1725
+  },
+  {
+   "class": "scratch",
+   "path": "temp/draft_diagnose_skill_20261016.md",
+   "bytes": 6573
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dryrun_d2590.py",
+   "bytes": 8386
+  },
+  {
+   "class": "scratch",
+   "path": "temp/engine_arch_oracle.json",
+   "bytes": 2243
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fanout_20261015h.yaml",
+   "bytes": 1442
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fit_eval_smoke_20261002.json",
+   "bytes": 2511
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1128.py",
+   "bytes": 8050
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1129.py",
+   "bytes": 2254
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1130.py",
+   "bytes": 6225
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1131.py",
+   "bytes": 3121
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1131_reader.py",
+   "bytes": 7111
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_oq4e_why.py",
+   "bytes": 7317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t318_prose.py",
+   "bytes": 15715
+  },
+  {
+   "class": "scratch",
+   "path": "temp/forensic_audit_local_llms.json",
+   "bytes": 697
+  },
+  {
+   "class": "scratch",
+   "path": "temp/form_axis_audit.json",
+   "bytes": 2222
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gate_sweep_all.py",
+   "bytes": 1296
+  },
+  {
+   "class": "scratch",
+   "path": "temp/golden_labels_probabilistic.jsonl",
+   "bytes": 473699
+  },
+  {
+   "class": "scratch",
+   "path": "temp/golden_proposed_v5.yaml",
+   "bytes": 18041
+  },
+  {
+   "class": "scratch",
+   "path": "temp/golden_source_map.json",
+   "bytes": 2354148
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gpt 150 depth.csv",
+   "bytes": 19475
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harden_cfg_origin.py",
+   "bytes": 4574
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025b.txt",
+   "bytes": 268829
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kimi3 labels.md",
+   "bytes": 31291
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kimi_classification_audit.csv",
+   "bytes": 14252
+  },
+  {
+   "class": "scratch",
+   "path": "temp/label_vote_high_suspicion.jsonl",
+   "bytes": 209673
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/MARKET_RESEARCH_20261015.md",
+   "bytes": 15293
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/agent_context.yaml",
+   "bytes": 33178
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/decisions.yaml",
+   "bytes": 1389630
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/rail_registry.yaml",
+   "bytes": 21487
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/session_plan_20260924.yaml",
+   "bytes": 102093
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/task_register.yaml",
+   "bytes": 73226
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/MARKET_RESEARCH_20261015.md",
+   "bytes": 19301
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/decisions.yaml",
+   "bytes": 1391323
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/rail_registry.yaml",
+   "bytes": 21620
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/session_plan_20260924.yaml",
+   "bytes": 103316
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/task_register.yaml",
+   "bytes": 74651
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/decisions.yaml",
+   "bytes": 1394804
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/rail_registry.yaml",
+   "bytes": 21905
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/session_plan_20260924.yaml",
+   "bytes": 104840
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/task_register.yaml",
+   "bytes": 76892
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g.py",
+   "bytes": 51586
+  },
+  {
+   "class": "scratch",
+   "path": "temp/laya_download.log",
+   "bytes": 542
+  },
+  {
+   "class": "scratch",
+   "path": "temp/llmfit_fit.json",
+   "bytes": 6456680
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1143.py",
+   "bytes": 7625
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1144.py",
+   "bytes": 5623
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_research/market_research_depth.json",
+   "bytes": 19143
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_research/market_research_depth2.json",
+   "bytes": 6993
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_research_depth.py",
+   "bytes": 6005
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_research_depth2.py",
+   "bytes": 3066
+  },
+  {
+   "class": "scratch",
+   "path": "temp/measure_yaml_guard.py",
+   "bytes": 3151
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mut_recompute.py",
+   "bytes": 49290
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ownership_rule_proposal.py",
+   "bytes": 8613
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_adjudication_master.jsonl",
+   "bytes": 74740
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_ct758_flags.csv",
+   "bytes": 29313
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_fewshot_manifest.json",
+   "bytes": 102282
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_phase1_human_adjudication.jsonl",
+   "bytes": 154588
+  },
+  {
+   "class": "scratch",
+   "path": "temp/plugin_health_20261017.md",
+   "bytes": 7007
+  },
+  {
+   "class": "scratch",
+   "path": "temp/prefill_bench_20261015.json",
+   "bytes": 3518
+  },
+  {
+   "class": "scratch",
+   "path": "temp/prefill_bench_20261015.py",
+   "bytes": 6128
+  },
+  {
+   "class": "scratch",
+   "path": "temp/principle_purity_triage.json",
+   "bytes": 277646
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_free_routes_20261101b.py",
+   "bytes": 5227
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_path.py",
+   "bytes": 618
+  },
+  {
+   "class": "scratch",
+   "path": "temp/qwen38_classifier_market_research.py",
+   "bytes": 3550
+  },
+  {
+   "class": "scratch",
+   "path": "temp/qwen38_golden_strat.py",
+   "bytes": 4448
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_1010.json",
+   "bytes": 5332
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_20261025.json",
+   "bytes": 1463
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_954.json",
+   "bytes": 13825
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_family_sim.json",
+   "bytes": 14689
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_family_sim.py",
+   "bytes": 5342
+  },
+  {
+   "class": "scratch",
+   "path": "temp/regate_bug1125.py",
+   "bytes": 3117
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rewrap_registries.py",
+   "bytes": 4067
+  },
+  {
+   "class": "scratch",
+   "path": "temp/route_seat_redloop_20261102.py",
+   "bytes": 1364
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ruler_input_20260923.jsonl",
+   "bytes": 1779884
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_bug1125_remeasure.py",
+   "bytes": 2371
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_mtp4_remeasure.py",
+   "bytes": 3102
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/00_prompt.txt",
+   "bytes": 4153
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/10_report.md",
+   "bytes": 271
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/20_answer.md",
+   "bytes": 1158
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/00_prompt.txt",
+   "bytes": 3515
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/10_report.md",
+   "bytes": 261
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/20_answer.md",
+   "bytes": 730
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/00_prompt.txt",
+   "bytes": 17519
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/10_report.md",
+   "bytes": 259
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/20_answer.md",
+   "bytes": 885
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/98_receipt.json",
+   "bytes": 1444
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/00_prompt.txt",
+   "bytes": 24305
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/10_report.md",
+   "bytes": 313
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/20_answer.md",
+   "bytes": 1186
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/00_prompt.txt",
+   "bytes": 23368
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/10_report.md",
+   "bytes": 226
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/00_prompt.txt",
+   "bytes": 23368
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/10_report.md",
+   "bytes": 384
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/20_answer.md",
+   "bytes": 1516
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_verdict_rule/00_prompt.txt",
+   "bytes": 24331
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/98_receipt.json",
+   "bytes": 1544
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/00_prompt.txt",
+   "bytes": 24305
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/10_report.md",
+   "bytes": 312
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/20_answer.md",
+   "bytes": 1185
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/00_prompt.txt",
+   "bytes": 23918
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/10_report.md",
+   "bytes": 205
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/00_prompt.txt",
+   "bytes": 23918
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/10_report.md",
+   "bytes": 383
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/20_answer.md",
+   "bytes": 1231
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/00_prompt.txt",
+   "bytes": 24331
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/10_report.md",
+   "bytes": 315
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/20_answer.md",
+   "bytes": 1195
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/98_receipt.json",
+   "bytes": 875
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/00_prompt.txt",
+   "bytes": 24605
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/10_report.md",
+   "bytes": 332
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/20_answer.md",
+   "bytes": 2735
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/00_prompt.txt",
+   "bytes": 24218
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/10_report.md",
+   "bytes": 331
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/20_answer.md",
+   "bytes": 809
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h1_claude/10_report.md",
+   "bytes": 255
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h2_pi/10_report.md",
+   "bytes": 1232
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h3_goose/10_report.md",
+   "bytes": 1213
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/00_prompt.txt",
+   "bytes": 475
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/10_report.md",
+   "bytes": 745
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/20_answer.md",
+   "bytes": 1738
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/40_citation_check.txt",
+   "bytes": 1721
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/00_prompt.txt",
+   "bytes": 728
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/10_report.md",
+   "bytes": 265
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/20_answer.md",
+   "bytes": 2131
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/98_receipt.json",
+   "bytes": 588
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/00_prompt.txt",
+   "bytes": 295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/10_report.md",
+   "bytes": 381
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/20_answer.md",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/30_harness.err",
+   "bytes": 1775
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/agent/settings.json",
+   "bytes": 77
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/10_report.md",
+   "bytes": 334
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/20_answer.md",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/98_receipt.json",
+   "bytes": 570
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/00_prompt.txt",
+   "bytes": 295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/10_report.md",
+   "bytes": 369
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/20_answer.md",
+   "bytes": 1010
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/30_harness.err",
+   "bytes": 1775
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/agent/settings.json",
+   "bytes": 77
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/00_prompt.txt",
+   "bytes": 25771
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/10_report.md",
+   "bytes": 435
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/20_answer.md",
+   "bytes": 828
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5/fan_shape_review/00_prompt.txt",
+   "bytes": 37585
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/98_receipt.json",
+   "bytes": 1170
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/00_prompt.txt",
+   "bytes": 37585
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/10_report.md",
+   "bytes": 559
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/20_answer.md",
+   "bytes": 1615
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/98_receipt.json",
+   "bytes": 746
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/00_prompt.txt",
+   "bytes": 37585
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/10_report.md",
+   "bytes": 436
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/20_answer.md",
+   "bytes": 981
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/00_prompt.txt",
+   "bytes": 20485
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/10_report.md",
+   "bytes": 445
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/20_answer.md",
+   "bytes": 1053
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1_models/10_report.md",
+   "bytes": 342
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1b_models/10_report.md",
+   "bytes": 2098
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1c_models/10_report.md",
+   "bytes": 2167
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2_prior_tests/10_report.md",
+   "bytes": 11996
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2b_census/10_report.md",
+   "bytes": 7634
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w3_harness/10_report.md",
+   "bytes": 1810
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4_adopt/10_report.md",
+   "bytes": 1123
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4b_adopt/10_report.md",
+   "bytes": 1722
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13_laya_probe.py",
+   "bytes": 640
+  },
+  {
+   "class": "scratch",
+   "path": "temp/scan_fixture_leaks.py",
+   "bytes": 3789
+  },
+  {
+   "class": "scratch",
+   "path": "temp/severe_evidence_quarantine.jsonl",
+   "bytes": 12499
+  },
+  {
+   "class": "scratch",
+   "path": "temp/shrink_legacy_pins_D3217.py",
+   "bytes": 5073
+  },
+  {
+   "class": "scratch",
+   "path": "temp/slope_probe.py",
+   "bytes": 4851
+  },
+  {
+   "class": "scratch",
+   "path": "temp/split_hwcal_bug1144b.py",
+   "bytes": 9644
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_battery_receipt_20261025.json",
+   "bytes": 19516
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_two_step_full_20261019.json",
+   "bytes": 6394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_t318.py",
+   "bytes": 30141
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_probe.py",
+   "bytes": 2799
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_harness_proof.yaml",
+   "bytes": 477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_r5_review.md",
+   "bytes": 2294
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_r5_review2.md",
+   "bytes": 22
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_review2_prompt.md",
+   "bytes": 8932
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_review_prompt.md",
+   "bytes": 22512
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t163_r5_review.yaml",
+   "bytes": 14046
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_oq4e_rerun_20261030.json",
+   "bytes": 1441
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_qwen34b_cold_fixed_20261030.json",
+   "bytes": 1498
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t207_families.py",
+   "bytes": 8504
+  },
+  {
+   "class": "scratch",
+   "path": "temp/trackb_full.jsonl",
+   "bytes": 320359
+  },
+  {
+   "class": "scratch",
+   "path": "temp/trackb_full_20260905.jsonl",
+   "bytes": 180116
+  },
+  {
+   "class": "scratch",
+   "path": "temp/trackb_slim.jsonl",
+   "bytes": 426672
+  },
+  {
+   "class": "scratch",
+   "path": "temp/train_classifier.log",
+   "bytes": 7586
+  },
+  {
+   "class": "scratch",
+   "path": "temp/voice_collapse_pairs_20261014.csv",
+   "bytes": 18167
+  },
+  {
+   "class": "scratch",
+   "path": "temp/write_D3218_declarations.py",
+   "bytes": 12011
+  }
+ ],
+ "date": "2026-11-09",
+ "applied": true,
+ "scratch_max_age_days": 7,
+ "classes": {
+  "bytecode": {
+   "n": 88,
+   "bytes": 31340452
+  },
+  "cache": {
+   "n": 2,
+   "bytes": 335241
+  },
+  "scratch": {
+   "n": 1576,
+   "bytes": 118871350
+  }
+ },
+ "total_bytes": 130586232,
+ "kept_bytes": 19960811,
+ "items": [
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/PIL/__pycache__",
+   "bytes": 224345
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/__pycache__",
+   "bytes": 166665
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/anyio/__pycache__",
+   "bytes": 13548
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/certifi/__pycache__",
+   "bytes": 2457
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/charset_normalizer/__pycache__",
+   "bytes": 115422
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/click/__pycache__",
+   "bytes": 385352
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/filelock/__pycache__",
+   "bytes": 351411
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/filelock/_soft_rw/__pycache__",
+   "bytes": 87066
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/h11/__pycache__",
+   "bytes": 81662
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpcore/__pycache__",
+   "bytes": 55264
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpcore/_async/__pycache__",
+   "bytes": 125728
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpcore/_backends/__pycache__",
+   "bytes": 44239
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpcore/_sync/__pycache__",
+   "bytes": 114411
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpx/__pycache__",
+   "bytes": 302087
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/httpx/_transports/__pycache__",
+   "bytes": 37988
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/huggingface_hub/__pycache__",
+   "bytes": 1177716
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/huggingface_hub/utils/__pycache__",
+   "bytes": 295419
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/idna/__pycache__",
+   "bytes": 60176
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/jinja2/__pycache__",
+   "bytes": 660869
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/markupsafe/__pycache__",
+   "bytes": 21116
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/__pycache__",
+   "bytes": 71933
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/_core/__pycache__",
+   "bytes": 912813
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/_typing/__pycache__",
+   "bytes": 44740
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/_utils/__pycache__",
+   "bytes": 14583
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/lib/__pycache__",
+   "bytes": 880805
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/linalg/__pycache__",
+   "bytes": 128342
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/numpy/matrixlib/__pycache__",
+   "bytes": 36837
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/packaging/__pycache__",
+   "bytes": 42956
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pydantic/__pycache__",
+   "bytes": 45993
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pydantic/_internal/__pycache__",
+   "bytes": 39683
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pydantic_core/__pycache__",
+   "bytes": 179455
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pygments/__pycache__",
+   "bytes": 84392
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pygments/filters/__pycache__",
+   "bytes": 37974
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pygments/lexers/__pycache__",
+   "bytes": 82390
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/pygments/styles/__pycache__",
+   "bytes": 6670
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/regex/__pycache__",
+   "bytes": 237242
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/requests/__pycache__",
+   "bytes": 239584
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/rich/__pycache__",
+   "bytes": 682144
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/rich/_unicode_data/__pycache__",
+   "bytes": 3836
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/sentencepiece/__pycache__",
+   "bytes": 43733
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/__pycache__",
+   "bytes": 2717
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/decoders/__pycache__",
+   "bytes": 811
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/implementations/__pycache__",
+   "bytes": 52208
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/models/__pycache__",
+   "bytes": 486
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/normalizers/__pycache__",
+   "bytes": 1455
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/pre_tokenizers/__pycache__",
+   "bytes": 917
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/processors/__pycache__",
+   "bytes": 585
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tokenizers/trainers/__pycache__",
+   "bytes": 582
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/tqdm/__pycache__",
+   "bytes": 121752
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/__pycache__",
+   "bytes": 647467
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/generation/__pycache__",
+   "bytes": 101240
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/integrations/__pycache__",
+   "bytes": 12326
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/integrations/gguf/__pycache__",
+   "bytes": 15220
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/integrations/heterogeneity/__pycache__",
+   "bytes": 18522
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/integrations/mistral/__pycache__",
+   "bytes": 2057
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/__pycache__",
+   "bytes": 13699
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/auto/__pycache__",
+   "bytes": 152701
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/encoder_decoder/__pycache__",
+   "bytes": 5082
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/gemma/__pycache__",
+   "bytes": 4902
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/gpt2/__pycache__",
+   "bytes": 6126
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/llama/__pycache__",
+   "bytes": 7155
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/qwen2/__pycache__",
+   "bytes": 4062
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/qwen3_5/__pycache__",
+   "bytes": 3666
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/models/t5/__pycache__",
+   "bytes": 7682
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/utils/__pycache__",
+   "bytes": 525085
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/transformers/utils/chat_parsing/__pycache__",
+   "bytes": 47618
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/typing_inspection/__pycache__",
+   "bytes": 35594
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/urllib3/__pycache__",
+   "bytes": 247172
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/urllib3/contrib/__pycache__",
+   "bytes": 8312
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/urllib3/http2/__pycache__",
+   "bytes": 5526
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/urllib3/util/__pycache__",
+   "bytes": 114573
+  },
+  {
+   "class": "bytecode",
+   "path": ".venv_pplx/lib/python3.12/site-packages/yaml/__pycache__",
+   "bytes": 251168
+  },
+  {
+   "class": "bytecode",
+   "path": "__pycache__",
+   "bytes": 100372
+  },
+  {
+   "class": "bytecode",
+   "path": "agent/adapters/goose/__pycache__",
+   "bytes": 126839
+  },
+  {
+   "class": "bytecode",
+   "path": "governance/evidence/__pycache__",
+   "bytes": 119293
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/__pycache__",
+   "bytes": 5823108
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/acquisition/__pycache__",
+   "bytes": 269742
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/memory/__pycache__",
+   "bytes": 2480
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/providers/__pycache__",
+   "bytes": 88806
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/research/__pycache__",
+   "bytes": 29628
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/storage/__pycache__",
+   "bytes": 3301
+  },
+  {
+   "class": "bytecode",
+   "path": "pipeline/sync/__pycache__",
+   "bytes": 2208
+  },
+  {
+   "class": "bytecode",
+   "path": "scripts/__pycache__",
+   "bytes": 5266220
+  },
+  {
+   "class": "bytecode",
+   "path": "scripts/lib/__pycache__",
+   "bytes": 1669464
+  },
+  {
+   "class": "bytecode",
+   "path": "scripts/lib/decisions/__pycache__",
+   "bytes": 715253
+  },
+  {
+   "class": "bytecode",
+   "path": "temp/__pycache__",
+   "bytes": 515877
+  },
+  {
+   "class": "bytecode",
+   "path": "tests/__pycache__",
+   "bytes": 5329391
+  },
+  {
+   "class": "bytecode",
+   "path": "tools/__pycache__",
+   "bytes": 720956
+  },
+  {
+   "class": "cache",
+   "path": ".ruff_cache",
+   "bytes": 262861
+  },
+  {
+   "class": "scratch",
+   "path": "temp/.gitlock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/.pq_run_once.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/9m_block_20261030.md",
+   "bytes": 6745
+  },
+  {
+   "class": "scratch",
+   "path": "temp/Barn Data Drift Analysis.txt",
+   "bytes": 16660
+  },
+  {
+   "class": "scratch",
+   "path": "temp/CONSOLIDATED_210.csv",
+   "bytes": 28591
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2747.yaml",
+   "bytes": 2118
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2748.yaml",
+   "bytes": 3113
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2749.yaml",
+   "bytes": 2097
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2750.yaml",
+   "bytes": 1772
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2751.yaml",
+   "bytes": 1576
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2752.yaml",
+   "bytes": 2495
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2753.yaml",
+   "bytes": 2960
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2754.yaml",
+   "bytes": 2590
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2755.yaml",
+   "bytes": 2746
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2756.yaml",
+   "bytes": 1630
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2757.yaml",
+   "bytes": 2872
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2758.yaml",
+   "bytes": 2528
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2759.yaml",
+   "bytes": 2489
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2760.yaml",
+   "bytes": 2187
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2761.yaml",
+   "bytes": 3425
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2762.yaml",
+   "bytes": 2334
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2763.yaml",
+   "bytes": 2202
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2764.yaml",
+   "bytes": 1775
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2765.yaml",
+   "bytes": 1443
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2766.yaml",
+   "bytes": 1566
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2767.yaml",
+   "bytes": 1279
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2768.yaml",
+   "bytes": 1434
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2769.yaml",
+   "bytes": 1224
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2770.yaml",
+   "bytes": 1662
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2771.yaml",
+   "bytes": 1476
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2772.yaml",
+   "bytes": 1856
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2773.yaml",
+   "bytes": 1959
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2774.yaml",
+   "bytes": 1635
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D-2775.yaml",
+   "bytes": 2130
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D3141.yaml",
+   "bytes": 1631
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D3214_R5_review_packet.txt",
+   "bytes": 5669
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D3214_R5_verdict.txt",
+   "bytes": 478
+  },
+  {
+   "class": "scratch",
+   "path": "temp/D3214_record.yaml",
+   "bytes": 9181
+  },
+  {
+   "class": "scratch",
+   "path": "temp/LLM_3WAY_COMPARISON_150.csv",
+   "bytes": 23344
+  },
+  {
+   "class": "scratch",
+   "path": "temp/LLM_COMPARISON_150_FINAL.csv",
+   "bytes": 24504
+  },
+  {
+   "class": "scratch",
+   "path": "temp/Maxwell REA Targets.txt",
+   "bytes": 15951
+  },
+  {
+   "class": "scratch",
+   "path": "temp/NEXT_ACT_20261016p.md",
+   "bytes": 3004
+  },
+  {
+   "class": "scratch",
+   "path": "temp/NEXT_ACT_20261016q.md",
+   "bytes": 6451
+  },
+  {
+   "class": "scratch",
+   "path": "temp/NEXT_ACT_20261016r.md",
+   "bytes": 2106
+  },
+  {
+   "class": "scratch",
+   "path": "temp/OWNER_BRIEF_routing_20261028_D3214.md",
+   "bytes": 8181
+  },
+  {
+   "class": "scratch",
+   "path": "temp/OWNER_BRIEF_routing_backlog_20261028.md",
+   "bytes": 8410
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/config_layer_sim.cpython-313.pyc",
+   "bytes": 8165
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/decode_measure_20261015.cpython-313.pyc",
+   "bytes": 12925
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/land_20261015g.cpython-312.pyc",
+   "bytes": 50614
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/model_route_probe_20261101.cpython-313.pyc",
+   "bytes": 9431
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/ownership_rule_proposal.cpython-313.pyc",
+   "bytes": 11602
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/sync_t317_20261031c.cpython-313.pyc",
+   "bytes": 32070
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/sync_t318.cpython-313.pyc",
+   "bytes": 38435
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/t207_families.cpython-313.pyc",
+   "bytes": 8981
+  },
+  {
+   "class": "scratch",
+   "path": "temp/__pycache__/t207_r5.cpython-313.pyc",
+   "bytes": 2852
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ab_dedup.py",
+   "bytes": 7097
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_add_templates.py",
+   "bytes": 910
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_anchor1_smoke.json",
+   "bytes": 7450
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_append_T221.py",
+   "bytes": 3345
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_apply_meanings_D3222.py",
+   "bytes": 2604
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_b327_house.py",
+   "bytes": 4934
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bench_inventory.py",
+   "bytes": 1141
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug1030_append.py",
+   "bytes": 2920
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug1079_log_shrink.log",
+   "bytes": 9
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug254.md",
+   "bytes": 1376
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug255.md",
+   "bytes": 1676
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug256.md",
+   "bytes": 951
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug256_fixed.md",
+   "bytes": 1740
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug257.md",
+   "bytes": 1489
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug328.md",
+   "bytes": 1399
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug499_gov.txt",
+   "bytes": 292
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_bug499_tests_append.txt",
+   "bytes": 2576
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_build_packs_and_aggregate.py",
+   "bytes": 8220
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_build_review_workbook.py",
+   "bytes": 8739
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_d1_d3.py",
+   "bytes": 4856
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_deepseek_28.py",
+   "bytes": 7376
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_dl_optiq.py",
+   "bytes": 227
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_dl_optiq_retry.py",
+   "bytes": 466
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_do_prune.py",
+   "bytes": 2289
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_domain_policy.py",
+   "bytes": 4923
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_dump.py",
+   "bytes": 649
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_extra60_fulltext.json",
+   "bytes": 32542
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_fix_v6_claim.py",
+   "bytes": 2861
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_fix_yaml.py",
+   "bytes": 735
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_head_measure.py",
+   "bytes": 19839
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_log317.py",
+   "bytes": 1170
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_log318.py",
+   "bytes": 1295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_log_d300.py",
+   "bytes": 2843
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_merge_arms.py",
+   "bytes": 771
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3023.yaml",
+   "bytes": 2112
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3023_3025.yaml",
+   "bytes": 5859
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3024.yaml",
+   "bytes": 1988
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3025.yaml",
+   "bytes": 1759
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3026.yaml",
+   "bytes": 1640
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mint_3027.yaml",
+   "bytes": 3604
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_missing28_text.json",
+   "bytes": 31318
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mtr_r2.py",
+   "bytes": 1229
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_mtr_r3.py",
+   "bytes": 1828
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_orig_census.py",
+   "bytes": 9440
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ownership_scan.py",
+   "bytes": 3373
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ownership_scan_result.json",
+   "bytes": 10204
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_p1_new.json",
+   "bytes": 140576
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_pair1_settle.py",
+   "bytes": 1765
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_probe_art.py",
+   "bytes": 393
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_probe_kexjos.py",
+   "bytes": 1691
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_probe_new_models.py",
+   "bytes": 2054
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_prune3.md",
+   "bytes": 1979
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_prune4.md",
+   "bytes": 1106
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_prune_ornith4bit.py",
+   "bytes": 1060
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_prune_result.json",
+   "bytes": 175
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_q59_new.json",
+   "bytes": 37725
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_qwen38_quants.py",
+   "bytes": 1877
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ratify300.py",
+   "bytes": 1118
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_rechunk_driver.py",
+   "bytes": 1351
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_residue_token_dist.py",
+   "bytes": 2521
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_resolve_ctx.json",
+   "bytes": 741015
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_resolve_ctx.npz",
+   "bytes": 26038082
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_ruler_smoke.json",
+   "bytes": 3508
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s13_idempotency_check.py",
+   "bytes": 1342
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s13_postverify.py",
+   "bytes": 2357
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s13_presafety_check.py",
+   "bytes": 2874
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s6_audit_sync.py",
+   "bytes": 14363
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s6_sync2.py",
+   "bytes": 8023
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_s7_sync.py",
+   "bytes": 15582
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_settle_pairs.py",
+   "bytes": 3462
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/.DS_Store",
+   "bytes": 6148
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/argname/seed.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/m0.txt",
+   "bytes": 14
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/m1.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/m2.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/manifest.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/report.txt",
+   "bytes": 61
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/s0.txt",
+   "bytes": 35
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/distractor/s1.txt",
+   "bytes": 42
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/enum/column.json",
+   "bytes": 61
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/parallel/left.txt",
+   "bytes": 42
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery/parallel/right.txt",
+   "bytes": 56
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/.DS_Store",
+   "bytes": 6148
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/argname/seed.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/m0.txt",
+   "bytes": 14
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/m1.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/m2.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/manifest.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/report.txt",
+   "bytes": 61
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/s0.txt",
+   "bytes": 35
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/distractor/s1.txt",
+   "bytes": 42
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/enum/column.json",
+   "bytes": 61
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/parallel/left.txt",
+   "bytes": 42
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_battery_selftest/parallel/right.txt",
+   "bytes": 56
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture/a.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture/b.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture/c.txt",
+   "bytes": 35
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture_selftest/a.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture_selftest/b.txt",
+   "bytes": 28
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_fixture_selftest/c.txt",
+   "bytes": 35
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_fixture/decoy.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_fixture/seed.txt",
+   "bytes": 49
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_fixture/tokens.json",
+   "bytes": 180
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_selftest/decoy.txt",
+   "bytes": 21
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_selftest/seed.txt",
+   "bytes": 49
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_subagent_loop_two_step_selftest/tokens.json",
+   "bytes": 180
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync301.py",
+   "bytes": 3775
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync302.py",
+   "bytes": 3152
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync303.py",
+   "bytes": 2943
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync304.py",
+   "bytes": 2786
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync305.py",
+   "bytes": 3706
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync306.py",
+   "bytes": 3344
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync_d2712.py",
+   "bytes": 5992
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync_d2713.py",
+   "bytes": 5697
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_sync_d2714.py",
+   "bytes": 5317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_t199_delta_review.py",
+   "bytes": 4718
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_t199_review_excerpt.py",
+   "bytes": 28177
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_t207_append.py",
+   "bytes": 2110
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_test_reasoning_prefix.py",
+   "bytes": 2104
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_txt.py",
+   "bytes": 739
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_uncarried_class_census.py",
+   "bytes": 3018
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_verify_v6.py",
+   "bytes": 1241
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_voting_honest.py",
+   "bytes": 2741
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_voting_rescue.py",
+   "bytes": 3203
+  },
+  {
+   "class": "scratch",
+   "path": "temp/_voting_roster.py",
+   "bytes": 3734
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_gptoss.done",
+   "bytes": 5
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_gptoss_run1.json",
+   "bytes": 3530
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_gptoss_run1.log",
+   "bytes": 1223
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_gptoss_run2.json",
+   "bytes": 3530
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ab_gptoss_run2.log",
+   "bytes": 1223
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_bug791_control.py",
+   "bytes": 2619
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_compensation_ledger.py",
+   "bytes": 7944
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_document_style.py",
+   "bytes": 5117
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_engine_ab.py",
+   "bytes": 3686
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_engine_arm.py",
+   "bytes": 6236
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_fixture_t315.py",
+   "bytes": 3579
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_kv_axis.py",
+   "bytes": 8623
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_market_pricing.py",
+   "bytes": 6561
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_oq4e_candidate.py",
+   "bytes": 6672
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_research_rows.py",
+   "bytes": 6005
+  },
+  {
+   "class": "scratch",
+   "path": "temp/add_t317.py",
+   "bytes": 4063
+  },
+  {
+   "class": "scratch",
+   "path": "temp/agentic rag and skill perfectionsim.md",
+   "bytes": 7280
+  },
+  {
+   "class": "scratch",
+   "path": "temp/alias_review_qwen38.jsonl",
+   "bytes": 10533
+  },
+  {
+   "class": "scratch",
+   "path": "temp/anchor1_drift_check.py",
+   "bytes": 1741
+  },
+  {
+   "class": "scratch",
+   "path": "temp/anchor_reattach_emb.npz",
+   "bytes": 26038082
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_20261101D_audit_housekeeping.py",
+   "bytes": 6978
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_bug1130_t312.py",
+   "bytes": 5994
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog.py",
+   "bytes": 3190
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1100_1101.py",
+   "bytes": 2620
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1172.py",
+   "bytes": 4092
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1173_1174.py",
+   "bytes": 6973
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1175.py",
+   "bytes": 5960
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1175_addendum.py",
+   "bytes": 3873
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1176.py",
+   "bytes": 5563
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1177.py",
+   "bytes": 4752
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1177_addendum.py",
+   "bytes": 4918
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_1180.py",
+   "bytes": 3060
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261101D_audit.py",
+   "bytes": 11749
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261101F_residency.py",
+   "bytes": 6498
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261101b.py",
+   "bytes": 5612
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261102_M2.py",
+   "bytes": 2497
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261102_amend.py",
+   "bytes": 6494
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261102_amend_fixed.py",
+   "bytes": 5731
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_buglog_20261102_seat.py",
+   "bytes": 9009
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_context_index_20261101F.py",
+   "bytes": 3586
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_d3268.py",
+   "bytes": 6415
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_d3269.py",
+   "bytes": 12682
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_d3270_t312.py",
+   "bytes": 10212
+  },
+  {
+   "class": "scratch",
+   "path": "temp/append_gate_corrections.py",
+   "bytes": 3680
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_bug1031.py",
+   "bytes": 1285
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_bug1032.py",
+   "bytes": 1378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_ownership_rule.py",
+   "bytes": 7213
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_receipts.py",
+   "bytes": 2240
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_routing_dispositions.py",
+   "bytes": 6751
+  },
+  {
+   "class": "scratch",
+   "path": "temp/apply_t104b.py",
+   "bytes": 3319
+  },
+  {
+   "class": "scratch",
+   "path": "temp/audit10/recheckruler_inverted_20260920.json",
+   "bytes": 140805
+  },
+  {
+   "class": "scratch",
+   "path": "temp/audit10/recheckruler_inverted_20260920.md",
+   "bytes": 7983
+  },
+  {
+   "class": "scratch",
+   "path": "temp/audit10b_old_artifact_sha.txt",
+   "bytes": 65
+  },
+  {
+   "class": "scratch",
+   "path": "temp/b569_land.py",
+   "bytes": 5829
+  },
+  {
+   "class": "scratch",
+   "path": "temp/b569_rail.py",
+   "bytes": 6577
+  },
+  {
+   "class": "scratch",
+   "path": "temp/b569_teeth.py",
+   "bytes": 2063
+  },
+  {
+   "class": "scratch",
+   "path": "temp/backfill_3134_3137.yaml",
+   "bytes": 18263
+  },
+  {
+   "class": "scratch",
+   "path": "temp/battery_20261027_mtp4.json",
+   "bytes": 3446
+  },
+  {
+   "class": "scratch",
+   "path": "temp/battery_20261027_rc1.log",
+   "bytes": 1567
+  },
+  {
+   "class": "scratch",
+   "path": "temp/battery_load_at_start.txt",
+   "bytes": 64
+  },
+  {
+   "class": "scratch",
+   "path": "temp/battery_run_20261025.txt",
+   "bytes": 3121
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bench_deberta.py",
+   "bytes": 1030
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bl_and_regen.py",
+   "bytes": 6042
+  },
+  {
+   "class": "scratch",
+   "path": "temp/brain_gate_6bit_compare_20261030.log",
+   "bytes": 2122
+  },
+  {
+   "class": "scratch",
+   "path": "temp/brain_gate_oq4e_20261030.log",
+   "bytes": 4079
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bs572/bs.json",
+   "bytes": 26210
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bs572/bs.md",
+   "bytes": 15980
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_DECISION-LOG.md.log",
+   "bytes": 70
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_MASTER-TASK-REGISTER.md.log",
+   "bytes": 78
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_catch.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_catch.py",
+   "bytes": 1037
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_caught.txt",
+   "bytes": 2258890
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_face_probe.py",
+   "bytes": 870
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_fh.log",
+   "bytes": 1599
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_fh.py",
+   "bytes": 385
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_growth.log",
+   "bytes": 399
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_growth.py",
+   "bytes": 795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_line_probe.py",
+   "bytes": 804
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_lines.log",
+   "bytes": 304467
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_probe.py",
+   "bytes": 4198
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_sample_20261025.txt",
+   "bytes": 17728
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_session_seed.yaml.log",
+   "bytes": 75
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_timefn.log",
+   "bytes": 26
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1004_timefn.py",
+   "bytes": 575
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1007_sample.txt",
+   "bytes": 58593
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1020_probe2_result.txt",
+   "bytes": 298
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1033_gptoss_postlever.log",
+   "bytes": 1122
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1033_mlxlm_postlever.log",
+   "bytes": 281
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1085_wall_replay.json",
+   "bytes": 4656
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1091_allowance_at_class_context.json",
+   "bytes": 3254
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1125_final.log",
+   "bytes": 1097
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1125_remeasure.log",
+   "bytes": 244
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug1125_remeasure2.log",
+   "bytes": 244
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug443.md",
+   "bytes": 2405
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug693_section.md",
+   "bytes": 2546
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug712_reroute_diff.csv",
+   "bytes": 31603
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug851_block.md",
+   "bytes": 2633
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug_entries2_20261016.md",
+   "bytes": 3226
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug_entries_20261016.md",
+   "bytes": 5587
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug_entries_d.md",
+   "bytes": 3783
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug_entries_e.md",
+   "bytes": 2105
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bug_status_probe.py",
+   "bytes": 2127
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_1099_1100.md",
+   "bytes": 10876
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_1100_1101.md",
+   "bytes": 11477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_1102.md",
+   "bytes": 4812
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_1102_1103.md",
+   "bytes": 7166
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_20261017.md",
+   "bytes": 9062
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_append_s11.md",
+   "bytes": 5437
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_bug1029.py",
+   "bytes": 6326
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_closure_edit.py",
+   "bytes": 13997
+  },
+  {
+   "class": "scratch",
+   "path": "temp/buglog_fragment_20261031.md",
+   "bytes": 3496
+  },
+  {
+   "class": "scratch",
+   "path": "temp/bugs.md",
+   "bytes": 4050
+  },
+  {
+   "class": "scratch",
+   "path": "temp/c1msg.txt",
+   "bytes": 2072
+  },
+  {
+   "class": "scratch",
+   "path": "temp/c2msg.txt",
+   "bytes": 2001
+  },
+  {
+   "class": "scratch",
+   "path": "temp/c3msg.txt",
+   "bytes": 2454
+  },
+  {
+   "class": "scratch",
+   "path": "temp/c4msg.txt",
+   "bytes": 667
+  },
+  {
+   "class": "scratch",
+   "path": "temp/c5msg.txt",
+   "bytes": 1001
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cache_ab_20261015.py",
+   "bytes": 1577
+  },
+  {
+   "class": "scratch",
+   "path": "temp/capability_registry.BEFORE.yaml",
+   "bytes": 42854
+  },
+  {
+   "class": "scratch",
+   "path": "temp/census_20261016_run.txt",
+   "bytes": 6019
+  },
+  {
+   "class": "scratch",
+   "path": "temp/census_20261027_1410.json",
+   "bytes": 41556
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chatgpt 60 extra.csv",
+   "bytes": 21085
+  },
+  {
+   "class": "scratch",
+   "path": "temp/check.out",
+   "bytes": 200
+  },
+  {
+   "class": "scratch",
+   "path": "temp/check_ids.sh",
+   "bytes": 1004
+  },
+  {
+   "class": "scratch",
+   "path": "temp/check_tests_1026.log",
+   "bytes": 328
+  },
+  {
+   "class": "scratch",
+   "path": "temp/check_tests_D2992.log",
+   "bytes": 598
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_key.err",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_key_ruler_inverted_20260920.json",
+   "bytes": 140460
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_key_ruler_inverted_20260920.md",
+   "bytes": 7937
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_sheet.err",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_sheet_ruler_inverted_20260920.json",
+   "bytes": 140516
+  },
+  {
+   "class": "scratch",
+   "path": "temp/chk_sheet_ruler_inverted_20260920.md",
+   "bytes": 7983
+  },
+  {
+   "class": "scratch",
+   "path": "temp/close_bug_1142.py",
+   "bytes": 9027
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cmp_raw.py",
+   "bytes": 1187
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cmp_wb.py",
+   "bytes": 1065
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg.txt",
+   "bytes": 836
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg2.txt",
+   "bytes": 991
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_20261015f.txt",
+   "bytes": 2478
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_20261030.txt",
+   "bytes": 3128
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_d3272.txt",
+   "bytes": 4384
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_d3273.txt",
+   "bytes": 3266
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_routegraph.txt",
+   "bytes": 2965
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commit_msg_t318.txt",
+   "bytes": 6442
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_1142.txt",
+   "bytes": 2350
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_d3028.txt",
+   "bytes": 962
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_entry42.txt",
+   "bytes": 420
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_plan43.txt",
+   "bytes": 913
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_population.txt",
+   "bytes": 2576
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_r30.txt",
+   "bytes": 1821
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_receipts.txt",
+   "bytes": 1407
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_split.txt",
+   "bytes": 2700
+  },
+  {
+   "class": "scratch",
+   "path": "temp/commitmsg_t315.txt",
+   "bytes": 3743
+  },
+  {
+   "class": "scratch",
+   "path": "temp/concurrency_probe_20261030.json",
+   "bytes": 2748
+  },
+  {
+   "class": "scratch",
+   "path": "temp/confirm.py",
+   "bytes": 824
+  },
+  {
+   "class": "scratch",
+   "path": "temp/content_type_reroute_proposal.json",
+   "bytes": 12285
+  },
+  {
+   "class": "scratch",
+   "path": "temp/contract_report.json",
+   "bytes": 1684
+  },
+  {
+   "class": "scratch",
+   "path": "temp/corrupt_census/unreadable.json",
+   "bytes": 858
+  },
+  {
+   "class": "scratch",
+   "path": "temp/cost_lever_probe_20261101.py",
+   "bytes": 5833
+  },
+  {
+   "class": "scratch",
+   "path": "temp/csp.out",
+   "bytes": 2632
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2660_land.py",
+   "bytes": 8351
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2660_record.yaml",
+   "bytes": 1520
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2661_record.yaml",
+   "bytes": 3859
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2662_record.yaml",
+   "bytes": 3504
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2663_record.yaml",
+   "bytes": 3073
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2664_record.yaml",
+   "bytes": 4082
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2664_review.txt",
+   "bytes": 690
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2665_record.yaml",
+   "bytes": 2454
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2666_record.yaml",
+   "bytes": 3326
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_buglog_correction.md",
+   "bytes": 359
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_context_index.md",
+   "bytes": 1915
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_decision_log.md",
+   "bytes": 3507
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_handoff.md",
+   "bytes": 3295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_plan_entry.yaml",
+   "bytes": 2156
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_record.yaml",
+   "bytes": 3440
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2675_seed_note.txt",
+   "bytes": 1769
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2676_record.yaml",
+   "bytes": 2786
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2677_record.yaml",
+   "bytes": 2722
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2678_record.yaml",
+   "bytes": 2033
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2679_record.yaml",
+   "bytes": 2575
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2680_record.yaml",
+   "bytes": 2805
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2681_record.yaml",
+   "bytes": 2063
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2682_record.yaml",
+   "bytes": 1041
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2683_record.yaml",
+   "bytes": 3269
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2684_record.yaml",
+   "bytes": 2270
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2685_record.yaml",
+   "bytes": 2057
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2686_record.yaml",
+   "bytes": 2140
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2687_record.yaml",
+   "bytes": 1542
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2688_record.yaml",
+   "bytes": 4337
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2689.yaml",
+   "bytes": 2886
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2690.yaml",
+   "bytes": 4000
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2691.yaml",
+   "bytes": 1857
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2692.yaml",
+   "bytes": 4222
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2693.yaml",
+   "bytes": 3054
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2694.yaml",
+   "bytes": 2297
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2694_docs.py",
+   "bytes": 4963
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2695.yaml",
+   "bytes": 3561
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2695_close.py",
+   "bytes": 3675
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696.yaml",
+   "bytes": 3454
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_br.py",
+   "bytes": 3554
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_br_gov.py",
+   "bytes": 3666
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2696_freeze_fix.py",
+   "bytes": 2454
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697.yaml",
+   "bytes": 3246
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_HANDOFF.md",
+   "bytes": 6260
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_bound.py",
+   "bytes": 4333
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_gov.py",
+   "bytes": 19039
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_inspect.py",
+   "bytes": 165
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_keys.py",
+   "bytes": 239
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2697_land.py",
+   "bytes": 11795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698.yaml",
+   "bytes": 2481
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_HANDOFF.md",
+   "bytes": 3075
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_bug.md",
+   "bytes": 2165
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_cidx.md",
+   "bytes": 839
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_dlog.md",
+   "bytes": 2134
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_gov.py",
+   "bytes": 2721
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_gov2.py",
+   "bytes": 2382
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2698_mtr.md",
+   "bytes": 1681
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699.yaml",
+   "bytes": 2711
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_HANDOFF.md",
+   "bytes": 5792
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_bug.md",
+   "bytes": 3068
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_bug559.md",
+   "bytes": 1904
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_cidx.md",
+   "bytes": 1069
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_dlog.md",
+   "bytes": 2621
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_fix.py",
+   "bytes": 3731
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_fixture_probe.sh",
+   "bytes": 675
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_gov.py",
+   "bytes": 5523
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_mtr.md",
+   "bytes": 2166
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2699_probe.py",
+   "bytes": 847
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2700_HANDOFF.md",
+   "bytes": 5181
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2732_mint.yaml",
+   "bytes": 2055
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2733_mint.yaml",
+   "bytes": 1826
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2734_mint.yaml",
+   "bytes": 1834
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2735_mint.yaml",
+   "bytes": 1344
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2736_mint.yaml",
+   "bytes": 1841
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2737_mint.yaml",
+   "bytes": 1713
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2738_mint.yaml",
+   "bytes": 1705
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2739_mint.yaml",
+   "bytes": 1968
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2740_mint.yaml",
+   "bytes": 1041
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2741_mint.yaml",
+   "bytes": 1276
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2742_mint.yaml",
+   "bytes": 1179
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2743_mint.yaml",
+   "bytes": 833
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2744_mint.yaml",
+   "bytes": 638
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2745_mint.yaml",
+   "bytes": 1227
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2746_mint.yaml",
+   "bytes": 1150
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2776_mint.yaml",
+   "bytes": 1727
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2777_mint.yaml",
+   "bytes": 1165
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2778_mint.yaml",
+   "bytes": 1498
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2779_mint.yaml",
+   "bytes": 1204
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2780_mint.yaml",
+   "bytes": 2167
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2781_mint.yaml",
+   "bytes": 1123
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2782_mint.yaml",
+   "bytes": 1152
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2784_mint.yaml",
+   "bytes": 2988
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2787_mint.yaml",
+   "bytes": 2941
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2788_mint.yaml",
+   "bytes": 2641
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2789_mint.yaml",
+   "bytes": 3749
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d2790_mint.yaml",
+   "bytes": 3747
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3029_record.yaml",
+   "bytes": 5680
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3030_record.yaml",
+   "bytes": 3920
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3031_record.yaml",
+   "bytes": 4949
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3032_record.yaml",
+   "bytes": 4553
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3033_record.yaml",
+   "bytes": 3913
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3034_record.yaml",
+   "bytes": 5963
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3035_record.yaml",
+   "bytes": 3283
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3036_record.yaml",
+   "bytes": 2405
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3037_record.yaml",
+   "bytes": 2236
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3038_record.yaml",
+   "bytes": 2988
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3039_record.yaml",
+   "bytes": 4376
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3040_record.yaml",
+   "bytes": 6149
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3041_record.yaml",
+   "bytes": 4878
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3042_record.yaml",
+   "bytes": 5103
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3043_record.yaml",
+   "bytes": 5264
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3044_record.yaml",
+   "bytes": 5915
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3045_record.yaml",
+   "bytes": 5647
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3046_record.yaml",
+   "bytes": 7139
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3047_record.yaml",
+   "bytes": 5689
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3048_record.yaml",
+   "bytes": 7180
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3049_record.yaml",
+   "bytes": 8043
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3050_record.yaml",
+   "bytes": 6299
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3051_record.yaml",
+   "bytes": 8502
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3052_record.yaml",
+   "bytes": 6900
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3053_record.yaml",
+   "bytes": 6875
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3054_record.yaml",
+   "bytes": 5403
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3055_states.txt",
+   "bytes": 802
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3272.yaml",
+   "bytes": 5382
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3273.yaml",
+   "bytes": 4731
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3285_record.yaml",
+   "bytes": 4678
+  },
+  {
+   "class": "scratch",
+   "path": "temp/d3286_record.yaml",
+   "bytes": 7104
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dec.py",
+   "bytes": 2807
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decision_log_d3268.md",
+   "bytes": 5754
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decisions.yaml.PRE_D3160_20261026T185801Z",
+   "bytes": 1899631
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decisions.yaml.PRE_D3161_20261026T192522Z",
+   "bytes": 1902723
+  },
+  {
+   "class": "scratch",
+   "path": "temp/declare_bug_1152_route.py",
+   "bytes": 1870
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decode_measure_20261015.json",
+   "bytes": 6035
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decode_measure_20261015.log",
+   "bytes": 2756
+  },
+  {
+   "class": "scratch",
+   "path": "temp/decode_measure_20261027.json",
+   "bytes": 4025
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dedupe_checkpoint.py",
+   "bytes": 3802
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dedupe_logs.py",
+   "bytes": 1828
+  },
+  {
+   "class": "scratch",
+   "path": "temp/deepseek domain extra60.md",
+   "bytes": 4251
+  },
+  {
+   "class": "scratch",
+   "path": "temp/deepseek_28rows_audit.csv",
+   "bytes": 3101
+  },
+  {
+   "class": "scratch",
+   "path": "temp/deepseek_csv_extra60.csv",
+   "bytes": 12925
+  },
+  {
+   "class": "scratch",
+   "path": "temp/delegate_20261017_15_surface.txt",
+   "bytes": 534
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dependent_chain_receipt_gptoss.json",
+   "bytes": 2947
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dependent_chain_receipt_mtp4.json",
+   "bytes": 2918
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_58_mapped_adjudication_20261002.numbers",
+   "bytes": 283805
+  },
+  {
+   "class": "scratch",
+   "path": "temp/depth_58_owner_filled.csv",
+   "bytes": 10153
+  },
+  {
+   "class": "scratch",
+   "path": "temp/diag_routing_debt.py",
+   "bytes": 2493
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_macro_conditionC_20261003_013933.log",
+   "bytes": 1936
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_macro_conditionC_20261003_014216.log",
+   "bytes": 291
+  },
+  {
+   "class": "scratch",
+   "path": "temp/discipline_macro_conditionC_20261003_014554.log",
+   "bytes": 667
+  },
+  {
+   "class": "scratch",
+   "path": "temp/download_s4_candidates.log",
+   "bytes": 855
+  },
+  {
+   "class": "scratch",
+   "path": "temp/download_s4_candidates.stdout",
+   "bytes": 1592
+  },
+  {
+   "class": "scratch",
+   "path": "temp/draft_bug1003.md",
+   "bytes": 2500
+  },
+  {
+   "class": "scratch",
+   "path": "temp/draft_bug1004.md",
+   "bytes": 3189
+  },
+  {
+   "class": "scratch",
+   "path": "temp/draft_r5_evidence.md",
+   "bytes": 5554
+  },
+  {
+   "class": "scratch",
+   "path": "temp/drain2692.py",
+   "bytes": 19532
+  },
+  {
+   "class": "scratch",
+   "path": "temp/drift_remeasure_20261030.log",
+   "bytes": 1067
+  },
+  {
+   "class": "scratch",
+   "path": "temp/dryrun_t104b.py",
+   "bytes": 3504
+  },
+  {
+   "class": "scratch",
+   "path": "temp/embedding_identity_receipt.json",
+   "bytes": 197
+  },
+  {
+   "class": "scratch",
+   "path": "temp/evidence_mismatch_quarantine.jsonl",
+   "bytes": 983
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ext_repair_results.json",
+   "bytes": 9828
+  },
+  {
+   "class": "scratch",
+   "path": "temp/extension_repair_20261017.md",
+   "bytes": 6483
+  },
+  {
+   "class": "scratch",
+   "path": "temp/extra60_classification_claude.csv",
+   "bytes": 18957
+  },
+  {
+   "class": "scratch",
+   "path": "temp/extra60_domain_claude.csv",
+   "bytes": 4814
+  },
+  {
+   "class": "scratch",
+   "path": "temp/extra60_itemids.csv",
+   "bytes": 4223
+  },
+  {
+   "class": "scratch",
+   "path": "temp/f11_r2_blank_analysis.json",
+   "bytes": 1028
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fa3.txt",
+   "bytes": 6173
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fake_llm.jsonl",
+   "bytes": 101
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fam.yaml",
+   "bytes": 846
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fanout_20261015j.yaml",
+   "bytes": 1505
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fanout_tasks_20261015.yaml",
+   "bytes": 581
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fanout_tasks_2_20261015.yaml",
+   "bytes": 246
+  },
+  {
+   "class": "scratch",
+   "path": "temp/final_output_20261015_6.json",
+   "bytes": 3591
+  },
+  {
+   "class": "scratch",
+   "path": "temp/final_output_20261015_7.json",
+   "bytes": 3641
+  },
+  {
+   "class": "scratch",
+   "path": "temp/final_output_20261016_17.json",
+   "bytes": 1707
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix.md",
+   "bytes": 1094
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix2689.py",
+   "bytes": 3011
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix584.py",
+   "bytes": 7151
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix589.py",
+   "bytes": 11634
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix590.py",
+   "bytes": 963
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix590b.py",
+   "bytes": 1171
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix590c.py",
+   "bytes": 1066
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug1144_state.py",
+   "bytes": 2972
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_bug350_lines.py",
+   "bytes": 761
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_handindex_796.py",
+   "bytes": 2099
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_indent.py",
+   "bytes": 759
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_ornith_decl.py",
+   "bytes": 4113
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_probe_rename_20261014.py",
+   "bytes": 2275
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_r5_receipt_atomicity.py",
+   "bytes": 5612
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_r5_write_verification.py",
+   "bytes": 7430
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_split_residue.py",
+   "bytes": 5156
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_close.py",
+   "bytes": 984
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_e402.py",
+   "bytes": 550
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_findings.py",
+   "bytes": 6512
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_isort.py",
+   "bytes": 554
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_lint.py",
+   "bytes": 2384
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t168_selftest.py",
+   "bytes": 1098
+  },
+  {
+   "class": "scratch",
+   "path": "temp/fix_t312_counts.py",
+   "bytes": 4132
+  },
+  {
+   "class": "scratch",
+   "path": "temp/flags_scan.json",
+   "bytes": 7498
+  },
+  {
+   "class": "scratch",
+   "path": "temp/flint_probe.json",
+   "bytes": 912
+  },
+  {
+   "class": "scratch",
+   "path": "temp/forensic_segment_coverage.py",
+   "bytes": 3815
+  },
+  {
+   "class": "scratch",
+   "path": "temp/free_provider_scan.py",
+   "bytes": 5598
+  },
+  {
+   "class": "scratch",
+   "path": "temp/free_route_stability_20261101.py",
+   "bytes": 3079
+  },
+  {
+   "class": "scratch",
+   "path": "temp/free_route_stability_20261101c.py",
+   "bytes": 5813
+  },
+  {
+   "class": "scratch",
+   "path": "temp/g5_uncited.py",
+   "bytes": 1148
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gate_out.txt",
+   "bytes": 1541
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gen_annex.py",
+   "bytes": 5391
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gen_backfill_989.py",
+   "bytes": 3394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/github_census_20261015.json",
+   "bytes": 4849
+  },
+  {
+   "class": "scratch",
+   "path": "temp/github_census_20261015.py",
+   "bytes": 3259
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gitlock.py",
+   "bytes": 1690
+  },
+  {
+   "class": "scratch",
+   "path": "temp/golden_source_map_clean.json",
+   "bytes": 2348779
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/blog_context_windows.md",
+   "bytes": 12540
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/ctx_index.md",
+   "bytes": 4316
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/environment-variables.md",
+   "bytes": 34317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/goose-cli-commands.md",
+   "bytes": 36185
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/goose-docs-map.md",
+   "bytes": 19316
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/prompt-templates.md",
+   "bytes": 6639
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/smart_context.md",
+   "bytes": 17941
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/subagents.md",
+   "bytes": 15811
+  },
+  {
+   "class": "scratch",
+   "path": "temp/goose_docs/using-persistent-instructions.md",
+   "bytes": 5958
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gov_audit_sync.py",
+   "bytes": 11731
+  },
+  {
+   "class": "scratch",
+   "path": "temp/govsync2692.py",
+   "bytes": 10894
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gpt150.md",
+   "bytes": 19475
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gpt_classification_audit.csv",
+   "bytes": 23725
+  },
+  {
+   "class": "scratch",
+   "path": "temp/gpt_classification_audit.xlsx",
+   "bytes": 13561
+  },
+  {
+   "class": "scratch",
+   "path": "temp/grant_census_paths.py",
+   "bytes": 4022
+  },
+  {
+   "class": "scratch",
+   "path": "temp/grant_handoff_path.py",
+   "bytes": 3528
+  },
+  {
+   "class": "scratch",
+   "path": "temp/grok domain extra60.csv",
+   "bytes": 6094
+  },
+  {
+   "class": "scratch",
+   "path": "temp/handoff_1c.md",
+   "bytes": 5600
+  },
+  {
+   "class": "scratch",
+   "path": "temp/handoff_1d.md",
+   "bytes": 3544
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_parallel_guard_20261029.json",
+   "bytes": 4806
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_clean_20261027.json",
+   "bytes": 8884
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_clean_b_20261027.json",
+   "bytes": 9283
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_mtp4_clean_20261027.json",
+   "bytes": 10943
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_mtp4_replay_20261027.json",
+   "bytes": 10864
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_parallel_20261027.json",
+   "bytes": 3510
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_receipt_20261029.json",
+   "bytes": 5949
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_receipt_20261030.json",
+   "bytes": 13223
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_red_loop_replay_20261027.json",
+   "bytes": 12273
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_smoke2_20261027.json",
+   "bytes": 2699
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harmony_smoke_20261027.json",
+   "bytes": 2389
+  },
+  {
+   "class": "scratch",
+   "path": "temp/harness_probe.py",
+   "bytes": 795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health1.log",
+   "bytes": 97743
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health2.log",
+   "bytes": 97745
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health2.txt",
+   "bytes": 91607
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_20261025_1546.txt",
+   "bytes": 163591
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_20261025_1620.txt",
+   "bytes": 273082
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_d2696.txt",
+   "bytes": 28813
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025.txt",
+   "bytes": 271026
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025c.txt",
+   "bytes": 273061
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025d.txt",
+   "bytes": 272511
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025e.txt",
+   "bytes": 272815
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025f.txt",
+   "bytes": 272816
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025g.txt",
+   "bytes": 136585
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261025h.txt",
+   "bytes": 278272
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261029.txt",
+   "bytes": 296100
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261102_H.log",
+   "bytes": 351771
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_20261102_H2.log",
+   "bytes": 309505
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_full_r5fix_20261029.txt",
+   "bytes": 296100
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_r5fix_20261029.txt",
+   "bytes": 306311
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_rerun_clean_20261029.txt",
+   "bytes": 220527
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_rerun_clean_20261029_postfix.txt",
+   "bytes": 314423
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_rerun_clean_20261029_verify.txt",
+   "bytes": 178529
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_rerun_clean_20261029_verify2.txt",
+   "bytes": 278711
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_rerun_final_20261029.txt",
+   "bytes": 307437
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_run_20261025_1452.txt",
+   "bytes": 163519
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_run_20261025_final.txt",
+   "bytes": 163511
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_s19.txt",
+   "bytes": 10303
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_s20.txt",
+   "bytes": 10912
+  },
+  {
+   "class": "scratch",
+   "path": "temp/health_timings.txt",
+   "bytes": 296565
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_cand2.py",
+   "bytes": 2145
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_candidate_sizes_20261015.json",
+   "bytes": 1991
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_candidate_sizes_20261015.py",
+   "bytes": 3267
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_census_20261015b.json",
+   "bytes": 42373
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_census_20261015b.py",
+   "bytes": 3244
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_market_20261015.json",
+   "bytes": 107620
+  },
+  {
+   "class": "scratch",
+   "path": "temp/hf_market_20261015.py",
+   "bytes": 3376
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/gate-dryrun-20261014.json",
+   "bytes": 410
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/idem_a.json",
+   "bytes": 487035
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/idem_b.json",
+   "bytes": 483027
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/preflight-20261016T095903Z.json",
+   "bytes": 446
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/rechunk-v4-20260929.json",
+   "bytes": 483953
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ingest_deferrals/selftest_bug918.json",
+   "bytes": 356
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/AGENTS.md",
+   "bytes": 9
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/GLOSSARY.md",
+   "bytes": 1768
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/SCOPE.md",
+   "bytes": 2348
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_code-review.md",
+   "bytes": 10996
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_codebase-design.md",
+   "bytes": 12196
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_diagnosing-bugs.md",
+   "bytes": 10767
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_domain-modeling.md",
+   "bytes": 10572
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_grill-with-docs.md",
+   "bytes": 9857
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_implement-spec.md",
+   "bytes": 9764
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_implement.md",
+   "bytes": 10258
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_improve-codebase-architecture.md",
+   "bytes": 11764
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_retro.md",
+   "bytes": 8828
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_tdd.md",
+   "bytes": 10363
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_to-spec.md",
+   "bytes": 8502
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_to-tickets.md",
+   "bytes": 10896
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_triage.md",
+   "bytes": 12893
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_engineering_wayfinder.md",
+   "bytes": 15582
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_productivity_grilling.md",
+   "bytes": 10243
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_productivity_handoff.md",
+   "bytes": 8794
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/docs_productivity_writing-for-agents.md",
+   "bytes": 7699
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/e2e_meta.txt",
+   "bytes": 362
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/e2e_readme.md",
+   "bytes": 5170
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_code-review_SKILL.md",
+   "bytes": 6670
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_codebase-design_SKILL.md",
+   "bytes": 6446
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_diagnosing-bugs_SKILL.md",
+   "bytes": 8664
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_domain-modeling_SKILL.md",
+   "bytes": 3346
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_implement_SKILL.md",
+   "bytes": 622
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_tdd_SKILL.md",
+   "bytes": 3629
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_engineering_wayfinder_SKILL.md",
+   "bytes": 12380
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_productivity_handoff_SKILL.md",
+   "bytes": 940
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_repo_readme.md",
+   "bytes": 16461
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/skills_tree.txt",
+   "bytes": 4001
+  },
+  {
+   "class": "scratch",
+   "path": "temp/intake_20261014/tr3_multibug_video.txt",
+   "bytes": 2905
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kimi010.md",
+   "bytes": 62774
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kimi3 labels01.md",
+   "bytes": 38737
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_cache_ab_20261014.py",
+   "bytes": 4888
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_cache_ab_20261014_v2.py",
+   "bytes": 3799
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_cache_where_20261014.py",
+   "bytes": 2808
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_cap_crosscheck_20261014.py",
+   "bytes": 3030
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_cap_decisive_20261014.py",
+   "bytes": 3214
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027.log",
+   "bytes": 144
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_b.log",
+   "bytes": 1107
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_c.log",
+   "bytes": 74
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_d.log",
+   "bytes": 71
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_e.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_f.log",
+   "bytes": 571
+  },
+  {
+   "class": "scratch",
+   "path": "temp/kv_probe_20261027_g.log",
+   "bytes": 690
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_after_20261027.txt",
+   "bytes": 292881
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_after_D3051.log",
+   "bytes": 2569
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_after_d3048.txt",
+   "bytes": 243740
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_collect_20261017.log",
+   "bytes": 254208
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_collect_20261025.txt",
+   "bytes": 272986
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_collect_20261025b.txt",
+   "bytes": 272986
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_full_after_D3051.log",
+   "bytes": 248816
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_post1026.log",
+   "bytes": 277373
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_d2680.txt",
+   "bytes": 79344
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_d2681.txt",
+   "bytes": 81769
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_final.log",
+   "bytes": 210395
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_t156.log",
+   "bytes": 210174
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_t166.log",
+   "bytes": 209639
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ladder_scan_t166_final.log",
+   "bytes": 210025
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land1.out",
+   "bytes": 1800
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land2689.py",
+   "bytes": 9133
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land2689b.py",
+   "bytes": 6870
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land2690.py",
+   "bytes": 6977
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015b.py",
+   "bytes": 22160
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c.py",
+   "bytes": 21143
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/buglog.md",
+   "bytes": 1454848
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015c_backup/justfile",
+   "bytes": 51367
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d.py",
+   "bytes": 12880
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/buglog.md",
+   "bytes": 1461782
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015d_backup/justfile",
+   "bytes": 51976
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e.py",
+   "bytes": 9844
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/buglog.md",
+   "bytes": 1465906
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015e_backup/justfile",
+   "bytes": 52600
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015f.py",
+   "bytes": 29161
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/config__decisions.yaml",
+   "bytes": 1413000
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/config__engine.yaml",
+   "bytes": 7303
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/config__task_register.yaml",
+   "bytes": 82554
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/governance__DELETE_PROPOSAL_20261015.md",
+   "bytes": 6873
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/governance__DELETION_RECEIPT_20261015b.json",
+   "bytes": 4434
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/governance__PARALLEL_EXECUTION_DOCTRINE_20261015.md",
+   "bytes": 3755
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015g_backup/governance__session_plan_20260924.yaml",
+   "bytes": 107864
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015h.py",
+   "bytes": 30317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015h_backup/config__intake_sources.yaml",
+   "bytes": 6753
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015h_backup/config__task_register.yaml",
+   "bytes": 87569
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015h_backup/governance__buglog.md",
+   "bytes": 1480027
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261015h_backup/governance__session_plan_20260924.yaml",
+   "bytes": 108224
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016_gates.py",
+   "bytes": 7131
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016_new_tasks.py",
+   "bytes": 1595
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016_plan.py",
+   "bytes": 2354
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016_t130.py",
+   "bytes": 2834
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016_tasks.py",
+   "bytes": 4372
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016c_trace.py",
+   "bytes": 15367
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016d_register.py",
+   "bytes": 9534
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016e_t171.py",
+   "bytes": 2688
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016f2_t130b_delta.py",
+   "bytes": 19879
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016f3_t130b_already.py",
+   "bytes": 7905
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016f_t130b.py",
+   "bytes": 38997
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016g_t130b_register.py",
+   "bytes": 17250
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016h_t130b_finish.py",
+   "bytes": 6156
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016i_harness.py",
+   "bytes": 29094
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016j_harness_close.py",
+   "bytes": 15777
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016k_adapter_enforce.py",
+   "bytes": 20158
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016m_t173_accept.py",
+   "bytes": 32962
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016n_provider_writer.py",
+   "bytes": 12309
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016o_t174_bound.py",
+   "bytes": 3553
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016p_reviewer_vocabulary.py",
+   "bytes": 6023
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016p_t175.py",
+   "bytes": 28346
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016q_t175.py",
+   "bytes": 21910
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016r_t175.py",
+   "bytes": 18727
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_20261016s_findings.py",
+   "bytes": 11509
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_810.py",
+   "bytes": 2647
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_bug869.py",
+   "bytes": 14358
+  },
+  {
+   "class": "scratch",
+   "path": "temp/land_tasks.py",
+   "bytes": 3665
+  },
+  {
+   "class": "scratch",
+   "path": "temp/lc_reasoning_20261030.log",
+   "bytes": 341
+  },
+  {
+   "class": "scratch",
+   "path": "temp/lc_reasoning_gptoss_20261019.log",
+   "bytes": 127
+  },
+  {
+   "class": "scratch",
+   "path": "temp/llmfit_fit_all_20261015.json",
+   "bytes": 573788
+  },
+  {
+   "class": "scratch",
+   "path": "temp/llmfit_recommend_20261015.json",
+   "bytes": 44856
+  },
+  {
+   "class": "scratch",
+   "path": "temp/locks/487acb9cf7ba52da.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/locks/9825b998fb5ffabb.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/locks/cdb9741b3e571f25.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/locks/f94bc2007a499e01.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1152.py",
+   "bytes": 2930
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1153.py",
+   "bytes": 4912
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1154.py",
+   "bytes": 5099
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1155.py",
+   "bytes": 5113
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1156.py",
+   "bytes": 5029
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1157.py",
+   "bytes": 6449
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1158.py",
+   "bytes": 7874
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1159.py",
+   "bytes": 5043
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_1160.py",
+   "bytes": 7181
+  },
+  {
+   "class": "scratch",
+   "path": "temp/log_bug_963_update.py",
+   "bytes": 5853
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/pdf_declared.stderr.log",
+   "bytes": 853
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/pdf_f_mcp_lt2.stderr.log",
+   "bytes": 396
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/pdf_g_mcp_194.stderr.log",
+   "bytes": 1920
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_a_httpx.stderr.log",
+   "bytes": 1840
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_b_httpx_http2.stderr.log",
+   "bytes": 1840
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_c_aiohttp.stderr.log",
+   "bytes": 1572
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_d_redditwarp_http2.stderr.log",
+   "bytes": 1600
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_declared.stderr.log",
+   "bytes": 1600
+  },
+  {
+   "class": "scratch",
+   "path": "temp/logs/reddit_e_redditwarp_aiohttp.stderr.log",
+   "bytes": 1600
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_index.json",
+   "bytes": 1078
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/ConwayResearch:Underdog-Saluki-27B-1.0.json",
+   "bytes": 1821
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/DavidAU:Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF.json",
+   "bytes": 1922
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/ISTA-DASLab:Qwen3.8-27B-GSQ-RCO-GGUF.json",
+   "bytes": 1802
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/NANI-Nithin:K2-Horizon-MoVA-36B-A4B-GGUF.json",
+   "bytes": 1812
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/Qwen:Qwen3.8-Max.json",
+   "bytes": 1780
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/abenzerps:Nex-N2.5-mini-GGUF.json",
+   "bytes": 1766
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/aj9o9:Qwen3.8-27B-Escha-W2-GGUF.json",
+   "bytes": 1818
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/bottlecapai:ThinkingCap-Qwen3.8-27B-GGUF.json",
+   "bytes": 1836
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/moonshotai:Kimi-K3.json",
+   "bytes": 1981
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/ornith-ai:Ornith-1.5-35B-A3B-GGUF.json",
+   "bytes": 1794
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/peculiar-ragdoll:Nail-Qwen3.6-35B-A3B-GGUF-MTP.json",
+   "bytes": 1824
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/peculiar-ragdoll:Tiel-Coder-35B-A3B-GGUF-MTP.json",
+   "bytes": 1821
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/prism-ml:Ternary-Bonsai-2-27B-Q2_0-gguf.json",
+   "bytes": 1824
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/prism-ml:Ternary-Bonsai-2-27B-TQ1_0-gguf.json",
+   "bytes": 1831
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/strata:ISTA-DASLab:Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF.json",
+   "bytes": 1924
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/ukisai:Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF.json",
+   "bytes": 1831
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/ukisai:Swift-Qwen3.8-27B-GGUF.json",
+   "bytes": 1814
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/unsloth:Qwen3.8-27B-GGUF.json",
+   "bytes": 1798
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/unsloth:Qwen3.8-27B-Q4_K_M-GGUF.json",
+   "bytes": 1804
+  },
+  {
+   "class": "scratch",
+   "path": "temp/luke_models/unsloth:Qwen3.8-Flash-Next-GGUF.json",
+   "bytes": 1899
+  },
+  {
+   "class": "scratch",
+   "path": "temp/magnitude_probe.py",
+   "bytes": 1240
+  },
+  {
+   "class": "scratch",
+   "path": "temp/map_golden_sources.py",
+   "bytes": 1349
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_20261015b.json",
+   "bytes": 48969
+  },
+  {
+   "class": "scratch",
+   "path": "temp/market_20261015b.py",
+   "bytes": 5668
+  },
+  {
+   "class": "scratch",
+   "path": "temp/measure_bug572_584.py",
+   "bytes": 4509
+  },
+  {
+   "class": "scratch",
+   "path": "temp/measure_r6.py",
+   "bytes": 2050
+  },
+  {
+   "class": "scratch",
+   "path": "temp/measure_r7.py",
+   "bytes": 2477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/memory bandwiith.md",
+   "bytes": 4491
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint2689.py",
+   "bytes": 2801
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint2689b.py",
+   "bytes": 4569
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_20261015g.yaml",
+   "bytes": 1957
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_20261015h.yaml",
+   "bytes": 1844
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_20261026_delegate_and_hardcode.yaml",
+   "bytes": 9832
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D-3155.yaml",
+   "bytes": 4795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D-3156.yaml",
+   "bytes": 4839
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D-3157.yaml",
+   "bytes": 4359
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2791.yaml",
+   "bytes": 1768
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2792.yaml",
+   "bytes": 2735
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2793.yaml",
+   "bytes": 2245
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2794.yaml",
+   "bytes": 1520
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2795.yaml",
+   "bytes": 1912
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2796.yaml",
+   "bytes": 1983
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2797.yaml",
+   "bytes": 3233
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2798.yaml",
+   "bytes": 3045
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2799.yaml",
+   "bytes": 2129
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2800.yaml",
+   "bytes": 1961
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D2801.yaml",
+   "bytes": 2165
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3142.yaml",
+   "bytes": 1485
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3144.yaml",
+   "bytes": 2089
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3145.yaml",
+   "bytes": 2505
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3146.yaml",
+   "bytes": 4753
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3147.yaml",
+   "bytes": 4011
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3148.yaml",
+   "bytes": 4566
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3149.yaml",
+   "bytes": 3953
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3150.yaml",
+   "bytes": 3130
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3151.yaml",
+   "bytes": 4054
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3152.yaml",
+   "bytes": 3293
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3215.yaml",
+   "bytes": 8004
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3216.yaml",
+   "bytes": 8000
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3217.yaml",
+   "bytes": 5298
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3218.yaml",
+   "bytes": 10468
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3219.yaml",
+   "bytes": 4588
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3220.yaml",
+   "bytes": 4420
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3221.yaml",
+   "bytes": 4678
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3222.yaml",
+   "bytes": 7144
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3283.yaml",
+   "bytes": 2853
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_D3284.yaml",
+   "bytes": 6613
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_T319_20261102.py",
+   "bytes": 3649
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_agent_context_20261014.py",
+   "bytes": 23323
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_apply.out",
+   "bytes": 101
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2885_d2892.yaml",
+   "bytes": 5065
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2942.yaml",
+   "bytes": 2815
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2942_d2945.yaml",
+   "bytes": 7810
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2943.yaml",
+   "bytes": 2467
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2944.yaml",
+   "bytes": 1665
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2945.yaml",
+   "bytes": 1728
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d2946.yaml",
+   "bytes": 1836
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3260.json",
+   "bytes": 1128
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3261.json",
+   "bytes": 1239
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3262.json",
+   "bytes": 1336
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3263.yaml",
+   "bytes": 1829
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3274_guard.py",
+   "bytes": 2303
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3275.py",
+   "bytes": 6827
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3276.py",
+   "bytes": 6944
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3277.py",
+   "bytes": 6509
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_d3282.yaml",
+   "bytes": 5952
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_dry.out",
+   "bytes": 2512
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_one.yaml",
+   "bytes": 683
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_restore_bug1108.yaml",
+   "bytes": 3758
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mint_t313_315.py",
+   "bytes": 5183
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mk590.py",
+   "bytes": 375
+  },
+  {
+   "class": "scratch",
+   "path": "temp/model_probe_sweep_20261025_postengine.json",
+   "bytes": 4270
+  },
+  {
+   "class": "scratch",
+   "path": "temp/model_route_probe_20261101.json",
+   "bytes": 3144
+  },
+  {
+   "class": "scratch",
+   "path": "temp/model_route_probe_20261101.py",
+   "bytes": 6215
+  },
+  {
+   "class": "scratch",
+   "path": "temp/model_sweep_20261025_postengine.json",
+   "bytes": 4926
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg2690.txt",
+   "bytes": 1225
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_1d.txt",
+   "bytes": 254
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_20261017_sitting4.txt",
+   "bytes": 603
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_bug873b.txt",
+   "bytes": 2882
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_bug873c.txt",
+   "bytes": 2616
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_bug875.txt",
+   "bytes": 4624
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_ev1.txt",
+   "bytes": 191
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_ev2.txt",
+   "bytes": 229
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_mj.txt",
+   "bytes": 111
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_plan_d2549.txt",
+   "bytes": 217
+  },
+  {
+   "class": "scratch",
+   "path": "temp/msg_receipts.txt",
+   "bytes": 301
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mtp4_remeasure_20261031_071832.log",
+   "bytes": 759
+  },
+  {
+   "class": "scratch",
+   "path": "temp/mtp4_remeasure_20261031_071843.log",
+   "bytes": 472
+  },
+  {
+   "class": "scratch",
+   "path": "temp/new_tasks_20261016.yaml",
+   "bytes": 5289
+  },
+  {
+   "class": "scratch",
+   "path": "temp/new_tiers.txt",
+   "bytes": 3448
+  },
+  {
+   "class": "scratch",
+   "path": "temp/note.md",
+   "bytes": 1408
+  },
+  {
+   "class": "scratch",
+   "path": "temp/offmenu_classify_gptoss.json",
+   "bytes": 4925
+  },
+  {
+   "class": "scratch",
+   "path": "temp/offmenu_stratify.json",
+   "bytes": 81701
+  },
+  {
+   "class": "scratch",
+   "path": "temp/omlx_start_20261015.log",
+   "bytes": 34
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ownership_rule_proposal.json",
+   "bytes": 57072
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p4_corrections_manifest.json",
+   "bytes": 19698
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_ct_resweep_descriptive.json",
+   "bytes": 6202
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_ct_retriage_result.json",
+   "bytes": 6778
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_human_adjudication.jsonl",
+   "bytes": 59178
+  },
+  {
+   "class": "scratch",
+   "path": "temp/p5_review_pack.jsonl",
+   "bytes": 200883
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch2690.py",
+   "bytes": 12536
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_572.py",
+   "bytes": 7587
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_bridge_golden.py",
+   "bytes": 9462
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_bug350.py",
+   "bytes": 3042
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_content_type_facet.py",
+   "bytes": 14501
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_derivation_coordinates.py",
+   "bytes": 26807
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_mint_gate.py",
+   "bytes": 14106
+  },
+  {
+   "class": "scratch",
+   "path": "temp/patch_store_authority.py",
+   "bytes": 16822
+  },
+  {
+   "class": "scratch",
+   "path": "temp/pay_config_default_debt_20261014.py",
+   "bytes": 12105
+  },
+  {
+   "class": "scratch",
+   "path": "temp/pending_3060_3061.yaml",
+   "bytes": 8081
+  },
+  {
+   "class": "scratch",
+   "path": "temp/pending_tasks_189_190.yaml",
+   "bytes": 2793
+  },
+  {
+   "class": "scratch",
+   "path": "temp/plugin_health_20261017.json",
+   "bytes": 13097
+  },
+  {
+   "class": "scratch",
+   "path": "temp/pq.log",
+   "bytes": 451
+  },
+  {
+   "class": "scratch",
+   "path": "temp/pq_run_once.py",
+   "bytes": 2278
+  },
+  {
+   "class": "scratch",
+   "path": "temp/prefill_bench_20261015.log",
+   "bytes": 898
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_cells.py",
+   "bytes": 502
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_embedding_identity.py",
+   "bytes": 3686
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_fixture.py",
+   "bytes": 442
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_llamacpp_embed_identity.py",
+   "bytes": 5900
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_llamacpp_embed_pooling.py",
+   "bytes": 6029
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_mcp_candidates.py",
+   "bytes": 6666
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_mutgate_fixture.sh",
+   "bytes": 1023
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_ownership_gap.py",
+   "bytes": 2453
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_pairs.py",
+   "bytes": 1491
+  },
+  {
+   "class": "scratch",
+   "path": "temp/probe_tax.py",
+   "bytes": 1104
+  },
+  {
+   "class": "scratch",
+   "path": "temp/promotion_classify_qwen38.jsonl",
+   "bytes": 764
+  },
+  {
+   "class": "scratch",
+   "path": "temp/qwen0080.md",
+   "bytes": 15901
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r2.out",
+   "bytes": 1284
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_1010_review.py",
+   "bytes": 4842
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_birth_code.py",
+   "bytes": 10679
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_calib2.txt",
+   "bytes": 1959
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_calib_reading.txt",
+   "bytes": 1573
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_engine_ab.txt",
+   "bytes": 4331
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_recompute_reflow.txt",
+   "bytes": 3553
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_resolve_route.txt",
+   "bytes": 2552
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_context_write_guard.txt",
+   "bytes": 2112
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_d3048_census.txt",
+   "bytes": 882
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_d3048_ncn.txt",
+   "bytes": 888
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_d3048_plan.txt",
+   "bytes": 880
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_delta_call.py",
+   "bytes": 1789
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_delta_prompt.txt",
+   "bytes": 5823
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_delta_stdout.txt",
+   "bytes": 416
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_diff_review.txt",
+   "bytes": 39110
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_disagree2_20261027.log",
+   "bytes": 544
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_disagree_20261027.log",
+   "bytes": 710
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_hwcal_20261027.log",
+   "bytes": 540
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_kvws_20261027.log",
+   "bytes": 596
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_kvws_rerun_20261027.log",
+   "bytes": 532
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_model_claims_review.md",
+   "bytes": 1756
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_prompt_model_claims.md",
+   "bytes": 7611
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_reldepl2_20261027.log",
+   "bytes": 536
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_reldepl_20261027.log",
+   "bytes": 702
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_20261026.json",
+   "bytes": 698
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_954.py",
+   "bytes": 4543
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_block.py",
+   "bytes": 7086
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_delegation_economy.md",
+   "bytes": 44
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199.py",
+   "bytes": 3502
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199_delta.md",
+   "bytes": 88
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199_qwen.md",
+   "bytes": 5657
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199_qwen_stdout.txt",
+   "bytes": 6063
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199_raw.md",
+   "bytes": 275
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_review_t199_stdout.txt",
+   "bytes": 743
+  },
+  {
+   "class": "scratch",
+   "path": "temp/r5_validator_probe.py",
+   "bytes": 935
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail.out",
+   "bytes": 1509
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_check_buglog_coverage.txt",
+   "bytes": 125
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_check_freeze_window.txt",
+   "bytes": 343
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_check_register_divergence.txt",
+   "bytes": 254
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_mut_2692.py",
+   "bytes": 23233
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rail_recall.txt",
+   "bytes": 1379
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ratify_wb_disk.csv",
+   "bytes": 92135
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ratify_wb_headcopy.csv",
+   "bytes": 99332
+  },
+  {
+   "class": "scratch",
+   "path": "temp/raw_claude_rows1-50.md",
+   "bytes": 21118
+  },
+  {
+   "class": "scratch",
+   "path": "temp/raw_claude_rows101-150.md",
+   "bytes": 20799
+  },
+  {
+   "class": "scratch",
+   "path": "temp/raw_claude_rows51-100.md",
+   "bytes": 21753
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rawj_mag_inf3.md",
+   "bytes": 14426
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rawj_omlx_readme.md",
+   "bytes": 24628
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rawj_tf_readme.md",
+   "bytes": 22802
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rawj_tf_runbook.md",
+   "bytes": 13482
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rebuild_bug791_mutation.py",
+   "bytes": 3449
+  },
+  {
+   "class": "scratch",
+   "path": "temp/record_engine_census.py",
+   "bytes": 4413
+  },
+  {
+   "class": "scratch",
+   "path": "temp/recover_raw_source.py",
+   "bytes": 7522
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_allowance_20261027.json",
+   "bytes": 4045
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_allowance_replay_20261027.json",
+   "bytes": 4097
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_blankecho_20261027.json",
+   "bytes": 3369
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_blankecho_20261027.log",
+   "bytes": 626
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_blankecho_20261027_run2.json",
+   "bytes": 3720
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_blankecho_20261027_run2.log",
+   "bytes": 982
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_clean_guard_20261027.json",
+   "bytes": 13604
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_clean_guard_20261027.log",
+   "bytes": 1079
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_clean_guard_nudge_20261027.json",
+   "bytes": 13046
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_clean_guard_nudge_20261027.log",
+   "bytes": 516
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_replay_20261027_rerun.json",
+   "bytes": 13093
+  },
+  {
+   "class": "scratch",
+   "path": "temp/redloop_replay_20261027_rerun.log",
+   "bytes": 1216
+  },
+  {
+   "class": "scratch",
+   "path": "temp/refused_probe.json",
+   "bytes": 827
+  },
+  {
+   "class": "scratch",
+   "path": "temp/remeasure_a2_bug274.py",
+   "bytes": 2612
+  },
+  {
+   "class": "scratch",
+   "path": "temp/reopen_bug1144.py",
+   "bytes": 3184
+  },
+  {
+   "class": "scratch",
+   "path": "temp/repair_bug791_mutation.py",
+   "bytes": 2877
+  },
+  {
+   "class": "scratch",
+   "path": "temp/repro_1177b.py",
+   "bytes": 4396
+  },
+  {
+   "class": "scratch",
+   "path": "temp/reprobe_with_user_agent.py",
+   "bytes": 3904
+  },
+  {
+   "class": "scratch",
+   "path": "temp/research_engine_20261015.md",
+   "bytes": 17840
+  },
+  {
+   "class": "scratch",
+   "path": "temp/research_intake_20261015.md",
+   "bytes": 20068
+  },
+  {
+   "class": "scratch",
+   "path": "temp/research_methodology_20261015.md",
+   "bytes": 58363
+  },
+  {
+   "class": "scratch",
+   "path": "temp/research_prefill_cache_20261014/youtube_x_qmqqp6d7s_transcript.txt",
+   "bytes": 15195
+  },
+  {
+   "class": "scratch",
+   "path": "temp/research_rows.md",
+   "bytes": 945
+  },
+  {
+   "class": "scratch",
+   "path": "temp/restore_decisions_registry_prefix.py",
+   "bytes": 10813
+  },
+  {
+   "class": "scratch",
+   "path": "temp/review_D3218_excerpt.py",
+   "bytes": 11773
+  },
+  {
+   "class": "scratch",
+   "path": "temp/review_probe_20261025.diff",
+   "bytes": 3882
+  },
+  {
+   "class": "scratch",
+   "path": "temp/review_prompt_20261025.txt",
+   "bytes": 2325
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rm_live.out",
+   "bytes": 1462
+  },
+  {
+   "class": "scratch",
+   "path": "temp/rm_selftest.out",
+   "bytes": 1670
+  },
+  {
+   "class": "scratch",
+   "path": "temp/route_flake_probe_20261101.py",
+   "bytes": 4928
+  },
+  {
+   "class": "scratch",
+   "path": "temp/routing_debt_split_20261028.json",
+   "bytes": 7249
+  },
+  {
+   "class": "scratch",
+   "path": "temp/routing_disposition_plan.json",
+   "bytes": 42639
+  },
+  {
+   "class": "scratch",
+   "path": "temp/routing_disposition_plan.py",
+   "bytes": 7532
+  },
+  {
+   "class": "scratch",
+   "path": "temp/ruling.md",
+   "bytes": 2021
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_conditionC.py",
+   "bytes": 3427
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_conditionC2.py",
+   "bytes": 3615
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_conditionC_final.py",
+   "bytes": 2926
+  },
+  {
+   "class": "scratch",
+   "path": "temp/run_mtp4_remeasure.lock",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/00_brief.md",
+   "bytes": 246
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/21_meta.json",
+   "bytes": 795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/cmd.sh",
+   "bytes": 249
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout2_20261015/fan_fanout_cfg/state.json",
+   "bytes": 317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/00_brief.md",
+   "bytes": 581
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/99_verify.md",
+   "bytes": 1067
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/99_verify_prompt.txt",
+   "bytes": 1928
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/21_meta.json",
+   "bytes": 793
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/cmd.sh",
+   "bytes": 249
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_fanout/state.json",
+   "bytes": 314
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/21_meta.json",
+   "bytes": 795
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/cmd.sh",
+   "bytes": 249
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015/fan_state/state.json",
+   "bytes": 312
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/00_brief.md",
+   "bytes": 1442
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/21_meta.json",
+   "bytes": 832
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/state.json",
+   "bytes": 457
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_budget_home/task.json",
+   "bytes": 303
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/state.json",
+   "bytes": 409
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock/task.json",
+   "bytes": 270
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/21_meta.json",
+   "bytes": 819
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/cmd.sh",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/state.json",
+   "bytes": 514
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_impossible_clock_r2/task.json",
+   "bytes": 307
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_verdict_rule/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015h/fan_verdict_rule/task.json",
+   "bytes": 330
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/00_brief.md",
+   "bytes": 1442
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/21_meta.json",
+   "bytes": 801
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/state.json",
+   "bytes": 457
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_budget_home/task.json",
+   "bytes": 303
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/state.json",
+   "bytes": 421
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock/task.json",
+   "bytes": 270
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/21_meta.json",
+   "bytes": 819
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/cmd.sh",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/state.json",
+   "bytes": 517
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_impossible_clock_r2/task.json",
+   "bytes": 307
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/21_meta.json",
+   "bytes": 800
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/cmd.sh",
+   "bytes": 378
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/state.json",
+   "bytes": 458
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015i/fan_verdict_rule/task.json",
+   "bytes": 330
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/00_brief.md",
+   "bytes": 1505
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/21_meta.json",
+   "bytes": 812
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/cmd.sh",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/state.json",
+   "bytes": 467
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_fanout/task.json",
+   "bytes": 613
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/21_meta.json",
+   "bytes": 812
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/cmd.sh",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/state.json",
+   "bytes": 464
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/fanout_20261015j/fan_review_states/task.json",
+   "bytes": 578
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/00_brief.md",
+   "bytes": 143
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h1_claude/30_out.txt",
+   "bytes": 7
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h1_claude/cmd.sh",
+   "bytes": 783
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h1_claude/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h1_claude/state.json",
+   "bytes": 423
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h2_pi/30_out.txt",
+   "bytes": 1439
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h2_pi/cmd.sh",
+   "bytes": 632
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h2_pi/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h2_pi/state.json",
+   "bytes": 405
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h3_goose/30_out.txt",
+   "bytes": 1997
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h3_goose/cmd.sh",
+   "bytes": 752
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h3_goose/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015/h3_goose/state.json",
+   "bytes": 421
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/00_brief.md",
+   "bytes": 2047
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/20_answer_raw.md",
+   "bytes": 1738
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/30_pi.err",
+   "bytes": 1954
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/cmd.sh",
+   "bytes": 744
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015a/ws_guard_review/state.json",
+   "bytes": 488
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/00_brief.md",
+   "bytes": 145
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/20_answer_raw.md",
+   "bytes": 2131
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/30_pi.err",
+   "bytes": 2207
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/cmd.sh",
+   "bytes": 842
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015b/ws_r5_review/state.json",
+   "bytes": 460
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/00_brief.md",
+   "bytes": 477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/20_answer_raw.md",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/agent/auth.json",
+   "bytes": 2
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/agent/models.json",
+   "bytes": 627
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/agent/sessions/--Users-barn-Library-CloudStorage-Dropbox-claude projects-maxwell os 2.0--/2026-10-15T19-50-31-290Z_01a1411d-c079-776a-bb1a-2ad2bf1d2c59.jsonl",
+   "bytes": 111091
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/cmd.sh",
+   "bytes": 719
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/state.json",
+   "bytes": 712
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/harness_20261015c/fan_h1/task.json",
+   "bytes": 351
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/00_brief.md",
+   "bytes": 904
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/20_answer_raw.md",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/30_pi.err",
+   "bytes": 1480
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/cmd.sh",
+   "bytes": 842
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/run.log",
+   "bytes": 162
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_economy_20261015/ws_r5_economy/state.json",
+   "bytes": 504
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/r5_review_20261015j.log",
+   "bytes": 1569
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/selftest_plan/out.txt",
+   "bytes": 681
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/selftest_plan/tasks.yaml",
+   "bytes": 72
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/00_brief.md",
+   "bytes": 477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/20_answer_raw.md",
+   "bytes": 1010
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/agent/auth.json",
+   "bytes": 2
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/agent/models.json",
+   "bytes": 626
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/agent/sessions/--Users-barn-Library-CloudStorage-Dropbox-claude projects-maxwell os 2.0--/2026-10-15T20-08-50-387Z_01a1412e-85d3-787c-90f5-1955ab3478c5.jsonl",
+   "bytes": 112969
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/cmd.sh",
+   "bytes": 719
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/state.json",
+   "bytes": 699
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t137_preflight/fan_h1/task.json",
+   "bytes": 351
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5/00_brief.md",
+   "bytes": 1203
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/00_brief.md",
+   "bytes": 1200
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/21_meta.json",
+   "bytes": 802
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/cmd.sh",
+   "bytes": 449
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/state.json",
+   "bytes": 604
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t156r5b/fan_route_review/task.json",
+   "bytes": 1276
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5/00_brief.md",
+   "bytes": 14046
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5/fan_shape_review/cmd.sh",
+   "bytes": 452
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5/fan_shape_review/task.json",
+   "bytes": 13523
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/00_brief.md",
+   "bytes": 14046
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/21_meta.json",
+   "bytes": 808
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/cmd.sh",
+   "bytes": 452
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/state.json",
+   "bytes": 728
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5b/fan_shape_review/task.json",
+   "bytes": 13523
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/00_brief.md",
+   "bytes": 14046
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/21_meta.json",
+   "bytes": 808
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/cmd.sh",
+   "bytes": 452
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/state.json",
+   "bytes": 605
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t163_r5c/fan_shape_review/task.json",
+   "bytes": 13523
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/00_brief.md",
+   "bytes": 1626
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/21_meta.json",
+   "bytes": 807
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/cmd.sh",
+   "bytes": 461
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/state.json",
+   "bytes": 608
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/t166r5/fan_divergence_review/task.json",
+   "bytes": 1682
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/00_brief.md",
+   "bytes": 178
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1_models/cmd.sh",
+   "bytes": 389
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1_models/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1_models/state.json",
+   "bytes": 417
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1b_models/20_out.json",
+   "bytes": 2533
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1b_models/cmd.sh",
+   "bytes": 295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1b_models/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1b_models/state.json",
+   "bytes": 396
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1c_models/20_out.json",
+   "bytes": 3013
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1c_models/cmd.sh",
+   "bytes": 313
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1c_models/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w1c_models/state.json",
+   "bytes": 408
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2_prior_tests/20_out.json",
+   "bytes": 38477
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2_prior_tests/cmd.sh",
+   "bytes": 301
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2_prior_tests/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2_prior_tests/state.json",
+   "bytes": 409
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2b_census/20_out.json",
+   "bytes": 38467
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2b_census/cmd.sh",
+   "bytes": 225
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2b_census/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w2b_census/state.json",
+   "bytes": 413
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w3_harness/20_out.json",
+   "bytes": 1336
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w3_harness/cmd.sh",
+   "bytes": 283
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w3_harness/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w3_harness/state.json",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4_adopt/cmd.sh",
+   "bytes": 417
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4_adopt/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4_adopt/state.json",
+   "bytes": 485
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4b_adopt/20_out.json",
+   "bytes": 187
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4b_adopt/cmd.sh",
+   "bytes": 417
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4b_adopt/run.log",
+   "bytes": 0
+  },
+  {
+   "class": "scratch",
+   "path": "temp/runs/verify_20261015/w4b_adopt/state.json",
+   "bytes": 421
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s12_finalize.py",
+   "bytes": 10681
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13/kappa_before.json",
+   "bytes": 27680
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13/kappa_before.md",
+   "bytes": 8397
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13_finalize.py",
+   "bytes": 21118
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13_finalize2.py",
+   "bytes": 8598
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s13_finalize3.py",
+   "bytes": 2339
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s4_depth_batch_variant_ab_results.json",
+   "bytes": 2479
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s4_depth_prompt_ab_report.md",
+   "bytes": 1453
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s4_depth_prompt_ab_results.json",
+   "bytes": 9848
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s4_emission_run.log",
+   "bytes": 1067
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s5_run.log",
+   "bytes": 5388
+  },
+  {
+   "class": "scratch",
+   "path": "temp/s5_run2.log",
+   "bytes": 486626
+  },
+  {
+   "class": "scratch",
+   "path": "temp/scan_corpus.py",
+   "bytes": 239
+  },
+  {
+   "class": "scratch",
+   "path": "temp/scan_seven.py",
+   "bytes": 968
+  },
+  {
+   "class": "scratch",
+   "path": "temp/scratch_just_probe.just",
+   "bytes": 75
+  },
+  {
+   "class": "scratch",
+   "path": "temp/segment_index_208.json",
+   "bytes": 9592713
+  },
+  {
+   "class": "scratch",
+   "path": "temp/seven.py",
+   "bytes": 394
+  },
+  {
+   "class": "scratch",
+   "path": "temp/seven2.py",
+   "bytes": 892
+  },
+  {
+   "class": "scratch",
+   "path": "temp/smoke_parallel.py",
+   "bytes": 1321
+  },
+  {
+   "class": "scratch",
+   "path": "temp/span_new_3284s.txt",
+   "bytes": 13
+  },
+  {
+   "class": "scratch",
+   "path": "temp/span_old_3284s.txt",
+   "bytes": 11
+  },
+  {
+   "class": "scratch",
+   "path": "temp/split_measure_subagent_loop.py",
+   "bytes": 6957
+  },
+  {
+   "class": "scratch",
+   "path": "temp/split_model_eval_suite.py",
+   "bytes": 17949
+  },
+  {
+   "class": "scratch",
+   "path": "temp/store_free_tier_keys.py",
+   "bytes": 2315
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_battery_receipt_20261027.json",
+   "bytes": 3411
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_battery_receipt_20261030.json",
+   "bytes": 5938
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_battery_receipt_20261101.json",
+   "bytes": 5502
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_receipt_20261017.json",
+   "bytes": 2449
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_receipt_20261027.json",
+   "bytes": 3730
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_receipt_20261030.json",
+   "bytes": 911
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_two_step_receipt_20261019.json",
+   "bytes": 1308
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_two_step_receipt_20261030.json",
+   "bytes": 1382
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_two_step_receipt_20261031.json",
+   "bytes": 1577
+  },
+  {
+   "class": "scratch",
+   "path": "temp/subagent_loop_two_step_receipt_20261101.json",
+   "bytes": 1428
+  },
+  {
+   "class": "scratch",
+   "path": "temp/supersede_d3028.py",
+   "bytes": 4239
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync2690.py",
+   "bytes": 10936
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync2691.py",
+   "bytes": 15700
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_buglog_1144_1123.py",
+   "bytes": 6591
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_gov_549.py",
+   "bytes": 8141
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_p8_and_split_20261031b.py",
+   "bytes": 18530
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_t315_t316.py",
+   "bytes": 6163
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_t317_20261031c.py",
+   "bytes": 27827
+  },
+  {
+   "class": "scratch",
+   "path": "temp/sync_t317_population.py",
+   "bytes": 6295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_ambiguous_bodies.json",
+   "bytes": 3
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_ambiguous_classification.json",
+   "bytes": 14137
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_classify.py",
+   "bytes": 3729
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_reconciliation.json",
+   "bytes": 113
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_triage.py",
+   "bytes": 2613
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t104_limb_b_triage.txt",
+   "bytes": 9805
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_agentctx.txt",
+   "bytes": 4847
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_bug840_msg.txt",
+   "bytes": 1606
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_c2.txt",
+   "bytes": 2522
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_commit_msg.txt",
+   "bytes": 3447
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_faces.txt",
+   "bytes": 606
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_faces2.txt",
+   "bytes": 247
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_faces3.txt",
+   "bytes": 247
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_final_census.txt",
+   "bytes": 2522
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_fix_msg.txt",
+   "bytes": 836
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_govcut_msg.txt",
+   "bytes": 546
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_govsync.txt",
+   "bytes": 381
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_just.txt",
+   "bytes": 5756
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_ladder_after.txt",
+   "bytes": 213737
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_ladder_before.txt",
+   "bytes": 107917
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_ladder_final.txt",
+   "bytes": 215154
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_ladder_final2.txt",
+   "bytes": 212929
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_r5.txt",
+   "bytes": 1123
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_r5b.txt",
+   "bytes": 1123
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_rail.txt",
+   "bytes": 2871
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t136_yamlguard_time.txt",
+   "bytes": 132
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_commit_a.txt",
+   "bytes": 2568
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_commit_b.txt",
+   "bytes": 1389
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_commit_c.txt",
+   "bytes": 922
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_commit_d.txt",
+   "bytes": 1519
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_ladder_final.txt",
+   "bytes": 218092
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_r5.txt",
+   "bytes": 956
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t142_r5_final.txt",
+   "bytes": 956
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_proof_run.log",
+   "bytes": 1061
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t154_r5_meta.json",
+   "bytes": 707
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t156_commit_msg.txt",
+   "bytes": 3778
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t156_proposal_bad.yaml",
+   "bytes": 208
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t156_proposal_good.yaml",
+   "bytes": 234
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t156_r5.yaml",
+   "bytes": 1203
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t156_r5b.yaml",
+   "bytes": 1200
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t163_commit_msg.txt",
+   "bytes": 3578
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t166_commit2_msg.txt",
+   "bytes": 1537
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t166_commit_msg.txt",
+   "bytes": 2423
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t166_r5.yaml",
+   "bytes": 1626
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t167_commit.txt",
+   "bytes": 1564
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t186_flip_20261017.json",
+   "bytes": 359
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_6bit_20261030.json",
+   "bytes": 1433
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_full_run.log",
+   "bytes": 1379
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_minicpm5_warm_20261030.json",
+   "bytes": 1584
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_oq4e_20261030.json",
+   "bytes": 1413
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_qwen34b_20261030.json",
+   "bytes": 1443
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t187_qwen34b_warm_20261030.json",
+   "bytes": 1443
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_Strategic_Diagnosis.txt",
+   "bytes": 1367
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_Strategic_Relevance.txt",
+   "bytes": 1340
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_Strategic_Simplicity.txt",
+   "bytes": 1383
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_Strategic_Sin_of_Blu.txt",
+   "bytes": 1336
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_Strategy_as_Action_P.txt",
+   "bytes": 1317
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_b51204ce_The_Strategy_Sin_of_.txt",
+   "bytes": 1288
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f8f802e8_LangChains_Core_Com.txt",
+   "bytes": 1337
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f8f802e8_LangChains_Modular_.txt",
+   "bytes": 566
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f8f802e8_Prompt_Engineering_a.txt",
+   "bytes": 1338
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f8f802e8_RAG_as_a_Retrieval-A.txt",
+   "bytes": 1354
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f8f802e8_Reasoning_in_LLMs_Th.txt",
+   "bytes": 676
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f988150f_Aesthetics_+_Computa.txt",
+   "bytes": 596
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f988150f_Code_as_Medium_for_E.txt",
+   "bytes": 1373
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_f988150f_Interdisciplinary_Re.txt",
+   "bytes": 1305
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_plan.json",
+   "bytes": 2466
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_rich_extract.py",
+   "bytes": 3493
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t197_rich_lengths.json",
+   "bytes": 593
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t207_digest.txt",
+   "bytes": 20125
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t207_lines.txt",
+   "bytes": 22183
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t207_r5.py",
+   "bytes": 1869
+  },
+  {
+   "class": "scratch",
+   "path": "temp/t207_r5_control.py",
+   "bytes": 1269
+  },
+  {
+   "class": "scratch",
+   "path": "temp/teeth_land.py",
+   "bytes": 3627
+  },
+  {
+   "class": "scratch",
+   "path": "temp/teeth_probe.py",
+   "bytes": 1007
+  },
+  {
+   "class": "scratch",
+   "path": "temp/unowned_artifacts_candidates_20261028.json",
+   "bytes": 96900
+  },
+  {
+   "class": "scratch",
+   "path": "temp/unowned_artifacts_grouped_20261028.json",
+   "bytes": 27321
+  },
+  {
+   "class": "scratch",
+   "path": "temp/venice spec.txt",
+   "bytes": 15131
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W1.sh",
+   "bytes": 389
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W1b.sh",
+   "bytes": 295
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W1c.sh",
+   "bytes": 313
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W2.sh",
+   "bytes": 301
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W2b.sh",
+   "bytes": 225
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W3.sh",
+   "bytes": 283
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/W4.sh",
+   "bytes": 417
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/h1_claude.sh",
+   "bytes": 783
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/h2_pi.sh",
+   "bytes": 632
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_cmds_20261015/h3_goose.sh",
+   "bytes": 752
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_eval_split.py",
+   "bytes": 3022
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_ref.sh",
+   "bytes": 2248
+  },
+  {
+   "class": "scratch",
+   "path": "temp/verify_t104b_v2.py",
+   "bytes": 6380
+  },
+  {
+   "class": "scratch",
+   "path": "temp/voice_collapse_analyze_20261014.py",
+   "bytes": 6681
+  },
+  {
+   "class": "scratch",
+   "path": "temp/voice_collapse_groups_20261014.py",
+   "bytes": 5089
+  },
+  {
+   "class": "scratch",
+   "path": "temp/voice_collapse_probe_20261014.py",
+   "bytes": 6844
+  },
+  {
+   "class": "scratch",
+   "path": "temp/widen_plan_20261014.py",
+   "bytes": 3844
+  },
+  {
+   "class": "scratch",
+   "path": "temp/widen_plan_t317.py",
+   "bytes": 5564
+  },
+  {
+   "class": "scratch",
+   "path": "temp/write_handoff_20261031_seat.py",
+   "bytes": 5775
+  },
+  {
+   "class": "scratch",
+   "path": "temp/yaml_guard_cost.txt",
+   "bytes": 949
+  },
+  {
+   "class": "scratch",
+   "path": "temp/yg_cold.txt",
+   "bytes": 282
+  },
+  {
+   "class": "scratch",
+   "path": "temp/yg_warm.txt",
+   "bytes": 282
+  }
+ ]
+}

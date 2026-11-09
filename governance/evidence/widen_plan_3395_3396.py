@@ -11,7 +11,7 @@ THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one 
 each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
 second writer that splices the same file a different way.
 
-THIS ROTATION (2026-11-09, T-371, second grant): the first rotation granted the criterion and the reading; the
+THIS ROTATION (2026-11-09, T-371, third grant): the bench writes TWICE - a checkpoint row per item and one
 reading needs a PRODUCER, because a receipt typed by hand is not a receipt. The producer is granted here, before
 the reading it will write exists, for the same reason the reading's own name was pre-declared. One path, no scope.
 """
@@ -27,11 +27,30 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-371 - THE READING'S PROJECTOR"
+MARKER = "T-371 - THE READING'S OWN ROWS"
 
 PATHS = [
-    "governance/evidence/t371_record_reading_20261109.py",
+    "governance/model_eval_checkpoint.jsonl",
 ]
+
+ADDITIONS = [
+    {"pattern": "governance/model_eval_checkpoint.jsonl",
+     "why": "the per-item rows the bench appends while it draws: 48 rows, one per item, written by "
+            "tools/eval_grading.py#_append_jsonl as each call completes. The VERDICT row lands in "
+            "governance/r5_review_gate_bench.jsonl (already granted), but the verdict cannot be audited without "
+            "the rows it was computed from - D-3273's rule that a receipt must carry its own population. Granted "
+            "before the run, so the evidence the reading produces has a declared home rather than being the one "
+            "file the commit rail refuses."},
+]
+ADDENDUM = (
+    "T-371 - THE READING'S OWN ROWS. The bench writes twice: a checkpoint row per item as each draw completes "
+    "(governance/model_eval_checkpoint.jsonl) and one verdict row at the end "
+    "(governance/r5_review_gate_bench.jsonl, granted in the first rotation of this sitting). Only the second part "
+    "was granted, which would have left the reading's own population uncommittable - a receipt whose evidence "
+    "stayed outside the repository. The file is TRACKED (1,202 rows before this sitting) and shrink-only in "
+    "practice: rows are never rewritten, only appended, so the grant cannot be used to revise an earlier "
+    "measurement. This is the third and last grant of the sitting; no source path is granted and no scope moves."
+)
 
 ADDITIONS = [
     {"pattern": "governance/evidence/t371_record_reading_20261109.py",

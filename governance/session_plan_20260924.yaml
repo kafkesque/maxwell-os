@@ -547,6 +547,7 @@ may_touch:
 - governance/evidence/t371_devstral_criterion_20261109.json
 - governance/evidence/t371_devstral_reading_20261109.json
 - governance/evidence/t371_record_reading_20261109.py
+- governance/model_eval_checkpoint.jsonl
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3561,5 +3562,22 @@ widening_log:
       already appended to governance/r5_review_gate_bench.jsonl, refuses if that row''s ceilings disagree with the declared
       criterion or if the instrument digest is not 996259aa5f875d83, and writes the pre-declared JSON through write_document.
       Granted BEFORE the row it will quote exists, so neither the receipt nor its producer can be shaped by the numbers.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-09'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: examine every open task, bug and decision through the highest-leverage
+    lens and follow consequential order, take the next step rather than re-propose it, forensically audit before any implementation,
+    and stop only at a human gate. This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'T-371 - THE READING''S PROJECTOR. A receipt typed by hand after the fact is not a receipt, and a second SCORER
+    would be a second home for the same arithmetic (C12). The gate already exists and already appends a verdict row (tools/model_eval_suite.py
+    reviewing_verdict_gate -> governance/r5_review_gate_bench.jsonl) carrying accuracy, margin, the three rates with the
+    population each was divided by, rate_unit, the instrument digest, cfg_fp, rows_off_instrument and the reasons. So the
+    producer added here QUOTES that row and asserts two things only: that the enforced ceilings in config/r5_review_gate.yaml#bench
+    equal the declared criterion in governance/evidence/t371_devstral_criterion_20261109.json (measured equal: min_n 20,
+    margin 0.15, false_approve 0.10, false_reject 0.25), and that the row was measured on instrument 996259aa5f875d83 over
+    the 48-item population. It writes nothing if either assertion fails. This grant is FORM: one producer path, declared
+    before the reading exists, so the criterion-before-number order holds for the artefact as well as for the prose.'
+  additions: []
   may_touch_untouched: false
   will_not_touch_untouched: true

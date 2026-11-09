@@ -4350,3 +4350,44 @@ tasks:
     never fail the commit, (c) the wiring is SHRINK-ONLY — a declared ceiling of tolerated faults that may only decrease, so a rail born red cannot be muted by raising the ceiling, and (d) the hook''s own
     controls show a mispathed gate refused and a created-tool gate allowed. NOT IN SCOPE: adding any other rule to the rail, and editing a closed row''s prose (BUG-1363).'
   evidence: 'MEASURED 2026-11-09 (D-3410): the rail is 9/9 selftest with 0 faults and 1 note over 78 live rows of 183, so a shrink-only ceiling of zero faults is achievable on day one.'
+- id: T-368
+  priority: SHOULD
+  mover: owner
+  state: open
+  source:
+  - D-3411
+  - D-3350
+  - D-3351
+  - config/escalation_policy.yaml
+  - BUG-1340
+  title: DECIDE HOW THE FREE TIER IS USED — the consent grant is a jurisdiction decision, and no agent may sign it
+  why: 'Measured 2026-11-08: the doors answer, and what they cannot give is capacity. unorouter''s consent screen issues a BROAD ONE-TIME GRANT covering every model its providers serve, which is a statement
+    about WHERE Maxwell material is processed — a signature that binds the owner is the owner''s (the D-2898/D-2939 shape), so it has never been asked as a row and the owner lane has been reading zero while
+    the question is live. D-3411 also settles the other half: no open bug may ever travel on this lane, because every open bug is repository content and the sovereignty rule allows non-proprietary material
+    only. What the owner is choosing between is therefore not speed, it is the breadth of a consent grant and whether the fast lane is used at all before it lapses.'
+  gate: 'THE OWNER''S WORD, and nothing else can substitute for it: a consent grant binds you, not the pipeline. THE WORD IS ONE OF: `grant consent` (sign the jurisdiction grant at the door''s consents
+    page; the pipeline then records the grant, names each provider country it unlocks, and wires ONE rung at the measured width) or `free surface only` (no consent; the usable surface is gemini-3.6-flash:free
+    alone, source-bound briefs only, no repository content — the recommended word while T-362 is the critical path) or `privacy lane only` (no fast lane at all; the pipeline reads the 2026-12-06 switch
+    as already taken and stops asking). NOT OWED for T-362 or any bug: this word unblocks BRIEF-BOUND EXTERNAL RESEARCH, never a bug fix.'
+  evidence: 'MEASURED 2026-11-08/09 (config/escalation_policy.yaml free_cloud_ladder + governance/cloud_route_health.jsonl): three free providers answer (last run 2026-11-04T08:33:21Z, all OK) carrying
+    twelve free model ids; unorouter is 2 requests per minute with 403 consent_required on 7 of 12 seats and 3.11-49.15 s latency; the brief channel is built and starved (29 rows, 276-byte briefs, 3-character
+    answers).'
+- id: T-369
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  source:
+  - D-3411
+  - D-3397
+  - T-353
+  - governance/bug_status.json
+  title: PUBLISH THE BUG LANE SPLIT — four lanes, re-derived from the registers, so the fast-track order is a reading
+  why: D-3411 declares the unit is the CLASS and gives four lanes, but a lane map that only exists in a decision is prose, and prose is what this week's defects were all made of. Without an instrument,
+    'a populated register, four lanes' is an assertion; with one, it is a reading a reader can contradict — including the CLASS counts, which are currently held only by a keyword pass that nobody may quote.
+  gate: 'RED LOOP FIRST (D-3036): the named command is `python3 scripts/check_bug_lanes.py`, which does not exist yet — run it now and READ THE RED. It must go GREEN when (a) the script reads governance/bug_status.json
+    for the OPEN id set (never a second copy of the population), (b) it assigns every open id to exactly one of the four lanes L1_receipt / L2_rail / L3_class / L4_work with a MACHINE predicate per lane
+    (a rail or config key that exists for L2; a decision id whose text names the id for L3), (c) the ids it cannot place are REPORTED as unplaced rather than guessed into L4, because an unplaceable row
+    is the finding, (d) it prints the four counts plus the unplaced count and the sum equals the census open_n, and (e) --selftest carries known-answer controls including a row that must land in each lane
+    and one that must land unplaced. NOT IN SCOPE: closing any bug, reassigning severity, or authoring a close condition for any row.'
+  evidence: 'MEASURED 2026-11-09 (governance/bug_status.json): 302 open of 1206 ids, divergent_n 0; an independent first-heading read resolves 15 CRITICAL titles and leaves 48 ids unresolved by that parser,
+    which is why the split must be a reading and not a keyword pass.'

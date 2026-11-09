@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (303 open / 906 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1514 decisions (census stamp cfb7fd8189bb30d6, 2026-11-09) · 1212 bugs (304 open / 906 closed / 2 held; highest OPEN = BUG-1369) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1514 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 792 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1514, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -39939,3 +39939,54 @@ refused.
 
 **WHAT WOULD REOPEN IT.** The installed hook drifting from its re-derivation, the write gate ceasing to print on
 commits, or a commit that MOVES a pinned artifact being accepted.
+
+
+## BUG-1369 (HIGH, OPEN 2026-11-09) — A MID-RUN TRANSPORT DEATH PUBLISHES A PLAUSIBLE GATE ROW: 29 of 48 calls never reached a model and the row still reads as a mediocre model
+
+**MEASURED, IN THIS SITTING, ON A LIVE DRAW.** `tools/model_eval_suite.py` ran the 48-item `reviewing_verdict`
+instrument against `Seed-OSS-36B-Instruct-4bit` and wrote its gate row: `n=19`, `n_gold_reject=19`, `n_gold_approve=0`,
+`accuracy 0.6842`, `margin 0.1842`, `false_approve 0.1053`, `pass false`, with the reasons `n=19 < min_n=20`,
+`no APPROVE-gold row was pooled … (BUG-1128)` and `false_approve=0.1053 > 0.10`. Every one of those numbers is
+arithmetic over a population that does not exist: the oMLX **GUI app was jetsammed at item 20** - the control socket
+was gone and no `omlx-server` process existed, and a Metal compiler service failure is logged in the same minute -
+so draw 20 ended in `ChunkedEncodingError: Response ended prematurely` after 320 s and **draws 21-48 each failed in
+0.0 s** with `ConnectionError … Max retries exceeded`, and the harness recorded all 29 as ordinary failed rows.
+
+**WHY IT IS HIGH AND NOT MEDIUM: IT MISLEADS IN BOTH DIRECTIONS.**
+- A **false REFUSAL**: the survivors look like a weak reviewer (0.6842), so a capable model is read as mediocre.
+- A **false PASS**: failed rows drop OUT of the denominator entirely rather than counting against the model. A model
+  that kills the engine on the hard items - or simply times out on them - is scored on the ones it survived, so
+  `false_approve` can only shrink. `n=19 < min_n=20` happened to catch this draw; a run that died at item 25 would
+  have cleared `min_n` with a population of 25 and passed on a denominator of its own choosing.
+- The trace of the death is buried where no reader looks: 29 rows whose `detail` says `call failed` and whose `err`
+  carries the connection error, in a 1,250-row checkpoint that is append-only.
+
+**ROOT CAUSE, AND IT IS A MISSING MOMENT, NOT A MISSING FLAG.** The harness HAS a na path: `_cell_status` decides
+`VALID` / harness-invalid BEFORE the draws and writes an `__preflight__` row with `na: True` when the cell cannot be
+measured. What does not exist is the same judgement AFTER the draws: nothing asserts that the row's pooled population
+is the population the criterion declared, so a run that lost 29 calls is scored over what is left. The corpus already
+knows this shape - `bench_preflight`'s own rule is "a failed cell is NA, never scored as a low number" - and the rule
+is enforced only at the entrance.
+
+**WHAT CAUGHT IT, AND WHY THAT IS NOT ENOUGH.** The reading producer
+(`governance/evidence/t371_record_reading_20261109.py`) refused to record the row: `the row's gold populations are
+19/0 but the criterion declares 24/24 - the rates were divided by a different key`. A guard downstream of the defect
+is not the defect's remedy: the gate row is already on disk in `governance/r5_review_gate_bench.jsonl`, and the next
+reader of that file will not run the producer.
+
+**REMEDY (NOT TAKEN HERE, AND THAT IS DELIBERATE).** `tools/model_eval_suite.py` is the instrument of a live thread
+and is deep tier: the fix is a post-run assertion that (a) the pooled `n` equals the instrument's item count or the
+draw is NA, and (b) the pooled gold-side populations equal the declared ones, because a rate divided by a moved key
+is not a rate - which is exactly what the producer's refusal already says in words. It needs its own red loop against
+this draw's own rows (they are a perfect fixture: 48 rows, 19 answered, 29 transport) and an R5 APPROVE. Editing the
+measuring instrument while a second candidate is being judged by it is how a reading gets taken twice by two
+instruments.
+
+**THE ENVIRONMENT FACTS, RECORDED BECAUSE THEY EXPLAIN THE JETSAM AND WILL RECUR.** At the death: three models were
+resident (`loaded_count 3`, `current_model_memory 38.3 GB`, process RSS 33.3 GB on a 64 GB box) and
+`~/.omlx/ssd_cache` held **103 GB on a disk with 105 GB free (89% full)** with `max_size 105.93 GB, auto_size`. A
+paged SSD cache sized to the free space it is filling is a slow-motion failure of its own; that is a separate row's
+question, named here so the evidence is not lost.
+
+**WHAT WOULD REOPEN / CLOSE IT.** Close when a bench run with a deliberately killed engine reports the cell as NA
+rather than a rate, in both directions (death on the REJECT-gold side and on the APPROVE-gold side).

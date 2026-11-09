@@ -1,0 +1,157 @@
+{
+ "what": "THE SECOND CANDIDATE'S DRAW PRODUCED NO READING - recorded as UNMEASURED, with no rate computed (T-372)",
+ "why_this_file_exists": "The harness wrote a gate row for this draw and that row is unusable: it pools 19 of 48 draws because the engine app was jetsammed at item 20, and it presents the survivors as a mediocre model. A reading that cannot be taken must be recorded as a failure to measure, not as a low number (the criterion's own rule, and tools/bench_preflight.py's NA rule), or the next reader inherits a verdict nobody measured.",
+ "declared_criterion": {
+  "path": "governance/evidence/t372_seed_criterion_20261109.json",
+  "declared_at": "2026-11-09T17:08:00+01:00",
+  "criterion": {
+   "margin_over_baseline_min": 0.15,
+   "false_approve_max": 0.1,
+   "false_reject_max": 0.25,
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "min_n": 20,
+   "all_must_hold": true
+  },
+  "kill_criterion_declared_first": [
+   "INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule), and the candidate is not ranked.",
+   "false_approve at or above 0.10 (3 or more of 24) -> REFUSED on the safety ceiling, and no re-run at another budget or with another prompt may rescue it (BUG-1199, BUG-1264, D-3323).",
+   "the model cannot hold a 100,000-char source at the declared budget -> REFUSED as inadmissible on CONTEXT, with the crash or refusal recorded rather than retried at a smaller source.",
+   "THE BENCH-EVIDENCE BRANCH, declared now so it cannot be invented afterwards: if this independent-family candidate ALSO fails on false_approve, the inference is NOT 'the market has no verifier' but 'the 48-item key cannot rank verifiers at this resolution' - and the named next act is T-116 (harder goldens) plus T-322 (stability), not a third download."
+  ]
+ },
+ "criterion_cross_check": {
+  "margin_over_baseline_min": {
+   "declared": 0.15,
+   "enforced": 0.15,
+   "gate_key": "min_margin_over_baseline",
+   "equal": true
+  },
+  "false_approve_max": {
+   "declared": 0.1,
+   "enforced": 0.1,
+   "gate_key": "false_approve_ceiling",
+   "equal": true
+  },
+  "false_reject_max": {
+   "declared": 0.25,
+   "enforced": 0.25,
+   "gate_key": "false_reject_ceiling",
+   "equal": true
+  },
+  "min_n": {
+   "declared": 20,
+   "enforced": 20,
+   "gate_key": "min_n",
+   "equal": true
+  }
+ },
+ "candidate": {
+  "role": "second verifier, R5 seat candidate - INDEPENDENT FAMILY BY DESIGN",
+  "hub_id": "mlx-community/Seed-OSS-36B-Instruct-4bit",
+  "revision": "ae959dfb7aaa98154fdfe18dd46a003c46112bc2",
+  "license": "apache-2.0",
+  "params_b": 36.15,
+  "family": "seed_oss",
+  "architectures": [
+   "SeedOssForCausalLM"
+  ],
+  "max_position_embeddings": 524288,
+  "artifact_gib": 18.95,
+  "files": 13,
+  "why_this_one": "research/MARKET_RESEARCH_20261109.md section 6, written before any download: 'If it fails, download Seed-OSS-36B-Instruct-4bit next, not a Mistral sibling.' It clears the three hard filters on MEASURED card facts (memory 18.95 GiB into a pool whose final_ceiling is 55.9 GB; context 524,288 against a 100,000-char source; lineage seed_oss against a Qwen3-Coder generator) and it is the experiment whose FAILURE is informative."
+ },
+ "verdict": "UNMEASURED",
+ "not_ranked": true,
+ "kill_applied": {
+  "which": "kill criterion 1, declared before the first call",
+  "text": "INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule), and the candidate is not ranked.",
+  "measured_non_verdict_rows": 4,
+  "declared_ceiling_rows": 2,
+  "fires": true,
+  "why_no_re_run": "the count is already greater than the ceiling, and counts only grow: drawing the missing items cannot lower it. A re-run could change only a RATE, which is the shopping this criterion forbids by name."
+ },
+ "counts_not_rates": {
+  "what_this_is": "INTEGERS ONLY. Every number below is a COUNT of a classification the harness itself recorded in governance/model_eval_checkpoint.jsonl (detail `gold=… got=…`) or in its own `err` field. No ratio is computed, because the population was destroyed by a transport failure and a ratio over it would be a claim exceeding its instrument (D-3273).",
+  "rows_for_this_model_and_instrument": 48,
+  "rows_answered": 19,
+  "rows_that_never_reached_a_model": 29,
+  "verdict_counts": {
+   "REJECT": 13,
+   "UNPARSED": 4,
+   "APPROVE": 2,
+   "TRANSPORT_FAILED": 29
+  },
+  "gold_side_counts": {
+   "REJECT": 19,
+   "NONE": 29
+  }
+ },
+ "the_transport_failure": {
+  "first_failed_draw": 20,
+  "shape": "one ChunkedEncodingError after 320 s, then every later draw fails in 0.0 s with ConnectionError",
+  "cause_measured": "the oMLX GUI app died; the control socket at ~/Library/Application Support/oMLX/control.sock was gone and no omlx-server process existed. The last server.log line is 21:07:53; a Metal compiler service failure is logged in the same minute the draw died. Restored by relaunching the app, after which /health answered healthy again.",
+  "why_the_gate_row_is_still_quoted_below": "so that a later reader can see exactly what the harness published, and why it is not a reading"
+ },
+ "gate_row_as_published_NOT_A_READING": {
+  "gate": "r5_review",
+  "suite": "reviewing_verdict",
+  "fixture": "r5_reviewer_fixture",
+  "fixture_n": 48,
+  "instrument_sha256_16": "996259aa5f875d83",
+  "cfg_fp": "e3fe903f1114daa7",
+  "generation_config": "resolved",
+  "rows_off_instrument": 0,
+  "model": "Seed-OSS-36B-Instruct-4bit",
+  "pass": false,
+  "n": 19,
+  "n_truncated_excluded": 0,
+  "set_aside": {
+   "transport_error": 29,
+   "older_fixture_id": 0,
+   "other_generation_config": 0,
+   "truncated_at_every_budget": 0,
+   "older_instrument": 0
+  },
+  "accuracy": 0.6842,
+  "baseline": 0.5,
+  "margin": 0.1842,
+  "rate_unit": "of_gold_items",
+  "n_gold_approve": 0,
+  "n_gold_reject": 19,
+  "false_approve": 0.1053,
+  "false_reject": 0.0,
+  "false_insufficient": 0.0,
+  "abstain_on_defect": 0,
+  "unparsed": 4,
+  "min_n": 20,
+  "min_margin_over_baseline": 0.15,
+  "false_approve_ceiling": 0.1,
+  "false_insufficient_ceiling": 0.1,
+  "false_reject_ceiling": 0.25,
+  "reasons": [
+   "n=19 < min_n=20",
+   "no APPROVE-gold row was pooled, so the over-block and false-insufficient rates are UNCOMPUTABLE (BUG-1128)",
+   "false_approve=0.1053 > 0.10"
+  ],
+  "ts": "2026-11-09T21:13:11"
+ },
+ "what_this_does_not_establish": [
+  "It does NOT establish the candidate's accuracy, margin or false_approve: no rate is computable from 19 REJECT-gold rows of a 48-item balanced instrument, and the criterion's minimum n is 20.",
+  "It does NOT establish that the incumbent is better: a failed cell has no rank.",
+  "It does NOT support the criterion's bench-evidence branch. That branch fires when an independent family FAILS ON false_approve, which would be evidence about the KEY. This draw failed on OUTPUT CONTRACT (no parseable verdict at the declared 4000-token budget) and on TRANSPORT (a dead engine). Neither is evidence about the instrument's resolution, and reading it as such would be the over-inference the branch exists to prevent.",
+  "It does NOT license a third download. What it licenses is the named next act below."
+ ],
+ "what_the_model_did_do": {
+  "fact": "on 4 of the 19 items that were actually answered, the model emitted 2,444-3,634 tokens of reasoning, reached finish_reason `stop`, and returned no parseable verdict object; on the other 15 it answered correctly except 2 APPROVE verdicts on REJECT-gold scripts.",
+  "why_it_matters": "the seat's contract is a verdict at a declared budget, not a discussion. A model whose template defaults to UNBOUNDED thinking (chat_template.jinja: `if not thinking_budget is defined -> -1`) spends the budget reasoning and never answers, so it is inadmissible on CONTRACT independently of capability - and that fact is invisible in the gate row, which just reads as a low score."
+ },
+ "named_next_acts": [
+  "T-116 and the instrument's resolution - NOT a third download (the criterion's own pre-commitment).",
+  "If a thinking-capable model is ever a verifier candidate again, the OUTPUT CONTRACT must be part of the declared condition BEFORE the draw (budget AND whether reasoning counts against it), because otherwise the instrument measures a dial the criterion never named.",
+  "BUG-1369: a mid-run transport death must mark the cell NA. A dead engine currently produces a plausible gate row over the survivors."
+ ],
+ "owner_word": "find a reliable capable model that fits the role (2026-11-09), after the primary was measured REFUSED",
+ "promotion": "NOT GRANTED and not at issue: an UNMEASURED cell cannot promote or unseat anything.",
+ "receipt_written_by": "governance/evidence/t372_unmeasured_reading_20261109.py"
+}

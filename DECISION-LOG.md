@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (303 open / 906 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1514 decisions (census stamp cfb7fd8189bb30d6, 2026-11-09) · 1212 bugs (304 open / 906 closed / 2 held; highest OPEN = BUG-1369) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1514 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 792 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1514, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10596,3 +10596,53 @@ reading is older than `max_balance_age_hours`. Direct read: `notify_balance_belo
 
 **THE BOUNDARY, UNCHANGED.** The agent may not move this cell. An owner number is an owner act; this record only makes
 sure the register says the same thing the cell does.
+## D-3418 — A SECOND CANDIDATE WAS NOT MEASURED, AND THE SURVIVORS WERE PUBLISHED AS A SCORE
+
+**Date:** 2026-11-09 | **State:** ACTIVE | **Bugs:** BUG-1369
+
+The independent-family candidate `Seed-OSS-36B-Instruct-4bit` was drawn ONCE on the 48-item `reviewing_verdict`
+instrument, at the criterion committed before its first call. 48 per-item rows exist. **19 carry a verdict, 4 carry
+none, and 29 never reached a model at all** — and the harness still wrote a gate row over the survivors.
+
+**WHAT THE ROW SAYS, AND WHY IT IS NOT A READING.** `n=19`, `n_gold_reject=19`, `n_gold_approve=0`, accuracy 0.6842,
+false_approve 0.1053, `pass false`. Every number is arithmetic over a population that does not exist. At item 20 the
+oMLX app was **jetsammed** — control socket gone, no `omlx-server` process, a Metal compiler service failure in the
+same minute — so draw 20 died in `ChunkedEncodingError` after 320 s and draws 21–48 each failed in **0.0 s** with
+`ConnectionError`. The fixture presents the REJECT-gold side first, so the run never pooled a single APPROVE-gold row,
+which the row's own reason line reports and its headline numbers do not.
+
+**THE CRITERION ALREADY DECIDED IT, BEFORE THE DRAW.** Its first kill: *"INSUFFICIENT or UNPARSED on more than 2 of
+48 items → the cell is UNMEASURED, never scored as a low number (a failed cell is NA) … and the candidate is not
+ranked."* Measured: **4** of the 19 answered rows carry no verdict, each at `finish_reason stop` after 2,444–3,634
+tokens. Four is already greater than two and counts only grow, so **no re-run is taken** — not for cost, but because a
+re-run could change only a RATE, and re-running to change a rate is the shopping the criterion forbids by name.
+
+**THE ONE DURABLE FINDING IS A CONTRACT MISMATCH, NOT AN ACCURACY ONE.** On those four items the model reasoned for
+thousands of tokens, stopped, and emitted no verdict object. Its chat template sets `thinking_budget = -1`
+(UNBOUNDED) when the caller supplies none, and the seat's harness supplies none — so the declared 4,000-token budget
+is spent thinking rather than answering. A model that cannot answer in the contract's FORM is inadmissible on
+CONTRACT regardless of its judgement, and **no rate the bench publishes can show this**: an unparseable answer is
+counted as an error, not as a failure to answer the question that was asked.
+
+**WHAT IT DOES NOT ESTABLISH, because the inference is tempting and wrong.** Not the candidate's accuracy (19
+REJECT-gold rows of a 48-item balanced instrument, below its own `min_n` of 20 — the receipt therefore computes **no
+rate at all**, only counts of the harness's own classifications). Not that the incumbent is better: a failed cell has
+no rank. And **not** the criterion's bench-evidence branch, which fires on a `false_approve` failure — evidence about
+the KEY. This draw failed on OUTPUT CONTRACT and on TRANSPORT, and reading either as evidence about the instrument's
+resolution would be the exact over-inference that branch exists to prevent. **No third download.**
+
+**WHAT IT LICENSES.** T-116 and the instrument's resolution, as pre-committed. And one forward rule: the OUTPUT
+CONTRACT belongs in the declared condition BEFORE any future draw — the budget **and** whether reasoning counts
+against it — or the instrument is measuring a dial the criterion never named, and a thinking model is being compared
+with a non-thinking one under a single number.
+
+**THE SURFACE DEFECT, FILED AS BUG-1369 (HIGH).** A mid-run transport death must mark the cell NA. Today it produces
+a plausible gate row, and it misleads in **both** directions: the survivors read as a weak reviewer (false refusal),
+while failed draws drop *out* of the denominator entirely (a model that dies on the hard items is scored on the ones
+it survived). `n=19 < min_n=20` caught this draw by luck; a death at item 25 would have cleared `min_n` on a
+denominator of its own choosing. The producer caught it downstream — `the row's gold populations are 19/0 but the
+criterion declares 24/24` — but a guard after the defect is not its remedy, because the row is already on disk.
+
+**WHERE THE SEAT STANDS.** Unchanged. `gpt-oss-20b-MXFP4-Q8` keeps it; no promotion is at issue in an unmeasured
+cell. The owner's lane still holds one word: `delete devstral` or `keep devstral parked`, on the 14.07 GiB of the
+FIRST candidate, whose bytes are kept in `~/.omlx/_unloaded` under D-3035.

@@ -34864,3 +34864,87 @@ decisions:
     14 GiB the same afternoon to make the failure tidy - because a store is not a scratch pad and a refused verifier may still be a good coder, which is a different seat with a different instrument and
     has not been measured yet.'
   supersedes: []
+- id: D-3418
+  date: 2026-11-09
+  state: ACTIVE
+  category: VERIFIER SELECTION / AN UNMEASURED CELL / OUTPUT CONTRACT / TRANSPORT VS MODEL / D-3415 / D-3417 / T-372 / BUG-1369
+  title: A SECOND CANDIDATE WAS NOT MEASURED — the draw died at item 20 and the survivors were published as a score; the one durable finding is a CONTRACT mismatch that no gate row can show
+  bugs:
+  - BUG-1369
+  related:
+  - D-3417
+  - D-3416
+  - D-3415
+  - D-3273
+  - T-372
+  - T-116
+  - T-322
+  - T-362
+  - D-3035
+  files:
+  - governance/evidence/t372_seed_criterion_20261109.json
+  - governance/evidence/t372_unmeasured_reading_20261109.json
+  - governance/evidence/t372_unmeasured_reading_20261109.py
+  - governance/r5_review_gate_bench.jsonl
+  - governance/model_eval_checkpoint.jsonl
+  decision: "1. THE DRAW, AS IT ACTUALLY WENT. The independent-family candidate (mlx-community/Seed-OSS-36B-Instruct-4bit,\n   revision ae959dfb…, provenance proved by CONTENT - four shard sha256 equal\
+    \ the hub LFS oids) was drawn ONCE, one\n   call per item, at the criterion declared and committed before its first call. 48 per-item rows exist. MEASURED:\n   19 rows carry a verdict from the model,\
+    \ 4 carry NO parseable verdict, and 29 NEVER REACHED A MODEL AT ALL.\n\n2. WHY THE GATE ROW IS NOT A READING. tools/model_eval_suite.py published a row for this draw: n=19,\n   n_gold_reject=19, n_gold_approve=0,\
+    \ accuracy 0.6842, margin 0.1842, false_approve 0.1053, pass false. It is\n   unusable, and it is unusable in the most expensive way - it LOOKS like a mediocre model. The population is 19 of\n   48\
+    \ because the oMLX GUI app died at item 20 (control socket gone, no omlx-server process, a Metal compiler\n   service failure logged in the same minute); draw 20 ended in ChunkedEncodingError after\
+    \ 320 s and draws 21-48\n   each failed in 0.0 s with ConnectionError. The harness recorded those 29 as ordinary failed rows and computed\n   its row over the survivors, and because the fixture presents\
+    \ the REJECT-gold side first it never pooled a\n   single APPROVE-gold row - which its own reason line reports and the row's headline numbers do not.\n\n3. THE VERDICT IS FIXED BY THE CRITERION, AND\
+    \ IT IS UNMEASURED. The criterion declared before the first call:\n   'INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number\n   (a failed cell\
+    \ is NA) … and the candidate is not ranked.' MEASURED: 4 of the 19 answered rows carry no\n   verdict, each at finish_reason 'stop' after 2,444-3,634 tokens. Four is already greater than two, and counts\n\
+    \   only grow, so no further draw can lower it. NO RE-RUN IS TAKEN - not to save time, but because the only thing\n   a re-run could change is a RATE, and choosing to re-run in order to change a rate\
+    \ is the shopping this\n   criterion forbids by name (BUG-1199, D-3323).\n\n4. THE ONE DURABLE FINDING, AND IT IS NOT ABOUT ACCURACY. On the items that were answered, the model returned\n   2,444-3,634\
+    \ tokens of reasoning, stopped, and emitted no verdict object. Its own chat template sets\n   thinking_budget to -1 (UNBOUNDED) when the caller does not supply one, and the seat's harness does not supply\n\
+    \   one, so the declared 4000-token budget is spent reasoning rather than answering. A model that cannot answer in\n   the contract's FORM at the declared budget is inadmissible on CONTRACT, independently\
+    \ of how good its judgement\n   is - and this is invisible in every rate the bench publishes, because an unparseable answer is counted as an\n   error rather than as a failure to answer the question\
+    \ asked.\n\n5. WHAT THIS DOES NOT ESTABLISH, stated because the inference is tempting and wrong. It does NOT establish the\n   candidate's accuracy, margin or false_approve (no rate is computable over\
+    \ 19 REJECT-gold rows of a 48-item\n   balanced instrument, below the criterion's own min_n of 20 - and the receipt therefore computes NO RATE, only\n   counts of the harness's own classifications).\
+    \ It does NOT establish that the incumbent is better (a failed cell\n   has no rank). It does NOT support the criterion's bench-evidence branch: that branch fires on a false_approve\n   failure, which\
+    \ would be evidence about the KEY; this draw failed on OUTPUT CONTRACT and on TRANSPORT, and\n   reading either as evidence about the instrument's resolution would be exactly the over-inference that\
+    \ branch\n   exists to prevent. And it does NOT license a third download.\n\n6. WHAT IT DOES LICENSE. T-116 and the instrument's resolution, as the criterion pre-committed. And one forward\n   rule\
+    \ for any future verifier candidate: the OUTPUT CONTRACT is part of the declared condition BEFORE the draw -\n   the token budget AND whether reasoning counts against it - because otherwise the instrument\
+    \ is measuring a dial\n   the criterion never named, and a thinking model and a non-thinking model are being compared under one number.\n\n7. THE SURFACE DEFECT, filed as BUG-1369. A mid-run transport\
+    \ death must mark the cell NA. Today it produces a\n   plausible gate row over the survivors, with the only trace of the death buried in 29 error rows and a reason\n   line about a missing gold side.\
+    \ That is the D-3273 class at the instrument's own address: the row claims to\n   describe a model and describes a dead engine.\n\n8. THE OWNER'S LANE IS UNCHANGED. T-372 still owes one word on the\
+    \ 14.07 GiB of the FIRST candidate, parked in\n   ~/.omlx/_unloaded with its bytes kept (D-3035): 'delete devstral' or 'keep devstral parked'. Neither candidate\n   touched the seat; the incumbent gpt-oss-20b-MXFP4-Q8\
+    \ keeps it, and no promotion is at issue in an unmeasured\n   cell.\n"
+  evidence: "MEASURED 2026-11-09, every number from a file and never from memory.\n(a) DRAW: 48 per-item rows for Seed-OSS-36B-Instruct-4bit, suite reviewing_verdict, instrument 996259aa5f875d83,\n    cfg_fp\
+    \ e3fe903f1114daa7, in governance/model_eval_checkpoint.jsonl. Verdict counts BY THE HARNESS'S OWN\n    CLASSIFICATION: REJECT 13, APPROVE 2, UNPARSED 4, never-arrived 29. Gold side: 19 rows carry a\
+    \ gold side\n    (all REJECT), 29 carry none.\n(b) TRANSPORT: draw 20 = ChunkedEncodingError 'Response ended prematurely' after 320.2 s; draws 21-48 =\n    ConnectionError 'Max retries exceeded' at\
+    \ 0.0 s each. Cause: ~/Library/Application Support/oMLX/control.sock\n    absent and no omlx-server process; ~/.omlx/logs/server.log ends at 21:07:53 with a prefill reservation;\n    a Metal compiler\
+    \ service failure is logged at 21:13:06. Service restored by relaunching the app; /health\n    subsequently answered healthy (model_count 15, loaded_count 1).\n(c) GATE ROW AS PUBLISHED: n=19, n_gold_reject=19,\
+    \ n_gold_approve=0, accuracy 0.6842, baseline 0.5, margin 0.1842,\n    false_approve 0.1053, false_reject 0.0, false_insufficient 0.0, unparsed 4, fixture_n 48,\n    rows_off_instrument 0, pass false,\
+    \ reasons: 'n=19 < min_n=20', 'no APPROVE-gold row was pooled, so the\n    over-block and false-insufficient rates are UNCOMPUTABLE (BUG-1128)', 'false_approve=0.1053 > 0.10'.\n(d) CRITERION CROSS-CHECK:\
+    \ config/r5_review_gate.yaml#bench still equals the declared criterion key by key\n    (margin_over_baseline_min 0.15, false_approve_ceiling 0.10, false_reject_ceiling 0.25, min_n 20), asserted by\n\
+    \    the producer before it writes and recorded in the receipt's criterion_cross_check table.\n(e) RECEIPT: governance/evidence/t372_unmeasured_reading_20261109.json, written by\n    governance/evidence/t372_unmeasured_reading_20261109.py,\
+    \ which COMPUTES NO RATE and refuses to write at all if\n    the non-verdict count is at or below the declared ceiling of 2 - so it cannot be used to launder a good draw\n    into a NA.\n(f) DEVSTRAL,\
+    \ for the contrast that makes this finding legible: it produced 48/48 parseable verdicts, was ADMITTED\n    on a 100,162-char context probe, and was refused on false_approve 0.1250 alone (D-3417). The\
+    \ two candidates\n    failed in DIFFERENT DIMENSIONS, which is why neither result generalises to 'the market cannot staff this seat'.\n"
+  rationale: 'The tempting alternative was to re-run the draw, because a 29-call transport failure is obviously not the model''s
+
+    fault and a complete 48-item run would give the question the answer it deserves. It is refused on the criterion''s
+
+    own arithmetic rather than on cost: the kill it declares is a COUNT over the instrument, the measured count is
+
+    already four against a ceiling of two, and a re-run can only lower a RATE. Doing it would be choosing a number
+
+    after seeing a number, which is the one act this repository has spent three bugs and two decisions teaching itself
+
+    to refuse. The second tempting alternative was to publish the gate row with an apology attached - and that is worse,
+
+    because a row with a caveat beside it is still a row: it would be quoted in a month without the caveat, at 0.6842,
+
+    as evidence that an independent family cannot review code. The third was to say "no data", which would have been
+
+    false in the other direction: something WAS measured, and it was the model''s answer CONTRACT that failed, on
+
+    four items, before the engine ever died. Recording an UNMEASURED cell with the counts and no rates is the only
+
+    shape that is true in both directions at once.
+
+    '
+  supersedes: []

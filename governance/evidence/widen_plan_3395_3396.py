@@ -11,11 +11,10 @@ THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one 
 each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
 second writer that splices the same file a different way.
 
-THIS ROTATION (2026-11-09, T-372, fourth grant): the second candidate's READING receipt. The producer
-needed no grant - it is the T-371 quoter, extended to take the criterion as an argument rather than
-copied (C12: one home for the quoting, so two candidates cannot be scored by two slightly different
-programs). The receipt path is granted BEFORE the bench has a row, for the same reason the criterion
-was: the name of a reading cannot be chosen after the reading. One path, no scope.
+THIS ROTATION (2026-11-09, T-372, fifth grant): the draw DIED and the honest record is not the bench's.
+The engine app was jetsammed mid-run, so 29 of 48 calls never reached a model and the gate wrote a row
+over the 19 survivors. That row is quoted verbatim and refused as a reading. Two paths: the producer that
+can say UNMEASURED without inventing a rate, and its receipt - both granted BEFORE either exists.
 """
 from __future__ import annotations
 
@@ -29,30 +28,39 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-372 - THE SECOND CANDIDATE'S READING, GRANTED BEFORE IT EXISTS"
+MARKER = "T-372 - THE DRAW DIED, SO THE RECORD IS UNMEASURED, NOT A RATE"
 
 PATHS = [
-    "governance/evidence/t372_seed_reading_20261109.json",
+    "governance/evidence/t372_unmeasured_reading_20261109.py",
+    "governance/evidence/t372_unmeasured_reading_20261109.json",
 ]
 
 ADDITIONS = [
-    {"pattern": "governance/evidence/t372_seed_reading_20261109.json",
-     "why": "the reading of the independent-family second candidate, recorded AGAINST the criterion committed "
-            "before its first call (governance/evidence/t372_seed_criterion_20261109.json). The producer is the "
-            "T-371 quoter extended to accept a criterion path, never a second copy: it copies the gate's own row, "
-            "refuses to write unless the enforced ceilings equal the declared ones key-by-key, refuses unless the "
-            "row's instrument digest and gold populations are the declared ones, and refuses a subject that is "
-            "not the declared candidate. Same no-re-run rule as the first candidate: one draw, one run."},
+    {"pattern": "governance/evidence/t372_unmeasured_reading_20261109.py",
+     "why": "the producer of an UNMEASURED record. The gate row this draw produced covers 19 of 48 draws and pools "
+            "ZERO APPROVE-gold items, because the engine app was jetsammed at item 20 and every later call failed "
+            "instantly; the surviving row reads acc 0.6842 / false_approve 0.1053 as if it described the model. A "
+            "receipt that computed any rate over that population would be a claim exceeding its instrument (D-3273), "
+            "so this producer COUNTS the harness's own per-item classifications and computes nothing, declaring the "
+            "one model-side count that does decide the cell (the criterion's own kill: more than 2 UNPARSED/INSUFFICIENT "
+            "of 48, measured 4 of the 19 rows that were actually answered)."},
+    {"pattern": "governance/evidence/t372_unmeasured_reading_20261109.json",
+     "why": "its receipt: the gate row quoted verbatim with its own three refusal reasons, the per-item ledger in draw "
+            "order (which is how the death is LOCATED at item 20), the criterion's kill criterion applied, and the "
+            "explicit statement that no rate is computable because the population was destroyed by a transport "
+            "failure rather than by the model."},
 ]
 ADDENDUM = (
-    "T-372 - THE SECOND CANDIDATE'S READING, GRANTED BEFORE IT EXISTS. The first candidate was measured REFUSED "
-    "on false_approve (0.1250 against a 0.10 ceiling) and the research had already pre-committed the next "
-    "experiment, so the act here is not a search but an execution: the criterion for Seed-OSS-36B-Instruct-4bit "
-    "was committed before its first call, the provenance was proved by CONTENT (the four shard sha256 equal the "
-    "hub's LFS oids at the pinned revision, never an inventory), and the reading is one draw at the declared "
-    "budget with no re-run. What this grant adds is only the NAME of the receipt. It enlarges no scope: the "
-    "instrument, the ceilings and the kill criteria were fixed by the criterion and by config/r5_review_gate.yaml, "
-    "and the receipt this writer will write is a quotation of a row the gate already holds."
+    "T-372 - THE DRAW DIED, SO THE RECORD IS UNMEASURED, NOT A RATE. This is the third time this sitting that the "
+    "measurement surface, not the model, decided an outcome, and it is the first time it did so SILENTLY: the app was "
+    "jetsammed at item 20, items 21-48 failed in zero seconds each, and the harness still wrote a gate row over the "
+    "nineteen survivors - a row that reads like a mediocre model (acc 0.6842, false_approve 0.1053) and is in fact a "
+    "dead engine. The declared criterion does not need that row to decide: it kills the cell at more than 2 "
+    "UNPARSED/INSUFFICIENT of 48, and 4 of the 19 answered rows carry no parseable verdict at the declared 4000-token "
+    "budget, because the model reasons until it stops and never emits the required verdict object. A count that is "
+    "already 4 cannot be lowered by drawing the missing 29, so NO re-run is taken - not to save time, but because the "
+    "verdict is fixed and a re-run could only change a RATE, which is the definition of shopping this criterion "
+    "forbids. Two paths, no threshold touched, no rate computed."
 )
 
 def main() -> int:

@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 77 open tasks (MUST 14 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1509 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 787 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1509, D-2987/BUG-765)
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39696,3 +39696,16 @@ prose, and that the loop from "gate is written" to "gate is wrong" has no contro
 **WHAT THE GATE'S OWN DECLARATIONS SAY, READ RATHER THAN ASSUMED.** `config/r5_review_gate.yaml` fixes the budget and the conditions but does not pin a temperature for the advisory layer, and the verdict rule (`scripts/r5_code_review.py produced it`) is about PROVENANCE, not about determinism. R7's temp=0.0 rule covers generation scripts; whether it reaches this reviewer is exactly the question nobody has asked.
 **THE REMEDY IS A MEASUREMENT BEFORE IT IS A FIX, and it belongs to T-322's bench rather than to this paragraph.** A reviewer's stability is a property of the QUESTION (D-3400 one level up): draw N verdicts on one pinned sha, count the disagreement, and only then decide whether the answer is a pinned sampling parameter, a majority of k draws with a declared k, or an admission that the advisory layer may never be the only thing standing between a file and the tree. NOT DONE HERE, deliberately: a fix written from two observations is a guess with a receipt's shape.
 **WHAT IT DOES NOT CLAIM.** It does not claim the REJECT was right and the APPROVE wrong, or the reverse — the content was reviewed by a human-equivalent reading and the file's own 8 known-answer controls pass. It claims that the SAME BYTES received two different verdicts, which is a fact about the instrument and not about the file. The second verdict was the one that governed: the commit was held until a third draw returned APPROVE.
+
+## BUG-1364 (HIGH, MEASURED 2026-11-09) — ONE DISAGREEMENT IN NINE DRAWS, so the flip is RARE and NOT ABSENT, and the rail's guarantee needs a direction rather than a hope
+
+**THE MEASUREMENT, with its n.** Two fixed subjects, verdicts counted from `governance/r5_reviews.jsonl` (append-only; every row carries its own `sha256_16`, so a draw can be tied to the exact bytes it judged):
+
+1. `scripts/check_task_decidability.py` @ sha256_16 `c2a2918ba2dee115` — **three draws, two distinct verdicts** (APPROVE, REJECT, APPROVE). This is the instance the bug was opened on, and the REJECT carried no `concern:` line at all: an empty refusal is the shape a sample can produce and a reader cannot audit.
+2. `scripts/check_bug_lanes.py` @ sha256_16 `3bdd97481a6925a7` — **six draws, one distinct verdict** (APPROVE x6). Same gate, same conditions block, same budget, same reviewer identity.
+
+**THE READING.** 1 disagreement in 9 draws, and both subjects are ordinary deep-tier files that had already passed the deterministic layers. So the honest statement is NOT 'the reviewer is unstable' (6/6 refutes that at this n) and NOT 'the reviewer is stable' (the flip is in the ledger and it happened on a file that went on to be committed). It is: **the advisory layer is a SAMPLER whose disagreement rate is low enough to hide inside a commit workflow and non-zero enough to be waited out.** At this n the point estimate is 0.11 with an interval that includes 0.001 — which is exactly why the remedy below is a DIRECTION and not a threshold.
+
+**WHY THE DIRECTION MATTERS MORE THAN THE RATE.** The rail asks a yes/no question of an append-only ledger: does an APPROVE exist for this sha? A REJECT does not remove an APPROVE. So the only move the current shape permits against a refusal is to re-roll, and a re-roll is free — which means the gate's real rule is 'a file may be committed after enough draws', i.e. a bounded wait standing in for a decision. The direction that closes it without pretending the sampler is deterministic: **the LAST verdict for a (file, sha256_16) governs.** A later REJECT then invalidates an earlier APPROVE, flakiness blocks instead of admitting, and the remedy for a flaky refusal becomes a human reading or a better model — never another draw.
+
+**NOT DONE HERE, DELIBERATELY.** Changing the rail's rule is a change to the commit boundary, which is the one surface where a mistake silently admits everything. It is opened as T-370 with a red-loop gate and controls in both directions (a later REJECT must REFUSE a commit that an earlier APPROVE would have admitted; a later APPROVE must still admit; and a single APPROVE with no REJECT must still admit), and it names what it must NOT do: it may not raise the draw count, relax the budget, or let the reader pick which verdict to read.

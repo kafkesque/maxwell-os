@@ -4435,3 +4435,28 @@ tasks:
     (lanes with per-row code and surface, l1_candidates, l1_markers, codes). THE READING THAT CHANGES THE PLAN: the cheapest lane is EMPTY, so the open population is not mostly bookkeeping - 212 of 302
     rows are real work (L4) or unplaceable prose, 43 are existing instruments to run, and 47 are class remedies already written.'
   closed_by: pipeline
+- id: T-370
+  priority: MUST
+  mover: pipeline
+  title: MAKE A REFUSAL STICK — the last R5 verdict governs and the number of draws is BOUNDED, so a flaky refusal cannot be waited out
+  source:
+  - BUG-1364
+  - D-3400
+  - D-3034
+  - BUG-1106
+  - scripts/check_r5_verdicts.py
+  why: 'The commit rail asks an append-only ledger whether an APPROVE exists for a (file, sha256_16) pair, and that question is MONOTONE: a REJECT never removes a prior APPROVE, so the only permitted response
+    to a refusal is another draw, and a draw is free. The gate''s real rule is therefore ''a file may be committed after enough attempts'' — a bounded wait standing in for a decision, in the one place where
+    the wrong answer silently admits everything. It was harmless while the reviewer was assumed deterministic; it is not harmless once a disagreement is measured, and the direction of the loophole is the
+    dangerous one.'
+  evidence: 'MEASURED 2026-11-09 from governance/r5_reviews.jsonl, whose every row carries its own sha256_16, so a draw is tied to the exact bytes it judged: scripts/check_task_decidability.py @c2a2918ba2dee115
+    drew APPROVE, REJECT, APPROVE (three draws, two distinct verdicts, and the REJECT carried no concern line); scripts/ check_bug_lanes.py @3bdd97481a6925a7 drew APPROVE six times. One disagreement in
+    nine draws — rare enough that a single session would not see it, non-zero enough that a workflow can be retried through it. Recorded as BUG-1364 with its follow-up reading in governance/buglog.md.'
+  gate: 'RED LOOP FIRST (D-3036): the named commands are `python3 scripts/check_r5_verdicts.py --selftest` and `python3 scripts/check_r5_verdicts.py --staged`. GREEN when (a) the reader indexes governance/r5_reviews.jsonl
+    by (file, sha256_16) and the LAST row in file order is the verdict that GOVERNS, so a later REJECT invalidates an earlier APPROVE instead of being ignored; (b) the number of draws a pair may receive
+    is DECLARED in config and the rail REFUSES a pair that has spent it WITHOUT an APPROVE, naming the escalation rather than inviting another draw — bounding the wait is the point, because an unbounded
+    re-roll is the same loophole wearing a cap; (c) controls in BOTH directions: a later REJECT REFUSES a pair an earlier APPROVE would have admitted, a later APPROVE admits a pair whose earlier row was
+    a REJECT, a single APPROVE with no REJECT admits, and an exhausted cap with no APPROVE refuses; (d) the rail must NOT change when a draw happens, raise the reviewer budget, or let a reader choose which
+    row of the ledger to read. NOT IN SCOPE: making the reviewer deterministic (that is BUG-1364''s own measurement, and a larger k belongs to T-322''s bench), relaxing any floor, and touching a verdict
+    already recorded.'
+  state: open

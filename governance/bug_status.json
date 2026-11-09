@@ -3078,9 +3078,11 @@
     {
       "id": "BUG-1364",
       "title": "(HIGH, OPEN 2026-11-09) \u2014 THE R5 REVIEWER RETURNED APPROVE AND THEN REJECT ON BYTE-IDENTICAL CONTENT, so the commit gate's verdict is",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/r5_review_gate.yaml",
+        "governance/r5_reviews.jsonl",
+        "scripts/check_bug_lanes.py",
         "scripts/check_task_decidability.py",
         "scripts/r5_code_review.py",
         "scripts/r5_review_gate.py"

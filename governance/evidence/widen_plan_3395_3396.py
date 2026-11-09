@@ -11,8 +11,10 @@ THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one 
 each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
 second writer that splices the same file a different way.
 
-THIS ROTATION (2026-11-09, T-362): the R5 verdict corpus became two JSON shards under tools/r5_fixture_items/,
-which the session-plan rail read as two paths outside the plan. D-3416 declares the class; this grants its form.
+THIS ROTATION (2026-11-09, T-371): the owner word `download devstral` produced a criterion receipt BEFORE the
+first candidate call and will produce a reading receipt AFTER it, and neither path was in the plan. Both are
+granted HERE, the reading one before its file exists, because a name improvised after the numbers is the exact
+failure the receipt it names exists to prevent. Two JSON paths, no scope.
 """
 from __future__ import annotations
 
@@ -26,39 +28,35 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "D-3415 - GOLD GROWS IN PAIRS"
+MARKER = "T-371 - THE READING'S TWO RECEIPTS"
 
 PATHS = [
-    "tools/r5_fixture_items/reject.json",
-    "tools/r5_fixture_items/approve.json",
+    "governance/evidence/t371_devstral_criterion_20261109.json",
+    "governance/evidence/t371_devstral_reading_20261109.json",
 ]
 
 ADDITIONS = [
-    {"pattern": "tools/r5_fixture_items/reject.json",
-     "why": "the REJECT-gold half of the R5 verdict answer key, 24 whole scripts each carrying exactly one seeded "
-            "defect reconstructed from a recorded class (D-3397, T-367, C16 x2, D-3413 x2, BUG-1199, T-364, "
-            "D-3273, T-370, BUG-482, determinism), 30,620 bytes so it stays inside the deep-tier reviewer's "
-            "declared max_source_chars. Material, not source: D-3416."},
-    {"pattern": "tools/r5_fixture_items/approve.json",
-     "why": "the APPROVE-gold half, 24 clean whole scripts with provenance, 77,661 bytes. The two halves are "
-            "granted together on purpose - the fixture is balanced so the constant-answer baseline is 0.50 and "
-            "gold grows in pairs or not at all (D-3415), so a plan that could widen one half and not the other "
-            "would make the invariant unperformable."},
+    {"pattern": "governance/evidence/t371_devstral_criterion_20261109.json",
+     "why": "the pass criterion for the second R5 verifier, written before the first candidate call: margin over "
+            "baseline >= 0.15, false_approve <= 0.10, false_reject <= 0.25, temp 0.0, budget 4000, min_n 20, all "
+            "must hold, three kill criteria declared first and the incumbent's own reading on the same instrument "
+            "beside the numbers so the comparison cannot be re-priced after the fact."},
+    {"pattern": "governance/evidence/t371_devstral_reading_20261109.json",
+     "why": "the reading itself - one draw per item, one run, no re-prompt, no re-run at another budget, PASS or "
+            "REFUSED recorded with its readings against the criterion above and against the instrument digest "
+            "996259aa5f875d83. Granted BEFORE the file exists: a receipt path named after the numbers are known is "
+            "the failure the criterion exists to prevent."},
 ]
 ADDENDUM = (
-    "D-3415 - GOLD GROWS IN PAIRS. T-362 grew the R5 verdict fixture so the bench can resolve a one-item "
-    "difference, and the growth exposed an invariant the task's gate did not name: the fixture is balanced so the "
-    "declared constant-answer baseline is 0.50, and growing one side alone moves that baseline by arithmetic "
-    "(24 REJECT against 12 APPROVE makes an always-REJECT reviewer score 0.667), so every real reviewer's bar rises "
-    "and the declared 0.15 margin is applied to a different quantity than the readings it sits beside. 12+12 -> "
-    "24+24, resolution 8.33% -> 4.17%, and against the 0.10 ceiling the bench now tolerates 2 false approves "
-    "instead of 1, so a single unlucky item no longer decides a seat. The re-bench of the seated reviewer on the "
-    "new instrument reads PASS acc 0.9375, false_approve 0.0417, false_reject 0.0833. D-3416 then declares the "
-    "artifact class the corpus belongs to: an answer key is MATERIAL, not source - a competent reviewer must "
-    "REJECT a file of deliberate defects (measured: it cited seeded defect #1), so the commit rail stops demanding "
-    "a verdict there and the substitutes are the fixture's own selftest and the bench reading it produces. The "
-    "grant is FORM: TWO named data paths inside a directory that holds nothing but the key. No source path is "
-    "granted, and a .py file dropped in that directory is still deep-tier source owing an APPROVE."
+    "T-371 - THE READING'S TWO RECEIPTS. The owner word was `download devstral`, and the word did not grant a "
+    "promotion: T-371's own gate says 'THE PROMOTION IS NOT GRANTED BY THIS WORD'. What the word obliges is a "
+    "measurement that can be refused, which needs two artefacts in a fixed order - a criterion readable BEFORE the "
+    "first candidate call, and a reading recorded after it against that criterion, one draw per item, no re-prompt, "
+    "no re-run at another budget. The criterion is dated 2026-11-09T15:35 with the fetch already streaming and no "
+    "candidate call made, and its git commit lands before any reading can exist, so the ORDER is provable from "
+    "history rather than asserted. Both receipts are granted here; no source path is granted, and the second path "
+    "is granted before its file exists so that the receipt's NAME is also pre-declared. The promotion itself stays "
+    "an owner act with its own row."
 )
 
 

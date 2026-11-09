@@ -544,6 +544,8 @@ may_touch:
 - governance/evidence/bug1343_askshape_summary_20261109.json
 - tools/r5_fixture_items/reject.json
 - tools/r5_fixture_items/approve.json
+- governance/evidence/t371_devstral_criterion_20261109.json
+- governance/evidence/t371_devstral_reading_20261109.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3511,5 +3513,30 @@ widening_log:
     why: the APPROVE-gold half, 24 clean whole scripts with provenance, 77,661 bytes. The two halves are granted together
       on purpose - the fixture is balanced so the constant-answer baseline is 0.50 and gold grows in pairs or not at all
       (D-3415), so a plan that could widen one half and not the other would make the invariant unperformable.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-09'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: examine every open task, bug and decision through the highest-leverage
+    lens and follow consequential order, take the next step rather than re-propose it, forensically audit before any implementation,
+    and stop only at a human gate. This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'T-371 - THE READING''S TWO RECEIPTS. The owner word was `download devstral`, and the word did not grant a promotion:
+    T-371''s own gate says ''THE PROMOTION IS NOT GRANTED BY THIS WORD''. What the word obliges is a measurement that can
+    be refused, which needs two artefacts in a fixed order - a criterion readable BEFORE the first candidate call, and a
+    reading recorded after it against that criterion, one draw per item, no re-prompt, no re-run at another budget. The
+    criterion is dated 2026-11-09T15:35 with the fetch already streaming and no candidate call made, and its git commit
+    lands before any reading can exist, so the ORDER is provable from history rather than asserted. Both receipts are granted
+    here; no source path is granted, and the second path is granted before its file exists so that the receipt''s NAME is
+    also pre-declared. The promotion itself stays an owner act with its own row.'
+  additions:
+  - pattern: governance/evidence/t371_devstral_criterion_20261109.json
+    why: 'the pass criterion for the second R5 verifier, written before the first candidate call: margin over baseline >=
+      0.15, false_approve <= 0.10, false_reject <= 0.25, temp 0.0, budget 4000, min_n 20, all must hold, three kill criteria
+      declared first and the incumbent''s own reading on the same instrument beside the numbers so the comparison cannot
+      be re-priced after the fact.'
+  - pattern: governance/evidence/t371_devstral_reading_20261109.json
+    why: 'the reading itself - one draw per item, one run, no re-prompt, no re-run at another budget, PASS or REFUSED recorded
+      with its readings against the criterion above and against the instrument digest 996259aa5f875d83. Granted BEFORE the
+      file exists: a receipt path named after the numbers are known is the failure the criterion exists to prevent.'
   may_touch_untouched: false
   will_not_touch_untouched: true

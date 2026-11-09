@@ -27,7 +27,7 @@
     },
     {
       "check": "disk_free_gb",
-      "detail": "129.1 GiB (floor 15.0)",
+      "detail": "131.0 GiB (floor 15.0)",
       "ok": true
     },
     {
@@ -37,7 +37,7 @@
     }
   ],
   "fingerprint": "a93a2d2fcb7f1f62",
-  "generated": "2026-11-09T13:26:03",
+  "generated": "2026-11-09T14:35:05",
   "invalid_cells": [],
   "models": [
     "MiniCPM5-2B-MLX",

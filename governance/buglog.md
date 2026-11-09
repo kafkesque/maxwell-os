@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1510 decisions (census stamp 981d2c39042ff147, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1512 decisions (census stamp dc47104ba7ae1aad, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1510 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 788 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1510, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1512 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 790 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1512, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

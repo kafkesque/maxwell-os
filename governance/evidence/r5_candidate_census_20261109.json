@@ -1,6 +1,6 @@
 {
  "what": "the R5 candidate census, taken from the SERVED ROSTER rather than from the bench history",
- "taken_at": "2026-11-09T11:55:46+01:00",
+ "taken_at": "2026-11-09T14:46:07+01:00",
  "roster_source": "http://127.0.0.1:11435/v1/models (a generated face)",
  "ledger_source": "governance/r5_review_gate_bench.jsonl (suite reviewing_verdict, n >= 20 rows only)",
  "generator_family_declared_at": "config/model_assignments.yaml#roles.S5_GENERATOR (family: qwen)",
@@ -19,6 +19,18 @@
  "distinct_models_n": 10,
  "cross_family_n": 4,
  "counts_are": "distinct models, not served ids: one model is served under more than one id",
+ "bench_resolution": {
+  "reject_gold": 24,
+  "approve_gold": 24,
+  "false_approve_ceiling": 0.1,
+  "resolution_one_item": 0.0417,
+  "tolerated_false_approves": 2,
+  "single_item_decides_the_verdict": false,
+  "read_from": [
+   "tools/r5_reviewer_fixture.py#REJECT_CASES (the population the harness loads)",
+   "config/r5_review_gate.yaml#bench.false_approve_ceiling (the declared ceiling)"
+  ]
+ },
  "rows": [
   {
    "id": "MiniCPM5-2B-MLX",

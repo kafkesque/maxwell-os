@@ -542,6 +542,8 @@ may_touch:
 - governance/evidence/bug1343_askshape_gemma4e4b_20261109.json
 - governance/evidence/bug1343_askshape_ceiling_qwen36_20261109.json
 - governance/evidence/bug1343_askshape_summary_20261109.json
+- tools/r5_fixture_items/reject.json
+- tools/r5_fixture_items/approve.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3481,5 +3483,33 @@ widening_log:
   - pattern: governance/evidence/bug1343_askshape_summary_20261109.json
     why: the derived matrix with Wilson intervals for every arm and the verdict that NO arm's interval excludes zero, so
       the binding constraint is the negative arm's size (7 certified blanks) and not the model.
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-09'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: examine every open task, bug and decision through the highest-leverage
+    lens and follow consequential order, take the next step rather than re-propose it, forensically audit before any implementation,
+    and stop only at a human gate. This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'D-3415 - GOLD GROWS IN PAIRS. T-362 grew the R5 verdict fixture so the bench can resolve a one-item difference,
+    and the growth exposed an invariant the task''s gate did not name: the fixture is balanced so the declared constant-answer
+    baseline is 0.50, and growing one side alone moves that baseline by arithmetic (24 REJECT against 12 APPROVE makes an
+    always-REJECT reviewer score 0.667), so every real reviewer''s bar rises and the declared 0.15 margin is applied to
+    a different quantity than the readings it sits beside. 12+12 -> 24+24, resolution 8.33% -> 4.17%, and against the 0.10
+    ceiling the bench now tolerates 2 false approves instead of 1, so a single unlucky item no longer decides a seat. The
+    re-bench of the seated reviewer on the new instrument reads PASS acc 0.9375, false_approve 0.0417, false_reject 0.0833.
+    D-3416 then declares the artifact class the corpus belongs to: an answer key is MATERIAL, not source - a competent reviewer
+    must REJECT a file of deliberate defects (measured: it cited seeded defect #1), so the commit rail stops demanding a
+    verdict there and the substitutes are the fixture''s own selftest and the bench reading it produces. The grant is FORM:
+    TWO named data paths inside a directory that holds nothing but the key. No source path is granted, and a .py file dropped
+    in that directory is still deep-tier source owing an APPROVE.'
+  additions:
+  - pattern: tools/r5_fixture_items/reject.json
+    why: 'the REJECT-gold half of the R5 verdict answer key, 24 whole scripts each carrying exactly one seeded defect reconstructed
+      from a recorded class (D-3397, T-367, C16 x2, D-3413 x2, BUG-1199, T-364, D-3273, T-370, BUG-482, determinism), 30,620
+      bytes so it stays inside the deep-tier reviewer''s declared max_source_chars. Material, not source: D-3416.'
+  - pattern: tools/r5_fixture_items/approve.json
+    why: the APPROVE-gold half, 24 clean whole scripts with provenance, 77,661 bytes. The two halves are granted together
+      on purpose - the fixture is balanced so the constant-answer baseline is 0.50 and gold grows in pairs or not at all
+      (D-3415), so a plan that could widen one half and not the other would make the invariant unperformable.
   may_touch_untouched: false
   will_not_touch_untouched: true

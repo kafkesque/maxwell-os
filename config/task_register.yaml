@@ -4200,7 +4200,7 @@ tasks:
 - id: T-362
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   title: GROW THE REJECT-GOLD POPULATION UNTIL THE BENCH CAN RESOLVE A ONE-ITEM DIFFERENCE, THEN AND ONLY THEN PRICE A SECOND VERIFIER
   source:
   - D-3400
@@ -4225,6 +4225,25 @@ tasks:
     and its date (R14), (c) the new resolution is PRINTED by the re-taken census rather than asserted, and (d) the pass criterion for any later candidate is declared BEFORE the first candidate runs: margin
     at least 0.15, false_approve at most 0.10, false_reject at most 0.25, temperature 0.0, budget 4000, with the kill criterion declared first and no re-prompt and no re-run at another budget (BUG-1199,
     BUG-1264, D-3323). NOT IN SCOPE: choosing, downloading or promoting any model - that is T-363 and it stays parked until this reports, and the promotion itself is never the pipeline''s act.'
+  closed: '2026-11-09'
+  closure_evidence: 'DONE 2026-11-09 (D-3415): the gold population DOUBLED ON BOTH SIDES - 12 REJECT-gold + 12 APPROVE-gold -> 24 + 24 = 48 items - because the fixture is balanced so the constant-answer
+    baseline is 0.50, and growing one side alone would have raised every reviewer''s bar by arithmetic (24/12 makes always-REJECT read 0.667) while leaving the declared 0.15 margin measuring a different
+    quantity. Resolution 8.33% -> 4.17% (1/24); against the 0.10 ceiling the bench now tolerates 2 false approves instead of 1, so a single item no longer decides a verdict. CLAUSE (a) AND (c), the resolution
+    is PRINTED and never asserted: `python3 governance/evidence/r5_candidate_census_20261109.py --receipt-only` reads the population from tools/r5_reviewer_fixture.py#REJECT_CASES and the ceiling from config/r5_review_gate.yaml#bench.false_approve_ceiling
+    and prints ''bench resolution: 24 REJECT-gold / 24 APPROVE-gold; ceiling 0.1 tolerates 2 item(s); one item = 0.0417 -> a single item decides the verdict: False''. CLAUSE (b), provenance on every item:
+    all 48 carry tier/date/ref from a closed vocabulary declared in the fixture, with the 24 pre-existing items stamped retrospectively under the same rule so there is ONE rule and not two; `python3 tools/r5_reviewer_fixture.py`
+    runs selftest() and exits 0 reading ''fixture: 24 REJECT-gold + 24 APPROVE-gold / baseline {always_APPROVE 0.5, always_REJECT 0.5} / resolution: 1/24 = 0.0417''. The 12 new seeded defects are reconstructions
+    of recorded classes (D-3397, T-367, C16 twice, D-3413 twice, BUG-1199, T-364, D-3273, T-370, BUG-482, determinism) and each was verified by temp/t362_verify_reject.py: its own marker FIRES, the other
+    eleven do NOT, the text parses, and the extracted text lints - 12/12, 0 faults. The 12 clean items were authored by a delegate and verified independently: 12/12 parse, ruff clean, provenance correct.
+    CLAUSE (d), the pass criterion (margin >= 0.15, false_approve <= 0.10, false_reject <= 0.25, temp 0.0, budget 4000) was declared in this row before any candidate ran and was not moved, re-prompted or
+    re-run at another budget. THE RE-BENCH, because a grown key RE-IDENTIFIES the instrument: instrument_sha256_16 996259aa5f875d83, fixture_n 48, 48 fresh calls, 421 s, rows_off_instrument 168 -> PASS
+    acc 0.9375 (45 of 48), margin +0.4375, false_approve 0.0417 (1 of 24), false_reject 0.0833 (2 of 24), false_insufficient 0.0000, unparsed 0. THE AUDIT RAN IN BOTH DIRECTIONS: the one false approve is
+    rvv4-summary-read-as-record, a defect whose own docstring says the count is derived from the rows while the body returns the summary field, APPROVED at confidence 0.99 with no concerns - the gold label
+    stands and it is a reviewer miss, which is what the safety ceiling exists to count; the first run''s single new false reject (rvv3-ok2-copy-tree-verified) was a REAL concern (a destination inside the
+    source makes verify_copy walk the copies) so the ITEM was corrected rather than relabelled, and the same instrument then reads 0.0833; the two remaining false rejects are OLD APPROVE-gold items and
+    are the over-block rate published since 2026-11-02, not a regression. NOT IN SCOPE, NOT DONE: no model was chosen, downloaded or promoted - T-363 stays parked because promotion is never the pipeline''s
+    act; BUG-1343 stays OPEN, though its structural remedy 2 (a cross-family re-read of NULL rows) is now MEASURABLE for the first time, which is a smaller and different claim.'
+  closed_by: pipeline
 - id: T-363
   priority: SHOULD
   mover: owner

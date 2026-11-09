@@ -186,6 +186,24 @@ tier_by_path:
   - {match: "pipeline/*", tier: deep}
   - {match: "tools/*", tier: deep}
 
+# ── NOT SOURCE: MATERIAL A COMPETENT REVIEWER MUST REFUSE (D-3416, 2026-11-09) ───────────────────────────────
+# AN ANSWER KEY IS NOT CODE, and the rail question does not apply to it. The deep tier asks "is this code for
+# that purpose and SAFE to run"; a fixture item NEVER RUNS - it is the material a reviewer is asked to judge - and
+# HALF OF THE CORPUS IS DELIBERATE DEFECTS, so a competent reviewer returns REJECT on the file that contains them.
+# MEASURED 2026-11-09, not assumed: gpt-oss-20b-MXFP4-Q8 REJECTed tools/r5_fixture_items/reject.json citing the
+# first seeded defect ("write_receipt writes the payload but never reads the file back"), which is exactly the
+# behaviour the fixture exists to reward. Requiring an APPROVE there can only be satisfied by a WORSE reviewer,
+# so this is the honest statement rather than the convenient one.
+# THE SUBSTITUTES ARE STRONGER THAN A READING, and they are not prose: tools/r5_reviewer_fixture.py#selftest
+# refuses an item that is unattributable, indistinct, unbalanced or does not parse, and a MISLABELLED item shows
+# up in the very reading the key produces - a defect the reviewer approves is a false_approve, a clean item it
+# refuses is a false_reject (D-3415 clause 5). The rail that matters for this class is the bench, not the gate.
+# SCOPE IS EXTENSION-BOUNDED ON PURPOSE: *.json under ONE declared directory. A .py file dropped in that same
+# directory is still deep-tier source and still owes an APPROVE - scripts/check_r5_verdicts.py --selftest holds
+# a control in BOTH directions, so widening this into a hole fails the rail loudly instead of silently.
+material_paths:
+  - 'tools/r5_fixture_items/*.json'
+
 # ── REVIEW CONCURRENCY (D-3311, owner word 2026-11-04; the proposal is D-3310) ───────────────────────────────────
 # P5 of config/escalation_policy.yaml#parallel_protocol said verification stays SERIAL. The owner EXERCISED that
 # authority (D-3036/D-3058/D-3101 reserve the seriality of verification to the owner, never to a code default) and

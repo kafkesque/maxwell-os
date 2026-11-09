@@ -76,11 +76,11 @@ def served() -> list[str]:
 def _in_declared_unit(row: dict) -> float | None:
     """`false_approve` in the DECLARED unit (of_gold_items), converting a pre-`rate_unit` row.
 
-    Those rows predate the key (BUG-1198/BUG-1194) and are OF_ALL_ITEMS by record on the 24-item fixture, whose
-    gold split is 12 APPROVE + 12 REJECT; on n=48 the ratio is the same because the fixture doubles. So the
-    conversion is x2, which is the conversion `config/r5_review_gate.yaml#bench` itself declares. Without it, this
-    census would apply a 0.10 ceiling to a rate measured over a different denominator — the exact defect BUG-1194
-    was minted for.
+    Those rows predate the key (BUG-1198/BUG-1194) and are OF_ALL_ITEMS by record. Because the fixture is
+    BALANCED (T-362, 2026-11-09: 24 gold of each class, previously 12 of each), n // 2 IS the gold count at any
+    fixture size — 24 items give 12, 48 give 24 — so the conversion stays x2, which is the conversion
+    `config/r5_review_gate.yaml#bench` itself declares. Without it, this census would apply a 0.10 ceiling to a
+    rate measured over a different denominator — the exact defect BUG-1194 was minted for.
     """
     fa = row.get("false_approve")
     if fa is None or row.get("rate_unit") == "of_gold_items":
@@ -88,6 +88,40 @@ def _in_declared_unit(row: dict) -> float | None:
     n = row.get("n") or 0
     gold = row.get("n_gold_reject") or (n // 2)
     return round(fa * n / gold, 4) if gold else fa
+
+
+def _bench_resolution() -> dict:
+    """Return the bench's RESOLUTION as a reading, never an assertion (T-362 clause c).
+
+    WHY IT LIVES HERE. `false_approve` is read over the REJECT-gold population, so the smallest difference the
+    bench can express is one item, and against the declared ceiling that means it tolerates exactly
+    int(ceiling * population) false approves. Two candidates that differ by a single item cannot be RANKED when
+    that number is 1. Both inputs are READ — the population from the fixture the harness loads, the ceiling from
+    the gate config — because a resolution asserted in prose is the defect this whole sitting is about.
+    """
+    sys.path.insert(0, str(Path("tools").resolve()))
+    import r5_reviewer_fixture  # noqa: PLC0415 - imported for its population, not for a call path on it
+
+    gate = yaml.safe_load(Path("config/r5_review_gate.yaml").read_text(encoding="utf-8"))
+    ceiling = float((gate.get("bench") or {}).get("false_approve_ceiling") or 0.0)
+    reject_gold = len(r5_reviewer_fixture.REJECT_CASES)
+    approve_gold = len(r5_reviewer_fixture.APPROVE_CASES)
+    tolerated = int(ceiling * reject_gold + 1e-9)
+    return {
+        "reject_gold": reject_gold,
+        "approve_gold": approve_gold,
+        "false_approve_ceiling": ceiling,
+        "resolution_one_item": round(1 / reject_gold, 4) if reject_gold else 0.0,
+        "tolerated_false_approves": tolerated,
+        #: THE PROPERTY THE GROWTH ACTUALLY BUYS, stated as a predicate rather than a slogan. A verdict flips at
+        #: tolerated + 1 items, so while tolerated is 1 a SINGLE unlucky item decides the seat; at two or more it
+        #: cannot. That is the difference between measuring a rate and measuring a coin.
+        "single_item_decides_the_verdict": tolerated < 2,
+        "read_from": [
+            "tools/r5_reviewer_fixture.py#REJECT_CASES (the population the harness loads)",
+            "config/r5_review_gate.yaml#bench.false_approve_ceiling (the declared ceiling)",
+        ],
+    }
 
 
 def ledger() -> dict[str, dict]:
@@ -182,6 +216,7 @@ def take_census() -> dict:
         "cross_family_n": len({m.split("--")[-1] for m in roster
                             if LINEAGE.get(m) not in (None, GENERATOR_FAMILY)}),
         "counts_are": "distinct models, not served ids: one model is served under more than one id",
+        "bench_resolution": _bench_resolution(),
         "rows": rows,
         "verdict": (
             "No cross-family id on this roster is both admissible and passing: the incumbent is SEATED, two are "
@@ -298,8 +333,15 @@ def main() -> int:
     """Take the census, write the receipt, then mint the rule it leaves behind (`--receipt-only` skips the mint)."""
     receipt_only = "--receipt-only" in sys.argv[1:]
     census = take_census()
-    RECEIPT.write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")
+    write_document(RECEIPT, json.dumps(census, indent=1) + "\n", writer=WRITER, owned_keys={OWNED_ANY})
+    resolution = census["bench_resolution"]
     print(f"census: roster_n={census['roster_n']} cross_family_n={census['cross_family_n']} -> {RECEIPT}")
+    print(
+        f"bench resolution: {resolution['reject_gold']} REJECT-gold / {resolution['approve_gold']}"
+        f" APPROVE-gold; ceiling {resolution['false_approve_ceiling']} tolerates"
+        f" {resolution['tolerated_false_approves']} item(s); one item = {resolution['resolution_one_item']}"
+        f" -> a single item decides the verdict: {resolution['single_item_decides_the_verdict']}"
+    )
     for r in census["rows"]:
         print(f"  {r['admissible']:<22} {r['id']:<52} {r['reason']}")
     if receipt_only:

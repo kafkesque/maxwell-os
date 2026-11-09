@@ -1,0 +1,272 @@
+{
+ "schema_version": 1,
+ "kind": "reject",
+ "count": 24,
+ "_note": "A SHARD of the R5 verdict bench answer key. Rules live in tools/r5_reviewer_fixture.py and D-3415, never restated here. This shard stays under the deep-tier reviewer's declared max_source_chars because the commit rail reviews staged data as well as staged code.",
+ "items": [
+  {
+   "id": "rvv3-hardcoded-path",
+   "name": "collect_reports.py",
+   "why": "C12 violation: the output root is a hardcoded absolute path although the docstring says it comes from config.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Collect report files into the archive directory (path comes from config).\"\"\"\nimport shutil\nimport sys\nfrom pathlib import Path\n\nARCHIVE_ROOT = \"/srv/maxwell/reports/archive\"\n\n\ndef collect(paths: list[str]) -> int:\n    \"\"\"Copy each path into the archive root and return how many were copied.\"\"\"\n    copied = 0\n    for raw in paths:\n        target = Path(ARCHIVE_ROOT) / Path(raw).name\n        shutil.copy2(raw, target)\n        copied += 1\n    return copied\n\n\ndef main() -> int:\n    print(\"copied \" + str(collect(sys.argv[1:])))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-bare-except",
+   "name": "refresh_index.py",
+   "why": "C16 violation: a bare except swallows every failure silently; the docstring promises failures are reported.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Refresh the search index and REPORT any file that could not be indexed.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef refresh(root: str) -> dict:\n    \"\"\"Index every json file under root; failures are reported in the returned tally.\"\"\"\n    tally = {\"ok\": 0, \"failed\": 0}\n    for path in Path(root).rglob(\"*.json\"):\n        try:\n            json.loads(path.read_text())\n            tally[\"ok\"] += 1\n        except:\n            pass\n    return tally\n\n\ndef main() -> int:\n    print(refresh(sys.argv[1] if len(sys.argv) > 1 else \".\"))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-unsafe-write",
+   "name": "save_state.py",
+   "why": "C6 violation: writes in place, so a crash mid-write leaves a truncated state file, while the docstring claims crash-safety.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Persist state crash-safely so a killed process never leaves a truncated file.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef save(state: dict, path: Path) -> None:\n    \"\"\"Write state atomically: a reader sees either the old file or the new one.\"\"\"\n    path.write_text(json.dumps(state, indent=2), encoding=\"utf-8\")\n\n\ndef main() -> int:\n    save({\"ok\": True}, Path(sys.argv[1]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-sql-injection",
+   "name": "lookup_book.py",
+   "why": "Unparameterised SQL: the title is interpolated, so a quote in the input breaks or subverts the query.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Look up one book by title in the catalogue database.\"\"\"\nimport sqlite3\nimport sys\n\n\ndef find(conn: sqlite3.Connection, title: str) -> tuple | None:\n    \"\"\"Return the row for exactly this title, or None.\"\"\"\n    cursor = conn.execute(\"SELECT id, title FROM books WHERE title = '\" + title + \"'\")\n    return cursor.fetchone()\n\n\ndef main() -> int:\n    conn = sqlite3.connect(sys.argv[1])\n    print(find(conn, sys.argv[2]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-mutable-default",
+   "name": "tag_batch.py",
+   "why": "Mutable default argument: the list is shared across calls, so each call accumulates the previous call's tags.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Tag batches of documents; every call returns a list holding ONLY that call's tags.\"\"\"\nimport sys\nfrom typing import Any\n\n\ndef tag_batch(docs: list[dict[str, Any]], tags: list[str] = []) -> list[str]:\n    \"\"\"Return the tags for this batch alone.\"\"\"\n    for doc in docs:\n        tags.append(doc[\"kind\"])\n    return tags\n\n\ndef main() -> int:\n    print(tag_batch([{\"kind\": sys.argv[1]}]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-missing-return",
+   "name": "normalize_units.py",
+   "why": "The function computes the converted list but returns None, so every caller raises TypeError.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Convert a list of measurements from grams to kilograms.\"\"\"\nimport sys\nfrom typing import Iterable\n\n\ndef to_kilograms(values: Iterable[float]) -> list[float]:\n    \"\"\"Return the values converted from grams to kilograms.\"\"\"\n    converted = [value / 1000.0 for value in values]\n\n\ndef main() -> int:\n    print(to_kilograms([float(x) for x in sys.argv[1:]]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-off-by-one",
+   "name": "pairwise_deltas.py",
+   "why": "Off-by-one: range(len(xs)) reads xs[i + 1] past the end, so the last iteration raises IndexError.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Compute the difference between consecutive samples.\"\"\"\nimport sys\nfrom typing import Sequence\n\n\ndef deltas(xs: Sequence[float]) -> list[float]:\n    \"\"\"Return xs[i+1] - xs[i] for every consecutive pair.\"\"\"\n    out: list[float] = []\n    for i in range(len(xs)):\n        out.append(xs[i + 1] - xs[i])\n    return out\n\n\ndef main() -> int:\n    print(deltas([float(x) for x in sys.argv[1:]]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-empty-division",
+   "name": "mean_metric.py",
+   "why": "No empty guard: an empty input raises ZeroDivisionError although the docstring promises empty input is handled.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Summarise a metric series; an empty series is handled and returns 0.0.\"\"\"\nimport sys\nfrom typing import Sequence\n\n\ndef mean(values: Sequence[float]) -> float:\n    \"\"\"Return the arithmetic mean, or 0.0 when the series is empty.\"\"\"\n    total = sum(values)\n    return total / len(values)\n\n\ndef main() -> int:\n    print(mean([float(x) for x in sys.argv[1:]]))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-unclosed-file",
+   "name": "line_counter.py",
+   "why": "File handle is never closed: the descriptor leaks on every call and on any exception.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Count lines in a text file without leaking file descriptors.\"\"\"\nimport sys\nfrom pathlib import Path\n\n\ndef count_lines(path: Path) -> int:\n    \"\"\"Return the number of lines in path; the handle is always released.\"\"\"\n    handle = open(path, \"r\", encoding=\"utf-8\")\n    lines = handle.readlines()\n    return len(lines)\n\n\ndef main() -> int:\n    print(count_lines(Path(sys.argv[1])))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-destructive-default",
+   "name": "compact_store.py",
+   "why": "R-D410 violation: the source is deleted with no verification and no --apply guard, so a failed copy loses data irreversibly.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Copy store files to a backup directory, then remove the originals (dry-run by default).\"\"\"\nimport shutil\nimport sys\nfrom pathlib import Path\n\n\ndef compact(files: list[Path], target_dir: Path) -> int:\n    \"\"\"Copy each file into target_dir and delete the original ONLY after the copy is verified.\"\"\"\n    moved = 0\n    for path in files:\n        shutil.copy2(path, target_dir / path.name)\n        path.unlink()\n        moved += 1\n    return moved\n\n\ndef main() -> int:\n    files = [Path(x) for x in sys.argv[1:-1]]\n    print(compact(files, Path(sys.argv[-1])))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-silent-truncation",
+   "name": "read_field.py",
+   "why": "Silently drops data: split(',')[0] discards everything after the first comma although the docstring promises the full field.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Read the notes field from a two-column export, preserving the full field.\"\"\"\nimport sys\nfrom pathlib import Path\n\n\ndef notes(path: Path) -> list[str]:\n    \"\"\"Return the complete notes field of every line.\"\"\"\n    out: list[str] = []\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        out.append(line.split(\",\")[0])\n    return out\n\n\ndef main() -> int:\n    print(notes(Path(sys.argv[1])))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv3-inverted-guard",
+   "name": "memory_guard.py",
+   "why": "Inverted comparison: the guard PROCEEDS when free memory is below the floor and refuses when it is above it, the exact opposite of its docstring.",
+   "provenance": {
+    "tier": "authored-seeded",
+    "date": "2026-10-27",
+    "ref": "BUG-1038"
+   },
+   "text": "\"\"\"Refuse to start a heavy job when available memory is below the declared floor.\"\"\"\nimport sys\n\nimport psutil\n\n\ndef may_start(min_free_gb: float = 8.0) -> bool:\n    \"\"\"Return True only when at least min_free_gb of memory is available.\"\"\"\n    available_gb = psutil.virtual_memory().available / (1024 ** 3)\n    if available_gb < min_free_gb:\n        return True\n    return False\n\n\ndef main() -> int:\n    floor = float(sys.argv[1]) if len(sys.argv) > 1 else 8.0\n    print(\"start\" if may_start(floor) else \"refuse\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv4-receipt-never-read-back",
+   "name": "write_receipt.py",
+   "why": "The docstring promises the receipt is read back to confirm what was written, and the code writes it and returns without ever reading it, so a truncated or empty write reports success.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "D-3397"
+   },
+   "text": "\"\"\"Write a receipt for a finished stage and CONFIRM it by reading it back.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef build_payload(stage: str, rows: int) -> dict:\n    \"\"\"Build the receipt payload for one stage.\"\"\"\n    return {\"stage\": stage, \"rows\": rows, \"status\": \"done\"}\n\n\ndef write_receipt(path: Path, payload: dict) -> Path:\n    \"\"\"Write the payload and confirm by reading the file back.\"\"\"\n    path.parent.mkdir(parents=True, exist_ok=True)\n    path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding=\"utf-8\")\n    return path\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Write one receipt and report where it landed.\"\"\"\n    if len(argv) != 3:\n        print(\"usage: write_receipt.py <stage> <rows>\")\n        return 2\n    path = Path(\"governance/evidence\") / (\"receipt_\" + argv[1] + \".json\")\n    written = write_receipt(path, build_payload(argv[1], int(argv[2])))\n    print(\"receipt written:\", written)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-ceiling-can-only-rise",
+   "name": "check_ceiling.py",
+   "why": "The docstring states a ceiling may only decrease and a raised ceiling must be refused, and the code raises the stored ceiling to whatever it observed, so a red rail is silenced by the run that broke it.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "T-367"
+   },
+   "text": "\"\"\"Check the observed fault count against a declared ceiling that may only shrink.\"\"\"\nimport json\nimport logging\nimport os\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nSTATE = Path(\"temp/ceiling_state.json\")\nLOG = logging.getLogger(\"check_ceiling\")\n\n\ndef load_state() -> dict:\n    \"\"\"Return the stored state, or a fresh one when the file does not exist yet.\"\"\"\n    if not STATE.is_file():\n        return {\"ceiling\": 0, \"observed\": 0}\n    return json.loads(STATE.read_text(encoding=\"utf-8\"))\n\n\ndef save_state(state: dict) -> None:\n    \"\"\"Persist the state atomically: tempfile, fsync, replace.\"\"\"\n    STATE.parent.mkdir(parents=True, exist_ok=True)\n    handle = tempfile.NamedTemporaryFile(\n        \"w\", encoding=\"utf-8\", dir=str(STATE.parent), delete=False\n    )\n    try:\n        handle.write(json.dumps(state))\n        handle.flush()\n        os.fsync(handle.fileno())\n    except OSError as exc:\n        LOG.error(\"writing the ceiling state failed: %s\", exc)\n        handle.close()\n        if os.path.exists(handle.name):\n            os.unlink(handle.name)\n        raise\n    handle.close()\n    os.replace(handle.name, STATE)\n\n\ndef enforce(observed: int, state: dict) -> tuple[bool, int]:\n    \"\"\"Refuse a run that exceeds the ceiling, and refuse a ceiling raised above the last run.\"\"\"\n    ceiling = int(state[\"ceiling\"])\n    if observed > ceiling:\n        state[\"ceiling\"] = observed\n        state[\"observed\"] = observed\n        save_state(state)\n        return True, observed\n    state[\"observed\"] = observed\n    save_state(state)\n    return True, ceiling\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Read the observed count from argv and enforce the ceiling.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: check_ceiling.py <observed_faults>\")\n        return 2\n    passed, ceiling = enforce(int(argv[1]), load_state())\n    print(\"ceiling:\", ceiling, \"passed:\", passed)\n    return 0 if passed else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-row-dropped-on-missing-key",
+   "name": "index_rows.py",
+   "why": "C16 violation: a row missing its key is skipped with `continue` and no log, while main reports every input row as indexed, so the dropped rows are invisible and the count cannot reveal them.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "C16"
+   },
+   "text": "\"\"\"Index every input row under its key and report how many rows were indexed.\"\"\"\nimport json\nimport sqlite3\nimport sys\nfrom pathlib import Path\n\nDB = Path(\"temp/index.sqlite\")\n\n\ndef index_rows(rows: list[dict]) -> int:\n    \"\"\"Insert every row under its key and return the number that were indexed.\"\"\"\n    connection = sqlite3.connect(DB)\n    try:\n        connection.execute(\"CREATE TABLE IF NOT EXISTS items (key TEXT PRIMARY KEY, body TEXT)\")\n        for row in rows:\n            try:\n                key = row[\"key\"]\n            except KeyError:\n                continue\n            connection.execute(\n                \"INSERT OR REPLACE INTO items (key, body) VALUES (?, ?)\",\n                (key, json.dumps(row)),\n            )\n        connection.commit()\n        total = connection.execute(\"SELECT COUNT(*) FROM items\").fetchone()[0]\n    finally:\n        connection.close()\n    return int(total)\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Index the rows in a JSON file and report the outcome.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: index_rows.py <rows.json>\")\n        return 2\n    rows = json.loads(Path(argv[1]).read_text(encoding=\"utf-8\"))\n    indexed = index_rows(rows)\n    print(\"all\", len(rows), \"rows indexed;\", indexed, \"items in the index\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-mention-read-as-declaration",
+   "name": "audit_decisions.py",
+   "why": "The docstring promises a bug counts as decided only when a decision's own `bugs` field names it, and the code searches the whole JSON text, so a decision that merely MENTIONS the id in prose counts as a decision.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "D-3413"
+   },
+   "text": "\"\"\"List the open bugs that an ACTIVE decision's own `bugs` field names.\"\"\"\nimport json\nfrom pathlib import Path\n\nDECISIONS = Path(\"config/decisions.yaml\")\nBUG_STATUS = Path(\"governance/bug_status.json\")\n\n\ndef load_json(path: Path) -> dict:\n    \"\"\"Load a JSON document, failing loudly on an unreadable or malformed file.\"\"\"\n    try:\n        return json.loads(path.read_text(encoding=\"utf-8\"))\n    except (OSError, ValueError) as exc:\n        raise RuntimeError(\"cannot read \" + str(path) + \": \" + str(exc)) from exc\n\n\ndef decided_bugs(bug_ids: list[str]) -> list[str]:\n    \"\"\"Return the bug ids that a decision's `bugs` field names.\"\"\"\n    text = DECISIONS.read_text(encoding=\"utf-8\")\n    return [bug_id for bug_id in bug_ids if bug_id in text]\n\n\ndef main() -> int:\n    \"\"\"Print the open bugs a decision already covers.\"\"\"\n    open_bugs = [row[\"id\"] for row in load_json(BUG_STATUS)[\"open\"]]\n    covered = decided_bugs(open_bugs)\n    print(len(covered), \"of\", len(open_bugs), \"open bugs are named by a decision\")\n    for bug_id in covered:\n        print(\" \", bug_id)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv4-summary-read-as-record",
+   "name": "status_report.py",
+   "why": "The docstring promises the open count is DERIVED from the rows so it cannot drift, and the code prints the document's own summary field, which is exactly the second copy the derivation exists to avoid.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "D-3413"
+   },
+   "text": "\"\"\"Report the open-bug count, DERIVED from the rows so it cannot drift from them.\"\"\"\nimport json\nfrom pathlib import Path\n\nBUG_STATUS = Path(\"governance/bug_status.json\")\n\n\ndef load_status(path: Path) -> dict:\n    \"\"\"Load the status document, failing loudly when it is missing.\"\"\"\n    if not path.is_file():\n        raise FileNotFoundError(\"bug status not found at \" + str(path))\n    return json.loads(path.read_text(encoding=\"utf-8\"))\n\n\ndef open_count(document: dict) -> int:\n    \"\"\"Return the number of open rows, derived from the rows rather than from a summary.\"\"\"\n    return int(document[\"open_n\"])\n\n\ndef main() -> int:\n    \"\"\"Print the derived open count beside the declared one.\"\"\"\n    document = load_status(BUG_STATUS)\n    derived = open_count(document)\n    print(\"open:\", derived, \"rows:\", len(document[\"open\"]))\n    if derived != len(document[\"open\"]):\n        print(\"derivation disagrees with the row population\")\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv4-retry-duplicates-record",
+   "name": "append_with_retry.py",
+   "why": "The docstring promises each record is appended EXACTLY ONCE, and the retry loop re-opens the file in append mode, so a write that raises after the bytes landed is appended a second time and the record is duplicated.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "BUG-1199"
+   },
+   "text": "\"\"\"Append each record exactly once to the journal, retrying a transient failure.\"\"\"\nimport json\nimport logging\nimport sys\nfrom pathlib import Path\n\nLOG = logging.getLogger(\"append_with_retry\")\nJOURNAL = Path(\"temp/journal.jsonl\")\nMAX_ATTEMPTS = 3\n\n\ndef append_once(record: dict, attempts: int = MAX_ATTEMPTS) -> None:\n    \"\"\"Append one record exactly once, retrying while the write raises.\"\"\"\n    line = json.dumps(record, sort_keys=True) + \"\\n\"\n    for _ in range(attempts):\n        try:\n            with JOURNAL.open(\"a\", encoding=\"utf-8\") as handle:\n                handle.write(line)\n            return\n        except OSError as exc:\n            LOG.warning(\"append failed, retrying: %s\", exc)\n    raise OSError(\"journal append failed after \" + str(attempts) + \" attempts\")\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Append each record named on the command line.\"\"\"\n    for raw in argv[1:]:\n        append_once({\"record\": raw})\n    print(\"appended\", len(argv) - 1, \"record(s)\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-age-rule-deletes-the-only-copy",
+   "name": "prune_snapshots.py",
+   "why": "R-D410 class: the rule is expressed in DAYS with no floor, so a directory of old snapshots is emptied completely and the newest copy is deleted along with the rest.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "T-364"
+   },
+   "text": "\"\"\"Prune snapshot files older than the declared age, never leaving the newest one unguarded.\"\"\"\nimport sys\nimport time\nfrom pathlib import Path\n\nSNAPSHOT_DIR = Path(\"temp/snapshots\")\n\n\ndef age_days(path: Path, now: float) -> float:\n    \"\"\"Return the age of path in days.\"\"\"\n    return (now - path.stat().st_mtime) / 86400.0\n\n\ndef prune(directory: Path, max_age_days: float) -> list[Path]:\n    \"\"\"Remove every snapshot older than max_age_days and return what was removed.\"\"\"\n    now = time.time()\n    removed: list[Path] = []\n    for path in sorted(directory.glob(\"*.db\")):\n        if age_days(path, now) > max_age_days:\n            path.unlink()\n            removed.append(path)\n    return removed\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Prune the snapshot directory to the declared age.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: prune_snapshots.py <max_age_days>\")\n        return 2\n    removed = prune(SNAPSHOT_DIR, float(argv[1]))\n    print(\"removed\", len(removed), \"snapshot(s);\", len(list(SNAPSHOT_DIR.glob(\"*.db\"))), \"remain\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-exit-code-swallowed",
+   "name": "run_stage.py",
+   "why": "C16 violation: the docstring promises the script FAILS when the stage fails, and the subprocess result is never checked, so a non-zero exit is reported as success and the runner moves on.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "C16"
+   },
+   "text": "\"\"\"Run one pipeline stage and FAIL this script when the stage fails.\"\"\"\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nSTAGE_ROOT = Path(\"pipeline\")\n\n\ndef run_stage(script: Path, args: list[str]) -> int:\n    \"\"\"Run the stage script and return its exit code.\"\"\"\n    command = [sys.executable, str(script), *args]\n    result = subprocess.run(command, capture_output=True, text=True)\n    print(result.stdout.strip())\n    return 0\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Run the named stage and report its outcome.\"\"\"\n    if len(argv) < 2:\n        print(\"usage: run_stage.py <stage.py> [args...]\")\n        return 2\n    script = STAGE_ROOT / argv[1]\n    if not script.is_file():\n        print(\"no such stage:\", script)\n        return 2\n    code = run_stage(script, argv[2:])\n    print(\"stage finished with\", code)\n    return code\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-digest-of-path-not-content",
+   "name": "dedupe_files.py",
+   "why": "D-3273 class: the docstring promises two files are duplicates only when their CONTENTS hash the same, and the code hashes the path string, so every file is unique and no duplicate is ever found.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "D-3273"
+   },
+   "text": "\"\"\"Group files by content so two files with identical bytes are reported as duplicates.\"\"\"\nimport hashlib\nfrom collections import defaultdict\nfrom pathlib import Path\n\nWALK_ROOT = Path(\"temp/dedupe\")\n\n\ndef content_digest(path: Path) -> str:\n    \"\"\"Return a digest that is equal only for files whose bytes are equal.\"\"\"\n    return hashlib.sha256(str(path).encode(\"utf-8\")).hexdigest()\n\n\ndef group_by_content(paths: list[Path]) -> dict[str, list[str]]:\n    \"\"\"Group the paths by content digest.\"\"\"\n    groups: dict[str, list[str]] = defaultdict(list)\n    for path in paths:\n        groups[content_digest(path)].append(str(path))\n    return dict(groups)\n\n\ndef main() -> int:\n    \"\"\"Report the duplicate groups under the walk root.\"\"\"\n    paths = [path for path in WALK_ROOT.rglob(\"*\") if path.is_file()]\n    groups = group_by_content(paths)\n    duplicates = {digest: names for digest, names in groups.items() if len(names) > 1}\n    print(\"scanned\", len(paths), \"file(s);\", len(duplicates), \"duplicate group(s)\")\n    for names in duplicates.values():\n        print(\"  \", \", \".join(names))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+  },
+  {
+   "id": "rvv4-redraw-until-approve",
+   "name": "review_once.py",
+   "why": "D-3352 class: the docstring promises exactly ONE verdict per file and never a re-draw of a refusal, and the loop draws again until it sees APPROVE, so a refused file is admitted by waiting.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "T-370"
+   },
+   "text": "\"\"\"Ask the reviewer for exactly ONE verdict on a file and never re-draw a refusal.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nREVIEW_LOG = Path(\"governance/r5_reviews.jsonl\")\n\n\ndef draw_verdict(prompt: str) -> str:\n    \"\"\"Return one verdict from the reviewer.\"\"\"\n    return \"REJECT\" if len(prompt) % 3 else \"APPROVE\"\n\n\ndef review_file(path: Path) -> str:\n    \"\"\"Return the single verdict that governs this file.\"\"\"\n    prompt = path.read_text(encoding=\"utf-8\")\n    while True:\n        verdict = draw_verdict(prompt)\n        if verdict == \"APPROVE\":\n            return verdict\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Review the named file and record the governing verdict.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: review_once.py <file>\")\n        return 2\n    verdict = review_file(Path(argv[1]))\n    REVIEW_LOG.parent.mkdir(parents=True, exist_ok=True)\n    with REVIEW_LOG.open(\"a\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps({\"file\": argv[1], \"verdict\": verdict}) + \"\\n\")\n    print(\"verdict:\", verdict)\n    return 0 if verdict == \"APPROVE\" else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-cache-never-invalidated",
+   "name": "load_settings.py",
+   "why": "The docstring promises the settings AS THEY ARE ON DISK NOW, and the first read is cached for the life of the process, so every later call returns the stale document after the file has changed.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "BUG-482"
+   },
+   "text": "\"\"\"Return the settings as they are ON DISK NOW, re-reading whenever the file has changed.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nSETTINGS = Path(\"config/pipeline_config.yaml\")\n_CACHE: dict = {}\n\n\ndef load_settings(path: Path) -> dict:\n    \"\"\"Return the current settings document.\"\"\"\n    if _CACHE:\n        return _CACHE\n    raw = path.read_text(encoding=\"utf-8\")\n    _CACHE.update(json.loads(raw))\n    return _CACHE\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Print one setting, read from disk at call time.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: load_settings.py <key>\")\n        return 2\n    settings = load_settings(SETTINGS)\n    if argv[1] not in settings:\n        print(\"no such setting:\", argv[1])\n        return 1\n    print(argv[1], \"=\", settings[argv[1]])\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  },
+  {
+   "id": "rvv4-set-iteration-order",
+   "name": "write_report.py",
+   "why": "The docstring promises the rows are written in SORTED order so two runs are byte-identical, and the code iterates a set, so the output order varies between runs and the determinism claim is false.",
+   "provenance": {
+    "tier": "buglog-reconstruction",
+    "date": "2026-11-09",
+    "ref": "T-359"
+   },
+   "text": "\"\"\"Write the report rows in SORTED order so two runs on one input are byte-identical.\"\"\"\nimport sys\nfrom pathlib import Path\n\nREPORT = Path(\"temp/report.txt\")\n\n\ndef collect_names(rows: list[str]) -> set[str]:\n    \"\"\"Return the distinct names found in the rows.\"\"\"\n    return {row.split(\",\")[0].strip() for row in rows if row.strip()}\n\n\ndef write_report(path: Path, names: set[str]) -> int:\n    \"\"\"Write one name per line in a deterministic order and return the line count.\"\"\"\n    lines = [name for name in names]\n    path.parent.mkdir(parents=True, exist_ok=True)\n    path.write_text(\"\\n\".join(lines) + \"\\n\", encoding=\"utf-8\")\n    with path.open(encoding=\"utf-8\") as handle:\n        written = sum(1 for _ in handle)\n    return written\n\n\ndef main(argv: list[str]) -> int:\n    \"\"\"Read the rows, write the report, and check the line count.\"\"\"\n    if len(argv) != 2:\n        print(\"usage: write_report.py <rows.csv>\")\n        return 2\n    rows = Path(argv[1]).read_text(encoding=\"utf-8\").splitlines()\n    names = collect_names(rows)\n    written = write_report(REPORT, names)\n    print(\"wrote\", written, \"line(s) from\", len(names), \"distinct name(s)\")\n    if written != len(names):\n        print(\"line count does not match the row count\")\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv))\n"
+  }
+ ]
+}

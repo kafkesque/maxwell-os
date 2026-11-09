@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1495 decisions (census stamp d812d17aa31f0c3a, 2026-11-07) · 1200 bugs (298 open / 900 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1496 decisions (census stamp 14cbacdf39a2c485, 2026-11-09) · 1201 bugs (299 open / 900 closed / 2 held; highest OPEN = BUG-1358) · 73 open tasks (MUST 13 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1495 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 773 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1495, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1496 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 774 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1496, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -32,16 +32,16 @@
 > | T-101 | 🔴 MUST | 🔴 open | HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated) | MEASURED 2026-10-14 (BUG-784): the owner-signed review (governance/golden_reanchor_candida |
 > | T-120 | 🔴 MUST | 🔴 open | the ABSORPTION path - a later independent source must be able to RAISE an existing row's corroboration, and a  | MEASURED 2026-10-13 (read-only, by reading the write path and the identity model - no stor |
 > | T-141 | 🔴 MUST | 🔴 open | SERIALIZE MODEL DOWNLOADS: two overlapping attempts at one repo leave .incomplete fragments that no tool can a | MEASURED 2026-10-15: models--lmstudio-community--Qwen3.8-27B-MLX-4bit held 4.0 GB as SIX . |
-> | T-143 | 🔴 MUST | 🔴 open | RESOURCE-CLASS THE FAN-OUT: the engine pool is a mutex, the governed homes are a single writer | MEASURED 2026-10-15: the engine declares model_count 9 / loaded 3 / final_ceiling 56.6 GB, |
 > | T-147 | 🔴 MUST | 🔴 open | WIRE THE STORE CENSUS TO EVERY DELETION BATCH: it is a generated face, and it lies the moment bytes move witho | MEASURED 2026-10-15: the census IS generated (pipeline/model_store_census.py: dir_bytes, m |
 > | T-150 | 🔴 MUST | 🔴 open | THE DURABLE PATH IS THE DELEGATION PATH (D-3020): anything whose failure is not free goes through pipeline/sub | temp/runs/fanout_20261015i/98_receipt.json - 3/3 DONE with one task deliberately given a 1 |
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
-> | T-197 | 🔴 MUST | 🔴 open | CLOSE THE 14 OWNER-CERTIFIED EXTRACTION GAPS: make one certified concept land as a SERVABLE (PASS) row, not a  | MEASURED 2026-10-24. (a) The 14 missing concepts are NAMED in governance/EXTRACTION_RECALL |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
+> | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
+> | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

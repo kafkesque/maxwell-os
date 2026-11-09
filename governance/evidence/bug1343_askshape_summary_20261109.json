@@ -1,0 +1,134 @@
+{
+  "bug": "BUG-1343",
+  "prerequisite": 2,
+  "what": "the sensitivity/specificity profile of every local family available, on the SAME 50 control clusters, under the shipped EXTRACT ask and under the BINARY ask the remedy's own text names",
+  "reading": [
+    {
+      "family": "Qwen3.6-35B-A3B-6bit",
+      "ask": "binary",
+      "hits": 33,
+      "n": 50,
+      "sensitivity_pct": 66.0,
+      "sensitivity_ci": [
+        52.2,
+        77.6
+      ],
+      "receipt": "bug1343_askshape_ceiling_qwen36_20261109.json",
+      "specificity_pct": 71.4,
+      "specificity_ci": [
+        35.9,
+        91.8
+      ],
+      "specificity_n": 7,
+      "youden_j_pct": 37.4,
+      "youden_j_ci": [
+        -11.9,
+        69.4
+      ]
+    },
+    {
+      "family": "gemma-4-E4B-it-MLX-4bit",
+      "ask": "binary",
+      "hits": 8,
+      "n": 50,
+      "sensitivity_pct": 16.0,
+      "sensitivity_ci": [
+        8.3,
+        28.5
+      ],
+      "receipt": "bug1343_askshape_gemma4e4b_20261109.json",
+      "specificity_pct": 100.0,
+      "specificity_ci": [
+        64.6,
+        100.0
+      ],
+      "specificity_n": 7,
+      "youden_j_pct": 16.0,
+      "youden_j_ci": [
+        -27.1,
+        28.5
+      ]
+    },
+    {
+      "family": "gpt-oss-20b-MXFP4-Q8",
+      "ask": "extract",
+      "hits": 11,
+      "n": 50,
+      "sensitivity_pct": 22.0,
+      "sensitivity_ci": [
+        12.8,
+        35.2
+      ],
+      "receipt": "bug1343_askshape_gptoss_20261109.json",
+      "specificity_pct": 28.6,
+      "specificity_ci": [
+        8.2,
+        64.1
+      ],
+      "specificity_n": 7,
+      "youden_j_pct": -49.4,
+      "youden_j_ci": [
+        -79.0,
+        -0.7
+      ]
+    },
+    {
+      "family": "gpt-oss-20b-MXFP4-Q8",
+      "ask": "binary",
+      "hits": 25,
+      "n": 50,
+      "sensitivity_pct": 50.0,
+      "sensitivity_ci": [
+        36.6,
+        63.4
+      ],
+      "receipt": "bug1343_askshape_gptoss_20261109.json",
+      "specificity_pct": 28.6,
+      "specificity_ci": [
+        8.2,
+        64.1
+      ],
+      "specificity_n": 7,
+      "youden_j_pct": -21.4,
+      "youden_j_ci": [
+        -55.2,
+        27.5
+      ]
+    },
+    {
+      "family": "Phi-4-mini-instruct-8bit",
+      "ask": "binary",
+      "hits": 14,
+      "n": 50,
+      "sensitivity_pct": 28.0,
+      "sensitivity_ci": [
+        17.5,
+        41.7
+      ],
+      "receipt": "bug1343_askshape_phi4mini_20261109.json",
+      "specificity_pct": 100.0,
+      "specificity_ci": [
+        64.6,
+        100.0
+      ],
+      "specificity_n": 7,
+      "youden_j_pct": 28.0,
+      "youden_j_ci": [
+        -17.9,
+        41.7
+      ]
+    }
+  ],
+  "verdict": {
+    "any_arm_distinguishable_from_chance_at_95pct": false,
+    "best_youden_j_pct": 37.4,
+    "best_youden_j_family": "Qwen3.6-35B-A3B-6bit",
+    "why": "Youden's J is quoted with BOTH interval ends. Where the low end is <= 0 the arm has not shown discrimination, however large its point estimate - and the binding limit is the NEGATIVE arm's size (7 applicable gold items), not the choice of family."
+  },
+  "limits": [
+    "the negative arm is 7 gold items, so 0 false positives is compatible with a false-positive rate near 35% (rule of three); expanding it is a GOLD/owner act, not a model choice",
+    "the control arm is the GENERATOR's hits - the easier half - so every sensitivity here is an upper bound on the same family's sensitivity to the generator's MISSES",
+    "the binary arm carries no few-shot examples while the extract arm carries the shipped golden ones, so 'ask shape' in this receipt means 'question + examples' together, and the two are not separated",
+    "Qwen3.6-35B-A3B is the generator's OWN family: it is a CEILING reading and can never be the R5 cross-family verifier, so its J does not satisfy prerequisite 2 whatever it reads"
+  ]
+}

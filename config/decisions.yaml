@@ -33784,3 +33784,58 @@ decisions:
     answers to the same file leave no trace except the loss of one of them, and nothing in this repository measures which of two concurrent writers survived. The change was also cheaper than the risk -
     one config block, one pure function, two call sites. Clause 1''s pointer for the engine pool is the part that matters most for the future: writing `cap: 3` there would have created a second home for
     the one number D-3395 spent a sitting measuring, and the day the cap moves the copy would be the number a reader trusts.'
+- id: D-3400
+  date: '2026-11-09'
+  state: ACTIVE
+  category: MEASUREMENT / VERIFIER / BUG-1343 / PREREQUISITE 2 / R5 / D-3273 / D-3295 / D-3034
+  title: A VERIFIER'S SENSITIVITY IS A PROPERTY OF THE QUESTION, NOT OF THE FAMILY — the 22.4% that kept remedy 2 unswept is 50.0% on the same family and the same clusters once the ask matches the remedy's
+    own text, and the looser ask spends ALL of the discrimination, so what binds is the negative arm's SIZE
+  bugs:
+  - BUG-1343
+  - BUG-1358
+  does_not_supersede:
+  - D-3273
+  - D-3295
+  files:
+  - governance/evidence/bug1343_ask_shape_probe_20261109.py
+  - governance/evidence/bug1343_askshape_gptoss_20261109.json
+  - governance/evidence/bug1343_askshape_phi4mini_20261109.json
+  - governance/evidence/bug1343_askshape_gemma4e4b_20261109.json
+  - governance/evidence/bug1343_askshape_ceiling_qwen36_20261109.json
+  - governance/evidence/bug1343_askshape_summary_20261109.json
+  - governance/evidence/bug1343_null_sample.json
+  description: 'BUG-1343''s remedy 2 was priced on 2026-11-08 by re-reading 209 NULL clusters with gpt-oss-20b-MXFP4-Q8 and reporting a control-arm pass rate of 22.4%, which was then used as a SENSITIVITY
+    denominator (2.0 / 0.224 = 8.9% ''lower bound''). Prerequisite 2 made a family with a higher measured sensitivity the gate on re-pricing it. Reading the receipt against the remedy before buying anything
+    showed they were not the same instrument: the remedy''s own text has the second family ask ONE BINARY QUESTION, while `bug1343_null_sample._re_read` sends the shipped full-extraction prompt and counts
+    a pass only on a complete schema-valid `route: FB`. Five arms were then measured on the SAME seeded 50 controls: gpt-oss under the shipped ask (22.0%), gpt-oss under the binary ask (50.0%), Phi-4-mini
+    binary (28.0%), gemma-4-E4B binary (16.0%) and a Qwen3.6-35B ceiling arm (66.0%), each paired with the seven APPLICABLE gold negatives as a specificity arm.'
+  decision: "1. A SENSITIVITY DENOMINATOR BELONGS TO ITS QUESTION. A verifier's pass rate is not a property of the model alone: on the same family and the same clusters it moves 22.0% -> 50.0% when the\
+    \ ask changes from 'extract a complete record' to 'does this passage hold an object'. So a correction that divides an observed rate by a sensitivity measured under a DIFFERENT ask is not a lower bound\
+    \ on anything - the numerator and the denominator are readings of two instruments (D-3273). `bug1343_null_sample.json`'s `implied_false_null_rate_pct: 8.9` is therefore WITHDRAWN as a coefficient and\
+    \ may not be quoted. It is NOT deleted: the receipt is a record of a real measurement, and the withdrawal lives here, append-only, the way this repository corrects its own history. \n2. THE NUMBER THAT\
+    \ PRICES A SWEEP IS ITS OWN YIELD, NOT A CORRECTED RATE. A sweep of the 4,415 NULL rows under the shipped ask yields 1.9-2.0% FBs (4 of 209 answered, n=209). No coefficient is needed to price that:\
+    \ the instrument that would run the sweep already measured what it returns. The corrected-rate apparatus exists to state the generator's TRUE loss, which is a different question with a different owner,\
+    \ and the two must not be quoted interchangeably. \n3. A DISCRIMINATION READING IS ITS INTERVAL, NOT ITS POINT. Youden's J = sensitivity + specificity - 1 is required with BOTH Wilson ends wherever\
+    \ the arms are this small. Measured: gpt-oss extract J = -49.4 [-79.0, -0.7], gpt-oss binary -21.4 [-55.2, 27.5], Phi-4-mini 28.0 [-17.9, 41.7], gemma 16.0 [-27.1, 28.5], Qwen3.6-35B ceiling 37.4 [-11.9,\
+    \ 69.4]. NO interval excludes zero, so NO arm has shown discrimination, and a verdict quoting only 'J = 37.4' would be the D-3295 error in its most flattering form. \n4. PREREQUISITE 2 IS UNMET AND\
+    \ ITS BLOCKER IS THE NEGATIVE ARM, NOT THE MODEL PORTFOLIO. Seven gold blanks cannot certify a specificity: 0 of 7 false positives is compatible with a false-positive rate near 35% (rule of three).\
+    \ The next act is a GOLD/owner act - expand the certified-blank arm to roughly 30 items - after which the same script's `--summarise` re-derives the whole matrix with ZERO model calls. Buying a larger\
+    \ model before that would be spending on the wrong constraint. \n5. THE CEILING ARM IS NAMED AND DISQUALIFIED IN THE SAME BREATH. Qwen3.6-35B-A3B reads best (66.0% / 71.4%) and is the GENERATOR'S OWN\
+    \ FAMILY, so it can never serve as R5's cross-family second opinion; it is carried ONLY to bound what a much larger local model reaches on this instrument. A ceiling reading that is not usable as a\
+    \ verifier must still be recorded, because it is the evidence that a bigger cross-family fetch might not help either. \n6. REMEDY 2 STAYS UNSWEPT, AND D-3034 IS SATISFIED RATHER THAN CITED. The reason\
+    \ for not sweeping was a measurement; the measurement has moved; so this record prices nothing and forbids nothing new. What it changes is the QUEUE: the next step is gold negatives, not a model, and\
+    \ not a 14-hour sweep on a verifier whose discrimination is indistinguishable from chance. \n7. THE MODEL KNOB THE CONFIG DECLARES IS APPLIED BY FOUR MODULES AND BY THE S2 PATH NOT AT ALL (BUG-1358).\
+    \ Not changed here: measured, it currently costs no extractions (38 of 50 controls answered a well-formed NULL and one failed in transport), and moving it would change four modules' inputs in a sitting\
+    \ that measured none of their outputs. Recorded so the next measurement of gpt-oss knows which Harmony setting it actually used."
+  verification: 'MEASURED 2026-11-09, 258 local calls on ONE machine, $0, temp 0.0, through the shipped transport (`pipeline.stage2_extract.call_llm`) and the shipped renderers (`build_convergent_prompt`
+    / `build_single_source_prompt` -> evidence_passages), so the ONLY variable between the two gpt-oss arms is the ask. The control draw is `bug1343_null_sample._draw_controls` IMPORTED, not re-implemented,
+    so it is the same seeded 50 clusters as the 2026-11-08 receipt - and the extract arm reproduced it exactly: 11 of 50 today against 11 of 49 then, the same eleven clusters. 50 of 50 questions answered
+    in every control arm, so no rate here is a transport artefact. Specificity uses the 7 APPLICABLE gold negatives; the eighth is a CONVERGENCE negative whose passages may each hold a good object, so it
+    is excluded BY SOURCE rather than by a text guess, and its exclusion is carried in the receipt. Intervals are Wilson at 95% (`_wilson`), not the normal approximation, which crosses 0 and 1 at these
+    n. The frozen binary question is stored verbatim with a sha16 in all four receipts. What is NOT verified: nothing here prices remedy 2, and nothing here says which family is better at EXTRACTION - the
+    arms measure one question each (D-3273).'
+  rationale: 'The narrow alternative was to fetch a larger cross-family model and re-run the control arm, which is what prerequisite 2 reads as at first glance. Two measurements said no. First, the same
+    family moved 2.3x on the ask alone, so a family comparison conducted on the wrong ask would have ranked families by an artefact. Second, the ceiling arm - a 35B MoE, sixteen times the parameters of
+    the shipping verifier - reached only J = 37.4 with an interval spanning zero, so a bigger fetch is not obviously the lever; the lever is the arm that certifies what a detector must NOT fire on, and
+    that arm is gold, not silicon. The wider cost of getting this wrong is the shape this repository has already paid for twice: a coefficient nobody can re-derive becomes a plan, and a plan becomes a 14-hour
+    sweep whose yield nobody can defend. Withdrawing 8.9% is cheaper than acting on it.'

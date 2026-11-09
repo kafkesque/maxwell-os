@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1495 decisions (census stamp d812d17aa31f0c3a, 2026-11-07) · 1200 bugs (298 open / 900 closed / 2 held; highest OPEN = BUG-1348) · 75 open tasks (MUST 15 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1496 decisions (census stamp 14cbacdf39a2c485, 2026-11-09) · 1201 bugs (299 open / 900 closed / 2 held; highest OPEN = BUG-1358) · 73 open tasks (MUST 13 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1495 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 773 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1495, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1496 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 774 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1496, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 298 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 46 · UNLABELLED 0 (BUG-757) of 298 open.
+> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 299 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -27,16 +27,16 @@
 > | T-101 | 🔴 MUST | 🔴 open | HARDEN THE RETRIEVAL GOLDEN SET (the gate is saturated) | MEASURED 2026-10-14 (BUG-784): the owner-signed review (governance/golden_reanchor_candida |
 > | T-120 | 🔴 MUST | 🔴 open | the ABSORPTION path - a later independent source must be able to RAISE an existing row's corroboration, and a  | MEASURED 2026-10-13 (read-only, by reading the write path and the identity model - no stor |
 > | T-141 | 🔴 MUST | 🔴 open | SERIALIZE MODEL DOWNLOADS: two overlapping attempts at one repo leave .incomplete fragments that no tool can a | MEASURED 2026-10-15: models--lmstudio-community--Qwen3.8-27B-MLX-4bit held 4.0 GB as SIX . |
-> | T-143 | 🔴 MUST | 🔴 open | RESOURCE-CLASS THE FAN-OUT: the engine pool is a mutex, the governed homes are a single writer | MEASURED 2026-10-15: the engine declares model_count 9 / loaded 3 / final_ceiling 56.6 GB, |
 > | T-147 | 🔴 MUST | 🔴 open | WIRE THE STORE CENSUS TO EVERY DELETION BATCH: it is a generated face, and it lies the moment bytes move witho | MEASURED 2026-10-15: the census IS generated (pipeline/model_store_census.py: dir_bytes, m |
 > | T-150 | 🔴 MUST | 🔴 open | THE DURABLE PATH IS THE DELEGATION PATH (D-3020): anything whose failure is not free goes through pipeline/sub | temp/runs/fanout_20261015i/98_receipt.json - 3/3 DONE with one task deliberately given a 1 |
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
-> | T-197 | 🔴 MUST | 🔴 open | CLOSE THE 14 OWNER-CERTIFIED EXTRACTION GAPS: make one certified concept land as a SERVABLE (PASS) row, not a  | MEASURED 2026-10-24. (a) The 14 missing concepts are NAMED in governance/EXTRACTION_RECALL |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
+> | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
+> | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39358,3 +39358,82 @@ of NULL rows is now SCHEDULABLE against a ledger that names the rows, which it c
 grammar-constrained decoding closes the shape and not the route. The bug is OPEN because the class is open: a
 directive can still be obeyed and still produce a schema-valid NULL. What changed is that the corpus is no longer
 the only evidence, and a sweep can now be run over a FILE instead of over a re-extraction.
+## BUG-1343 (HIGH, OPEN 2026-11-07) — PREREQUISITE 2 MEASURED 2026-11-09: THE 22.4% IS HALF ASK AND HALF FAMILY, AND THE NEGATIVE ARM IS WHAT BINDS — no local family's discrimination is distinguishable from chance
+
+**THE QUESTION THIS ANSWERS.** Prerequisite 2 asked for "a second family with a measured sensitivity above the
+generator's" before remedy 2 could be priced again. Before spending anything, the RECEIPT was read against the
+REMEDY, and they did not say the same thing: remedy 2's own text has the second family ask ONE BINARY QUESTION
+("does this passage hold an extractable object?"), while `governance/evidence/bug1343_null_sample.py#_re_read`
+sends the SHIPPED FULL-EXTRACTION prompt and counts a pass only when the reply is a complete schema-valid
+`route: FB`. Sensitivity measured under a stricter ask than the remedy names cannot price that remedy (D-3273).
+So the probe `governance/evidence/bug1343_ask_shape_probe_20261109.py` put the SAME seeded 50 control clusters
+through four families and two asks, 258 local calls, $0.
+
+**THE MATRIX (mechanism = the control arm's pass rate; specificity = the 7 APPLICABLE gold negatives, the 8th
+being a convergence negative and excluded BY SOURCE, not by guess).**
+
+    family                        ask        sensitivity [95% CI]     specificity [95% CI]     Youden J [CI]
+    gpt-oss-20b-MXFP4-Q8          EXTRACT    22.0%  [12.8, 35.2]        28.6% [ 8.2, 64.1]        -49.4 [-79.0, -0.7]
+    gpt-oss-20b-MXFP4-Q8          BINARY     50.0%  [36.6, 63.4]        28.6% [ 8.2, 64.1]        -21.4 [-55.2, 27.5]
+    Phi-4-mini-instruct-8bit      BINARY     28.0%  [17.5, 41.7]       100.0% [64.6, 100.0]        28.0 [-17.9, 41.7]
+    gemma-4-E4B-it-MLX-4bit       BINARY     16.0%  [ 8.3, 28.5]       100.0% [64.6, 100.0]        16.0 [-27.1, 28.5]
+    Qwen3.6-35B-A3B (CEILING)     BINARY     66.0%  [52.2, 77.6]        71.4% [35.9, 91.8]        37.4 [-11.9, 69.4]
+
+**THREE FINDINGS, AND THE THIRD IS THE DECISION.**
+
+1. THE PRICING FIGURE REPRODUCES EXACTLY. 11 of 50 controls today, 11 of 49 on 2026-11-08 — the SAME eleven
+   clusters. temp 0.0 plus a seeded draw makes this instrument deterministic, so the 22.4% was never noise.
+
+2. THE ASK IS WORTH 2.3x ON THE SAME FAMILY AND THE SAME CLUSTERS. gpt-oss reads 22.0% under the shipped
+   extraction ask and 50.0% under the binary ask. The receipt's 22.4% therefore measured an instrument the
+   remedy does not name, and the `implied_false_null_rate_pct: 8.9` it derived (2.0 / 0.224) divides by a
+   denominator that belongs to a different question. It is WITHDRAWN as a coefficient — not because it is
+   arithmetically wrong, but because the numerator and the denominator came from different instruments
+   (D-3273). What survives is the sweep's own YIELD under the shipped ask: 1.9-2.0% of NULLs re-extracted to an
+   FB, n=209, which is the number that prices a sweep and never needed a correction to mean something.
+
+3. LOOSENING THE ASK BUYS SENSITIVITY BY SPENDING ALL THE DISCRIMINATION, AND NOTHING ON THIS DISK DISCRIMINATES
+   BEYOND CHANCE. gpt-oss's binary ask reaches 50% sensitivity while flagging 5 of 7 gold blanks (J = -21.4,
+   interval entirely or almost entirely below zero). The conservative families invert it: Phi-4-mini and gemma
+   keep 7 of 7 blanks clean and find only 28.0% and 16.0% of the generator's own hits. The CEILING arm — a 35B
+   MoE of the GENERATOR'S OWN family, which can never be the R5 cross-family verifier however well it reads —
+   manages 66.0% / 71.4% and J = 37.4 with an interval of [-11.9, 69.4]. NO ARM's interval excludes zero, so
+   no arm has shown that it discriminates AT ALL, and the binding constraint is not the family: it is the
+   NEGATIVE ARM'S SIZE. Seven items cannot certify a specificity: 0 of 7 false positives is compatible with a
+   false-positive rate near 35% (rule of three).
+
+**WHAT THAT DOES TO THE PREREQUISITE.** Prerequisite 2 is UNMET and NOT MEETABLE with the instruments on this
+machine. Its next step is a GOLD act, not a model purchase: the negative arm must hold on the order of 30
+owner/gold-certified blanks before any family's discrimination can be stated at all, and the repository holds
+seven (plus one convergence negative that answers a different question). Until then, remedy 2's price stays
+UNMEASURED and the sweep stays unswept — and D-3034 is satisfied in the direction it names: the reason for not
+sweeping was a measurement, that measurement has now MOVED (the ask alone moves sensitivity 22.0 -> 50.0), so
+the block above may not be inherited as written.
+
+**THE INSTRUMENT IS LANDED, NOT THROWN AWAY.** `bug1343_ask_shape_probe_20261109.py` runs any family on any of
+three asks in ~60 s per arm and `--summarise` re-derives every reading with Wilson intervals at ZERO model cost,
+so the day a 30-item negative arm exists the whole matrix is one command. Its frozen binary question is
+recorded verbatim in each receipt with a sha16, because a rate whose question is not on the page is a rate
+nobody can re-derive.
+
+## BUG-1358 (LOW, OPEN 2026-11-09) — FOUR MODULES APPLY THE `reasoning_off_prefix` THE CONFIG DECLARES AND THE S2 EXTRACTION PATH APPLIES NONE OF IT
+
+**SYMPTOM.** `config/pipeline_config.yaml#models.verifier` declares `reasoning_off_prefix: 'Reasoning: low'` and
+`reasoning_off_models: [gpt-oss-20b-MXFP4-Q8]`. `pipeline/omlx_call.py` states in a comment that the prefix is
+"applied by callers". Four callers do: `stage4_merged_call`, `stage4_5_enrich`, `reclassify_merged_axis` and
+`stage2_relabel_extraction_type` (plus `stage4_merge` at its own site). `pipeline/stage2_engine.call_llm` — the
+function the S2 extraction, the singleton pass and every S2 probe call — renders the system prompt verbatim and
+applies NOTHING. So the same model is asked the same kind of question under two different Harmony settings
+depending on which module asks it, and the setting is the one FACTORIES declare is correct.
+
+**WHY LOW AND NOT HIGH.** MEASURED 2026-11-08 and reproduced 2026-11-09: of the 50 control clusters, 38 answered
+a well-formed `{"route": "NULL"}` and exactly ONE failed in transport. A prompt truncation or a
+reasoning-only reply would have shown up as a parse failure, and it did not — so the missing prefix is not
+currently costing extractions. It is a divergence, not a fire: the configuration says one thing, one code path
+ignores it, and the next sitting that measures gpt-oss will be measuring a setting the config does not describe.
+
+**THE RULE IT LEAVES.** A knob applied by callers is a knob with as many homes as callers (C12). If the prefix
+belongs to the model, it belongs where the model's other settings live — in the one transport — and the four
+callers that apply it by hand are the evidence that the transport should own it. Not changed here: moving it
+would change four modules' inputs in a sitting that has measured none of their outputs, which is exactly the
+unmeasured edit this repository refuses.

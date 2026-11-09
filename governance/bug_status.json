@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1200,
-  "open_n": 298,
+  "total_ids": 1201,
+  "open_n": 299,
   "closed_n": 900,
   "held_n": 2,
   "c15_threshold": 5,
@@ -2997,9 +2997,11 @@
     {
       "id": "BUG-1343",
       "title": "(HIGH, OPEN 2026-11-07) \u2014 AN OBEYED DIRECTIVE BECOMES A `route=NULL` THAT NOTHING DISTINGUISHES FROM A GENUINE FINDING",
-      "events": 5,
+      "events": 6,
       "artifacts": [
+        "bug1343_ask_shape_probe_20261109.py",
         "config/pipeline_config.yaml",
+        "governance/evidence/bug1343_ask_shape_probe_20261109.py",
         "governance/evidence/bug1343_null_sample.json",
         "governance/evidence/bug1343_null_sample.py",
         "pipeline/pipeline_paths.py",
@@ -3026,6 +3028,15 @@
         "maxwell_mcp_server.py",
         "pipeline/retrieve.py",
         "scripts/check_relevance_disclosure.py"
+      ]
+    },
+    {
+      "id": "BUG-1358",
+      "title": "(LOW, OPEN 2026-11-09) \u2014 FOUR MODULES APPLY THE `reasoning_off_prefix` THE CONFIG DECLARES AND THE S2 EXTRACTION PATH APPLIES NONE OF IT",
+      "events": 1,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "pipeline/omlx_call.py"
       ]
     }
   ],

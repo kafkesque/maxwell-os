@@ -1,4 +1,4 @@
-"""widen_plan_3395_3396.py - grant FOUR new paths in governance/session_plan_20260924.yaml by SURGICAL SPLICE.
+"""widen_plan_3395_3396.py - grant new paths in governance/session_plan_20260924.yaml by SURGICAL SPLICE.
 
 WHY NOT A ROUND-TRIP (MEASURED 2026-11-08): yaml.safe_load + yaml.safe_dump over this file is NOT byte-stable -
 3,291 lines in, 3,282 out, and the five `#` comment lines are gone. An earlier widening did round-trip it, which
@@ -6,6 +6,10 @@ is why the file now carries only five comments; that is not a reason to keep doi
 `- path` lines at the end of the `may_touch:` block and appends the new `widening_log` entry at end of file, and
 touches nothing else. The caller proves it: every pre-existing entry is compared by value before and after, and the
 line count must move by exactly the number of lines inserted.
+
+THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one home for the operation, C12), and
+each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
+second writer that splices the same file a different way.
 """
 from __future__ import annotations
 
@@ -19,48 +23,62 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "D-3395 / D-3396 - THE FAN-OUT CAP'S MODE IS MEASURED"
+MARKER = "D-3400 - A VERIFIER'S SENSITIVITY IS A PROPERTY OF THE QUESTION"
 
 PATHS = [
-    "governance/evidence/bug1343_null_sidecar_20261109.py",
-    "governance/evidence/golden_reanchor_certification_20261108.json",
+    "governance/evidence/bug1343_ask_shape_probe_20261109.py",
+    "governance/evidence/bug1343_ask_shape_evidence_20261109.py",
+    "governance/evidence/bug1343_askshape_gptoss_20261109.json",
+    "governance/evidence/bug1343_askshape_phi4mini_20261109.json",
+    "governance/evidence/bug1343_askshape_gemma4e4b_20261109.json",
+    "governance/evidence/bug1343_askshape_ceiling_qwen36_20261109.json",
+    "governance/evidence/bug1343_askshape_summary_20261109.json",
 ]
 
 ADDITIONS = [
-    {"pattern": "scripts/check_engine_batching.py",
-     "why": "D-3395/BUG-1357: the control that MAY move engine.fanout.max_parallel and had never existed. It "
-            "measures serial wall against concurrent wall for identical work at the DECLARED width, voids the ratio "
-            "when the two legs did unequal work, discards a warm-up call, requires every round to land on one side "
-            "of a declared band, judges the MODE at the widest width and the CAP's stated reason separately, and "
-            "stamps each receipt with the engine build and an age limit. Wired as `just engine-batching`."},
-    {"pattern": "governance/engine_batching.jsonl",
-     "why": "the declared ledger (`engine.batching.control.ledger`): one row per recorded reading with the build, "
-            "the per-round walls, the band, the informational widths and both verdicts. It did not exist before this "
-            "sitting because nothing had ever measured the cap."},
-    {"pattern": "governance/evidence/golden_reanchor_certify_20261108.py",
-     "why": "the read-only certification of the owner's SIGNED 2026-11-08 re-anchor sheet: it calls the ONE pure "
-            "judgment (judge_review) and diffs the resulting expected set against the SERVED ruler, so it cannot "
-            "drift from the applier. It writes no golden and takes no backup, because a zero-delta apply would "
-            "replace a live owner-signed artefact with the same bytes under a new stamp."},
-    {"pattern": "governance/evidence/golden_reanchor_certification_20261108.json",
-     "why": "its receipt: 239 rows signed, 120 anchor, 119 signed-but-blank (a signature that attests no "
-            "proposition), 29/29 queries judged, 0 faults, delta +0/-0/reordered 0 against the live ruler."},
+    {"pattern": "governance/evidence/bug1343_ask_shape_probe_20261109.py",
+     "why": "BUG-1343 prerequisite 2's instrument: three asks (the shipped extract, the frozen binary question the "
+            "remedy's own text names, and the extract ask plus the Harmony prefix the config declares) over any "
+            "family, importing the landed harness's population and SEEDED control draw rather than re-implementing "
+            "them, with a `--summarise` mode that re-derives every reading with Wilson intervals at zero model cost."},
+    {"pattern": "governance/evidence/bug1343_ask_shape_evidence_20261109.py",
+     "why": "the writer behind the BUG-1343 amendment and D-3400: append-only to the buglog, guarded regeneration "
+            "for the registry, so the measurement and the rule it leaves behind cannot drift from each other."},
+    {"pattern": "governance/evidence/bug1343_askshape_gptoss_20261109.json",
+     "why": "the arm that decides the ASK question on ONE family with everything else held fixed: extract 22.0% "
+            "(the 2026-11-08 figure, reproduced on the same eleven clusters) against binary 50.0%, with the seven "
+            "applicable gold negatives at 28.6% specificity."},
+    {"pattern": "governance/evidence/bug1343_askshape_phi4mini_20261109.json",
+     "why": "the conservative profile: 28.0% sensitivity with 100% specificity on 7 gold blanks - the mirror image "
+            "of gpt-oss, and the evidence that sensitivity and specificity trade off across families here."},
+    {"pattern": "governance/evidence/bug1343_askshape_gemma4e4b_20261109.json",
+     "why": "the second conservative family, 16.0% / 100%: it bounds how low a local cross-family verifier's "
+            "sensitivity falls while keeping the blanks clean."},
+    {"pattern": "governance/evidence/bug1343_askshape_ceiling_qwen36_20261109.json",
+     "why": "the CEILING arm - a 35B MoE of the GENERATOR'S OWN family, disqualified as an R5 verifier by "
+            "construction and carried only to bound what a much larger local model reaches: 66.0% / 71.4%, "
+            "J = 37.4 with an interval spanning zero."},
+    {"pattern": "governance/evidence/bug1343_askshape_summary_20261109.json",
+     "why": "the derived matrix with Wilson intervals for every arm and the verdict that NO arm's interval excludes "
+            "zero, so the binding constraint is the negative arm's size (7 certified blanks) and not the model."},
 ]
-
 ADDENDUM = (
-    "D-3395 / D-3396 - THE FAN-OUT CAP'S MODE IS MEASURED, AND THE THREE CLOUD DOORS ARE ANSWERED AS SEATS. "
-    "(1) THE OWNER'S SHEET IS DONE AND NOTHING ELSE IS OWED ON IT: he signed owner_signature on all 239 rows of "
-    "governance/golden_reanchor_prefilled_20261108.csv and wrote no new token on the 119 blank ones, so the sheet "
-    "was read through the ONE judgment and diffed against the served ruler - 0 added, 0 removed, 0 reordered. "
-    "Nothing is applied, because a zero-delta apply is churn on an owner-signed artefact, and the 119 signatures "
-    "that sit on blank decisions are recorded as SIGNED and never JUDGED. (2) THE FAN-OUT CAP STOPPED BEING A "
-    "GUESS: engine.batching declares the scheduling mode and its cap's REASON, and scripts/check_engine_batching.py "
-    "measures it - width 3 = 1.23-1.30x, width 6 = 2.17-2.27x aggregate, so this host BATCHES and the cap of 3 is "
-    "kept for MEMORY with the width-6 gain recorded as an unexploited lever (BUG-1357 FIXED, D-3395). (3) THE "
-    "FREE-TIER QUESTION IS ANSWERED AS AN ALLOCATION AND NOT AS A CAPABILITY LIST: one of the three doors is real, "
-    "none of them may carry repo-derived material, and the expiry is a property of the PERMISSION rather than of a "
-    "vendor, so a new key does not reset the clock (D-3396). FOUR paths are granted, each as ONE named path; the "
-    "sitting touches no existing path outside governance/ that was not already declared."
+    "D-3400 - A VERIFIER'S SENSITIVITY IS A PROPERTY OF THE QUESTION. BUG-1343's remedy 2 was priced on 2026-11-08 "
+    "with a 22.4% control-arm pass rate used as a SENSITIVITY denominator (2.0 / 0.224 = 8.9%). Reading the receipt "
+    "against the remedy before buying anything showed two different instruments: the remedy's text has the second "
+    "family ask ONE BINARY QUESTION, while the harness sends the SHIPPED full-extraction prompt and counts a pass "
+    "only on a complete schema-valid route:FB. Five arms were then measured on the SAME seeded 50 controls - "
+    "gpt-oss extract 22.0% (exactly reproducing the eleven clusters of 2026-11-08), gpt-oss binary 50.0%, Phi-4-mini "
+    "28.0%, gemma-4-E4B 16.0%, and a Qwen3.6-35B ceiling 66.0% - each paired with the seven APPLICABLE gold "
+    "negatives. The ask alone is worth 2.3x on one family, the looser ask spends ALL of the discrimination "
+    "(gpt-oss J = -21.4), and NO arm's Wilson interval excludes zero, so no arm has shown that it discriminates at "
+    "all. The implied 8.9% is WITHDRAWN as a coefficient; the sweep's own yield (1.9-2.0% of 209, n=209) is the "
+    "number that prices a sweep and never needed a correction. Prerequisite 2 is UNMET and its blocker is the "
+    "NEGATIVE ARM (7 certified blanks cannot certify a specificity - 0 of 7 is compatible with a 35% false-positive "
+    "rate), so the next act is a GOLD act, not a model purchase. SEPARATELY RECORDED (BUG-1358, not fixed): the "
+    "reasoning_off_prefix the config declares is applied by four modules and by the S2 extraction path not at all, "
+    "measured to cost no extractions today and left alone rather than edited unmeasured. SEVEN paths are granted, "
+    "each as ONE named path."
 )
 
 
@@ -80,12 +98,12 @@ def main() -> int:
     lines = lines[:stop] + [f"- {p}" for p in added] + lines[stop:]
 
     entry = {
-        "date": "2026-11-08",
+        "date": "2026-11-09",
         "actor": "assistant",
-        "owner_ack": "the standing instruction for this sitting: answer the sheet question with a measurement, pick "
-                     "the most capable free models per door and say what they may carry, then take the highest-"
-                     "leverage next step and stop only for a human. This grant widens FORM (the artefacts the "
-                     "sitting actually produced), never scope.",
+        "owner_ack": "the standing instruction for this sitting: examine every open task, bug and decision through "
+                     "the highest-leverage lens and follow consequential order, take the next step rather than "
+                     "re-propose it, forensically audit before any implementation, and stop only at a human gate. "
+                     "This grant widens FORM (the artefacts the sitting actually produced), never scope.",
         "addendum": ADDENDUM,
         "additions": [a for a in ADDITIONS if a["pattern"] in added],
         "may_touch_untouched": False,

@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-07'
+updated: '2026-11-09'
 tasks:
 - id: T-1
   priority: MUST
@@ -68,27 +68,24 @@ tasks:
     0.862, hybrid 0.931 | the review as a SET (29x120 anchors, governance/golden_reanchor_proposed_v5.yaml): production 1.000/0.954/0.414, fts 0.408, vector 0.694, hybrid 0.712 (python3 pipeline/retrieval_benchmark.py,
     2026-10-13) | THE SHRINK GUARD ON THE SAME SURFACE LANDED 2026-10-23 (D-3131, spec INV-11, BUG-968): --apply writes the golden from the DRAFT alone, so before INV-11 a live query the draft omitted was
     DELETED with no verdict; the two remaining pointer-authority defects are BUG-969 (the stored id snapshot is unioned into the denominator) and BUG-970 (an ambiguous label excludes a whole query, loosening
-    a set-valued ruler). | MEASURED 2026-11-08 (governance/evidence/golden_reanchor_gap_20261108.json): the 2026-11-08
-    re-anchor sheet is NOT 232 judgments - the live ruler is byte-for-byte the owner''s 2026-10-13 signature (29/29
-    queries, 120/120 names, same order, 0 mismatches), so 113 of its 232 rows REPLAY an owner-signed name and the only
-    new content is 7 signed names that fell to rank 9-14 of 40 on the same leg (they still exist and still PASS, so
-    they are a retrieval reading, not dead anchors) plus 119 candidates the owner has never judged. A pre-filled sheet
-    (governance/golden_reanchor_prefilled_20261108.csv, 120 anchor rows, owner_signature the ONLY empty cell, 0 faults
-    through judge_review) turns the owner lane into one column fill; keeping the 7 makes the ruler STRICTER
-    (D-2991), so nothing about this re-anchor loosens the instrument.
-    || MEASURED 2026-11-08 (D-3394, the fast-track this task''s own handoff asked for): a LOCAL PANEL CANNOT ORDER HIS
-    ATTENTION ON THE 119 UNJUDGED ROWS. Three local families, two declared questions, six control readings against his
-    2026-10-13 labels - the 120 anchor rows are true positives for the question because all 150 reviewed rows carry a
-    DIFFERENT candidate name, and the 19 ambiguous rows are the negatives. Sensitivity 0.33 and 0.12 under ''is this the
-    SAME principle''; 0.52 / 0.87 / 1.00 under ''would a reader ACCEPT this, including a narrower instance''. Specificity
-    0.95 / 1.00, then 0.84 / 0.53 / 0.40. NO family cleared the declared floor (sens >= 0.85, spec >= 0.70) under either
-    question, so every row of governance/golden_reanchor_sheet_20261108_panel.csv is marked 0-NO-STANDING and the 66-row
-    disagreement file is an INVENTORY, not a work queue. What that changes HERE: the 120 anchor rows need a signature and
-    no judgment (113 replay his own names; 7 are names he signed that had fallen outside the 8-row window and still PASS),
-    and the 119 are OPTIONAL - leaving them blank keeps the ruler byte-for-byte as it is today. Marking them all would
-    take the expected set from 120 names to 239 (mean 4.14 -> 8.24 per query), the STRICTER direction under D-2991, so it
-    is a decision about what the ruler demands rather than a formality.
-    | MEASURED 2026-11-08 SECOND PASS (governance/evidence/golden_reanchor_certification_20261108.json): THE SIGNATURE HALF IS CLOSED AND NOTHING ELSE IS OWED ON THE SHEET. The owner signed `owner_signature` on all 239 rows of governance/golden_reanchor_prefilled_20261108.csv (fill-down: 120 already read `anchor`, 119 were blank) and wrote no new token on the 119. Read through the ONE judgment (judge_review): 29/29 queries carry a verdict, 120 anchor names, 0 faults, 0 abstentions - and the delta against the SERVED ruler is +0 / -0 / reordered 0. So a fresh 232-candidate run re-derives config/golden/retrieval_queries.yaml EXACTLY, and --apply is deliberately NOT run: rewriting a live owner-signed artefact with the same bytes under a new stamp is churn, not certification (D-3273: two receipts with different stamps are incomparable). RESIDUAL, named so it cannot be miscounted later: 119 of the 239 signatures attest NO PROPOSITION, because a signature on a row whose decision is blank has nothing to attest - they are SIGNED, never JUDGED, and the ruler is unaffected because --apply reads expected_names from `anchor` rows only. The saturation this task exists for is therefore NOT touched by the sheet in either direction: 120 names stay 120 names, mean 4.14 per query, recall@10 1.000. The growth act remains T-116.'
+    a set-valued ruler). | MEASURED 2026-11-08 (governance/evidence/golden_reanchor_gap_20261108.json): the 2026-11-08 re-anchor sheet is NOT 232 judgments - the live ruler is byte-for-byte the owner''s
+    2026-10-13 signature (29/29 queries, 120/120 names, same order, 0 mismatches), so 113 of its 232 rows REPLAY an owner-signed name and the only new content is 7 signed names that fell to rank 9-14 of
+    40 on the same leg (they still exist and still PASS, so they are a retrieval reading, not dead anchors) plus 119 candidates the owner has never judged. A pre-filled sheet (governance/golden_reanchor_prefilled_20261108.csv,
+    120 anchor rows, owner_signature the ONLY empty cell, 0 faults through judge_review) turns the owner lane into one column fill; keeping the 7 makes the ruler STRICTER (D-2991), so nothing about this
+    re-anchor loosens the instrument. || MEASURED 2026-11-08 (D-3394, the fast-track this task''s own handoff asked for): a LOCAL PANEL CANNOT ORDER HIS ATTENTION ON THE 119 UNJUDGED ROWS. Three local families,
+    two declared questions, six control readings against his 2026-10-13 labels - the 120 anchor rows are true positives for the question because all 150 reviewed rows carry a DIFFERENT candidate name, and
+    the 19 ambiguous rows are the negatives. Sensitivity 0.33 and 0.12 under ''is this the SAME principle''; 0.52 / 0.87 / 1.00 under ''would a reader ACCEPT this, including a narrower instance''. Specificity
+    0.95 / 1.00, then 0.84 / 0.53 / 0.40. NO family cleared the declared floor (sens >= 0.85, spec >= 0.70) under either question, so every row of governance/golden_reanchor_sheet_20261108_panel.csv is
+    marked 0-NO-STANDING and the 66-row disagreement file is an INVENTORY, not a work queue. What that changes HERE: the 120 anchor rows need a signature and no judgment (113 replay his own names; 7 are
+    names he signed that had fallen outside the 8-row window and still PASS), and the 119 are OPTIONAL - leaving them blank keeps the ruler byte-for-byte as it is today. Marking them all would take the
+    expected set from 120 names to 239 (mean 4.14 -> 8.24 per query), the STRICTER direction under D-2991, so it is a decision about what the ruler demands rather than a formality. | MEASURED 2026-11-08
+    SECOND PASS (governance/evidence/golden_reanchor_certification_20261108.json): THE SIGNATURE HALF IS CLOSED AND NOTHING ELSE IS OWED ON THE SHEET. The owner signed `owner_signature` on all 239 rows
+    of governance/golden_reanchor_prefilled_20261108.csv (fill-down: 120 already read `anchor`, 119 were blank) and wrote no new token on the 119. Read through the ONE judgment (judge_review): 29/29 queries
+    carry a verdict, 120 anchor names, 0 faults, 0 abstentions - and the delta against the SERVED ruler is +0 / -0 / reordered 0. So a fresh 232-candidate run re-derives config/golden/retrieval_queries.yaml
+    EXACTLY, and --apply is deliberately NOT run: rewriting a live owner-signed artefact with the same bytes under a new stamp is churn, not certification (D-3273: two receipts with different stamps are
+    incomparable). RESIDUAL, named so it cannot be miscounted later: 119 of the 239 signatures attest NO PROPOSITION, because a signature on a row whose decision is blank has nothing to attest - they are
+    SIGNED, never JUDGED, and the ruler is unaffected because --apply reads expected_names from `anchor` rows only. The saturation this task exists for is therefore NOT touched by the sheet in either direction:
+    120 names stay 120 names, mean 4.14 per query, recall@10 1.000. The growth act remains T-116.'
   gate: 'THE SIGNATURE HALF IS COMPLETE AND THE WRITER HAS NOW RUN (2026-10-14). Declared: reanchor.anchor_mode: set, reviewed_sheet + reviewed_draft in config/pipeline_config.yaml. BUG-784 fixed the READER;
     BUG-787 fixed the WRITER, which was wired to the GENERATOR''s sheet (args.csv/args.yaml_out) while --check read the declared one - so --apply refused all 29 queries over a COMPLETED signed act. Both
     modes now resolve their inputs through ONE helper (reviewed_inputs) and the two files are printed. MEASURED: --check rc 0 (29/29 verdicts, 120 anchor names, 19 abstentions, every chosen anchor carrying
@@ -999,16 +996,24 @@ tasks:
     2026-10-16 with 24 known-answer controls; a deletion batch is a separate act and is not part of this task (T-147 wires the face, and pipeline/safe_delete.py remains the only deleter, R-D410).'
 - id: T-143
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: 'RESOURCE-CLASS THE FAN-OUT: the engine pool is a mutex, the governed homes are a single writer'
   source: D-3015; governance/PARALLEL_EXECUTION_DOCTRINE_20261015.md; pipeline/subagent_fanout.py
   evidence: 'MEASURED 2026-10-15: the engine declares model_count 9 / loaded 3 / final_ceiling 56.6 GB, so a fan-out of three is safe and a fan-out of nine schedules an eviction (BUG-803). The pool has
     ONE resident set: any job that loads a fourth model changes the latency of every other job. The governance homes take APPEND-ONLY land scripts (BUG-817): two writers on one register is data loss, not
-    parallelism.
-    | MEASURED 2026-11-08 (D-3395): THE ENGINE POOL CAP IS NOW MEASURED, AND IT IS NOT A THROUGHPUT CAP. scripts/check_engine_batching.py, fixture Qwen3-4B-Instruct-2507-4bit, 192 tokens per request, warm-up discarded, four runs: width 3 returns 1.23-1.30x the aggregate throughput of the same three requests run serially, width 6 returns 2.17-2.27x (576 tok in 11.7-12.1 s serial vs 9.1-9.7 s concurrent; 1152 tok in 23.8-25.0 s serial vs 10.6-11.0 s concurrent). So the engine BATCHES, and engine.batching.mode is `continuous` - the `serial` declaration it replaced was a prior read off a 3.88x WALL-CLOCK figure taken on a different fixture. The cap of 3 is deliberately NOT raised: engine.batching.cap_basis=memory, because a fan-out child is a whole agent CONVERSATION whose prefill multiplies with the wave (BUG-803/BUG-950), so the 2.20x at width 6 is an UNEXPLOITED LEVER that belongs to a BOUNDED-CALL pool (a recipe with mode: oneshot) and spending it requires the memory gate these resource classes exist to provide. Order: resource classes first, then a one-shot pool at width 6, then re-measure.'
+    parallelism. | MEASURED 2026-11-08 (D-3395): THE ENGINE POOL CAP IS NOW MEASURED, AND IT IS NOT A THROUGHPUT CAP. scripts/check_engine_batching.py, fixture Qwen3-4B-Instruct-2507-4bit, 192 tokens per
+    request, warm-up discarded, four runs: width 3 returns 1.23-1.30x the aggregate throughput of the same three requests run serially, width 6 returns 2.17-2.27x (576 tok in 11.7-12.1 s serial vs 9.1-9.7
+    s concurrent; 1152 tok in 23.8-25.0 s serial vs 10.6-11.0 s concurrent). So the engine BATCHES, and engine.batching.mode is `continuous` - the `serial` declaration it replaced was a prior read off a
+    3.88x WALL-CLOCK figure taken on a different fixture. The cap of 3 is deliberately NOT raised: engine.batching.cap_basis=memory, because a fan-out child is a whole agent CONVERSATION whose prefill multiplies
+    with the wave (BUG-803/BUG-950), so the 2.20x at width 6 is an UNEXPLOITED LEVER that belongs to a BOUNDED-CALL pool (a recipe with mode: oneshot) and spending it requires the memory gate these resource
+    classes exist to provide. Order: resource classes first, then a one-shot pool at width 6, then re-measure.'
   gate: 'pipeline: add a resource_class per fan-out task (ENGINE_POOL capped at engine.fanout.max_parallel, CPU_IO capped at cores, WRITE strictly serial) and make the planner REFUSE a task whose class
     is not declared. Proof: a six-task plan where the three ENGINE_POOL tasks serialize and the CPU_IO tasks run wide.'
+  closed: '2026-11-09'
+  closure_evidence: 'python3 pipeline/subagent_fanout.py --selftest -> 71/71; T143 checks: engine admits its declared width and holds the fourth; six IO run wide beside the engine''s three; WRITE admits
+    exactly one and the second WAITS; an UNDECLARED pool is a FAULT; live pool_caps {''engine'': 3, ''io'': 10, ''write'': 1}'
+  closed_by: agent session 2026-11-09
 - id: T-144
   priority: SHOULD
   state: done
@@ -2018,7 +2023,7 @@ tasks:
     on the home AND on stage5. ORIGINAL GATE: a control asserts the ordering invariant on a fixture and the S5 checkpoint invalidation is accepted in the same commit.'
 - id: T-197
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: 'CLOSE THE 14 OWNER-CERTIFIED EXTRACTION GAPS: make one certified concept land as a SERVABLE (PASS) row, not a quarantine'
   why: 'The owner certified presence of 14 concepts the extractor never produced (T-195 closed 2026-10-24; rail RED at 45/59 concepts, 419/433 expectations). Closing them is the ONLY act that turns that
@@ -2051,6 +2056,9 @@ tasks:
     declared label. DECISION D-3160 (RATIFIED 2026-10-26): the fix is ADOPTED as a COMPOSED design - single insert = the bulk S2 path (option 3), window fixed once in that shared path (option 1), generator-side
     mechanism floor that REFUSES a short reply (option 2, anti-vacuous-pass BUG-967). Milestone D-3140 (one concept prints PASS) is DONE; the GOAL (insert the 14 certified concepts, --check 59/59 and 433/433)
     is OPEN, so this task is re-scoped from done to open.'
+  closed: '2026-11-09'
+  closure_evidence: python3 scripts/check_extraction_recall.py --check -> rc=0 CLEAN; governance/EXTRACTION_RECALL_REPORT.json result.concept_recall=1.0, expectations 433/433, missing_concepts []
+  closed_by: agent session 2026-11-09
 - id: T-198
   priority: SHOULD
   state: open

@@ -1,0 +1,693 @@
+{
+  "bug": "BUG-1343",
+  "prerequisite": 2,
+  "what": "whether family B's control-arm sensitivity is limited by the ASK (a binary judgement) or by the FAMILY (an inability to extract), and whether a binary detector discriminates at all",
+  "instrument": {
+    "family": "Phi-4-mini-instruct-8bit",
+    "asks": [
+      "binary"
+    ],
+    "controls": 50,
+    "negatives": 8,
+    "temp": 0.0,
+    "transport": "pipeline.stage2_extract.call_llm (the shipped call)",
+    "passages": "build_convergent_prompt / build_single_source_prompt -> evidence_passages (the shipped sampling and the declared budget)",
+    "extract_arm": "bug1343_null_sample._re_read (imported, not re-implemented)",
+    "binary_system_sha16": "8f7ecc8d559b2ab7",
+    "binary_system": "You answer ONE question about a passage. Reply with JSON only - no explanation, no other keys.\n\nQUESTION: does the passage state at least one reusable idea of any of these kinds?\n  - a principle (a general claim about how something works, with a mechanism)\n  - a process template (ordered steps that produce an outcome)\n  - a process instance (one concrete application of such steps)\n  - a tool instruction (how to use an instrument or a technique)\n  - a growth edge (a named limit of a method, with what it costs)\n\nAnswer exactly one of:\n  {\"route\": \"FB\"}    the passage states at least one such idea\n  {\"route\": \"NULL\"}  the passage states none of them\n",
+    "control_draw": "bug1343_null_sample._draw_controls (seeded, so the SAME 50 clusters as the 2026-11-08 receipt)"
+  },
+  "census": {
+    "clusters": 12514,
+    "stage2_rows": 8217,
+    "with_fb": 8217,
+    "with_no_fb": 4415
+  },
+  "control_ids": [
+    "cluster_34486_s4",
+    "cluster_15411",
+    "cluster_38814",
+    "cluster_8964",
+    "cluster_40540",
+    "cluster_18226",
+    "cluster_8550",
+    "cluster_17056",
+    "cluster_23847",
+    "cluster_32156",
+    "cluster_22642",
+    "cluster_164",
+    "cluster_17780",
+    "cluster_29265",
+    "cluster_3591",
+    "cluster_5807_s0",
+    "cluster_10792",
+    "cluster_14468",
+    "cluster_18815",
+    "cluster_13512",
+    "cluster_36565",
+    "cluster_4111",
+    "cluster_40286",
+    "cluster_1837",
+    "cluster_8021",
+    "cluster_8536",
+    "cluster_2664",
+    "cluster_28829",
+    "cluster_30786",
+    "cluster_14471",
+    "cluster_27755",
+    "cluster_17338_s6",
+    "cluster_754",
+    "cluster_8711",
+    "cluster_20352",
+    "cluster_5816",
+    "cluster_15316",
+    "cluster_18914",
+    "cluster_35961_s0",
+    "cluster_32665",
+    "cluster_36727",
+    "cluster_21293",
+    "cluster_12363",
+    "cluster_10679_s3",
+    "cluster_31636",
+    "cluster_13209",
+    "cluster_25603",
+    "cluster_30089",
+    "cluster_22407",
+    "cluster_6550"
+  ],
+  "controls": {
+    "binary": [
+      {
+        "cluster_id": "cluster_34486_s4",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 316,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_15411",
+        "passages": 3,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 3,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_38814",
+        "passages": 4,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_8964",
+        "passages": 3,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 3,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_40540",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_18226",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_8550",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_17056",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_23847",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_32156",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 10,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_22642",
+        "passages": 5,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 6,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_164",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_17780",
+        "passages": 3,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 3,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_29265",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_3591",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_5807_s0",
+        "passages": 5,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 338,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_10792",
+        "passages": 4,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_14468",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_18815",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_13512",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_36565",
+        "passages": 3,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_4111",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_40286",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_1837",
+        "passages": 5,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 5,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_8021",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_8536",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_2664",
+        "passages": 3,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 3,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_28829",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 8,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_30786",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_14471",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_27755",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_17338_s6",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 236,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_754",
+        "passages": 4,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_8711",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_20352",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_5816",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 8,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_15316",
+        "passages": 5,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 7,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_18914",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_35961_s0",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 298,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_32665",
+        "passages": 4,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_36727",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_21293",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_12363",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_10679_s3",
+        "passages": 5,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 585,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_31636",
+        "passages": 3,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 4,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_13209",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_25603",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": true,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_30089",
+        "passages": 2,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_22407",
+        "passages": 5,
+        "route": "NULL",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 5,
+        "is_convergent": false,
+        "kind": "control:binary"
+      },
+      {
+        "cluster_id": "cluster_6550",
+        "passages": 2,
+        "route": "FB",
+        "keys": 1,
+        "extra_keys": 0,
+        "size": 2,
+        "is_convergent": false,
+        "kind": "control:binary"
+      }
+    ]
+  },
+  "negatives": [
+    {
+      "cluster_id": "NEG-016",
+      "passages": 2,
+      "route": "FB",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": false
+    },
+    {
+      "cluster_id": "SS-NEG-002",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-004",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-005",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-003",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-007",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-001",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    },
+    {
+      "cluster_id": "SS-NEG-006",
+      "passages": 1,
+      "route": "NULL",
+      "keys": 1,
+      "extra_keys": 0,
+      "kind": "negative:binary",
+      "applicable": true
+    }
+  ],
+  "reading": {
+    "binary": {
+      "arm": "control:binary",
+      "re_read": 50,
+      "answered": 50,
+      "unanswered_transport": 0,
+      "still_FB": 14,
+      "pass_pct": 28.0,
+      "route_counts": {
+        "NULL": 36,
+        "FB": 14
+      },
+      "extra_keys_total": 0
+    },
+    "negative": {
+      "arm": "negative:binary",
+      "n": 8,
+      "applicable": 7,
+      "inapplicable": 1,
+      "answered": 7,
+      "false_positive": 0,
+      "specificity_pct": 100.0,
+      "route_counts": {
+        "FB": 1,
+        "NULL": 7
+      }
+    }
+  },
+  "discrimination_pct": 28.0,
+  "elapsed_seconds": 64.3,
+  "limits": [
+    "the control arm is the GENERATOR's hits, so both ask arms are measured on the easier half of the population; a family less sensitive on A's MISSES is not visible here",
+    "a high binary sensitivity is only usable with a high negative specificity, and the negative arm holds 7 APPLICABLE gold items (the 8th is a convergence negative and is excluded), so one item is 14.3 points (D-3295: a coefficient, not a census)",
+    "the binary ask carries NO few-shot examples while the extract ask carries the shipped golden ones; the difference between arms is therefore 'ask + examples', and a stricter design would hold the examples constant (declared, not hidden)",
+    "this receipt prices NOTHING: a binary verifier's flags still need an extraction stage, whose cost and accuracy are measured elsewhere",
+    "temp 0.0 makes each arm repeatable on THIS engine build only"
+  ]
+}

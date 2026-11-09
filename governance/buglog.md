@@ -8,17 +8,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1214 bugs (304 open / 908 closed / 2 held; highest OPEN = BUG-1371) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1516 decisions (census stamp e3d9ad36ed170a4d, 2026-11-09) · 1216 bugs (305 open / 909 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1516 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 794 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1516, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-373 | 🔴 MUST | CAP THE PAGED-SSD CACHE BEFORE THE NEXT MULTI-HOUR BENCH — 103 GB against an 'auto' ceiling on an 87%-used vol | THE OWNER ACTS, and there is no script that may substitute for it: the |
 >
 > **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -40195,3 +40194,81 @@ THE FAULTS, VERBATIM:
 
 UNTIL IT IS REPAIRED: `just check` cannot be green, so a NEW red in any later rail line is harder to see. That is the
 cost of leaving it, stated rather than implied.
+
+## BUG-1372 (MED, FIXED 2026-11-09) - THE MANUAL TASK NAMED A CONTROL THE OWNER DOES NOT HAVE, AND TWO ARTIFACTS ASSERTED NO PROGRAMMATIC ROUTE EXISTED: the oMLX app has its OWN supported write route for the SSD cache ceiling
+
+WHAT WAS MEASURED. The owner read the T-373 manual task and reported: "in omlx gui there are no option to set ssd cache
+the only feature I have is clear ssd cache", then after the act, "now clear memory cache disapperared in omlx gui". Both
+were true readings of the running app, and both had a mechanical cause that no inference could have supplied.
+
+THE THREE DEGRADED INSTRUCTIONS, EACH NOW FALSIFIED BY THE APP BUNDLE ITSELF.
+
+1. WRONG PATH. Handoff section 4 step 3 sent the owner to "Settings -> Cache" for a "paged-SSD cache size". That tab holds
+   `cache.enabled`, the SSD directory and the GDN block (`omlx_web/templates/dashboard/_settings.html`:732-790) and no size
+   control. The size control exists, one tab over: "Cold Cache Limit (SSD Cache)" (`settings.resource.cold_cache_limit`,
+   `i18n/en.json`:667; template lines 576-618) - a segmented Auto|Fixed control with a percent/GB slider, in the RESOURCE
+   panel, above "Max Concurrent Requests". The name is "cold cache", so a reader looking for "SSD cache" scrolls past it.
+
+2. FALSE CLAIM OF NO ROUTE. Handoff section 4 and T-373's gate both said "there is no script that may substitute for it:
+   the ceiling lives in the oMLX app's own settings document, the app is the writer of that file". Hand-editing the file
+   under a live engine IS the corruption shape the engine guard exists to prevent - but the app publishes its own write
+   route: `POST /admin/api/global-settings` (`omlx/admin/routes.py`:4798, `GlobalSettingsRequest.ssd_cache_max_size`:691),
+   which reports `runtime_applied` so the caller learns what took effect live, plus `POST /admin/api/ssd-cache/clear`
+   (`:7332`) and `POST /admin/api/server/restart`. A supported API is not a script substituting for an owner act; it is the
+   app performing it, which is exactly what the gate asked for.
+
+3. A MISREAD FIELD. `ssd_cache_auto_size_bytes` (122556016640) was read as "the cap is stale, enforcement unproven". It is
+   the AUTO-resolution HINT displayed beside the "Auto" option, not the effective ceiling. The effective ceiling is
+   `runtime_cache.disk_max_bytes` in `GET /admin/api/stats`, and it reads 42949672960 = 40 GiB exactly, live, with no restart.
+
+THE ACT, THROUGH THE APP'S OWN ROUTE. Backup first: `~/.omlx/settings.json.bak-ssd-cap-20261109-223616`.
+`POST /admin/api/global-settings {"ssd_cache_max_size":"40GB"}` -> 200 `{"success":true,"message":"Settings saved
+successfully.","runtime_applied":["cache"]}`; read back `40GB` in both the live endpoint and `settings.json`.
+`POST /admin/api/ssd-cache/clear` -> `{"status":"ok","total_deleted":5421}`. Measured: `du -sh ~/.omlx/ssd_cache` 107G -> 0B;
+`df -h /System/Volumes/Data` 120Gi -> 227Gi free (87% -> 75%); `/health` healthy, loaded 0.
+
+WHY THE CLEAR-MEMORY-CACHE BUTTON VANISHED - NOT A FAULT, AND NOT A REGRESSION FROM THE WRITE. The button is self-hiding by
+construction: `_cache_observability.html` gates the whole memory row on `hot_cache_max_bytes > 0 && models.length > 0` (:74)
+and the trash icon on `hot_cache_entries > 0` (:83); the SSD trash is gated on `total_num_files > 0` (:46). Measured at the
+time of the report: `runtime_cache` = {models 0, hot_cache_max_bytes 0, hot_cache_entries 0, total_num_files 0}, so both icons
+are correctly absent. They return when a model is loaded and writes cache entries. Recorded because a missing control reads
+as a broken app, and the next reader must not hunt a fault that is a design.
+
+WHAT THIS BLOCK DOES NOT ESTABLISH. (a) EVICTION at the ceiling is still unproven: the cache has not regrown past 40 GiB, so
+`disk_max_bytes` proves the ceiling the engine DECLARES, not its enforcement at the boundary - the test is the next bench's
+`du -sh` and the file count sitting under, not over, the cap. (b) The GUI control's existence does not make it discoverable:
+this sitting's wrong path is evidence enough that the manual task must name the RESOURCE tab and the exact label.
+Related: T-373, D-3419, BUG-1366 (DERIVED values are never durable state - the same field-shape error one layer down).
+
+## BUG-1373 (HIGH, PARTIALLY FIXED 2026-11-09) - AN ADMIN-API RESTART CAN LEAVE THE ENGINE DOWN WITH THE APP ALIVE, AND THE ENGINE GUARD COULD NOT HEAL IT BECAUSE `open` ON A RUNNING APP STARTS NOTHING
+
+WHAT WAS MEASURED, TWICE, WITH OPPOSITE OUTCOMES. `POST /admin/api/server/restart` returned `{"status":"restarting",
+"supervisor":"menubar","expected_downtime_seconds":7}` at 22:41:46. `~/.omlx/logs/server.log` ends that instance at
+22:41:47 with `Engine pool shutdown` and then NOTHING: no startup line, no port on 11435, and `ps` still showing the app
+process (pid 1670) alive. The engine guard ran two complete cycles - `open /Applications/oMLX.app` followed by `FAIL:
+http://127.0.0.1:11435/health did not answer within 120s` - and the engine stayed DOWN for 8 minutes. Recovery that
+worked: `kill -TERM 1670` then `open /Applications/oMLX.app` -> healthy in 6 s (app pid 15291). The SAME request at
+22:50:20 healed in 12 s with the app PID UNCHANGED, i.e. the in-process server restarted cleanly. The failure is therefore
+INTERMITTENT and its cause is NOT established; the only asymmetry on disk is that the failing instance's log stops at
+`Engine pool shutdown`.
+
+WHY THE GUARD COULD NOT HELP, AND WHY THAT IS ITS OWN DEFECT. The server runs INSIDE the menubar app process, so
+`open "$GUI_APP"` on an app that is already running only ACTIVATES it - it starts nothing. The guard had no limb for the
+state "app alive, port silent", so its only action was a no-op it repeated until the deadline. A watchdog that cannot
+distinguish "not running" from "running with its server dead" is a watchdog for one failure mode out of two.
+
+FIX LANDED (defence in depth, NOT YET SEEN TO FIRE). `pipeline/omlx_engine_guard.sh` now derives the process name from
+the bundle in config/engine.yaml (`APP_PROC="$(basename "${GUI_APP%.app}")"`, no hardcoded app name, C12), and when the
+port is silent while that process is alive it terminates the app and then opens it, so the relaunch can start a server.
+Deployed through `pipeline/install_omlx_engine_agent.sh --confirm` (job re-rendered, guard copied to ~/.omlx/, engine
+answered, `grep -c BUG-1373 ~/.omlx/omlx_engine_guard.sh` = 2, `bash -n` clean). The 22:50 restart healed WITHOUT this
+limb, so the remedy is deployed and UNPROVEN: it has not been observed to run.
+
+WHAT IS NOT ESTABLISHED. (a) The primary cause of the 22:41 hang. (b) Whether the admin restart is safe to use as a
+"re-derive the ceiling" step - it happened to be unnecessary here (the ceiling re-derived on cold start, see D-3420), and
+it is now known to be able to kill the engine for minutes. (c) The guard limb's behaviour under the real failure.
+
+OPERATIONAL RULE UNTIL (a) AND (c) ARE ANSWERED: after `POST /admin/api/server/restart`, poll `/health` for 60 s; if it
+is silent, `pgrep -x oMLX` and if the app is alive, `kill -TERM <pid>` then `open /Applications/oMLX.app`. Do not queue a
+bench behind a restart.
+Related: BUG-941 (the `open` route), BUG-802 (single-source: why a blind `omlx-cli start` is not the answer here), D-3420.

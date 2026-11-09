@@ -1,4 +1,28 @@
 #!/usr/bin/env bash
+# =============================================================================
+# PURPOSE
+#   Keep the oMLX engine UP across reboots WITHOUT ever starting a second server.
+#
+# CONTRACT
+#   inputs      engine host / port / bundle from config/engine.yaml, or the rendered
+#               OMLX_ENGINE_* environment when launchd runs this copy outside the repo
+#               (BUG-940: the Dropbox path is unreadable under TCC from launchd).
+#   exit 0      the engine answers $URL - either it already did (nothing started) or this
+#               run brought it up and it answered within WAIT_S.
+#   exit 1      the engine still does not answer within WAIT_S. The caller must retry; the
+#               launchd job declares KeepAlive {SuccessfulExit: false} for exactly this.
+#   side effects  reads /health; when the port is silent it may terminate the app process
+#               (only if it is ALIVE with no server, BUG-1373) and reopen the app. It never
+#               writes a repository file and never edits the app's settings document.
+#
+# WHAT IT REFUSES TO DO
+#   - start a server by any route other than the app itself (a blind "omlx-cli start" spawns a
+#     duplicate managed server, BUG-802), so the app stays the single source;
+#   - treat "app process alive" as "engine up" - the server runs inside the app and can be dead
+#     while the app lives (BUG-1373);
+#   - name a host, port, path or app name as a literal: every one of them is read from
+#     config/engine.yaml or derived from it (C12).
+# =============================================================================
 # BUG-802 remedy, GUARDED. The engine must survive a reboot - but it must not be started
 # TWICE. D2455/D2456 record that a blind start (omlx-cli restart / a bare "omlx start" while a
 # managed server is already running) spawns a DUPLICATE managed server; guard_stacks_single_source.py
@@ -54,6 +78,22 @@ if curl -s -o /dev/null -m 3 "$URL"; then
 fi
 
 echo "engine is down ($URL silent) - bringing up $GUI_APP"
+# BUG-1373, MEASURED 2026-11-09: the server runs INSIDE the menubar app process, so `open` on an app that
+# is ALREADY RUNNING is a no-op - it activates the app and starts nothing. `POST /admin/api/server/restart`
+# (supervisor=menubar) stops the server and leaves the app alive, so this guard retried `open` until its
+# 120 s deadline, exited 1, was retried by launchd, and the engine stayed DOWN for 8 minutes until the app
+# process was terminated and relaunched by hand (up in 6 s). Detect that shape by name and clear it.
+# The process name is DERIVED from the bundle in config/engine.yaml; no app name is hardcoded (C12).
+APP_PROC="$(basename "${GUI_APP%.app}")"
+APP_PID="$(pgrep -x "$APP_PROC" 2>/dev/null || true)"
+if [ -n "$APP_PID" ]; then
+  echo "note: $APP_PROC is ALIVE (pid $APP_PID) with no server on $URL - terminating it so the relaunch can start one (BUG-1373)"
+  kill -TERM $APP_PID 2>/dev/null || true
+  for _ in $(seq 1 20); do
+    pgrep -x "$APP_PROC" >/dev/null || break
+    sleep 1
+  done
+fi
 # BUG-941 restart route: `open -a <name>` is flaky; `open <full path>` reliably spawns the server.
 open "$GUI_APP" || { echo "FAIL: could not open $GUI_APP"; exit 1; }
 deadline=$(( $(date +%s) + WAIT_S ))

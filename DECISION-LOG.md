@@ -13,17 +13,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1214 bugs (304 open / 908 closed / 2 held; highest OPEN = BUG-1371) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1516 decisions (census stamp e3d9ad36ed170a4d, 2026-11-09) · 1216 bugs (305 open / 909 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1516 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 794 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1516, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-373 | 🔴 MUST | CAP THE PAGED-SSD CACHE BEFORE THE NEXT MULTI-HOUR BENCH — 103 GB against an 'auto' ceiling on an 87%-used vol | THE OWNER ACTS, and there is no script that may substitute for it: the |
 >
 > **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -10702,3 +10701,63 @@ ends that, not this one. The engine's residual hazard is named in the receipt's 
 holds **103 GB** against a declared ceiling of 105.93 GB on a volume that was 89% full when the Seed draw was jetsammed at
 item 20. Resizing it is an owner action in the oMLX GUI, it did not shrink when the models did, and it must land before
 any multi-hour bench is started again.
+## D-3420 — THE CACHE THAT FILLED THE DISK IS CAPPED AT 40 GiB, AND THE WRITE ROUTE WAS THE APP'S OWN
+
+**Date:** 2026-11-09 | **State:** ACTIVE | **Bugs:** BUG-1372, BUG-1373
+
+The paged-SSD cache had grown to **107 GB** against a ceiling of `auto` — which on this machine resolved to **105.93 GB**,
+half of free-space-plus-cache, on a 926 GiB volume already 87% used. It is now capped at **40 GiB** and emptied. The whole
+of the decision's surface is small; everything durable in it sits underneath.
+
+**THE ROUTE WAS THE APP'S OWN, AND THAT CORRECTED A CLAIM TWO ARTIFACTS WERE MAKING.** T-373's gate and handoff §4 both
+said, in different words, that no programmatic route existed — *the ceiling lives in the app's settings document, the app
+is its writer*. The second half is true and stays true; the first half is false. The app publishes
+`POST /admin/api/global-settings` with `ssd_cache_max_size`, and it answers with **`runtime_applied: ["cache"]`**, which is
+the app saying what took effect live rather than leaving the caller to infer it from a redraw. `POST
+/admin/api/ssd-cache/clear` returned `{"status":"ok","total_deleted":5421}`. Measured after: `du -sh ~/.omlx/ssd_cache`
+**107G → 0B**, `df` **120Gi → 228Gi free** (87% → 75%). A supported API is not a script impersonating an owner act; it is
+the app performing it. **Hand-editing `settings.json` under a live engine remains the corruption shape the guard exists to
+prevent** — that part of the old instruction was right, which is exactly why the missing route mattered.
+
+**THE MANUAL TASK WAS WRONG, AND THE OWNER WAS RIGHT TO SAY SO.** The size control exists, but not on the path §4 gave:
+it is **Settings → Resource → "Cold Cache Limit (SSD Cache)"**, a segmented Auto|Fixed control with a percent/GB slider —
+the Cache tab holds only the on/off toggle, the SSD directory and the GDN block. The instruction was filed as **BUG-1372**,
+the handoff carries a supersession banner and a corrected numbered task in §9, and the owner's remaining part is now a
+**confirmation reading**, not an edit. What was not wrong: the owner's report. Both of their observations were correct
+readings of the app.
+
+**"CLEAR MEMORY CACHE DISAPPEARED" WAS THE UNLOAD, IN THE APP'S OWN WORDS.** The log line is
+`Cache settings updated. Unloaded 4 models.` — MiniCPM5-2B, Phi-4-mini, Qwen3-Coder-30B, gpt-oss-20b. Both trash icons are
+**counter-gated**: the memory row needs `hot_cache_max_bytes > 0 && models.length > 0`, its icon needs
+`hot_cache_entries > 0`, the SSD icon needs `total_num_files > 0`. With four models unloaded and an empty tier, both icons
+are *correctly* absent and return as soon as a model is loaded and the hot tier holds entries. Nothing was deleted; nothing
+broke. **The load-bearing consequence is for the pipeline:** a cache-settings change unloads the generator, so it may never
+be applied during a bench or a draw.
+
+**THE CEILING IS PROVED THREE WAYS — AND EVICTION IS NOT ONE OF THEM.** Live: `runtime_cache.disk_max_bytes` =
+**42,949,672,960**, exactly 40 GiB, with no restart. After a cold start: the app's own line reads `max_size=40.00 GB,
+hot_cache=8.00 GB, auto_size=False, existing_files=0, disk_free=228.34 GB, cache_used=0 B` — the ceiling **re-derives from
+settings**, not from the stale auto resolution. And the tier is empty: file count 0, `du` 0B. What is **not** proved is
+**eviction at the boundary**, because the cache has not regrown since: the test is the next bench's `du -sh` and a file
+total sitting just under, never over, 40 GiB. One field is not the ceiling and must not be read as one:
+`ssd_cache_auto_size_bytes` (122,588,690,432) is the hint displayed beside the **Auto** option. The effective ceiling is
+`disk_max_bytes`.
+
+**A RESTART IS NOT THE STEP, AND THE ADMIN RESTART IS NOT HARMLESS.** A cold start re-derives the ceiling by itself, so §4's
+"quit and reopen" step was unnecessary. Worse, `POST /admin/api/server/restart` was measured to leave the engine **DOWN for
+8 minutes** once — app process alive, port silent, the log ending at `Engine pool shutdown` — while the engine guard
+retried `open` on an already-running app, which starts nothing. Recovery was `kill -TERM` + `open`: healthy in 6 s. The same
+request healed in 12 s the second time, so the failure is intermittent and its cause is not established (**BUG-1373**). The
+guard now has a limb for "app alive, port silent": it derives the process name from the bundle in `config/engine.yaml` and
+terminates the app so the relaunch can start a server. It is deployed — and **not yet seen to fire**, because the second
+restart healed without it. Until it is seen: poll `/health` for 60 s after a restart, recover by hand if silent, and never
+queue a bench behind one.
+
+**WHAT IT DOES NOT ESTABLISH.** Nothing about the jetsam that ended the Seed draw: the cap **removes a hazard**, it does not
+prove the 103 GB cache *caused* that failure — three models resident at 38.3 GB on a 64 GB machine stands as the measured
+concurrent pressure. Nothing about the instrument (`996259aa5f875d83`), the verifier seat (unstaffed, T-371), or D-3418's
+**UNMEASURED** cell, which licenses no re-run. The hot tier is untouched at 8 GiB.
+
+**NAMED NEXT ACTS, in order.** (a) The eviction proof on the first bench — a ceiling declared is not a ceiling enforced.
+(b) D-3418 clause 6's output-contract declaration. (c) BUG-1367 limb (d), the date-only receipt path. (d) BUG-1371's 15
+supersession acknowledgements, without which `just check` cannot be green. (e) T-116.

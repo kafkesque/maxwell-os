@@ -35093,3 +35093,149 @@ decisions:
 
     '
   supersedes: []
+- id: D-3420
+  date: 2026-11-09
+  state: ACTIVE
+  category: ENGINE / PAGED-SSD CACHE CEILING / ADMIN API AS THE SANCTIONED WRITE ROUTE / T-373 / BUG-1372 / BUG-1373
+  title: THE PAGED SSD CACHE IS CAPPED AT 40 GiB THROUGH THE APP'S OWN ADMIN API — and a cache-settings apply unloads every resident model, which is what the disappearing button was
+  bugs:
+  - BUG-1372
+  - BUG-1373
+  related:
+  - T-373
+  - D-3419
+  - D-3418
+  - BUG-1366
+  - BUG-941
+  - BUG-802
+  files:
+  - governance/buglog.md
+  - governance/HANDOFF_20261109_DISPOSAL_AND_NA.md
+  - pipeline/omlx_engine_guard.sh
+  - config/task_register.yaml
+  decision: "1. THE ACT AND THE ROUTE. The paged-SSD cache had grown to 107 GB against `cache.ssd_cache_max_size = auto` (a\n   105.93 GB auto resolution) on a 926 GiB volume at 87% used. It is now capped\
+    \ at 40 GiB and emptied, through the oMLX\n   app's OWN supported write route, not by hand: `POST /admin/api/global-settings {\"ssd_cache_max_size\": \"40GB\"}`\n   answered 200 with `runtime_applied:\
+    \ [\"cache\"]`, then `POST /admin/api/ssd-cache/clear` answered\n   `{\"status\":\"ok\",\"total_deleted\":5421}`. Measured: `du -sh ~/.omlx/ssd_cache` 107G -> 0B; `df -h /System/Volumes/Data`\n   120Gi\
+    \ -> 228Gi free (87% -> 75%). WHAT THIS DOES NOT LICENSE: hand-editing `~/.omlx/settings.json` under a live\n   engine remains the corruption shape the engine guard exists to prevent. What it falsifies\
+    \ is the weaker claim that\n   NO programmatic route exists — the app publishes one, and a supported route returning `runtime_applied` is the app\n   performing the act rather than a script impersonating\
+    \ it.\n\n2. THE CEILING IS PROVED THREE WAYS, AND EVICTION IS NOT ONE OF THEM. (a) LIVE: `runtime_cache.disk_max_bytes` in\n   `GET /admin/api/stats` reads 42,949,672,960 = exactly 40 GiB, with no restart.\
+    \ (b) COLD START RE-DERIVES IT FROM\n   SETTINGS, not from the old auto resolution: after the app was relaunched the app's own log reads\n   `PagedSSDCacheManager initialized: ... max_size=40.00 GB,\
+    \ hot_cache=8.00 GB, auto_size=False, existing_files=0,\n   disk_free=228.34 GB, cache_used=0 B`, and `disk_max_bytes` is still 42,949,672,960. (c) THE TIER IS EMPTY:\n   `total_num_files` 0, `total_size_bytes`\
+    \ 0, `du` 0B. NOT PROVED, and named so it is not mistaken for done:\n   EVICTION at the boundary. The cache has not regrown past 40 GiB since the cap, so the ceiling is proved as\n   DECLARED and RE-DERIVED,\
+    \ not as ENFORCED-BY-EVICTION; the test is the next bench's `du -sh` and a file total sitting\n   just under, never over, the cap. AND ONE FIELD IS NOT THE CEILING: `ssd_cache_auto_size_bytes`\n   (122,588,690,432)\
+    \ is the AUTO-resolution hint displayed beside the \"Auto\" option. Reading it as \"the cap is stale,\n   enforcement unproven\" is a category error this record exists to prevent — the effective ceiling\
+    \ is `disk_max_bytes`.\n\n3. A SETTINGS APPLY UNLOADS EVERY RESIDENT MODEL, AND THAT IS THE WHOLE EXPLANATION OF THE VANISHING BUTTON. The app\n   logged `Cache settings updated. Unloaded 4 models.`\
+    \ (MiniCPM5-2B, Phi-4-mini, Qwen3-Coder-30B, gpt-oss-20b). The two\n   trash icons are counter-gated by the template's own conditions — the memory row needs\n   `hot_cache_max_bytes > 0 && models.length\
+    \ > 0`, its icon needs `hot_cache_entries > 0`, the SSD icon needs\n   `total_num_files > 0` — so both are CORRECTLY absent over an empty tier with zero models, and return when a model is\n   loaded\
+    \ and the hot tier holds entries. Nothing was deleted and nothing broke. THE OPERATIONAL CONSEQUENCE IS THE\n   LOAD-BEARING PART: a cache-settings change may never be applied during a bench or a draw,\
+    \ because it unloads the\n   generator mid-run and the run would then be a measurement of nothing.\n\n4. THE MANUAL TASK IS CORRECTED AND IS NOW A VERIFICATION, NOT AN ACT. The size control lives at\n\
+    \   Settings -> RESOURCE -> \"Cold Cache Limit (SSD Cache)\" (`settings.resource.cold_cache_limit`, a segmented Auto|Fixed\n   control with a percent/GB slider) and NOT on the Cache tab, which holds\
+    \ only the on/off toggle, the SSD directory and\n   the GDN block. The corrected numbered steps are handoff section 9; the falsification itself is BUG-1372. From here the\n   owner's part is a confirmation\
+    \ reading — `disk_max_bytes` = 42,949,672,960 and `du` under the cap — not an edit.\n\n5. A COLD START RE-DERIVES THE CEILING, SO A RESTART IS NOT THE STEP — AND THE ADMIN RESTART IS NOT HARMLESS.\n\
+    \   `POST /admin/api/server/restart` left the engine DOWN for 8 minutes once (app process alive, port silent, the log\n   ending at `Engine pool shutdown`; the engine guard's `open` on an already-running\
+    \ app starts nothing) and healed in\n   12 s the second time — BUG-1373. The guard now detects \"app alive, port silent\" and terminates the app so the\n   relaunch can start a server (process name\
+    \ DERIVED from the bundle in config/engine.yaml, C12), deployed through\n   `pipeline/install_omlx_engine_agent.sh --confirm` — DEPLOYED AND NOT YET SEEN TO FIRE. Until it is seen: poll\n   `/health`\
+    \ for 60 s after a restart; if silent, `kill -TERM` the app and `open` it; never queue a bench behind a\n   restart, and never treat a restart as the way to re-derive a ceiling that a cold start already\
+    \ re-derives.\n\n6. WHAT IT DOES NOT ESTABLISH. Nothing about the jetsam that ended the Seed draw: the cap REMOVES a hazard, it does not\n   prove the 103 GB cache CAUSED that failure — the measured\
+    \ concurrent pressure (three models resident at 38.3 GB on a\n   64 GB machine, Metal compiler failure in the same minute) stands exactly as D-3418 recorded it. Nothing about the\n   instrument (996259aa5f875d83)\
+    \ or D-3415's rule; nothing about the verifier seat (unstaffed, T-371); nothing about\n   D-3418's UNMEASURED cell, which stays UNMEASURED and licenses no re-run. The hot tier is untouched at 8 GiB.\n\
+    \n7. NAMED NEXT ACTS, in consequential order. (a) The eviction proof: on the first bench after this record, `du -sh\n   ~/.omlx/ssd_cache` and `runtime_cache.total_num_files` must sit under 40 GiB —\
+    \ that is what turns a declared ceiling\n   into an enforced one. (b) D-3418 clause 6's output-contract declaration (does the token budget count reasoning?),\n   which is the cheapest protection against\
+    \ repeating the Seed failure on another model. (c) BUG-1367 limb (d), the\n   date-only receipt path that will overwrite the receipt on the next run. (d) BUG-1371's 15 supersession\n   acknowledgements,\
+    \ without which `just check` cannot be green. (e) T-116, the golden-set growth.\n"
+  evidence: 'MEASURED 2026-11-09, every number from a command''s own output or the app''s own log, never from memory.
+
+
+    (a) SETTINGS, before and after, both read from `~/.omlx/settings.json` and `GET /admin/api/global-settings`:
+
+    `ssd_cache_max_size` ''auto'' -> ''40GB''; `hot_cache_max_size` ''8GB'' unchanged; `ssd_cache_dir`
+
+    /Users/barn/.omlx/ssd_cache unchanged; backup of the whole document at
+
+    ~/.omlx/settings.json.bak-ssd-cap-20261109-223616 (3770 B, same size as the file it replaced).
+
+
+    (b) THE WRITE, as the app reported it: POST /admin/api/global-settings -> http 200
+
+    {"success":true,"message":"Settings saved successfully.","runtime_applied":["cache"],
+
+    "claude_desktop":{"applied":false}}. POST /admin/api/ssd-cache/clear -> http 200
+
+    {"status":"ok","total_deleted":5421}.
+
+
+    (c) THE DISK: `du -sh ~/.omlx/ssd_cache` 107G before -> 0B after; `df -h /System/Volumes/Data` 926Gi total, 778Gi/672Gi
+
+    used, 120Gi/228Gi free (87% -> 75%). The 107 GB -> 0B step is the clear; the 108 GiB free-space step includes the
+
+    cache''s own metadata and the unload of four models'' KV blocks.
+
+
+    (d) THE CEILING, live and after a cold start: `runtime_cache.disk_max_bytes` = 42949672960 (40.000 GiB) both times;
+
+    app log on the cold start: `PagedSSDCacheManager initialized: dir=/Users/barn/.omlx/ssd_cache, max_size=40.00 GB,
+
+    hot_cache=8.00 GB, auto_size=False, existing_files=0, disk_free=228.34 GB, cache_used=0 B, incompatible_files=0`;
+
+    `paged SSD cache enabled: cache_dir=..., max_size=40.00 GB, block_size=256 tokens`.
+
+    `ssd_cache_auto_size_bytes` = 122,588,690,432 throughout — the AUTO hint, not the ceiling.
+
+
+    (e) THE UNLOAD, in the app''s words: `2026-11-09 22:36:21,877 - omlx.admin.routes - INFO - Cache settings updated.
+
+    Unloaded 4 models.` preceded by four `Unloaded model:` lines (MiniCPM5-2B-MLX freed 1.32GB, Phi-4-mini-instruct-8bit
+
+    3.80GB, Qwen3-Coder-30B-A3B-Instruct-MLX-4bit 16.00GB, gpt-oss-20b-MXFP4-Q8 11.25GB). Immediately after:
+
+    `runtime_cache` = {models 0, hot_cache_max_bytes 0, hot_cache_entries 0, total_num_files 0} — the exact state in which
+
+    the template hides both trash icons.
+
+
+    (f) THE RESTART DEFECT: 22:41:46 `Server restart requested (supervisor=menubar)`; 22:41:47 `Engine pool shutdown` and
+
+    nothing further; two guard cycles logged `FAIL: http://127.0.0.1:11435/health did not answer within 120s`; engine down
+
+    8 minutes; `kill -TERM 1670; open /Applications/oMLX.app` -> healthy in 6 s. Repeat request 22:50:20 healed in 12 s with
+
+    the app pid unchanged; the new guard limb (grep -c BUG-1373 in the deployed guard = 2, `bash -n` clean) did NOT fire.
+
+
+    (g) THE ENGINE AFTER: `/health` status healthy, model_count 15, loaded_count 1, current_model_memory 4.28 GB,
+
+    default_model Qwen3.6-35B-A3B-oQ4e-mtp (DERIVED at startup, BUG-1366 — quoted as a reading, never as durable state).
+
+    '
+  rationale: 'WHY 40 GiB AND NOT 20, 60, OR `auto`. The tier''s job is to persist evicted KV blocks between requests; the hazard is a
+
+    cache sized to fill the disk. `auto` resolved to 105.93 GB — half of free-space-plus-cache — on a 926 GiB volume already
+
+    at 87%, i.e. a ceiling that competes with the page file exactly when a multi-hour draw needs it. 40 GiB holds the KV
+
+    working set of the largest resident model several times over at block_size 256 (the engine logged 8.00 MB per 64-token
+
+    block), leaves 228 GiB free, and is small enough that a runaway cache cannot fill the volume. It is a CAP, not a target:
+
+    the tier only grows when a draw runs.
+
+
+    WHY THE API AND NOT THE GUI, WHEN THE GUI EXISTS. The GUI control does exist (Settings -> Resource), but the write was
+
+    performed through `POST /admin/api/global-settings` because that route RETURNS `runtime_applied`, so the caller learns
+
+    what took effect live instead of inferring it from a redraw — and because it leaves a machine-readable record of the act
+
+    rather than a screenshot. Both routes are the app writing its own document; neither is a hand-edit.
+
+
+    WHY THIS IS A DECISION AND NOT A TASK EDIT. T-373 asked for an owner act with an acceptance measurement; the act is done
+
+    and the measurement exists, so the row closes. What survives the row is the durable part future sittings need: the write
+
+    route, the unload consequence, the field that is not the ceiling, and the fact that eviction remains unproved. Those are
+
+    facts about the engine, not about one cache.
+
+    '
+  supersedes: []

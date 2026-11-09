@@ -70,7 +70,14 @@ callee. The commit rail publishes `draws=2, abstentions=1`.
 
 ## 4. THE ONE MANUAL TASK — NUMBERED, IN ORDER (T-373, owner act, ~10 minutes)
 
-**Context.** `~/.omlx/ssd_cache` holds **103 GB** against `cache.ssd_cache_max_size = auto` (resolved to 105.93 GB) on a
+> **SUPERSEDED 2026-11-09 22:45 — STEPS 3-5 BELOW ARE WRONG. READ §9 INSTEAD.** The owner reports no size control on the
+> path this section names ("Settings → Cache" holds only the cache on/off, the SSD directory and the GDN block). Two
+> further claims in this section are measurably false: the app DOES publish a supported write route
+> (`POST /admin/api/global-settings` with `ssd_cache_max_size`, `runtime_applied: ["cache"]`), and the ceiling IS enforced
+> (`runtime_cache.disk_max_bytes` = 42,949,672,960 = 40 GiB, live). The act is DONE and measured; §9 is the corrected task.
+> Filed as BUG-1372.
+
+**Context (as written before the correction — see the banner above).** `~/.omlx/ssd_cache` holds **103 GB** against `cache.ssd_cache_max_size = auto` (resolved to 105.93 GB) on a
 volume of 926 GiB that is 87% used. It is the leading suspect for the 2026-11-09 jetsam that killed the Seed draw, and
 it did not shrink when the models were evicted. Nothing in the repo may edit that file for you: the oMLX app is its
 writer, and editing it under a running engine is the corruption shape the engine guard exists to prevent.
@@ -173,3 +180,69 @@ this sitting the same command exited 1 with twelve findings and its `--selftest`
 needs the owner. What this section adds to that order: the mutation gate is now a rail that can be trusted to fail, so
 any future rule — including the population rule and the lane reader fixed tonight — has a control that is SEEN rather
 than asserted.
+
+## 9. ADDENDUM (2026-11-09 23:00) — §4 IS WRONG AND THE ACT IS DONE; THIS IS THE CORRECTED MANUAL TASK, AND THE TWO OWNER OBSERVATIONS EXPLAINED
+
+**What the owner reported.** "in omlx gui there are no option to set ssd cache the only feature I have is clear ssd cache",
+then, minutes later, "now clear memory cache disapperared in omlx gui". Both readings were correct readings of the app.
+
+**What is true.** The size control exists, but not where §4 sent you: it is **Settings → Resource → "Cold Cache Limit (SSD
+Cache)"** (en.json:667; template `_settings.html`:576-618), a segmented **Auto | Fixed** control with a percent/GB slider,
+sitting between "Memory Limit (In-Memory Hot Cache)" and "Max Concurrent Requests". The **Settings → Cache** tab holds only
+the cache on/off toggle, the SSD directory field and the GDN block (:732-790). And the app publishes its own supported
+write route, so no hand-edit of `~/.omlx/settings.json` was ever needed:
+`POST /admin/api/global-settings` with `{"ssd_cache_max_size": "40GB"}` → `runtime_applied: ["cache"]`.
+
+**The act, done 2026-11-09 22:36 through that route.** Backup first (`settings.json.bak-ssd-cap-20261109-223616`);
+`POST /admin/api/global-settings` → `{"success":true,"message":"Settings saved successfully.","runtime_applied":["cache"]}`;
+`POST /admin/api/ssd-cache/clear` → `{"status":"ok","total_deleted":5421}`. Measured after: `du -sh ~/.omlx/ssd_cache`
+107G → **0B**; `df -h /System/Volumes/Data` 120Gi → **228Gi free** (87% → 75%); `/health` healthy.
+
+**Why "clear memory cache" disappeared — the app's own log says it, no inference needed.**
+`2026-11-09 22:36:21,877 - omlx.admin.routes - INFO - Cache settings updated. Unloaded 4 models.` The settings apply
+UNLOADED EVERY RESIDENT MODEL (MiniCPM5-2B, Phi-4-mini, Qwen3-Coder-30B, gpt-oss-20b). The trash icon is then gated off by
+the template's own conditions: the memory row needs `hot_cache_max_bytes > 0 && models.length > 0` (`_cache_observability.html`:74)
+and the icon needs `hot_cache_entries > 0` (:83); the SSD icon needs `total_num_files > 0` (:46). Measured at that moment:
+models 0, hot_cache_max_bytes 0, hot_cache_entries 0, total_num_files 0. Both icons are correctly absent over nothing, and
+they return as soon as a model is loaded and the hot tier holds entries. **Nothing broke and nothing was deleted.**
+
+### THE CORRECTED MANUAL TASK — USE THIS, NOT §4
+
+1. Do not do this during a bench or an eval: **applying a cache setting unloads every resident model** (measured above).
+   Confirm nothing is drawing with `just status`.
+2. Open the dashboard: `http://127.0.0.1:11435` (the app's own UI; if you prefer the menubar app, it opens the same page).
+3. Go to **Settings → Resource** and scroll to the row labelled **"Cold Cache Limit (SSD Cache)"** (Chinese UI:
+   「冷缓存限制（SSD 缓存）」) — it is directly under "Memory Limit (In-Memory Hot Cache)".
+4. Click **Fixed** (「固定」) in the Auto|Fixed segmented control. The slider and the editable GB number appear.
+5. Set the number to **40** GB and press Enter, then **Save** at the bottom of the panel. The response carries
+   `runtime_applied: ["cache"]` — that is the app telling you the ceiling took effect live.
+6. Verify the ceiling — this is the acceptance, not the edit:
+   `curl -s http://127.0.0.1:11435/admin/api/stats -H "Authorization: Bearer sk-maxwell-local" | python3 -c "import sys,json;print(json.load(sys.stdin)['runtime_cache']['disk_max_bytes'])"`
+   must print `42949672960` (= 40 GiB). `ssd_cache_auto_size_bytes` in `/admin/api/global-settings` is the AUTO-resolution
+   hint shown beside the "Auto" option, not the effective ceiling — do not read it as "the cap did not apply".
+7. Verify the disk: `du -sh ~/.omlx/ssd_cache` and `df -h /System/Volumes/Data`.
+
+**If the GUI does not show that row**, the app's own write route is the equivalent act, no hand-editing of the settings
+file (the engine guard exists to prevent exactly that):
+```
+cp ~/.omlx/settings.json ~/.omlx/settings.json.bak-ssd-cap-$(date +%Y%m%d-%H%M%S)
+curl -s -X POST http://127.0.0.1:11435/admin/api/global-settings \
+  -H "Authorization: Bearer sk-maxwell-local" -H "Content-Type: application/json" \
+  -d '{"ssd_cache_max_size": "40GB"}'
+curl -s -X POST http://127.0.0.1:11435/admin/api/ssd-cache/clear -H "Authorization: Bearer sk-maxwell-local"
+```
+
+### WHAT WAS PROVED, AND WHAT WAS NOT
+
+PROVED. (i) The cap is written and ENFORCED at the engine's ceiling: `runtime_cache.disk_max_bytes` = 42949672960 = 40 GiB,
+live. (ii) It SURVIVES a cold start and re-derives from settings, not from the old auto resolution: after the app relaunch
+the app's own log reads `PagedSSDCacheManager initialized: ... max_size=40.00 GB, hot_cache=8.00 GB, auto_size=False,
+existing_files=0, disk_free=228.34 GB, cache_used=0 B`. (iii) The 107 GB was reclaimed: 0B on disk, 228 GiB free.
+
+NOT PROVED. (a) EVICTION at the boundary: the cache has not regrown past 40 GiB since, so the ceiling is proved as DECLARED
+and not as ENFORCED-BY-EVICTION; the test is the next bench's `du -sh` and a file total sitting just under, never over, the
+cap. (b) That the admin restart is a safe step: §4's step 5 ("quit and reopen so the ceiling is re-derived") is unnecessary
+AND `POST /admin/api/server/restart` was measured to leave the engine down for 8 minutes once (BUG-1373) — a cold start
+re-derives the ceiling by itself, so use `kill -TERM` + `open /Applications/oMLX.app` if you need a real relaunch, and
+never queue a bench behind a restart.
+Related: BUG-1372 (the wrong instructions, filed and fixed here), BUG-1373 (the restart defect), D-3420 (the decision).

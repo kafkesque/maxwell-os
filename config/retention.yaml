@@ -47,6 +47,18 @@ homes:
       - name: db_snapshot
         match: maxwell.db
         route: sole_copy
+  - path: knowledge pipeline
+    #: A SELECTOR, because this directory is not a backup home: it is the data root, holding the LIVE database,
+    #: the corpus and the checkpoints. Without a selector, declaring it would sweep `books/` and `maxwell.db`
+    #: into the audit and classify the mission as a candidate. MEASURED 2026-11-09: 70 in-place DB copies,
+    #: 14 GB, sitting beside the live database and inside NO declared home - the audit's stated blindspot ("a
+    #: home not named here is not audited") turned out to be the largest class in the tree.
+    select: maxwell.db.bak
+    role: stray DB snapshots written beside the live database by hand or by an ad-hoc script
+    classes:
+      - name: db_snapshot
+        match: maxwell.db
+        route: sole_copy
   - path: knowledge pipeline/backups
     role: the SECOND DB snapshot home (pipeline-stage pre-write copies)
     classes:

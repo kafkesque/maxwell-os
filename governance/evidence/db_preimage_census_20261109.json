@@ -1,0 +1,1306 @@
+{
+ "schema_version": "1",
+ "authority": "D-3407",
+ "measured": "2026-11-09",
+ "note": "The inventory LISTS; this census HASHES. Each answers only the question it can answer (D-3273). A hash is what turns 'probably redundant' into 'measured redundant'.",
+ "live": {
+  "path": "knowledge pipeline/maxwell.db",
+  "bytes": 219467776,
+  "sha256": "839db5a7f1db9a9f758f4aad105e0627b4ffabd57e3a3ef857e0a916ca9caf71"
+ },
+ "db_preimages": {
+  "n": 187,
+  "bytes": 33131855872,
+  "distinct_states": 131,
+  "identical_to_live": {
+   "n": 0,
+   "bytes": 0,
+   "paths": []
+  },
+  "surplus_older_duplicate": {
+   "n": 56,
+   "bytes": 10497982464,
+   "paths": [
+    "archive/session_20260923/scratch/backup/deletions/20260817_212350/maxwell.db",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_181037",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_204255",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_181436",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_175737_pre_cascade_dereg",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_124625_pre_phase0_relabel",
+    "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260912_215857",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_170702",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_204728",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_225819",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_230904",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_224422",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_225737",
+    "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_230650",
+    "knowledge pipeline/maxwell.db.bak_20260929_231825",
+    "knowledge pipeline/maxwell.db.bak_20260929_232916",
+    "knowledge pipeline/maxwell.db.bak_20260929_233446",
+    "knowledge pipeline/maxwell.db.bak_20261003_001159",
+    "knowledge pipeline/maxwell.db.bak_20261003_001813",
+    "knowledge pipeline/maxwell.db.bak_20261003_002532",
+    "knowledge pipeline/maxwell.db.bak_20261003_012634",
+    "knowledge pipeline/maxwell.db.bak_20261003_013023",
+    "knowledge pipeline/maxwell.db.bak_20261003_014948",
+    "knowledge pipeline/maxwell.db.bak_20261003_023038",
+    "knowledge pipeline/maxwell.db.bak_20261007_201752",
+    "knowledge pipeline/maxwell.db.bak_20261007_202628",
+    "knowledge pipeline/maxwell.db.bak_20261007_230932",
+    "knowledge pipeline/maxwell.db.bak_20261007_231528",
+    "knowledge pipeline/maxwell.db.bak_20261007_233119",
+    "knowledge pipeline/maxwell.db.bak_20261013_232412",
+    "knowledge pipeline/maxwell.db.bak_20261015_002409",
+    "knowledge pipeline/maxwell.db.bak_20261015_114311",
+    "knowledge pipeline/maxwell.db.bak_20261015_125248",
+    "knowledge pipeline/maxwell.db.bak_20261015_145847",
+    "knowledge pipeline/maxwell.db.bak_20261015_153447",
+    "knowledge pipeline/maxwell.db.bak_20261015_155152",
+    "knowledge pipeline/maxwell.db.bak_20261015_161934",
+    "knowledge pipeline/maxwell.db.bak_20261015_230047",
+    "knowledge pipeline/maxwell.db.bak_20261015_233959",
+    "knowledge pipeline/maxwell.db.bak_20261015_235324",
+    "knowledge pipeline/maxwell.db.bak_20261016_001308",
+    "knowledge pipeline/maxwell.db.bak_20261016_010702",
+    "knowledge pipeline/maxwell.db.bak_20261016_014036",
+    "knowledge pipeline/backups/maxwell.db.pre_withdrawal_20261023_183956",
+    "knowledge pipeline/backups/maxwell.db.pre_withdrawal_20261023_184028",
+    "knowledge pipeline/maxwell.db.bak_20261025_144022",
+    "knowledge pipeline/maxwell.db.bak_20261025_205412",
+    "knowledge pipeline/maxwell.db.bak_20261026_113942",
+    "knowledge pipeline/maxwell.db.bak_20261028_105825",
+    "knowledge pipeline/maxwell.db.bak_20261028_172055",
+    "knowledge pipeline/maxwell.db.bak_20261030_212826",
+    "knowledge pipeline/maxwell.db.bak_20261030_224003",
+    "knowledge pipeline/maxwell.db.bak_20261030_225906",
+    "knowledge pipeline/maxwell.db.bak_20261030_234931",
+    "knowledge pipeline/maxwell.db.bak_20261030_235058",
+    "knowledge pipeline/maxwell.db.bak_20261031_160330"
+   ]
+  },
+  "objects": [
+   {
+    "path": "data/maxwell.db",
+    "bytes": 131072,
+    "mtime": "2026-07-20T11:12:15",
+    "sha256": "93a010d32f0367c17d784ee51cda80152b6417577e6fdd659a9ccf94000015cf"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.pre_s6_fix.bak",
+    "bytes": 11137024,
+    "mtime": "2026-08-16T18:41:23",
+    "sha256": "a0aa27ef5e4c7393217055ff88ffe0a332e94c8d36f083790cc96d1b8d33583e"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.pre_t11_20260816.bak",
+    "bytes": 23355392,
+    "mtime": "2026-08-16T20:24:10",
+    "sha256": "63a2acc6fff659419145e7175902fea26179ed976f1fb90ec833191be54e8f1f"
+   },
+   {
+    "path": "archive/session_20260923/scratch/backup/deletions/20260817_212350/maxwell.db",
+    "bytes": 12607488,
+    "mtime": "2026-08-17T19:22:35",
+    "sha256": "01ebfef36e898dfa82619b0ca07f1ada7376cd7d41abc5177240a505c0e24a4f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.pre_t11_20260817_211632.bak",
+    "bytes": 12607488,
+    "mtime": "2026-08-17T21:16:32",
+    "sha256": "01ebfef36e898dfa82619b0ca07f1ada7376cd7d41abc5177240a505c0e24a4f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_183727",
+    "bytes": 133271552,
+    "mtime": "2026-09-02T17:44:24",
+    "sha256": "54163feb33531e1c97ec266de261ebac3ecb1357e1fbe77787bbbe55ed6f4abd"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_195006",
+    "bytes": 133271552,
+    "mtime": "2026-09-02T19:08:18",
+    "sha256": "ec53597c867389565720c662474c48538cca9015f13162fd89443e62ad665c57"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_181037",
+    "bytes": 133271552,
+    "mtime": "2026-09-02T19:51:25",
+    "sha256": "979d8e8f318ea04179ae2344f117fee04ac64248c3f4b80d598b59f4e6a5b508"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_181055",
+    "bytes": 133271552,
+    "mtime": "2026-09-02T19:51:25",
+    "sha256": "979d8e8f318ea04179ae2344f117fee04ac64248c3f4b80d598b59f4e6a5b508"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_183937",
+    "bytes": 133271552,
+    "mtime": "2026-09-02T20:11:00",
+    "sha256": "4893f40e51d17d03b94a643062776c6c37fc380d4e79ca8900f76c7ea3fd016f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_204255",
+    "bytes": 133484544,
+    "mtime": "2026-09-02T21:22:14",
+    "sha256": "383204d888723e43ab113dda12304f1fbef668331c9ad8abd6ade0811ec55ffa"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_220537",
+    "bytes": 133484544,
+    "mtime": "2026-09-02T22:05:37",
+    "sha256": "383204d888723e43ab113dda12304f1fbef668331c9ad8abd6ade0811ec55ffa"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260902_204624",
+    "bytes": 133545984,
+    "mtime": "2026-09-02T22:42:57",
+    "sha256": "02330058991c59d7d56f4613423d78613ce0fd1559b760030fbff80768dc1900"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_e2e_20260902_233129",
+    "bytes": 133611520,
+    "mtime": "2026-09-02T23:31:29",
+    "sha256": "6b5329660d69e2d7f5d8d6347d123e9fe9556de10334f1f4ac362e9ffd306c0d"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_e2e_20260903_105816",
+    "bytes": 167542784,
+    "mtime": "2026-09-03T10:58:16",
+    "sha256": "603388c4d33299a674527aafab77d624c5102b43ce73ac59d7796964ac187cd7"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_pre_vacuum",
+    "bytes": 167542784,
+    "mtime": "2026-09-03T15:56:58",
+    "sha256": "d0c42108447687d2ecb17a69058a8fc7cb0ece1ea124b42a13ca411b681cc2f7"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_172151_pre_reclassify",
+    "bytes": 134754304,
+    "mtime": "2026-09-03T15:57:07",
+    "sha256": "c97153dd54bdf2ead152ee3cbb66f2eb8b92a12aca4fa6460b01a0e6bb55dd1f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_190819_pre_alias",
+    "bytes": 134799360,
+    "mtime": "2026-09-03T17:21:51",
+    "sha256": "d2eed2db8bf9ebdf5568f0d1950c9b139158d9156065841ff415847d55898914"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_194952_pre_domain_swap",
+    "bytes": 134799360,
+    "mtime": "2026-09-03T19:08:20",
+    "sha256": "1b83a37ceb613f4d03fb604829a515274ac0580c890085fa30b965df3f8b328c"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_195019_pre_domain_swap",
+    "bytes": 134799360,
+    "mtime": "2026-09-03T19:49:52",
+    "sha256": "12c40716e811d78c14bf2c9d76e98e3c3b79c18950304f458dfed31cf426b4d5"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_175202",
+    "bytes": 134799360,
+    "mtime": "2026-09-03T19:50:25",
+    "sha256": "443d02c578a45e76185d8882fa6d39faef65434d0abbf4707161b661af9acc0f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_200508_pre_swap",
+    "bytes": 134799360,
+    "mtime": "2026-09-03T19:52:06",
+    "sha256": "c8225092d3fb0d3a6630d098e2f8a7840906696c1218b924a8f78d2fbe63765e"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_181436",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T20:05:14",
+    "sha256": "0a9ca9110ec0a82fec16dc5c1854c6e1d00248d99586efd0cf9262bcd60a0f8f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_201425_pre_axis_decision",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T20:05:14",
+    "sha256": "0a9ca9110ec0a82fec16dc5c1854c6e1d00248d99586efd0cf9262bcd60a0f8f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_bug216_20260903_232504",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T20:14:41",
+    "sha256": "ccd95b5ffcdbf0ebeb0daa64be3f67a55e5ae6e1869377b55789d87dec060dac"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_bug217_20260903_232735",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T23:25:04",
+    "sha256": "eab943abc3bd3e6ccecba090a4a6feb1f923016724292628e5c9e83205ee32c6"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_234001_pre_reclassify",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T23:27:35",
+    "sha256": "669417bf348abb8086397b53f4c0deb20e833dc98e576e2cef12cb8f120b5761"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260903_234130_pre_reclassify",
+    "bytes": 134807552,
+    "mtime": "2026-09-03T23:40:29",
+    "sha256": "802a77394af3e65f4c76f228af3a9457ab7dcf1e60986e02b721df05e047659a"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_t311_20260904_101514",
+    "bytes": 134889472,
+    "mtime": "2026-09-04T02:47:07",
+    "sha256": "42409594e9bd6c952ff7423c7b5ccc5de4ed465271c26fc9b1481fa2f0e1eb17"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_081708",
+    "bytes": 134897664,
+    "mtime": "2026-09-04T10:15:14",
+    "sha256": "a99042c7c41aa651eee8f02aa1ec024b15693fc2b4d598603b1d0b401faaa8c3"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_151047_pre_relabel",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T10:18:32",
+    "sha256": "72fdc5de3d556c98cac0b7d9fb06ea19902cadc71f0676657456112ebc6e5d4c"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_151222_pre_enrich",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T15:10:47",
+    "sha256": "2a71bef78dab509d4e44c764bb74da15a0a4d1df0ecaedc876859405f1e90750"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_164617_pre_enrich",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T15:12:22",
+    "sha256": "d3f57bdedb4ae365770d625acf0d577a9ce4c3c0de1dca6dc8b0e6c859af50f8"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_164621_pre_emerging_resolve",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T16:46:18",
+    "sha256": "df54e064fbb15af8d470a9e32145383cc18479a6ebfeea833d8d491d225b3535"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_164724_pre_reclassify",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T16:46:22",
+    "sha256": "a35e9eb90e464d6304a8dbdb58495b9c47132161fb6336e28c6c181b20351d09"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_165408_pre_enrich_correct",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T16:52:27",
+    "sha256": "22cc97d401e47b56c695ab49edc05a17245fe7e983abdc5a811e5760633d4d6b"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_172552_pre_domains_emerging",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T17:23:15",
+    "sha256": "4f78ce757a88e938c05e492c5c6f0e73d0f88e72cd54c26a2cf5cb49ece6da13"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_175737_pre_cascade_dereg",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T17:25:52",
+    "sha256": "76b2ba82c3a489d60f88a6ecb88ac40b830a3b5d88ae3d0a872b4a384db82a8e"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_175816_pre_cascade_dereg",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T17:25:52",
+    "sha256": "76b2ba82c3a489d60f88a6ecb88ac40b830a3b5d88ae3d0a872b4a384db82a8e"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_180038_pre_cascade_dereg",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T17:58:19",
+    "sha256": "d71216e5995113fcdbaec9a5628c258ac1eedb9ffa5fce7b60117d6858a24fd1"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_162643",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T18:00:40",
+    "sha256": "9de42bd183fa0f9b9d6a85363348aae4cdd4775bd22255d41b88af6989febb94"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_182919_pre_promotion",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T18:26:44",
+    "sha256": "0cc2b67745143be8905b6854e27666acb1c99f0562924edd0629b720f693fb44"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_183032_pre_promotion",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T18:29:20",
+    "sha256": "95e49233b17dcc2c88c26e727a13c4dc1b750848087f9060b6cce8fea2f9683b"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260904_183802_pre_promotion",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T18:30:34",
+    "sha256": "705765e50752de2ef398aba3dad10254ba8751e1739f63c0b8aa3eab40367e3b"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260905_103637_pre_bug215_residual",
+    "bytes": 135495680,
+    "mtime": "2026-09-04T18:38:04",
+    "sha256": "d95b395b6ce9a4cb9a11ee95205ce327a9739d7c61cbc726bd55c65df4809856"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260905_111211_pre_d2399",
+    "bytes": 135495680,
+    "mtime": "2026-09-05T10:36:42",
+    "sha256": "ec3727fe06bca2ce9a8585745181e39a474cfba34bf6ce5360fea75bcc3a563f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260905_112836_pre_ecology",
+    "bytes": 135495680,
+    "mtime": "2026-09-05T13:12:17",
+    "sha256": "b495e408eac1f4ed2271c19e0691ad23b95af4d118317d84698c694f3c90796c"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260905_113047_pre_kindleak",
+    "bytes": 135495680,
+    "mtime": "2026-09-05T13:28:41",
+    "sha256": "cb8b1c04f1c3171177f4a668790a48d4a70ebf5d28e4a804f8cafc4302a50b87"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260905_202311_pre_reclassify",
+    "bytes": 135495680,
+    "mtime": "2026-09-05T13:30:52",
+    "sha256": "f18b89ffe9edc3dae68965f8aa0ac0625ac10059d65e2a6eaab623b1ce82c7da"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260906_080236",
+    "bytes": 135495680,
+    "mtime": "2026-09-05T22:10:10",
+    "sha256": "bbcc2ff259be1962473c5058b33ac0053505ca16496c54ee07c7c7a034cc8860"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260906_080915",
+    "bytes": 135495680,
+    "mtime": "2026-09-06T10:02:40",
+    "sha256": "1007481cc895fa67acd6f7758f50a725e0b9c3c074d9c7a47f77585e7fe3bdff"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_154705_pre_contenttype",
+    "bytes": 135495680,
+    "mtime": "2026-09-06T10:09:19",
+    "sha256": "e8806ae190f78a570697a224e959b7ec6ce5b2b398ae4d05fa8d55d5beae14d4"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_154800_pre_contenttype",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T15:47:05",
+    "sha256": "a89df131ce110aa6f93c55a1b3fc3a2b2c345d0c0aece746a059129fac4bf8e7"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_160900_pre_frontier",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T15:48:00",
+    "sha256": "eb6ff638d4689f8e26e64aaf3e7d7c10549d701873be98a71bca549f3892b5ae"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_162749_pre_falseconv",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T16:09:00",
+    "sha256": "3e0d6cb58002589b1a68de4b0f24e354d5e1ce43d064b0b105280912e1f04b1d"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_212132_pre_p5final",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T16:27:50",
+    "sha256": "05e4d884f6ea81848593086013d0ec3d41e8f697c41df27ebcb579d9594fe274"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_213825_pre_p5final",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T21:21:32",
+    "sha256": "f59666da3a56199dc25097c68ebaef22bf3be397a0b3528ffa538666e407ba5f"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260909_215939_pre_p5final",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T21:38:25",
+    "sha256": "e44bc82767a50a1dbaad5ddf7ae9483979ca2f943b01da155c09bc05ba0031f9"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_124625_pre_phase0_relabel",
+    "bytes": 135495680,
+    "mtime": "2026-09-09T21:59:39",
+    "sha256": "6ae9c89b53cc1ff27eb1cdae6dc4266b2de851d66e936a4d46a0b63f034a09aa"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260912_215857",
+    "bytes": 135495680,
+    "mtime": "2026-09-12T21:58:57",
+    "sha256": "6ae9c89b53cc1ff27eb1cdae6dc4266b2de851d66e936a4d46a0b63f034a09aa"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_100459",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T10:04:59",
+    "sha256": "6ae9c89b53cc1ff27eb1cdae6dc4266b2de851d66e936a4d46a0b63f034a09aa"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_150846_pre_phase1_adjudication",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T12:46:25",
+    "sha256": "9bb4a05775d5e2e9ac2a621651e8106ce87dc031d17eee17f9eb790b98e02c3b"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_153843_pre_golden_sync",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T15:35:04",
+    "sha256": "12f2cac8107c6a04e57f814e8af023eb37a9d1d80d1f70c5e91cd34e099fde22"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_182028_pre_flagged_core",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T15:38:43",
+    "sha256": "422066dc6f87f12d22be6de3f2b9fff45bf460cd52528649a5f762d202e3c850"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_185817_pre_phase1_finalize",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T18:20:28",
+    "sha256": "7511e639bf79ac541bb668e7ca82bbad6ce02e35ebad47adedfe5664f8fb5ad9"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260913_224729_pre_repass",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T18:58:17",
+    "sha256": "42266593546566e384016b200c6e61b5750d8c283a904c822f1f9dfc531aa102"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260914_192632_pre_dedup",
+    "bytes": 135495680,
+    "mtime": "2026-09-13T22:47:29",
+    "sha256": "c65df6e2149f88dfdb7b35257821bc3c78e6638ccba663142b0bd4fbb331dff4"
+   },
+   {
+    "path": "archive/session_20260923/scratch/backup/deletions/20260917_131815/maxwell.db",
+    "bytes": 135495680,
+    "mtime": "2026-09-14T21:26:32",
+    "sha256": "247664a50e4d8967466f31ea493246db89ef14b154195524a4ff00f0f9dcd39e"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260919_155053_pre_serving_gate",
+    "bytes": 135495680,
+    "mtime": "2026-09-19T15:50:53",
+    "sha256": "2b72fe8726589f03a3a60df4dcd53875b2c5884d9f1045cdf7006c6e22d8ce69"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260919_155557_pre_serving_gate",
+    "bytes": 135495680,
+    "mtime": "2026-09-19T15:55:57",
+    "sha256": "47ddce6f1b56db7c8903cfdc75268696f8c6e76af15d89c210d7187a22f73fac"
+   },
+   {
+    "path": "archive/bak_sweep_20260923/knowledge pipeline/maxwell.db.bak_20260919_163125_pre_serving_gate",
+    "bytes": 135565312,
+    "mtime": "2026-09-19T16:31:25",
+    "sha256": "6c893d13afbf12bcd8a70b6b39e6fc3607883c52a7b7c1bd6985098b132a00b8"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_133729_pre_s6_recommit",
+    "bytes": 135589888,
+    "mtime": "2026-09-23T13:37:29",
+    "sha256": "5fa4999dd52d77680cbd294c4451179a495b402b7d2777685081e531c3cc5d56"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.pre_d354_20260923_164133",
+    "bytes": 156622848,
+    "mtime": "2026-09-23T13:41:32",
+    "sha256": "f4058b748fff850645825f2eb660a37c1452c5fcddfdc955ced825356f786a23"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_164120",
+    "bytes": 156622848,
+    "mtime": "2026-09-23T16:41:20",
+    "sha256": "464a754d45271ddf27452fdbc93d8e2a182d331cc2f751034418e4f824ddfa88"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260923_170702",
+    "bytes": 156622848,
+    "mtime": "2026-09-23T17:07:02",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_204728",
+    "bytes": 156622848,
+    "mtime": "2026-09-26T20:47:28",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_225819",
+    "bytes": 156622848,
+    "mtime": "2026-09-26T22:58:19",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260926_230904",
+    "bytes": 156622848,
+    "mtime": "2026-09-26T23:09:05",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_224422",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T22:44:22",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_225737",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T22:57:38",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/maxwell.db.bak_20260929_230650",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T23:06:50",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20260929_231825",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T23:18:26",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20260929_232916",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T23:29:17",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20260929_233446",
+    "bytes": 156622848,
+    "mtime": "2026-09-29T23:34:46",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_001159",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T00:11:59",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_001813",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T00:18:14",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_002532",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T00:25:33",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_012634",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T01:26:35",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_013023",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T01:30:24",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_014948",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T01:49:48",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_023038",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T02:30:38",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261003_024019",
+    "bytes": 156622848,
+    "mtime": "2026-10-03T02:40:19",
+    "sha256": "7e48a1194db399578c03bed6f40b926a711e7dc814a0deb51df27a5bc892426f"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261006_225336",
+    "bytes": 217681920,
+    "mtime": "2026-10-06T22:53:37",
+    "sha256": "a43d434d211a497d21664c91751c0aa62de905f6bc61d4ce7a411829c55ea7c3"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak.20261009_141809",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T13:44:03",
+    "sha256": "180b5d0bd561917747a8586dc095c972a8f0d5b724ad1b32f3255297e7c94b89"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_redomain_cardinality_20261007_134402",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T13:44:03",
+    "sha256": "c5676172fb2a232789e06eb7ebfde6d67e014b98cd55a2e286c8247c53ce0548"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261007_201752",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T20:17:53",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261007_202628",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T20:26:29",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261007_230932",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T23:09:33",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261007_231528",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T23:15:29",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261007_233119",
+    "bytes": 217821184,
+    "mtime": "2026-10-07T23:31:20",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261008_173130",
+    "bytes": 217821184,
+    "mtime": "2026-10-08T17:31:31",
+    "sha256": "f2ecb079ec2ac0202fb8275715e2ed52e438490957142589f469287a17c1c7f9"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261009_195516_pre_bug693_reclaim",
+    "bytes": 218050560,
+    "mtime": "2026-10-09T14:18:10",
+    "sha256": "ebc3593f03a19985ad904e4580f9b713601827760f4914f7c603c70808ed9656"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261009_195515",
+    "bytes": 218050560,
+    "mtime": "2026-10-09T19:55:15",
+    "sha256": "fa3af6b88893c1c91aad91fe613280c569681c39007b0065b391de61049c9f58"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak-v9-1791575914",
+    "bytes": 218107904,
+    "mtime": "2026-10-09T19:55:24",
+    "sha256": "24d580975e686cec97e92e19ea2aa7ad50da5acb91d433f0953f8162d9fcb984"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak-macrov9-1791576703",
+    "bytes": 218107904,
+    "mtime": "2026-10-09T21:58:46",
+    "sha256": "bc3466aa8b4597ff23ba1e1fbe90447fde747abb23f1e7f5b585e1034432e5f4"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261010_114739_pre_restamp_v9",
+    "bytes": 218107904,
+    "mtime": "2026-10-09T22:11:43",
+    "sha256": "c6f0356201ee63e78bfce2ef8a368ed7aa656b3800bb2510cbe0053b17445e4b"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261011_155235",
+    "bytes": 218488832,
+    "mtime": "2026-10-10T22:59:05",
+    "sha256": "eab2d29d3d3dd70c7bc9e5ab5cbb46fca35e95592bc8e1cde893093745023834"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261011_184434",
+    "bytes": 218505216,
+    "mtime": "2026-10-11T18:44:35",
+    "sha256": "2ed4627fcf7c8bd39f18a40e3dab74fa582c2b5a5d9b61a974aa8d1f9528065e"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261011_200420",
+    "bytes": 219467776,
+    "mtime": "2026-10-11T20:04:21",
+    "sha256": "6710b00a60278722260cfa498c8abcf0bf34ca0099b48dbeb0aa7b70d428d03a"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261011_210907",
+    "bytes": 219467776,
+    "mtime": "2026-10-11T21:09:07",
+    "sha256": "aa882e1097776d96a52ba29a35a7f5a913e82c1eddda98615b6f36125e9088db"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_purge_20261011_220240",
+    "bytes": 219467776,
+    "mtime": "2026-10-11T21:14:50",
+    "sha256": "9777da1413a713a7892e98a6fe4e659bcf979662cc485515d6ca1ea24243061e"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_purge_20261012_110055",
+    "bytes": 219467776,
+    "mtime": "2026-10-11T22:02:42",
+    "sha256": "d6fd8800e7e39e1410bb2825257685a05a0ebe83088b2ea20cb209877869c0cd"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261012_115824",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T11:58:25",
+    "sha256": "d78eb63a7665101385d58ab7c8a367b5f5b60a5972cdd468dc334ee87716b98e"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_bug725_20261012_173205",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T11:59:59",
+    "sha256": "c69df2d8ad985988e6405b0a54971ba69d652fa460f758312d7459b4252882f6"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_dupmarker_20261012_183020",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T17:32:05",
+    "sha256": "2a9e1eaa7c9a04cd7ab7b8d5da64734e55da16c8f426b85c80b33886e8d3a565"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_runtime_absents_20261012_192022",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T18:30:21",
+    "sha256": "2064de131bde19c6e1733965fe4de984a64b870135b037b7e5d63b12f2d05ec5"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261012_200852_pre_absent_shape_verifier_model",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T19:20:23",
+    "sha256": "72572f9befa39846a080f6f11f11628c9de6f03e77b91a6abcc3107fe95c46bc"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_restamp_20261012_204417",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T20:08:52",
+    "sha256": "ede689643c816a06faec30b205f1d7b3489af883fb050e4fa5fd9ee2e192441f"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261012_212114_pre_absent_shape_elaboration",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T20:44:17",
+    "sha256": "d689359bdd554bf9c208896de0462497fd7ee26c28215f4826d97100bf969c18"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261012T210829Z_pre_s5_score_axis_repair",
+    "bytes": 219467776,
+    "mtime": "2026-10-12T23:08:30",
+    "sha256": "30312b9b888bc81eba3de6399d5c88375936ac1620605de899a0b115b0420c09"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261013_135029",
+    "bytes": 219467776,
+    "mtime": "2026-10-13T13:50:30",
+    "sha256": "0f3dae669c67a6c5c88848a12a9c3e9e3b65e6a8d28933cdeebebd21e2306ef1"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261013_203654_pre_relabel_store_write",
+    "bytes": 219467776,
+    "mtime": "2026-10-13T16:41:11",
+    "sha256": "a6108fdda2814d1778619e49849f865e257dc7943a6796b632f0e0a0b97f8ed6"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261018_205031_pre_identity",
+    "bytes": 219467776,
+    "mtime": "2026-10-13T20:36:58",
+    "sha256": "f718cdf145947c72461aca6068110af9e0f40151fc844205f4e3814b7b730aec"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261013_232412",
+    "bytes": 219467776,
+    "mtime": "2026-10-13T23:24:13",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_002409",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T00:24:09",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_114311",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T11:43:12",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_125248",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T12:52:48",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_145847",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T14:58:47",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_153447",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T15:34:48",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_155152",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T15:51:53",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_161934",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T16:19:35",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_230047",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T23:00:48",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_233959",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T23:40:00",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261015_235324",
+    "bytes": 219467776,
+    "mtime": "2026-10-15T23:53:25",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261016_001308",
+    "bytes": 219467776,
+    "mtime": "2026-10-16T00:13:08",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261016_010702",
+    "bytes": 219467776,
+    "mtime": "2026-10-16T01:07:03",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261016_014036",
+    "bytes": 219467776,
+    "mtime": "2026-10-16T01:40:37",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261016_022727",
+    "bytes": 219467776,
+    "mtime": "2026-10-16T02:27:27",
+    "sha256": "ca66014b00764529909c0f4490301364a433c631974f0a2b93d50e74042fe357"
+   },
+   {
+    "path": "backup/deletions/20261019_213532/maxwell.db",
+    "bytes": 219467776,
+    "mtime": "2026-10-18T22:50:31",
+    "sha256": "fcef7482b90d760d3dd8996134af82f224c84ba110263dadc52107ce5e01d391"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261021_133621",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T13:36:22",
+    "sha256": "438b29a56d105d6a74484370bda7d395528bebf3492cb3e04cd199f9100a99f6"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140800_pre_absent_shape_accessibility",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T13:36:25",
+    "sha256": "8a77dde807724e65f6011b070bd42bfe31567c322989e87f4d0d39dfdefb1924"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140801_pre_absent_shape_context",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:01",
+    "sha256": "513ab12f812b5f22e39b6aa5c9dfe79957af75ca834920f49d1bfa6498926985"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140801_pre_absent_shape_difficulty_level",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:01",
+    "sha256": "9fbbce4a1c9e00f48dbc306e6138282bc134359e428781f5579cf51ea4288b80"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140802_pre_absent_shape_discipline_raw",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:02",
+    "sha256": "9ae214f4571a33b6dc9c86c9e45a752a6aec6449308c442c1ea05e5b5120a566"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140802_pre_absent_shape_epistemic_status",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:02",
+    "sha256": "61a96aecb51ee6e7c221b0cd3ab84522591a4770ae47293307e1c9cc9c303f5b"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140803_pre_absent_shape_intimacy_boundary",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:02",
+    "sha256": "0508cd393df4397c145aeff822a75695c89b684e57b254d449cefc831e5a8971"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140803_pre_absent_shape_keywords",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:03",
+    "sha256": "f6a62e6af1131bd63037cda32146d78c6996bdb1880fc8cf8c7cbb1d7127a603"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140804_pre_absent_shape_practicality",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:03",
+    "sha256": "a48a1c732128d15e50ba98db6fe5e18cd910c29f33a0bef61a92257182302c96"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140804_pre_absent_shape_source_text",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:04",
+    "sha256": "7c3ebb39bda8f60ea8ab96e2e4784483745aeabefdd9a132a5ed602ac671590c"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140805_pre_absent_shape_taxonomy_match_method",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:04",
+    "sha256": "39b5044743db7737b6495c654e5a95e68ccd40659f894f510cea1fda6815eb25"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140805_pre_absent_shape_temporal_scope",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:05",
+    "sha256": "fcb8f9c04b7983c44a74465c2b6413110701d88834f559311a18665b32146020"
+   },
+   {
+    "path": "backups/maxwell.db.bak_20261021_140806_pre_absent_shape_verification_method",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T14:08:05",
+    "sha256": "66d641d5a99a9b54c6e4952fb035975daa3af5837653bc22766f3238666acffc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_accumulate_20261021_143827",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T16:38:27",
+    "sha256": "9a406249921e8972afacb2394b16f57eedeb779c6921f4f5173e3b1362278fa5"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_isconv_20261021_191205",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T19:12:05",
+    "sha256": "0bdd9807051d781cb0b50275a9d4009bb06b4b32a460245a5be4848f1f61eecd"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_origin_20261021_192156",
+    "bytes": 219467776,
+    "mtime": "2026-10-21T19:21:56",
+    "sha256": "267636af1229d9561a2d0e1854d872e2a5d9bddddd5e34aa2cff5fb63976105c"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261022_233335",
+    "bytes": 219467776,
+    "mtime": "2026-10-22T23:33:39",
+    "sha256": "1f3985e9b53d665ebfc4da95152aae983adab040f6c6dc145e9b1bfac0162900"
+   },
+   {
+    "path": "backups/maxwell.db.pre_bug977_20261023_145703",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T16:57:03",
+    "sha256": "2ebc1103dc21c4736fd5bb9efafc58701a3736b5cd41418786ba6bd5f5b7c044"
+   },
+   {
+    "path": "backups/maxwell.db.pre_bug977_20261023_151932",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T17:19:33",
+    "sha256": "2fd63f2e691c9810df770688499740aea7ad69eb496dedd020308b5c6a67a3f9"
+   },
+   {
+    "path": "backups/maxwell.db.pre_bug977_20261023_153207",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T17:32:07",
+    "sha256": "b4b94cf770369318de3fe146be34a29f3c1f7bf3a83f9b97640c88d99254c9ed"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_restamp_20261023_183651",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T17:32:07",
+    "sha256": "5e4958f41f7677c6fb6661a3929840ffbd32e8bb0d77aea08a971902a0f6c62c"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_withdrawal_20261023_183956",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T18:36:51",
+    "sha256": "f0ee96279d3fdda88520e045e1a099ca93b8acf5d98254d9acab8fedb8e1224f"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_withdrawal_20261023_184028",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T18:36:51",
+    "sha256": "f0ee96279d3fdda88520e045e1a099ca93b8acf5d98254d9acab8fedb8e1224f"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_withdrawal_20261023_184040",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T18:36:51",
+    "sha256": "f0ee96279d3fdda88520e045e1a099ca93b8acf5d98254d9acab8fedb8e1224f"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_reverify_20261023_184413",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T18:44:14",
+    "sha256": "4f763c3141d8ee1d1119941e9ba7f8590b518589fe0dfbfce35e7efc1cff0214"
+   },
+   {
+    "path": "backups/maxwell.db.pre_bug977_20261023_165520",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T18:55:21",
+    "sha256": "c4b9f5cfc3683e0a011b5e80149d116f95c3d57f8723583a2313f5829694c91c"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_reverify_20261023_192050",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T19:20:51",
+    "sha256": "c1e1c8478c8e3562fc12a6f74aa7d572fcd77b76a68a86bc75d141f5677d11e4"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_reverify_20261023_192119",
+    "bytes": 219467776,
+    "mtime": "2026-10-23T19:21:20",
+    "sha256": "08211cfc9280a28ac1344ce702eeee43b122d05900c95f40326c47848d159a7b"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261024_133508",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T13:35:08",
+    "sha256": "c5f89e7fcad6b7267dc7c6c23c479d8f4db36da2d3f2f2c775764939095af827"
+   },
+   {
+    "path": "backups/maxwell.db.bak_classification_status_20261024_120417",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T14:04:18",
+    "sha256": "83a0396e94585b4b9cbdff38077c11270e72b1b65f52d71565b22756c4fb68b9"
+   },
+   {
+    "path": "knowledge pipeline/backups/maxwell.db.pre_schema_version_repair_20261024_161046",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T16:10:46",
+    "sha256": "5f21e916b994451654c2d61a9a00bae47bf482732cc8ffde2dcdf733bd125895"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261024_164020",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T16:40:20",
+    "sha256": "54f240f06fe04b298c39ef9516eb36d7632b4c0b0e02cdbbdfddfdf521dc7126"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261024_165704",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T16:57:06",
+    "sha256": "70ab801e53b447905445786a8cf79ecac4a982736e2a7f44c61a51f2e204c53c"
+   },
+   {
+    "path": "backups/maxwell.db.pre_bug989_20261024_145714",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T16:57:14",
+    "sha256": "4504213a20b181d75a143e3f7717a46b4d74a02872d0584801f4663d6a8567fd"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261024_185625",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T18:56:25",
+    "sha256": "a2df2ebfc19d589b91976219dd3466ee8131b34e04d8e33fbae5d75cf7211763"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261024_190431",
+    "bytes": 219467776,
+    "mtime": "2026-10-24T19:04:31",
+    "sha256": "acb80f5fb89b48055764707b6e8294130ea27e4aaa21e7e9dca82594ef183f29"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261025_144022",
+    "bytes": 219467776,
+    "mtime": "2026-10-25T14:40:23",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261025_205412",
+    "bytes": 219467776,
+    "mtime": "2026-10-25T20:54:12",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261026_113942",
+    "bytes": 219467776,
+    "mtime": "2026-10-26T11:39:42",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261028_105825",
+    "bytes": 219467776,
+    "mtime": "2026-10-28T10:58:26",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261028_172055",
+    "bytes": 219467776,
+    "mtime": "2026-10-28T17:20:56",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261030_212826",
+    "bytes": 219467776,
+    "mtime": "2026-10-30T21:28:27",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261030_224003",
+    "bytes": 219467776,
+    "mtime": "2026-10-30T22:40:04",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261030_225906",
+    "bytes": 219467776,
+    "mtime": "2026-10-30T22:59:06",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261030_234931",
+    "bytes": 219467776,
+    "mtime": "2026-10-30T23:49:31",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261030_235058",
+    "bytes": 219467776,
+    "mtime": "2026-10-30T23:50:58",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261031_160330",
+    "bytes": 219467776,
+    "mtime": "2026-10-31T16:03:30",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   },
+   {
+    "path": "knowledge pipeline/maxwell.db.bak_20261031_165104",
+    "bytes": 219467776,
+    "mtime": "2026-10-31T16:51:05",
+    "sha256": "392b0c8758a1ec68726352bef94aa52d7f4820bade476b07c3273d61beba97dc"
+   }
+  ]
+ },
+ "archived_model_states": {
+  "n": 9,
+  "bytes": 5366049819,
+  "distinct_states": 9,
+  "groups": {
+   "e9fc6afdf35d02cb8bdee4544dd717d8c7e1dd3e2a378837947006633b285724": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth/model_state.pt"
+   ],
+   "e0230ec67b0a8117c8812a4a573ba4d1ae244600501840c166149c6c887e887a": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth_clean/model_state.pt"
+   ],
+   "0c55f518f7b692a8bb2cdb6bdc6db0433dfdafcf78010e6f612906e3ba3c3730": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth_cleanC/model_state.pt"
+   ],
+   "e02014cc8da77f91e1a6af9a48501c776aff9d7d726fb2e2684c10fb89142c64": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth_core/model_state.pt"
+   ],
+   "75eb6c50d349b4e935cca2ca31d258f3f51555760d4c61a2278539c3b502911d": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth_silver/model_state.pt"
+   ],
+   "e8e1a929e0d2c60a7e1781dd38cd5ef9e31bf248cdb3f92e0b6cf44236146d8d": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_depth_silverC/model_state.pt"
+   ],
+   "caf139316c6d5e4766757737037906ba4f1f4f5a35570d199589698dd215f565": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_modernbert/model_state.pt"
+   ],
+   "80c7e80aa6e2fdbd31d77f00fa33e6450839274389f92738ff6767a75b58e04d": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4/model_state.pt"
+   ],
+   "3efeda9d1e0996bd77f1cad242791c3e8a6f0ab4bb2947bfda9addf3bf51085b": [
+    "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4_clean/model_state.pt"
+   ]
+  },
+  "objects": [
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T09:16:02",
+    "generation": "classifier_depth",
+    "sha256": "e9fc6afdf35d02cb8bdee4544dd717d8c7e1dd3e2a378837947006633b285724"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth_clean/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T14:55:05",
+    "generation": "classifier_depth_clean",
+    "sha256": "e0230ec67b0a8117c8812a4a573ba4d1ae244600501840c166149c6c887e887a"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth_cleanC/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T15:08:26",
+    "generation": "classifier_depth_cleanC",
+    "sha256": "0c55f518f7b692a8bb2cdb6bdc6db0433dfdafcf78010e6f612906e3ba3c3730"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth_core/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T16:28:15",
+    "generation": "classifier_depth_core",
+    "sha256": "e02014cc8da77f91e1a6af9a48501c776aff9d7d726fb2e2684c10fb89142c64"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth_silver/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T15:00:28",
+    "generation": "classifier_depth_silver",
+    "sha256": "75eb6c50d349b4e935cca2ca31d258f3f51555760d4c61a2278539c3b502911d"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_depth_silverC/model_state.pt",
+    "bytes": 596125039,
+    "mtime": "2026-09-10T15:14:13",
+    "generation": "classifier_depth_silverC",
+    "sha256": "e8e1a929e0d2c60a7e1781dd38cd5ef9e31bf248cdb3f92e0b6cf44236146d8d"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert/model_state.pt",
+    "bytes": 596433195,
+    "mtime": "2026-09-06T13:48:06",
+    "generation": "classifier_modernbert",
+    "sha256": "caf139316c6d5e4766757737037906ba4f1f4f5a35570d199589698dd215f565"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4/model_state.pt",
+    "bytes": 596433195,
+    "mtime": "2026-09-06T13:57:42",
+    "generation": "classifier_modernbert_p4",
+    "sha256": "80c7e80aa6e2fdbd31d77f00fa33e6450839274389f92738ff6767a75b58e04d"
+   },
+   {
+    "path": "archive/bloat_20260929/knowledge pipeline/classifier_modernbert_p4_clean/model_state.pt",
+    "bytes": 596433195,
+    "mtime": "2026-09-06T14:07:21",
+    "generation": "classifier_modernbert_p4_clean",
+    "sha256": "3efeda9d1e0996bd77f1cad242791c3e8a6f0ab4bb2947bfda9addf3bf51085b"
+   }
+  ]
+ }
+}

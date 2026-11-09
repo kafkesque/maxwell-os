@@ -180,6 +180,15 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
                 continue
             faults.append(f"{home['path']}: declared home does not exist - a home nothing owns is a blindspot")
             continue
+        #: A HOME MAY DECLARE A SELECTOR. Without one, declaring a shared directory (the data root) would pull the
+        #: LIVE database and the corpus into the audit and offer the mission as a candidate; with one, the audit
+        #: sees exactly the entries the home is about. The filter runs BEFORE classification, so a selector can
+        #: never widen a route.
+        sel = home.get("select")
+        if sel:
+            found = [e for e in found if sel in e.name]
+            if not found:
+                continue
         multi = len(home["classes"]) > 1
         for entry in found:
             cls = home["classes"][0]
@@ -198,6 +207,39 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
                 "route": route,
             })
     return {"homes": len(cfg["homes"]), "rows": rows, "faults": faults}
+
+
+def inventory(res: dict) -> dict:
+    """WHAT IS THERE, BEFORE ANYTHING LEAVES. One record per entry that a deletion could touch.
+
+    WHY THIS EXISTS. A deletion that is safe for DISK is not automatically safe for RECORD: 16 GB of the archive
+    carries no manifest at all, so removing those bytes would destroy the only account of what was in them. The
+    inventory is the futureproofing step, and it is deliberately a LISTING - path, size, mtime, and which
+    registers name it - because that is the most a directory can prove. It does not hash: a listing establishes
+    what existed and how big it was, and claiming more than that from a walk would be a claim exceeding its
+    instrument (D-3273).
+
+    Only SOLE_COPY and CITED entries are inventoried. A regenerable cache needs no record and a git-duplex
+    pre-image already has one, in the object store.
+    """
+    rows = [r for r in res["rows"] if r["route"] in (ROUTE_OWNER, CITED)]
+    out = []
+    for r in rows:
+        path = ROOT / r["home"] / r["name"]
+        files: list[dict] = []
+        if path.is_dir():
+            for f in sorted(path.rglob("*")):
+                if f.is_file() and not f.is_symlink():
+                    try:
+                        files.append({"rel": str(f.relative_to(path)), "bytes": f.stat().st_size,
+                                      "mtime": datetime.fromtimestamp(f.stat().st_mtime).strftime("%Y-%m-%d")})
+                    except OSError:
+                        continue
+        out.append({**r, "path": f"{r['home']}/{r['name']}", "n_files": len(files) if files else 1,
+                    "files": files or None})
+    return {"schema_version": "1", "authority": "D-3407", "measured": date.today().isoformat(),
+            "note": "A listing proves existence and size, never content identity: no hash is taken.",
+            "entries": out}
 
 
 def summarise(rows: list[dict]) -> dict[str, dict[str, int]]:
@@ -290,6 +332,8 @@ def selftest() -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="What may leave the disk, and on whose word (read-only).")
     ap.add_argument("--receipt", action="store_true", help="write governance/evidence/reclaim_audit_<date>.json")
+    ap.add_argument("--inventory", action="store_true",
+                    help="also write governance/evidence/reclaim_inventory_<date>.json (what is there, before it goes)")
     ap.add_argument("--selftest", action="store_true", help="known answers over synthetic entries")
     args = ap.parse_args(argv)
     if args.selftest:
@@ -325,6 +369,16 @@ def main(argv: list[str]) -> int:
         rep = write_document(out, json.dumps(payload, indent=1) + "\n", writer="scripts/reclaim_audit.py",
                              owned_keys={OWNED_ANY})
         print(f"  receipt: {out.relative_to(ROOT)} ({rep.mode})")
+    if args.inventory:
+        from lib.write_guard import OWNED_ANY, write_document  # noqa: E402,I001 - scripts/ is sys.path[0]
+
+        inv = inventory(res)
+        inv_path = RECEIPT_DIR / f"reclaim_inventory_{date.today():%Y%m%d}.json"
+        rep = write_document(inv_path, json.dumps(inv, indent=1) + "\n", writer="scripts/reclaim_audit.py",
+                             owned_keys={OWNED_ANY})
+        total = sum(e["bytes"] for e in inv["entries"])
+        print(f"  inventory: {inv_path.relative_to(ROOT)} - {len(inv['entries'])} entr(ies), "
+              f"{sum(e['n_files'] for e in inv['entries'])} file(s), {total / 2**30:.2f} GiB recorded ({rep.mode})")
     return 1 if res["faults"] else 0
 
 

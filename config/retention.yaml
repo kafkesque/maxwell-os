@@ -141,9 +141,15 @@ citation_surfaces:
   - MASTER-TASK-REGISTER.md
   - DECISION-LOG.md
 
-# THE DISK FLOOR. Read live from the volume, never from this file: a floor copied into config is a number that
-# goes stale in silence (C12's own rule, D-3399 clause 1). This key names only WHICH measurement to take.
+# THE DISK FLOOR. There is exactly ONE declared free-space floor on this host and it is NOT this file:
+# `config/bench_preflight.yaml#environment.bench_min_free_gb` (15 GiB; that file's own comment records a reader
+# that once asked for a renamed key and raised before measuring anything). So this block NAMES the key instead of
+# copying the number - which is what the sentence above always said to do and what this file then failed to do.
+# It copied it once, as `150`: a tenfold typo that stood in a receipt and in a minted decision for one sitting.
+# That is BUG-1363's shape exactly - a number in a declaration that no instrument checks against its source - and
+# the correction is D-3409. A reader that cannot resolve the named key REPORTS UNRESOLVED and invents nothing
+# (the direction safe_delete's own gate fails in, D-2644/BUG-1083).
 disk_floor:
   measure: free_gib
-  source: shutil.disk_usage(repo_root)
-  report_below_gib: 150
+  declared_at: config/bench_preflight.yaml
+  declared_key: environment.bench_min_free_gb

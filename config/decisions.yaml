@@ -34305,3 +34305,53 @@ decisions:
     is that the right instrument must be chosen BEFORE the irreversible step. A listing was enough to price the act; only a row count per state was enough to make the act survivable. The same shape appeared
     twice more in one sitting — an MLX build is not an engine capability, and a bench that resolves one item cannot rank two models — and in both cases the fix was the same: name the instrument, take its
     reading, and let the reading decide.'
+- id: D-3409
+  date: '2026-11-09'
+  state: ACTIVE
+  category: CORRECTION / DECLARATION DRIFT / DISK FLOOR / INSTRUMENT CHOICE / D-3407 / D-3399 / BUG-1363 / BUG-1315
+  title: THE FLOOR WAS COPIED TENFOLD WRONG INTO THE FILE THAT FORBADE COPYING IT — D-3407 clause 6 is WITHDRAWN; the reclaim was right for the reason that survives, which was never disk pressure
+  bugs:
+  - BUG-1363
+  - BUG-1315
+  related:
+  - D-3407
+  - D-3406
+  - D-3399
+  - D-3408
+  - T-366
+  files:
+  - config/retention.yaml
+  - scripts/reclaim_audit.py
+  - config/bench_preflight.yaml
+  decision: '1. THE ERROR, NAMED PLAINLY. `config/retention.yaml` carried `disk_floor.report_below_gib: 150` together with a comment saying a floor copied into config ''is a number that goes stale in silence''.
+    The host''s ONE declared free-space floor is `config/bench_preflight.yaml#environment.bench_min_free_gb: 15`, and that file''s own comment records a reader that once asked for a renamed key and raised
+    before measuring anything (BUG-1315). So the number was wrong by 10x, and the sentence forbidding it was in the same block. It shipped into a receipt (`reclaim_audit_20261109.json`: ''107.1 GiB free
+    (floor 150)'') and into D-3407 clause 6, which then argued that the tree''s releasable bytes could not reach the floor and that the floor ought to be restated as a repo budget.
+
+    2. THE CORRECTED READING. The floor is 15 GiB. Free space was 107.1 GiB before the T-364 act and 129.1 GiB after it: the tree stands 8.6x ABOVE its floor, not 43 GiB below it. NOTHING IS OWED ON THE
+    FLOOR. D-3407 clause 6 is WITHDRAWN in full - both the shortfall and the remedy - and no future reader should act on either.
+
+    3. WHAT SURVIVES, AND IT IS THE PART THAT MATTERED. The reclaim was never justified by disk pressure: it was justified by BUG-276 (''rotate, do not accumulate'', ordered 2026-09-19 and never built)
+    and by D-3406/D-3407 (an undeclared population that no file could see). 25.14 GiB of duplicate-or-historical database states left because there was no keep-rule, not because there was no space. The
+    act, its receipt, its trajectory and its corrected ladder all stand unchanged; what is withdrawn is the SECOND reason, the one that was invented rather than measured. A record that keeps a right act
+    and drops a wrong justification is doing its job.
+
+    4. THE FIX RUNS IN THE DIRECTION THE FILE ALREADY DECLARED. `retention.yaml#disk_floor` now NAMES its source (`declared_at: config/bench_preflight.yaml`, `declared_key: environment.bench_min_free_gb`)
+    instead of repeating the number, and `scripts/reclaim_audit.py#declared_floor` resolves it at read time and reports `floor UNRESOLVED: <source>#<key> (<cause>)` when it cannot - a made-up floor is a
+    reading that cannot be contradicted, so the instrument is built to fail toward saying it does not know. Two declarations became one, which is the only durable repair for a copy that drifts.
+
+    5. THE PATTERN IS NOW FOUR INSTANCES IN TWO SITTINGS, AND ONE OF THEM IS MINE. T-362''s committed gate named `scripts/bench_preflight.py`, a path that does not exist; T-364''s gate priced the shallower
+    act ABOVE the deeper one; T-364''s gate counted ''37 snapshots across the two homes'' where 186 files stood; and this record''s own seed was a floor copied 10x wrong into the file that forbade copying
+    it. Every one is a NUMBER or a COMMAND inside a declaration that no instrument checked against its source. That is BUG-1363 exactly, and this instance is the strongest argument T-366 (the gate oracle)
+    will ever have: the defect is not confined to gates written in a hurry, it reproduces in the same sitting as the instrument that documents it, so the check has to be mechanical or it is a hope.
+
+    6. WHAT THIS RECORD DOES NOT DO. It does not retract the act, re-open T-364, or touch the 30 kept states. It does not amend a committed gate - the `--amend` route is defined over FAULTS and corrects
+    no FACT, and that rule is correct (D-3407 clause 5). And it does not claim the registry is now free of copied constants: it claims one copy was found, named, and replaced by a reference that cannot
+    drift without saying so.'
+  evidence: 'DECLARED FLOOR: `config/bench_preflight.yaml#environment.bench_min_free_gb: 15`, read by `tools/bench_preflight.py#check_environment` (BUG-1315 fixed the key name; the preflight run of 2026-11-09T13:26:03
+    printed ''disk_free_gb 129.1 GiB (floor 15.0) OK''). THE WRONG COPY: `config/retention.yaml#disk_floor.report_below_gib: 150` (10x), which appears in `governance/evidence/reclaim_audit_20261109.json`
+    and in D-3407 clause 6. READINGS: 107.1 GiB free immediately before the T-364 act, 129.1 GiB after it (volume 926 GiB, 756 used, capacity 89% -> 86%). POST-FIX: `python3 scripts/reclaim_audit.py --receipt`
+    prints ''129.1 GiB free (floor 15)''; `--selftest` 12/12 unchanged.'
+  rationale: 'The narrow alternative was to fix the number quietly in YAML and let the receipt stand. That would have left a minted decision asserting a shortfall that does not exist, and the next reader
+    of D-3407 would have inherited a remedy for a problem invented by a typo. A correction record costs one page and buys the only thing that makes an append-only registry trustworthy: the old claim stays
+    visible, the correction is attributable, and the difference between them is a measurement rather than a preference.'

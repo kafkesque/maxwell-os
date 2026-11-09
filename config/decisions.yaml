@@ -33972,3 +33972,108 @@ decisions:
     — the door was one vowel away), then measured refusing on consent, and only now named as the mechanism. Each step was honest and each step was avoidable by one question to the account holder. The wider
     cost of not recording the answer is the one D-3396 was minted to prevent one level up: a lane planned around a seat that cannot carry it, while the two carriers that DO work stay undeclared and therefore
     get re-discovered by hand every time.'
+- id: D-3404
+  date: '2026-11-09'
+  state: ACTIVE
+  category: ONTOLOGY / DISPOSITION vs ABSENCE / COVERAGE DENOMINATOR / BUG-1343 / D-3135 / D-2965 / D-2967 / D-3400 / C12
+  title: A DISPOSITION ON A CANDIDATE ROW IS NOT A CERTIFICATE OF A BLANK PASSAGE — the store holds ZERO disposition rows among its canonical row(s), so the question framed as an owner gate is withdrawn
+    and answered by a reading instead
+  bugs:
+  - BUG-1343
+  related:
+  - D-3135
+  - D-2965
+  - D-2967
+  - D-3400
+  - D-3403
+  files:
+  - governance/content_type_human_decisions.jsonl
+  - knowledge pipeline/maxwell.db
+  - config/content_types.yaml
+  decision: '1. THE QUESTION, AS IT WAS FRAMED, AND WHY IT WAS FRAMED AT ALL. Whether a type-level `noise_drop` ruling (the owner''s own, in governance/content_type_human_decisions.jsonl) certifies that
+    a PASSAGE carries no extractable object, with a companion clause for the seven `quarantine` rows. A yes would let the coverage denominator count those passages as legitimately blank and mean no further
+    labelling; a no would exclude them. It was put to the owner because it was read as a choice between two ontology VALUES, and values are the owner''s.
+
+    2. IT IS NOT A CHOICE BETWEEN VALUES, AND THE STORE SETTLES IT. MEASURED 2026-11-09 on the live store: 7,649 canonical rows carry five ROLE values — principle 6,592 / process_template 777 / process_instance
+    157 / tool_instruction 98 / growth_edge 25 — and ZERO `noise_drop` and ZERO `quarantine`. That is not an accident of this store: the ordinary producer path may admit only a DECLARED ROLE (D-2965) and
+    a disposition ruling on a stored row is enacted by WITHDRAWAL rather than by a column (D-3135), because the store''s vocabulary is ROLES and a disposition is not one (D-2967: role XOR disposition).
+    So a disposition is never a row. A label that is never a row cannot be read off the store, and cannot be promoted into a certificate about a passage.
+
+    3. THE STRONGER REASON: ASKING IT WOULD RE-COMMIT BUG-1343 ONE LAYER UP. BUG-1343''s root cause is that two opposite facts — ''this passage holds no extractable object'' and ''this passage told the
+    model to say so'' — have ONE representation. Certifying a passage-level blank from a type-level disposition would give two different facts (`a candidate was ruled out` and `no candidate was ever produced`)
+    ONE representation at the ontology layer. A defect repaired at the extraction layer and re-created at the ontology layer is not repaired, and the second copy is harder to see because it looks like a
+    taxonomy instead of a bug.
+
+    4. WITHDRAWAL IS ALSO WHY THE STORE CANNOT SUPPLY THE CERTIFICATE EVEN IN PRINCIPLE. If a disposition is enacted by withdrawal, then after the act there is NO row distinguishing ''this passage produced
+    a withdrawal'' from ''this passage produced nothing'' — the withdrawal removes exactly the evidence the denominator needs. So the certificate can come from one place only: the NULL sidecar (BUG-1343
+    prerequisite 1), where a blank is recorded as a blank at the moment it happens. Until that lands the blank population is UNMEASURED, which is what keeps the specificity claim withdrawn (D-3400) and
+    confines what may be quoted to the sweep''s own yield.
+
+    5. WHAT A DISPOSITION DOES LICENSE, STATED SO THE RECORD IS NOT READ AS A REFUSAL TO LABEL. A passage whose stored objects are ALL noise_drop-typed carries no ACTIONABLE knowledge — a claim about actionability,
+    stated over the rows a passage produced, never over the passages that produced nothing. The two claims differ in their DENOMINATOR, and a denominator is the one part of a claim that cannot be borrowed.
+
+    6. NO OWNER WORD IS OWED, AND THE WITHDRAWAL IS THE POINT. A question whose answer is entailed by records already in force is the pipeline''s to answer: putting it to the owner would spend the scarcest
+    resource in the system — his attention — on a non-choice, and would make the queue longer for a reading that costs one query. GATE A IS WITHDRAWN. The seven `quarantine` rows ride the same ruling for
+    the same reason: they are a disposition too, and the store holds none of them either.
+
+    7. WHAT WOULD CHANGE THE ANSWER, named so this record can be contradicted by a READING rather than by an opinion: a store that admits disposition rows (then a disposition becomes a row and the question
+    becomes answerable from data), or a ruling that the seven-way content_type is a PASSAGE-level classification rather than an object-level ROLE (then a type-level label would be a statement about a passage
+    by construction). Neither is true today, and config/content_types.yaml is the one home that says so.'
+  evidence: 'MEASURED 2026-11-09, read-only, zero model calls. STORE: `knowledge pipeline/maxwell.db#fbs` = 7,649 canonical rows; content_type histogram principle 6,592 / process_template 777 / process_instance
+    157 / tool_instruction 98 / growth_edge 25; `noise_drop` absent, `quarantine` absent. SHEET: governance/content_type_human_decisions.jsonl holds 114 owner rows, of which 18 are `noise_drop` (agreed
+    with the model 2, overruled the model 6, unrecorded 10) and 7 are `quarantine`; the notes on the overruled rows describe STORED OBJECTS — ''descriptive pharmacological mechanism, no guidance'', ''descriptive
+    definition of musical construction'', ''established fact/trend, no procedure'' — i.e. a ruling about a candidate''s ADMISSIBILITY, never a statement that the passage produced nothing. DERIVED FROM:
+    D-2965 (the producer path admits declared ROLES only), D-3135 (a disposition ruling on a stored row is enacted by withdrawal), D-2967 (the destination vocabulary is split, role XOR disposition), D-3400
+    (a sensitivity denominator belongs to its question) and BUG-1343''s own root-cause paragraph (two opposite facts, one representation).'
+  rationale: 'The narrow alternative was to put the question to the owner with a recommendation, which is what the previous sitting prepared. That shape has a cost this tree keeps paying: an owner gate
+    that turns out to be a non-choice teaches the owner that the lane is noise, and the lane is the one surface that must be readable when a real choice arrives (BUG-1361, filed the same sitting for exactly
+    that reason). The wider cost is the one BUG-1343 was minted for. A tree that repairs a two-facts-one-representation defect at the extraction layer, and then licenses the same collapse one layer up in
+    the ontology, has moved the defect rather than removed it — and the ontology copy would be invisible to every control that looks for NULL handling, because it would live in a denominator nobody re-derives.'
+- id: D-3405
+  date: '2026-11-09'
+  state: ACTIVE
+  category: GOVERNANCE / OWNER LANE / REGISTER PLACEMENT / BUG-1361 / BUG-842 / BUG-1318 / D-2981 / D-2985 / C12
+  title: AN OWNER ACT IS PARKED AS A ROW BEFORE IT IS DISCUSSED — the rule the OWNER LANE depends on; this record IS the R-2 the bug block names, and the register's own birth gate has refused a new standing
+    rule since 2026-11-02, so the rule lane holds only what was born before it
+  bugs:
+  - BUG-1361
+  related:
+  - BUG-842
+  - BUG-1318
+  - D-2981
+  - D-2985
+  - D-3404
+  files:
+  - config/task_register.yaml
+  - scripts/task_register.py
+  - scripts/gov_sync.py
+  - config/gov_sync.yaml
+  decision: '1. THE RULE, AND IT IS ABOUT PLACEMENT. An owner act is parked as a row with `mover: owner` in config/task_register.yaml BEFORE it is discussed. The OWNER LANE on every face is DERIVED: gov_sync
+    partitions the LIVE rows by mover and prints the owner-moved ones under a label that promises ''what ONLY YOU can move''. So an owner act living in a decision''s prose, a chat message or an agent''s
+    memory is not merely undocumented — it is invisible to the one surface built to show it, and that surface then publishes a zero that reads as ''nothing is owed''. Talking about the act first is how
+    it becomes invisible; the row is the act''s only address.
+
+    2. THE COROLLARY, WHICH KEEPS THE LANE HONEST IN THE OTHER DIRECTION. Park a row only when the owner can actually act on it, and when he cannot yet, put the precondition in the row''s own gate and say
+    in words that the word is NOT OWED YET. A lane of rows the owner cannot act on reproduces BUG-842 from the other side: the owner learns that the lane is noise and stops reading it, and then the one
+    row that mattered is unread.
+
+    3. THE SECOND FINDING, FOUND BY TRYING TO OBEY THE FIRST. The rule could not be born as a standing rule. `scripts/task_register.py` refuses a NEW row whose id is `R-<n>`, with the reason ''a standing
+    rule, not a unit of work'', and it normalises every new row''s state to `open` — so after that gate landed (2026-11-02) there is no route by which a rule row can be created. The rule lane therefore
+    holds exactly one row, R-1, born 2026-10-13, i.e. only what was born BEFORE the gate. This is the same shape as everything else this sitting touched: a lane that cannot receive, a declaration with no
+    reader, a control nothing invokes. It is recorded rather than repaired because the alternative was to hand-append a row to a register whose writer exists precisely to stop hand-appendices — a two-writers-two-rules
+    defect this tree already paid for once (BUG-1318/T-353).
+
+    4. SO THIS RECORD IS THE RULE. D-3405 is the `R-2` the BUG-1361 block names, and a reader who follows that citation arrives here. A decision is the register of binding policy and is minted through the
+    guarded writer, so the rule has a home that can actually accept it. What is NOT done: no row is added to the register''s `tasks` list, R-1 is left untouched, and no bypass of the birth gate is introduced.
+
+    5. WHAT WOULD CHANGE THIS is named so it can be contradicted by a reading rather than by an opinion: a DECLARED birth path for `R-` rows (who may create one, what state it is born in, and which reader
+    must see it) — that is a task, and it is not this one. Until such a path exists, a new standing rule is a decision, and the rule lane''s census is not evidence about how many rules are in force.'
+  evidence: 'MEASURED 2026-11-09. (a) Every row in config/task_register.yaml that has ever carried `mover: owner` is `done`, and no live row does, so MASTER-TASK-REGISTER.md printed an empty OWNER LANE
+    on every face — the derivation is unconditional in scripts/gov_sync.py#derive(). (b) `git log -S ''id: R-1''` dates the only rule row to 2026-10-13 (commit 0d653d74, D-2981); `git log -S ''a NEW row
+    must be a TASK id''` dates the birth gate to 2026-11-02 (commit d77306db, T-321/D1). (c) `python3 scripts/task_register.py --add` on a rule record was RUN, not read: it printed both faults (''a NEW
+    row must be state open'', ''a NEW row must be a TASK id''), and then ''REFUSED: nothing was written (C16)''. (d) `config/gov_sync.yaml#task_movers` declares [owner, pipeline] and `face_owner_lane_label`
+    is the lane''s one home; the lane is therefore a working instrument whose input class was never populated, not a stub.'
+  rationale: 'The narrow alternative was to leave the rule in the bug block''s remedy list, which is where this sitting started. That is exactly the defect the rule forbids: a governance instruction that
+    lives inside a bug''s prose is readable by an agent who happens to open that bug and invisible to every surface that computes. The wider cost is the one this sitting paid: an owner reading his own register
+    asked what he was supposed to do, and the honest answer — ''nothing, and here is why each of the three things you were told about has been retired by measurement'' — took a forensic pass to establish
+    because no row held any of it.'

@@ -10,7 +10,9 @@
 
 1. `CONSTITUTION.md` — the rules that cannot be broken.
 2. `governance/CONTEXT_INDEX.md` — this file: where everything lives and what is already wrong.
-3. `governance/SEQUENCE_STATUS_20260917.md` — where we are, what is gated on a human.
+3. `MASTER-TASK-REGISTER.md` — the derived faces, whose **OWNER LANE** is the live answer to "what is gated on
+   a human" (`config/task_register.yaml`, rows with `mover: owner`; BUG-1361/D-3405). `governance/SEQUENCE_STATUS_20260917.md`
+   is **dated history**, not a live register — see the correction note at the end of this file.
 
 ## 1. The 2026-09-17 report set — what answers which question
 
@@ -21,7 +23,7 @@
 | `governance/MARKET_RESEARCH_20260917.md` | what external methods/tools are worth adopting (A1..A12, B, C) | advisory | feed.opml + live arXiv/HF/PyPI |
 | `governance/VERIFIER_MODEL_SURVEY_20261012.md` | **which VERIFIER model is most reliable, and why** (HF adoption metrics + LLM-AggreFact + JudgeBench + Vectara HHEM) | advisory, awaiting ratification (tracker: BUG-736) | live HF API + HF/GitHub leaderboards (read 2026-10-12) |
 | `governance/STRATEGIC_PLAN_20260917.md` | the phased plan + rerun matrix + do-not list | live | priority decision |
-| `governance/SEQUENCE_STATUS_20260917.md` | execution tracker + **HUMAN GATE REGISTER** | live | all of the above |
+| `governance/SEQUENCE_STATUS_20260917.md` | execution tracker + **HISTORICAL human gate register** (a dated snapshot; its register block is 2026-09-23 vintage) | **STALE — dated history only.** The LIVE owner queue is the **OWNER LANE** on `MASTER-TASK-REGISTER.md`, derived from `config/task_register.yaml` (BUG-1361/D-3405) | all of the above |
 | `governance/buglog.md` (BUG-267 etc.) | the live defect register | live, append-only | — |
 | `config/eval_integrity.yaml` | the floors, the anchor, the **provenance tier vocabulary** | authoritative | BUG-267 |
 
@@ -1676,3 +1678,34 @@ then (2) the first citable reading, sized to the 63-body headroom and NOT to the
 would read is ABSENT, so the honest route is a report written beside the checkpoint by S5 itself, which yields no
 reading until S5 next runs; (4) **T-340** — nothing invokes the primitive calibration's `verify`.
 
+
+---
+
+## 2026-11-09 — CORRECTION (POINTER): the "live human gate register" was a dated snapshot, and the live answer is the OWNER LANE
+
+**The claim that was wrong.** §0 and §1 of this file sent a resuming reader to `governance/SEQUENCE_STATUS_20260917.md`
+for "where we are, what is gated on a human", and marked it **live**. Its HUMAN GATE REGISTER block is **2026-09-23**
+vintage (`73 OPEN / 51 CLOSED of 124` against the census's 299 open / 902 closed of 1,203) and lists the gates of a
+September plan. A reader who followed the map was sent to a superseded page that had been correct when it was
+written. Both cells are corrected in place above; this section is the audit trail, and the September page is **not
+rewritten** — it is dated history and stays readable as such.
+
+**Why it mattered, and it is not a filing detail.** On 2026-11-09 the owner read his own register and asked what a
+human gate is and what he had to decide. The honest answer was "nothing, and each of the three items you were told
+about has been retired by measurement" — but establishing that took a forensic pass, because the live queue had no
+address. MEASURED: every row that has ever carried `mover: owner` in `config/task_register.yaml` is `done`, and no
+live row did, so the face has printed an empty `OWNER LANE (0)` since the lane was built — while its own label
+promises "what ONLY YOU can move". That is **BUG-1361**, and the rule it produced is **D-3405** (an owner act is
+parked as a row before it is discussed).
+
+**Where the live answer is now, and it is ONE place.** `MASTER-TASK-REGISTER.md#OWNER LANE`, derived by
+`scripts/gov_sync.py` from `config/task_register.yaml` rows with `mover: owner`. It cannot be hand-appended to, and a
+row appears there only if a row exists — which is exactly the property that was missing.
+
+**What was retired rather than answered, so it is not re-asked.** Each of these was framed to the owner as a gate
+and each was closed by a READING: the free-tier seat refuses on JURISDICTION and no retry is owed (**D-3403**); the
+fan-out "permission" was already granted at the pool the lever belongs to, so gate C became a measurement (**T-361**);
+the `noise_drop`-certifies-a-blank question is answered by the store itself, which holds **zero** disposition rows
+among 7,649 canonical rows, so it was never a choice between ontology values (**D-3404**); and the re-anchor
+signature the owner owed was performed by him on **2026-11-08** and certified at **zero delta**
+(`governance/evidence/golden_reanchor_certification_20261108.json`).

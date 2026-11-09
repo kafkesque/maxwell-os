@@ -4184,3 +4184,56 @@ tasks:
     composite-token equality check D-3395 clause 6 requires or a declared CANNOT DECIDE, (c) the row carries the engine build and the date so D-3395 clause 5 can age-scope it, and (d) the result is published
     with its n and its RANGE, never a single value (D-3397 clause 3). NOT IN SCOPE: raising any cap - the engine cap stays 3 unless a measurement contradicts its cap_basis (D-3395 clause 4) - and any authorisation
     beyond the caps the configuration already declares, which none of this needs, and which is the whole point of the task.'
+- id: T-362
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  title: GROW THE REJECT-GOLD POPULATION UNTIL THE BENCH CAN RESOLVE A ONE-ITEM DIFFERENCE, THEN AND ONLY THEN PRICE A SECOND VERIFIER
+  source:
+  - D-3400
+  - D-3404
+  - BUG-1343
+  - T-101
+  - config/eval_integrity.yaml
+  - governance/evidence/r5_candidate_census_20261109.json
+  why: The second-R5-verifier question is not blocked by a missing model, it is blocked by the FIXTURE's own resolution. `false_approve` is measured over the REJECT-gold items, so the smallest non-zero
+    difference the bench can express is one item, and against the declared 0.10 ceiling that means the bench tolerates exactly one false approve. Two candidates that differ by a single item therefore cannot
+    be ranked, and a model whose true rate sits just under the ceiling passes on the same arithmetic that lets a better model pass. A new family's marginal value is capped by the instrument, not by the
+    family - so the gold population grows BEFORE any download is spent, which is the order of operations the purchase analysis named and the reason the download row (T-363) is parked rather than actioned.
+  evidence: 'MEASURED 2026-11-09 (governance/evidence/r5_candidate_census_20261109.json): false_approve is read over 12 REJECT-gold items against a declared ceiling of 0.10 (config/eval_integrity.yaml),
+    so the bench resolution is 1/12 = 8.3% and exactly one false approve is tolerated, two refuse. The download analysis (research/ MARKET_RESEARCH_20261109.md section 6, same date) survives three hard
+    filters - memory: engine final_ceiling 55.16 GB with 18.4 GB held by 3 residents, so a reviewer must COEXIST with the generator and both 110B candidates are disqualified; context: max_source_chars 100000
+    implies roughly 25-30k tokens of source plus question, so a 16k-context model cannot review a deep-tier file at all; lineage: the generator is Qwen3-Coder, so a verifier in the same family is inadmissible
+    and an NVIDIA name over a Qwen2ForCausalLM architecture is not a new family. One candidate survives as primary (Devstral-Small-2-24B-Instruct-2512, MLX 4-bit on the shelf) with Seed-OSS-36B as the independent-family
+    second.'
+  gate: 'RED LOOP FIRST (D-3036): the named commands are `python3 tools/bench_preflight.py --suites reviewing_verdict --static` (environment only, safe while a run is live) and `python3 governance/evidence/r5_candidate_census_20261109.py
+    --receipt-only` (re-takes the census without touching the registry), and the reading that must CHANGE is the REJECT-gold population size and therefore the bench resolution. It goes GREEN when (a) the
+    REJECT-gold population has grown so that the resolution is at least two items against the 0.10 ceiling - which means the population roughly doubles, (b) every added item carries its provenance tier
+    and its date (R14), (c) the new resolution is PRINTED by the re-taken census rather than asserted, and (d) the pass criterion for any later candidate is declared BEFORE the first candidate runs: margin
+    at least 0.15, false_approve at most 0.10, false_reject at most 0.25, temperature 0.0, budget 4000, with the kill criterion declared first and no re-prompt and no re-run at another budget (BUG-1199,
+    BUG-1264, D-3323). NOT IN SCOPE: choosing, downloading or promoting any model - that is T-363 and it stays parked until this reports, and the promotion itself is never the pipeline''s act.'
+- id: T-363
+  priority: SHOULD
+  mover: owner
+  state: open
+  title: RELEASE THE SECOND R5 VERIFIER DOWNLOAD — one named model, priced, and parked until the bench can tell it apart from the incumbent
+  source:
+  - D-3404
+  - D-3400
+  - BUG-1343
+  - T-362
+  - research/MARKET_RESEARCH_20261109.md
+  why: 'This row exists so the owner''s one outstanding decision is VISIBLE rather than memorised. It is parked with its precondition written into its gate, because the honest state is ''your word will
+    be needed and is not owed yet'': spending disk on a reviewer before the bench can resolve a difference buys a model whose reading cannot be distinguished from the incumbent''s. The gate is therefore
+    a sequence, not a persuasion - when T-362 reports, the decision is one word and the download is one command.'
+  evidence: 'MEASURED 2026-11-09 (research/MARKET_RESEARCH_20261109.md section 6): three filters applied to model cards rather than to a leaderboard - MEMORY (engine final_ceiling 55.16 GB, 18.4 GB held
+    by 3 residents, so a reviewer must coexist with the generator; GLM-4.5-Air at 110.5B and gpt-oss-120b at 116.8B are disqualified outright), CONTEXT (max_source_chars 100000, so phi-4 at 16,384 is disqualified
+    before any benchmark), LINEAGE (the generator is Qwen3-Coder, so OpenReasoning-Nemotron-32B is inadmissible despite its vendor name - its architecture is Qwen2ForCausalLM). Surviving primary: mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit,
+    23.6B, apache-2.0, 393,216 context, roughly 14 GB on the hub and MLX-ready. Second: Seed-OSS-36B-Instruct-4bit, 36.2B, apache-2.0, 524,288 context - chosen as an INDEPENDENT family on purpose, because
+    a second failure inside the Mistral family is evidence about the model while a second failure in an independent family is evidence about the BENCH. The order of operations named by the report: grow
+    the REJECT-gold population (T-362) before spending this download.'
+  gate: 'THE OWNER''S WORD, and nothing else can substitute for it: a download is disk on your own machine and a promotion into the verifier seat, and neither is the pipeline''s act. NOT OWED YET - the
+    precondition is T-362 reporting that the bench can resolve a difference of one item, because a reviewer measured on a saturated instrument has not been measured. THE WORD IS ONE OF: `download devstral`
+    (the primary), `download seed` (the independent-family second), or `hold` (keep the seat empty and record why). What the pipeline does with each word is declared, not improvised: the download is one
+    authorisation through the acquisition lane (config/ acquisition.yaml, four acts gap/map/fetch/status) with a disk pre-check; the bench run is T-362''s declared protocol with its floors and its kill
+    criterion read BEFORE the first call; and the promotion is a separate owner act that this word does NOT grant.'

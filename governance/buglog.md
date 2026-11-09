@@ -8,18 +8,19 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1499 decisions (census stamp faf5d37970f2f4f2, 2026-11-09) · 1203 bugs (299 open / 902 closed / 2 held; highest OPEN = BUG-1358) · 75 open tasks (MUST 14 / SHOULD 56 / WORTH 5; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1501 decisions (census stamp b7d7548bc6dccd40, 2026-11-09) · 1204 bugs (300 open / 902 closed / 2 held; highest OPEN = BUG-1361) · 77 open tasks (MUST 14 / SHOULD 58 / WORTH 5; OWNER-moved 1, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1499 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 777 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1499, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1501 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 779 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1501, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 299 open.
+> Open BUGS by severity (population = the census's 300 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 166 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 300 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-363 | 🟠 SHOULD | RELEASE THE SECOND R5 VERIFIER DOWNLOAD — one named model, priced, and parked until the bench can tell it apar | THE OWNER'S WORD, and nothing else can substitute for it: a download i |
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +37,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39520,3 +39521,87 @@ SEEN to fire on every run of the rail (BUG-492) — the selftest now reads 63 kn
 
 **WHAT IT DOES NOT CLAIM.** It does not make the census authoritative; the registry is, and remains, the record. It
 makes the census's own claim checkable, which is the whole difference between a provenance field and a decoration.
+## BUG-1361 (MED, OPEN 2026-11-09) — THE OWNER LANE HAS READ ZERO SINCE IT WAS BUILT, BECAUSE AN OWNER ACT IS NEVER PARKED AS A ROW
+
+**FOUND BY ASKING WHAT IT SAID.** The owner read his own face and asked what a "human gate" is and what he had to
+decide. The face answers that question in its third line and has always answered it with the same number:
+`**OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**` followed by
+an empty table. The lane is not broken and its label is not a placeholder: `config/gov_sync.yaml#task_movers`
+declares `[owner, pipeline]`, `face_owner_lane_label` has one home in that file, `scripts/gov_sync.py#derive()`
+partitions the live rows by `mover`, and the faces rail REQUIRES the lane to be present. Every part works.
+
+**THE MEASUREMENT.** Read off `config/task_register.yaml` (2026-11-09): of the rows that have ever existed, several
+carry `mover: owner` and every one of them is `done`; of the live rows, none does. So the lane's zero is not a
+quiet week — it is structural. An owner act is discussed in a decision's prose, executed, and only appears in the
+register at the moment it is CLOSED. Between `open` and `done` there is no row, so there is nothing for the lane to
+show. A queue that can only be observed after it has been served cannot tell anyone what to serve.
+
+**WHY THAT IS WORSE THAN AN EMPTY QUEUE.** The lane's own sentence promises the opposite of what it does: *"what
+ONLY YOU can move … each needs YOUR word"*. An owner reading it learns that nothing is owed, and the agent reading
+it learns the same thing, so the two agree on a falsehood and neither files the disagreement. The scar this repeats
+is BUG-842/T-142, where the PIPELINE LANE announced more rows than it printed and the owner concluded the lane
+never moved. The repair then was to make the lane declare its own order and name what it withheld; this is the
+sibling defect on the OWNER lane and it is worse, because a withheld row is still countable and an uncreated row is
+not.
+
+**THE SECOND HALF OF THE SAME DEFECT: THE RECALL MAP POINTS AT A STALE REGISTER.** `governance/CONTEXT_INDEX.md` §0
+tell a resuming reader to read `governance/SEQUENCE_STATUS_20260917.md` for "where we are, what is gated on a
+human", and its §1 row marks that file **live**. The file's own HUMAN GATE REGISTER block is 2026-09-23 vintage and
+reads `73 OPEN / 51 CLOSED of 124` against the current census's 299 open / 902 closed of 1,203, and the seven gates
+it lists are from a September plan. So a reader who follows the map is sent to a superseded page that was correct
+when it was written, and the live answer — the OWNER LANE, derived from the task register — is on the face he
+already has.
+
+**WHAT IS NOT THE DEFECT, NAMED SO THE REPAIR DOES NOT OVERSHOOT.** The three "gates" this sitting inherited are not
+live owner acts, and all three were retired by MEASUREMENT rather than by a word (recorded in D-3404 and D-3403 and
+T-361): one refused on jurisdiction and its own endpoint names the mechanism; one asked for a permission the
+configuration already grants at the pool the lever belongs to; one asked an ontological question the store already
+answers, with zero disposition rows among 7,649 canonical row(s). The re-anchor signature that had been carried as
+outstanding was performed by the owner on 2026-11-08 and certified at zero delta. So this bug hides nothing TODAY.
+It is filed MED rather than LOW because it is a guarantee that the NEXT owner act will also be invisible, and the
+first thing it cost was this sitting's question.
+
+**REMEDY, AND IT NEEDS NO NEW MACHINERY.**
+1. `R-2` — a STANDING RULE: an owner act is parked as a row with `mover: owner` BEFORE it is discussed, because the
+   lane is derived from rows and from nothing else.
+2. `T-363` — the one live owner act that exists (releasing a model download) is parked, with its precondition in
+   its gate so it is not owed before it can be acted on.
+3. `governance/CONTEXT_INDEX.md` — the §1 status cell stops calling a dated snapshot `live` and names the OWNER LANE
+   as the live surface, with a pointer section recording the correction rather than rewriting the September page.
+
+**WHAT IT DOES NOT CLAIM.** It does not say the owner owed anything this sitting. It says the register could not
+have told him if he had, and that the surface whose entire job is to answer his question has been answering it
+wrongly since the day it was rendered.
+## BUG-1343 (HIGH, OPEN 2026-11-07) — UPDATE 2026-11-09: PREREQUISITE 2 HAS A ROW AND A PRECONDITION, AND THE GATE THAT WAS STANDING IN FRONT OF IT WAS WITHDRAWN BY A READING
+
+**WHAT CHANGED, AND NOTHING ABOUT THE BUG ITSELF.** The 2026-11-08 owner word ("remedy 2 is accepted as priced, not
+swept, and the three prerequisites are the queue") stands in full. What was missing was an ADDRESS: prerequisite 2
+lived in this block's prose, so it was invisible to the one surface that shows the owner what only he can move
+(BUG-1361, filed the same sitting for exactly that). It is now two rows with a declared order:
+
+- **T-362** (pipeline) — grow the REJECT-gold population until the bench can resolve a one-item difference. This is
+  the precondition, and it is FIRST because of arithmetic rather than caution: `false_approve` is measured over the
+  REJECT-gold items against a declared 0.10 ceiling, so at the current population the bench tolerates exactly one
+  false approve and two refuse. A candidate that is genuinely better and a candidate that sits just under the ceiling
+  are therefore indistinguishable, and a new family's marginal value is capped by the FIXTURE, not by the family.
+- **T-363** (owner, parked and explicitly NOT OWED YET) — release the download: one named model, priced, with the
+  precondition written into its own gate. Three filters were applied to model cards rather than to a leaderboard
+  (MEMORY: a reviewer must COEXIST with the generator; CONTEXT: `max_source_chars` puts a deep-tier file beyond a
+  16k model; LINEAGE: the generator is Qwen3-Coder, so an NVIDIA name over a Qwen2ForCausalLM architecture is not a
+  new family). One candidate survives as primary and a second, deliberately from an INDEPENDENT family, because a
+  second failure inside the same family is evidence about the MODEL while a second failure in an independent family
+  is evidence about the BENCH. Details: research/MARKET_RESEARCH_20261109.md section 6.
+
+**THE GATE THAT WAS STANDING IN FRONT OF THIS IS WITHDRAWN (D-3404).** A question had been carried as an owner gate:
+whether a type-level `noise_drop` ruling certifies a passage-level blank, with a companion clause for the seven
+`quarantine` rows. The store settles it — MEASURED 2026-11-09: 7,649 canonical rows carry five ROLE values and ZERO
+disposition values, because the producer path admits declared ROLES only (D-2965) and a disposition on a stored row
+is enacted by WITHDRAWAL (D-3135). A disposition is never a row; a label that is never a row cannot certify anything
+about a passage; and because the disposition is enacted by removal, the store cannot supply the distinction even in
+principle. Certifying a blank from a disposition would also give two different facts one representation — this bug's
+own root cause, one layer up. So the blank population stays UNMEASURED until the NULL sidecar (prerequisite 1) lands,
+and the specificity claim stays withdrawn (D-3400).
+
+**WHAT IS STILL FORBIDDEN, UNCHANGED.** Quoting the raw 1.9-2.0% as the false-NULL rate; quoting the withdrawn 8.9%
+coefficient as anything; using `contamination_cue()` as a free detector; treating the 6+ band hint as a rate. The
+sweep's own yield remains the only number that prices a sweep.

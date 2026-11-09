@@ -4459,4 +4459,14 @@ tasks:
     a REJECT, a single APPROVE with no REJECT admits, and an exhausted cap with no APPROVE refuses; (d) the rail must NOT change when a draw happens, raise the reviewer budget, or let a reader choose which
     row of the ledger to read. NOT IN SCOPE: making the reviewer deterministic (that is BUG-1364''s own measurement, and a larger k belongs to T-322''s bench), relaxing any floor, and touching a verdict
     already recorded.'
-  state: open
+  state: done
+  closed: '2026-11-09'
+  closure_evidence: 'CLOSED BY THE READING THAT FALSIFIED IT (2026-11-09, same sitting it was born in). This row was opened MUST on a premise taken from the ledger instead of from the declaration that governs
+    it: I read governance/r5_reviews.jsonl (2 rows for sha256_16 c2a2918ba2dee115: APPROVE then REJECT, both budget 4000, same reviewer), concluded the commit gate could be WAITED OUT because an append-only
+    ledger never removes an earlier APPROVE, and specified a remedy. THE DECLARATION ALREADY ENFORCES IT: config/r5_review_gate.yaml#draw_policy (D-3352) declares terminal: [REJECT] and max_draws: 3, and
+    scripts/check_r5_verdicts.py#certify returns ''contested'' for a digest holding a terminal verdict beside an APPROVE, REFUSING the commit unless an acknowledgements entry names the file, the exact digest
+    and the reason. So clause (a) and the bounded-draws half of (b) are already law, and clause (c)''s controls exist in that rail''s own selftest. THE RESIDUE IS A READING, NOT A BUILD: max_draws is declared
+    as a reading rather than enforced as a wall, deliberately, because an abstention (INSUFFICIENT | UNPARSED | TRUNCATED) leaves the file uncertified and a fourth draw therefore buys nothing. The instability
+    itself is REAL and is BUG-1364''s surviving fact, owned by T-322''s bench measurement; it belongs to no row of this one. This is the first row ever to occupy L1_receipt - the lane D-3413 declared NOT
+    machine-assignable and EMPTY - and it was placed there by a human reading, which is exactly how that lane is populated.'
+  closed_by: pipeline

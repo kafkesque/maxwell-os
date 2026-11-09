@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 77 open tasks (MUST 14 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1510 decisions (census stamp 981d2c39042ff147, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1509 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 787 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1509, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1510 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 788 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1510, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
@@ -19,7 +19,7 @@
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39709,3 +39709,13 @@ prose, and that the loop from "gate is written" to "gate is wrong" has no contro
 **WHY THE DIRECTION MATTERS MORE THAN THE RATE.** The rail asks a yes/no question of an append-only ledger: does an APPROVE exist for this sha? A REJECT does not remove an APPROVE. So the only move the current shape permits against a refusal is to re-roll, and a re-roll is free — which means the gate's real rule is 'a file may be committed after enough draws', i.e. a bounded wait standing in for a decision. The direction that closes it without pretending the sampler is deterministic: **the LAST verdict for a (file, sha256_16) governs.** A later REJECT then invalidates an earlier APPROVE, flakiness blocks instead of admitting, and the remedy for a flaky refusal becomes a human reading or a better model — never another draw.
 
 **NOT DONE HERE, DELIBERATELY.** Changing the rail's rule is a change to the commit boundary, which is the one surface where a mistake silently admits everything. It is opened as T-370 with a red-loop gate and controls in both directions (a later REJECT must REFUSE a commit that an earlier APPROVE would have admitted; a later APPROVE must still admit; and a single APPROVE with no REJECT must still admit), and it names what it must NOT do: it may not raise the draw count, relax the budget, or let the reader pick which verdict to read.
+
+## BUG-1364 (HIGH, CORRECTED 2026-11-09) — THE FAIL-OPEN I INFERRED DOES NOT EXIST: `terminal: [REJECT]` already makes a contested digest UNCOMMITTABLE, and the claim is retracted rather than narrowed
+
+**THE RETRACTION, IN FULL.** The first two entries concluded that the commit gate could be waited out, because an append-only ledger never REMOVES an earlier APPROVE and a re-draw is free. T-370 was born MUST on that reading. Then the declaration that would already enforce such a rule was opened — `config/r5_review_gate.yaml#draw_policy` (D-3352) and `scripts/check_r5_verdicts.py#certify`: `terminal: [REJECT]`, and a digest holding a terminal verdict beside an APPROVE is returned `contested` and REFUSED unless an `acknowledgements` entry names the file, the exact digest and the reason. `max_draws: 3` is declared as well. So the loophole does not exist, and the generalisation was made from two ledger rows without reading the reader that judges them.
+
+**WHY THAT IS THE SAME DEFECT THE WHOLE SITTING HAS BEEN ABOUT.** A claim was made from the instrument nearest to hand (the journal) instead of from the declaration that governs it (the policy + the reader). It is BUG-482 one level up: a rule that exists, is read, and was not consulted. The remedy is not a new rail — the rail is fine — it is the ordering rule recorded as D-3414: BEFORE A REMEDY IS WRITTEN, READ THE DECLARATION THAT COULD ALREADY ENFORCE IT. T-370 was closed by the same reading that falsified it, as the first row ever to occupy the L1 lane the map declared empty.
+
+**WHAT REMAINS TRUE AND STILL MATTERS.** The instability is real and measured: sha256_16 c2a2918ba2dee115 drew APPROVE, then REJECT, both at budget 4000, both from gpt-oss-20b-MXFP4-Q8, and the REJECT carried no `concern:` line. Under the declared policy that digest is CONTESTED — which is why the bytes that were actually committed are a different digest, and why the rail's verdict on them (`ok`, 3 deep-tier files approved) is not evidence that the flip was ignored. An advisory sampler that disagrees with itself is a property of the INSTRUMENT; the correct reading is the one D-3400 gives for verifiers: quote the n, name the question, and put a decision on it rather than a threshold. T-322 owns that measurement.
+
+**WHAT IT DOES NOT CHANGE.** No commit was admitted by the loophole (there was none). No floor, budget, tier or policy value was relaxed. The ledger rows stand as recorded; only my INFERENCE about them is withdrawn.

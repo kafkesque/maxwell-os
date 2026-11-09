@@ -11,9 +11,11 @@ THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one 
 each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
 second writer that splices the same file a different way.
 
-THIS ROTATION (2026-11-09, T-371, third grant): the bench writes TWICE - a checkpoint row per item and one
-reading needs a PRODUCER, because a receipt typed by hand is not a receipt. The producer is granted here, before
-the reading it will write exists, for the same reason the reading's own name was pre-declared. One path, no scope.
+THIS ROTATION (2026-11-09, T-372, fourth grant): the second candidate's READING receipt. The producer
+needed no grant - it is the T-371 quoter, extended to take the criterion as an argument rather than
+copied (C12: one home for the quoting, so two candidates cannot be scored by two slightly different
+programs). The receipt path is granted BEFORE the bench has a row, for the same reason the criterion
+was: the name of a reading cannot be chosen after the reading. One path, no scope.
 """
 from __future__ import annotations
 
@@ -27,45 +29,30 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-372 - THE SECOND CANDIDATE AND THE SEAT'S OWN STABILITY"
+MARKER = "T-372 - THE SECOND CANDIDATE'S READING, GRANTED BEFORE IT EXISTS"
 
 PATHS = [
-    "governance/evidence/t372_seed_criterion_20261109.json",
-    "governance/evidence/t322_order_stability_20261109.py",
-    "governance/evidence/t322_order_stability_20261109.json",
+    "governance/evidence/t372_seed_reading_20261109.json",
 ]
 
 ADDITIONS = [
-    {"pattern": "governance/evidence/t372_seed_criterion_20261109.json",
-     "why": "the pass criterion for the INDEPENDENT-FAMILY second candidate, declared before its first call: "
-            "research/MARKET_RESEARCH_20261109.md section 6 says 'if it fails, download Seed-OSS-36B-Instruct-4bit "
-            "next, not a Mistral sibling - a second failure in an INDEPENDENT family is evidence about the BENCH; a "
-            "second failure in the same family is evidence about the family'. Same four ceilings as T-371 (margin "
-            "0.15, false_approve 0.10, false_reject 0.25, min_n 20) plus the same context probe, and one added "
-            "bar the first candidate did not have to clear: it must also beat the INCUMBENT's measured 0.0417, "
-            "because a second verifier that is merely admissible is not worth a seat change."},
-    {"pattern": "governance/evidence/t322_order_stability_20261109.py",
-     "why": "the T-322 instrument: repeat-draw stability of the SEATED reviewer on a PRE-DECLARED subset of the "
-            "same 48-item key, so the gate every commit passes can state its own noise instead of assuming "
-            "determinism. BUG-1364 measured 1 disagreement in 9 draws on two fixed subjects and left T-322 to "
-            "quantify it; this is that quantification, and it is written before any draw so the subset and the "
-            "pass condition cannot be chosen after the flips are seen."},
-    {"pattern": "governance/evidence/t322_order_stability_20261109.json",
-     "why": "its receipt: per-item verdicts across draws, the flip count, and the movement that flip implies in "
-            "the 24-item false_approve rate (one REJECT-gold flip = 0.0417), so a noise floor is stated in the "
-            "unit the ceiling is declared in rather than in prose."},
+    {"pattern": "governance/evidence/t372_seed_reading_20261109.json",
+     "why": "the reading of the independent-family second candidate, recorded AGAINST the criterion committed "
+            "before its first call (governance/evidence/t372_seed_criterion_20261109.json). The producer is the "
+            "T-371 quoter extended to accept a criterion path, never a second copy: it copies the gate's own row, "
+            "refuses to write unless the enforced ceilings equal the declared ones key-by-key, refuses unless the "
+            "row's instrument digest and gold populations are the declared ones, and refuses a subject that is "
+            "not the declared candidate. Same no-re-run rule as the first candidate: one draw, one run."},
 ]
 ADDENDUM = (
-    "T-372 - THE SECOND CANDIDATE AND THE SEAT'S OWN STABILITY. Two things happen together because they cost "
-    "different resources: the 18.95 GiB fetch of Seed-OSS-36B-Instruct-4bit is I/O bound and the stability draws "
-    "are compute bound, so the download runs while the seat is being measured. The candidate is the one the "
-    "research PRE-COMMITTED to after the primary failed, chosen so that a second failure is informative: an "
-    "independent family failing the same way is evidence about the BENCH, while a sibling of the primary failing "
-    "would have been evidence about the family and told us nothing about the instrument. The stability "
-    "measurement is the cheaper and arguably the more important of the two - if the seated reviewer flips a "
-    "verdict between identical draws, then a 2-item margin between two candidates (0.0417 vs 0.1250) is not "
-    "automatically a ranking, and every ceiling this repo applies has to be read with that noise beside it. Three "
-    "paths, no source path, no threshold moved."
+    "T-372 - THE SECOND CANDIDATE'S READING, GRANTED BEFORE IT EXISTS. The first candidate was measured REFUSED "
+    "on false_approve (0.1250 against a 0.10 ceiling) and the research had already pre-committed the next "
+    "experiment, so the act here is not a search but an execution: the criterion for Seed-OSS-36B-Instruct-4bit "
+    "was committed before its first call, the provenance was proved by CONTENT (the four shard sha256 equal the "
+    "hub's LFS oids at the pinned revision, never an inventory), and the reading is one draw at the declared "
+    "budget with no re-run. What this grant adds is only the NAME of the receipt. It enlarges no scope: the "
+    "instrument, the ceilings and the kill criteria were fixed by the criterion and by config/r5_review_gate.yaml, "
+    "and the receipt this writer will write is a quotation of a row the gate already holds."
 )
 
 def main() -> int:

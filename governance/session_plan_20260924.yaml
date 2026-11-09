@@ -552,6 +552,7 @@ may_touch:
 - governance/evidence/t372_seed_criterion_20261109.json
 - governance/evidence/t322_order_stability_20261109.py
 - governance/evidence/t322_order_stability_20261109.json
+- governance/evidence/t372_seed_reading_20261109.json
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3636,5 +3637,28 @@ widening_log:
     why: 'its receipt: per-item verdicts across draws, the flip count, and the movement that flip implies in the 24-item
       false_approve rate (one REJECT-gold flip = 0.0417), so a noise floor is stated in the unit the ceiling is declared
       in rather than in prose.'
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-09'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: examine every open task, bug and decision through the highest-leverage
+    lens and follow consequential order, take the next step rather than re-propose it, forensically audit before any implementation,
+    and stop only at a human gate. This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'T-372 - THE SECOND CANDIDATE''S READING, GRANTED BEFORE IT EXISTS. The first candidate was measured REFUSED
+    on false_approve (0.1250 against a 0.10 ceiling) and the research had already pre-committed the next experiment, so
+    the act here is not a search but an execution: the criterion for Seed-OSS-36B-Instruct-4bit was committed before its
+    first call, the provenance was proved by CONTENT (the four shard sha256 equal the hub''s LFS oids at the pinned revision,
+    never an inventory), and the reading is one draw at the declared budget with no re-run. What this grant adds is only
+    the NAME of the receipt. It enlarges no scope: the instrument, the ceilings and the kill criteria were fixed by the
+    criterion and by config/r5_review_gate.yaml, and the receipt this writer will write is a quotation of a row the gate
+    already holds.'
+  additions:
+  - pattern: governance/evidence/t372_seed_reading_20261109.json
+    why: 'the reading of the independent-family second candidate, recorded AGAINST the criterion committed before its first
+      call (governance/evidence/t372_seed_criterion_20261109.json). The producer is the T-371 quoter extended to accept
+      a criterion path, never a second copy: it copies the gate''s own row, refuses to write unless the enforced ceilings
+      equal the declared ones key-by-key, refuses unless the row''s instrument digest and gold populations are the declared
+      ones, and refuses a subject that is not the declared candidate. Same no-re-run rule as the first candidate: one draw,
+      one run.'
   may_touch_untouched: false
   will_not_touch_untouched: true

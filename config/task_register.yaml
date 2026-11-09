@@ -4133,7 +4133,7 @@ tasks:
 - id: T-360
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   title: 'ENCODE THE INVARIANT THE sys.path BUGS ACTUALLY VIOLATED: a module-level bootstrap precedes every first-party import, and the library layer does not import a rail'
   source: BUG-1128; BUG-1349; BUG-1359; BUG-875; BUG-847; D-2665; D-2673; D-3036; D-3273; C12; C21; research/MARKET_RESEARCH_20261109.md section 1 (A1)
   why: 'The most recent import bugs were ONE class - an import that RESOLVED, against the wrong root or before the bootstrap that made it importable - and C11 cannot see any of them, because C11 asks whether
@@ -4155,3 +4155,14 @@ tasks:
     rail nothing can audit and a control nothing runs is a comment (BUG-492); (d) `just preflight` invokes it; (e) the boot-order offenders and the one layer offender are either REPAIRED (five lines moved
     above a bootstrap is the whole repair) or declared exempt WITH a reason. NOT IN SCOPE: adopting import-linter or any other dependency for a check the repo can make in eighty lines (its contracts would
     then live in a second home, C12), and any rule about third-party imports, which C11 already owns.'
+  closed: '2026-11-09'
+  closure_evidence: 'MEASURED 2026-11-09 in the sitting that wrote it, zero model calls: scripts/check_import_contract.py --selftest 13/13 known answers (an import above a MODULE-LEVEL bootstrap is FOUND,
+    the same import above a FUNCTION-level mutation is NOT, a sibling import above the bootstrap is FOUND, a pipeline module may import the shared LIBRARY and may not import a RAIL, and a stale exemption
+    fails in BOTH directions); the live reading prints 2 layer inversions and 4 boot-order identities, ALL declared in config/import_contract.yaml and therefore SHRINK-ONLY; the END-TO-END red loop was
+    RUN, not described (a forbidden import appended to pipeline/pipeline_paths.py read ''NEW OFFENDER pipeline/pipeline_paths.py::scripts'' and rc=1, then the file was restored and the rail read green);
+    config/rail_registry.yaml pins both lines fatal and F2 carries the family (check_rail_registry now reads OK after this sitting also retired two PRE-EXISTING (i) faults it exposed: check_engine_batching.py
+    is declared dormant against its own recipe, and check_graph_edge_classes.py - the reader of D-3393''s declaration, invoked by nothing since 2026-11-08 - now has a health seat); just preflight runs it
+    and reads ok. CORRECTION to this task''s own gate, which said 5 boot-order offenders and 1 layer offender: that was a PARTIAL reading taken before the second direction (scripts/lib -> a rail) was measured.
+    The rail''s own numbers are 4 boot-order IDENTITIES (5 import sites: vote_anchor_domains.py imports lib twice) and 2 layer inversions (pipeline -> scripts.cloud_balance, scripts/lib -> scripts.check_free_tier_delegate).
+    The count in the gate is superseded by the rail''s reading, per D-3397 clause 3.'
+  closed_by: session 2026-11-09

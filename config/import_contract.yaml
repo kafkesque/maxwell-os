@@ -1,0 +1,76 @@
+# config/import_contract.yaml — THE IMPORT GRAPH'S TWO INVARIANTS, and the debt against them (T-360)
+#
+# WHY. The most recent import bugs were ONE class — an import that RESOLVED against the wrong root, or before the
+# bootstrap that made it importable — and C11 cannot see any of them, because C11 asks whether an import resolves
+# and not whether it resolved to the right LAYER at the right MOMENT:
+#     BUG-1359  the bench put ROOT on sys.path INSIDE one lazy reader, so the preflight that runs EARLIER could
+#               never import the declaration it exists to read (measured A/B: the refusal never fired)
+#     BUG-1349  a split put a package import ABOVE the sys.path bootstrap, so the extractor died at import on
+#               every direct invocation
+#     BUG-1128  a resolver swallowed its `pipeline` import failure, so a measurement's IDENTITY depended on the
+#               LAUNCH SHAPE and the two role gates both read n=0
+# Each was found by a human hitting it. A machine settles both halves exactly, at zero cost (the BUG-269 rule).
+#
+# THE RULE SHAPE IS MEASURED, NOT ASSUMED (2026-11-09, AST walk over 742 files, zero model calls). The obvious
+# formulation — "no first-party import above ANY sys.path mutation" — reports 52 hits, 47 of which are mutations
+# inside FUNCTIONS that are not the bootstrap. An instrument that lies in the strict direction still lies (D-3273),
+# so the rule is scoped to MODULE-LEVEL mutations, which is where a bootstrap lives. That version reports 5.
+schema_version: '1'
+authority: T-360
+bugs: [BUG-1128, BUG-1349, BUG-1359, BUG-875]
+measured: '2026-11-09'
+
+rules:
+  #: R1 — LAYERING. A module may import DOWNWARD (a rail consumes the library) and never UPWARD (the library may
+  #: not import a rail). The directions below are the ones the tree actually uses; the ALLOWED ones are 502
+  #: scripts->pipeline, 78 scripts->scripts.lib, 47 tools->pipeline, 13 pipeline->scripts.lib, 9 scripts.lib->pipeline
+  #: and 3 tools->scripts.lib, so they are practice worth declaring rather than practice to remove.
+  #:
+  #: KNOWN LIMIT, stated because a blind spot nobody names is a blind spot that grows: the target's layer is
+  #: resolved from the module's DOTTED NAME against `first_party_roots` plus `aliases`. A bare import whose name is
+  #: neither (e.g. a flat sibling such as `write_guard` reached through the launcher's own directory) is invisible
+  #: to R1 — R2 catches it when it sits above a bootstrap, and nothing catches it otherwise.
+  layer:
+    first_party_roots: [pipeline, scripts, tools]
+    aliases: {lib: scripts.lib}          # adding an alias makes the rule STRICTER, never looser
+    forbidden:
+      - {from: pipeline,    to: scripts,     except: scripts.lib}
+      - {from: pipeline,    to: tools}
+      - {from: scripts.lib, to: scripts,     except: scripts.lib}
+      - {from: scripts.lib, to: tools}
+
+  #: R2 — BOOTSTRAP ORDER. A MODULE-LEVEL `sys.path` mutation is THE bootstrap. No first-party import (a root, or a
+  #: bare name that resolves to a SIBLING of the importing file — i.e. reachable only because the launcher's own
+  #: directory is sys.path[0]) may precede it, because such an import works from one directory and dies from every
+  #: other. This is BUG-1128's launch-shape dependence, stated as a rule.
+  bootstrap:
+    mutation_attrs: [insert, append, extend]
+    mutation_object: path                # sys.path.<attr>( ... )
+    first_party_roots: [pipeline, scripts, tools]
+    sibling_imports_count: true           # a bare import resolvable from the importing file's OWN directory
+
+#: DECLARED DEBT — SHRINK-ONLY, and it declares IDENTITIES, not a count. A count can be kept while one offender is
+#: swapped for another; an identity set cannot. The rail REFUSES a live offender that is absent here (a new one)
+#: and REFUSES a declaration with no live offender behind it (a stale exemption is an exemption that would let the
+#: offender return). Repair is small by construction: moving a line below a bootstrap, or moving a helper into the
+#: shared library. The ceiling is this file's length — there is deliberately NO second number to drift from it (C12).
+declared_debt:
+  layer:
+    'pipeline/delegation_economy.py::scripts.cloud_balance': >-
+      A pipeline module importing a RAIL. The rail is where the balance is READ, and a library that calls a rail
+      inverts the direction the other 502 imports establish. Repair is not a line move: the function it uses
+      belongs in the shared library (scripts/lib) or the call belongs in the caller. Declared so the direction
+      cannot silently acquire a second member.
+    'scripts/lib/free_fanout_plan.py::scripts.check_free_tier_delegate': >-
+      Same inversion one level down: the shared library importing a check_*.py rail. Measured as ONE call site.
+  bootstrap:
+    'scripts/vote_anchor_domains.py::lib': >-
+      `import lib` above the bootstrap that puts `scripts/` on sys.path. Resolves when launched from `scripts/` and
+      from nowhere else — the BUG-1128 shape. Repair: move the two imports below the bootstrap.
+    'scripts/cross_examine_anchor_axes.py::lib': >-
+      Same shape, one import, above a bootstrap one line later. Repair: move it below.
+    'scripts/elicit_claim_shape.py::lib': >-
+      Same shape, one import, above a bootstrap two lines later. Repair: move it below.
+    'scripts/drift_monitor.py::scripts.lib.write_guard': >-
+      The only one of the four that imports through the PACKAGE path (`scripts.lib.write_guard`), so it needs the
+      REPOSITORY ROOT on sys.path — which its own bootstrap supplies six lines later. Repair: move it below.

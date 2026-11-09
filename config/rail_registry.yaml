@@ -121,6 +121,16 @@ dormant:
   # is not the same claim); it does NOT assert that the pairing is enforced. MEASURED the same day and logged as
   # BUG-1102: pipeline/safe_delete.py does not consult this rail, so "check, then delete" is an operator sequence,
   # not a gate - and whether it should become a gate is the owner's word, not this registry's.
+  # MEASURED 2026-11-09 (this rail's own (i) fault named it, for the second sitting running):
+  # scripts/check_engine_batching.py IS invoked — by the `engine-batching` recipe — but that recipe is
+  # deliberately NOT in the health chain, and the reason was written in a COMMENT beside the recipe where this
+  # registry cannot read it. D-3395 says why in its own words: the reading spends ~2 min of engine wall clock
+  # and WRITES a receipt, so it belongs where its reading is visible, not in a fail-fast boot chain. The
+  # dormancy is therefore a READING of the declaration, not a new policy: a reason that lives only in a comment
+  # is a reason the guard cannot see, and this is the second home the guard exists to prevent (C12).
+  scripts/check_engine_batching.py:
+    exercised_by: ['justfile']
+    reason: 'the `engine-batching` recipe (justfile) is its only invoker; it spends ~2 min of engine wall clock and WRITES a receipt, so it cannot be a health line (D-3395, measured 2026-11-09)'
   scripts/check_delete_target.py:
     exercised_by: ['justfile']
     reason: 'the `delete-check *PATHS` recipe in justfile (justfile:328) is its only invoker; needs caller-supplied paths, so it cannot be a ladder line (measured 2026-10-28)'
@@ -239,6 +249,13 @@ guards:
   # prints the engine's own request counter, the witness T-174 used by hand.
   scripts/check_harness_homes.py: tri_state
   scripts/check_harness_homes.py --selftest: fatal
+  #: T-360: THE IMPORT GRAPH. Both lines are fatal, deliberately: the class it guards (an import that RESOLVES
+  #: against the wrong root or before its bootstrap) produces a GREEN C11 and a working run from exactly one
+  #: directory, so an advisory reading would print a fault nobody acts on and the next BUG-1359 arrives the same
+  #: way. The reading is not tri_state because there is no owner word it waits on: the debt is declared in
+  #: config/import_contract.yaml and the repair (move a line, move a helper) is entirely the pipeline's.
+  scripts/check_import_contract.py: fatal
+  scripts/check_import_contract.py --selftest: fatal
   scripts/check_bug_recall.py --selftest: fatal
   #: D-3045/BUG-861: the source-library reader's controls. fatal (a control nothing runs is a comment, BUG-492)
   scripts/census_source_names.py --selftest: fatal
@@ -472,6 +489,11 @@ families:
     - pipeline/config_audit.py
     - scripts/audit_flag_consumers.py
     - scripts/check_config_defaults.py
+    #: T-360: the IMPORT CONTRACT belongs to F2 and not to F13. F13 owns the rail SUITE; this rail's subject is a
+    #: DECLARED GRAPH (which layer may import which) whose every edge must RESOLVE in the declared direction —
+    #: the same species as check_declared_routes one level down, at the level of the MODULE rather than the act
+    #: a route prints.
+    - scripts/check_import_contract.py
     - scripts/check_config_duplicate_keys.py
     - scripts/check_declared_routes.py
     - scripts/check_declaration_consumers.py
@@ -513,6 +535,11 @@ families:
     - scripts/verify_source_identity.py
   #: F5 STORE TRUTH & SERVED CLAIMS - what the store holds and advertises equals what it can derive.
   F5:
+    #: BUG-1356/D-3393: the READER of the edge-class DECLARATION. It was written as the remedy for a declaration
+    #: with no reader and was then invoked by nothing — the very class the remedy answers one level down (a control
+    #: nothing runs is a comment, BUG-492). MEASURED 2026-11-09: 20 s, and it can only red when a declared class
+    #: DISAGREES with the store, whose remedy (edit the declaration) is reachable from the red (D-3273).
+    - scripts/check_graph_edge_classes.py
     - pipeline/stage6_commit.py
     - scripts/apply_relabel_store_write.py
     - scripts/build_anchor_store_bridge.py

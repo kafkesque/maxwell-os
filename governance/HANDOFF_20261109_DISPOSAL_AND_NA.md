@@ -112,3 +112,37 @@ MEASUREMENT in steps 6–7, not the edit.
    U10's journal writes).
 
 Nothing on this list is blocked on me. Item 1 is blocked on the owner; items 2 and 4 are not.
+
+---
+
+## 7. ADDENDUM (2026-11-09 23:40) — TWO MORE ACTS LANDED AFTER §1 WAS WRITTEN, AND ONE OF THEM FOUND A RED RAIL
+
+**BUG-1367 limb (b) FIXED, and measured DORMANT (commit eb166df0).** `scripts/check_bug_lanes.py` read a decision's
+`bugs` cell by iterating it, so the 12 records carrying `bugs: '[BUG-802, BUG-803, BUG-792]'` (a QUOTED string that
+already looks like a flow list) contributed nothing: iterating a string yields characters. `_declared_bug_ids()` is now
+the one reader of that cell — list, quoted string, or bare scalar, on the precedent `_supersedes_list` already declares
+one field over. Five selftest controls and one rail mutation, PROVED RED by hand on its own marker (file restored
+byte-identically). **The fix moves nothing today** — measured: all 12 cells belong to PROPOSED records plus one
+RATIFIED, and the reader's scope is ACTIVE, so the lane map is byte-identical (L3 48 / L2 43 / L4 142 / unplaced 70).
+The consequential gap is named and NOT taken: `#graph.in_force_states` declares [ACTIVE, RESOLVED, RATIFIED] while the
+reader filters on the ACTIVE literal, and reading the declared list would place **280 more bug ids** (329 → 609). That
+repartitions the published lane map, so it is a decision's business, not a repair's.
+
+**BUG-1370 (HIGH) FOUND BY RUNNING THE RAIL I WAS EDITING (limb a FIXED, limbs b and c OPEN).**
+`scripts/check_rail_mutations.py` exited FATAL with FOUR declared mutations reporting `the oracle's BASELINE is not
+green` — two of them predating this sitting (the D-3353 bench-ceiling controls). A probe of the gate's own measurement
+path printed the cause: every `tools/model_eval_suite.py --selftest` baseline inside the fixture died at import with
+`RuntimeError: r5 reviewer fixture: corpus directory missing`. The fixture carried the five CODE files and not the two
+JSON shards they open at import. **The bench-ceiling controls had been unprovable in the mutation gate for an unknown
+period**, and every green bench run printed nothing about it. Limb (a) is fixed (`include_dirs` now carries
+`tools/r5_fixture_items` — a directory, correct only here because the loader reads every shard in it by construction);
+all four baselines re-probe at rc=0. Limbs (b) `register_row_born_illegal` (its declared marker no longer appears) and
+(c) the D-2679 coverage gap (`scripts/check_gate_oracle.py` gates every commit and is the subject of no mutation) are
+OPEN and neither is repaired here.
+
+**FACES NOW:** 1515 decisions · 1213 bugs · 304 OPEN / 907 CLOSED / 2 HELD · 75 open tasks / 190 rows · DIVERGENT 0.
+
+**ONE THING STILL IN FLIGHT:** a full `scripts/check_rail_mutations.py` re-run was started at 23:25 to confirm both new
+mutations red through their own markers in the gate itself (not only in the hand runs). Its result is the FIRST thing
+the next sitting should read: `temp/rail_mutations_run2.log`. If it is green, §5's order stands unchanged; if it reds on
+a new entry, the named marker is in the log and the entry is the fault, never the runner.

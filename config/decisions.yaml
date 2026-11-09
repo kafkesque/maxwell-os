@@ -33930,3 +33930,45 @@ decisions:
     at the cost of 24 model calls per attempt. The wider cost of the old shape is the one this repo prices constantly: a claim of absence over a set that was never enumerated is indistinguishable from a
     claim nobody checked (D-3273), and here it would have hidden the fact that the BEST numbers in the ledger are inadmissible. Recording that inversion is cheap now and expensive later: the next reader
     to sort the ledger by margin would otherwise file ''promote Qwen3.6'' as the obvious, evidence-backed move.'
+- id: D-3403
+  date: '2026-11-09'
+  state: ACTIVE
+  category: SOVEREIGNTY / FREE-TIER CHANNEL / JURISDICTION / C3 / D-3034 / D-3396 / D-3398 / BUG-1340
+  title: THE FREE DOOR IS NAMED AND IT REFUSES ON JURISDICTION — no key, no retry, and the market-research lane is carried by the two transports that DID answer
+  bugs:
+  - BUG-1340
+  related:
+  - D-3396
+  - D-3398
+  files:
+  - research/MARKET_RESEARCH_20261109.md
+  - governance/evidence/r5_candidate_census_20261109.json
+  decision: '1. THE READING, WITH ITS PROVENANCE. The free-tier seat answers 403 `consent_required` naming the jurisdictions its consent page serves, and the OWNER''S OWN WORD (2026-11-09) is that the models
+    are restricted to specific countries. Two independent statements agree — one from the endpoint, one from the person who owns the account — so the blocker is not a key, a header, a balance or a spelling,
+    and no further probe from this jurisdiction can change the answer.
+
+    2. WHAT THIS RETIRES. The claim that this seat BUYS the market-research lane (D-3396) is not carried by it from here. The LANE is not blocked; it is carried differently, and both carriers were MEASURED
+    working in the sitting that needed them: `api.github.com` search (topic sizing — 2,729 repositories for `refactoring`, 1,415 for `optimizer`) and `api.search.brave.com` (14 of 14 literature queries
+    returned 200). Neither sends repository content; both are public material only, which is D-3396''s own scope rule and D-3398''s.
+
+    3. NO RETRY IS OWED (D-3034). A defect may not outlive its reason, and the converse holds too: a reason may not outlive its defect. The reason for probing was that the seat''s CAPABILITY was unknown;
+    it is known now, and it is a fact about the vendor''s consent gate rather than a defect in this tree. Re-probing it from the same jurisdiction re-measures the same fact at the cost of a sitting — which
+    is what the last three sittings spent on this one seat (declared DEAD, un-dead when the door was named, refusing on consent, and now named as a jurisdiction restriction).
+
+    4. WHAT WOULD CHANGE THE ANSWER is named so the record can be contradicted by a READING rather than by an opinion: egress from a served region, or a published served-region list that includes this one.
+    Either is a new measurement. Neither is a retry.
+
+    5. THE SOVEREIGNTY NOTE STANDS AND IS THE DEEPER POINT. Even seated, a cloud model that reviews SOURCE CODE or corpus text moves that text off the machine, so C3 confines any such use to material the
+    owner declares public. The seat''s inaccessibility was never the binding constraint on using it as an R5 reviewer; the binding constraint is C3. That is why the second-verifier question is answered
+    by a DOWNLOAD (a measured candidate on this disk) and not by a seat.
+
+    6. THE PENDING LIST SHRINKS BY ONE AND THE QUEUE IS CLEANER FOR IT. The seat leaves the owner''s pending acts, and the two carriers that work are named in a record instead of living in a session''s
+    memory.'
+  evidence: 'MEASURED 2026-11-08: the free tier answered 403 `consent_required` (consent page naming jurisdictions CN and HK); the only free model that ever answered was `nemotron-3-super-120b-a12b:free`
+    with providers in the US. OWNER WORD 2026-11-09: the models are restricted to specific countries — the endpoint reading restated by the account holder. CARRIERS THAT DID ANSWER, same sitting: `api.github.com/search/repositories`
+    (two measured topic counts, 2,729 and 1,415) and `api.search.brave.com/res/v1/web/search` (14/14 queries, HTTP 200), while `api.semanticscholar.org` and `api.crossref.org` both returned 429 — which
+    is why the research document cites arXiv ids as the index returned them rather than fetched abstracts (D-3273).'
+  rationale: 'The narrow alternative was to leave the seat on the pending list with a note, which is the shape that cost three sittings: a key declared DEAD, then un-dead when its door was named (D-3398
+    — the door was one vowel away), then measured refusing on consent, and only now named as the mechanism. Each step was honest and each step was avoidable by one question to the account holder. The wider
+    cost of not recording the answer is the one D-3396 was minted to prevent one level up: a lane planned around a seat that cannot carry it, while the two carriers that DO work stay undeclared and therefore
+    get re-discovered by hand every time.'

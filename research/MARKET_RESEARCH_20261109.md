@@ -202,3 +202,63 @@ measurement (`governance/r5_review_gate_bench.jsonl`, `config/decisions.yaml`, `
 Scholar and Crossref returned HTTP 429 at the time of writing, so every claim above that cites a paper cites it by
 **arXiv id / venue as returned by the search index**, not by a fetched abstract — a claim that exceeds its
 instrument would be the D-3273 class this document is arguing against.
+
+---
+
+## 6. THE SECOND R5 VERIFIER — WHAT IS ACTUALLY WORTH DOWNLOADING (measured model cards, 2026-11-09)
+
+The census (§ above, `governance/evidence/r5_candidate_census_20261109.json`) showed that **no cross-family model on
+this disk passes**. So the question is a PURCHASE question, and it has three hard filters before any benchmark
+matters. All three are measured from the model cards (`huggingface.co/api/models` + each `config.json`), not from
+blog posts:
+
+| filter | value on this host | why it is hard |
+|---|---|---|
+| **memory** | engine `final_ceiling` 55.16 GB (51.4 GiB), 18.4 GB in use by 3 residents | a reviewer must COEXIST with the generator, not evict it |
+| **context** | `max_source_chars: 100000` ⇒ ~25–30k tokens of source plus the question | a 16k model cannot review `pipeline/stage6_commit.py` at all |
+| **lineage** | generator is Qwen3-Coder (family `qwen`) | R5 is generator ≠ verifier, family included |
+
+### What the cards say (parameters, licence, context, MLX build on the shelf)
+
+| model | params | licence | context | MLX 4-bit ready | verdict |
+|---|---|---|---|---|---|
+| **Devstral-Small-2-24B-Instruct-2512** | 23.6 B | Apache-2.0 | **393,216** | yes | **PRIMARY CANDIDATE** |
+| **Seed-OSS-36B-Instruct** | 36.2 B | Apache-2.0 | **524,288** | yes | **SECOND CANDIDATE** (independent family, bigger) |
+| Mistral-Small-3.2-24B-Instruct-2506 | 24.0 B | Apache-2.0 | 131,072 | yes | third — same family as the primary, so it answers "family or tuning?" |
+| gemma-3-27b-it | 27.4 B | gemma (gated) | 128k | yes | fourth — two gemmas are already REFUSED; the burden is on it |
+| granite-4.0-h-small | 32.2 B MoE | Apache-2.0 | 131,072 | **no** | refused: no MLX build ⇒ a conversion project before a measurement |
+| phi-4 | 14.7 B | MIT | **16,384** | n/a | **DISQUALIFIED BY THE CONTEXT FILTER** — cannot hold a deep-tier source |
+| GLM-4.5-Air | 110.5 B | MIT | 131,072 | yes | **DISQUALIFIED BY MEMORY** — ~60 GB at 4-bit against a 51 GiB ceiling |
+| Llama-3.3-70B-Instruct | 70.6 B | llama3.3 (gated) | 128k | yes | ~40 GB: fits, leaves nothing, slowest; last resort |
+| gpt-oss-120b | 116.8 B | Apache-2.0 | 131,072 | yes | **DISQUALIFIED BY MEMORY** — the "bigger sibling" move is measured unavailable |
+| OpenReasoning-Nemotron-32B | 32.8 B | CC-BY-4.0 | — | — | **INADMISSIBLE**: arch is `Qwen2ForCausalLM` — an NVIDIA name on the generator's own family. The lineage rule is not a brand rule. |
+
+### The recommendation
+
+**Download ONE: `mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit`.** Reasons, in the order they bind: it is the
+only candidate **purpose-trained on software engineering** at this size; it is a **new family** on this disk (so R5
+is satisfied on first principles, not by a lineage argument); **Apache-2.0** removes the licence question entirely;
+and an **MLX 4-bit build already exists**, so there is no conversion risk between the decision and the measurement.
+Estimated resident cost ~14 GB at 4-bit plus KV — it coexists with the generator inside the measured ceiling.
+
+**If it fails, download `Seed-OSS-36B-Instruct-4bit` next, not a Mistral sibling.** A second failure in an
+INDEPENDENT family is evidence about the BENCH; a second failure in the same family is evidence about the family.
+Choose the experiment whose failure is informative.
+
+### The precondition that bounds all of this — and it is the real finding
+
+The bench's `false_approve` is measured over **12 REJECT-gold items**, so its resolution is 1/12 = **8.3%** and the
+ceiling is 0.10: exactly ONE false approve is tolerated and TWO refuse. Two candidates that differ by one item
+cannot be ranked, and a model with a true 8% false-approve rate passes anyway. **A new model's marginal value is
+capped by the fixture's resolution, not by the model.** So the correct order is: **grow the REJECT-gold population
+toward ~24 before spending the download** — the same gold act as gate A, which is why gate A is the highest-leverage
+owner act outstanding.
+
+### Protocol (fixed before the run, so the reading cannot be fitted afterwards)
+
+1. `python3 tools/model_eval_suite.py --models <new> --suites reviewing_verdict` — 24 items, temp 0.0, the declared
+   deep-tier budget (4000) and the same instrument sha. Cost: 24 local calls, ~10 min.
+2. Pass = margin ≥ 0.15 over the 0.50 baseline AND false_approve ≤ 0.10 on REJECT-gold AND false_reject ≤ 0.25.
+3. **Kill criterion, declared first:** if the candidate fails, it is NOT re-prompted and NOT re-run at another
+   budget to find a passing configuration — that is the "re-draw until green" door (BUG-1199/BUG-1264/D-3323).
+4. Promotion is an **owner act** (BUG-1199); the bench produces the reading and never the seat.

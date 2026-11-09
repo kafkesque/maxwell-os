@@ -4166,3 +4166,21 @@ tasks:
     The rail''s own numbers are 4 boot-order IDENTITIES (5 import sites: vote_anchor_domains.py imports lib twice) and 2 layer inversions (pipeline -> scripts.cloud_balance, scripts/lib -> scripts.check_free_tier_delegate).
     The count in the gate is superseded by the rail''s reading, per D-3397 clause 3.'
   closed_by: session 2026-11-09
+- id: T-361
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  title: 'MEASURE THE FAN-OUT GAIN WHERE IT ALREADY BELONGS: the io pool at its declared width, not the engine cap that withheld it'
+  source: D-3395; D-3397; D-3399; T-143; BUG-1357; config/engine.yaml; scripts/check_engine_batching.py
+  why: 'The width-6 reading was recorded as an UNEXPLOITED LEVER on a cap that only the owner may move. After T-143 and D-3399 the pools are separate, so the cap that withheld the lever (engine: memory
+    - a fan-out child is a whole conversation) is not the pool the lever belongs to (io: cores, resolved live). Nothing needs authorising here; something needs measuring, at a width the configuration already
+    declares. Leaving it framed as an owner gate made the queue longer and the measurement later, which is the wrong trade for a reading that costs one run.'
+  evidence: 'MEASURED 2026-11-08/09: governance/engine_batching.jsonl holds warm gate rounds at width 3 (n=17, 1.188x to 1.285x) and informational rounds at width 6 (n=5, 2.172x to 2.269x), every row carrying
+    its own per-round walls and the engine build (D-3397 clause 1). config/engine.yaml declares fanout.max_parallel 3 with cap_basis memory; D-3399 declares the pools engine/io/write and T-143''s selftest
+    (71/71) proves the per-pool admission, printing live caps {"engine": 3, "io": 10, "write": 1}. The lever is therefore reachable at a width the config permits today, and the rail that would record it
+    reads the ENGINE width only.'
+  gate: 'RED LOOP FIRST (D-3036): the named command is `python3 scripts/check_engine_batching.py --record --pool io`, which does not exist yet - run it now and READ THE RED. It must go GREEN when (a) the
+    rail takes a declared POOL and reads its width from the pool cap rather than a literal (C12: one home for the width), (b) a reading is taken over an IO-BOUND workload at that width, with the two-leg
+    composite-token equality check D-3395 clause 6 requires or a declared CANNOT DECIDE, (c) the row carries the engine build and the date so D-3395 clause 5 can age-scope it, and (d) the result is published
+    with its n and its RANGE, never a single value (D-3397 clause 3). NOT IN SCOPE: raising any cap - the engine cap stays 3 unless a measurement contradicts its cap_basis (D-3395 clause 4) - and any authorisation
+    beyond the caps the configuration already declares, which none of this needs, and which is the whole point of the task.'

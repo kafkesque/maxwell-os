@@ -2,14 +2,14 @@
  "schema_version": "1",
  "authority": "D-3406",
  "measured": "2026-11-09",
- "free_gib": 107.5,
+ "free_gib": 107.4,
  "summary": {
   "sole_copy": {
-   "bytes": 9540206808,
-   "n": 84,
+   "bytes": 8001496292,
+   "n": 105,
    "class:pre_image": 25,
-   "class:db_snapshot": 20,
-   "class:deletion_vault": 1,
+   "class:db_snapshot": 27,
+   "class:deletion_vault": 15,
    "class:tombstone": 38
   },
   "git_duplex": {
@@ -18,16 +18,17 @@
    "class:pre_image": 927
   },
   "cited": {
-   "bytes": 28169692612,
-   "n": 234,
+   "bytes": 29708403128,
+   "n": 245,
    "class:pre_image": 12,
-   "class:db_snapshot": 4,
+   "class:db_snapshot": 10,
+   "class:deletion_vault": 5,
    "class:tombstone": 16,
    "class:scratch": 201,
    "class:cache": 1
   },
   "regenerable": {
-   "bytes": 25525898,
+   "bytes": 25539125,
    "n": 602,
    "class:scratch": 595,
    "class:bytecode": 6,
@@ -7934,17 +7935,273 @@
   },
   {
    "home": "knowledge pipeline/backups",
-   "name": "backups",
+   "name": "maxwell.db.pre_bug725_20261012_173205",
    "class": "db_snapshot",
-   "bytes": 3072548864,
+   "bytes": 219467776,
+   "mtime": "2026-10-12",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_dupmarker_20261012_183020",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-12",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_purge_20261011_220240",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-11",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_purge_20261012_110055",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-11",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_restamp_20261012_204417",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-12",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_restamp_20261023_183651",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_reverify_20261023_184413",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_reverify_20261023_192050",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_reverify_20261023_192119",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_runtime_absents_20261012_192022",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-12",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_schema_version_repair_20261024_161046",
+   "class": "db_snapshot",
+   "bytes": 219467776,
    "mtime": "2026-10-24",
+   "route": "cited"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_withdrawal_20261023_183956",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_withdrawal_20261023_184028",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
+   "route": "sole_copy"
+  },
+  {
+   "home": "knowledge pipeline/backups",
+   "name": "maxwell.db.pre_withdrawal_20261023_184040",
+   "class": "db_snapshot",
+   "bytes": 219467776,
+   "mtime": "2026-10-23",
    "route": "sole_copy"
   },
   {
    "home": "backup/deletions",
-   "name": "deletions",
+   "name": ".DS_Store",
    "class": "deletion_vault",
-   "bytes": 2587318174,
+   "bytes": 10244,
+   "mtime": "2026-11-07",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20260926_201924",
+   "class": "deletion_vault",
+   "bytes": 0,
+   "mtime": "2026-09-26",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20260927_153816",
+   "class": "deletion_vault",
+   "bytes": 409,
+   "mtime": "2026-09-27",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20260929_233442",
+   "class": "deletion_vault",
+   "bytes": 4997120,
+   "mtime": "2026-10-05",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261002_113431",
+   "class": "deletion_vault",
+   "bytes": 7462987,
+   "mtime": "2026-10-02",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261017_190022",
+   "class": "deletion_vault",
+   "bytes": 137319019,
+   "mtime": "2026-10-17",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261017_190023",
+   "class": "deletion_vault",
+   "bytes": 35792768,
+   "mtime": "2026-10-17",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_141736",
+   "class": "deletion_vault",
+   "bytes": 40358812,
+   "mtime": "2026-10-18",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_145825",
+   "class": "deletion_vault",
+   "bytes": 1835871816,
+   "mtime": "2026-10-18",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_145826",
+   "class": "deletion_vault",
+   "bytes": 294715696,
+   "mtime": "2026-10-18",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_150930",
+   "class": "deletion_vault",
+   "bytes": 6623678,
+   "mtime": "2026-10-18",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_153239",
+   "class": "deletion_vault",
+   "bytes": 2137207,
+   "mtime": "2026-10-18",
+   "route": "cited"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_170201",
+   "class": "deletion_vault",
+   "bytes": 831,
+   "mtime": "2026-10-18",
+   "route": "cited"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_170202",
+   "class": "deletion_vault",
+   "bytes": 1346,
+   "mtime": "2026-10-18",
+   "route": "cited"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261018_235150",
+   "class": "deletion_vault",
+   "bytes": 2241222,
+   "mtime": "2026-10-18",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261019_213501",
+   "class": "deletion_vault",
+   "bytes": 263932,
+   "mtime": "2026-10-19",
+   "route": "cited"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261019_213532",
+   "class": "deletion_vault",
+   "bytes": 219500544,
+   "mtime": "2026-10-19",
+   "route": "cited"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261028_134640",
+   "class": "deletion_vault",
+   "bytes": 3,
+   "mtime": "2026-10-28",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261105_100332_243970",
+   "class": "deletion_vault",
+   "bytes": 6112,
+   "mtime": "2026-11-05",
+   "route": "sole_copy"
+  },
+  {
+   "home": "backup/deletions",
+   "name": "20261105_105826_810353",
+   "class": "deletion_vault",
+   "bytes": 14428,
    "mtime": "2026-11-05",
    "route": "sole_copy"
   },
@@ -14776,7 +15033,7 @@
    "home": "__pycache__",
    "name": "__pycache__",
    "class": "bytecode",
-   "bytes": 267031,
+   "bytes": 280258,
    "mtime": "2026-11-09",
    "route": "regenerable"
   },

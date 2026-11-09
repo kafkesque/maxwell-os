@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1205,
-  "open_n": 301,
+  "total_ids": 1206,
+  "open_n": 302,
   "closed_n": 902,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3062,6 +3062,17 @@
         "pipeline/backup_guardian.sh",
         "scripts/reclaim_audit.py",
         "temp/OWNER_WORD_register_divergence_20261015.md"
+      ]
+    },
+    {
+      "id": "BUG-1363",
+      "title": "(MED, OPEN 2026-11-09) \u2014 A GATE IS PROSE NO INSTRUMENT READS, SO ITS TWO CHECKABLE CLAIMS GO UNCHECKED: THE COMMANDS IT NAMES AND THE",
+      "events": 1,
+      "artifacts": [
+        "governance/evidence/reclaim_audit_20261109.json",
+        "scripts/bench_preflight.py",
+        "task_register.py",
+        "tools/bench_preflight.py"
       ]
     }
   ],

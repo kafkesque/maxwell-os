@@ -49,6 +49,10 @@ RECEIPT_DIR = ROOT / "governance" / "evidence"
 #: prose by accident, so a hit would be noise rather than evidence. 12 is a declared constant, not a measurement.
 MIN_CITABLE_NAME = 12
 
+#: Directory names that occur THROUGHOUT the tree rather than at one declared path. Declared, not sniffed: a
+#: name is on this list because the config names it as a home, never because it looked scattered.
+SCATTERED_DIRNAMES = frozenset({"__pycache__", ".pytest_cache", ".ruff_cache"})
+
 ROUTE_DELETE = "regenerable"
 ROUTE_ROTATE = "git_duplex"
 ROUTE_OWNER = "sole_copy"
@@ -141,11 +145,22 @@ def classify(name: str, declared_route: str, cited_blob: str, tracked: set[str])
 
 
 def _entries_for(home: Path) -> list[Path]:
-    """Top-level entries of a declared home; a home that is a scattered dirname (__pycache__) is globbed."""
-    if home.is_dir() and not home.name.startswith(".") and home.parent == ROOT:
-        return sorted(home.iterdir(), key=lambda p: p.name)
+    """The entries of a declared home. Two shapes, and telling them apart is the whole function.
+
+    A NAMED HOME (`backups`, `knowledge pipeline/backups`, `backup/deletions`) is enumerated by its own children.
+    A SCATTERED DIRNAME (`__pycache__`) is a name that appears throughout the tree, so it is globbed.
+
+    MEASURED 2026-11-09, on the audit's own first live run: the previous version required `home.parent == ROOT`,
+    so every NESTED home fell through to the glob branch and came back as ITSELF - `knowledge pipeline/backups`
+    was reported as one 2.86 GiB row called `backups`, and `backup/deletions` as one 2.41 GiB row called
+    `deletions`. Fourteen DB snapshots and nineteen vault directories were therefore invisible inside two rows,
+    and the totals still looked plausible. A count that is right by coincidence is worse than a count that is
+    wrong, because nothing prompts a second look.
+    """
+    if home.name in SCATTERED_DIRNAMES:
+        return sorted(ROOT.glob(f"**/{home.name}"), key=lambda p: str(p))
     if home.is_dir():
-        return [home]
+        return sorted(home.iterdir(), key=lambda p: p.name)
     return sorted(ROOT.glob(f"**/{home.name}"), key=lambda p: str(p))
 
 

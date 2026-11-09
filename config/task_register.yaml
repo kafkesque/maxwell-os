@@ -4288,3 +4288,29 @@ tasks:
     already implements for bytes, applied to documents with the same direction of failure, and (d) the act is a MOVE to archive/<family>_<date>/ with a manifest, never a deletion, because a dated report
     is the only record of the sitting that produced it. NOT IN SCOPE: rewriting governance/folder_protocol.md (protected, and its roster being behind the tree is a protected-file change), and moving any
     cited file.'
+- id: T-366
+  priority: SHOULD
+  mover: pipeline
+  state: open
+  title: MAKE THE GATE ORACLE READ THE TWO THINGS A GATE ACTUALLY ASSERTS — the commands it names and the receipts its numbers come from
+  source:
+  - BUG-1363
+  - BUG-1318
+  - BUG-1361
+  - D-3397
+  - D-3406
+  - scripts/task_register.py
+  why: 'A gate is the only field of a register row that tells the next agent what to RUN, and it is the only field no instrument reads. The two claims inside it that a machine can verify cheaply are the
+    ones that went wrong, twice, in two sittings: a command that names a file which does not exist, and a size literal with no receipt behind it. Fixing this is worth more than fixing either instance, because
+    both instances were caught by a person re-reading prose - and the next gate is written by an agent at the end of a long sitting, which is exactly when prose stops being checked.'
+  evidence: 'MEASURED 2026-11-09 (BUG-1363): instance 1 - T-362''s gate named `python3 scripts/bench_preflight.py --suite reviewing_verdict --report`; the file is tools/bench_preflight.py with flags --models/--suites/--static/
+    --selftest and no scripts/ counterpart exists, corrected at birth only because the row was still uncommitted. Instance 2 - T-364''s option set priced "delete oldest five" ABOVE "keep three" when the
+    receipt shows keeping three of the 37 snapshots (7.15 GiB) frees 6.54 GiB and keeping one frees 6.95 GiB, i.e. the second option was the same act SHALLOWER and priced higher; the corrected monotone
+    set is keep all = 0, keep three = roughly 8.9 GiB, keep one = roughly 9.4 GiB, re-derived from governance/evidence/reclaim_audit_20261109.json. The repair route could not help: task_register.py --amend
+    narrows a cell only when it already carries a hygiene fault (T-353), so a committed FACTUAL error is permanent.'
+  gate: 'RED LOOP FIRST (D-3036): the named command is `python3 scripts/task_register.py --check`, which today reads every row''s structure and none of its prose, so the red is that a gate naming a non-existent
+    script passes it. It goes GREEN when (a) the register''s oracle expands every backticked `python3 <path>` in a live row''s `gate` and reports the ones whose path does not exist, (b) a size or money
+    literal (GiB/GB/MB/B) in a gate is reported unless `evidence` cites a receipt file that EXISTS - a number in prose with no receipt behind it is the D-3397 class, and (c) both rules are declared fault
+    CODES in the closed catalogue rather than ad-hoc prints, so the faces rail can render them and a grandfather pin can never name one that does not exist. The evidence is already in the tree: the two
+    live instances above are the known-answer controls, and the check must FIND both. NOT IN SCOPE: retro-editing any existing gate (a factual correction route is a SEPARATE decision, and inventing a second
+    mutation verb while --amend is still unmeasured is the future tax this repository keeps paying), and refusing a gate that names a command inside a fenced example rather than an instruction.'

@@ -62,6 +62,17 @@ if _HERE not in sys.path:
 from eval_grading import CKPT, ROOT, _append_jsonl, _normalise_message  # noqa: E402
 from eval_suites import RETIRED_MODELS, SUITES  # noqa: E402,F401
 
+# ROOT ON sys.path AT IMPORT TIME, not lazily (BUG-1359). `_verify_cfg()` appends it under BUG-1128 so that a
+# run launched from temp/ cannot change the config fingerprint — but that fix landed INSIDE one reader, and the
+# INTERPRETER preflight (D-3145/BUG-1131) runs EARLIER, from main(), and imports `pipeline.pipeline_paths`
+# itself. Invoked exactly as documented — `python3 tools/model_eval_suite.py` — sys.path[0] is `tools/`, so that
+# import raised ModuleNotFoundError, the preflight reported only "could not read the interpreter declaration",
+# and the two invariants it exists to enforce (`cannot import` -> refuse to run) were never evaluated. A gate
+# that cannot read its own declaration is the class this repository keeps paying for: it does not fail, it
+# prints. Appending at import time is the same one home as BUG-1128's, moved to where every reader inherits it.
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
+
 # RE-EXPORTED FOR BACKWARDS COMPATIBILITY, not used here: the split refactors the FILE, never its
 # published surface. `from model_eval_suite import SUITES, call` is used by scripts/suite_budget_probe.py,
 # scripts/omlx_raw_dump.py and tools/bench_preflight.py, and the graders keep resolving from here so no
@@ -1102,15 +1113,21 @@ def main() -> int:
     # BUG-1131 (D-3145/BUG-1000): the DECLARED interpreter invariants are asked BEFORE anything else. A measurement
     # started under an interpreter the config does not declare is a fact about the launching shell, and it must be
     # named as one instead of surfacing as `ModuleNotFoundError: No module named 'yaml'` five frames down.
+    _env_unreadable = False
     try:
         from pipeline.pipeline_paths import python_env_faults
 
         _env_faults = python_env_faults()
     except Exception as exc:  # noqa: BLE001 — an unreadable declaration is not a reason to run, but it IS reportable
         _env_faults = ["could not read the interpreter declaration: " + type(exc).__name__ + " " + str(exc)[:120]]
+        # FAIL CLOSED ON THE EXCEPT PATH (BUG-1359, limb b). The refusal below used to be a substring test for
+        # "cannot import", which only `python_env_faults()` itself ever emits; an import of the declaration
+        # raising ANY exception produced a string that did not contain it, so the one failure this preflight
+        # exists for — "the interpreter cannot reach the declared modules" — was the one it let through.
+        _env_unreadable = True
     for _fault in _env_faults:
         print("PREFLIGHT INTERPRETER: " + _fault, flush=True)
-    if any("cannot import" in f for f in _env_faults):
+    if _env_unreadable or any("cannot import" in f for f in _env_faults):
         print("refusing to run: this interpreter cannot import the declared modules (BUG-1131)", flush=True)
         return 2
 

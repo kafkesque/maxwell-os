@@ -36,6 +36,7 @@ a stale freeze behind (BUG-542). The rc stays 2: a broken register is still a de
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import pathlib
 import re
@@ -1316,6 +1317,14 @@ def selftest() -> int:
          freeze_face("session:\n  status: x\n", _LINE, _SEEDFACE).startswith("# " + FROZEN_TAG)),
         ("a face with NOWHERE to state it REFUSES - a frozen face that cannot say so is the defect itself (T-356)",
          _refuses_freeze()),
+        #: BUG-1360: the census declares the registry digest it read, and the guard is SEEN to compare it.
+        ("the decision census guard PASSES when the declared digest equals the registry's (BUG-1360)",
+         census_digest_fault({"source_sha256": hashlib.sha256(b"reg").hexdigest()}, b"reg") is None),
+        ("...and REFUSES a census computed from a DIFFERENT registry, naming both digests (BUG-1360)",
+         (lambda f: f is not None and "STALE" in f and "recompute_decision_summary" in f)(
+             census_digest_fault({"source_sha256": hashlib.sha256(b"other").hexdigest()}, b"reg"))),
+        ("...and REFUSES a census that declares no digest at all, because it cannot be verified (C16)",
+         (lambda f: f is not None and "no source_sha256" in f)(census_digest_fault({}, b"reg"))),
     ]
     for name, okk in rows:
         print(("  ok  " if okk else "  !!  ") + name)
@@ -1326,6 +1335,44 @@ def selftest() -> int:
         return EXIT_DRIFT
     print(f"ok gov-sync --selftest: {ok} known answers (a stale block is DETECTED, not trusted)")
     return EXIT_OK
+
+
+def census_digest_fault(census: dict, registry_bytes: bytes) -> str | None:
+    """BUG-1360: the decision census DECLARES the registry it was computed from and nothing compared them.
+
+    `config/decisions_summary.json` carries `source_sha256`, written by scripts/recompute_decision_summary.py —
+    and MEASURED 2026-11-09, no reader in the tree compared it to the registry. So a MINT followed by a sync
+    published the PREVIOUS census's counts (1,497 rows under a CURRENT date) while `config/decisions.yaml` held
+    1,498, and gov_sync still printed `ok ... 4 face(s) equal their re-derivation from the registers`. That is
+    BUG-945's shape one register over: BUG-945 already refuses a sync cut from a STALE bug register, and a guard
+    that protects one register and not its sibling is a guard with a blind spot — which is exactly where the
+    drift lives. The declaration is the control: the census says which registry it read, so a reader can check it.
+
+    FAIL CLOSED (C16): a census that declares NO digest cannot be verified at all, so it is refused rather than
+    trusted. Both faults name the two digests, because "stale" without them is a claim with no instrument.
+    """
+    declared = str(census.get("source_sha256") or "")
+    actual = hashlib.sha256(registry_bytes).hexdigest()
+    if not declared:
+        return ("the decision census declares no source_sha256, so it cannot be shown to have read the registry "
+                "it sits beside - re-run: python3 scripts/recompute_decision_summary.py (C16, fail closed)")
+    if declared != actual:
+        return (f"the decision census is STALE (registry digest {actual[:16]}, census computed from "
+                f"{declared[:16]}) - re-run: python3 scripts/recompute_decision_summary.py, then re-run gov_sync "
+                f"(a sync cut from a stale census is a false green, BUG-945/BUG-1360)")
+    return None
+
+
+def decision_census_freshness_fault(d: dict) -> str | None:
+    """Read the two declared homes and hand them to the pure control above."""
+    census_path = REPO / str(d["registers"]["decisions"]["census"])
+    registry_path = REPO / str(d["registers"]["decisions"]["registry"])
+    try:
+        census = yaml.safe_load(census_path.read_text(encoding="utf-8")) or {}
+        registry_bytes = registry_path.read_bytes()
+    except OSError as exc:
+        return f"the decision census pair is unreadable ({type(exc).__name__}) - fail closed (C16)"
+    return census_digest_fault(census, registry_bytes)
 
 
 def bug_register_freshness_fault(d: dict) -> str | None:
@@ -1354,6 +1401,11 @@ def main(argv: list[str]) -> int:
     if fault:
         print("  !! " + fault)
         print("FAIL gov-sync: register-freshness guard refused the sync (BUG-945)")
+        return EXIT_FAIL
+    fault = decision_census_freshness_fault(d)
+    if fault:
+        print("  !! " + fault)
+        print("FAIL gov-sync: decision-census guard refused the sync (BUG-1360)")
         return EXIT_FAIL
     x = derive(d)
     if x.get("frozen"):

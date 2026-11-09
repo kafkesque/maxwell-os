@@ -33876,3 +33876,57 @@ decisions:
     register whose close conditions are prose cannot be the input to an ordering, and this session''s whole instruction - start with the highest-leverage step, follow consequential order - depends on that
     input being readable. The fix is deliberately small and deliberately not retroactive: one required field with three allowed reasons for its absence, and a ceiling that may only fall. A larger cleanup
     would have manufactured evidence for 65 historical decisions, which costs more than the ordering it buys.'
+- id: D-3402
+  date: '2026-11-09'
+  state: ACTIVE
+  category: MEASUREMENT / R5 / VERIFIER CENSUS / BUG-1359 / GATE REACHABILITY / D-3401 / D-3273
+  title: 'A CANDIDATE CENSUS IS THE SERVED ROSTER, NOT THE BENCH HISTORY — and a ranking over an INADMISSIBLE set is not a shortlist: the two best readings in the R5 ledger belong to the generator''s own
+    family, so the ''second reviewer'' question was never a model question but an enumeration question'
+  bugs:
+  - BUG-1359
+  does_not_supersede:
+  - D-3168
+  - D-3176
+  - D-3273
+  - D-3394
+  files:
+  - governance/evidence/r5_candidate_census_20261109.py
+  - governance/evidence/r5_candidate_census_20261109.json
+  - tools/model_eval_suite.py
+  - config/r5_review_gate.yaml
+  decision: '1. THE CENSUS IS THE ROSTER, AND THE ROSTER IS A FACE. A claim of the form ''there is no second X'' is a statement about a SET, so it must name the set and the date it was read. The set is
+    `/v1/models` on the local engine (a generated face, read live), never the bench journal — the journal only contains models somebody once chose to bench, so a model nobody benched is invisible in it
+    and ''no passer exists'' becomes a claim about a set nobody enumerated. THE HEADCOUNTS ARE NOT RESTATED HERE: the roster, the date, each id''s lineage and each id''s best in-unit reading belong to the
+    receipt beside this writer (governance/evidence/r5_candidate_census_20261109.json), because a roster changes when a model is installed and a count copied into a decision would then be stale in silence
+    (BUG-588/D-2692).
+
+    2. A RANKING OVER AN INADMISSIBLE SET IS NOT A SHORTLIST. The two best reviewing_verdict readings in the whole ledger are Qwen3.6-35B-A3B-6bit (margin +0.4583, false_approve 0.0000, 2026-10-30) and
+    its oQ4e-mtp sibling (+0.3750 / 0.0417) — both better on both axes than the seated incumbent — and neither may hold the seat, because R5 is generator != verifier, family included (config/model_assignments.yaml#S5_GENERATOR
+    family qwen; the sibling rule already applied to Qwen3.8-27B in config/r5_review_gate.yaml). A ledger sort that ignores admissibility would promote the generator''s own family to judge it, which is
+    the exact failure R5 exists to prevent, and it would look like the most evidence-based move available.
+
+    3. THE ANSWER TO ''DO WE NEED A SECOND R5 VERIFIER'' IS YES BY PRINCIPLE, NO BY SUPPLY. Yes by principle: a single seat is a single point of failure, and BUG-1355 measured the cost — one reviewer''s
+    stale concern made a 1,746-line serving file unapprovable until the cause (budget starvation) was found. No by supply: every cross-family id on the roster is the incumbent or measured REFUSED (gemma-4-E4B
+    false_approve 0.2500 of REJECT-gold; Phi-4-mini-instruct 0.4167 measured 2026-11-09, which is 4x the 0.10 ceiling), and the remaining cross-family id is a 2B utility model. Promotion of any candidate
+    stays OWNER-gated (BUG-1199), so this record seats nobody and unseats nobody.
+
+    4. PHI-4-MINI''S REFUSAL IS THE SHAPE THAT MATTERS, AND IT IS WHY A MARGIN-ONLY RULE WOULD HAVE FAILED. It cleared the accuracy margin (+0.1667 over the 0.15 floor) and failed only the safety ceiling
+    at four times its value: it reads files competently and approves defects. A gate that promotes on ''beats the baseline'' would have seated a reviewer that rubber-stamps. The ceiling is the seat''s whole
+    point, and it is the bound that must never be traded for a prettier accuracy number.
+
+    5. THE ONE-PASSER SEAT IS DEFENDED BY A RE-DRAW, NOT BY A SECOND OPINION. The incumbent clears its ceiling with ZERO margin (false_approve 0.0833 against 0.10; one further false approve reads 0.1667
+    and the gate REFUSES it), so what protects the seat is the re-draw cadence already visible in the ledger (9 in-unit draws between 2026-10-27 and 2026-11-06) plus the mutation arm the fixture already
+    carries (12 REJECT-gold items, 11 killed) — not a second model. A second opinion bought by lowering the ceiling would be a second way to approve defects, which is not redundancy.
+
+    6. THE INSTRUMENT HAD TO BE REPAIRED BEFORE THE QUESTION COULD BE ASKED. This census exists because the bench refused to run as documented (BUG-1359: ROOT appended inside one lazy reader, and a refusal
+    that tested for a string the failure path never produced). The census is therefore also a control on the bench: if a future sitting cannot reproduce it in one call, the bench has regressed, and that
+    is the cheapest reachability check the gate has.'
+  evidence: 'MEASURED 2026-11-09 (this sitting, zero model calls for the census itself): roster read live from /v1/models (14 ids, 8 distinct models); bench readings taken from governance/r5_review_gate_bench.jsonl
+    at n >= 20 only. Cross-family ids and their best reading: gpt-oss-20b-MXFP4-Q8 SEATED (n=72, margin +0.3750, false_approve 0.0833); gemma-4-E4B REFUSED (false_approve 0.2500 of its 12 REJECT-gold items,
+    2026-10-27); Phi-4-mini-instruct-8bit REFUSED 2026-11-09 (n=24, margin +0.1667, false_approve 0.4167, false_reject 0.2500, unparsed 0); MiniCPM5-2B-MLX a 2B utility model, no in-unit reading. Inadmissible
+    but excellent: Qwen3.6-35B-A3B-6bit (n=24, margin +0.4583, false_approve 0.0000, false_reject 0.0000, 2026-10-30) and Qwen3.6-35B-A3B-oQ4e-mtp (n=24, margin +0.3750, false_approve 0.0417). The full
+    reading, including each id''s lineage and reason, is the receipt beside this writer.'
+  rationale: 'The narrow alternative was to keep answering from the journal, which is what every previous sitting did — the ledger holds 9 gpt-oss draws and 3 Qwen draws, i.e. the same question re-derived
+    at the cost of 24 model calls per attempt. The wider cost of the old shape is the one this repo prices constantly: a claim of absence over a set that was never enumerated is indistinguishable from a
+    claim nobody checked (D-3273), and here it would have hidden the fact that the BEST numbers in the ledger are inadmissible. Recording that inversion is cheap now and expensive later: the next reader
+    to sort the ledger by margin would otherwise file ''promote Qwen3.6'' as the obvious, evidence-backed move.'

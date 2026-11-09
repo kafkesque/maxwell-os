@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1497 decisions (census stamp ae573ca42c153b97, 2026-11-09) · 1201 bugs (299 open / 900 closed / 2 held; highest OPEN = BUG-1358) · 74 open tasks (MUST 14 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1498 decisions (census stamp efe4d2e1274308ee, 2026-11-09) · 1203 bugs (299 open / 902 closed / 2 held; highest OPEN = BUG-1358) · 74 open tasks (MUST 14 / SHOULD 55 / WORTH 5; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1497 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 775 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1497, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1498 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 776 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1498, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 299 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 165 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 299 open.
 >
@@ -39437,3 +39437,86 @@ belongs to the model, it belongs where the model's other settings live — in th
 callers that apply it by hand are the evidence that the transport should own it. Not changed here: moving it
 would change four modules' inputs in a sitting that has measured none of their outputs, which is exactly the
 unmeasured edit this repository refuses.
+## BUG-1359 (MED, FIXED 2026-11-09) — THE BENCH COULD NOT RUN ITS OWN PREFLIGHT: `ROOT` WAS APPENDED INSIDE ONE READER, SO THE INTERPRETER INVARIANT WAS UNREACHABLE, AND THE REFUSAL TESTED FOR A STRING THE FAILURE PATH NEVER PRODUCES
+
+**HOW IT WAS FOUND.** Not by audit. By asking the bench the question it exists for — "is any other local model a
+viable R5 reviewer?" — and being told `PREFLIGHT INTERPRETER: could not read the interpreter declaration:
+ModuleNotFoundError No module named 'pipeline'` followed by the suite RUNNING ANYWAY. A preflight that reports a
+fault and then proceeds is not a gate; it is a log line.
+
+**LIMB A — THE INVARIANT WAS UNREACHABLE UNDER THE DOCUMENTED INVOCATION.** `tools/model_eval_suite.py` inserts
+`_HERE` (`tools/`) at `sys.path[0]` (BUG-875's flat-sibling rule, correct and untouched), and appended `ROOT` only
+LAZILY — inside `_verify_cfg()` (BUG-1128), which runs when a model row is graded. The INTERPRETER preflight runs
+EARLIER, from `main()`, and imports `pipeline.pipeline_paths` ITSELF. Under the module's own documented usage
+(`python3 tools/model_eval_suite.py ...`, its docstring, and `config/r5_review_gate.yaml#bench.harness`) `sys.path[0]`
+is `tools/`, so that import raised `ModuleNotFoundError` and the preflight reported a DECLARATION it had never read.
+BUG-1128's fix was right and landed INSIDE ONE READER: `_verify_cfg` got its ROOT, and every earlier reader kept
+launch-shape dependence. One home, placed below the first consumer, is a second home for the same number (C12).
+
+**LIMB B — AND THE REFUSAL WAS A SUBSTRING TEST THE FAILURE PATH COULD NOT SATISFY.** The preflight's only fatal
+rule was `if any("cannot import" in f for f in _env_faults)`. The string `"cannot import"` is emitted by exactly one
+producer: `pipeline_paths.python_env_faults()` (line 116), i.e. the path where the declaration was READ and found
+wanting. The `except` path — the declaration could not be read at all, which is the MORE broken case — built the
+message `"could not read the interpreter declaration: ..."`, which does not contain it. So the one failure this
+preflight exists to name ("this interpreter cannot reach the declared modules") was the one it let through, and
+the refusal it prints on the honest path was unreachable whenever the import itself was the problem. MEASURED
+2026-11-09, A/B, both versions loaded from disk and driven with the same argv with `python_env_faults` forced to
+raise (`temp/t_bug1359_ab.py`): on HEAD the interpreter refusal did NOT fire
+(`interpreter_refusal_fired=False`) — that run was stopped only by the NEXT gate, and only because a concurrent
+benchmark happened to be live; the env gate itself loaded and evaluated normally (its `check_environment` returned
+a finding rather than raising), so on an IDLE tree the same HEAD invocation would have gone on to send requests
+having never read the declaration. The fixed file prints the same PREFLIGHT line and then
+`refusing to run: this interpreter cannot import the declared modules (BUG-1131)`
+(`interpreter_refusal_fired=True`).
+
+**THE REPAIR, TWO LIMBS, NO NEW CONFIG.**
+  a. `if str(ROOT) not in sys.path: sys.path.append(str(ROOT))` at IMPORT TIME, above the sibling imports, with the
+     comment naming this bug. Same value, same lowest-priority `append` (so a launcher under `temp/` still cannot
+     shadow the repo's own `pipeline`), moved to where every reader inherits it.
+  b. `_env_unreadable = True` in the `except` path, and the refusal reads `_env_unreadable or any("cannot import"
+     in f ...)`. The except path is FAIL-CLOSED by construction instead of by string luck.
+
+**WHAT IT DID NOT BREAK, MEASURED.** `--selftest` unchanged: `pool_decision controls: 7/7`. A live run now reaches
+the ENV gate and is refused for the reason it should be (`requested_models_served: not in registry`). `ruff check
+tools/model_eval_suite.py` reports the SAME 7 errors as HEAD, all pre-existing (1 B905, 1 E741, 2 I001, 3 unsafe-fix
+candidates) — repaired deliberately NOT here, because repairing three unrelated lint families inside a sys.path fix
+is the unmeasured-edit class this repo prices at every commit.
+
+**WHAT IT COSTS AND WHAT IT DOES NOT.** No published bench number is invalidated: every `governance/r5_review_gate_bench.jsonl`
+row was produced by a run that reached `_verify_cfg()` and therefore had ROOT anyway, so the rows are real readings
+of real models. What was lost is the INVARIANT — the bench could not tell "this environment is undeclared" from
+"this environment is fine", and the only reason it never mattered is that the launcher happened to be in the repo
+root. That is luck holding, not a control working, and it is the same class as BUG-945 (a sync cut from a stale
+register is a false green) and BUG-1315 (a floor read by a name nobody declares).
+## BUG-1360 (MED, FIXED 2026-11-09) — THE DECISION CENSUS DECLARED THE REGISTRY DIGEST IT READ AND NOTHING COMPARED THEM, SO A MINT FOLLOWED BY A SYNC PUBLISHED THE PREVIOUS COUNTS UNDER THE CURRENT DATE
+
+**FOUND BY HITTING IT.** Minting D-3402 took `config/decisions.yaml` from 1,497 rows to 1,498. The next `gov_sync`
+printed `ok gov-sync: 4 face(s) equal their re-derivation from the registers (1497 decisions / 1202 bugs / 74 open
+tasks)`, and `MASTER-TASK-REGISTER.md` published `1497 decisions (census stamp ae573ca42c153b97, 2026-11-09)` —
+with the CURRENT date on it — while the register those numbers claim to derive from held 1,498 rows and one more
+ACTIVE state (`active 775` on the face against `ACTIVE 776` in the register). The green was true in the only sense
+gov_sync checks, which is that every face equalled its re-derivation; the re-derivation read a **stale input**.
+
+**THE DEFECT IS AN UNREAD DECLARATION.** `config/decisions_summary.json` has carried `source_sha256` since it was
+written by `scripts/recompute_decision_summary.py` — the full digest of the registry it was computed from — and
+`grep` finds no reader in the tree. A provenance field with no reader is the D-3034 class exactly: the instrument
+records what it read, and nothing ever asks. `gov_sync` already REFUSES a sync cut from a stale BUG register
+(BUG-945) by re-deriving it; the sibling register had no such guard, so the one place the guard did not reach is
+where the drift happened to be.
+
+**THE FIX, AND IT IS THE DECLARATION ITSELF.** `scripts/gov_sync.py#census_digest_fault` compares
+`decisions_summary.json#source_sha256` against `sha256(config/decisions.yaml)` BEFORE `derive()` reads the census,
+and refuses with both digests named. FAIL CLOSED on the absent case (C16): a census that declares no digest cannot
+be verified at all, so it is refused rather than trusted. Wired into `main()` beside the BUG-945 guard, so it
+inherits that guard's invocation — `just health` line 120 — instead of needing one of its own.
+
+**THE RED LOOP, RUN, NOT DESCRIBED.** With `config/decisions_summary.json` restored to HEAD's copy (1,497 rows,
+digest 9bf3f5342dfc664f) against a registry at fbd5c80da272f40d, `python3 scripts/gov_sync.py` printed
+`!! the decision census is STALE (registry digest fbd5c80da272f40d, census computed from 9bf3f5342dfc664f) - re-run:
+python3 scripts/recompute_decision_summary.py` and `FAIL gov-sync: decision-census guard refused the sync
+(BUG-1360)`. Restoring the fresh census returns `ok ... 1498 decisions`. Three known-answer controls were added to
+`gov_sync.py --selftest` (passing digest, mismatched digest naming both, absent digest refused), so the guard is
+SEEN to fire on every run of the rail (BUG-492) — the selftest now reads 63 known answers.
+
+**WHAT IT DOES NOT CLAIM.** It does not make the census authoritative; the registry is, and remains, the record. It
+makes the census's own claim checkable, which is the whole difference between a provenance field and a decoration.

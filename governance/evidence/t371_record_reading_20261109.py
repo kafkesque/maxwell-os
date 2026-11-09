@@ -1,0 +1,340 @@
+"""t371_record_reading_20261109.py - record the second-verifier reading against its DECLARED criterion (T-371).
+
+WHY THIS IS A QUOTER AND NOT A SCORER. The reading already exists the moment the bench runs:
+`tools/model_eval_suite.py#reviewing_verdict_gate` appends one verdict row to
+`governance/r5_review_gate_bench.jsonl` carrying accuracy, margin, the three rates each WITH the
+population it was divided by, `rate_unit`, the instrument digest, `cfg_fp`, `rows_off_instrument`
+and the named reasons. Recomputing any of that here would be a second home for the same arithmetic
+(C12) and would let two files disagree about one measurement. So this file QUIETLY copies the row
+and asserts exactly two things:
+
+  1. the ceilings actually ENFORCED (config/r5_review_gate.yaml#bench) are the ones the criterion
+     DECLARED (governance/evidence/t371_devstral_criterion_20261109.json), all four numbers, so a
+     reading can never be judged against a bar that moved between declaration and measurement;
+  2. the row was measured on the instrument the criterion names (996259aa5f875d83) over the same
+     population (24 REJECT-gold + 24 APPROVE-gold), because a row from another instrument is a
+     different measurement wearing the same model name (D-3273).
+
+If either assertion fails NOTHING IS WRITTEN and the exit code is non-zero. The receipt's verdict is
+the gate's `pass` field verbatim - this file has no opinion about the model.
+
+WHAT IT REFUSES TO CLAIM is in the receipt itself: a pass is not a promotion (that is a separate
+owner act, T-371's own gate), and a pass is not "better than the incumbent" (two rows inside one
+interval are the same measurement; the interval is 1/24 = 4.17%).
+
+Run:  python3 governance/evidence/t371_record_reading_20261109.py <served-model-id>
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+
+import yaml  # noqa: E402
+from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
+
+WRITER = "governance/evidence/t371_record_reading_20261109.py"
+
+CRITERION = REPO / "governance" / "evidence" / "t371_devstral_criterion_20261109.json"
+RECEIPT = REPO / "governance" / "evidence" / "t371_devstral_reading_20261109.json"
+GATE_CONFIG = REPO / "config" / "r5_review_gate.yaml"
+BENCH_ROWS = REPO / "governance" / "r5_review_gate_bench.jsonl"
+
+SUITE = "reviewing_verdict"
+GATE_ID = "r5_review"
+
+#: The four numbers that must be IDENTICAL in the declaration and in the enforcement. Named here as
+#: pairs (criterion key, gate key) rather than as values, so a future re-declaration cannot quietly
+#: change one side and pass: the comparison is the control, not the constant.
+CRITERION_TO_GATE: dict[str, str] = {
+    "margin_over_baseline_min": "min_margin_over_baseline",
+    "false_approve_max": "false_approve_ceiling",
+    "false_reject_max": "false_reject_ceiling",
+    "min_n": "min_n",
+}
+
+#: The row keys quoted verbatim into the receipt. A closed list, so the receipt's shape cannot drift
+#: with the gate's: a NEW key is a deliberate edit here, not a silent widening.
+QUOTED_KEYS: tuple[str, ...] = (
+    "pass",
+    "n",
+    "accuracy",
+    "baseline",
+    "margin",
+    "rate_unit",
+    "n_gold_reject",
+    "n_gold_approve",
+    "false_approve",
+    "false_reject",
+    "false_insufficient",
+    "abstain_on_defect",
+    "unparsed",
+    "instrument_sha256_16",
+    "fixture_n",
+    "rows_off_instrument",
+    "cfg_fp",
+    "generation_config",
+    "set_aside",
+    "reasons",
+    "ts",
+)
+
+
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    """Read a JSONL file, refusing a line that does not parse rather than skipping it (C16)."""
+    if not path.is_file():
+        raise SystemExit(
+            "REFUSED: the bench has written no rows at " + str(path) + " - nothing to record"
+        )
+    rows: list[dict[str, Any]] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as exc:
+            raise SystemExit(
+                "REFUSED: "
+                + path.name
+                + " line "
+                + str(number)
+                + " is not JSON ("
+                + str(exc)[:80]
+                + ") - a receipt built over a half-read row set is not a receipt"
+            ) from exc
+    return rows
+
+
+def _last_row_for(model: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return the LAST row for (gate, suite, model): the reading taken now, never an earlier draw."""
+    mine = [
+        r
+        for r in rows
+        if str(r.get("gate")) == GATE_ID
+        and str(r.get("suite")) == SUITE
+        and str(r.get("model")) == model
+    ]
+    if not mine:
+        raise SystemExit(
+            "REFUSED: no "
+            + GATE_ID
+            + "/"
+            + SUITE
+            + " row exists for "
+            + model
+            + " - the bench has not been run for this candidate, or it was run under another id"
+        )
+    return mine[-1]
+
+
+def _cross_check(criterion: dict[str, Any], gate: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Compare the DECLARED criterion with the ENFORCED gate, key by key. Returns the comparison."""
+    declared = criterion.get("criterion") or {}
+    enforced = gate.get("bench") or {}
+    table: dict[str, dict[str, Any]] = {}
+    mismatched: list[str] = []
+    for crit_key, gate_key in CRITERION_TO_GATE.items():
+        if crit_key not in declared:
+            raise SystemExit(
+                "REFUSED: the criterion does not declare `" + crit_key + "` - it is not a criterion"
+            )
+        if gate_key not in enforced:
+            raise SystemExit(
+                "REFUSED: config/r5_review_gate.yaml#bench does not declare `"
+                + gate_key
+                + "` - the gate would not be judging by the declared bar"
+            )
+        want = declared[crit_key]
+        have = enforced[gate_key]
+        same = float(want) == float(have)
+        table[crit_key] = {"declared": want, "enforced": have, "gate_key": gate_key, "equal": same}
+        if not same:
+            mismatched.append(crit_key + ": declared " + str(want) + " vs enforced " + str(have))
+    if mismatched:
+        raise SystemExit(
+            "REFUSED: the enforced ceiling is NOT the declared one ("
+            + "; ".join(mismatched)
+            + ") - the reading would be judged against a bar it never declared"
+        )
+    return table
+
+
+def _repo_token(hub_id: str) -> str:
+    """Reduce a hub id or a served id to the model's own name, so the two forms can be compared.
+
+    The engine serves a hub id as `<owner>--<repo>` (double dash) while the criterion names the hub
+    form `<owner>/<repo>`. Both reduce to the repo segment, which is what the identity check needs: it
+    is asking "is this row about the DECLARED candidate", not "which spelling did the engine use".
+    """
+    text = str(hub_id or "").strip()
+    if ";" in text:  # a revision suffix is not part of the name
+        text = text.split(";")[0]
+    if "/" in text:
+        return text.rsplit("/", 1)[-1]
+    if "--" in text:
+        return text.split("--", 1)[-1]
+    return text
+
+
+def main(argv: list[str]) -> int:
+    """Quote the candidate's bench row into the pre-declared receipt, or write nothing and refuse."""
+    if len(argv) != 2:
+        print(__doc__.strip().splitlines()[-1])
+        return 2
+    model = argv[1]
+
+    criterion = json.loads(CRITERION.read_text(encoding="utf-8"))
+
+    # THE IDENTITY GUARD. Without it the script will happily record the INCUMBENT's row in a receipt
+    # whose candidate block names the candidate - one file stating two models, which is the error-leak
+    # class this repository keeps paying for. The declared candidate is the only admissible subject.
+    declared_hub = str((criterion.get("candidate") or {}).get("hub_id") or "")
+    if _repo_token(model) != _repo_token(declared_hub):
+        raise SystemExit(
+            "REFUSED: this receipt is bound to the candidate declared in the criterion ("
+            + declared_hub
+            + ") and "
+            + model
+            + " is not it - a reading of another model in this file would be a claim "
+            "about a subject it did not measure"
+        )
+    gate = yaml.safe_load(GATE_CONFIG.read_text(encoding="utf-8")) or {}
+    table = _cross_check(criterion, gate)
+
+    row = _last_row_for(model, _load_jsonl(BENCH_ROWS))
+
+    want_digest = str((criterion.get("instrument") or {}).get("instrument_sha256_16") or "")
+    want_items = int((criterion.get("instrument") or {}).get("items") or 0)
+    if str(row.get("instrument_sha256_16")) != want_digest:
+        raise SystemExit(
+            "REFUSED: the row was measured on instrument "
+            + str(row.get("instrument_sha256_16"))
+            + " but the criterion names "
+            + want_digest
+            + " - that is a different measurement wearing the same model name (D-3273)"
+        )
+    if int(row.get("fixture_n") or 0) != want_items:
+        raise SystemExit(
+            "REFUSED: the row pooled "
+            + str(row.get("fixture_n"))
+            + " items but the criterion declares "
+            + str(want_items)
+            + " - a reading over another population is not comparable"
+        )
+    n_reject = int((criterion.get("instrument") or {}).get("gold_reject") or 0)
+    n_approve = int((criterion.get("instrument") or {}).get("gold_approve") or 0)
+    if (int(row.get("n_gold_reject") or 0), int(row.get("n_gold_approve") or 0)) != (
+        n_reject,
+        n_approve,
+    ):
+        raise SystemExit(
+            "REFUSED: the row's gold populations are "
+            + str(row.get("n_gold_reject"))
+            + "/"
+            + str(row.get("n_gold_approve"))
+            + " but the criterion declares "
+            + str(n_reject)
+            + "/"
+            + str(n_approve)
+            + " - the rates were divided by a different key"
+        )
+
+    reading = {key: row.get(key) for key in QUOTED_KEYS}
+    receipt = {
+        "what": "THE SECOND-VERIFIER READING, recorded against the criterion declared before the first call (T-371)",
+        "why_this_file_exists": (
+            "The criterion is only a control if the reading is recorded AGAINST it, by something that cannot "
+            "recompute the number it is copying. This file quotes the gate's own row and refuses to write if the "
+            "enforced ceilings are not the declared ones or if the instrument moved."
+        ),
+        "owner_word": criterion.get("owner_word"),
+        "declared_criterion": {
+            "path": str(CRITERION.relative_to(REPO)),
+            "declared_at": criterion.get("declared_at"),
+            "criterion": criterion.get("criterion"),
+            "kill_criterion_declared_first": criterion.get("kill_criterion_declared_first"),
+        },
+        "criterion_cross_check": table,
+        "candidate": criterion.get("candidate"),
+        "incumbent_for_comparison": criterion.get("incumbent_for_comparison"),
+        "source_row": str(BENCH_ROWS.relative_to(REPO))
+        + " (last r5_review/reviewing_verdict row for this id)",
+        "reading": reading,
+        "verdict": "PASS" if row.get("pass") else "REFUSED",
+        "measured_on": {
+            "instrument_sha256_16": row.get("instrument_sha256_16"),
+            "fixture_n": row.get("fixture_n"),
+            "gold": {"reject": row.get("n_gold_reject"), "approve": row.get("n_gold_approve")},
+            "resolution_one_item": (criterion.get("instrument") or {}).get("resolution_one_item"),
+            "rate_unit": row.get("rate_unit"),
+        },
+        "no_re_prompt_no_re_run": criterion.get("no_re_prompt_no_re_run"),
+        "what_this_pass_does_not_mean": criterion.get("what_a_pass_means_and_does_not_mean"),
+        "promotion": (
+            "NOT GRANTED BY THIS READING. Moving a model into the R5 seat is a separate OWNER ACT; the incumbent "
+            "keeps the seat until that word is given (T-371 gate)."
+        ),
+        "receipt_written_by": WRITER,
+    }
+
+    write_document(
+        RECEIPT,
+        json.dumps(receipt, indent=1, ensure_ascii=False) + "\n",
+        writer=WRITER,
+        owned_keys={OWNED_ANY},
+        backup=True,
+        journal=True,
+    )
+
+    print("model           " + model)
+    print("verdict         " + str(receipt["verdict"]))
+    print(
+        "n               "
+        + str(reading.get("n"))
+        + "  (gold "
+        + str(row.get("n_gold_reject"))
+        + " REJECT / "
+        + str(row.get("n_gold_approve"))
+        + " APPROVE, "
+        + str(reading.get("rate_unit"))
+        + ")"
+    )
+    print(
+        "accuracy        "
+        + str(reading.get("accuracy"))
+        + "  margin "
+        + str(reading.get("margin"))
+        + "  baseline "
+        + str(reading.get("baseline"))
+    )
+    print(
+        "false_approve   "
+        + str(reading.get("false_approve"))
+        + "  false_reject "
+        + str(reading.get("false_reject"))
+        + "  false_insufficient "
+        + str(reading.get("false_insufficient"))
+        + "  unparsed "
+        + str(reading.get("unparsed"))
+    )
+    print(
+        "instrument      "
+        + str(reading.get("instrument_sha256_16"))
+        + "  fixture_n "
+        + str(reading.get("fixture_n"))
+        + "  rows_off_instrument "
+        + str(reading.get("rows_off_instrument"))
+    )
+    for reason in reading.get("reasons") or []:
+        print("FAIL            " + str(reason))
+    print("receipt         " + str(RECEIPT.relative_to(REPO)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

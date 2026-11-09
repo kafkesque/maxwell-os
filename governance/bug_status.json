@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1212,
-  "open_n": 304,
-  "closed_n": 906,
+  "open_n": 303,
+  "closed_n": 907,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3087,16 +3087,6 @@
         "scripts/bug_status.py",
         "scripts/check_bug_lanes.py"
       ]
-    },
-    {
-      "id": "BUG-1369",
-      "title": "(HIGH, OPEN 2026-11-09) \u2014 A MID-RUN TRANSPORT DEATH PUBLISHES A PLAUSIBLE GATE ROW: 29 of 48 calls never reached a model and the row still",
-      "events": 1,
-      "artifacts": [
-        "governance/evidence/t371_record_reading_20261109.py",
-        "governance/r5_review_gate_bench.jsonl",
-        "tools/model_eval_suite.py"
-      ]
     }
   ],
   "closed": [
@@ -4005,7 +3995,8 @@
     "BUG-1359",
     "BUG-1360",
     "BUG-1365",
-    "BUG-1368"
+    "BUG-1368",
+    "BUG-1369"
   ],
   "held": [
     {

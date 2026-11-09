@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1212 bugs (304 open / 906 closed / 2 held; highest OPEN = BUG-1369) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1212 bugs (303 open / 907 closed / 2 held; highest OPEN = BUG-1367) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -39989,3 +39989,63 @@ question, named here so the evidence is not lost.
 
 **WHAT WOULD REOPEN / CLOSE IT.** Close when a bench run with a deliberately killed engine reports the cell as NA
 rather than a rate, in both directions (death on the REJECT-gold side and on the APPROVE-gold side).
+
+## BUG-1369 (HIGH, FIXED 2026-11-09) - A MID-RUN TRANSPORT DEATH PUBLISHED A PLAUSIBLE GATE ROW: a bench cell now RECONCILES its population with its instrument, and a draw that never reached a model is NA
+
+WHAT WAS MEASURED (2026-11-09, the Seed-OSS-36B draw). The oMLX app was jetsammed at item 20 of a 48-item
+`reviewing_verdict` draw. 29 of 48 calls never reached a model (`ConnectionError`, each failing in 0.0 s).
+`pool_decision` set those rows aside as `transport_error` - CORRECTLY - and `_bench_gate` then published
+`n=19, n_gold_reject=19, n_gold_approve=0, accuracy 0.6842, false_approve 0.1053, pass False`. Every number was
+arithmetic over a population that does not exist. The row was refused only because `19 < min_n 20`: ONE more
+survivor and a dead engine would have been read as a mediocre model. A dead engine wearing a model's name
+misleads in BOTH directions - it can refuse a good model, and with `false_approve` under its ceiling it can seat
+a bad one.
+
+THE ROOT CAUSE WAS NOT A MISSING WARNING, IT WAS A MISSING RULE. `set_aside.transport_error` was already on the
+row, so the fact was published and nothing read it. No clause compared the POOLED population against the
+instrument's own declared size, and none compared the pooled gold sides against the fixture's - so a gap in
+coverage could only ever surface as `n < min_n`, which is a threshold about sample size and not about integrity.
+
+THE REMEDY, in `tools/model_eval_suite.py`. (a) `population_reconciliation()` is a PURE function that answers two
+questions: COVERAGE (`unreached = instrument_items - pooled`, with `transport_failed` naming how much of the gap
+was a transport death) and GOLD SIDES (pooled per side vs the fixture's declared per side, the BUG-1128 shape
+caught at the population instead of at the rate). A fixture that declares no gold sides is asked only the
+coverage question. (b) The gate calls it AFTER the ceilings, so no existing verdict's `reasons` order moved, and
+appends one reason when the population does not reconcile. (c) The verdict now carries `population`, plus
+`na`/`na_reason` - the harness's OWN NA vocabulary (`NA_POPULATION_INCOMPLETE`), not a new word - and `_report_gate`
+labels the row NA and prefixes its reason lines NA instead of FAIL. `pass` stays False, so nothing that already
+refused is now passing.
+
+THE CONTROLS (6/6 green in `--selftest`, hand answers): a fully pooled instrument reconciles; the MID-RUN TRANSPORT
+DEATH does not reconcile and NAMES its `29 of those never reached a model (transport)` and `APPROVE=0/24`; ONE
+item short is incomplete EVEN THOUGH n clears `min_n` (this is the control that proves the rule is not `min_n`);
+pooled gold sides that differ from the declared ones are incomplete at FULL coverage (the fixture-moved-under-rows
+case); a fixture declaring no gold sides is judged on coverage alone. Declared as a rail mutation
+(`an_incomplete_population_is_a_reading`, config/rail_mutations.yaml) and PROVED RED by hand rather than by
+assertion: with `complete = True` forced, `--selftest` exits 1 on the marker
+`FAIL  a MID-RUN TRANSPORT DEATH does not reconcile (BUG-1369)` (5 controls red, 1/6), and the file was restored
+byte-identically (sha256 550889796042331e before and after).
+
+RE-MEASURED ON THE LIVE DRAW, not on a fixture. `gpt-oss-20b-MXFP4-Q8` still reconciles (48/48, gold 24/24,
+`na False`, PASS unchanged - the seated reviewer did not regress). `Seed-OSS-36B-Instruct-4bit` now reads
+`na True, POPULATION_INCOMPLETE: pooled 19 of 48 instrument item(s); 29 never pooled; 29 of those never reached a
+model (transport); gold sides pooled/declared APPROVE=0/24, REJECT=19/24`. `gemma-4-E4B` (n=0) now reads NA
+rather than REFUSED: "no measurement" is what n=0 is.
+
+THE R5 GATE'S TWO DRAWS, both on disk (`governance/r5_reviews.jsonl`, sha256_16 550889796042331e). DRAW 1:
+INSUFFICIENT, 425 tokens, finish stop - a malformed verdict whose single concern asked the CALLER to prove an
+atomic write that `_append_jsonl` inherits from `tools/eval_grading.py` -> `write_guard.append_lines`, the helper
+class the reviewer task itself names as already verified. That is the BUG-1209 false-reject class, not a finding:
+the reviewer could not OPEN the callee. DRAW 2, same reviewer, same 4000-token budget, same task, ONE added
+`--context-file tools/eval_grading.py` (the callee, recorded with its sha256 by the gate): APPROVE. The commit
+rail reports this honestly as `draws=2, abstentions=1`, so the abstention is never invisible.
+
+WHAT THIS DOES NOT FIX, stated so it is not mistaken for done. (a) The pre-existing lint finding on line 43
+(`UP035: import Callable from collections.abc`) is untouched - it predates this remedy and is not this bug's
+subject. (b) A cell can still be measured under a DEAD ENGINE if the death happens on the LAST item and every
+earlier item returned a verdict: the population is then complete and the reading is real - the rule guards the
+POPULATION, and a bench that wants to guard the ENGINE needs a liveness probe, which is a different instrument.
+(c) `~/.omlx/ssd_cache` at 103 GB against a 105.93 GB ceiling on an 87%-used volume is the leading suspect for the
+jetsam that created this draw and is NOT addressed here; it is an owner action in the oMLX GUI.
+
+DISCHARGES: D-3419 clause 8(a), the first named next act of the Devstral disposal record. COMMIT: 63f2480f.

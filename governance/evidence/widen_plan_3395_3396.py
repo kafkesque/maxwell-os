@@ -27,31 +27,46 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-371 - THE MINT FOR THE REFUSAL"
+MARKER = "T-372 - THE SECOND CANDIDATE AND THE SEAT'S OWN STABILITY"
 
 PATHS = [
-    "governance/evidence/t371_mint_decision_20261109.py",
+    "governance/evidence/t372_seed_criterion_20261109.json",
+    "governance/evidence/t322_order_stability_20261109.py",
+    "governance/evidence/t322_order_stability_20261109.json",
 ]
 
 ADDITIONS = [
-    {"pattern": "governance/evidence/t371_mint_decision_20261109.py",
-     "why": "the mint for the decision and the bug this reading leaves behind: the candidate's REFUSAL on the "
-            "safety axis, the context probe that separated capacity from safety, the content-digest provenance of "
-            "the THREE shards, and BUG-1366 (a restart re-derives the engine's default_model, while two config "
-            "files carry hand-written claims about which model holds that title and no code reads either). Every "
-            "decision in this registry has its mint script committed beside it, and the registry-receipt rail "
-            "attributes the bytes to a GOVERNED write - a heredoc would be a writer nobody can name."},
+    {"pattern": "governance/evidence/t372_seed_criterion_20261109.json",
+     "why": "the pass criterion for the INDEPENDENT-FAMILY second candidate, declared before its first call: "
+            "research/MARKET_RESEARCH_20261109.md section 6 says 'if it fails, download Seed-OSS-36B-Instruct-4bit "
+            "next, not a Mistral sibling - a second failure in an INDEPENDENT family is evidence about the BENCH; a "
+            "second failure in the same family is evidence about the family'. Same four ceilings as T-371 (margin "
+            "0.15, false_approve 0.10, false_reject 0.25, min_n 20) plus the same context probe, and one added "
+            "bar the first candidate did not have to clear: it must also beat the INCUMBENT's measured 0.0417, "
+            "because a second verifier that is merely admissible is not worth a seat change."},
+    {"pattern": "governance/evidence/t322_order_stability_20261109.py",
+     "why": "the T-322 instrument: repeat-draw stability of the SEATED reviewer on a PRE-DECLARED subset of the "
+            "same 48-item key, so the gate every commit passes can state its own noise instead of assuming "
+            "determinism. BUG-1364 measured 1 disagreement in 9 draws on two fixed subjects and left T-322 to "
+            "quantify it; this is that quantification, and it is written before any draw so the subset and the "
+            "pass condition cannot be chosen after the flips are seen."},
+    {"pattern": "governance/evidence/t322_order_stability_20261109.json",
+     "why": "its receipt: per-item verdicts across draws, the flip count, and the movement that flip implies in "
+            "the 24-item false_approve rate (one REJECT-gold flip = 0.0417), so a noise floor is stated in the "
+            "unit the ceiling is declared in rather than in prose."},
 ]
 ADDENDUM = (
-    "T-371 - THE MINT FOR THE REFUSAL. The reading is REFUSED on false_approve 0.1250 (3 of 24 unambiguous "
-    "defects approved) against the declared 0.10 ceiling, while margin +0.3958, false_reject 0.0833, unparsed 0 "
-    "and the 100,162-char context probe all ADMIT it. So the candidate is refused on SAFETY, not capacity - the "
-    "axis the research's three cards could not measure at all. What follows needs a home for its evidence: the "
-    "mint script that appends D-3417 and BUG-1366. Granted before either is minted, and it is the fourth and "
-    "final grant of this sitting: three artefacts already granted (criterion, reading, producer) plus this one "
-    "mint. No source path, no scope, no threshold."
+    "T-372 - THE SECOND CANDIDATE AND THE SEAT'S OWN STABILITY. Two things happen together because they cost "
+    "different resources: the 18.95 GiB fetch of Seed-OSS-36B-Instruct-4bit is I/O bound and the stability draws "
+    "are compute bound, so the download runs while the seat is being measured. The candidate is the one the "
+    "research PRE-COMMITTED to after the primary failed, chosen so that a second failure is informative: an "
+    "independent family failing the same way is evidence about the BENCH, while a sibling of the primary failing "
+    "would have been evidence about the family and told us nothing about the instrument. The stability "
+    "measurement is the cheaper and arguably the more important of the two - if the seated reviewer flips a "
+    "verdict between identical draws, then a 2-item margin between two candidates (0.0417 vs 0.1250) is not "
+    "automatically a ranking, and every ceiling this repo applies has to be read with that noise beside it. Three "
+    "paths, no source path, no threshold moved."
 )
-
 
 def main() -> int:
     """Splice the granted paths into may_touch and append the widening record, proving the splice."""

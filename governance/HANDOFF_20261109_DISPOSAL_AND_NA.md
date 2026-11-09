@@ -146,3 +146,30 @@ OPEN and neither is repaired here.
 mutations red through their own markers in the gate itself (not only in the hand runs). Its result is the FIRST thing
 the next sitting should read: `temp/rail_mutations_run2.log`. If it is green, §5's order stands unchanged; if it reds on
 a new entry, the named marker is in the log and the entry is the fault, never the runner.
+
+---
+
+## 8. ADDENDUM (2026-11-10 00:20) — §7's "OPEN" LIMBS ARE CLOSED, AND THE MUTATION GATE IS GREEN
+
+**BUG-1370 is FIXED, all three limbs, and §7's status lines for limbs (b) and (c) are SUPERSEDED by this section.**
+`python3 scripts/check_rail_mutations.py` exits **0**: *81 declared rule(s) SEEN to red through their own control, 1
+negative control stayed green, 41/16 declared subject(s) covered (7 derived from the commit boundary, D-2679)*. Before
+this sitting the same command exited 1 with twelve findings and its `--selftest` fired 16/19 controls; both are green.
+
+- **Limb (c) was the root of the other reds.** `config/rail_registry.yaml#commit_boundary.must_contain` names
+  `scripts/check_gate_oracle.py --staged` and `coverage.required_subjects` did not, so the gate refused its own coverage
+  — and because two mutations use the gate's own `--selftest` as their oracle, their baselines could not be green while
+  that fault stood. ONE missing path red FOUR findings. The rail now has its own mutation
+  (`the_gate_oracles_mispath_join_is_load_bearing`) and its path is declared in coverage.
+- **Limb (b)** `register_row_born_illegal`'s marker named a control (the T-354 shape) that tests a STRUCTURAL rule and
+  never depended on the hygiene join the mutation severs. MEASURED: the mutation reds the T-351 title control and the
+  T-197 priority control (35/37) and leaves T-354 green. The marker now names the T-351 control; the declaration was the
+  fault, not the runner.
+- **Limb (a)** was fixed in §7 (the corpus directory).
+
+**FACES:** 1515 decisions · 1213 bugs · **303 OPEN** / 908 CLOSED / 2 HELD · 75 open tasks / 190 rows · DIVERGENT 0.
+
+**§5's order stands unchanged**, and item 1 (T-373, the paged-SSD cache cap) is still the only thing on the board that
+needs the owner. What this section adds to that order: the mutation gate is now a rail that can be trusted to fail, so
+any future rule — including the population rule and the lane reader fixed tonight — has a control that is SEEN rather
+than asserted.

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1213,
-  "open_n": 304,
-  "closed_n": 907,
+  "open_n": 303,
+  "closed_n": 908,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3088,20 +3088,6 @@
         "scripts/bug_status.py",
         "scripts/check_bug_lanes.py"
       ]
-    },
-    {
-      "id": "BUG-1370",
-      "title": "(HIGH, OPEN 2026-11-09) - THE MUTATION GATE COULD NOT PROVE FIVE OF ITS DECLARED RULES: the fixture carried the CODE its runner imports and",
-      "events": 1,
-      "artifacts": [
-        "approve.json",
-        "config/rail_mutations.yaml",
-        "reject.json",
-        "scripts/check_gate_oracle.py",
-        "scripts/check_rail_mutations.py",
-        "scripts/task_register.py",
-        "tools/model_eval_suite.py"
-      ]
     }
   ],
   "closed": [
@@ -4011,7 +3997,8 @@
     "BUG-1360",
     "BUG-1365",
     "BUG-1368",
-    "BUG-1369"
+    "BUG-1369",
+    "BUG-1370"
   ],
   "held": [
     {

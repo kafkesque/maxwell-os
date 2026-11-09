@@ -122,6 +122,11 @@ coverage:
     # not green" because the join they assert was itself the red one. APPENDED, never re-sorted: this list is
     # append-only history (the boundary grows, and a re-sort would hide which row arrived when).
     - scripts/check_registry_receipt.py
+    # D-2679/BUG-1370 limb (c), MEASURED 2026-11-09 by running the gate: the commit boundary names
+    # `python3 scripts/check_gate_oracle.py --staged` (config/rail_registry.yaml#commit_boundary) and this list did
+    # not, so the gate refused its own coverage and - because two mutations run the gate's OWN selftest as their
+    # oracle - their baselines could not be green either. ONE missing path red four findings.
+    - scripts/check_gate_oracle.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -1529,6 +1534,26 @@ mutations:
       pooling axes and the rates all still work - which is why no green run can see it. The oracle is the control
       that states the rule on the numbers it was measured at.
 
+  - id: the_gate_oracles_mispath_join_is_load_bearing
+    subject: scripts/check_gate_oracle.py
+    op: replace
+    find: '        if elsewhere:'
+    replace: '        if False:  # MUTATION (D-2679)'
+    runner: scripts/check_gate_oracle.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL a mispathed command is a FAULT (BUG-1363 instance 1)'
+    why: >-
+      D-2679/BUG-1370 limb (c). scripts/check_gate_oracle.py gates EVERY commit - it is the rail that refuses a row
+      whose gate names a path that does not exist - and until now it was the subject of no mutation, which the
+      mutation gate caught as a FATAL of its own ("the commit boundary names scripts/check_gate_oracle.py but the
+      standing rule's coverage does not"). That single omission red the gate, and by redding it also took out the two
+      entries whose runner is the gate's OWN selftest, because their baseline could not be green while a real coverage
+      fault stood. This entry makes the mispath join the thing that must be SEEN: with the join disabled, a command
+      whose basename lives elsewhere stops being a FAULT and the control that says so goes RED. MEASURED by hand
+      2026-11-09 (11/13 controls, marker exactly as declared) and then through the gate itself.
+
   - id: a_quoted_bugs_cell_is_a_character_walk
     subject: scripts/check_bug_lanes.py
     op: replace
@@ -1610,7 +1635,14 @@ mutations:
     runner_args: [--selftest]
     expect: red
     mutated_rc: 1
-    marker: 'FAIL BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)'
+    marker: 'FAIL BIRTH: a title restating a measured count is REFUSED (the T-351 shape)'
+    # ^ REPAIRED 2026-11-09 (BUG-1370 limb b). The declared marker named the T-354 control, which tests a
+    #   STRUCTURAL rule (a gate's prose naming the owner under `mover: pipeline`) and never depended on the
+    #   hygiene join this mutation disconnects - so the gate reported, correctly, that the runner went red
+    #   'but not through the declared control'. MEASURED by hand: with the join severed, `--selftest` reds
+    #   exactly two controls (the T-351 title shape and the T-197 priority shape) at 35/37. The marker now
+    #   names the first of them; the claim the entry makes is unchanged, only the oracle it points at was
+    #   wrong.
     why: >-
       BUG-1318/T-353. This rule is the one that would have prevented THREE rows from being born illegal: T-351, T-353
       and T-354 each passed `task_register.py --add` because the writer checked STRUCTURE while the face graded MINT

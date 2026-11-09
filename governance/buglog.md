@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1213 bugs (304 open / 907 closed / 2 held; highest OPEN = BUG-1370) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1213 bugs (303 open / 908 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40118,3 +40118,39 @@ answer may be that the oracle needs a mutation of its own rather than a line in 
 
 HOW IT WAS FOUND. BUG-1369's remedy needed two new mutations declared, and running the gate to prove them is what
 surfaced the four red baselines. The control that a rule has teeth is itself a control, and it had been red.
+
+## BUG-1370 (HIGH, FIXED 2026-11-09) - THE MUTATION GATE WENT FROM FATAL TO GREEN: one omitted corpus, one wrong marker, one uncovered boundary rail
+
+THE MEASUREMENT THAT CLOSES IT. `python3 scripts/check_rail_mutations.py` now exits 0: "81 declared rule(s) SEEN to red
+through their own control, 1 negative control stayed green, 41/16 declared subject(s) covered (7 derived from the commit
+boundary, D-2679)". Before this sitting the same command exited 1 with TWELVE findings, and its own `--selftest` fired
+16/19 controls; both are now green, and the two new mutations declared for BUG-1369 and BUG-1367 limb (b) are among the
+81 that were SEEN.
+
+LIMB (a) - THE OMITTED CORPUS, FIXED. The fixture carried the five CODE files `tools/model_eval_suite.py` imports and
+not the two JSON shards those modules open at IMPORT time, so every baseline died with `RuntimeError: r5 reviewer
+fixture: corpus directory missing`. `config/rail_mutations.yaml#fixture.include_dirs` now carries
+`tools/r5_fixture_items`. A DIRECTORY is the right granularity here and nowhere else: `_load_corpus` reads every shard
+in it by construction, so there is no shard "no runner reads" - the rule that keeps include_files file-granular.
+
+LIMB (b) - THE WRONG MARKER, FIXED. `register_row_born_illegal` declared `FAIL BIRTH: a gate naming the owner under
+mover: pipeline is REFUSED (the T-354 shape)`, and that control tests a STRUCTURAL rule that never depended on the
+hygiene join the mutation severs. MEASURED by hand: with the join disconnected, `task_register.py --selftest` reds
+exactly two controls (the T-351 title shape and the T-197 priority shape, 35/37) and the T-354 control stays GREEN. The
+gate had been reporting the truth - "the runner DID go red, but not through the declared control" - and the declaration
+was the fault, not the runner. The marker now names the T-351 control, the claim the entry makes is unchanged, and the
+repair is written into the entry rather than into a summary.
+
+LIMB (c) - THE UNCOVERED BOUNDARY RAIL, FIXED, AND IT WAS THE ROOT OF THE OTHER REDS. `config/rail_registry.yaml#
+commit_boundary.must_contain` names `python3 scripts/check_gate_oracle.py --staged`, and
+`coverage.required_subjects` did not - so the gate refused its own coverage (D-2679), and because TWO mutations use the
+gate's own `--selftest` as their oracle, their baselines could not be green while that real fault stood. ONE missing
+path red FOUR findings. The rail now has a mutation of its own
+(`the_gate_oracles_mispath_join_is_load_bearing`: sever the elsewhere-join, and the control that says a mispathed
+command is a FAULT goes RED - proved by hand at 11/13 and then through the gate), and the path is declared in
+`coverage.required_subjects` with the measurement beside it.
+
+WHAT THIS DOES NOT CLAIM. It does not claim the 81 entries are the RIGHT rules - only that each one is now SEEN to red
+through its own named control, which is what D-2676(iv) asks and what the gate can settle without judgement. It also
+does not touch the bench itself: BUG-1369's population rule is proven by two of these entries, and the mutation gate is
+the proof that the proof has teeth.

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (305 open / 904 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (303 open / 906 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -64,7 +64,7 @@
 >
 > _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
-> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-526 · 🟥 BUG-559 · 🟥 BUG-636 · 🟥 BUG-638.
+> **Open bugs, most severe first:** 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-523 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-636 · 🟥 BUG-638 · 🟥 BUG-642.
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -39888,3 +39888,54 @@ behaviour follows from `list_phantoms`, which c8/c9/c11 prove on a synthetic tre
 **THE LESSON, stated so the next instrument inherits it.** An instrument that gates a measurement must model every
 state its own configuration DECLARES, not only the happy one. A two-state rule over a three-state world does not
 fail loudly; it fails by refusing everything, which reads like caution.
+
+
+## BUG-399 (MED, FIXED 2026-11-09) - the derived governance count's detector is in `just health`, and it is green on the live tree
+
+**WHAT WAS OWED.** The entry above already recorded the fix and its own correction: the detector existed and ran
+in `healthcheck` but not in `just health` - "the one the boot sequence and the run harness invoke" - so the drift
+was invisible to the control the project actually runs. What was never recorded is that the row then stayed open
+with nothing left to do.
+
+**MEASURED 2026-11-09, on today's tree.** `python3 scripts/recompute_decision_summary.py --check` (invoked at
+`justfile:236`, inside the fail-fast `health` body, with its known-answer `--selftest` one line above at `:235`):
+
+    OK config/decisions.yaml is records-only (D-2655) - 1513 decisions, stamp fcb0dd8edd5c1a07
+    OK config/decisions_summary.json describes those exact bytes (7 key(s), source_sha256 a3a5db438b418687)
+
+The line number MOVED (39 -> 236) as the ladder grew; the RECIPE did not, and the earlier correction's claim
+("control 11 of just health") still holds. So the state is: the detector is wired into the gate that runs, the gate
+is green, and the count it guards is derived rather than hand-written.
+
+**WHAT WOULD REOPEN IT.** The check leaving the `health` body, or `decisions_summary.json` drifting from
+`decisions.yaml` while `health` is green - i.e. the detector disagreeing with its own reading. A hand-written count
+appearing anywhere is the same fault one level up (BUG-342).
+
+## BUG-526 (CRITICAL, FIXED 2026-11-09) - the pin invariant's WRITE moment exists, and it was re-measured on real commits rather than declared
+
+**THE HOLD THIS ANSWERS.** The 2026-11-07 closure audit held this row for one reason, quoted: "the pin invariant's
+WRITE moment was not re-measured this sitting." That measurement now exists, and it is stronger than a selftest.
+
+**MEASURED 2026-11-09, THREE WAYS.**
+1. ON REAL COMMITS, not on a fixture: every commit this sitting printed the write gate's own line -
+   `recalibration pins (write gate): 9 staged path(s), 0 RED` (and 3, 1 staged paths on the smaller commits). That
+   is `verify_recalibration_pins.py --staged` reading the STAGED blobs through the installed hook, i.e. the moment
+   that makes an edit permanent, not the later scan the bug was about.
+2. THE HOOK IS STILL A DERIVED ARTIFACT: `bash scripts/install_git_hooks.sh --check` -> `ok git-hooks: the
+   installed pre-commit hook equals its re-derivation`. RAIL 3 is therefore present in the installed hook, and a
+   hand-edit of it is visible rather than remembered (the COMPOUNDING half of the bug: the enforcement home lives
+   outside the repository, in `/Users/barn/maxwell_os_gitdirs/maxwell_os_2_0.git`).
+3. THE RULES THE GATE ENFORCES ARE CONTROLLED: `python3 scripts/verify_recalibration_pins.py --selftest` ->
+   `16/16 known-answer control(s) fire`, including "a pin whose PATH is MISSING is FATAL - a broken declaration
+   fails CLOSED (C16)", "a pin naming a DECISION the registry does not carry is FATAL", and "the split is TOTAL and
+   DISJOINT - no fault is lost or counted twice". Both rails are in `just health` (`justfile:214`, `:215`).
+
+**THE RESIDUE BELONGS TO ANOTHER ROW, AND SAYING SO IS THE POINT.** `python3 scripts/verify_recalibration_pins.py`
+still exits 2 - a MOVED pin the OWNER owes a re-mint - and `justfile:216` deliberately keeps that non-fatal so an
+owner-owed re-mint cannot abort the ladder and hide the rails below it. That is BUG-536's declared TRI-STATE, and
+this row never claimed the pin's VALUE: it claimed that no write moment consulted the pin at all. Editing the pin's
+sha to turn this row green would have been laundering a measurement nobody re-ran - the exact act the block above
+refused.
+
+**WHAT WOULD REOPEN IT.** The installed hook drifting from its re-derivation, the write gate ceasing to print on
+commits, or a commit that MOVES a pinned artifact being accepted.

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1211,
-  "open_n": 305,
-  "closed_n": 904,
+  "open_n": 303,
+  "closed_n": 906,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -612,16 +612,6 @@
       ]
     },
     {
-      "id": "BUG-399",
-      "title": "(MED, OPEN -> detector now wired) - a derived governance count drifted and its detector ran nowhere",
-      "events": 2,
-      "artifacts": [
-        "config/decisions.yaml",
-        "scripts/recompute_decision_summary.py",
-        "tests/test_decision_summary_sync.py"
-      ]
-    },
-    {
       "id": "BUG-400",
       "title": "(HIGH, OPEN) - the sovereign corpus and the served store live inside a Dropbox File Provider domain (C3/C22)",
       "events": 2,
@@ -957,20 +947,6 @@
         "governance/gold_4axis.jsonl",
         "scripts/check_store_authority.py",
         "scripts/check_store_columns.py"
-      ]
-    },
-    {
-      "id": "BUG-526",
-      "title": "(CRITICAL, OPEN 2026-09-26) - the pin invariant had a SCAN and no WRITE moment: a pinned artifact could be edited and committed with",
-      "events": 1,
-      "artifacts": [
-        "check_bug_status.py",
-        "config/recalibration_pins.yaml",
-        "governance/buglog.md",
-        "install_git_hooks.sh",
-        "scripts/definition_nli_verify.py",
-        "scripts/install_git_hooks.sh",
-        "scripts/verify_recalibration_pins.py"
       ]
     },
     {
@@ -3290,6 +3266,7 @@
     "BUG-394",
     "BUG-396",
     "BUG-397",
+    "BUG-399",
     "BUG-402",
     "BUG-403",
     "BUG-404",
@@ -3374,6 +3351,7 @@
     "BUG-521",
     "BUG-522",
     "BUG-525",
+    "BUG-526",
     "BUG-527",
     "BUG-528",
     "BUG-530",

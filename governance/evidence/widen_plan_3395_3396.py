@@ -27,51 +27,29 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-371 - THE READING'S OWN ROWS"
+MARKER = "T-371 - THE MINT FOR THE REFUSAL"
 
 PATHS = [
-    "governance/model_eval_checkpoint.jsonl",
+    "governance/evidence/t371_mint_decision_20261109.py",
 ]
 
 ADDITIONS = [
-    {"pattern": "governance/model_eval_checkpoint.jsonl",
-     "why": "the per-item rows the bench appends while it draws: 48 rows, one per item, written by "
-            "tools/eval_grading.py#_append_jsonl as each call completes. The VERDICT row lands in "
-            "governance/r5_review_gate_bench.jsonl (already granted), but the verdict cannot be audited without "
-            "the rows it was computed from - D-3273's rule that a receipt must carry its own population. Granted "
-            "before the run, so the evidence the reading produces has a declared home rather than being the one "
-            "file the commit rail refuses."},
+    {"pattern": "governance/evidence/t371_mint_decision_20261109.py",
+     "why": "the mint for the decision and the bug this reading leaves behind: the candidate's REFUSAL on the "
+            "safety axis, the context probe that separated capacity from safety, the content-digest provenance of "
+            "the THREE shards, and BUG-1366 (a restart re-derives the engine's default_model, while two config "
+            "files carry hand-written claims about which model holds that title and no code reads either). Every "
+            "decision in this registry has its mint script committed beside it, and the registry-receipt rail "
+            "attributes the bytes to a GOVERNED write - a heredoc would be a writer nobody can name."},
 ]
 ADDENDUM = (
-    "T-371 - THE READING'S OWN ROWS. The bench writes twice: a checkpoint row per item as each draw completes "
-    "(governance/model_eval_checkpoint.jsonl) and one verdict row at the end "
-    "(governance/r5_review_gate_bench.jsonl, granted in the first rotation of this sitting). Only the second part "
-    "was granted, which would have left the reading's own population uncommittable - a receipt whose evidence "
-    "stayed outside the repository. The file is TRACKED (1,202 rows before this sitting) and shrink-only in "
-    "practice: rows are never rewritten, only appended, so the grant cannot be used to revise an earlier "
-    "measurement. This is the third and last grant of the sitting; no source path is granted and no scope moves."
-)
-
-ADDITIONS = [
-    {"pattern": "governance/evidence/t371_record_reading_20261109.py",
-     "why": "the PRODUCER of the reading receipt: it recomputes nothing, it quotes the row that "
-            "tools/model_eval_suite.py#reviewing_verdict_gate already appended to governance/r5_review_gate_bench.jsonl, "
-            "refuses if that row's ceilings disagree with the declared criterion or if the instrument digest is not "
-            "996259aa5f875d83, and writes the pre-declared JSON through write_document. Granted BEFORE the row it "
-            "will quote exists, so neither the receipt nor its producer can be shaped by the numbers."},
-]
-ADDENDUM = (
-    "T-371 - THE READING'S PROJECTOR. A receipt typed by hand after the fact is not a receipt, and a second "
-    "SCORER would be a second home for the same arithmetic (C12). The gate already exists and already appends a "
-    "verdict row (tools/model_eval_suite.py reviewing_verdict_gate -> governance/r5_review_gate_bench.jsonl) "
-    "carrying accuracy, margin, the three rates with the population each was divided by, rate_unit, the instrument "
-    "digest, cfg_fp, rows_off_instrument and the reasons. So the producer added here QUOTES that row and asserts "
-    "two things only: that the enforced ceilings in config/r5_review_gate.yaml#bench equal the declared criterion "
-    "in governance/evidence/t371_devstral_criterion_20261109.json (measured equal: min_n 20, margin 0.15, "
-    "false_approve 0.10, false_reject 0.25), and that the row was measured on instrument 996259aa5f875d83 over the "
-    "48-item population. It writes nothing if either assertion fails. This grant is FORM: one producer path, "
-    "declared before the reading exists, so the criterion-before-number order holds for the artefact as well as "
-    "for the prose."
+    "T-371 - THE MINT FOR THE REFUSAL. The reading is REFUSED on false_approve 0.1250 (3 of 24 unambiguous "
+    "defects approved) against the declared 0.10 ceiling, while margin +0.3958, false_reject 0.0833, unparsed 0 "
+    "and the 100,162-char context probe all ADMIT it. So the candidate is refused on SAFETY, not capacity - the "
+    "axis the research's three cards could not measure at all. What follows needs a home for its evidence: the "
+    "mint script that appends D-3417 and BUG-1366. Granted before either is minted, and it is the fourth and "
+    "final grant of this sitting: three artefacts already granted (criterion, reading, producer) plus this one "
+    "mint. No source path, no scope, no threshold."
 )
 
 

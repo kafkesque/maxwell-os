@@ -548,6 +548,7 @@ may_touch:
 - governance/evidence/t371_devstral_reading_20261109.json
 - governance/evidence/t371_record_reading_20261109.py
 - governance/model_eval_checkpoint.jsonl
+- governance/evidence/t371_mint_decision_20261109.py
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3579,5 +3580,25 @@ widening_log:
     the 48-item population. It writes nothing if either assertion fails. This grant is FORM: one producer path, declared
     before the reading exists, so the criterion-before-number order holds for the artefact as well as for the prose.'
   additions: []
+  may_touch_untouched: false
+  will_not_touch_untouched: true
+- date: '2026-11-09'
+  actor: assistant
+  owner_ack: 'the standing instruction for this sitting: examine every open task, bug and decision through the highest-leverage
+    lens and follow consequential order, take the next step rather than re-propose it, forensically audit before any implementation,
+    and stop only at a human gate. This grant widens FORM (the artefacts the sitting actually produced), never scope.'
+  addendum: 'T-371 - THE MINT FOR THE REFUSAL. The reading is REFUSED on false_approve 0.1250 (3 of 24 unambiguous defects
+    approved) against the declared 0.10 ceiling, while margin +0.3958, false_reject 0.0833, unparsed 0 and the 100,162-char
+    context probe all ADMIT it. So the candidate is refused on SAFETY, not capacity - the axis the research''s three cards
+    could not measure at all. What follows needs a home for its evidence: the mint script that appends D-3417 and BUG-1366.
+    Granted before either is minted, and it is the fourth and final grant of this sitting: three artefacts already granted
+    (criterion, reading, producer) plus this one mint. No source path, no scope, no threshold.'
+  additions:
+  - pattern: governance/evidence/t371_mint_decision_20261109.py
+    why: 'the mint for the decision and the bug this reading leaves behind: the candidate''s REFUSAL on the safety axis,
+      the context probe that separated capacity from safety, the content-digest provenance of the THREE shards, and BUG-1366
+      (a restart re-derives the engine''s default_model, while two config files carry hand-written claims about which model
+      holds that title and no code reads either). Every decision in this registry has its mint script committed beside it,
+      and the registry-receipt rail attributes the bytes to a GOVERNED write - a heredoc would be a writer nobody can name.'
   may_touch_untouched: false
   will_not_touch_untouched: true

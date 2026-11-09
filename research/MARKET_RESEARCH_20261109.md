@@ -262,3 +262,45 @@ owner act outstanding.
 3. **Kill criterion, declared first:** if the candidate fails, it is NOT re-prompted and NOT re-run at another
    budget to find a passing configuration — that is the "re-draw until green" door (BUG-1199/BUG-1264/D-3323).
 4. Promotion is an **owner act** (BUG-1199); the bench produces the reading and never the seat.
+
+## 7. GEMMA 4 26B-A4B — TESTED AGAINST THE THREE FILTERS, AND THE FOURTH FILTER IT EXPOSED (2026-11-09)
+
+Asked and measured rather than reasoned about: `google/gemma-4-26B-A4B-it` exists, is a **26B-total / 4B-active
+mixture of 128 experts** over 30 layers, and `mlx-community/gemma-4-26b-a4b-it-4bit` is **15.37 GB** across three
+shards (last modified 2026-07-05). Reading taken from the Hub API and the model's own `config.json`, not from a
+leaderboard.
+
+| declared filter | the reading | verdict |
+|---|---|---|
+| **MEMORY** — must coexist in 55.16 GB with 18.4 GB already held | 15.37 GB in the 4-bit MLX build | **PASSES** (Devstral ~14 GB is comparable) |
+| **CONTEXT** — `max_source_chars` 100,000 ⇒ ~25–30k tokens | `max_position_embeddings` **262,144**, sliding window 1,024 | **PASSES** |
+| **LINEAGE** — generator is Qwen3-Coder; a verifier must not share its family | Gemma — an independent family | **PASSES**, and this is its strongest property |
+
+**It still does not take the seat**, for two measured reasons and one structural one:
+
+1. **The costly error is false-APPROVE, and 4B ACTIVE is the throughput axis, not the judgement axis.** A
+   26B-total/4B-active mixture does its per-token compute like a small model. That is a genuinely good trade for a
+   chat surface; for a verifier whose failure mode is waving a rule-violating write through, the axis that matters is
+   per-token deliberation, which is what a *dense* 24B (Devstral) buys.
+2. **The difference would be unmeasurable anyway.** At 8.3% resolution a latency win can be **declared** but must not
+   be **narrated as accuracy** — that is D-3400's rule (`a verifier's sensitivity is a property of the QUESTION`)
+   applied one level down, to the choice of instrument rather than to its score.
+3. **NEW FILTER — ENGINE ARCHITECTURE SUPPORT.** `Gemma4ForConditionalGeneration` is a *conditional-generation*
+   (vision) architecture: vision present, audio absent, image/boa/eoi token ids in the config. So **an mlx-community
+   build existing does not imply the text rail's oMLX server can LOAD it** — the 4-bit conversion ships a VLM
+   graph. `granite-4.0-h-small` was disqualified for "no MLX build", which was the right answer to the wrong
+   question. The rule is: *the serving engine can load this architecture*, and for a VLM conversion that is a
+   **probe** (a one-token generation through the actual server, recorded as a receipt), never an inference.
+   Compare the sibling failure this repo already paid for: a model that passed every declared filter and then
+   returned HTTP 400 on a 152,853-char source.
+
+**Verdict: ADMISSIBLE, NOT PRIMARY.** Keep it as the throughput/coexistence candidate and as the second choice if
+the independent-family experiment is ever run at a fixture that can resolve it. Exact artifact if it is ever used:
+`mlx-community/gemma-4-26b-a4b-it-4bit`. **`mlx-community/gemma-4-26B-A4B-it-heretic-4bit` is DISQUALIFIED** — an
+ablated refusal boundary is not a quantised copy of the reviewed model but a *different* model, and a verifier's
+identity is the thing being tested.
+
+Unchanged by this: the incumbent `gpt-oss-20b-MXFP4-Q8`, the primary candidate
+`mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit`, the independent-family second
+`Seed-OSS-36B-Instruct-4bit`, and the order of operations — **grow the REJECT-gold population (T-362) before
+spending a download (T-363, answered `hold` on 2026-11-09)**.

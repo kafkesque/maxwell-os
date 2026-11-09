@@ -147,9 +147,11 @@ def main() -> int:
         ),
         "live": {"path": str(LIVE), "bytes": live_size, "sha256": live_sha},
         "excluded_by_declaration": {
-            "note": ("Not every file named maxwell.db is a state of this database. These are declared stores in "
-                     "config/store_authority.yaml and are excluded by READING that declaration (C12), not by a "
-                     "name test here."),
+            "note": (
+                "Not every file named maxwell.db is a state of this database. These are declared stores in "
+                "config/store_authority.yaml and are excluded by READING that declaration (C12), not by a "
+                "name test here."
+            ),
             "paths": [p for p in other_stores if Path(p).name.startswith("maxwell.db")],
         },
         "db_preimages": {
@@ -206,6 +208,25 @@ def main() -> int:
         f"  newest of each distinct state:       {len(newest_per_hash)} "
         f"({sum(v['bytes'] for v in newest_per_hash.values()) / 2**30:.2f} GiB)"
     )
+
+    # THE DECLARED KEEP RULE, PRINTED FROM ITS DECLARATION (config/retention.yaml#keep.db_snapshot). This is what
+    # keeps the owner's word a POLICY rather than a receipt: the number lives in YAML, this reader turns it into
+    # the ladder it implies, and a future change to the number moves the ladder without an edit here (C12).
+    depth = (
+        (yaml.safe_load(Path("config/retention.yaml").read_text(encoding="utf-8")) or {})
+        .get("keep", {})
+        .get("db_snapshot", {})
+        .get("keep_newest_distinct_states")
+    )
+    if isinstance(depth, int):
+        states_sorted = sorted(newest_per_hash.values(), key=lambda o: o["mtime"])
+        keep_paths = {s["path"] for s in states_sorted[-depth:]} if depth else set()
+        kept = sum(it["bytes"] for it in dbs if it["path"] in keep_paths)
+        print(
+            f"  declared depth K={depth} (retention.yaml#keep.db_snapshot): newest-of-state only would free "
+            f"{(sum(it['bytes'] for it in dbs) - kept) / 2**30:.2f} GiB and keep {len(keep_paths)}"
+        )
+        print("    (CITED names are kept on top of K, never instead of it - D-3406)")
 
     print(
         f"\nARCHIVED MODEL STATES: {len(pts)} file(s), {sum(p['bytes'] for p in pts) / 2**30:.2f} GiB, "

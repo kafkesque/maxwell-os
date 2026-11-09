@@ -112,6 +112,15 @@ keep:
     #: NOT a keep rule - a FLOOR the audit refuses to cross silently. Three snapshots across two homes is the
     #: fewest that survives one bad restore, so any proposal below it is refused rather than argued.
     floor_total: 3
+    #: THE ROTATION POLICY THIS TREE NEVER HAD, and the answer to T-364 (owner word 2026-11-09: `keep three`).
+    #: Expressed in DISTINCT STATES, not in files and not in homes: the population is one object wearing six
+    #: addresses (D-3407), so a rule counted in files would let 186 files stand for 130 states and a rule counted
+    #: in homes would price the same object four times. CITED names are kept on top of this number, never instead
+    #: of it (D-3406: a register that names a byte is that byte's only claim to being evidence).
+    #: READ BY `governance/evidence/db_preimage_census_20261109.py`, which prints the ladder this number implies,
+    #: so the declaration has a reader and cannot drift into a comment.
+    keep_newest_distinct_states: 3
+    keep_cited: true
   deletion_vault:
     keep_newest: 3
   scratch:

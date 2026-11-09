@@ -4215,7 +4215,7 @@ tasks:
 - id: T-363
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   title: RELEASE THE SECOND R5 VERIFIER DOWNLOAD — one named model, priced, and parked until the bench can tell it apart from the incumbent
   source:
   - D-3404
@@ -4237,10 +4237,16 @@ tasks:
     (the primary), `download seed` (the independent-family second), or `hold` (keep the seat empty and record why). What the pipeline does with each word is declared, not improvised: the download is one
     authorisation through the acquisition lane (config/ acquisition.yaml, four acts gap/map/fetch/status) with a disk pre-check; the bench run is T-362''s declared protocol with its floors and its kill
     criterion read BEFORE the first call; and the promotion is a separate owner act that this word does NOT grant.'
+  closed: '2026-11-09'
+  closure_evidence: 'OWNER WORD 2026-11-09: `hold`. The seat stays empty and the reason is recorded rather than implied: the bench cannot resolve a one-item difference (12 REJECT-gold at a 0.10 ceiling
+    = 8.3% resolution, T-362), so a reviewer measured on a saturated instrument has not been measured. The question RE-OPENS on T-362 going GREEN, and at that moment a NEW row births with its precondition
+    already satisfied (D-3405 corollary: park a row only when the owner can act, otherwise the precondition lives in the gate). Candidate set re-priced in research/MARKET_RESEARCH_20261109.md section 7
+    (D-3408).'
+  closed_by: owner
 - id: T-364
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   title: DECIDE WHAT LEAVES THE DISK — the sole-copy class, where your keep-rule IS the rotation policy the tree has never had
   source:
   - D-3406
@@ -4264,6 +4270,12 @@ tasks:
     Whatever you choose is written into config/retention.yaml as the keep-rule, so the NEXT backup is governed by it instead of adding to a pile. NOT IN SCOPE OF ANY OPTION: the corpus (knowledge pipeline/
     docs and store), the archive tombstones D-2714 ratified, and any cited byte. Order of the act when the word comes: retire the NAME first, delete the BYTES second, receipt in governance/evidence/reclaim_receipt_<date>.json
     (D-3013).'
+  closed: '2026-11-09'
+  closure_evidence: 'OWNER WORD 2026-11-09: `keep three`. Executed same sitting: 156 of 186 database pre-images removed, 25.14 GiB freed (volume free 103 -> 129 GiB), 0 failures, 0 orphan sidecars, live
+    store verified (quick_check ok, 7,649 fbs). 30 distinct states kept = 26 names a register cites + the newest 3. Futureproofing written BEFORE the bytes left: governance/evidence/retention_plan_t364_20261109T122155Z.json
+    carries 102 departing states with row count and content_type mix; outcome in retention_outcome_t364_20261109T122155Z.json. Keep rule now DECLARED and read: config/retention.yaml#keep.db_snapshot.keep_newest_distinct_states=3
+    (D-3408).'
+  closed_by: owner
 - id: T-365
   priority: WORTH
   mover: pipeline

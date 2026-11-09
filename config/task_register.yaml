@@ -4353,7 +4353,7 @@ tasks:
 - id: T-368
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   source:
   - D-3411
   - D-3350
@@ -4372,10 +4372,17 @@ tasks:
   evidence: 'MEASURED 2026-11-08/09 (config/escalation_policy.yaml free_cloud_ladder + governance/cloud_route_health.jsonl): three free providers answer (last run 2026-11-04T08:33:21Z, all OK) carrying
     twelve free model ids; unorouter is 2 requests per minute with 403 consent_required on 7 of 12 seats and 3.11-49.15 s latency; the brief channel is built and starved (29 rows, 276-byte briefs, 3-character
     answers).'
+  closed: '2026-11-09'
+  closure_evidence: 'OWNER''S WORD TAKEN 2026-11-09: free surface only. NO jurisdiction consent grant was signed, so the unorouter consent screen stays unsigned and the seats that answer 403 consent_required
+    stay refused - no additional provider country is unlocked. The usable free surface is gemini-3.6-flash:free ALONE. The lane carries SOURCE-BOUND BRIEFS ONLY (public_documentation, market_research, technique_comparison,
+    generic_second_opinion) and refuses the assertion-kind hand_authored; NO repository content, no owner data, no secret may travel on it (config/escalation_policy.yaml free_cloud_ladder.sovereignty_rule
+    - C3 outranks C1). CONSEQUENCE, stated so it cannot be mis-read later: this word closes NOTHING in the bug set and does NOT unblock T-362, because the lane''s job is upstream of the register and every
+    open bug is repository content - T-362 stays the critical path. Nothing was built, downloaded or wired for this word, so the 2026-12-06 expiry switching the lane to privacy costs nothing to honour.'
+  closed_by: owner
 - id: T-369
   priority: SHOULD
   mover: pipeline
-  state: open
+  state: done
   source:
   - D-3411
   - D-3397
@@ -4391,3 +4398,15 @@ tasks:
     and one that must land unplaced. NOT IN SCOPE: closing any bug, reassigning severity, or authoring a close condition for any row.'
   evidence: 'MEASURED 2026-11-09 (governance/bug_status.json): 302 open of 1206 ids, divergent_n 0; an independent first-heading read resolves 15 CRITICAL titles and leaves 48 ids unresolved by that parser,
     which is why the split must be a reading and not a keyword pass.'
+  closed: '2026-11-09'
+  closure_evidence: 'MEASURED 2026-11-09 (python3 scripts/check_bug_lanes.py --receipt, 4.4 s, zero model calls): the census open_n 302 is read from governance/bug_status.json and partitioned into L1_receipt
+    0 / L2_rail 43 / L3_class 47 / L4_work 142 / unplaced 70, summing to 302, against 15/15 selftest controls. THREE PREDICATES WERE BUILT, RUN AND FALSIFIED BEFORE THE MAP WAS ACCEPTED, and each falsification
+    is published in the module docstring instead of being deleted: (1) ''names a resolvable commit'' placed 16 rows and all 16 read back as FOUND-AT markers (''measured at head 784d3d3'', ''tree clean at
+    b6f0bd1'', ''the commit that carried those bytes is 5018564''), never as fix markers; (2) ''names an existing governance/evidence receipt'' placed 6 and 6/6 named the receipt that FOUND the bug (a population
+    audit, a review, a reclaim receipt); therefore L1_receipt is DECLARED NOT MACHINE-ASSIGNABLE and its 22 candidates are REPORTED, never assigned, because L1 is the lane a delegate runs unattended and
+    the one place a false close costs the register its truth; (3) matching a bug id ANYWHERE in an ACTIVE decision''s text placed 68 rows and every sampled non-declaration was a mention (''BUG-391 class'',
+    a list member, a row a paragraph was arguing about), so L3 now reads the decision''s own bugs cell only. ONE SURFACE CORRECTION: the first run read the census TITLE and reported 204 unplaced; a body
+    pass found an EXISTING path or recipe in 134 of those 204, so predicates read the bug''s own buglog block and every row records which surface placed it. Receipt: governance/evidence/bug_lanes_20261109.json
+    (lanes with per-row code and surface, l1_candidates, l1_markers, codes). THE READING THAT CHANGES THE PLAN: the cheapest lane is EMPTY, so the open population is not mostly bookkeeping - 212 of 302
+    rows are real work (L4) or unplaceable prose, 43 are existing instruments to run, and 47 are class remedies already written.'
+  closed_by: pipeline

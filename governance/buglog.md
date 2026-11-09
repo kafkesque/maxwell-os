@@ -8,19 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1507 decisions (census stamp 879ffaedec9a9097, 2026-11-09) · 1206 bugs (302 open / 902 closed / 2 held; highest OPEN = BUG-1363) · 80 open tasks (MUST 14 / SHOULD 60 / WORTH 6; OWNER-moved 1, pipeline-moved 79; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1206 bugs (302 open / 902 closed / 2 held; highest OPEN = BUG-1363) · 78 open tasks (MUST 14 / SHOULD 58 / WORTH 6; OWNER-moved 0, pipeline-moved 78; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1507 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 785 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1507, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1509 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 787 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1509, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 302 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-368 | 🟠 SHOULD | DECIDE HOW THE FREE TIER IS USED — the consent grant is a jurisdiction decision, and no agent may sign it | THE OWNER'S WORD, and nothing else can substitute for it: a consent gr |
 >
-> **PIPELINE LANE (79) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (78) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,7 +36,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 79 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 78 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

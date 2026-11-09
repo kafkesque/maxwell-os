@@ -1,0 +1,517 @@
+#!/usr/bin/env python3
+"""check_bug_lanes.py — THE FAST-TRACK ORDER AS A READING, NOT AN ASSERTION.
+
+D-3411 declared that the unit of fast-tracking is the CLASS and not the row, and named four lanes:
+L1_receipt (the act landed, the receipt did not), L2_rail (a rail already exists — run it), L3_class (a
+decision already names the remedy for a set this row belongs to), L4_work (real work, the only lane that
+spends a sitting). T-369 is this file: until it existed, "a populated register, four lanes" was prose, and
+prose is what this week's six declaration defects were all made of.
+
+WHAT MAKES AN ASSIGNMENT A READING. Every lane is decided by a MACHINE PREDICATE over evidence that is
+checked against the tree, never by a keyword's sound. The text a predicate reads is the bug's OWN block from
+governance/buglog.md, falling back to the census title - and MEASURED 2026-11-09, that distinction is the
+difference between a map and an artefact of one: reading titles alone left 204 of 302 open rows "unplaced",
+and 134 of those 204 name an existing path or recipe once their own block is read. The rows were never
+unplaceable; the instrument was reading a summary and calling the remainder silence (D-3273). Each row
+records which SURFACE placed it, so a placement the summary earned is distinguishable from one only the
+record could support.
+  L1_receipt  the row's text names a commit that `git cat-file -e` RESOLVES, or names a receipt file under
+              governance/evidence/ that EXISTS. The act left a trace; only the closure is missing.
+  L2_rail     the text names a runnable target (`python3 <path>`, `bash <path>`, `just <recipe>`) and that
+              path or recipe EXISTS. The predicate proves an INSTRUMENT exists that can be run to decide the
+              row; the lane's act is the run and the reading of its verdict, which may close the row or move
+              it. A rail nobody ran is not work, it is a missing afternoon.
+  L3_class    an ACTIVE decision DECLARES the bug id in its own `bugs` cell - not merely mentions it. The
+              cell names the subjects a decision is about; prose names examples, and matching prose placed 68
+              rows of which every sampled non-declaration was a mention ("BUG-391 class", a list member, a
+              row a paragraph was arguing about). Mention is not remedy, so the cell is read and the prose is
+              not.
+  L4_work     the text names at least one repo-relative path that EXISTS - the owning surface is resolvable,
+              so the row is assignable work rather than an unplaceable one.
+  unplaced    none of the above. REPORTED, never guessed into L4: an unplaceable row IS the finding, and
+              guessing it would recreate the defect this instrument exists to remove.
+
+PRECEDENCE IS L1 -> L2 -> L3 -> L4, the same order D-3411 declares, and the first match wins. That is a
+choice with a consequence worth stating: a row whose receipt is missing is NOT also "work", because closing
+it is minutes, not a sitting - and a map that puts it in L4 would hide the cheapest lane behind the most
+expensive one. Every assignment carries a DECLARED CODE (never a prose excuse), so a reader can contradict
+the instrument by disagreeing with one code rather than with a paragraph.
+
+L1_receipt IS DECLARED NOT MACHINE-ASSIGNABLE, AND THAT IS A MEASUREMENT, NOT AN OVERSIGHT. Two predicates
+were written, run over the tree, and FALSIFIED before this file was accepted:
+  1. "the text names a commit that resolves" placed 16 rows. Read back, all 16 are FOUND-AT markers - a
+     commit is where the bug was OBSERVED ("measured at head 784d3d3", "tree clean at b6f0bd1", "the
+     commit that carried those bytes is 5018564"), never where it was FIXED. A sha in a bug body answers
+     WHERE, and L1 asks WHETHER.
+  2. "the text names an existing receipt under governance/evidence/" placed 6 rows. Read back, 6 of 6 name
+     the receipt that FOUND the bug (a population audit, a review, a reclaim receipt), not one that closes it.
+So the lane stays EMPTY by predicate and its candidates are REPORTED, never assigned: "the symptom no longer
+reproduces" is an execution, not a text read, and a lane that guessed at it would be the one lane a delegate
+runs unattended and the one place a false close costs the register its truth. The honest consequence is worth
+stating too, because it is the opposite of what the lane map was expected to show: the CHEAP lane is nearly
+empty, so this population is not mostly bookkeeping - it is mostly work.
+
+SCOPE. The population is read from governance/bug_status.json - the census every face derives from - and
+never from a second copy. This instrument does NOT close a bug, reassign a severity, or author a close
+condition for any row (authoring one without that row's history is how slop enters).
+
+Run:  python3 scripts/check_bug_lanes.py             # the four counts, the unplaced count, the ids
+      python3 scripts/check_bug_lanes.py --receipt   # also writes governance/evidence/bug_lanes_<date>.json
+      python3 scripts/check_bug_lanes.py --selftest  # known-answer controls, one per lane plus unplaced
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+from lib.write_guard import OWNED_ANY, write_document  # noqa: E402 - sys.path[0] is scripts/
+
+ROOT = Path(__file__).resolve().parent.parent
+CENSUS = ROOT / "governance" / "bug_status.json"
+BUGLOG = ROOT / "governance" / "buglog.md"
+DECISIONS = ROOT / "config" / "decisions.yaml"
+JUSTFILE = ROOT / "justfile"
+EVIDENCE_DIR = "governance/evidence/"
+
+#: Directories that do NOT establish an owning surface: historical, generated, or a corpus. A path found
+#: only here says nothing about where the work lives, exactly as in check_gate_oracle.SKIP_DIRS.
+SKIP_DIRS = frozenset(
+    {"archive", "books", "temp", "node_modules", "__pycache__", ".git", ".venv", "frozen"}
+)
+
+LANES = ("L1_receipt", "L2_rail", "L3_class", "L4_work")
+UNPLACED = "unplaced"
+
+#: DECLARED CODES, one per way a row can be placed. Never prose: a lane whose reason is a sentence cannot be
+#: contradicted by an instrument, only by a re-reading.
+CODES: dict[str, str] = {
+    "rail.command": "the text names a command whose target exists - the rail is built, run it",
+    "rail.just_recipe": "the text names a just recipe that exists",
+    "class.decision_names_id": "an ACTIVE decision names this bug id - the remedy is already written",
+    "work.path_named": "the text names a repo path that exists - the owning surface is resolvable",
+    "unplaced.no_evidence": "nothing in the text resolves against the tree - REPORTED, not guessed",
+}
+
+#: L1 candidates are REPORTED, never assigned. Two markers are recorded because both were measured and both
+#: turned out to answer WHERE a bug was seen rather than WHETHER it was fixed - the falsification is the
+#: instrument's own finding, so it is published rather than quietly dropped from the code.
+L1_MARKERS: dict[str, str] = {
+    "found_at.commit": "a commit in the text resolves - a WHERE-observed marker, measured NOT to imply a fix",
+    "found_at.receipt": "an evidence receipt in the text exists - measured 6/6 to be the receipt that FOUND it",
+}
+
+COMMIT_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
+COMMAND_RE = re.compile(
+    r"(?:^|[\s`(])(?:python3|python|bash|sh)\s+(?![-])([A-Za-z0-9_./-][A-Za-z0-9_./ /-]*?\.(?:py|sh))"
+)
+JUST_RE = re.compile(r"(?:^|[\s`(])just\s+([a-z][a-z0-9-]+)")
+PATH_RE = re.compile(
+    r"\b(?:config|scripts|governance|pipeline|tools|agent|research|backups)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+"
+)
+
+
+def _rel_files(root: Path = ROOT) -> set[str]:
+    """Every repo-relative file path outside SKIP_DIRS — the only existence evidence a predicate may use."""
+    out: set[str] = set()
+    for p in root.rglob("*"):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root)
+        if SKIP_DIRS & set(rel.parts[:-1]):
+            continue
+        out.add(str(rel))
+    return out
+
+
+def _bug_bodies(path: Path = BUGLOG) -> dict[str, str]:
+    """bug id -> its OWN block text from the buglog. The body is the record; the census title is its summary.
+
+    MEASURED 2026-11-09, and it is why this function exists rather than being a nicety: reading titles alone
+    left 204 of 302 open rows unplaced, and a second pass over the bodies found an EXISTING path or recipe in
+    134 of those 204. The rows were never unplaceable - the instrument was reading a summary and calling the
+    remainder silence. Same distinction as D-3273: two instruments, two questions, and the weaker one must
+    not be mistaken for a finding about the world.
+    """
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    out: dict[str, str] = {}
+    heads = [
+        (m.start(), m.group(1)) for m in re.finditer(r"^#+\s*(BUG-\d+)", text, flags=re.MULTILINE)
+    ]
+    for i, (start, bug) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else len(text)
+        out.setdefault(bug, text[start:end])
+    return out
+
+
+def _just_recipes(path: Path = JUSTFILE) -> set[str]:
+    """Recipe names declared in the justfile, so `just <name>` is checked against the recipe list."""
+    if not path.exists():
+        return set()
+    return {
+        line.split(":", 1)[0].strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith((" ", "\t", "#", "@")) and ":" in line
+    }
+
+
+def _decision_index(path: Path = DECISIONS) -> dict[str, list[str]]:
+    """bug id -> ACTIVE decision ids that DECLARE it in their own `bugs` cell. The L3 evidence.
+
+    MEASURED 2026-11-09, third falsification of the session: matching the id ANYWHERE in a decision's text
+    placed 68 rows, and the four sampled non-declarations were all MENTIONS - a bug id cited as an example
+    ("BUG-391 class"), as a list member, or as the row a paragraph was arguing about. Those are not remedies.
+    The `bugs` cell is different in kind: it names the subjects the decision is ABOUT, which is the only place
+    a decision declares a remedy FOR a row. So the cell is read and the prose is not, and the lane shrinks by
+    exactly the number of decisions that merely talked about a bug.
+    """
+    import yaml  # local: the selftest must run without the registry on disk
+
+    if not path.exists():
+        return {}
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    index: dict[str, list[str]] = {}
+    for rec in doc.get("decisions") or []:
+        if str(rec.get("state", "")).upper() != "ACTIVE":
+            continue
+        for value in rec.get("bugs") or []:
+            if str(value).startswith("BUG-"):
+                index.setdefault(str(value), []).append(str(rec.get("id")))
+    return index
+
+
+class Tree:
+    """The existence indexes a predicate may consult. Built once; injected so the selftest needs no disk."""
+
+    def __init__(
+        self,
+        files: set[str],
+        recipes: set[str],
+        decisions: dict[str, list[str]],
+        commit_resolves: Callable[[str], bool],
+    ) -> None:
+        self.files = files
+        self.recipes = recipes
+        self.decisions = decisions
+        self.commit_resolves = commit_resolves
+
+
+def _l1_marker(text: str, tree: Tree) -> str:
+    """The marker that makes a row an L1 CANDIDATE - reported only, never an assignment.
+
+    Measured 2026-11-09 and falsified: a resolvable commit in a bug body is a FOUND-AT marker (16 of 16 read
+    back as "measured at head X" / "tree clean at X"), and an existing evidence receipt in the body is the
+    receipt that OPENED the bug (6 of 6). L1 asks whether the symptom still reproduces, which is an execution
+    and not a text read - so this function exists to name candidates for a reading, and its return value is
+    never handed to `assign`.
+    """
+    for token in COMMIT_RE.findall(text):
+        if tree.commit_resolves(token):
+            return "found_at.commit"
+    for path in re.findall(r"governance/evidence/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+", text):
+        if path in tree.files:
+            return "found_at.receipt"
+    return ""
+
+
+def _rail(title: str, tree: Tree) -> str:
+    """L2: a rail exists for this row. A named command target wins over a just recipe."""
+    for cmd in COMMAND_RE.findall(title):
+        if cmd.strip() in tree.files:
+            return "rail.command"
+    for recipe in JUST_RE.findall(title):
+        if recipe in tree.recipes:
+            return "rail.just_recipe"
+    return ""
+
+
+def _klass(bug_id: str, tree: Tree) -> str:
+    """L3: an ACTIVE decision already names this id — the class remedy exists and had not been applied."""
+    return "class.decision_names_id" if tree.decisions.get(bug_id) else ""
+
+
+def _work(title: str, tree: Tree) -> str:
+    """L4: the owning surface is resolvable, so the row is assignable work rather than unplaceable prose."""
+    return "work.path_named" if any(p in tree.files for p in PATH_RE.findall(title)) else ""
+
+
+def _surface(row: dict) -> str:
+    """The text a predicate reads: the bug's own block when the buglog has one, else the census title."""
+    return str(row.get("text") or row.get("title") or "")
+
+
+PREDICATES: tuple[tuple[str, Callable[[dict, Tree], str]], ...] = (
+    ("L2_rail", lambda row, tree: _rail(_surface(row), tree)),
+    ("L3_class", lambda row, tree: _klass(str(row["id"]), tree)),
+    ("L4_work", lambda row, tree: _work(_surface(row), tree)),
+)
+
+
+def assign(row: dict, tree: Tree) -> tuple[str, str]:
+    """The ONE lane a row lands in, by declared precedence. Returns (lane, code); never a guess.
+
+    The SURFACE is the bug's own block when the buglog has one (`text`), falling back to the census title.
+    A summary is a pointer to a record, never a substitute for it - `surface_of` records which one placed a
+    row, so a reader can tell a placement the summary earned from one only the record could support.
+    """
+    for lane, predicate in PREDICATES:
+        code = predicate(row, tree)
+        if code:
+            return lane, code
+    return UNPLACED, "unplaced.no_evidence"
+
+
+def surface_of(row: dict) -> str:
+    """Which text a nullary reading would have used: the bug's own block ('body') or the census title."""
+    return "body" if row.get("text") else "title"
+
+
+def split(rows: list[dict], tree: Tree) -> dict[str, list[dict]]:
+    """Partition rows into the four lanes plus unplaced, preserving census order inside each lane."""
+    out: dict[str, list[dict]] = {lane: [] for lane in (*LANES, UNPLACED)}
+    for row in rows:
+        lane, code = assign(row, tree)
+        out[lane].append({"id": str(row["id"]), "code": code, "surface": surface_of(row)})
+    return out
+
+
+def live_tree(root: Path = ROOT) -> Tree:
+    """The real indexes: existing files, justfile recipes, ACTIVE decisions, and a git commit resolver."""
+    commits: dict[str, bool] = {}
+
+    def resolves(sha: str) -> bool:
+        if sha not in commits:
+            commits[sha] = (
+                subprocess.run(
+                    ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                    cwd=root,
+                    capture_output=True,
+                    check=False,
+                ).returncode
+                == 0
+            )
+        return commits[sha]
+
+    return Tree(
+        _rel_files(root),
+        _just_recipes(root / "justfile"),
+        _decision_index(root / "config" / "decisions.yaml"),
+        resolves,
+    )
+
+
+def selftest() -> int:
+    """Known-answer controls: one row that must land in EACH lane, and one that must land unplaced."""
+    tree = Tree(
+        files={
+            "scripts/check_gate_oracle.py",
+            "governance/evidence/receipt_20260101.json",
+            "config/retention.yaml",
+        },
+        recipes={"health"},
+        decisions={"BUG-200": ["D-1"]},
+        commit_resolves=lambda sha: sha == "abc1234",
+    )
+    cases: tuple[tuple[str, dict, str], ...] = (
+        (
+            "a resolvable commit does NOT place a row in L1 - measured found-at marker (falsified control)",
+            {"id": "BUG-100", "title": "measured at head abc1234, the tree was clean"},
+            UNPLACED,
+        ),
+        (
+            "an existing evidence receipt does NOT place a row in L1 - it falls through to work, where a reading of it happens",
+            {"id": "BUG-101", "title": "found by governance/evidence/receipt_20260101.json"},
+            "L4_work",
+        ),
+        (
+            "an existing command target puts the row in L2",
+            {"id": "BUG-102", "title": "run `python3 scripts/check_gate_oracle.py` and publish"},
+            "L2_rail",
+        ),
+        (
+            "an existing just recipe puts the row in L2",
+            {"id": "BUG-103", "title": "just health already prints it"},
+            "L2_rail",
+        ),
+        (
+            "an ACTIVE decision naming the id puts the row in L3",
+            {"id": "BUG-200", "title": "the class remedy is written"},
+            "L3_class",
+        ),
+        (
+            "an existing owning path puts the row in L4",
+            {"id": "BUG-104", "title": "the floor in config/retention.yaml is copied"},
+            "L4_work",
+        ),
+        (
+            "nothing resolvable is UNPLACED, never guessed into L4",
+            {"id": "BUG-105", "title": "vibes are off somewhere"},
+            UNPLACED,
+        ),
+        (
+            "a dead command path is NOT a rail - it must fall through",
+            {"id": "BUG-106", "title": "run `python3 scripts/does_not_exist.py`"},
+            UNPLACED,
+        ),
+        (
+            "a dead path with no other evidence stays unplaced",
+            {"id": "BUG-107", "title": "config/nothing/here.yaml is stale"},
+            UNPLACED,
+        ),
+        (
+            "the BODY places a row its summary cannot - the surface that did it is recorded",
+            {
+                "id": "BUG-108",
+                "title": "vibes are off somewhere",
+                "text": "## BUG-108\nrounded via config/retention.yaml\n",
+            },
+            "L4_work",
+        ),
+        (
+            "a body with nothing resolvable in it does NOT rescue the row",
+            {
+                "id": "BUG-109",
+                "title": "vibes",
+                "text": "## BUG-109\nstill vibes, no path anywhere\n",
+            },
+            UNPLACED,
+        ),
+    )
+    ok = 0
+    for name, row, want in cases:
+        got, code = assign(row, tree)
+        good = got == want and code in CODES
+        ok += good
+        print(
+            f"{'PASS' if good else 'FAIL'} {ok if good else '-'}/{len(cases)}  {name} -> {got} ({code})"
+        )
+    counts = split([row for _, row, _ in cases], tree)
+    total = sum(len(v) for v in counts.values())
+    inv = total == len(cases) and set(counts) == {*LANES, UNPLACED}
+    print(
+        f"{'PASS' if inv else 'FAIL'}       every row lands in exactly one lane ({total} of {len(cases)})"
+    )
+    #: L1 candidates are REPORTED, never assigned - and the marker itself is a known answer.
+    markers: tuple[tuple[str, str, str], ...] = (
+        (
+            "a resolvable commit is reported as found_at.commit",
+            "measured at head abc1234",
+            "found_at.commit",
+        ),
+        (
+            "an existing receipt is reported as found_at.receipt",
+            "see governance/evidence/receipt_20260101.json",
+            "found_at.receipt",
+        ),
+        ("nothing resolvable reports no marker", "vibes", ""),
+    )
+    cand_ok = 0
+    for name, text, want in markers:
+        got = _l1_marker(text, tree)
+        good = got == want and (want == "" or want in L1_MARKERS)
+        cand_ok += good
+        print(
+            f"{'PASS' if good else 'FAIL'} L1-candidate {cand_ok}/{len(markers)}  {name} -> {got or '(none)'}"
+        )
+    return 0 if ok == len(cases) and inv and cand_ok == len(markers) else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Report the split, or write the receipt. Counts always sum to the census open_n, or the run fails."""
+    ap = argparse.ArgumentParser(
+        description="The bug lane split, re-derived from the census (T-369)."
+    )
+    ap.add_argument(
+        "--selftest", action="store_true", help="known-answer controls, one per lane plus unplaced"
+    )
+    ap.add_argument(
+        "--receipt", action="store_true", help="write governance/evidence/bug_lanes_<date>.json"
+    )
+    args = ap.parse_args(argv)
+    if args.selftest:
+        return selftest()
+
+    from datetime import date
+
+    census = json.loads(CENSUS.read_text(encoding="utf-8"))
+    bodies = _bug_bodies()
+    open_rows = [
+        dict(row, text=bodies.get(str(row.get("id"))) or "") for row in (census.get("open") or [])
+    ]
+    tree = live_tree()
+    counts = split(open_rows, tree)
+    open_n = int(census.get("open_n", -1))
+    total = sum(len(v) for v in counts.values())
+
+    print(f"census open_n {open_n} | assigned {total} | unplaced {len(counts[UNPLACED])}")
+    for lane in (*LANES, UNPLACED):
+        note = (
+            "  (declared NOT machine-assignable - see L1_receipt in the module docstring)"
+            if lane == "L1_receipt"
+            else ""
+        )
+        print(f"  {lane:<11} {len(counts[lane]):>4}{note}")
+    print("  " + ", ".join(f"{lane}={len(counts[lane])}" for lane in (*LANES, UNPLACED)))
+    candidates = [(str(r["id"]), _l1_marker(_surface(r), tree)) for r in open_rows]
+    candidates = [(i, marker) for i, marker in candidates if marker]
+    print(
+        f"L1 CANDIDATES (reported, never assigned): {len(candidates)} rows name a commit or a receipt - "
+        "a found-at marker is not a fix, so each needs a reading, not a closure"
+    )
+    by_code: dict[str, int] = {}
+    for lane in (*LANES, UNPLACED):
+        for row in counts[lane]:
+            by_code[row["code"]] = by_code.get(row["code"], 0) + 1
+    print("codes: " + " | ".join(f"{c}={n}" for c, n in sorted(by_code.items())))
+    for lane in (*LANES, UNPLACED):
+        ids = [row["id"] for row in counts[lane]]
+        print(
+            f"\n{lane} ({len(ids)}): "
+            + (", ".join(ids[:40]) + (" …" if len(ids) > 40 else "") if ids else "-")
+        )
+
+    if total != open_n:
+        print(
+            f"FAIL: the split accounts for {total} rows against a census open_n of {open_n} - "
+            "a partition that does not sum to its population is not a reading",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.receipt:
+        out = {
+            "schema_version": "1",
+            "authority": ["D-3411", "T-369"],
+            "measured": date.today().isoformat(),
+            "population": {
+                "source": "governance/bug_status.json",
+                "open_n": open_n,
+                "assigned": total,
+            },
+            "lanes": {lane: counts[lane] for lane in (*LANES, UNPLACED)},
+            "l1_candidates": [{"id": i, "marker": m} for i, m in candidates],
+            "l1_note": "L1_receipt is declared NOT machine-assignable; two predicates were run and falsified (see the module docstring). Candidates are reported, never assigned.",
+            "codes": CODES,
+            "l1_markers": L1_MARKERS,
+            "counts": {lane: len(counts[lane]) for lane in (*LANES, UNPLACED)},
+        }
+        path = ROOT / "governance" / "evidence" / f"bug_lanes_{date.today():%Y%m%d}.json"
+        write_document(
+            path,
+            json.dumps(out, indent=1, sort_keys=False) + "\n",
+            writer="scripts/check_bug_lanes.py",
+            owned_keys={OWNED_ANY},
+        )  #: crash-safe (C6) through the ONE sanctioned document writer, never path.write_text
+        print(f"\nreceipt: {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

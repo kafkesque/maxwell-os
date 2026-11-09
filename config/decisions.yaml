@@ -34492,3 +34492,110 @@ decisions:
     to buy a latency worse than the local engine and a quota too small to schedule against. The wider alternative was to treat 302 bugs as 302 sittings, which is the same category error one register over:
     a population counted by rows whose remedy is counted by classes. The agreement refuses both, and its discipline is the one that has worked all week: name the lane, name the receipt that proves the lane
     closed, and put the human''s attention only where a class remedy cannot be written.'
+- id: D-3412
+  date: '2026-11-09'
+  state: ACTIVE
+  category: OWNER WORD / FREE TIER / JURISDICTION / D-3411 / D-2898 / D-2939 / C3 / T-368
+  title: 'THE OWNER CHOSE THE SURFACE — `free surface only`: no consent grant was signed, so no provider country was added and the free lane stays ONE seat carrying source-bound briefs, which closes no
+    bug'
+  bugs:
+  - BUG-1340
+  related:
+  - D-3411
+  - D-3350
+  - D-3351
+  - D-2898
+  - D-2939
+  - D-3405
+  - D-3397
+  files:
+  - config/task_register.yaml
+  - config/escalation_policy.yaml
+  - governance/evidence/d3412_the_owner_chose_the_surface_20261109.py
+  decision: '1. THE WORD, WHERE IT LIVES, AND WHY IT ALSO LIVES HERE. T-368 closed 2026-11-09 with closed_by owner and the word `free surface only` in its closure_evidence (config/task_register.yaml). This
+    record does not re-decide it and carries no vote of its own: it exists because A WORD IN A CLOSURE CELL IS READ BY NO INSTRUMENT, and because D-3411 offered three words without any register of which
+    one landed. The other two are DECLINED, not pending — `grant consent` was not signed, `privacy lane only` was not taken. A future session may not read either as still open.
+
+    2. WHAT WAS NOT SIGNED IS THE ENTIRE CONTENT OF THE CHOICE. The consent screen issues a broad one-time grant over the jurisdiction in which Maxwell material is processed — the D-2898/D-2939 shape, an
+    OWNER ACT that no agent may perform on the owner''s behalf. Unsigned means the seats answering 403 consent_required keep answering it and NO PROVIDER COUNTRY IS ADDED to this tree''s surface. That is
+    a statement about WHERE, and a where-statement is never bought to save a minute: the grant''s only product would have been the measured lane D-3411 clause 7 quotes, which is a queue slower than the
+    local engine.
+
+    3. THE SURFACE, NAMED AND NOT RE-DERIVED. gemini-3.6-flash:free alone. The brief kinds, the assertion-kind refusal, the expiry date and the post-expiry lane are READ FROM config/escalation_policy.yaml#free_delegate_gate
+    and are deliberately NOT restated here (C12, and this week''s four declaration defects all began with a second copy of a rule). The lane''s one job is SOURCE-BOUND external research: material that names
+    no project, no path, no row.
+
+    4. THE NEGATIVE THAT MUST SURVIVE THIS RECORD. No repository content, no owner data, no secret. Therefore the word closes NO bug, unblocks NO task, and does not move T-362 — which stays the critical
+    path exactly as it was before the word was taken. The corollary is the clause that will be needed later: a session that finds this lane IDLE has found the decision, not a fault, and the lever is the
+    brief, never the model.
+
+    5. THE EXPIRY POSTURE IS NOW ZERO-COST, AND THAT IS WHY THIS WORD WAS THE RECOMMENDATION. Nothing was built, downloaded, wired or scheduled for it, so the switch to the `privacy` lane at the declared
+    expiry removes nothing that exists. A choice that builds nothing is the only choice that cannot become future tax when a window closes — the same reasoning that keeps T-363 parked rather than actioned.
+
+    6. WHAT WOULD RE-OPEN THE QUESTION, AND WHAT THIS RECORD DOES NOT DO. It re-opens if (a) the owner signs the grant, in which case ONE rung is wired at its measured width by a NEW row and never by widening
+    this one; or (b) a brief class appears that is source-bound and repo-free and the lane can actually serve, in which case that is a brief authored through scripts/derive_brief.py and still not a bug.
+    It does not widen the ladder, author a brief, download or promote a model, reassign any severity, restate the sovereignty rule or the brief kinds or the expiry date, and it does not reopen T-363.'
+  evidence: 'THE ACT 2026-11-09: `python3 scripts/task_register.py --close T-368 --by owner --evidence <word>` followed by --apply wrote config/task_register.yaml (186 rows, updated 2026-11-09, writer scripts/task_register.py);
+    T-368 now reads state done with closed 2026-11-09, closed_by owner and the word in closure_evidence, and the OWNER LANE - a DERIVED face, not a cell - no longer lists it. ZERO network calls and ZERO
+    model calls were made for this word; the only file it changed is the register. The lane reading it depends on is unchanged from D-3411 clause 7, which is where the measurements live (roster, rate limit,
+    latency, 403 seat count, reseller verdicts, expiry); they are named there and not re-quoted here, because a number copied into a second home is a number that will be wrong in one of them.'
+  rationale: 'The narrow alternative was to leave the word in the closure cell and let the next session re-ask the question — which is precisely how T-368 arrived late: the consent grant was never a row,
+    so the owner lane read zero while a real decision waited, and the free-tier question got asked anyway, months of seats later. The wide alternative was to sign the grant and unlock breadth, refused because
+    it buys a jurisdiction statement to gain a lane that is slower than the hardware already on this desk — and because a signature that binds the owner is not an efficiency setting. Recording the DECLINED
+    words is the cheap part and the part most likely to be skipped; skipping it is what makes a settled question come back as an unresolved one.'
+- id: D-3413
+  date: '2026-11-09'
+  state: ACTIVE
+  category: TRIAGE LANES / INSTRUMENT DESIGN / D-3411 AMENDMENT / D-3273 / BUG-588 / T-369
+  title: 'THE LANE MAP IS A READING — three of its predicates had to be falsified before it could be trusted, and the result empties the cheapest lane: this register is mostly work, not bookkeeping'
+  bugs:
+  - BUG-482
+  - BUG-1363
+  related:
+  - D-3411
+  - D-3273
+  - D-3406
+  - D-3397
+  - T-369
+  - T-359
+  files:
+  - scripts/check_bug_lanes.py
+  - governance/evidence/bug_lanes_20261109.json
+  - governance/bug_status.json
+  - governance/buglog.md
+  - config/decisions.yaml
+  decision: '1. THE MAP EXISTS AND IT SUMS, WHICH IS ALL A PARTITION HAS TO DO. `python3 scripts/check_bug_lanes.py --receipt` reads the open id set from governance/bug_status.json (never a second copy)
+    and partitions it, first match winning, with 15/15 known-answer controls: L1_receipt 0, L2_rail 43, L3_class 47, L4_work 142, unplaced 70, summing to the census open_n of 302 in 4.4 s with zero model
+    calls. The receipt is governance/evidence/bug_lanes_20261109.json and carries a per-row DECLARED CODE plus the surface that placed it, so a reader can contradict one code instead of re-reading a paragraph.
+
+    2. THREE PREDICATES WERE BUILT, RUN AND FALSIFIED, AND EACH FALSIFICATION IS PUBLISHED RATHER THAN DELETED. (a) ''the text names a commit that resolves'' placed 16 rows; all 16 are FOUND-AT markers
+    - a commit in a bug body says WHERE the bug was observed (''measured at head 784d3d3'', ''tree clean at b6f0bd1'', ''the commit that carried those bytes is 5018564''), never WHERE it was fixed. A sha
+    answers WHERE; L1 asks WHETHER. (b) ''the text names an existing receipt under governance/evidence/'' placed 6 rows and 6 of 6 named the receipt that FOUND the bug - a population audit, a review, a
+    reclaim receipt. A receipt that opens a row is not a receipt that closes it. (c) matching a bug id ANYWHERE in an ACTIVE decision''s text placed 68 rows, and every sampled non-declaration was a MENTION:
+    ''a BUG-391 class error'', a list member, or the row a paragraph was arguing about. MENTION IS NOT REMEDY, so L3 now reads the decision''s own `bugs` cell - the only cell that declares what a decision
+    is ABOUT - and the lane fell from 68 to 47 by exactly the decisions that merely talked.
+
+    3. L1_receipt IS HEREBY DECLARED NOT MACHINE-ASSIGNABLE, AND THIS AMENDS D-3411 CLAUSE 3 RATHER THAN SUPERSEDING IT. Whether a landed fix''s symptom still reproduces is an EXECUTION, not a text read,
+    so no register-side predicate can decide the lane; its 22 candidates are REPORTED with the marker that made them candidates, never assigned. The consequence must be stated because it inverts the expectation
+    the lane map was built to confirm: D-3411 called L1 ''the only lane a delegate may run unattended'', and that lane is EMPTY. The unassisted fast-track therefore reduces to L2''s 43 runs - where the
+    act is to run an instrument that exists and read its verdict - and NOT to a closure sweep.
+
+    4. THE RECORD OUTRANKS THE SUMMARY, MEASURED. The first run read each bug''s census TITLE and reported 204 of 302 unplaced. A pass over the bug''s own buglog block found an EXISTING path or recipe in
+    134 of those 204, so the predicates now read the block and fall back to the title, and each row records which surface placed it (body | title). A summary is a pointer to a record: treating its silence
+    as the world''s silence is D-3273 one instrument over, and it nearly shipped a map claiming two thirds of the register was unroutable.
+
+    5. WHAT THE NUMBERS SAY ABOUT THE FAST-TRACK, STATED BEFORE ANYONE PLANS AROUND THEM. 212 of 302 open rows are L4 work or unplaceable prose, i.e. rows that need a sitting or a re-reading and are exactly
+    the population D-3401 forbids inventing close conditions for. 43 are existing instruments to run. 47 are class remedies already written. So the honest expectation of a fast-track on THIS register is:
+    roughly ninety rows addressable by instrument, and a hard core that no lane map can shrink. A future plan that promises otherwise is reading the map as a plan instead of as a measurement.
+
+    6. WHAT THIS RECORD DOES NOT DO. It does not close a bug, reassign a severity, author a close condition, or claim any lane is finished. It does not restate D-3411''s lane list, D-3406''s classes, D-3273''s
+    two-instrument rule or D-3397''s quoting rule - it names them and amends exactly one clause. It does not widen the ladder, touch the free tier, or speak for T-359, whose subject (row-level decidability)
+    remains a different question from lane assignment.'
+  evidence: 'ACT 2026-11-09: scripts/check_bug_lanes.py created (ruff clean, 15/15 selftest), run with --receipt 4.4 s; T-369 closed by the same run. FALSIFICATION READINGS, all taken from the tree and
+    not asserted: 16 of 16 commit-sha placements were found-at markers and all 16 shas are ancestors of HEAD, which is exactly why ''resolves'' never implied ''landed''; 6 of 6 receipt-path placements named
+    a finding receipt; 4 of 4 sampled loose L3 placements were mentions. SURFACE READING: titles-only left 204 unplaced, the body pass placed 134 of those 204, final unplaced 70 of 302. NO NETWORK AND NO
+    MODEL CALL was made for any of it - the instrument is deterministic and re-runnable, and the JSON it writes is byte-stable.'
+  rationale: 'The alternative was to ship the first map: 87 class, 11 work, 204 unplaced, with an L1 lane of 22 rows that a delegate could have started closing unattended the same hour. Every one of those
+    numbers was an artefact of the weakest evidence available - a mentions scan, a title-only surface, and a marker that answers WHERE. The three falsifications cost about an hour and removed the only lane
+    in this system where a wrong act is silent, which is the same trade D-3410 made when it refused to put an existence test inside a declared-pure oracle. The uncomfortable result is kept: the fast-track
+    buys 90 rows of instrument work, not 302, and the remaining core is the part that was always going to need a person.'

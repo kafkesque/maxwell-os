@@ -203,7 +203,14 @@ def _make_grader(gold: str) -> Callable[[str], tuple[bool, str]]:
 
 
 def suite_reviewing_verdict() -> list[dict[str, Any]]:
-    """Build the balanced whole-script verdict fixture (24 items: 12 APPROVE-gold, 12 REJECT-gold).
+    """Build the balanced whole-script verdict fixture: equal APPROVE-gold and REJECT-gold populations.
+
+    The population is NOT restated as a number here. This line said "24 items: 12 APPROVE-gold, 12
+    REJECT-gold" for two days after T-362 doubled the corpus to 24+24 (D-3415), because the count was
+    written in prose in one place and read from the corpus in another - the module docstring, the
+    selftest, the census and the bench all follow the corpus, so only the prose could drift, and did.
+    The invariant is the thing that must hold (D-3415: gold grows in PAIRS, or the constant-answer
+    baseline moves by arithmetic); the arithmetic lives in `baseline_scores()` and nowhere else (C12).
 
     Returns:
         Harness items in the shape tools/model_eval_suite.py consumes.

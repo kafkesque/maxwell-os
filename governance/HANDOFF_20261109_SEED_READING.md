@@ -91,3 +91,32 @@ Owner word this sitting: `download devstral`, then "if not working delete it / f
 7. Carried debt, unchanged: git-duplex rotation at `keep_newest_per_name: 2` for the 477 content-confirmed rows
    only; T-365 doc lifecycle (414 .md against a "5 newest" table nothing reads); 4.98 GiB stale checkpoints;
    `decision_registry_wellformed` 15 non-id-shaped citation values; ladder debt; BUG-1363's open owner question.
+
+## 6. OUTCOME — §2 AND §3 ARE SUPERSEDED BY THIS SECTION (added 2026-11-09 21:20)
+
+**The draw resolved, and the answer is UNMEASURED.** 48 per-item rows exist: **19 carry a verdict, 4 carry none,
+29 never reached a model.** At item 20 the oMLX app was **jetsammed** (control socket gone, no `omlx-server`
+process, a Metal compiler service failure in the same minute); draw 20 died in `ChunkedEncodingError` after 320 s and
+draws 21–48 each failed in **0.0 s** with `ConnectionError`.
+
+**The criterion decided it before the draw did.** Kill 1: *more than 2 UNPARSED/INSUFFICIENT of 48 → the cell is
+UNMEASURED and the candidate is not ranked.* Measured **4**, each at `finish_reason stop` after 2,444–3,634 tokens.
+Counts only grow, so **no re-run was taken** — a re-run could change only a rate, which is the shopping the criterion
+forbids by name. **The engine was restarted; nothing else was run against it.**
+
+- **D-3418** minted (registry 1513 → 1514): the draw as it went, why the gate row is not a reading, the kill applied,
+  the contract finding, and the forward rule that the OUTPUT CONTRACT (budget **and** whether reasoning counts) must
+  be declared BEFORE any future draw.
+- **BUG-1369 (HIGH, OPEN)**: a mid-run transport death publishes a plausible gate row and misleads in **both**
+  directions — the survivors read as a weak reviewer, while failed draws drop out of the denominator (a death at item
+  25 would have cleared `min_n` on a denominator of its own choosing). Remedy NOT taken: `tools/model_eval_suite.py`
+  is deep tier and is the live instrument; it needs a red loop against this draw's own 48 rows and an R5 APPROVE.
+- **Receipt**: `governance/evidence/t372_unmeasured_reading_20261109.json`, written by
+  `governance/evidence/t372_unmeasured_reading_20261109.py`, which computes **no rate** and refuses to write unless
+  the criterion's kill has actually fired.
+- **Faces**: 1514 decisions / 1212 bugs / 304 open bugs / 75 open tasks.
+
+**THE NEXT ACT IS NOT ANOTHER DOWNLOAD.** §5 order stands, with two amendments: (1) T-372's owner word is now the
+only open item on this thread; (2) the **103 GB `~/.omlx/ssd_cache` on a disk with 105 GB free (89 % full)** is the
+most likely cause of the jetsam and will kill the next long bench too — it needs a row of its own before any further
+multi-hour measurement is attempted.

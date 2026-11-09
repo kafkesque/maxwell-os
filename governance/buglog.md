@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1512 decisions (census stamp dc47104ba7ae1aad, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1512 decisions (census stamp dc47104ba7ae1aad, 2026-11-09) · 1208 bugs (303 open / 903 closed / 2 held; highest OPEN = BUG-1364) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 75; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1512 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 790 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1512, D-2987/BUG-765)
 >
@@ -39719,3 +39719,24 @@ prose, and that the loop from "gate is written" to "gate is wrong" has no contro
 **WHAT REMAINS TRUE AND STILL MATTERS.** The instability is real and measured: sha256_16 c2a2918ba2dee115 drew APPROVE, then REJECT, both at budget 4000, both from gpt-oss-20b-MXFP4-Q8, and the REJECT carried no `concern:` line. Under the declared policy that digest is CONTESTED — which is why the bytes that were actually committed are a different digest, and why the rail's verdict on them (`ok`, 3 deep-tier files approved) is not evidence that the flip was ignored. An advisory sampler that disagrees with itself is a property of the INSTRUMENT; the correct reading is the one D-3400 gives for verifiers: quote the n, name the question, and put a decision on it rather than a threshold. T-322 owns that measurement.
 
 **WHAT IT DOES NOT CHANGE.** No commit was admitted by the loophole (there was none). No floor, budget, tier or policy value was relaxed. The ledger rows stand as recorded; only my INFERENCE about them is withdrawn.
+
+## BUG-1365 (LOW, FIXED 2026-11-09) — THE R5 CANDIDATE CENSUS WROTE ITS RECEIPT WITH `path.write_text`, so a crash mid-write left a receipt that parses as a shorter truth
+
+**FOUND WHILE EDITING THE FILE FOR T-362, NOT BY A RAIL.** `governance/evidence/r5_candidate_census_20261109.py`
+ended with `RECEIPT.write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")`. C6 declares the write
+protocol for every persistent artifact (tempfile -> flush -> fsync -> os.replace) and this repository already has
+ONE sanctioned document writer for it; a receipt is precisely the artifact a crash must not be able to truncate,
+because the file that survives is read as a complete reading of the day it is dated.
+
+**WHY NOTHING CAUGHT IT, AND WHAT WOULD.** The R5 gate's `c11_c12` layer checks imports and hardcoding, not write
+paths; `scripts/check_repo_integrity.py` checks the tree, not the writers. So the class is invisible until a crash
+happens to land in the window - the same asymmetry BUG-482 names: a rule that exists, is declared, and is consulted
+by nobody at the point of writing.
+
+**THE FIX, IN THE SAME SITTING.** The receipt now goes through `scripts.lib.write_guard.write_document(...,
+writer=WRITER, owned_keys={OWNED_ANY})`, which is the one crash-safe document write; the census still writes
+nothing else. Verified by re-running the census: `--receipt-only` re-took the reading and rewrote the receipt, and
+`config/decisions.yaml` was untouched (its prefix receipt still holds).
+
+**WHAT IT DOES NOT CLAIM.** It does not claim any receipt in the tree is truncated today - the file was intact
+when read. It claims the writer could produce one, and that the fix is one line in one file rather than a new rail.

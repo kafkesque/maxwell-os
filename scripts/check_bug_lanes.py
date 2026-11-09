@@ -181,10 +181,47 @@ def _decision_index(path: Path = DECISIONS) -> dict[str, list[str]]:
     for rec in doc.get("decisions") or []:
         if str(rec.get("state", "")).upper() != "ACTIVE":
             continue
-        for value in rec.get("bugs") or []:
-            if str(value).startswith("BUG-"):
-                index.setdefault(str(value), []).append(str(rec.get("id")))
+        for bug in _declared_bug_ids(rec.get("bugs")):
+            index.setdefault(bug, []).append(str(rec.get("id")))
     return index
+
+
+def _declared_bug_ids(value: object) -> list[str]:
+    """Every bug id a record DECLARES in its `bugs` cell, whatever SHAPE the cell arrived in (BUG-1367 limb b).
+
+    WHY A SHAPE READER AND NOT A LIST ITERATION. MEASURED 2026-11-09: 12 records carry the cell as a STRING that
+    already LOOKS like a flow list - `bugs: '[BUG-802, BUG-803, BUG-792]'` - because YAML quoted it, not because
+    anyone meant a scalar. Iterating that string yields CHARACTERS, so `str(value).startswith("BUG-")` was true of
+    none of them and every id in those 12 records vanished from the L3 index without a single line of output. The
+    loss is silent in the exact sense this repo refuses (C16): the lane map simply came back smaller.
+
+    The precedent for accepting a scalar is already declared one field over - `_supersedes_list` reads "a scalar or
+    a list (D2104 carries one key)" - so this is the same rule applied to the cell that decides L3, not a new one.
+
+    MEASURED EFFECT TODAY: ZERO additional ids. All 12 string cells belong to PROPOSED records plus one RATIFIED
+    (D-3004), and this reader's scope is ACTIVE, so the defect was DORMANT. It is fixed here anyway because the
+    dormant path is the one a future hand-written record lands in, and because a reader that silently drops data is
+    a reader whose green result cannot be trusted on the day it matters.
+
+    THE SCOPE QUESTION THIS RAISES IS RECORDED, NOT TAKEN. `config/decisions_policy.yaml#graph.in_force_states`
+    declares [ACTIVE, RESOLVED, RATIFIED], while this reader uses the ACTIVE literal. Reading the declared
+    vocabulary instead would place 280 MORE bug ids (MEASURED 2026-11-09: 329 -> 609) and would repartition the
+    published lane map, which is a DEFINITION change and therefore a decision's business, not a repair's. It is
+    named in BUG-1367's 2026-11-09 block with those numbers so nobody has to re-measure it to decide it.
+
+    Args:
+        value: the record's `bugs` cell as YAML produced it: a list, a string, or None.
+
+    Returns:
+        The declared bug ids in order, without duplicates. A string is scanned for `BUG-<digits>` tokens; a list is
+        read member by member.
+    """
+    if isinstance(value, str):
+        found = re.findall(r"BUG-\d+", value)
+        return list(dict.fromkeys(found))
+    if isinstance(value, list):
+        return list(dict.fromkeys(str(v) for v in value if str(v).startswith("BUG-")))
+    return []
 
 
 class Tree:
@@ -420,7 +457,30 @@ def selftest() -> int:
         print(
             f"{'PASS' if good else 'FAIL'} L1-candidate {cand_ok}/{len(markers)}  {name} -> {got or '(none)'}"
         )
-    return 0 if ok == len(cases) and inv and cand_ok == len(markers) else 1
+    #: THE `bugs` CELL'S SHAPES (BUG-1367 limb b). A cell YAML quoted - `bugs: '[BUG-802, BUG-803]'` - arrives as a
+    #: STRING that already looks like a list, and iterating it yields characters, so every id in it vanished from the
+    #: L3 index with no output at all. The known answers are the shapes the live registry actually carries.
+    shape_cases: tuple[tuple[str, object, list[str]], ...] = (
+        ("a LIST cell is read member by member", ["BUG-802", "BUG-803"], ["BUG-802", "BUG-803"]),
+        (
+            "a QUOTED-FLOW cell (a string) is scanned, not iterated",
+            "[BUG-802, BUG-803, BUG-792]",
+            ["BUG-802", "BUG-803", "BUG-792"],
+        ),
+        ("a bare SCALAR cell is ONE id (the _supersedes_list precedent)", "BUG-815", ["BUG-815"]),
+        ("a repeated id is declared ONCE", ["BUG-802", "BUG-802"], ["BUG-802"]),
+        ("an absent cell declares nothing", None, []),
+    )
+    shape_ok = 0
+    for i, (name, cell, want) in enumerate(shape_cases, start=1):
+        got = _declared_bug_ids(cell)
+        good = got == want
+        shape_ok += good
+        #: THE NUMBER IS THE CONTROL'S POSITION, not the running count of successes: a marker declared for a
+        #: mutation has to be stable under that mutation, and a counter that reads 1/5 whenever the second control
+        #: fails cannot be matched by a marker written before the mutation ran.
+        print(f"{'PASS' if good else 'FAIL'} bug-cell {i}/{len(shape_cases)}  {name} -> {got}")
+    return 0 if ok == len(cases) and inv and cand_ok == len(markers) and shape_ok == len(shape_cases) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

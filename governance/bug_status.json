@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1212,
-  "open_n": 303,
+  "total_ids": 1213,
+  "open_n": 304,
   "closed_n": 907,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3079,13 +3079,28 @@
     {
       "id": "BUG-1367",
       "title": "(MED, OPEN 2026-11-09) \u2014 THE LANE CENSUS CLASSIFIES BY \"THE PATH EXISTS\", NOT \"THE INSTRUMENT CAN DECIDE\", AND DROPS DECLARATIONS FOUR MORE",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/decisions.yaml",
+        "config/decisions_policy.yaml",
         "config/zed/settings.json",
         "governance/buglog.md",
         "scripts/bug_status.py",
         "scripts/check_bug_lanes.py"
+      ]
+    },
+    {
+      "id": "BUG-1370",
+      "title": "(HIGH, OPEN 2026-11-09) - THE MUTATION GATE COULD NOT PROVE FIVE OF ITS DECLARED RULES: the fixture carried the CODE its runner imports and",
+      "events": 1,
+      "artifacts": [
+        "approve.json",
+        "config/rail_mutations.yaml",
+        "reject.json",
+        "scripts/check_gate_oracle.py",
+        "scripts/check_rail_mutations.py",
+        "scripts/task_register.py",
+        "tools/model_eval_suite.py"
       ]
     }
   ],

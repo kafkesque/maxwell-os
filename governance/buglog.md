@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1212 bugs (303 open / 907 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1213 bugs (304 open / 907 closed / 2 held; highest OPEN = BUG-1370) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40050,3 +40050,71 @@ POPULATION, and a bench that wants to guard the ENGINE needs a liveness probe, w
 jetsam that created this draw and is NOT addressed here; it is an owner action in the oMLX GUI.
 
 DISCHARGES: D-3419 clause 8(a), the first named next act of the Devstral disposal record. COMMIT: 63f2480f.
+
+## BUG-1367 (MED, PARTIALLY FIXED 2026-11-09) - LIMB (b) IS FIXED AND WAS MEASURED DORMANT; the consequential gap is the STATE vocabulary, and it is named with its numbers rather than widened in a repair
+
+LIMB (b), THE DEFECT. `scripts/check_bug_lanes.py#_decision_index` read a decision's `bugs` cell by ITERATING it. MEASURED
+2026-11-09: 12 records carry that cell as a STRING that already looks like a flow list - `bugs: '[BUG-802, BUG-803,
+BUG-792]'` - because YAML quoted it, and nobody meant a scalar. Iterating a string yields CHARACTERS, so
+`str(value).startswith("BUG-")` was true of none of them and every id in those records vanished from the L3 index with no
+output of any kind: the lane map simply came back smaller. The mint gate refuses that shape (`route_mint._bug_list`
+returns [] for a non-list), so the shape is historical, not growing.
+
+LIMB (b), THE FIX. `_declared_bug_ids()` is now the ONE reader of a `bugs` cell: a list is read member by member, a
+STRING is scanned for `BUG-<digits>` tokens, and a bare scalar is one id - the rule `_supersedes_list` already declares
+one field over ("a scalar or a list (D2104 carries one key)"), applied to the cell that decides L3 rather than a second
+rule invented for it. Five selftest controls (list / quoted-flow / bare scalar / duplicate / absent), one declared rail
+mutation (`a_quoted_bugs_cell_is_a_character_walk`) PROVED RED by hand on the marker `FAIL bug-cell 2/5  a QUOTED-FLOW
+cell (a string) is scanned, not iterated`, file restored byte-identically (sha256 61040d15cffdfaee both sides).
+
+LIMB (b), THE HONEST SCOPE. The fix moves NOTHING today, and that is measured, not assumed: all 12 string cells belong to
+PROPOSED records plus one RATIFIED (D-3004), and this reader's scope is ACTIVE, so the defect was DORMANT - 329 indexed
+bug ids before the fix and 329 after. It is fixed anyway because the dormant path is where the next hand-written record
+lands, and a reader that silently drops data cannot be trusted on the day it matters. The lane map is byte-identical
+(L3 48, L2 43, L4 142, unplaced 70).
+
+THE CONSEQUENTIAL GAP, MEASURED AND **NOT** TAKEN HERE. `config/decisions_policy.yaml#graph.in_force_states` declares
+[ACTIVE, RESOLVED, RATIFIED], while `_decision_index` filters on the ACTIVE literal - a second home for a state
+vocabulary (C12). Reading the DECLARED list instead places **280 more bug ids** (329 -> 609 indexed ids; RESOLVED 436
+records and RATIFIED 158 are currently invisible to L3). That is a DEFINITION change - it repartitions the published
+lane map on which D-3411's fast-track order rests - so it belongs to a record of its own, not to a repair made in
+passing. The numbers are here so nobody has to re-measure it in order to decide it. Limbs (a), (c), (d) and (e) are
+UNTOUCHED: the `_rail()` file-exists test, the first-block-per-id read (1,695 headings for 1,209 ids), the date-only
+receipt path with no census digest, and the justfile parser's 124 "recipes" of which 26 are not identifiers.
+
+## BUG-1370 (HIGH, OPEN 2026-11-09) - THE MUTATION GATE COULD NOT PROVE FIVE OF ITS DECLARED RULES: the fixture carried the CODE its runner imports and not the CORPUS that code opens at import time
+
+WHAT WAS MEASURED. `python3 scripts/check_rail_mutations.py` exited 1 (FATAL) with FOUR declared mutations reporting
+`the oracle's BASELINE is not green (rc=1)`, including two that predate this sitting (D-3353's
+`over_block_ceiling_is_load_bearing` and `ceiling_comparison_is_strict_at_its_own_value`). A probe run of the gate's OWN
+measurement path printed the cause, which no summary could have: every baseline of `tools/model_eval_suite.py --selftest`
+inside the fixture died at import with
+`RuntimeError: r5 reviewer fixture: corpus directory missing at .../tools/r5_fixture_items`. The fixture's
+`include_files` carried the five CODE files (`model_eval_suite`, `eval_grading`, `eval_suites`, the two fixture modules)
+and NOT the two JSON shards those modules load at import time - `approve.json` and `reject.json`. The comment above that
+list describes exactly this class by name (BUG-589: "the baseline would red for a MISSING FILE rather than for the
+mutation") and the declaration had walked one step past it.
+
+WHY IT IS HIGH AND NOT COSMETIC. A baseline that is red for an environmental reason makes the mutation's red prove
+NOTHING: the gate said so itself in the same breath ("a RED for an undeclared reason is a crash, not a control"). Two of
+the four affected entries are the controls for the bench CEILINGS - the bounds that turn a measured R5 error rate into a
+refusal - so the rails protecting the reviewer seat had been unproven in the mutation gate for an unknown period, while
+every green bench run printed nothing about it.
+
+LIMB (a) FIXED 2026-11-09. `config/rail_mutations.yaml#fixture.include_dirs` now carries `tools/r5_fixture_items` - a
+DIRECTORY, and the only place that granularity is right, because `_load_corpus` reads every shard in it by
+construction, so there is no shard "no runner reads". Re-probed: all four baselines return rc=0 in the fixture.
+
+LIMB (b) OPEN. `register_row_born_illegal` reports `the runner DID go red, but not through the declared control 'FAIL
+BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)'` - the runner's selftest no longer
+prints that marker, so either the control was renamed/removed or it now fails earlier. A marker that no longer exists is
+a declaration that drifted from reality (the gate's own words: FATAL, never a quiet pass). NOT repaired here: it needs
+its own red loop against `scripts/task_register.py --selftest`.
+
+LIMB (c) OPEN, found by the same run. `D-2679: the commit boundary names scripts/check_gate_oracle.py but the standing
+rule's coverage does not` - a rail that gates EVERY commit must be the subject of a mutation, and the coverage list must
+not become a second home of "this rail gates a commit". NOT repaired here: it is a coverage decision, and the honest
+answer may be that the oracle needs a mutation of its own rather than a line in a list.
+
+HOW IT WAS FOUND. BUG-1369's remedy needed two new mutations declared, and running the gate to prove them is what
+surfaced the four red baselines. The control that a rule has teeth is itself a control, and it had been red.

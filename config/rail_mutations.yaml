@@ -21,7 +21,17 @@ why: >-
 fixture:
   under: system_temp
   prefix: rail_mutations_
-  include_dirs: [scripts, config]
+  include_dirs: [scripts, config, tools/r5_fixture_items]
+  # ^ MEASURED 2026-11-09 (BUG-1367's audit, proved by a probe run rather than by reading): the r5 reviewer
+  #   fixture LOADS ITS CORPUS AT IMPORT (`tools/r5_reviewer_fixture.py#_load_corpus`, `ITEMS_DIR =
+  #   tools/r5_fixture_items`, `fail closed` on a missing directory), and the fixture carried the five CODE files
+  #   but not the two JSON shards they read. Every baseline of `tools/model_eval_suite.py --selftest` in the
+  #   fixture therefore died with `RuntimeError: r5 reviewer fixture: corpus directory missing`, and the gate
+  #   reported FOUR entries as red for an undeclared reason - two of them predating this sitting (D-3353's
+  #   `over_block_ceiling_is_load_bearing` and `ceiling_comparison_is_strict_at_its_own_value`). That is the
+  #   BUG-589 shape the note below describes, one declaration over: the code was carried and the DATA the code
+  #   opens at import was not. A DIRECTORY is the right granularity HERE and only here - the loader reads every
+  #   shard in it by construction, so there is no shard "no runner reads".
   # BUG-589: the list is FILE-GRANULAR on purpose - a whole directory would carry inputs no runner reads.
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
@@ -1518,6 +1528,26 @@ mutations:
       is inert, and the gate prints the survivors' arithmetic as a reading. Nothing else moves - the ceilings, the
       pooling axes and the rates all still work - which is why no green run can see it. The oracle is the control
       that states the rule on the numbers it was measured at.
+
+  - id: a_quoted_bugs_cell_is_a_character_walk
+    subject: scripts/check_bug_lanes.py
+    op: replace
+    find: '        found = re.findall(r"BUG-\d+", value)'
+    replace: '        found = list(value)  # MUTATION (BUG-1367 limb b)'
+    runner: scripts/check_bug_lanes.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL bug-cell 2/5  a QUOTED-FLOW cell (a string) is scanned, not iterated'
+    why: >-
+      BUG-1367 limb (b). MEASURED 2026-11-09: 12 records carry `bugs:` as a STRING that already looks like a flow
+      list (`bugs: '[BUG-802, BUG-803, BUG-792]'`), because YAML quoted it and nobody meant a scalar. Iterating that
+      string yields CHARACTERS, so every id in those records vanished from the L3 index with no output at all - the
+      lane map simply came back smaller, which is the silent-loss shape C16 refuses. The mutation restores exactly
+      that: `list(value)` is a character walk, the ids disappear again, and every other control stays green, so no
+      green run could see it. The measured live effect today is ZERO (all 12 cells belong to PROPOSED records plus
+      one RATIFIED, and this reader's scope is ACTIVE), which is precisely why the oracle has to be a control and
+      not a reading of the current lane map.
 
   - id: the_dated_measurement_may_live_in_the_closure_field
     subject: scripts/gov_sync.py

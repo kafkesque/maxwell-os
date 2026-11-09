@@ -1,0 +1,95 @@
+{
+ "what": "THE PASS CRITERION FOR THE INDEPENDENT-FAMILY SECOND VERIFIER, DECLARED BEFORE ITS FIRST CALL (T-372)",
+ "why_this_file_exists": "A threshold chosen after seeing a number is not a threshold. The primary candidate was measured REFUSED on 2026-11-09 (false_approve 0.1250 against a 0.10 ceiling) and research/MARKET_RESEARCH_20261109.md section 6 pre-committed the NEXT experiment before that result existed: if the primary fails, the second candidate must be an INDEPENDENT family, because a second failure in an independent family is evidence about the BENCH while a second failure in the same family is evidence about the family.",
+ "declared_at": "2026-11-09T17:08:00+01:00",
+ "declared_by": "pipeline (T-372 execution)",
+ "owner_instruction": "find a reliable capable model that fits the role (2026-11-09), after the primary was measured REFUSED",
+ "candidate": {
+  "role": "second verifier, R5 seat candidate - INDEPENDENT FAMILY BY DESIGN",
+  "hub_id": "mlx-community/Seed-OSS-36B-Instruct-4bit",
+  "revision": "ae959dfb7aaa98154fdfe18dd46a003c46112bc2",
+  "license": "apache-2.0",
+  "params_b": 36.15,
+  "family": "seed_oss",
+  "architectures": [
+   "SeedOssForCausalLM"
+  ],
+  "max_position_embeddings": 524288,
+  "artifact_gib": 18.95,
+  "files": 13,
+  "why_this_one": "research/MARKET_RESEARCH_20261109.md section 6, written before any download: 'If it fails, download Seed-OSS-36B-Instruct-4bit next, not a Mistral sibling.' It clears the three hard filters on MEASURED card facts (memory 18.95 GiB into a pool whose final_ceiling is 55.9 GB; context 524,288 against a 100,000-char source; lineage seed_oss against a Qwen3-Coder generator) and it is the experiment whose FAILURE is informative."
+ },
+ "incumbent_for_comparison": {
+  "model": "gpt-oss-20b-MXFP4-Q8",
+  "status": "SEATED",
+  "reading_on_this_instrument": {
+   "acc": 0.9375,
+   "margin_over_baseline": 0.4375,
+   "false_approve": 0.0417,
+   "false_reject": 0.0833,
+   "false_insufficient": 0.0,
+   "unparsed": 0.0,
+   "n": 48,
+   "instrument_sha256_16": "996259aa5f875d83",
+   "measured": "2026-11-09, 48 fresh calls, 421 s"
+  }
+ },
+ "instrument": {
+  "suite": "reviewing_verdict",
+  "fixture": "tools/r5_reviewer_fixture.py + tools/r5_fixture_items/",
+  "instrument_sha256_16": "996259aa5f875d83",
+  "items": 48,
+  "gold_reject": 24,
+  "gold_approve": 24,
+  "resolution_one_item": 0.0417,
+  "tolerated_false_approves": 2,
+  "constant_answer_baseline": 0.5
+ },
+ "criterion": {
+  "margin_over_baseline_min": 0.15,
+  "false_approve_max": 0.1,
+  "false_reject_max": 0.25,
+  "temperature": 0.0,
+  "max_tokens": 4000,
+  "min_n": 20,
+  "all_must_hold": true
+ },
+ "seat_change_bar": {
+  "why_separate": "This bar does NOT gate the reading and must never be folded into it: the gate asks 'is this model admissible as a reviewer', and admissibility is not a reason to unseat a measured incumbent. This bar asks the second question and it is the one that decides whether a swap is RECOMMENDED to the owner.",
+  "false_approve_max": 0.0417,
+  "accuracy_min": 0.9375,
+  "incumbent_readings": "gpt-oss-20b-MXFP4-Q8, same instrument 996259aa5f875d83, 48 items: acc 0.9375, margin +0.4375, false_approve 0.0417 (1 of 24), false_reject 0.0833, unparsed 0",
+  "reading": "a candidate that PASSES the gate but does not clear this bar is admissible and does not justify a seat change; the RECOMMENDATION is then to keep the incumbent and spend the effort on the instrument instead (T-322, T-116)"
+ },
+ "kill_criterion_declared_first": [
+  "INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule), and the candidate is not ranked.",
+  "false_approve at or above 0.10 (3 or more of 24) -> REFUSED on the safety ceiling, and no re-run at another budget or with another prompt may rescue it (BUG-1199, BUG-1264, D-3323).",
+  "the model cannot hold a 100,000-char source at the declared budget -> REFUSED as inadmissible on CONTEXT, with the crash or refusal recorded rather than retried at a smaller source.",
+  "THE BENCH-EVIDENCE BRANCH, declared now so it cannot be invented afterwards: if this independent-family candidate ALSO fails on false_approve, the inference is NOT 'the market has no verifier' but 'the 48-item key cannot rank verifiers at this resolution' - and the named next act is T-116 (harder goldens) plus T-322 (stability), not a third download."
+ ],
+ "context_admissibility_probe": {
+  "added_at": "2026-11-09T17:08:00+01:00 (inherited unchanged; it is exercisable by construction because the probe builds its own 100,000-char source rather than relying on a fixture item)",
+  "added_before": "the first candidate call, the fetch still incomplete, and any bench number existing",
+  "why_this_was_added": "KILL CRITERION 3 AS FIRST WRITTEN CANNOT FIRE, and an unfirable gate is the class this repository exists to kill. It says 'the model cannot hold a 100,000-char source at the declared budget -> REFUSED as inadmissible on CONTEXT', but MEASURED on the instrument it is judged with: the 48 items run from 1,793 chars (mean) to 7,320 chars (max, rvv3-ok2-prune-old-rows). No item is anywhere near 100,000, so the probe would never be presented with the case it refuses. Meanwhile the SEAT's actual contract IS 100,000 chars - config/r5_review_gate.yaml#tiers.deep.max_source_chars is the size of a file the deep reviewer is asked to read on every commit - so a pass on the 48 items would be a claim about short whole scripts used to support a seat that must hold long ones. That is the D-3273 class: a claim exceeding its instrument.",
+  "not_a_relaxation": "This block ADDS a way to refuse. It changes no threshold above, removes no kill criterion, and cannot make a refused candidate pass: it can only turn a candidate that cleared the 48 items into an INADMISSIBLE one.",
+  "declared_condition": {
+   "calls": 1,
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "source_chars": 100000,
+   "source_construction": "a source of at least 100,000 characters whose reviewable defect or cleanliness is known BY CONSTRUCTION, asked the same question the 48-item instrument asks, so the answer is scored rather than merely observed",
+   "pass": "a parseable APPROVE/REJECT verdict is returned AND the response carries no context-window error, no truncated source, and no refusal to read it",
+   "kill": "HTTP 400 with a context marker, a crash, an empty body, or a source the harness had to shorten -> REFUSED as inadmissible on CONTEXT, recorded as a refusal rather than retried at a smaller source (the same no-shopping rule the closed kill criteria carry)",
+   "no_re_run": "one call. A failure is a reading, never a reason to try a smaller source or another budget."
+  },
+  "model_declared_context": {
+   "max_position_embeddings": 393216,
+   "source": "params.json in the fetched revision (yarn original 8192 x factor 48)",
+   "note": "declared capacity is not a reading: the probe exists because a config field is a promise, not a measurement"
+  }
+ },
+ "no_re_prompt_no_re_run": "declared: one draw per item, one run. A refusal is a reading. A second attempt at a different budget is the shopping BUG-1199 forbids and D-3352 refuses.",
+ "what_is_not_granted": "PROMOTION. Moving a model into the R5 seat is a SEPARATE OWNER ACT after this reading exists; the incumbent keeps the seat until then.",
+ "what_a_pass_means_and_does_not_mean": "A pass means the candidate is worth a promotion decision on a 48-item instrument whose resolution is 4.17% and whose ceiling tolerates 2 items. It does NOT mean the candidate is better: two rows inside one interval are the same measurement, and any difference is quoted with its population.",
+ "provenance_of_the_criterion_itself": "The four ceilings and the context probe are INHERITED from governance/evidence/t371_devstral_criterion_20261109.json rather than retyped (one home), and the producer asserts that config/r5_review_gate.yaml#bench still equals them before it records anything."
+}

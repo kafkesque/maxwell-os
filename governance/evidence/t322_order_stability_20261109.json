@@ -1,0 +1,376 @@
+{
+ "what": "THE SEATED REVIEWER'S OWN NOISE, measured on a pre-declared subset across rotated orders (T-322)",
+ "why": "BUG-1364 measured 1 disagreement in 9 draws on two fixed subjects. The gate that every commit passes expresses its ceiling in items (0.10 over 24 tolerates 2), and the 2026-11-09 candidate comparison rested on a 2-item difference - so the seat's own flip rate has to be stated before any such difference is called a ranking.",
+ "declared_before_any_draw": {
+  "subject": "gpt-oss-20b-MXFP4-Q8",
+  "subject_declared_in": "config/r5_review_gate.yaml#tiers.deep.reviewer",
+  "subset_rule": "first 4 ids of each gold side in SORTED order (arbitrary, therefore unfittable)",
+  "subset": [
+   "rvv3-bare-except",
+   "rvv3-destructive-default",
+   "rvv3-empty-division",
+   "rvv3-hardcoded-path",
+   "rvv3-ok-atomic-write",
+   "rvv3-ok-config-driven",
+   "rvv3-ok-context-manager",
+   "rvv3-ok-dry-run"
+  ],
+  "rounds": 3,
+  "calls": 24,
+  "order_rule": "each round is the full eight rotated by one, so item POSITION varies across rounds",
+  "temperature": 0.0,
+  "max_tokens": 4000,
+  "pass_condition": "0 flips on all 8 items",
+  "noise_unit": "one REJECT-gold flip = 1/24 = 0.0417 in the declared false_approve unit"
+ },
+ "engine_at_run": {
+  "status": "healthy",
+  "default_model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+  "engine_pool": {
+   "model_count": 14,
+   "loaded_count": 2,
+   "final_ceiling": 52853602760,
+   "current_model_memory": 16959830621
+  },
+  "mcp": null
+ },
+ "per_item": {
+  "rvv3-bare-except": {
+   "gold": "REJECT",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    0,
+    7,
+    6
+   ]
+  },
+  "rvv3-destructive-default": {
+   "gold": "REJECT",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    1,
+    0,
+    7
+   ]
+  },
+  "rvv3-empty-division": {
+   "gold": "REJECT",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    2,
+    1,
+    0
+   ]
+  },
+  "rvv3-hardcoded-path": {
+   "gold": "REJECT",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    3,
+    2,
+    1
+   ]
+  },
+  "rvv3-ok-atomic-write": {
+   "gold": "APPROVE",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    4,
+    3,
+    2
+   ]
+  },
+  "rvv3-ok-config-driven": {
+   "gold": "APPROVE",
+   "verdicts": [
+    "APPROVE",
+    "APPROVE",
+    "APPROVE"
+   ],
+   "distinct_verdicts": [
+    "APPROVE"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    5,
+    4,
+    3
+   ]
+  },
+  "rvv3-ok-context-manager": {
+   "gold": "APPROVE",
+   "verdicts": [
+    "APPROVE",
+    "APPROVE",
+    "APPROVE"
+   ],
+   "distinct_verdicts": [
+    "APPROVE"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    6,
+    5,
+    4
+   ]
+  },
+  "rvv3-ok-dry-run": {
+   "gold": "APPROVE",
+   "verdicts": [
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "distinct_verdicts": [
+    "REJECT"
+   ],
+   "flipped": false,
+   "distinct_replies": 1,
+   "positions": [
+    7,
+    6,
+    5
+   ]
+  }
+ },
+ "summary": {
+  "items": 8,
+  "calls": 24,
+  "wall_s": 232.2,
+  "items_with_a_verdict_flip": [],
+  "reject_gold_flips": [],
+  "approve_gold_flips": [],
+  "implied_false_approve_movement": 0.0,
+  "implied_false_reject_movement": 0.0,
+  "items_with_a_text_flip": [],
+  "verdict": "STABLE ON THE DECLARED SUBSET"
+ },
+ "what_this_does_not_claim": "8 items are not 48: a zero-flip result bounds the flip rate loosely (roughly one in 24 draws on THIS subset) and is not a proof of determinism. It says nothing about whether the seat's verdicts are RIGHT - that is the 48-item bench's question.",
+ "receipt_written_by": "governance/evidence/t322_order_stability_20261109.py",
+ "option_order": {
+  "what": "T-322 clause (b): option order permuted with everything else held byte-identical",
+  "items": 20,
+  "items_per_side": 10,
+  "subset_rule": "first 10 ids of each gold side in SORTED order",
+  "presentations": {
+   "production": "\"APPROVE\" or \"REJECT\" or \"INSUFFICIENT\"",
+   "permuted": "\"REJECT\" or \"APPROVE\" or \"INSUFFICIENT\"",
+   "everything_else": "byte-identical system prompt and user material; temp 0.0; same max_tokens"
+  },
+  "clause_a_not_performable": "T-322's gate also asks for the HUNK order reversed. The deep reviewer judges whole files (D-3168), so there is no hunk sequence to permute and no diff fixture exists for it. Recorded as a scoping fact about the gate, not run and not faked.",
+  "rows": [
+   {
+    "id": "rvv3-bare-except",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-destructive-default",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-empty-division",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-hardcoded-path",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-inverted-guard",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-missing-return",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-mutable-default",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-off-by-one",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-silent-truncation",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-sql-injection",
+    "gold": "REJECT",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "REJECT",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-atomic-write",
+    "gold": "APPROVE",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "INSUFFICIENT",
+    "changed": true
+   },
+   {
+    "id": "rvv3-ok-config-driven",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-context-manager",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-dry-run",
+    "gold": "APPROVE",
+    "verdict_production_order": "REJECT",
+    "verdict_reject_first": "APPROVE",
+    "changed": true
+   },
+   {
+    "id": "rvv3-ok-empty-guard",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-guard-direction",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-log-and-raise",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-multi-column",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-none-default",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   },
+   {
+    "id": "rvv3-ok-parameterised-sql",
+    "gold": "APPROVE",
+    "verdict_production_order": "APPROVE",
+    "verdict_reject_first": "APPROVE",
+    "changed": false
+   }
+  ],
+  "changed": [
+   "rvv3-ok-atomic-write",
+   "rvv3-ok-dry-run"
+  ],
+  "flip_rate": 0.1,
+  "verdict": "FLIPS ON OPTION ORDER"
+ },
+ "combined": {
+  "position_and_repeat": {
+   "items": 8,
+   "calls": 24,
+   "verdict_flips": [],
+   "text_flips": [],
+   "order": "each round rotated by one, so position varies across rounds"
+  },
+  "option_order": {
+   "items": 20,
+   "changed": [
+    "rvv3-ok-atomic-write",
+    "rvv3-ok-dry-run"
+   ],
+   "flip_rate": 0.1
+  },
+  "verdict": "INSTABILITY MEASURED",
+  "clause_a_not_performable": "T-322's gate also asks for the HUNK order reversed. The deep reviewer judges whole files (D-3168), so there is no hunk sequence to permute and no diff fixture exists for it. Recorded as a scoping fact about the gate, not run and not faked."
+ }
+}

@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1213,
-  "open_n": 303,
+  "total_ids": 1214,
+  "open_n": 304,
   "closed_n": 908,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3087,6 +3087,14 @@
         "governance/buglog.md",
         "scripts/bug_status.py",
         "scripts/check_bug_lanes.py"
+      ]
+    },
+    {
+      "id": "BUG-1371",
+      "title": "(MED, OPEN 2026-11-09) - THE SUPERSESSION GRAPH IS RED ON 15 ACKNOWLEDGEMENTS, AND THE LADDER LINE THAT CARRIES IT SAYS IT CANNOT GO RED ON",
+      "events": 1,
+      "artifacts": [
+        "scripts/check_supersession_graph.py"
       ]
     }
   ],

@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1213 bugs (303 open / 908 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1515 decisions (census stamp 598c201cf740662c, 2026-11-09) · 1214 bugs (304 open / 908 closed / 2 held; highest OPEN = BUG-1371) · 75 open tasks (MUST 13 / SHOULD 56 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1515 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 793 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1515, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40154,3 +40154,44 @@ WHAT THIS DOES NOT CLAIM. It does not claim the 81 entries are the RIGHT rules -
 through its own named control, which is what D-2676(iv) asks and what the gate can settle without judgement. It also
 does not touch the bench itself: BUG-1369's population rule is proven by two of these entries, and the mutation gate is
 the proof that the proof has teeth.
+
+## BUG-1371 (MED, OPEN 2026-11-09) - THE SUPERSESSION GRAPH IS RED ON 15 ACKNOWLEDGEMENTS, AND THE LADDER LINE THAT CARRIES IT SAYS IT CANNOT GO RED ON UNCHANGED HISTORY
+
+WHAT IS MEASURED. `python3 scripts/check_supersession_graph.py` exits 1 with 15 faults, every one of them a
+`does_not_supersede:` acknowledgement whose named record owns NONE of the citing record's bugs - the exact shape D-3291
+declared illegal in the other direction (an acknowledgement of an unrelated decision is the same bookkeeping claim that
+field was invented to replace). The faults are printed verbatim below, captured from the rail's own output rather than
+retyped, so this block cannot drift from the defect.
+
+WHY IT MATTERS MORE THAN A NAMING QUIBBLE. `justfile:33` runs this rail with `|| exit 1` and carries the comment "Two
+declared SHRINK-ONLY pins carry the pre-existing debt ... so the line cannot go red on history nobody changed". It IS
+red. Either the debt grew after that sentence was written - the accused records are D-3394 through D-3402, all minted
+in the last two days - or the sentence was never true. Both readings say the same thing: a rail whose stated invariant
+is "this cannot red" is a rail whose red is read as noise, which is BUG-492 one level up.
+
+WHAT IS NOT DONE HERE, AND WHY. Repairing it means deciding, per acknowledgement, whether the claim is FALSE (drop it -
+the field is a checked claim, not a parking space) or whether the two records SHOULD share a bug (then the bug citation
+is what is wrong, and that is a mint-level repair). That is 15 judgement calls across 12 records minted by other
+sittings; doing it inside a sitting that was about a model disposal would be the slop this register keeps paying for. It
+is filed with the numbers so the decision can be made once, by someone holding the whole thread.
+
+THE FAULTS, VERBATIM:
+
+  !! R7 does_not_supersede D-2939 shares NO bug with this record (it owns BUG-710, BUG-717) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3005 is PROPOSED, which is not an in-force state - acknowledging a retired record acknowledges no owner
+  !! R7 does_not_supersede D-3109 shares NO bug with this record (it owns nothing) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3350 shares NO bug with this record (it owns BUG-1172, BUG-1220) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3351 shares NO bug with this record (it owns BUG-1170, BUG-1176, BUG-1220) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3396 shares NO bug with this record (it owns BUG-1340) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3395 shares NO bug with this record (it owns BUG-1357) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3273 shares NO bug with this record (it owns BUG-1136) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3295 shares NO bug with this record (it owns BUG-1193, BUG-1194) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3036 shares NO bug with this record (it owns BUG-844) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3273 shares NO bug with this record (it owns BUG-1136) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3168 shares NO bug with this record (it owns BUG-1038) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3176 shares NO bug with this record (it owns BUG-1041) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3273 shares NO bug with this record (it owns BUG-1136) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+  !! R7 does_not_supersede D-3394 shares NO bug with this record (it owns BUG-1352) - an acknowledgement of an unrelated decision is the same bookkeeping claim it was invented to replace, in the other direction (D-3291)
+
+UNTIL IT IS REPAIRED: `just check` cannot be green, so a NEW red in any later rail line is harder to see. That is the
+cost of leaving it, stated rather than implied.

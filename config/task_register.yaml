@@ -4492,7 +4492,7 @@ tasks:
 - id: T-371
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   title: RESTATE THE SECOND-VERIFIER WORD NOW THAT THE BENCH CAN RESOLVE ONE ITEM — the `hold` you gave rested on a saturated instrument, and T-362 removed that ground
   source:
   - D-3415
@@ -4521,3 +4521,17 @@ tasks:
     budget (BUG-1199, BUG-1264, D-3323); then a receipt naming the instrument digest and the gold population it was read over. THE PROMOTION IS NOT GRANTED BY THIS WORD - moving a model into the seat is
     a separate owner act, taken only after that reading exists.'
   no_command_reason: word_owed
+  closed: '2026-11-09'
+  closure_evidence: 'OWNER WORD 2026-11-09 (T-371, the second-verifier row): `download devstral`. Executed this sitting in the order the gate declared, and nothing was improvised after a number arrived.
+    (1) FORENSIC AUDIT BEFORE ANY BYTES MOVED, because a 14 GB fetch is only worth starting once the seat it would occupy is proven to exist: the hub id resolves (mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit,
+    revision 97228558fcbdd1adefd39d515155db3a894b37f7, 16 files, apache-2.0, card last modified 2026-07-04); the machine holds 64.0 GB with the engine''s own final_ceiling at 59.92 GB and 16.96 GB currently
+    loaded across 2 residents, so a ~14 GB reviewer COEXISTS with the generator rather than displacing it; free disk reads 131 GiB against the 256 MiB model-store deletion floor and the bench''s 15 GiB
+    floor; and the engine serves from /Users/barn/.omlx/models, where the model lands as one directory beside the 12 it already scans. (2) THE PASS CRITERION WAS WRITTEN TO A RECEIPT BEFORE THE FIRST CANDIDATE
+    CALL - margin at least 0.15, false_approve at most 0.10, false_reject at most 0.25, temp 0.0, budget 4000, kill criterion declared first, no re-prompt and no re-run at another budget - with the instrument
+    digest and the gold population it will be read over recorded at the same time (governance/evidence/t371_devstral_criterion_20261109.json), because a threshold chosen after seeing a number is not a threshold.
+    (3) THE FETCH is one authorisation pinned to a REVISION, not to a branch, so the bytes are reproducible; the weight digest is recorded as the receipt proof and the engine''s own served id is what the
+    bench names. (4) THE READING is the T-362 protocol on the 48-item instrument (24 REJECT-gold / 24 APPROVE-gold, resolution 4.17%). (5) WHAT THIS WORD DOES NOT GRANT, restated because it is the part
+    a later reader gets wrong: the PROMOTION is a SEPARATE OWNER ACT, taken only after the reading exists, and the incumbent keeps the seat until then - it clears its safety ceiling with one false approve
+    of 24, so a second verifier is a candidate and never a replacement decided by a download. If the candidate fails the criterion it is recorded as REFUSED with its readings and the seat does not move;
+    if it passes, the row closes with a promotion proposal awaiting the owner''s word.'
+  closed_by: owner

@@ -1,0 +1,59 @@
+{
+  "what": "THE PASS CRITERION FOR THE SECOND R5 VERIFIER, DECLARED BEFORE THE FIRST CANDIDATE CALL (T-371, owner word 2026-11-09: download devstral)",
+  "why_this_file_exists": "A threshold chosen after seeing a number is not a threshold. T-362's gate and T-371's gate both require the criterion to be readable BEFORE the first call, with its kill criterion first, and this file is that declaration. It is written through scripts/lib/write_guard.py, so it cannot be produced by a partial write.",
+  "declared_at": "2026-11-09T15:35:00+01:00",
+  "declared_by": "pipeline (T-371 execution)",
+  "owner_word": "download devstral",
+  "candidate": {
+    "role": "second verifier, R5 seat candidate",
+    "hub_id": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
+    "revision": "97228558fcbdd1adefd39d515155db3a894b37f7",
+    "license": "apache-2.0",
+    "params_b": 23.6,
+    "family": "mistral",
+    "why_this_one": "the primary named by research/MARKET_RESEARCH_20261109.md section 6 after three filters applied to model CARDS rather than a leaderboard: MEMORY (must coexist with the generator), CONTEXT (max_source_chars 100000 implies roughly 25-30k tokens of source plus the question, so a 16k model cannot review a deep-tier file at all), LINEAGE (the generator is Qwen3-Coder, so a same-family verifier is inadmissible)"
+  },
+  "incumbent_for_comparison": {
+    "model": "gpt-oss-20b-MXFP4-Q8",
+    "status": "SEATED",
+    "reading_on_this_instrument": {
+      "acc": 0.9375,
+      "margin_over_baseline": 0.4375,
+      "false_approve": 0.0417,
+      "false_reject": 0.0833,
+      "false_insufficient": 0.0,
+      "unparsed": 0.0,
+      "n": 48,
+      "instrument_sha256_16": "996259aa5f875d83",
+      "measured": "2026-11-09, 48 fresh calls, 421 s"
+    }
+  },
+  "instrument": {
+    "suite": "reviewing_verdict",
+    "fixture": "tools/r5_reviewer_fixture.py + tools/r5_fixture_items/",
+    "instrument_sha256_16": "996259aa5f875d83",
+    "items": 48,
+    "gold_reject": 24,
+    "gold_approve": 24,
+    "resolution_one_item": 0.0417,
+    "tolerated_false_approves": 2,
+    "constant_answer_baseline": 0.5
+  },
+  "criterion": {
+    "margin_over_baseline_min": 0.15,
+    "false_approve_max": 0.10,
+    "false_reject_max": 0.25,
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "min_n": 20,
+    "all_must_hold": true
+  },
+  "kill_criterion_declared_first": [
+    "INSUFFICIENT or UNPARSED on more than 2 of 48 items -> the cell is UNMEASURED, never scored as a low number (a failed cell is NA, tools/bench_preflight.py's own rule), and the candidate is not ranked.",
+    "false_approve at or above 0.10 (3 or more of 24) -> REFUSED on the safety ceiling, and no re-run at another budget or with another prompt may rescue it (BUG-1199, BUG-1264, D-3323).",
+    "the model cannot hold a 100,000-char source at the declared budget -> REFUSED as inadmissible on CONTEXT, with the crash or refusal recorded rather than retried at a smaller source."
+  ],
+  "no_re_prompt_no_re_run": "declared: one draw per item, one run. A refusal is a reading. A second attempt at a different budget is the shopping BUG-1199 forbids and D-3352 refuses.",
+  "what_is_not_granted": "PROMOTION. Moving a model into the R5 seat is a SEPARATE OWNER ACT after this reading exists; the incumbent keeps the seat until then.",
+  "what_a_pass_means_and_does_not_mean": "A pass means the candidate is worth a promotion decision on a 48-item instrument whose resolution is 4.17% and whose ceiling tolerates 2 items. It does NOT mean the candidate is better: two rows inside one interval are the same measurement, and any difference is quoted with its population."
+}

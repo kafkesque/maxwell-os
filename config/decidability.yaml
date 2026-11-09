@@ -1,0 +1,35 @@
+# config/decidability.yaml — WHAT MAKES A TASK ROW DECIDABLE, AND HOW MUCH INDECISION IS TOLERATED.
+#
+# WHY THIS FILE EXISTS (T-359, D-3401). A `gate` cell is the only place a task states what must be RUN for its
+# close condition to be read, and MEASURED 2026-11-09 nothing in this tree ever asked whether that cell names
+# something runnable: 65 of 77 live rows decide by PROSE, which makes "is this done?" a re-reading of the whole
+# repository and makes work that IS done look like work that is not. Two rows were found open this week whose own
+# instruments already read GREEN (T-197, T-143) - the gate was the problem, not the work.
+#
+# TWO NUMBERS AND NEITHER LIVES IN THE CODE THAT ENFORCES THEM:
+#   * the VOCABULARY of reasons a row may declare instead of a command. Three, no fourth: `word_owed` (a human
+#     must sign), `third_party_owed` (the answer lives outside this tree), `instrument_missing` (an instrument
+#     should exist and does not - a task of its own). A fourth would have to be vaguer than all three.
+#   * the CEILING of undecidable rows. 65, measured on the day the rail was written. SHRINK-ONLY, enforced by the
+#     reader: a ceiling RAISED above what a previous run observed is refused, because that is the one move that
+#     mutes a rail born red (same mechanism as config/gate_oracle.yaml, same reader rule).
+#
+# THE BIRTH RULE THIS CONFIG FEEDS. `scripts/task_register.py` refuses a NEW row that names no command and declares
+# no reason - and it asks a PURE predicate (`scripts/lib/decidability.py#reason_faults`), syntax only, because the
+# face oracle is declared pure and an existence test there would false-fault every fixture (D-3410). The EXISTENCE
+# question is asked by the rail, against the tree, and never by the writer.
+schema_version: '1'
+authority: [T-359, D-3401, D-3410, D-3413, BUG-492]
+
+reasons: [word_owed, third_party_owed, instrument_missing]
+
+ceiling:
+  #: The count of live rows that name no command and declare no reason. MEASURED 2026-11-09 over 77 live rows:
+  #: 8 name an existing script path, 4 an existing just recipe, 65 name nothing. This number MAY ONLY FALL.
+  undecidable_max: 65
+  shrink_only: true
+
+rail:
+  #: Where the last observed count is kept, so "may only fall" is a comparison rather than a promise.
+  state_path: temp/decidability_last.json
+  receipt: governance/evidence/task_decidability_

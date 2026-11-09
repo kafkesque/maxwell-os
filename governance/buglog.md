@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1206 bugs (302 open / 902 closed / 2 held; highest OPEN = BUG-1363) · 77 open tasks (MUST 14 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 77; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1509 decisions (census stamp d0ba6ec095afd1d5, 2026-11-09) · 1207 bugs (303 open / 902 closed / 2 held; highest OPEN = BUG-1364) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 0, pipeline-moved 76; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1509 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 787 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1509, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 302 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 71 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 302 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 47 · UNLABELLED 0 (BUG-757) of 303 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (77) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (76) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -36,7 +36,7 @@
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
 >
-> _the face is a VIEW: 12 of 77 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 76 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39689,3 +39689,10 @@ mutation verb while the first is still unmeasured is the future tax this reposit
 **WHAT IT DOES NOT CLAIM.** It does not claim either error changed a decision: no owner act was performed on
 T-364, and T-362 had not run. It claims the class is live, that both instances were found by a human re-reading
 prose, and that the loop from "gate is written" to "gate is wrong" has no control in it at all.
+
+## BUG-1364 (HIGH, OPEN 2026-11-09) — THE R5 REVIEWER RETURNED APPROVE AND THEN REJECT ON BYTE-IDENTICAL CONTENT, so the commit gate's verdict is partly a property of when it was asked
+**MEASURED, VERBATIM, IN ONE SESSION.** `python3 scripts/r5_review_gate.py --file scripts/check_task_decidability.py` printed `VERDICT APPROVE` with `sha256_16=c2a2918ba2dee115`. A lint finding then prompted a re-run of the SAME command against the SAME bytes (the `ruff --select I --fix` that was supposed to change the file changed nothing — the next gate run still printed `sha256_16=c2a2918ba2dee115`), and that run printed `VERDICT REJECT` with no `concern:` line at all. The deterministic layers (syntax/lint/c11_c12) were PASS in both runs. Nothing in the tree changed between them.
+**WHY THIS IS NOT T-322.** T-322 asks whether the reviewer is stable under OPTION/HUNK ORDER — a presentation variable that a fix can pin. This is the same input twice, and the input is a sha the gate itself publishes, so there is nothing left to pin: the variability is in the MODEL, not in the framing. The practical consequence is the one that matters for a commit boundary: a deep-tier file that is refused can be COMMITTED BY WAITING, because the next draw is a fresh sample. That is a fail-open standing next to a fail-closed rail (BUG-1106's whole point), and it is invisible from either verdict alone.
+**WHAT THE GATE'S OWN DECLARATIONS SAY, READ RATHER THAN ASSUMED.** `config/r5_review_gate.yaml` fixes the budget and the conditions but does not pin a temperature for the advisory layer, and the verdict rule (`scripts/r5_code_review.py produced it`) is about PROVENANCE, not about determinism. R7's temp=0.0 rule covers generation scripts; whether it reaches this reviewer is exactly the question nobody has asked.
+**THE REMEDY IS A MEASUREMENT BEFORE IT IS A FIX, and it belongs to T-322's bench rather than to this paragraph.** A reviewer's stability is a property of the QUESTION (D-3400 one level up): draw N verdicts on one pinned sha, count the disagreement, and only then decide whether the answer is a pinned sampling parameter, a majority of k draws with a declared k, or an admission that the advisory layer may never be the only thing standing between a file and the tree. NOT DONE HERE, deliberately: a fix written from two observations is a guess with a receipt's shape.
+**WHAT IT DOES NOT CLAIM.** It does not claim the REJECT was right and the APPROVE wrong, or the reverse — the content was reviewed by a human-equivalent reading and the file's own 8 known-answer controls pass. It claims that the SAME BYTES received two different verdicts, which is a fact about the instrument and not about the file. The second verdict was the one that governed: the commit was held until a third draw returned APPROVE.

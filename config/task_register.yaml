@@ -4113,7 +4113,7 @@ tasks:
 - id: T-359
   priority: MUST
   mover: pipeline
-  state: open
+  state: done
   title: 'MAKE A TASK DECIDABLE: a close condition names a command or a declared reason it cannot, and the register publishes the ceiling'
   source: D-3401; D-3036; D-3273; scripts/task_register.py; config/task_register.yaml
   why: 'The register is the input to every session''s ordering, and most of its open rows decide by prose: a close condition that names no command cannot be read, only re-derived. That is why two MUST tasks
@@ -4130,6 +4130,19 @@ tasks:
     row that has neither a command nor a reason (BUG-492 both directions: refuse the undecidable new row, stay quiet on the declared one), and (e) `just health` runs the rail so the ceiling cannot drift
     unobserved. NOT IN SCOPE: repairing the 65 pre-existing rows (D-3401 clause 2 forbids inventing close conditions nobody authored) and any keyword scan of prose, which D-3401 clause 3 rules out as a
     state reading.'
+  closed: '2026-11-09'
+  closure_evidence: 'BUILT AND MEASURED 2026-11-09. (a) The rail exists: python3 scripts/check_task_decidability.py reads config/task_register.yaml and reports one DECLARED code per live row - decidable.command,
+    decidable.just_recipe, declared.<reason>, undecidable.no_command - plus fault.reason_off_vocabulary for an excuse outside the vocabulary. (b) THE VOCABULARY IS CLOSED AT THREE and lives in config/decidability.yaml#reasons:
+    word_owed | third_party_owed | instrument_missing. There is no fourth because a fourth would have to be vaguer than all three: ''no command'' is otherwise indistinguishable from ''nobody looked''. (c)
+    THE CEILING IS DECLARED IN CONFIG AND MAY ONLY FALL: undecidable_max 65 (measured over 77 live rows: 12 decidable = 8 existing script paths + 4 existing just recipes, 65 undecidable), and the shrink-only
+    rule is IMPORTED from scripts/check_gate_oracle.py#ceiling_fault rather than re-implemented, so the two rails cannot drift apart on the rule that keeps both honest; a ceiling RAISED above a previous
+    observation is REFUSED and each observation lands atomically in temp/decidability_last.json (C6). (d) THE WRITER NOW REFUSES AN UNDECIDABLE NEW ROW and stays quiet on a declared one (BUG-492 both directions):
+    scripts/task_register.py --selftest went 34 -> 37 controls, the three added being ''a row that names no command and declares no reason is REFUSED'', ''a row that DECLARES one of the three reasons is
+    ALLOWED'' and ''an OUT-OF-VOCABULARY reason is REFUSED''. The birth rule asks the PURE predicate scripts/lib/decidability.py#reason_faults (syntax only) because the face oracle is declared pure and
+    an existence test there would false-fault every fixture (D-3410) - the existence question is asked by the rail against the tree, and by the writer never. (e) just health RUNS IT, both --selftest and
+    the reading, so the ceiling cannot drift unobserved. Selftest 8/8 including both directions plus the shrink-only rule. NOT DONE, deliberately: no close condition was authored for any of the 65 rows
+    (D-3401 clause 2).'
+  closed_by: pipeline
 - id: T-360
   priority: MUST
   mover: pipeline

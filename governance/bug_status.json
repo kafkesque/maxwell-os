@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1206,
-  "open_n": 302,
+  "total_ids": 1207,
+  "open_n": 303,
   "closed_n": 902,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3073,6 +3073,17 @@
         "scripts/bench_preflight.py",
         "task_register.py",
         "tools/bench_preflight.py"
+      ]
+    },
+    {
+      "id": "BUG-1364",
+      "title": "(HIGH, OPEN 2026-11-09) \u2014 THE R5 REVIEWER RETURNED APPROVE AND THEN REJECT ON BYTE-IDENTICAL CONTENT, so the commit gate's verdict is",
+      "events": 1,
+      "artifacts": [
+        "config/r5_review_gate.yaml",
+        "scripts/check_task_decidability.py",
+        "scripts/r5_code_review.py",
+        "scripts/r5_review_gate.py"
       ]
     }
   ],

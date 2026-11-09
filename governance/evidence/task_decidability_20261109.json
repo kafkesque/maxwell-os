@@ -1,0 +1,415 @@
+{
+ "schema_version": "1",
+ "authority": [
+  "T-359",
+  "D-3401",
+  "D-3410",
+  "D-3413"
+ ],
+ "measured": "2026-11-09",
+ "population": {
+  "source": "config/task_register.yaml",
+  "live_rows": 77
+ },
+ "ceiling": {
+  "undecidable_max": 65,
+  "shrink_only": true,
+  "observed": 65
+ },
+ "reasons": [
+  "word_owed",
+  "third_party_owed",
+  "instrument_missing"
+ ],
+ "counts": {
+  "undecidable": 65,
+  "decidable": 12
+ },
+ "rows": [
+  {
+   "id": "T-1",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-2",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-3",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-4",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-5",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-101",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-105",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-106",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-108",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-109",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-110",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-111",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-112",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-113",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-114",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-116",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-120",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-121",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-123",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-125",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-126",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-128",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-131",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-132",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-133",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-134",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-135",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-137",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-140",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-141",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-145",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-147",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-148",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-150",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-152",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-155",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-158",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-159",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-165",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-170",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-171",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-172",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-176",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-177",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-179",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-180",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-181",
+   "category": "decidable",
+   "code": "decidable.just_recipe"
+  },
+  {
+   "id": "T-182",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-184",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-185",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-188",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-189",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-190",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-193",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-198",
+   "category": "decidable",
+   "code": "decidable.just_recipe"
+  },
+  {
+   "id": "T-201",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-203",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-207",
+   "category": "decidable",
+   "code": "decidable.just_recipe"
+  },
+  {
+   "id": "T-210",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-211",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-313",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-314",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-315",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-316",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-319",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-322",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-325",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-326",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-336",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-338",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-340",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-341",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-355",
+   "category": "undecidable",
+   "code": "undecidable.no_command"
+  },
+  {
+   "id": "T-359",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-361",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-362",
+   "category": "decidable",
+   "code": "decidable.command"
+  },
+  {
+   "id": "T-365",
+   "category": "decidable",
+   "code": "decidable.command"
+  }
+ ]
+}

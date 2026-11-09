@@ -150,7 +150,12 @@ def faults(doc: dict) -> list[str]:
         if not ID_PATTERN.match(tid):
             out.append(where + ": id is not shaped T-<n>")
         elif tid in seen:
-            out.append(where + ": DUPLICATE id (first seen at row #" + str(seen[tid]) + ") - one task, one row")
+            out.append(
+                where
+                + ": DUPLICATE id (first seen at row #"
+                + str(seen[tid])
+                + ") - one task, one row"
+            )
         else:
             seen[tid] = i
         for cell in REQUIRED_CELLS:
@@ -164,16 +169,19 @@ def faults(doc: dict) -> list[str]:
 
 def closure_debt(doc: dict) -> list[str]:
     """Done rows that carry NO receipt. REPORTED, never repaired: the pre-image is history, not a draft."""
-    return [str(r.get(ID_KEY)) for r in rows(doc)
-            if str(r.get(STATE_KEY) or "") == DONE_STATE
-            and not any(r.get(cell) for cell in CLOSURE_RECEIPTS)]
+    return [
+        str(r.get(ID_KEY))
+        for r in rows(doc)
+        if str(r.get(STATE_KEY) or "") == DONE_STATE
+        and not any(r.get(cell) for cell in CLOSURE_RECEIPTS)
+    ]
 
 
 def blanked_cells(before: dict, after: dict) -> list[str]:
     """The BUG-478 shape: a cell that had a value and no longer does. Compared cell by cell, both directions."""
     out: list[str] = []
     for cell, old in before.items():
-        if old in (None, "", [], {}) :
+        if old in (None, "", [], {}):
             continue
         if not after.get(cell):
             out.append(cell)
@@ -186,39 +194,75 @@ def transition_faults(before: dict, after: dict) -> list[str]:
     tid = str(before.get(ID_KEY) or "<no id>")
     moved = [c for c in IDENTITY_CELLS if before.get(c) != after.get(c)]
     if moved:
-        out.append(tid + ": IDENTITY cell(s) changed " + ", ".join(moved) + " - a row may not rewrite what makes "
-                   "it that row; close it and open a new task instead")
+        out.append(
+            tid
+            + ": IDENTITY cell(s) changed "
+            + ", ".join(moved)
+            + " - a row may not rewrite what makes "
+            "it that row; close it and open a new task instead"
+        )
     reclassed = [c for c in ATTRIBUTE_CELLS if before.get(c) != after.get(c)]
     if reclassed and not after.get(RECLASS_KEY):
-        out.append(tid + ": attribute(s) " + ", ".join(reclassed) + " moved with NO '" + RECLASS_KEY
-                   + "' note - a re-label without a reason is a silent rewrite of what the task IS")
+        out.append(
+            tid
+            + ": attribute(s) "
+            + ", ".join(reclassed)
+            + " moved with NO '"
+            + RECLASS_KEY
+            + "' note - a re-label without a reason is a silent rewrite of what the task IS"
+        )
     blanked = blanked_cells(before, after)
     if blanked:
-        out.append(tid + ": cell(s) BLANKED " + ", ".join(blanked) + " - the BUG-478 shape; an existing value is "
-                   "never emptied by a writer")
+        out.append(
+            tid
+            + ": cell(s) BLANKED "
+            + ", ".join(blanked)
+            + " - the BUG-478 shape; an existing value is "
+            "never emptied by a writer"
+        )
     src = str(before.get(STATE_KEY) or "")
     dst = str(after.get(STATE_KEY) or "")
     if src != dst:
         if src not in LIFECYCLE:
             out.append(tid + ": unknown source state '" + src + "'")
         elif dst not in LIFECYCLE[src]:
-            out.append(tid + ": state '" + src + "' -> '" + dst + "' is NOT a legal move (legal: "
-                       + (", ".join("'" + s + "' -> '" + d + "'" for s in LIFECYCLE for d in LIFECYCLE[s])
-                          or "none") + "); a closed row does not reopen - that is a NEW task")
+            out.append(
+                tid
+                + ": state '"
+                + src
+                + "' -> '"
+                + dst
+                + "' is NOT a legal move (legal: "
+                + (
+                    ", ".join("'" + s + "' -> '" + d + "'" for s in LIFECYCLE for d in LIFECYCLE[s])
+                    or "none"
+                )
+                + "); a closed row does not reopen - that is a NEW task"
+            )
     if dst == DONE_STATE and not any(after.get(cell) for cell in CLOSURE_RECEIPTS):
-        out.append(tid + ": reaches '" + DONE_STATE + "' with NO closure receipt; at least one of "
-                   + ", ".join(CLOSURE_RECEIPTS) + " must carry WHY it closed")
+        out.append(
+            tid
+            + ": reaches '"
+            + DONE_STATE
+            + "' with NO closure receipt; at least one of "
+            + ", ".join(CLOSURE_RECEIPTS)
+            + " must carry WHY it closed"
+        )
     return out
 
 
-def close_row(doc: dict, tid: str, evidence: str, by: str | None, date: str) -> tuple[dict, list[str]]:
+def close_row(
+    doc: dict, tid: str, evidence: str, by: str | None, date: str
+) -> tuple[dict, list[str]]:
     """Move ONE row open -> done, carrying its receipt. Returns the new document and the faults, never a guess."""
     out: list[str] = []
     targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
     if not targets:
         return doc, [tid + ": no such task - a closure that names no row closes nothing"]
     if len(targets) > 1:
-        return doc, [tid + ": " + str(len(targets)) + " rows carry this id; fix the duplicate before closing"]
+        return doc, [
+            tid + ": " + str(len(targets)) + " rows carry this id; fix the duplicate before closing"
+        ]
     pre = dict(targets[0])
     post = dict(pre)
     post[STATE_KEY] = DONE_STATE
@@ -236,15 +280,25 @@ def close_row(doc: dict, tid: str, evidence: str, by: str | None, date: str) -> 
     return new_doc, out
 
 
-def reclass_row(doc: dict, tid: str, cell: str, value: str, because: str,
-                date: str) -> tuple[dict, list[str]]:
+def reclass_row(
+    doc: dict, tid: str, cell: str, value: str, because: str, date: str
+) -> tuple[dict, list[str]]:
     """Re-assign ONE attribute (priority | mover) with a stated reason. The STATEMENT is never touched."""
     if cell not in ATTRIBUTE_CELLS:
-        return doc, [cell + " is not an attribute cell - only " + ", ".join(ATTRIBUTE_CELLS)
-                     + " may be re-assigned; a row's id, title and source are what make it that row"]
+        return doc, [
+            cell
+            + " is not an attribute cell - only "
+            + ", ".join(ATTRIBUTE_CELLS)
+            + " may be re-assigned; a row's id, title and source are what make it that row"
+        ]
     targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
     if len(targets) != 1:
-        return doc, [tid + ": " + str(len(targets)) + " row(s) carry this id; a re-classification names exactly one"]
+        return doc, [
+            tid
+            + ": "
+            + str(len(targets))
+            + " row(s) carry this id; a re-classification names exactly one"
+        ]
     pre = dict(targets[0])
     if str(pre.get(cell)) == value:
         return doc, [tid + ": " + cell + " is already " + value + " - nothing to re-classify"]
@@ -266,11 +320,13 @@ def _hygiene_codes(record: dict, declared: dict) -> set[str]:
     substring match on prose (D-3359). The lazy import matches declared_hygiene's one-way direction.
     """
     from gov_sync import task_faults_coded  # noqa: PLC0415
+
     return {code for _, code, _ in task_faults_coded([record], declared)}
 
 
-def amend_row(doc: dict, tid: str, cell: str, value: str, because: str, date: str,
-              declared: dict) -> tuple[dict, list[str]]:
+def amend_row(
+    doc: dict, tid: str, cell: str, value: str, because: str, date: str, declared: dict
+) -> tuple[dict, list[str]]:
     """Narrow ONE cell (gate | title) — the ONLY route a frozen-or-unclassified cell may move (T-353).
 
     A cell that already carries no hygiene fault may not be amended (that would be a rewrite, not a repair), and
@@ -281,33 +337,66 @@ def amend_row(doc: dict, tid: str, cell: str, value: str, because: str, date: st
     `source` are never touched here.
     """
     if cell not in NARROW_CELLS:
-        return doc, [cell + " is not a narrowing cell - only " + ", ".join(NARROW_CELLS)
-                     + " may be amended (a measured fault there is repaired by narrowing); id and source are "
-                     "frozen, priority and mover reclass, and state moves only along the lifecycle"]
+        return doc, [
+            cell
+            + " is not a narrowing cell - only "
+            + ", ".join(NARROW_CELLS)
+            + " may be amended (a measured fault there is repaired by narrowing); id and source are "
+            "frozen, priority and mover reclass, and state moves only along the lifecycle"
+        ]
     targets = [r for r in rows(doc) if str(r.get(ID_KEY)) == tid]
     if len(targets) != 1:
-        return doc, [tid + ": " + str(len(targets)) + " row(s) carry this id; an amendment names exactly one"]
+        return doc, [
+            tid + ": " + str(len(targets)) + " row(s) carry this id; an amendment names exactly one"
+        ]
     pre = dict(targets[0])
     if not value:
-        return doc, [tid + ": " + cell + " may not be blanked (the BUG-478 shape: an existing value is never "
-                     "emptied by a writer)"]
+        return doc, [
+            tid
+            + ": "
+            + cell
+            + " may not be blanked (the BUG-478 shape: an existing value is never "
+            "emptied by a writer)"
+        ]
     if str(pre.get(cell)) == value:
         return doc, [tid + ": " + cell + " is already '" + value + "' - nothing to narrow"]
     pre_codes = _hygiene_codes(pre, declared)
     if not pre_codes:
-        return doc, [tid + ": " + cell + " carries no hygiene fault - an amendment of a clean cell is a rewrite, "
-                     "not a repair; there is nothing to narrow"]
+        return doc, [
+            tid
+            + ": "
+            + cell
+            + " carries no hygiene fault - an amendment of a clean cell is a rewrite, "
+            "not a repair; there is nothing to narrow"
+        ]
     post = dict(pre, **{cell: value})
     post_codes = _hygiene_codes(post, declared)
     if post_codes - pre_codes:
-        return doc, [tid + ": the amendment does NOT narrow - " + cell + " '" + str(pre.get(cell)) + "' -> '"
-                     + value + "' introduces fault(s) " + ", ".join(sorted(post_codes - pre_codes))
-                     + "; a repair may only REMOVE a declared fault"]
+        return doc, [
+            tid
+            + ": the amendment does NOT narrow - "
+            + cell
+            + " '"
+            + str(pre.get(cell))
+            + "' -> '"
+            + value
+            + "' introduces fault(s) "
+            + ", ".join(sorted(post_codes - pre_codes))
+            + "; a repair may only REMOVE a declared fault"
+        ]
     if post_codes == pre_codes:
-        return doc, [tid + ": the amendment changes " + cell + " but the row still carries the same fault(s) "
-                     + ", ".join(sorted(pre_codes)) + " - it narrows nothing"]
+        return doc, [
+            tid
+            + ": the amendment changes "
+            + cell
+            + " but the row still carries the same fault(s) "
+            + ", ".join(sorted(pre_codes))
+            + " - it narrows nothing"
+        ]
     journal = list(pre.get(NARROW_KEY) or [])
-    journal.append({cell: {"before": pre.get(cell), "after": value, "date": date, "because": because}})
+    journal.append(
+        {cell: {"before": pre.get(cell), "after": value, "date": date, "because": because}}
+    )
     post[NARROW_KEY] = journal
     new_doc = dict(doc)
     new_doc[ROWS_KEY] = [post if str(r.get(ID_KEY)) == tid else r for r in doc[ROWS_KEY]]
@@ -324,6 +413,7 @@ def declared_hygiene() -> dict:
     #: lazy, and on purpose: gov_sync imports lib.write_guard + check_bug_status and never this module, so the
     #: direction is one-way; importing it at module level would make a cycle the moment that changes.
     from gov_sync import cfg  # noqa: PLC0415
+
     return cfg()
 
 
@@ -345,6 +435,7 @@ def hygiene_faults(record: dict, declared: dict) -> list[str]:
     own question and are already answered there; asking them twice would be a second answer to one question.
     """
     from gov_sync import task_faults  # noqa: PLC0415 (same one-way direction as declared_hygiene)
+
     return task_faults([record], declared)
 
 
@@ -361,24 +452,49 @@ def add_row(doc: dict, record: dict, date: str, declared: dict) -> tuple[dict, l
     #: legal row' caught it on the first run - which is the argument for a birth gate having controls at all.
     declared_state = str(record.get(STATE_KEY) or OPEN_STATE)
     if declared_state != OPEN_STATE:
-        out.append("a NEW row must be state '" + OPEN_STATE + "'; '" + declared_state
-                   + "' is a claim about work nobody has seen")
+        out.append(
+            "a NEW row must be state '"
+            + OPEN_STATE
+            + "'; '"
+            + declared_state
+            + "' is a claim about work nobody has seen"
+        )
     #: BIRTH STATE IS NOT A CALLER DECISION: normalised BEFORE validation, so a record that simply omits `state`
     #: is legal (it is open by definition) while one that ASSERTS a different state is refused above.
     record = dict(record, **{STATE_KEY: OPEN_STATE})
     for cell in REQUIRED_CELLS:
         if not record.get(cell):
-            out.append("required cell '" + cell + "' is missing - a row without it cannot be routed or counted")
+            out.append(
+                "required cell '"
+                + cell
+                + "' is missing - a row without it cannot be routed or counted"
+            )
     tid = str(record.get(ID_KEY) or "")
     if tid and not TASK_ID_PATTERN.match(tid):
-        out.append(tid + ": a NEW row must be a TASK id (T-<n>); 'R-<n>' is a standing rule, not a unit of work")
+        out.append(
+            tid
+            + ": a NEW row must be a TASK id (T-<n>); 'R-<n>' is a standing rule, not a unit of work"
+        )
     if any(str(r.get(ID_KEY)) == tid for r in rows(doc)):
-        out.append(tid + ": id already exists - one task, one row; append a SUPERSEDING row instead")
+        out.append(
+            tid + ": id already exists - one task, one row; append a SUPERSEDING row instead"
+        )
     if out:
         return doc, out
     #: MINT HYGIENE AT BIRTH (T-353/BUG-1318). Asked AFTER the structural faults so a caller sees the cheaper
     #: answer first, and asked at all because the face grades the row it will print and this writer did not.
     out.extend(hygiene_faults(record, declared))
+    if out:
+        return doc, out
+    #: DECIDABILITY AT BIRTH (T-359): a row whose gate names no runnable command cannot be read closed by any
+    #: instrument - only re-derived by a person - and MEASURED 2026-11-09 that was true of 65 of 77 live rows.
+    #: The rule refuses the NEW undecidable row and stays quiet on one that DECLARES why it cannot be (BUG-492
+    #: both directions). It is asked through the PURE predicate in scripts/lib/decidability.py, never with an
+    #: existence test: the face oracle is declared pure (D-3410) and an I/O question here would false-fault every
+    #: fixture. Whether the named command EXISTS is the rail's question (scripts/check_task_decidability.py).
+    from lib.decidability import reason_faults  # noqa: PLC0415 - one home for the vocabulary
+
+    out.extend(reason_faults(record))
     if out:
         return doc, out
     new_doc = dict(doc)
@@ -392,6 +508,7 @@ def write(doc: dict) -> None:
     from lib.write_guard import (
         canonical_text,  # noqa: E402 - the ONE reader of the declared emitter settings
     )
+
     write_document(REGISTER, canonical_text(doc), writer=WRITER, owned_keys={OWNED_ANY})
 
 
@@ -404,25 +521,46 @@ def check() -> int:
     doc = load()
     found = faults(doc)
     debt = closure_debt(doc)
-    print("task register: " + str(len(rows(doc))) + " row(s), "
-          + str(len([r for r in rows(doc) if str(r.get(STATE_KEY)) == DONE_STATE])) + " done")
+    print(
+        "task register: "
+        + str(len(rows(doc)))
+        + " row(s), "
+        + str(len([r for r in rows(doc) if str(r.get(STATE_KEY)) == DONE_STATE]))
+        + " done"
+    )
     for fault in found:
         print("  !! " + fault)
     if debt:
-        print("  NOTE pre-existing (NOT introduced here, NOT repaired here): " + str(len(debt))
-              + " done row(s) carry no closure receipt - " + ", ".join(debt))
+        print(
+            "  NOTE pre-existing (NOT introduced here, NOT repaired here): "
+            + str(len(debt))
+            + " done row(s) carry no closure receipt - "
+            + ", ".join(debt)
+        )
     from lib.write_guard import (  # noqa: E402 - the declared emitter settings
         style_faults,
     )
+
     style = style_faults(REGISTER)
     for fault in style:
         print("  !! style: " + fault)
     if found or style:
-        print("FAIL task-register: " + str(len(found)) + " structural fault(s), " + str(len(style))
-              + " style fault(s) - nothing was written (C16)")
+        print(
+            "FAIL task-register: "
+            + str(len(found))
+            + " structural fault(s), "
+            + str(len(style))
+            + " style fault(s) - nothing was written (C16)"
+        )
         return 1
-    print("ok task-register: " + str(len(rows(doc))) + " row(s) structurally legal; the file is equal to "
-          "canonical_text() at the DECLARED width; " + str(len(debt)) + " pre-existing closure-receipt gap(s)")
+    print(
+        "ok task-register: "
+        + str(len(rows(doc)))
+        + " row(s) structurally legal; the file is equal to "
+        "canonical_text() at the DECLARED width; "
+        + str(len(debt))
+        + " pre-existing closure-receipt gap(s)"
+    )
     return 0
 
 
@@ -431,114 +569,386 @@ def selftest() -> int:
     from gov_sync import (
         task_faults as face_oracle,  # noqa: PLC0415 (the face's oracle; one-home control)
     )
-    base = {ROWS_KEY: [
-        {"id": "T-1", "priority": "MUST", "state": "open", "mover": "pipeline", "title": "a", "source": ["D-1"]},
-        {"id": "T-2", "priority": "SHOULD", "state": "done", "mover": "pipeline", "title": "b", "source": ["D-1"],
-         "closed": "2026-01-01"},
-        {"id": "T-3", "priority": "SHOULD", "state": "done", "mover": "pipeline", "title": "c", "source": ["D-1"]},
-    ], UPDATED_KEY: "2026-01-01"}
+
+    base = {
+        ROWS_KEY: [
+            {
+                "id": "T-1",
+                "priority": "MUST",
+                "state": "open",
+                "mover": "pipeline",
+                "title": "a",
+                "source": ["D-1"],
+            },
+            {
+                "id": "T-2",
+                "priority": "SHOULD",
+                "state": "done",
+                "mover": "pipeline",
+                "title": "b",
+                "source": ["D-1"],
+                "closed": "2026-01-01",
+            },
+            {
+                "id": "T-3",
+                "priority": "SHOULD",
+                "state": "done",
+                "mover": "pipeline",
+                "title": "c",
+                "source": ["D-1"],
+            },
+        ],
+        UPDATED_KEY: "2026-01-01",
+    }
 
     def row(doc: dict, tid: str) -> dict:
         return next(r for r in rows(doc) if r[ID_KEY] == tid)
 
-    dup = {**base, ROWS_KEY: base[ROWS_KEY] + [{"id": "T-1", "priority": "MUST", "state": "open",
-                                                 "mover": "pipeline", "title": "z", "source": ["D-1"]}]}
-    bad_state = {**base, ROWS_KEY: [{**base[ROWS_KEY][0], STATE_KEY: "in-progress"}] + base[ROWS_KEY][1:]}
+    dup = {
+        **base,
+        ROWS_KEY: base[ROWS_KEY]
+        + [
+            {
+                "id": "T-1",
+                "priority": "MUST",
+                "state": "open",
+                "mover": "pipeline",
+                "title": "z",
+                "source": ["D-1"],
+            }
+        ],
+    }
+    bad_state = {
+        **base,
+        ROWS_KEY: [{**base[ROWS_KEY][0], STATE_KEY: "in-progress"}] + base[ROWS_KEY][1:],
+    }
     missing = {**base, ROWS_KEY: [{k: v for k, v in base[ROWS_KEY][0].items() if k != "mover"}]}
-    pre, post_ok = row(base, "T-1"), dict(row(base, "T-1"), state="done", closed="2026-01-02",
-                                         closure_evidence="a rail went green")
+    pre, post_ok = (
+        row(base, "T-1"),
+        dict(
+            row(base, "T-1"),
+            state="done",
+            closed="2026-01-02",
+            closure_evidence="a rail went green",
+        ),
+    )
     #: MINT-HYGIENE VOCABULARY, as a fixture. The live one is config/gov_sync.yaml, read at birth time by
     #: `declared_hygiene()`; the fixture keeps these controls PURE (no disk) so they can be seen red.
-    declared = {"task_states": ["open", "rule", "done", "superseded"], "task_movers": ["owner", "pipeline"],
-                "task_priorities": ["MUST", "SHOULD", "WORTH"], "owner_gate_token": "owner"}
-    clean = {"id": "T-8", "priority": "MUST", "mover": "pipeline", "title": "x", "source": ["D-1"]}
+    declared = {
+        "task_states": ["open", "rule", "done", "superseded"],
+        "task_movers": ["owner", "pipeline"],
+        "task_priorities": ["MUST", "SHOULD", "WORTH"],
+        "owner_gate_token": "owner",
+    }
+    #: T-359: the birth gate now also asks DECIDABILITY, so the hygiene-clean fixture must name a command
+    #: (or declare a reason) - a row that decides by prose cannot be read closed by any instrument.
+    clean = {
+        "id": "T-8",
+        "priority": "MUST",
+        "mover": "pipeline",
+        "title": "x",
+        "source": ["D-1"],
+        "gate": "run `python3 scripts/check_repo_integrity.py`",
+    }
     #: The three shapes that were born legal and are now permanent (BUG-1318): each is reconstructed here so the
     #: birth gate is SEEN to refuse the exact defect that produced them.
-    gate_names_owner = dict(clean, gate="none - the pipeline can move this alone; it needs no owner word")
+    gate_names_owner = dict(
+        clean, gate="none - the pipeline can move this alone; it needs no owner word"
+    )
     title_restates_count = dict(clean, title="closes 24 rows of the register")
     off_vocab_priority = dict(clean, priority="HIGH")
     #: AMEND (T-353) fixtures: a record that is VALID except for the ONE narrowable fault. `state` is explicit so
     #: the oracle sees a legal row; the fixture is PURE (no disk) so the narrow/refuse controls can be seen red.
-    amend_gate_bad = {"id": "T-11", "state": "open", "priority": "MUST", "mover": "pipeline",
-                      "title": "g", "source": ["D-1"], "gate": "none - the pipeline moves this alone; no owner word"}
-    amend_title_bad = {"id": "T-12", "state": "open", "priority": "MUST", "mover": "pipeline",
-                       "title": "closes 24 rows of the register", "source": ["D-1"]}
-    amend_clean = {"id": "T-13", "state": "open", "priority": "MUST", "mover": "pipeline",
-                   "title": "h", "source": ["D-1"]}
-    amend_base = {ROWS_KEY: [amend_gate_bad, amend_title_bad, amend_clean], UPDATED_KEY: "2026-01-01"}
+    amend_gate_bad = {
+        "id": "T-11",
+        "state": "open",
+        "priority": "MUST",
+        "mover": "pipeline",
+        "title": "g",
+        "source": ["D-1"],
+        "gate": "none - the pipeline moves this alone; no owner word",
+    }
+    amend_title_bad = {
+        "id": "T-12",
+        "state": "open",
+        "priority": "MUST",
+        "mover": "pipeline",
+        "title": "closes 24 rows of the register",
+        "source": ["D-1"],
+    }
+    amend_clean = {
+        "id": "T-13",
+        "state": "open",
+        "priority": "MUST",
+        "mover": "pipeline",
+        "title": "h",
+        "source": ["D-1"],
+    }
+    amend_base = {
+        ROWS_KEY: [amend_gate_bad, amend_title_bad, amend_clean],
+        UPDATED_KEY: "2026-01-01",
+    }
 
     controls = [
         ("a legal register reports NO structural fault", faults(base), []),
         ("a DUPLICATE id is a fault (one task, one row)", bool(faults(dup)), True),
         ("an unknown state is a fault", bool(faults(bad_state)), True),
         ("a missing required cell is a fault", bool(faults(missing)), True),
-        ("the pre-existing closure debt is REPORTED (T-3), not repaired", closure_debt(base), ["T-3"]),
+        (
+            "the pre-existing closure debt is REPORTED (T-3), not repaired",
+            closure_debt(base),
+            ["T-3"],
+        ),
         ("open -> done WITH a receipt is legal", transition_faults(pre, post_ok), []),
-        ("open -> done WITHOUT a receipt is REFUSED",
-         bool(transition_faults(pre, {k: v for k, v in post_ok.items() if k != "closure_evidence"
-                                     and k != CLOSED_KEY})), True),
-        ("done -> open is REFUSED (a row that can go back cannot be counted)",
-         bool(transition_faults(row(base, "T-2"), dict(row(base, "T-2"), state="open"))), True),
-        ("a 'rule' row never closes",
-         bool(transition_faults({"id": "T-9", "state": "rule", "priority": "MUST", "mover": "m",
-                                 "title": "t", "source": ["D-1"]},
-                                {"id": "T-9", "state": "done", "priority": "MUST", "mover": "m",
-                                 "title": "t", "source": ["D-1"], CLOSED_KEY: "2026-01-02"})), True),
-        ("editing an IDENTITY cell is REFUSED", bool(transition_faults(pre, dict(pre, title="a renamed task"))), True),
-        ("BLANKING a filled cell is REFUSED (the BUG-478 shape)",
-         bool(transition_faults(pre, dict(pre, priority=""))), True),
-        ("close_row moves the named row and re-dates `updated`",
-         close_row(base, "T-1", "evidence", None, "2026-02-02")[0][UPDATED_KEY], "2026-02-02"),
-        ("close_row on an ABSENT id closes nothing", close_row(base, "T-404", "e", None, "2026-02-02")[1] != [], True),
-        ("add_row refuses a duplicate id",
-         add_row(base, dict(clean, id="T-1"), "2026-02-02", declared)[1] != [], True),
-        ("add_row refuses a row born CLOSED",
-         add_row(base, dict(clean, state="done"), "2026-02-02", declared)[1] != [], True),
-        ("add_row appends exactly one legal row",
-         len(add_row(base, clean, "2026-02-02", declared)[0][ROWS_KEY]), len(base[ROWS_KEY]) + 1),
+        (
+            "open -> done WITHOUT a receipt is REFUSED",
+            bool(
+                transition_faults(
+                    pre,
+                    {
+                        k: v
+                        for k, v in post_ok.items()
+                        if k != "closure_evidence" and k != CLOSED_KEY
+                    },
+                )
+            ),
+            True,
+        ),
+        (
+            "done -> open is REFUSED (a row that can go back cannot be counted)",
+            bool(transition_faults(row(base, "T-2"), dict(row(base, "T-2"), state="open"))),
+            True,
+        ),
+        (
+            "a 'rule' row never closes",
+            bool(
+                transition_faults(
+                    {
+                        "id": "T-9",
+                        "state": "rule",
+                        "priority": "MUST",
+                        "mover": "m",
+                        "title": "t",
+                        "source": ["D-1"],
+                    },
+                    {
+                        "id": "T-9",
+                        "state": "done",
+                        "priority": "MUST",
+                        "mover": "m",
+                        "title": "t",
+                        "source": ["D-1"],
+                        CLOSED_KEY: "2026-01-02",
+                    },
+                )
+            ),
+            True,
+        ),
+        (
+            "editing an IDENTITY cell is REFUSED",
+            bool(transition_faults(pre, dict(pre, title="a renamed task"))),
+            True,
+        ),
+        (
+            "BLANKING a filled cell is REFUSED (the BUG-478 shape)",
+            bool(transition_faults(pre, dict(pre, priority=""))),
+            True,
+        ),
+        (
+            "close_row moves the named row and re-dates `updated`",
+            close_row(base, "T-1", "evidence", None, "2026-02-02")[0][UPDATED_KEY],
+            "2026-02-02",
+        ),
+        (
+            "close_row on an ABSENT id closes nothing",
+            close_row(base, "T-404", "e", None, "2026-02-02")[1] != [],
+            True,
+        ),
+        (
+            "add_row refuses a duplicate id",
+            add_row(base, dict(clean, id="T-1"), "2026-02-02", declared)[1] != [],
+            True,
+        ),
+        (
+            "add_row refuses a row born CLOSED",
+            add_row(base, dict(clean, state="done"), "2026-02-02", declared)[1] != [],
+            True,
+        ),
+        (
+            "add_row appends exactly one legal row",
+            len(add_row(base, clean, "2026-02-02", declared)[0][ROWS_KEY]),
+            len(base[ROWS_KEY]) + 1,
+        ),
         # ── THE BIRTH GATE (T-353/BUG-1318): the rule the FACE grades by, asked BEFORE the row exists ────
-        ("BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)",
-         add_row(base, gate_names_owner, "2026-02-02", declared)[1] != [], True),
-        ("BIRTH: a title restating a measured count is REFUSED (the T-351 shape)",
-         add_row(base, title_restates_count, "2026-02-02", declared)[1] != [], True),
-        ("BIRTH: an off-vocab priority is REFUSED (the T-197 shape)",
-         add_row(base, off_vocab_priority, "2026-02-02", declared)[1] != [], True),
-        ("NEGATIVE: the birth gate PASSES a hygiene-clean row - it refuses the defect, not the writer",
-         add_row(base, clean, "2026-02-02", declared)[1], []),
-        ("the birth oracle IS the face oracle (one home, C21): same input, same faults, no second copy",
-         hygiene_faults(off_vocab_priority, declared) == face_oracle([off_vocab_priority], declared), True),
-        ("the writer identity is the one the declaration names", WRITER, "scripts/task_register.py"),
-        ("reclass moves an ATTRIBUTE with a note", reclass_row(base, "T-1", "mover", "owner", "why", "2026-03-03")[1], []),
-        ("reclass REFUSES an identity cell", reclass_row(base, "T-1", "title", "x", "why", "2026-03-03")[1] != [], True),
-        ("an attribute move with no note is REFUSED",
-         bool(transition_faults(pre, dict(pre, mover="owner"))), True),
-        ("reclass on an absent id changes nothing", reclass_row(base, "T-404", "mover", "owner", "w", "2026-03-03")[1] != [], True),
+        (
+            "BIRTH: a gate naming the owner under mover: pipeline is REFUSED (the T-354 shape)",
+            add_row(base, gate_names_owner, "2026-02-02", declared)[1] != [],
+            True,
+        ),
+        (
+            "BIRTH: a title restating a measured count is REFUSED (the T-351 shape)",
+            add_row(base, title_restates_count, "2026-02-02", declared)[1] != [],
+            True,
+        ),
+        (
+            "BIRTH: an off-vocab priority is REFUSED (the T-197 shape)",
+            add_row(base, off_vocab_priority, "2026-02-02", declared)[1] != [],
+            True,
+        ),
+        (
+            "NEGATIVE: the birth gate PASSES a hygiene-clean row - it refuses the defect, not the writer",
+            add_row(base, clean, "2026-02-02", declared)[1],
+            [],
+        ),
+        # ── DECIDABILITY AT BIRTH (T-359): a new row must be readable closed by SOMETHING ──────────────
+        (
+            "BIRTH: a row that names no command and declares no reason is REFUSED (the 65-row shape)",
+            add_row(
+                base,
+                dict(clean, gate="none - it will be obvious when it is done"),
+                "2026-02-02",
+                declared,
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "BIRTH: a row that DECLARES one of the three reasons is ALLOWED (refuse the undecidable, stay quiet on the declared one)",
+            add_row(
+                base,
+                dict(clean, gate="none", no_command_reason="word_owed"),
+                "2026-02-02",
+                declared,
+            )[1],
+            [],
+        ),
+        (
+            "BIRTH: an OUT-OF-VOCABULARY reason is REFUSED - an excuse is not a declaration",
+            add_row(
+                base, dict(clean, gate="none", no_command_reason="because"), "2026-02-02", declared
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "the birth oracle IS the face oracle (one home, C21): same input, same faults, no second copy",
+            hygiene_faults(off_vocab_priority, declared)
+            == face_oracle([off_vocab_priority], declared),
+            True,
+        ),
+        (
+            "the writer identity is the one the declaration names",
+            WRITER,
+            "scripts/task_register.py",
+        ),
+        (
+            "reclass moves an ATTRIBUTE with a note",
+            reclass_row(base, "T-1", "mover", "owner", "why", "2026-03-03")[1],
+            [],
+        ),
+        (
+            "reclass REFUSES an identity cell",
+            reclass_row(base, "T-1", "title", "x", "why", "2026-03-03")[1] != [],
+            True,
+        ),
+        (
+            "an attribute move with no note is REFUSED",
+            bool(transition_faults(pre, dict(pre, mover="owner"))),
+            True,
+        ),
+        (
+            "reclass on an absent id changes nothing",
+            reclass_row(base, "T-404", "mover", "owner", "w", "2026-03-03")[1] != [],
+            True,
+        ),
         # ── THE CELL-MUTABILITY ACT (T-353): the ONE route a frozen-or-unclassified cell may move ────
-        ("AMEND: narrowing a gate that names the owner removes exactly that fault",
-         amend_row(amend_base, "T-11", "gate", "none - the pipeline moves this alone", "no owner word needed",
-                   "2026-04-04", declared)[1], []),
-        ("AMEND: narrowing a title that restates a count removes exactly that fault",
-         amend_row(amend_base, "T-12", "title", "a title that restates nothing", "counts live in evidence",
-                   "2026-04-04", declared)[1], []),
-        ("AMEND: the pre-image is journalled under `narrowed`",
-         bool(amend_row(amend_base, "T-11", "gate", "none - the pipeline moves this alone", "why",
-                        "2026-04-04", declared)[0][ROWS_KEY][0].get(NARROW_KEY)), True),
-        ("AMEND: a record with NO hygiene fault is REFUSED (a clean cell is a rewrite, not a repair)",
-         amend_row(amend_base, "T-13", "title", "y", "why", "2026-04-04", declared)[1] != [], True),
-        ("AMEND: BLANKING a cell is REFUSED (the BUG-478 shape)",
-         amend_row(amend_base, "T-11", "gate", "", "why", "2026-04-04", declared)[1] != [], True),
-        ("AMEND: a value that leaves the SAME fault is REFUSED (it narrows nothing)",
-         amend_row(amend_base, "T-11", "gate", "none - still needs the owner", "why", "2026-04-04", declared)[1] != [], True),
-        ("AMEND: a non-narrowing cell is REFUSED (id/source frozen; priority/mover reclass; state lifecycle)",
-         amend_row(amend_base, "T-11", "priority", "MUST", "why", "2026-04-04", declared)[1] != [], True),
-        ("AMEND: an absent id changes nothing",
-         amend_row(amend_base, "T-404", "gate", "none", "why", "2026-04-04", declared)[1] != [], True),
+        (
+            "AMEND: narrowing a gate that names the owner removes exactly that fault",
+            amend_row(
+                amend_base,
+                "T-11",
+                "gate",
+                "none - the pipeline moves this alone",
+                "no owner word needed",
+                "2026-04-04",
+                declared,
+            )[1],
+            [],
+        ),
+        (
+            "AMEND: narrowing a title that restates a count removes exactly that fault",
+            amend_row(
+                amend_base,
+                "T-12",
+                "title",
+                "a title that restates nothing",
+                "counts live in evidence",
+                "2026-04-04",
+                declared,
+            )[1],
+            [],
+        ),
+        (
+            "AMEND: the pre-image is journalled under `narrowed`",
+            bool(
+                amend_row(
+                    amend_base,
+                    "T-11",
+                    "gate",
+                    "none - the pipeline moves this alone",
+                    "why",
+                    "2026-04-04",
+                    declared,
+                )[0][ROWS_KEY][0].get(NARROW_KEY)
+            ),
+            True,
+        ),
+        (
+            "AMEND: a record with NO hygiene fault is REFUSED (a clean cell is a rewrite, not a repair)",
+            amend_row(amend_base, "T-13", "title", "y", "why", "2026-04-04", declared)[1] != [],
+            True,
+        ),
+        (
+            "AMEND: BLANKING a cell is REFUSED (the BUG-478 shape)",
+            amend_row(amend_base, "T-11", "gate", "", "why", "2026-04-04", declared)[1] != [],
+            True,
+        ),
+        (
+            "AMEND: a value that leaves the SAME fault is REFUSED (it narrows nothing)",
+            amend_row(
+                amend_base,
+                "T-11",
+                "gate",
+                "none - still needs the owner",
+                "why",
+                "2026-04-04",
+                declared,
+            )[1]
+            != [],
+            True,
+        ),
+        (
+            "AMEND: a non-narrowing cell is REFUSED (id/source frozen; priority/mover reclass; state lifecycle)",
+            amend_row(amend_base, "T-11", "priority", "MUST", "why", "2026-04-04", declared)[1]
+            != [],
+            True,
+        ),
+        (
+            "AMEND: an absent id changes nothing",
+            amend_row(amend_base, "T-404", "gate", "none", "why", "2026-04-04", declared)[1] != [],
+            True,
+        ),
     ]
     failed = [name for name, got, want in controls if got != want]
     for name in failed:
         print("  FAIL " + name)
-    print("task-register controls: " + str(len(controls) - len(failed)) + "/" + str(len(controls))
-          + " known-answer control(s) fire")
+    print(
+        "task-register controls: "
+        + str(len(controls) - len(failed))
+        + "/"
+        + str(len(controls))
+        + " known-answer control(s) fire"
+    )
     return 1 if failed else 0
 
 
@@ -564,22 +974,31 @@ def main(argv: list[str]) -> int:
     date = args.date or today()
     if args.reclass:
         if not (args.set and "=" in args.set and args.because):
-            print("FAIL-CLOSED (C16): --reclass requires --set CELL=VALUE and --because <reason> - a re-label "
-                  "without a reason is a silent rewrite of what the task IS")
+            print(
+                "FAIL-CLOSED (C16): --reclass requires --set CELL=VALUE and --because <reason> - a re-label "
+                "without a reason is a silent rewrite of what the task IS"
+            )
             return 1
         cell, _, value = args.set.partition("=")
-        doc, bad = reclass_row(load(), args.reclass, cell.strip(), value.strip(), args.because, date)
+        doc, bad = reclass_row(
+            load(), args.reclass, cell.strip(), value.strip(), args.because, date
+        )
     elif args.amend:
         if not (args.set and "=" in args.set and args.because):
-            print("FAIL-CLOSED (C16): --amend requires --set CELL=VALUE and --because <reason> - a narrowing "
-                  "without a reason is a silent rewrite of what the row IS")
+            print(
+                "FAIL-CLOSED (C16): --amend requires --set CELL=VALUE and --because <reason> - a narrowing "
+                "without a reason is a silent rewrite of what the row IS"
+            )
             return 1
         cell, _, value = args.set.partition("=")
-        doc, bad = amend_row(load(), args.amend, cell.strip(), value.strip(), args.because, date,
-                             declared_hygiene())
+        doc, bad = amend_row(
+            load(), args.amend, cell.strip(), value.strip(), args.because, date, declared_hygiene()
+        )
     elif args.close:
         if not args.evidence:
-            print("FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause")
+            print(
+                "FAIL-CLOSED (C16): --close requires --evidence - a closure with no why is a state with no cause"
+            )
             return 1
         doc, bad = close_row(load(), args.close, args.evidence, args.by, date)
     else:
@@ -602,10 +1021,23 @@ def main(argv: list[str]) -> int:
         print("REFUSED: the document would not be structurally legal (C16)")
         return 1
     if not args.apply:
-        print("plan: " + str(len(rows(doc))) + " row(s) would be written; nothing changed without --apply")
+        print(
+            "plan: "
+            + str(len(rows(doc)))
+            + " row(s) would be written; nothing changed without --apply"
+        )
         return 0
     write(doc)
-    print("wrote " + REGISTER.name + ": " + str(len(rows(doc))) + " row(s), updated=" + date + ", writer=" + WRITER)
+    print(
+        "wrote "
+        + REGISTER.name
+        + ": "
+        + str(len(rows(doc)))
+        + " row(s), updated="
+        + date
+        + ", writer="
+        + WRITER
+    )
     return 0
 
 

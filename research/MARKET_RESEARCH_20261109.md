@@ -50,20 +50,33 @@ declaration, or is refused.
 
 ## 1. ADOPT — RANKED BY LEVERAGE ÷ COST
 
-### A1. Layered import contracts (`import-linter`; the literature's name is "fitness function")
+### A1. Fitness functions over the import graph — but encode the invariant the bugs ACTUALLY violated
 **Source.** Ford, Parsons, Kua, *Building Evolutionary Architectures* (2nd ed., 2022) — architectural fitness
-functions; `import-linter` (Python, layered + forbidden contracts); the sibling idea in Java is ArchUnit.
-**Replaces.** Nothing that exists — it fills the exact hole C11 leaves. Measured: no forbidden-import or layering
-contract exists anywhere in the tree (`grep -rln "forbidden_import\|layer_contract"` → empty), while the class it
-would catch fired three times in five days (BUG-1128, BUG-1349, BUG-1359).
-**The declaration is five lines**: `tools/` and `scripts/` may import `pipeline/`; `pipeline/` may not import
-`scripts/` or `tools/`; `scripts/lib/*` may not import `scripts/*` above it. That is C11's missing half and it is
-config-first (C12), not a new script.
-**Smallest experiment (≈1 h).** One contract file, one line in `just preflight`, **and the red loop first**
-(D-3036): add `import scripts.x` to a copy of a `pipeline/` module and require the rail to go RED before the
-contract is trusted. Cost: zero model calls.
-**Why it is #1.** It converts a recurring bug class into a declaration, it is free at runtime, and it is the only
-item on this list that would have *stopped* tonight's bug before it shipped.
+functions; `import-linter` (Python layered/forbidden contracts); ArchUnit in Java.
+**Replaces.** Nothing that exists: no forbidden-import or layering contract is declared anywhere in the tree
+(`grep -rln "forbidden_import\|layer_contract"` → empty), and C11 answers a different question — *does this
+import resolve?* — so it is green through every member of the class (BUG-1128, BUG-1349, BUG-1359: imports that
+resolve against the wrong root or before the bootstrap that makes them importable).
+**MEASURED BEFORE PROPOSING (2026-11-09, AST walk over 742 files, zero model calls), because the shape of the
+contract decides whether it is worth anything:**
+
+| candidate rule | live violations | verdict |
+|---|---|---|
+| no first-party import above *any* `sys.path` mutation | 52 | **WRONG RULE** — 47 are function-level mutations, not the bootstrap. An instrument that lies in the strict direction still lies (D-3273). |
+| no first-party import above a **module-level** bootstrap | **5** in 4 files | the class that fired three times in five days |
+| `pipeline/` may not import a `scripts/` rail (may import `scripts.lib`) | **1** | real, and cheap: `pipeline/delegation_economy.py → scripts.cloud_balance` |
+| `scripts/` may not import `tools/`; `tools/` may not import `scripts/` | 0 | already true — worth declaring only because a fact with no declaration can stop being true in silence |
+
+**So the first rule to write is the bootstrap one, not the layer one.** That corrects an earlier draft of this
+document, which claimed a layer contract would have stopped tonight's BUG-1359 — it would not: BUG-1359 put `ROOT`
+on `sys.path` *inside one function*, which is a placement defect, not a layer defect. The honest statement is that
+the layer contract closes one live violation and the bootstrap contract closes a class.
+**Smallest experiment (≈1 h).** One config block (both rules + two shrink-only debt ceilings), one ~80-line AST
+checker with known-answer controls on synthetic sources, registered in `config/rail_registry.yaml` (D-2665) and
+invoked from `just preflight`; **red loop first** (D-3036): the checker must be SEEN to fire on a synthetic module
+before it is trusted. Cost: zero model calls. Registered as **T-360**.
+**Do not adopt `import-linter` itself.** Eighty lines buy the same contract, and a dependency's contract syntax
+would be a second home for a rule the repo can state in config (C12).
 
 ### A2. Metamorphic testing for the LLM gates (T-322's order-invariance is a metamorphic relation)
 **Source.** Chen, Cheung, Yiu — *Metamorphic Testing* (the oracle problem); the review of challenges and
@@ -171,12 +184,13 @@ shape of the rail surface. `repowise` is a code-health scorer of the same family
 
 | # | experiment | cost | red loop that must be written FIRST |
 |---|---|---|---|
-| E1 | A1 — layered import contracts, one config, wired into `just preflight` | ~1 h, 0 calls | add a forbidden import to a copy under `temp/` and require RED before the contract is trusted |
+| E1 | A1/T-360 — the bootstrap-order + layer contract, one config, wired into `just preflight` | ~1 h, 0 calls | add a forbidden import to a copy under `temp/` and require RED before the contract is trusted |
 | E2 | A2 — order invariance for the R5 reviewer (T-322) | 24 fast-tier draws | permute the fixture's option order and require the SAME verdicts, or name the flip |
 | E3 | A3/A4 — one owner-signed gold set spent twice: risk–coverage for the door, κ for the judge | owner act + arithmetic | publish the curve BEFORE choosing any coverage number |
 
 E1 is first because it is the only one that converts a recurring bug class (3 in 5 days) into a declaration at
-zero runtime cost. E2 is second because the gate every commit passes has no position control and the instrument to
+zero runtime cost — and because it is measured rather than proposed: 5 boot-order imports and 1 layer violation
+is the whole of the debt, so the contract lands shrink-only instead of red. E2 is second because the gate every commit passes has no position control and the instrument to
 add one already exists. E3 is third because it needs the owner and because it is the object gate A already owes.
 
 ---

@@ -30,7 +30,14 @@ WHAT IT REFUSES TO CLAIM is in the receipt itself: a pass is not a promotion (th
 owner act, T-371's own gate), and a pass is not "better than the incumbent" (two rows inside one
 interval are the same measurement; the interval is 1/24 = 4.17%).
 
-Run:  python3 governance/evidence/t371_record_reading_20261109.py <served-model-id>
+ONE PRODUCER, TWO CANDIDATES (T-372, 2026-11-09). The second R5 candidate is recorded by THIS program,
+pointed at its own criterion: `--criterion P --receipt R`, both or neither (neither = the T-371 pair
+above, this file's own task). It is not copied into a second nearly-identical script, because two
+copies of a quoter are two chances to quote slightly differently and then compare the difference as
+if it were a reading (C12). The filename is historical and stays: the T-371 receipt on disk cites it
+in `receipt_written_by`, and an evidence trail is not renamed to look tidy.
+
+Run:  python3 governance/evidence/t371_record_reading_20261109.py <served-model-id> [--criterion P --receipt R]
 """
 
 from __future__ import annotations
@@ -47,7 +54,9 @@ sys.path.insert(0, str(REPO / "tools"))
 import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
-WRITER = "governance/evidence/t371_record_reading_20261109.py"
+#: This program's OWN identity, read from its path rather than restated: a constant here could disagree
+#: with the file it names, and the journal would then attribute the write to a script that did not make it.
+WRITER = Path(__file__).resolve().relative_to(REPO).as_posix()
 
 CRITERION = REPO / "governance" / "evidence" / "t371_devstral_criterion_20261109.json"
 RECEIPT = REPO / "governance" / "evidence" / "t371_devstral_reading_20261109.json"
@@ -214,7 +223,7 @@ def _context_source(want_chars: int) -> tuple[str, dict[str, Any]]:
             pad_lines.append(line)
             if len(pad_lines) % per_block == 0:
                 pad_lines.append(
-                    "# padding block appended by t371_record_reading_20261109.py to reach the"
+                    f"# padding block appended by {Path(WRITER).name} to reach the"
                 )
                 pad_lines.append(
                     "# seat's declared deep-tier source ceiling; comments only, no code"
@@ -230,7 +239,7 @@ def _context_source(want_chars: int) -> tuple[str, dict[str, Any]]:
     return source, how
 
 
-def _probe_context(model: str, criterion: dict[str, Any]) -> dict[str, Any]:
+def _probe_context(model: str, criterion: dict[str, Any], criterion_path: Path) -> dict[str, Any]:
     """Present one 100,000-char source and record whether the cell can be measured at all.
 
     Driven through `tools/bench_preflight.py#probe_cell` so this file does not grow a second opinion about
@@ -248,7 +257,7 @@ def _probe_context(model: str, criterion: dict[str, Any]) -> dict[str, Any]:
 
     source, how = _context_source(want_chars)
     item = {
-        "id": "t371-context-100k",
+        "id": "context-probe-100k-source",
         "system": fixture.SYSTEM,
         "user": fixture._prompt("padded_deep_source.py", source, fixture._review_task()),
         "max_tokens": max_tokens,
@@ -258,7 +267,7 @@ def _probe_context(model: str, criterion: dict[str, Any]) -> dict[str, Any]:
     rec = bench_preflight.probe_cell(cfg, model, SUITE, item, harness.call)
     admitted = str(rec.get("status")) == str(getattr(bench_preflight, "VALID", "VALID"))
     return {
-        "declared_in": "governance/evidence/t371_devstral_criterion_20261109.json#context_admissibility_probe",
+        "declared_in": str(criterion_path.relative_to(REPO)) + "#context_admissibility_probe",
         "source_construction": how,
         "temperature": cond.get("temperature"),
         "max_tokens": max_tokens,
@@ -277,7 +286,22 @@ def main(argv: list[str]) -> int:
     model = argv[1]
     skip_probe = "--no-context-probe" in argv[2:]
 
-    criterion = json.loads(CRITERION.read_text(encoding="utf-8"))
+    # WHICH SUBJECT'S CRITERION (T-372). Both or neither: a caller may point this program at another
+    # candidate's declaration, but it must then also name where that candidate's reading goes, so a
+    # reading can never be filed under a name nobody chose. Neither = this file's own T-371 pair.
+    flags = argv[2:]
+    passed_crit = flags[flags.index("--criterion") + 1] if "--criterion" in flags else None
+    passed_receipt = flags[flags.index("--receipt") + 1] if "--receipt" in flags else None
+    if bool(passed_crit) != bool(passed_receipt):
+        raise SystemExit(
+            "REFUSED: --criterion and --receipt travel TOGETHER - naming one without the other leaves the "
+            "reading filed under a path the caller did not choose"
+        )
+    criterion_path = Path(passed_crit).resolve() if passed_crit else CRITERION
+    receipt_path = Path(passed_receipt).resolve() if passed_receipt else RECEIPT
+    if not criterion_path.is_file():
+        raise SystemExit("REFUSED: no criterion at " + str(criterion_path) + " - nothing to record AGAINST")
+    criterion = json.loads(criterion_path.read_text(encoding="utf-8"))
 
     # THE IDENTITY GUARD. Without it the script will happily record the INCUMBENT's row in a receipt
     # whose candidate block names the candidate - one file stating two models, which is the error-leak
@@ -339,7 +363,7 @@ def main(argv: list[str]) -> int:
     probe = (
         {"skipped": True, "why": "the caller passed --no-context-probe"}
         if skip_probe
-        else _probe_context(model, criterion)
+        else _probe_context(model, criterion, criterion_path)
     )
     context_ok = bool(probe.get("admitted")) if not skip_probe else None
 
@@ -362,7 +386,7 @@ def main(argv: list[str]) -> int:
         ),
         "owner_word": criterion.get("owner_word"),
         "declared_criterion": {
-            "path": str(CRITERION.relative_to(REPO)),
+            "path": str(criterion_path.relative_to(REPO)),
             "declared_at": criterion.get("declared_at"),
             "criterion": criterion.get("criterion"),
             "kill_criterion_declared_first": criterion.get("kill_criterion_declared_first"),
@@ -394,7 +418,7 @@ def main(argv: list[str]) -> int:
     }
 
     write_document(
-        RECEIPT,
+        receipt_path,
         json.dumps(receipt, indent=1, ensure_ascii=False) + "\n",
         writer=WRITER,
         owned_keys={OWNED_ANY},
@@ -458,7 +482,7 @@ def main(argv: list[str]) -> int:
         detail = str((probe.get("probe") or {}).get("detail") or "")
         if detail:
             print("                " + detail[:160])
-    print("receipt         " + str(RECEIPT.relative_to(REPO)))
+    print("receipt         " + str(receipt_path.relative_to(REPO)))
     return 0
 
 

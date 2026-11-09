@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1209 bugs (304 open / 903 closed / 2 held; highest OPEN = BUG-1366) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (305 open / 904 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -25,7 +25,7 @@
 > |---|---|---|---|
 > | T-372 | 🟠 SHOULD | RULE ON THE 14.07 GiB OF A REFUSED CANDIDATE — park it out of the serving list, keep it served, or send it thr | THE OWNER'S WORD, and nothing else can substitute for it - the store i |
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -40,9 +40,9 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
-> | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
+> | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >

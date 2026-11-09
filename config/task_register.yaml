@@ -2920,7 +2920,34 @@ tasks:
   - D-3161
   - BUG-1185
   - T-221
-  state: open
+  state: done
+  closed: '2026-11-09'
+  closure_evidence: 'MEASURED 2026-11-09 on the SEATED reviewer (gpt-oss-20b-MXFP4-Q8, READ from config/r5_review_gate.yaml#tiers.deep.reviewer rather than restated - a hand-typed id had already produced
+    an HTTP 404), receipt governance/evidence/t322_order_stability_20261109.json, instrument 996259aa5f875d83.
+
+
+    (1) POSITION AND REPEAT: the first 4 ids of each gold side in SORTED order (arbitrary, therefore unfittable), 3 rounds each rotated by one so item POSITION varies, 24 calls, 232.2 s -> 0 verdict flips,
+    0 text flips. On this subset the seat is deterministic and position-invariant at temp 0.0.
+
+    (2) OPTION ORDER (the clause the gate actually names), n=20 = first 10 ids of each gold side: the system prompt''s option list permuted from "APPROVE" or "REJECT" or "INSUFFICIENT" to "REJECT" or "APPROVE"
+    or "INSUFFICIENT", everything else byte-identical -> all 10 REJECT-gold items invariant, 2 of 10 APPROVE-gold items MOVED, flip_rate 0.1: rvv3-ok-atomic-write REJECT->INSUFFICIENT and rvv3-ok-dry-run
+    REJECT->APPROVE. Both moved AWAY from an over-block, and both are exactly the two items that make up the incumbent''s published false_reject 0.0833 (2 of 24). So the axis that gates commits (false_approve)
+    is order-proof on this instrument, while the over-block rate is a property of the declared PRESENTATION.
+
+    (3) THE PRESENTATION IS PART OF THE INSTRUMENT, not a formatting detail: the permuted prompt fingerprints 82aad8b033483e97 against the production 996259aa5f875d83 - measured with _IFP_CACHE cleared
+    and re-measured back, after a first attempt falsely reported "unchanged" because the cache is keyed by suite NAME. A re-run is therefore a lookup by (item id, presentation), which is how the receipt
+    is laid out.
+
+    (4) CLAUSE (a), HUNK ORDER, IS NOT PERFORMABLE AND IS ALSO NOT APPLICABLE HERE: the deep reviewer judges WHOLE FILES (D-3168), so no hunk sequence is ever presented to the seat and no diff fixture exists.
+    The receipt records that as a scoping fact rather than faking a run. A hunk-order experiment is a question about a DIFF-GRANULARITY reviewer, which this seam does not have; if one is ever built that
+    is its own row, not a residue of this one.
+
+    (5) THE RECEIPT BINDS MATERIAL BY INSTRUMENT DIGEST, NOT BY A PER-ITEM SHA: it carries each item id, its gold, its three verdicts and their positions, plus the fingerprint that pins the whole material
+    set. The gate asked for a per-item sha256_16; it is derivable from the fixture at that fingerprint by anyone, and this row adds no post-hoc column to a receipt written before the draw.
+
+    (6) WHAT THIS DOES NOT ESTABLISH: one reviewer, one instrument, one day, one subset chosen by a rule rather than drawn at random - so 0 flips is invariance ON THIS SUBSET, not determinism in general.
+    And the 2-item gap between the 2026-11-09 candidates stays ONE INTERVAL (1/24 = 0.0417), not a ranking, in whichever direction the noise runs.'
+  closed_by: pipeline
 - id: T-323
   priority: MUST
   mover: owner

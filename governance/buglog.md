@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1209 bugs (304 open / 903 closed / 2 held; highest OPEN = BUG-1366) · 76 open tasks (MUST 13 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 75; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1513 decisions (census stamp fcb0dd8edd5c1a07, 2026-11-09) · 1211 bugs (305 open / 904 closed / 2 held; highest OPEN = BUG-1367) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1513 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 791 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1513, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 16 · 🟧 HIGH 72 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | T-372 | 🟠 SHOULD | RULE ON THE 14.07 GiB OF A REFUSED CANDIDATE — park it out of the serving list, keep it served, or send it thr | THE OWNER'S WORD, and nothing else can substitute for it - the store i |
 >
-> **PIPELINE LANE (75) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -35,9 +35,9 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 > | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
-> | T-322 | 🔴 MUST | 🔴 open | MEASURE WHETHER THE R5 REVIEWER IS STABLE UNDER OPTION/HUNK ORDER - the gate every commit passes has no positi | MEASURED 2026-11-02 (this sitting): `grep -niE "permut/order/swap/position/bias/control" c |
+> | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 >
-> _the face is a VIEW: 12 of 75 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -39774,3 +39774,117 @@ declare it in the engine's own settings vocabulary once that vocabulary exists, 
 **WHAT IT DOES NOT CLAIM.** Nothing broke. No measurement was invalidated (the bench names its model on every row,
 and the receipt quotes the row). This is recorded because a fact changed without a reader, which is how the next
 silent behaviour change gets born.
+
+## BUG-1367 (MED, OPEN 2026-11-09) — THE LANE CENSUS CLASSIFIES BY "THE PATH EXISTS", NOT "THE INSTRUMENT CAN DECIDE", AND DROPS DECLARATIONS FOUR MORE WAYS
+
+**FOUND BY MEASURING THE CLASSIFIER, before running the lane it classifies.** A delegated read-only audit of
+`scripts/check_bug_lanes.py` was asked for a work partition of the L2 lane. It found that the lane's own predicate
+does not mean what its docstring says (`:21-22`: "The predicate proves an INSTRUMENT exists that can be run to
+decide the row"), so the census was audited before it was acted on. Five limbs, each with its site.
+
+**LIMB (a) — L2 MATCHES ANY MENTION OF AN EXISTING PATH.** `_rail()` at `scripts/check_bug_lanes.py:224-232` matches
+a `COMMAND_RE`/`JUST_RE` token when `cmd.strip() in tree.files` (`:227`) or `recipe in tree.recipes` (`:230`). That
+is a FILE-EXISTS test. Measured counterexamples inside the lane: BUG-343's matched rail `scripts/bug_status.py` is
+taken out of a **C15 status aside** ("re-derive: python3 scripts/bug_status.py"), not out of the bug; BUG-482's rail
+`just health` is the very surface the bug says does **not** invoke the three checks; BUG-829's rail `just preflight`
+is the surface the bug says **cannot see** the file (`~/.config/zed/settings.json`). A rail named as the DEFECT
+places the row in the lane whose act is running that rail.
+
+**LIMB (b) — `bugs` DECLARED AS A STRING SILENTLY VANISHES (12 records).** `:184-186` does
+`for value in rec.get("bugs") or []` then `str(value).startswith("BUG-")`. Iterating a STRING yields characters, so
+none starts with `"BUG-"` and the declaration is invisible. Twelve ACTIVE records declare the cell as a string —
+`config/decisions.yaml:17613, 17628, 17645, 17655, 17665, 17675, 17685, 17694, 17702, 17713, 17724, 17736`
+(D-3001..D-3012, e.g. D-3003 `bugs: '[BUG-797]'`). MEASURED consequence: BUG-802 lands `unplaced` although D-3002 and
+D-3007 declare it, and BUG-803 / BUG-812 / BUG-815 / BUG-817 land `L4_work` although D-3002/D-3007/D-3011/D-3012
+declare them. Five rows misplaced by one TYPE, in the direction that hides evidence.
+
+**LIMB (c) — ONLY THE FIRST BLOCK PER ID IS READ.** `:150` keys by id (`out.setdefault(bug, text[start:end])`), so a
+second `## BUG-xxx` heading for the same id is discarded. MEASURED: `governance/buglog.md` holds 1,695 headings for
+1,209 unique ids — 486 ids carry more than one block — and 11 of the L2 rows (BUG-399, 520, 731, 832, 909, 1001,
+1217, 1232, 1254, 1261, 1364) are among them. Later amendments are invisible to the lane map.
+
+**LIMB (d) — THE RECEIPT IS DATE-ONLY, SO A SECOND RUN THE SAME DAY DESTROYS THE FIRST.** `:504-511` writes
+`governance/evidence/bug_lanes_<YYYYMMDD>.json`, and the payload carries no census digest (`:487-502`), so a receipt
+cannot be proven to describe the census it was measured against. MEASURED TODAY: the 14:07 receipt records
+`open_n 302 / L2_rail 43`; the live run records `open_n 304 / L2_rail 44` (BUG-1364 added to L2, BUG-1366 to L3, both
+filed today). Re-running `--receipt` overwrites the only trace of the 43 that every handoff since 14:07 has quoted.
+
+**LIMB (e) — A PARAMETERISED RECIPE CAN NEVER BE MATCHED.** `:158-162` splits every dedented line containing `:` at
+the first colon and registers the result as a "recipe": MEASURED 124 entries of which 26 are not identifiers
+(`'export PATH'`, `'born n="5"'`, and 22 parameterised recipes registered WITH their arguments, e.g.
+`'free-delegate-gate provider'`, `'research-ref *ARGS'`). `JUST_RE` (`:107`) matches the bare name, so a bug whose
+only rail is a parameterised recipe is a permanent FALSE NEGATIVE in a lane nobody re-measures.
+
+**WHAT THIS DOES NOT CLAIM.** It does not claim the 44 rows are wrong individually — several of them are decidable by
+the instrument named, and the audit measured that only 16 of 44 are runnable end-to-end while 28 need a human
+judgement. It claims the CLASSIFIER's predicate is weaker than its own docstring, and that its counts are the product
+of four type/parsing accidents. Remedy is NOT taken here: a lane whose predicate changes needs its own red loop
+(limb b alone is a one-line normalisation, and it moves five rows).
+
+**WHY IT MATTERS FOR THE MISSION, NOT JUST FOR HYGIENE.** The lane census is the instrument this repository uses to
+say "this bug can be closed by running something". D-3273 governs claims, not only measurements: a census that
+asserts machine-decidedness from the existence of a filename is a claim exceeding its instrument, and it is the
+instrument by which 302 open bugs get triaged.
+
+
+## BUG-1368 (MED, FIXED 2026-11-09) — ONE `mv` MADE EVERY BENCH REFUSE: the phantom rule resolves in two roots
+while the engine declares THREE, so PARKING a model (the lawful alternative to deleting it) disabled the whole
+measurement surface
+
+**MEASURED, IN THE ORDER IT HAPPENED.** Devstral was measured REFUSED on `false_approve` 0.1250 and parked per the
+owner's standing instruction: its directory was moved to the DECLARED park root
+(`/Users/barn/.omlx/_unloaded`, `config/engine.yaml#engine.parked_dir`), the engine was restarted through the
+control socket, and `/v1/models` duly stopped offering it. The next bench, on a DIFFERENT model, refused before it
+made one call:
+
+    PREFLIGHT ENV FAIL phantom_models: UNRESOLVED: Devstral-Small-2-24B-Instruct-2512-4bit
+    refusing to run: environment unsafe (see tools/bench_preflight.py)
+
+MEASURED state behind that line: `~/.omlx/model_settings.json#models` carries **15** ids and Devstral is still one
+of them, because parking MOVES A DIRECTORY - it does not edit the registry. `scripts/list_model_phantoms.py`
+resolved each id against the serving tree (`engine.model_dir`), the `{owner}/{name}` layout and the HF cache, and
+Devstral resolved in none of them, so it was reported PHANTOM and `tools/bench_preflight.py:171` turned one
+unresolved id into `unsafe` for the ENTIRE environment.
+
+**WHY THIS IS A DEFECT AND NOT A CURIOSITY.**
+1. `parked_dir` is DECLARED, first-class state (`config/engine.yaml#engine.parked_dir`), and parking is the LAWFUL
+   alternative to deleting a store - D-3035/T-167 forbid a script removing a model store on its own authority, so a
+   run that measures a model as unfit but may not delete it can only park it. The rule made that lawful act
+   disable the instrument that would measure the next candidate. The safer the act, the more damage it did.
+2. The blast radius is every subject, not the parked one: the bench refused a reading about Seed-OSS, which shares
+   nothing with Devstral except a registry. A gate whose answer to "is model X measurable" is decided by the state
+   of model Y is not measuring X.
+3. It is the D-3273 shape in the instrument: the check CLAIMED "the environment is unsafe", and what it had
+   measured was "one registered id's bytes are not under the serving tree". A parked store has not vanished; the
+   claim exceeded the instrument by one state.
+4. And it armed the prune path: `list_model_phantoms.py --apply` pops every phantom from `model_settings.json`.
+   Before this fix, the lawful park was ONE `--apply` away from having its REGISTRATION deleted by a maintenance
+   script - bytes kept, declaration gone, and the model un-adoptable without a re-download - which is precisely the
+   failure BUG-1119 was filed to stop in the org-nested form.
+
+**THE REPAIR — the state is resolved in THREE roots, and only "nowhere" is a phantom.** In
+`scripts/list_model_phantoms.py`, which is the ONE home for "what does this registered id point at" (C21):
+`classify()` answers `served` / `parked` / `missing` by reusing `resolve_model_dir` with the DECLARED park root as a
+second root (no second resolution rule); `list_phantoms()` keeps its name and its docstring contract - *whose bytes
+do not resolve ANYWHERE on disk* - and now means it; `list_parked()` makes the state VISIBLE instead of silently
+dropped; `resolve_model_dir` itself is unchanged, because `scripts/specdec_probe.py` asks it "where are the bytes
+NOW" and a probe aimed at parked weights would be a measurement of nothing.
+
+**PROVEN, NOT ASSERTED.** `--selftest` 12/12, five of them new and in both directions: c8 a registration whose bytes
+sit in the declared park root is NOT a phantom (the regression itself); c9 the same id is reported as PARKED; c10 a
+parked copy never shadows the served one; c11 an id in NEITHER root is STILL a phantom (the fix must not blind the
+tool); c12 the park root is not inside the serving tree (or every id would read as parked). Live registry after the
+fix: `parked (bytes kept, out of service): Devstral-Small-2-24B-Instruct-2512-4bit` + `no phantoms: every registered
+model id resolves or is parked`.
+
+**WHAT THIS DOES NOT DO.** (a) It does not deregister Devstral: the registration stands, the bytes stand, and T-372
+still owes the owner's one-word ruling (`delete devstral` / `keep devstral parked`). (b) It does not edit
+`tools/bench_preflight.py`, so the gate's detail line still reads `0 phantoms` without saying how many ids are
+parked: the gate's question is "is any registered id's bytes missing", the parked count is a different question, and
+the CLI answers that one. Declared here rather than left for a reader to discover. (c) It does not exercise
+`--apply` against the real registry - that is a write to `model_settings.json` and nothing asked for it; its
+behaviour follows from `list_phantoms`, which c8/c9/c11 prove on a synthetic tree.
+
+**THE LESSON, stated so the next instrument inherits it.** An instrument that gates a measurement must model every
+state its own configuration DECLARES, not only the happy one. A two-state rule over a three-state world does not
+fail loudly; it fails by refusing everything, which reads like caution.

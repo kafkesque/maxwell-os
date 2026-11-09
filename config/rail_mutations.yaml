@@ -1499,6 +1499,26 @@ mutations:
       closed-vocabulary control reds with it because `older_instrument` then appears in SET_ASIDE_KEYS with no rule
       that can return it.
 
+  - id: an_incomplete_population_is_a_reading
+    subject: tools/model_eval_suite.py
+    op: replace
+    find: '    complete = unreached == 0 and not gold_mismatch'
+    replace: '    complete = True  # MUTATION (BUG-1369)'
+    runner: tools/model_eval_suite.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  a MID-RUN TRANSPORT DEATH does not reconcile (BUG-1369)'
+    why: >-
+      BUG-1369. MEASURED 2026-11-09: the oMLX app was jetsammed at item 20 of a 48-item draw, 29 calls never reached
+      a model, `pool_decision` set them aside as transport_error (correctly), and the gate published n=19, acc=0.6842,
+      false_approve=0.1053, pass=False over the survivors. The rows were refused only because 19 < min_n 20, so ONE
+      more survivor would have published a dead engine as a mediocre model - and a dead engine misleads in both
+      directions. This mutation restores exactly that state: every population reconciles by fiat, the coverage clause
+      is inert, and the gate prints the survivors' arithmetic as a reading. Nothing else moves - the ceilings, the
+      pooling axes and the rates all still work - which is why no green run can see it. The oracle is the control
+      that states the rule on the numbers it was measured at.
+
   - id: the_dated_measurement_may_live_in_the_closure_field
     subject: scripts/gov_sync.py
     op: replace

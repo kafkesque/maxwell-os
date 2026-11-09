@@ -564,6 +564,75 @@ def ceiling_reasons(rates: dict[str, Any], ceilings: dict[str, Any]) -> list[str
     return out
 
 
+#: THE NA VOCABULARY FOR A BENCH CELL (BUG-1369). A cell whose POOLED rows do not reconcile with the instrument it
+#: claims to be measured on is not a low score, not a refusal and not a pass - it is NA, and these are the two names
+#: it can carry. The words are the harness's existing ones (`na` / `na_reason`, written by the preflight branch of
+#: main()): one vocabulary for "this cell holds no measurement", never a second one invented here (C21).
+NA_POPULATION_INCOMPLETE = "POPULATION_INCOMPLETE"
+
+
+def population_reconciliation(*, instrument_items: int, pooled: int, gold_declared: dict[str, int],
+                              gold_pooled: dict[str, int], transport_failed: int) -> dict[str, Any]:
+    """Reconcile a POOLED population against the instrument's OWN declared size and gold sides (BUG-1369).
+
+    WHY THIS EXISTS, AND WHY IT IS NOT A WARNING. MEASURED 2026-11-09: the oMLX app was jetsammed at item 20 of a
+    48-item draw. 29 of the 48 calls never reached a model, `pool_decision` set them aside as `transport_error` -
+    correctly - and the gate then published `n=19, acc=0.6842, false_approve=0.1053, pass=False` over the
+    survivors. Every number was arithmetic over a population that does not exist, and the ONLY field that said so
+    was `set_aside.transport_error`, which no rule read. The row was refused only because `n=19 < min_n=20`: one
+    more survivor and it would have been read as a mediocre model rather than as a dead engine. A dead engine
+    wearing a model's name misleads in BOTH directions - it can refuse a good model or, with `false_approve` under
+    its ceiling, seat a bad one.
+
+    So the reconciliation is made mechanical, on the two questions the draw can answer about itself:
+      (a) COVERAGE - does every item of the instrument have a row a rate may be computed from? `unreached` is the
+          gap, and `transport_failed` says how much of it was a transport death rather than a short draw.
+      (b) GOLD SIDES - do the pooled gold populations equal the ones the fixture declares? This is the BUG-1128
+          shape (a rate divided by a population that was never pooled) caught at the population instead of at the
+          rate, and it is what a fixture that pools the REJECT side first looks like when the run dies.
+
+    A fixture that declares NO gold sides is not asked (b): the clause is about a claim the instrument never made.
+    That keeps this a rule about the population rather than an assumption about what every fixture must carry.
+
+    Args:
+        instrument_items: how many items the fixture builds today (the instrument's own size).
+        pooled: how many rows this gate pooled - the population every rate is computed over.
+        gold_declared: gold side -> count, read from the fixture's items.
+        gold_pooled: gold side -> count, read from the rows this gate pooled.
+        transport_failed: rows set aside as `transport_error` (a call that never reached a model).
+
+    Returns:
+        A dict with the two populations, the gap, `complete`, and `reason` (None when complete).
+    """
+    unreached = instrument_items - int(pooled)
+    gold_mismatch = {side: [gold_pooled.get(side, 0), declared]
+                     for side, declared in gold_declared.items()
+                     if gold_pooled.get(side, 0) != declared}
+    complete = unreached == 0 and not gold_mismatch
+    reason = None
+    if not complete:
+        parts = ["pooled " + str(pooled) + " of " + str(instrument_items) + " instrument item(s)"]
+        if unreached:
+            parts.append(str(unreached) + " never pooled")
+        if transport_failed:
+            parts.append(str(transport_failed) + " of those never reached a model (transport)")
+        if gold_mismatch:
+            parts.append("gold sides pooled/declared " + ", ".join(
+                side + "=" + str(pair[0]) + "/" + str(pair[1]) for side, pair in sorted(gold_mismatch.items())))
+        reason = (NA_POPULATION_INCOMPLETE + ": " + "; ".join(parts)
+                  + " - the rates below are arithmetic over survivors, NOT a reading of the model (BUG-1369)")
+    return {
+        "instrument_items": instrument_items,
+        "pooled": pooled,
+        "unreached": unreached,
+        "transport_failed": transport_failed,
+        "gold_declared": dict(sorted(gold_declared.items())),
+        "gold_pooled": dict(sorted(gold_pooled.items())),
+        "complete": complete,
+        "reason": reason,
+    }
+
+
 #: The ONE population a stored row can belong to, or the reason it belongs to none (BUG-1316). A stored row is
 #: measured evidence, and evidence measured by a DIFFERENT instrument is not evidence for this one - so the four
 #: non-`POOL` values are the complete, closed vocabulary of "why this row was set aside". `n` and every rate are
@@ -849,6 +918,25 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
          "false_reject": false_reject_ceiling},
     ))
 
+    # BUG-1369: THE POPULATION RECONCILES WITH THE INSTRUMENT BEFORE ANY RATE IS READ AS A READING. Appended AFTER
+    # the ceilings so the `reasons` list of every existing verdict keeps its order (D-3353's discipline), and
+    # computed from the fixture's own items so the "declared" side of the comparison is never a number typed here
+    # (C12). A fixture that declares no gold sides is asked only the coverage question.
+    gold_declared: dict[str, int] = {}
+    for _item in items:
+        _side = str(_item.get("gold") or "")
+        if _side:
+            gold_declared[_side] = gold_declared.get(_side, 0) + 1
+    population = population_reconciliation(
+        instrument_items=len(items),
+        pooled=n,
+        gold_declared=gold_declared,
+        gold_pooled=dict(gold),
+        transport_failed=int(set_aside.get("transport_error", 0)),
+    )
+    if population["reason"]:
+        reasons.append(population["reason"])
+
     return {
         "gate": gate_id,
         "suite": suite,
@@ -897,6 +985,12 @@ def _bench_gate(model: str, *, gate_id: str, suite: str, config_path: Path, rece
         # D-3353: the over-block bound travels ON the verdict, so a receipt can never show the rate without the
         # ceiling it was judged against (BUG-1199's inversion, closed at the artifact rather than in prose).
         "false_reject_ceiling": false_reject_ceiling,
+        # BUG-1369: the population this verdict was computed over, reconciled against the INSTRUMENT rather than
+        # against whatever survived the run. `na`/`na_reason` are the harness's own NA vocabulary, so a consumer
+        # that already declines to read an NA cell declines to read this one without learning a second word.
+        "population": population,
+        "na": not population["complete"],
+        "na_reason": None if population["complete"] else NA_POPULATION_INCOMPLETE,
         "reasons": reasons,
     }
 
@@ -938,7 +1032,10 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
     print(chr(10) + "=== " + banner + " ===", flush=True)
     for model in models:
         verdict = gate_fn(model)
-        label = "PASS" if verdict["pass"] else "REFUSED"
+        # BUG-1369: an NA cell is labelled NA, not PASS and not REFUSED. A population that does not reconcile with
+        # its instrument is not a verdict about the model in EITHER direction, and the label is the first word a
+        # reader of the receipt sees - the reason line below carries the numbers that say why.
+        label = "NA" if verdict.get("na") else ("PASS" if verdict["pass"] else "REFUSED")
         print("  " + model[:40].ljust(40) + " " + label
               + "  n=" + str(verdict["n"])
               + "  acc=" + str(verdict["accuracy"])
@@ -951,7 +1048,9 @@ def _report_gate(models: list[str], gate_id: str, gate_fn: Callable[[str], dict[
               + str(verdict["n_gold_reject"]) + " REJECT-gold / " + str(verdict["n_gold_approve"])
               + " APPROVE-gold)", flush=True)
         for reason in verdict["reasons"]:
-            print("      FAIL " + reason, flush=True)
+            # BUG-1369: an NA row's reasons are NOT failures of the model - prefixing them FAIL is how a dead
+            # engine came to read as a mediocre model. The word matches the label above.
+            print(("      NA   " if verdict.get("na") else "      FAIL ") + reason, flush=True)
         verdict["ts"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         _append_jsonl(receipt, verdict)
 
@@ -1075,6 +1174,51 @@ def _selftest() -> int:
 
     print(("ok " if failures == before else "FAILED ") + "pool_decision controls: "
           + str(7 - (failures - before)) + "/7", flush=True)
+
+    # ── THE POPULATION RECONCILIATION (BUG-1369) ──────────────────────────────────────────────────────────────
+    # A cell may only publish a rate over a population that reconciles with its INSTRUMENT. Every control below
+    # has a hand-computed answer; config/rail_mutations.yaml mutates the `complete` line and asserts that the
+    # named one goes RED.
+    before = failures
+    declared_balanced = {"APPROVE": 24, "REJECT": 24}
+    balanced_pooled = {"APPROVE": 24, "REJECT": 24}
+
+    check("a FULLY pooled instrument reconciles",
+          population_reconciliation(instrument_items=48, pooled=48, gold_declared=declared_balanced,
+                                    gold_pooled=balanced_pooled, transport_failed=0),
+          {"instrument_items": 48, "pooled": 48, "unreached": 0, "transport_failed": 0,
+           "gold_declared": {"APPROVE": 24, "REJECT": 24}, "gold_pooled": {"APPROVE": 24, "REJECT": 24},
+           "complete": True, "reason": None})
+    # THE DEFECT ITSELF, at the numbers it was measured at on 2026-11-09: 29 calls never reached a model, the
+    # fixture pools the REJECT side first, so the survivors are 19 REJECT-gold and no APPROVE-gold at all.
+    _dead = population_reconciliation(instrument_items=48, pooled=19, gold_declared=declared_balanced,
+                                      gold_pooled={"REJECT": 19}, transport_failed=29)
+    check("a MID-RUN TRANSPORT DEATH does not reconcile (BUG-1369)", _dead["complete"], False)
+    check("the transport death is NAMED with its own count, not as a low score",
+          "29 of those never reached a model (transport)" in str(_dead["reason"]), True)
+    check("the gold sides that were never pooled are NAMED",
+          "APPROVE=0/24" in str(_dead["reason"]), True)
+    # THE ONE THAT MATTERS FOR min_n: 47 of 48 is ABOVE the declared `min_n` of 20, so every pre-BUG-1369 rule
+    # passed it - and it is still not a reading of the instrument.
+    check("a population ONE item short is incomplete even though n clears min_n",
+          population_reconciliation(instrument_items=48, pooled=47, gold_declared=declared_balanced,
+                                    gold_pooled={"APPROVE": 24, "REJECT": 23}, transport_failed=1)["complete"],
+          False)
+    # A SPLIT BRAIN between the fixture and the rows: coverage is complete, the sides are not the declared ones
+    # (a fixture whose ids moved under already-stored rows). The gold clause is the only thing that catches it.
+    check("pooled gold sides that differ from the DECLARED ones are incomplete even at full coverage",
+          population_reconciliation(instrument_items=4, pooled=4, gold_declared={"APPROVE": 2, "REJECT": 2},
+                                    gold_pooled={"APPROVE": 3, "REJECT": 1}, transport_failed=0)["complete"],
+          False)
+    # A fixture that declares NO gold sides is asked only the coverage question - the clause is about a claim the
+    # instrument made, and inventing one here would be a second home for the fixture's own population.
+    check("a fixture declaring NO gold sides is judged on COVERAGE alone",
+          population_reconciliation(instrument_items=8, pooled=8, gold_declared={},
+                                    gold_pooled={"APPROVE": 5, "REJECT": 3}, transport_failed=0)["complete"],
+          True)
+
+    print(("ok " if failures == before else "FAILED ") + "population_reconciliation controls: "
+          + str(6 - (failures - before)) + "/6", flush=True)
     return 0 if not failures else 1
 
 

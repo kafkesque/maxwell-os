@@ -4110,3 +4110,23 @@ tasks:
     0.02954, total 0.2954). config/agent_surface.yaml#logging gained per_run_cost_ceiling_usd + coverage; config/escalation_policy.yaml gained the delegate seat and hosting_seats [conductor, delegate];
     rail_registry + justfile:84 wire the coverage reading. D-3370 minted; BUG-1331 closed.
   closed_by: owner
+- id: T-359
+  priority: MUST
+  mover: pipeline
+  state: open
+  title: 'MAKE A TASK DECIDABLE: a close condition names a command or a declared reason it cannot, and the register publishes the ceiling'
+  source: D-3401; D-3036; D-3273; scripts/task_register.py; config/task_register.yaml
+  why: 'The register is the input to every session''s ordering, and most of its open rows decide by prose: a close condition that names no command cannot be read, only re-derived. That is why two MUST tasks
+    were found open this sitting while their own instruments read GREEN (T-197: check_extraction_recall --check -> concept 59/59, expectation 433/433, CLEAN; T-143: fanout --selftest 71/71 proving the six-task
+    shape its gate names plus a twelve-task wave). Both were closable only because a reader recognised a command inside prose. An undecidable gate is not a documentation gap: it makes ''is this done?''
+    a re-reading of the whole repository, and it makes work that IS done look like work that is not - the shape that spends a session re-deriving its own past.'
+  evidence: 'MEASURED 2026-11-09 (deterministic parse of config/task_register.yaml, zero model calls): 73 rows at state=open of which 8 carry a `python3`/`bash`/`just <name>` command inside `gate` and 65
+    do not; of the 13 MUST rows, T-181 (`just admit-plan`) and T-207 (`just health`) are decidable and 11 are not. The two closures above were made through scripts/task_register.py --close ... --apply and
+    re-read from the file (state/closed/closed_by). A keyword scan for a completed act in an open row''s prose flags 11 rows and is a WORKLIST, not a count of stale rows (D-3273).'
+  gate: 'RED LOOP FIRST (D-3036): the named command is `python3 scripts/check_task_decidability.py`, which does not exist yet - so run it now and READ THE RED (No such file). It must go GREEN when (a) the
+    script exists, (b) it reads config/task_register.yaml and reports, per open row, whether `gate` names a runnable command or carries a `no_command_reason` from the closed vocabulary declared in config
+    (word_owed | third_party_owed | instrument_missing - three reasons and no fourth, because "no command" is otherwise indistinguishable from "nobody looked"), and (c) a shrink-only ceiling is declared
+    in config (C12: one home for the number) and a row that is undecidable with no reason is RED rather than quiet. The ceiling is 65 undecidable rows and MAY ONLY FALL. Then: (d) the writer refuses a NEW
+    row that has neither a command nor a reason (BUG-492 both directions: refuse the undecidable new row, stay quiet on the declared one), and (e) `just health` runs the rail so the ceiling cannot drift
+    unobserved. NOT IN SCOPE: repairing the 65 pre-existing rows (D-3401 clause 2 forbids inventing close conditions nobody authored) and any keyword scan of prose, which D-3401 clause 3 rules out as a
+    state reading.'

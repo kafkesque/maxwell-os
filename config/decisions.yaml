@@ -34948,3 +34948,148 @@ decisions:
 
     '
   supersedes: []
+- id: D-3419
+  date: 2026-11-09
+  state: ACTIVE
+  category: MODEL DISPOSAL / THE PARKED-STORE LANE / OWNER WORD / T-372 / D-3268 / D-3417 / BUG-1368
+  title: THE REFUSED CANDIDATE'S 14.10 GiB IS GONE — and no sanctioned script can reach a PARKED store, so the four-axis gate is the lane and the receipt is the record
+  bugs:
+  - BUG-1368
+  related:
+  - D-3268
+  - D-3417
+  - D-3418
+  - D-3035
+  - T-372
+  - T-167
+  - T-147
+  - BUG-1369
+  files:
+  - governance/DELETION_RECEIPT_DEVSTRAL_20261109.json
+  - config/task_register.yaml
+  - governance/bench_preflight_20261109_215334.json
+  decision: "1. THE WORD WAS GIVEN AND THE ACT IS DONE. T-372 asked for one of three things on the 14.07 GiB of a candidate the R5\n   gate had REFUSED (D-3417): park it, keep it served, or send it through\
+    \ the disposal lane. The owner answered with\n   `delete devstral`. The store at ~/.omlx/_unloaded/Devstral-Small-2-24B-Instruct-2512-4bit (34 files,\n   15,136,821,700 B apparent / 15,136,935,936 B\
+    \ provisioned = 14.10 GiB) is REMOVED, its registration is pruned, and\n   the measurement surface is proved usable again. The act is not a judgement about the model: the refusal in D-3417\n   is what\
+    \ it always was, and deleting the weights does not touch it.\n\n2. THE DURABLE FINDING IS THAT THERE IS NO SCRIPT FOR THIS, AND THAT IS NOT PERMISSION TO SKIP THE GATE. All four\n   deletion rails were\
+    \ read before anything was removed. pipeline/model_store_sweep.py --plan offered 0 repos, because\n   config/engine.yaml#model_store.sweep declares its offered classes as SHADOW and ORPHAN and says\
+    \ in its own comment\n   that a PARKED name is a NAME, not a proved copy. pipeline/model_store_census.py reported 0 owner-owed by the same\n   rule. pipeline/safe_delete.py COPIES a tree into backup/deletions\
+    \ first and pre-flights ~2x the payload, which is\n   the wrong shape for 14 GiB of weights (its own docstring says weights route around the backup). And\n   pipeline/omlx_retire_model.sh could not\
+    \ run at all: it unloads and then MOVES AN ENTRY under the serving tree, and\n   a parked store is outside that tree. THE RULE THIS ESTABLISHES: where no rail reaches, the LANE is the\n   non-bypassable\
+    \ four-axis gate scripts/check_delete_target.py plus a governance receipt, with\n   copy_policy: none-for-weights naming the removal shape — exactly as D-3268 walked it. `rm -rf` WITHOUT that gate is\n\
+    \   not the lane, and an agent that meets the same three refusals must not read them as one.\n\n3. THE ORDER IS GATE, BYTES, REGISTRATION — and the order is load-bearing. scripts/check_delete_target.py\
+    \ returned\n   [SAFE_TO_DELETE] rc 0 while the bytes existed ('nothing serves it, nothing links to it, nothing shares its bytes')\n   and [ABSENT_ALREADY] rc 0 after. The registration could only be\
+    \ pruned AFTERWARDS: while the bytes sat in the\n   declared parked_dir the id was PARKED, which scripts/list_model_phantoms.py refuses to prune by design (BUG-1368),\n   and only once the bytes were\
+    \ gone did it resolve as MISSING, the phantom shape the prune owns. Pruning first would\n   have been a delete of a live registration.\n\n4. FREE SPACE IS MEASURED, NEVER SUMMED. df on /System/Volumes/Data\
+    \ read 110 GiB before and 124 GiB after: a 14 GiB\n   delta against a 14.10 GiB payload. Unlike the D-3268 receipt the two agree, because no engine writer was running\n   during the removal — so 'about\
+    \ 14 GiB came back' is a measurement here, not an inference. The owner's independent\n   reading of 132 GB is the same number in DECIMAL units (124 GiB = 133.1 GB), which is why the two are recorded\
+    \ side\n   by side rather than reconciled by preference.\n\n5. NOTHING MEASURED WAS DELETED (R-D410). The T-371 reading and the criterion it was judged against, the\n   r5_review_gate_bench rows, the\
+    \ model_eval_checkpoint rows and the fetch logs all stay: the refusal is evidence, and\n   deleting a model does not un-measure it. What the deletion does cost is RE-DOWNLOADABILITY — those weights\
+    \ exist\n   nowhere else on this machine — and that cost is stated in the receipt rather than discovered later by whoever next\n   wants a code-generation seat.\n\n6. THIS DECISION DELIBERATELY DOES\
+    \ NOT CREATE A SCRIPT. A wrapper that runs the gate and then removes weights would be\n   an automated path to destroying a 15 GiB artifact, judged by a gate at the moment of use rather than by a person\n\
+    \   at the moment of decision; two precedents in ten days (Ornith, D-3268; Devstral, this record) do not justify\n   arming one. If a third arrives, the argument changes and so does this clause — but\
+    \ not before.\n\n7. WHAT IT DOES NOT ESTABLISH. Nothing about Seed-OSS-36B: D-3418 stands untouched, its cell is UNMEASURED and no\n   re-run is licensed. Nothing about the gold: the instrument is still\
+    \ 996259aa5f875d83 and D-3415's rule stands.\n   Nothing about a second verifier: the seat is unstaffed and T-116 is the row that ends that. And nothing about the\n   engine's residual hazard — see\
+    \ the receipt's residual_hazard block, where ~/.omlx/ssd_cache at 103 GB against a\n   105.93 GB ceiling on an 87%-used volume is named as the leading suspect for the jetsam that ended the Seed draw.\n\
+    \n8. NAMED NEXT ACTS, in order. (a) BUG-1369's remedy: a post-run population assertion in tools/model_eval_suite.py so a\n   mid-run transport death marks the cell NA instead of publishing a plausible\
+    \ row — deep tier, red loop against this\n   draw's own 48 rows, R5 APPROVE. (b) The ssd_cache sizing row, which is an OWNER act in the oMLX GUI and must land\n   before any multi-hour bench. (c) T-116,\
+    \ the golden-set growth, which is what would let a future candidate be judged\n   by an instrument that can resolve a one-item difference.\n"
+  evidence: 'MEASURED 2026-11-09, every number from a file or from a command''s own output, never from memory.
+
+
+    (a) PRE-STATE. realpath /Users/barn/.omlx/_unloaded/Devstral-Small-2-24B-Instruct-2512-4bit; 34 files;
+
+    15,136,821,700 B apparent, 15,136,935,936 B provisioned; df /System/Volumes/Data 110 GiB free.
+
+    scripts/check_delete_target.py rc 0: ''[SAFE_TO_DELETE] ... 14.1G (apparent 15136821700 B, provisioned 15136935936 B) -
+
+    nothing serves it, nothing links to it, nothing shares its bytes''.
+
+
+    (b) POST-STATE. Directory absent; /Users/barn/.omlx/_unloaded holds 0 entries; df 124 GiB free; gate again ->
+
+    ''[ABSENT_ALREADY]'' rc 0.
+
+
+    (c) LANES, EACH READ. model_store_sweep.py --plan ''OFFERED: 0 repo(s)''; model_store_census.py ''0 owner-owed'';
+
+    safe_delete.py pre-flights need > free * 0.5 and copytrees into backup/deletions; omlx_retire_model.sh
+
+    ''FAIL: /Users/barn/.omlx/models/Devstral-Small-2-24B-Instruct-2512-4bit does not exist'' (one mv made every bench refuse).
+
+
+    (d) REGISTRY. ~/.omlx/model_settings.json rows 15 -> 14 by scripts/list_model_phantoms.py --apply (backup
+
+    model_settings.json.bak-phantom-prune-20261109-204814); the tool now prints ''no phantoms: every registered model id
+
+    resolves''. Before the bytes went the same tool resolved the id as PARKED and left it alone.
+
+
+    (e) ENGINE. /health status healthy, loaded_count 1, current_model_memory 4.28 GB, default_model
+
+    Qwen3.6-35B-A3B-oQ4e-mtp (DERIVED at startup, BUG-1366 — quoted as a reading, never as durable state). /v1/models
+
+    returns 15 ids, none of them Devstral.
+
+
+    (f) MEASUREMENT SURFACE. tools/bench_preflight.py --static rc 0 — omlx_reachable healthy, portfolio_subset all present,
+
+    phantom_models 0 phantoms, requested_models_served all served, disk_free_gb 124.1 (floor 15.0), no_concurrent_benchmark
+
+    idle; artifact governance/bench_preflight_20261109_215334.json.
+
+
+    (g) DECLARATIONS SWEPT, NOT ASSUMED. No config/*.yaml declaration names the id as a route (D-3268 had 11 sites to
+
+    repair; this one had none, because the store was parked rather than deleted from a serving list). The only surviving
+
+    mentions are DATED EVIDENCE and are left as written: config/agent_context.yaml#candidates_20261015 row
+
+    ''Devstral-Small-2-24B-Instruct-2512'' (a research-eligibility note whose header says it is not a route, read by no
+
+    script), the BUG-1366 note on line 891, governance/model_store_census_20261015.json (predates the fetch, does not name
+
+    it), and the register/log rows themselves. T-147 remains the owner of the census-face gap; this deletion did not widen
+
+    it.
+
+
+    (h) REGISTERS. T-372 closed by the declared writer (config/task_register.yaml 189 rows, 74 open, 6 PRE-EXISTING
+
+    closure-receipt gaps that this sitting did not introduce and did not repair).
+
+    '
+  rationale: 'Three alternatives were available and each was refused for a stated reason.
+
+
+    KEEP IT PARKED was the cheapest and is what the previous sitting chose when the refusal landed. It stops paying the
+
+    moment the candidate is refused rather than deferred: a 14 GiB store that no bench may draw, whose name must be
+
+    carried through every phantom rule, is a standing tax on the measurement surface — the D-3417 refusal is not going to
+
+    be revisited (its ground was the gate''s own axis, not a saturated instrument), so the park had no expiry to wait for.
+
+
+    A THIRD DOWNLOAD was refused by D-3418 before this record existed: the bench-evidence branch fires on false_approve,
+
+    which would be evidence about the KEY, and the Seed draw failed on TRANSPORT plus OUTPUT CONTRACT instead. Buying
+
+    more weights to explain a failure that is not about weights is how a selection process turns into shopping.
+
+
+    ROUTING IT THROUGH pipeline/safe_delete.py would have copied 15.1 GB into a Dropbox-synced repo to delete 15.1 GB from
+
+    disk, on a volume at 87% — the rail''s own documentation says model weights route around the backup, and D-3268 already
+
+    ruled that weights leave by RECEIPT.
+
+
+    So the act ran on the gate and the receipt. The one thing this record adds to the lane, beyond the act itself, is the
+
+    DELETE-ORDER clause: gate, then bytes, then registration. It is the clause a future agent is most likely to get
+
+    backwards, because a dangling registration looks like the fault and the bytes look like the consequence.
+
+    '
+  supersedes: []

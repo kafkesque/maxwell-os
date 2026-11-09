@@ -4565,7 +4565,7 @@ tasks:
 - id: T-372
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   title: RULE ON THE 14.07 GiB OF A REFUSED CANDIDATE — park it out of the serving list, keep it served, or send it through the safe-delete lane; the bytes are proved, the decision is not
   source:
   - D-3417
@@ -4589,3 +4589,17 @@ tasks:
     `delete devstral` (the safe-delete lane with a receipt, the last resort: the weights exist nowhere else and BUG-151''s lane is the only sanctioned route). WHATEVER THE WORD, THE REFUSAL STANDS: no word
     here promotes it into the R5 seat, because a store decision and a seat decision are two different acts and the second one already has an answer (REFUSED, D-3417).'
   no_command_reason: word_owed
+  closed: '2026-11-09'
+  closure_evidence: 'DISPOSED 2026-11-09 on the owner''s word ''delete devstral'', in the rail''s order: (1) BYTES - scripts/check_delete_target.py returned [SAFE_TO_DELETE] rc 0 on the parked store (14.1G,
+    apparent 15136821700 B / provisioned 15136935936 B, ''nothing serves it, nothing links to it, nothing shares its bytes''), then the store was removed under copy_policy: none-for-weights (config/engine.yaml#model_store.sweep)
+    on the D-3268 precedent; gate re-run after -> [ABSENT_ALREADY] rc 0, ~/.omlx/_unloaded holds 0 entries. (2) FREE SPACE MEASURED, NOT SUMMED - df on /System/Volumes/Data 110 GiB -> 124 GiB, delta 14
+    GiB against a 14.10 GiB payload (they agree because no engine writer ran during removal); the owner''s independent 132 GB reading matches df in decimal units (124 GiB = 133.1 GB). (3) REGISTRATION -
+    while the bytes sat in parked_dir the id was PARKED and the prune correctly refused it; with the bytes gone it resolved as MISSING (the phantom shape) and scripts/list_model_phantoms.py --apply pruned
+    it (backup model_settings.json.bak-phantom-prune-20261109-204814, 15 -> 14 rows), tool now reports ''no phantoms''. (4) BENCH SURFACE PROVEN UNBLOCKED - tools/bench_preflight.py --static rc 0: phantom_models
+    0 phantoms, requested_models_served all served, disk_free_gb 124.1 (floor 15.0), no_concurrent_benchmark idle; artifact governance/bench_preflight_20261109_215334.json. This is the BUG-1368 acceptance
+    test, since one leftover id refuses every bench. (5) LANE AUDITED, NOT ASSUMED - pipeline/model_store_sweep.py --plan OFFERED 0 repos (a PARKED name is a NAME, not a proved copy), model_store_census
+    0 owner-owed, safe_delete.py rejects weights (copytree ~2x), omlx_retire_model.sh cannot reach an entry outside the serving tree - so NO sanctioned script can dispose of a parked store; recorded in
+    the receipt rather than papered over. (6) EVIDENCE KEPT (R-D410) - the T-371 reading/criterion, the r5_review_gate_bench rows and the model_eval_checkpoint rows stay: the refusal in D-3417 is a measurement
+    and deleting a model does not un-measure it. Receipt: governance/DELETION_RECEIPT_DEVSTRAL_20261109.json. A future code-generation seat would need a RE-DOWNLOAD: these weights exist nowhere else on
+    this machine.'
+  closed_by: owner

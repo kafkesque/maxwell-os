@@ -1,0 +1,107 @@
+{
+ "schema_version": "1.0",
+ "receipt_kind": "MODEL_DELETION",
+ "created_utc": "2026-11-09T20:45:00Z",
+ "created_local": "2026-11-09 21:45 +01:00",
+ "decision": "D-3419",
+ "decision_ordering": "This receipt was written FIRST and the mint follows it in the same sitting; the record and its DECISION-LOG block are ONE act (R-29/D-3321). If config/decisions.yaml holds no D-3419, this field is a forward reference and the disposal is not yet anchored.",
+ "owner_word": "delete devstral / currently we have 132GB free space",
+ "rail": {
+  "gate": "scripts/check_delete_target.py",
+  "gate_exit_before_removal": 0,
+  "gate_verdict_before_removal": "[SAFE_TO_DELETE] /Users/barn/.omlx/_unloaded/Devstral-Small-2-24B-Instruct-2512-4bit 14.1G (apparent 15136821700 B, provisioned 15136935936 B) - nothing serves it, nothing links to it, nothing shares its bytes",
+  "gate_exit_after_removal": 0,
+  "gate_verdict_after_removal": "ABSENT_ALREADY - candidate=['Devstral-Small-2-24B-Instruct-2512-4bit'] -> advertised=[]",
+  "name_removal": "NONE REQUIRED at the time of removal: the name had already left the serving tree when the store was PARKED, so the engine advertised nothing to retire (BUG-808's order was satisfied by the parking move). The dangling REGISTRY row was pruned AFTER the bytes went, by scripts/list_model_phantoms.py --apply.",
+  "byte_removal_policy": "copy_policy: none-for-weights (config/engine.yaml#model_store.sweep) - weights leave by RECEIPT, not by pipeline/safe_delete.py's copy-then-delete path, which would have written 15.1 GB into a Dropbox-synced repo first"
+ },
+ "lanes_audited_before_acting": [
+  {
+   "lane": "pipeline/model_store_sweep.py --plan",
+   "outcome": "OFFERED: 0 repo(s)",
+   "why": "offered_classes are [SHADOW, ORPHAN] and config/engine.yaml#model_store.sweep declares 'a PARKED name is a NAME, not a proved copy' - the sweep deliberately cannot offer a parked store"
+  },
+  {
+   "lane": "pipeline/model_store_census.py",
+   "outcome": "0 owner-owed",
+   "why": "a parked store is out of its population by the same rule"
+  },
+  {
+   "lane": "pipeline/safe_delete.py",
+   "outcome": "REJECTED for weights",
+   "why": "pre-flights `need > free * 0.5` then shutil.copytree into backup/deletions - ~2x the payload. Its own docstring says model weights route around the backup entirely (MAXWELL_SAFE_DELETE_LARGE is an escape hatch, not a lane)."
+  },
+  {
+   "lane": "pipeline/omlx_retire_model.sh --model <id> --confirm",
+   "outcome": "FAIL: /Users/barn/.omlx/models/Devstral-Small-2-24B-Instruct-2512-4bit does not exist",
+   "why": "it unloads then MOVES AN ENTRY under the serving tree; a parked store is outside that tree, so the script cannot reach it"
+  }
+ ],
+ "lane_finding": "NO sanctioned script can dispose of a PARKED store. Three of the four rail tools refuse it by design (sweep/census) or by construction (retire_model), and the fourth is the wrong shape for weights. The disposal therefore runs on the D-3268 precedent: the non-bypassable four-axis gate argues the safety, `copy_policy: none-for-weights` names the removal shape, and this receipt is the record. The gap is recorded rather than papered over: a future agent walking the same three refusals must NOT conclude that `rm -rf` without a gate is the lane - the gate is the lane.",
+ "targets": [
+  {
+   "model_id": "Devstral-Small-2-24B-Instruct-2512-4bit",
+   "store_path": "/Users/barn/.omlx/_unloaded/Devstral-Small-2-24B-Instruct-2512-4bit",
+   "state_before_removal": "parked (config/engine.yaml#engine.parked_dir), registered, unserved",
+   "files": 34,
+   "bytes_apparent": 15136821700,
+   "bytes_provisioned": 15136935936,
+   "payload_gib": 14.1,
+   "payload_gib_provisioned": 14.1,
+   "removal_method": "rm -rf after the four-axis gate returned SAFE_TO_DELETE (rc 0)",
+   "removed": true
+  }
+ ],
+ "payload_total_gib": 14.1,
+ "measured_free_space": {
+  "before_gib": 110,
+  "after_gib": 124,
+  "delta_gib": 14,
+  "note": "RECLAIMED FREE SPACE is df's own delta on /System/Volumes/Data (926 GiB volume, 87% used after), NOT a sum of file sizes. Unlike the D-3268 receipt the two numbers AGREE here (14 GiB measured vs 14.10 GiB payload) because no engine writer was running during the removal - so 'about 14 GiB came back' is a measurement, not an inference. The owner's independent reading of 132 GB matches df in DECIMAL units: 124 GiB = 133.1 GB."
+ },
+ "registry_prune": {
+  "tool": "python3 scripts/list_model_phantoms.py --apply",
+  "why_after_and_not_before": "BUG-1368: while the bytes sat in parked_dir the id was PARKED (a declared state) and the prune refused to touch it - correctly, because parking does not prove disposal. Once the bytes were gone the same tool resolved the id as `missing`, which is the phantom shape, and the prune became the right act.",
+  "backup": "/Users/barn/.omlx/model_settings.json.bak-phantom-prune-20261109-204814",
+  "ids_before": 15,
+  "ids_after": 14,
+  "verification": "python3 scripts/list_model_phantoms.py -> 'no phantoms: every registered model id resolves'",
+  "why_it_matters": "a leftover `missing` id refuses EVERY bench exactly as the parked state did: tools/bench_preflight.py fails with PREFLIGHT ENV FAIL phantom_models (BUG-1368)"
+ },
+ "engine_state": {
+  "served_ids": 15,
+  "devstral_still_advertised": false,
+  "health": "status healthy; loaded_count 1; current_model_memory 4.28 GB; default_model Qwen3.6-35B-A3B-oQ4e-mtp",
+  "default_model_note": "the served default is DERIVED from the engine's own scan at startup (BUG-1366) and is quoted here as a reading, never as durable state",
+  "alias_note": "the served 15 include the 4 hub-cache alias ids (lmstudio-community-- x2, mlx-community--, openbmb--); the registry's 14 rows are settings rows and are not the same population"
+ },
+ "declarations_checked": {
+  "sites_swept": "config/*.yaml (excluding *.bak), tools/, scripts/, pipeline/, governance/*.md",
+  "sites_naming_it_as_a_route": 0,
+  "left_as_written": "config/agent_context.yaml#candidates_20261015.worth_a_declared_slot_unmeasured row 'Devstral-Small-2-24B-Instruct-2512' (weight_gb 15.1) is a DATED research-eligibility note whose own header says 'WHAT IT IS NOT: a route'; no script reads it (no reader of weight_gb exists). It is evidence of what was known on 2026-10-15, so it is not rewritten. Same for the BUG-1366 note at line 891, which is history about a derived default, not a declaration."
+ },
+ "verification": {
+  "four_axis_gate_after": "ABSENT_ALREADY (rc 0)",
+  "phantom_census": "no phantoms (14 registry rows, every id resolves)",
+  "bench_surface_unblocked": "python3 tools/bench_preflight.py --static -> rc 0: omlx_reachable healthy, portfolio_subset all present, phantom_models 0 phantoms, requested_models_served all served, disk_free_gb 124.1 (floor 15.0), no_concurrent_benchmark idle",
+  "preflight_artifact": "governance/bench_preflight_20261109_215334.json",
+  "parked_dir_after": "/Users/barn/.omlx/_unloaded holds 0 entries"
+ },
+ "not_deleted_on_purpose": {
+  "governance/model_eval_checkpoint.jsonl (Devstral rows)": "R-D410 - a stored measurement is evidence; deleting a model does not un-measure it",
+  "governance/r5_review_gate_bench.jsonl (Devstral rows)": "same rule: the refusal was MEASURED on this instrument and the row is what D-3417 rests on",
+  "governance/evidence/t371_devstral_reading_20261109.json and _criterion": "the reading and the criterion it was judged against - both stay",
+  "temp/devstral_download.log, temp/devstral_bench.log": "provenance of the fetch and the draw; they cost kilobytes and answer 'where did these bytes come from'"
+ },
+ "unreclaimable_footprint": "none - unlike laya (2026-10-30) nothing was staged to ~/.Trash, so no part of this disposal is waiting on an owner-side empty-trash",
+ "laya": "not applicable to this receipt",
+ "residual_hazard": {
+  "item": "~/.omlx/ssd_cache is 103 GB against a 105.93 GB max_size (auto_size) on a volume 87% used",
+  "why_it_matters": "the 2026-11-09 jetsam that killed this sitting's draw happened with three models resident; the paged-SSD cache is the leading suspect and it did not shrink when the models did",
+  "not_done_here": "resizing it is an owner action in the GUI (oMLX -> Settings -> cache), not a script act - it needs its own row"
+ },
+ "owner_action_required": [
+  "1. Open oMLX -> Settings -> cache and set the paged-SSD cache to ~40 GB, then confirm with `du -sh ~/.omlx/ssd_cache` after a restart.",
+  "2. Do not start a multi-hour bench until free space is above 120 GiB AND the cache is under its new ceiling."
+ ]
+}

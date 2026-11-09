@@ -11,10 +11,9 @@ THE FILE NAME IS HISTORICAL. It is the widening writer this repository has (one 
 each sitting rotates PATHS / ADDITIONS / ADDENDUM / MARKER to that sitting's artefacts rather than creating a
 second writer that splices the same file a different way.
 
-THIS ROTATION (2026-11-09, T-371): the owner word `download devstral` produced a criterion receipt BEFORE the
-first candidate call and will produce a reading receipt AFTER it, and neither path was in the plan. Both are
-granted HERE, the reading one before its file exists, because a name improvised after the numbers is the exact
-failure the receipt it names exists to prevent. Two JSON paths, no scope.
+THIS ROTATION (2026-11-09, T-371, second grant): the first rotation granted the criterion and the reading; the
+reading needs a PRODUCER, because a receipt typed by hand is not a receipt. The producer is granted here, before
+the reading it will write exists, for the same reason the reading's own name was pre-declared. One path, no scope.
 """
 from __future__ import annotations
 
@@ -28,35 +27,32 @@ import yaml  # noqa: E402
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402
 
 PLAN = REPO / "governance" / "session_plan_20260924.yaml"
-MARKER = "T-371 - THE READING'S TWO RECEIPTS"
+MARKER = "T-371 - THE READING'S PROJECTOR"
 
 PATHS = [
-    "governance/evidence/t371_devstral_criterion_20261109.json",
-    "governance/evidence/t371_devstral_reading_20261109.json",
+    "governance/evidence/t371_record_reading_20261109.py",
 ]
 
 ADDITIONS = [
-    {"pattern": "governance/evidence/t371_devstral_criterion_20261109.json",
-     "why": "the pass criterion for the second R5 verifier, written before the first candidate call: margin over "
-            "baseline >= 0.15, false_approve <= 0.10, false_reject <= 0.25, temp 0.0, budget 4000, min_n 20, all "
-            "must hold, three kill criteria declared first and the incumbent's own reading on the same instrument "
-            "beside the numbers so the comparison cannot be re-priced after the fact."},
-    {"pattern": "governance/evidence/t371_devstral_reading_20261109.json",
-     "why": "the reading itself - one draw per item, one run, no re-prompt, no re-run at another budget, PASS or "
-            "REFUSED recorded with its readings against the criterion above and against the instrument digest "
-            "996259aa5f875d83. Granted BEFORE the file exists: a receipt path named after the numbers are known is "
-            "the failure the criterion exists to prevent."},
+    {"pattern": "governance/evidence/t371_record_reading_20261109.py",
+     "why": "the PRODUCER of the reading receipt: it recomputes nothing, it quotes the row that "
+            "tools/model_eval_suite.py#reviewing_verdict_gate already appended to governance/r5_review_gate_bench.jsonl, "
+            "refuses if that row's ceilings disagree with the declared criterion or if the instrument digest is not "
+            "996259aa5f875d83, and writes the pre-declared JSON through write_document. Granted BEFORE the row it "
+            "will quote exists, so neither the receipt nor its producer can be shaped by the numbers."},
 ]
 ADDENDUM = (
-    "T-371 - THE READING'S TWO RECEIPTS. The owner word was `download devstral`, and the word did not grant a "
-    "promotion: T-371's own gate says 'THE PROMOTION IS NOT GRANTED BY THIS WORD'. What the word obliges is a "
-    "measurement that can be refused, which needs two artefacts in a fixed order - a criterion readable BEFORE the "
-    "first candidate call, and a reading recorded after it against that criterion, one draw per item, no re-prompt, "
-    "no re-run at another budget. The criterion is dated 2026-11-09T15:35 with the fetch already streaming and no "
-    "candidate call made, and its git commit lands before any reading can exist, so the ORDER is provable from "
-    "history rather than asserted. Both receipts are granted here; no source path is granted, and the second path "
-    "is granted before its file exists so that the receipt's NAME is also pre-declared. The promotion itself stays "
-    "an owner act with its own row."
+    "T-371 - THE READING'S PROJECTOR. A receipt typed by hand after the fact is not a receipt, and a second "
+    "SCORER would be a second home for the same arithmetic (C12). The gate already exists and already appends a "
+    "verdict row (tools/model_eval_suite.py reviewing_verdict_gate -> governance/r5_review_gate_bench.jsonl) "
+    "carrying accuracy, margin, the three rates with the population each was divided by, rate_unit, the instrument "
+    "digest, cfg_fp, rows_off_instrument and the reasons. So the producer added here QUOTES that row and asserts "
+    "two things only: that the enforced ceilings in config/r5_review_gate.yaml#bench equal the declared criterion "
+    "in governance/evidence/t371_devstral_criterion_20261109.json (measured equal: min_n 20, margin 0.15, "
+    "false_approve 0.10, false_reject 0.25), and that the row was measured on instrument 996259aa5f875d83 over the "
+    "48-item population. It writes nothing if either assertion fails. This grant is FORM: one producer path, "
+    "declared before the reading exists, so the criterion-before-number order holds for the artefact as well as "
+    "for the prose."
 )
 
 

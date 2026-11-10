@@ -1824,3 +1824,27 @@ mutations:
       count is unchanged) so only the control that states ATTRIBUTION can see it. The evidence for keeping it was
       immediate: under the fix the 15 faults resolved to 7 records (D-3394, D-3395, D-3396 x3, D-3398, D-3399,
       D-3400 x2, D-3401 x2, D-3402 x4) without a grep.
+
+  - id: an_illegal_acknowledgement_may_never_be_removed
+    subject: scripts/lib/decisions/graph.py
+    op: replace
+    find: '        keep = [n for n in names if not acknowledgement_problems({**record, field: [n]}, decisions)]'
+    replace: '        keep = list(names)  # MUTATION (BUG-1371): every acknowledgement is treated as legal'
+    runner: scripts/recompute_decision_summary.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL selftest/the_prune_removes_an_acknowledgement_of_a_record_that_shares_no_bug_the_live_defect_replayed'
+    why: >-
+      BUG-1371. MEASURED 2026-11-10: the live register carried 15 `does_not_supersede:` entries across 8 records
+      naming a record that owns NONE of the citing record's bugs - the exact shape D-3291 declares illegal - and NO
+      route could remove them (`--mint` appends and refuses an existing id, `--set-state` moves a state, `--amend`
+      demands a licence that SPEAKS its target and no record speaks these). The registry therefore carried a defect
+      its own rail could only describe, which is D-3034's declaration-without-a-consumer one register over. This
+      mutation restores the defect in its pleasantest form: every acknowledgement is treated as LEGAL, so the route
+      still runs, still reports, and still returns a document - and removes nothing. The positive controls cannot see
+      it (a legal ack is kept either way, and the ID set never moves), so the oracle is the control that states the
+      rule on a record that shares NO bug, plus its three siblings (an id that names nothing, a record that is not in
+      force, and a cell that mixes a legal and an illegal name) because the rule has four ways to be violated and one
+      control per way is redundancy by intent. The NO-OP control correctly stays GREEN under this mutation - nothing
+      removed is trivially idempotent - which is why the marker names the defect control and not the count.

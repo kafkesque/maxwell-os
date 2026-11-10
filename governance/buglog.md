@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp 559f0f75d52be8ea, 2026-11-10) · 1216 bugs (305 open / 909 closed / 2 held; highest OPEN = BUG-1373) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1216 bugs (304 open / 910 closed / 2 held; highest OPEN = BUG-1373) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40534,3 +40534,62 @@ removal across 7 records needs (i) a governed writer that can express a field re
 live bytes then carry a receipt (rail 7), and (iii) a decision id if the registry is itself pinned. Improvising that
 edit is exactly the protected-file overwrite the iron rules forbid; naming it precisely is what this block can do, and
 the 7 records above are now a work list rather than a grep.
+
+## BUG-1371 (MED, FIXED 2026-11-10) - THE 15 ILLEGAL ACKNOWLEDGEMENTS HAD NO REMEDY IN THIS TREE; THE REMEDY IS A LICENSED ROUTE THAT CAN ONLY REMOVE WHAT THE REGISTER ITSELF REFUSES
+
+WHY THE DEFECT WAS STUCK RATHER THAN MERELY OPEN. `does_not_supersede:` is a CHECKED claim (R7/D-3291), and 15 entries
+across 8 records named a record that owns NONE of the citing record's bugs. Every route in the tree was surveyed before
+anything was built: `--mint` APPENDS and refuses an existing id; `--set-state` moves a `state:` cell; `--amend` replaces
+one span but requires a licence that SPEAKS its target, and no record speaks D-3394..D-3402. `write_guard` has no field
+removal primitive. So the register carried a value its own rail could only DESCRIBE — D-3034's declaration-without-a-
+consumer, one register over, and the reason a 15-fault rail sat red for a day.
+
+THE REMEDY: `--prune-acknowledgements --because <D-id> [--apply]`. Its target set is DERIVED, not requested: the plan
+asks the register's OWN reader (`acknowledgement_problems`, the same function the mint door and the R7 rail call) once
+per named id and removes a name ONLY where that reader reports a problem for it. That is why the licence may cover the
+ACT while naming no victim — no invocation exists that can remove a legal acknowledgement, so a blanket licence can only
+ever cover what the register itself refuses. A legal cell is preserved byte for byte, a cell keeping some names keeps
+them in their original order, and a run with nothing illegal returns the text UNCHANGED.
+
+THE SPLICE AND ITS PROOF. `acknowledgement_prune_plan` edits the registry's TEXT (the emitter's rendering is not
+re-derived), locates each record's block by its `- id:` line, refuses an INLINE cell, a cell whose item count disagrees
+with the record's own values, or a block it cannot find (C16), and proves afterwards: the ID set did not move, the count
+did not move, every declared record differs in THAT ONE FIELD by no other key, every surviving cell parses back as
+exactly the names kept, and no undeclared record changed at all. TWO CORRECTIONS WERE FORCED BY THE WORK ITSELF and are
+recorded rather than quietly absorbed: (i) applying the splices in record order CORRUPTED the document — the line list
+shrinks as cells are removed, so the second record's indices addressed a moved line and the first live run failed to
+parse at the record it had just edited; every splice is now computed against the ORIGINAL indices and applied BACK TO
+FRONT. (ii) I reverted the file with `git checkout` while the plan function was still uncommitted and destroyed it; it
+was rebuilt from the text of the act itself, and the lesson is that no `git checkout <path>` may be run against a file
+this session has edited but not committed.
+
+PROVED. Eight known-answer controls, each on a shape the live corpus actually carries (an ack of a record sharing NO
+bug; an ack of an id that names nothing; an ack of a record that is not in force; a legal ack kept byte for byte; a
+record whose acks are all legal left untouched; membership and non-acknowledgement keys unmoved; the ACT's ORACLE — the
+POST-IMAGE carries no acknowledgement the register refuses; and a SECOND prune is a byte-identical NO-OP, so the act
+cannot churn a receipted region). One mutation, `an_illegal_acknowledgement_may_never_be_removed`, restores the
+pleasantest form of the defect (every acknowledgement treated as legal: the route still runs, still reports, removes
+nothing) and REDs 5 of the 8 — the NO-OP control correctly stays green under it, which is why the marker names the defect
+control and not a count. `--selftest` is 107/107. R5 deep tier APPROVE on all four touched files (graph.py
+`9e0ee3b31f9c31c3`, controls.py `9697e837bfe1142a`, constants.py `2ab7b0030c2aff31`, recompute_decision_summary.py
+`a2485373e3087cb4`); ruff clean apart from the three findings already present at HEAD; the mutation gate reports 87
+declared rules SEEN to red, and the supersession rail that this bug was opened against now reads **ok**.
+
+MEASURED RESULT. `python3 scripts/recompute_decision_summary.py --prune-acknowledgements --because D-3291 --apply`
+removed **15 entries across 8 records** and printed every one: D-3394 (D-2939), D-3395 (D-3005), D-3396 (D-3109, D-3350,
+D-3351), D-3398 (D-3396), D-3399 (D-3395), D-3400 (D-3273, D-3295), D-3401 (D-3036, D-3273), D-3402 (D-3168, D-3176,
+D-3273, D-3394). The register is 1517 records either way; the content stamp moved `559f0f75d52be8ea -> dd7c2a8b1294fdd7`
+(a payload is part of the stamp, which is the point); records DECLARING a non-edge fell 52 -> 44 with no entry lost that
+R7 accepted.
+
+A COUNT OF MINE, CORRECTED — THE THIRD OF ITS CLASS IN THIS SITTING. The previous block and commit `123aadb9` say the 15
+faults sat in "7 records". They sat in **8** (the eight ids printed above). The miscount is the same shape as the "30/30"
+that was 29 and the "486 multi-block ids" that were duplicate headings: an arithmetic claim published before it was
+counted, in a register whose whole discipline is that counts are readings. It is corrected here rather than edited
+silently, because a silent correction is indistinguishable from a claim that was never wrong.
+
+THE SECOND HALF, ALSO CLOSED. `justfile`'s ladder line for this rail ended "so the line cannot go red on history nobody
+changed" — and this morning it WAS red on history nobody had changed, because the debt was minted on 2026-11-09/10, after
+that sentence was written. A pin tolerates a LEGACY shape and never a NEW one, so the sentence was false in the one
+direction that matters. It now states what is true: the debt it tolerates is the two pins and nothing else, the count is
+0 today, and the comment claims nothing about tomorrow.

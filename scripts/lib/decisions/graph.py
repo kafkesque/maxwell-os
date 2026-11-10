@@ -322,3 +322,129 @@ def set_state_plan(text: str, target: str, state: str, successor: str = "") -> t
         return text, [target + ": the record does not read back the successor this plan was given (" + link_id
                       + ") - a write that cannot be read back is not a write (C16)"]
     return new_text, []
+
+
+def acknowledgement_prune_plan(text: str, decisions: list) -> tuple:
+    """Return (would-be registry text, removals, problems): drop ONLY the acknowledgements the register calls illegal.
+
+    WHY THIS EXISTS (BUG-1371). `does_not_supersede:` is a CHECKED claim (R7/D-3291): every id it names must resolve,
+    be in force, and OWN one of the citing record's bugs. MEASURED 2026-11-10: 15 entries across 8 records violated
+    that and could not be repaired by any route in the tree - `route_mint` refuses an existing id, `--set-state` moves
+    a state and nothing else, `--amend` demands a licence that SPEAKS its target and no record speaks these - and the
+    registry is append_only, so the defect could only be described and not removed. A rule whose remedy does not exist
+    is a rule the register cannot obey, which is the shape D-3034 called a declaration without a consumer.
+
+    WHAT IT WILL NOT DO. It never re-argues ownership and never edits a `bugs` or `supersedes` cell: an entry is
+    removed ONLY when the register's own reader (`acknowledgement_problems`, the same function the mint door and the
+    rail call) reports a problem for THAT name. A legal acknowledgement is preserved byte for byte, a cell that keeps
+    some names keeps them in their original order, and a run with nothing illegal returns the text UNCHANGED - so a
+    second run is silent, and a prune cannot churn the register it repairs.
+
+    THE DIFF IS THE PROOF, exactly as in `set_state_plan` - but here the footprint is variable, so the proof is
+    structural as well as positional: the record ID set does not move, the total is unchanged, NO record other than a
+    declared one changes by ANY key, each declared record differs in the ONE field this route owns, and each surviving
+    cell parses back as exactly the names that were kept.
+
+    Args:
+        text: the registry's full text.
+        decisions: the parsed records, in file order (the caller reads them once, so this plan cannot disagree with
+            the document it was handed).
+
+    Returns:
+        (new registry text or the input unchanged, removals as "<record>: <name>" strings, problems). A cell this route
+        cannot read is a problem, never a silent skip (C16).
+    """
+    problems: list[str] = []
+    field = acknowledgement_field()
+    removals: list[str] = []
+    plans: dict[str, list[str]] = {}
+    index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    for record in decisions:
+        if not isinstance(record, dict):
+            continue
+        names = acknowledgement_values(record)
+        if not names:
+            continue
+        keep = [n for n in names if not acknowledgement_problems({**record, field: [n]}, decisions)]
+        if len(keep) == len(names):
+            continue
+        ident = str(record.get("id"))
+        plans[ident] = keep
+        removals.extend(ident + ": " + n for n in names if n not in keep)
+    if not plans:
+        return text, [], problems
+
+    lines = text.split(chr(10))
+    starts = [i for i, ln in enumerate(lines) if ln.startswith("- id: ")]
+    blocks = {}
+    for at, start in enumerate(starts):
+        end = starts[at + 1] if at + 1 < len(starts) else len(lines)
+        match = ID_LINE_RE.match(lines[start])
+        if match:
+            blocks[normalized_id({"id": match.group(1)})] = (start, end)
+    #: EVERY splice is computed against the ORIGINAL indices and applied BACK TO FRONT. Applying them in record order
+    #: was tried first and it CORRUPTED the document: `out` shrinks as cells are removed, so the second record's
+    #: indices addressed a line that had already moved, and the first live run failed to parse at the record it had
+    #: just edited. Edits are (start, stop, replacement) against `lines`, so ordering cannot matter.
+    edits: list[tuple[int, int, list[str]]] = []
+    for ident, keep in plans.items():
+        expected = acknowledgement_values(index[normalized_id({"id": ident})])
+        block = blocks.get(normalized_id({"id": ident}))
+        if block is None:
+            problems.append(ident + ": whose bare record block this route cannot locate - refusing rather than "
+                                   "rewriting a cell by guesswork (C16)")
+            continue
+        head = "  " + field + ":"
+        cells = [i for i in range(block[0], block[1]) if lines[i].startswith(head)]
+        if len(cells) != 1:
+            problems.append(ident + ": carries " + str(len(cells)) + " " + field + " cell(s) at record indent - "
+                                   "this route rewrites exactly one (C16)")
+            continue
+        cell = cells[0]
+        inline = lines[cell][len(head):].strip()
+        if inline:
+            problems.append(ident + ": carries an INLINE " + field + " cell (" + inline + ") - this route rewrites "
+                                   "the BLOCK form the register renders, and will not guess at a shape it has not "
+                                   "measured (C16)")
+            continue
+        items: list[str] = []
+        cursor = cell + 1
+        while cursor < block[1] and lines[cursor].startswith("  - "):
+            items.append(lines[cursor])
+            cursor += 1
+        if len(items) != len(expected):
+            problems.append(ident + ": renders " + str(len(items)) + " acknowledgement item line(s) for "
+                            + str(len(expected)) + " declared value(s) - refusing to rewrite a cell that does not "
+                            "match the record (C16)")
+            continue
+        kept_lines = [ln for ln in items if str(yaml.safe_load(ln[len("  - "):].strip())) in keep]
+        edits.append((cell, cursor, (["  " + field + ":"] + kept_lines) if keep else []))
+    if problems:
+        return text, [], problems
+    out = list(lines)
+    for start_at, stop_at, replacement in sorted(edits, reverse=True):
+        out[start_at:stop_at] = replacement
+    new_text = chr(10).join(out)
+
+    post = [r for r in ((yaml.safe_load(new_text) or {}).get("decisions") or []) if isinstance(r, dict)]
+    pre_index = {normalized_id(r): r for r in decisions if isinstance(r, dict)}
+    post_index = {normalized_id(r): r for r in post}
+    if set(pre_index) != set(post_index):
+        return text, [], ["the splice moved the record ID SET - a prune edits cells and never membership (C16)"]
+    planned = {normalized_id({"id": k}) for k in plans}
+    for ident in pre_index:
+        before, after = pre_index[ident], post_index[ident]
+        if ident in planned:
+            name = str(before.get("id"))
+            if after.get(field) != (plans[name] or None):
+                return text, [], [name + ": the splice did not read back the acknowledgements it kept "
+                                          + str(plans[name]) + " (C16)"]
+            untouched = {k: v for k, v in before.items() if k != field}
+            if untouched != {k: v for k, v in after.items() if k != field}:
+                return text, [], [name + ": the splice moved a key OTHER than " + field + " - a prune edits its own "
+                                         "governed field and nothing else (D-2655)"]
+            continue
+        if before != after:
+            return text, [], [str(before.get("id")) + ": the splice moved a record it did NOT declare - a prune "
+                                                      "edits exactly the records it reports (D-2655)"]
+    return new_text, removals, []

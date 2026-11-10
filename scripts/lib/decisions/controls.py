@@ -14,7 +14,12 @@ import yaml
 
 from . import WRITES_ALLOWED
 from .constants import DECISIONS_YAML, STATES, WRITER
-from .graph import set_state_plan, state_target_problems, successor_field
+from .graph import (
+    acknowledgement_prune_plan,
+    set_state_plan,
+    state_target_problems,
+    successor_field,
+)
 from .narrative import membership_grammar, narrative_leg
 from .registry import licence_names
 from .route_mint import (
@@ -625,4 +630,57 @@ def narrative_controls() -> list[tuple[str, bool]]:
          leg("", allow_gap=True) == ([], [])),
         ("an id the log ALREADY names is not appended twice (a re-run after a failed write is safe)",
          leg("## D-9101 x", log="## D-9101 - already staged" + chr(10)) == ([], [])),
+    ]
+
+def prune_controls() -> list[tuple[str, bool]]:
+    """Known-answer controls for the acknowledgement PRUNE (BUG-1371), in BOTH directions and on the ACT's oracle.
+
+    THE DEFECT REPLAYED, not invented: MEASURED 2026-11-10, the live register carried 15 `does_not_supersede:` entries
+    across 8 records naming a record that owns none of the citing record's bugs, and no route could remove them. The
+    fixture below carries one of each shape the register holds - an ack of a record that shares NO bug, an ack of a
+    record that DOES, an ack of an id that names nothing, an ack of a record that is not in force, and a record with no
+    acknowledgement at all - so every control answers a question the live corpus actually asks.
+
+    THE LAST CONTROL IS THE ONE THAT MAKES THE ACT SAFE TO RE-RUN: a pruned document, pruned again, must come back
+    BYTE-IDENTICAL with no removals. Without it a route could "repair" the register on every invocation and no reader
+    would see the churn until the stamp moved under a receipt.
+    """
+    fixture = (
+        "decisions:" + chr(10)
+        + "- id: D-9001" + chr(10) + "  state: ACTIVE" + chr(10) + "  bugs: [BUG-1]" + chr(10)
+        + "  does_not_supersede:" + chr(10) + "  - D-9002" + chr(10) + "  - D-9999" + chr(10)
+        + "- id: D-9002" + chr(10) + "  state: ACTIVE" + chr(10) + "  bugs: [BUG-1]" + chr(10)
+        + "- id: D-9003" + chr(10) + "  state: PROPOSED" + chr(10) + "  bugs: [BUG-9]" + chr(10)
+        + "- id: D-9004" + chr(10) + "  state: ACTIVE" + chr(10) + "  bugs: [BUG-9]" + chr(10)
+        + "  does_not_supersede:" + chr(10) + "  - D-9003" + chr(10)
+        + "- id: D-9005" + chr(10) + "  state: ACTIVE" + chr(10) + "  bugs: []" + chr(10)
+        + "  does_not_supersede:" + chr(10) + "  - D-9002" + chr(10)
+        + "- id: D-9006" + chr(10) + "  state: ACTIVE" + chr(10) + "  bugs: [BUG-7]" + chr(10)
+    )
+    pre = [r for r in (yaml.safe_load(fixture) or {}).get("decisions") or [] if isinstance(r, dict)]
+    post_text, removals, problems = acknowledgement_prune_plan(fixture, pre)
+    post = [r for r in (yaml.safe_load(post_text) or {}).get("decisions") or [] if isinstance(r, dict)]
+    by_id = {str(r.get("id")): r for r in post}
+    again_text, again_removals, again_problems = acknowledgement_prune_plan(post_text, post)
+    return [
+        ("the prune REMOVES an acknowledgement of a record that shares NO bug (the live defect, replayed)",
+         not problems and "D-9005: D-9002" in removals and "does_not_supersede" not in by_id["D-9005"]),
+        ("the prune REMOVES an acknowledgement of an id that names NOTHING (an acknowledgement of nothing is a "
+         "sentence)",
+         "D-9001: D-9999" in removals and "D-9999" not in post_text),
+        ("the prune KEEPS a legal acknowledgement byte for byte, and keeps the cell's own order",
+         by_id["D-9001"].get("does_not_supersede") == ["D-9002"]),
+        ("the prune REMOVES an acknowledgement of a record that is NOT in force",
+         "D-9004: D-9003" in removals and "does_not_supersede" not in by_id["D-9004"]),
+        ("a record whose acknowledgements are ALL legal is not touched by the splice at all",
+         by_id["D-9002"] == next(r for r in pre if str(r.get("id")) == "D-9002")),
+        ("the splice moves NO membership and NO key outside the acknowledgement field",
+         len(pre) == len(post) and {str(r.get("id")) for r in pre} == {str(r.get("id")) for r in post}
+         and all({k: v for k, v in a.items() if k != "does_not_supersede"}
+                 == {k: v for k, v in b.items() if k != "does_not_supersede"} for a, b in zip(pre, post, strict=True))),
+        ("the ACT's oracle: the post-image carries NO acknowledgement the register refuses",
+         not problems and post_text != fixture
+         and not any("does_not_supersede" in str(r) for r in post if str(r.get("id")) in {"D-9004", "D-9005"})),
+        ("a SECOND prune is a NO-OP - the document comes back IDENTICAL, so the act cannot churn a receipted region",
+         not again_problems and again_removals == [] and again_text == post_text),
     ]

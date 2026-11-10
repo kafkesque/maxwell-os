@@ -128,6 +128,17 @@ DROP_FLAG: str = "--drop"
 AMEND_FLAG: str = "--amend"
 
 
+#: The ONE route that may REMOVE an acknowledgement the register itself calls ILLEGAL (BUG-1371/D-3291). MEASURED
+#: 2026-11-10: 15 `does_not_supersede:` entries across 8 records named a record that owns none of the citing record's
+#: bugs, and NO route could remove them - `--mint` APPENDS and refuses an existing id, `--set-state` moves a state,
+#: `--amend` replaces one span but demands a licence that SPEAKS its target (and no record speaks these), so the
+#: registry carried a defect its own rail could only describe. A rule whose remedy does not exist is a rule the
+#: register cannot obey (D-3034). The route takes ONE licence for the ACT because its target set is DERIVED from the
+#: register by the same reader the rail uses - the operator cannot name a victim, so a blanket licence can only ever
+#: cover what the register itself refuses.
+PRUNE_ACK_FLAG: str = "--prune-acknowledgements"
+
+
 AMEND_OLD_FLAG: str = "--old"
 
 

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1216,
-  "open_n": 305,
-  "closed_n": 909,
+  "open_n": 304,
+  "closed_n": 910,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3094,17 +3094,6 @@
       ]
     },
     {
-      "id": "BUG-1371",
-      "title": "(MED, OPEN 2026-11-09) - THE SUPERSESSION GRAPH IS RED ON 15 ACKNOWLEDGEMENTS, AND THE LADDER LINE THAT CARRIES IT SAYS IT CANNOT GO RED ON",
-      "events": 2,
-      "artifacts": [
-        "config/decisions.yaml",
-        "config/recalibration_pins.yaml",
-        "scripts/check_supersession_graph.py",
-        "scripts/lib/decisions/route_mint.py"
-      ]
-    },
-    {
       "id": "BUG-1373",
       "title": "(HIGH, PARTIALLY FIXED 2026-11-09) - AN ADMIN-API RESTART CAN LEAVE THE ENGINE DOWN WITH THE APP ALIVE, AND THE ENGINE GUARD COULD NOT HEAL",
       "events": 1,
@@ -4025,6 +4014,7 @@
     "BUG-1368",
     "BUG-1369",
     "BUG-1370",
+    "BUG-1371",
     "BUG-1372"
   ],
   "held": [

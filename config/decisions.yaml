@@ -33491,8 +33491,6 @@ decisions:
     readings and never a ranking
   bugs:
   - BUG-1352
-  does_not_supersede:
-  - D-2939
   files:
   - config/pipeline_config.yaml
   - governance/evidence/golden_reanchor_panel_20261108.py
@@ -33543,8 +33541,6 @@ decisions:
     an UNEXPLOITED LEVER rather than spent
   bugs:
   - BUG-1357
-  does_not_supersede:
-  - D-3005
   files:
   - config/engine.yaml
   - scripts/check_engine_batching.py
@@ -33596,10 +33592,6 @@ decisions:
     past 2026-12-06, and the clock does not reset when the vendor does
   bugs:
   - BUG-1340
-  does_not_supersede:
-  - D-3109
-  - D-3350
-  - D-3351
   files:
   - config/escalation_policy.yaml
   - config/engine.yaml
@@ -33691,8 +33683,6 @@ decisions:
     CENSUS and not the ALLOCATION, because the first thing measured past authentication is a JURISDICTION consent gate and consent is the owner's act, not a model's
   bugs:
   - BUG-1175
-  does_not_supersede:
-  - D-3396
   files:
   - config/escalation_policy.yaml
   - config/decisions.yaml
@@ -33747,8 +33737,6 @@ decisions:
     and two children could write the same artefact
   bugs:
   - BUG-825
-  does_not_supersede:
-  - D-3395
   files:
   - config/engine.yaml
   - pipeline/subagent_fanout.py
@@ -33793,9 +33781,6 @@ decisions:
   bugs:
   - BUG-1343
   - BUG-1358
-  does_not_supersede:
-  - D-3273
-  - D-3295
   files:
   - governance/evidence/bug1343_ask_shape_probe_20261109.py
   - governance/evidence/bug1343_askshape_gptoss_20261109.json
@@ -33846,9 +33831,6 @@ decisions:
   title: A TASK'S CLOSE CONDITION MUST NAME A COMMAND, OR SAY WHY IT CANNOT — 65 of 73 open rows decide by prose, which is why two MUST tasks sat open while their own rails read GREEN and why every session
     re-derives its ordering from scratch
   bugs: []
-  does_not_supersede:
-  - D-3036
-  - D-3273
   files:
   - config/task_register.yaml
   - scripts/task_register.py
@@ -33884,11 +33866,6 @@ decisions:
     family, so the ''second reviewer'' question was never a model question but an enumeration question'
   bugs:
   - BUG-1359
-  does_not_supersede:
-  - D-3168
-  - D-3176
-  - D-3273
-  - D-3394
   files:
   - governance/evidence/r5_candidate_census_20261109.py
   - governance/evidence/r5_candidate_census_20261109.json

@@ -75,13 +75,15 @@ from lib import handoff  # noqa: E402 - D-2971/D-2972: the decision ids, the act
 
 # ── the split package (T-221): plans and controls live here, the WRITES do not ──
 from lib.decisions.constants import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, NARRATIVE_FLAG, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
+    AMEND_FLAG, AMEND_NEW_FLAG, AMEND_OLD_FLAG, APPLY_FLAG, CANONICALISE_FLAG, CENSUS_JSON, CENSUS_REQUIRED_KEYS, DECISIONS_YAML, DECLARED_ROUTES_RAIL, DROP_FLAG, LICENCE_FLAG, PINS_FLAG, POLICY_YAML, REGISTRY_DERIVED_KEYS, NARRATIVE_FLAG, PRUNE_ACK_FLAG, REPAIR_ROUTE_FLAG, RERENDER_FLAG, SET_STATE_FLAG, STRIP_FLAG, SUPERSEDOR_FLAG,
 )
 from lib.decisions.controls import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
-    amend_controls, lineage_controls, mint_controls, pin_controls, rename_controls, rendering_controls, state_controls,
+    amend_controls, lineage_controls, mint_controls, pin_controls, prune_controls, rename_controls, rendering_controls, state_controls,
     writer_name_controls,
 )
-from lib.decisions.graph import set_state_plan  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+from lib.decisions.graph import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
+    acknowledgement_prune_plan, acknowledgement_problems, set_state_plan,
+)
 from lib.decisions.registry import (  # noqa: E402 - D-401/I1: the package is importable only after sys.path names scripts/
     _diff, census_document, census_problems, census_text, licence_names, licence_names_target, recompute, record_problems, registry_shape_problems,
 )
@@ -376,6 +378,77 @@ def amend_main(argv: list[str]) -> int:
         new_text.encode("utf-8")).hexdigest() + " - stamp " + pre_stamp + " -> " + post_stamp
           + " (it MOVES: a payload is part of the content stamp; " + str(pre_total) + " record(s) either way)")
     if APPLY_FLAG not in argv and not apply_now:
+        print("PREVIEW (nothing written): re-run with " + APPLY_FLAG)
+        return 0
+    write_document(DECISIONS_YAML, new_text, writer=WRITER, owned_keys={OWNED_ANY}, backup=True, journal=True)
+    disk = DECISIONS_YAML.read_text(encoding="utf-8")
+    disk_data = yaml.safe_load(disk) or {}
+    d_total, d_summary, d_digest = recompute(disk_data)
+    write_census(census_document(disk_data, d_total, d_summary, d_digest, disk))
+    print("ok " + str(d_total) + " record(s), stamp " + d_digest + ", census re-derived from the bytes ON DISK")
+    print_obligation(because)
+    return 0
+
+
+def prune_ack_main(argv: list[str]) -> int:
+    """`--prune-acknowledgements --because <D-id> [--apply]`: remove ONLY the acknowledgements R7 REFUSES.
+
+    WHY A DERIVED TARGET SET (BUG-1371/D-3291). Every other in-place route asks the operator to NAME its subject,
+    because a licence that cannot speak its subject is a blanket licence. This route is the exception, and the reason
+    is structural rather than convenient: the operator names NO target at all. The victims are computed by
+    `acknowledgement_prune_plan`, which asks the register's OWN reader (`acknowledgement_problems`, the same function
+    the mint door and the R7 rail call) and removes a name only where that reader reports a problem for it. So the
+    licence covers the ACT - "bring the acknowledgements back inside the rule" - and it cannot cover anything else,
+    because no invocation exists that removes a legal acknowledgement.
+
+    THE THREE OBLIGATIONS (D-2972), in the order the other routes carry them: the licence is checked FIRST, before
+    any no-op branch, so "nothing to do" can never be the door a licence walks past; the splice is proved by the plan
+    (ID set, count, untouched keys, read-back of the kept names); and the obligation is PRINTED, because the registry
+    receipt must be re-cut in the same sitting.
+
+    WHAT IT REFUSES. A document whose acknowledgement cell is INLINE, whose item count does not match the record's
+    own values, or whose block cannot be located: a cell this route cannot read is a cell it will not rewrite (C16).
+    """
+    because, apply_now = in_place_licence([WRITER, PRUNE_ACK_FLAG] + list(argv[2:]), PRUNE_ACK_FLAG)
+    text = DECISIONS_YAML.read_text(encoding="utf-8")
+    pre_data = yaml.safe_load(text) or {}
+    decisions = [r for r in (pre_data.get("decisions") or []) if isinstance(r, dict)]
+    new_text, removals, problems = acknowledgement_prune_plan(text, decisions)
+    if problems:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): refusing to prune: " + "; ".join(map(str, problems)))
+    if not removals:
+        print("nothing to prune: every acknowledgement in the register is one R7 accepts (0 removed, 0 written)")
+        return 0
+    yaml_guard.assert_yaml(new_text, "config/decisions.yaml", WRITER)
+    pre_total, _pre_summary, pre_stamp = recompute(pre_data)
+    post_data = yaml.safe_load(new_text) or {}
+    post_total, _post_summary, post_stamp = recompute(post_data)
+    if post_total != pre_total:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the splice moved the RECORD COUNT (" + str(pre_total) + "->"
+                         + str(post_total) + ") - a prune edits cells and never membership")
+    post_records = [r for r in (post_data.get("decisions") or []) if isinstance(r, dict)]
+    shape = ["derived key " + repr(k) + " came back into the append_only registry (D-2655)"
+             for k in REGISTRY_DERIVED_KEYS if k in post_data]
+    shape += record_problems(post_records) + vocabulary_problems()
+    if shape:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the spliced registry does not re-derive cleanly: "
+                         + "; ".join(map(str, shape)))
+    #: THE ORACLE THE ACT MUST RED TO ZERO (D-2676): after the write the register carries NO acknowledgement its own
+    #: reader refuses. Proved on the POST-IMAGE and not on the plan, because a plan that removes the wrong names would
+    #: still read back as "kept exactly what I kept".
+    left = [str(r.get("id")) + ": " + problem for r in post_records
+            for problem in acknowledgement_problems(r, post_records)]
+    if left:
+        raise SystemExit("FAIL-CLOSED (" + WRITER + "): the post-image still carries " + str(len(left))
+                         + " refused acknowledgement(s) - " + "; ".join(left[:3]))
+    print("PRE  " + str(len(text.encode("utf-8"))) + " B sha256 " + hashlib.sha256(text.encode("utf-8")).hexdigest())
+    for removal in removals:
+        print("PRUNE " + removal)
+    print("POST " + str(len(new_text.encode("utf-8"))) + " B sha256 "
+          + hashlib.sha256(new_text.encode("utf-8")).hexdigest() + " - stamp " + pre_stamp + " -> " + post_stamp
+          + " (it MOVES: a payload is part of the content stamp; " + str(pre_total) + " record(s) either way, "
+          + str(len(removals)) + " acknowledgement(s) removed)")
+    if not apply_now:
         print("PREVIEW (nothing written): re-run with " + APPLY_FLAG)
         return 0
     write_document(DECISIONS_YAML, new_text, writer=WRITER, owned_keys={OWNED_ANY}, backup=True, journal=True)
@@ -755,7 +828,7 @@ def write_census(document: dict) -> None:
 def mint_selftest() -> int:
     """Run the mint gate's known-answer controls; return 1 if any control did NOT fire."""
     rows = (mint_controls() + lineage_controls() + state_controls() + pin_controls() + amend_controls()
-            + rename_controls() + rendering_controls() + writer_name_controls(WRITER))
+            + prune_controls() + rename_controls() + rendering_controls() + writer_name_controls(WRITER))
     for name, ok in rows:
         print(("  ok  " if ok else "  !!  ") + name)
     failed = [n for n, ok in rows if not ok]
@@ -989,6 +1062,8 @@ def main(argv: list[str]) -> int:
         return restore_rendering_main(argv)
     if SET_STATE_FLAG in argv:
         return set_state_main(argv)
+    if PRUNE_ACK_FLAG in argv:
+        return prune_ack_main(argv)
     if AMEND_FLAG in argv:
         return amend_main(argv)
     if PINS_FLAG in argv:

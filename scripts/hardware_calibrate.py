@@ -67,7 +67,7 @@ if str(ROOT) not in sys.path:  # the repo idiom: runnable AND importable (C21)
 sys.path.insert(
     0, str(ROOT / "scripts")
 )  # same shape as scripts/bug_status.py: runnable AND as a subprocess
-from lib import write_guard  # noqa: E402
+from lib import calib_reading, write_guard  # noqa: E402
 
 # THE READING LAYER (BUG-1144 limb b): what a receipt may be COUNTED AS and what a memory figure may be
 # PLANNED ON now have ONE home in scripts/lib/calib_reading.py, so this file is the RESOLVER only and stays
@@ -82,11 +82,16 @@ from lib.calib_reading import (  # noqa: E402
     ceiling_text,
     effective_budget,
     gates,
+    minimise,
     planning_text,
     population,
     predict_decode,
+    rank_prompt_tokens,
+    reading_at,
     receipts,
     replay_budget,
+    row_at_class,
+    turn_seconds,
     unmeasured_remedy,
 )
 
@@ -312,6 +317,12 @@ def resolve(
                 "— a bar source with no referent (D-3034)"
             )
 
+    #: T-314 (D-3277 clause 4): the sizes roles rank at, resolved ONCE from their OWN declarations (`rank_at`),
+    #: never from a literal here (C12). Empty for a tree whose roles all rank at the calibration fixture's size,
+    #: so this whole path is inert until a role asks for it.
+    class_sizes = sorted(
+        {sz for spec in cfg["roles"].values() if (sz := rank_prompt_tokens(spec)) is not None}
+    )
     table: list[dict[str, Any]] = []
     # A candidate the engine discovered from the hub cache has no farm entry; ask the engine for its real path
     # only when that is the case, so the common path stays request-free (engine_model_paths).
@@ -331,6 +342,10 @@ def resolve(
         #: layer because it is WHERE ROWS ARE CHOSEN, and a second selection rule here would be a second home for
         #: the population definition (the defect BUG-1144 limb (b) removed one level up).
         usable, dropped = population(cfg, measured)
+        #: T-314 (D-3277 clause 4): the candidate is ALSO read at every size some role ranks at. Same selector,
+        #: same tolerance, same floor - only the SIZE axis moves, so a class-context seat is not a second kind of
+        #: measurement. An empty population is UNMEASURED plus the act that clears it, never an extrapolation.
+        class_reading = {size: reading_at(cfg, measured, size, name) for size in class_sizes}
         # the MEDIAN across readings, with n reported: an MTP model's rate is CONTENT-dependent (acceptance
         # varies with the text), so a single receipt is not a stable claim and max() would flatter it.
         best_decode = (
@@ -359,6 +374,8 @@ def resolve(
             "source": "MEASURED" if usable else "UNMEASURED",
             #: what was EXCLUDED, by name, so a reader sees the population and not only a total
             "dropped": dropped,
+            #: the same candidate at the class contexts some role ranks at (T-314); empty when none does
+            "class_reading": class_reading,
             #: D-3273 clause 3: an UNMEASURED seat prints the act that clears it (a rail whose remedy the
             #: system refuses is a dead end) — the ONE command, with the count it needs.
             "remedy": None if usable else unmeasured_remedy(cfg, name),
@@ -384,8 +401,13 @@ def resolve(
     for role, spec in cfg["roles"].items():
         objective = str(spec["objective"])
         need_gate = spec.get("require_gate")
+        #: T-314: the size THIS role's act is measured at, or None for the calibration fixture's size. The row is
+        #: re-read from that size's population, so every filter below runs on the reading the seat actually uses -
+        #: a second set of filter rules per size would be a second home for eligibility (BUG-1063 limb 1).
+        size = rank_prompt_tokens(spec)
         pool = []
-        for row in table:
+        for base in table:
+            row = base if size is None else row_at_class(base, (base.get("class_reading") or {}).get(size) or {})
             if role not in row["roles"]:
                 continue  # a candidate may only take a role it DECLARES (checked against the candidate register)
             if not row["fits"]:
@@ -404,17 +426,32 @@ def resolve(
                 pool.append(
                     (row, 1.0 / (1.0 / row["prefill_tps"] * 100 + 1.0 / row["decode_tps"] * 100))
                 )
+            elif objective == "turn_seconds":
+                #: T-314 (D-3277 clause 4): THE BRAIN'S ACT, priced as a COLD turn at the role's own context -
+                #: prompt prefill plus the answer's decode. A seat may not be won by the residual: at 32k the
+                #: prefill bill is 62.8-611.2 s against 3.2-7.9 s of decode, so a decode ranking awards the seat
+                #: to a model whose TURN is ten times longer.
+                price = turn_seconds(cfg, row, size)
+                if price is None:
+                    continue
+                pool.append((row, price))
             else:
                 key = "prefill_tps" if objective == "prefill_tps" else "decode_tps"
                 if row.get(key) is None:
                     continue
                 pool.append((row, float(row[key])))
         if pool:
-            pool.sort(key=lambda pair: pair[1], reverse=True)
+            #: the direction is DECLARED per objective (lib `MINIMISED_OBJECTIVES`), never implied by the sort: a
+            #: cost sorts ascending and a rate descending, and a future cost objective cannot invert the seat by
+            #: being added without its direction.
+            pool.sort(key=lambda pair: pair[1], reverse=not minimise(objective))
             winner, value = pool[0]
             roles[role] = {
                 "model": winner["model"],
                 "objective": objective,
+                #: T-314: a rate carries the SIZE it was taken at (D-3273). Absent = the calibration size, so
+                #: existing seats are not re-stated.
+                **({"rank_prompt_tokens": size} if size is not None else {}),
                 "value": round(value, 3),
                 "source": "MEASURED",
                 "n_readings": winner["n_readings"],
@@ -436,10 +473,12 @@ def resolve(
                 #: rules this" to every reader (the same shape D-2644 gave the routing-debt rows).
                 "evidence": "governance/calibration_receipts.jsonl",
             }
-        elif allow_predicted:
+        elif allow_predicted and not minimise(objective):
             # BUG-1063 limb 2: this pool used to filter on `fits` alone, so a model that declares NO role
             # (and a model with no gate row) could be seated by a roofline number - the exact slop the
             # eligibility rule above exists to prevent. A prediction prunes; it never confers eligibility.
+            # T-314: and it may never fill a COST objective - a roofline predicts DECODE, which is the residual
+            # of a turn, so seating a turn seat with it is the substitution D-3277 clause 4 forbids.
             pred = [
                 r
                 for r in table
@@ -466,7 +505,8 @@ def resolve(
                 roles[role] = {
                     "model": None,
                     "source": "UNCALIBRATED",
-                    "why": "no candidate fits this budget and none can be predicted",
+                    "why": "no candidate fits this budget and none can be predicted; a COST objective is never "
+                    "filled by a prediction at all (T-314, D-3277 clause 4)",
                 }
         else:
             roles[role] = {
@@ -920,16 +960,21 @@ def residency(
 
 def record(
     cfg: dict[str, Any], hardware: dict[str, Any], models: list[str], budget_gb: float,
-    engine: str | None = None,
+    engine: str | None = None, prompt_tokens: int | None = None,
 ) -> list[dict[str, Any]]:
     """Measure each model with the OS's ONE cold-prefill instrument and APPEND a receipt row per reading.
 
     It shells `scripts/measure_prefill.py` (C21: one instrument, composed) so a receipt carries the server's own
     counters, and it refuses to write a row whose reading is not a sample (generation below the declared floor).
+
+    T-314: `prompt_tokens` overrides the declared size for ONE run - a role ranked at its own context is cleared
+    only by a reading AT that context. The row carries the size the instrument ECHOED; the default keeps every
+    existing call byte-identical.
     """
     import subprocess as sp  # noqa: PLC0415
 
     bench = cfg["record"]
+    size = int(bench["prompt_tokens"]) if prompt_tokens is None else int(prompt_tokens)
     out_path = ROOT / str(cfg["receipts"])
     written: list[dict[str, Any]] = []
     models_root = Path(os.path.expanduser(str(cfg["detect"]["paths"]["models_root"])))
@@ -940,7 +985,7 @@ def record(
             "--model",
             name,
             "--tokens",
-            str(bench["prompt_tokens"]),
+            str(size),
             "--max-tokens",
             str(bench["max_tokens"]),
             "--json",
@@ -1585,6 +1630,9 @@ def selftest() -> int:
         assert rpt.get("other_engine_version") == 1, rpt
         assert rpt.get("dropped_engine_versions") == {"0.7.3rc1": 1}, rpt
         assert rpt.get("malformed_rows") == 1, rpt
+    #: T-314: the class-context reading path is owned by the reading layer, so its controls run THERE and this
+    #: file only requires that they pass - one home for the controls, and no growth on a file 4.5 KB from the cap.
+    assert calib_reading.selftest() == OK, "the reading layer's class-context controls must pass (T-314)"
     print(
         "ok hardware-calibrate --selftest: 25/25 controls green (roofline arithmetic, efficiency applied, "
         "no receipt => no assignment, bare-null gate is a fault, a declared acceptance clears it, a gate "
@@ -1714,6 +1762,14 @@ def main(argv: list[str] | None = None) -> int:
         metavar="MODEL",
         help="measure these models (default: every candidate that fits) and append receipts",
     )
+    ap.add_argument(
+        "--tokens",
+        type=int,
+        default=None,
+        metavar="N",
+        help="prompt size for --record (default: record.prompt_tokens); a role ranked at its own context needs a "
+        "reading AT it (T-314)",
+    )
     ap.add_argument("--selftest", action="store_true", help="offline known-answer controls")
     ap.add_argument(
         "--engine",
@@ -1724,6 +1780,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.tokens is not None and args.record is None:
+        raise SystemExit(
+            "FAIL-CLOSED (hardware-calibrate): --tokens sizes a --record run, so on its own it would silently "
+            "change nothing (C16)."
+        )
 
     cfg = _cfg()
     hardware = detect(cfg)
@@ -1767,7 +1828,7 @@ def main(argv: list[str] | None = None) -> int:
             <= budget_gb
         ]
         print(f"recording {len(fits)} model(s) into {cfg['receipts']}", file=sys.stderr)
-        record(cfg, hardware, fits, budget_gb, args.engine)
+        record(cfg, hardware, fits, budget_gb, args.engine, args.tokens)
     #: C16 — an unreadable ROW must be NAMED, not swallowed. MEASURED 2026-10-31: both readers dropped a corrupt
     #: line with a bare `continue`, so a population could shrink with no trace at all.
     row_report: dict[str, Any] = {}

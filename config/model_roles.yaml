@@ -8,13 +8,14 @@
     "bf16_native": false,
     "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "engine_version": "0.7.3",
-    "disk_free_gb": 227.1
+    "disk_free_gb": 197.7
   },
   "roles": {
     "brain": {
       "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
-      "objective": "decode_tps",
-      "value": 55.2,
+      "objective": "turn_seconds",
+      "rank_prompt_tokens": 26214,
+      "value": 99.034,
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,

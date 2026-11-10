@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1222 bugs (304 open / 916 closed / 2 held; highest OPEN = BUG-1379) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1520 decisions (census stamp 274164b7850e28fc, 2026-11-10) · 1224 bugs (306 open / 916 closed / 2 held; highest OPEN = BUG-1381) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1519 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1519, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1520 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 437 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1520, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -37,11 +37,11 @@
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
-> | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
+> | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
 >
-> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -10867,3 +10867,73 @@ asymmetry is the proof the rule is not a rubber stamp.
 **Stated limits.** The verb is a narrower gate than it was — it no longer faults an unjournaled act at all, and its verdict is now the ceiling, the journal's own structural faults, and CANNOT-MEASURE (rc 2 when the scan window never reaches the epoch, D-3273). It says nothing about acts older than the window, it does not judge whether a paid delegate was the *right* seat (the seat is declared), and it does not replace **BUG-1174** — who governs a session's *birth* as paid — which stays owned by D-3317 and D-3320.
 
 **What did not move.** The journal's own contract is unchanged wherever a writer exists (D-3036/BUG-844: declare the run BEFORE the call); the `start`/`end` fold and its faults are untouched; `status` is untouched; `legacy_unjournaled` keeps its 15 ids as the named record of what the replaced question faulted, still shrink-only, its gate role ended here.
+## D-3424 (RESOLVED 2026-11-10) — THE BRAIN SEAT IS RANKED ON A COLD TURN AT THE CLASS CONTEXT, AND THE SEAT THAT HELD WAS EXCLUDING ITS RIVAL FOR A REASON NOBODY COULD READ
+
+**WHAT WAS ORDERED, AND BY WHOM.** D-3277 clause 4 (RESOLVED 2026-10-31) states the rule in one line: *"the resolver
+ranks `brain` on decode_tps ... No seat may be won by a quantity that is not the role's cost; T-314 carries the
+fix."* Clause 6 then puts it in sequence — P2 the brain objective (T-314), then P3 the brain gate (T-313). This
+decision is P2. It needed no new owner word because the prohibition already existed and the choice of cost was
+already answered by a register in the same tree: `config/agent_context.yaml` records, on measured evidence, that
+*"DECODE IS NOT THE BINDING CONSTRAINT ... The bill is PREFILL, which is why routing is decided on the prefill
+bill."*
+
+**WHAT THE ROLE'S ACT COST, MEASURED — four candidates, one instrument, six new receipts at the class context.**
+
+| candidate | prefill t/s (median) | decode t/s (median) | turn at 26,214 | n | verdict |
+|---|---|---|---|---|---|
+| Qwen3.6-35B-A3B-6bit | 343.39 | 33.99 | **80.105 s** | 1 | **EXCLUDED: 27.1 GiB does not fit the prefill-safe usable budget** |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 272.19 | 46.95 | **99.034 s** | 3 | **THE SEAT** |
+| gpt-oss-20b-MXFP4-Q8 | 226.08 | 25.61 | 120.948 s | 3 | out-turned by 18.1% |
+| Qwen3.8-27B-MTP4 | 45.12 | 19.08 | 587.693 s | 1 | 5.9x the seat's turn |
+
+**THE FINDING IS NOT THE WINNER — IT IS WHY THE OLD RANKING COULD NOT SAY WHY.** On the old objective (decode at
+2,048 tokens) the order was oQ4e 55.2 > gpt-oss 37.92 > 6bit 37.73 > MTP4 15.5, and oQ4e won. It still wins. But
+under the objective that prices the act, the winner is decided by PREFILL and the runner-up is disqualified by
+MEMORY: 6bit has the fastest turn on the box and cannot be seated because 27.1 GiB exceeds the usable budget. The
+old ranking placed 6bit SECOND and said nothing about fit, so a reader could not tell a model that loses on speed
+from one that loses on residency — and the decode margin between gpt-oss and 6bit (37.92 vs 37.73, 0.5%) was
+noise dressed as an ordering. Every one of those three facts is now in the face.
+
+**WHY THE RANK SIZE IS 26,214 AND NOT `min_ctx`, WHICH IS A MEASURED LIMIT AND NOT A PREFERENCE.** The first
+implementation resolved `rank_at: min_ctx` to 32,768 and the engine refused it outright: *"Prompt is too long: 32866
+tokens > 32768 maximum context length"* on `gpt-oss-20b-MXFP4-Q8`, whose `max_model_len` the runtime reports as
+32,768. A role that promises 32,768 tokens can still only SEND a prompt that leaves room for its answer, so the
+role now ranks at the class working set the tree already declares (0.8 x 32768 = 26,214), the size T-153 measured
+at and the size BUG-1091's allowance arithmetic uses. The failed attempt is recorded rather than tidied away: it is
+the evidence that the obvious reading of `min_ctx` is physically impossible, and it is what produced BUG-1380.
+
+**THE SIZE AXIS IS A PARAMETER OF THE READER, NOT A CONSTANT — and the guard fires in BOTH directions.** The
+population selector keeps one fixture, one size and one floor; the size is now passed in. A 2,048-token row cannot
+fill a 26,214-token seat, and a 26,214-token row does not enter the 2,048-token aggregate that every other role
+still reads. The second direction is the regression guard and it is measured: all five other seats are byte-identical
+before and after this change (`analyze`, `plan`, `review`, `code`, `classify` unchanged; `check_seat_claim.py`
+returns *"the seat claim EQUALS its derivation (6 role(s), no contradiction)"*).
+
+**THE DIRECTION OF THE SORT IS DECLARED, NOT IMPLIED.** Every historical objective was a RATE, so "higher wins" was
+carried by the sort and stated nowhere; `seconds_per_item` preserves that only by returning a reciprocal. A COST
+would have inverted the seat silently, so `MINIMISED_OBJECTIVES` names `turn_seconds` and the sort reads it. A future
+cost objective cannot invert a seat by being added. A roofline PREDICTION is refused for a cost objective outright
+(`--allow-predicted` cannot fill it): a roofline predicts decode, which is the residual of a turn.
+
+**THE TWO THINGS CALLED "BRAIN" — CLASSIFIED, NOT RENAMED HERE.** `roles.brain` (the generated face, ranked here) and
+`harness_roles.AGENT_LOOP_SHORT`/`PLANNER_STRATEGY` (the routing literals) remain two names for related but different
+seats. T-314's second half reads as an order to reconcile them; T-319 ALREADY OWNS THE ACT, with a stricter gate than
+this decision could impose (the writer and the face must move in one act, the receipt must still join its source, and
+`route_seat.py --check` must return the same verdict before and after). Performing a rename here would have been the
+duplicate-act tax this repository keeps paying, so T-314 is closed with its remaining half RE-POINTED to T-319 rather
+than re-implemented. The one claim that had gone FALSE in the meantime is corrected where it lived:
+`PLANNER_STRATEGY.basis` asserted in the present tense that it "mirrors" the face and that "the two agreed at
+2026-10-31T16:23" — measured, the face has read `oQ4e-mtp` since commit ab1259d8 (20:41 that day) and now carries an
+objective the 6-bit seat does not share at all. The mirror stands as HISTORY; the route did not move.
+
+**TWO DEFECTS THE MEASUREMENT EXPOSED, REGISTERED AND NOT BUNDLED (D-3038).** BUG-1380: the register declares
+`gpt-oss-20b-MXFP4-Q8: 131072` while the runtime grants 32,768, nothing contests the two, and the same artifact
+carries 131,072 under its namespaced id — an engine upgrade invalidated a claim and no rail asks (BUG-1201's shape one
+quantity over). BUG-1381: a role's `min_ctx` never enters eligibility, so four candidates declare `plan`/`analyze`
+131,072 against a 32,768 window and the resolver would render them QUALIFIED; that gate must land AFTER BUG-1380 is
+resolved, because testing against a register that is currently wrong would certify a seat that cannot be served.
+
+**WHAT THIS DOES NOT CLAIM.** The seat's status is PROVISIONAL, not QUALIFIED: `brain` requires no gate, and the
+fixture that would gate it is T-313's brain gate, which is next in sequence. A cost tells nobody whether the model is
+any GOOD at the task — it prices the turn. `ungated_accepted` on the role still says exactly that, and T-313 is the
+instrument that ends it.

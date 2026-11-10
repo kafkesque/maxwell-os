@@ -2722,7 +2722,7 @@ tasks:
     / 22 ABSENT_BY_VINTAGE. STILL OPEN: increment 2 (a long-context fixture above 132K, the seat''s own boundary) and increment 3 (four PUBLIC-ANALOGUE fixtures for the free seats, C3).'
 - id: T-314
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a quality gate - and reconcile the TWO things this tree calls "brain"
   why: 'MEASURED (D-3277 clause 4): the resolver ranks `brain` on decode_tps taken on a 2,084-token prompt while the role declares min_ctx 32768 (and plan/analyze declare 131072), and the actual cost of
@@ -2735,6 +2735,11 @@ tasks:
   - D-3199
   - BUG-1117
   - BUG-1142
+  closed: '2026-11-10'
+  closure_evidence: 'MEASURED 2026-11-10, six new receipts at 26,214 tokens, one instrument: 6bit turn 80.105 s (EXCLUDED: 27.1 GiB does not fit) / oQ4e 99.034 s (n=3, THE SEAT) / gpt-oss 120.948 s (n=3)
+    / MTP4 587.693 s. The seat did NOT move (oQ4e-mtp), and the five other seats are unchanged; check_seat_claim.py returns ''the seat claim EQUALS its derivation (6 role(s), no contradiction)''. rank_at
+    is 26,214 and not min_ctx because the engine REFUSES a full-window prompt (''Prompt is too long: 32866 tokens > 32768 maximum context length''), which raised BUG-1380 and BUG-1381'
+  closed_by: D-3424
 - id: T-315
   priority: MUST
   state: done

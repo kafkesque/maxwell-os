@@ -47,6 +47,7 @@ CONTRACT (stated because a reading layer with an implicit contract is read two w
 from __future__ import annotations
 
 import json
+import statistics
 import sys
 import tempfile
 import time
@@ -504,7 +505,11 @@ def receipts(cfg: dict[str, Any], hardware: dict[str, Any],
     return rows
 
 
-def population(cfg: dict[str, Any], measured: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, int]]:
+def population(
+    cfg: dict[str, Any],
+    measured: list[dict[str, Any]],
+    prompt_tokens: int | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """WHICH ROWS MAY BE COUNTED AS THE SAME THING — one fixture, one prompt size, one engine (BUG-1123 limb b).
 
     WHY THIS IS A SELECTOR AND NOT A FOOTNOTE. A rate is only comparable with a rate taken under the SAME
@@ -517,8 +522,9 @@ def population(cfg: dict[str, Any], measured: list[dict[str, Any]]) -> tuple[lis
     THE THREE POPULATION AXES, each declared rather than inferred (C12):
       * the DECLARED fixture id (`config/hardware_profile.yaml#record.fixture.id`) — a row from another prompt is
         not a slower reading of this one, it is a reading of another thing;
-      * the DECLARED prompt size (`record.prompt_tokens`) within `prompt_size_tolerance`, because the tokenizer
-        decides the real count and an exact match would reject every honest row;
+      * the PROMPT SIZE — `record.prompt_tokens` within `prompt_size_tolerance` for the calibration population,
+        or the size PASSED IN when a role ranks at its own context (T-314), because the tokenizer decides the real
+        count and an exact match would reject every honest row;
       * the generation-token floor (`receipts_min_decode_tokens`), because a 10-token answer is not a rate.
     The ENGINE axis is already applied upstream by `receipts()` (same chip AND same engine version), so an A/B
     arm's rows can never reach this function — the T-317 artifact is separate for exactly that reason.
@@ -530,7 +536,12 @@ def population(cfg: dict[str, Any], measured: list[dict[str, Any]]) -> tuple[lis
     record = cfg.get("record") or {}
     fixture = record.get("fixture") or {}
     declared_id = str(fixture.get("id") or "")
-    declared_size = record.get("prompt_tokens")
+    #: T-314 (D-3277 clause 4): the SIZE axis is a PARAMETER, never a constant of the reader. A role whose act is
+    #: a turn at its own context cannot be ranked on a reading taken at the calibration fixture's size, so the
+    #: size is passed in and the default stays the declared calibration size (so every existing caller is
+    #: unchanged and the guard below fires in BOTH directions: a 2k row cannot fill a 32k seat, and a 32k row
+    #: does not enter the 2k aggregate).
+    declared_size = record.get("prompt_tokens") if prompt_tokens is None else int(prompt_tokens)
     tolerance = float(cfg.get("prompt_size_tolerance") or 0)
     floor = int(cfg.get("receipts_min_decode_tokens") or 0)
     dropped = {"below_token_floor": 0, "other_fixture": 0, "other_prompt_size": 0}
@@ -544,21 +555,25 @@ def population(cfg: dict[str, Any], measured: list[dict[str, Any]]) -> tuple[lis
         if declared_id and str(row.get("fixture_id") or "") != declared_id:
             dropped["other_fixture"] += 1
             continue
-        prompt_tokens = row.get("prompt_tokens")
-        if declared_size and prompt_tokens is not None:
+        row_size = row.get("prompt_tokens")
+        if declared_size and row_size is not None:
             low, high = float(declared_size) * (1 - tolerance), float(declared_size) * (1 + tolerance)
-            if not low <= float(prompt_tokens) <= high:
+            if not low <= float(row_size) <= high:
                 dropped["other_prompt_size"] += 1
                 continue
         kept.append(row)
     return kept, dropped
 
 
-def unmeasured_remedy(cfg: dict[str, Any], model: str) -> str:
+def unmeasured_remedy(cfg: dict[str, Any], model: str, prompt_tokens: int | None = None) -> str:
     """The ACT that clears an UNMEASURED seat — reachable, exact and copy-pasteable (D-3273 clause 3, D-3100).
 
     A rail whose remedy the system refuses by construction is a dead end, and a dead end teaches its reader to
     ignore the rail. This one names the ONE command that produces the missing readings, with the count it needs.
+
+    T-314: the act is SIZE-AWARE, because a seat ranked at its own context cannot be cleared by a reading at the
+    calibration fixture's size. Naming the 2,048-token command for a 32,768-token seat would be the dead end this
+    clause exists to prevent - reachable-looking, and refused by the population selector the moment it ran.
     """
     need = int(cfg.get("min_readings_per_candidate") or 1)
     #: spelled out deliberately: MEASURED 2026-10-31, the deep reviewer twice reported this line as an unclosed
@@ -567,9 +582,125 @@ def unmeasured_remedy(cfg: dict[str, Any], model: str) -> str:
     record = cfg.get("record") or {}
     fixture_decl = record.get("fixture") or {}
     fixture = str(fixture_decl.get("id") or "the declared fixture")
+    recorded_at = int(record.get("prompt_tokens") or 0)
+    size_flag = ""
+    size_note = ""
+    if prompt_tokens is not None and int(prompt_tokens) != recorded_at:
+        size_flag = " --tokens " + str(int(prompt_tokens))
+        size_note = " at " + str(int(prompt_tokens)) + " prompt tokens (the size this role's act is measured at)"
     return ("run `python3 scripts/hardware_calibrate.py --record "
             + " ".join([model] * need)
-            + f"` — {need} reading(s) under {fixture} is what this seat requires")
+            + size_flag
+            + f"` — {need} reading(s) under {fixture}{size_note} is what this seat requires")
+
+
+#: WHICH DIRECTION A SEAT IS SORTED IN, DECLARED PER OBJECTIVE (T-314). Every historical objective here is a RATE,
+#: so "higher wins" was implied by the sort and stated nowhere; a COST cannot borrow that implication without
+#: inverting the seat. `seconds_per_item` dodges it by returning a reciprocal (items/s), which is why the review
+#: seat reads as a rate - and why a future editor could "fix" a cost objective by taking its reciprocal and
+#: silently rank the slowest model first. The direction is a declaration, not a convention.
+MINIMISED_OBJECTIVES = frozenset({"turn_seconds"})
+
+
+def rank_prompt_tokens(spec: dict[str, Any]) -> int | None:
+    """The PROMPT SIZE a role's act is measured at, resolved from the role's OWN declaration (T-314, D-3277 c4).
+
+    ABSENT means the calibration population's size, so every role that declares nothing keeps the reading it had
+    (one-way change, no silent re-ranking). `min_ctx` is the honest word for the common case - a role promises a
+    context, so its act is a turn AT that context - and it keeps the size where the requirement already lives
+    instead of adding a second number that could drift away from it (C12).
+
+    An unreadable value RAISES: a size the resolver cannot resolve is a FAULT, never "no size" (C16), because the
+    fallback would silently rank the seat on the calibration reading it was declared not to use.
+    """
+    declared = spec.get("rank_at")
+    if declared is None:
+        return None
+    if isinstance(declared, int) and not isinstance(declared, bool):
+        if int(declared) <= 0:
+            raise RuntimeError("rank_at " + str(declared) + " is not a prompt size - a role cannot be ranked at "
+                               "zero or negative tokens (T-314)")
+        return int(declared)
+    if str(declared) == "min_ctx":
+        ctx = spec.get("min_ctx")
+        if not ctx:
+            raise RuntimeError("rank_at: min_ctx is declared but this role declares no min_ctx - a seat ranked at "
+                               "a context it never promised has no referent (D-3034)")
+        return int(ctx)
+    raise RuntimeError("rank_at " + repr(declared) + " is not a size this resolver can resolve - only an integer "
+                       "or 'min_ctx' are declared words (T-314)")
+
+
+def reading_at(
+    cfg: dict[str, Any], measured: list[dict[str, Any]], prompt_tokens: int, model: str
+) -> dict[str, Any]:
+    """A candidate's rates AT ONE PROMPT SIZE, with the population it was drawn from and the act that clears it.
+
+    The SAME selector, the SAME tolerance and the SAME floor as the calibration aggregate - only the size axis
+    moves, so a class-context seat and a calibration seat are not two different measurements of the same kind.
+    An empty population is UNMEASURED plus `remedy`, never a zero, never an extrapolation: a rate read at 2,048
+    tokens cannot be SCALED to 32,768 (attention is not linear in context, MEASURED T-318: decode falls 40.5%
+    from 8k to 26k on the same artifact), so the honest answer is the missing reading.
+    """
+    kept, dropped = population(cfg, measured, prompt_tokens=int(prompt_tokens))
+    out: dict[str, Any] = {
+        "prompt_tokens": int(prompt_tokens),
+        "decode_tps": None,
+        "prefill_tps": None,
+        "n_readings": len(kept),
+        "source": "MEASURED" if kept else "UNMEASURED",
+        "dropped": dropped,
+        "remedy": None if kept else unmeasured_remedy(cfg, model, prompt_tokens=int(prompt_tokens)),
+    }
+    if kept:
+        out["decode_tps"] = round(statistics.median([float(r["decode_tps"]) for r in kept]), 2)
+        out["prefill_tps"] = round(statistics.median([float(r["prefill_tps"]) for r in kept]), 2)
+    return out
+
+
+def row_at_class(row: dict[str, Any], view: dict[str, Any]) -> dict[str, Any]:
+    """A candidate row RE-READ at one prompt size, so the seat loop needs no second set of filter rules.
+
+    The copy is deliberate: the same row object feeds every other role, and mutating it in place would leave the
+    calibration aggregate describing a population it was not drawn from - the alias drift this repo has already
+    paid for once (BUG-1371: a control that passes while proving nothing). Memory, gates, fit and declared roles
+    are size-independent and travel unchanged; only the rates, their sample size, their population and their
+    remedy move.
+    """
+    out = dict(row)
+    for key in ("decode_tps", "prefill_tps", "n_readings", "source", "dropped", "remedy"):
+        out[key] = view.get(key)
+    out["rank_prompt_tokens"] = view.get("prompt_tokens")
+    return out
+
+
+def turn_seconds(cfg: dict[str, Any], row: dict[str, Any], prompt_tokens: int | None) -> float | None:
+    """THE BRAIN'S ACT, PRICED: a COLD turn at the role's own context — prompt prefill plus the answer's decode.
+
+    WHY THIS AND NOT decode_tps (D-3277 clause 4, measured). At a 32k context the prompt is 99% of the work: on
+    the rows this repo already holds, a 26,214-token prefill bills 62.8 s (gemma-4-E4B at 417.67 t/s) to 611.2 s
+    (Qwen3.8-27B-MTP4 at 42.89 t/s, D-3199), while 128 answer tokens bill 3.2-7.9 s. A seat ranked on decode is
+    therefore ranked on the residual, and it awards the seat to a model whose TURN is ten times longer.
+
+    COLD, because the prefix cache makes every later turn cheaper and never more expensive (BUG-885 PROVEN, 22.2x
+    on a 26,240-token prefix): the cold bill is the WORST turn, which is the one a wall has to hold.
+
+    Returns None when either rate is missing, so a seat cannot be won by half an arithmetic (C16).
+    """
+    prefill = row.get("prefill_tps")
+    decode = row.get("decode_tps")
+    if prompt_tokens is None:
+        raise RuntimeError("turn_seconds was called with no prompt size - a turn objective with no declared context "
+                           "has no referent, and 0 tokens would price an empty prompt as a free one (T-314, C16)")
+    if not prefill or not decode:
+        return None
+    out_tokens = int((cfg.get("record") or {}).get("max_tokens") or 0)
+    return float(prompt_tokens) / float(prefill) + float(out_tokens) / float(decode)
+
+
+def minimise(objective: str) -> bool:
+    """Whether this objective's SMALLEST value wins — read from the declaration above, never inferred from a name."""
+    return str(objective) in MINIMISED_OBJECTIVES
 
 
 def gates(cfg: dict[str, Any], report: dict[str, Any] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
@@ -638,3 +769,112 @@ def effective_budget(cfg: dict[str, Any], budget_gb: float) -> float:
     if cap is None:
         return float(budget_gb)
     return min(float(budget_gb), float(cap))
+
+
+def selftest() -> int:
+    """Known-answer controls for the CLASS-CONTEXT reading path (T-314), offline and side-effect free.
+
+    Lives here rather than in the resolver because the resolver is 4.5 KB from the R5 deep cap and a control set
+    is exactly the kind of growth the split out of it was made for (T-221/BUG-746: split, never a raised cap).
+
+    THE CONTROL THAT MATTERS is `turn_seconds` #3: a model with the BETTER decode and the WORSE turn must lose. It
+    is built from two rows whose numbers make the two rankings disagree, because a control where both objectives
+    pick the same winner proves nothing about the objective that was changed (BUG-1371's class inside a test).
+    """
+    checks: list[tuple[str, Any, Any]] = []
+
+    def check(name: str, got: Any, want: Any) -> None:
+        checks.append((name, got, want))
+
+    cfg: dict[str, Any] = {
+        "record": {
+            "prompt_tokens": 2048,
+            "max_tokens": 128,
+            "fixture": {"id": "echo-v1"},
+        },
+        "prompt_size_tolerance": 0.15,
+        "receipts_min_decode_tokens": 24,
+        "min_readings_per_candidate": 1,
+    }
+
+    def row(model: str, size: int, prefill: float, decode: float, gen: int = 128) -> dict[str, Any]:
+        return {
+            "model": model, "prompt_tokens": size, "prefill_tps": prefill, "decode_tps": decode,
+            "generation_tokens": gen, "fixture_id": "echo-v1",
+        }
+
+    at_2k = row("M", 2095, 400.0, 55.2)
+    at_32k = row("M", 32768, 120.0, 33.0)
+
+    # ── the size WORD, resolved from the role's own declaration ──────────────────────────────────────────────
+    check("rank_at: min_ctx resolves to the role's declared context",
+          rank_prompt_tokens({"rank_at": "min_ctx", "min_ctx": 32768}), 32768)
+    check("rank_at: an integer is taken as itself", rank_prompt_tokens({"rank_at": 8192}), 8192)
+    check("rank_at: ABSENT means the calibration population (one-way change)",
+          rank_prompt_tokens({"min_ctx": 32768}), None)
+    for bad, label in (
+        ({"rank_at": "context"}, "an unknown word"),
+        ({"rank_at": "min_ctx"}, "min_ctx with no min_ctx declared"),
+        ({"rank_at": 0}, "a zero size"),
+    ):
+        try:
+            rank_prompt_tokens(bad)
+            check("rank_at: " + label + " RAISES (a size that cannot resolve is a fault)", "no raise", "raise")
+        except RuntimeError:
+            check("rank_at: " + label + " RAISES (a size that cannot resolve is a fault)", "raise", "raise")
+
+    # ── the guard fires in BOTH directions ───────────────────────────────────────────────────────────────────
+    kept, dropped = population(cfg, [at_2k, at_32k])
+    check("population: the CALIBRATION seat keeps the 2k row", len(kept), 1)
+    check("population: ... and refuses the class-context row (it is another measurement)",
+          dropped["other_prompt_size"], 1)
+    kept, dropped = population(cfg, [at_2k, at_32k], prompt_tokens=32768)
+    check("population: a 32k seat keeps the 32k row", len(kept), 1)
+    check("population: ... and refuses the 2k row (the exact defect T-314 names)",
+          dropped["other_prompt_size"], 1)
+
+    # ── an empty class population is UNMEASURED plus the ACT, never a zero and never an extrapolation ────────
+    empty = reading_at(cfg, [at_2k], 32768, "SomeModel")
+    check("reading_at: no class-context row is UNMEASURED", empty["source"], "UNMEASURED")
+    check("reading_at: the remedy names the CLASS-CONTEXT act, so it is not a dead end",
+          "--tokens 32768" in str(empty["remedy"]), True)
+    check("reading_at: the calibration remedy does NOT name a size (nothing changed for existing seats)",
+          "--tokens" in unmeasured_remedy(cfg, "SomeModel"), False)
+    filled = reading_at(cfg, [at_2k, at_32k], 32768, "M")
+    check("reading_at: the class population yields the class rates", (filled["prefill_tps"], filled["decode_tps"]),
+          (120.0, 33.0))
+
+    # ── THE CONTROL THAT MATTERS: the better DECODE has the worse TURN ──────────────────────────────────────
+    fast_decode = row("A", 32768, 400.0, 20.0)   # 81.9 s prefill + 6.4 s decode
+    slow_decode = row("B", 32768, 40.0, 60.0)    # 819.2 s prefill + 2.1 s decode
+    turn_a = turn_seconds(cfg, fast_decode, 32768)
+    turn_b = turn_seconds(cfg, slow_decode, 32768)
+    check("turn_seconds: the WORSE decoder wins the TURN (prefill is the bill, D-3277 c4)",
+          (turn_a is not None and turn_b is not None and turn_a < turn_b), True)
+    check("turn_seconds: ... while a decode ranking would have seated the other model",
+          float(slow_decode["decode_tps"]) > float(fast_decode["decode_tps"]), True)
+    check("turn_seconds: both legs are IN the arithmetic, not just the prompt",
+          round(float(turn_b or 0), 3), round(32768 / 40.0 + 128 / 60.0, 3))
+    check("turn_seconds: half a rate is None, never a number", turn_seconds(cfg, {"prefill_tps": 100.0}, 32768),
+          None)
+
+    # ── the direction is DECLARED, not inferred from a name ──────────────────────────────────────────────────
+    check("minimise: a cost objective sorts ASCENDING (smallest wins)", minimise("turn_seconds"), True)
+    check("minimise: a rate objective is untouched", minimise("decode_tps"), False)
+    check("minimise: the review seat's reciprocal rate stays a rate", minimise("seconds_per_item"), False)
+
+    # ── re-reading a row at a size must not touch the row other roles are reading ────────────────────────────
+    original = dict(at_2k)
+    re_read = row_at_class(at_2k, filled)
+    check("row_at_class: the source row is NOT mutated", at_2k, original)
+    check("row_at_class: the copy carries the class rates and names its size",
+          (re_read["prefill_tps"], re_read["rank_prompt_tokens"]), (120.0, 32768))
+    check("row_at_class: size-independent facts travel unchanged", re_read["model"], "M")
+
+    bad = 0
+    for name, got, want in checks:
+        if got != want:
+            bad += 1
+            print(f"FAIL  {name}: got {got!r}, want {want!r}")
+    print(f"calib_reading selftest: {len(checks) - bad}/{len(checks)} control(s) pass")
+    return 0 if bad == 0 else 1

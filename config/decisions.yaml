@@ -35465,3 +35465,44 @@ decisions:
     BUG-1374 and, per D-3291, an acknowledgement of a decision that shares no bug would be the same bookkeeping claim in the other direction.'
   supersedes: []
   does_not_supersede: []
+- id: D-3424
+  date: '2026-11-10'
+  state: RESOLVED
+  category: MODEL ROUTING / MEASUREMENT / SEAT LAW (T-314, BUG-1380, BUG-1381)
+  title: THE BRAIN SEAT IS RANKED ON A COLD TURN AT THE CLASS CONTEXT - the measured turn table, the seat that HELD, the candidate that was excluded by RESIDENCY rather than by speed, and the vocabulary
+    half handed to T-319
+  decision: 'D-3277 clause 4 ordered that no seat may be won by a quantity that is not the role''s cost, and named T-314 as its carrier. Implemented: `roles.brain` is ranked on `turn_seconds` - a COLD turn
+    at the class context (prompt prefill plus the answer''s decode) - over receipts taken AT that size, with the size declared on the role as `rank_at: 26214` (the class working set for a 32,768-token window,
+    0.8 x 32768, the figure config/agent_context.yaml already declares) and stated in the generated face as `rank_prompt_tokens`. A candidate with no reading at that size is UNMEASURED and prints the act
+    that clears it; nothing is scaled from a 2,048-token rate. THE SEAT DID NOT MOVE: Qwen3.6-35B-A3B-oQ4e-mtp holds brain, now at 99.034 s per cold turn (n=3) instead of 55.2 tok/s of decode at 2,048 tokens.
+    Qwen3.6-35B-A3B-6bit has the FASTEST turn (80.105 s) and is EXCLUDED by RESIDENCY (27.1 GiB against the prefill-safe usable budget), which the old objective could not say - it simply ranked 6bit second
+    on a residual. Nothing routes off the generated face (BUG-1117) and no route was changed. The second half of T-314 - that this tree calls two different things "brain" - is CLASSIFIED, not performed:
+    renaming the face is T-319''s act, which already owns it with its own gate (writer and face move in one act, `route_seat.py --check` identical before and after), so T-314 is closed with the remaining
+    act RE-POINTED rather than duplicated. Two defects found while measuring are registered and NOT bundled (D-3038): BUG-1380 (a declared served window is contested by nothing, and one artifact carries
+    two windows under two ids) and BUG-1381 (a role''s min_ctx is never tested against the seated model''s served window).'
+  tasks:
+  - T-314
+  - T-319
+  - T-313
+  bugs:
+  - BUG-1380
+  - BUG-1381
+  related:
+  - D-3277
+  - D-3273
+  - D-3199
+  - D-3189
+  - BUG-1117
+  - BUG-1142
+  - BUG-1123
+  - D-3421
+  files:
+  - config/hardware_profile.yaml
+  - config/model_roles.yaml
+  - config/model_assignments.yaml
+  - scripts/hardware_calibrate.py
+  - scripts/lib/calib_reading.py
+  - governance/calibration_receipts.jsonl
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede: []

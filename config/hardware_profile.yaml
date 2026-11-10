@@ -220,9 +220,24 @@ roles:
   # fastest model wins" and looked identical to a deliberate choice. Every entry states WHAT STANDS IN for the
   # missing gate and is labelled ACCEPTED-NOT-MEASURED; the resolver reports a bare null as a fault.
   brain:
-    objective: decode_tps
+    objective: turn_seconds
     require_gate: null
     min_ctx: 32768
+    #: T-314 / D-3277 clause 4 (2026-11-10): THE SEAT IS RANKED ON THE BRAIN'S ACT, NOT ON A RESIDUAL. The act is
+    #: a COLD TURN at the class context - prompt prefill plus the answer's decode - because at 26,214 tokens the
+    #: prefill bill is 76-581 s against 2.7-6.7 s of decode (MEASURED today, four candidates, one instrument), so a
+    #: decode ranking decides the seat on ~4% of the turn and awarded it to the slowest-but-one TURN.
+    #:
+    #: `rank_at` is THE CLASS WORKING SET for a 32,768-token window (0.8 x 32768), the figure this repo already
+    #: declares at config/agent_context.yaml#measured_20261014.derived_trigger_local_32k and as `working_set` on the
+    #: task classes. It is NOT `min_ctx`, and that is a MEASURED limit rather than a preference: the engine refuses
+    #: a full-window prompt, and this exact seat proved it - `--tokens 32768` returned
+    #: `HTTP 400: Prompt is too long: 32866 tokens > 32768 maximum context length` on gpt-oss-20b-MXFP4-Q8, whose
+    #: `max_model_len` the engine reports as 32768. A role that promises 32,768 tokens can still only SEND a prompt
+    #: that leaves room for its answer, so the ranking size is the context the harness actually fills.
+    #: A candidate with no reading AT this size is UNMEASURED and prints the act that clears it (never a scaled
+    #: 2,048-token rate: attention is not linear in context, MEASURED T-318, decode falls 40.5% from 8k to 26k).
+    rank_at: 26214
     ungated_accepted:
       date: 2026-10-27
       status: ACCEPTED-NOT-MEASURED

@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1222 bugs (304 open / 916 closed / 2 held; highest OPEN = BUG-1379) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1520 decisions (census stamp 274164b7850e28fc, 2026-11-10) · 1224 bugs (306 open / 916 closed / 2 held; highest OPEN = BUG-1381) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1519 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1519, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1520 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 437 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1520, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -32,11 +32,11 @@
 > | T-181 | 🔴 MUST | 🔴 open | THE ADMISSION - the fifth transition is DECLARED, counted and PLANNED (D-3051): what remains is the word on wh | MEASURED 2026-10-16 by the FIRST live reading of scripts/plan_admission.py: 2,811 files in |
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
-> | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
+> | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
 >
-> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -41187,3 +41187,101 @@ for ever, which is the state this entry exists to make visible rather than silen
 NOT URGENT, AND NOT HIDDEN: scripts/hardware_calibrate.py already prints this row as `-` (no bytes) and
 UNMEASURED (n=0), so no reader is misled today. It is logged because "every candidate can renew" is now FALSE for
 exactly one named reason, and a reason that lives only in a report nobody diffs is how a candidate list rots.
+## BUG-1380 (HIGH, OPEN 2026-11-10) — THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED SERVED WINDOW AGAINST THE RUNTIME, AND THE SAME ARTIFACT CARRIES TWO WINDOWS UNDER TWO IDS
+
+**FOUND 2026-11-10 ~16:14 while measuring T-314's class-context readings.** The measurement itself is what
+exposed it: `python3 scripts/hardware_calibrate.py --record gpt-oss-20b-MXFP4-Q8 --tokens 32768` returned
+
+    SKIP gpt-oss-20b-MXFP4-Q8: instrument exit 1 FATAL: the engine refused or did not answer
+    (HTTP Error 400: Bad Request)
+
+and the engine's own log names the arithmetic (`~/.omlx/logs/server.log`):
+
+    2026-11-10 16:13:15 - omlx.server - WARNING - POST /v1/chat/completions → 400:
+    Prompt is too long: 32866 tokens > 32768 maximum context length
+
+**THE DECLARATION IT CONTRADICTS.** `config/agent_context.yaml#measured_20261014.served` reads
+`gpt-oss-20b-MXFP4-Q8: 131072`, and the same block records `reachability: {gpt-oss-20b-MXFP4-Q8: '50082 prompt
+tokens accepted (declared 131072)'}` — a reading taken 2026-10-14 under an EARLIER engine. The engine installed
+today (0.7.3) reports, measured this minute:
+
+    $ curl -s -H "Authorization: Bearer <local>" http://127.0.0.1:11435/v1/models
+    gpt-oss-20b-MXFP4-Q8                    max_model_len=32768
+    mlx-community--gpt-oss-20b-MXFP4-Q8     max_model_len=131072
+
+**TWO LIMBS, AND THE SECOND IS THE ONE THAT WILL BITE.**
+
+**(1) A DECLARED SERVED WINDOW IS CONTESTED BY NOTHING.** This is BUG-1201's shape one quantity over: an engine
+upgrade invalidated a claim, and no rail compares the register to the runtime, so the register kept advertising
+a window the runtime had stopped granting. It did not fail silently by accident — it failed silently because
+nothing asks. The register's own rule for every other rate is that a reading must carry the conditions it was
+taken under; the window has no such discipline, and `50082 accepted` was true on 2026-10-14 and is false today.
+
+**(2) THE ALIAS AND THE CANONICAL ID DISAGREE ABOUT THE SAME SUBJECT.** D-3421 settled that a namespaced id is
+the SAME BYTES as its declared model (it must resolve, never fault). Here the two ids that resolve to one
+artifact declare windows that differ by 4x: `gpt-oss-20b-MXFP4-Q8` = 32,768 and `mlx-community--gpt-oss-20b-MXFP4-Q8`
+= 131,072. A caller routed through the alias would be told a 50,082-token prompt is admissible, while the same
+bytes under the canonical id refuse at 32,866. **Which window is TRUE is not decidable from the repository** —
+that is exactly why this is logged rather than "fixed": writing 32,768 into the register would launder a
+possibly mis-set engine flag into the truth, and writing 131,072 would contradict the runtime that answers.
+
+**WHY IT MATTERS BEYOND ONE MODEL.** BUG-1091's whole allowance arithmetic divides a role's working set by a
+prefill rate and subtracts the bill from a budget; every term of it depends on knowing how much context a role
+may ACTUALLY fill. A register that overstates a window prices a turn nobody can send. And T-314's rank size had
+to be chosen around it: `rank_at: min_ctx` (32,768) is physically impossible on this artifact, which is why the
+seat ranks at the declared class working set (26,214) instead — the defect shaped the fix, and the fix records it.
+
+**THREE HONEST EXITS, none of them taken by this entry (the choice is an owner word).**
+(a) the engine's registration is the truth: correct the register to 32,768 and re-assert the alias, with the
+    measurement as the warrant;
+(b) the register is the truth and the engine's registration regressed at the 0.7.3 upgrade: repair the
+    registration and re-measure reachability at 131,072 before any register edit;
+(c) the alias is a DIFFERENT artifact (a different quant that happens to share bytes-count) and must stop
+    resolving to the canonical model — which would revisit D-3421's subject rule for this one pair.
+**Nothing is edited here.** The buglog is append-only and the two exit paths write different files.
+
+**RED LOOP (RED now, GREEN when the two readings agree).**
+
+    curl -s -H "Authorization: Bearer sk-maxwell-local" http://127.0.0.1:11435/v1/models \
+      | python3 -c "import json,sys; print({m['id']: m['max_model_len'] for m in json.load(sys.stdin)['data'] if 'gpt-oss' in m['id']})"
+    python3 -c "import yaml; print(yaml.safe_load(open('config/agent_context.yaml'))['measured_20261014']['served']['gpt-oss-20b-MXFP4-Q8'])"
+
+GREEN = the two numbers are equal, or the register states WHY they differ and which id routes what.
+
+## BUG-1381 (HIGH, OPEN 2026-11-10) — A ROLE DECLARES `min_ctx` AND NOTHING TESTS THAT THE SEATED MODEL CAN SERVE IT: THE POOL FILTERS ON MEMORY AND ON GATES, NEVER ON THE WINDOW IT PROMISES
+
+**FOUND 2026-11-10 while implementing T-314** (`rank_at` had to resolve a role's context, which is the moment a
+reader asks whether the model can hold it). `scripts/hardware_calibrate.py#resolve` filters a role's pool on
+`role in row["roles"]`, `row["fits"]` (WEIGHTS against the prefill-safe usable budget), `row["source"] ==
+"MEASURED"`, the role's `require_gate`, and the lineage bar — and on nothing else. `min_ctx` is READ by this file,
+but only for the KV working-set report (`declared_min_ctx`, line ~802): it never enters eligibility.
+
+**MEASURED, and it needs no inference.** `config/hardware_profile.yaml#candidates` declares
+`min_ctx: {plan: 131072, analyze: 131072}` for FOUR candidates whose engine window is smaller than that:
+
+| candidate | declared min_ctx (plan/analyze) | engine `max_model_len` today |
+|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | 131072 | **32768** |
+| Qwen3-Coder-30B-A3B-Instruct-MLX-4bit | 131072 | **32768** |
+| gemma-4-E4B-it-MLX-4bit | 131072 | **32768** |
+| Phi-4-mini-instruct-8bit | 131072 | **32768** |
+
+So a role whose declared work is a 131,072-token context can be filled by a model that refuses at 32,866 — the
+resolver would render it `MEASURED QUALIFIED` and the failure would appear at the first long turn, in the shape
+BUG-1091 measured (a turn that cannot be paid for) rather than at the seat, where it belongs.
+
+**WHY IT HAS NOT FIRED YET, WHICH IS NOT A DEFENCE.** `analyze` requires the `plan_quality` gate, and today's
+passing rows happen to be artifacts with large windows, so the seat has been right by luck. The same file already
+records why that is not good enough: BUG-1123's margin held "by luck, and a near-double margin is a decision made
+on a defect." A gate is a quality verdict about a TASK; it says nothing about a WINDOW.
+
+**THE FIX SHAPE (registered, NOT bundled — D-3038 scope discipline).** Eligibility gains ONE test keyed on the
+role's OWN declaration: a candidate may fill a role only if its SERVED window is at least `min_ctx` for that role,
+where the served window is read from the engine (`max_model_len`) or from a register that a rail contests against
+the engine — and BUG-1380 is the reason that second half must land first: today the register's figure is the
+wrong one, so testing against it would certify a seat that cannot be served.
+
+**RED LOOP (RED now).** `python3 scripts/hardware_calibrate.py --check --json` returns a table row for
+`gpt-oss-20b-MXFP4-Q8` with `roles` containing `plan`/`analyze`, `fits: true`, and no field naming a window; the
+engine reports `max_model_len=32768`. GREEN = such a row is EXCLUDED from `plan`/`analyze` with the arithmetic
+named (`32768 < 131072 declared min_ctx`), and a candidate that meets it is not excluded.

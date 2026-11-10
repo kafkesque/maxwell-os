@@ -170,6 +170,25 @@ def scan_source(rel: str, source: str, cfg: dict[str, Any]) -> tuple[set[str], s
     return layer_hits, boot_hits
 
 
+def decode_source(rel: str, raw: bytes) -> str:
+    """Decode ONE of this tree's own modules, STRICT, NAMING the artifact when it cannot be decoded (C16/BUG-521).
+
+    WHY THIS IS NOT `errors="replace"` (D-2642, paid in code 2026-11-10 - the same payment D-2982 made in
+    scripts/check_config_defaults.py, whose declaration was then deleted rather than left STALE). A repair does not
+    crash: it CHANGES the text, and this rail would then attribute the resulting import shape to the FILE rather
+    than to a defect in its bytes - a census of code that is not on disk. The failure names the module and the byte
+    offset, which a bare UnicodeDecodeError cannot (the error leak scripts/lib/artifact_encoding.py exists to
+    prevent). Paid, never declared: config/silent_repair.yaml classifies a source read that still repairs silently
+    as `debt`, and a debt is a measurement that may only FALL.
+    """
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise SystemExit(f"FAIL import-contract: {rel} is not valid UTF-8 ({exc.reason} at byte {exc.start}) - "
+                         f"a source whose bytes were repaired would be censused as code that is not on disk "
+                         f"(C16/BUG-521)") from exc
+
+
 def scan_tree(cfg: dict[str, Any], roots: tuple[str, ...] = SCAN_ROOTS) -> tuple[set[str], set[str]]:
     """Scan the tree. A file with no module-level bootstrap cannot violate R2, so it costs one parse."""
     layer: set[str] = set()
@@ -179,7 +198,7 @@ def scan_tree(cfg: dict[str, Any], roots: tuple[str, ...] = SCAN_ROOTS) -> tuple
             if "__pycache__" in str(p):
                 continue
             rel = p.relative_to(REPO).as_posix()
-            l_hits, b_hits = scan_source(rel, p.read_text(encoding="utf-8", errors="replace"), cfg)
+            l_hits, b_hits = scan_source(rel, decode_source(rel, p.read_bytes()), cfg)
             layer |= l_hits
             boot |= b_hits
     return layer, boot
@@ -199,6 +218,15 @@ _PIPE_LIB = "from scripts.lib.write_guard import append_lines\n"
 _PIPE_RAIL = "from scripts.cloud_balance import read\n"
 _SCRIPTS_RAIL = "from scripts.check_x import main\n"
 _SCRIPTS_PIPE = "from pipeline.io_guard import safe_write\n"
+
+
+def refusal_of(rel: str, raw: bytes) -> str:
+    """The message `decode_source` refuses with, or "" when it decodes - so a control can read the refusal."""
+    try:
+        decode_source(rel, raw)
+    except SystemExit as exc:
+        return str(exc)
+    return ""
 
 
 def selftest() -> int:
@@ -253,6 +281,13 @@ def selftest() -> int:
          faults(set(), {"x::y"}) == ([], ["x::y"])),
         ("DEBT: an exact match is quiet in BOTH directions",
          faults({"x::y"}, {"x::y"}) == ([], [])),
+        # READ (D-2642, paid in code 2026-11-10): the rail decodes its own subjects strictly. BOTH directions -
+        # a refusal-only control would also pass if decode_source refused EVERYTHING.
+        ("READ: a source whose bytes are not UTF-8 is REFUSED BY NAME, never repaired",
+         "pipeline/bad.py" in refusal_of("pipeline/bad.py", b"x = '\xff'\n")),
+        ("READ: a valid UTF-8 source carrying non-ASCII text decodes unchanged (strict is not ASCII)",
+         decode_source("pipeline/a.py", "# em dash \u2014 here\n".encode())
+         == "# em dash \u2014 here\n"),
     ]
     bad = 0
     for name, ok in rows:

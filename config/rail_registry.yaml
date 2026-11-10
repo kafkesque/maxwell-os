@@ -503,6 +503,12 @@ families:
     - scripts/check_config_duplicate_keys.py
     - scripts/check_declared_routes.py
     - scripts/check_declaration_consumers.py
+    #: T-359/D-3401: the DECIDABILITY rail belongs to F2 and not to F3. Its subject is a DECLARED VALUE (the
+    #: `gate` cell of a live task row) whose every command must RESOLVE against the tree, plus a ceiling read
+    #: from a declared home and allowed only to FALL - the same species as check_declared_routes one level
+    #: down. MEASURED 2026-11-10: it was a ladder rail with NO family at all, so the invariant it guards had no
+    #: owner and check_rail_families read 146 subjects against 145 declared members.
+    - scripts/check_task_decidability.py
     - scripts/check_derivation_homes.py
     - scripts/check_model_claims.py
     - scripts/check_rail_registry.py

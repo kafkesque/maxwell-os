@@ -95,6 +95,24 @@ def _bytes_of(path: Path) -> int:
     return total
 
 
+def _decode_surface(rel: str, raw: bytes) -> str:
+    """Decode one declared CITATION SURFACE, strict, NAMING it when it cannot be decoded (C16/BUG-511).
+
+    WHY STRICTER THAN EVERY OTHER READ HERE (D-2642, paid in code 2026-11-10). `_cited_names` decides whether an
+    archive row is CITED, and the ROUTE follows from that verdict. A repair (`errors="replace"`) does not crash - it
+    turns the bad byte into U+FFFD - so a name can move in or out of a substring test, and the consequence is not a
+    misreported count: it can mis-route a DELETION. 0xD1 is an em dash in Mac Roman and 'N-tilde' in cp1252
+    (BUG-511), so neither a guess nor a repair is detectably wrong downstream. A citation surface is an artifact
+    whose encoding is a declared fact, therefore it is decoded strictly and the failure names the surface.
+    """
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise SystemExit(f"FATAL: citation surface {rel} is not valid UTF-8 ({exc.reason} at byte {exc.start}) - "
+                         f"a repaired byte can move a name in or out of the CITED test that decides a deletion "
+                         f"route (C16/BUG-511)") from exc
+
+
 def _cited_names(cfg: dict) -> str:
     """The CONCATENATED text of every declared citation surface. One read, then substring tests."""
     blob: list[str] = []
@@ -102,7 +120,7 @@ def _cited_names(cfg: dict) -> str:
         p = ROOT / rel
         if p.is_file():
             try:
-                blob.append(p.read_text(encoding="utf-8", errors="replace"))
+                blob.append(_decode_surface(rel, p.read_bytes()))
             except OSError:
                 continue
     return "\n".join(blob)
@@ -449,7 +467,22 @@ def selftest() -> int:
     if "3 of 5" not in line:
         fails += 1
         print(f"  !! FAIL rotation must leave 2 of 5 standing, got: {line}")
-    print(f"reclaim-audit --selftest: {len(cases) + 1 - fails}/{len(cases) + 1} known answers")
+    # a READ control (D-2642, paid in code 2026-11-10): a citation surface whose bytes are not UTF-8 must be REFUSED
+    # BY NAME, never repaired - a repaired byte can move a name in or out of the CITED test that decides a deletion
+    # route (BUG-511). BOTH directions: a refusal alone would also pass if the reader refused EVERYTHING.
+    try:
+        _decode_surface("governance/x.md", b"see \xff the thing")
+    except SystemExit as exc:
+        if "governance/x.md" not in str(exc):
+            fails += 1
+            print(f"  !! FAIL the UTF-8 refusal must NAME the surface, got: {exc}")
+    else:
+        fails += 1
+        print("  !! FAIL a non-UTF-8 citation surface was REPAIRED instead of refused (C16/BUG-511)")
+    if _decode_surface("governance/x.md", "em dash \u2014 here".encode()) != "em dash \u2014 here":
+        fails += 1
+        print("  !! FAIL a valid UTF-8 surface did not decode unchanged (strict is not ASCII)")
+    print(f"reclaim-audit --selftest: {len(cases) + 3 - fails}/{len(cases) + 3} known answers")
     return 0 if fails == 0 else 1
 
 

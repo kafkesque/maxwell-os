@@ -626,7 +626,12 @@ def render(report: dict[str, Any], cfg: dict[str, Any]) -> int:
     for hazard in report["prefix_hazards"]:
         print(f"== PREFIX - {hazard['hazard']}: {hazard['state']} - {hazard['detail']}")
     if faults:
-        print(f"\nFAIL agent-context: {len(faults)} declared fault(s)")
+        #: THE WORD FOLLOWS THE DECLARED CODE, NOT A LITERAL (C12; and this is BUG-1371's class one rail over - a
+        #: message that mislabels its own state). `fault` is declared 2, and the recipe maps 2 to ok, so this
+        #: reading is OWNER-OWED: loud, never fatal (BUG-457). MEASURED 2026-11-10: the ladder recorded this very
+        #: line `ok 0.2s` while its printed "FAIL" led a reader of the log to count it among the six real faults.
+        fatal = exit_code(cfg, "fault") == exit_code(cfg, "error")
+        print(f"\n{'FAIL' if fatal else 'OWED'} agent-context: {len(faults)} declared fault(s)")
         for fault in faults:
             print(f"   - {fault}")
         return exit_code(cfg, "fault")

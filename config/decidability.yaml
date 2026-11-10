@@ -26,7 +26,10 @@ reasons: [word_owed, third_party_owed, instrument_missing]
 ceiling:
   #: The count of live rows that name no command and declare no reason. MEASURED 2026-11-09 over 77 live rows:
   #: 8 name an existing script path, 4 an existing just recipe, 65 name nothing. This number MAY ONLY FALL.
-  undecidable_max: 65
+  #: SHRUNK 65 -> 64 (2026-11-10): the 2026-11-10 whole-set run observed 64, and the rail REFUSED to read a
+  #: declaration higher than the debt it had measured ("a ceiling may only decrease, so a rail born red cannot be
+  #: muted by editing config"). Paying the debt is this line, and it may not be paid back.
+  undecidable_max: 64
   shrink_only: true
 
 rail:

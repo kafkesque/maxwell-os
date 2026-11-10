@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1218 bugs (305 open / 911 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1220 bugs (305 open / 913 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
@@ -40649,3 +40649,95 @@ the rails themselves read clean on the live tree.
 WHAT THIS DOES NOT CLAIM. It does not claim the two rails had ever produced a torn count - the hazard is a WINDOW, and
 no receipt here shows it opening. It claims the class BUG-1240 declared closed was still open in two places, and that
 the ladder caught it while every governance rail was green.
+
+## BUG-1376 (MED, FIXED 2026-11-10) - TWO MODULES READ THIS TREE'S OWN ARTIFACTS WITH `errors="replace"`, AND ONE OF THEM DECIDES A DELETION ROUTE FROM THE BYTES IT REPAIRED
+
+MEASURED 2026-11-10 by the whole-set ladder (`just health-full`, 234 lines, rc=1): `check_silent_repair.py --check`
+reported `debt 13 of ceiling 13 | unknown 2` and named both sites - `scripts/check_import_contract.py:182` and
+`scripts/reclaim_audit.py:105`, each `read_text(encoding="utf-8", errors="replace")`. BOTH ARE NEW CODE: they are two of
+the six modules that entered that census between the 2026-11-08 receipt and today (BUG-1375's sitting added none of
+them), so this is not rot in an old reader but a class that came back the day after it was last paid.
+
+WHY IT IS NOT A STYLE POINT (C16/BUG-511).
+- `check_import_contract.py:182` decoded every `.py` under the scan roots. A repair does not crash, it CHANGES the text,
+  and the rail would then attribute the resulting import shape to the FILE instead of to a defect in its bytes: a census
+  of code that is not on disk. `scripts/check_config_defaults.py` already paid this exact debt the same way (D-2982) and
+  its declaration in `config/silent_repair.yaml` was DELETED rather than left STALE - the precedent was already in the
+  policy file, which is why no new decision was needed to repeat it.
+- `reclaim_audit.py:105` was worse, because of what it feeds. `_cited_names()` concatenates every declared citation
+  surface and `classify()` uses a SUBSTRING TEST over that blob to decide whether an archive row is CITED - and the ROUTE
+  follows the verdict. A byte repaired to U+FFFD can move a name in or out of that test and so mis-route a DELETION.
+  0xD1 is an em dash in Mac Roman and 'N-tilde' in cp1252 (BUG-511), so the error is undetectable downstream: neither a
+  guess nor a repair is detectably wrong to a later reader.
+
+THE CLASSIFICATION WAS FORCED, NOT CHOSEN. `config/silent_repair.yaml` admits exactly three verdicts: `allowed` (the
+bytes are a FOREIGN stream - an HTTP body, a runtime log), `debt` (an artifact/source read that still repairs), or
+DRIFT. Both sites read this tree's own artifacts, so `allowed` is false; debt sits AT its ceiling 13 of 13 and is
+SHRINK-ONLY (D-2642), so a fifteenth entry cannot be declared. Exactly one honest act remained: remove the repair.
+
+FIX (paid in code, never declared). Each site gained a named STRICT decoder - `decode_source(rel, raw)` and
+`_decode_surface(rel, raw)` - that decodes UTF-8 and, when it cannot, exits with a message naming the artifact, the
+reason and the byte offset. Strictness ALONE would have been a different C16 defect: a bare `UnicodeDecodeError` names
+no artifact, which is the error leak `scripts/lib/artifact_encoding.py` exists to prevent. `_cited_names` keeps its
+`except OSError: continue` (a surface that vanishes between `is_file()` and the read is tolerated - unchanged), and
+`scan_tree` now passes `p.read_bytes()` through the decoder.
+
+PROOF, both directions (a refusal-only control would also pass if the decoder refused EVERYTHING):
+- `check_import_contract.py --selftest`: 13 -> 15 known answers; the two new ones are "a source whose bytes are not UTF-8
+  is REFUSED BY NAME, never repaired" and "a valid UTF-8 source carrying non-ASCII text decodes unchanged (strict is
+  not ASCII)".
+- `reclaim_audit.py --selftest`: 12 -> 14 known answers, the same pair over a citation surface.
+- `check_silent_repair.py --check`: `unknown 2` -> `unknown 0`, `debt 13 of ceiling 13`, and the rail now reads OWED
+  (2, loud not fatal) instead of DRIFT (1, fatal). NO CONFIG EDIT: the ceiling did not move, because the class was paid
+  and not muted.
+- `reclaim_audit.py` live: output identical to before the fix (9 homes, 2001 entries, 674 regenerable / 965 git_duplex /
+  104 sole_copy / 258 cited). That is the point: the repair was INERT on today's bytes and would have stayed invisible
+  until the day a byte disagreed. The pattern is machine-visible, which is the only reason the ladder saw it first.
+- `ruff check` clean on both files; suite 653/653 green.
+
+## BUG-1377 (LOW, FIXED 2026-11-10) - THE AGENT-CONTEXT PROBE PRINTED "FAIL" FOR ITS OWN OWNER-OWED READING, AND THAT WORD MISLED THE TRIAGE OF A 234-LINE LADDER RUN
+
+MEASURED 2026-11-10. One `just health-full` run printed BOTH `FAIL agent-context: 1 declared fault(s)` /
+`- Seed-OSS-36B-Instruct-4bit: unverifiable` AND, forty lines later, `ok 0.2s python3
+scripts/agent_context_probe.py || [ $? -eq 2 ]`. Both statements are true: the rail returns the DECLARED `fault` code
+(2), the recipe maps 2 to ok, and `run_ladder.py` records the line `ok`. But the rail's own sentence says FAIL, so a
+reader scanning 3,500 lines of ladder output counted it among the six `FAULT rc=1` lines. It was not one of them - the
+six were task-decidability, delegate-coverage (BUG-1374), silent-repair (BUG-1376), archive-index, rail-families and the
+test suite. Nothing was broken by this; a TRIAGE was, in the direction that wastes work.
+
+WHY IT IS A DEFECT AND NOT COSMETIC (BUG-1371's class, one rail over: a diagnostic that mislabels its own state). The
+declared contract is `config/agent_context.yaml#exit_codes` = `ok: 0 / fault: 2 / error: 1`, and rc 2 is precisely the
+owner-owed state BUG-457 defines - loud, never fatal. A literal FAIL for a non-failing tri-state makes the artifact a
+human reads (the log) disagree with the artifact a machine reads (the rc), and the human side is the one that decides
+what to work on next. This bug's entire cost is an incorrect reading of evidence, which is the failure mode Maxwell OS
+exists to make impossible.
+
+FIX. The word now FOLLOWS the declared code rather than being a literal (C12): `fatal = exit_code(cfg, "fault") ==
+exit_code(cfg, "error")`, printing `FAIL` only then and `OWED` otherwise. The rc, the fault list and the `FAIL-CLOSED`
+path (`ProbeError`, the probe's OWN failure) are UNCHANGED - a genuine probe failure still says FAIL. No historical
+quotation was edited: the `FAIL agent-context: N declared fault(s)` strings in `governance/HANDOFF_*.md` and in earlier
+buglog blocks are records of what the instrument said at the time, and those records are append-only.
+
+PROOF. `python3 scripts/agent_context_probe.py` -> `OWED agent-context: 1 declared fault(s)`, rc 2 (unchanged);
+`--selftest` 24/24 green; `--prefix-audit` ok (10 byte-stable prefixes, 1 built per call, declared minimum 10);
+`ruff check` clean. The owner-owed fault itself (`Seed-OSS-36B-Instruct-4bit: unverifiable` - a model the harness
+declares that the server serves no window for) is UNTOUCHED, because it is a real reading awaiting a decision, not a
+wording problem.
+
+## BUG-1374 (MED, OPEN 2026-11-10) - AMENDMENT: AFTER FIVE REPAIRS THIS IS THE ONLY FAULT LEFT IN THE 234-LINE LADDER, AND THAT IS STILL THE CORRECT READING
+
+MEASURED 2026-11-10 (the same day, after the walk). The whole-set run recorded SIX `FAULT rc=1` lines. Five were
+repairable and are repaired and each verified individually: task-decidability (ceiling paid 65 -> 64, BUG-1376's
+sitting's earlier limb), silent-repair (BUG-1376, `unknown 2` -> `unknown 0`), archive-index (regenerated, `ok ... 52
+entries`), rail-families (`146 ladder subject(s), 146 declared member(s)`), and the test suite (the config-defaults
+receipt re-recorded under D-2989's own act: `modules 742 -> 748`, debt unchanged at 300/3/574, `653 collected / 653
+passed / 0 new`). THIS bug is the sixth and it is NOT repairable: the five `sub_agent` sessions born 2026-11-09
+(12:53:17, 12:53:39, 13:35:46, 14:37:04, 16:32:28) are real, `config/agent_surface.yaml#coverage.legacy_unjournaled` is
+declared SHRINK-ONLY in its own comment ("a NEW unjournaled session is a fault, not a new row here"), and back-dating a
+`start` row would be a lie carrying a timestamp.
+
+SO THE HONEST CURRENT CLAIM IS: the ladder is green through every governance rail and red on ONE untraced act from
+2026-11-09, and the red is the declaration working as written. What is owed is a RULE, not a repair - how a SHRINK-ONLY
+coverage list is meant to absorb a new untraced act discovered after the fact (declare the act and re-stamp the epoch,
+or accept a bounded, dated exception class) - and that is an owner word. NOTE FOR THE NEXT READER: re-running the
+whole-set ladder will still report exactly this one fault; that is a measured state, not an un-walked ladder.

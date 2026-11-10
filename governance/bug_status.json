@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1226,
-  "open_n": 306,
+  "total_ids": 1228,
+  "open_n": 308,
   "closed_n": 918,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3118,7 +3118,7 @@
     {
       "id": "BUG-1382",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/eval_integrity.yaml",
         "config/seat_receipts.yaml",
@@ -3133,6 +3133,32 @@
       "artifacts": [
         "config/eval_integrity.yaml",
         "config/seat_receipts.yaml",
+        "tools/eval_suites.py"
+      ]
+    },
+    {
+      "id": "BUG-1384",
+      "title": "(MED, OPEN 2026-11-10) \u2014 A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED",
+      "events": 1,
+      "artifacts": [
+        "config/engine.yaml",
+        "config/task_register.yaml",
+        "governance/DELETION_RECEIPT_DEVSTRAL_20261109.json",
+        "governance/buglog.md",
+        "governance/evidence/t371_devstral_criterion_20261109.json",
+        "governance/model_eval_checkpoint.jsonl",
+        "governance/r5_review_gate_bench.jsonl",
+        "model_settings.json",
+        "omlx/model_settings.json",
+        "scripts/list_model_phantoms.py"
+      ]
+    },
+    {
+      "id": "BUG-1385",
+      "title": "(MED, OPEN 2026-11-10) \u2014 THE LONG-CONTEXT TIER'S LEGALITY GUARD CHECKS THE GRANT AND NOT THE RESIDENCY, SO IT APPROVES A HOLDER THAT CANNOT",
+      "events": 1,
+      "artifacts": [
+        "config/hardware_profile.yaml",
         "tools/eval_suites.py"
       ]
     }

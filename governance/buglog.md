@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1226 bugs (306 open / 918 closed / 2 held; highest OPEN = BUG-1383) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1228 bugs (308 open / 918 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1524 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 441 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1524, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -41690,3 +41690,143 @@ only number on the row that says what was actually sent.
 Related: BUG-257 (the misdiagnosed tier), BUG-794 (an assumed chars/token published a truncation that did not
 exist - the same assumption, the other direction), BUG-1123 (`ifp`: a fixture change is an instrument change),
 BUG-832 (the 16K reading the census quotes), D-3277 clause 5, D-3273, T-313.
+## BUG-1384 (MED, OPEN 2026-11-10) — A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED DELETED
+
+**THE DEFECT, IN THE OWNER'S WORDS.** The 2026-11-10 handoff listed `download devstral` as a live pending owner
+choice. The owner answered: *"Why are you playing with me you already downloaded devstral and than you deleted? why
+do you want to download again for what exact purpose?"* The owner was right on every particular.
+
+**THE STATE ON DISK, MEASURED 2026-11-10 19:20, BEFORE ANYTHING ELSE WAS SAID.** `~/.omlx/_unloaded`
+(`config/engine.yaml#engine.parked_dir`) holds **0 entries**; `~/.omlx/model_settings.json` holds **0** devstral rows
+and its pre-prune backup `model_settings.json.bak-phantom-prune-20261109-204814` holds **1**, which dates the removal;
+`find ~/.omlx -iname '*devstral*'` returns nothing; no copy in `~/.Trash`, none in the hub cache, none in LM Studio.
+The bytes are gone and the id is deregistered.
+
+**WHAT ACTUALLY HAPPENED, IN ORDER — this is a completed sequence, not an open one.**
+  1. T-371, owner word `download devstral` (2026-11-09): fetched at pinned revision, criterion receipted BEFORE the
+     first call (`governance/evidence/t371_devstral_criterion_20261109.json`).
+  2. The reading came back **REFUSED**: `false_approve 0.1250` (3 of 24 unambiguous defects approved) against the
+     declared 0.10 ceiling, while margin +0.3958, `false_reject 0.0833` and `unparsed 0` ADMIT it (D-3417).
+  3. T-372, owner word **`delete devstral`** (2026-11-09): gate `[SAFE_TO_DELETE]` rc 0 on 14.1 GiB, removed under
+     `copy_policy: none-for-weights`, `[ABSENT_ALREADY]` rc 0 after, free space 110 -> 124 GiB **measured by df delta**
+     and agreeing with the 14.10 GiB payload, registration pruned 15 -> 14 by `scripts/list_model_phantoms.py --apply`,
+     bench surface proven unblocked. Receipt: `governance/DELETION_RECEIPT_DEVSTRAL_20261109.json`, whose own
+     `owner_word` field carries the ruling verbatim. COMMIT: 3b2542f7.
+
+**WHY IT IS A BUG AND NOT A TYPO.** The act offered was the *closest available undo* of a disposal the owner had
+priced and ordered. Acting on it would have cost ~14 GB of fetch plus a bench to re-derive a REFUSED verdict that is
+already on the record — a duplicate-act tax paid to a summary. The shape is D-3034 exactly: a declaration whose
+referent cannot be resolved reads as a capability. Here the referent (the parked bytes) no longer existed, so
+"parked, disposition owed" read as "owed" instead of "resolved".
+
+**THE NARROWER CLAIM, BECAUSE THE RECORD WAS RIGHT AND MUST NOT BE BLAMED FOR THIS.** `governance/buglog.md:39879`
+says "the registration stands, the bytes stand, and T-372 still owes the owner's one-word ruling". That was **true
+when it was written** — it was written before commit 3b2542f7, in the same evening. It is therefore **superseded, not
+wrong**, and it is deliberately **not repaired** (R-D410, D-3038: quote a superseded reading, never rewrite it). The
+slop lived only in the handoff, which is not a register and carries no such protection.
+
+**REMEDY — A CONTROL, NOT AN APOLOGY.** A handoff may not state a task's disposition from memory. Every row a handoff
+names as "owed" must be **re-read from `config/task_register.yaml` in the act of writing the handoff**, and a row whose
+`state` is `done` may only appear as done, with its `closure_evidence` quoted for the specific claim made. The same
+rule this tree already applies to model claims applies to task claims: **state is READ, never recalled** (D-3273 — a
+verdict may not claim more than its instrument measured; the instrument here is the register row, not the summary).
+No new decision is minted for this: D-3034, D-3273 and D-2957 are already in force and already bind it, and a rule
+already present is not restated (standing owner rule).
+
+**WHAT DID NOT CHANGE, STATED SO NOTHING RE-OPENS.** T-363 `done` (owner word `hold`, precondition written into its
+gate). T-371 `done` (`download devstral`, executed, REFUSED). T-372 `done` (`delete devstral`, disposed, receipted).
+The four measurement rows for Devstral STAY in `governance/model_eval_checkpoint.jsonl`,
+`governance/r5_review_gate_bench.jsonl` and `governance/evidence/` — deleting a model does not un-measure it (R-D410).
+The one surviving statement that mentions a fetch is T-372's own closing note: *"A future code-generation seat would
+need a RE-DOWNLOAD: these weights exist nowhere else on this machine"* — that is a **fact about cost**, not an offer,
+and it is accurate. It is left as written.
+
+Related: BUG-1379 (the same surface one day earlier: a row whose bytes were pruned, retired on evidence), D-3034,
+D-3273, D-2957, D-3417 (the refusal), D-3419 (the disposal), BUG-1368 (PARKED is a state, not a phantom), R-D410.
+## BUG-1382 (HIGH, OPEN 2026-11-10 - DIAGNOSIS CORRECTED 2026-11-10) — THE ENGINE DID NOT HANG: IT WAS 62.1% THROUGH PREFILL AT A MEASURED 83.5 tok/s WHEN MY OWN CLIENT CANCELLED IT
+
+**THE CORRECTION, IN ONE LINE.** The entry above says the request "produced NO completion and NO error for 17
+minutes". **That is false.** `~/.omlx/logs/server.log:2029` records `2026-11-10 18:54:51,546 - Prefill interrupted at
+83968/135208 tokens: 1 request(s) aborted`, and `:2028` names the cause one line earlier: `18:54:22,567 - Request
+68c11aad-0632-42d0-a724-2d15f8b212e1 cancelled, aborting`. The request was **83,968 of 135,208 tokens (62.1%)
+through a prefill that was progressing** when the CLIENT — my own 300 s tool timeout, then `kill` — cancelled it.
+The engine was doing exactly what it had been asked to do, and the abort it logged is the abort *I* caused.
+
+**THE RATE, MEASURED, NOT ESTIMATED.** 18:37:37,156 (reservation) -> 18:54:22,567 (cancellation) = **1,005.4 s for
+83,968 tokens = 83.5 tok/s**. Projected full 135,208 = **1,619 s = 27.0 min**. A 27-minute prefill is not a defect;
+it is throughput, and the price is now on the record instead of in nobody's notes.
+
+**WHY THE MISDIAGNOSIS WAS POSSIBLE — AND THIS IS THE LIMB THAT SURVIVES UNCHANGED.** There is **no progress line
+between `Reserved prefill capacity` and the end of the request**. From outside the process, a 27-minute prefill and a
+deadlock are the SAME observation. Limb (b) is therefore not a side-remark: it is the reason this bug was filed
+against the wrong subject, by the agent that filed it. A bug about observability was itself produced by the absence
+of observability — first-hand harm, quoted here because it is the strongest evidence available for that limb.
+
+**THE THREE LIMBS, RE-SCORED ON THE LOG.**
+  (a) HEAD-OF-LINE BLOCKING — CONFIRMED, and now QUANTIFIED. `:2028` -> `:2030`: the 10-token control request
+      completed at 18:55:02, i.e. **29.43 s after the big request was cancelled**, having waited ~17 minutes behind
+      it. One `lc_deep` item therefore blocks every other caller for ~27 minutes. Untouched by this correction.
+  (b) OBSERVABILITY — CONFIRMED, and it is now the PRIMARY limb (see above).
+  (c) COST — **no longer unrecorded**: 83.5 tok/s, 27.0 min per 135,208, **80.9 min of prefill for one 3-item
+      `lc_deep` cell**. The declared `OPT_IN_SUITES` price (~1-1.5 h/model) is a measurement now, not an estimate.
+
+**THE BRACKET IS DECLINED, AND THAT IS THE POINT OF THIS AMENDMENT.** Increment 2's next step was a bracket at
+65,536 then 98,304 to "locate where completes becomes does-not". **There is nothing to locate**: the engine completed
+neither request because neither was ever allowed to finish. The bracket would have spent ~50 minutes of exclusive
+engine time to re-derive a number the log already contained. Declined on measurement, not on convenience.
+
+**MUCH OF THE APPARENT BLOCK WAS THE INSTRUMENT'S FAULT, NOT THE ENGINE'S — MEASURED.** The prefill was priced on
+`Qwen3-4B-Instruct-2507-4bit`, whose engine-reported KV is **9.00 MB per 64-token block = 144 KB/token**, so a
+135,208-token prefill reserves **18.57 GB** (the log's own `+18.32GB` agrees). The models that can actually hold this
+tier are **7.2x cheaper per token**: `Qwen3.6-35B-A3B-6bit` and `-oQ4e-mtp` report **1.25 MB/64 = 20 KB/token =
+2.58 GB**; `Qwen3.8-27B-MLX-4bit` and `-MTP4` report **4.00 MB/64 = 64 KB/token = 8.25 GB**. I priced the seat on
+the most KV-expensive model in the fleet.
+
+**RESIDENCY AT TIER SIZE AGAINST THE 26.6 GiB (28.56 GB) PREFILL-SAFE BUDGET** — engine-measured weights
+(`Loaded model: X (actual: YGB)`) plus the KV above, all four candidates that carry a 262,144 grant:
+
+  | holder (grant 262,144)    | weights (measured)  | KV @135,208 | total          | vs 28.56 GB        |
+  |---------------------------|---------------------|-------------|----------------|--------------------|
+  | Qwen3.6-35B-A3B-oQ4e-mtp  | 20.78 - 21.57 GB    | 2.58 GB     | 23.4 - 24.2 GB | FITS (+4.4 GB)     |
+  | Qwen3.8-27B-MTP4          | 15.37 - 15.49 GB    | 8.25 GB     | 23.6 - 23.7 GB | FITS (+4.9 GB)     |
+  | Qwen3.8-27B-MLX-4bit      | 15.10 - 16.52 GB    | 8.25 GB     | 23.4 - 24.8 GB | FITS (+3.8 GB)     |
+  | Qwen3.6-35B-A3B-6bit      | 27.22 - 27.33 GB    | 2.58 GB     | 29.8 - 29.9 GB | DOES NOT FIT (-1.3)|
+
+**THIS CORRECTION DOES NOT CLOSE THE BUG.** Limbs (a) and (b) are open, and both belong to the ENGINE (oMLX), not to
+this repo — the repo cannot add a progress line to the scheduler. The repo-side remedy is to declare the expected
+wall clock per item so a future reader knows 27 minutes is normal and does not re-file this bug. No decision is
+minted here: D-3427 already owns the tier and D-3273 already binds what a claim may rest on.
+
+## BUG-1385 (MED, OPEN 2026-11-10) — THE LONG-CONTEXT TIER'S LEGALITY GUARD CHECKS THE GRANT AND NOT THE RESIDENCY, SO IT APPROVES A HOLDER THAT CANNOT HOLD IT
+
+**THE DEFECT.** `tools/eval_suites.py#_tier_grants` (shipped 2026-11-10, commit a2aaf857) selects holders by
+`served_ctx.tokens >= tokens + max_tokens`. That is the GRANT — a statement of what the router may be asked to send.
+It says nothing about whether the machine can HOLD the KV that request implies. MEASURED: the guard's own holder set
+includes `Qwen3.6-35B-A3B-6bit`, which needs **29.8-29.9 GB** (27.22-27.33 GB engine-measured weights + 2.58 GB of KV
+at 135,208 tokens) against a **26.6 GiB = 28.56 GB** prefill-safe budget. It is **1.3 GB over**, and the guard cannot
+see it.
+
+**WHY IT MATTERS, IN BUG-1382'S OWN CURRENCY.** The failure mode of a holder that does not fit is not a clean
+refusal. It is the episode BUG-1382's amendment just documented from the log: an eviction of whatever else was
+resident, then a long exclusive prefill, then a cancellation. A guard that approves an unholdable tier therefore buys
+exactly the cost it was written to prevent.
+
+**THE SHAPE, NAMED.** This is BUG-1380's lesson one level deeper. BUG-1380 established that a GRANTED window is not
+an ARTIFACT window. BUG-1385 records that a GRANTED window is not a **HOLDABLE** window either. There are three
+quantities, not two, and the tier guard tests the first and the second.
+
+**WHAT IS NOT DONE HERE, AND WHY THE GUARD IS NOT WIDENED IN THIS ACT.** The two numbers the guard would need —
+per-candidate weight bytes and per-candidate KV bytes per token — are **not in `config/hardware_profile.yaml`**. The
+candidate schema carries `model`, `family`, `lineage`, `kind`, `moe_active_fraction`, `served_ctx`, `roles`, `why`,
+`min_ctx` and **no size field at all** (MEASURED 2026-11-10: 9 candidates, 9 keys, none of them bytes). Adding them is
+nine rows of measured numbers plus a schema decision under C12/C21, which is its own act with its own control.
+Widening the guard on assumed byte counts would repeat BUG-794 in the opposite direction — an assumption published as
+a measurement.
+
+**REMEDY, WHEN IT IS TAKEN.** Both numbers already exist in the engine's own log and both are quoted in BUG-1382's
+amendment above: `Model info set: N layers (...) Estimated memory per 64-token block: X MB` gives KV per token, and
+`Loaded model: X (actual: YGB)` gives the weights. The register gains the two fields, `_tier_grants` gains a third
+test against the prefill-safe budget, and the measured table above is the expected-value fixture for that test.
+
+Related: BUG-1382 (the amendment that measured all of this), BUG-1380 (grant is not artifact), BUG-794 (an assumed
+rate published as a measurement), D-3427 (owns the tier), D-3273, D-3038 (a gap is named, not bundled).

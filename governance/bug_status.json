@@ -3096,9 +3096,12 @@
     {
       "id": "BUG-1371",
       "title": "(MED, OPEN 2026-11-09) - THE SUPERSESSION GRAPH IS RED ON 15 ACKNOWLEDGEMENTS, AND THE LADDER LINE THAT CARRIES IT SAYS IT CANNOT GO RED ON",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "scripts/check_supersession_graph.py"
+        "config/decisions.yaml",
+        "config/recalibration_pins.yaml",
+        "scripts/check_supersession_graph.py",
+        "scripts/lib/decisions/route_mint.py"
       ]
     },
     {

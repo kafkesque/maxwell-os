@@ -246,7 +246,7 @@ def graph_faults(records: list, graph: dict) -> tuple[list[str], dict]:
             continue
         census["acknowledged"] += 1
         for problem in acknowledgement_problems(record, records):
-            faults.append(f"R7 {problem}")
+            faults.append(f"R7 {record.get('id')}: {problem}")
     return faults, census
 
 
@@ -350,6 +350,13 @@ def fixtures() -> list[tuple[str, bool]]:
         ("R7 FIRES on an acknowledgement that resolves to NOTHING (an acknowledgement of nothing is a sentence)",
          any("R7" in f for f in graph_faults(
              [{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-99"}], graph)[0])),
+        #: A fault must NAME its record: MEASURED 2026-11-10, the live register's 15 R7 faults were unattributable, so
+        #: the only route from a red count to the offending cell was a grep over 1,517 records. The known answer is
+        #: exact - the id appears after the rule number and before the colon, the same shape every other rule uses.
+        ("R7 NAMES the record it is about - an unattributable fault is a grep, not a finding",
+         any(f.startswith("R7 D-1: ") and "shares NO bug" in f for f in graph_faults(
+             [{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-2"},
+              {"id": "D-2", "state": "ACTIVE", "bugs": ["BUG-8"]}], graph)[0])),
         ("the NON-EDGE contributes to NO edge rule: the same two records acknowledging each other form NO cycle",
          graph_faults([{"id": "D-1", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-2"},
                        {"id": "D-2", "state": "ACTIVE", "bugs": ["BUG-9"], "does_not_supersede": "D-1"}],

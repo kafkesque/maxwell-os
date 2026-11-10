@@ -40501,3 +40501,36 @@ NOT DONE, AND DELIBERATELY. No predicate was changed, no code was added, and no 
 report that prints 3 known ids at every run is a feature for 3 rows, and the mission's rule is futureproofing without
 over-engineering. If the SILENT set grows, the report becomes worth building — the measurement above is the script that
 would build it, and its two bug-fixes are recorded so it is not re-derived from scratch.
+
+## BUG-1371 (MED, OPEN 2026-11-10) - THE 15 FAULTS WERE UNATTRIBUTABLE, WHICH IS WHY THEY WERE STILL OPEN: THE R7 MESSAGE NAMED ITS RULE AND NOT ITS RECORD
+
+WHY THIS BLOCK COMES BEFORE THE REPAIR. The block above published the 15 faults verbatim and left them open. Reading
+the rail's own output again, the reason they stayed open is in the output: not one of the 15 messages named the record
+that owned the bad cell. R7 runs PER RECORD, while every other rule in the same rail carries its subject — `R8 D-1`,
+`R1-PIN D-1`, `R5-PIN D-1` — so the asymmetry was a missing id, not a design. The only route from "15 faults" to the
+offending line was a grep of `does_not_supersede` across 1,517 records, and nothing in the register's own machinery
+asked for that grep. A fault an instrument cannot ATTRIBUTE is a grep, not a finding: the same shape as the lane map
+that withheld which SURFACE placed a row (BUG-1367 limb c), one register over.
+
+THE FIX, and it is one expression. `faults.append(f"R7 {problem}")` becomes `f"R7 {record.get('id')}: {problem}"`, so
+every fault now opens with the record it is about, exactly as the other three rules do. One control states it with an
+exact known answer (the id appears after the rule number and before the colon, on a fixture that trips the rule), and
+one mutation (`an_unattributable_fault_is_a_grep_not_a_finding`) restores the unattributed message — every rule still
+fires and every count is unchanged under it, so only the ATTRIBUTION control can see the difference. R5 deep tier
+APPROVE, gpt-oss-20b-MXFP4-Q8, `sha256_16=fbcea7733e18ab23`; ruff clean; selftest 21/21.
+
+WHAT THE FIX IMMEDIATELY PRODUCED, WITHOUT A GREP: the 15 faults are **7 records** — D-3394 (1: D-2939), D-3395 (1:
+D-3005, a PROPOSED record, so it acknowledges no owner at all), D-3396 (3: D-3109 which owns NOTHING, D-3350, D-3351),
+D-3398 (1: D-3396), D-3399 (1: D-3395), D-3400 (2: D-3273, D-3295), D-3401 (2: D-3036, D-3273), D-3402 (4: D-3168,
+D-3176, D-3273, D-3394). Every one is a `does_not_supersede:` entry naming a record that shares NO bug with its citing
+record — the shape D-3291 declares illegal — so the repair is a REMOVAL of 15 entries from 7 records, not a re-argument
+about who owns what.
+
+WHY THE REMOVAL IS NOT TAKEN IN THIS BLOCK, stated as the next step rather than as a preference. `config/decisions.yaml`
+is a PROTECTED file written through the governed route (`scripts/lib/write_guard`), there is NO pruner in the tree —
+`scripts/lib/decisions/route_mint.py` is a MINT door and refuses an existing id — and the pin rule at the head of
+`config/recalibration_pins.yaml` says any change to a pinned artifact requires a NEW decision id. So a 15-entry field
+removal across 7 records needs (i) a governed writer that can express a field removal, (ii) a check that the registry's
+live bytes then carry a receipt (rail 7), and (iii) a decision id if the registry is itself pinned. Improvising that
+edit is exactly the protected-file overwrite the iron rules forbid; naming it precisely is what this block can do, and
+the 7 records above are now a work list rather than a grep.

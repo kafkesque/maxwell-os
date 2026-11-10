@@ -1801,3 +1801,26 @@ mutations:
       five just-recipe controls: the defect is not one wrong name, it is a reader that registers prose as if it were a
       name - so the oracle is the control that states the rule on a parameterised head, and the live invariant control
       catches the same damage against the real justfile rather than a fixture.
+
+  - id: an_unattributable_fault_is_a_grep_not_a_finding
+    subject: scripts/check_supersession_graph.py
+    op: replace
+    find: '            faults.append(f"R7 {record.get(''id'')}: {problem}")'
+    replace: '            faults.append(f"R7 {problem}")  # MUTATION (BUG-1371): the fault names the RULE and not the RECORD'
+    runner: scripts/check_supersession_graph.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL selftest/R7 NAMES the record it is about - an unattributable fault is a grep, not a finding'
+    why: >-
+      BUG-1371. The live register carries 15 R7 faults - acknowledgements that name a record sharing NO bug with the
+      acknowledging record - and MEASURED 2026-11-10 not ONE of the 15 messages named the record that owned the bad
+      cell, so the only route from a red count to the offending line was a grep of `does_not_supersede` across 1,517
+      records. R7 runs PER RECORD while every other rule in the same rail carries its subject ("R8 D-1", "R1-PIN D-1",
+      "R5-PIN D-1"), so this was an asymmetry in the diagnostic, not a design. A fault an instrument cannot attribute is
+      a grep, not a finding - the same shape as the lane map that withheld which SURFACE placed a row (BUG-1367), and it
+      is why a 15-fault rail sat open instead of being repaired: nothing in its output said WHERE. This mutation
+      restores the unattributed message, which is the pleasantest form of the defect (every rule still fires, every
+      count is unchanged) so only the control that states ATTRIBUTION can see it. The evidence for keeping it was
+      immediate: under the fix the 15 faults resolved to 7 records (D-3394, D-3395, D-3396 x3, D-3398, D-3399,
+      D-3400 x2, D-3401 x2, D-3402 x4) without a grep.

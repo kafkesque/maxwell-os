@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1525 decisions (census stamp 46e886e9c3b48087, 2026-11-10) · 1229 bugs (308 open / 919 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1525 decisions (census stamp 46e886e9c3b48087, 2026-11-10) · 1230 bugs (308 open / 920 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1525 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 442 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1525, D-2987/BUG-765)
 >
@@ -41914,3 +41914,38 @@ approved by a guard that cannot see the overflow, and the measurement above does
 
 Related: BUG-1382 (whose amendment carries the table this block corrects, left as written per R-D410), BUG-1386 (the
 ceiling that had to be fixed before any of this could be measured), T-313, D-3038 (a gap is named, not bundled).
+## BUG-1387 (MED, FIXED 2026-11-10) — THE ONLY CODE THAT READS `regime_tiers` WAS NEVER DECLARED AS ITS CONSUMER, SO THE CONSUMER JOIN COULD NOT SEE THE EDGE IT EXISTS TO GUARD
+
+FOUND WHILE WIDENING config/eval_integrity.yaml FOR T-313 INCREMENT 5, not while looking for it. That provenance
+is stated because a gap found by accident is still a gap, and dressing it as a deliberate audit would be the
+handoff defect BUG-1384 records.
+
+WHAT THE RAIL ASKS, AND WHAT IT THEREFORE CANNOT SEE. scripts/check_declaration_consumers.py joins a
+DECLARATION to the CODE that reads it (D-2669), and it is GREEN over
+`config/declaration_consumers.yaml#config/eval_integrity.yaml` with three consumers:
+scripts/audit_eval_integrity.py, scripts/drift_gate.py and tools/model_eval_suite.py. It asks one question —
+"does every DECLARED consumer exist on disk?" — so a consumer that was never DECLARED is invisible to it by
+construction. `grep -rln regime_tiers --include=*.py` returns exactly ONE live file: tools/eval_suites.py
+(`_regime_tier`). Nothing else on disk reads the block that sizes every seat's instrument, and that file was in
+the registry in no form at all.
+
+WHY IT MATTERS (the class, not the instance). `regime_tiers.long_context` decides the token count, the item
+count, the answer budget and the request ceiling for the long-context seat's cell (T-313). It is read by the
+BUILDER, in tools/eval_suites.py, and by nothing else. Withhold tools/eval_suites.py from a commit that stages
+that file and NOTHING REFUSES it: the seat row would go on citing a size that no live code reads, and the tier
+would be a policy with no consumer — D-3034's exact failure ("a floor with no reader declares nothing") sitting
+one layer above the guard built to catch it. The 2026-11-10 near-miss shows this is not theoretical: the
+`request_timeout_seconds` field added for BUG-1386 changes nothing at all unless `suite_lc_deep` reads it, and
+the join that should have said so was silent because the reader was undeclared.
+
+FIX (LANDED 2026-11-10, same change as the declaration it belongs to - D-3034 requires the reader and the
+declaration to land together). `tools/eval_suites.py` added to the `consumers:` list for
+config/eval_integrity.yaml, and the rail's own `why:` block now states that the edge was missing and why the
+rail could not have found it. Measured after: `15 declared home(s), 23 consumer edge(s)` (was 22) rc 0, and
+`--staged` rc 0 against the staged set.
+
+WHAT THIS DOES NOT FIX, NAMED RATHER THAN BUNDLED (D-3038). The rail still cannot detect an UNDECLARED consumer;
+it only proves declared ones resolve. Closing that limb needs a reverse scan (every module that reads a declared
+home's keys must appear in the registry) and that is a different instrument with its own false-positive profile
+— a module that merely MENTIONS a path in a comment would trip it. Named here so the next reader does not read
+this record as "the join is now complete".

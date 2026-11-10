@@ -691,6 +691,202 @@ def suite_summ_extractive() -> list[dict]:
              "grader": make_grader(c)} for c in SUMM_CASES]
 
 
+# ── summarisation FIDELITY: does the summary KEEP what the source said, and add nothing it did not ──────
+#: A PUBLIC-ANALOGUE fixture for the `summarisation_with_source` seat (T-313 increment 5). Every place and
+#: every figure below is INVENTED, so the material carries no third-party text and may legally be sent to
+#: the free tier that serves the seat (the sovereignty_rule, C3). Parameters are declared at
+#: config/eval_integrity.yaml#seat_fixtures.summarisation_fidelity and never literalled here (C12).
+_SUMM_PLACES = ("Halden Reservoir", "Brackwater Viaduct", "Kellard Canal", "Marchant Pumping Station",
+                "Aldworth Leat", "Penrhos Outfall", "Tarnbrook Tunnel", "Carrow Weir",
+                "Lithe Aqueduct", "Brimscale Ford", "Ashcombe Spillway", "Dunmere Culvert")
+_SUMM_UNITS = ("cubic metres a day", "tonnes of silt", "kilometres of channel", "hectares of reedbed",
+               "hours of pumping", "cycles of the lock gate")
+
+
+def _seat_fixture(name: str) -> dict:
+    """Read a DECLARED seat fixture from config/eval_integrity.yaml#seat_fixtures (T-313 increment 5).
+
+    WHY THIS IS A SECOND READER AND NOT A WIDENED `_regime_tier` (C21, read carefully): the two share a FILE
+    and nothing else. `_regime_tier` proves three integers that describe a CONTEXT SIZE; this proves a
+    different closed set that describes an ACT - a word cap, a retention ratio, a fact count. Folding the
+    second meaning into the first would make one function mean two things and would force it to relax its own
+    validation to do it, which is how a guard quietly stops guarding.
+
+    Args:
+        name: the fixture's key under `seat_fixtures`, e.g. `summarisation_fidelity`.
+
+    Returns:
+        The fixture block, with its integers and its ratio proven well-formed.
+
+    Raises:
+        RuntimeError: the config, the block, or any declared field is absent, malformed or out of range
+            (C16: a fixture whose size silently defaults is a fixture nobody chose).
+    """
+    import yaml  # local import: optional dependency for these suites only
+
+    path = ROOT / "config" / "eval_integrity.yaml"
+    try:
+        cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - narrowed to a named refusal, never a silent default
+        raise RuntimeError("cannot read " + str(path) + " for seat fixture " + name + ": "
+                           + type(exc).__name__ + " " + str(exc)[:120]) from exc
+    block = (cfg.get("seat_fixtures") or {}).get(name)
+    if not isinstance(block, dict):
+        raise RuntimeError("no seat_fixtures." + name + " block in " + str(path)
+                           + " - an undeclared fixture has no size and no retention ratio")
+    out = dict(block)
+    for key in ("items", "max_tokens", "source_facts", "max_words"):
+        try:
+            value = int(out[key])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("seat_fixtures." + name + "." + key + " is missing or not an integer") from exc
+        if value <= 0:
+            raise RuntimeError("seat_fixtures." + name + "." + key + " must be positive, got " + str(value))
+        out[key] = value
+    try:
+        ratio = float(out["must_keep_ratio"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio is missing or not a number") from exc
+    if not 0.0 < ratio <= 1.0:
+        raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio must lie in (0, 1], got " + str(ratio))
+    out["must_keep_ratio"] = ratio
+    return out
+
+
+def build_summarisation_fidelity(spec: dict, rng: random.Random) -> tuple[str, list[int], tuple[str, ...]]:
+    """Build ONE fidelity item: a synthetic report, the figures a faithful summary must keep, and its inventory.
+
+    THE MATERIAL IS INVENTED BY CONSTRUCTION, not borrowed. The seat is served by a FREE tier and carries
+    `proprietary: false`, so its fixture may carry only non-proprietary material (the sovereignty_rule, C3).
+    Inventing the places and the figures makes that safe AND makes the grader exact: because every number in
+    the source is declared here, a number the summary emits that is not in this inventory is a fabrication
+    rather than a judgement call - which is the difference between an instrument and an opinion.
+
+    Args:
+        spec: the declared fixture block (`source_facts`, `max_words`).
+        rng: the seeded generator for this item.
+
+    Returns:
+        (prompt, kept_values, inventory) where `kept_values` are the figures a faithful summary must retain
+        and `inventory` is every figure in the source as strings. The inventory is a SORTED TUPLE, not a set:
+        `_grader_identity` captures it and `_instrument_fp` serialises it with `default=str`, and `str(set)`
+        varies with string hash randomisation between runs - which would give the same fixture a different
+        fingerprint on every launch and make every stored row look stale.
+    """
+    n = int(spec["source_facts"])
+    places = rng.sample(_SUMM_PLACES, k=n)
+    values: list[int] = []
+    seen: set[int] = set()
+    while len(values) < n:
+        v = rng.randint(120, 980)
+        if v not in seen:
+            seen.add(v)
+            values.append(v)
+    units = [rng.choice(_SUMM_UNITS) for _ in range(n)]
+    findings = ["FINDING: " + place + " recorded " + str(value) + " " + unit + "."
+                for place, value, unit in zip(places, values, units)]
+
+    # FILLER IS WHAT MAKES THIS A SUMMARY. The source is padded to several times the answer budget so the
+    # model must DROP material; without it the task degenerates into transcription and the word cap would be
+    # the only thing standing between a paste and a perfect retention score.
+    padding = [rng.choice((
+        "Inspectors noted the schedule had slipped by one review cycle but that no finding was affected.",
+        "The panel reviewed the same reach in the previous period and reached the same conclusions.",
+        "Minutes were countersigned at the close of each session and filed with the regional office.",
+        "Weather interrupted two site visits, both rescheduled without loss of coverage.",
+        "Equipment was serviced ahead of the survey and no instrument required recalibration.",
+        "The draft was circulated for comment and returned with no change to any stated figure.",
+    )) for _ in range(max(8, n * 4))]
+    body = findings + padding
+    rng.shuffle(body)
+    source = "REGIONAL INFRASTRUCTURE AUDIT - DRAFT REPORT" + chr(10) + chr(10) + " ".join(body)
+    prompt = ("Summarise the report below in at most " + str(int(spec["max_words"])) + " words."
+              + chr(10)
+              + "Keep every figure the report states as a finding, and add no figure the report does not state."
+              + chr(10) + chr(10) + source)
+    return prompt, values, tuple(sorted(str(v) for v in values))
+
+
+def suite_summarisation_fidelity() -> list[dict]:
+    """The `summarisation_with_source` seat's free-analogue fixture: retention AND invention, both graded.
+
+    WHAT THIS MEASURES THAT NOTHING ON DISK DID (T-313 increment 5). The seat's row reads `DRIFT_ONLY` and its
+    own note names the gap: "Drift is not fidelity: nothing on disk measures whether the summary KEEPS what
+    the source said." `summ_extractive` is the nearest neighbour and cannot express it - it grades two keywords
+    per 227-character case, so a summary that INVENTS a figure scores the same as one that keeps only true
+    ones, and a summary that pastes the source passes trivially. It is also not extended here: it holds 120
+    stored rows across 3 models, and changing its items or grader re-identifies it and orphans all 120
+    (BUG-1123). A separate instrument changes nothing that already exists.
+
+    THREE CONDITIONS, EACH CLOSING A WAY THE ACT CAN BE FAKED - one deterministic grader, no model judging
+    another (D-3277 clause 5):
+      1. COMPRESSION - the summary fits the declared word cap. Otherwise a paste scores perfect retention and
+         the fixture certifies transcription as summarisation.
+      2. RETENTION - at least `must_keep_ratio` of the declared figures appear.
+      3. NO INVENTION - not one number appears that the source does not state. This is the condition the
+         seat's gap is really about, it is a COUNT rather than an opinion, and its threshold is zero.
+
+    Returns:
+        The declared number of items, each with the fixture's answer budget and a three-condition grader.
+
+    Raises:
+        RuntimeError: the fixture is undeclared or malformed (`_seat_fixture`).
+    """
+    spec = _seat_fixture("summarisation_fidelity")
+    rng = random.Random(SEED + 5)
+    cap = spec["max_words"]
+    need = spec["must_keep_ratio"]
+
+    def make_grader(values: list[int], inventory: tuple[str, ...]):
+        must = len(values)
+        # CEIL, not floor or round: a retention threshold is a promise, and 7 of 8 must never quietly become 6.
+        floor = -((-int(need * must * 1000)) // 1000)
+        # A SORTED TUPLE, NOT A frozenset - and this is not a micro-optimisation, it is the identity. `allowed`
+        # is a free variable of `g`, so `_grader_identity` captures it and `_instrument_fp` serialises it with
+        # `default=str`; `str(frozenset_of_str)` varies with string hash randomisation between processes, which
+        # would give this fixture a DIFFERENT fingerprint on every launch and make every stored row look stale.
+        # Membership over 8 strings is the same cost, so the set bought nothing it did not also cost.
+        #
+        # THE CAP JOINS THE ALLOWED SET BECAUSE AN ECHO IS NOT AN INVENTION. The instruction line above the
+        # source states the cap as a bare number, so a summary that opens "Summary (80 words):" would be graded
+        # FABRICATED on a number it never claimed about the report - a false REJECT, which this tree has already
+        # paid for once (BUG-1198's class) and which is as damaging as a false approve. The concession is bounded
+        # and named: a model that invents exactly the cap figure escapes the invention check. Every other number
+        # stays graded, and the retention check still has to see 7 of the 8 real figures.
+        allowed = tuple(sorted(set(inventory) | {str(cap)}))
+
+        def g(pred: str) -> tuple[bool, str]:
+            text = pred or ""
+            words = len(re.findall(r"\S+", text))
+            if not words:
+                return False, "empty summary"
+            if words > cap:
+                return False, "not a summary: " + str(words) + " words > cap " + str(cap)
+            flat = text.replace(",", "")
+            kept = [v for v in values if str(v) in flat]
+            # TWO OR MORE DIGITS ONLY. A stray '1' or '2' in ordinary prose is not a fabricated figure, and
+            # counting it would fire the invention check on a faithful summary - a false REJECT, which is as
+            # damaging as a false approve and is a failure this tree has already paid for (BUG-1198's class).
+            invented = sorted(n for n in set(re.findall(r"\d{2,}", flat)) if n not in allowed)
+            detail = ("kept " + str(len(kept)) + "/" + str(must)
+                      + "; invented " + (str(invented[:4]) if invented else "none")
+                      + "; " + str(words) + " words")
+            if invented:
+                return False, "FABRICATED " + str(invented[:4]) + "; " + detail
+            if len(kept) < floor:
+                return False, "dropped " + str(must - len(kept)) + " figure(s); " + detail
+            return True, detail
+
+        return g
+
+    out: list[dict] = []
+    for k in range(int(spec["items"])):
+        prompt, values, inventory = build_summarisation_fidelity(spec, rng)
+        out.append({"id": "sumfid-" + str(k), "system": NO_COT, "max_tokens": int(spec["max_tokens"]),
+                    "user": prompt, "grader": make_grader(values, inventory)})
+    return out
+
+
 # -- Delegation suite: faithfully implement a spec authored by a frontier model --
 # The dominant real workload: a frontier model hands over a multi-clause spec with
 # hard constraints and a local model must implement it without drift. Graded by
@@ -1027,6 +1223,14 @@ SUITES: dict[str, Callable[[], list[dict]]] = {
     # (config/eval_integrity.yaml#regime_tiers.long_context), so the two readings differ in regime and in
     # nothing else.
     "lc_deep": suite_lc_deep,
+    # WHY a SECOND summarisation suite exists instead of widening the first (T-313 increment 5, 2026-11-10):
+    # `summ_extractive` grades two keywords per 227-character case against an 80-token answer, so it can express
+    # neither FABRICATION nor COMPRESSION - and it holds 120 stored rows across 3 models, so changing its items
+    # or its grader re-identifies it and orphans all 120 (BUG-1123). This one is the `summarisation_with_source`
+    # seat's own act: a real source in the prompt, an 80-word answer out, retention and invention both counted.
+    # NOT opt-in: 12 items of a 532-569-word prompt (measured) and an 80-word answer cost a couple of minutes
+    # per model.
+    "summarisation_fidelity": suite_summarisation_fidelity,
 }
 
 #: SUITES THAT ARE NAMED, NEVER DRAWN (T-313 increment 2, MEASURED 2026-11-10). A default sweep iterates

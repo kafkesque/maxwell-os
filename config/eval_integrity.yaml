@@ -833,3 +833,49 @@ regime_tiers:
 # the tier is what the suite measures, and whether the box can HOLD the tier is a residency fact the
 # engine reports at request time (`Reserved prefill capacity for N tokens ... (+X GB)`), never a claim
 # made here.
+
+# ── SEAT FIXTURES, ONE HOME PER ACT THAT HAD NO MEASUREMENT (T-313 increment 5) ──────────────────────
+# A `regime_tiers` entry sizes an existing act by its CONTEXT; a `seat_fixture` entry DECLARES the act
+# itself for a seat that had none. They are separate sections on purpose: the first was corrected twice for
+# being a size dressed as a property, and folding a new meaning into it would repeat that.
+seat_fixtures:
+  summarisation_fidelity:
+    # THE SEAT'S OWN GAP, QUOTED (config/seat_receipts.yaml#summarisation_with_source): "Drift is not
+    # fidelity: nothing on disk measures whether the summary KEEPS what the source said." `summ_extractive`
+    # is adjacent and is NOT this: it grades 2 keywords per 227-char case against an 80-token budget, so it
+    # can express neither FABRICATION (a summary that invents) nor COMPRESSION (a model that dumps the source
+    # and passes by accident). It is also not extended here: it holds 120 stored rows across 3 models, and
+    # changing its items or its grader re-identifies it and orphans all 120 (BUG-1123).
+    items: 12
+    # 12 items because the rate this fixture produces is a FABRICATION rate, and a rate over fewer than
+    # twelve is a coin toss wearing a percentage. Cheap enough to be in the DEFAULT sweep, MEASURED 2026-11-10
+    # rather than assumed: each built prompt is 532-569 words (source body 499-536, mean 512.9) and each answer
+    # is capped at 80, so a full 12-item cell is a couple of minutes per model, not an hour.
+    max_tokens: 260
+    # 260 is headroom over the 80-word answer budget: BUG-1114's escalation re-asks at double when an answer
+    # is cut off, and a budget that cannot hold the doubled ask would turn a truncation into a false verdict.
+    source_facts: 8
+    # EIGHT load-bearing figures in a ~500-word source (MEASURED 499-536 words). Feasible under the word cap
+    # (8 figures plus their subjects is ~55 words), so a failure to keep them means the model dropped them,
+    # not that the task was impossible - the only condition under which a retention rate is a measurement.
+    must_keep_ratio: 0.875
+    # 7 of 8. Not 1.0: one dropped figure in a compressed summary is a slip, and a grader that calls that a
+    # fidelity failure cannot distinguish a slip from a fabrication - the number this fixture exists to
+    # produce. Read with the fabrication count, which is REQUIRE ZERO and is not negotiable.
+    max_words: 80
+    # THE COMPRESSION FLOOR, AND THE REASON IT IS A GRADED CONDITION. The source is 499-536 words (measured),
+    # so 80 words keeps 6.2-6.7x of it out and a real summary cannot be a paste. The earlier draft of these
+    # comments published ~350 words before anything was built: a figure ASSUMED and written as if measured
+    # (BUG-794 shape). They now carry the measurement and say which figure they supersede (D-3038).
+    # Without this check a model could paste the source and score perfect retention - a false approve of
+    # the ACT itself, which is the one thing a seat fixture must not allow.
+    # A summary over this cap is graded FAIL with the reason stated, never silently truncated.
+    seat: summarisation_with_source
+    suite: summarisation_fidelity
+    why: >-
+      The seat is served by a FREE tier (groq openai/gpt-oss-20b) and carries `proprietary: false`, so under
+      the sovereignty_rule its fixture must be PUBLIC-ANALOGUE (C3): every figure and place in it is invented,
+      so it carries no third-party text and may legally leave the machine, while still being the act - a
+      source in the prompt, a summary out, retention and invention both graded. Grading is DETERMINISTIC
+      (D-3277 clause 5): string containment of the declared figures, a regex inventory of every number the
+      summary emits, and a word count. No model judges another model here.

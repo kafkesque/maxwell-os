@@ -142,17 +142,25 @@ declarations:
     near-miss still stands as history: a mint plus a --write were queued to flip brain/plan/analyze to Qwen3.6,
     and both would have landed against this face while AGENT_LOOP_SHORT stayed gpt-oss.
 - declaration: config/eval_integrity.yaml
-  consumers: [scripts/audit_eval_integrity.py, scripts/drift_gate.py, tools/model_eval_suite.py]
-  decisions: [D-3265, BUG-1122, BUG-1123]
+  consumers: [scripts/audit_eval_integrity.py, scripts/drift_gate.py, tools/model_eval_suite.py,
+              tools/eval_suites.py]
+  decisions: [D-3265, D-2669, BUG-1122, BUG-1123, BUG-1387]
   why: >-
-    the integrity file now carries TWO kinds of declaration and each has its own reader. The anchor/provenance
+    the integrity file now carries THREE kinds of declaration and each has its own reader. The anchor/provenance
     blocks are read by scripts/audit_eval_integrity.py (the fail-closed leakage + human-share audit); the
     `harness_budget` block is read by tools/model_eval_suite.py (_harness_budget, BUG-1114); and the
     `drift_gate` block added by D-3265 is read by scripts/drift_gate.py, which regrades stored rows with the
     LIVE grader and can go RED (D-3034: a floor with no reader declares nothing, so the floor and its reader
-    landed in the same change). The three are listed together because they read one file, not because they are
+    landed in the same change). The four are listed together because they read one file, not because they are
     interchangeable: withholding drift_gate.py would leave the brain's third gate UNREAD, which is exactly the
     BUG-562 shape this registry exists to refuse.
+    THE FOURTH EDGE WAS MISSING UNTIL 2026-11-10 (BUG-1387) and it is the one this registry exists for.
+    `regime_tiers` and `seat_fixtures` are read by tools/eval_suites.py (`_regime_tier`, and `_seat_fixture`
+    added in T-313 increment 5) and by NOTHING ELSE on disk - so the ONLY consumer of the block that sizes every
+    seat's instrument was undeclared. The rail could not see it because it asks whether a DECLARED consumer
+    exists, not whether a consumer is declared; a `regime_tiers` block edited without its builder would have
+    been a size the harness never reads, and every seat row would have gone on citing it. Found while widening
+    this declaration rather than while looking for it, which is the honest provenance of a gap.
 - declaration: config/seat_receipts.yaml
   consumers: [scripts/check_seat_receipts.py]
   decisions: [D-3305, BUG-1245]

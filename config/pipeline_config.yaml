@@ -338,6 +338,23 @@ models:
     thinking_off_models:
     - Qwen3.6-35B-A3B-6bit
     - Qwen3.6-35B-A3B-oQ4e-mtp
+    # ADDED 2026-11-10 (BUG-1389, MEASURED). gemma-4-E4B-it-MLX-4bit is the LOCAL rung of the
+    # `summarisation_with_source` seat ("its ONE valid seat", D-3176) and the output-contract rail REFUSED it
+    # (D-3421) because no control was declared - so its 168 stored rows could never be re-measured and the seat held
+    # a measurement at its act with a FROZEN rung underneath it. THE REFUSAL WAS A FALSE REFUSAL AND THAT WAS
+    # PROVEN, NOT READ: the same prompt at the same budget through this engine gave
+    #   A  no chat_template_kwargs        -> completion_tokens 3,  content "346"
+    #   B  enable_thinking: false         -> completion_tokens 3,  content "346"   (identical to A)
+    #   C  enable_thinking: true          -> completion_tokens 240, reasoning_content present, content "346"
+    # So its chat template's DEFAULT IS ALREADY BOUNDED (A and B are byte-identical) and the lever is REAL (C is 80x
+    # longer) - which is the one thing a template reading cannot establish and a drawing can. The control has a
+    # referent (its chat_template.jinja injects <|think|> only when enable_thinking is truthy), so this is not the
+    # D-3034 declaration-without-a-referent that BUG-1115 corrected on Ornith.
+    # WHAT IT COSTS, STATED SO IT IS NOT A SURPRISE: the declaration moves this model's `cfg_fp`, so `_done_keys`
+    # will no longer match its 168 rows and the next run RE-MEASURES them. That is the intent - the rows are stale
+    # evidence for a rung nothing could re-verify - and the old rows remain in the file and remain regradable by
+    # scripts/drift_gate.py, whose `offline` count is `ifp`-based and not `cfg_fp`-based.
+    - gemma-4-E4B-it-MLX-4bit
     # Ornith-1.5-35B-A3B-REAP-19B RETIRED 2026-10-31 (D-3268, owner word): the id is gone from the engine and
     # its bytes are deleted, so a lever aimed at it is a declaration with no referent (D-3034). The 2026-10-30
     # BUG-1115 correction above stands as HISTORY: it records WHY a Qwen-family thinking model is governed by

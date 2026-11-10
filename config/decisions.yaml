@@ -35769,3 +35769,53 @@ decisions:
   - governance/buglog.md
   supersedes: []
   does_not_supersede: []
+- id: D-3431
+  date: '2026-11-10'
+  state: RESOLVED
+  category: SEAT TRUST / THINKING CONTROL / LOCAL RUNG MEASURABILITY (BUG-1389)
+  title: THE SEAT'S LOCAL RUNG IS DECLARED THINKING-OFF ON A CONTROLLED MEASUREMENT, MEASURES LEVEL WITH THE PRIMARY-FAMILY MODEL AT 1.75x THE SPEED — and the route is NOT moved, because a tie is not a
+    reason to move one
+  decision: 'THE QUESTION PUT TO THIS RECORD. D-3430 ruling (4) deferred one line - declaring a thinking control for gemma-4-E4B-it-MLX-4bit - on the explicit ground that "the proof that it suppresses reasoning
+    is a MEASUREMENT, not a template reading". That line was BUG-1389: the seat''s local rung was REFUSED by the bench, so its 168 stored rows could not be refreshed and the seat held a measurement at its
+    act with a FROZEN rung underneath it. The measurement D-3430 demanded was taken here, BEFORE the declaration landed, and this record is the declaration plus the ruling the measurement then forced: the
+    seat''s LOCAL rung turned out to score LEVEL with the seat''s primary-family model at a fraction of the wall clock, which raises a route question that this record answers in the negative. THE CONTROLLED
+    EXPERIMENT, RUN BEFORE ANY CONFIG CHANGED. Same prompt, same 400-token budget, temperature 0.0, one shot each, through the local engine: (A) no chat_template_kwargs -> finish stop, completion 3, content
+    "346"; (B) enable_thinking: false -> completion 3, content "346", BYTE-IDENTICAL to A; (C) enable_thinking: true -> completion 240, `reasoning_content` present, content "346". Three things follow and
+    only the third is the act. (i) The lever BINDS: C is 80x longer and carries a field the others do not, so `enable_thinking` is a real control rather than the D-3034 declaration-without-a-referent that
+    BUG-1115 corrected on Ornith. (ii) The DEFAULT IS ALREADY BOUNDED: A and B are identical, so this model was never at risk of the Seed-OSS failure D-3421''s rail exists to prevent - the refusal was FALSE:
+    correct by the rule, wrong about the model, and no rule could have known that without a drawing. (iii) Therefore the declaration is a TRUE STATEMENT THAT MAKES AN IMPLICIT BOUND EXPLICIT, which is what
+    the rail asks for and cannot infer. THE DECLARATION AND ITS MEASURED COST. gemma-4-E4B-it-MLX-4bit added to config/pipeline_config.yaml#models.verifier#thinking_off_models, where `chat_template_kwargs:
+    enable_thinking: false` already lived. Its `cfg_fp` moves to 886447229b68af62 - the same value the Qwen-family thinkers carry, which is the correct equivalence: one lever, one fingerprint. Its 168 older
+    rows therefore stop matching `_done_keys` and are RE-MEASURED rather than skipped, which is the intent; the old rows stay in the file and stay regradable by scripts/drift_gate.py, whose `offline` count
+    is `ifp`-based and not `cfg_fp`-based. WHAT THAT MADE POSSIBLE, MEASURED 2026-11-10 on `summarisation_fidelity` (ifp 609aed9a48100d9e, FIXED 512-token budget, attempts=1 on every row): gemma 11/12 =
+    0.9167 in 61.8 s with completion lengths 105-135 tokens - answer and no analysis, the control doing its job rather than a claim taken on trust. Retention 12/12 at 8 of 8, fabrication 0/12, compression
+    11/12. THE THREE-MODEL PICTURE ON ONE INSTRUMENT, 36 rows: gpt-oss-20b-MXFP4-Q8 11/12 = 0.9167 (108.2 s) | gemma-4-E4B-it-MLX-4bit 11/12 = 0.9167 (61.8 s) | Qwen3.6-35B-A3B-oQ4e-mtp 8/12 = 0.6667 (61.6
+    s); across all 36, retention 36/36 at 8 of 8, fabrication 0/36, compression 30/36 with six overruns of one to six words. THE ROUTE RULING, WHICH IS THE REASON THIS RECORD EXISTS. The LOCAL rung is now
+    measured LEVEL with the seat''s primary-family model and 1.75x faster, sovereign, at cost 0 - and config/escalation_policy.yaml is NOT changed. Two reasons, both stated so the next reader does not read
+    the absence as an oversight. (1) A TIE IS NOT A REASON TO MOVE A ROUTE. The measurement is 11 of 12 against 11 of 12 on an instrument whose only live axis is compression and whose resolution is one
+    item; moving a working route on one item is the BUG-1198 class of decision - a number with no denominator promoted to a preference. (2) THE TWO RUNGS WERE MEASURED ON DIFFERENT AXES. The primary''s
+    recorded property is LATENCY per tool call (0.16 s on the free tier); what was measured here is THROUGHPUT and quality on a 12-item cell (61.8 s for 12 items locally). Neither number is a substitute
+    for the other, and this record refuses to compare them. THE CONDITION THAT WOULD MOVE THE ROUTE is named rather than left to judgement: a latency-normalised comparison on the seat''s real workload,
+    or the free tier failing or degrading. Until one of those happens, the local rung''s new number strengthens the FALLBACK and does not displace the primary. WHAT THIS RECORD DOES NOT CLAIM. That gemma
+    beats Qwen on summarisation: the gap is VERBOSITY, not fidelity, and all three models kept every figure and invented none (D-3273, D-3430 ruling 3). That the 168 stale rows are all refreshed: ONE suite
+    was re-measured (12 of them) and the remaining 156 refresh on the next full bench, which is now ordinary work instead of an impossibility. That retention or fabrication has become informative: they
+    saturated for all three models and are PASS states, not absences.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1389
+  related:
+  - D-3176
+  - D-3273
+  - D-3430
+  - D-3421
+  - BUG-1115
+  - BUG-1198
+  files:
+  - config/pipeline_config.yaml
+  - config/seat_receipts.yaml
+  - config/task_register.yaml
+  - governance/model_eval_checkpoint.jsonl
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede: []

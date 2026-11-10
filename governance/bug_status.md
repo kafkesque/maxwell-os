@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**309 open** / 921 closed / 2 held of 1232 ids.
+**308 open** / 922 closed / 2 held of 1232 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -319,7 +319,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1383 | (HIGH, OPEN 2026-11-10) — EVERY LONG-CONTEXT TIER IN THIS TREE IS MISLABELLED BY ~1.5x: `ctx_tokens: 4000` was MEASURED at 5,931 real | 1 |
 | BUG-1384 | (MED, OPEN 2026-11-10) — A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED | 1 |
 | BUG-1385 | (MED, OPEN 2026-11-10) — THE LONG-CONTEXT TIER'S LEGALITY GUARD CHECKS THE GRANT AND NOT THE RESIDENCY, SO IT APPROVES A HOLDER THAT CANNOT | 2 |
-| BUG-1389 | (HIGH, OPEN 2026-11-10) — THE SEAT'S LOCAL RUNG IS REFUSED BY THE BENCH, SO ITS 168 STORED ROWS ARE THE NEWEST EVIDENCE IT WILL EVER HAVE | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

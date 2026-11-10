@@ -306,30 +306,38 @@ seats:
     #:     a different serving path, so it is evidence about the MODEL and transfers to the route only as far as
     #:     the weights are the same. The groq route itself has NOT been measured on this fixture.
     #:
-    #: (d) NAMED BLOCKER, NOT A GAP IN THE FIXTURE (BUG-1389). The seat's LOCAL rung - gemma-4-E4B-it-MLX-4bit,
-    #:     its ONE valid seat (D-3176) - could NOT be measured: the harness's output-contract rail REFUSES it
-    #:     because no thinking control is declared for it (D-3421), and that refusal is correct. Its 168 stored
-    #:     rows across 4 suites are therefore the newest evidence it will ever have until the declaration lands.
-    #:     The fix is one line and is priced, not taken: adding it to models.verifier#thinking_off_models is a
-    #:     declaration WITH a referent (its chat_template.jinja injects <|think|> only when enable_thinking is
-    #:     truthy, so enable_thinking: false suppresses it), but it changes a PRODUCTION verifier surface.
+    #: (d) THE LOCAL RUNG IS MEASURED TOO, AND THAT PART WAS A BLOCKER FOR A WHILE (BUG-1389, FIXED 2026-11-10).
+    #:     gemma-4-E4B-it-MLX-4bit - "its ONE valid seat" (D-3176) - was REFUSED by the output-contract rail for
+    #:     want of a thinking control (D-3421), so its 168 stored rows could not be refreshed and this row held a
+    #:     measurement at its act with a FROZEN rung underneath it. The refusal was FALSE and that was PROVEN before
+    #:     the declaration landed: the same prompt at the same budget returned 3 completion tokens with no kwargs, 3
+    #:     with `enable_thinking: false` (byte-identical), and 240 WITH `reasoning_content` at `enable_thinking:
+    #:     true` - so the lever binds and the default was already bounded. Declared; MEASURED 11/12 = 0.9167 in
+    #:     61.8 s, completion 105-135 tokens, retention 12/12 at 8 of 8, fabrication 0/12, compression 11/12.
     #:
-    #: (e) AND THE INSTRUMENT'S OWN LIMIT, STATED SO IT IS NOT DISCOVERED LATER. Retention and fabrication
-    #:     saturated for both models, so the only axis this fixture is currently DISCRIMINATING on is compression,
-    #:     and it discriminates by single words. That is recorded rather than tuned away: loosening the cap to make
-    #:     two measured models look tidier would be fitting the instrument to its subjects, and tightening it would
-    #:     turn a verbosity finding into a simulated one. A future model that actually drops figures will register
-    #:     here; until one does, the retention and fabrication numbers are PASS states, not absences.
+    #: (e) THE THREE-MODEL PICTURE ON ONE INSTRUMENT, 36 ROWS, ONE BUDGET. gpt-oss-20b-MXFP4-Q8 11/12 = 0.9167
+    #:     (108.2 s) | gemma-4-E4B-it-MLX-4bit 11/12 = 0.9167 (61.8 s) | Qwen3.6-35B-A3B-oQ4e-mtp 8/12 = 0.6667
+    #:     (61.6 s). Across all 36: retention 36/36 at 8 of 8, fabrication 0/36, compression 30/36 with six
+    #:     overruns of one to six words. The LOCAL rung is LEVEL with the primary-family model on this act and
+    #:     1.75x faster - the first time anything on disk could say so.
+    #:
+    #: (f) AND THE INSTRUMENT'S OWN LIMIT, STATED SO IT IS NOT DISCOVERED LATER. Retention and fabrication
+    #:     saturated for ALL THREE models, so the only axis this fixture is currently DISCRIMINATING on is
+    #:     compression, and it discriminates by single words. That is recorded rather than tuned away: loosening the
+    #:     cap to make measured models look tidier would be fitting the instrument to its subjects, and tightening it
+    #:     would turn a verbosity finding into a simulated one. A future model that actually drops figures will
+    #:     register here; until one does, the retention and fabrication numbers are PASS states, not absences.
     note: >-
       MEASURED_AT_ACT (2026-11-10, T-313 increment 5). The gap this row used to carry - "nothing on disk measures
       whether the summary KEEPS what the source said" - is closed by `summarisation_fidelity` (ifp
-      609aed9a48100d9e): 24 rows, retention 24/24 at 8 of 8 (ceiling), fabrication 0/24 (perfect), compression
-      19/24 with five overruns of +1 to +6 words. gpt-oss-20b-MXFP4-Q8 11/12, Qwen3.6-35B-A3B-oQ4e-mtp 8/12, at a
-      FIXED 512-token budget on every row. The gap between the two is VERBOSITY, not fidelity - both kept every
-      figure and invented none, so this row may not be cited as "gpt-oss summarises better" (D-3273). What was
-      measured is a MODEL (gpt-oss-20b at 4-bit locally), not the groq ROUTE the seat routes to. The LOCAL rung
-      gemma-4-E4B is still unmeasurable - no declared thinking control, refused by D-3421's rail (BUG-1389), a
-      one-line fix that is priced and not taken because it changes the production verifier surface.
+      609aed9a48100d9e). THREE MODELS, 36 rows, one FIXED 512-token budget, attempts=1 on every row: gpt-oss-20b
+      11/12 = 0.9167 (108.2 s), gemma-4-E4B 11/12 = 0.9167 (61.8 s, the LOCAL rung, now measurable - BUG-1389),
+      Qwen3.6-35B-A3B 8/12 = 0.6667 (61.6 s). Conditions counted separately: retention 36/36 kept 8 of 8,
+      fabrication 0/36, compression 30/36 with six overruns of one to six words. The 0.9167-versus-0.6667 gap is
+      VERBOSITY, not fidelity - every model kept every figure and invented none - so this row may not be cited as
+      ranking them on summarisation quality (D-3273). What was measured is a MODEL (gpt-oss-20b at 4-bit locally),
+      not the groq ROUTE the seat routes to. And retention/fabrication saturated, so they are PASS states, not
+      absences.
   - role: probe_and_measurement
     class: measure_the_engine
     evidence: NOT_APPLICABLE

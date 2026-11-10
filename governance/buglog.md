@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1526 decisions (census stamp cefa92d04b996e7c, 2026-11-10) · 1232 bugs (309 open / 921 closed / 2 held; highest OPEN = BUG-1389) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1527 decisions (census stamp 25098ce5204e0b9d, 2026-11-10) · 1232 bugs (308 open / 922 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1526 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 443 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1526, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1527 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 444 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1527, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42040,3 +42040,53 @@ WHAT THIS RECORD DOES NOT CLAIM. That the fix is safe because the template says 
 is not injected; it does not say the model then answers without reasoning. The proof is a measurement (completion
 length and answer shape on a known suite before and after), and that measurement is the first thing to run once
 the declaration lands.
+## BUG-1389 (HIGH, FIXED 2026-11-10 - REMEDY MEASURED, NOT READ) — THE SEAT'S LOCAL RUNG IS MEASURABLE AGAIN, AND IT READS LEVEL WITH THE SEAT'S PRIMARY-FAMILY MODEL AT 1.75x THE SPEED
+
+THE OPEN BLOCK ABOVE IS NOT REWRITTEN (R-D410). It said the fix was one line, that the line was PROVEN against the
+model's own chat template, and that "the proof that it suppresses reasoning is a MEASUREMENT, not a template
+reading". This block is that measurement and the closure.
+
+THE CONTROLLED EXPERIMENT, RUN BEFORE THE DECLARATION LANDED (that order is the whole point). Same prompt, same
+400-token budget, temperature 0.0, one shot each, through the local engine on gemma-4-E4B-it-MLX-4bit:
+
+  A  no chat_template_kwargs    finish stop | prompt 56 | completion   3 | content "346"
+  B  enable_thinking: false     finish stop | prompt 56 | completion   3 | content "346"
+  C  enable_thinking: true      finish stop | prompt 58 | completion 240 | reasoning_content present, content "346"
+
+THREE THINGS FOLLOW, AND ONLY THE THIRD ONE IS THE FIX. (1) The lever BINDS: C is 80x longer and carries a
+`reasoning_content` field the other two do not, so `enable_thinking` is a real control and not a declaration with no
+referent (the D-3034 shape BUG-1115 corrected on Ornith). (2) The DEFAULT IS ALREADY BOUNDED: A and B are
+byte-identical, so this model was never at risk of the Seed-OSS failure D-3421's rail exists to prevent. The refusal
+was a FALSE REFUSAL - correct by the rule, wrong about the model - and no rule could have known that without a
+drawing. (3) So the declaration is a true statement that makes an implicit bound EXPLICIT, which is what the rail
+asks for and cannot infer.
+
+THE DECLARATION. `config/pipeline_config.yaml#models.verifier#thinking_off_models` gains gemma-4-E4B-it-MLX-4bit.
+The list already carried `chat_template_kwargs: enable_thinking: false`, so the lever reached this model the moment
+it was named. MEASURED consequence: its `cfg_fp` moves to `886447229b68af62` (the same value the Qwen-family
+thinkers carry, which is the correct equivalence - one lever, one fingerprint), and its 168 older rows stop matching
+`_done_keys`, so they are re-measured rather than skipped. That is the intent: the rows were stale evidence for a
+rung nothing could re-verify, and the old ones remain in the file and remain regradable by scripts/drift_gate.py,
+whose `offline` count is `ifp`-based, not `cfg_fp`-based.
+
+THE READING THAT WAS PREVIOUSLY IMPOSSIBLE, TAKEN 2026-11-10 on `summarisation_fidelity` (ifp 609aed9a48100d9e):
+gemma-4-E4B-it-MLX-4bit reads **11/12 = 0.9167 in 61.8 s** at a FIXED 512-token budget with attempts=1 on all 12
+rows, completion lengths 105-135 tokens (i.e. answer and no analysis - the control doing its job, not a claim taken
+on trust). Conditions counted separately: retention 12/12 kept 8 of 8, fabrication 0/12, compression 11/12 with ONE
+overrun at 85 words.
+
+AND IT CHANGES WHAT THE SEAT LOOKS LIKE. Three models now measured on the same instrument, same budget, 36 rows:
+
+  gpt-oss-20b-MXFP4-Q8          11/12 = 0.9167   108.2 s   (the seat primary's MODEL, local 4-bit)
+  gemma-4-E4B-it-MLX-4bit       11/12 = 0.9167    61.8 s   (the seat LOCAL rung, sovereign, cost 0)
+  Qwen3.6-35B-A3B-oQ4e-mtp       8/12 = 0.6667    61.6 s
+
+Across all 36 rows: retention 36/36 at 8 of 8, fabrication 0/36, compression 30/36 with six overruns of one to six
+words. So the seat's LOCAL rung is LEVEL with the primary-family model on this act and 1.75x faster, which is the
+first time anything on disk could say so: before this block, gemma held 168 rows that no run could refresh.
+
+WHAT THIS DOES NOT CLAIM (D-3273). That gemma is a better summariser than Qwen - the 0.9167-versus-0.6667 gap is
+VERBOSITY, not fidelity, and all three models kept every figure and invented none (D-3430 ruling 3). That the
+measurement covers the seat's ROUTES: the primary is groq openai/gpt-oss-20b and what is measured here is a local
+4-bit twin. That four suites of re-measurement are complete - ONE suite was re-measured (12 of the 168 rows), and the
+other 156 refresh on the next full bench, which is ordinary work now that the rail admits the model.

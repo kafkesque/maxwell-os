@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1526 decisions (census stamp cefa92d04b996e7c, 2026-11-10) · 1232 bugs (309 open / 921 closed / 2 held; highest OPEN = BUG-1389) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1527 decisions (census stamp 25098ce5204e0b9d, 2026-11-10) · 1232 bugs (308 open / 922 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1526 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 443 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1526, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1527 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 444 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1527, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -11441,3 +11441,75 @@ transferring to the route only as far as the weights are the same.
 
 That retention and fabrication discriminate. They saturated for both models. They are **PASS states** — not
 absences, and not evidence of a difference between models.
+## D-3431 (RESOLVED 2026-11-10) — The seat's local rung is declared thinking-off on a controlled measurement, and measures level with the primary-family model at 1.75× the speed
+
+**A one-line declaration, a controlled experiment taken before it, and a route that deliberately does not move.**
+
+D-3430 deferred exactly one thing: declaring a thinking control for `gemma-4-E4B-it-MLX-4bit`, on the explicit
+ground that *"the proof that it suppresses reasoning is a measurement, not a template reading."* That was a fair
+demand, so the measurement was taken first.
+
+### The experiment, run before any config changed
+
+Same prompt, same 400-token budget, temperature 0.0, one shot each:
+
+| Payload | finish | completion tokens | content | reasoning |
+|---|---|---|---|---|
+| A — no `chat_template_kwargs` | stop | **3** | `"346"` | — |
+| B — `enable_thinking: false` | stop | **3** | `"346"` | — |
+| C — `enable_thinking: true` (positive control) | stop | **240** | `"346"` | present |
+
+Three conclusions, and only the third is the act:
+
+1. **The lever binds.** C is 80× longer and carries a `reasoning_content` field the others do not. So
+   `enable_thinking` is a real control — not the declaration-without-referent that BUG-1115 corrected on Ornith.
+2. **The default was already bounded.** A and B are byte-identical, so this model was never at risk of the Seed-OSS
+   failure that D-3421's rail exists to prevent. **The refusal was a false one** — correct by the rule, wrong about
+   the model. No rule could have known that without a drawing.
+3. **Therefore the declaration is a true statement that makes an implicit bound explicit** — precisely what the rail
+   asks for and cannot infer.
+
+### The declaration, and what it cost
+
+`gemma-4-E4B-it-MLX-4bit` joins `models.verifier#thinking_off_models`, where `chat_template_kwargs:
+enable_thinking: false` already lived. Its `cfg_fp` moves to `886447229b68af62` — the same value the Qwen-family
+thinkers carry, which is the correct equivalence: one lever, one fingerprint. Its 168 older rows stop matching
+`_done_keys` and are **re-measured rather than skipped**, which is the intent.
+
+### What it made possible
+
+`summarisation_fidelity`, ifp `609aed9a48100d9e`, fixed 512-token budget, `attempts=1` throughout:
+
+| Model | Pass | Time |
+|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | 11/12 = **0.9167** | 108.2 s |
+| gemma-4-E4B-it-MLX-4bit | 11/12 = **0.9167** | **61.8 s** |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 8/12 = 0.6667 | 61.6 s |
+
+Across all 36 rows: retention **36/36** at 8 of 8, fabrication **0/36**, compression **30/36** with six overruns of
+one to six words. gemma's completion lengths were 105–135 tokens — answer and no analysis, the control doing its job
+rather than a claim taken on trust.
+
+### The route ruling, which is why this record exists
+
+The local rung is now measured **level** with the primary-family model and **1.75× faster**, sovereign, at cost
+zero. And `config/escalation_policy.yaml` is **not changed**. Two reasons, both stated so the absence is not read as
+an oversight:
+
+1. **A tie is not a reason to move a route.** 11 of 12 against 11 of 12, on an instrument whose only live axis is
+   compression and whose resolution is a single item. Moving a working route on one item is the BUG-1198 class of
+   decision — a number with no denominator promoted to a preference.
+2. **The two rungs were measured on different axes.** The primary's recorded property is *latency per tool call*
+   (0.16 s on the free tier). What was measured here is *throughput and quality* on a 12-item cell (61.8 s for 12
+   items locally). Neither substitutes for the other, and this record refuses to compare them.
+
+**The condition that would move the route**, named rather than left to judgement: a latency-normalised comparison on
+the seat's real workload, or the free tier failing or degrading. Until then, the local rung's new number
+**strengthens the fallback** and does not displace the primary.
+
+### What this does not claim
+
+That gemma beats Qwen on summarisation — the gap is **verbosity, not fidelity**, and all three models kept every
+figure and invented none. That the 168 stale rows are all refreshed — one suite was (12 of them), and the remaining
+156 refresh on the next full bench, which is now ordinary work instead of an impossibility. That retention or
+fabrication became informative — they saturated for all three models and are **PASS states, not absences**.

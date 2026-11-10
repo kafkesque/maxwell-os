@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1232,
-  "open_n": 309,
-  "closed_n": 921,
+  "open_n": 308,
+  "closed_n": 922,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3161,17 +3161,6 @@
         "config/hardware_profile.yaml",
         "tools/eval_suites.py"
       ]
-    },
-    {
-      "id": "BUG-1389",
-      "title": "(HIGH, OPEN 2026-11-10) \u2014 THE SEAT'S LOCAL RUNG IS REFUSED BY THE BENCH, SO ITS 168 STORED ROWS ARE THE NEWEST EVIDENCE IT WILL EVER HAVE",
-      "events": 1,
-      "artifacts": [
-        "config/escalation_policy.yaml",
-        "config/pipeline_config.yaml",
-        "governance/model_eval_checkpoint.jsonl",
-        "scripts/drift_gate.py"
-      ]
     }
   ],
   "closed": [
@@ -4095,7 +4084,8 @@
     "BUG-1381",
     "BUG-1386",
     "BUG-1387",
-    "BUG-1388"
+    "BUG-1388",
+    "BUG-1389"
   ],
   "held": [
     {

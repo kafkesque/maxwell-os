@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1221 bugs (303 open / 916 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1222 bugs (304 open / 916 closed / 2 held; highest OPEN = BUG-1379) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1519 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1519, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -33,10 +33,10 @@
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-314 | 🔴 MUST | 🔴 open | GIVE THE `brain` ROLE AN OBJECTIVE THAT MEASURES THE BRAIN'S ACT - turn latency at class context plus a qualit |  |
-> | T-315 | 🔴 MUST | 🔴 open | A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the pla |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
+> | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
 >
-> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -41121,3 +41121,69 @@ gate - "D-3423 does not NAME D-3422 in its own payload - an order that cannot sp
 licence" - and that refusal is CORRECT, so the list was left alone rather than worked around. A reader asking where
 T-374's rule lives should read this block: it lives in tools/model_output_contract.py and is IMPORTED by
 tools/model_eval_suite.py, which D-3422 does name.
+## T-315 (CLOSED 2026-11-10) - THE FIXTURE WAS NECESSARY AND NOT SUFFICIENT: A RATE ALSO HAS TO CARRY THE INSTRUMENT IT WAS TAKEN ON, AND FOUR CANDIDATES' EVIDENCE WAS INVISIBLE FOR A REASON NOBODY HAD WRITTEN DOWN
+
+WHAT THE ROW ASKED FOR AND WHAT WAS ALREADY THERE. T-315 asked for "a deterministic >=24-token fixture so every
+candidate's speed evidence can RENEW (BUG-1144 limb a)". MEASURED first: the fixture `echo-v1` was ALREADY declared
+and ALREADY wired (config/hardware_profile.yaml#record.fixture, read by scripts/measure_prefill.py, selected by
+scripts/hardware_calibrate.py#population) - the declaration was not the gap. Six of ten candidates read MEASURED
+(n=3); four read UNMEASURED (n=0). So the work was to find out why four could not renew, not to build a fixture.
+
+THE DIAGNOSIS, AND IT TOOK THREE STEPS BECAUSE THE FIRST TWO WERE WRONG. (1) The obvious theory - "the fixture
+still elicits too few tokens" - is FALSE for the survivors: every echo-v1 row holds generation_tokens=128, well
+above the 24 floor. (2) The second theory - "the rows are outside the declared prompt-size tolerance" - is also
+false: prompt_tokens 2099..2102 against a declared 2048 with tolerance 0.15 (1740..2354), and `population()` KEEPS
+all three rows when driven directly (kept=3). (3) The reader answered it exactly: the sibling
+Qwen3.6-35B-A3B-oQ4e-mtp carries `engine.counters_dialect: usage_rates` and
+`engine.counter_provenance: engine-published (usage.*)`, and the four invisible candidates' rows carry `engine`
+with ONLY name and version. A decode rate whose instrument identity is unstated cannot certify a speed claim
+(D-3273: a count taken under one instrument may never be compared to a ceiling taken under another), so the
+reader CORRECTLY refused them. NO BUG - the guard was working; the evidence was old.
+
+WHAT WAS MEASURED (2026-11-10, three cold-prompt readings each, all generation_tokens=128, all stamped
+counters_dialect=usage_rates):
+  gemma-4-E4B-it-MLX-4bit      decode 31.98 t/s  prefill 446.74 t/s   roles=review  <-- THE ACTIVE SEAT
+  Qwen3.8-27B-MLX-4bit         decode  7.85 t/s  prefill  48.94 t/s   roles=none    (the declared control)
+  Qwen3.6-35B-A3B-6bit         decode 37.73 t/s  prefill 278.12 t/s   roles=brain,plan,analyze
+Nine of ten candidates now hold instrument-stamped, renewable evidence. The one that mattered most is the FIRST
+line: `review` is a live seat (the declared RETRY model, the cross-lineage verifier and the fast tier) whose speed
+evidence could not renew at all. Reading it: gemma-4-E4B is the SMALLEST resident reviewer on the host and now has
+a comparable rate for the first time.
+
+NOTHING WAS RE-SEATED, AND THAT IS ITSELF A MEASUREMENT. config/model_roles.yaml did NOT change (7 insertions = 7
+deletions is the shape a reseat would have shown), and scripts/check_seat_claim.py --check prints "VERDICT the seat
+claim EQUALS its derivation (6 role(s), no contradiction)". The brain seat stays oQ4e-mtp at decode 55.2 t/s over
+Qwen3.6-35B-A3B-6bit's new 37.73, so the evidence ARRIVED and the ordering did not move - which is what a resolver
+being fed a real reading should look like when the reading agrees with the standing decision.
+
+THE TRAP THIS ROW WAS ALSO PROTECTING, STATED SO THE NEXT READER DOES NOT FALL IN IT: a decode rate taken while a
+second probe overlaps carries the neighbour's work (BUG-1143). These three candidates were each recorded in one
+command with no other bench running, and the three readings per model are tightly clustered (7.70/7.85/8.10 and
+37.47/37.73/38.82), which is the signature of a real property rather than a contaminated bucket. The Qwen3.8-27B
+family's ~49-53 t/s prefill is LOWER than the 35B-A3B MoE's 278-332 t/s on the same instrument, and the same
+relationship shows in its MTP sibling (52.67) - a family property, not an outlier.
+
+## BUG-1379 (LOW, OPEN 2026-11-10) - A DECLARED CANDIDATE WHOSE BYTES ARE NOT ON THIS MACHINE, AND WHOSE OWN ROW SAYS THE ENGINE SERVES IT: the 4-bit quant is gone, an 8-bit download holds its place, and the row can neither renew nor be retired without a word
+
+WHAT WAS MEASURED (2026-11-10, from the engine and the disk, not from prose):
+  config/hardware_profile.yaml#candidates declares `lmstudio-community--gemma-4-12B-it-MLX-4bit`, and its own
+  `why` states "The id is the one THE ENGINE SERVES (hub-cache form)". THE ENGINE SERVES NEITHER FORM:
+  GET /v1/models returns 15 ids and that id is not among them. THE DISK HOLDS A DIFFERENT QUANT:
+  ~/.cache/huggingface/hub holds `models--lmstudio-community--gemma-4-12B-it-MLX-8bit`, and
+  ~/.omlx/models (the resolver's `detect.paths.models_root`) holds no gemma-4-12B at all - so the row's presence
+  column reads "-" and it is the only one of ten candidates that can never bank a reading.
+
+WHY IT IS A BUG AND NOT A TIDY-UP. The row exists for a stated reason - BUG-840's ORPHAN census: 6,773.4 MB of its
+bytes sat orphaned because the only home naming it was PROSE (D-3034), so declaring it was the fix. Deleting it now
+would repeat the census defect in reverse and destroy the record of an OPEN reviewer-quant test (it PASSED r5_review
+at 0.7083 with false_approve 0.0000, while promotion was already BLOCKED on BUG-1048 and BUG-1041). What is wrong is
+narrower and measurable: the DECLARED QUANT is not installed and the sentence that justified the id ("the id the
+engine serves") is no longer true. THREE honest exits, and the choice is a WORD: (a) re-download the 4-bit quant so
+the row resolves and can be measured; (b) declare the 8-bit quant as the candidate instead, which is a DIFFERENT
+artifact with different bytes and no r5_review history, so it is not a rename; or (c) retire the candidate and say
+where the open reviewer-quant test went. Doing nothing keeps a candidate that the resolver reports as unmeasurable
+for ever, which is the state this entry exists to make visible rather than silent.
+
+NOT URGENT, AND NOT HIDDEN: scripts/hardware_calibrate.py already prints this row as `-` (no bytes) and
+UNMEASURED (n=0), so no reader is misled today. It is logged because "every candidate can renew" is now FALSE for
+exactly one named reason, and a reason that lives only in a report nobody diffs is how a candidate list rots.

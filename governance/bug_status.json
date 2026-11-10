@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1221,
-  "open_n": 303,
+  "total_ids": 1222,
+  "open_n": 304,
   "closed_n": 916,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3094,6 +3094,15 @@
         "omlx/omlx_engine_guard.sh",
         "pipeline/install_omlx_engine_agent.sh",
         "pipeline/omlx_engine_guard.sh"
+      ]
+    },
+    {
+      "id": "BUG-1379",
+      "title": "(LOW, OPEN 2026-11-10) - A DECLARED CANDIDATE WHOSE BYTES ARE NOT ON THIS MACHINE, AND WHOSE OWN ROW SAYS THE ENGINE SERVES IT: the 4-bit",
+      "events": 1,
+      "artifacts": [
+        "config/hardware_profile.yaml",
+        "scripts/hardware_calibrate.py"
       ]
     }
   ],

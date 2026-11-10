@@ -2737,7 +2737,7 @@ tasks:
   - BUG-1142
 - id: T-315
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: A DETERMINISTIC >=24-TOKEN FIXTURE so every candidate's speed evidence can RENEW (BUG-1144 limb a) and the plan ranking un-saturates
   why: 'BUG-1143''s fix made record() compare the ACTUAL generated token count against receipts_min_decode_tokens (24), which was the correct repair - and it immediately exposed that the DECLARED fixture
@@ -2757,6 +2757,12 @@ tasks:
     10 tokens. GREEN (17:26:15, row in governance/calibration_receipts.jsonl): 128 generated of 128 requested, finish_reason length, fixture_id echo-v1, single_flight acquired, cached_tokens 0, decode 43.06
     t/s. REMAINING: (1) the sweep - every candidate needs >= min_readings_per_candidate (3) readings on echo-v1, and rows written before today carry fixture_id null and are PRE-FIXTURE, never comparable
     with a post-fixture rate; (2) the aggregate must then filter on fixture_id, which is a RESOLVER edit and therefore waits behind BUG-1144(b)''s split (see the BUG-1123 update).'
+  closed: '2026-11-10'
+  closure_evidence: 'MEASURED 2026-11-10: echo-v1 was already declared and wired; 6/10 candidates read MEASURED(n=3), 4/10 read UNMEASURED; the four carried engine{name,version} with NO counters_dialect,
+    so their decode_tps could not certify (D-3273), while population() kept all three of their rows (kept=3) - the fixture was never the blocker. Re-measured 3 cold-prompt readings each, all generation_tokens=128,
+    all counters_dialect=usage_rates: gemma-4-E4B-it-MLX-4bit 31.98 tok/s decode / 446.74 prefill (roles=review, an ACTIVE seat whose evidence could not renew), Qwen3.8-27B-MLX-4bit 7.85 / 48.94, Qwen3.6-35B-A3B-6bit
+    37.73 / 278.12. 9 of 10 candidates now hold instrument-stamped renewable evidence. NOTHING RE-SEATED: config/model_roles.yaml unchanged and check_seat_claim.py prints ''the seat claim EQUALS its derivation
+    (6 role(s), no contradiction)''. The tenth candidate cannot be measured at all and is NOT this row''s subject - its declared 4-bit quant is absent from the machine, logged as BUG-1379.'
 - id: T-316
   priority: SHOULD
   state: open

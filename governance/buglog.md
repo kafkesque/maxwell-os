@@ -40850,3 +40850,53 @@ WHAT THIS BUG IS REALLY ABOUT. A census can only validate what is id-shaped, so 
 can check" is worse than the field being absent: absence is a fact, and a blank is a permanent accusation with no
 defendant. Three writers in this tree have now been caught filling a citation field with something else, and the
 lesson is not "check the value" - it is "a writer may not populate a field it cannot fill".
+
+## T-157 (CLOSURE CORRECTED 2026-11-10) - THE ROW WAS ALREADY `done`; WHAT WAS MISSING WAS A THIRD OF ITS OWN GATE, AND THAT THIRD IS NOW READ AND PROVED BY HAND EDIT
+
+THE CLAIM THAT WAS WRONG, AND WHY IT MATTERED. The BUG-829 block above ends with "T-157 ALSO NAMES 'the harness job
+map', which this fact does not cover, so T-157 stays OPEN on that alone." MEASURED 2026-11-10:
+`config/task_register.yaml#T-157` carries `state: done` and `closed: '2026-10-16'`. The row was never open. The error
+was mine, and it is BUG-1371's class one surface over: the artifact a HUMAN reads (this file) said open while the
+artifact the REGISTER holds said done, so a session picking up the work would have re-done a closed row or, worse,
+argued from a state that does not exist.
+
+WHAT THE WRONG CLAIM WAS STUMBLING AT, STATED PROPERLY. T-157's own gate names THREE homes - "the session provider
+and model, the harness job map, the Zed settings that BUG-829 concerns" - and at its 2026-10-16 closure exactly ONE
+of the three was read (the session provider and model). So the honest finding is not "T-157 is open": it is "T-157 is
+`done` against a gate it met one third of". A done row whose gate names more than its evidence proves is a DECIDED
+state resting on a partial measurement, which is the shape D-3034 names (a declaration nothing compares is a claim).
+
+WHAT CLOSED THE OTHER TWO THIRDS, MEASURED TODAY.
+1. THE ZED SETTINGS (BUG-829's home) - `homes.zed_settings` + the `zed_agent_default_provider` fact, 2026-11-10. It
+   reads `deepseek` and stands WAITING on an owner word; the INSTRUMENT is what T-157 owns, and it exists.
+2. THE HARNESS JOB MAP - `homes.harness_job_map: 'config/engine.yaml'` + FIVE facts (2026-11-10): agent_loop's
+   harness and fallback (D-3017's one class a harness wins) and the three classes D-3017 rules to `harness: null`.
+   Live census: 13 facts / 12 BOUND / 1 WAITING / rc 2, the five new facts all BOUND.
+
+THREE THINGS THIS TOOK, EACH FORCED BY A MEASUREMENT RATHER THAN CHOSEN.
+1. A REPO-RELATIVE HOME WAS A HAZARD. `home_path` resolved `Path(homes[name]).expanduser()`, so a bare relative home
+   would have been read against the CALLER'S CWD: BOUND from the repo root, FATAL from anywhere else. The job map is
+   the first repo-relative home, so the semantics were declared (a '~' path is the OWNER's, a relative path is the
+   REPO's) and a control proves it from a DIFFERENT CWD. A home whose meaning depends on where you stand is not a
+   home.
+2. THE SENTINEL COLLISION. `must_equal: null` already means "no expectation declared yet" (a WAITING word), but the
+   job map's three losing classes CARRY null as their RULED value. With one sentinel for both meanings those values
+   were UNPINNABLE - a decided value nothing could compare, which is precisely the defect this rail exists to end.
+   The mapping form `must_equal: {is_null: true}` states the second meaning without widening the first, refuses any
+   other mapping shape (C16), and is proved in BOTH directions: a null home reads BOUND, a value appearing against a
+   ruled-null reads CONFLICT naming the decision and the row.
+3. A HAND EDIT IS NOW A READING, PROVED LIVE AND NOT ARGUED. `agent_loop.harness: pi -> claude` read
+   `CONFLICT harness_job_agent_loop ... the home says 'claude', the declaration says 'pi'`, and
+   `agent_probe.harness: null -> pi` read `CONFLICT ... the home says 'pi', the declaration says null - this class
+   was RULED to leave the job to the pipeline, not to a harness`. Both edits were restored and verified byte-identical
+   to HEAD (`git diff --stat config/engine.yaml` empty, `cmp` against a pre-proof copy clean).
+
+WHAT REMAINS OWED, UNCHANGED AND HONEST. The Zed VALUE is still one owner word (BUG-829: bind the panel to the local
+`OMLX` provider, or record the cloud default as an explicit C22 opt-in). And the job map is enumerated for the classes
+that exist TODAY: a NEW class added to `config/engine.yaml#harnesses.jobs` is not covered by enumeration, and covering
+that is a structural check on the map, not a sixth fact - a limit stated rather than papered over.
+
+EVIDENCE. `check_harness_homes.py --selftest` 9/9 controls (the 7 pre-existing, plus repo-relative resolution and the
+ruled-null pair); live census 13 facts / 12 BOUND / 1 WAITING (owner word) / 0 unreadable, rc 2 mapped to ok by both
+callers (`|| [ $? -eq 2 ]`); ruff clean, 0 findings at HEAD and 0 now; `check_config_defaults --check` unchanged
+(574 sites / 300 shadowed / 3 undeclared, key set equal to the receipt); the census spec 10/10.

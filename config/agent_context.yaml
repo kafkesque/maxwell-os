@@ -71,6 +71,12 @@ homes:
   #: needs no second parser. `optional: true` because Zed may simply not be installed (C26); an absent surface then
   #: reads NOT-INSTALLED, printed and never clean and never fatal.
   zed_settings: '~/.config/zed/settings.json'
+  #: T-157's THIRD NAMED HOME, added 2026-11-10: "the harness job map". A harness is deployed for a NAMED JOB CLASS
+  #: and the assignment is decided by a MEASURED invocation cost (D-3017), not by preference; D-3019 excludes Zed
+  #: from this map by name because its CLI opens paths and has no headless mode, so no task can be delegated into it.
+  #: A REPO-relative home (this tree's own file) rather than a '~' home - and therefore resolved against the project
+  #: root, never against whatever directory the caller happens to stand in.
+  harness_job_map: 'config/engine.yaml'
   cache_ledger: '~/.local/share/goose/sessions/sessions.db#usage_ledger'
   # T-174/T-157: the ENGINE'S OWN request counter. The one witness that says whether a session was served
   # BY THIS MACHINE, read here so the answer is a line in `just health` instead of a probe somebody
@@ -201,6 +207,68 @@ home_facts:
       (C3); C22 allows that only when it is EXPLICIT, never ambient. T-157's close condition names this home by name
       ("the Zed settings that BUG-829 concerns"), so the instrument that reads the session provider and the model pin
       reads this one too, and a silent re-bind in EITHER direction is a reading rather than a discovery.
+
+  # ── T-157's THIRD NAMED HOME (added 2026-11-10): THE HARNESS JOB MAP. `config/engine.yaml#harnesses.jobs` maps a
+  # JOB CLASS to the harness that won it on a measured cost (D-3017: goose one-shot 0.4 s, pi 28.2 s, claude 104.7 s
+  # on 2026-10-15). The map is the one declaration that says which harness holds a governed pen for which class, so
+  # a hand edit to it is exactly the kind of change that used to arrive as a discovery. TWO facts are declared, not
+  # one: the harness and its fallback are ONE assignment, and a class with one harness and no fallback is the
+  # durability defect D-3020 was written against. The map's OTHER classes carry `harness: null` ("the harness LOSES
+  # that class", D-3017) and those are pinned with the rail's `{is_null: true}` form: a DECIDED null is not an
+  # UNDECIDED one, and with `must_equal: null` meaning "no word yet" the ruled classes would otherwise be the one
+  # thing in this map nothing compared.
+  - id: harness_job_agent_loop
+    home: harness_job_map
+    key: 'harnesses.jobs.agent_loop.harness'
+    must_equal: pi
+    decided_by: [D-3017]
+    row: T-157
+    because: >-
+      the only job class a harness WINS is the loop with a human in it, and pi won it on measurement rather than
+      preference; D-3019 excludes Zed from this map by name (no headless mode, so no execution path for an assigned
+      task). A hand edit that moves this map to another harness - or to a surface with no runner - is a reversal of
+      that measurement, and it is now a READING.
+
+  - id: harness_job_agent_loop_fallback
+    home: harness_job_map
+    key: 'harnesses.jobs.agent_loop.fallback'
+    must_equal: claude
+    decided_by: [D-3017]
+    row: T-157
+    because: >-
+      the fallback belongs to the SAME assignment: losing it turns the one class a harness wins into a single point
+      of failure with no second route, which is the durability defect D-3020 exists to prevent. Declared separately
+      so that its removal reads as its own fact instead of silently widening the harness fact above.
+
+  - id: harness_job_agent_loop_patient_loses
+    home: harness_job_map
+    key: 'harnesses.jobs.agent_loop_patient.harness'
+    must_equal: {is_null: true}
+    decided_by: [D-3017]
+    row: T-157
+    because: >-
+      the patient point is a CALIBRATION POINT on the agent_loop curve, not a second deployed workstream (T-212), so
+      it must never quietly acquire a harness of its own - that would deploy two harnesses where one curve was ruled.
+
+  - id: harness_job_agent_probe_loses
+    home: harness_job_map
+    key: 'harnesses.jobs.agent_probe.harness'
+    must_equal: {is_null: true}
+    decided_by: [D-3017]
+    row: T-157
+    because: >-
+      a single-question delegation is answered by pipeline/oneshot_ask.py in 0.4 s; a harness is 70x-260x that for
+      the same answer (measured 2026-10-15), so a harness appearing here is a COST regression of that order.
+
+  - id: harness_job_pipeline_batch_loses
+    home: harness_job_map
+    key: 'harnesses.jobs.pipeline_batch.harness'
+    must_equal: {is_null: true}
+    decided_by: [D-3017, D-3016]
+    row: T-157
+    because: >-
+      an unattended batch is run by the pipeline, which holds the governed pen (D-3016); a harness here would mean a
+      harness holding that pen through a job nobody watches - the failure this fact makes a READING.
 
 parity_rule:
   statement: 'served_window == declared_context_limit for every model the harness may run'

@@ -62,6 +62,8 @@ CONTROL_LABELS = (
     "a_declared_key_missing_from_the_home_is_FATAL",
     "an_unresolvable_pointer_is_FATAL_and_never_a_literal",
     "the_rail_names_no_home_path_key_or_provider_of_its_own",
+    "a_repo_relative_home_resolves_against_the_project_root_not_the_cwd",
+    "a_ruled_null_home_reads_BOUND_and_a_value_against_it_reads_CONFLICT",
 )
 
 
@@ -94,10 +96,17 @@ def load(config: Path = CONFIG) -> dict[str, Any]:
 
 
 def home_path(homes: dict[str, Any], name: str) -> Path:
-    """The declared home as a Path. A '~' path is the OWNER's home, written here and never mirrored (D-2646)."""
+    """The declared home as a Path. A '~' path is the OWNER's home (D-2646); a RELATIVE path is the REPO's.
+
+    MEASURED 2026-11-10: T-157's third named home ("the harness job map") is a REPO file, and a bare relative path
+    would have been resolved against the CALLER'S CWD — so the same declaration would read BOUND from the repo root
+    and FATAL from anywhere else. A home whose meaning depends on where you stand is not a home; it is a hazard that
+    would surface as a red door on an unrelated machine and be triaged as drift (C26).
+    """
     if name not in homes:
         raise HomeError(f"FATAL: home_facts names the home {name!r}, which `homes` does not declare")
-    return Path(str(homes[name])).expanduser()
+    path = Path(str(homes[name])).expanduser()
+    return path if path.is_absolute() else _PROJECT_ROOT / path
 
 
 def resolve_pointer(ref: str) -> str:
@@ -205,6 +214,18 @@ def census(config: Path = CONFIG) -> dict[str, Any]:
             continue
         try:
             want_raw = fact["must_equal"]
+            #: A DECIDED-NULL IS NOT AN UNDECIDED ONE (added 2026-11-10, measured need). `must_equal: null` means "no
+            #: expectation declared yet" - a WAITING human word. But a home may legitimately CARRY null as its RULED
+            #: value: T-157's job map says `harness: null` for every class a harness LOSES (D-3017). With one sentinel
+            #: for both meanings those classes were unpinnable - a decided value nothing could compare, which is the
+            #: exact defect this rail exists to end (D-3034). The mapping form `must_equal: {is_null: true}` states
+            #: the second meaning WITHOUT widening the first: the value is still READ, and a drift to a harness name
+            #: is a CONFLICT like any other. A dict that is not that form is refused rather than guessed (C16).
+            if isinstance(want_raw, dict) and set(want_raw) != {"is_null"}:
+                raise HomeError(f"FATAL: the fact {fact['id']!r} declares an expectation this rail does not know "
+                                f"({want_raw!r}) - the declared forms are a literal, an '@pointer', null (undecided) "
+                                f"and {{is_null: true}} (ruled to carry no value)")
+            must_be_null = isinstance(want_raw, dict) and want_raw.get("is_null") is True
             #: THE KEY IS RESOLVED AND THE HOME IS READ EVEN WHEN NOTHING IS DECLARED TO COMPARE IT TO (T-157).
             #: A pending expectation is not an exemption from MEASUREMENT: the close condition is "a hand edit to one
             #: of them shows up as a READING", and a WAITING row that carried no value would satisfy the state machine
@@ -221,6 +242,15 @@ def census(config: Path = CONFIG) -> dict[str, Any]:
                 row.update(state=FATAL_STATE,
                            detail=f"the home does not carry the declared key {keyed!r} — a fact nobody can "
                                   f"read is not a fact (D-795)")
+            elif must_be_null:
+                #: The RULED null: the key must be PRESENT and must carry no value. An absent key is FATAL above
+                #: (a fact nobody can read is not a fact), so `null` and `missing` can never be confused here.
+                if have_raw is None:
+                    row.update(state=BOUND, have="null", want="null")
+                else:
+                    row.update(state=CONFLICT, have=have, want="null",
+                               detail=f"the home says {have!r}, the declaration says null — this class was RULED "
+                                      f"to leave the job to the pipeline, not to a harness")
             else:
                 want = resolve_pointer(str(want_raw)) if str(want_raw).startswith("@") else normalise(want_raw)
                 row["want"] = want
@@ -370,6 +400,45 @@ def selftest() -> int:
                         str(engine["harnesses"]["escalation_provider_id"])):
             if re.search(rf"['\"]{re.escape(literal)}", code):
                 mark(CONTROL_LABELS[6], f"the rail quotes the declared provider {literal!r} in code")
+
+        #: A REPO-RELATIVE home is the REPO's, resolved against the project root - never against whatever directory
+        #: the caller happens to stand in. T-157's job map is the first such home, and the difference is exactly one
+        #: invisible variable: the same declaration read BOUND from the repo root and FATAL from anywhere else, which
+        #: is the shape of a red door on an unrelated machine triaged as drift (C26). Proved from a DIFFERENT CWD.
+        import os
+
+        synthetic = "some/relative/home.yaml"          # synthetic, so this control owns no home of its own (C12)
+        here = Path.cwd()
+        try:
+            os.chdir(root)
+            resolved = home_path({"synthetic": synthetic}, "synthetic")
+        finally:
+            os.chdir(here)
+        if resolved != _PROJECT_ROOT / synthetic:
+            mark(CONTROL_LABELS[7],
+                 f"a repo-relative home resolved to {resolved} while standing in {root} (expected "
+                 f"{_PROJECT_ROOT / synthetic})")
+
+        #: A RULED NULL is compared, not excused (the sentinel collision this rail carried until 2026-11-10): the key
+        #: must be PRESENT and carry nothing, and a value appearing where a decision ruled "no harness" must read as
+        #: a CONFLICT. Both directions in one control, because a form that only ever returns BOUND would pass by
+        #: returning BOUND for everything - the failure mode the two-direction rule exists for.
+        ruled = fixture(root, "active_provider: null\n", must_equal={"is_null": True})
+        rep = census(ruled)
+        if rep["rows"][0]["state"] != BOUND or rep["rc"] != RC_OK or rep["rows"][0].get("have") != "null":
+            mark(CONTROL_LABELS[8],
+                 f"a home ruled to carry null read {rep['rows'][0]['state']} rc {rep['rc']} "
+                 f"have={rep['rows'][0].get('have')!r}")
+        (root / "client.yaml").write_text("active_provider: vendor_b\n", encoding="utf-8")
+        rep = census(ruled)
+        if rep["rows"][0]["state"] != CONFLICT or rep["rc"] != RC_OWNER_OWED:
+            mark(CONTROL_LABELS[8],
+                 f"a value against a ruled-null declaration read {rep['rows'][0]['state']} rc {rep['rc']}")
+        #: ...and an expectation form the rail does not declare is REFUSED, never coerced into a comparison that
+        #: would report a verdict it cannot justify (C16 - a guess here is a false BOUND or a false CONFLICT).
+        weird = fixture(root, "active_provider: vendor_b\n", must_equal={"is_nullish": True})
+        if census(weird)["rows"][0]["state"] != FATAL_STATE:
+            mark(CONTROL_LABELS[8], "an expectation form the rail does not declare was not refused")
 
     failed = {label for label, _ in failures}
     for label in CONTROL_LABELS:

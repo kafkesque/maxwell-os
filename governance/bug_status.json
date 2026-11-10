@@ -3079,12 +3079,15 @@
     {
       "id": "BUG-1367",
       "title": "(MED, OPEN 2026-11-09) \u2014 THE LANE CENSUS CLASSIFIES BY \"THE PATH EXISTS\", NOT \"THE INSTRUMENT CAN DECIDE\", AND DROPS DECLARATIONS FOUR MORE",
-      "events": 2,
+      "events": 5,
       "artifacts": [
+        "bug_lanes_20261109.json",
         "config/decisions.yaml",
         "config/decisions_policy.yaml",
         "config/zed/settings.json",
+        "governance/bug_status.json",
         "governance/buglog.md",
+        "governance/evidence/bug_lanes_20261110_104928_0674e18a.json",
         "scripts/bug_status.py",
         "scripts/check_bug_lanes.py"
       ]

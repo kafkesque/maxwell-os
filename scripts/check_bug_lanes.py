@@ -63,11 +63,13 @@ Run:  python3 scripts/check_bug_lanes.py             # the four counts, the unpl
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import sys
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from lib.write_guard import OWNED_ANY, write_document  # noqa: E402 - sys.path[0] is scripts/
@@ -480,7 +482,50 @@ def selftest() -> int:
         #: mutation has to be stable under that mutation, and a counter that reads 1/5 whenever the second control
         #: fails cannot be matched by a marker written before the mutation ran.
         print(f"{'PASS' if good else 'FAIL'} bug-cell {i}/{len(shape_cases)}  {name} -> {got}")
-    return 0 if ok == len(cases) and inv and cand_ok == len(markers) and shape_ok == len(shape_cases) else 1
+    #: THE RECEIPT FILENAME (BUG-1367 limb (d)). A bare DATE collides with itself, so a second run on the same day
+    #: replaces the evidence for a published lane map. Every answer below is computed by hand.
+    ev = ROOT / "governance" / "evidence"
+    at_1407 = _receipt_path(ev, datetime(2026, 11, 9, 14, 7, 11), b"census-a")
+    at_2200 = _receipt_path(ev, datetime(2026, 11, 9, 22, 0, 3), b"census-a")
+    other_census = _receipt_path(ev, datetime(2026, 11, 9, 14, 7, 11), b"census-b")
+    path_cases = (
+        ("two runs on the same DAY are two files", at_1407 != at_2200),
+        ("one clock reading over DIFFERENT census bytes is two files", at_1407 != other_census),
+        ("the name carries the census digest", hashlib.sha256(b"census-a").hexdigest()[:8] in at_1407.name),
+        ("the published prefix and extension are kept",
+         at_1407.name.startswith("bug_lanes_") and at_1407.suffix == ".json"),
+    )
+    path_ok = 0
+    for i, (name, good) in enumerate(path_cases, start=1):
+        path_ok += good
+        print(f"{'PASS' if good else 'FAIL'} receipt-path {i}/{len(path_cases)}  {name}")
+    return 0 if (ok == len(cases) and inv and cand_ok == len(markers) and shape_ok == len(shape_cases)
+                 and path_ok == len(path_cases)) else 1
+
+
+def _receipt_path(evidence_dir: Path, stamp: datetime, census_bytes: bytes) -> Path:
+    """The ONE definition of a lane receipt's FILENAME: a clock stamp plus the census identity (BUG-1367 limb d).
+
+    WHY A BARE DATE IS NOT ENOUGH. The receipt is the evidence for a published lane map (D-3411), and
+    `bug_lanes_<YYYYMMDD>.json` collides with itself: a second run on the same day silently REPLACES the first, so the
+    reading a decision cites can be overwritten by an unrelated later run whose counts moved because rows were closed in
+    between. Two runs a day is ORDINARY (the lane map is read after every bug block), which is what makes this a live
+    data-loss path rather than a theoretical one.
+
+    Why the census digest and not just a timestamp: it puts the reading's POPULATION into its own name, so a quoted count
+    can always be traced to the exact census bytes it described — the convention `bench_preflight_<stamp>.json` already
+    follows, and the same provenance key `config/decisions_summary.json` publishes as `source_sha256`.
+
+    Args:
+        evidence_dir: the directory the receipt is written into (governance/evidence/).
+        stamp: the moment the reading was taken; the caller supplies the clock so this stays pure.
+        census_bytes: the census document the reading was derived from.
+
+    Returns:
+        The receipt path, `bug_lanes_<YYYYMMDD_HHMMSS>_<census digest 8>.json`.
+    """
+    digest = hashlib.sha256(census_bytes).hexdigest()[:8]
+    return evidence_dir / f"bug_lanes_{stamp:%Y%m%d_%H%M%S}_{digest}.json"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -546,10 +591,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.receipt:
+        # BUG-1367 limb (d): the receipt's name and body both carry the CENSUS IDENTITY, read ONCE here so the name
+        # and the counts inside it cannot describe two different documents.
+        census_bytes = CENSUS.read_bytes()
         out = {
             "schema_version": "1",
             "authority": ["D-3411", "T-369"],
             "measured": date.today().isoformat(),
+            "census_source_sha256_16": hashlib.sha256(census_bytes).hexdigest()[:16],
             "population": {
                 "source": "governance/bug_status.json",
                 "open_n": open_n,
@@ -562,7 +611,10 @@ def main(argv: list[str] | None = None) -> int:
             "l1_markers": L1_MARKERS,
             "counts": {lane: len(counts[lane]) for lane in (*LANES, UNPLACED)},
         }
-        path = ROOT / "governance" / "evidence" / f"bug_lanes_{date.today():%Y%m%d}.json"
+        # BUG-1367 limb (d): the filename carries the CLOCK too, because a bare date replaces the previous run's
+        # receipt on a day with two readings — and a replaced receipt is the evidence for a published lane map
+        # disappearing in silence.
+        path = _receipt_path(ROOT / "governance" / "evidence", datetime.now(), census_bytes)
         write_document(
             path,
             json.dumps(out, indent=1, sort_keys=False) + "\n",

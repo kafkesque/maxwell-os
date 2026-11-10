@@ -40273,3 +40273,84 @@ OPERATIONAL RULE UNTIL (a) AND (c) ARE ANSWERED: after `POST /admin/api/server/r
 is silent, `pgrep -x oMLX` and if the app is alive, `kill -TERM <pid>` then `open /Applications/oMLX.app`. Do not queue a
 bench behind a restart.
 Related: BUG-941 (the `open` route), BUG-802 (single-source: why a blind `omlx-cli start` is not the answer here), D-3420.
+
+## BUG-1367 (MED, limb (d) FIXED 2026-11-10) - THE LANE RECEIPT WAS NAMED BY A BARE DATE, SO A SECOND READING ON THE SAME DAY REPLACED THE FIRST
+
+WHAT WAS MEASURED. `scripts/check_bug_lanes.py --receipt` wrote `governance/evidence/bug_lanes_<YYYYMMDD>.json`. The
+receipt is the EVIDENCE for a published lane map (D-3411), and two runs in one day is ORDINARY here — the map is read
+after every bug block — so the second run silently replaced the first. That is not a theoretical collision: the counts
+move whenever a row is closed, so the receipt a decision cites could be overwritten by an unrelated later reading whose
+population had changed underneath it, with no trace that the earlier one existed.
+
+WHY IT WAS A DATA-LOSS PATH AND NOT A COSMETIC ONE. A replaced receipt is indistinguishable from a receipt that was
+never written: same directory, same prefix, one file. Nothing in the tree records that two readings were taken, so the
+loss is invisible to every reader who arrives afterwards — the C16 silent-loss shape, at the address of the evidence
+that a governance claim rests on.
+
+THE FIX. `_receipt_path(evidence_dir, stamp, census_bytes)` is now the ONE definition of the name:
+`bug_lanes_<YYYYMMDD_HHMMSS>_<census digest 8>.json`. The CLOCK makes a second run a new reading instead of a
+replacement; the CENSUS DIGEST puts the reading's population into its own name, so a quoted count can always be traced
+to the exact census bytes it described — the convention `bench_preflight_<stamp>.json` already follows, and the same
+provenance key the decisions census publishes as `source_sha256`. The receipt body carries it too
+(`census_source_sha256_16`), read ONCE per run so the name and the counts inside cannot describe two documents.
+
+PROVED. Four known-answer controls in `--selftest` (two runs the same day are two files; one clock reading over
+different census bytes is two files; the name carries the digest; the published prefix and extension are kept), and one
+mutation (a_lane_receipt_may_not_be_named_by_a_bare_date) that restores the date-only name and reds the first control —
+because a single run's receipt is byte-identical under both names, so only the collision control can see it. MEMBERSHIP:
+the gate now reports 83 declared rules SEEN to red through their own control. LIVE: the first run under the new name
+wrote `governance/evidence/bug_lanes_20261110_104928_0674e18a.json` BESIDE the older `bug_lanes_20261109.json` — both
+still on disk, digest verified against `governance/bug_status.json` (0674e18a7a490fd2), counts summing to the census
+open_n of 305 (L1 0 / L2 44 / L3 49 / L4 142 / unplaced 70).
+
+STILL OPEN IN THIS BUG, unchanged and named so it is not read as closed. (a) `_rail()` is a file-exists test (:224-232),
+so a path that exists but is not a rail still counts. (c) only the FIRST block per id is read (1,695 headings for 1,209
+ids), so a second block's body is invisible to the lane map. (e) the justfile parser registers 124 "recipes" of which 26
+are not identifiers. Each needs its own red loop and its own review; this block fixes ONE limb.
+
+## BUG-1367 (MED, PARTIALLY FIXED 2026-11-10) - THE STATE, RESTATED: limb (d) is fixed, and limbs (a), (c) and (e) are OPEN - the block above wrote limb (d) FIXED into the STATE SLOT, which this reader classifies as a CLOSURE
+
+WHY THIS BLOCK EXISTS. The block immediately above this one is accurate in its body and wrong in its HEADER: it reads
+"(MED, limb (d) FIXED 2026-11-10)", and the census reader takes the leading parenthetical as the EVENT (D-2642), so it
+classified a bug with three open limbs as CLOSED. MEASURED, before this correction: open_n 305 -> 304 and closed 909 ->
+910 across the sync chain, with no row actually repaired except limb (d). Left alone, that single slot would have hidden
+three named defects behind a green count — the exact drift this register exists to prevent, arriving through a
+formatting choice rather than a claim.
+
+THE CORRECTION, and it is the ledger's own mechanism rather than a rewrite: this block restates the state in the slot
+the reader reads, which is why "PARTIALLY FIXED" is written there and not in prose. The parser treats a partial verdict
+as OPEN by design (BUG-347: "PARTIALLY FIXED" contains the substring FIXED and was once classified CLOSED), and a later
+block is the event, so nothing above is edited and nothing above is denied.
+
+WHAT IS ACTUALLY TRUE OF THIS BUG, unchanged by the correction. LIMB (d) IS FIXED (2026-11-10): the lane receipt is named
+by clock and census identity, four known-answer controls and one mutation hold it, and the first run under the new name
+sits beside the older receipt rather than replacing it. LIMB (a) IS OPEN: `_rail()` is a file-exists test (:224-232), so
+a path that exists but is not a rail still counts as one. LIMB (c) IS OPEN: only the FIRST block per id is read (1,695
+headings for 1,209 ids), so a second block's body is invisible to the lane map — which is why THIS block's body will not
+be read by it either, and why the state slot above is the only part of this correction the reader sees. LIMB (e) IS OPEN:
+the justfile parser registers 124 "recipes" of which 26 are not identifiers. Each needs its own red loop and its own review.
+
+## BUG-1367 (MED, OPEN 2026-11-10 - REOPENED 2026-11-10) - THE CLOSURE ABOVE WAS A MISCLASSIFIED HEADER, NOT A REPAIR: limb (d) is fixed, limbs (a), (c) and (e) are OPEN
+
+WHAT HAPPENED, IN THE REGISTER'S OWN TERMS. Two blocks above, this bug's header was written "(MED, limb (d) FIXED
+2026-11-10)". The census reads the leading parenthetical as the EVENT (D-2642), so it classified a bug with three open
+limbs as CLOSED. MEASURED across the sync chain: open_n 305 -> 304, closed_n 909 -> 910, with one limb repaired. The
+header was the defect; the body of that block is accurate and is left as written.
+
+WHY THE WORD REOPENED, WHICH IS NOT A WORD I WOULD CHOOSE IF THE REGISTER OFFERED ANOTHER. The fold is monotone toward
+closed by design (scripts/bug_status.py:550-558): a later "open" event cannot un-close a closed bug, and only a
+REOPENED/REGRESSED header can — so a closure claim that was WRONG has exactly one legal withdrawal, and this is it. It
+is written with the reason inline so no reader mistakes it for a regression in the code: nothing regressed, a state slot
+was misclassified, and the register is being told so through the only door it has.
+
+THE STATE, RESTATED FOR THE READER WHO STOPS HERE. LIMB (d) IS FIXED (2026-11-10): the lane receipt is named by clock and
+census identity, four known-answer controls and one mutation hold it (the gate reports 83 rules SEEN), and the first run
+under the new name sits beside the older receipt instead of replacing it. LIMB (a) IS OPEN: `_rail()` is a file-exists
+test (:224-232), so a path that exists but is not a rail still counts as one. LIMB (c) IS OPEN: only the FIRST block per
+id is read (1,695 headings for 1,209 ids), so a second block's body is invisible to the lane map. LIMB (e) IS OPEN: the
+justfile parser registers 124 "recipes" of which 26 are not identifiers.
+
+THE MECHANISM LESSON, recorded here because it cost three appends to learn and will cost the next writer the same:
+writing a LIMB's status in the parenthetical after a bug id is read as a claim about the WHOLE bug. A limb note belongs
+in the header REST ("- LIMB (d) FIXED: ...") and never in the "(SEVERITY, STATE date)" slot, which is the bug's own
+condition and nothing else.

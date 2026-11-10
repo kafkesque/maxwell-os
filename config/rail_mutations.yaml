@@ -1733,3 +1733,23 @@ mutations:
       same mutation (an empty thinking_off lever, and a control declared for a DIFFERENT model id) because they assert
       the same clause from two other directions, which is the intended redundancy: a refusal that can only fail one way
       is a sentence, not a boundary.
+
+  - id: a_lane_receipt_may_not_be_named_by_a_bare_date
+    subject: scripts/check_bug_lanes.py
+    op: replace
+    find: '    return evidence_dir / f"bug_lanes_{stamp:%Y%m%d_%H%M%S}_{digest}.json"'
+    replace: '    return evidence_dir / f"bug_lanes_{stamp:%Y%m%d}.json"  # MUTATION (BUG-1367 limb d)'
+    runner: scripts/check_bug_lanes.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL receipt-path 1/4  two runs on the same DAY are two files'
+    why: >-
+      BUG-1367 limb (d). The lane receipt is the EVIDENCE for a published lane map (D-3411), and it was named by a bare
+      date, so a second run on the same day silently REPLACED the first: the reading a decision cites could be
+      overwritten by an unrelated later run whose counts moved because rows were closed in between. Two runs a day is
+      ordinary here, which is what made this a live data-loss path rather than a theoretical one. This mutation restores
+      exactly the pre-fix name - one file per day, no clock, no census identity - and the control that states the rule
+      ("two runs on the same DAY are two files") is the only thing that can see it, because a single run's receipt is
+      byte-identical under both names. The digest clause is red under the same mutation for the same reason: without a
+      census identity in the name, a quoted count cannot be traced to the document it described.

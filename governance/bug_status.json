@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1221,
-  "open_n": 305,
-  "closed_n": 914,
+  "open_n": 304,
+  "closed_n": 915,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -1733,18 +1733,6 @@
         "config/decisions_summary.json",
         "scripts/recompute_decision_summary.py",
         "temp/mut_recompute.py"
-      ]
-    },
-    {
-      "id": "BUG-829",
-      "title": "(MED - OPEN 2026-10-15) - the review surface's own agent panel defaults to a CLOUD provider",
-      "events": 2,
-      "artifacts": [
-        "check_harness_homes.py",
-        "client.yaml",
-        "config/agent_context.yaml",
-        "config/zed/settings.json",
-        "scripts/check_harness_homes.py"
       ]
     },
     {
@@ -3610,6 +3598,7 @@
     "BUG-826",
     "BUG-827",
     "BUG-828",
+    "BUG-829",
     "BUG-830",
     "BUG-831",
     "BUG-833",

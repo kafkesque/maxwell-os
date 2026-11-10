@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1221 bugs (305 open / 914 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1221 bugs (304 open / 915 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40938,3 +40938,47 @@ shrink-only. `check_seat_claim.py --check` EQUALS (6 roles). `check_schedule_hea
 both edited files (reconcile.py 3 findings at HEAD = 3 now; hardware_calibrate.py 0 = 0). `check_config_defaults
 --check` unchanged (574 sites / 300 / 3, key set equal to the receipt); the census spec 10/10; silent-repair unchanged
 (debt 13 of 13, unknown 0); import-contract unchanged.
+
+## BUG-829 (MED, FIXED 2026-11-10) - THE WORD IS GIVEN AND THE PANEL IS LOCAL: THE INVISIBLE HALF WAS FIXED YESTERDAY, TODAY THE VALUE HALF STOPPED BEING OWED
+
+THE RECOMMENDATION, AND WHY IT WAS THAT ONE. Two remedies were on the table: (i) bind the review surface's agent
+panel to the local engine, (ii) record the cloud default as an EXPLICIT C22 opt-in. (i) was recommended because Zed is
+adopted for ONE job - the human REVIEW surface with long context (D-3019) - and a panel that reviews governed work is
+the worst place in this tree to let a prompt leave the machine: the review is the act that decides what the tree
+believes. (ii) documents a breach; (i) removes it, and costs one edit inside a file that ALREADY declared the local
+provider. The owner gave the word 2026-11-10 ("what is your recommendation ... implement it"), so the rail's
+`must_equal: null` (the truthful "no word yet") became a VALUE.
+
+WHAT THE EDIT WAS, MEASURED, AND THE TRAP IT FOUND. `~/.config/zed/settings.json` now reads
+`agent.default_model = {provider: "OMLX", model: "Qwen3.6-35B-A3B-oQ4e-mtp", effort: "high", enable_thinking: true}`.
+A backup sits at `~/.config/zed/settings.json.bak-20261110` (4631 bytes, the pre-image, sha256_16 ac5cbc94edbac210).
+THE TRAP, and it would have been a 404 dressed as sovereignty: the file's OMLX provider declared THREE models and the
+engine SERVES NONE OF TWO OF THEM. `GET /v1/models` (15 ids, bearer `sk-maxwell-local`) does not contain
+`gemma-4-26b-a4b-it-4bit` or `Qwen3.6-35B-A3B-UD-MLX-4bit`; the served Qwen is `Qwen3.6-35B-A3B-oQ4e-mtp` (262144
+tokens) and the served gemma is a DIFFERENT SIZE (`gemma-4-E4B-it-MLX-4bit`, 32768). Pointing the panel at the local
+provider while leaving that list alone would have answered the sovereignty question and broken the panel. The list was
+therefore corrected in the SAME act to the four ids the engine actually serves, each max_tokens READ from the served
+`max_model_len` (Qwen3.6-oQ4e 262144 / Coder 32768 / gpt-oss 32768 / Phi 32768), not typed from memory.
+
+WHY THAT SEAT. `Qwen3.6-35B-A3B-oQ4e-mtp` is the engine's own default and this repository's analyze/plan role: the
+highest prefill measured on this machine (332.47 tok/s), a 262144-token served window - and therefore the only seat
+here that can hold the long review context Zed exists for - and tool calls VERIFIED rather than assumed (a probe on
+2026-11-10 returned `finish_reason=tool_calls` with `{"tz": "Europe/Paris"}`). Its thinking is ON by default and is
+suppressible with `chat_template_kwargs: {enable_thinking: false}`, the lever this tree already declares for it
+(config/pipeline_config.yaml#models.verifier.thinking_off_models, BUG-1120).
+
+BOTH HALVES ARE PINNED NOW. `zed_agent_default_provider` went `must_equal: null` -> `OMLX`, and a SECOND fact,
+`zed_agent_default_model`, pins the id. The pair is deliberate: a provider fact alone stays BOUND while the panel asks
+the local engine for an id it does not serve, which is exactly the state measured above. A re-bind to any cloud
+provider, or a silent return to `deepseek`, is now a CONFLICT naming D-3044 and T-157.
+
+EVIDENCE. `check_harness_homes.py` live: **14 declared facts / 14 BOUND / 0 conflicting / 0 waiting / 0 unreadable,
+rc 0** - the whole census green for the first time, and the ladder line that used to map an owner-owed rc 2 to `ok`
+now simply reads clean. Selftest 9/9. The file still parses as the YAML reader expects (JSON5 trailing commas legal in
+YAML flow collections, measured), the other five top-level blocks are byte-untouched, and every declared OMLX model
+name was checked against the served list (SERVED x4).
+
+HOW TO REVERT, if the panel ever needs to be handed back: `cp ~/.config/zed/settings.json.bak-20261110
+~/.config/zed/settings.json` restores the ambient cloud default, and this rail goes straight to CONFLICT - which is
+the whole reason the file is a reading now. NOT a permanent refusal: C22 still permits an explicit opt-in, and the
+moment one is wanted the fact takes that provider and a decision records it.

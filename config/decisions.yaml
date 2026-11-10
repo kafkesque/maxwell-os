@@ -35239,3 +35239,146 @@ decisions:
 
     '
   supersedes: []
+- id: D-3421
+  date: 2026-11-10
+  state: ACTIVE
+  category: VERIFIER SELECTION / OUTPUT CONTRACT / IMPLEMENTING D-3418 CLAUSE 6 / BUG-1369 / T-116
+  title: THE OUTPUT CONTRACT IS NOW A PRECONDITION, NOT A PARAGRAPH — a draw is refused in 0.3 s when the payload carries no thinking control, and the rule is one config switch with a mutation that reds
+    it
+  bugs:
+  - BUG-1369
+  related:
+  - D-3418
+  - D-3417
+  - D-3415
+  - D-3420
+  - BUG-262
+  - BUG-1128
+  - T-116
+  files:
+  - config/eval_integrity.yaml
+  - config/rail_mutations.yaml
+  - tools/model_eval_suite.py
+  decision: "1. WHAT WAS OWED, AND WHY A PARAGRAPH WAS NOT ENOUGH. D-3418 clause 6 declared a forward rule: the OUTPUT CONTRACT\n   is part of the declared condition BEFORE a draw — the token budget AND\
+    \ whether reasoning counts against it. Until\n   this record that rule had no consumer: nothing in the tree refused a draw, so its only enforcement was a future\n   reader's memory. That is the D-3034\
+    \ defect exactly (a declaration with no consumer), and it is expensive in\n   proportion to what it guards: the Seed candidate spent a multi-hour sitting and 48 rows to learn something a pure\n   function\
+    \ answers in microseconds.\n\n2. WHERE IT IS DECLARED, AND WHY THERE. config/eval_integrity.yaml#output_contract carries ONE switch block\n   (enabled, decision, bug, declaration_home). It sits in the\
+    \ file that already owns this harness's measurement\n   policy — #harness_budget is three blocks above it — so there is one home for \"how this harness measures\", not a\n   second one invented for\
+    \ the occasion. THE BUDGET IS DELIBERATELY NOT DECLARED THERE: the draw's budget is the\n   TIER's max_tokens (config/r5_review_gate.yaml#tiers.<tier>.max_tokens), and a contract block carrying a second\n\
+    \   copy would be the drift C12 forbids — #tiers.fast.why already records a past instance of that exact mistake\n   (\"this sentence used to RESTATE that number\").\n\n3. WHAT COUNTS AS A CONTROL IS\
+    \ DEFINED BY THE PAYLOAD, NOT BY A DECLARATION. A model is admissible only when\n   tools/model_eval_suite.py:call_ex will place `chat_template_kwargs` and/or `thinking_budget` on the wire for it.\n\
+    \   The Harmony prompt prefix ('Reasoning: low') is NOT a control even when declared, because the call site's own\n   comment says the prefix alone is not enough (BUG-262) and a prompt hint cannot bound\
+    \ a chat template. That single\n   distinction is what makes this rule more than a restatement: a model declared in reasoning_off_models with ONLY\n   the prefix LOOKS controlled and is refused — MEASURED\
+    \ as a selftest control and exercised live below. Three\n   states, one vocabulary: `off` (template lever sent), `bounded` (explicit thinking_budget sent), `UNCONTROLLED`\n   (neither — a refusal, never\
+    \ a low score).\n\n4. THE ENFORCEMENT IS A PRECONDITION AT THE DRAW, AND ITS POSITION IS LOAD-BEARING. main() asks the question after\n   the INTERPRETER preflight and before the environment gate or\
+    \ any inference. After, because an unresolvable\n   generation config is an interpreter/config fault (BUG-1128) and must not be published as a verdict about a model;\n   before, because every second\
+    \ spent loading weights is wasted once the contract is missing. MEASURED: an\n   undeclared id is refused in 0.316 s and exits 2; a run with a mixed set drops the refused ids, names them, and\n   exits\
+    \ 1 marked INCOMPLETE rather than silently measuring the survivors — the BUG-1369 shape, one layer up.\n\n5. THE RULE HAS TEETH THAT CAN BE SEEN, WHICH IS THE ONLY REASON TO ADD IT. Seven hand-computed\
+    \ selftest controls\n   (off, bounded, prefix-only, empty lever, control-declared-for-another-id, the refusal NAMES the home and the\n   record, the switch-off path and its cache restore) and one mutation\
+    \ in config/rail_mutations.yaml\n   (an_uncontrolled_model_is_refused_before_the_draw) that makes EVERY model admissible and reds the prefix-only\n   control. The gate now reports 82 declared rules\
+    \ SEEN to red through their own control; one negative control\n   stayed green; 41/16 subjects covered (D-2679). Without the mutation this change would have been a comment with\n   better grammar.\n\
+    \n6. WHAT IT DOES NOT DO — stated because each of these is a tempting over-read. It does NOT re-score or re-open Seed:\n   D-3418 stands, its cell is UNMEASURED, and no re-run is licensed (BUG-1199/D-3323).\
+    \ It changes NO threshold,\n   ceiling, min_n, rate unit or instrument — the instrument fingerprint is untouched. It does NOT apply to stored\n   rows: a row already measured stays as measured, and\
+    \ its identity is still its cfg_fp. It does NOT touch the\n   per-file R5 review path (scripts/r5_review_gate.py calls call_ex directly), so the commit rail is not gated on a\n   bench contract. And\
+    \ it does NOT refuse the seated reviewer: gpt-oss carries both a template lever and an explicit\n   thinking budget, and its promotion gate still reads PASS n=48, acc 0.9375, margin +0.438, false_approve\
+    \ 0.0417,\n   false_reject 0.0833 after the change — MEASURED with 0 new results, i.e. no drift was introduced into the seat.\n\n7. THE AUDIT THIS RULE MAKES POSSIBLE, RUN TODAY. 15 served ids asked,\
+    \ one call each, no inference: 3 ADMISSIBLE —\n   gpt-oss-20b-MXFP4-Q8 (bounded), Qwen3.6-35B-A3B-6bit (off), Qwen3.6-35B-A3B-oQ4e-mtp (off) — and 12 REFUSED,\n   UNCONTROLLED: Phi-4-mini-instruct-8bit,\
+    \ Qwen3-Coder-30B-A3B-Instruct-MLX-4bit, Qwen3.8-27B-MTP4,\n   gemma-4-E4B-it-MLX-4bit, MiniCPM5-2B-MLX, Qwen3-4B-Instruct-2507-4bit, Qwen3.8-27B-MLX-4bit,\n   Seed-OSS-36B-Instruct-4bit, and four namespaced\
+    \ duplicates (lmstudio-community--Qwen3-Coder-30B-A3B-Instruct-MLX-4bit,\n   lmstudio-community--gemma-4-E4B-it-MLX-4bit, mlx-community--gpt-oss-20b-MXFP4-Q8, openbmb--MiniCPM5-2B-MLX). This\n   is\
+    \ not a claim that twelve models are bad; it is the honest statement that twelve have no declared thinking\n   control, so a bench of them would measure their templates' defaults and call it capability.\n\
+    \n8. THE RESIDUAL THIS AUDIT EXPOSES, NAMED RATHER THAN PATCHED. The control lists are PER-ID, so a namespaced alias\n   of an admissible model (mlx-community--gpt-oss-20b-MXFP4-Q8) is REFUSED while\
+    \ the short id is admitted — the same\n   weights, two identities. Fixing that needs an alias-resolution decision about what a model ID means in this\n   register (is the namespaced id the same subject?),\
+    \ which is a decision, not a patch; building alias machinery\n   into a precondition would be the over-engineering this rule exists to avoid. It is filed as a task, and the\n   refusal message already\
+    \ tells any caller where to declare the control they need.\n\n9. NAMED NEXT ACTS, in order. (a) The alias/identity question of clause 8. (b) D-3420's eviction proof on the first\n   bench (a ceiling\
+    \ declared is not a ceiling enforced). (c) BUG-1367 limb (d), the date-only receipt path — a live\n   data-loss hazard. (d) BUG-1371's 15 supersession acknowledgements, without which `just check` cannot\
+    \ be green.\n   (e) T-116, the golden-set growth the instrument's resolution still owes.\n"
+  evidence: 'MEASURED 2026-11-10, every number from a command''s own output.
+
+
+    (a) THE DECLARATION. config/eval_integrity.yaml#output_contract = {enabled true, decision D-3421, bug BUG-1369,
+
+    declaration_home "config/pipeline_config.yaml#models.verifier (thinking_off_models + chat_template_kwargs, or
+
+    reasoning_off_models + thinking_budget)"}. No budget field: the budget stays tiers.<tier>.max_tokens (C12).
+
+
+    (b) THE CONTROLS. `python3 tools/model_eval_suite.py --selftest` exits 0 with "ok output_contract controls: 7/7",
+
+    alongside the pre-existing pool_decision 7/7, ceiling and population_reconciliation 6/6 blocks.
+
+
+    (c) THE REFUSAL, LIVE AND CHEAP. `--models Seed-OSS-36B-Instruct-4bit --suites reviewing_verdict --limit 1` printed
+
+    "OUTPUT CONTRACT REFUSED Seed-OSS-36B-Instruct-4bit: no thinking control reaches ..." plus the measured basis and the
+
+    declaration home, then "refusing to run: no requested model carries a declared thinking control (D-3421)" and exited
+
+    2 in 0.316 s (measured by `time`). No weights were loaded and no request was made.
+
+
+    (d) THE ADMIT PATH, LIVE. `--models gpt-oss-20b-MXFP4-Q8 --suites reviewing_verdict --limit 1` printed ZERO refusals,
+
+    skipped the one already-measured item, ran 16 s and reported "0 new results"; the promotion gate that follows read
+
+    PASS n=48 acc=0.9375 margin=+0.438 false_approve=0.0417 false_reject=0.0833 false_insufficient=0.0 unparsed=0
+
+    (rates of_gold_items over 24 REJECT-gold / 24 APPROVE-gold) — the seated reviewer is unaffected.
+
+
+    (e) THE MUTATION. `python3 scripts/check_rail_mutations.py` exits 0: "82 declared rule(s) SEEN to red through their
+
+    own control, 1 negative control(s) stayed green, 41/16 declared subject(s) covered (7 derived from the commit
+
+    boundary, D-2679)", with an_uncontrolled_model_is_refused_before_the_draw in the SEEN list. 83 mutations declared.
+
+
+    (f) THE REVIEW. `python3 scripts/r5_review_gate.py --file tools/model_eval_suite.py` -> VERDICT APPROVE,
+
+    sha256_16=a18d9d8804609924, generated=279 of a 4000-token budget. Its lint layer reports the ONE pre-existing finding
+
+    at line 43 (UP035 Callable), measured identical at HEAD before this change: 7 ruff findings at HEAD, the same 7 now,
+
+    shifted only by line number.
+
+
+    (g) THE 15-ID AUDIT. `output_contract_admission` called once per served id with generation_config_state "resolved":
+
+    3 admissible (gpt-oss bounded; the two Qwen3.6 ids off) and 12 UNCONTROLLED, listed in clause 7.
+
+    '
+  rationale: 'WHY A PRECONDITION AND NOT AN EXCLUSION. The alternative shape — draw everything, then drop unparseable rows and mark
+
+    the cell NA — is what BUG-1369''s remedy already does for POPULATION, and it is the wrong tool here: it spends the draw
+
+    to discover a fact that was decidable before it (the payload either carries a control or it does not), and it makes a
+
+    contract failure look like a transport or parse problem on the receipt. D-3418 clause 6 asked for the contract to be
+
+    part of the DECLARED CONDITION; a condition applied after the fact is a post-hoc exclusion with a better vocabulary.
+
+
+    WHY THE SWITCH IS CONFIG. The rule can be wrong for a future instrument (a suite whose answer form legitimately IS
+
+    unbounded reasoning would need a different contract), and when it is, the answer must be a declared act with a reason
+
+    that a reader can find — not an edit to a conditional in a 1,500-line harness. Saying so also forces the inverse
+
+    discipline: `enabled: false` is visible in config, prints nowhere, and leaves the row''s own cfg_fp as the only
+
+    identity — which is why the switch-off path is itself a control.
+
+
+    WHY THE PREFIX IS NOT A CONTROL, RESTATED BECAUSE IT IS THE WHOLE POINT. The tempting simplification is "if it is
+
+    declared in reasoning_off_models, it is controlled". MEASURED against the code, that is false: call_ex applies the
+
+    prefix as prompt text and only sends chat_template_kwargs/thinking_budget when those keys exist. A rule that accepted
+
+    the declaration instead of the payload would have admitted exactly the Seed configuration — declared, uneffective —
+
+    which is the failure it was written to stop.
+
+    '
+  supersedes: []
+  does_not_supersede:
+  - D-3418

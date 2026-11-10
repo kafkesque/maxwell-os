@@ -1710,3 +1710,26 @@ mutations:
       carried file-granularly above (governance/METRICS.jsonl is the journal the row is joined against, and
       pipeline/retrieval_benchmark.py is the instrument the row must RESOLVE - the BUG-589 shape, one declaration
       over: without them the baseline would red for a MISSING FILE and this gate would blame the mutation).
+
+  - id: an_uncontrolled_model_is_refused_before_the_draw
+    subject: tools/model_eval_suite.py
+    op: replace
+    find: '    if sends_kwargs or sends_budget:'
+    replace: '    if True:  # MUTATION (D-3421): every model is admissible'
+    runner: tools/model_eval_suite.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL  output contract: a PREFIX-ONLY declaration is REFUSED'
+    why: >-
+      D-3421, from D-3418 clause 6. MEASURED 2026-11-09: the Seed-OSS-36B candidate was drawn at the declared 4000-token
+      budget with no thinking control in the payload, spent 2,444-3,634 tokens reasoning, stopped, and emitted NO verdict
+      object on 4 of its 19 answered rows - a cell that is UNMEASURED, published as a mediocre model. The fact needed to
+      know that existed BEFORE the first call, which is why the rule is a precondition and not an exclusion. This mutation
+      restores the pre-rule state in its pleasantest form: every model is admissible, so a draw proceeds on whatever the
+      chat template's own default happens to be. The positive controls cannot see it (a controlled model is admissible
+      either way); the oracle is the control that states the rule on a declaration that LOOKS controlled and is not - a
+      Harmony prefix with no chat_template_kwargs and no thinking_budget (BUG-262). TWO further controls red under the
+      same mutation (an empty thinking_off lever, and a control declared for a DIFFERENT model id) because they assert
+      the same clause from two other directions, which is the intended redundancy: a refusal that can only fail one way
+      is a sentence, not a boundary.

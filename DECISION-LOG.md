@@ -13,16 +13,17 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1516 decisions (census stamp e3d9ad36ed170a4d, 2026-11-09) · 1216 bugs (305 open / 909 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp 559f0f75d52be8ea, 2026-11-10) · 1216 bugs (305 open / 909 closed / 2 held; highest OPEN = BUG-1373) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1516 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 794 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1516, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
-> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
+> | T-374 | 🟠 SHOULD | DECIDE WHAT A MODEL ID MEANS IN THE THINKING-CONTROL LISTS — the output contract is per-id, so a namespaced al | A DECISION, not an implementation, and the acceptance is a WRITTEN RUL |
 >
 > **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -10761,3 +10762,57 @@ concurrent pressure. Nothing about the instrument (`996259aa5f875d83`), the veri
 **NAMED NEXT ACTS, in order.** (a) The eviction proof on the first bench — a ceiling declared is not a ceiling enforced.
 (b) D-3418 clause 6's output-contract declaration. (c) BUG-1367 limb (d), the date-only receipt path. (d) BUG-1371's 15
 supersession acknowledgements, without which `just check` cannot be green. (e) T-116.
+## D-3421 — THE OUTPUT CONTRACT IS NOW A PRECONDITION, NOT A PARAGRAPH
+
+**Date:** 2026-11-10 | **State:** ACTIVE | **Bugs:** BUG-1369
+
+D-3418 clause 6 said the right thing and enforced nothing: the output contract — the token budget AND whether reasoning
+counts against it — must be part of the declared condition **before** a draw. Until today that sentence had no consumer,
+which is the D-3034 defect (a declaration with no consumer), and it was expensive in exactly the currency it guards: the
+Seed candidate spent a multi-hour sitting and 48 rows learning a fact a pure function answers in microseconds. **Now an
+undeclared model is refused in 0.316 s** — no weights loaded, no request made.
+
+**WHAT COUNTS AS A CONTROL IS DEFINED BY THE PAYLOAD, NOT BY A DECLARATION.** A model is admissible only when
+`call_ex` will actually put `chat_template_kwargs` and/or `thinking_budget` on the wire for it. The Harmony prompt prefix
+(`Reasoning: low`) is **not** a control even when it is declared — the call site's own comment says the prefix alone is
+not enough (BUG-262), and a hint cannot bound a chat template. That single distinction is why this rule is not a
+restatement: a model declared in `reasoning_off_models` with only the prefix **looks** controlled and is refused.
+
+**ONE HOME, AND THE BUDGET IS NOT IN IT.** The declaration is `config/eval_integrity.yaml#output_contract` — the file
+that already owns this harness's measurement policy, three blocks above `#harness_budget`. It carries the switch, the
+owning record, the bug, and where to declare a missing control. It carries **no budget**: the draw's budget is the
+TIER's `max_tokens` (`config/r5_review_gate.yaml#tiers`), and `#tiers.fast.why` already records a past instance of
+restating that number — a second home for it is the drift C12 forbids.
+
+**THE POSITION OF THE CHECK IS LOAD-BEARING.** It runs **after** the interpreter preflight and **before** the environment
+gate or any inference. After, because an unresolvable generation config is an interpreter/config fault (BUG-1128) and
+must never be published as a verdict about a model; before, because every second spent loading weights is wasted once the
+contract is missing. A mixed request drops the refused ids, names them, and exits **1 = INCOMPLETE** rather than
+measuring the survivors — the BUG-1369 shape, one layer up.
+
+**IT HAS TEETH THAT CAN BE SEEN.** Seven hand-computed selftest controls (off, bounded, prefix-only, empty lever,
+control-declared-for-another-id, the refusal names the home and the record, the switch-off path and its cache restore) and
+one mutation that makes every model admissible and reds the prefix-only control. The gate now reports **82 declared rules
+SEEN to red through their own control**, 1 negative control green, 41/16 subjects covered. Without the mutation this
+change would have been a comment with better grammar.
+
+**THE SEAT DID NOT MOVE, AND THAT WAS MEASURED, NOT ASSUMED.** `gpt-oss-20b-MXFP4-Q8` carries both a template lever and
+an explicit thinking budget, so it is admitted (`bounded`); its promotion gate still reads **PASS n=48, acc 0.9375,
+margin +0.438, false_approve 0.0417, false_reject 0.0833, unparsed 0** — run with **0 new results**, i.e. no draw was
+spent to say so. No threshold, ceiling, `min_n`, rate unit or instrument fingerprint changed, and the per-file R5 review
+path is untouched.
+
+**THE AUDIT THE RULE MAKES POSSIBLE, RUN TODAY — 15 served ids, one pure call each.** **3 ADMISSIBLE**: gpt-oss-20b
+(bounded), Qwen3.6-35B-A3B-6bit (off), Qwen3.6-35B-A3B-oQ4e-mtp (off). **12 REFUSED, UNCONTROLLED**: Phi-4-mini,
+Qwen3-Coder-30B-A3B, Qwen3.8-27B (×2), gemma-4-E4B, MiniCPM5-2B, Qwen3-4B, Seed-OSS-36B, and four namespaced duplicates.
+That is not a claim that twelve models are bad. It is the honest statement that twelve have **no declared thinking
+control**, so a bench of them would measure their templates' defaults and call it capability.
+
+**THE RESIDUAL, NAMED RATHER THAN PATCHED.** The control lists are **per-id**, so a namespaced alias of an admissible
+model (`mlx-community--gpt-oss-20b-MXFP4-Q8`) is refused while the short id is admitted — same weights, two identities.
+Resolving that is a decision about what a model ID *means* in this register, not a patch; building alias machinery into a
+precondition would be exactly the over-engineering the rule exists to avoid. Filed as a task.
+
+**WHAT IT DOES NOT DO.** It does not re-score or re-open Seed (D-3418 stands, the cell is UNMEASURED, no re-run is
+licensed — BUG-1199/D-3323). It does not touch stored rows: a row already measured stays as measured, with its own
+`cfg_fp` as its identity. It does not gate the commit rail.

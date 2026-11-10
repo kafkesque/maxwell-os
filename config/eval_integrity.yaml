@@ -594,6 +594,34 @@ harness_budget:
   truncation_is_na: false
 
 # ─────────────────────────────────────────────────────────────────────────────────────────────
+# OUTPUT CONTRACT (D-3421, from D-3418 clause 6) — THE PART OF THE INSTRUMENT THAT IS NOT A THRESHOLD.
+# A draw is admissible only when the generation config the harness will ACTUALLY SEND resolves a thinking
+# control for the model. MEASURED 2026-11-09 (D-3418): Seed-OSS-36B was drawn at the declared 4000-token
+# budget with no control, spent 2,444-3,634 tokens reasoning, hit finish_reason 'stop' and emitted ZERO
+# verdict objects on 4 of its 19 answered rows. The cell is UNMEASURED — and the fact needed to know that
+# existed BEFORE the first call. So this is a PRECONDITION, not a post-hoc exclusion: a model that cannot
+# answer in the contract's FORM at the declared budget is INADMISSIBLE, however good its judgement is.
+#
+# WHAT COUNTS AS A CONTROL is decided by what tools/model_eval_suite.py:call_ex puts in the PAYLOAD, never
+# by what a declaration claims: chat_template_kwargs (the template lever) and/or thinking_budget (the
+# explicit bound). The Harmony prompt prefix ('Reasoning: low') is NOT a control — the harness's own
+# comment at that call site says the prefix alone is not enough (BUG-262), and a prompt hint cannot bound
+# a chat template's default. A model in reasoning_off_models with ONLY the prefix is therefore REFUSED,
+# which is the declaration that looked controlled and was not.
+#
+# THE BUDGET IS NOT DECLARED HERE. It is the draw's own max_tokens (per tier: config/r5_review_gate.yaml
+# #tiers.<tier>.max_tokens); a second home for that number is the drift C12 forbids, and #tiers.fast.why
+# already records a past instance of it.
+output_contract:
+  enabled: true
+  decision: D-3421
+  bug: BUG-1369
+  # Where a missing control is declared, quoted into the refusal so the caller is not left guessing (C12:
+  # the path lives here, not in the message string).
+  declaration_home: "config/pipeline_config.yaml#models.verifier (thinking_off_models + chat_template_kwargs,
+    or reasoning_off_models + thinking_budget)"
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
 # DRIFT GATE FLOORS (D-3265 — owner word "M-1", 2026-10-30). THE THIRD BRAIN GATE.
 #
 # A drift gate answers ONE question: has this model stopped behaving like itself? It is NOT a

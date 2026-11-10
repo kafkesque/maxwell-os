@@ -203,6 +203,96 @@ def _verify_config() -> tuple:
     return _VERIFY_CFG
 
 
+#: THE OUTPUT CONTRACT'S REFUSAL WORD (D-3421). A model whose payload carries no thinking control has not been
+#: measured under the declared condition — it has been measured under its own chat template's default, which
+#: nobody declared and which may be UNBOUNDED (the D-3418 shape: 2,444-3,634 reasoning tokens, no verdict object).
+OUTPUT_CONTRACT_UNCONTROLLED = "UNCONTROLLED"
+
+_OUTPUT_CONTRACT: dict[str, Any] | None = None
+
+
+def _output_contract_policy() -> dict[str, Any]:
+    """Read the declared output contract from config/eval_integrity.yaml (C12: the switch is config, not a literal).
+
+    WHY A SWITCH AND NOT A CONSTANT. This rule decides whether a multi-hour draw happens at all, so turning it off
+    must be a DECLARED act with a reason in writing rather than a code edit — and an unreadable block must RAISE,
+    because a contract that silently disables itself is the C16 silent-error shape wearing a default's clothes (the
+    same rule `_harness_budget` applies to the truncation-retry policy, three functions above).
+
+    Returns:
+        The policy dict with keys enabled, decision, bug, declaration_home.
+
+    Raises:
+        RuntimeError: the block is unreadable, or declares no `enabled` switch — a contract with no switch cannot
+            be turned off by a person and cannot be trusted by a gate.
+    """
+    global _OUTPUT_CONTRACT
+    if _OUTPUT_CONTRACT is not None:
+        return _OUTPUT_CONTRACT
+    path = ROOT / "config" / "eval_integrity.yaml"
+    try:
+        import yaml  # lazy: optional dependency, config-first (C12)
+
+        declared = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("output_contract") or {}
+    except Exception as exc:  # noqa: BLE001 — re-raised, never swallowed
+        raise RuntimeError("output_contract unreadable at " + str(path) + ": "
+                           + type(exc).__name__ + " " + str(exc)[:120]) from exc
+    if not isinstance(declared, dict) or "enabled" not in declared:
+        raise RuntimeError("config/eval_integrity.yaml#output_contract declares no `enabled` switch — a contract "
+                           "with no switch cannot be turned off by a person, so a gate must not trust it")
+    policy: dict[str, Any] = {
+        "enabled": bool(declared.get("enabled")),
+        "decision": str(declared.get("decision") or "?"),
+        "bug": str(declared.get("bug") or "?"),
+        "declaration_home": str(declared.get("declaration_home")
+                                or "config/pipeline_config.yaml#models.verifier"),
+    }
+    _OUTPUT_CONTRACT = policy
+    return policy
+
+
+def output_contract_admission(model: str, *, controls: tuple) -> dict[str, Any]:
+    """Decide, from the payload `call_ex` will ACTUALLY send, whether `model` may be drawn at all (D-3421).
+
+    PURE on purpose: no model is loaded, no request is made, and the levers are passed IN, so the rule can be driven
+    with hand-computed answers by `_selftest` and mutated by config/rail_mutations.yaml (D-2676 clauses ii and iv).
+    Only the policy SWITCH is read from config, and only on the refusal path or when the switch is off.
+
+    The three states are `off` (a template lever is sent), `bounded` (an explicit thinking_budget is sent) and
+    `UNCONTROLLED` (neither). The last is a REFUSAL, not a low score: the model would be measured under its own chat
+    template's default, and where that default is unbounded the declared answer budget is spent reasoning instead of
+    answering (MEASURED, D-3418). A prompt prefix is NOT a control even when it is declared — the call site's own
+    comment says the prefix alone is not enough (BUG-262), and a hint cannot bound a template.
+
+    `max_tokens` is deliberately absent: the budget is declared per tier (config/r5_review_gate.yaml#tiers), and a
+    contract that also carried one would be a second home for that number (C12).
+
+    Args:
+        model: model id as served by oMLX.
+        controls: the tuple `_verify_config()` returns — (reasoning_off, reasoning_prefix, chat_kwargs,
+            thinking_budget, thinking_off).
+
+    Returns:
+        {"admissible": bool, "thinking": "off" | "bounded" | "UNCONTROLLED", "reason": str | None}.
+    """
+    reasoning_off, _reasoning_prefix, chat_kwargs, thinking_budget, thinking_off = controls
+    sends_kwargs = bool(chat_kwargs) and (model in reasoning_off or model in thinking_off)
+    sends_budget = thinking_budget is not None and model in reasoning_off
+    if sends_kwargs or sends_budget:
+        return {"admissible": True, "thinking": "bounded" if sends_budget else "off", "reason": None}
+    policy = _output_contract_policy()
+    if not policy["enabled"]:
+        # The switch off is a DECLARED act: the draw runs, and the row's own cfg_fp still identifies what was sent.
+        return {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": None}
+    reason = ("no thinking control reaches " + model + ": the payload carries neither chat_template_kwargs nor "
+              "thinking_budget, so its chat template's own default applies. Where that default is UNBOUNDED the "
+              "declared answer budget is spent reasoning and the response carries no answer object (MEASURED, "
+              "Seed-OSS-36B 2026-11-09: 2,444-3,634 reasoning tokens, finish_reason 'stop', 0 verdict objects on "
+              "4 of its 19 answered rows). A prompt prefix alone is not a control (BUG-262). Declare one at "
+              + policy["declaration_home"] + " BEFORE the draw (" + policy["decision"] + ").")
+    return {"admissible": False, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": reason}
+
+
 def _gen_cfg_fp(model: str) -> str:
     """Fingerprint the generation config this harness will send for `model` (BUG-1112).
 
@@ -1219,6 +1309,49 @@ def _selftest() -> int:
 
     print(("ok " if failures == before else "FAILED ") + "population_reconciliation controls: "
           + str(6 - (failures - before)) + "/6", flush=True)
+
+    # ── THE OUTPUT CONTRACT (D-3421, from D-3418 clause 6) ────────────────────────────────────────────────────
+    # A model may be DRAWN only when the payload the harness will send carries a THINKING CONTROL. Every control
+    # below has a hand-computed answer; config/rail_mutations.yaml mutates the `sends_kwargs or sends_budget` line
+    # and asserts that the named one goes RED — because a precondition nobody can make fail is a comment.
+    before = failures
+    _qw = (set(), "", {"enable_thinking": False}, None, {"qwen-cand"})
+    _gpt = ({"gpt-cand"}, "Reasoning: low", {"enable_thinking": False}, 256, set())
+    _prefix_only = ({"prefix-cand"}, "Reasoning: low", {}, None, set())
+    _empty_lever = (set(), "", {}, None, {"qwen-cand"})
+
+    check("output contract: a template lever alone is ADMISSIBLE and reads 'off'",
+          output_contract_admission("qwen-cand", controls=_qw),
+          {"admissible": True, "thinking": "off", "reason": None})
+    check("output contract: an explicit thinking_budget reads 'bounded'",
+          output_contract_admission("gpt-cand", controls=_gpt)["thinking"], "bounded")
+    # THE DECLARATION THAT LOOKS CONTROLLED AND IS NOT (BUG-262): a Harmony prefix is prompt text, not a lever.
+    check("output contract: a PREFIX-ONLY declaration is REFUSED",
+          output_contract_admission("prefix-cand", controls=_prefix_only)["admissible"], False)
+    check("output contract: a thinking_off model with NO chat_template_kwargs is REFUSED",
+          output_contract_admission("qwen-cand", controls=_empty_lever)["admissible"], False)
+    # A control declared for ANOTHER model is not a control for this one: the lists are per-id, never global.
+    check("output contract: a control declared for a DIFFERENT model is REFUSED",
+          output_contract_admission("seed-cand", controls=_gpt)["admissible"], False)
+    _reason = str(output_contract_admission("seed-cand", controls=_gpt)["reason"])
+    _policy = _output_contract_policy()
+    check("output contract: the refusal NAMES the home to declare it and the record that owns the rule",
+          (_policy["declaration_home"] in _reason) and (_policy["decision"] in _reason), True)
+    # THE SWITCH IS A DECLARED ACT and it must actually work: off means the draw runs, LABELLED, never silently.
+    global _OUTPUT_CONTRACT
+    _saved_policy = _OUTPUT_CONTRACT
+    try:
+        _OUTPUT_CONTRACT = dict(_policy, enabled=False)
+        check("output contract: the declared switch-off ADMITS the draw and labels it UNCONTROLLED",
+              output_contract_admission("seed-cand", controls=_gpt),
+              {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": None})
+    finally:
+        _OUTPUT_CONTRACT = _saved_policy
+    check("output contract: the policy cache is RESTORED after the switch control", _OUTPUT_CONTRACT is _saved_policy,
+          True)
+
+    print(("ok " if failures == before else "FAILED ") + "output_contract controls: "
+          + str(7 - (failures - before)) + "/7", flush=True)
     return 0 if not failures else 1
 
 
@@ -1274,6 +1407,28 @@ def main() -> int:
     if _env_unreadable or any("cannot import" in f for f in _env_faults):
         print("refusing to run: this interpreter cannot import the declared modules (BUG-1131)", flush=True)
         return 2
+
+    # D-3421 / D-3418 clause 6: THE OUTPUT CONTRACT IS PART OF THE DECLARED CONDITION BEFORE THE DRAW. Asked here —
+    # after the interpreter (so an unresolvable generation config is reported as the interpreter fault it is, not as
+    # a contract refusal) and BEFORE the environment gate or any inference, because the Seed draw spent a multi-hour
+    # sitting learning what a pure function answers in microseconds. A refused model is NAMED and the run is marked
+    # INCOMPLETE; it is never silently skipped, and its cell is never written.
+    _contract_refusals: list[str] = []
+    _controls = _verify_config()
+    for _model in models:
+        _admission = output_contract_admission(_model, controls=_controls)
+        if not _admission["admissible"]:
+            _contract_refusals.append(_model)
+            print("OUTPUT CONTRACT REFUSED " + _model + ": " + str(_admission["reason"]), flush=True)
+    if _contract_refusals:
+        if generation_config_state() != "resolved":
+            print("  generation config state: " + generation_config_state(), flush=True)
+        models = [m for m in models if m not in _contract_refusals]
+        if not models:
+            print("refusing to run: no requested model carries a declared thinking control — the draw would "
+                  "measure each of them under its own chat template's default ("
+                  + _output_contract_policy()["decision"] + ")", flush=True)
+            return 2
 
     # M1 environment gate: an unsafe environment invalidates the whole run (disk floor,
     # registry drift, or another benchmark holding the single resident model — BUG-255).
@@ -1396,6 +1551,10 @@ def main() -> int:
     print(chr(10) + "done in " + str(round(time.time() - t0)) + "s, " + str(total) + " new results")
     if build_failures:
         print("FAILED TO BUILD: " + ", ".join(build_failures) + " — run is INCOMPLETE")
+    if _contract_refusals:
+        print("OUTPUT CONTRACT: " + str(len(_contract_refusals)) + " requested model(s) were NOT drawn ("
+              + ", ".join(_contract_refusals) + ") — run is INCOMPLETE")
+    if build_failures or _contract_refusals:
         return 1
     return 0
 

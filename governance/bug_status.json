@@ -3165,15 +3165,17 @@
     {
       "id": "BUG-1390",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 THE CANONICAL-RENDERING RAIL RUNS ON THE LADDER AND NOT AT THE COMMIT BOUNDARY, SO FOUR COMMITS LANDED A REGISTRY",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "apply_t313_inc5.py",
         "apply_t313_inc5b.py",
         "apply_t313_inc5c.py",
         "check_rail_registry.py",
         "config/artifact_ownership.yaml",
+        "config/rail_mutations.yaml",
         "config/rail_registry.yaml",
         "config/task_register.yaml",
+        "scripts/install_git_hooks.sh",
         "scripts/lib/write_guard.py",
         "scripts/task_register.py",
         "task_register.py",

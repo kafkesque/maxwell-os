@@ -42139,3 +42139,38 @@ THE LESSON FOR THE NEXT APPLIER, STATED SO IT IS NOT RE-LEARNED. Verify by RENDE
 applier in this session proved "the file parses and my marker is in it"; none proved "the file equals its own
 canonical rendering". The second check is one call (`write_guard.canonical_text(yaml.safe_load(text)) == text`) and
 it is the only one that would have caught this at the moment of writing.
+## BUG-1390 (HIGH, OPEN 2026-11-10 - REMEDY PRICED) — THE FIX IS NOT ONE LINE, AND THE THREE CONSTRAINTS ARE MEASURED HERE SO THE NEXT SESSION DOES NOT REDISCOVER THEM
+
+THE OPEN BLOCK ABOVE PROPOSED ONE HOOK LINE AND SAID IT NEEDED ITS OWN CHANGE (R-D410: that block stands as written).
+Reading the two registries that govern the boundary shows the fix is THREE FILES PLUS A MUTATION ENTRY, and each
+constraint is a rule this repo already declared for good reasons - so none of them may be worked around.
+
+CONSTRAINT 1 - `must_contain` IS A JOIN, NOT A LIST OF SENTENCES. config/rail_mutations.yaml#coverage.boundary_join
+reads config/rail_registry.yaml#commit_boundary.must_contain and REFUSES any line that names no `scripts/*.py`
+script, because it derives the standing rule's coverage from that list (C16: "a boundary rule that cannot be joined
+to a rail is a rule nothing can test"). The proposed line is `python3 scripts/lib/write_guard.py --check-style`, and
+`scripts/lib/write_guard.py` satisfies the prefix/suffix test - so this constraint is met, but by ONE TOKEN and not
+by accident, and a future refactor that moves the guard must move this line with it.
+
+CONSTRAINT 2 - EVERY BOUNDARY RAIL MUST BE THE SUBJECT OF AT LEAST ONE MUTATION. `required_subjects` in the same
+file is a SUPERSET of the derived boundary rails (D-2679/D-405: the join runs in BOTH directions), so adding a rail
+to the hook also requires a mutation entry in config/rail_mutations.yaml that proves the new rail can go RED. That is
+the difference between "the line exists" and "the line is known to bite" - and it is why the fix cannot be the
+one-line edit the open block imagined.
+
+CONSTRAINT 3 - THE HOOK IS OUTSIDE THE SYNCED TREE (BUG-500). It lives at git-path:hooks/pre-commit, so no diff and
+no backup in the working tree shows it, and config/rail_registry.yaml verifies it against the bytes AT THE PATH GIT
+RESOLVES plus its MODE (a mode-644 hook is silently ignored and git lands the commit with rc=0). A malformed entry
+there blocks EVERY future commit, including the one that would repair it - which is exactly why
+scripts/install_git_hooks.sh exists to render the hook from the declaration rather than have it hand-edited.
+
+WHAT THIS RECORD THEREFORE DOES NOT DO, NAMED RATHER THAN LEFT TO ASSUMPTION (D-3038). It does not add the rail. The
+work is: declare the line in commit_boundary.must_contain, add its mutation to config/rail_mutations.yaml, render the
+hook through scripts/install_git_hooks.sh (never by hand), and prove BOTH directions - the rail refuses a
+non-canonical registry and the mutation shows it red. That is a session of its own, and doing it at the end of the
+session that introduced the fault would be the rushed repair this tree keeps paying for.
+
+WHAT REMAINS GREEN RIGHT NOW. The fault itself is repaired and the register is canonical:
+`ok write-guard-style: 2 declared registry(ies) equal their canonical rendering (width 200)`, and `just health-full`
+returns 234 line(s) RUN, 0 fault(s). So this record does not describe a red tree - it describes a door that is
+closed by a ladder which runs twenty minutes after the commit instead of at it.

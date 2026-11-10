@@ -72,10 +72,27 @@ REQUIRED_KEYS: tuple[str, ...] = ("journal", "id_prefix", "row_schema_version", 
 DIGEST_CHUNK = 1024 * 1024
 STAMP_LEN = 16
 PURPOSE_WIDTH = 78
+ACCOUNT_LABEL_WIDTH = 30
 ID_HEX = 4
 VERDICT_OK = 0
 VERDICT_FAULT = 1
 VERDICT_OWNER_OWED = 2
+
+#: BUG-1374 (owner-approved 2026-11-10): THE CLASSES A HARNESS SESSION ROW CAN FALL INTO. The coverage reading used
+#: to have TWO outcomes - journaled, or a fault - so a 12-second row that billed nothing and an unjournaled PAID
+#: delegate read the same way, and the faults it reported from 2026-11-02 onward were 5 of 22 where the truth is
+#: 0 of 22. Each row now falls into exactly ONE class, the classes are reported as an account rather than collapsed
+#: into a verdict, and ONE of them is a fault.
+ACT_NOT_A_DELEGATE = "not_a_delegate"      # a conductor/user sitting - the coverage question is about delegates
+ACT_BEFORE_EPOCH = "before_epoch"          # outside the declared boundary; excluded AND counted as not-examined
+ACT_ATTEMPT = "attempt"                    # spent nothing: a birth that never became an act (never a fault)
+ACT_LEGACY = "legacy"                      # a named act that predates the carrier rule (never a fault)
+ACT_JOURNALED = "journaled"                # an end row names it - the strongest trace this repo can write
+ACT_STORE_CARRIED = "store_carried"        # carried by the harness store, which IS a declared carrier (clause ii)
+ACT_OVER_CEILING = "over_ceiling"          # spent more than the declared per-run ceiling - THE fault (clause iii)
+#: WHICH CLASSES ARE FAULTS. One, and it is the money: D-3370 bounded the RUN at `start`, a boundary only the
+#: journal path passes through, so a session born natively was bounded by nothing at all.
+FAULT_CLASSES: tuple[str, ...] = (ACT_OVER_CEILING,)
 
 
 def parse_stamp_local(text: str) -> datetime | None:
@@ -151,10 +168,16 @@ def _surface() -> dict[str, Any]:
     if not isinstance(cov, dict):
         raise SystemExit("FATAL (" + WRITER + "): " + SURFACE_REL + "#" + LOGGING_KEY
                          + ".coverage is not a mapping - a blind spot declared as a word is still a blind spot")
-    for key in ("epoch", "scan_depth", "legacy_unjournaled"):
+    for key in ("epoch", "scan_depth", "legacy_unjournaled", "zero_spend_class"):
         if cov.get(key) in (None, "", []):
             raise SystemExit("FATAL (" + WRITER + "): coverage." + key + " is ABSENT - the reader cannot say what it "
                              "covered and what it did not (BUG-1331/C16)")
+    #: BUG-1374 clause (i): the word the reading prints for a session that billed nothing is DECLARED, and refused
+    #: here if it names a class the code never assigns. A declared name the reader cannot produce is a comment.
+    if str(cov["zero_spend_class"]) != ACT_ATTEMPT:
+        raise SystemExit("FATAL (" + WRITER + "): coverage.zero_spend_class " + repr(cov["zero_spend_class"])
+                         + " is not " + repr(ACT_ATTEMPT) + " - the reader assigns that class by measurement, so a "
+                           "declaration naming another word would print a class nothing can be in (C16)")
     if parse_stamp_local(str(cov["epoch"])) is None:
         raise SystemExit("FATAL (" + WRITER + "): coverage.epoch " + repr(cov["epoch"])
                          + " is not 'YYYY-MM-DD HH:MM:SS' - sessions.created_at is LOCAL time and the boundary is "
@@ -666,61 +689,171 @@ def status_main(argv: Sequence[str]) -> int:
     return status_verdict(faults, overdue)
 
 
-def coverage_faults(sessions: Sequence[dict[str, Any]], runs: dict[str, dict[str, Any]],
-                    epoch: str, legacy: Sequence[str]) -> tuple[list[str], int]:
-    """PURE (BUG-1331): which DELEGATED ACTS were born and never declared. The join the journal never had.
+def store_stamp(row: dict[str, Any]) -> str:
+    """PURE: the store's own wall-clock stamp, normalised to the shape the declared epoch is written in.
 
-    A run is DECLARED when its end row names the child session the harness gave it. That is where the join has to
-    live: the child's id does not exist when `start` runs (the harness assigns it at birth), so `start` cannot carry
-    it and `status` cannot see the act that never called `start` at all. This function asks the harness's own store
-    the question the journal could not answer about itself.
+    BUG-1331: `sessions.created_at` is LOCAL time and the journal's stamps are UTC, so the boundary is compared in
+    the STORE's clock and never converted - that one-hour hole is what the epoch comment warns about.
+    """
+    return str(row.get("created") or "").replace("T", " ").rstrip("Z")
+
+
+def spend_of(row: dict[str, Any]) -> tuple[int, float]:
+    """PURE (BUG-1374): one session's OWN CUMULATIVE spend, as (tokens, USD).
+
+    The two numbers answer DIFFERENT questions and neither alone is enough: the local engine prices nothing, so
+    `accumulated_cost` is NULL on every $0 run (MEASURED 2026-11-05: five post-epoch sessions hold 3,323..26,177
+    tokens with a NULL cost), while a cloud session that died before its first token holds neither. `tokens_spent`
+    and `cost_usd` are read by the ONE birth reader (scripts/goose_profile.py#born_sessions) from the store's own
+    `accumulated_*` columns, which are cumulative - `total_tokens` is the per-turn count and cannot answer this.
+    """
+    tokens = row.get("tokens_spent")
+    usd = row.get("cost_usd")
+    try:
+        spent_tokens = int(tokens or 0)
+    except (TypeError, ValueError):
+        spent_tokens = 0
+    try:
+        spent_usd = float(usd or 0.0)
+    except (TypeError, ValueError):
+        spent_usd = 0.0
+    return spent_tokens, spent_usd
+
+
+def classify_session(row: dict[str, Any], journaled: frozenset[str], legacy: frozenset[str],
+                     epoch: str, ceiling: float) -> str:
+    """PURE (BUG-1374): which ONE class this harness session row falls into. The reading's whole rule, in one place.
+
+    THE ORDER IS THE RULE, and each step is a measurement rather than a preference:
+      1. a non-delegate is not the question;
+      2. outside the declared boundary is excluded (and counted as NOT examined - a reading that says "0 faults"
+         over 0 examined rows is the defect it exists to detect);
+      3. a session that spent NOTHING is an ATTEMPT, not an act (clause i). It is NAMED, never faulted: it is
+         evidence that a delegate was born and died, which is worth reporting and is not a trace failure;
+      4. a declared historical act is named history, never a fault;
+      5. an act that spent more than the declared per-run CEILING is THE fault (clause iii). It is checked BEFORE
+         the carrier classes because a journaled run cannot escape it either: `start` refuses a REQUEST above the
+         ceiling, and a request is not an outcome - the store is where the actual spend lands;
+      6. an act an end row claims is journaled, the strongest trace;
+      7. any other act is CARRIED BY THE STORE (clause ii) - not faulted, because the harness's own path has no
+         journal writer in this repo and a demand nothing can satisfy is not a rule.
 
     Args:
-        sessions: rows from the harness session store (id, created, type).
-        runs: the folded journal.
-        epoch: the local wall-clock boundary, in the store's clock.
-        legacy: the declared, SHRINK-ONLY list of acts that are past and cannot be retro-journaled honestly.
+        row: one row from scripts/goose_profile.py#born_sessions.
+        journaled: child session ids claimed by an end row.
+        legacy: the declared, SHRINK-ONLY historical set.
+        epoch: the declared boundary, in the store's clock.
+        ceiling: the declared per-run cost ceiling in USD.
 
     Returns:
-        (faults, examined) where `examined` is how many delegated sessions the boundary actually covered - a reader
-        that reports "0 faults" over 0 examined rows would be the defect it exists to detect.
+        One of the ACT_* class constants.
     """
-    journaled = {str((run.get("end") or {}).get("session_id") or "").strip() for run in runs.values()}
-    journaled.discard("")
-    faults: list[str] = []
+    if str(row.get("type") or "") != "sub_agent":
+        return ACT_NOT_A_DELEGATE
+    if store_stamp(row) < epoch:
+        return ACT_BEFORE_EPOCH
+    spent_tokens, spent_usd = spend_of(row)
+    if not spent_tokens and not spent_usd:
+        return ACT_ATTEMPT
+    sid = str(row.get("id") or "").strip()
+    if sid in legacy:
+        return ACT_LEGACY
+    if spent_usd > ceiling:
+        return ACT_OVER_CEILING
+    if sid in journaled:
+        return ACT_JOURNALED
+    return ACT_STORE_CARRIED
+
+
+def coverage_classes(sessions: Sequence[dict[str, Any]], runs: dict[str, dict[str, Any]],
+                     epoch: str, legacy: Sequence[str], ceiling: float) -> tuple[dict[str, list[str]], int]:
+    """PURE (BUG-1374): bucket every session row by class, and say how many the boundary actually covered.
+
+    Returns:
+        (classes, examined) - `classes` maps every ACT_* constant to the session ids in it (in store order, so the
+        reading's output is stable), and `examined` counts only the rows the boundary claimed: a non-delegate and a
+        pre-epoch row are outside the question, and counting them as "covered" would inflate every green.
+    """
+    journaled = frozenset(
+        str((run.get("end") or {}).get("session_id") or "").strip()
+        for run in runs.values()
+    ) - {""}
+    historical = frozenset(str(x) for x in legacy)
+    classes: dict[str, list[str]] = {name: [] for name in (
+        ACT_NOT_A_DELEGATE, ACT_BEFORE_EPOCH, ACT_ATTEMPT, ACT_LEGACY, ACT_JOURNALED, ACT_STORE_CARRIED,
+        ACT_OVER_CEILING)}
     examined = 0
     for row in sessions:
-        if str(row.get("type") or "") != "sub_agent":
-            continue
-        created = str(row.get("created") or "").replace("T", " ").rstrip("Z")
-        if created < epoch:
-            continue
-        examined += 1
-        sid = str(row.get("id") or "").strip()
-        if sid in legacy or sid in journaled:
-            continue
-        faults.append("session " + (sid or "<no id>") + " born " + created + " is a DELEGATED ACT with no declared "
-                      "beginning: no `start` row exists for it and no end row claims it. Declare the run BEFORE the "
-                      "call (D-3036/BUG-844) - an act that leaves no trace did not happen")
+        label = classify_session(row, journaled, historical, epoch, ceiling)
+        classes[label].append(str(row.get("id") or "").strip() or "<no id>")
+        if label not in (ACT_NOT_A_DELEGATE, ACT_BEFORE_EPOCH):
+            examined += 1
+    return classes, examined
+
+
+def coverage_faults(sessions: Sequence[dict[str, Any]], runs: dict[str, dict[str, Any]],
+                    epoch: str, legacy: Sequence[str], ceiling: float) -> tuple[list[str], int]:
+    """PURE (BUG-1374): the FAULTS (an act over its declared per-run ceiling) and how many acts were examined.
+
+    WHAT THIS FUNCTION NO LONGER ANSWERS, AND WHY THAT IS NOT A REMOVAL OF TEETH (owner-approved 2026-11-10): it
+    used to fault every unjournaled delegated session ("a DELEGATED ACT with no declared beginning ... an act that
+    leaves no trace did not happen"). Three measurements retired that verdict, and none of them is "the red was
+    inconvenient": (a) the trace EXISTS - the store carries created_at, updated_at, cumulative tokens and cost, the
+    message log, the parent session, the provider and the working directory; what the native path cannot produce is
+    the DECLARED INTENT, because nothing in this repository owns a journal writer for the harness's own delegate
+    path (C25); (b) the SPEND is lawful - the owner ruled "paid delegates, bounded" on 2026-11-07 (T-358/D-3370,
+    config/escalation_policy.yaml#role_assignment.seats[delegate], `no_local_fallback: NONE`), so a paid delegate
+    is the declared design and not a breach; (c) the UNIT was wrong - 1 of the 22 post-epoch rows billed nothing at
+    all. The tooth that replaces it is on the axis D-3370 declared but only guarded at `start`: a session born
+    natively never passes `start`, so nothing bounded its spend. The store does, and this is where it is read.
+
+    Args:
+        sessions: rows from scripts/goose_profile.py#born_sessions.
+        runs: the folded journal.
+        epoch: the declared boundary, in the store's clock.
+        legacy: the declared historical set.
+        ceiling: the declared per-run cost ceiling (config/agent_surface.yaml#logging.per_run_cost_ceiling_usd).
+
+    Returns:
+        (faults, examined).
+    """
+    classes, examined = coverage_classes(sessions, runs, epoch, legacy, ceiling)
+    faults: list[str] = []
+    for sid in classes[ACT_OVER_CEILING]:
+        row = next((r for r in sessions if str(r.get("id") or "").strip() == sid), {})
+        spent_tokens, spent_usd = spend_of(row)
+        faults.append("session " + sid + " spent " + format(spent_usd, ".4f") + " USD over "
+                      + str(spent_tokens) + " token(s), ABOVE the declared per-run ceiling of "
+                      + format(ceiling, ".4f") + " USD (config/agent_surface.yaml#logging.per_run_cost_ceiling_usd,"
+                      " T-358/D-3370) - a session born on the harness's own path never passes `start`, so this is "
+                      "the only place its spend is compared to the declaration")
     return faults, examined
 
 
 def coverage_main(argv: Sequence[str]) -> int:
-    """The READING BUG-1331 asked for: every delegated session since the declared epoch, declared or named as debt.
+    """The READING BUG-1331 asked for, corrected by BUG-1374: which delegated ACTS exist and who carries each.
 
-    0  every delegated session after the epoch is either journaled or declared legacy debt
-    1  at least one delegated session was born and never declared itself (a NAMED fault, one line per act)
+    WHAT IT ANSWERS NOW (owner-approved 2026-11-10): every session row after the declared epoch is placed in ONE
+    class and the classes are printed as an account - journaled, store-carried, attempt (billed nothing), declared
+    historical, and over-ceiling. "No trace" was measured to be false (the store carries the spend, the messages,
+    the parent, the provider and the working directory) and "a paid delegate" was measured to be the DECLARED
+    design (T-358/D-3370), so the reading no longer calls either one a fault.
+
+    0  every covered act is inside its declared per-run cost ceiling (the classes are printed, not collapsed)
+    1  at least one act spent MORE than the declared ceiling - the one bound D-3370's `start` cannot reach on the
+       harness's own path (a NAMED fault, one line per act), or the journal itself has a structural fault
     2  CANNOT MEASURE - the store is absent, or the declared scan depth never reached back past the epoch. A
        reader that answers 0 without having seen the boundary is the blind spot wearing a green light (D-3273).
     """
     ap = argparse.ArgumentParser(prog=WRITER + " coverage",
-                                 description="name every delegated session that declared no beginning")
+                                 description="account for every delegated act since the declared epoch")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(list(argv))
 
     cov = dict(LOGGING["coverage"])
     epoch = str(cov["epoch"])
     depth = int(cov["scan_depth"])
+    ceiling = float(LOGGING["per_run_cost_ceiling_usd"])
     legacy = [str(x) for x in cov["legacy_unjournaled"]]
     rows, faults = read_rows(JOURNAL)
     runs, fold_faults = fold(rows)
@@ -741,23 +874,43 @@ def coverage_main(argv: Sequence[str]) -> int:
               "boundary, so 'no faults' would mean 'did not look' (raise scan_depth in " + SURFACE_REL + ")")
         return VERDICT_OWNER_OWED
 
-    cover_faults, examined = coverage_faults(seen, runs, epoch, legacy)
+    cover_faults, examined = coverage_faults(seen, runs, epoch, legacy, ceiling)
+    classes, _ = coverage_classes(seen, runs, epoch, legacy, ceiling)
     faults = faults + cover_faults
+    paid = [row for row in seen
+            if str(row.get("type") or "") == "sub_agent" and store_stamp(row) >= epoch
+            and spend_of(row)[1] > 0]
+    paid_usd = sum(spend_of(row)[1] for row in paid)
     if args.json:
         print(json.dumps({"epoch": epoch, "scan_depth": depth, "examined": examined,
                           "legacy_claimed": len(legacy), "journaled": len([r for r in runs.values() if r.get("end")]),
+                          "per_run_cost_ceiling_usd": ceiling,
+                          "classes": {k: len(v) for k, v in classes.items()},
+                          "paid_acts": len(paid), "paid_usd": round(paid_usd, 6),
                           "faults": faults}, indent=1, sort_keys=True))
         return status_verdict(faults, [])
 
     print("DELEGATE COVERAGE - " + rel_of(JOURNAL, REPO_ROOT) + " against the harness session store")
-    print("  " + str(examined) + " delegated session(s) examined after " + epoch + "; " + str(len(legacy))
-          + " declared legacy debt; " + str(len(runs)) + " declared run(s)")
+    print("  " + str(examined) + " delegated act(s) examined after " + epoch + "; " + str(len(legacy))
+          + " declared historical; " + str(len(runs)) + " declared run(s)")
+    #: THE ACCOUNT, NOT A VERDICT (BUG-1374): every row the boundary covered is named in the class it fell into, so
+    #: "0 faults" now means "nothing overspent" and never "nothing was looked at".
+    for label, ids in (("carried by the journal", classes[ACT_JOURNALED]),
+                       ("carried by the session store", classes[ACT_STORE_CARRIED]),
+                       (str(cov["zero_spend_class"]) + "(s) that billed nothing", classes[ACT_ATTEMPT]),
+                       ("declared historical", classes[ACT_LEGACY])):
+        print("  " + label.ljust(ACCOUNT_LABEL_WIDTH) + ": " + str(len(ids)) + ("  (" + ", ".join(ids) + ")"
+                                                                               if ids and label.startswith("attempt")
+                                                                               else ""))
+    print("  " + "paid act(s)".ljust(ACCOUNT_LABEL_WIDTH) + ": " + str(len(paid)) + "  "
+          + format(paid_usd, ".4f") + " USD cumulative  |  ceiling " + format(ceiling, ".4f") + " USD per run")
     if faults:
         print("  !! " + str(len(faults)) + " FAULT(S):")
         for fault in faults:
             print("     - " + fault)
         return VERDICT_FAULT
-    print("  ok   every delegated act after the epoch either declared itself or is named legacy debt (BUG-1331).")
+    print("  ok   all " + str(examined) + " act(s) after the epoch are ACCOUNTED: every one is inside its declared "
+          "per-run ceiling, and every one is carried by the journal or by the session store (BUG-1374).")
     return VERDICT_OK
 
 
@@ -947,26 +1100,73 @@ def selftest() -> int:
 
     epoch = str(dict(rule["coverage"])["epoch"])
     legacy = [str(x) for x in dict(rule["coverage"])["legacy_unjournaled"]]
-    born_after = {"id": "20261109_1", "created": "2026-11-09 10:00:00", "type": "sub_agent"}
-    born_before = {"id": "20260101_1", "created": "2026-01-01 10:00:00", "type": "sub_agent"}
+    ceiling = float(rule["per_run_cost_ceiling_usd"])
+    #: THE FIXTURES ARE THE MEASURED ROWS, NOT INVENTED ONES (BUG-1374, MEASURED 2026-11-10). The defect this fix
+    #: exists for was a reader whose fixture assumed every session row was an act; a control built on the same
+    #: assumption would pass over the same bug. Each dict below is the shape the harness store actually holds.
+    born_after = {"id": "20261109_1", "created": "2026-11-09 12:53:17", "type": "sub_agent",
+                  "tokens_spent": 0, "cost_usd": None}          # 12 s, 3 messages, the third a 400 error
+    spent = {"id": "20261109_5", "created": "2026-11-09 16:32:28", "type": "sub_agent",
+             "tokens_spent": 133199, "cost_usd": 0.047044536}   # 15 min, the largest run in the store
+    unpriced = {"id": "20261110_8", "created": "2026-11-10 09:00:00", "type": "sub_agent",
+                "tokens_spent": 3445, "cost_usd": None}         # the local engine prices nothing, so NULL cost
+    runaway = {"id": "20261110_9", "created": "2026-11-10 10:00:00", "type": "sub_agent",
+               "tokens_spent": 4000000, "cost_usd": ceiling * 2}
+    born_before = {"id": "20260101_1", "created": "2026-01-01 10:00:00", "type": "sub_agent",
+                   "tokens_spent": 100, "cost_usd": 0.01}
     ended = {"DJ-x": {"start": {"run": "DJ-x"}, "end": {"run": "DJ-x", "state": "done", "session_id": "20261109_2"}}}
-    declared = {"id": "20261109_2", "created": "2026-11-09 11:00:00", "type": "sub_agent"}
-    control("coverage_unjournaled_act_is_a_fault",
-            len(coverage_faults([born_after], {}, epoch, legacy)[0]), 1,
-            "a delegated session born after the epoch that declared no beginning - the exact act BUG-1331 names")
+    declared = {"id": "20261109_2", "created": "2026-11-09 12:53:39", "type": "sub_agent",
+                "tokens_spent": 36918, "cost_usd": 0.015317406}
+
+    # ── BUG-1374 clause (i): a row is not an act ─────────────────────────────────────────────────────────────
+    control("coverage_a_row_that_billed_nothing_is_an_attempt",
+            coverage_classes([born_after], {}, epoch, legacy, ceiling)[0][ACT_ATTEMPT], ["20261109_1"],
+            "the session that lived 12 seconds, billed nothing and died on a 400 is NAMED as an attempt - it is "
+            "evidence, and it is not an act")
+    control("coverage_a_row_that_billed_nothing_is_never_a_fault",
+            len(coverage_faults([born_after], {}, epoch, legacy, ceiling)[0]), 0,
+            "the fault this replaced called that row 'a DELEGATED ACT ... an act that leaves no trace did not "
+            "happen' - a row that never became an act did not happen, which is not a trace failure")
+    control("coverage_an_unpriced_act_is_still_an_act",
+            coverage_classes([unpriced], {}, epoch, legacy, ceiling)[0][ACT_STORE_CARRIED], ["20261110_8"],
+            "the local engine prices nothing, so a NULL cost must read as ZERO SPEND AND A REAL ACT - reading it as "
+            "no-act would erase every local delegate from the account")
+    # ── clause (ii): the store is a DECLARED carrier ─────────────────────────────────────────────────────────
+    control("coverage_an_unjournaled_act_is_carried_by_the_store",
+            coverage_classes([spent], {}, epoch, legacy, ceiling)[0][ACT_STORE_CARRIED], ["20261109_5"],
+            "an act with no end row claiming it is carried by the harness store, which is the only carrier the "
+            "harness's own delegate path can produce (nothing in this repo owns a journal writer for it, C25)")
+    control("coverage_an_unjournaled_act_is_not_a_fault",
+            len(coverage_faults([spent], {}, epoch, legacy, ceiling)[0]), 0,
+            "the spend is lawful (T-358/D-3370, owner word 2026-11-07: paid delegates, bounded), so the carrier "
+            "class must not fault - the bound is the ceiling below, not the existence of a journal row")
+    # ── clause (iii): the bound D-3370's `start` cannot reach ────────────────────────────────────────────────
+    control("coverage_an_act_over_the_ceiling_is_a_fault",
+            len(coverage_faults([runaway], {}, epoch, legacy, ceiling)[0]), 1,
+            "a session born on the harness path never passes `start`, so the store is the only place its spend can "
+            "be compared to the declared per-run ceiling - this is the tooth that replaced the false one")
+    overspent_journaled = dict(declared, cost_usd=ceiling * 2)
+    control("coverage_a_journaled_act_over_the_ceiling_still_faults",
+            len(coverage_faults([overspent_journaled], ended, epoch, legacy, ceiling)[0]), 1,
+            "`start` refuses a REQUEST above the ceiling, and a request is not an outcome - an act that drew more "
+            "than it asked for is a breach on this carrier too (defence in depth, not a second rule)")
+    # ── the classes that must keep reading as they always did ────────────────────────────────────────────────
     control("coverage_journaled_act_is_clean",
-            len(coverage_faults([declared], ended, epoch, legacy)[0]), 0,
+            len(coverage_faults([declared], ended, epoch, legacy, ceiling)[0]), 0,
             "an end row naming the child session is what turns an act from invisible into declared")
     control("coverage_legacy_debt_is_clean",
-            len(coverage_faults([{"id": legacy[0], "created": "2026-11-03 11:34:46", "type": "sub_agent"}],
-                                {}, epoch, legacy)[0]), 0,
-            "the 14 past acts are DECLARED debt, not faults - they cannot be retro-journaled honestly")
+            coverage_classes([{"id": legacy[0], "created": "2026-11-03 11:34:46", "type": "sub_agent",
+                               "tokens_spent": 135762, "cost_usd": 0.051895996}],
+                             {}, epoch, legacy, ceiling)[0][ACT_LEGACY], [legacy[0]],
+            "the 15 past acts are DECLARED history: named by the reading so the correction is auditable, and not a "
+            "fault either way")
     control("coverage_before_epoch_not_examined",
-            coverage_faults([born_before], {}, epoch, legacy)[1], 0,
+            coverage_faults([born_before], {}, epoch, legacy, ceiling)[1], 0,
             "the boundary excludes what it does not claim to cover, and says how many it did examine")
     control("coverage_a_user_session_is_not_a_delegate",
-            len(coverage_faults([{"id": "20261109_3", "created": "2026-11-09 12:00:00", "type": "user"}],
-                                {}, epoch, legacy)[0]), 0,
+            coverage_classes([{"id": "20261109_3", "created": "2026-11-09 13:35:46", "type": "user",
+                               "tokens_spent": 74312, "cost_usd": 0.040750266}],
+                             {}, epoch, legacy, ceiling)[0][ACT_NOT_A_DELEGATE], ["20261109_3"],
             "the coverage question is about DELEGATED acts; a conductor sitting is not one")
 
 

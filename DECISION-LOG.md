@@ -13,17 +13,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1221 bugs (304 open / 915 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1221 bugs (303 open / 916 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1519 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1519, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-374 | 🟠 SHOULD | DECIDE WHAT A MODEL ID MEANS IN THE THINKING-CONTROL LISTS — the output contract is per-id, so a namespaced al | A DECISION, not an implementation, and the acceptance is a WRITTEN RUL |
 >
 > **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -10816,3 +10815,55 @@ precondition would be exactly the over-engineering the rule exists to avoid. Fil
 **WHAT IT DOES NOT DO.** It does not re-score or re-open Seed (D-3418 stands, the cell is UNMEASURED, no re-run is
 licensed — BUG-1199/D-3323). It does not touch stored rows: a row already measured stays as measured, with its own
 `cfg_fp` as its identity. It does not gate the commit rail.
+## D-3422 (RATIFIED 2026-11-10) — A NAMESPACED MODEL ID IS THE SAME SUBJECT AS ITS CANONICAL ID (owner ruling, T-374 option (a))
+
+A thinking control is not a property of the string a registration happens to use: `enable_thinking` reaches the same
+chat template, and `thinking_budget` the same reasoning head, whether the id reads `gpt-oss-20b-MXFP4-Q8` or
+`mlx-community--gpt-oss-20b-MXFP4-Q8`. The engine registers the same bytes twice, so a membership test on the raw id
+admitted one spelling and refused the other for ONE model — MEASURED 2026-11-10 across 15 served ids. The control
+belongs to the SUBJECT; only ROUTING belongs to the id.
+
+THE ALIAS HOME IS NOT NEW, and that is the ruling rather than an implementation detail: this tree had already answered
+the same identity question for its parity rail (D-3209 — a namespaced registration is an ALIAS of its canonical id,
+same bytes, resolve, never fault), declared once at `config/agent_context.yaml#parity_rule.alias_map`. Two rails
+answering one identity question differently would be the future tax the ruling exists to avoid, so the output contract
+resolves THROUGH that map instead of declaring a second one.
+
+WHERE. `tools/model_eval_suite.py#control_subject` resolves at the boundary and at every site that asks "is a control
+declared for this id": the admission contract, the generation fingerprint and the payload builder. A rule applied at
+one site and not the others is worse than no rule — the draw would be ADMITTED while its payload went out
+UNCONTROLLED, a false green in place of an honest refusal. The payload keeps the SERVED id, because that is what the
+server must load.
+
+WHAT IT DOES NOT DO. It does not make a declaration global: `lmstudio-community--Qwen3-Coder`,
+`lmstudio-community--gemma` and `openbmb--MiniCPM` still REFUSE, because their canonical ids declare no control.
+MEASURED before/after: 3 admissible / 12 refused → 4 admissible / 11 refused, exactly one duplicate flipping. That
+asymmetry is the proof the rule is not a rubber stamp.
+## D-3423 (RATIFIED 2026-11-10) — A SESSION ROW IS NOT AN ACT, AND THE HARNESS STORE IS A DECLARED CARRIER (BUG-1374, owner-approved)
+
+**The red this closes was wrong twice, and the fix is narrower than the bug report asked for.** The coverage verb printed, for five sessions born on 2026-11-09, *"a DELEGATED ACT with no declared beginning … an act that leaves no trace did not happen"*. Three measurements took that sentence apart on 2026-11-10, and none of them is "the red was inconvenient":
+
+1. **The trace exists.** The harness store carries `created_at`, `updated_at`, cumulative tokens and cost, the message log, the parent session id, the provider and the working directory. What the native path cannot produce is the *declared intent* — purpose, budget, may-write claims — because nothing in this repository owns a journal writer for the harness's own delegate path (C25).
+2. **The spend is the declared design.** The owner ruled "paid delegates, bounded" on 2026-11-07 (T-358/D-3370), and `config/escalation_policy.yaml#role_assignment.seats[role=delegate]` says so in writing, `no_local_fallback: NONE`, because a local HOST is refused outright by S2. A paid delegate is not a breach.
+3. **The unit was wrong.** Session `20261109_1` lived 12 seconds, billed **nothing** (both spend columns NULL) and its entire content is the task, the context and a `400 Bad Request`. The sentence above described an act that never happened.
+
+**The correction that was made before any code was written.** The recommendation put to the owner had three limbs, and the third — *"a paid delegate is a DECLARED seat choice: local, or carrying a budget row"* — **contradicts a ratified decision**. It was not implemented. Measurement, not preference, refused it: the seat is already declared, already paid, and a local fallback is already refused by name. Had it shipped, the register would have disagreed with itself in exactly the way D-3291 exists to prevent.
+
+**What the reading is now.** Every session row after the declared epoch falls in exactly ONE class, and the classes are printed rather than collapsed into a verdict:
+
+```
+  22 delegated act(s) examined after 2026-11-02 18:39:00; 15 declared historical; 57 declared run(s)
+  carried by the journal        : 2
+  carried by the session store  : 4
+  attempt(s) that billed nothing: 1  (20261109_1)
+  declared historical           : 15
+  paid act(s)                   : 16  0.4847 USD cumulative  |  ceiling 0.1000 USD per run
+```
+
+**The tooth that replaces the one removed — and why this is not "making the red go away".** D-3370 bounded the RUN by `per_run_cost_ceiling_usd` and enforced it **at `start`** — a boundary a session born natively never passes, so the one tier the owner bounded by *spend* was the one tier nothing bounded. The store is where that spend now meets the declaration: an act whose cumulative cost exceeds the ceiling is the verb's `rc 1`, on **both** carriers, because a request below the ceiling that *drew* more than it asked for is a breach too — a request is not an outcome. MEASURED at this ruling: 22 post-epoch acts, 16 paid, 0.4847 USD cumulative, largest single run 0.0519 USD against a 0.1000 ceiling. The ladder is green for the first time **because nothing overspent**, not because nothing was looked at.
+
+**One rule, one home.** The spend is read by the ONE birth reader (`scripts/goose_profile.py#born_sessions`), from the store's own **cumulative** columns — `total_tokens` is the per-turn count and cannot answer this (one live row holds `total_tokens` 76,995 beside `accumulated_total_tokens` 1,236,027). A NULL cost is **zero spend, not unknown**: the local engine prices nothing, and reading it as "no act" would erase every local delegate from the account. The word the reading prints for a zero-spend row is declared in `config/agent_surface.yaml#logging.coverage.zero_spend_class` and refused at load if code and declaration disagree.
+
+**Stated limits.** The verb is a narrower gate than it was — it no longer faults an unjournaled act at all, and its verdict is now the ceiling, the journal's own structural faults, and CANNOT-MEASURE (rc 2 when the scan window never reaches the epoch, D-3273). It says nothing about acts older than the window, it does not judge whether a paid delegate was the *right* seat (the seat is declared), and it does not replace **BUG-1174** — who governs a session's *birth* as paid — which stays owned by D-3317 and D-3320.
+
+**What did not move.** The journal's own contract is unchanged wherever a writer exists (D-3036/BUG-844: declare the run BEFORE the call); the `start`/`end` fold and its faults are untouched; `status` is untouched; `legacy_unjournaled` keeps its 15 ids as the named record of what the replaced question faulted, still shrink-only, its gate role ended here.

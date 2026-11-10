@@ -182,8 +182,23 @@ logging:
                                             # that child so the boundary itself cannot be a false positive.
     scan_depth: 300                         # how many of the NEWEST sessions the reading inspects. Passing it
                                             # WITHOUT reaching the epoch is CANNOT-MEASURE (rc 2), never a green.
-    legacy_unjournaled:                     # the 15, by id, with its own date. Shrink-only: this list may never
-                                            # grow - a NEW unjournaled session is a fault, not a new row here.
+    #: BUG-1374 CLAUSE (i) (owner-approved 2026-11-10): WHAT COUNTS AS AN ACT, AND WHAT A ROW THAT IS NOT ONE IS
+    #: CALLED. The reading faulted a SESSION ROW as "a delegated act that declared no beginning", and MEASURED
+    #: 2026-11-10 that unit is wrong: session 20261109_1 lived 12 seconds, billed NOTHING (accumulated_total_tokens
+    #: and accumulated_cost both NULL) and its entire content is the task, the context and a `400 Bad Request`
+    #: error - while 20261109_5 billed 133,199 tokens and 0.047 USD in fifteen minutes. A row is not an act; an act
+    #: is a session that SPENT something. A row that spent nothing is still NAMED by the reading (an attempt is
+    #: evidence), it is simply never a fault: "an act that leaves no trace did not happen" is true, and "a row that
+    #: never became an act did not happen" is what the old reading said.
+    zero_spend_class: attempt                # the class name the reader prints for a session that billed nothing.
+                                            # Declared because the reader must not invent its own word for a
+                                            # measurement, and refused at load if code and declaration disagree.
+    legacy_unjournaled:                     # the 15, by id, with its own date. SHRINK-ONLY (this list may never
+                                            # grow). Its GATE role ended with BUG-1374 clause (ii) 2026-11-10: an
+                                            # unjournaled act is no longer a fault, because the harness session store
+                                            # is a DECLARED trace carrier and nothing in this repo owns a journal
+                                            # writer for the harness's own delegate path. The ids stay as the
+                                            # named record of what the replaced question faulted, and shrink only.
       - '20261103_1'
       - '20261103_2'
       - '20261103_3'

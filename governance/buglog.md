@@ -8,17 +8,16 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1221 bugs (304 open / 915 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1519 decisions (census stamp dd39960eed5940b8, 2026-11-10) · 1221 bugs (303 open / 916 closed / 2 held; highest OPEN = BUG-1373) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1519 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1519, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 303 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 303 open.
 >
-> **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
+> **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
-> | T-374 | 🟠 SHOULD | DECIDE WHAT A MODEL ID MEANS IN THE THINKING-CONTROL LISTS — the output contract is per-id, so a namespaced al | A DECISION, not an implementation, and the acceptance is a WRITTEN RUL |
 >
 > **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
@@ -41025,3 +41024,100 @@ it ended, it carries a token/cost reading) and the journal remaining mandatory w
 runs local or carries a budget row. NONE of the three is a code change to make the red go away: (a) narrows a
 measurement, (b) names a second home that already exists, (c) is C22/C1 policy that this tree states but has not
 bound to this path.
+## BUG-1374 (MED, CLOSED 2026-11-10) - A ROW IS NOT AN ACT AND "NO TRACE" WAS FALSE: THE COVERAGE VERB NOW ACCOUNTS FOR EVERY DELEGATED SESSION, AND THE BOUND D-3370 ONLY ENFORCED AT `start` NOW REACHES THE PATH THAT NEVER CALLS IT
+
+CLOSED BY D-3423 (owner-approved 2026-11-10). THE RED WAS WRONG TWICE AND THE FIX IS NARROWER THAN THIS BUG ASKED
+FOR. Three measurements taken on 2026-11-10 dismantled the sentence the reading printed - "a DELEGATED ACT with no
+declared beginning ... an act that leaves no trace did not happen" - and none of them is "the red was inconvenient":
+
+  (1) THE TRACE EXISTS. The harness store carries created_at, updated_at, cumulative tokens and cost, the message
+      log, the parent session id, the provider and the working directory. What the native path CANNOT produce is the
+      DECLARED INTENT (purpose, budget, may-write claims), because nothing in this repository owns a journal writer
+      for the harness's own delegate path (C25). A demand nothing can satisfy is not a rule, it is a permanent red.
+  (2) THE SPEND IS THE DECLARED DESIGN. The owner ruled "paid delegates, bounded" on 2026-11-07 (T-358/D-3370) and
+      config/escalation_policy.yaml#role_assignment.seats[role=delegate] says it in writing, `no_local_fallback:
+      NONE`, because a local HOST is refused outright by S2. A paid delegate is not a breach.
+  (3) THE UNIT WAS WRONG. Session 20261109_1 lived 12 seconds, billed NOTHING (accumulated_total_tokens and
+      accumulated_cost both NULL) and its entire content is the task, the context and a "400 Bad Request". The
+      sentence above described an act that never happened.
+
+THE CORRECTION MADE BEFORE ANY CODE WAS WRITTEN, AND IT IS THE PART WORTH KEEPING. The recommended rule had three
+limbs; the third - "a paid delegate is a DECLARED seat choice: local, or carrying a budget row" - CONTRADICTS A
+RATIFIED DECISION and was NOT implemented. Measurement refused it: the seat is already declared, already paid, and
+a local fallback is already refused BY NAME. Shipping it would have re-opened a closed owner word and made the
+register disagree with itself, which is the state D-3291 exists to prevent. THE SECOND CORRECTION WAS IN THE FIRST
+LIMB'S OWN WORDING: "a session that spent something OR WROTE A MESSAGE" was refuted by the store - 20261109_1 holds
+THREE messages - because an error is a trace and not an act. Both corrections were found by measuring, not by
+re-reading the plan.
+
+WHAT THE READING IS NOW (MEASURED, this tree, 2026-11-10):
+  22 delegated act(s) examined after 2026-11-02 18:39:00; 15 declared historical; 57 declared run(s)
+  carried by the journal        : 2
+  carried by the session store  : 4
+  attempt(s) that billed nothing: 1  (20261109_1)
+  declared historical           : 15
+  paid act(s)                   : 16  0.4847 USD cumulative  |  ceiling 0.1000 USD per run
+  ok   all 22 act(s) after the epoch are ACCOUNTED
+The classes sum to 22 because they are mutually exclusive by construction, and each row is placed by ONE function
+(classify_session) so the reading and its controls cannot drift apart.
+
+THE TOOTH THAT REPLACES THE ONE REMOVED - NOT A REMOVAL OF TEETH, AND HERE IS THE PROOF. D-3370 part 2 bounded the
+RUN by per_run_cost_ceiling_usd and enforced it AT `start`; a session born natively never passes `start`, so the one
+tier the owner explicitly bounded by SPEND was the one tier nothing bounded. The store is where that spend now meets
+the declaration: an act whose CUMULATIVE cost exceeds the declared ceiling is rc 1, on BOTH carriers, because
+`start` refuses a REQUEST and a request is not an outcome - an act that DREW more than it asked for is a breach
+too. MEASURED at this ruling: largest single run 0.0519 USD against a 0.1000 ceiling, so the ladder is green for the
+first time BECAUSE NOTHING OVERSPENT, not because nothing was looked at. The false verdict is dead; the class it was
+trying to describe is not - 20 of the 22 post-epoch acts were born on the harness path, which is exactly why the red
+was permanent.
+
+WHAT WAS BUILT, AND WHERE. config/agent_surface.yaml#logging.coverage gains ONE declared word
+(zero_spend_class: attempt), refused at load if code and declaration disagree - a reader must not invent its own name
+for a measurement. scripts/goose_profile.py#born_sessions gains tokens_spent and cost_usd, read from the store's own
+CUMULATIVE columns (`accumulated_*`; the per-turn `total_tokens` cannot answer this - one live row holds 76,995
+beside 1,236,027), and a NULL cost stays NULL-means-ZERO-SPEND, never "unknown", because the local engine prices
+nothing and reading it as no-act would erase every local delegate from the account. scripts/delegate_journal.py gains
+classify_session / coverage_classes and rewrites coverage_faults; config/rail_registry.yaml's declaration of this
+rail's three exit codes is corrected IN PLACE (it still described "a delegated act with no beginning", the retired
+rule - a registry describing a rule that no longer exists is the BUG-1371 class in the register itself). Pre-existing
+ruff findings stayed neutral at every site (delegate_journal 0 = 0; goose_profile 0 = 0; selftest 56/56).
+
+STATED LIMITS, so no reader inherits a wider claim than was measured. (a) The verb is a NARROWER gate than it was:
+it no longer faults an unjournaled act at all, and its verdict is now the ceiling, the journal's own structural
+faults, and CANNOT-MEASURE (rc 2 when the scan window never reaches the epoch, D-3273). (b) It reads
+`coverage.scan_depth` rows and says nothing about acts older than the window. (c) It does not judge whether a paid
+delegate was the RIGHT seat - the seat is declared - and it does not replace BUG-1174, who governs a session's BIRTH
+as paid, which stays owned by D-3317 and D-3320. (d) legacy_unjournaled keeps its 15 ids as the named record of what
+the replaced question faulted; its gate role ended here and the list stays SHRINK-ONLY.
+
+## T-374 FOLLOW-THROUGH (2026-11-10) - THE RULING COULD NOT LAND UNTIL ITS OWN BYTES WERE SPLIT, AND THE HARNESS'S HEADER HAD ALREADY RECORDED WHY
+
+NOT A NEW RULE - A CONSEQUENCE, RECORDED WHERE A LATER ACT BELONGS. T-374's implementation (D-3422) took
+tools/model_eval_suite.py from 95,653 to 101,156 bytes, past the declared deep-tier review cap of 100,000
+(config/r5_review_gate.yaml#tiers.deep.max_source_chars). The gate's own words: an over-cap source "can never carry
+a whole-file R5 APPROVE", so the approved ruling became UNLANDABLE - stage it and RAIL 6 refuses, because
+check_r5_verdicts.certify() returns `oversized` for size > cap BEFORE it looks for a verdict, and no acknowledgement
+overrides a physical limit (the model returns HTTP 400 at size, which is why the cap is not a preference).
+
+THE REMEDY WAS ALREADY WRITTEN IN THE FILE THAT HIT THE WALL. Its own header records being split at 110,830 bytes
+for exactly this (BUG-746), and the repo's declared remedy in both places is a SPLIT, never a cap raise (T-221). So
+the OUTPUT CONTRACT - "may this model be drawn at all?" - moved to tools/model_output_contract.py: _control_alias_map,
+control_subject, _output_contract_policy and output_contract_admission, with the SAME flat-sibling import rule the
+harness documentes (BUG-875: `tools/` is a namespace package, so a `tools.` import is capturable by a stranger).
+Result: model_eval_suite 92,981 bytes + model_output_contract 11,909, both under the cap and therefore both
+REVIEWABLE, which the 101,156-byte file could never be again. Layering stays one-way:
+eval_grading <- eval_suites <- model_output_contract <- model_eval_suite.
+
+WHAT WAS MEASURED, NOT ASSUMED. Zero external importers of the four moved symbols (grep across the tree); the switch
+control in _selftest now drives the CACHE IN THE MODULE THAT OWNS IT (a `global` in the harness would have rebound a
+name nothing reads and the control would have passed while proving nothing - the BUG-1371 class inside a test);
+output_contract controls 10/10 unchanged; the documented invocation, the importlib-by-path loader
+(tools/_eval_counts.py) and an import from a foreign CWD all verified; ruff NEUTRAL at 7 findings with identical
+codes before and after.
+
+ONE THING THE REGISTER DOES NOT SAY YET, NAMED RATHER THAN LEFT SILENT. D-3422's `files:` list was accurate at mint
+time and does not name tools/model_output_contract.py. The amend that would add it was REFUSED by its own licence
+gate - "D-3423 does not NAME D-3422 in its own payload - an order that cannot speak its subject is a blanket
+licence" - and that refusal is CORRECT, so the list was left alone rather than worked around. A reader asking where
+T-374's rule lives should read this block: it lives in tools/model_output_contract.py and is IMPORTED by
+tools/model_eval_suite.py, which D-3422 does name.

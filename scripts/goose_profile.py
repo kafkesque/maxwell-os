@@ -469,7 +469,18 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
     Returns:
         One row per session: id, created, name, type, surface (None = NOT RECORDED), provider ("" = NOT RECORDED),
         where (the working directory it was BORN in, "" = NOT RECORDED) and model (the model it was BILLED on,
-        "" = NOT RECORDED) and the raw extension count.
+        "" = NOT RECORDED) and the raw extension count, plus the session's OWN CUMULATIVE SPEND as
+        `tokens_spent` / `cost_usd` (BUG-1374).
+
+        WHY SPEND IS PART OF A BIRTH READING (BUG-1374, MEASURED 2026-11-10): a row in this store is not the same
+        thing as an act. Session 20261109_1 lived 12 seconds and billed NOTHING - `accumulated_total_tokens` and
+        `accumulated_cost` are both NULL and its whole content is the task, the context and a 400 error - while
+        20261109_5 billed 133,199 tokens and 0.047 USD in fifteen minutes. A reader that cannot tell those two
+        apart cannot answer "which delegated acts happened", only "which session rows exist". The columns are read
+        from the store's OWN schema and are therefore restated nowhere else: `accumulated_*` is CUMULATIVE (a
+        store holding total_tokens 76,995 alongside accumulated_total_tokens 1,236,027 in one row is why the
+        per-turn column cannot answer this question), and `accumulated_cost` is NULL on the local engine, which
+        means a NULL cost is ZERO SPEND and never "unknown".
 
         `where` is a BIRTH FACT, not decoration (BUG-1176/BUG-1213, MEASURED 2026-11-03): the harness builds its
         project-hints block from the nearest AGENTS.md at or above the working directory, so a session born OUTSIDE
@@ -488,10 +499,11 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
     try:
         cur = conn.execute(
             "select id, created_at, name, session_type, extension_data, provider_name, working_dir, "
-            "model_config_json from sessions order by created_at desc, id desc limit ?",
+            "model_config_json, accumulated_total_tokens, accumulated_cost from sessions "
+            "order by created_at desc, id desc limit ?",
             (int(limit),),
         )
-        for sid, created, name, stype, blob, provider, where, model_blob in cur.fetchall():
+        for sid, created, name, stype, blob, provider, where, model_blob, spent_tokens, spent_usd in cur.fetchall():
             surface: list[str] | None = None
             try:
                 data = json.loads(blob or "{}")
@@ -519,6 +531,10 @@ def born_sessions(db: pathlib.Path, limit: int) -> list[dict[str, Any]]:
                     "provider": str(provider or ""),
                     "where": str(where or ""),
                     "model": str(model or ""),
+                    #: CUMULATIVE spend, the store's own accounting (BUG-1374): a NULL cost is ZERO, not unknown,
+                    #: because the local engine prices nothing - that is the measured shape of every $0 session.
+                    "tokens_spent": int(spent_tokens or 0),
+                    "cost_usd": None if spent_usd is None else float(spent_usd),
                 }
             )
     finally:

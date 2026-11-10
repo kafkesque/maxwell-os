@@ -335,6 +335,21 @@ guards:
   #: MEASURE, either because the store is absent or because scan_depth no longer reaches the declared epoch - the
   #: second is not decoration: a reader that answers 0 over rows it never reached is the blind spot wearing a
   #: green light (D-3273), and it is loud-not-fatal by BUG-457.
+  #:
+  #: BUG-1374 (owner-approved 2026-11-10) REPLACED THAT VERDICT WITH AN ACCOUNT, because three MEASUREMENTS retired
+  #: it and none of them is "the red was inconvenient": (a) the trace EXISTS - the store carries cumulative tokens
+  #: and cost, the message log, the parent session, the provider and the working directory, and what the native
+  #: path cannot produce is the DECLARED INTENT, because nothing in this repository owns a journal writer for the
+  #: harness's own delegate path (C25); (b) the SPEND is the DECLARED DESIGN (T-358/D-3370, owner word 2026-11-07:
+  #: "paid delegates, bounded", config/escalation_policy.yaml#role_assignment.seats[delegate]); (c) the UNIT was
+  #: wrong - session 20261109_1 lived 12 s, billed NOTHING and its whole content is a `400 Bad Request`, so "a
+  #: delegated act with no beginning" named something that was never an act. Every row after the epoch now falls
+  #: in ONE class - journaled / store-carried / attempt / declared-historical / over-ceiling - and the classes are
+  #: PRINTED. 0 every act is inside its declared per-run ceiling | 1 an ACT THAT SPENT MORE THAN THE DECLARED
+  #: PER-RUN CEILING (the one bound D-3370's `start` cannot reach: a session born on the harness's own path never
+  #: passes `start`, so the store is the only place its spend meets the declaration) | 2 CANNOT MEASURE, either
+  #: because the store is absent or because scan_depth no longer reaches the declared epoch - a reader that answers
+  #: 0 over rows it never reached is the blind spot wearing a green light (D-3273), loud-not-fatal by BUG-457.
   scripts/delegate_journal.py coverage: tri_state
   # T-132: the contract's ONE reading - 0 the RUNNING env is bound | 2 OWNER-OWED (declared but not exported, so the
   # harness silently uses its own cloud price-tier defaults) | 1 FATAL (an env contradicts the declaration: a drift,

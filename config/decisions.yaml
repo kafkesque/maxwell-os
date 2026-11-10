@@ -35359,3 +35359,109 @@ decisions:
   supersedes: []
   does_not_supersede:
   - D-3418
+- id: D-3422
+  date: '2026-11-10'
+  state: RATIFIED
+  category: MODEL IDENTITY / OUTPUT CONTRACT
+  title: 'BUG-1369: A NAMESPACED MODEL ID IS THE SAME SUBJECT AS ITS CANONICAL ID - the thinking-control declaration is read on the SUBJECT, so one weight-set can no longer be admissible under one spelling
+    and refused under another'
+  bugs:
+  - BUG-1369
+  related:
+  - D-3421
+  - D-3418
+  - D-3209
+  files:
+  - config/agent_context.yaml
+  - config/pipeline_config.yaml
+  - tools/model_eval_suite.py
+  - config/task_register.yaml
+  decision: 'OWNER RULING 2026-11-10 (T-374), option (a): the namespaced id and the short id ARE one subject.
+
+    (1) WHICH WAY THE QUESTION RESOLVES, AND WHY IT IS NOT A PREFERENCE. A thinking control is not a property of the STRING a registration happens to use: enable_thinking reaches the same chat template,
+    and thinking_budget the same reasoning head, whether the id reads `gpt-oss-20b-MXFP4-Q8` or `mlx-community--gpt-oss-20b-MXFP4-Q8`. The engine registers the same bytes twice, so a membership test on
+    the raw id admits one spelling and refuses the other for ONE model - MEASURED 2026-11-10 across 15 served ids. The control belongs to the SUBJECT; only routing belongs to the id.
+
+    (2) THE ALIAS HOME IS NOT NEW, AND THAT IS THE RULING RATHER THAN AN IMPLEMENTATION DETAIL. This tree had already answered the same question for its parity rail (D-3209): a namespaced registration is
+    an ALIAS of its canonical id, "same bytes - resolve, never fault", declared once at config/agent_context.yaml#parity_rule.alias_map and read by scripts/agent_context_probe.py. Two rails answering one
+    identity question differently would be the future tax this ruling exists to avoid, so the output contract RESOLVES THROUGH THAT MAP instead of declaring a second one.
+
+    (3) WHERE THE RESOLUTION HAPPENS. At the BOUNDARY of the admission decision and at EVERY site that asks "is a control declared for this id": tools/model_eval_suite.py#control_subject is called by the
+    admission contract, by the generation fingerprint (_gen_cfg_fp) and by the payload builder (call_ex). A rule applied at one site and not the others is worse than no rule - the draw would be ADMITTED
+    while the payload went out UNCONTROLLED, a false green in place of an honest refusal. The payload keeps the SERVED id, because that is what the server must load.
+
+    (4) WHAT IT DOES NOT DO. It does not make a declaration global: a control declared for one subject is still a control for that subject only, and a namespaced id whose canonical id declares NO control
+    is still REFUSED (measured: three of the four namespaced duplicates stay refused). It does not license a phantom id either - an id that resolves to nothing is not an alias, and the served list is unchanged.'
+  evidence: 'MEASURED 2026-11-10, no inference spent. `output_contract_admission` called once per id from GET /v1/models (15 ids, bearer sk-maxwell-local) BEFORE: 3 ADMISSIBLE (gpt-oss-20b-MXFP4-Q8 bounded;
+    Qwen3.6-35B-A3B-6bit and -oQ4e-mtp off), 12 REFUSED, and FOUR of those refusals were namespaced duplicates of ids in the same list. AFTER: 4 ADMISSIBLE / 11 REFUSED - exactly ONE duplicate flips (mlx-community--gpt-oss-20b-MXFP4-Q8,
+    whose canonical id carries reasoning_off), while lmstudio-community--Qwen3-Coder, lmstudio-community--gemma and openbmb--MiniCPM still refuse because their canonical ids declare no control. That asymmetry
+    is the proof the rule is not a rubber stamp. Controls: tools/model_eval_suite.py --selftest -> output_contract 10/10 (three added: an alias of a controlled model is ADMISSIBLE and names its subject
+    and the id it resolved from; the SAME id with no alias rule is REFUSED; the live map is READ from its declared home and every entry resolves). ruff neutral (7 findings at HEAD = 7 now).'
+  rationale: 'THE RISK THE OLD BEHAVIOUR CREATED, stated as the receipt it would have produced: a caller who benched the namespaced id was refused with "declare a thinking control", while the SAME weights
+    were already declared and admissible under the short id - so the operator would either declare a duplicate entry (the slop D-3421 clause 8 refused to build resolution for) or conclude the admission
+    gate was broken. Both outcomes damage the gate''s credibility, which is the only asset a precondition has. Answering the identity question once, on the home that already held it, keeps the gate strict
+    and makes its refusal mean what it says.
+
+    WHY NOT OPTION (b) - TWO SUBJECTS. It would require a second declaration per phantom spelling and would still refuse an id whose bytes ARE controlled, i.e. it would preserve the false negative for ever
+    in exchange for a vocabulary that says "id" where the measurement says "template". It also contradicts D-3209, already ratified.'
+  supersedes: []
+  does_not_supersede:
+  - D-3421
+  - D-3418
+- id: D-3423
+  date: '2026-11-10'
+  state: RATIFIED
+  category: DELEGATE TRACE / COVERAGE
+  title: 'BUG-1374: A SESSION ROW IS NOT AN ACT, AND THE HARNESS STORE IS A DECLARED CARRIER - the coverage verb now ACCOUNTS for every delegated session (journaled / store-carried / attempt / historical
+    / over-ceiling) instead of faulting the twenty the harness itself wrote, and the bound D-3370 only enforced at `start` now reaches the path that never calls it'
+  bugs:
+  - BUG-1374
+  related:
+  - D-3370
+  - D-3317
+  - D-3320
+  - D-3036
+  - D-3421
+  - D-3209
+  files:
+  - config/agent_surface.yaml
+  - scripts/delegate_journal.py
+  - scripts/goose_profile.py
+  - config/rail_registry.yaml
+  - governance/buglog.md
+  decision: 'OWNER-APPROVED 2026-11-10 (the recommendation put to the owner for BUG-1374, adopted with ONE CORRECTION made before any code was written). The correction matters: the recommendation''s third
+    limb said "a paid delegate is a DECLARED seat choice - local, or carrying a budget row", and MEASUREMENT REFUSED IT. The seat is ALREADY declared and already ruled: D-3370 part 1 and config/escalation_policy.yaml#role_assignment.seats[role=delegate]
+    (owner word 2026-11-07, T-358, "paid delegates, bounded") name PAID custom_deepseek as the delegate''s PRIMARY and say `no_local_fallback: NONE` because a local HOST is refused outright by S2. A rule
+    that made a paid delegate a fault would have contradicted a ratified decision, re-opened a closed owner word and produced the register-disagreeing-with-itself state D-3291 exists to prevent, so limb
+    (iii) was NOT implemented and this record does not rule it. What the money owes instead is named in limb (2) below, and the question of who governs a session''s BIRTH as paid belongs to BUG-1174, already
+    owned by D-3317 and D-3320 - a second owner here would be the same bookkeeping claim in the other direction.
+
+    (1) WHAT COUNTS AS AN ACT. An act is a session that SPENT SOMETHING - `accumulated_total_tokens` or `accumulated_cost` above zero, read from the store''s own CUMULATIVE columns by the ONE birth reader
+    (scripts/goose_profile.py#born_sessions). A row that spent nothing is an ATTEMPT: NAMED by the reading, never faulted. MEASURED 2026-11-10 and it is the whole argument: session 20261109_1 lived 12 seconds,
+    both spend columns are NULL, and its entire content is the task, the context and a `400 Bad Request` - so the sentence the old reading printed about it, "a DELEGATED ACT ... an act that leaves no trace
+    did not happen", described an act that never happened. THE FIRST DRAFT OF THIS RULE SAID "spent something OR wrote a message" AND THE MEASUREMENT REFUTED IT: that row holds THREE messages, because an
+    error is a trace and not an act. A rule that had shipped as drafted would have kept faulting the same row while reading as a fix.
+
+    (2) WHICH CARRIER TRACES WHICH PATH. The harness session store is a DECLARED trace carrier for harness-native sub-agents, beside the journal, and the JOURNAL REMAINS MANDATORY WHERE A WRITER EXISTS
+    (the runner, which calls `start` before the call and `end` after it). "No trace" was measured to be false in the only sense the rail can police: the store carries created_at and updated_at, cumulative
+    tokens and cost, the message log, the parent session id, the provider and the working directory. What the native path CANNOT produce is the DECLARED INTENT - purpose, budget, may-write claims - because
+    nothing in this repository owns a journal writer for the harness''s own delegate path (C25), and a demand nothing can satisfy is not a rule, it is a permanent red. Each row is therefore placed in exactly
+    ONE class and the classes are PRINTED: journaled / store-carried / attempt / declared-historical / over-ceiling, with the paid count and the cumulative USD beside them.
+
+    (3) THE TOOTH THAT REPLACES THE ONE REMOVED, AND WHY THIS IS NOT "MAKING THE RED GO AWAY". D-3370 part 2 bounded the RUN by config/agent_surface.yaml#logging.per_run_cost_ceiling_usd and enforced it
+    AT `start` - a boundary a session born natively NEVER PASSES, so the one tier the owner explicitly bounded by SPEND was the one tier nothing bounded. The store is where that spend now meets the declaration:
+    an act whose cumulative cost exceeds the declared ceiling is the coverage verb''s rc 1, on BOTH carriers (a request below the ceiling that DREW more than it asked for is a breach too - a request is
+    not an outcome). MEASURED at this ruling: 22 post-epoch acts, 16 paid, 0.4847 USD cumulative, largest single run 0.0519 USD against a 0.1000 ceiling - so the ladder is green for the first time, and
+    a runaway delegate faults tomorrow. The old verdict is DEAD and the class it described is not: 20 of 22 post-epoch acts were born on the harness path, which is why the red was permanent.
+
+    (4) STATED LIMITS, so no reader inherits a wider claim than was measured. (a) The coverage verb is NARROWER as a gate than it was: it no longer faults an unjournaled act at all, and its verdict is now
+    the ceiling plus the journal''s own structural faults plus CANNOT-MEASURE. (b) It is a READING over `coverage.scan_depth` rows, so it says nothing about acts older than the window, and passing the window
+    without reaching the epoch is rc 2, never a green (D-3273). (c) It does not judge whether a paid delegate was the RIGHT seat - the seat is declared, per limb above - and it does not replace BUG-1174.
+    (d) `legacy_unjournaled` keeps its 15 ids as the named record of what the replaced question faulted; its gate role ended here and the list stays SHRINK-ONLY.
+
+    WHAT DID NOT MOVE: the journal''s own contract (D-3036/BUG-844) - declare the run BEFORE the call - is unchanged wherever a writer exists; the `start`/`end` fold and its faults are untouched; `status`
+    is untouched; the birth reader gains two keys and re-reads nothing else (C21, one reader); and the epoch, the scan depth and the shrink-only rule are untouched. D-3370 is DEPENDED ON, never replaced:
+    every invariant it states is read unchanged and part (3) is that record''s own ceiling applied to the carrier it did not cover. No `does_not_supersede` entry is made because no in-force decision owns
+    BUG-1374 and, per D-3291, an acknowledgement of a decision that shares no bug would be the same bookkeeping claim in the other direction.'
+  supersedes: []
+  does_not_supersede: []

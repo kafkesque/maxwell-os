@@ -4682,7 +4682,7 @@ tasks:
 - id: T-374
   priority: SHOULD
   mover: owner
-  state: open
+  state: done
   title: DECIDE WHAT A MODEL ID MEANS IN THE THINKING-CONTROL LISTS — the output contract is per-id, so a namespaced alias of an admissible model is refused while the short id is admitted, and the register
     now has two names for one weight set
   source:
@@ -4706,3 +4706,11 @@ tasks:
     and each spelling must be declared — then the register says so and the refusal message is already correct. Either way the answer is recorded as a decision and the served list stops carrying two spellings
     of one model with different admissibility. NOT a gate on a measurement: no bench is owed, and none may be run to decide it.'
   no_command_reason: word_owed
+  closed: '2026-11-10'
+  closure_evidence: 'D-3422 minted and is the written rule the gate demanded. The alias home is NOT new: config/agent_context.yaml#parity_rule.alias_map, already the parity rail''s map (D-3209, same bytes
+    - resolve, never fault), so the output contract resolves THROUGH it and declares no second home (C12). Implemented at every site that asks ''is a control declared for this id'' - tools/model_eval_suite.py#control_subject
+    called by output_contract_admission, _gen_cfg_fp and call_ex - because a rule applied at one site and not the others would ADMIT a draw whose payload goes out UNCONTROLLED (a false green). MEASURED
+    live over the 15 served ids: BEFORE 3 admissible / 12 refused; AFTER 4 admissible / 11 refused, exactly ONE duplicate flipping (mlx-community--gpt-oss-20b-MXFP4-Q8, whose canonical id carries reasoning_off),
+    while lmstudio-community--Qwen3-Coder, lmstudio-community--gemma and openbmb--MiniCPM still refuse because their canonical ids declare no control - the asymmetry that proves the rule is not a rubber
+    stamp. Controls: tools/model_eval_suite.py --selftest output_contract 10/10 (three added, both directions); ruff 7 findings at HEAD = 7 now; no bench was run.'
+  closed_by: D-3422

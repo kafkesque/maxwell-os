@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1221,
-  "open_n": 304,
-  "closed_n": 915,
+  "open_n": 303,
+  "closed_n": 916,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3095,17 +3095,6 @@
         "pipeline/install_omlx_engine_agent.sh",
         "pipeline/omlx_engine_guard.sh"
       ]
-    },
-    {
-      "id": "BUG-1374",
-      "title": "(MED, OPEN 2026-11-10) - FIVE DELEGATE ACTS FROM 2026-11-09 LEFT NO TRACE, AND THE COVERAGE DECLARATION FORBIDS ADDING THEM: THE LADDER",
-      "events": 3,
-      "artifacts": [
-        "config/agent_surface.yaml",
-        "delegate_journal.jsonl",
-        "delegate_journal.py",
-        "scripts/delegate_journal.py"
-      ]
     }
   ],
   "closed": [
@@ -4020,6 +4009,7 @@
     "BUG-1370",
     "BUG-1371",
     "BUG-1372",
+    "BUG-1374",
     "BUG-1375",
     "BUG-1376",
     "BUG-1377",

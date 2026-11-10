@@ -83,6 +83,17 @@ from eval_grading import (  # noqa: E402,F401
 )
 from eval_suites import grade_abstain, make_delegation_grader  # noqa: E402,F401
 
+# THE OUTPUT CONTRACT IS ITS OWN MODULE (T-221/BUG-746, split 2026-11-10). "May this model be drawn at all?" and
+# "what will this run send?" are two questions, and only the first changes when a model family does. Extracting it
+# also keeps THIS file inside the deep-tier review cap that T-374 pushed it past: a source over the cap can never
+# carry a whole-file R5 APPROVE, so every change to it would be unlandable (the BUG-746 wall). One-way layering:
+#     eval_grading  <-  eval_suites  <-  model_output_contract  <-  this harness
+from model_output_contract import (  # noqa: E402
+    OUTPUT_CONTRACT_UNCONTROLLED, _control_alias_map, _output_contract_policy, control_subject,
+    output_contract_admission,
+)
+import model_output_contract  # noqa: E402  (the switch control drives its CACHE, so it must reach the module)
+
 URL = "http://127.0.0.1:11435/v1/chat/completions"
 KEY = "sk-maxwell-local"
 
@@ -203,96 +214,6 @@ def _verify_config() -> tuple:
     return _VERIFY_CFG
 
 
-#: THE OUTPUT CONTRACT'S REFUSAL WORD (D-3421). A model whose payload carries no thinking control has not been
-#: measured under the declared condition — it has been measured under its own chat template's default, which
-#: nobody declared and which may be UNBOUNDED (the D-3418 shape: 2,444-3,634 reasoning tokens, no verdict object).
-OUTPUT_CONTRACT_UNCONTROLLED = "UNCONTROLLED"
-
-_OUTPUT_CONTRACT: dict[str, Any] | None = None
-
-
-def _output_contract_policy() -> dict[str, Any]:
-    """Read the declared output contract from config/eval_integrity.yaml (C12: the switch is config, not a literal).
-
-    WHY A SWITCH AND NOT A CONSTANT. This rule decides whether a multi-hour draw happens at all, so turning it off
-    must be a DECLARED act with a reason in writing rather than a code edit — and an unreadable block must RAISE,
-    because a contract that silently disables itself is the C16 silent-error shape wearing a default's clothes (the
-    same rule `_harness_budget` applies to the truncation-retry policy, three functions above).
-
-    Returns:
-        The policy dict with keys enabled, decision, bug, declaration_home.
-
-    Raises:
-        RuntimeError: the block is unreadable, or declares no `enabled` switch — a contract with no switch cannot
-            be turned off by a person and cannot be trusted by a gate.
-    """
-    global _OUTPUT_CONTRACT
-    if _OUTPUT_CONTRACT is not None:
-        return _OUTPUT_CONTRACT
-    path = ROOT / "config" / "eval_integrity.yaml"
-    try:
-        import yaml  # lazy: optional dependency, config-first (C12)
-
-        declared = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("output_contract") or {}
-    except Exception as exc:  # noqa: BLE001 — re-raised, never swallowed
-        raise RuntimeError("output_contract unreadable at " + str(path) + ": "
-                           + type(exc).__name__ + " " + str(exc)[:120]) from exc
-    if not isinstance(declared, dict) or "enabled" not in declared:
-        raise RuntimeError("config/eval_integrity.yaml#output_contract declares no `enabled` switch — a contract "
-                           "with no switch cannot be turned off by a person, so a gate must not trust it")
-    policy: dict[str, Any] = {
-        "enabled": bool(declared.get("enabled")),
-        "decision": str(declared.get("decision") or "?"),
-        "bug": str(declared.get("bug") or "?"),
-        "declaration_home": str(declared.get("declaration_home")
-                                or "config/pipeline_config.yaml#models.verifier"),
-    }
-    _OUTPUT_CONTRACT = policy
-    return policy
-
-
-def output_contract_admission(model: str, *, controls: tuple) -> dict[str, Any]:
-    """Decide, from the payload `call_ex` will ACTUALLY send, whether `model` may be drawn at all (D-3421).
-
-    PURE on purpose: no model is loaded, no request is made, and the levers are passed IN, so the rule can be driven
-    with hand-computed answers by `_selftest` and mutated by config/rail_mutations.yaml (D-2676 clauses ii and iv).
-    Only the policy SWITCH is read from config, and only on the refusal path or when the switch is off.
-
-    The three states are `off` (a template lever is sent), `bounded` (an explicit thinking_budget is sent) and
-    `UNCONTROLLED` (neither). The last is a REFUSAL, not a low score: the model would be measured under its own chat
-    template's default, and where that default is unbounded the declared answer budget is spent reasoning instead of
-    answering (MEASURED, D-3418). A prompt prefix is NOT a control even when it is declared — the call site's own
-    comment says the prefix alone is not enough (BUG-262), and a hint cannot bound a template.
-
-    `max_tokens` is deliberately absent: the budget is declared per tier (config/r5_review_gate.yaml#tiers), and a
-    contract that also carried one would be a second home for that number (C12).
-
-    Args:
-        model: model id as served by oMLX.
-        controls: the tuple `_verify_config()` returns — (reasoning_off, reasoning_prefix, chat_kwargs,
-            thinking_budget, thinking_off).
-
-    Returns:
-        {"admissible": bool, "thinking": "off" | "bounded" | "UNCONTROLLED", "reason": str | None}.
-    """
-    reasoning_off, _reasoning_prefix, chat_kwargs, thinking_budget, thinking_off = controls
-    sends_kwargs = bool(chat_kwargs) and (model in reasoning_off or model in thinking_off)
-    sends_budget = thinking_budget is not None and model in reasoning_off
-    if sends_kwargs or sends_budget:
-        return {"admissible": True, "thinking": "bounded" if sends_budget else "off", "reason": None}
-    policy = _output_contract_policy()
-    if not policy["enabled"]:
-        # The switch off is a DECLARED act: the draw runs, and the row's own cfg_fp still identifies what was sent.
-        return {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": None}
-    reason = ("no thinking control reaches " + model + ": the payload carries neither chat_template_kwargs nor "
-              "thinking_budget, so its chat template's own default applies. Where that default is UNBOUNDED the "
-              "declared answer budget is spent reasoning and the response carries no answer object (MEASURED, "
-              "Seed-OSS-36B 2026-11-09: 2,444-3,634 reasoning tokens, finish_reason 'stop', 0 verdict objects on "
-              "4 of its 19 answered rows). A prompt prefix alone is not a control (BUG-262). Declare one at "
-              + policy["declaration_home"] + " BEFORE the draw (" + policy["decision"] + ").")
-    return {"admissible": False, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": reason}
-
-
 def _gen_cfg_fp(model: str) -> str:
     """Fingerprint the generation config this harness will send for `model` (BUG-1112).
 
@@ -304,13 +225,14 @@ def _gen_cfg_fp(model: str) -> str:
     is the first 16 hex of the sha256 of the generation config the request actually carries.
     """
     reasoning_off, _, chat_kwargs, thinking_budget, thinking_off = _verify_config()
+    subject = control_subject(model)          # T-374: the fingerprint must describe what will ACTUALLY be sent
     cfg: dict[str, Any] = {"temperature": 0.0, "chat_template_kwargs": None,
                            "thinking_budget": None, "response_format": None}
-    if model in reasoning_off and chat_kwargs:
+    if subject in reasoning_off and chat_kwargs:
         cfg["chat_template_kwargs"] = chat_kwargs
-    if model in reasoning_off and thinking_budget is not None:
+    if subject in reasoning_off and thinking_budget is not None:
         cfg["thinking_budget"] = thinking_budget
-    if model in thinking_off and chat_kwargs:
+    if subject in thinking_off and chat_kwargs:
         cfg["chat_template_kwargs"] = chat_kwargs
     return hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
@@ -419,7 +341,11 @@ def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
     the production prompt for the models the config declares reasoning-off.
     """
     reasoning_off, reasoning_prefix, chat_kwargs, thinking_budget, thinking_off = _verify_config()
-    if model in reasoning_off and reasoning_prefix:
+    #: T-374 (owner ruling 2026-11-10): EVERY control test below reads the SUBJECT, never the raw spelling - the
+    #: admission contract decides on the same subject, so a draw can never be admitted while its payload goes out
+    #: uncontrolled. The payload's `model` stays the SERVED id, because that is what the server must load.
+    subject = control_subject(model)
+    if subject in reasoning_off and reasoning_prefix:
         system = reasoning_prefix + chr(10) + chr(10) + system
     payload: dict[str, Any] = {
         "model": model,
@@ -431,7 +357,7 @@ def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
     # (pipeline/omlx_call.py). The prefix alone is NOT enough — the harness must also send
     # chat_template_kwargs and thinking_budget, or gpt-oss spends max_tokens on chain-of-thought
     # and returns an UNPARSED stub scored as a model failure (the BUG-262 class).
-    if model in reasoning_off:
+    if subject in reasoning_off:
         if chat_kwargs:
             payload["chat_template_kwargs"] = chat_kwargs
         if thinking_budget is not None:
@@ -443,7 +369,7 @@ def call_ex(model: str, system: str, user: str, max_tokens: int = 512,
     # grader sees an empty/JSON-less stub: the BUG-262 format artifact, scored as a
     # capability failure. That is exactly how the 2026-10-30 plan_quality 0.333 and
     # toolcalling NO_JSON rows were produced — a measurement fault, not a model verdict.
-    if model in thinking_off and chat_kwargs:
+    if subject in thinking_off and chat_kwargs:
         payload.setdefault("chat_template_kwargs", chat_kwargs)
     r = requests.post(
         URL,
@@ -1322,7 +1248,7 @@ def _selftest() -> int:
 
     check("output contract: a template lever alone is ADMISSIBLE and reads 'off'",
           output_contract_admission("qwen-cand", controls=_qw),
-          {"admissible": True, "thinking": "off", "reason": None})
+          {"admissible": True, "thinking": "off", "subject": "qwen-cand", "reason": None})
     check("output contract: an explicit thinking_budget reads 'bounded'",
           output_contract_admission("gpt-cand", controls=_gpt)["thinking"], "bounded")
     # THE DECLARATION THAT LOOKS CONTROLLED AND IS NOT (BUG-262): a Harmony prefix is prompt text, not a lever.
@@ -1338,20 +1264,38 @@ def _selftest() -> int:
     check("output contract: the refusal NAMES the home to declare it and the record that owns the rule",
           (_policy["declaration_home"] in _reason) and (_policy["decision"] in _reason), True)
     # THE SWITCH IS A DECLARED ACT and it must actually work: off means the draw runs, LABELLED, never silently.
-    global _OUTPUT_CONTRACT
-    _saved_policy = _OUTPUT_CONTRACT
+    #: THE CACHE LIVES WHERE THE CONTRACT LIVES (the split, 2026-11-10). A `global` here would rebind a name this
+    #: file no longer owns, and the control would pass while proving nothing - the BUG-1371 class inside a test.
+    _saved_policy = model_output_contract._OUTPUT_CONTRACT
     try:
-        _OUTPUT_CONTRACT = dict(_policy, enabled=False)
+        model_output_contract._OUTPUT_CONTRACT = dict(_policy, enabled=False)
         check("output contract: the declared switch-off ADMITS the draw and labels it UNCONTROLLED",
               output_contract_admission("seed-cand", controls=_gpt),
-              {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "reason": None})
+              {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "subject": "seed-cand",
+               "reason": None})
     finally:
-        _OUTPUT_CONTRACT = _saved_policy
-    check("output contract: the policy cache is RESTORED after the switch control", _OUTPUT_CONTRACT is _saved_policy,
-          True)
+        model_output_contract._OUTPUT_CONTRACT = _saved_policy
+    check("output contract: the policy cache is RESTORED after the switch control",
+          model_output_contract._OUTPUT_CONTRACT is _saved_policy, True)
+
+    # ── T-374 (OWNER RULING 2026-11-10): A NAMESPACED ID IS THE SAME SUBJECT AS ITS CANONICAL ID ──────────────
+    # Both directions in one pair, because a resolver that only ever ADMITS would pass by admitting everything.
+    _alias = {"org--gpt-cand": "gpt-cand"}
+    check("output contract: a NAMESPACED alias of a controlled model is ADMISSIBLE and names its subject (T-374)",
+          output_contract_admission("org--gpt-cand", controls=_gpt, aliases=_alias),
+          {"admissible": True, "thinking": "bounded", "subject": "gpt-cand", "reason": None,
+           "resolved_from": "org--gpt-cand"})
+    check("output contract: the SAME namespaced id with NO alias rule is still REFUSED (the rule is not a rubber "
+          "stamp)",
+          output_contract_admission("org--gpt-cand", controls=_gpt, aliases={})["admissible"], False)
+    # ...and the declared home is READ, not assumed: the live map must be the one this tree already carries.
+    _live = _control_alias_map()
+    check("output contract: the alias map comes from the DECLARED home and resolves its namespaced entries (T-374)",
+          (len(_live) >= 1) and all(k != v for k, v in _live.items())
+          and all(control_subject(k) == v for k, v in _live.items()), True)
 
     print(("ok " if failures == before else "FAILED ") + "output_contract controls: "
-          + str(7 - (failures - before)) + "/7", flush=True)
+          + str(10 - (failures - before)) + "/10", flush=True)
     return 0 if not failures else 1
 
 

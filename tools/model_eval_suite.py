@@ -45,7 +45,8 @@ from typing import Any, Callable
 import requests
 
 # THE LAYERING (T-221/BUG-746). This module is the TOP of three, and the direction is one-way:
-#     eval_grading (constants + graders)  <-  eval_suites (fixtures)  <-  model_eval_suite (this harness)
+#     eval_grading (constants + graders)  <-  eval_seat_fixtures (the three T-313 seat fixtures)
+#                                        <-  eval_suites (the other fixtures)  <-  model_eval_suite (this harness)
 # It was split because it stood at 110,830 bytes against the declared deep-tier review cap of 100,000
 # (config/r5_review_gate.yaml#deep.max_source_chars): an oversized file can never carry a whole-file R5
 # APPROVE, so every change to it was unlandable (BUG-746).

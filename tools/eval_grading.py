@@ -30,6 +30,15 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
+# THE SHARED PROMPT CONSTANTS AND THE SEED, MOVED HERE 2026-11-10 (T-111 split). They were in
+# tools/eval_suites.py; that file had to shed the three seat fixtures it could no longer be R5-reviewed
+# with, and a constant that BOTH siblings need cannot live in one of them without an import cycle. This
+# module is already declared the dependency-free "constants + graders" layer, so here is its home. The
+# VALUES did not move: an instrument digest covers the items a constant produces, and every one of them
+# is asserted byte-identical after the split rather than assumed to be.
+NO_COT = "Be precise and concise. Do not narrate your reasoning."
+COT = "Think step by step, then give the final answer clearly marked."
+SEED = 20260915
 EVALSETS = ROOT / "governance" / "evalsets"
 CKPT = ROOT / "governance" / "model_eval_checkpoint.jsonl"
 CODE_TIMEOUT_S = 12

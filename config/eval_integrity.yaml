@@ -921,3 +921,56 @@ seat_fixtures:
       can be ASSERTED - a model that predicts the wrong final state cannot be rescued by confident prose, because
       its numbers are never read, only the EFFECT of its calls is. Grading is DETERMINISTIC (D-3277 clause 5): a
       JSON parse, a legal-step check, and an exact state comparison. No model judges another model here.
+  evidence_decision:
+    # THE SEAT'S OWN GAP, QUOTED (config/seat_receipts.yaml#deep_analysis): "There is no quality reading, because a
+    # quality reading needs a public analogue of the act and none exists yet (T-313 increment 3)." The act is stated
+    # in config/escalation_policy.yaml as "strategic reasoning over PUBLIC material: market research, technique
+    # comparison, benchmark reading". So the fixture is a TABLE of invented measured candidates and a DECLARED
+    # decision rule - nothing borrowed, and the rule is printed in every item so no item depends on convention.
+    #
+    # WHY THIS IS NOT ONE OF THE FOUR NEIGHBOURS (C21, checked before writing, all four read on 2026-11-10):
+    #   `planning`      a puzzle with a numeric answer - compute an optimum from PROSE (Dijkstra/brute force gold)
+    #   `plan_quality`  adjudicate one PROPOSED next step - APPROVE/REJECT against supplied material
+    #   `toolcalling`   one tool call, arguments matched by substring
+    #   `substep_plan`  a state machine - plan emitted whole, effect simulated
+    # None of them holds COMPETING CANDIDATES side by side under several metrics and asks which one the rule selects
+    # and what the rule COSTS. That is the reading act the seat names, and no instrument on disk had it.
+    items: 12
+    # 12 because the number is a success RATE, and a rate over fewer than twelve is a coin toss wearing a percentage.
+    max_tokens: 512
+    # 512, the same declared budget as the two sibling fixtures, and for the same recorded reason (BUG-1388): a
+    # budget that cannot hold the response turns one item into two through the escalation path and the cell stops
+    # having a fixed budget. MEASURED completion lengths are recorded beside this number once the first reading
+    # exists - the discipline is to measure, not to argue the arithmetic.
+    candidates: 6
+    # SIX candidates: enough that the rule must be APPLIED rather than eyeballed, small enough that every number
+    # can be checked by a reader. The table is drawn so that the highest-accuracy candidate is ALWAYS INFEASIBLE -
+    # that is the whole act. A table where the best row simply wins measures sorting, not judgement.
+    cost_cap: 40
+    latency_cap: 220
+    # THE DECLARED RULE, FIXED ACROSS EVERY ITEM AND PRINTED IN EVERY PROMPT: a candidate is FEASIBLE only if
+    # cost_per_1k <= cost_cap AND latency_ms <= latency_cap. The winner is the highest accuracy among the feasible
+    # ones, with ties broken by LOWER cost and then LOWER latency. Declared in config rather than generated per
+    # item so the rule is ONE act measured twelve times, not twelve acts measured once each (C12: no literal where
+    # a declared home exists).
+    seat: deep_analysis
+    suite: evidence_decision
+    why: >-
+      The seat carries `proprietary: false` and is served by a free tier, so the material must be PUBLIC-ANALOGUE
+      (C3): every candidate name and every metric is invented, so nothing proprietary leaves the machine while the
+      act is preserved - a table of measured options, a declared constraint, and a decision that must be justified
+      by the numbers in front of it. THE GRADER IS DETERMINISTIC AND THERE IS NO RUBRIC, because the gap this closes
+      is "no quality reading" and a quality reading graded by another model would be an opinion wearing a number
+      (D-3277 clause 5). Three fields are graded exactly: the RECOMMENDED candidate (the rule's output), the
+      EXCLUDED set (every candidate the rule removes, so a model cannot reach the right answer by luck while
+      mis-reading the constraint), and the HEADROOM (the accuracy given up by obeying the rule - the number that
+      makes the trade-off explicit rather than implied). A soft grader is how an instrument lies; this one has no
+      place to be soft.
+
+      WHAT IT DOES NOT MEASURE (MEASURED 2026-11-10, `temp/probe_evdec.py`, fresh interpreter): the rule's COST
+      TIE-BREAK binds on 0 of the 12 items, so a model that ignores that clause still scores 12/12. The clause is
+      printed and reachable, and it is not exercised - a NAMED GAP, not a coverage claim (D-3038). What the same
+      probe DOES establish: 12/12 items are answerable from the printed text alone by an INDEPENDENT application
+      of the rule to the table as printed (not by calling the code under test); the highest-accuracy candidate is
+      infeasible on 12/12, and a reply naming it is refused on 12/12; headroom spans 2..21 and is strictly
+      positive on every item; the excluded set is 5 of 6 candidates on every item, and a subset is refused.

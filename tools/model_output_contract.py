@@ -14,7 +14,8 @@ WHY THIS IS A SEAM AND NOT A CONVENIENCE CUT. The harness asks two different que
 T-374 made alias-aware, and it is the one that changes when a model family changes. Separating it means the rule
 can be reviewed on its own bytes, which is the only form of review this repository accepts.
 
-THE LAYERING (one-way, no cycles):  eval_grading  <-  eval_suites  <-  model_output_contract  <-  model_eval_suite
+THE LAYERING (one-way, no cycles):  eval_grading  <-  (eval_seat_fixtures beside eval_suites)  <-  eval_suites
+                                    <-  model_output_contract  <-  model_eval_suite
 
 A FLAT SIBLING IMPORT, deliberately (BUG-875): `tools/` is a NAMESPACE package with no `__init__.py`, so
 `from tools.model_output_contract import ...` is CAPTURABLE by any regular package named `tools` earlier on

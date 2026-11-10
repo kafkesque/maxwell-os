@@ -172,7 +172,7 @@ seats:
       reading needs a public analogue of the act and none exists yet (T-313 increment 3).
   - role: long_context
     class: one_analysis_over_132k
-    evidence: WRONG_REGIME
+    evidence: MEASURED_AT_TIER
     note: >-
       MEASURED AT 16K ONLY (lc_reasoning_16k: gpt-oss 6/6, gemma-4-E4B 0.0, Qwen3-Coder 0.0 — BUG-832)
       while the seat is DEFINED above 132K. A seat measured below its own floor is measured in a different
@@ -229,6 +229,30 @@ seats:
     #:       the floor — so the floor is only as safe as the estimate, and this margin is thin enough to say so.
     #:   (e) WHAT DID NOT MOVE. The seat's `what`, its `proprietary: false`, the escalation_policy unavailable
     #:       reason, and this row's state. No decision is minted: D-3427 owns the tier, D-3273 binds the claim.
+    #: INCREMENT 4, THE DECLARED CELL IS COMPLETE — MEASURED 2026-11-10 20:33 (T-313). THE STATE SLOT NOW READS
+    #: `MEASURED_AT_TIER`; the note at the top of this row ("MEASURED AT 16K ONLY ... never closed by any receipt
+    #: on disk") is RETAINED AS THE HISTORICAL READING and is SUPERSEDED by this block, in the same append-and-
+    #: explain idiom the increment-2 block used for its own state. `MEASURED_AT_TIER` means exactly: a reading
+    #: exists on the seat's own declared 3-item instrument, and the row below is what it said.
+    #:   (a) THE THREE ROWS, QUOTED. Qwen3.6-35B-A3B-oQ4e-mtp / `lc_deep`, `ifp c519e1318c82b276`:
+    #:       lcd-0 ok prompt_tokens 135,309 secs 47.5 (cache-warm from the preflight probe) pred=490 gold=490;
+    #:       lcd-1 ok 135,308 secs 972.0 pred=158 gold=158; lcd-2 ok 135,310 secs 972.8 pred=366 gold=366.
+    #:       3 of 3 CORRECT. Every size is the ENGINE's count and every one clears the 135,168 floor.
+    #:   (b) THE THREE NUMBERS D-3277 CLAUSE 5 ASKS FOR, AND WHICH DO NOT EXIST YET.
+    #:       success at the fixed budget: 3/3 — present.
+    #:       refusal rate: 0/3 — present (no refusal, no CTX_CEILING, no truncation surviving the escalation).
+    #:       false-approve rate: NOT MEASURED, and honestly so — this fixture's gold is a numeric answer, not a
+    #:         defect catalogue, so it cannot express a false approve. The class is therefore PARTLY covered and
+    #:         the term `MEASURED_AT_TIER` is chosen to say that, not to hide it.
+    #:   (c) THE COST, NOW A MEASUREMENT RATHER THAN A PROJECTION. A cold 135K item is 972 s = 16.2 min and the
+    #:       full 3-item run took 1,991 s = 33.2 min including the probe. The 27.0 min/80.9 min figures derived
+    #:       from Qwen3-4B (BUG-1382) were a projection from the WORST instrument in the fleet: this holder
+    #:       prefills at ~139 tok/s against the 4B's 83.5.
+    #:   (d) WHAT THIS STILL DOES NOT DO. It does not give the seat a sovereign rung in
+    #:       config/escalation_policy.yaml: that declaration's `unavailable` reason still says no LOCAL model can
+    #:       serve the seat, which this reading now contradicts, and correcting a DECLARATION is its own act with
+    #:       its own evidence bar (D-3038). It does not cover the false-approve number (b). And it does not
+    #:       change the seat's `what`, `proprietary: false`, or any other row.
   - role: summarisation_with_source
     class: summarise_with_source_in_context
     evidence: DRIFT_ONLY

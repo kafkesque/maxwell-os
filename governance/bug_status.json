@@ -3156,7 +3156,7 @@
     {
       "id": "BUG-1385",
       "title": "(MED, OPEN 2026-11-10) \u2014 THE LONG-CONTEXT TIER'S LEGALITY GUARD CHECKS THE GRANT AND NOT THE RESIDENCY, SO IT APPROVES A HOLDER THAT CANNOT",
-      "events": 1,
+      "events": 2,
       "artifacts": [
         "config/hardware_profile.yaml",
         "tools/eval_suites.py"

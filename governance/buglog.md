@@ -41873,3 +41873,44 @@ the reading still costs ~80.9 minutes of prefill.
 
 Related: BUG-1382 (the measurement this rests on), BUG-1385 (grant is not residency), BUG-1123 (`ifp`), BUG-1114
 (probe/loop parity), D-3277, T-313.
+## BUG-1385 (MED, OPEN 2026-11-10 - NUMBERS MEASURED 2026-11-10) — THE RESIDENCY ARITHMETIC THIS BUG NEEDS IS NOW MEASURED, AND ITS BEST ROW WAS WRONG BY 3.8 GB: a weight figure harvested from history is not the load that serves the request
+
+**THE TABLE ABOVE IS FALSIFIED IN ITS BESt ROW, BY THE LOAD THAT ACTUALLY SERVED THE TIER.** BUG-1382's amendment
+published `Qwen3.6-35B-A3B-oQ4e-mtp` at **20.78 - 21.57 GB** of weights, harvested from historical
+`Loaded model: X (actual: YGB)` lines. MEASURED 2026-11-10 19:37, on the load that served the reading:
+`Loaded model: Qwen3.6-35B-A3B-oQ4e-mtp (actual: 25.37GB, local estimate: 21.64GB, full model: 21.64GB, ...)`.
+**25.37 GB is 3.8 GB above the top of the published range**, so the total is 25.37 + 2.50 = **27.87 GB against a
+28.56 GB prefill-safe budget: it FITS BY 0.7 GB, not by the 4.4 GB the table claimed.** The conclusion (fits) is
+unchanged; the MARGIN was overstated by a factor of six, and that margin is the entire subject of this bug.
+
+**WHY THE RANGE WAS WRONG, AND WHY THE RULE IS NOT "BE MORE CAREFUL".** A range harvested from HISTORY is not a
+measurement of the load that will serve the request. The engine reports `actual` PER LOAD, and it varies with the
+quantization parameters and runtime state — here `actual 25.37` against its own `local estimate 21.64`. The number a
+residency guard needs is therefore only knowable AFTER a load, which is a **design constraint on the remedy**, not an
+oversight in the table. The KV half, by contrast, is a property of the artifact's config and can be predicted: this
+bug's table derived 20 KB/token from `Model info set: 40 layers (10 KVCache) ... 1.25 MB per 64-token block` and
+predicted **2.58 GB**; the engine reserved **+2.50 GB** for 135,309 tokens. That prediction was right to within 3%.
+
+**THE ENGINE SAID SO AT ADMISSION, IN ITS OWN WORDS.** `Prefill throttled for <request>: chunk 4096 -> 1824
+(usage 28.92GB ...)` preceded by `No idle model evicted for request <id>; scheduler will fall ...`. At admission the
+engine sat at **28.92 GB, ABOVE the 28.56 GB prefill-safe budget**, with nothing idle left to evict, so it chose to
+degrade the prefill chunk rather than refuse. That is the engine absorbing exactly the margin this bug is about.
+THE PREDICATE A GUARD NEEDS IS THEREFORE NOT "FITS" but **"fits and does not force a throttle"** — a holder can be
+legal and still cost throughput.
+
+**WHAT THIS DOES TO THE REMEDY, WHICH IS NOW SCOPED AND IS BIGGER THAN THIS BUG SAID.** The guard needs TWO numbers,
+and they are different KINDS of number: `kv_bytes_per_token` is PREDICTABLE from the artifact config (validated to
+3%) and belongs in the register as a declared field; `weight_bytes` is a property of the LOAD, is only known after
+one, and therefore cannot be a declared constant satisfied honestly at build time. So the correct remedy is a
+**post-load bound** — record `actual` per load, and warn or refuse when a reservation forces a throttle — not a
+declared byte count added to nine candidate rows. That is a different and larger act than the "nine rows of measured
+numbers" this bug originally named, and the original remedy is now known to be insufficient on its own. It is NOT
+taken here.
+
+**WHAT STILL STANDS FROM THE ORIGINAL ENTRY, UNCHANGED.** The tier guard tests the GRANT and not the RESIDENCY, and
+its holder set still includes `Qwen3.6-35B-A3B-6bit`, which at 27.22-27.33 GB of weights plus 2.58 GB of KV is
+**29.8-29.9 GB — over the budget by more than oQ4e-mtp is under it.** A build that selects that holder is still
+approved by a guard that cannot see the overflow, and the measurement above does not soften that by one byte.
+
+Related: BUG-1382 (whose amendment carries the table this block corrects, left as written per R-D410), BUG-1386 (the
+ceiling that had to be fixed before any of this could be measured), T-313, D-3038 (a gap is named, not bundled).

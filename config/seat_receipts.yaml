@@ -202,6 +202,33 @@ seats:
     #:   (d) WHAT DID NOT MOVE. The seat's `what` (">132K of PUBLIC corpus"), its `proprietary: false`, its
     #:       declared-unavailable reason in config/escalation_policy.yaml, and this row's state. The seat is
     #:       NOT closed, NOT rerouted and NOT credited with a reading it does not have (D-3273).
+    #: INCREMENT 3, A READING INSIDE THE REGIME — MEASURED 2026-11-10 20:00 (T-313). The note above ends "NOT
+    #: closed by any receipt on disk"; that sentence is SUPERSEDED by this block, which quotes a row rather than
+    #: asserting a state.
+    #:   (a) THE ROW. governance/model_eval_checkpoint.jsonl, model Qwen3.6-35B-A3B-oQ4e-mtp, suite `lc_deep`,
+    #:       id `lcd-0`, ok TRUE, `prompt_tokens 135,309` (the ENGINE's own count) against `ctx_tokens 135,168`
+    #:       (the builder's aim), `ifp c519e1318c82b276`, detail `pred=490 gold=490`. THE CLAIM THIS SUPPORTS IS
+    #:       EXACTLY THIS AND NO MORE: one item of the declared tier is HOLDABLE and ANSWERABLE on a sovereign
+    #:       holder, at a size the SERVER counted rather than a size a builder aimed at (D-3273).
+    #:   (b) WHAT IT DOES NOT SUPPORT — A RATE. The declared cell is 3 items (D-3277 clause 5 asks for ratios over
+    #:       a population) and one item is not a ratio. The state above is therefore RETAINED: naming a measured
+    #:       state on n=1 would be the seat claiming more than its instrument measured. The state moves when the
+    #:       third item lands, which is its own act and needs its own vocabulary decision.
+    #:   (c) THE COST, AND IT IS THE OPPOSITE OF WHAT THE 4B PREDICTED. The SAME 135K prompt reserved `+2.50 GB`
+    #:       of KV on this holder across 10 caches against `+18.32 GB` on Qwen3-4B across 36 — the 4B costs 7.3x
+    #:       more per token, so the artifact used to PRICE this seat (BUG-1382) was the most KV-expensive in the
+    #:       fleet. One item completed in 1,187 s INCLUDING the preflight probe, i.e. ~19 min per cold 135K
+    #:       prefill — 118 tok/s, faster per token than the 4B's 83.5.
+    #:   (d) TWO CONDITIONS ON THE ROW THAT MUST NOT BE READ PAST. (i) `attempts 2`: the first call truncated at
+    #:       the declared 300-token budget (the budget the 16K sibling was read at) and the BUG-1114 escalation
+    #:       re-asked at 600, which is what `budget_tokens 600` records — so this row's answer budget is 600 and is
+    #:       NOT identical to the sibling's 300. The holder ignored the suite's NO_COT instruction and reasoned in
+    #:       the completion, which is why 300 was insufficient. (ii) the engine counted 135,309 against the
+    #:       135,168 floor: a margin of 141 tokens (0.1%). The build-time guard checks the ESTIMATE against the
+    #:       band, and the engine's count is recorded per row, but NOTHING REFUSES a row whose count lands below
+    #:       the floor — so the floor is only as safe as the estimate, and this margin is thin enough to say so.
+    #:   (e) WHAT DID NOT MOVE. The seat's `what`, its `proprietary: false`, the escalation_policy unavailable
+    #:       reason, and this row's state. No decision is minted: D-3427 owns the tier, D-3273 binds the claim.
   - role: summarisation_with_source
     class: summarise_with_source_in_context
     evidence: DRIFT_ONLY

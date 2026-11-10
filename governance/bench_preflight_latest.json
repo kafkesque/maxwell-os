@@ -7,6 +7,7 @@
     "hotpot_qa": 200,
     "humaneval": 700,
     "ifeval": 700,
+    "lc_deep": 300,
     "lc_reasoning": 300,
     "math500": 1600,
     "mbpp": 700,
@@ -46,7 +47,7 @@
     },
     {
       "check": "disk_free_gb",
-      "detail": "123.1 GiB (floor 15.0)",
+      "detail": "187.0 GiB (floor 15.0)",
       "ok": true
     },
     {
@@ -55,8 +56,8 @@
       "ok": true
     }
   ],
-  "fingerprint": "8017647fc94c7f3b",
-  "generated": "2026-11-09T22:21:20",
+  "fingerprint": "93254934857f42ec",
+  "generated": "2026-11-10T19:36:29",
   "invalid_cells": [],
   "models": [
     "MiniCPM5-2B-MLX",
@@ -77,6 +78,7 @@
     "hotpot_qa",
     "humaneval",
     "ifeval",
+    "lc_deep",
     "lc_reasoning",
     "math500",
     "mbpp",

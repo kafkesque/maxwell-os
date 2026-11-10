@@ -36,13 +36,20 @@ fixture:
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
   # runner was red and the gate reported the MUTATION as the fault. A declared input that EXISTS is the point.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/eval_grading.py, tools/eval_suites.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/eval_grading.py, tools/eval_suites.py, tools/model_output_contract.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
   # ^ MEASURED 2026-11-06 (D-3353, `over_block_ceiling_is_load_bearing`): the bench ceilings' runner is
   #   tools/model_eval_suite.py and its import chain is FLAT SIBLINGS (eval_grading, eval_suites) plus the two
   #   fixture modules eval_suites imports at the bottom of its own file - `include_dirs` carries only scripts and
   #   config, so without these five the runner would not exist in the fixture and the baseline would red for a
   #   MISSING FILE rather than for the mutation (the BUG-589 shape, one declaration over). Carried
   #   FILE-GRANULARLY, the discipline the note below states: a whole `tools/` would carry harnesses no runner reads.
+  # ^ MEASURED 2026-11-10 (T-374/D-3423, the same four mutations): THE CHAIN GREW A SIBLING AND THIS LIST DID NOT
+  #   KNOW IT. T-374's bytes pushed tools/model_eval_suite.py past the deep-tier cap, so the output contract moved
+  #   to tools/model_output_contract.py (BUG-746/T-221) and the harness now imports it at module scope. Without
+  #   that file in the fixture the runner dies on ImportError - the ladder read exactly that, FOUR times, as
+  #   "the runner DID go red, but not through the declared control ... a RED for an undeclared reason is a crash".
+  #   The BUG-589 shape its own note describes, one sibling over, and the reason the file is listed here rather
+  #   than the whole of `tools/`: the loader reads what the runner IMPORTS, not what the directory contains.
   # ^ MEASURED 2026-10-31 (D-2679's mutation `registry_receipt_verdict_is_load_bearing`): the registry-receipt
   #   runner's FIFTH control asserts the LIVE registry is attributed, and `last_governed_write` answers that by
   #   joining the file's current sha256-16 against the governed-write JOURNAL. Without this line the baseline reds in
@@ -1712,7 +1719,13 @@ mutations:
       over: without them the baseline would red for a MISSING FILE and this gate would blame the mutation).
 
   - id: an_uncontrolled_model_is_refused_before_the_draw
-    subject: tools/model_eval_suite.py
+    #: THE SUBJECT MOVED, THE ARGUMENT DID NOT (2026-11-10, T-374/BUG-746). The line this mutation rewrites now
+    #: lives in tools/model_output_contract.py, because T-374's bytes pushed the harness past the deep-tier cap and
+    #: the output contract became its own module. A mutation whose find-text matches nothing "proves nothing", and
+    #: the ladder said so in exactly those words rather than passing quietly - so the SUBJECT is the rule's new home
+    #: and the RUNNER is still the harness, because the controls that must go red are the harness's own (a mutation
+    #: observed through the thing that OWNS the rule, never through the file that merely contains it).
+    subject: tools/model_output_contract.py
     op: replace
     find: '    if sends_kwargs or sends_budget:'
     replace: '    if True:  # MUTATION (D-3421): every model is admissible'

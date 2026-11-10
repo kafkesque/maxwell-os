@@ -1,0 +1,1679 @@
+{
+ "schema_version": "1",
+ "authority": [
+  "D-3411",
+  "T-369"
+ ],
+ "measured": "2026-11-10",
+ "census_source_sha256_16": "366fdb76be0d5811",
+ "population": {
+  "source": "governance/bug_status.json",
+  "open_n": 305,
+  "assigned": 305
+ },
+ "lanes": {
+  "L1_receipt": [],
+  "L2_rail": [
+   {
+    "id": "BUG-343",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-395",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-400",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-416",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-465",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-482",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-520",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-524",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-529",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-545",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-636",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-731",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-748",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-797",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-810",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-811",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-829",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-832",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-836",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-862",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-867",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-869",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-875",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-876",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-877",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-902",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-909",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-972",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-992",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1001",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1028",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1035",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1053",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1076",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1106",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1126",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1141",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1157",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1159",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1160",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1217",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1232",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1254",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1258",
+    "code": "rail.just_recipe",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1261",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1280",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1333",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1364",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1367",
+    "code": "rail.command",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1371",
+    "code": "rail.command",
+    "surface": "body"
+   }
+  ],
+  "L3_class": [
+   {
+    "id": "BUG-257",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-559",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-593",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-719",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-721",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-728",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-757",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-789",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-800",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-813",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-818",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-846",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-899",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-900",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-905",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-906",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-911",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-912",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-914",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-915",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-919",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-921",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-951",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-999",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1024",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1041",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1048",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1055",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1064",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1069",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1077",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1165",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1199",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1264",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1299",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1303",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1337",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1338",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1340",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1343",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1348",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1358",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1361",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1362",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1363",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1366",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1373",
+    "code": "class.decision_names_id",
+    "surface": "body"
+   }
+  ],
+  "L4_work": [
+   {
+    "id": "BUG-099",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-238",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-255",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-258",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-259",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-264",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-265",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-270",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-273",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-275",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-277",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-278",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-279",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-295",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-303",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-304",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-314",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-315",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-326",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-331",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-333",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-341",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-349",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-351",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-352",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-355",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-356",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-359",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-360",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-367",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-381",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-382",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-389",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-391",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-398",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-406",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-411",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-412",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-415",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-417",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-419",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-420",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-425",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-426",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-427",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-432",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-433",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-448",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-450",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-452",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-454",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-464",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-466",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-468",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-475",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-477",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-478",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-484",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-523",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-532",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-604",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-629",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-630",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-638",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-642",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-643",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-650",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-651",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-677",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-680",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-698",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-706",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-711",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-720",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-736",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-737",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-738",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-743",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-749",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-750",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-767",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-771",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-772",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-773",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-774",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-775",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-780",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-781",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-790",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-803",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-805",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-812",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-815",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-817",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-819",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-820",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-821",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-834",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-879",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-889",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-890",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-891",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-901",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-948",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-950",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-967",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1002",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1030",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1036",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1049",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1050",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1051",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1057",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1059",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1074",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1103",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1107",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1110",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1133",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1136",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1150",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1152",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1153",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1154",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1156",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1162",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1166",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1179",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1181",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1190",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1195",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1202",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1204",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1206",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1207",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1238",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1239",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1246",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1285",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1306",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1320",
+    "code": "work.path_named",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1342",
+    "code": "work.path_named",
+    "surface": "body"
+   }
+  ],
+  "unplaced": [
+   {
+    "id": "BUG-151",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-160",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-169",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-182",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-223",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-224",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-228",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-237",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-242",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-253",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-260",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-266",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-267",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-280",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-281",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-282",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-287",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-288",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-289",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-290",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-292",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-293",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-294",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-296",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-298",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-312",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-316",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-317",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-318",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-334",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-336",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-354",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-366",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-377",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-378",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-401",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-431",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-451",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-456",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-480",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-594",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-595",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-635",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-640",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-648",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-700",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-701",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-702",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-703",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-704",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-705",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-723",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-768",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-793",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-795",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-802",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-806",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-964",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1033",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1034",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1052",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1054",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1056",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1058",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1113",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   },
+   {
+    "id": "BUG-1178",
+    "code": "unplaced.no_evidence",
+    "surface": "body"
+   }
+  ]
+ },
+ "l1_candidates": [
+  {
+   "id": "BUG-341",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-389",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-401",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-426",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-431",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-432",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-433",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-545",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-559",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-593",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-749",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-767",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-836",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-914",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-915",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-951",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1002",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1035",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-1036",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-1159",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-1206",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-1261",
+   "marker": "found_at.commit"
+  },
+  {
+   "id": "BUG-1343",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1348",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1362",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1363",
+   "marker": "found_at.receipt"
+  },
+  {
+   "id": "BUG-1367",
+   "marker": "found_at.commit"
+  }
+ ],
+ "l1_note": "L1_receipt is declared NOT machine-assignable; two predicates were run and falsified (see the module docstring). Candidates are reported, never assigned.",
+ "codes": {
+  "rail.command": "the text names a command whose target exists - the rail is built, run it",
+  "rail.just_recipe": "the text names a just recipe that exists",
+  "class.decision_names_id": "an ACTIVE decision names this bug id - the remedy is already written",
+  "work.path_named": "the text names a repo path that exists - the owning surface is resolvable",
+  "unplaced.no_evidence": "nothing in the text resolves against the tree - REPORTED, not guessed"
+ },
+ "l1_markers": {
+  "found_at.commit": "a commit in the text resolves - a WHERE-observed marker, measured NOT to imply a fix",
+  "found_at.receipt": "an evidence receipt in the text exists - measured 6/6 to be the receipt that FOUND it"
+ },
+ "counts": {
+  "L1_receipt": 0,
+  "L2_rail": 50,
+  "L3_class": 47,
+  "L4_work": 142,
+  "unplaced": 66
+ }
+}

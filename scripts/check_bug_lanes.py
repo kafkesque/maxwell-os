@@ -115,6 +115,18 @@ COMMAND_RE = re.compile(
     r"(?:^|[\s`(])(?:python3|python|bash|sh)\s+(?![-])([A-Za-z0-9_./-][A-Za-z0-9_./ /-]*?\.(?:py|sh))"
 )
 JUST_RE = re.compile(r"(?:^|[\s`(])just\s+([a-z][a-z0-9-]+)")
+#: A justfile recipe DECLARATION at column 0: `<name> [params]: [deps]`. The `(?!=)` is the whole difference between
+#: a recipe and an assignment (`name:` declares one, `name :=` sets a variable). See `_recipe_names` (BUG-1367 limb e).
+RECIPE_DECL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*)(?:\s[^:]*)?:(?!=)")
+
+#: A FLOOR, not an expectation (C20): the justfile declares ~123 recipes. A reader that returns 30 has broken, and one
+#: that returns 0 would satisfy an "only identifiers" test VACUOUSLY - which is the failure mode a parser test most
+#: needs to catch, since silence is exactly what a broken reader returns.
+#: What a just recipe NAME may be - the live invariant of BUG-1367 limb (e). Deliberately NOT `RECIPE_DECL_RE` reused:
+#: the invariant is that a registered name is a bare identifier, not that a name can be re-parsed as a declaration.
+IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
+
+JUSTFILE_RECIPE_FLOOR = 100
 PATH_RE = re.compile(
     r"\b(?:config|scripts|governance|pipeline|tools|agent|research|backups)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+"
 )
@@ -197,14 +209,45 @@ def _bug_texts_from_buglog(text: str) -> dict[str, str]:
 
 
 def _just_recipes(path: Path = JUSTFILE) -> set[str]:
-    """Recipe names declared in the justfile, so `just <name>` is checked against the recipe list."""
+    """Recipe NAMES declared in the justfile, so `just <name>` is checked against the recipe list.
+
+    The parsing is pure (`_recipe_names`) and this function is its IO shell, so the selftest can hold the reader to
+    a fixture with no justfile on disk.
+    """
     if not path.exists():
         return set()
-    return {
-        line.split(":", 1)[0].strip()
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line and not line.startswith((" ", "\t", "#", "@")) and ":" in line
-    }
+    return _recipe_names(path.read_text(encoding="utf-8"))
+
+
+def _recipe_names(text: str) -> set[str]:
+    """Every recipe NAME a justfile declares (BUG-1367 limb (e)).
+
+    WHAT WAS WRONG. The old reader split each dedented line at its first colon and registered the whole left side, so
+    `research-ref *ARGS:` registered `"research-ref *ARGS"` and `born n="5":` registered `'born n="5"'`. MEASURED
+    2026-11-10: 124 registered entries of which **26 are not identifiers** - 25 parameterised recipes carrying their
+    parameters, plus one assignment (`export PATH := ...`, which is not a recipe at all). Since `JUST_RE` matches a
+    BARE name (`just health`), a bug whose only rail was a parameterised recipe was a PERMANENT FALSE NEGATIVE: the
+    row could name a runnable recipe forever and never be placed in the lane whose act is running it.
+
+    MEASURED EFFECT TODAY: ZERO rows move. Of the 305 open rows, 2 name one of the 25 (`BUG-902` -> `admit-alert`,
+    `BUG-1232` -> `free-fanout`), and both already land L2_rail through a second rail in the same block - so this
+    defect was DORMANT, exactly as limb (b) was. It is fixed for the same reason (b) was: the dormant path is where
+    the next row lands, and a reader that silently drops a name is a reader whose green result cannot be trusted on
+    the day it matters. The old reader's 124 is also a number nobody could check by eye; the replacement is.
+
+    WHY A DECLARATION MATCH AND NOT A SPLIT. `^<name>[ <params>]:` at COLUMN 0 is the justfile's own recipe form, and
+    the `(?!=)` is the whole difference between a recipe and an assignment: `name:` declares one, `name :=` sets a
+    variable. Params and deps may contain anything but a colon, which is what keeps `born n="5":` reading as `born`
+    without special-casing quotes. A line that does not start with an identifier (an attribute `[no-exit-message]`, a
+    comment, an indented BODY line, a `set` directive) declares nothing and is refused by the same regex.
+
+    Args:
+        text: the justfile's full text.
+
+    Returns:
+        The declared recipe names, bare, exactly as `just <name>` would spell them.
+    """
+    return {m.group(1) for m in (RECIPE_DECL_RE.match(line) for line in text.splitlines()) if m}
 
 
 def _decision_index(path: Path = DECISIONS) -> dict[str, list[str]]:
@@ -584,6 +627,49 @@ def selftest() -> int:
     for i, (name, good) in enumerate(body_cases, start=1):
         body_ok += good
         print(f"{'PASS' if good else 'FAIL'} bug-body {i}/{len(body_cases)}  {name}")
+    #: EVERY RECIPE NAME A JUSTFILE DECLARES (BUG-1367 limb (e)). The old reader split each dedented line at its
+    #: first colon and registered the whole left side, so a PARAMETERISED recipe was registered WITH its parameters
+    #: and could never be matched by `JUST_RE`, which matches a bare name. All five answers below were computed by
+    #: hand from the fixture, and the fifth is the LIVE invariant the defect was measured on.
+    recipe_fixture = (
+        "set shell := [\"bash\", \"-c\"]\n"
+        "export PATH := \"/bin\" + \":\" + env_var_or_default(\"PATH\", \"\")\n"
+        "# a comment with a colon: it declares nothing\n"
+        "[no-exit-message]\n"
+        "health:\n"
+        "\tpython3 scripts/health.py --flag a:b\n"
+        "research-ref *ARGS:\n"
+        "born n=\"5\":\n"
+    )
+    recipes = _recipe_names(recipe_fixture)
+    live_recipes = _just_recipes()
+    recipe_cases = (
+        (
+            "a PARAMETERISED recipe registers its NAME, not its head",
+            "research-ref" in recipes and "research-ref *ARGS" not in recipes,
+        ),
+        (
+            "a DEFAULT-ARGUMENT recipe registers its name",
+            "born" in recipes and 'born n="5"' not in recipes,
+        ),
+        (
+            "an ASSIGNMENT is not a recipe - `name :=` sets a variable, `name:` declares",
+            _recipe_names('set shell := ["bash"]\nexport PATH := "/bin")\n') == set(),
+        ),
+        (
+            "an attribute, a comment and an INDENTED body line declare nothing",
+            recipes == {"health", "research-ref", "born"},
+        ),
+        (
+            "the REAL justfile registers only identifiers, and enough of them to be non-vacuous",
+            len(live_recipes) >= JUSTFILE_RECIPE_FLOOR
+            and all(IDENTIFIER_RE.match(name) for name in live_recipes),
+        ),
+    )
+    recipe_ok = 0
+    for i, (name, good) in enumerate(recipe_cases, start=1):
+        recipe_ok += good
+        print(f"{'PASS' if good else 'FAIL'} just-recipe {i}/{len(recipe_cases)}  {name}")
     #: THE RECEIPT FILENAME (BUG-1367 limb (d)). A bare DATE collides with itself, so a second run on the same day
     #: replaces the evidence for a published lane map. Every answer below is computed by hand.
     ev = EVIDENCE_DIR
@@ -607,6 +693,7 @@ def selftest() -> int:
         and cand_ok == len(markers)
         and shape_ok == len(shape_cases)
         and body_ok == len(body_cases)
+        and recipe_ok == len(recipe_cases)
         and path_ok == len(path_cases)
     ) else 1
 

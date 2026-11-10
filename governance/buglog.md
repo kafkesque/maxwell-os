@@ -40415,3 +40415,52 @@ predicate reads is a repair of the reader's own text, and the scope question D-3
 STILL OPEN IN THIS BUG, named so this block is not read as a closure. (a) `_rail()` is a file-exists test
 (`scripts/check_bug_lanes.py:224-232`), so a path that exists but is not a rail still counts. (e) the justfile parser
 registers 124 "recipes" of which 26 are not identifiers, so a parameterised recipe is a permanent false negative.
+
+## BUG-1367 (MED, OPEN 2026-11-10) - LIMB (e) FIXED AND IT WAS DORMANT: THE RECIPE READER REGISTERED PROSE AS IF IT WERE A NAME, SO 25 REAL RECIPES COULD NEVER BE MATCHED
+
+WHAT WAS MEASURED. `_just_recipes()` built the L2 evidence set by splitting each dedented justfile line at its first
+colon and registering the WHOLE LEFT SIDE: **124 registered entries of which 26 are not identifiers** — 25
+parameterised recipes carrying their parameters (`research-ref *ARGS`, `born n="5"`, `admit-sign who *ARGS`, …) plus one
+assignment that is not a recipe at all (`export PATH := ...`). `JUST_RE` matches a BARE name, so a bug whose only rail
+was `just research-ref …` was a PERMANENT FALSE NEGATIVE in the very lane whose act is running it.
+
+MEASURED EFFECT TODAY: ZERO rows. Of the 305 open rows, 2 name one of the 25 (`BUG-902` → `admit-alert`, `BUG-1232` →
+`free-fanout`) and both already land L2_rail through a SECOND rail in the same block, so the partition is unchanged at
+`0 / 50 / 47 / 142 / 66`. The defect was DORMANT — exactly as limb (b) was — and it is fixed for the same reason:
+the dormant path is where the next row lands, and a reader that silently drops a name is a reader whose green result
+cannot be trusted on the day it matters. The old reader's 124 was also a number nobody could check by eye; the
+replacement is 123 names, every one of them a bare identifier.
+
+THE FIX. `RECIPE_DECL_RE` reads the justfile's OWN declaration form, `^<name>[ <params>]:` at COLUMN 0, and its
+`(?!=)` is the whole difference between a recipe and an assignment: `name:` declares one, `name :=` sets a variable.
+Params and deps may contain anything but a colon, which is what makes `born n="5":` read as `born` without
+special-casing quotes. `_recipe_names(text)` is the pure reader and `_just_recipes(path)` its IO shell — the same split
+limb (c) uses, so the selftest holds this reader to a fixture with no justfile on disk.
+
+THE MUTATION FOUND A VACUOUS CONTROL, AND THAT IS THE MOST USEFUL THING IN THIS BLOCK. My first assignment control
+asserted `{"set","shell","export","PATH"}.isdisjoint(recipes)`. Under the restored defective reader the fixture registers
+`set shell` and `export PATH`, so the individual words are indeed disjoint and **the control PASSED under the defect** —
+a control that cannot fail is a sentence, not a boundary. It is now the exact claim, a fixture of two assignments whose
+expected answer is the empty set, and it REDs. This is why the mutation is declared BEFORE the control is trusted.
+
+A COUNT OF MINE, CORRECTED IN THE SAME BREATH. The limb-(c) block above and commit `0de5d12d` say the selftest was
+"30/30". The inventory it printed was 11 lane cases + 1 partition invariant + 3 L1-candidate markers + 5 `bugs`-cell
+shapes + 5 `bug-body` controls + 4 receipt-name controls = **29**, so the correct figure is 29/29, and with this limb's
+five it is **34/34**. Recorded because this bug's entire subject is labels matching counts, and because I made the same
+class of slip I had just corrected in this bug's own (c) block one append earlier.
+
+PROVED. Five known-answer `just-recipe` controls (a parameterised recipe registers its NAME; a default-argument recipe
+registers its name; an assignment is not a recipe; an attribute, a comment and an INDENTED body line declare nothing;
+and the LIVE invariant — the real justfile yields only identifiers, at least `JUSTFILE_RECIPE_FLOOR` = 100 of them, so
+the control cannot pass vacuously on an empty set). Mutation `a_parameterised_recipe_may_never_be_matched` restores the
+split-at-the-first-colon reader and REDs all five. R5 deep tier APPROVE, gpt-oss-20b-MXFP4-Q8,
+`sha256_16=25a5f2ad2ebef0b4`; ruff clean; the live split is byte-identical to the previous reading (0/50/47/142/66),
+which is the measurement that makes "dormant" a reading rather than a claim.
+
+WHAT IS LEFT IN THIS BUG, and why it is the one that needs a RULE rather than a repair. Limb (a) alone: `_rail()` is a
+FILE-EXISTS test, so a rail named AS THE DEFECT counts as a rail. That cannot be fixed by parsing — the question is
+SEMANTIC per row (the audit found 16 of 44 runnable end-to-end, 28 needing a human judgement, and BUG-482's matched
+`just health` is the very surface the bug says does NOT invoke the three checks). The two candidate answers are a
+declared "decidable rail" vocabulary, or demoting L2 to a REPORTED candidate lane the way L1 already is — both are
+DEFINITION changes, so both are a decision's business and not this repair's. Named here so the next sitting starts from
+the question instead of re-discovering it.

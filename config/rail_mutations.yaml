@@ -1777,3 +1777,27 @@ mutations:
       whose SECOND block is the only one naming an existing path. The precedence control reds under the same mutation -
       not the neighbouring-id control, which is a boundary the mutation does not cross - which is the intended
       redundancy: one control for the loss, one for the ordering it must not disturb.
+
+  - id: a_parameterised_recipe_may_never_be_matched
+    subject: scripts/check_bug_lanes.py
+    op: replace
+    find: '    return {m.group(1) for m in (RECIPE_DECL_RE.match(line) for line in text.splitlines()) if m}'
+    replace: '    return {line.split(":", 1)[0].strip() for line in text.splitlines() if line and not line.startswith((" ", "\t", "#", "@")) and ":" in line}  # MUTATION (BUG-1367 limb e): the left side of the first colon'
+    runner: scripts/check_bug_lanes.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL just-recipe 1/5  a PARAMETERISED recipe registers its NAME, not its head'
+    why: >-
+      BUG-1367 limb (e). L2_rail's just-recipe evidence was a set built by splitting each dedented justfile line at its
+      first colon and registering the whole left side, so a PARAMETERISED recipe was registered WITH its parameters:
+      MEASURED 2026-11-10, 124 registered entries of which 26 are not identifiers (25 parameterised recipes plus one
+      `export PATH :=` assignment). `JUST_RE` matches a BARE name, so those 25 could never be matched - a bug whose
+      only rail was `just research-ref ...` was a PERMANENT FALSE NEGATIVE in the very lane whose act is running it.
+      MEASURED EFFECT TODAY: zero rows move (2 of the 305 open rows name one of the 25 and both already find a second
+      rail), so this defect was DORMANT, exactly as limb (b) was - fixed for the same reason: the dormant path is where
+      the next row lands. This mutation restores the split-at-the-first-colon reader verbatim, which is the pleasantest
+      form of the defect (it still finds every simple recipe, so a fixture of plain names stays green) and it REDs all
+      five just-recipe controls: the defect is not one wrong name, it is a reader that registers prose as if it were a
+      name - so the oracle is the control that states the rule on a parameterised head, and the live invariant control
+      catches the same damage against the real justfile rather than a fixture.

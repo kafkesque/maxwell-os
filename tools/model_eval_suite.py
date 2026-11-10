@@ -60,7 +60,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from eval_grading import CKPT, ROOT, _append_jsonl, _normalise_message  # noqa: E402
-from eval_suites import RETIRED_MODELS, SUITES  # noqa: E402,F401
+from eval_suites import OPT_IN_SUITES, RETIRED_MODELS, SUITES  # noqa: E402,F401
 
 # ROOT ON sys.path AT IMPORT TIME, not lazily (BUG-1359). `_verify_cfg()` appends it under BUG-1128 so that a
 # run launched from temp/ cannot change the config fingerprint — but that fix landed INSIDE one reader, and the
@@ -1401,7 +1401,11 @@ def main() -> int:
               "config/pipeline_config.yaml (BUG-607/D-3145 pin; BUG-1053 recurrence, BUG-1131)", flush=True)
         return 2
 
-    suites = args.suites or list(SUITES)
+    # COST IS A DECLARED PROPERTY OF AN INSTRUMENT (T-313 increment 2, MEASURED 2026-11-10). A suite whose
+    # cell costs ~35-40 minutes per model (lc_deep: one 135K prefill measured at ~11 min on a 4B artifact)
+    # must be NAMED, never drawn by a sweep that starts as "run everything": a default that quietly became
+    # four hours is a default nobody runs, and then the cheap suites stop being measured too.
+    suites = args.suites or [s for s in SUITES if s not in OPT_IN_SUITES]
     done = _done_keys()
     build_failures: list[str] = []
     total = 0
@@ -1468,6 +1472,11 @@ def main() -> int:
                        "finish_reason": reading.get("finish_reason"),
                        "budget_tokens": reading.get("max_tokens"),
                        "completion_tokens": reading.get("completion_tokens"),
+                       # THE ENGINE'S OWN COUNT OF WHAT IT INGESTED (T-313 increment 2, 2026-11-10). A suite's
+                       # ctx_tokens is the size the BUILDER aimed at; a reading that rests on the aim rather
+                       # than on the count is a construction, and the tier claim ("measured above 132K") may
+                       # only be made from the number the server reports per request (D-3273).
+                       "prompt_tokens": reading.get("prompt_tokens"),
                        "attempts": reading.get("attempts"),
                        "cfg_fp": reading.get("cfg_fp") or expected_fp,
                        "ifp": expected_ifp}

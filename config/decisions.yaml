@@ -35587,3 +35587,88 @@ decisions:
   - governance/buglog.md
   supersedes: []
   does_not_supersede: []
+- id: D-3427
+  date: '2026-11-10'
+  state: RESOLVED
+  category: MEASUREMENT / LONG-CONTEXT REGIME / ENGINE OPERABILITY (T-313, BUG-1382, BUG-257)
+  title: THE LONG-CONTEXT SEAT'S SIZE IS NOW A DECLARED TIER WITH A LEGALITY GUARD, AND ITS FIRST MEASUREMENT WAS STOPPED BY THE ENGINE RATHER THAN BY THE MODEL
+  decision: 'T-313 increment 2 asked for "a long-context fixture above 132K". Read against the seat instead of against the number, three things were wrong and one was not what anybody thought. (1) THE SEAT''S
+    DEFINITION AND ITS REASON DO NOT AGREE: `long_context` declares its act as "one analysis over more than 132K tokens of PUBLIC corpus" and its declared unavailability explains that "no LOCAL model on
+    this machine carries 1M context" - a requirement the seat does not have (D-3034: a reason that is wider than the thing it explains reads to the next reader as a capability gap). The claim is corrected
+    in place and the seat, its routes and its state are NOT moved. (2) A TIER IS NOW A DECLARED QUANTITY WITH AN OWNER AND A LEGALITY GUARD: `config/eval_integrity.yaml#regime_tiers.long_context` declares
+    135,168 tokens (132 Ki = the seat''s own floor), 3 items and a 300-token answer budget, and `tools/eval_suites.py#suite_lc_deep` builds them with the SAME `build_lc_reasoning` and the SAME `grade_numeric`
+    as the 16K sibling, so the two readings differ in regime and in nothing else (C21). The suite REFUSES TO BUILD when no candidate in the seat register is GRANTED enough window to hold the tier - BUG-257''s
+    unmeasurable tier is now unbuildable by construction, and admissibility is decided by `served_ctx.tokens` (the grant) and never by the artifact''s own window (BUG-1380/BUG-1381). The four holders are
+    Qwen3.6-35B-A3B-6bit, Qwen3.6-35B-A3B-oQ4e-mtp, Qwen3.8-27B-MLX-4bit and Qwen3.8-27B-MTP4, each granted 262,144. (3) THE READING CAN NO LONGER REST ON AN AIM: the harness records the ENGINE''s own `prompt_tokens`
+    per row, so "measured above 132K" is a count the server reported and not the size the builder intended (D-3273). (4) THE MEASUREMENT ITSELF DID NOT HAPPEN, AND THAT IS A FINDING AND NOT A FAILURE TO
+    TRY. MEASURED 2026-11-10: a 135,168-token prompt on Qwen3-4B-Instruct-2507-4bit made the engine evict an idle 11.25 GB model, reserve +18.32 GB of KV, and then produce NO completion and NO error for
+    17 minutes while logging NOTHING between the reservation line and silence; a 10-token control request queued behind it and timed out at 60 s; the engine resumed the instant the large request''s client
+    was killed. BUG-1382 is registered for that (starvation with no head-of-line protection, no observability between reservation and completion, and a cost nobody had written down). The instrument is therefore
+    LANDED and the reading is OWED, and the price is declared instead of hidden: `lc_deep` sits in `OPT_IN_SUITES` because a 3-item cell is roughly 1.5 h per model before the preflight gate''s own call.
+    No seat moved, no floor was touched, no model was seated, and the seat''s state stays WRONG_REGIME until a reading exists.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1382
+  - BUG-257
+  related:
+  - D-3277
+  - D-3425
+  - D-3305
+  - D-3273
+  - D-3034
+  - D-3209
+  - BUG-1380
+  - BUG-1381
+  - BUG-832
+  files:
+  - config/eval_integrity.yaml
+  - config/seat_receipts.yaml
+  - config/task_register.yaml
+  - tools/eval_suites.py
+  - tools/model_eval_suite.py
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede:
+  - D-795
+- id: D-3428
+  date: '2026-11-10'
+  state: RESOLVED
+  category: MEASUREMENT / FIXTURE HONESTY / LONG-CONTEXT REGIME (BUG-1383, BUG-257, BUG-794)
+  title: A FIXTURE'S SIZE IS WHAT THE ENGINE INGESTED, NOT WHAT THE BUILDER AIMED AT — every long-context tier in this tree is mislabelled by ~1.48x, measured on the server's own count
+  decision: 'MEASURED 2026-11-10: the harness item `niah-4000-0` declares `ctx_tokens: 4000` and the engine counted `prompt_tokens: 5931` for it. The item is 34,237 characters, so `tools/eval_suites.py#FILLER`
+    runs at 5.77 chars/token - while the builders size a prompt by repeating that filler once per 22 TARGET tokens, an assumption of 8.5 chars/token that no code ever checked because the row recorded only
+    the aim. Two consequences are now on the record. (1) THE RULE: a size claim about a prompt may only be made from the engine''s own `prompt_tokens`, which the harness now records per row; a builder''s
+    `ctx_tokens` is an INTENT until a count exists (D-3273). (2) THE DECLARATION: the conversion rate belongs to the FILLER, not to the repository - `config/eval_integrity.yaml#eval_filler.chars_per_token_measured:
+    5.77` with its provenance (row, model, date, character count), because the prefill probe''s declared 4.5 was measured on a DIFFERENT string ("the quick brown fox", 45 chars / 10 tokens, BUG-794) and
+    using it here made a first version of the new tier build 1.9x its own size. Both of those assumptions are wrong for this filler, in opposite directions, which is precisely why a rate must be re-measured
+    when the text under it changes. The new deep tier therefore sizes itself through the declared rate with a two-sided band check ([tier, tier x 1.10]) and a grant check against the smallest holding window,
+    and REFUSES to build an item outside either bound. What this record does NOT do is re-size `build_niah` or `suite_lc_reasoning`: changing their constant changes every item they emit, which changes `_instrument_fp`
+    for both suites and orphans every row measured against the old fixture (BUG-1123). That repair is declared in BUG-1383 with its re-measure bill, and the label stands as a label until then - named, not
+    quietly corrected.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1383
+  - BUG-257
+  - BUG-794
+  related:
+  - D-3427
+  - D-3277
+  - D-3273
+  - D-3034
+  - BUG-1123
+  - BUG-832
+  files:
+  - config/eval_integrity.yaml
+  - config/seat_receipts.yaml
+  - config/task_register.yaml
+  - tools/eval_suites.py
+  - tools/model_eval_suite.py
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede:
+  - D-3427
+  - D-795
+  - D-3000
+  - D-3023

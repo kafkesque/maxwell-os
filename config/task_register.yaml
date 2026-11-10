@@ -2719,7 +2719,19 @@ tasks:
     claims before the correction, 0 of 8 seats refused after, DIGEST f255453b3882d3b8; on the health ladder as two lines). MEASURED defect it found: the R5 seat quoted acc 0.9167 / margin +0.4167 / false_approve
     0.0000 from a cell carrying NO cfg_fp, NO instrument fingerprint and NO rate_unit, while the same model on the identified cell reads 0.8750 / +0.3750 / 0.0833 - one item, and nobody could say whether
     it was the model or the grader. Seat unchanged, no floor moved (the incumbent still PASSES). Census the stamp leaves behind: of 36 gate cells across the two trusted receipts, 4 RESOLVED / 10 PARTIAL
-    / 22 ABSENT_BY_VINTAGE. STILL OPEN: increment 2 (a long-context fixture above 132K, the seat''s own boundary) and increment 3 (four PUBLIC-ANALOGUE fixtures for the free seats, C3).'
+    / 22 ABSENT_BY_VINTAGE. STILL OPEN: increment 2 (a long-context fixture above 132K, the seat''s own boundary) and increment 3 (four PUBLIC-ANALOGUE fixtures for the free seats, C3).
+    INCREMENT 2, PARTIAL 2026-11-10 (D-3427/BUG-1382): THE INSTRUMENT IS LANDED, THE MEASUREMENT IS BLOCKED BY THE ENGINE, and both halves are named rather than merged
+    into "in progress". (i) LANDED: suite `lc_deep` = the SAME builder and grader as the 16K sibling at the seat''s own declared tier
+    (config/eval_integrity.yaml#regime_tiers.long_context, 135,168 tokens = 132 Ki), so the two readings differ in regime and nothing else; the tier is DECLARED (C12)
+    and the suite REFUSES TO BUILD when no candidate is granted enough window to hold it (BUG-257''s unmeasurable tier is now unbuildable by construction); the four
+    holders are Qwen3.6-35B-A3B-6bit / oQ4e-mtp / Qwen3.8-27B-MLX-4bit / MTP4 at a 262,144 grant; `lc_deep` sits in OPT_IN_SUITES because a 3-item cell costs ~1-1.5 h
+    per model; and the harness row now records the ENGINE''s own `prompt_tokens`, so "measured above 132K" can be claimed from a count instead of from the size the
+    builder aimed at (D-3273). (ii) BLOCKED: BUG-1382 measured on Qwen3-4B-Instruct-2507-4bit that a 135,168-token prompt reserves +18.32 GB of KV and then completes
+    NOTHING for 17 minutes, logging nothing between reservation and completion, while a 10-token control request queued behind it and timed out at 60 s. The engine is
+    single-tenant for the duration, so increment 2 needs BUG-1382''s bracket (65536 / 98304) before a reading can be taken on anything else. (iii) A SECOND DEFECT THE
+    INCREMENT SURFACED (BUG-1383): every long-context tier in this tree is mislabelled by ~1.48x - MEASURED `niah-4000-0` carries `ctx_tokens: 4000` against the
+    engine''s `prompt_tokens: 5931`, so `lc_reasoning_16k` runs at ~23,757 tokens and the abandoned 32,000 tier actually sent ~47,411 - which also corrects BUG-257''s
+    recorded arithmetic (it was 1.45x over the GRANT, not a marginal overrun). Increment 3 is untouched by this act.'
 - id: T-314
   priority: MUST
   state: done

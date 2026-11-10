@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1522 decisions (census stamp 890ec7a97d93c668, 2026-11-10) · 1224 bugs (304 open / 918 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1226 bugs (306 open / 918 closed / 2 held; highest OPEN = BUG-1383) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1522 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 439 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1522, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1524 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 441 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1524, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -41567,3 +41567,126 @@ bytes that do not exist is invisible to it — the resolver prints the row as `-
 is how this row lived for eleven days. The honest remedy is a liveness reader on the candidate register itself
 (every row must resolve to bytes the engine serves, or be declared retired with a reason) and it is NOT bundled here
 (D-3038): the retirement is complete without it, and a new rail is a separate act with its own control.
+## BUG-1382 (HIGH, OPEN 2026-11-10) — A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator cannot tell "still working" from "wedged", and every other request is queued behind it
+
+FOUND WHILE BUILDING T-313 INCREMENT 2 (the long_context seat's own regime). The seat is defined as `one_
+analysis over more than 132K tokens` and has only ever been measured at 16,000 (config/seat_receipts.yaml, state
+WRONG_REGIME). The increment needs ONE reading above 132 Ki = 135,168 tokens, so the first thing measured was
+whether this engine can even ingest that many on a 262,144-granted id.
+
+WHAT WAS MEASURED (one id, one command, timestamps from ~/.omlx/logs/server.log).
+  * `python3 scripts/measure_prefill.py --model Qwen3-4B-Instruct-2507-4bit --tokens 135168 --max-tokens 1` —
+    135,168 is the seat's own floor at 1 Ki = 1024; the grant is 262,144, so the prompt is legal by declaration.
+  * 18:35:28 the engine EVICTED the idle gpt-oss-20b-MXFP4-Q8 to make prefill headroom for this prompt
+    (`projected=46.83GB > target=42.50GB`) — a 4B request displacing an 11 GB model is the residency cost of the
+    tier, not a surprise, but it means a long-context call is not free to anything else on the box.
+  * 18:37:07 the FIRST attempt (killed at the harness's 300 s tool ceiling, not by the engine) had reached
+    `Prefill interrupted at 8192/104484 tokens` — i.e. the engine was PROGRESSING at roughly 86 tok/s.
+  * 18:37:37 the SECOND attempt logged `Reserved prefill capacity for 135208 tokens across 36 caches (+18.32GB)`.
+    That number — 18.32 GB of KV for ONE prompt on a 2.5 GB artifact — is the measured memory price of the tier.
+  * Then NOTHING for 17 minutes. No "prefill started", no chunk progress, no completion, no error, no warning.
+  * 18:54:18 a CONTROL request (`max_tokens: 8`, 14 prompt tokens, same id) TIMED OUT at its own 60 s ceiling:
+    the small request was queued behind the large one and the engine served neither.
+  * 18:54:5x the large request's CLIENT was killed; the queued control then completed in 29.4 s
+    (`1 tokens in 29.43s, prompt: 14, finish_reason=stop`) — the 29 s is the tail of the wait, not its own work.
+
+SO THE DEFECT IS NOT "THE ENGINE CRASHED". It did not crash, it did not refuse (that would be BUG-257's
+`HTTP 400: Prompt is too long`), and the request was still inside its own 1200 s budget when I stopped it. The
+defect is operational, and it has three named limbs:
+  (a) STARVATION WITH NO HEAD-OF-LINE PROTECTION. One long-context prefill makes the box single-tenant for the
+      whole duration. On a workstation that runs a local engine for an agent, "the engine answers nothing for
+      sixteen minutes" is indistinguishable from an outage to every other caller, and there is no per-request
+      queue policy that says so.
+  (b) NO OBSERVABILITY BETWEEN RESERVATION AND COMPLETION. The log carries the reservation line and the
+      completion line and NOTHING between them, so an operator (this session) could not tell a slow prefill from a
+      wedged scheduler without spending a control request and then killing the client. A prefill that takes
+      minutes MUST report progress, or every long-context measurement is made blind.
+  (c) A COST NOBODY HAD WRITTEN DOWN. MEASURED: ~86 tok/s mean on the first attempt's window, and >17 minutes
+      with no completion on the second, for a 4B artifact at 135K. That puts a 3-item `lc_deep` cell at
+      roughly 1.5 hours per model before the preflight gate's own call is counted (tools/bench_preflight.py
+      probes the cell once before measuring it), i.e. ~2 hours per model. T-313 increment 2 is therefore NOT a
+      "just run the fixture" act, and config/eval_integrity.yaml#regime_tiers.long_context now declares that
+      price instead of hiding it.
+
+WHAT IS NOT CLAIMED (D-3273). The threshold is BRACKETED, not located: 50,179 prompt tokens is measured working
+on this engine (mlx-community--gpt-oss-20b-MXFP4-Q8, 2026-11-10, 198.82 tok/s), 135,208 tokens did not complete
+inside 17 minutes. Whether the second attempt would have finished at 20 or at 60 minutes is UNKNOWN — it was
+aborted, and an aborted prefill is not a failed one. The two attempts also report DIFFERENT token counts for the
+same `--tokens 135168` (104,484 vs 135,208) and that discrepancy is NOT diagnosed here. Nothing about the cause
+is claimed: chunked-prefill policy, a Metal buffer allocation stall, and a scheduler waiting on the eviction that
+happened at 18:35:28 are all consistent with what the log shows.
+
+EXITS, DECLARED AND NOT TAKEN (each costs a wedged engine for its duration, so each runs when nothing else needs
+the box):
+  1. BRACKET IT. `--tokens 65536` then `98304` on the same id, both with a wall-clock ceiling and a progress
+     expectation declared first. Two runs locate the region where "completes" becomes "does not".
+  2. SEPARATE SIZE FROM INSTRUMENT. Re-run at 135,168 with `--max-tokens 64` (a decode reading) to prove the
+     request shape itself is not the trigger, and with a single 135K prompt whose CONTENT is trivially short
+     (one repeated paragraph) to prove the filler is not.
+  3. ENGINE SIDE, read-only. Grep the build's batched-prefill path for a chunk ceiling and for any allocation
+     failure raised at DEBUG only; the absence of a WARNING is itself the finding in limb (b).
+
+WHAT IT COSTS THE REPO TODAY. T-313 increment 2's INSTRUMENT is landed (suite `lc_deep`, tier declared, opt-in so
+no default sweep draws it) and its MEASUREMENT is blocked by this bug rather than by the seat: the seat_receipts
+row for `long_context` stays WRONG_REGIME and now names this bug as the reason the regime reading is owed.
+
+Related: BUG-257 (the same tier shape, refused with a 400 instead of swallowed), BUG-1130, BUG-1143 limb a
+(concurrency contaminates the counters, which is why the single-flight lock exists and why this was measured
+alone), D-3277 clause 5 (three numbers per class), D-3273 (refuse rather than infer), T-313, T-314.
+## BUG-1383 (HIGH, OPEN 2026-11-10) — EVERY LONG-CONTEXT TIER IN THIS TREE IS MISLABELLED BY ~1.5x: `ctx_tokens: 4000` was MEASURED at 5,931 real prompt tokens, so a suite's declared size is a claim and the seat census has been quoting it
+
+FOUND WHILE BUILDING T-313 INCREMENT 2 (the long_context seat's own regime), and it is bigger than the increment.
+`tools/eval_suites.py` builds every long-context item by repeating one `FILLER` string a number of times derived
+from the target size - `max(4, target_tokens // 22)` - and then LABELS the item `ctx_tokens: <target>`. The
+builder's 22 tokens/sentence is an assumption about how many tokens 188 characters of that filler are worth. It is
+not that number, and nothing ever checked, because until today the row recorded only the AIM.
+
+MEASURED 2026-11-10, one call, the server's own counter (the field this session added to the harness row):
+  `niah-4000-0`, model gpt-oss-20b-MXFP4-Q8, suite `niah`, item id `niah-4000-0`
+  -> `ctx_tokens: 4000` (the label) vs **`prompt_tokens: 5931`** (what the engine ingested).
+The item is 34,237 characters, so THIS filler runs at 5.77 chars/token, not the 8.5 that `// 22` implies and not
+the 4.5 the prefill probe declares for a different filler ("the quick brown fox", 45 chars / 10 tokens, BUG-794).
+
+WHAT THAT DOES TO EVERY READING BUILT ON IT - the sizes are exact character counts, the token figures are converted
+at the measured 5.77 chars/token, and the LABEL is in the first column:
+  niah  target  4,000 -> 34,237 chars -> ~5,931 tokens   (label understates by 1.48x; this one is MEASURED)
+  niah  target 12,000 -> 102,669 chars -> ~17,795 tokens  (1.48x)
+  niah  target 24,000 -> 205,129 chars -> ~35,551 tokens  (1.48x)
+  lcr   target 16,000 -> 137,077 chars -> ~23,757 tokens  (1.48x)
+  niah  target 32,000 -> 273,561 chars -> ~47,411 tokens  (1.48x - the tier BUG-257 recorded as unmeasurable)
+
+THREE CONSEQUENCES, IN ORDER OF DAMAGE.
+  (a) BUG-257's DIAGNOSIS IS WRONG ON THE RECORD. Its comment says "a 32000-token prompt + max_tokens + chat-template
+      overhead ... returned HTTP 400 for EVERY model" because the granted window was 32,768. The prompt that was
+      actually sent was ~47,400 tokens - 1.45x the GRANT, not a marginal overrun with overhead. The conclusion
+      ("that tier was unmeasurable") is right and the arithmetic under it is not, which matters because the next
+      person will size a fixture from the recorded reason.
+  (b) THE 24,000 TIER CANNOT RUN ON HALF THE FLEET AND NOBODY SAID SO. ~35,551 tokens against the 32,768 grant of
+      Phi-4-mini, gpt-oss, Qwen3-Coder and gemma-4-E4B is a guaranteed refusal; a model drawn into `niah` today is
+      measured at 4,000 and 12,000 and then handed a cell it cannot serve. The `na`/`CTX_CEILING` gate catches it
+      as NA rather than 0 (BUG-262/BUG-257's fix), so it is not a false score - it is a silent loss of the only
+      long-context tier that ever approached a real regime, plus an unexplained NA in every report.
+  (c) THE SEAT CENSUS QUOTES THE LABEL. config/seat_receipts.yaml records `long_context` as "MEASURED AT 16K ONLY
+      (lc_reasoning_16k ...)" and that measurement was taken at ~23,757 tokens. The seat is still measured in the
+      wrong regime - it is now understated by 1.48x in the OTHER direction, which strengthens the case for
+      increment 2 and does not change any seat.
+
+WHAT LANDED IN THIS ACT, AND WHAT DELIBERATELY DID NOT. The MEASUREMENT is declared, not assumed:
+`config/eval_integrity.yaml#eval_filler` carries `chars_per_token_measured: 5.77` with its provenance (the row, the
+model, the date, the character count), and the new deep tier sizes its prompt through THAT rate
+(`tools/eval_suites.py#_filler_chars_per_token`) instead of through `// 22`, with a two-sided band check that
+refuses to build an item outside [tier, tier x 1.10] and a grant check against the smallest holding window. What did
+NOT land is the repair of `build_niah` / `suite_lc_reasoning` themselves: changing their `// 22` changes every item
+they emit, which changes `_instrument_fp('niah')` and `_instrument_fp('lc_reasoning')` and orphans every stored row
+measured against the old fixture (BUG-1123: two fixtures are not comparable behind one number). That is a
+RE-INSTRUMENT act with a re-measure bill, and it is declared here rather than done quietly:
+  1. bump both builders to the declared rate (one line each, the parameter already exists);
+  2. re-measure `niah` (9 items) and `lc_reasoning` (6 items) on whichever ids a seat cites - the rest are history;
+  3. correct BUG-257's recorded arithmetic IN PLACE (quoted, never rewritten - D-3038) and re-point the
+     `long_context` census note from "16K" to the measured size.
+Until then every `ctx_tokens` in these two suites is a label, and the harness's new `prompt_tokens` field is the
+only number on the row that says what was actually sent.
+
+Related: BUG-257 (the misdiagnosed tier), BUG-794 (an assumed chars/token published a truncation that did not
+exist - the same assumption, the other direction), BUG-1123 (`ifp`: a fixture change is an instrument change),
+BUG-832 (the 16K reading the census quotes), D-3277 clause 5, D-3273, T-313.

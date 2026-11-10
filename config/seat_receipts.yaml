@@ -177,6 +177,31 @@ seats:
       MEASURED AT 16K ONLY (lc_reasoning_16k: gpt-oss 6/6, gemma-4-E4B 0.0, Qwen3-Coder 0.0 — BUG-832)
       while the seat is DEFINED above 132K. A seat measured below its own floor is measured in a different
       regime; this is T-313 increment 2 and it is NOT closed by any receipt on disk.
+    #: INCREMENT 2, STATE AT 2026-11-10 (D-3427). The state above is UNCHANGED and still true; what changed
+    #: is that the INSTRUMENT now exists and the reason the READING is still owed has a name and a price.
+    #:   (a) THE INSTRUMENT. `lc_deep` (tools/eval_suites.py) is the SAME builder and the SAME grader as the
+    #:       16K sibling at the seat's own declared tier — config/eval_integrity.yaml#regime_tiers.long_context,
+    #:       135,168 tokens = 132 Ki — so the two readings differ in regime and in nothing else. The size is
+    #:       declared, not a literal, and the suite REFUSES TO BUILD if no candidate is granted enough window
+    #:       to hold it (BUG-257's unmeasurable tier, now unbuildable by construction).
+    #:   (b) WHO COULD HOLD IT. `served_ctx.tokens >= 135,168 + 300`: Qwen3.6-35B-A3B-6bit, Qwen3.6-35B-A3B-
+    #:       oQ4e-mtp, Qwen3.8-27B-MLX-4bit, Qwen3.8-27B-MTP4. Every 131,072- and 32,768-granted row refuses
+    #:       the tier by declaration, which is the grant being a POLICY and not a capability (BUG-1380).
+    #:   (c) WHY THERE IS NO READING YET — MEASURED, NOT ASSUMED. BUG-1382: a 135,168-token prompt on
+    #:       Qwen3-4B-Instruct-2507-4bit reserved +18.32 GB of KV, then produced NO completion and NO error for
+    #:       17 minutes while a 10-token control request queued behind it and timed out. The engine is
+    #:       single-tenant for the duration and logs nothing between reservation and completion. A 3-item cell
+    #:       is therefore ~1-1.5 h/model INCLUDING the preflight gate's own call, which is why
+    #:       `lc_deep` is in OPT_IN_SUITES: named, never drawn by a default sweep.
+    #:   (c2) AND THE "16K" ABOVE IS ITSELF A LABEL — MEASURED 2026-11-10 (BUG-1383): `lc_reasoning_16k` builds
+    #:        its items at ~23,757 real prompt tokens, because `build_lc_reasoning` repeats a 188-char filler once
+    #:        per 22 target tokens while this filler measures 5.77 chars/token. The seat is therefore measured at
+    #:        ~24K, not 16K — still far below its 132K floor, so the WRONG_REGIME verdict is unaffected and is now
+    #:        understated by 1.48x rather than overstated. The repair (re-sizing the builders) re-instruments `niah`
+    #:        and `lc_reasoning` and orphans their stored rows, so it is declared in BUG-1383 and not done here.
+    #:   (d) WHAT DID NOT MOVE. The seat's `what` (">132K of PUBLIC corpus"), its `proprietary: false`, its
+    #:       declared-unavailable reason in config/escalation_policy.yaml, and this row's state. The seat is
+    #:       NOT closed, NOT rerouted and NOT credited with a reading it does not have (D-3273).
   - role: summarisation_with_source
     class: summarise_with_source_in_context
     evidence: DRIFT_ONLY

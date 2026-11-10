@@ -723,4 +723,101 @@ drift_gate:
     alpha: 0.05
     max_discordant: 2          # beyond this one artifact is measurably different, not merely equal
     min_agreement: 0.90
-    key: [suite, item_id]      # stability keys by stab_key (an ITEM, never a rep)
+    key: [suite, item_id]      # stability keys by stab_key (an ITEM, never by the suite's whole score) a rep)
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# REGIME TIERS (T-313 increment 2, 2026-11-10; D-3277 clause 5, BUG-257, BUG-1380) — THE SIZE AT WHICH
+# A SUITE MEASURES THE SEAT'S OWN REGIME RATHER THAN A SMALLER ONE.
+#
+# WHY A DECLARATION AND NOT A LITERAL IN THE SUITE. `tools/eval_suites.py#suite_niah` still carries the
+# tiers (4000, 12000, 24000) it was written with, and its own comment records why the top one is 24000:
+# MEASURED 2026-10-27, a 32000-token tier returned HTTP 400 for EVERY model, because the engine's granted
+# window was 32768 and a prompt + max_tokens + chat-template overhead crosses it. That tier was
+# UNMEASURABLE, and it was written as a literal, so nothing could say so before the run spent the calls
+# (BUG-257). A tier is therefore a DECLARED quantity with an owner (the seat whose regime it is), a
+# legality condition (some registered id must be GRANTED enough window to hold it), and a reader that
+# refuses to build when that condition fails.
+#
+# THE LEGALITY CONDITION, stated once: a tier is buildable only when at least one row of
+# config/hardware_profile.yaml#candidates declares `served_ctx.tokens >= tokens + max_tokens`. That is
+# the GRANT, not the artifact's own window (BUG-1380/BUG-1381: the grant is a POLICY and the artifact is
+# a CAPABILITY, and only the grant decides what the engine will accept). MEASURED 2026-11-10 at 262,144:
+# Qwen3-4B-Instruct-2507-4bit, Qwen3.6-35B-A3B-6bit, Qwen3.6-35B-A3B-oQ4e-mtp, Qwen3.8-27B-MLX-4bit and
+# Qwen3.8-27B-MTP4 all hold it; every 131,072-granted row and every 32,768-granted row REFUSES it.
+#
+# WHAT THIS DOES NOT CLAIM (D-3273). Declaring a tier measures nothing. Whether a model can do WORK at
+# the tier is what the suite measures, and whether the box can HOLD the tier is a residency fact the
+# engine reports at request time (`Reserved prefill capacity for N tokens ... (+X GB)`), never a claim
+# made here.
+# THE EVAL FILLER'S OWN RATE, MEASURED - BECAUSE A RATE FROM ANOTHER FILLER IS NOT A RATE (BUG-794, BUG-1383).
+# `tools/eval_suites.py#FILLER` is 188 characters of administrative prose. MEASURED 2026-11-10 on
+# gpt-oss-20b-MXFP4-Q8: the `niah-4000-0` item is 34,237 characters and the server counted **5,931 prompt tokens**
+# for it - 5.77 chars/token. The builders' historical assumption (one FILLER per 22 target tokens, i.e. 8.5
+# chars/token) and the prefill probe's declared rate (4.5, measured on a different filler, "the quick brown fox")
+# are BOTH wrong for this filler and wrong in opposite directions, which is how every long-context label in this
+# tree became a claim instead of a size (BUG-1383). A builder that sizes a prompt reads THIS number; the ENGINE's
+# own `prompt_tokens` on the row stays the final authority (D-3273).
+eval_filler:
+  chars: 188
+  chars_per_token_measured: 5.77
+  measured_from: 'governance/model_eval_checkpoint.jsonl id niah-4000-0, model gpt-oss-20b-MXFP4-Q8, 2026-11-10:
+    34,237 prompt characters -> prompt_tokens 5,931 (a count the harness now records per row)'
+  why: >-
+    Every tier of the long-context family (niah 4000/12000/24000, lc_reasoning 16000) is built by repeating this
+    filler, so this is the one rate that converts a builder's intent into a size. Re-measure it if FILLER changes:
+    a rate that outlives its filler is the BUG-794 shape - an assumption published as a measurement.
+
+regime_tiers:
+  long_context:
+    # 132 Ki = 135,168 = the long_context SEAT's own floor (`one analysis over more than 132K tokens`,
+    # config/escalation_policy.yaml#role_assignment.seats[long_context].what). The seat has been measured
+    # at 16,000 tokens only (lc_reasoning_16k, BUG-832) while being DEFINED above this floor: a seat
+    # measured below its own boundary is measured in a different regime, and config/seat_receipts.yaml
+    # records that state as WRONG_REGIME rather than as an absence.
+    tokens: 135168
+    # THREE items, because a rate over fewer is not a rate: D-3277 clause 5 asks for three numbers per
+    # class (success at a fixed budget, refusal rate, false-approve rate), and each of them is a ratio
+    # over a population. The cost of that population is NOT free here - MEASURED 2026-11-10, a 135K prefill
+    # on a 4B artifact ran 13-16 minutes (~150 tok/s) and the engine reserved +18.32 GB for the KV alone - so
+    # a 3-item cell plus the preflight gate's own call is ~1-1.5 h per model, spent deliberately and never by
+    # a default sweep (`lc_deep` is in OPT_IN_SUITES for exactly this reason).
+    items: 3
+    # The lc builder's question needs room to state one number; 300 is the budget its 16K sibling was
+    # measured at, so the two readings differ in CONTEXT and not in answer budget (a budget change
+    # would make the regimes incomparable for a second reason).
+    max_tokens: 300
+    seat: long_context
+    suite: lc_deep
+    why: >-
+      The seat declares its act as "one analysis over more than 132K tokens of PUBLIC corpus" and its
+      declared unavailability cites "no LOCAL model on this machine carries 1M context" - a requirement
+      the seat DOES NOT HAVE. 1M is what the cloud rungs carry; 132K is what the seat asks for. This
+      tier measures the seat's own boundary, so the next reading of this seat is taken in its regime and
+      the reason it is (or is not) served locally becomes a measurement instead of a comparison against
+      a number nobody asked for.
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# REGIME TIERS (T-313 increment 2, 2026-11-10; D-3277 clause 5, BUG-257, BUG-1380) — THE SIZE AT WHICH
+# A SUITE MEASURES THE SEAT'S OWN REGIME RATHER THAN A SMALLER ONE.
+#
+# WHY A DECLARATION AND NOT A LITERAL IN THE SUITE. `tools/eval_suites.py#suite_niah` still carries the
+# tiers (4000, 12000, 24000) it was written with, and its own comment records why the top one is 24000:
+# MEASURED 2026-10-27, a 32000-token tier returned HTTP 400 for EVERY model, because the engine's granted
+# window was 32768 and a prompt + max_tokens + chat-template overhead crosses it. That tier was
+# UNMEASURABLE, and it was written as a literal, so nothing could say so before the run spent the calls
+# (BUG-257). A tier is therefore a DECLARED quantity with an owner (the seat whose regime it is), a
+# legality condition (some registered id must be GRANTED enough window to hold it), and a reader that
+# refuses to build when that condition fails.
+#
+# THE LEGALITY CONDITION, stated once: a tier is buildable only when at least one row of
+# config/hardware_profile.yaml#candidates declares `served_ctx.tokens >= tokens + max_tokens`. That is
+# the GRANT, not the artifact's own window (BUG-1380/BUG-1381: the grant is a POLICY and the artifact is
+# a CAPABILITY, and only the grant decides what the engine will accept). MEASURED 2026-11-10 at 262,144:
+# Qwen3-4B-Instruct-2507-4bit, Qwen3.6-35B-A3B-6bit, Qwen3.6-35B-A3B-oQ4e-mtp, Qwen3.8-27B-MLX-4bit and
+# Qwen3.8-27B-MTP4 all hold it; every 131,072-granted row and every 32,768-granted row REFUSES it.
+#
+# WHAT THIS DOES NOT CLAIM (D-3273). Declaring a tier measures nothing. Whether a model can do WORK at
+# the tier is what the suite measures, and whether the box can HOLD the tier is a residency fact the
+# engine reports at request time (`Reserved prefill capacity for N tokens ... (+X GB)`), never a claim
+# made here.

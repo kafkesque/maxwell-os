@@ -62,11 +62,26 @@ def build_niah(target_tokens: int, rng: random.Random) -> tuple[str, str]:
     return prompt, needle
 
 
-def build_lc_reasoning(target_tokens: int, rng: random.Random) -> tuple[str, str, str]:
-    """Return (prompt, question, answer) requiring aggregation of numbers buried in a long doc."""
+def build_lc_reasoning(target_tokens: int, rng: random.Random,
+                        per_sent_tokens: int = 22) -> tuple[str, str, str]:
+    """Return (prompt, question, answer) requiring aggregation of numbers buried in a long doc.
+
+    Args:
+        target_tokens: the size the document should reach, in the caller's own unit of account.
+        rng: the suite's seeded generator (determinism is the instrument's, so it comes from the caller).
+        per_sent_tokens: how many tokens ONE `FILLER` sentence is worth. The default 22 is the value this
+            builder has always used, and it is kept so the 16K sibling's items - and therefore its instrument
+            fingerprint - do not move. MEASURED 2026-11-10 while building the deep tier: `FILLER` is 188 chars,
+            so 22 tokens per sentence implies 8.5 chars/token against the repo's own measured 4.5
+            (config/agent_context.yaml#prefill_budget.ab_probe.chars_per_token_measured, BUG-794) - i.e. the
+            old value makes a prompt roughly TWICE the requested size. That defect is NOT fixed here: fixing it
+            would change every `lc_reasoning` item and invalidate its stored rows, which is its own act. The
+            parameter exists so a NEW tier can ask for the size it means through the declared rate instead.
+    """
     nums = [rng.randint(10, 99) * 3 for _ in range(6)]
     ans = str(sum(nums[:3]) - nums[3] + nums[4] * nums[5] % 97)
-    sents = [FILLER for _ in range(max(4, target_tokens // 22))]
+    per_sent_tokens = max(1, int(per_sent_tokens))
+    sents = [FILLER for _ in range(max(4, target_tokens // per_sent_tokens))]
     for k, v in enumerate(nums):
         sents.insert((k + 1) * len(sents) // 8, " Ledger entry " + chr(65 + k) + " carries the value " + str(v) + ". ")
     body = "".join(sents)
@@ -309,6 +324,181 @@ def suite_lc_reasoning() -> list[dict]:
         prompt, _q, ans = build_lc_reasoning(16000, rng)
         out.append({"id": "lcr-" + str(k), "system": NO_COT, "max_tokens": 300, "ctx_tokens": 16000,
                     "user": prompt, "grader": lambda pred, a=ans: grade_numeric(pred, a)})
+    return out
+
+
+_LONG_CONTEXT_TIER = "long_context"
+
+
+def _regime_tier(name: str) -> dict:
+    """Read a DECLARED size tier from config/eval_integrity.yaml#regime_tiers (T-313 increment 2).
+
+    WHY THE SIZE IS NOT A LITERAL HERE (C12, BUG-257). `suite_niah` above still carries the tiers
+    (4000, 12000, 24000) it was written with, and the tier that BROKE it - 32,000 - was a literal too, so
+    nothing could refuse it before the run spent one refused call per model to learn that the engine's
+    granted window is 32,768. A declared tier can be argued with, cited and gated; a literal can only be
+    edited, by whoever remembers why it was that number.
+
+    Args:
+        name: the tier's key under `regime_tiers`, e.g. `long_context`.
+
+    Returns:
+        The tier block, with `tokens`, `items` and `max_tokens` proven to be positive integers.
+
+    Raises:
+        RuntimeError: the config, the block or one of its three integers is absent or malformed (C16: a
+            measurement size that silently defaults is a size nobody chose).
+    """
+    import yaml  # local import: optional dependency for this suite only
+
+    path = ROOT / "config" / "eval_integrity.yaml"
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - re-raised with the path named, never swallowed
+        raise RuntimeError("regime tiers unreadable: " + str(path) + ": " + type(exc).__name__) from exc
+    tier = (doc.get("regime_tiers") or {}).get(name)
+    if not isinstance(tier, dict):
+        raise RuntimeError("no regime_tiers." + name + " is declared in " + str(path)
+                           + " - a suite may not invent its own size (C12)")
+    for key in ("tokens", "items", "max_tokens"):
+        val = tier.get(key)
+        if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+            raise RuntimeError("regime_tiers." + name + "." + key
+                               + " must be a positive integer, got " + repr(val))
+    return tier
+
+
+def _filler_chars_per_token() -> float:
+    """THIS FILLER's measured chars-per-token rate, from its one declared home (C12, BUG-794/BUG-1383).
+
+    WHY THE FILLER'S OWN RATE AND NOT THE REPO'S. The prefill probe declares 4.5, measured on "the quick brown fox
+    jumps over the lazy dog." - a different string with a different rate. Using it here is what made a first
+    version of this tier build ~1.9x the size it claimed. MEASURED 2026-11-10 on gpt-oss-20b-MXFP4-Q8: a
+    `niah-4000-0` prompt of 34,237 characters was counted by the server at 5,931 prompt tokens = 5.77 chars/token
+    for THIS filler. That measurement is declared at config/eval_integrity.yaml#eval_filler, with its provenance,
+    and this reader asks that home rather than carrying a number of its own.
+
+    Raises:
+        RuntimeError: the declaration is absent or not a positive number (C16: a conversion that silently
+            defaults turns a measurement into a guess).
+    """
+    import yaml  # local import: optional dependency for this suite only
+
+    path = ROOT / "config" / "eval_integrity.yaml"
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - re-raised with the path named
+        raise RuntimeError("eval filler rate unreadable: " + str(path) + ": " + type(exc).__name__) from exc
+    rate = (doc.get("eval_filler") or {}).get("chars_per_token_measured")
+    if isinstance(rate, bool) or not isinstance(rate, (int, float)) or rate <= 0:
+        raise RuntimeError("eval_filler.chars_per_token_measured must be a positive number in " + str(path)
+                           + ", got " + repr(rate) + " (BUG-794)")
+    return float(rate)
+
+
+def _tier_grants(tokens: int, max_tokens: int) -> dict[str, int]:
+    """The candidate ids whose DECLARED GRANT can hold this tier (BUG-257, BUG-1380/BUG-1381).
+
+    The number that decides admissibility is `served_ctx.tokens` - what the engine will ACCEPT for that
+    id - and NOT the artifact's own window: the two differ by up to 8x on this box (gpt-oss holds 131,072
+    and is granted 32,768), and only the grant decides whether a request is answered or refused with a
+    400. A tier above every declared grant is unmeasurable for every id at once.
+
+    Args:
+        tokens: the tier's prompt size.
+        max_tokens: the tier's answer budget, which the prompt must leave room for.
+
+    Returns:
+        A model -> granted-window map for the ids that hold the tier, in register order. Empty means the tier is
+        unbuildable.
+
+    Raises:
+        RuntimeError: the register is absent or unreadable - a legality check that cannot read the
+            register must not pass by default (C16).
+    """
+    import yaml  # local import: optional dependency for this suite only
+
+    path = ROOT / "config" / "hardware_profile.yaml"
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001 - re-raised with the path named
+        raise RuntimeError("seat register unreadable: " + str(path) + ": " + type(exc).__name__) from exc
+    need = int(tokens) + int(max_tokens)
+    out: dict[str, int] = {}
+    for row in doc.get("candidates") or []:
+        if not isinstance(row, dict):
+            continue
+        grant = (row.get("served_ctx") or {}).get("tokens")
+        if isinstance(grant, int) and not isinstance(grant, bool) and grant >= need:
+            out[str(row.get("model"))] = grant
+    return out
+
+
+def suite_lc_deep() -> list[dict]:
+    """The long_context seat's OWN regime: `build_lc_reasoning` AT the declared tier (T-313 increment 2).
+
+    WHY THIS SUITE AND NOT A NEW INSTRUMENT. `suite_lc_reasoning` above already asks a question that
+    needs six ledger values SPREAD across the document - total the first three, subtract the fourth,
+    multiply the fifth by the sixth modulo 97 - so it cannot be answered by attending to one position,
+    which is what a needle fixture can be. The instrument is right; only its SIZE was wrong: 16,000
+    tokens for a seat DEFINED above 132,000 (config/seat_receipts.yaml records that seat as
+    WRONG_REGIME, not as an absence). Reusing the builder AND `grade_numeric` keeps the two readings
+    comparable across regimes instead of creating a second, incomparable one (C21).
+
+    COST IS DECLARED SO NOBODY RUNS THIS BY ACCIDENT. MEASURED 2026-11-10: a 135K prefill on a 4B artifact
+    ran 13-16 minutes (~150 tok/s) and the engine reserved +18.32 GB of KV for the prompt alone, so a 3-item
+    cell plus the preflight gate's own call is ~1-1.5 h PER MODEL. Hence `OPT_IN_SUITES` below: this suite is
+    named, never drawn by a default sweep.
+
+    Returns:
+        Three items at the declared tier, each with the tier's answer budget and a deterministic grader.
+
+    Raises:
+        RuntimeError: the tier is undeclared/malformed, or no registered candidate is GRANTED enough
+            window to hold it - which is exactly the defect BUG-257 recorded as an unmeasurable tier.
+    """
+    tier = _regime_tier(_LONG_CONTEXT_TIER)
+    tokens, budget = int(tier["tokens"]), int(tier["max_tokens"])
+    grants = _tier_grants(tokens, budget)
+    if not grants:
+        raise RuntimeError(
+            "the declared " + _LONG_CONTEXT_TIER + " tier (" + str(tokens) + " prompt + " + str(budget)
+            + " output) is above EVERY candidate's granted window - a tier nobody can hold is unmeasurable, "
+            "and building it would spend one refused call per model to learn what "
+            "config/hardware_profile.yaml#candidates already says (BUG-257)")
+    # THE PROMPT IS SIZED THROUGH THIS FILLER'S MEASURED RATE, NOT THROUGH THE BUILDER'S OLD CONSTANT. MEASURED
+    # 2026-11-10: `FILLER` is 188 chars, and the builder's historical 22 tokens/sentence implies 8.5 chars/token
+    # while this filler's measured rate is 5.77 (config/eval_integrity.yaml#eval_filler, counted by the server on a
+    # real `niah-4000-0` prompt). Built the old way an item labelled 135,168 is ~76K tokens - a THIRD of the tier
+    # it claims. Sized through the measured rate, the estimate is then checked against the SMALLEST holding grant
+    # before anything is sent. The AUTHORITY on the final size is still the engine's own `prompt_tokens`, which the
+    # harness now records per row: this guard stops an impossible request, it does not certify the size.
+    cpt = _filler_chars_per_token()
+    # FLOOR, not round: flooring the tokens-per-sentence makes the built prompt land ON or just above the declared
+    # tier, where rounding could leave it a fraction under - and a reading "just below the seat's floor" is the one
+    # number this tier exists to exceed. The band check below bounds the overshoot.
+    per_sent = max(1, int(len(FILLER) / cpt))
+    floor_grant = min(grants.values())
+    rng = random.Random(SEED + 2)
+    out: list[dict] = []
+    for k in range(int(tier["items"])):
+        prompt, _q, ans = build_lc_reasoning(tokens, rng, per_sent_tokens=per_sent)
+        estimated = int(round(len(prompt) / cpt))
+        if not tokens <= estimated <= int(tokens * 1.10):
+            raise RuntimeError(
+                "the " + _LONG_CONTEXT_TIER + " item built to an estimated " + str(estimated) + " tokens, outside "
+                "[" + str(tokens) + ", " + str(int(tokens * 1.10)) + "] - the declared rate (" + str(cpt)
+                + " chars/token) and this FILLER disagree, so the item would measure a regime other than the one "
+                "it claims (BUG-794: an assumed rate published a truncation that did not exist)")
+        if estimated + budget > floor_grant:
+            raise RuntimeError(
+                "the " + _LONG_CONTEXT_TIER + " item built to " + str(estimated) + " tokens (+" + str(budget)
+                + " output) does not fit the smallest holding grant (" + str(floor_grant) + ", "
+                + min(grants, key=lambda m: grants[m]) + ") - sending it would be a refused call that reads "
+                "like a model failure (BUG-257)")
+        out.append({"id": "lcd-" + str(k), "system": NO_COT, "max_tokens": budget,
+                    "ctx_tokens": tokens, "user": prompt,
+                    "grader": lambda pred, a=ans: grade_numeric(pred, a)})
     return out
 
 
@@ -823,7 +1013,19 @@ SUITES: dict[str, Callable[[], list[dict]]] = {
     "plan_quality": _suite_plan_quality,
     "delegation": suite_delegation, "voting": suite_voting, "abstain": suite_abstain,
     "summ_extractive": suite_summ_extractive,
+    # WHY a SECOND long-context suite exists (T-313 increment 2, 2026-11-10): `lc_reasoning` above is the
+    # right instrument asking its question at the wrong SIZE - 16,000 tokens for a seat defined above
+    # 132,000. This is the same builder and the same grader at the seat's own declared tier
+    # (config/eval_integrity.yaml#regime_tiers.long_context), so the two readings differ in regime and in
+    # nothing else.
+    "lc_deep": suite_lc_deep,
 }
+
+#: SUITES THAT ARE NAMED, NEVER DRAWN (T-313 increment 2, MEASURED 2026-11-10). A default sweep iterates
+#: SUITES, so a suite that costs ~1-1.5 hours per model would turn a 20-minute bench into a 4-hour one
+#: and the operator would stop running the bench at all. Cost is a DECLARED property of an instrument, so
+#: main() filters this set out unless a run names the suite explicitly.
+OPT_IN_SUITES: frozenset[str] = frozenset({"lc_deep"})
 
 
 # RETIRED MODELS (D-2637 gate [[G3]], retired 2026-09-16). A retired model is not in the oMLX

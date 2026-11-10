@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1224,
-  "open_n": 304,
+  "total_ids": 1226,
+  "open_n": 306,
   "closed_n": 918,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3113,6 +3113,27 @@
         "scripts/hardware_calibrate.py",
         "scripts/lib/calib_reading.py",
         "scripts/measure_prefill.py"
+      ]
+    },
+    {
+      "id": "BUG-1382",
+      "title": "(HIGH, OPEN 2026-11-10) \u2014 A 135K-TOKEN PREFILL STARVES THE WHOLE ENGINE FOR QUARTER OF AN HOUR AND LOGS NOTHING WHILE IT DOES: the operator",
+      "events": 1,
+      "artifacts": [
+        "config/eval_integrity.yaml",
+        "config/seat_receipts.yaml",
+        "scripts/measure_prefill.py",
+        "tools/bench_preflight.py"
+      ]
+    },
+    {
+      "id": "BUG-1383",
+      "title": "(HIGH, OPEN 2026-11-10) \u2014 EVERY LONG-CONTEXT TIER IN THIS TREE IS MISLABELLED BY ~1.5x: `ctx_tokens: 4000` was MEASURED at 5,931 real",
+      "events": 1,
+      "artifacts": [
+        "config/eval_integrity.yaml",
+        "config/seat_receipts.yaml",
+        "tools/eval_suites.py"
       ]
     }
   ],

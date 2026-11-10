@@ -253,6 +253,19 @@ seats:
     #:       serve the seat, which this reading now contradicts, and correcting a DECLARATION is its own act with
     #:       its own evidence bar (D-3038). It does not cover the false-approve number (b). And it does not
     #:       change the seat's `what`, `proprietary: false`, or any other row.
+    #: INCREMENT 5, THE SOVEREIGN RUNG IS DECLARED — OWNER WORD 2026-11-10 (T-313). Increment 4(d) said this row
+    #: does not give the seat a sovereign rung and that the escalation_policy reason had to be corrected as its
+    #: own act. BOTH HAVE NOW LANDED, in that order: the false reason was withdrawn on measurement earlier the
+    #: same day, and on the OWNER WORD (option 1) the LOCAL holder is DECLARED at
+    #: config/escalation_policy.yaml#role_assignment.seats[long_context].fallback_3 — LOCAL Qwen3.6-35B-A3B-oQ4e-
+    #: mtp, 262,144 ctx, cost 0, sovereign, the SAME artifact measured below. It is a FALLBACK and not the
+    #: primary: the cloud rungs stay ahead of it, so no working route is displaced and nothing that answered
+    #: before stops answering. The openrouter WATCH entry was DEMOTED to `fallback_4` rather than deleted (D-3038)
+    #: and placed AFTER the local rung, because a real sovereign route must not queue behind an unproven one.
+    #: WHAT THIS STILL DOES NOT CLAIM. That the seat carries 1M: it carries 262,144 here and the seat's own floor
+    #: is above 132K, which is the whole of the (1) defect withdrawn above. And that a false-approve number exists
+    #: for this class: it does not (increment 4(b)) — a declaration that the seat is SERVABLE is not a claim that
+    #: the seat is SAFE, and those are different sentences.
   - role: summarisation_with_source
     class: summarise_with_source_in_context
     evidence: DRIFT_ONLY

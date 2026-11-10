@@ -671,8 +671,18 @@ role_assignment:
       proprietary: false
       primary: 'nvidia/nemotron-3-ultra-550b-a55b — 1,000,000 ctx, measured answering'
       fallback_2: 'nvidia/stepfun step-5-preview — 1M ctx, 41-110 s: usable ONLY where context is the point'
-      fallback_3: 'openrouter nvidia/nemotron-3-ultra-550b-a55b:free — the SAME referent (D-3034), and only 1 of
-                   2 asks carried a tool call, so it is a WATCH entry, not a route'
+      fallback_3: 'LOCAL Qwen3.6-35B-A3B-oQ4e-mtp — 262,144 ctx, cost 0, sovereign. MEASURED 2026-11-10 at the
+                   seat OWN declared tier: 135,309 engine-counted prompt tokens, 3 of 3 correct, +2.50 GB of KV
+                   against the 4B probe 18.32 GB (config/seat_receipts.yaml#long_context, state
+                   MEASURED_AT_TIER). DECLARED ON THE OWNER WORD 2026-11-10 (option 1), mirroring the plan seat
+                   line above rather than inventing a second pattern (C21). It is a FALLBACK, not the primary:
+                   the cloud rungs stay ahead of it, so this removes nothing that already works — what it
+                   removes is the withdrawn claim that no sovereign rung exists, and it gives PUBLIC
+                   long-context material a route that never leaves the machine (C3 outranks C1).'
+      fallback_4: 'openrouter nvidia/nemotron-3-ultra-550b-a55b:free — the SAME referent as the primary
+                   (D-3034), and only 1 of 2 asks carried a tool call, so it is a WATCH entry, not a route.
+                   RANKED LAST ON PURPOSE and placed after the LOCAL rung: a WATCH entry is a thing being
+                   watched, and a real sovereign route does not queue behind an unproven one.'
       note: 'SUPERSEDED 2026-11-10 ON MEASUREMENT (T-313 / D-3038: the superseded wording is QUOTED, not deleted).
              It read: "no LOCAL model on this machine carries 1M context, so this seat has no sovereign fallback —
              which is exactly why it may only ever carry public material". Two defects in one sentence.
@@ -683,9 +693,13 @@ role_assignment:
              ENGINE-COUNTED tokens at +2.50 GB of KV and answered 3 of 3 (config/seat_receipts.yaml#long_context,
              state MEASURED_AT_TIER). A local model DOES carry this seat, so the assertion that it has no
              sovereign fallback is WITHDRAWN here rather than left standing on a stale premise.
-             WHAT IS DELIBERATELY NOT DONE IN THIS BLOCK: no local rung is DECLARED. Correcting a false reason is
-             a factual act; ADDING A ROUTE changes where work goes and what it costs, so the measured candidate
-             is named and left for the owner word (T-313 increment 5) instead of being promoted by this edit.'
+             WHAT WAS DELIBERATELY NOT DONE IN THAT BLOCK, AND WHAT SUPERSEDED IT THE SAME DAY: correcting a false
+             reason is a factual act, while ADDING A ROUTE changes where work goes and what it costs — so the
+             candidate was named and left for the owner word. THE WORD WAS GIVEN 2026-11-10 (option 1) and the
+             rung is now DECLARED as `fallback_3` above, with the openrouter WATCH entry demoted to `fallback_4`
+             rather than deleted (D-3038). This paragraph is retained because it is the record of why the
+             correction stopped where it did, and a reader who finds only the outcome would not know that a
+             one-line route change was deliberately held for a human.'
     - role: r5_review_and_classification
       what: 'the generator/verifier split (R5) and S4 discipline classification — over REPO CODE'
       proprietary: true

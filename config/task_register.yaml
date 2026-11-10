@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-10'
+updated: '2026-11-11'
 tasks:
 - id: T-1
   priority: MUST
@@ -253,6 +253,12 @@ tasks:
   - D-2969
   evidence: r5_review_gate.yaml max_source_chars vs the two module sizes (2026-10-12)
   gate: none
+  result: 'MEASURED 2026-11-10: the cap bit exactly as this row predicted. tools/eval_suites.py reached 108,523 bytes when the third seat fixture landed (T-313 increment 5), so it could not carry an R5
+    verdict and the commit rail refused EVERY edit to it - including the edit that documents why it cannot be reviewed. Repaired by the declared remedy and not by a cap raise: the three seat fixtures moved
+    to tools/eval_seat_fixtures.py, leaving 67,046 + 44,476 bytes, with SEVEN instrument digests asserted byte-identical across the move so the split is provably inert (BUG-1123). THE ORDERING CONSTRAINT
+    IS NOW KNOWN AND IS NOT OBVIOUS: check_boundary_rehearsal materialises the tree with git archive HEAD and overlays only the DECLARED mutation subjects, so a NEW module cannot be declared as a consumer
+    in the commit that first adds it - the rehearsal then refuses a file it cannot see, and the declaration and the file must land in SEPARATE commits. STILL OPEN FOR THE FILES THIS ROW NAMES (stage4_merge.py,
+    stage2_extract.py). AND THE NEXT ONE IS ALREADY VISIBLE: tools/model_eval_suite.py is 95,064 bytes, 4,936 from the same cliff, so the next fixture added there crosses it.'
 - id: R-1
   priority: MUST
   state: rule
@@ -2794,7 +2800,26 @@ tasks:
     RATHER THAN THE CODE and both are fixed: every item briefly printed its values in SORTED order against bucket names declared in DRAW order, attaching each number to the WRONG bucket while the grader
     stayed solvable - a fixture that is solvable in the grader and unsolvable in the prompt scores every model at zero and reads as a capability failure; and `_seat_fixture` had hardcoded fixture 1 own
     fields (source_facts, max_words) so it would have REFUSED every later fixture for lacking a word cap it has no use for - the closed set is now declared by the caller, keeping ONE reader (C21). WHAT
-    REMAINS: ONE fixture, `deep_analysis`, deliberately LAST because a public analogue of strategic reasoning has the softest grader in the set and a soft grader is how an instrument lies.'
+    REMAINS: ONE fixture, `deep_analysis`, deliberately LAST because a public analogue of strategic reasoning has the softest grader in the set and a soft grader is how an instrument lies. INCREMENT 5,
+    FIXTURE 3 BUILT AND PROVEN ANSWERABLE, NOT YET READ: `evidence_decision` (the deep_analysis seat, 12 items, budget 512, declared at config/eval_integrity.yaml#seat_fixtures.evidence_decision) prints
+    a table of six invented measured candidates and a DECLARED rule, and grades three fields EXACTLY - the recommendation, the excluded set and the HEADROOM the rule costs - because the gap this closes
+    is no quality reading, and a quality reading graded by another model would be an opinion wearing a number (D-3277 clause 5). The highest-accuracy candidate is ALWAYS infeasible by construction, so the
+    winner is never the best row and headroom is always positive: a table where the top row simply wins measures sorting, not judgement. MEASURED by temp/probe_evdec.py in a fresh interpreter, byte-identical
+    under PYTHONHASHSEED 1 / 99999 / random: 12/12 items are answerable from the PRINTED TEXT ALONE, re-derived by an INDEPENDENT application of the rule to the table as printed rather than by calling the
+    code under test; the highest-accuracy row is infeasible on 12/12 and a reply naming it is refused on 12/12; headroom spans 2..21 and is strictly positive on every item; the excluded set is 5 of 6 candidates
+    on every item and a SUBSET is refused; and every grader end behaves (prose, empty object, two objects, a bare list, headroom off by one, headroom missing, a repeated name accepted because a name listed
+    twice is a format artefact and this grades the analysis). THREE DEFECTS FOUND AND FIXED BEFORE ANY DIGEST WAS TAKEN. (1) THE IDENTITY TRAP AGAIN: the grader held a frozenset in its closure and `_grader_identity`
+    serialises closure cells with default=str, so string hashing re-fingerprinted the instrument EVERY PROCESS - MEASURED 3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under the three seeds, now
+    501d2e6a2290d03a under all three, with the set built inside the grader (the same failure fixture 1 hit with `allowed`, now named in the code at both sites). (2) DEAD RESOLUTION CODE: the builder refused
+    ANY accuracy tie among feasible rows, which made `_rule_select` two tie-break keys unreachable while the rule printed them in every prompt (C19); it now refuses only a tie on all three keys, the one
+    shape the declared rule cannot break, and MEASURED it changed ZERO of these 12 items because the guard never fired on an accepted draw. (3) AN AMBIGUOUS WORD IN THE PROMPT: excluded lists EVERY candidate
+    the rule removes reads two ways, and the wrong reading is a false reject on a perfect analysis (the BUG-262 class), so the prompt now says every candidate OTHER than the recommended one - both the infeasible
+    ones and the feasible ones it beat. NAMED GAP, NOT A COVERAGE CLAIM (D-3038): the rule cost tie-break binds on 0 of the 12 items, so a model that ignores that clause still scores 12/12; forcing one
+    would mean a second construction path for a secondary clause of an instrument whose whole point is the primary one. THE INCREMENT ALSO FORCED A SPLIT. Fixture 3 took tools/eval_suites.py to 108,523
+    bytes against the 100,000-byte deep-tier cap, and an over-cap file can never carry an R5 verdict, so the commit rail refused the file - correctly. The three seat fixtures moved to tools/eval_seat_fixtures.py
+    (67,046 + 44,476 bytes, both reviewable), with SEVEN instrument digests ASSERTED byte-identical across the move rather than assumed (T-221/T-320: split, never a cap raise), and SEVEN grader ends plus
+    12/12 solvability re-proven after the move. WHAT REMAINS: the READING itself, on gpt-oss-20b-MXFP4-Q8, gemma-4-E4B-it-MLX-4bit and Qwen3.6-35B-A3B-oQ4e-mtp at the fixed 512 budget - and deep_analysis
+    stays REACHABILITY_ONLY until those numbers exist. This increment lands an instrument and its proof of answerability, and no reading.'
 - id: T-314
   priority: MUST
   state: done

@@ -36,13 +36,21 @@ fixture:
   # MEASURED 2026-09-27: recompute_decision_summary.py --selftest checks its own bug citations against the
   # register, so it reads governance/bug_status.json; while the fixture did not carry it, EVERY baseline of that
   # runner was red and the gate reported the MUTATION as the fault. A declared input that EXISTS is the point.
-  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/eval_grading.py, tools/eval_suites.py, tools/model_output_contract.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
+  include_files: [scripts/ingest_relabel_rulings.py, scripts/reanchor_retrieval_goldens.py, justfile, governance/bug_status.json, pipeline/feedback.py, pipeline/pipeline_paths.py, scripts/reanchor_retrieval_goldens.py, config/pipeline_config.yaml, maxwell_mcp_server.py, pipeline/corroboration.py, pipeline/stage6_okf_export.py, pipeline/stage6b_anytype_push.py, pipeline/ingest_gate.py, pipeline/book_metadata.py, pipeline/io_guard.py, pipeline/stamp.py, scripts/agent_context_probe.py, knowledge pipeline/checkpoints/book_metadata.jsonl, governance/duplicate_adjudication.json, governance/MUTATION_JOURNAL.jsonl, tools/model_eval_suite.py, tools/eval_grading.py, tools/eval_suites.py, tools/eval_seat_fixtures.py, tools/model_output_contract.py, tools/r5_reviewer_fixture.py, tools/plan_quality_fixture.py, governance/METRICS.jsonl, pipeline/retrieval_benchmark.py]
   # ^ MEASURED 2026-11-06 (D-3353, `over_block_ceiling_is_load_bearing`): the bench ceilings' runner is
   #   tools/model_eval_suite.py and its import chain is FLAT SIBLINGS (eval_grading, eval_suites) plus the two
   #   fixture modules eval_suites imports at the bottom of its own file - `include_dirs` carries only scripts and
   #   config, so without these five the runner would not exist in the fixture and the baseline would red for a
   #   MISSING FILE rather than for the mutation (the BUG-589 shape, one declaration over). Carried
   #   FILE-GRANULARLY, the discipline the note below states: a whole `tools/` would carry harnesses no runner reads.
+  # ^ MEASURED 2026-11-10 (the T-111/T-320 split, `tools/eval_seat_fixtures.py`): THE CHAIN GREW A THIRD
+  #   SIBLING, and it was added here IN THE SAME CHANGE rather than after the ladder found it. The three seat
+  #   fixtures left tools/eval_suites.py because that file crossed the 100,000-byte deep-tier cap and an
+  #   over-cap file can never carry an R5 verdict, so every edit to it was blocked; eval_suites now imports the
+  #   new module at module scope, which puts it in the RUNNER's import chain exactly like model_output_contract
+  #   above. Without this line the loader hits ImportError and the ladder reads a RED "for an undeclared
+  #   reason" - the crash this file exists to distinguish from a mutation. Still FILE-GRANULARLY: the loader
+  #   reads what the runner IMPORTS, never what `tools/` happens to contain.
   # ^ MEASURED 2026-11-10 (T-374/D-3423, the same four mutations): THE CHAIN GREW A SIBLING AND THIS LIST DID NOT
   #   KNOW IT. T-374's bytes pushed tools/model_eval_suite.py past the deep-tier cap, so the output contract moved
   #   to tools/model_output_contract.py (BUG-746/T-221) and the harness now imports it at module scope. Without

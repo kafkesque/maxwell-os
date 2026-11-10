@@ -56,6 +56,7 @@ SKIP_DIRS = frozenset(
 # ruff: noqa: I001
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_gate_oracle import ceiling_fault  # noqa: E402 - the ONE implementation of the shrink-only rule
+from lib.write_guard import temp_beside  # noqa: E402 - BUG-1240: the ONE place a temp name is chosen (C6)
 from lib.decidability import REASONS, command_targets  # noqa: E402 - the ONE home of the vocabulary
 
 
@@ -249,11 +250,17 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     state.parent.mkdir(parents=True, exist_ok=True)
-    tmp = state.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps({"undecidable": undecidable, "ceiling": ceiling}) + "\n", encoding="utf-8"
-    )
+    tmp = temp_beside(state)  #: BUG-1240: unique per process, never a name two runs share
+    payload = json.dumps({"undecidable": undecidable, "ceiling": ceiling}) + "\n"
+    tmp.write_text(payload, encoding="utf-8")
     tmp.replace(state)  #: C6 - atomic replace, never a torn count
+    #: THE WRITE IS READ BACK (R5 deep review, 2026-11-10): the state file is the artifact a later reader compares a
+    #: ceiling against, so the bytes on disk must be PROVED to be the bytes intended rather than assumed from a
+    #: successful rename. A write nobody read back is a claim, not a write (C16).
+    if state.read_text(encoding="utf-8") != payload:
+        print("FAIL: " + str(state.relative_to(ROOT)) + " does not read back the bytes that were written - the "
+              "count a later reader compares its ceiling against is unproved (C16)", file=sys.stderr)
+        return 1
 
     if args.receipt:
         from lib.write_guard import OWNED_ANY, write_document

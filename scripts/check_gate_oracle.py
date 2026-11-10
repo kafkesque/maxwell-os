@@ -51,6 +51,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+#: The path bootstrap runs BEFORE the first-party import it enables (the same shape check_task_decidability declares):
+#: BUG-1240's remedy is ONE helper, so this rail imports it rather than composing a temp name of its own (C12).
+sys.path.insert(0, str(ROOT / "scripts"))
+from lib.write_guard import temp_beside  # noqa: E402
+
 REGISTER = ROOT / "config" / "task_register.yaml"
 #: The rail's tolerated-fault ceiling and its trigger path: ONE home, read at run time (T-367, C12).
 GATE_CFG = ROOT / "config" / "gate_oracle.yaml"
@@ -396,12 +401,17 @@ def main(argv: list[str]) -> int:
             print(f"REFUSED: {verdict}", file=sys.stderr)
             return 1
         state_path().parent.mkdir(parents=True, exist_ok=True)
-        tmp = state_path().with_suffix(".tmp")
-        tmp.write_text(
-            json.dumps({"observed_faults": len(faults), "ceiling": ceiling}) + "\n",
-            encoding="utf-8",
-        )
+        tmp = temp_beside(state_path())  #: BUG-1240: unique per process, never a name two runs share
+        payload = json.dumps({"observed_faults": len(faults), "ceiling": ceiling}) + "\n"
+        tmp.write_text(payload, encoding="utf-8")
         tmp.replace(state_path())  #: C6 - atomic replace, never a torn count
+        #: THE WRITE IS READ BACK (the same clause the decidability rail carries, R5 deep review 2026-11-10): the
+        #: state file is what a later run compares its fault count against, so the bytes on disk must be PROVED to
+        #: be the bytes intended rather than assumed from a successful rename (C16).
+        if state_path().read_text(encoding="utf-8") != payload:
+            print("FAIL: " + str(state_path().relative_to(ROOT)) + " does not read back the bytes that were "
+                  "written - the count a later run compares its ceiling against is unproved (C16)", file=sys.stderr)
+            return 1
         return 0
 
     if args.json:

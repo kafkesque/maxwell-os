@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1216 bugs (304 open / 910 closed / 2 held; highest OPEN = BUG-1373) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1218 bugs (305 open / 911 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 168 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 73 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (1) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -40593,3 +40593,59 @@ changed" — and this morning it WAS red on history nobody had changed, because 
 that sentence was written. A pin tolerates a LEGACY shape and never a NEW one, so the sentence was false in the one
 direction that matters. It now states what is true: the debt it tolerates is the two pins and nothing else, the count is
 0 today, and the comment claims nothing about tomorrow.
+
+## BUG-1374 (MED, OPEN 2026-11-10) - FIVE DELEGATE ACTS FROM 2026-11-09 LEFT NO TRACE, AND THE COVERAGE DECLARATION FORBIDS ADDING THEM: THE LADDER STOPS HERE AND THAT IS THE CORRECT READING
+
+WHAT THE LADDER SAW. Walking `just health` to green after BUG-1371, line 86 refused: `delegate_journal.py coverage`
+reports **5 FAULT(S)** — sessions `20261109_1` (born 12:53:17), `_2` (12:53:39), `_3` (13:35:46), `_4` (14:37:04) and
+`_5` (16:32:28) are "a DELEGATED ACT with no declared beginning: no `start` row exists for it and no end row claims it".
+
+WHY THEY ARE REAL AND NOT A READER FALSE POSITIVE. The harness's own store was read rather than the journal's opinion:
+`~/.local/share/goose/sessions/sessions.db` carries all five with `session_type = sub_agent`, `name = 'Delegated task'`,
+the same working directory and parent `20261107_1`. They are delegate acts performed on 2026-11-09 by the sitting that
+preceded this one, and not one of them declared itself before the call (D-3036).
+
+WHY THEY CANNOT BE REPAIRED BY THE OBVIOUS ROUTE. `config/agent_surface.yaml#coverage.legacy_unjournaled` holds the 15
+acts from 2026-11-03..05 and declares itself **SHRINK-ONLY** in its own comment: "a NEW unjournaled session is a fault,
+not a new row here". Writing these five into that list would convert a fault into a declared exemption and would falsify
+the one property the list exists to guarantee. Back-dating a `start` row is worse: the row's whole meaning is that it was
+written BEFORE the call, so a retro-row is a lie with a timestamp. There is no honest repair for a past untraced act, and
+this bug does not pretend otherwise.
+
+WHAT IT COSTS AND WHAT IT DOES NOT. `just health` cannot be green while these five sit inside the 300-newest scan window,
+so any handoff claiming a green ladder today is wrong — the correct claim is "green THROUGH the governance rails, red on
+an untraced act from 2026-11-09". The register keeps the fact instead of the green: a rail that can be greened by adding
+rows to its own exemption list is a rail that reports nothing.
+
+THE PREVENTION, WHICH IS THE ONLY CLOSABLE PART. The rule is D-3036's and it is unchanged: declare `start` with purpose,
+model, writable files and wall budget BEFORE the delegate call. Note for the next sitting: the tool snapshot this session
+carries has NO `delegate` tool at all (`Unknown tool "delegate"`), so any delegation is via the harness's own route and
+must journal itself there rather than assume the agent can.
+
+## BUG-1375 (MED, FIXED 2026-11-10) - TWO RAILS STILL DERIVED A TEMP NAME FROM THEIR DESTINATION, AND NEITHER READ ITS OWN WRITE BACK
+
+FOUND BY WALKING THE LADDER, not by looking for it. `just health` refused at its temp-name rail with two faults:
+`scripts/check_gate_oracle.py:399` and `scripts/check_task_decidability.py:252` both did `state.with_suffix(".tmp")` and
+then renamed onto the destination. That is BUG-1240's exact shape — the rename is atomic and the WINDOW is not, so run
+B's temp file can be the bytes run A renames into place, and an artifact can carry another run's number while both
+processes report success. Both are outside BUG-1240's own 22-site census, which is the second time a hand count of this
+class has been short (the rail's docstring records the first).
+
+THE FIX is the rail's own declared remedy and nothing else: `temp_beside(destination)`, the ONE place a temp name is
+chosen, imported rather than re-implemented (C12). `scripts/check_gate_oracle.py` gained the path bootstrap it did not
+have; `scripts/check_task_decidability.py` already had one. The rail now reads **0 site(s) deriving a temp name from a
+destination**, 748 modules scanned.
+
+THE SECOND DEFECT WAS FOUND BY THE REVIEWER, WHICH IS THE POINT OF HAVING ONE. The first R5 draw on
+`check_task_decidability.py` came back **REJECT**: "the helper performs an atomic replace but does not read back the
+file to confirm that the written bytes match the intended content ... any script that mutates external state must
+verify its own work ... leaving a silent failure possibility". That is correct and it applied to BOTH rails, which
+write the fault count a later run compares its own ceiling against. Each now keeps the payload it wrote and, after the
+rename, reads the destination back and REFUSES with rc 1 when the bytes differ - a write nobody read back is a claim,
+not a write (C16). Both files re-drew APPROVE (`check_gate_oracle.py` `d0c052861b0211b0`,
+`check_task_decidability.py` `4fa7fbd4e9008ce4`), both selftests green (13/13 and the vocabulary's three reasons), and
+the rails themselves read clean on the live tree.
+
+WHAT THIS DOES NOT CLAIM. It does not claim the two rails had ever produced a torn count - the hazard is a WINDOW, and
+no receipt here shows it opening. It claims the class BUG-1240 declared closed was still open in two places, and that
+the ladder caught it while every governance rail was green.

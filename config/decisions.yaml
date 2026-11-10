@@ -35506,3 +35506,48 @@ decisions:
   - governance/buglog.md
   supersedes: []
   does_not_supersede: []
+- id: D-3425
+  date: '2026-11-10'
+  state: RESOLVED
+  category: MODEL ROUTING / ELIGIBILITY / MEASUREMENT (BUG-1380, BUG-1381)
+  title: THE WINDOW AN ID IS GRANTED IS NOW AN ELIGIBILITY TEST AND A CONTESTED DECLARATION - the three quantities separated, a dated reading superseded instead of refuted, and the rail that already owned
+    the question extended rather than duplicated
+  decision: 'BUG-1380 named a conflict between a declared window and a served one. Measured today, the conflict resolves into THREE quantities that had been collapsed into one number: a ROLE requires `roles.<role>.min_ctx`,
+    an ID is GRANTED `candidates[].served_ctx.tokens` (an explicit per-id knob in `~/.omlx/model_settings.json`, or the artifact''s own window when no knob exists), and the ARTIFACT can hold `served_ctx.artifact_ctx`.
+    Four canonical ids carry an identical explicit grant of 32,768 while their artifacts hold 131,072-262,144 and their namespaced twins serve the same bytes at the artifact''s window, so a grant is a POLICY
+    and never a capability. What landed is four acts, one per quantity: (1) the register DECLARES the granted window on all ten candidate rows with a clock; (2) `config/agent_context.yaml#measured_20261014`
+    is SUPERSEDED, not rewritten - its numbers were true on 2026-10-14 and stay in the file as the dated reading they are; (3) `scripts/lib/calib_reading.py` declares the window (raising on a missing or
+    malformed declaration, C16) and refuses a role whose `min_ctx` exceeds it, and `scripts/hardware_calibrate.py#resolve` applies that refusal to BOTH the measured pool and the roofline branch, rendering
+    it in the generated face as `roles.<role>.refused[]` with the arithmetic named; (4) the contest runs in the rail that already owned the question - `scripts/agent_context_probe.py` LAYER 2b reads the
+    register through a DECLARED selector (`homes.seat_register`, C12) and runs the SAME parity vocabulary over the register''s own subjects, on the health ladder, so this declaration cannot go stale quietly.
+    THE SEATS DID NOT MOVE. All six are byte-identical on model, value, source, n_readings, gate and status; the one new statement is a REFUSAL: gpt-oss-20b-MXFP4-Q8 may not take `analyze` (served 32,768
+    < the 131,072 the role declares), which is BUG-1381 fixed at the declaration rather than at the luck that had been hiding it. ONE ACT WAS DELIBERATELY NOT TAKEN: raising the grant. It changes engine
+    KV behaviour for the four most-used ids, so it is a separate reversible act needing an owner word, a residency check and a class-context reading at 131,072 first - BUG-1380 stays OPEN for exactly that,
+    and for nothing else.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1380
+  - BUG-1381
+  related:
+  - D-3424
+  - D-3277
+  - D-3273
+  - D-3034
+  - D-2957
+  - D-3209
+  - BUG-1379
+  - BUG-1063
+  - BUG-1117
+  - BUG-492
+  files:
+  - config/hardware_profile.yaml
+  - config/agent_context.yaml
+  - config/model_roles.yaml
+  - scripts/lib/calib_reading.py
+  - scripts/hardware_calibrate.py
+  - scripts/agent_context_probe.py
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede:
+  - D-3424

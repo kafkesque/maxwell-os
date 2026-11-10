@@ -703,6 +703,143 @@ def minimise(objective: str) -> bool:
     return str(objective) in MINIMISED_OBJECTIVES
 
 
+def parse_size_gb(raw: Any) -> float | None:
+    """A declared size STRING ('8GB', '512MB', 8589934592) -> GiB as float; None when it is not a size at all.
+
+    Moved here 2026-11-10 with the other readers of a DECLARED value: what a memory figure may be PLANNED ON is
+    this module's second stated job, and the resolver was 150 bytes from the deep-review cap (T-221/BUG-746).
+    The engine writes sizes as strings with a unit suffix, and `auto` / `null` are real values it uses. A parser
+    that turned `auto` into 0.0 would print a zero reserve as if it were a reading, so an unparseable token
+    returns None and the caller falls back WITH A NAMED REASON (BUG-1071).
+    """
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return (
+            round(float(raw) / 2**30, 2) if raw > 2**20 else round(float(raw), 2)
+        )  # bytes vs a bare number
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip().upper().replace(" ", "")
+    for suffix, factor in (
+        ("TIB", 1024.0),
+        ("TB", 1024.0),
+        ("GIB", 1.0),
+        ("GB", 1.0),
+        ("MIB", 1 / 1024),
+        ("MB", 1 / 1024),
+        ("KIB", 1 / 2**20),
+        ("KB", 1 / 2**20),
+    ):
+        if text.endswith(suffix):
+            try:
+                return round(float(text[: -len(suffix)]) * factor, 2)
+            except ValueError:
+                return None
+    return None
+
+
+def declared_window(cand: dict[str, Any]) -> dict[str, Any]:
+    """The window THIS ID is granted, as the candidate register declares it (BUG-1380, BUG-1381).
+
+    THREE QUANTITIES, NEVER ONE NUMBER. `roles.<role>.min_ctx` says what a role REQUIRES. An id is GRANTED
+    whatever `~/.omlx/model_settings.json#models.<id>.max_context_window` allows — an explicit per-id knob that
+    for four of the most-used ids sits 4x below what the bytes hold. What the ARTIFACT can hold is a third fact,
+    the model's own context length. MEASURED 2026-11-10: `--tokens 32768` on a 131,072-token artifact whose id is
+    granted 32,768 returns `HTTP 400: Prompt is too long: 32866 tokens > 32768 maximum context length`, while the
+    namespaced twin of the same bytes accepts a 50,179-token prompt. A grant is a POLICY, and the register now
+    declares it beside the speed reading so a seat can be refused on it.
+
+    A window that cannot be READ is a FAULT and RAISES (C16). The alternative — a missing declaration read as
+    "no limit" — is the blind spot this function ends: it would seat a role on an axis nothing ever checked.
+    """
+    raw = cand.get("served_ctx")
+    model = str(cand.get("model") or "")
+    if not isinstance(raw, dict):
+        raise RuntimeError(
+            f"{model}: no `served_ctx` is declared — the served window is an eligibility axis, and an axis "
+            "with no declaration is a blind spot rather than a default (BUG-1380)"
+        )
+    tokens = raw.get("tokens")
+    if tokens is not None and (
+        isinstance(tokens, bool) or not isinstance(tokens, int) or tokens <= 0
+    ):
+        raise RuntimeError(f"{model}: served_ctx.tokens must be a positive integer or null, got {tokens!r}")
+    artifact = raw.get("artifact_ctx")
+    if artifact is not None and (isinstance(artifact, bool) or not isinstance(artifact, int)):
+        raise RuntimeError(f"{model}: served_ctx.artifact_ctx must be an integer or null, got {artifact!r}")
+    return {
+        "tokens": tokens,
+        "artifact_ctx": artifact,
+        "measured_at": str(raw.get("measured_at") or ""),
+        "why": str(raw.get("why") or ""),
+    }
+
+
+def window_refusal(
+    min_ctx: Any, window: dict[str, Any] | None, role: str, model: str
+) -> dict[str, Any] | None:
+    """Why THIS candidate may not take THIS role on the window axis, or None when it may — the arithmetic NAMED.
+
+    A refusal is a RESULT, never a silence: the face renders it beside the seat, because a candidate that
+    vanishes from a pool is indistinguishable from one that was never measured (BUG-1063 limb 2's class). The
+    `why` names both numbers and, where the artifact is larger, says which of the three quantities the gap is —
+    a GRANT that could be raised — so a reader cannot mistake a policy for a capability.
+    """
+    if min_ctx is None:
+        raise RuntimeError(f"role {role} declares no min_ctx — a role with no context requirement is not testable")
+    served = (window or {}).get("tokens")
+    if served is None:
+        return {
+            "model": model,
+            "role": role,
+            "min_ctx": int(min_ctx),
+            "why": "the register declares NO served window for this id, so it cannot serve a role at all",
+        }
+    if int(served) >= int(min_ctx):
+        return None
+    artifact = (window or {}).get("artifact_ctx")
+    gap = (
+        f" (the artifact itself holds {artifact}: the gap is a per-id GRANT, not a capability)"
+        if artifact and int(artifact) > int(served)
+        else ""
+    )
+    return {
+        "model": model,
+        "role": role,
+        "served_ctx": int(served),
+        "min_ctx": int(min_ctx),
+        "artifact_ctx": artifact,
+        "why": f"served window {int(served)} < the {int(min_ctx)} this role declares{gap}",
+    }
+
+
+def refusal_lines(refused: Any) -> list[str]:
+    """The window refusals as RENDERED LINES, so the resolver prints them and the wording has ONE home.
+
+    A refusal that lives only in a JSON face is a refusal a human running the resolver never sees, and the
+    resolver's own table is where a seat is read. Lives here because the resolver is 1.2 KB from the R5 deep cap
+    and this is presentation of the reading layer's own verdict (T-221/BUG-746: split, never a raised cap).
+    """
+    return [
+        f"  {'':<10} refused {str(why.get('model')):<42} {why.get('why')}"
+        for why in (refused or [])
+        if isinstance(why, dict)
+    ]
+
+
+def declared_min_ctx(cfg: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """role -> {model -> min_ctx} exactly as the candidate rows declare it (absent is absent, never inferred).
+
+    Moved here 2026-11-10 with `declared_window`: both are READERS OF THE SAME DECLARATION (a role's requirement,
+    an id's grant), the memory arithmetic that consumes this one lives in `residency` next door, and the resolver
+    was 444 bytes from the deep-review cap (T-221/BUG-746: split, never a raised cap).
+    """
+    out: dict[str, dict[str, int]] = {}
+    for cand in cfg["candidates"]:
+        for role, ctx in (cand.get("min_ctx") or {}).items():
+            out.setdefault(str(role), {})[str(cand["model"])] = int(ctx)
+    return out
+
+
 def gates(cfg: dict[str, Any], report: dict[str, Any] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
     """Latest verdict per (GATE, model) - the gate's own artifact, never a re-derivation.
 
@@ -870,6 +1007,37 @@ def selftest() -> int:
     check("row_at_class: the copy carries the class rates and names its size",
           (re_read["prefill_tps"], re_read["rank_prompt_tokens"]), (120.0, 32768))
     check("row_at_class: size-independent facts travel unchanged", re_read["model"], "M")
+
+    # ── the WINDOW axis: a role's requirement against the window an id is GRANTED (BUG-1380/BUG-1381) ───────
+    declared = declared_window(
+        {"model": "W", "served_ctx": {"tokens": 32768, "artifact_ctx": 131072, "measured_at": "T"}}
+    )
+    check("window: the declaration is read with its artifact and its clock",
+          (declared["tokens"], declared["artifact_ctx"], declared["measured_at"]), (32768, 131072, "T"))
+    refused = window_refusal(131072, declared, "plan", "W") or {}
+    check("window: a granted 32,768 CANNOT take a role requiring 131,072", refused.get("served_ctx"), 32768)
+    check("window: ... and the refusal names the artifact, so a grant is never read as a capability",
+          "GRANT, not a capability" in str(refused.get("why")), True)
+    check("window: the SAME id MAY take a role requiring 32,768 (the boundary is inclusive)",
+          window_refusal(32768, declared, "brain", "W"), None)
+    check("window: a declared-absent window is refused with its reason, never as a zero",
+          str((window_refusal(8192, {"tokens": None}, "classify", "W") or {}).get("why")),
+          "the register declares NO served window for this id, so it cannot serve a role at all")
+    for bad_decl, label in (
+        ({"model": "W"}, "no served_ctx at all"),
+        ({"model": "W", "served_ctx": {"tokens": 0}}, "a zero window"),
+        ({"model": "W", "served_ctx": {"tokens": "32k"}}, "a string window"),
+    ):
+        try:
+            declared_window(bad_decl)
+            check("window: " + label + " RAISES (an unreadable declaration is a fault)", "no raise", "raise")
+        except RuntimeError:
+            check("window: " + label + " RAISES (an unreadable declaration is a fault)", "raise", "raise")
+    try:
+        window_refusal(None, declared, "ghost", "W")
+        check("window: a role with no min_ctx RAISES (not testable, never assumed)", "no raise", "raise")
+    except RuntimeError:
+        check("window: a role with no min_ctx RAISES (not testable, never assumed)", "raise", "raise")
 
     bad = 0
     for name, got, want in checks:

@@ -208,6 +208,60 @@ def parity(served: dict[str, int], declared: dict[str, int | None], cfg: dict[st
     return verdicts
 
 
+def register_windows(cfg: dict[str, Any]) -> dict[str, int | None]:
+    """Layer 2b: the SELECTION register's own belief about the window each candidate is GRANTED (BUG-1380).
+
+    This number decides WHICH MODEL MAY HOLD WHICH ROLE: `scripts/hardware_calibrate.py` refuses a role whose
+    `min_ctx` exceeds the id's granted window, so a register that is wrong here silently under-seats a capability
+    (declared below the truth) or seats a role the engine will refuse at 400 (declared above it). And nothing read
+    it: MEASURED 2026-11-10, the repo's own dated `served:` map was consumed by NO code and had gone stale when the
+    engine's per-id grant changed for four ids, while the engine's live answer was already being read one function
+    above. The path and the shape are the DECLARATION's (`homes.seat_register`, C12), never this file's.
+    """
+    template = str(declared_value(cfg, "homes", "seat_register")).strip()
+    path, _, selector = template.partition("#")
+    if not path or not selector:
+        raise ProbeError("FAIL-CLOSED (agent-context): homes.seat_register must read '<path>#<selector>' (C12)")
+    doc = read_yaml_mapping(repo_root() / path)
+    parts = selector.split(".")
+    out: dict[str, int | None] = {}
+    for row in doc.get(parts[0]) or []:
+        if not isinstance(row, dict) or not row.get("model"):
+            continue
+        cell: Any = row
+        for part in parts[1:]:
+            if part.startswith("<"):
+                continue   # the row selector: the list is KEYED by model, so the row IS the cell here
+            cell = cell.get(part) if isinstance(cell, dict) else None
+        out[str(row["model"])] = (
+            int(cell) if isinstance(cell, int) and not isinstance(cell, bool) else None
+        )
+    if not out:
+        raise ProbeError("FAIL-CLOSED (agent-context): the seat register declares NO candidate window - a "
+                         "contest with no subject proves nothing (C12/BUG-492)")
+    return out
+
+
+def register_verdicts(
+    served: dict[str, int], register: dict[str, int | None], cfg: dict[str, Any]
+) -> dict[str, str]:
+    """Layer 2b vs Layer 1: the SAME parity vocabulary, over the register's OWN subjects only.
+
+    Two rules keep it honest. A candidate the register declares ABSENT (no window, with its reason - the phantom
+    of BUG-1379) is a DECLARED state and never a fault (D-2957) - unless the engine serves that id, at which point
+    the absence is a lie and is reported as one. And the comparison is restricted to the register's subjects, so a
+    served model the register never names (a control model, a park, an alias) is not counted twice as a fault here
+    when layer 2 has already spoken about it.
+    """
+    absent = {model for model, window in register.items() if window is None}
+    declared = {model: window for model, window in register.items() if window is not None}
+    verdicts = parity({m: w for m, w in served.items() if m in declared}, declared, cfg)
+    missing = str((cfg.get("parity_rule") or {}).get("on_missing_either_side"))
+    for model in sorted(absent & set(served)):
+        verdicts[model] = missing
+    return verdicts
+
+
 def effective_trigger(window: int, threshold: float, cap: int) -> int:
     """Layer 3: the trigger is the EARLIER of the percentage and the cap (goose's own semantics)."""
     return int(min(threshold * window, cap))
@@ -541,6 +595,8 @@ def build_report(cfg: dict[str, Any]) -> dict[str, Any]:
     served = served_windows(cfg, base_url, auth)
     declared = declared_windows(provider)
     verdicts = parity(served["windows"], declared, cfg)
+    register = register_windows(cfg)
+    register_v = register_verdicts(served["windows"], register, cfg)
     inputs = resolve_trigger_inputs(cfg, harness)
     classes = declared_value(cfg, "classes")
     prefill_rows = measured_prefill(cfg)
@@ -571,6 +627,8 @@ def build_report(cfg: dict[str, Any]) -> dict[str, Any]:
         "served_error": served["error"],
         "declared": declared,
         "parity": verdicts,
+        "register": register,
+        "register_verdicts": register_v,
         "trigger_inputs": inputs,
         "routes": routes,
         "ledger": ledger,
@@ -595,6 +653,13 @@ def render(report: dict[str, Any], cfg: dict[str, Any]) -> int:
     for model, verdict in report["parity"].items():
         if verdict not in non_fault:
             faults.append(f"{model}: {verdict}")
+    print("== LAYER 2b - the seat register's granted window vs the served one ==")
+    for model, verdict in sorted(report["register_verdicts"].items()):
+        print(f"   {verdict:16} {model:44} declared={report['register'].get(model)} "
+              f"served={report['served'].get(model)}")
+    for model, verdict in report["register_verdicts"].items():
+        if verdict not in non_fault:
+            faults.append(f"{model}: {verdict} (the seat register, BUG-1380)")
     if report["cache_verdict"] == "undeclared":
         faults.append("the cache proof carries NO measured verdict and no not-yet-run status: a rail that "
                       "cannot say whether reuse was measured cannot say whether the local loop is affordable")
@@ -681,6 +746,10 @@ CONTROL_LABELS = (
     "a_repo_slug_alias_resolves_to_its_declared_bytes_never_unverifiable",
     "a_served_but_parked_model_is_a_declared_state_never_unverifiable",
     "a_genuinely_undeclared_served_model_is_still_unverifiable",
+    "the_seat_register_is_contested_against_the_served_grant",
+    "a_register_that_understates_a_grant_is_a_wasted_window",
+    "a_register_that_overstates_a_grant_is_a_truncation_risk",
+    "a_declared_absent_candidate_is_a_state_until_the_engine_serves_it",
 )
 
 
@@ -720,6 +789,20 @@ def selftest(cfg: dict[str, Any]) -> int:
             parity({"org--parked": 262144}, {}, {"parity_rule": alias_rule})["org--parked"] == "parked")
     control(CONTROL_LABELS[23],
             parity({"ghost": 32768}, {}, {"parity_rule": alias_rule})["ghost"] == "unverifiable")
+    #: BUG-1380: layer 2b contests the SEAT REGISTER, which is the number that decides eligibility, not routing.
+    #: Both directions, because a rail that only catches an overstatement cannot see a wasted capability.
+    rule_only = {"parity_rule": rule}
+    control(CONTROL_LABELS[24],
+            register_verdicts({"m": 32768}, {"m": 32768}, rule_only) == {"m": "ok"})
+    control(CONTROL_LABELS[25],
+            register_verdicts({"m": 32768}, {"m": 8192}, rule_only) == {"m": "wasted_window"})
+    control(CONTROL_LABELS[26],
+            register_verdicts({"m": 32768}, {"m": 131072}, rule_only) == {"m": "truncation_risk"})
+    #: the phantom rule (BUG-1379): declared absent is a STATE while the engine serves nothing, and becomes a lie
+    #: the moment it does. One control, two readings - the second is what makes the first mean anything.
+    control(CONTROL_LABELS[27],
+            register_verdicts({}, {"ghost": None}, rule_only) == {}
+            and register_verdicts({"ghost": 262144}, {"ghost": None}, rule_only) == {"ghost": "unverifiable"})
     control(CONTROL_LABELS[6], window_class(262144, classes) == "agent_loop"
             and window_class(131072, classes) == "agent_loop"
             and window_class(32768, classes) == "agent_probe")

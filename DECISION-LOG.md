@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1520 decisions (census stamp 274164b7850e28fc, 2026-11-10) · 1224 bugs (306 open / 916 closed / 2 held; highest OPEN = BUG-1381) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1521 decisions (census stamp 0fb1bae192801b94, 2026-11-10) · 1224 bugs (305 open / 917 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1520 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 437 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1520, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1521 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 438 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1521, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10937,3 +10937,60 @@ resolved, because testing against a register that is currently wrong would certi
 fixture that would gate it is T-313's brain gate, which is next in sequence. A cost tells nobody whether the model is
 any GOOD at the task — it prices the turn. `ungated_accepted` on the role still says exactly that, and T-313 is the
 instrument that ends it.
+## D-3425 (RESOLVED 2026-11-10) — THE WINDOW AN ID IS GRANTED IS AN ELIGIBILITY TEST, NOT A NUMBER IN A DATED MAP
+
+**What was actually wrong.** Two things, and neither of them was "the engine lies". First: the resolver tested a
+candidate's declared roles, its memory fit, its receipts and its gates, and never the window a role declares as a
+HARD requirement — so a role could be filled by a model the engine would refuse. Second: the repo carried a dated
+`served:` map that NO code read, which is a declaration that cannot be contradicted and therefore cannot be
+corrected; it had indeed stopped being true, and nobody could have known.
+
+**The three quantities, separated.** A ROLE requires `min_ctx`. An ID is GRANTED `max_context_window` — an
+explicit per-id knob in the engine's own settings, or the artifact's own window when there is no knob. The
+ARTIFACT can hold `model_context_length`. MEASURED 2026-11-10: four canonical ids carry an identical explicit
+grant of 32,768 while the bytes beneath them hold 131,072-262,144, and their namespaced twins serve the SAME
+weights at the artifact's window (a 50,179-token prompt was accepted by the twin of a 32,768-granted id). A grant
+is a POLICY. Reading an under-grant as a capability would permanently understate four of the most-used models;
+reading a grant as a capability is what produced the original 400.
+
+**The dated map was true, and that matters.** Engine settings backups show gpt-oss-20b-MXFP4-Q8 carrying no explicit
+`max_context_window` — inheriting 131,072 — in every backup up to 2026-10-27T11:25, and carrying 32,768 by
+2026-11-09T18:24. The grant changed inside that bracket, by an act with no repo writer and no record. So
+`measured_20261014.served` is SUPERSEDED, never refuted: its numbers stay, `declared_equal: true` is scoped to the
+day it was taken, and the file now says where the live figures live. A register that rewrites a true reading as a
+false one loses the only evidence of when the world moved.
+
+**Where the contest lives, and why not in a new rail.** `GET /v1/models#max_model_len` already reports the GRANT
+(measured id by id against `/v1/models/status#max_context_window` — they agree), and
+`scripts/agent_context_probe.py` has contested the HARNESS declaration against it since 2026-10-14, on the health
+ladder. Adding a second rail for the register would have been the duplicate-act tax this tree keeps paying. Layer 2b
+extends that rail instead: the register is read through a declared selector (`homes.seat_register`), compared with
+the same `truncation_risk` / `wasted_window` / `unverifiable` vocabulary, over the register's own subjects only, with
+a declared absence (the BUG-1379 phantom) treated as a STATE until the engine serves it.
+
+**The refusal is a result.** `roles.analyze.refused[0].why` in the generated face, and the same sentence in the
+resolver's human report: "served window 32768 < the 131072 this role declares (the artifact itself holds 131072: the
+gap is a per-id GRANT, not a capability)". A pool that filters silently is how this defect survived: an excluded
+candidate and an unmeasured one looked identical.
+
+**What the controls caught.** The first version of the wiring attached refusals only to a seat that EXISTS, so they
+vanished exactly when the pool emptied — the case that matters. The wiring control (every candidate re-declared at
+8,192 must leave `brain` UNCALIBRATED *with its refusals named*) failed, and the fix moved the refusal into every
+branch. A further hole closed the same way: the roofline branch could still seat a candidate the window refused,
+because a prediction prunes on SPEED and knew nothing about windows.
+
+**The cap was respected, not raised.** `scripts/hardware_calibrate.py` crossed the R5 deep cap twice (100,036 and
+100,070 bytes) before settling at 99,836 CHARs — by SPLITTING `declared_min_ctx`, `parse_size_gb` and the refusal
+renderer into the reading layer, and by merging two near-duplicate `write_guard` comment blocks that had been
+restating one rule. The file now has 164 chars of headroom, which is the honest state to hand to the next editor:
+the next substantive edit to it must split again.
+
+**Left open on purpose.** Raising the 32,768 grant (BUG-1380 step 5): an engine act, reversible, needing an owner
+word, a residency check and a class-context reading at 131,072. And `candidates[].min_ctx` still repeats the role
+requirement per row — noted, not repaired here, because the window test reads the requirement's own home and a
+divergence between the two would surface as a memory statement rather than a seat.
+
+**Evidence.** `calib_reading` selftest 33/33 (9 new); `hardware-calibrate --selftest` 25/25 (1 new wiring control);
+`agent-context-probe --selftest` 28/28 (4 new); the negative test — the register flipped back to 131,072 produces
+`truncation_risk` and a NAMED fault, and the file was restored byte-identical (sha256_16 a5eb2032b555ca06);
+`check_seat_claim.py --check` rc 0, six roles, no contradiction; R5 deep APPROVE on all three changed sources.

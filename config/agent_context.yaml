@@ -61,6 +61,12 @@ state: measured_awaiting_owner_word
 homes:
   served_window: '~/.omlx/model_settings.json#models.<model>.max_context_window'
   served_window_endpoint: '{base_url}/models#max_model_len'      # base_url comes from the declaration
+  #: BUG-1380 (2026-11-10): THE SEAT REGISTER'S OWN WINDOW CLAIM, contested by layer 2b below. The resolver
+  #: refuses a role whose `min_ctx` exceeds the window an id is GRANTED, so this number decides which model may
+  #: hold which role — and until today NO reader named it, which is how four ids stayed seated for a 131,072-token
+  #: plan/analyze role while the engine refused their 32,866-token prompt. A selector, not a copy: the value stays
+  #: the register's (D-3034).
+  seat_register: 'config/hardware_profile.yaml#candidates.<model>.served_ctx.tokens'
   chat_endpoint: '{base_url}/chat/completions'                   # the ONE place a probe may SEND a prompt
   server_settings: '~/.omlx/settings.json'                       # the server's launch-time source of truth
   declaration: '~/.config/goose/custom_providers/maxwell_omlx.json'
@@ -1018,6 +1024,21 @@ measured_20261014:
            Qwen3-Coder-30B-A3B-Instruct-MLX-4bit: 32768, gpt-oss-20b-MXFP4-Q8: 131072,
            Qwen3.8-27B-MLX-4bit: 262144}
   declared_equal: true
+  #: SUPERSEDED 2026-11-10 (BUG-1380) — READ THIS BEFORE CITING ANY NUMBER ABOVE. This block is a DATED READING of
+  #: what the engine served on 2026-10-14, never a statement about today, and for ONE of its five rows it has
+  #: stopped being true: gpt-oss-20b-MXFP4-Q8 is now GRANTED 32,768 while its artifact holds 131,072. The figure
+  #: above was CORRECT WHEN TAKEN, and that was verified rather than assumed: the engine's own settings backups
+  #: show that id carrying NO explicit `max_context_window` (so it inherited the artifact's 131,072) in every
+  #: backup up to 2026-10-27T11:25, and carrying 32,768 by 2026-11-09T18:24. The grant changed inside that
+  #: bracket with NO repo writer and no record anywhere — which is exactly why nothing in the tree could go red.
+  #: The 50,082-token reachability line below is consequently an ARTIFACT reading, not a statement that this id
+  #: still accepts it: reproduced 2026-11-10 as 50,179 tokens / 198.82 t/s prefill on the namespaced twin of the
+  #: same bytes. `declared_equal: true` is true of 2026-10-14 and of nothing later.
+  #: WHERE THE LIVE NUMBER LIVES (one home each): what a SEAT is tested against is
+  #: config/hardware_profile.yaml#candidates[].served_ctx; what the engine GRANTS now is GET /v1/models
+  #: (`max_model_len`, identical to /v1/models/status#max_context_window); and the contest between them runs on
+  #: every health pass at scripts/agent_context_probe.py layer 2b, which is why this block needs no reader.
+  superseded_by: 'config/hardware_profile.yaml#candidates[].served_ctx + scripts/agent_context_probe.py (layer 2b)'
   reachability: {gpt-oss-20b-MXFP4-Q8: '50082 prompt tokens accepted (declared 131072)',
                  Qwen3.8-27B-MLX-4bit: '32026 prompt tokens accepted (declared 262144)'}
   derived_trigger_local_32k: 26214

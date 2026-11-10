@@ -57,13 +57,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # the repo idiom: runnable AND importable (C21)
     sys.path.insert(0, str(ROOT))
 
-# D-401/I1, the BUG-530 idiom applied to the RESOLVER's own face (BUG-1117 limb 1b): write_guard.write_document is
-# the ONLY legal whole-document writer, so config/model_roles.yaml is written through it instead of a local atomic
-# helper. MEASURED 2026-10-31: this file had NO declared writer of record, so (a) the generated face could be
-# rewritten with nothing attributing the act (D-3036) and (b) scripts/lib/write_guard.py --audit - the rail that
-# polices writers - could not see the writer it exists to police. The local `write_atomic` is therefore DELETED
-# rather than kept alongside: a second atomic writer is the "second home" this rule refuses (D-3034/C19), and the
-# guard's own post-write read-back subsumes the check that used to follow the call.
+# D-401/I1 + BUG-530: write_guard.write_document is the ONLY legal whole-document writer, so the face is written
+# through it and no local atomic helper exists (a second atomic writer is a second home, D-3034/C19). The full
+# reasoning sits at the ONE call site, below.
 sys.path.insert(
     0, str(ROOT / "scripts")
 )  # same shape as scripts/bug_status.py: runnable AND as a subprocess
@@ -80,19 +76,24 @@ from lib.calib_reading import (  # noqa: E402
     _pool,
     ceiling_reading,
     ceiling_text,
+    declared_min_ctx,
+    declared_window,
     effective_budget,
     gates,
     minimise,
+    parse_size_gb,
     planning_text,
     population,
     predict_decode,
     rank_prompt_tokens,
     reading_at,
     receipts,
+    refusal_lines,
     replay_budget,
     row_at_class,
     turn_seconds,
     unmeasured_remedy,
+    window_refusal,
 )
 
 CFG_PATH = ROOT / "config" / "hardware_profile.yaml"
@@ -383,6 +384,8 @@ def resolve(
             "roles": list(cand.get("roles") or []),
             "bytes_source": bytes_src,
             "barred": {},
+            #: BUG-1381: the window this id is GRANTED, read in ONE place — the eligibility axis no filter tested.
+            "window": declared_window(cand),
         }
         # BUG-1116 / D-3176 / D-3168: a candidate that mechanically PASSES r5_review but shares the generator's
         # LINEAGE is BARRED from the review seat. `family` is brand; `lineage` is ancestry. Ornith is brand
@@ -406,10 +409,17 @@ def resolve(
         #: a second set of filter rules per size would be a second home for eligibility (BUG-1063 limb 1).
         size = rank_prompt_tokens(spec)
         pool = []
+        #: BUG-1381: candidates REFUSED on the window axis, NAMED — a pool that filters silently is how four ids
+        #: stayed MEASURED QUALIFIED for a 131,072-token role the engine refuses at 32,866 (MEASURED 2026-11-10).
+        refused: list[dict[str, Any]] = []
         for base in table:
             row = base if size is None else row_at_class(base, (base.get("class_reading") or {}).get(size) or {})
             if role not in row["roles"]:
                 continue  # a candidate may only take a role it DECLARES (checked against the candidate register)
+            why = window_refusal(spec.get("min_ctx"), row.get("window"), role, row["model"])
+            if why:
+                refused.append(why)
+                continue  # BUG-1381: a role's min_ctx is a HARD requirement, and nothing tested it before this
             if not row["fits"]:
                 continue
             if row["source"] != "MEASURED":
@@ -456,6 +466,9 @@ def resolve(
                 "source": "MEASURED",
                 "n_readings": winner["n_readings"],
                 "gate": winner["gates"].get(str(need_gate)) if need_gate else None,
+                #: BUG-1381: the window the seat was TESTED on, and every candidate it refused on that axis.
+                "served_ctx": (winner.get("window") or {}).get("tokens"),
+                **({"refused": refused} if refused else {}),
                 "status": (
                     "UNDER-SAMPLED"
                     if winner["n_readings"] < int(cfg["min_readings_per_candidate"])
@@ -465,12 +478,11 @@ def resolve(
                         else "PROVISIONAL"
                     )
                 ),
-                #: BUG-1378 instance (b), fixed 2026-11-10: this field used to be `decided_by` and held a RECEIPT
-                #: PATH. No decision id decides a seat - a MEASUREMENT does, against a declared gate - so the key
-                #: promised a citation it could never carry and every reader of the key's NAME (scripts/reconcile.py
-                #: counts `decided_by` as a citation) got a value no rail could validate. A field is named for what it
-                #: HOLDS: the evidence. `decided_by` is now simply ABSENT, and absence already means "no decision
-                #: rules this" to every reader (the same shape D-2644 gave the routing-debt rows).
+                #: BUG-1378 instance (b), fixed 2026-11-10: this field was `decided_by` and held a RECEIPT PATH.
+                #: No decision id decides a seat — a MEASUREMENT does, against a declared gate — so the key
+                #: promised a citation it could never carry while every reader of its NAME (scripts/reconcile.py
+                #: counts `decided_by` as a citation) got a value no rail could validate. Absence already means
+                #: "no decision rules this" to every reader (D-2644's shape); a field is named for what it HOLDS.
                 "evidence": "governance/calibration_receipts.jsonl",
             }
         elif allow_predicted and not minimise(objective):
@@ -487,6 +499,8 @@ def resolve(
                 and role in r["roles"]
                 and (not need_gate or r["gates"].get(str(need_gate)) is True)
                 and (not need_gate or str(need_gate) not in (r.get("barred") or {}))
+                # BUG-1381: a roofline prunes on SPEED, so it may never seat a candidate the window refuses.
+                and not window_refusal(spec.get("min_ctx"), r.get("window"), role, r["model"])
             ]
             if pred:
                 pred.sort(key=lambda r: r["prediction"]["predicted_tps"], reverse=True)
@@ -507,6 +521,7 @@ def resolve(
                     "source": "UNCALIBRATED",
                     "why": "no candidate fits this budget and none can be predicted; a COST objective is never "
                     "filled by a prediction at all (T-314, D-3277 clause 4)",
+                    **({"refused": refused} if refused else {}),
                 }
         else:
             roles[role] = {
@@ -514,40 +529,9 @@ def resolve(
                 "source": "UNCALIBRATED",
                 "why": "no MEASURED receipt on this hardware+engine passes the gates; run the "
                 "calibration for a candidate before assigning this role",
+                **({"refused": refused} if refused else {}),
             }
     return roles, table
-
-
-def parse_size_gb(raw: Any) -> float | None:
-    """A declared size STRING ('8GB', '512MB', 8589934592) -> GiB as float; None when it is not a size at all.
-
-    The engine writes sizes as strings with a unit suffix, and `auto` / `null` are real values it uses. A parser
-    that turned `auto` into 0.0 would print a zero reserve as if it were a reading, so an unparseable token
-    returns None and the caller falls back WITH A NAMED REASON (BUG-1071).
-    """
-    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-        return (
-            round(float(raw) / 2**30, 2) if raw > 2**20 else round(float(raw), 2)
-        )  # bytes vs a bare number
-    if not isinstance(raw, str):
-        return None
-    text = raw.strip().upper().replace(" ", "")
-    for suffix, factor in (
-        ("TIB", 1024.0),
-        ("TB", 1024.0),
-        ("GIB", 1.0),
-        ("GB", 1.0),
-        ("MIB", 1 / 1024),
-        ("MB", 1 / 1024),
-        ("KIB", 1 / 2**20),
-        ("KB", 1 / 2**20),
-    ):
-        if text.endswith(suffix):
-            try:
-                return round(float(text[: -len(suffix)]) * factor, 2)
-            except ValueError:
-                return None
-    return None
 
 
 def _engine_doc(cfg: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
@@ -837,15 +821,6 @@ def kv_text(
         else "; no assigned role declares a min_ctx"
     )
     return f"{head}. {body}{ctx}"
-
-
-def declared_min_ctx(cfg: dict[str, Any]) -> dict[str, dict[str, int]]:
-    """role -> {model -> min_ctx} exactly as the candidate rows declare it (absent is absent, never inferred)."""
-    out: dict[str, dict[str, int]] = {}
-    for cand in cfg["candidates"]:
-        for role, ctx in (cand.get("min_ctx") or {}).items():
-            out.setdefault(str(role), {})[str(cand["model"])] = int(ctx)
-    return out
 
 
 def residency(
@@ -1191,7 +1166,10 @@ def render(
             lines.append(
                 f"  {role:<10} {pick['model']:<42} {pick['objective']}={pick['value']} "
                 f"[{pick['source']} n={pick.get('n_readings')}] {pick.get('status')} gate={pick['gate']}"
+                f" ctx={pick.get('served_ctx')}"
             )
+            #: BUG-1381: a refusal is a RESULT — a silently filtered pool reads exactly like an empty one.
+            lines.extend(refusal_lines(pick.get("refused")))
         else:
             lines.append(f"  {role:<10} {'UNCALIBRATED':<42} {pick['why']}")
             spec = cfg["roles"].get(role) or {}
@@ -1338,6 +1316,9 @@ def selftest() -> int:
         "kind": "moe",
         "moe_active_fraction": 0.086,
         "roles": [],
+        #: BUG-1381: a candidate MUST declare its granted window (declared_window raises otherwise), and the
+        #: probe borrows the register's own values rather than restating a number here (D-3034).
+        "served_ctx": dict(gen_row.get("served_ctx") or {}),
     }
     fam_cfg = {**fam_cfg, "candidates": [*cfg["candidates"], brand_probe]}
     fake_gates = {
@@ -1359,6 +1340,13 @@ def selftest() -> int:
     )
     assert "r5_review" not in fam_by["gpt-oss-20b-MXFP4-Q8"].get("barred", {}), (
         "a cross-lineage reviewer must NOT be barred"
+    )
+    # CONTROL (BUG-1381): the window axis must reach the SEAT, not only the reading layer. Every candidate is
+    # re-declared just below the brain's min_ctx, so the pool must empty and the role must say WHY, by name.
+    blind = {**fam_cfg, "candidates": [{**c, "served_ctx": {"tokens": 8192}} for c in fam_cfg["candidates"]]}
+    blind_roles, _ = resolve(blind, hardware, 55.0, 400.0, [], fake_gates, allow_predicted=False)
+    assert blind_roles["brain"].get("model") is None and len(blind_roles["brain"].get("refused") or []) > 1, (
+        "a role whose every candidate is under-granted must be UNCALIBRATED with the refusals NAMED (BUG-1381)"
     )
     # CONTROL (BUG-1060): a DYNAMIC ceiling may never be printed as a property. Two directions, because a
     # formatter that always adds a caveat is as uninformative as one that never does.
@@ -1930,13 +1918,12 @@ def main(argv: list[str] | None = None) -> int:
             refused_write = True
         else:
             out = ROOT / str(cfg["out"])
-        # C6 CRASH-SAFE, and the reason it is not a plain write_text (raised by the R5 reviewer on
-        # 2026-10-27, verdict REJECT, concern: "writes to external files ... but does not verify that the writes
-        # succeeded"): a reader of config/model_roles.yaml must never see a half-written assignment, and a
-        # truncated JSON file is indistinguishable from a deliberate one. write_guard.write_document IS that
-        # pattern (tempfile -> fsync -> os.replace) AND it reads the result back itself AND it writes a mutation
-        # receipt, so "written" is a receipted claim rather than a hope (C6/D-3036). Dropping the local helper is
-        # deliberate: a second atomic writer is a second home for one invariant (D-3034).
+        # C6 CRASH-SAFE, and why no local helper exists (D-401/I1/BUG-530/BUG-1117 limb 1b; the R5 reviewer,
+        # 2026-10-27, on the ground that a write to an external file was never verified): write_guard.write_document
+        # IS tempfile -> fsync -> os.replace, reads the result back and writes a mutation receipt, so "written" is
+        # receipted rather than hoped. MEASURED 2026-10-31: this file had NO writer of record, so the act was
+        # unattributed (D-3036) and write_guard --audit could not see the writer it polices. `write_atomic` is
+        # DELETED, not kept: a second atomic writer is a second home (D-3034/C19), the read-back subsumes its check.
         text = (
             "# GENERATED by scripts/hardware_calibrate.py — do not hand-edit (D-3178)\n"
             + json.dumps({"hardware": hardware, "roles": roles}, indent=2)

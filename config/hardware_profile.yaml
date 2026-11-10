@@ -284,12 +284,29 @@ roles:
 
 # ── the candidate register: what MAY be considered, and the honest footprint of each ──────────────────────
 # `bytes_read_fraction` < 1.0 only for MoE rows, and the reason is recorded with the row (D-3038).
+#
+# `served_ctx` — THE WINDOW AN ID IS GRANTED (BUG-1380/BUG-1381, added 2026-11-10). Three quantities were being
+# collapsed into one number, and a seat was tested on none of them:
+#   * the ROLE requires `roles.<role>.min_ctx`;
+#   * the ID is GRANTED `served_ctx.tokens` — an explicit per-id knob in `~/.omlx/model_settings.json`
+#     (`max_context_window`) or, when there is no knob for that id, the artifact's own context;
+#   * the ARTIFACT can hold `served_ctx.artifact_ctx` (the engine's `model_context_length`).
+# `tokens < artifact_ctx` is therefore a POLICY, never a capability, and it is not hypothetical: MEASURED
+# 2026-11-10, four canonical ids carry an identical explicit grant of 32,768 while the bytes beneath hold
+# 131,072-262,144, and their namespaced twins serve the same weights at the artifact's own window (a 50,179-token
+# prompt was accepted by the twin of a 32,768-granted id). `scripts/hardware_calibrate.py` REFUSES a role whose
+# min_ctx exceeds `tokens` and names the arithmetic in the face; `scripts/agent_context_probe.py` contests every
+# row below against the engine's live grant on the health ladder, so this declaration cannot go stale quietly.
+# A candidate that is not served at all declares `tokens: null` WITH a reason — a declared absence, never an
+# absence (D-2957). MEASURED (one read of /v1/models/status, 2026-11-10T17:46): the same instant as the
+# `max_model_len` this repo's served-window reader already consumes.
 candidates:
 - model: Qwen3.8-27B-MTP4
   family: qwen
   lineage: qwen
   kind: dense
   moe_active_fraction: 1.0
+  served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
   why: 27B hybrid (3 linear_attention + 1 full_attention per 4 layers) with the published MTP head attached; MEASURED 1.54x decode over the same checkpoint without it (D-3177)
   roles:
   - brain
@@ -307,6 +324,7 @@ candidates:
   lineage: qwen
   kind: dense
   moe_active_fraction: 1.0
+  served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
   why: the same checkpoint WITHOUT mtp.* weights; kept as the control, not as a production brain
   roles: []
   min_ctx:
@@ -321,6 +339,7 @@ candidates:
   lineage: qwen
   kind: moe
   moe_active_fraction: 0.086
+  served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
   why: '35B total / ~3B active MoE, 262144 canonical ctx. MEASURED 2026-10-30 WITH
     verifier.thinking_off_models applied: R5 review gate PASS acc=0.9583 margin=+0.4583
     false_approve=0.0 unparsed=0 (gpt-oss acc=0.875 unparsed=0 on the IDENTIFIED cell - the 0.9167/0.0000
@@ -348,6 +367,7 @@ candidates:
   lineage: qwen
   kind: moe
   moe_active_fraction: 0.086
+  served_ctx: {tokens: 262144, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
   why: "'35B total / ~3B active MoE, 262144 canonical ctx, 6.46 GiB cheaper than its 6-bit sibling. SPEED, measured 2026-10-31 under the seat fixture echo-v1: decode 55.48 tok/s, prefill 356.55 tok/s, median of n=3 cold-prompt readings, against 43.15 / 348.16 tok/s (n=3) for Qwen3.6-35B-A3B-6bit on the SAME instrument \u2014 28.57% decode. GATES, both already run ON THIS ARTIFACT (not inherited from the sibling): plan_quality PASS acc=0.875 margin=+0.375 false_approve=0.0 n=24 (instrument NOT RECORDED \u2014 the 2026-10-30 row predates the stamp); r5_review PASS acc=0.875 margin=+0.375 false_approve=0.0417 (ceiling 0.1) n=24 \u2014 the plain review SEAT is nonetheless BARRED by lineage (generator Qwen3-Coder, BUG-1116/D-3176), a policy bar on top of a mechanical pass. AGAINST ITS SIBLING ON PLAN: 0.875 vs 0.9167 (n=24) \u2014 LOWER by 0.0417 inside the same pass band, which is the number to read before adopting it as the planner: the resolver ranks gate PASSERS by SPEED, so an accuracy trade inside the pass band is invisible to the ranking. THIS ROW REPLACES A WITHDRAWN VERDICT: the earlier rejection rested on 'decode 13.8/12.75/53.04/13.19, ~2x wall time', and three of those four rows were taken while a second probe overlapped (engine log 16:17:06 / 16:17:08, completions 2.4 s apart inside 15.79/18.19 s generations), so the server's generation bucket carried a neighbour's work \u2014 the BUG-1143 limb (a) defect, withdrawn in BUG-1143 / D-3276. CORRECTION OF THIS ROW (mint-time, kept rather than tidied): it first declared that no gate had ever been run on this artifact. That was FALSE \u2014 I counted the LINES naming it in the benches (1) instead of the receipt's own n (24). The sentence above is the reading. Owner word 2026-10-31: 'add oQ4e-mtp as candidate'."
   roles: [brain, plan, analyze]
   min_ctx: {brain: 32768, review: 32768, code: 32768, plan: 131072, analyze: 131072, classify: 8192}
@@ -356,6 +376,10 @@ candidates:
   lineage: gpt-oss
   kind: moe
   moe_active_fraction: 0.3
+  #: GRANTED 32,768 of an artifact that holds 131,072 — the exact id whose `--tokens 32768` returned
+  #: `HTTP 400: Prompt is too long: 32866 tokens > 32768 maximum context length` (2026-11-10), and whose
+  #: namespaced twin accepted a 50,179-token prompt. Its `analyze` candidacy is REFUSED by this grant.
+  served_ctx: {tokens: 32768, artifact_ctx: 131072, measured_at: '2026-11-10T17:46'}
   why: MoE ~3.6B active of 20.9B; the only model that has PASSED the R5 verdict gate (false_approve 0.0)
   roles:
   - brain
@@ -373,6 +397,7 @@ candidates:
   lineage: qwen
   kind: moe
   moe_active_fraction: 0.1
+  served_ctx: {tokens: 32768, artifact_ctx: 262144, measured_at: '2026-11-10T17:46'}
   why: 30B total / 3B active; the code generator; SLOW per loop turn (MEASURED 79.9 s for 3 calls) but correct
   roles:
   - code
@@ -393,6 +418,7 @@ candidates:
   lineage: minicpm
   kind: dense
   moe_active_fraction: 1.0
+  served_ctx: {tokens: 131072, artifact_ctx: 131072, measured_at: '2026-11-10T17:46'}
   why: 2B; fastest completed tool loop on this host (2.1 s for 3 calls)
   roles:
   - classify
@@ -408,6 +434,7 @@ candidates:
   lineage: gemma
   kind: dense
   moe_active_fraction: 1.0
+  served_ctx: {tokens: 32768, artifact_ctx: 131072, measured_at: '2026-11-10T17:46'}
   why: >-
     REFUSED by the r5_review gate (accuracy 0.7083, false_approve 0.125 against a 0.10 ceiling) and KEPT for THREE
     named lanes it RESOLVES to, none of which is reviewer-of-record: (1) the declared RETRY model
@@ -436,6 +463,7 @@ candidates:
   lineage: phi
   kind: dense
   moe_active_fraction: 1.0
+  served_ctx: {tokens: 32768, artifact_ctx: 131072, measured_at: '2026-11-10T17:46'}
   why: >-
     0 tool calls in 3 turns (BUG-053 shape, MEASURED), so never a loop driver; it is KEPT for the two lanes it
     wins outright: the highest MEASURED prefill on this host (343.5 tok/s at 2,608 prompt tokens) and the
@@ -457,6 +485,12 @@ candidates:
   # `pipeline/model_store_census.py` resolves by value. Without this field the census classified 6,773.4 MB as
   # ORPHAN while the register declared the model, and both statements were true of their own question (BUG-1069).
   source_repo_id: lmstudio-community/gemma-4-12B-it-MLX-4bit
+  #: NOT SERVED BY THIS ENGINE (BUG-1379): the declared 4-bit is not installed, ~/.cache holds the 8-bit, and the
+  #: engine registers neither id. A DECLARED absence with its reason, never an absence (D-2957) — and because a
+  #: null window cannot serve any role, this row is refused on the window axis by arithmetic rather than by the
+  #: empty `roles: []` alone, so the day someone promotes it the refusal still has to be cleared.
+  served_ctx: {tokens: null, artifact_ctx: null, measured_at: '2026-11-10T17:46',
+               why: 'the engine registers neither the 4-bit nor the 8-bit id (BUG-1379)'}
   family: gemma
   lineage: gemma
   kind: dense

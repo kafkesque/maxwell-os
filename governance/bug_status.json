@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1224,
-  "open_n": 306,
-  "closed_n": 916,
+  "open_n": 305,
+  "closed_n": 917,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3108,23 +3108,20 @@
     {
       "id": "BUG-1380",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED",
-      "events": 2,
+      "events": 3,
       "artifacts": [
         "agent_context.yaml",
+        "check_seat_claim.py",
         "config/agent_context.yaml",
+        "config/goose/custom_providers/maxwell_omlx.json",
         "config/hardware_profile.yaml",
+        "config/model_roles.yaml",
+        "hardware_calibrate.py",
         "omlx/model_settings.json",
+        "scripts/agent_context_probe.py",
         "scripts/hardware_calibrate.py",
+        "scripts/lib/calib_reading.py",
         "scripts/measure_prefill.py"
-      ]
-    },
-    {
-      "id": "BUG-1381",
-      "title": "(HIGH, OPEN 2026-11-10) \u2014 A ROLE DECLARES `min_ctx` AND NOTHING TESTS THAT THE SEATED MODEL CAN SERVE IT: THE POOL FILTERS ON MEMORY AND ON",
-      "events": 1,
-      "artifacts": [
-        "config/hardware_profile.yaml",
-        "scripts/hardware_calibrate.py"
       ]
     }
   ],
@@ -4044,7 +4041,8 @@
     "BUG-1375",
     "BUG-1376",
     "BUG-1377",
-    "BUG-1378"
+    "BUG-1378",
+    "BUG-1381"
   ],
   "held": [
     {

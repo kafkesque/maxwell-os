@@ -8,7 +8,7 @@
     "bf16_native": false,
     "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "engine_version": "0.7.3",
-    "disk_free_gb": 197.7
+    "disk_free_gb": 201.2
   },
   "roles": {
     "brain": {
@@ -19,6 +19,7 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,
+      "served_ctx": 262144,
       "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     },
@@ -29,6 +30,7 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
+      "served_ctx": 32768,
       "status": "QUALIFIED",
       "evidence": "governance/calibration_receipts.jsonl"
     },
@@ -39,6 +41,7 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,
+      "served_ctx": 32768,
       "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     },
@@ -49,6 +52,7 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
+      "served_ctx": 262144,
       "status": "QUALIFIED",
       "evidence": "governance/calibration_receipts.jsonl"
     },
@@ -59,6 +63,17 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": true,
+      "served_ctx": 262144,
+      "refused": [
+        {
+          "model": "gpt-oss-20b-MXFP4-Q8",
+          "role": "analyze",
+          "served_ctx": 32768,
+          "min_ctx": 131072,
+          "artifact_ctx": 131072,
+          "why": "served window 32768 < the 131072 this role declares (the artifact itself holds 131072: the gap is a per-id GRANT, not a capability)"
+        }
+      ],
       "status": "QUALIFIED",
       "evidence": "governance/calibration_receipts.jsonl"
     },
@@ -69,6 +84,7 @@
       "source": "MEASURED",
       "n_readings": 3,
       "gate": null,
+      "served_ctx": 131072,
       "status": "PROVISIONAL",
       "evidence": "governance/calibration_receipts.jsonl"
     }

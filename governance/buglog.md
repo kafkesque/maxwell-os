@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1520 decisions (census stamp 274164b7850e28fc, 2026-11-10) · 1224 bugs (306 open / 916 closed / 2 held; highest OPEN = BUG-1381) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1521 decisions (census stamp 0fb1bae192801b94, 2026-11-10) · 1224 bugs (305 open / 917 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1520 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 437 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1520, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1521 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 438 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1521, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 305 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -41389,3 +41389,136 @@ a worker pays its whole prompt again and gains nothing from a deeper thought bud
 interactive panel and must never be inherited by one. (b) The settings file is JSONC (trailing commas at lines 18
 and 21), so any future reader must parse it as JSONC or as text; no CODE reads it today, which is the same blind
 spot this bug was filed about and is unchanged by its closure.
+## BUG-1380 UPDATE 2026-11-10 (SECOND — measured today, and it CORRECTS MY OWN FIRST RECOMMENDATION) — THE READER ALREADY EXISTED, THE ENGINE ALREADY REPORTED THE GRANT, AND WHAT HAD NO READER WAS THE SEAT REGISTER AND A DATED MAP NOBODY CONSUMED
+
+### THE CORRECTION, FIRST, BECAUSE IT IS MINE
+
+My first update recommended "add the missing rail that contests every declared served_ctx against the engine's
+max_context_window". MEASURED today, that premise was half wrong, and a plan built on it would have duplicated a
+rail that already works:
+
+1. `GET /v1/models#max_model_len` DOES report the GRANT, not the artifact. Read live 2026-11-10: gpt-oss-20b-MXFP4-Q8
+   returns 32768 there while its artifact's own context is 131072, i.e. the same number as
+   `/v1/models/status#max_context_window`. The two endpoints AGREE (verified id by id, 15 ids).
+2. `scripts/agent_context_probe.py` has contested the HARNESS declaration against that live number since
+   2026-10-14 (layer 1 vs layer 2, `parity()` with `truncation_risk` / `wasted_window`), and it is on the health
+   ladder. So the harness side was never blind: `~/.config/goose/custom_providers/maxwell_omlx.json#models[].context_limit`
+   reads 32768 for gpt-oss and the probe is green on it.
+
+What had NO reader was everything else:
+   * `config/agent_context.yaml#measured_20261014.served` — a dated map with ZERO consumers (grep over every .py in
+     the tree: none reads it). A declaration nothing reads cannot contradict anything, which is BUG-562's class.
+   * the candidate register's eligibility: the resolver filtered on declared roles, memory fit, a MEASURED receipt
+     and the gates. It never tested a window (BUG-1381).
+
+### THE FORENSIC FINDING: THE DATE ON THE MAP WAS TRUE, AND THE ENGINE CHANGED UNDERNEATH IT
+
+The map says `gpt-oss-20b-MXFP4-Q8: 131072` and `declared_equal: true`. Both statements were CORRECT ON
+2026-10-14 and are corrected here only by TIME, not by refutation. Read from the engine's own settings backups
+(`~/.omlx/model_settings.json.bak-*`, six of them):
+
+  * `max_context_window` for gpt-oss-20b-MXFP4-Q8 is ABSENT (inherit the artifact's own window) in
+    .bak-20261015220705, .bak-before-071upgrade (10-19), .bak-before-window-restore-20261021-230145,
+    .bak-before-ane-20261027-1100 and .bak-20261027-phantom — i.e. every backup up to 2026-10-27T11:25;
+  * it reads 32768 in .bak-phantom-prune-20261109-204814 (whose source mtime is 2026-11-09T18:24) and in the live
+    file (mtime 2026-11-09T21:48).
+
+So the grant changed INSIDE the bracket 2026-10-27T11:25 .. 2026-11-09T18:24, by an act with NO repo writer
+(`grep -rn max_context_window` over every .py finds only comments and prose) and NO record in this register. That
+is the real defect under BUG-1380: the knob is outside the tree, unwatched until today, and it moved.
+
+Why the 50,082-token reachability line is not falsified either: it was an ARTIFACT reading on a 131,072-window
+grant. Reproduced today on the NAMESPACED TWIN of the same bytes —
+`python3 scripts/measure_prefill.py --model mlx-community--gpt-oss-20b-MXFP4-Q8 --tokens 50082 --max-tokens 32
+--json` → prompt_tokens 50,179, prefill 198.82 t/s, cached 0, 5m49s. Same weights, same prompt, accepted.
+
+### WHAT LANDED (STEPS 1-4 OF THE FIRST RECOMMENDATION, WITH STEP 4 RE-HOMED)
+
+1. DECLARED. `config/hardware_profile.yaml#candidates[].served_ctx = {tokens, artifact_ctx, measured_at}` on all
+   ten rows, with the three quantities written out in the register's header: a ROLE requires `min_ctx`, an ID is
+   GRANTED `tokens`, the ARTIFACT can hold `artifact_ctx`. `tokens < artifact_ctx` is a GRANT, never a capability.
+   Measured 2026-11-10T17:46, one read of /v1/models/status.
+2. SUPERSEDED, NOT REWRITTEN. `config/agent_context.yaml#measured_20261014` keeps its five numbers and gains a
+   `superseded_by` pointer plus the bracket above: it is a DATED READING, `declared_equal: true` is true of that
+   day only, and where the live numbers live is now stated in the file itself. No value was edited out of history.
+3. ELIGIBILITY. `scripts/lib/calib_reading.py` gains `declared_window()` (raises on an unreadable declaration, C16)
+   and `window_refusal()` (the arithmetic NAMED), and `scripts/hardware_calibrate.py` filters every role's pool on
+   them — including the roofline branch, so a PREDICTION can no longer seat a candidate the window refuses. A
+   refusal is a RESULT the face renders: `config/model_roles.yaml#roles.analyze.refused` now reads
+   "served window 32768 < the 131072 this role declares (the artifact itself holds 131072: the gap is a per-id
+   GRANT, not a capability)". Six seats unchanged; the refusal is the only new statement.
+4. CONTESTED, IN THE RAIL THAT ALREADY OWNED THE QUESTION. `scripts/agent_context_probe.py` gains LAYER 2b:
+   `config/agent_context.yaml#homes.seat_register` selects the register's own window (declared path + selector,
+   C12), and `register_verdicts()` runs the SAME parity vocabulary over the register's OWN subjects. MEASURED live:
+   9 candidates `ok`; the phantom (declared absent, BUG-1379) is a DECLARED STATE and not a fault, becoming
+   `unverifiable` the moment the engine serves it — proven in both directions by a control.
+
+### THE NEGATIVE TEST (THE RAIL FIRES ON THIS BUG'S EXACT SCENARIO)
+
+Flipped the register's gpt-oss row to 131072 (the value the dated map carries), ran the probe, restored:
+    truncation_risk  gpt-oss-20b-MXFP4-Q8   declared=131072 served=32768
+    OWED agent-context: 2 declared fault(s) — Seed-OSS (pre-existing) + gpt-oss-20b-MXFP4-Q8: truncation_risk
+File restored byte-identical (sha256_16 a5eb2032b555ca06 before and after). Had this rail existed on 2026-10-14,
+the class would have been named the day the engine's grant changed.
+
+### EVIDENCE
+
+calib_reading selftest 33/33 (9 new window controls) | hardware-calibrate --selftest 25/25 (new: every candidate
+re-declared at 8192 must leave `brain` UNCALIBRATED with the refusals NAMED) | agent-context-probe --selftest 28/28
+(4 new) | check_seat_claim.py --check rc 0 "the seat claim EQUALS its derivation (6 role(s))" | R5 deep APPROVE on
+all three changed sources (calib_reading 54959 chars sha b269f56288dafda2, hardware_calibrate 99836 chars
+sha 4961615fe3af15ac, agent_context_probe sha 030701e91440c588) | the R5 deep cap was NEVER raised:
+hardware_calibrate.py went from 99,728 to 100,150 bytes mid-edit and was brought to 99,836 CHARs by SPLITTING
+(`declared_min_ctx`, `parse_size_gb` and the refusal renderer moved into the reading layer) and by merging two
+near-duplicate write_guard comment blocks — the split remedy, never a cap raise.
+
+### STILL OPEN ON THIS BUG (step 5, and it needs an owner word)
+
+Raising the 32,768 grant on the four canonical ids is a separate, reversible ENGINE act. It changes KV behaviour
+for the four most-used models and must be preceded by (a) a residency check and (b) a class-context reading at
+131,072. Nothing in this register should do that by inference.
+
+## BUG-1381 (HIGH, FIXED 2026-11-10) — A ROLE DECLARED `min_ctx` AND NOTHING TESTED THAT THE SEATED MODEL COULD SERVE IT; THE POOL NOW REFUSES ON THE WINDOW AXIS AND NAMES THE ARITHMETIC
+
+THE DEFECT. `config/hardware_profile.yaml#roles.<role>.min_ctx` is declared "a hard requirement, not a
+preference". The resolver's pool filtered on four things — the candidate's declared roles, memory fit, a MEASURED
+receipt, and the role's gate — and NEVER on the window. MEASURED before the fix: four candidates declare
+`plan`/`analyze` (min_ctx 131072) while the ids they name were GRANTED 32768, so the resolver would have rendered
+them MEASURED QUALIFIED for a context the engine refuses at 32,866 tokens (`HTTP 400: Prompt is too long: 32866
+tokens > 32768 maximum context length`, engine log 2026-11-10 16:13:15). The seat has been right BY LUCK: the
+plan_quality PASS rows that fill `plan`/`analyze` happen to belong to large-window artifacts.
+
+THE FIX, IN THREE PARTS, EACH WITH ITS OWN CONTROL.
+ 1. THE DECLARATION. `candidates[].served_ctx = {tokens, artifact_ctx, measured_at}` — the window an id is GRANTED,
+    with the artifact's own window beside it so a grant cannot be read as a capability (BUG-1380 step 1).
+ 2. THE READING LAYER. `scripts/lib/calib_reading.py#declared_window` RAISES on an absent or malformed declaration
+    (C16: an axis with no declaration is a blind spot, not a default) and `#window_refusal` returns either None or
+    a dict naming `served_ctx`, `min_ctx`, `artifact_ctx` and the sentence that explains which of the three
+    quantities the gap is. Inclusive at the boundary: a role requiring 32,768 is served by a 32,768 grant.
+ 3. THE POOL. `scripts/hardware_calibrate.py#resolve` refuses on that axis immediately after the declared-roles
+    check, records the refusal, and prints it — and the same filter was added to the ROOFLINE branch, because a
+    prediction prunes on speed and must never seat a candidate the window refuses. `--check`, `--write` and the
+    human render all carry it: `roles.analyze.refused[0].why` in `config/model_roles.yaml`, and
+    "refused gpt-oss-20b-MXFP4-Q8  served window 32768 < the 131072 this role declares (the artifact itself holds
+    131072: the gap is a per-id GRANT, not a capability)" in the resolver's own report.
+
+MEASURED AFTER (no seat moved, one refusal named). All six seats byte-identical on `model`, `value`, `source`,
+`n_readings`, `gate`, `status`; `brain` oQ4e-mtp 99.034 s, `review` gpt-oss 0.33, `code` Qwen3-Coder 43.28,
+`plan` oQ4e-mtp 55.2, `analyze` oQ4e-mtp 332.47, `classify` MiniCPM5 86.29. The ONE refusal is gpt-oss for
+`analyze` — the single candidate that declares a 131,072-token role without a window for it. `check_seat_claim.py
+--check` rc 0: the face EQUALS its derivation.
+
+CONTROLS (a control nothing runs is a comment, BUG-492). `calib_reading.selftest` 33/33 — 9 new, including "a
+granted 32,768 CANNOT take a role requiring 131,072", "the SAME id MAY take a role requiring 32,768" (the boundary,
+so a filter that refuses everything cannot pass), "a declared-absent window is refused WITH ITS REASON", and three
+RAISES for an unreadable declaration. `hardware-calibrate --selftest` 25/25 with a new wiring control: every
+candidate re-declared at 8,192 must leave `brain` UNCALIBRATED with its refusals NAMED — that control is what
+caught the first version of this fix, in which the refusals were attached only to a seat that EXISTS, so they
+vanished exactly when the pool emptied and they mattered most.
+
+NOT FIXED HERE, AND DELIBERATELY: whether the 32,768 grant SHOULD be raised (BUG-1380 step 5, an owner word and an
+engine act with its own residency check), and `candidates[].min_ctx` still repeats the role requirement per row
+(eight copies of six numbers, consumed by the residency arithmetic). The window test reads `roles.<role>.min_ctx`,
+the requirement's ONE home, so a divergence between those two would surface as a memory statement, not a seat —
+noted for whoever takes the deduplication, not silently repaired.
+

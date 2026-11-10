@@ -40900,3 +40900,41 @@ EVIDENCE. `check_harness_homes.py --selftest` 9/9 controls (the 7 pre-existing, 
 ruled-null pair); live census 13 facts / 12 BOUND / 1 WAITING (owner word) / 0 unreadable, rc 2 mapped to ok by both
 callers (`|| [ $? -eq 2 ]`); ruff clean, 0 findings at HEAD and 0 now; `check_config_defaults --check` unchanged
 (574 sites / 300 shadowed / 3 undeclared, key set equal to the receipt); the census spec 10/10.
+
+## BUG-1378 (MED, FULLY FIXED 2026-11-10) - AMENDMENT: BOTH REMAINING INSTANCES WERE FIELDS NAMED FOR A CITATION AND HOLDING SOMETHING ELSE, AND THE DIAGNOSTIC THAT COUNTED THEM COULD NOT SHOW THEM
+
+Instance (a) was fixed in 51a1324d (a writer emitting `decision: null` for a ceiling lowering, plus the way back).
+The two remaining instances are the same rule in two other writers, and both are now paid.
+
+INSTANCE (b) - `scripts/hardware_calibrate.py` WROTE A RECEIPT PATH INTO `decided_by`. MEASURED: six role blocks of
+the GENERATED `config/model_roles.yaml` carried `decided_by: governance/calibration_receipts.jsonl`. No decision id
+decides a SEAT - a MEASUREMENT does, against a declared gate - so the key promised a citation it could never hold,
+and `scripts/reconcile.py` (which counts `decided_by` as a citation key) could only ever report it as unvalidatable.
+The writer now emits `evidence:` for the receipt and writes NO `decided_by` at all: absence already means "no decision
+rules this" to every reader, which is the shape D-2644 gave the routing-debt rows. Regenerated through the designed
+act (`hardware_calibrate.py --write`, D-3178 - the file is never hand-edited), and the diff was MEASURED, not assumed:
+7 insertions / 7 deletions = the six field renames + `hardware.disk_free_gb` 117.4 -> 227.1, which the seat rail itself
+classifies as an ENVIRONMENT reading ("not contested"), i.e. no seat moved. `check_seat_claim.py --check` read "the
+seat claim EQUALS its derivation" BEFORE and AFTER.
+
+INSTANCE (c) - `config/schedule_registry.yaml` HELD A DATE IN `decided`. MEASURED: `decided: '2026-11-07'`, with the
+decision id already carried by `authority: D-3372` one line above - so this was a homonym the census had to report,
+not a missing source. The date now lives in `decided_on`, a field named for what it holds, and `authority` keeps the
+id. Measured before the rename: ZERO readers of the key in scripts/, pipeline/ or tools/.
+
+THE DIAGNOSTIC WAS ALSO WRONG, IN THE SAME CLASS AS BUG-1377. `decision_registry_wellformed` printed "7 citation
+value(s) are NOT id-shaped" above SIX entries, because the list was `unval[:6]` with no marker. The first hypothesis
+that message invites is a defect in the RAIL - the exact triage trap the mutation-gate arithmetic ("31 entries" read as
+an off-by-one) set on 2026-11-10. The list now says how much of itself it is not showing.
+
+THE CLASS, STATED ONCE FOR ALL THREE. A field is named for what it HOLDS. A key in the citation vocabulary holds a
+decision id that resolves in `config/decisions.yaml`, or it is ABSENT; a receipt path, a date or a `null` is a
+different fact and needs a different name (`evidence`, `decided_on`) or no field at all. Three writers have now been
+caught filling such a key with something else, and every remedy was in the writer, never in the reader.
+
+EVIDENCE. `reconcile.py --check`: the non-id-shaped report is GONE (7 -> 0); the only `owner_owed` left on that check
+is the pre-existing DECLARED homonym exemption `config/bug_recall.yaml:decision`, which is printed by design and is
+shrink-only. `check_seat_claim.py --check` EQUALS (6 roles). `check_schedule_health.py --check` OK. `ruff` neutral on
+both edited files (reconcile.py 3 findings at HEAD = 3 now; hardware_calibrate.py 0 = 0). `check_config_defaults
+--check` unchanged (574 sites / 300 / 3, key set equal to the receipt); the census spec 10/10; silent-repair unchanged
+(debt 13 of 13, unknown 0); import-contract unchanged.

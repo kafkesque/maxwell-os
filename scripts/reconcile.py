@@ -574,8 +574,14 @@ def check_entry(entry: dict) -> tuple[str, str]:
                              f"canonical state; {len(legacy)} legacy 'status:' key(s); citations that do not "
                              f"resolve: {missing} (BUG-483)")
         if unval:
+            #: A LIST SHORTER THAN ITS OWN COUNT IS THE BUG-1371 CLASS IN A DIAGNOSTIC (measured 2026-11-10): this
+            #: message printed "7 citation value(s)" above SIX entries, and the reader's first hypothesis was a defect
+            #: in the rail rather than in the seven sites - the same triage trap the mutation-gate arithmetic set. The
+            #: count and the list now agree, or the list says how much it is not showing.
+            shown = unval[:6]
+            more = f" (+{len(unval) - len(shown)} more)" if len(unval) > len(shown) else ""
             return "owner_owed", (f"{len(unval)} citation value(s) are NOT id-shaped, so no rail can validate "
-                                  f"them - name the deciding decision or drop the key: {unval[:6]}")
+                                  f"them - name the deciding decision or drop the key: {shown}{more}")
         ex = sorted(_citation_exemptions())
         if ex:
             return "owner_owed", (f"{len(ex)} declared homonym citation(s) are EXEMPT from id validation - an "

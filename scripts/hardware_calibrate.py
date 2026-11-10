@@ -428,7 +428,13 @@ def resolve(
                         else "PROVISIONAL"
                     )
                 ),
-                "decided_by": "governance/calibration_receipts.jsonl",
+                #: BUG-1378 instance (b), fixed 2026-11-10: this field used to be `decided_by` and held a RECEIPT
+                #: PATH. No decision id decides a seat - a MEASUREMENT does, against a declared gate - so the key
+                #: promised a citation it could never carry and every reader of the key's NAME (scripts/reconcile.py
+                #: counts `decided_by` as a citation) got a value no rail could validate. A field is named for what it
+                #: HOLDS: the evidence. `decided_by` is now simply ABSENT, and absence already means "no decision
+                #: rules this" to every reader (the same shape D-2644 gave the routing-debt rows).
+                "evidence": "governance/calibration_receipts.jsonl",
             }
         elif allow_predicted:
             # BUG-1063 limb 2: this pool used to filter on `fits` alone, so a model that declares NO role
@@ -451,7 +457,10 @@ def resolve(
                     "value": pred[0]["prediction"]["predicted_tps"],
                     "source": "PREDICTED",
                     "gate": pred[0]["gates"].get(str(need_gate)) if need_gate else None,
-                    "decided_by": "roofline (NOT a reading)",
+                    #: BUG-1378 instance (b): a PREDICTION is not a decision either. The value states what the
+                    #: evidence IS, including that it is not a reading, so a reader cannot mistake a roofline
+                    #: number for a measurement.
+                    "evidence": "roofline (NOT a reading)",
                 }
             else:
                 roles[role] = {

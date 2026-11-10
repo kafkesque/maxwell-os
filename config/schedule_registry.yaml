@@ -17,7 +17,12 @@
 # DECLARED here, so a red rail always names a repair somebody can perform (D-3273: the remedy must be reachable).
 schema_version: '1'
 authority: D-3372          # minted with this file; the record carries the measurement and the reasoning
-decided: '2026-11-07'
+#: THE DATE, NAMED AS A DATE (BUG-1378 instance (c), 2026-11-10). This key was `decided` and held
+#: '2026-11-07' - but `decided` is a CITATION key everywhere else in this tree (scripts/reconcile.py counts
+#: it as one), so a date sat in a field whose name promises a decision ID and the citation census could only
+#: report it as unvalidatable. The id is already carried by `authority` above; the date gets a field named for
+#: what it holds. Measured: no reader of this key existed before the rename.
+decided_on: '2026-11-07'
 
 scheduler:
   #: Where macOS keeps per-user LaunchAgents. Expanded at read time; never echoed as a literal path in code.

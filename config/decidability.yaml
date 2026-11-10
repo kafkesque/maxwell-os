@@ -29,7 +29,11 @@ ceiling:
   #: SHRUNK 65 -> 64 (2026-11-10): the 2026-11-10 whole-set run observed 64, and the rail REFUSED to read a
   #: declaration higher than the debt it had measured ("a ceiling may only decrease, so a rail born red cannot be
   #: muted by editing config"). Paying the debt is this line, and it may not be paid back.
-  undecidable_max: 64
+  #: SHRUNK 64 -> 62 (2026-11-10, T-314/D-3424): the closure of T-314 took the live undecidable count to 62, and
+  #: the rail then refused a declaration of 64 as a RAISE against the 63 a manual run had recorded minutes earlier.
+  #: The debt fell, so the ceiling falls with it - the two rows that left are T-314 (closed, D-3424) and the count
+  #: they were part of. Nothing was muted: 62 is the number the reader measured over 72 live rows.
+  undecidable_max: 62
   shrink_only: true
 
 rail:

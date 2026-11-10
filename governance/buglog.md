@@ -40982,3 +40982,46 @@ HOW TO REVERT, if the panel ever needs to be handed back: `cp ~/.config/zed/sett
 ~/.config/zed/settings.json` restores the ambient cloud default, and this rail goes straight to CONFLICT - which is
 the whole reason the file is a reading now. NOT a permanent refusal: C22 still permits an explicit opt-in, and the
 moment one is wanted the fact takes that provider and a decision records it.
+
+## BUG-1374 (MED, OPEN 2026-11-10) - SECOND AMENDMENT: THE INSTRUMENT'S UNIT IS A SESSION ROW, NOT AN ACT - AND 20 OF THE 22 POST-EPOCH SUB-AGENT SESSIONS ARE BILLED CLOUD CALLS, SO THE RULE OWED IS BIGGER THAN "WHERE IS THE TRACE"
+
+MEASURED 2026-11-10, no inference: `~/.local/share/goose/sessions/sessions.db` (read-only), `governance/
+delegate_journal.jsonl`, and `scripts/delegate_journal.py coverage`. Three findings, and the first two reframe the bug.
+
+1. A SESSION ROW IS NOT AN ACT. `20261109_1` was created 12:53:17 and last updated 12:53:29 - TWELVE SECONDS, 0
+   tokens, $0.0 - so no model call ever reached it. The rail reports it as "a DELEGATED ACT with no declared beginning:
+   an act that leaves no trace did not happen", which is a claim about an ACT that this row does not evidence. The
+   unit the rail counts is the row; the unit its sentence names is the act. That gap is BUG-1371's class in the third
+   rail this week (a diagnostic whose words do not carry its own measurement).
+2. THE TWO TRACE CARRIERS ARE DISJOINT, AND THE DECLARATION ASSUMES ONE. The journal holds 57 `start` rows and 57
+   `end` rows; exactly TWO rows in the whole file carry a `session_id` (`20261108_1`, `20261108_2`, hand-claimed).
+   MEASURED: ZERO journal start rows name a session that exists in the harness store - the runner's 57 runs created no
+   store session at all - while the store holds 422 `sub_agent` sessions of which 22 were born after the declared
+   epoch. So `legacy_unjournaled` is not a list of exceptions to one instrument: it is a list of the OTHER path's
+   acts, and that path can never produce the row the rail demands, because nothing in this repo owns the harness's
+   `delegate` writer (C25: agent-agnostic - the tree may not patch the harness). "An act that leaves no trace did not
+   happen" is therefore FALSE for these sessions: the trace EXISTS (created_at, updated_at, tokens, cost, messages,
+   enabled extensions). What is missing is the DECLARED INTENT the journal carries - purpose, budget, may_write.
+3. THEY ARE PAID. 20 of the 22 post-epoch `sub_agent` sessions spent money, not just tokens: `20261109_5` alone spent
+   133,199 tokens and $0.047 over 15 minutes, and the 20 together read ~$0.48 since 2026-11-03. The four sessions at
+   $0.0 are the local ones. This is BUG-1174's class (HIGH, OPEN 2026-11-01: "the routing contract governs ESCALATION,
+   never SESSION BIRTH, so the highest-volume class in this repo bills at cloud rates while the policy declares it
+   local") arriving through the DELEGATE door rather than the session door - and T-358 ("declare the delegate seat",
+   option (a) local delegates) is the open row that would settle it.
+
+SO THE RULE THIS BUG OWES IS NOT ONLY "HOW DOES A SHRINK-ONLY LIST ABSORB A NEW UNTRACED ACT". It is three questions
+in one, and they cannot be answered separately without creating the next inconsistency:
+  (i)  WHAT COUNTS AS AN ACT (a session row, or a session that spent something / produced a message)?
+  (ii) WHICH CARRIER TRACES EACH DELEGATION PATH (the journal for the runner, the store for the harness - or one
+       receipt for both, which needs a writer this repo does not own)?
+  (iii) MAY THAT PATH SPEND AT ALL, and if yes under what declared budget (C1: $0 marginal is the standing rule, and
+       20 unbudgeted paid delegates is the opposite of it)?
+
+RECOMMENDATION (owner word owed, stated so the choice is cheap): (a) define an act as a session that SPENT something
+or wrote a message - a 12-second row with no tokens is not an act and must not fault; (b) declare the session store
+as the trace carrier for the harness's own sub-agents, with the rail verifying what the store can prove (it exists,
+it ended, it carries a token/cost reading) and the journal remaining mandatory where a writer exists - the runner;
+(c) treat "paid delegate" as a DECLARED seat choice (T-358) rather than an ambient one, so the next delegate either
+runs local or carries a budget row. NONE of the three is a code change to make the red go away: (a) narrows a
+measurement, (b) names a second home that already exists, (c) is C22/C1 policy that this tree states but has not
+bound to this path.

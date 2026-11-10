@@ -3099,10 +3099,12 @@
     {
       "id": "BUG-1374",
       "title": "(MED, OPEN 2026-11-10) - FIVE DELEGATE ACTS FROM 2026-11-09 LEFT NO TRACE, AND THE COVERAGE DECLARATION FORBIDS ADDING THEM: THE LADDER",
-      "events": 2,
+      "events": 3,
       "artifacts": [
         "config/agent_surface.yaml",
-        "delegate_journal.py"
+        "delegate_journal.jsonl",
+        "delegate_journal.py",
+        "scripts/delegate_journal.py"
       ]
     }
   ],

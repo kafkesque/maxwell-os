@@ -2819,7 +2819,18 @@ tasks:
     bytes against the 100,000-byte deep-tier cap, and an over-cap file can never carry an R5 verdict, so the commit rail refused the file - correctly. The three seat fixtures moved to tools/eval_seat_fixtures.py
     (67,046 + 44,476 bytes, both reviewable), with SEVEN instrument digests ASSERTED byte-identical across the move rather than assumed (T-221/T-320: split, never a cap raise), and SEVEN grader ends plus
     12/12 solvability re-proven after the move. WHAT REMAINS: the READING itself, on gpt-oss-20b-MXFP4-Q8, gemma-4-E4B-it-MLX-4bit and Qwen3.6-35B-A3B-oQ4e-mtp at the fixed 512 budget - and deep_analysis
-    stays REACHABILITY_ONLY until those numbers exist. This increment lands an instrument and its proof of answerability, and no reading.'
+    stays REACHABILITY_ONLY until those numbers exist. This increment lands an instrument and its proof of answerability, and no reading. INCREMENT 5, FIXTURE 3 READ AT A FIXED 512-TOKEN BUDGET - 36 rows,
+    one draw per item, attempts=1 on 36 of 36 (ifp 501d2e6a2290d03a): gpt-oss-20b-MXFP4-Q8 11/12 = 0.9167 (completion 232-293) | Qwen3.6-35B-A3B-oQ4e-mtp 6/12 = 0.5000 (60-64) | gemma-4-E4B-it-MLX-4bit
+    0/12 = 0.0000 (64-67); 226 s for all 36 on the local engine. REFUSALS 0 OF 36 AND FORMAT FAILURES 0 OF 36: every reply parsed as an object carrying all three graded fields, including the two models
+    that fenced the JSON in a markdown block, so these failures are ANALYSIS and this is not the BUG-262 class of scored format. Counted by class: gpt-oss 1 (it reached the RIGHT recommendation with a SUBSET
+    of the excluded set - exactly the lucky answer that field exists to catch); Qwen 5 wrong recommendation + 1 wrong headroom; gemma 7 wrong recommendation + 5 wrong headroom. THE RULING IS D-3433: deep_analysis
+    moves REACHABILITY_ONLY -> MEASURED_AT_ACT, with the closed gap quoted and six lettered caveats carried in the row; NO ROUTE MOVES (a twelve-item cell is not a denominator, the D-3431 ruling); and the
+    0.0000 is bounded BY MEASUREMENT rather than by charity - the same model, same day, same budget, scores 11/12 on summarisation_fidelity and 0/12 on substep_plan, so what is weak is BOUNDED MULTI-CONSTRAINT
+    work, not summarising, and no single cell may be quoted alone as a verdict on a model (D-3273). NAMED AND NOT TUNED AWAY (D-3038): the declared rule cost tie-break binds on 0 of the 12 items, so a model
+    that ignores that clause still scores 12/12; it is printed and reachable and unexercised. AND THE TRAP IT SURFACED IS NOW A BUG: BUG-1391 - a set in a grader closure re-fingerprints its instrument on
+    EVERY process, MEASURED 3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under PYTHONHASHSEED 1 / 99999 / random and 501d2e6a2290d03a under all three once the cell became a sorted tuple - is the
+    SECOND occurrence in four fixtures, and it stays OPEN until a refusal in _grader_identity lands. Named, priced and deliberately not bundled. WHAT REMAINS IN THIS TASK: that guard, and a repeat draw
+    on a widened cell before any seat ROUTE may move.'
 - id: T-314
   priority: MUST
   state: done

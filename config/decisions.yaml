@@ -35871,3 +35871,66 @@ decisions:
   - D-3191
   - D-3195
   - D-3196
+- id: D-3433
+  date: '2026-11-10'
+  state: RESOLVED
+  category: SEAT TRUST / INSTRUMENT DESIGN / AGENTIC MEASUREMENT (BUG-262 class, BUG-1123 class)
+  title: THE deep_analysis SEAT LEAVES `REACHABILITY_ONLY` ON A CONSTRAINT-PRICED DECISION INSTRUMENT — and the 0.0000 on the small local model is NOT a capability verdict, because the same model scores
+    11/12 on summarising on the same day
+  decision: 'THE QUESTION PUT TO THIS RECORD. T-313 increment 5''s THIRD and last fixture, and the one deliberately left until last: the seat `deep_analysis` carried `REACHABILITY_ONLY` and its own note
+    named the gap in its own words - "There is no quality reading, because a quality reading needs a public analogue of the act and none exists yet (T-313 increment 3)" - because the act was said to have
+    "the softest grader in the set". This record is the ruling on that act, and on what its numbers may and may not be read as. WHY THE GRADER IS NOT SOFT, AND WHY THAT WAS A DESIGN CONSTRAINT RATHER THAN
+    A HOPE. The gap is "no QUALITY reading". A quality reading graded by another model is an opinion wearing a number (D-3277 clause 5), so the fixture could not be built the obvious way. It is built the
+    other way round: the item PRINTS a declared decision rule and THREE fields are graded EXACTLY - the recommendation, the excluded set, and the HEADROOM, which is the accuracy the rule makes you give
+    up. The act being measured is therefore not "is this strategy good" (unanswerable deterministically) but "does this model apply a declared constraint to a table, and can it price what the constraint
+    cost" - which is the mechanical core of benchmark reading, and is exactly decidable. THE INVARIANT THAT MAKES IT AN ACT AND NOT A SORT. The highest-accuracy candidate is ALWAYS INFEASIBLE by construction,
+    so the winner is never "the best row" and headroom is always strictly positive (MEASURED 2..21). A table where the top row simply wins would measure maximum-finding. The table is redrawn, bounded, until
+    that holds, until at least two candidates are infeasible and two feasible, and until no tie on all three sort keys makes the winner ambiguous. WHAT IT MEASURED, 36 ROWS, FIXED 512-TOKEN BUDGET, attempts=1
+    ON EVERY ROW (ifp 501d2e6a2290d03a). gpt-oss-20b- MXFP4-Q8 11/12 = 0.9167 (completion 232-293) | Qwen3.6-35B-A3B-oQ4e-mtp 6/12 = 0.5000 (60-64) | gemma-4-E4B-it-MLX-4bit 0/12 = 0.0000 (64-67). Wall
+    clock 226 s for all 36 items. REFUSALS 0 of 36 AND FORMAT FAILURES 0 of 36 - every reply parsed as an object carrying all three fields, including the two models that fenced their JSON in a markdown
+    block. So these failures are ANALYSIS, not a scored format, and this is NOT the BUG-262 class. Counted by class, because they fail for different reasons: gpt-oss 1 (it reached the RIGHT recommendation
+    with a SUBSET of the excluded set - precisely the lucky answer that field exists to catch); Qwen 5 wrong recommendation + 1 wrong headroom; gemma 7 wrong recommendation + 5 wrong headroom. THE RULING,
+    IN FOUR PARTS. (1) `config/seat_receipts.yaml#deep_analysis` moves `REACHABILITY_ONLY` -> `MEASURED_AT_ACT`, with the term defined by reference to the seat that already defines it, the gap QUOTED so
+    its closure is auditable, and six lettered caveats carried in the row. (2) NO ROUTE MOVES. The measurements are local weights; routing lives in config/escalation_policy.yaml and config/model_assignments.yaml
+    and is untouched, for the reason D-3431 already ruled: a gap or a tie on a twelve-item cell is not a denominator, and promoting one to a preference is the BUG-1198 class of decision. The condition that
+    WOULD move a route is named instead: a repeat draw on a widened cell, or a second public-analogue instrument for the same act that agrees. (3) THE 0.0000 IS BOUNDED, BY MEASUREMENT RATHER THAN BY CHARITY.
+    The same model, same day, same budget, scores 11/12 on `summarisation_fidelity` and 0/12 on `substep_plan`. Three cells on three acts say the small local model is weak at BOUNDED MULTI-CONSTRAINT work
+    - comparing candidates under two simultaneous caps, simulating a plan - and NOT weak at summarising. No single cell may be quoted alone as a verdict on the model, and this record does not do it. (4)
+    THE INSTRUMENT''S OWN GAP IS NAMED, NOT TUNED AWAY: the declared rule''s COST TIE-BREAK binds on 0 of the 12 items, so a model that ignores that clause still scores 12/12. It is printed and reachable
+    and unexercised; forcing a tie would add a second construction path for a secondary clause of an instrument whose point is the primary act. THE SPLIT THIS FIXTURE FORCED, AND THE ORDERING CONSTRAINT
+    IT EXPOSED. Fixture 3''s bytes took tools/eval_suites.py to 108,523 against the 100,000-byte deep-tier cap, where a file can never carry an R5 verdict, so the commit rail refused every edit to it -
+    correctly. The declared remedy was applied and not a cap raise (T-221/T-320): the three T-313 seat fixtures moved to tools/eval_seat_fixtures.py, 67,046 + 44,476 bytes, with SEVEN instrument digests
+    asserted BYTE-IDENTICAL across the move so the split is provably inert (BUG-1123). The constraint the move exposed is not obvious and cost two commits: `check_boundary_rehearsal` materialises the tree
+    with git archive HEAD and overlays only the DECLARED mutation subjects, so a NEW module cannot be declared as a consumer in the commit that first adds it - a file must exist in HEAD before it can be
+    declared as its own reader. THREE DEFECTS FOUND IN THE FIXTURE BEFORE ANY DIGEST WAS TAKEN, each measured rather than reasoned. One of them is BUG-1391, and it is the only bug this record owns: the
+    grader first held a frozenset in its closure, and `_grader_identity` serialises closure cells with `default=str`, so string-hash randomisation re-fingerprinted the instrument on EVERY PROCESS - MEASURED
+    3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under PYTHONHASHSEED 1 / 99999 / random, and 501d2e6a2290d03a under all three once fixed. This is the SECOND occurrence in four fixtures (fixture
+    1 hit the same trap with `allowed`). The remedy taken here is the local one, named at both sites in code; the RECURRENCE GUARD - a refusal in `_grader_identity` when a closure cell holds a set, which
+    is either order-irrelevant (use a sorted tuple) or order-dependent (a non-deterministic grader) - is named and NOT bundled into this record. WHAT MAY NOT BE CLAIMED (D-3273). That the seat''s ROUTE
+    was measured: the primary is a cloud rung and what was measured is local weights of the same family. That 0.9167 means the primary is good at strategy: it means it applies THIS rule on 11 of 12 printed
+    tables, one draw each. And that the act is now SAFE: `MEASURED_AT_ACT` says the act has an instrument and the instrument has been run, in the sense the seat that defines the term already carries.'
+  tasks:
+  - T-313
+  - T-111
+  bugs:
+  - BUG-1391
+  related:
+  - D-3176
+  - D-3273
+  - D-3277
+  - D-3305
+  - D-3430
+  - D-3431
+  - D-3432
+  files:
+  - tools/eval_seat_fixtures.py
+  - tools/eval_suites.py
+  - tools/eval_grading.py
+  - config/eval_integrity.yaml
+  - config/seat_receipts.yaml
+  - config/declaration_consumers.yaml
+  - config/rail_mutations.yaml
+  - config/task_register.yaml
+  - governance/model_eval_checkpoint.jsonl
+  supersedes: []
+  does_not_supersede: []

@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1528 decisions (census stamp 0114c4cc2ca59522, 2026-11-10) · 1233 bugs (309 open / 922 closed / 2 held; highest OPEN = BUG-1390) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (310 open / 922 closed / 2 held; highest OPEN = BUG-1391) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1528 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 445 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1528, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -11591,3 +11591,42 @@ in the prompt scores every model at zero and reads as a capability failure.
 **`_seat_fixture` had hardcoded fixture 1's own fields** (`source_facts`, `max_words`), so it would have refused
 every later fixture for lacking a word cap it has no use for. The closed set is now declared by the caller, which
 keeps one home for the *reading* (C21) while letting each fixture declare its own shape.
+## D-3433 (RESOLVED 2026-11-10) — The deep_analysis seat leaves REACHABILITY_ONLY on a constraint-priced decision instrument, and the 0.0000 is not a capability verdict
+
+**The last of the three fixtures, and the one that had to be built backwards.**
+
+Increment 5 left `deep_analysis` deliberately last, on its own stated ground: a public analogue of strategic reasoning would have *"the softest grader in the set"*, and a soft grader is how an instrument lies. The gap was named in the seat row itself — *"There is no quality reading, because a quality reading needs a public analogue of the act and none exists yet."*
+
+The obvious build was not available. A *quality* reading graded by another model is an opinion wearing a number (D-3277 clause 5). So the fixture inverts the problem: it prints a **declared decision rule** over a table of invented measured candidates, and grades three fields **exactly** — the recommendation, the excluded set, and the *headroom*, the accuracy the rule makes you give up. What is measured is not "is this strategy good" — undecidable — but "does this model apply a declared constraint, and can it price what the constraint cost".
+
+The invariant makes the difference between judgement and sorting: the highest-accuracy candidate is **always infeasible**, so the winner is never the best row, and headroom is always strictly positive. Measured 2..21.
+
+### What it measured
+
+36 rows, one draw per item, `attempts=1` and 512 tokens on every row, ifp `501d2e6a2290d03a`:
+
+| model | score | completion |
+|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | 11/12 = 0.9167 | 232–293 |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 6/12 = 0.5000 | 60–64 |
+| gemma-4-E4B-it-MLX-4bit | 0/12 = 0.0000 | 64–67 |
+
+**Zero refusals, zero format failures** — every reply parsed as an object carrying all three fields, including the two models that fenced their JSON in a markdown block. The failures are analysis, not scored format, so this is not the BUG-262 class. By class: gpt-oss **1** (right recommendation, a *subset* of the excluded set — exactly the lucky answer that field exists to catch); Qwen **5** wrong recommendation + **1** wrong headroom; gemma **7** wrong recommendation + **5** wrong headroom.
+
+### The 0.0000, bounded by measurement rather than by charity
+
+The same model, same day, same budget, scores **11/12** on `summarisation_fidelity` and **0/12** on `substep_plan`. Three cells on three acts say something narrower and more useful than "gemma is bad": it is weak at **bounded multi-constraint** work — comparing candidates under two simultaneous caps, simulating a plan — and not weak at summarising. No single cell may be quoted alone as a verdict on a model, and this record does not quote one.
+
+### No route moved
+
+The measurements are local weights; routing lives in `config/escalation_policy.yaml` and `config/model_assignments.yaml` and is untouched, for the reason D-3431 already ruled: a gap or a tie on a twelve-item cell is not a denominator. The condition that *would* move a route is named instead of left to judgement.
+
+### The split the fixture forced
+
+Fixture 3 took `tools/eval_suites.py` to 108,523 bytes against the 100,000-byte deep-tier cap, where a file can never carry an R5 verdict — so the commit rail refused the file, correctly, and the declared remedy applied (split, never a cap raise). The three seat fixtures moved to `tools/eval_seat_fixtures.py` with **seven instrument digests asserted byte-identical** across the move.
+
+The constraint the move exposed cost two commits and is not obvious: the boundary rehearsal materialises the tree with `git archive HEAD` and overlays only the declared mutation subjects, so **a new module cannot be declared as a consumer in the commit that first adds it**. A file must exist in HEAD before it can be declared as its own reader.
+
+### One recurrence, named and not bundled
+
+The grader first closed over a `frozenset`; closure cells are serialised with `default=str`, so string hashing re-fingerprinted the instrument on **every process** — 3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under three seeds, and 501d2e6a2290d03a under all three once fixed. That is the **second occurrence in four fixtures**. The local remedy is in the code at both sites; the recurrence guard — a refusal in `_grader_identity` when a closure cell holds a set, since it is either order-irrelevant (use a sorted tuple) or order-dependent (a non-deterministic grader) — is named here and deliberately **not** bundled into this record.

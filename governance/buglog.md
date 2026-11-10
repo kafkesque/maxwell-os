@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1528 decisions (census stamp 0114c4cc2ca59522, 2026-11-10) · 1233 bugs (309 open / 922 closed / 2 held; highest OPEN = BUG-1390) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (310 open / 922 closed / 2 held; highest OPEN = BUG-1391) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1528 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 445 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1528, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42174,3 +42174,43 @@ WHAT REMAINS GREEN RIGHT NOW. The fault itself is repaired and the register is c
 `ok write-guard-style: 2 declared registry(ies) equal their canonical rendering (width 200)`, and `just health-full`
 returns 234 line(s) RUN, 0 fault(s). So this record does not describe a red tree - it describes a door that is
 closed by a ladder which runs twenty minutes after the commit instead of at it.
+## BUG-1391 (MED, OPEN 2026-11-10) — A GRADER CLOSURE HOLDING A SET RE-FINGERPRINTS ITS INSTRUMENT ON EVERY PROCESS, AND NOTHING REFUSES IT: THE SECOND OCCURRENCE IN FOUR FIXTURES
+
+FOUND WHILE BUILDING THE THIRD T-313 FIXTURE, BY PROBING BEFORE TRUSTING. `evidence_decision`'s grader first held
+`want_excluded = frozenset(excluded)` in its closure. `tools/model_eval_suite.py#_grader_identity` serialises every
+closure cell with `default=str`, and `str(frozenset({...}))` orders its members by STRING HASH, which CPython
+randomises per process. MEASURED on those exact bytes, three fresh interpreters:
+
+  PYTHONHASHSEED=1       ifp = 3f194e2a54fd08be
+  PYTHONHASHSEED=99999   ifp = a4a1238d9e7e9497
+  PYTHONHASHSEED=random  ifp = ed83fa82e20c67a0
+
+WHAT THAT WOULD HAVE COST, had it been committed. `_instrument_fp` is the suite's identity: `_done_keys` never
+re-measures a measured (model, suite, id), and the gate pools stored rows by that identity. An instrument that
+fingerprints differently on every launch orphans EVERY stored row on EVERY run and re-measures the whole suite forever
+- the exact waste BUG-1123 exists to prevent, achieved through the mechanism BUG-1123 introduced.
+
+FIXED AT THE SITE, IN THIS CHANGE. The cell is now `tuple(sorted(excluded))` and the set is built INSIDE the grader
+(the division the sibling grader already uses: two tuples in, `dict()` out). Re-measured under the same three seeds:
+501d2e6a2290d03a three times. The whole seven-digest census was then re-derived, so the fix is proved inert.
+
+WHY THIS IS A BUG AND NOT A NOTE. It is the SECOND occurrence in FOUR fixtures: `summarisation_fidelity` hit the same
+trap with `allowed = frozenset(inventory)` on 2026-11-10 and was caught only because the author remembered. Two
+occurrences caught by memory is a defect CLASS with no guard, and the next fixture author is the one who will not
+remember.
+
+THE REMEDY, PRICED AND NOT YET BUILT (the reason this row is OPEN). Refuse, do not canonicalise: a set in a grader
+closure is either ORDER-IRRELEVANT (the fix is a sorted tuple, one line) or ORDER-DEPENDENT (which makes the grader
+non-deterministic, a worse defect than an unstable digest). Canonicalising to a sorted list would hand a STABLE
+identity to a non-deterministic grader - a false identity, which is more dangerous than an unstable one. So the guard
+belongs in `_grader_identity`, which already walks `co_freevars` and `__closure__`: raise a named RuntimeError when a
+captured cell is a `set`/`frozenset`, naming the file, the cell and the one-line remedy. Cost: ~10 lines plus a
+`model_eval_suite --selftest` control in both directions (a set REFUSED, a sorted tuple ADMITTED), one R5 re-review of
+a deep-tier file. Because it is fail-closed, the census must be run first to prove no existing suite closes over a
+set - MEASURED today: all seven live instruments are clean, so the guard can only bite a FUTURE grader.
+
+DOES_NOT_SUPERSEDE: BUG-1123 (the identity mechanism is correct and stays; this is a hazard in how its inputs are
+written), BUG-1388 (a budget that did not fit its act; unrelated sentence).
+
+REPORTED BY: T-313 increment 5 fixture 3 (D-3433), which names the recurrence and deliberately does not bundle the
+guard into itself.

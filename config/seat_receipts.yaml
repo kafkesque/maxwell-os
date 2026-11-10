@@ -205,10 +205,72 @@ seats:
       with, and independent evidence for, gemma's scoping to one seat (D-3176): no local rung is proposed here.
   - role: deep_analysis
     class: strategic_reasoning
-    evidence: REACHABILITY_ONLY
+    evidence: MEASURED_AT_ACT
+    #: MEASURED_AT_ACT in the sense DEFINED at `summarisation_with_source` above: the seat's own ACT now has an
+    #: instrument AND the instrument has been run. Not a claim that the act is safe, and not a claim about the
+    #: seat's ROUTES - those are separate sentences, below.
+    #:
+    #: WHAT WAS OUT OF REACH, QUOTED so its closure is auditable (D-3038): "There is no quality reading, because a
+    #: quality reading needs a public analogue of the act and none exists yet (T-313 increment 3)."
+    #:
+    #: THE INSTRUMENT (T-313 increment 5 fixture 3, 2026-11-10): suite `evidence_decision`, 12 items, fixture
+    #: declared at config/eval_integrity.yaml#seat_fixtures.evidence_decision, instrument fingerprint (ifp)
+    #: 501d2e6a2290d03a, answer budget 512. A table of SIX INVENTED measured candidates goes in; the item prints a
+    #: DECLARED rule (feasible := cost <= 40 per 1k AND latency <= 220 ms; winner := highest accuracy among the
+    #: feasible, ties by lower cost then lower latency) and asks for three fields: the recommendation, the excluded
+    #: set, and the HEADROOM - the accuracy the rule makes you give up. The highest-accuracy candidate is ALWAYS
+    #: infeasible by construction, so the winner is never "the best row" and headroom is always strictly positive
+    #: (2..21 measured): a table where the top row simply wins would measure sorting, not judgement.
+    #:
+    #: (a) THE NUMBERS, MEASURED 2026-11-10 ON 36 ROWS, one draw per item, attempts=1 and max_tokens=512 on 36 of
+    #:     36 (BUG-1388's property held without the budget having to move):
+    #:        gpt-oss-20b-MXFP4-Q8      11/12 = 0.9167   completion 232-293
+    #:        Qwen3.6-35B-A3B-oQ4e-mtp   6/12 = 0.5000   completion  60-64
+    #:        gemma-4-E4B-it-MLX-4bit    0/12 = 0.0000   completion  64-67
+    #:     REFUSALS 0 of 36 and FORMAT FAILURES 0 of 36: every reply parsed as an object carrying all three fields,
+    #:     including the two that fenced their JSON in ```json (the grader searches for the object, it does not
+    #:     demand a bare document). So the failures below are ANALYSIS, not the BUG-262 class of scored format.
+    #:     FAILURE CLASSES, counted separately because they fail for different reasons - gpt-oss 1: it reached the
+    #:     RIGHT recommendation and a SUBSET of the excluded set, which is exactly the lucky-answer this field exists
+    #:     to catch; Qwen 5 wrong recommendation + 1 wrong headroom; gemma 7 wrong recommendation + 5 wrong headroom.
+    #:     Wall clock 226 s for all 36 items on the local engine.
+    #:
+    #: (b) WHAT THOSE NUMBERS MAY NOT BE READ AS (D-3273). They are ONE instrument measuring ONE act - applying a
+    #:     declared constraint and pricing it - on TWELVE items with one draw each, and the rule's cost tie-break is
+    #:     never exercised (see (f)). 0.9167 is not "the primary rung is good at strategy"; it is "this model applies
+    #:     this rule correctly on 11 of 12 printed tables". And gemma's 0.0000 is NOT "the local model cannot reason":
+    #:     the same model scores 11/12 on `summarisation_fidelity` (same increment, same day, same budget) and 0/12 on
+    #:     `substep_plan`. Read across the three it is a BOUNDED-MULTI-CONSTRAINT weakness - comparing candidates under
+    #:     two simultaneous caps, or simulating a plan - not a general capability deficit, and no single one of those
+    #:     cells may be quoted alone as a verdict on the model.
+    #:
+    #: (c) WHAT WAS MEASURED IS A MODEL, NOT A ROUTE, and NO ROUTE MOVED. The measurements are local weights; the
+    #:     seat's routing is decided elsewhere (config/escalation_policy.yaml + config/model_assignments.yaml) and is
+    #:     unchanged by this row. A tie or a gap on a 12-item cell is not a reason to move a route - the BUG-1198 class
+    #:     of decision, a number with no denominator promoted to a preference.
+    #:
+    #: (d) WHAT WOULD MOVE IT, named rather than left to judgement: a route moves only on a measurement of THE SEAT'S
+    #:     OWN AXIS (a repeat draw on a widened cell, or a second public-analogue instrument for the same act that
+    #:     agrees), never on this cell alone.
+    #:
+    #: (e) THE GRADER'S OWN RESOLUTION. It is exact on three fields, so there is no soft judgement to calibrate and no
+    #:     false-approve rate to estimate from opinion: the probe (temp/probe_evdec.py, 12/12 items) proved the correct
+    #:     answer is ACCEPTED when derived independently from the printed table, and that a reply naming the
+    #:     highest-accuracy (infeasible) row, a SUBSET of the excluded set, an off-by-one headroom, prose, an empty
+    #:     object, two objects or a bare list are all REFUSED.
+    #:
+    #: (f) WHAT THE INSTRUMENT DOES NOT MEASURE, NAMED (D-3038): the declared rule's COST TIE-BREAK binds on 0 of the
+    #:     12 items, so a model that ignores that clause still scores 12/12. The clause is printed and reachable; it is
+    #:     not exercised. Recorded here rather than tuned into the fixture - forcing a tie would add a second
+    #:     construction path for a secondary clause of an instrument whose whole point is the primary one.
     note: >-
-      cloud_route_health probes reachability and latency. There is no quality reading, because a quality
-      reading needs a public analogue of the act and none exists yet (T-313 increment 3).
+      MEASURED_AT_ACT (2026-11-10, T-313 increment 5 fixture 3). The gap this row used to carry - "There is no
+      quality reading, because a quality reading needs a public analogue of the act and none exists yet" - is
+      closed by `evidence_decision`: a table of invented measured candidates, a declared feasibility-and-accuracy
+      rule, and three exactly graded fields (recommendation, excluded set, headroom). MEASURED on 36 rows at a
+      fixed 512-token budget: gpt-oss-20b-MXFP4-Q8 11/12, Qwen3.6-35B-A3B-oQ4e-mtp 6/12,
+      gemma-4-E4B-it-MLX-4bit 0/12; zero refusals and zero format failures, so the failures are analysis and not
+      a scored format. It does NOT move any route, and its own cost tie-break is unexercised on these 12 items.
   - role: long_context
     class: one_analysis_over_132k
     evidence: MEASURED_AT_TIER

@@ -942,6 +942,11 @@ seat_fixtures:
     # budget that cannot hold the response turns one item into two through the escalation path and the cell stops
     # having a fixed budget. MEASURED completion lengths are recorded beside this number once the first reading
     # exists - the discipline is to measure, not to argue the arithmetic.
+    # MEASURED 2026-11-10 (the first reading, 36 rows, one draw per item): completion_tokens 232-293 on
+    # gpt-oss-20b-MXFP4-Q8, 60-64 on gemma-4-E4B-it-MLX-4bit, 60-64 on Qwen3.6-35B-A3B-oQ4e-mtp - so 512 is
+    # 1.75x the LONGEST observed reply and attempts=1 on 36 of 36 rows. The declared budget HELD, which is the
+    # property BUG-1388 says a cell must have before its rate means anything: unlike `summarisation_fidelity` at
+    # 260, this number never had to move to fit its subjects.
     candidates: 6
     # SIX candidates: enough that the rule must be APPLIED rather than eyeballed, small enough that every number
     # can be checked by a reader. The table is drawn so that the highest-accuracy candidate is ALWAYS INFEASIBLE -

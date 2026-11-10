@@ -40464,3 +40464,40 @@ SEMANTIC per row (the audit found 16 of 44 runnable end-to-end, 28 needing a hum
 declared "decidable rail" vocabulary, or demoting L2 to a REPORTED candidate lane the way L1 already is — both are
 DEFINITION changes, so both are a decision's business and not this repair's. Named here so the next sitting starts from
 the question instead of re-discovering it.
+
+## BUG-1367 (MED, OPEN 2026-11-10) - LIMB (a) MEASURED AND BOUNDED: OF THE 50 L2 ROWS, 47 NAME A RAIL THAT CAN REACH THE ROW'S SUBJECT AND 3 DO NOT
+
+WHY THIS BLOCK IS A MEASUREMENT AND NOT A REPAIR. Limb (a) says `_rail()` is a FILE-EXISTS test, so a rail named AS
+THE DEFECT still counts as a rail. That cannot be repaired by parsing: whether a named rail can decide a row is a
+per-row reading, and the audit that found the limb left its size unknown ("only 16 of 44 runnable end-to-end, 28 need a
+human judgement" — a judgement, not a count). A limb whose size is unknown is the shape this register keeps paying for,
+so the size is now measured and the exceptions are named.
+
+HOW IT WAS MEASURED, and the two measurement bugs that were caught before the number was believed. For each of the 50
+L2 rows the matched target is resolved to the BYTES it would actually read, and the row is DECISIVE if those bytes
+mention the bug id or a path the row names. Two corrections were forced by reading the first pass back: (i) the first
+attempt read a `just` recipe's HEAD and not its BODY, so every meta-rail (`just health`, `just preflight`,
+`just health-full`) was scored silent — resolution is now the recipe body PLUS one hop through the scripts it invokes;
+(ii) a script does not contain its own filename, so a row whose rail IS its subject path scored silent — those are
+counted separately as SELF. The number below is the second reading, and the first was discarded rather than reported.
+
+THE RESULT: **36 DECISIVE** (the named rail's bytes name the bug or read a file the row is about), **11 SELF** (the rail
+IS the row's subject path, so a reading is owed but the instrument is at least the thing the row is about), **3 SILENT**
+— the named rail's bytes name neither the bug nor any path the row names, so running it proves nothing about the row:
+  BUG-829   `just preflight`      — the very surface the bug says CANNOT see `~/.config/zed/settings.json` (the audit's
+                                    counterexample, now counted instead of quoted)
+  BUG-1232  `just free-fanout`, `just free-surface`
+  BUG-1254  `just health-full`
+
+WHAT THAT DOES TO THE QUESTION. Limb (a) is not a definition-level problem for 50 rows; it is a 3-row exception set,
+94% of the lane carrying a target that can reach its subject. The remedy is therefore NOT to demote L2 to a reported
+candidate lane (the option named in the limb-(e) block) — that would spend a definition change to fix 3 rows and would
+delete the only lane whose act is "run the instrument, read the verdict". The two candidate RULES remain on the table
+for whoever takes them, with their costs now known: (a) a declared "decidable rail" vocabulary in config, priced at a
+new config surface plus a per-row assignment, or (b) demoting L2 to REPORTED, priced at 47 rows losing their lane. The
+cheap third option, which needs no decision at all, is what this block does: name the 3, and let each be read on its own.
+
+NOT DONE, AND DELIBERATELY. No predicate was changed, no code was added, and no `silent-target` report was built: a
+report that prints 3 known ids at every run is a feature for 3 rows, and the mission's rule is futureproofing without
+over-engineering. If the SILENT set grows, the report becomes worth building — the measurement above is the script that
+would build it, and its two bug-fixes are recorded so it is not re-derived from scratch.

@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1229 bugs (308 open / 919 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1525 decisions (census stamp 46e886e9c3b48087, 2026-11-10) · 1229 bugs (308 open / 919 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1524 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 441 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1524, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1525 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 442 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1525, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -11289,3 +11289,63 @@ only number on the row that says what was sent is `prompt_tokens`.
 operate in. It turned out the tree had been doing exactly that in a second, quieter way — with a decimal point. A
 fixture nobody re-measures is a fixture that drifts, and a drifted fixture does not announce itself: it produces
 readings that look like capability.
+## D-3429 (RESOLVED 2026-11-10) — The R5 verifier seat keeps no fallback, and now on measurement rather than on absence
+
+**The question this answers is a purchase question, and it is answered from rows.**
+
+After Devstral was measured, refused, and then deleted on the owner's word, the standing question became: should a
+*different* model be bought for the same seat? It is the kind of question that is normally settled by preference, and
+preference is exactly what this tree refuses to accept as evidence. So the fleet was measured instead.
+
+### What the current instrument actually says
+
+All three rows below are on the current 48-item instrument (`fixture_n 48`, 24 REJECT-gold / 24 APPROVE-gold), and all
+three declare `rate_unit: of_gold_items`. They are therefore comparable to each other — which the older rows are not.
+
+| model | family | false_approve | pass |
+|---|---|---|---|
+| LOCAL gpt-oss-20b-MXFP4-Q8 (incumbent) | gpt-oss | 0.0417 = **1 of 24** | PASS |
+| LOCAL Devstral-Small-2-24B-Instruct-2512-4bit | Mistral | 0.1250 = **3 of 24** | REFUSED |
+| LOCAL Qwen3.6-35B-A3B-oQ4e-mtp | Qwen | 0.1250 = **3 of 24** | REFUSED |
+| LOCAL Seed-OSS-36B-Instruct-4bit | Seed | n=19 of 48, unparsed 4 | **not a reading** |
+
+Seed-OSS is named and set aside rather than counted: a draw that reached 19 of 48 items and left 4 unparsed has not
+measured a population, so its apparent rate may not be cited in either direction (BUG-1369's shape).
+
+### The finding is that the family is not the axis
+
+A 24B code-specialised model from one lineage and a 35B mixture-of-experts from another — one of them built for
+exactly this work — land on the **same 3 of 24**. The incumbent's 1 of 24 is not a narrow win; it is the only value of
+its kind in the fleet, and it holds on the precise axis this seat exists to protect: approving an unambiguous defect.
+
+That inverts the intuitive reading of a refusal. The candidates did not fail because they were the wrong size or the
+wrong specialisation — a bigger, code-tuned candidate failed in the same place. What the measurement locates is the
+**instrument**: one item is worth 0.0417 and the declared ceiling tolerates 2 of 24, so the bench can tell 1 from 3
+and cannot tell 2 from 3. A fourth candidate would have to beat 3/24 by more than one item before its reading could
+be told apart from the two already refused.
+
+### The ruling
+
+1. `config/escalation_policy.yaml#role_assignment.seats[r5_review_and_classification].fallback_2` **stays `NONE`**,
+   and now carries all three measured refusals *at the point of use* instead of the bare assertion that no fallback
+   exists. This is the D-3038 idiom: a later agent proposing a fourth download meets the negatives before it meets
+   the idea.
+2. **No download is warranted** for this seat until something **changes the instrument** or the **incumbent fails**.
+   Those are the only two conditions under which a fourth candidate becomes informative, and they are named rather
+   than left to taste.
+3. The prior 24-item row in which Qwen3.6-35B-A3B appeared to PASS at `false_approve 0.0417` is **not citable**. Of
+   the five rows on that instrument, **zero declare a `rate_unit`**, so that 0.0417 has no declared denominator and
+   cannot be compared with a rate that has one (BUG-1198). The apparent improvement was a row with no unit and a
+   smaller gold population. That it *looked* like the best candidate in the fleet, and was actually measuring a
+   different quantity, is the whole reason this record exists.
+
+### What this record does not do
+
+It does not withdraw the incumbent, move a floor, or close the seat. The incumbent still passes, and **the seat still
+has no second opinion** — a real fragility, which this record makes *visible* rather than repairs. And it does not
+claim any candidate is incapable in general: each was measured on one instrument whose resolution is a single item,
+so a refusal here is a refusal **at this resolution** (D-3273).
+
+The consequence for the wider mission is deliberately modest and deliberately recorded: the next lever on verifier
+quality is not a model shelf, it is the fixture's resolution — which is why the gold population was doubled before
+this question was asked at all.

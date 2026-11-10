@@ -35672,3 +35672,48 @@ decisions:
   - D-795
   - D-3000
   - D-3023
+- id: D-3429
+  date: '2026-11-10'
+  state: RESOLVED
+  category: SEAT TRUST / VERIFIER REDUNDANCY / INSTRUMENT RESOLUTION (BUG-1198, BUG-1369)
+  title: THE R5 VERIFIER SEAT KEEPS NO FALLBACK, AND NOW ON MEASUREMENT RATHER THAN ON ABSENCE — three families land at the SAME false-approve rate against a 0.10 ceiling, so the binding constraint is the
+    instrument's resolution and no download is warranted
+  decision: 'THE QUESTION PUT TO THIS RECORD. After Devstral was measured, refused, and deleted on the owner''s word, the standing question is whether a DIFFERENT model should be bought for the same seat.
+    It is answered here from rows, because the answer is not a preference. MEASURED 2026-11-10 on the CURRENT 48-item instrument (`fixture_n 48`, 24 REJECT-gold / 24 APPROVE-gold, rates `of_gold_items`):
+    the incumbent LOCAL gpt-oss-20b-MXFP4-Q8 reads `false_approve 0.0417` = 1 of 24 and PASSES; LOCAL Devstral-Small-2-24B-Instruct-2512-4bit reads `0.1250` = 3 of 24 and is REFUSED; LOCAL Qwen3.6-35B-A3B-oQ4e-mtp
+    reads `0.1250` = 3 of 24 and is REFUSED. A fourth candidate, Seed-OSS-36B-Instruct-4bit, holds only an INCOMPLETE draw (n=19 of 48, unparsed 4) and is NOT a reading in either direction — citing it would
+    be reading a population that never completed (BUG-1369). THE FINDING IS NOT THAT THE CANDIDATES ARE BAD; IT IS THAT THE FAMILY IS NOT THE AXIS. A 24B code-specialist (Mistral lineage) and a 35B MoE
+    (Qwen lineage) — two different families, one of them purpose-built for code — land on the SAME 3 of 24. The incumbent''s 1 of 24 is not a narrow win; it is the only value of its kind in the fleet, and
+    it holds on the exact axis this seat exists to protect. So the marginal value of another download is bounded by a floor two families already agree on, and the honest reading of that is: the shelf is
+    not the bottleneck, THE INSTRUMENT IS. One item is worth 0.0417 and the ceiling tolerates 2 of 24, so the bench can separate 1 from 3 and cannot separate 2 from 3 — a new candidate would have to beat
+    3/24 by more than one item to be distinguishable from the two already refused. THE RULING. (1) `config/escalation_policy.yaml#role_assignment.seats[r5_review_and_classification].fallback_2` STAYS `NONE`,
+    and it now carries the three measured refusals at the point of use rather than the bare assertion that no fallback exists — the D-3038 idiom, so that a later agent proposing a fourth download meets
+    the negatives before it meets the idea. (2) NO DOWNLOAD IS WARRANTED for this seat until something CHANGES the instrument or the INCUMBENT FAILS. Those are the only two conditions that can make a fourth
+    candidate informative, and both are named rather than left to judgement. (3) The prior 24-item row in which Qwen3.6-35B-A3B appeared to PASS with `false_approve 0.0417` is NOT citable: of the five rows
+    on that instrument, ZERO declare a `rate_unit`, so the 0.0417 has no declared denominator and cannot be compared with a rate that does (BUG-1198). The apparent improvement was a row with no unit and
+    a smaller gold population, and it took this record to say so. WHAT THIS RECORD DOES NOT DO. It does not withdraw the incumbent, move a floor, or close the seat: the incumbent still passes and the seat
+    still has no second opinion, which is a real fragility that this record makes VISIBLE rather than fixes. It does not claim any candidate is incapable in general — each was measured on one instrument
+    whose resolution is 1 item, and a refusal here is a refusal AT THIS RESOLUTION (D-3273).'
+  tasks:
+  - T-362
+  - T-363
+  - T-371
+  bugs:
+  - BUG-1198
+  - BUG-1369
+  related:
+  - D-3176
+  - D-3273
+  - D-3425
+  - BUG-1245
+  - BUG-1384
+  - BUG-1343
+  files:
+  - config/escalation_policy.yaml
+  - governance/r5_review_gate_bench.jsonl
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede:
+  - D-3418
+  - D-3421
+  - D-3422

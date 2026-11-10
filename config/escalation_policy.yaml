@@ -673,8 +673,19 @@ role_assignment:
       fallback_2: 'nvidia/stepfun step-5-preview — 1M ctx, 41-110 s: usable ONLY where context is the point'
       fallback_3: 'openrouter nvidia/nemotron-3-ultra-550b-a55b:free — the SAME referent (D-3034), and only 1 of
                    2 asks carried a tool call, so it is a WATCH entry, not a route'
-      note: 'no LOCAL model on this machine carries 1M context, so this seat has no sovereign fallback — which
-             is exactly why it may only ever carry public material'
+      note: 'SUPERSEDED 2026-11-10 ON MEASUREMENT (T-313 / D-3038: the superseded wording is QUOTED, not deleted).
+             It read: "no LOCAL model on this machine carries 1M context, so this seat has no sovereign fallback —
+             which is exactly why it may only ever carry public material". Two defects in one sentence.
+             (1) A REFERENT THAT IS NOT THE SEAT (D-3034): the seat asks for MORE THAN 132K tokens, not 1M. 1M is
+             what the cloud rungs happen to carry, so the note priced this seat against a window it never asked
+             for and then reported the mismatch as the seat being unservable locally.
+             (2) A CLAIM REFUTED BY A ROW: MEASURED 2026-11-10, LOCAL Qwen3.6-35B-A3B-oQ4e-mtp served 135,309
+             ENGINE-COUNTED tokens at +2.50 GB of KV and answered 3 of 3 (config/seat_receipts.yaml#long_context,
+             state MEASURED_AT_TIER). A local model DOES carry this seat, so the assertion that it has no
+             sovereign fallback is WITHDRAWN here rather than left standing on a stale premise.
+             WHAT IS DELIBERATELY NOT DONE IN THIS BLOCK: no local rung is DECLARED. Correcting a false reason is
+             a factual act; ADDING A ROUTE changes where work goes and what it costs, so the measured candidate
+             is named and left for the owner word (T-313 increment 5) instead of being promoted by this edit.'
     - role: r5_review_and_classification
       what: 'the generator/verifier split (R5) and S4 discipline classification — over REPO CODE'
       proprietary: true
@@ -693,9 +704,20 @@ role_assignment:
                 2026-11-02T23:04:09, n=48, cfg_fp=0691c43a1e3311f9, instrument=dada1ebeaee387ed,
                 rate_unit=of_gold_items. The 0.9167/0.0000 pair that stood here is HISTORY and is still on the
                 receipt: it cannot be compared, because its row names no instrument (D-3273).'
-      fallback_2: 'NONE. gemma-4-E4B was MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10, and 0.1250
-                   is OF_ALL_ITEMS - 0.2500 over the 12 REJECT-gold items in the DECLARED unit, BUG-1198). A
-                   cloud reviewer cannot see the repo without exporting it — a sovereignty breach, not a swap.'
+      fallback_2: 'NONE, AND NOW ON MEASUREMENT RATHER THAN ON ABSENCE (D-3429, 2026-11-10). gemma-4-E4B was
+                   MEASURED and REFUSED (acc=0.7083, false_approve=0.1250 > 0.10, and 0.1250 is OF_ALL_ITEMS —
+                   0.2500 over the 12 REJECT-gold items in the DECLARED unit, BUG-1198). TWO further families were
+                   then measured on the CURRENT 48-item instrument (fixture 24 REJECT-gold / 24 APPROVE-gold,
+                   rates of_gold_items) and BOTH were REFUSED on the same axis: LOCAL Devstral-Small-2-24B-
+                   Instruct-2512-4bit false_approve 0.1250 (3 of 24), and LOCAL Qwen3.6-35B-A3B-oQ4e-mtp
+                   false_approve 0.1250 (3 of 24), against the incumbent 0.0417 (1 of 24) which REMAINS the only
+                   passer. A third candidate, Seed-OSS-36B-Instruct-4bit, holds only an INCOMPLETE draw (n=19 of
+                   48, unparsed 4) and is NOT a reading — it may not be cited either way. THE FINDING IS NOT "these
+                   models are bad": it is that a second family DOES NOT FIX THIS AXIS. Three families land at
+                   0.125 against a 0.10 ceiling, so the binding constraint is the INSTRUMENT RESOLUTION (one item
+                   = 0.0417 against a ceiling that tolerates 2 of 24), not the model shelf. A cloud reviewer
+                   cannot see the repo without exporting it — a sovereignty breach, not a swap. NO DOWNLOAD IS
+                   WARRANTED for this seat until something CHANGES the instrument or the incumbent FAILS.'
       why: 'this seat is not about speed or capability: it is the one measured instrument this repo trusts'
     - role: summarisation_with_source
       what: 'condensing text that is ALREADY in the prompt'

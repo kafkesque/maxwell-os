@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1528 decisions (census stamp 0114c4cc2ca59522, 2026-11-10) · 1232 bugs (308 open / 922 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1528 decisions (census stamp 0114c4cc2ca59522, 2026-11-10) · 1233 bugs (309 open / 922 closed / 2 held; highest OPEN = BUG-1390) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1528 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 445 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1528, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42090,3 +42090,52 @@ VERBOSITY, not fidelity, and all three models kept every figure and invented non
 measurement covers the seat's ROUTES: the primary is groq openai/gpt-oss-20b and what is measured here is a local
 4-bit twin. That four suites of re-measurement are complete - ONE suite was re-measured (12 of the 168 rows), and the
 other 156 refresh on the next full bench, which is ordinary work now that the rail admits the model.
+## BUG-1390 (HIGH, OPEN 2026-11-10) — THE CANONICAL-RENDERING RAIL RUNS ON THE LADDER AND NOT AT THE COMMIT BOUNDARY, SO FOUR COMMITS LANDED A REGISTRY THAT WAS NOT ITS OWN CANONICAL TEXT AND NOTHING REFUSED THEM
+
+FOUND BY RUNNING THE LADDER AFTER THE WORK, WHICH IS THE DEFECT. `just health-full` came back rc=1 with two faults,
+both one root cause:
+
+  FAIL  5.8s python3 scripts/lib/write_guard.py --check-style || exit 1
+  !!    config/task_register.yaml: bytes differ from the file own canonical rendering (width 200) at line 2722
+        (4737 lines on disk vs 4802 rendered); re-write it through write_guard.canonical_text
+  FAIL  1.3s python3 scripts/task_register.py --check || exit 1
+  !!    style: bytes differ from the file own canonical rendering (width 200) at line 2722
+
+WHAT HAPPENED, AND IT WAS THIS SESSION doING IT. Four commits this evening appended to T-313 `result` through
+small purpose-built appliers (temp/apply_t313_ii.py, apply_t313_inc5.py, apply_t313_inc5b.py, apply_t313_inc5c.py).
+Each one was locked, atomic, anchor-guarded and PARSE-BEFORE-WRITE, and each one verified that the parsed document
+carried the new marker and that the task count and state were untouched. All four checks passed, and the file was
+still WRONG: a register has to equal `write_guard.canonical_text()` at the width DECLARED in
+config/artifact_ownership.yaml#document_style, and a hand-inserted long line renders at a different width. The
+appliers were careful about MEANING and silent about RENDERING.
+
+WHY THE COMMIT RAIL DID NOT SEE IT. The pre-commit hook declares RAIL 0, 3, 4, 5, 6, 7 and 8 - repo integrity,
+recalibration pins, session plan, declaration consumers, R5 verdicts, registry receipt, gate oracle. It does NOT
+run `write_guard.py --check-style` and it does NOT run `task_register.py --check`. So a non-canonical registry is
+refused by NOTHING at the moment it is written and diagnosed by the ladder afterwards. This is precisely the failure
+RAIL 7's own comment says it exists to prevent - "the bypass is stopped at the door instead of diagnosed a day
+later" - and the style rail is still on the wrong side of that door.
+
+WHY IT MATTERS (the class, not the instance). style_faults() measures a RENDERING, not a meaning, and it says so:
+"two texts can be semantically equal and still be a fault here, and that is the point: a registry whose bytes nobody
+can re-derive is a second home for its own content (D-3280 clause 5)". A canonical-rendering fault is therefore not
+cosmetic. It means the registry cannot be regenerated from its content, which is the property every "the diff is the
+proof" claim in this repo rests on - and it can be introduced by an applier whose semantic checks are all GREEN.
+
+THE REMEDY, NAMED AND NOT YET TAKEN (D-3038). Add `python3 scripts/lib/write_guard.py --check-style || exit 1` to
+the pre-commit hook as a new rail, AND declare that line in config/rail_registry.yaml#commit_boundary - because the
+hook's own rule is that a required line someone deletes is caught by check_rail_registry.py, so adding a rail
+without declaring it would be a rail that can be removed silently. It is not taken in the same commit that files
+this because the hook lives OUTSIDE the synced tree (BUG-500) and a malformed entry there blocks every future
+commit; it needs its own change, its own selftest, and a deliberate reading of check_rail_registry's contract first.
+
+WHAT IS FIXED NOW. config/task_register.yaml re-written through scripts/task_register.py#write, which is that
+module's OWN writer and calls canonical_text() at the DECLARED width - not a width chosen here. Verified after:
+`ok write-guard-style: 2 declared registry(ies) equal their canonical rendering (width 200)` and
+`ok task-register: 191 row(s) structurally legal`, with all four T-313 markers still present and the result length
+unchanged at 16,297 characters, so the repair moved bytes and not content.
+
+THE LESSON FOR THE NEXT APPLIER, STATED SO IT IS NOT RE-LEARNED. Verify by RENDERING, not only by PARSING. Every
+applier in this session proved "the file parses and my marker is in it"; none proved "the file equals its own
+canonical rendering". The second check is one call (`write_guard.canonical_text(yaml.safe_load(text)) == text`) and
+it is the only one that would have caught this at the moment of writing.

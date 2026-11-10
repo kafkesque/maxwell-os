@@ -634,15 +634,19 @@ def ceiling_record(ceilings: dict, cls: str) -> tuple["int | None", "int | None"
     return (declared if isinstance(declared, int) else None), recorded, rows
 
 
-def apply_ceiling(text: str, cls: str, to: int, *, decision: str, why: str, date: str) -> str:
+def apply_ceiling(text: str, cls: str, to: int, *, decision: str | None, why: str, date: str) -> str:
     """The ONE act that MOVES a routing-debt ceiling (BUG-1097): re-record the number, APPEND the row, re-date.
 
     PURE text->text on purpose. A write act that can only be exercised on the live registry cannot be proven, so
     the transform is a function a known-answer control drives on a fixture, and `rebaseline` verifies the parsed
     result BEFORE the bytes are committed (C6/D-401: the bytes on disk must be the bytes intended).
 
-    A LOWERING is the permitted direction (D-2644: a shrink is not a decision) and records `decision: null`; a RAISE
-    carries the decision id its caller proved EXISTS. The row is YAML flow style so the register stays one line
+    A LOWERING is the permitted direction (D-2644: a shrink is not a decision) and records NO `decision` field at
+    all: absence already means "no decision" to every reader (the raise check reads `row.get("decision")`), whereas
+    a literal `decision: null` is a citation VALUE that no rail can validate - MEASURED 2026-11-10: eight rows the
+    old act wrote read `decision=<blank>` in `scripts/reconcile.py --check`, which counts a present-but-blank
+    citation as unvalidatable debt (owner_owed) forever, and no act existed that could remove the field again. A
+    RAISE carries the decision id its caller proved EXISTS. The row is YAML flow style so the register stays one line
     per act - a history a reader can diff, oldest first.
     """
     key = f"unrouted_open_{cls}"
@@ -662,7 +666,13 @@ def apply_ceiling(text: str, cls: str, to: int, *, decision: str, why: str, date
         raise SystemExit("FAIL-CLOSED: config/capability_registry.yaml#routing_debt declares no dated `measured:` "
                          "- an act that cannot re-date the reading cannot honestly record it (BUG-1097)")
     out = date_re.sub(lambda m: m.group("pad") + "'" + date + "'", out, count=1)
-    row = (f"- {{date: '{date}', target: {key}, frm: {previous}, to: {to}, decision: {decision}, "
+    #: THE FIELD IS WRITTEN ONLY WHEN IT CAN HOLD AN ID (MEASURED 2026-11-10). `decision: null` is not a harmless
+    #: marker: a citation census cannot tell "no decision, by rule" from "nobody filled this in", so it reports every
+    #: such row as unvalidatable debt forever. The readers already agree that ABSENCE means no decision - the raise
+    #: check reads `row.get("decision")` - so the honest encoding of "a shrink is not a decision" is the field's
+    #: absence, and this act may not write a value no rail can validate.
+    cite = f"decision: {decision}, " if decision else ""
+    row = (f"- {{date: '{date}', target: {key}, frm: {previous}, to: {to}, {cite}"
            f"why: {json.dumps(why)}}}")
     rows = out.splitlines(keepends=True)
     header = next((i for i, raw in enumerate(rows)
@@ -682,6 +692,101 @@ def apply_ceiling(text: str, cls: str, to: int, *, decision: str, why: str, date
             break
         indent, insert_at = here, index + 1
     return "".join(rows[:insert_at]) + (" " * indent) + row + "\n" + "".join(rows[insert_at:])
+
+
+def drop_empty_decisions(text: str) -> tuple[str, int, list[str]]:
+    """Remove `decision: null` from the routing_debt HISTORY rows - the repair for the act's own old output.
+
+    WHY A REPAIR ROUTE EXISTS AT ALL (MEASURED 2026-11-10, D-3034). Until this sitting `apply_ceiling` wrote
+    `decision: null` for every LOWERING, so eight rows in the live ledger carried a citation value that
+    `scripts/reconcile.py --check` counts as unvalidatable (`config/capability_registry.yaml:decision=<blank>`,
+    owner_owed, forever) - and NO act could remove a field again. That is the same shape BUG-1371's prune was built
+    for one register over: a writer that can create a value no rail can validate, with no way back. The writer no
+    longer creates it (see `apply_ceiling`), and this is the way back for what it already wrote.
+
+    THE SPLICE IS NARROW BY CONSTRUCTION: only lines inside the `routing_debt.<HISTORY_KEY>` block, only the exact
+    span `decision: null`, never a row that carries an id. Every edit is proved against the PARSE (row count, every
+    other field, and every byte outside the block) before a caller may write, so a splice that removed the wrong
+    thing cannot reach the disk (C6/D-401).
+
+    Returns (new_text, removed, problems) - problems are non-empty when the transform refused.
+    """
+    problems: list[str] = []
+    lines = text.splitlines(keepends=True)
+    header = next((i for i, raw in enumerate(lines)
+                   if re.match(rf"^[ \t]*{re.escape(HISTORY_KEY)}:[ \t]*(#.*)?$", raw)), None)
+    if header is None:
+        return text, 0, [f"config/capability_registry.yaml declares no `{HISTORY_KEY}:` list - there is nothing "
+                         f"this act may repair, and an act that cannot find its subject must say so (C16)"]
+    head_indent = len(lines[header]) - len(lines[header].lstrip())
+    removed = 0
+    for i in range(header + 1, len(lines)):
+        raw = lines[i]
+        if raw.strip() and (len(raw) - len(raw.lstrip())) <= head_indent:
+            break                                   # the block ended: the act may not look past its subject
+        if "decision: null" not in raw:
+            continue
+        if not re.search(r"^- \{.*\btarget: unrouted_open_(tasks|bugs)\b", raw.strip()):
+            problems.append(f"line {i + 1} carries `decision: null` but is not a routing-debt history row: {raw.strip()[:80]!r}")
+            continue
+        for span in ("decision: null, ", ", decision: null"):
+            if span in raw:
+                lines[i] = raw.replace(span, "", 1)
+                removed += 1
+                break
+    if problems:
+        return text, 0, problems
+    if not removed:
+        return text, 0, []
+    new_text = "".join(lines)
+    #: THE POST-IMAGE PROOF, before any caller may write: the same rows, the same fields, one field fewer.
+    before = (yaml.safe_load(text) or {}).get("routing_debt") or {}
+    after = (yaml.safe_load(new_text) or {}).get("routing_debt") or {}
+    rows_before, rows_after = list(before.get(HISTORY_KEY) or []), list(after.get(HISTORY_KEY) or [])
+    if len(rows_before) != len(rows_after):
+        problems.append(f"the row COUNT moved: {len(rows_before)} -> {len(rows_after)}")
+    else:
+        for old, new in zip(rows_before, rows_after):
+            #: A row that CARRIES an id must come back byte-identical; only a row whose citation was EMPTY is
+            #: expected to lose the field. One rule for both would call every cited row a fault (caught by the
+            #: control on the first run of this act).
+            want = {k: v for k, v in old.items()
+                    if not (k == "decision" and old.get("decision") in (None, ""))}
+            if new != want:
+                problems.append(f"a row changed beyond its decision field: {old} -> {new}")
+                break
+    if {k: v for k, v in before.items() if k != HISTORY_KEY} != {k: v for k, v in after.items() if k != HISTORY_KEY}:
+        problems.append("a field OUTSIDE the history list moved - the act may only remove its own field")
+    if "decision: null" in new_text:
+        problems.append("a `decision: null` survived the splice - the act did not do what it described")
+    if problems:
+        return text, 0, problems
+    return new_text, removed, []
+
+
+def repair_decisions() -> int:
+    """`--drop-empty-decisions`: THE WAY BACK for the field the old act wrote and no reader uses.
+
+    A shrink is not a decision (D-2644), so absence is the honest encoding - and the eight rows already on disk make
+    a citation census report debt it can never validate. This act removes ONLY that field, and it writes nothing at
+    all when there is nothing to remove (a repair that rewrites an unbroken file is churn, BUG-1097).
+    """
+    text = CFG.read_text(encoding="utf-8")
+    new_text, removed, problems = drop_empty_decisions(text)
+    if problems:
+        print("FAIL repair-decisions: the transform refused and NOTHING was written (C6/D-401):")
+        for problem in problems:
+            print("  - " + problem)
+        return 2
+    if not removed:
+        print("ok repair-decisions: no routing-debt row carries `decision: null` - nothing to repair")
+        return 0
+    report = write_guard.write_document(CFG, new_text, writer=RAIL_REL, owned_keys={write_guard.OWNED_ANY},
+                                        backup=True)
+    print(f"ok repair-decisions: {removed} unvalidatable citation(s) removed from the routing-debt history "
+          f"(pre {report.pre_sha16} -> post {report.post_sha16}); no reader consumed them, and every remaining "
+          f"citation value in the file is now id-shaped")
+    return 0
 
 
 def rebaseline(spec: str | None, because: str | None) -> int:
@@ -741,7 +846,7 @@ def rebaseline(spec: str | None, because: str | None) -> int:
     else:
         why = f"LOWERED {current} -> {to} to the measured reading" + (f", cited {because}" if because else "")
     date = yaml_guard.today()
-    updated = apply_ceiling(text, cls, to, decision=because or "null", why=why, date=date)
+    updated = apply_ceiling(text, cls, to, decision=because, why=why, date=date)
     verdict = yaml.safe_load(updated) or {}
     block = verdict.get("routing_debt") or {}
     rows = [r for r in (block.get(HISTORY_KEY) or []) if isinstance(r, dict) and r.get("target") == key]
@@ -1185,6 +1290,51 @@ def selftest() -> int:
             "the one act that moves a ceiling re-records the number, APPENDS the chained row that justifies it and "
             "re-dates `measured` - and touches nothing else (C6/D-401)")
 
+    #: THE FIELD THE ACT MAY NOT FILL (MEASURED 2026-11-10). Both directions, because a control that only proves the
+    #: field is OMITTED would also pass if the act dropped it from a RAISE - which is the one case the id is REQUIRED.
+    lowered = yaml.safe_load(apply_ceiling(fixture, "bugs", 2, decision=None, why="fixture lower",
+                                           date="2026-02-03")) or {}
+    low_rows = ((lowered.get("routing_debt") or {}).get(HISTORY_KEY) or [])
+    raised = yaml.safe_load(apply_ceiling(fixture, "bugs", 5, decision="D-0001", why="fixture raise",
+                                          date="2026-02-03")) or {}
+    hi_rows = ((raised.get("routing_debt") or {}).get(HISTORY_KEY) or [])
+    bad = [why for why, ok2 in (
+        ("a LOWERING recorded a decision field", bool(low_rows) and "decision" not in low_rows[-1]),
+        ("a LOWERING lost its reason", bool(low_rows) and low_rows[-1].get("why") == "fixture lower"),
+        ("a LOWERING still ENDS at the new value", bool(low_rows) and low_rows[-1].get("to") == 2),
+        ("a RAISE lost the decision it cites", bool(hi_rows) and hi_rows[-1].get("decision") == "D-0001"),
+    ) if not ok2]
+    control("a_lowering_records_no_decision_field_it_cannot_fill", bad, 0,
+            "a shrink writes NO `decision` (absence already means no decision, and a literal null is a citation "
+            "value no rail can validate) while a raise still carries its id - the field is written only when it can "
+            "hold one")
+
+    #: THE WAY BACK, proved in all three directions a repair can fail: it removes ONLY the empty field, it leaves a
+    #: row that carries an ID untouched (a repair that stripped a real citation would be the defect it repairs), and
+    #: a second run is a NO-OP so the act cannot churn a receipted file.
+    legacy = ("x: 1\n"
+              "routing_debt:\n"
+              "  measured: '2026-01-01'\n"
+              "  unrouted_open_bugs: 3\n"
+              f"  {HISTORY_KEY}:\n"
+              "    - {date: '2026-01-01', target: unrouted_open_bugs, frm: 3, to: 3, decision: null, why: 'o'}\n"
+              "    - {date: '2026-01-02', target: unrouted_open_bugs, frm: 3, to: 5, decision: D-0001, why: 'r'}\n"
+              "tail: 9\n")
+    repaired, count, probs = drop_empty_decisions(legacy)
+    rows_after = ((yaml.safe_load(repaired) or {}).get("routing_debt") or {}).get(HISTORY_KEY) or []
+    again, count2, _ = drop_empty_decisions(repaired)
+    bad = [why for why, ok2 in (
+        ("the empty field was NOT removed", count == 1 and "decision: null" not in repaired),
+        ("the repair reported a problem on a well-formed file", probs == []),
+        ("a row carrying an ID was touched", len(rows_after) == 2 and rows_after[1].get("decision") == "D-0001"),
+        ("the repaired row lost a field", rows_after[0].get("to") == 3 and rows_after[0].get("why") == "o"),
+        ("a byte outside the block moved", (yaml.safe_load(repaired) or {}).get("tail") == 9),
+        ("a second repair was not a no-op", count2 == 0 and again == repaired),
+    ) if not ok2]
+    control("the_way_back_removes_only_the_field_it_wrote", bad, 0,
+            "`--drop-empty-decisions` removes an empty `decision` from a history row, leaves a cited row alone, "
+            "moves no byte outside its block, and is idempotent")
+
     # --- BUG-1098: a BARE basename is a legitimate citation and must RESOLVE, never be dropped ---
     def classify(text: str, resolve: "Callable[[str], list[str]]", owned=()) -> "tuple[str, dict]":
         w = synthetic()
@@ -1240,12 +1390,18 @@ def main() -> int:
     ap.add_argument("--set", dest="set_to", metavar="CLASS=N",
                     help="the ceiling to re-record, e.g. --set bugs=172 (lowering needs no --because)")
     ap.add_argument("--because", metavar="D-xxxx", help="the decision that justifies a RAISE (D-2644/D-2660)")
+    ap.add_argument("--drop-empty-decisions", action="store_true",
+                    help="THE WAY BACK (D-3034): remove the `decision: null` field from routing-debt history rows - "
+                         "the value the old act wrote for a LOWERING and no rail could validate. Writes nothing when "
+                         "there is nothing to remove")
     ap.add_argument("--selftest", action="store_true", help="known-answer controls over synthetic graphs")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if a.rebaseline:
         return rebaseline(a.set_to, a.because)
+    if a.drop_empty_decisions:
+        return repair_decisions()
     if a.census:
         print(census_report())
         return 0

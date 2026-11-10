@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1220 bugs (305 open / 913 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1517 decisions (census stamp dd7c2a8b1294fdd7, 2026-11-10) · 1221 bugs (305 open / 914 closed / 2 held; highest OPEN = BUG-1374) · 75 open tasks (MUST 12 / SHOULD 57 / WORTH 6; OWNER-moved 1, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1517 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 158 | closed: ✅ resolved 436 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1517, D-2987/BUG-765)
 >
@@ -40803,3 +40803,50 @@ so it fixes the state this block started from, not the state it ends in: the new
 its own afterwards (selftest 7/7, rc 2, which both callers map to ok), and a second 19-minute pass was not taken to
 re-confirm one line whose rc is fixed by construction. Stated this way so the next reader is not handed a whole-set
 verdict that did not include the change it appears to bless.
+
+## BUG-1378 (MED, PART FIXED 2026-11-10) - A WRITER MAY EMIT A CITATION IT CANNOT FILL, AND UNTIL TODAY NO ACT COULD TAKE IT BACK: TWO INSTANCES, ONE CLASS
+
+WHY ONE BUG AND NOT TWO. Both instances are the same shape, and the shape is the point: a governed file carries a
+field whose NAME promises a decision id, and a WRITER fills it with something that is not one - so the value can never
+be validated, and `scripts/reconcile.py --check` reports it as owner_owed on every run forever. Neither instance was a
+human's typo. Both were a program's considered output, which is why neither could be repaired by "naming the deciding
+decision": that would have meant inventing an attribution, which is the sin the field exists to prevent.
+
+INSTANCE (a) - FIXED, WITH A WAY BACK: `scripts/resolve_route.py` wrote `decision: null` on every ceiling LOWERING.
+MEASURED 2026-11-10: `python3 scripts/reconcile.py --check` -> 15 citation value(s) are NOT id-shaped, eight of them
+`config/capability_registry.yaml:decision=<blank>`. The defect was structural, not incidental: `apply_ceiling` built
+the history row with `decision: {because or "null"}` and recorded a literal, while its own docstring said the opposite
+of what the census needs ("a shrink is not a decision" - true, and a literal null is not how you say so to a census
+that cannot tell "no decision, by rule" from "nobody filled this in"). A LOWERING is performed BY `--rebaseline`
+deliberately without a decision, so the blank rows were guaranteed to recur: the writer would have kept minting
+unvalidatable debt for the rest of the tree's life.
+
+  THE FIX, both halves. (1) `apply_ceiling` now writes the field ONLY when it can hold an id, and `rebaseline` passes
+  `because` instead of `because or "null"`; every reader already agreed that ABSENCE means no decision (the raise
+  check reads `row.get("decision")`), so no consumer changed. (2) The file already held eight rows written the old
+  way, and no act could remove a field again - the same "declaration without a consumer, with no way back" that
+  BUG-1371's prune was built for one register over - so the writer gained its way back:
+  `--drop-empty-decisions`, which removes that field from routing-debt history rows ONLY, proves against the PARSE
+  that the row count, every other field and every byte outside the block are unchanged, refuses a row that carries an
+  id, and is idempotent.
+  LIVE, MEASURED: `resolve-route.py --drop-empty-decisions` -> "8 unvalidatable citation(s) removed ... (pre
+  88ef38f41b8c4455 -> post 1799e7b46b82df35)"; a second run -> "nothing to repair"; the route graph DIGEST is
+  BYTE-IDENTICAL before and after (7dc798a23c5b5aeb), which is the proof the repair moved no fact, only a dead field.
+  `reconcile.py --check` fell from 15 non-id-shaped citations to 7. Controls: 34 -> 35, the new one proving all three
+  directions at once (it removes an empty decision, it leaves a cited row untouched, and a second run is a no-op).
+  One control caught a defect IN THE FIX on its first run: the post-image check compared every row against a
+  stripped version of itself, so a row that legitimately KEPT its id read as a fault. Corrected before any write.
+
+INSTANCE (b) - NAMED, NOT TOUCHED: `scripts/hardware_calibrate.py` writes `decided_by: governance/calibration_receipts
+.jsonl` into `config/model_roles.yaml` (six role blocks today; the file's first line says GENERATED, do not hand-edit,
+D-3178). Here the key's name promises a decision and the value is a RECEIPT PATH - a legitimate thing to cite, in the
+wrong field. LEFT OPEN ON PURPOSE, because the remedy is a choice about what the field MEANS in a generated artifact:
+  (i) emit the receipt under its own key (`evidence:`) and let `decided_by` be absent when a role is a measurement
+      rather than a ruling - the same shape as (a), absence for absence; or
+  (ii) name the decision that rules role allocation (D-3284/D-3285 own it) and keep the receipt beside it.
+  Both are one edit to the generator; neither may be done by editing `config/model_roles.yaml`, which is generated.
+
+WHAT THIS BUG IS REALLY ABOUT. A census can only validate what is id-shaped, so "the field exists but holds nothing I
+can check" is worse than the field being absent: absence is a fact, and a blank is a permanent accusation with no
+defendant. Three writers in this tree have now been caught filling a citation field with something else, and the
+lesson is not "check the value" - it is "a writer may not populate a field it cannot fill".

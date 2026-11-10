@@ -1112,7 +1112,14 @@ unrouted:
   BUG-795: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-800: bug_is_a_finding   # cites only a one-shot report/plan/scratch - no capability can own one: governance/normalise_corpus_names_plan_20261015.json
   BUG-806: bug_is_a_finding   # cites only a one-shot report/plan/scratch - no capability can own one: temp/prefill_bench_20261015.json, temp/prefill_bench_20261015.py
-  BUG-829: route_graph_incomplete   # the citation does not resolve (other): config/zed/settings.json
+  #: BUG-829: RETIRED 2026-11-10 - THE REASON OUTLIVED ITS DEFECT (D-3034). It was declared route_graph_incomplete
+  #: because its citation `config/zed/settings.json` does not resolve: the real home is `~/.config/zed/settings.json`,
+  #: OUTSIDE the repo, and no rail could see it (that invisibility was the bug). Its 2026-11-10 amendment names
+  #: `scripts/check_harness_homes.py` and the newly declared home `config/agent_context.yaml#homes.zed_settings`, so
+  #: the bug now ROUTES to harness_adapter/loop_emission and this declaration became INERT - fault (vii), caught by
+  #: `resolve_route.py --check` on the next run rather than later. The ROUTE is the honest half and it stays: the
+  #: harness-homes rail really does read that home now, and its value is printed on every run.
+  #: The value it reports is still owed to the owner (bind the panel locally, or record an explicit opt-in).
   BUG-1024: route_graph_incomplete   # the citation does not resolve (out_of_repo): Support/oMLX/config.json, omlx/settings.json
   BUG-1033: bug_is_a_finding   # names no repo artifact at all (prose cannot be routed by a join)
   BUG-1052: route_graph_incomplete   # the citation does not resolve (out_of_repo): omlx/model_settings.json, omlx/model_settings.py
@@ -1167,7 +1174,7 @@ routing_debt:
   #: (D-2644/D-3023), and that is deliberate: from here EVERY new finding must be BORN routed or explicitly
   #: dispositioned, because one unrouted item is over a ceiling set at today's reading. That is the whole
   #: closure mechanism - the register stops being a pool of observations with no owner (D-3212).
-  measured: '2026-11-02'
+  measured: '2026-11-10'
   unrouted_open_tasks: 14
   #: RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080, and the raise is DISCLOSED rather than smuggled: two bugs
   #: (BUG-911, BUG-912) were appended to a register that is APPEND-ONLY, so their TITLES could not be made to name
@@ -1183,7 +1190,7 @@ routing_debt:
   #: this line is the current number, and it may only go down.
   #: 2026-10-23: debt 224 -> 221 (three per-item dispositions added: BUG-964, BUG-967 bug_is_a_finding;
   #: BUG-972 route_graph_incomplete) and the ceiling followed the measurement DOWN (D-2644/D-3023).
-  unrouted_open_bugs: 60
+  unrouted_open_bugs: 57
   #: BUG-1097 (2026-10-28): THE ANCHOR. Until this list existed the ceiling was a number nothing read in the
   #: OTHER direction: `check()` compared `debt > ceiling` and never looked at the ceiling itself, so this register
   #: could carry the receipt of a raise in PROSE ("RE-MEASURED 222 -> 225 on 2026-10-17 by D-3080", above) and
@@ -1200,14 +1207,15 @@ routing_debt:
     - {date: '2026-10-28', target: unrouted_open_tasks, frm: 31, to: 26, decision: D-3212, why: 'lowered to the corrected reading - a shrink-only ceiling follows its measurement DOWN (D-2644/D-3023)'}
     - {date: '2026-10-28', target: unrouted_open_bugs, frm: 221, to: 172, decision: D-3212, why: 'lowered to the corrected reading: the reader saw only id + title, so 69 bugs whose EVIDENCE named an owner counted as debt (BUG-1096)'}
     - {date: '2026-10-28', target: unrouted_open_bugs, frm: 172, to: 173, decision: D-3212, why: "RAISED 172 -> 173 under D-3212"}
-    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 173, to: 172, decision: null, why: "LOWERED 173 -> 172 to the measured reading"}
-    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 172, to: 171, decision: null, why: "LOWERED 172 -> 171 to the measured reading"}
-    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 171, to: 162, decision: null, why: "LOWERED 171 -> 162 to the measured reading"}
-    - {date: '2026-10-28', target: unrouted_open_tasks, frm: 26, to: 25, decision: null, why: "LOWERED 26 -> 25 to the measured reading"}
-    - {date: '2026-10-28', target: unrouted_open_tasks, frm: 25, to: 14, decision: null, why: "LOWERED 25 -> 14 to the measured reading"}
-    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 162, to: 68, decision: null, why: "LOWERED 162 -> 68 to the measured reading"}
-    - {date: '2026-10-31', target: unrouted_open_bugs, frm: 68, to: 61, decision: null, why: "LOWERED 68 -> 61 to the measured reading"}
-    - {date: '2026-11-02', target: unrouted_open_bugs, frm: 61, to: 60, decision: null, why: "LOWERED 61 -> 60 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 173, to: 172, why: "LOWERED 173 -> 172 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 172, to: 171, why: "LOWERED 172 -> 171 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 171, to: 162, why: "LOWERED 171 -> 162 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_tasks, frm: 26, to: 25, why: "LOWERED 26 -> 25 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_tasks, frm: 25, to: 14, why: "LOWERED 25 -> 14 to the measured reading"}
+    - {date: '2026-10-28', target: unrouted_open_bugs, frm: 162, to: 68, why: "LOWERED 162 -> 68 to the measured reading"}
+    - {date: '2026-10-31', target: unrouted_open_bugs, frm: 68, to: 61, why: "LOWERED 68 -> 61 to the measured reading"}
+    - {date: '2026-11-02', target: unrouted_open_bugs, frm: 61, to: 60, why: "LOWERED 61 -> 60 to the measured reading"}
+    - {date: '2026-11-10', target: unrouted_open_bugs, frm: 60, to: 57, why: "LOWERED 60 -> 57 to the measured reading"}
   note: >-
     the readings below are RE-MEASURED every run and printed per item; the ceiling exists so that a NEW unrouted
     item is a fault instead of a shrug, and so the worklist of the route graph is a number someone can shrink

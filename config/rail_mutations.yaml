@@ -1753,3 +1753,27 @@ mutations:
       ("two runs on the same DAY are two files") is the only thing that can see it, because a single run's receipt is
       byte-identical under both names. The digest clause is red under the same mutation for the same reason: without a
       census identity in the name, a quoted count cannot be traced to the document it described.
+
+  - id: a_lane_body_may_not_stop_at_the_first_block
+    subject: scripts/check_bug_lanes.py
+    op: replace
+    find: '    return {bug: "\n".join(parts) for bug, parts in blocks.items()}'
+    replace: '    return {bug: parts[0] for bug, parts in blocks.items()}  # MUTATION (BUG-1367 limb c): first block only'
+    runner: scripts/check_bug_lanes.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: 'FAIL bug-body 1/5  a SECOND block''s body reaches the reader - setdefault made it invisible'
+    why: >-
+      BUG-1367 limb (c). The lane map reads a bug's OWN text from governance/buglog.md, and it read only the FIRST
+      block per id (`out.setdefault(bug, text[start:end])`). The register's own convention makes that the COMMON case,
+      not the corner: a bug whose state changes gets a second block, so the NEWEST evidence - the amendment, the fix
+      note, the reopening - was systematically the evidence the instrument did not read. MEASURED 2026-11-10: 351 of
+      1,216 ids carry more than one block (one carries 14), 48 of the 305 open rows are multi-block, and re-reading them
+      changes the lane of 10 - 4 rows it called `unplaceable` are placeable work, 4 move from L4_work to a rail, and 2
+      move from L3_class to a rail, which is a CHEAPER act and therefore exactly the kind of movement the map exists to
+      surface. This mutation restores the one-block reader in its pleasantest form (the first block is still read, so
+      every single-block fixture stays green) and the oracle is the control that states the rule on a two-block fixture
+      whose SECOND block is the only one naming an existing path. The precedence control reds under the same mutation -
+      not the neighbouring-id control, which is a boundary the mutation does not cross - which is the intended
+      redundancy: one control for the loss, one for the ordering it must not disturb.

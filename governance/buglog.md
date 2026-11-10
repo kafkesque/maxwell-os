@@ -40354,3 +40354,64 @@ THE MECHANISM LESSON, recorded here because it cost three appends to learn and w
 writing a LIMB's status in the parenthetical after a bug id is read as a claim about the WHOLE bug. A limb note belongs
 in the header REST ("- LIMB (d) FIXED: ...") and never in the "(SEVERITY, STATE date)" slot, which is the bug's own
 condition and nothing else.
+
+## BUG-1367 (MED, OPEN 2026-11-10) - LIMB (c) FIXED: THE LANE MAP READ ONLY THE FIRST BLOCK PER ID, SO EVERY AMENDMENT — INCLUDING THIS BUG'S OWN LAST THREE — WAS INVISIBLE TO IT
+
+WHAT WAS MEASURED BEFORE THE FIX, on the tree and not on the report. `governance/buglog.md` holds 1,710 headings for
+1,216 ids; **351 ids carry more than one block** (BUG-712 carries 14, BUG-376 / BUG-1176 / BUG-1343 carry 7). Of the
+305 open rows, **48 are multi-block**, and re-reading them under a reader that concatenates every block changes the
+lane of **10**: 4 that the map called `unplaced` are placeable work (BUG-333, BUG-398, BUG-420, BUG-432 — a later block
+names an existing path), 4 move from `L4_work` to `L2_rail` (BUG-395, BUG-400, BUG-465, BUG-748 — a later block names a
+command or recipe that exists), and 2 move from `L3_class` to `L2_rail` (BUG-1258, BUG-1333 — a rail is a CHEAPER act
+than the class remedy, which is exactly the precedence D-3411 declares and therefore exactly the movement the map
+exists to surface). The published split moves from `0 / 44 / 49 / 142 / 70` to **`0 / 50 / 47 / 142 / 66`**, still
+summing to open_n 305.
+
+A LABEL IN THIS BUG'S OWN (c) BLOCK WAS WRONG, AND IT IS CORRECTED RATHER THAN LEFT. That block reported "1,695
+headings for 1,209 unique ids — 486 ids carry more than one block". 486 is the count of DUPLICATE HEADINGS
+(1,695 − 1,209), not of multi-block ids; the same subtraction today (1,710 − 1,216 = 494) sits beside a strict count of
+351. The defect is real and its effect is larger than either number suggests — only the label was wrong, in a register
+whose entire purpose is that labels match counts.
+
+WHY THIS WAS THE HIGHEST-LEVERAGE LIMB OF THE THREE STILL OPEN. (i) It is the only one whose defect was demonstrated by
+this bug's OWN record: the limb-(d) block, the state-restatement correction and the REOPENED block immediately above are
+three consecutive blocks for BUG-1367, and a reader that kept only the first saw none of them. An instrument blind to the
+register's newest evidence is blind exactly where the register is most alive. (ii) It was the cheapest to prove: the
+surface is pure text, so every one of the five new known answers was computed by hand, with no judgement and no model
+call. (iii) Its blast radius is the WHOLE map rather than one predicate: limbs (a) and (e) each misjudge one lane, while
+(c) silently chose which TEXT every lane was allowed to see.
+
+THE FIX, and it is two functions rather than one so the defect has a named site. `_bug_texts_from_buglog(text)` is the
+PURE parse: it collects EVERY block per id in FILE ORDER and joins them (`"\n".join(parts)`), so each block keeps its own
+heading and the join is self-describing rather than a paraphrase. `_bug_bodies(path)` is reduced to its IO shell
+(`_bug_texts_from_buglog(path.read_text(...))`), which is what lets the selftest hold the reader to a two-block fixture
+with no file on disk. The FIRST block still leads, so the identity is met before the amendments. The PREDICATES and
+their precedence are untouched: joining widens only the text a predicate may read, so a row can move only where the
+later text actually supplies evidence — measured as 10 of 305, with the 4 that gained nothing left exactly where they
+were.
+
+TWO PIECES OF RESIDUE CLEANED IN THE SAME PASS, both created by the limb-(d) fix rather than by the original file.
+`EVIDENCE_DIR` had been orphaned (a dead constant, C19) and is now the ONE home for the receipt directory, used by the
+selftest and by `--receipt`; and the `--receipt` help text and module docstring still advertised
+`bug_lanes_<date>.json` after the name became `<stamp>_<census digest>`, which is the same class of lie as the header
+that started this run.
+
+PROVED. `--selftest` is 30/30: 11 lane controls + the partition invariant + 3 L1-candidate markers + 5 `bugs`-cell
+shapes + **5 new `bug-body` controls** (a second block's body reaches the reader; the first block still leads;
+precedence is untouched, i.e. a later rail outranks an earlier path; a NEIGHBOURING id's block does not leak in; an id
+with one block reads exactly as itself) + 4 receipt-name controls. One mutation,
+`a_lane_body_may_not_stop_at_the_first_block`, restores `parts[0]` (the one-block reader in its pleasantest form) and
+REDs `bug-body 1/5` and `bug-body 3/5` — the loss and the ordering it must not disturb, never the boundary control.
+R5 deep tier: APPROVE, gpt-oss-20b-MXFP4-Q8, `sha256_16=59c9252d2513b444`; ruff clean. The receipt is re-published
+under the limb-(d) name, so the older `bug_lanes_20261110_104928_0674e18a.json` (0/44/49/142/70) SURVIVES beside it —
+the first reading taken after the fix is not a replacement for the reading it supersedes, which is the only reason the
+before/after numbers above can be quoted at all.
+
+NOT CLAIMED. This does not validate the 50 L2 rows individually — limb (a) still counts a rail that the bug names AS
+THE DEFECT, and that is a judgement per row. It takes no definition change, so no decision is minted: the surface a
+predicate reads is a repair of the reader's own text, and the scope question D-3413 recorded (the declared
+`in_force_states` would place 609 ids rather than 329) stays deliberately untaken.
+
+STILL OPEN IN THIS BUG, named so this block is not read as a closure. (a) `_rail()` is a file-exists test
+(`scripts/check_bug_lanes.py:224-232`), so a path that exists but is not a rail still counts. (e) the justfile parser
+registers 124 "recipes" of which 26 are not identifiers, so a parameterised recipe is a permanent false negative.

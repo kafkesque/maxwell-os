@@ -8,8 +8,10 @@ spends a sitting). T-369 is this file: until it existed, "a populated register, 
 prose is what this week's six declaration defects were all made of.
 
 WHAT MAKES AN ASSIGNMENT A READING. Every lane is decided by a MACHINE PREDICATE over evidence that is
-checked against the tree, never by a keyword's sound. The text a predicate reads is the bug's OWN block from
-governance/buglog.md, falling back to the census title - and MEASURED 2026-11-09, that distinction is the
+checked against the tree, never by a keyword's sound. The text a predicate reads is the bug's OWN blocks from
+governance/buglog.md - EVERY one of them, in file order (BUG-1367 limb (c): keying by id kept only the first, so
+every amendment, fix note and reopening was invisible to the map) - falling back to the census title - and
+MEASURED 2026-11-09, that distinction is the
 difference between a map and an artefact of one: reading titles alone left 204 of 302 open rows "unplaced",
 and 134 of those 204 name an existing path or recipe once their own block is read. The rows were never
 unplaceable; the instrument was reading a summary and calling the remainder silence (D-3273). Each row
@@ -56,7 +58,7 @@ never from a second copy. This instrument does NOT close a bug, reassign a sever
 condition for any row (authoring one without that row's history is how slop enters).
 
 Run:  python3 scripts/check_bug_lanes.py             # the four counts, the unplaced count, the ids
-      python3 scripts/check_bug_lanes.py --receipt   # also writes governance/evidence/bug_lanes_<date>.json
+      python3 scripts/check_bug_lanes.py --receipt   # also writes governance/evidence/bug_lanes_<stamp>_<census digest>.json
       python3 scripts/check_bug_lanes.py --selftest  # known-answer controls, one per lane plus unplaced
 """
 
@@ -79,7 +81,7 @@ CENSUS = ROOT / "governance" / "bug_status.json"
 BUGLOG = ROOT / "governance" / "buglog.md"
 DECISIONS = ROOT / "config" / "decisions.yaml"
 JUSTFILE = ROOT / "justfile"
-EVIDENCE_DIR = "governance/evidence/"
+EVIDENCE_DIR = ROOT / "governance" / "evidence"  #: the ONE home for the receipt directory (C12)
 
 #: Directories that do NOT establish an owning surface: historical, generated, or a corpus. A path found
 #: only here says nothing about where the work lives, exactly as in check_gate_oracle.SKIP_DIRS.
@@ -132,25 +134,66 @@ def _rel_files(root: Path = ROOT) -> set[str]:
 
 
 def _bug_bodies(path: Path = BUGLOG) -> dict[str, str]:
-    """bug id -> its OWN block text from the buglog. The body is the record; the census title is its summary.
+    """bug id -> ALL of its OWN block text from the buglog. The body is the record; the census title is a summary.
 
     MEASURED 2026-11-09, and it is why this function exists rather than being a nicety: reading titles alone
     left 204 of 302 open rows unplaced, and a second pass over the bodies found an EXISTING path or recipe in
     134 of those 204. The rows were never unplaceable - the instrument was reading a summary and calling the
     remainder silence. Same distinction as D-3273: two instruments, two questions, and the weaker one must
     not be mistaken for a finding about the world.
+
+    The parsing is pure (`_bug_texts_from_buglog`) and this function is its IO shell, so the selftest can hold the
+    reader to a fixture with no file on disk.
     """
     if not path.exists():
         return {}
-    text = path.read_text(encoding="utf-8")
-    out: dict[str, str] = {}
+    return _bug_texts_from_buglog(path.read_text(encoding="utf-8"))
+
+
+def _bug_texts_from_buglog(text: str) -> dict[str, str]:
+    """bug id -> EVERY block the buglog holds for it, in FILE ORDER, joined (BUG-1367 limb (c)).
+
+    WHY EVERY BLOCK AND NOT THE FIRST. Keying by id (`out.setdefault(bug, ...)`) kept exactly one block per
+    id and discarded the rest, so the block carrying an amendment, a fix note, a reopening or a correction was
+    invisible to the lane map. The register's own convention makes that the COMMON case rather than the corner:
+    a bug whose state changes gets a second block, so the newest evidence was systematically the evidence the
+    instrument did not read.
+
+    MEASURED 2026-11-10: governance/buglog.md holds 1,710 headings for 1,216 ids - 351 ids carry more than one
+    block (one carries 14). Of the 305 open rows, 48 are multi-block, and re-reading them changes the lane of
+    10: 4 that were reported `unplaced` become placeable work (a later block names an existing path), 4 move
+    from L4_work to L2_rail (a later block names a command or recipe that exists), and 2 move from L3_class to
+    L2_rail (a rail is now the CHEAPER act than the class remedy, which is exactly the precedence D-3411
+    declares). Two of those numbers are worth stating plainly, because they change what the map MEANS: 4 of the
+    70 rows the instrument called "unplaceable" were the reader's own blindness, and the CHEAP lane grew by 6
+    without a single row being changed.
+
+    WHY CONCATENATION DOES NOT OVER-REACH. Joining widens only the TEXT a predicate reads; the predicates and
+    their precedence are untouched, so a row can move DOWN the precedence order but never into a lane whose
+    evidence it did not supply. The FIRST block stays first, so a reader (and any future title carrier) still
+    meets the identity before the amendments, and each block keeps its own heading, so the join is
+    self-describing rather than a paraphrase.
+
+    THE AUDIT'S OWN NUMBER, CORRECTED. BUG-1367's limb (c) block reports "1,695 headings for 1,209 unique ids -
+    486 ids carry more than one block". 486 is the count of DUPLICATE HEADINGS (1,695 - 1,209), not of multi-block
+    ids; the same subtraction run today (1,710 - 1,216 = 494) sits beside a strict count of 351. The defect is
+    real and larger in effect than either number suggests; only the LABEL was wrong, in a register whose whole
+    purpose is that labels match counts.
+
+    Args:
+        text: the buglog's full text.
+
+    Returns:
+        bug id -> its blocks joined with a newline, first block first. An id with one block reads as itself.
+    """
     heads = [
         (m.start(), m.group(1)) for m in re.finditer(r"^#+\s*(BUG-\d+)", text, flags=re.MULTILINE)
     ]
+    blocks: dict[str, list[str]] = {}
     for i, (start, bug) in enumerate(heads):
         end = heads[i + 1][0] if i + 1 < len(heads) else len(text)
-        out.setdefault(bug, text[start:end])
-    return out
+        blocks.setdefault(bug, []).append(text[start:end])
+    return {bug: "\n".join(parts) for bug, parts in blocks.items()}
 
 
 def _just_recipes(path: Path = JUSTFILE) -> set[str]:
@@ -482,9 +525,68 @@ def selftest() -> int:
         #: mutation has to be stable under that mutation, and a counter that reads 1/5 whenever the second control
         #: fails cannot be matched by a marker written before the mutation ran.
         print(f"{'PASS' if good else 'FAIL'} bug-cell {i}/{len(shape_cases)}  {name} -> {got}")
+    #: EVERY BLOCK PER ID, NOT THE FIRST (BUG-1367 limb (c)). `setdefault` kept one block per id, so an amendment's
+    #: body never reached a predicate - and an amendment is where a register puts its newest evidence. The fixture is
+    #: the shape the real buglog carries: an opening block that names nothing the tree can resolve, then a second
+    #: block naming an existing path, then (in the third control's fixture) a block naming an existing rail.
+    two_blocks = (
+        "## BUG-408 (MED, OPEN 2026-11-01) - the opening block resolves nothing\n"
+        "vibes are off somewhere\n"
+        "\n## BUG-408 (MED, PARTIALLY FIXED 2026-11-10) - the amendment names the surface\n"
+        "the floor is copied from config/retention.yaml\n"
+    )
+    two_bodies = _bug_texts_from_buglog(two_blocks)
+    amendment = {"id": "BUG-408", "title": "vibes", "text": two_bodies.get("BUG-408", "")}
+    rail_after_path = (
+        "## BUG-411 (MED, OPEN 2026-11-01) - the opening block names a path\n"
+        "the floor is copied from config/retention.yaml\n"
+        "\n## BUG-411 (MED, OPEN 2026-11-10) - the amendment names a runnable rail\n"
+        "re-derive with `just health`\n"
+    )
+    neighbour = (
+        "## BUG-409 (MED, OPEN 2026-11-01) - this id resolves nothing\n"
+        "vibes\n"
+        "\n## BUG-410 (MED, OPEN 2026-11-01) - a DIFFERENT bug names the surface\n"
+        "the floor is copied from config/retention.yaml\n"
+    )
+    neighbour_bodies = _bug_texts_from_buglog(neighbour)
+    body_cases = (
+        (
+            "a SECOND block's body reaches the reader - setdefault made it invisible",
+            assign(amendment, tree)[0] == "L4_work",
+        ),
+        (
+            "the FIRST block still LEADS, so the identity is met before the amendments",
+            two_bodies.get("BUG-408", "").startswith("## BUG-408 (MED, OPEN 2026-11-01)"),
+        ),
+        (
+            "precedence is untouched: a LATER block's rail outranks an EARLIER block's path",
+            assign(
+                {"id": "BUG-411", "title": "vibes", "text": _bug_texts_from_buglog(rail_after_path)["BUG-411"]},
+                tree,
+            )
+            == ("L2_rail", "rail.just_recipe"),
+        ),
+        (
+            "a neighbouring id's block does NOT leak into this one",
+            assign(
+                {"id": "BUG-409", "title": "vibes", "text": neighbour_bodies.get("BUG-409", "")}, tree
+            )[0]
+            == UNPLACED,
+        ),
+        (
+            "an id with ONE block reads exactly as itself, join or no join",
+            _bug_texts_from_buglog("## BUG-412 (MED, OPEN) - solo\nvibes\n")["BUG-412"]
+            == "## BUG-412 (MED, OPEN) - solo\nvibes\n",
+        ),
+    )
+    body_ok = 0
+    for i, (name, good) in enumerate(body_cases, start=1):
+        body_ok += good
+        print(f"{'PASS' if good else 'FAIL'} bug-body {i}/{len(body_cases)}  {name}")
     #: THE RECEIPT FILENAME (BUG-1367 limb (d)). A bare DATE collides with itself, so a second run on the same day
     #: replaces the evidence for a published lane map. Every answer below is computed by hand.
-    ev = ROOT / "governance" / "evidence"
+    ev = EVIDENCE_DIR
     at_1407 = _receipt_path(ev, datetime(2026, 11, 9, 14, 7, 11), b"census-a")
     at_2200 = _receipt_path(ev, datetime(2026, 11, 9, 22, 0, 3), b"census-a")
     other_census = _receipt_path(ev, datetime(2026, 11, 9, 14, 7, 11), b"census-b")
@@ -499,8 +601,14 @@ def selftest() -> int:
     for i, (name, good) in enumerate(path_cases, start=1):
         path_ok += good
         print(f"{'PASS' if good else 'FAIL'} receipt-path {i}/{len(path_cases)}  {name}")
-    return 0 if (ok == len(cases) and inv and cand_ok == len(markers) and shape_ok == len(shape_cases)
-                 and path_ok == len(path_cases)) else 1
+    return 0 if (
+        ok == len(cases)
+        and inv
+        and cand_ok == len(markers)
+        and shape_ok == len(shape_cases)
+        and body_ok == len(body_cases)
+        and path_ok == len(path_cases)
+    ) else 1
 
 
 def _receipt_path(evidence_dir: Path, stamp: datetime, census_bytes: bytes) -> Path:
@@ -537,7 +645,7 @@ def main(argv: list[str] | None = None) -> int:
         "--selftest", action="store_true", help="known-answer controls, one per lane plus unplaced"
     )
     ap.add_argument(
-        "--receipt", action="store_true", help="write governance/evidence/bug_lanes_<date>.json"
+        "--receipt", action="store_true", help="write governance/evidence/bug_lanes_<stamp>_<census digest>.json"
     )
     args = ap.parse_args(argv)
     if args.selftest:
@@ -614,7 +722,7 @@ def main(argv: list[str] | None = None) -> int:
         # BUG-1367 limb (d): the filename carries the CLOCK too, because a bare date replaces the previous run's
         # receipt on a day with two readings — and a replaced receipt is the evidence for a published lane map
         # disappearing in silence.
-        path = _receipt_path(ROOT / "governance" / "evidence", datetime.now(), census_bytes)
+        path = _receipt_path(EVIDENCE_DIR, datetime.now(), census_bytes)
         write_document(
             path,
             json.dumps(out, indent=1, sort_keys=False) + "\n",

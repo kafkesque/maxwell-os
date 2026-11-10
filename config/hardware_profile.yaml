@@ -478,43 +478,24 @@ candidates:
     plan: 131072
     analyze: 131072
     classify: 8192
-- model: lmstudio-community--gemma-4-12B-it-MLX-4bit
-  # THE ID WE CALL and THE REPO WE OWN BYTES FROM are two different facts, and a register that carries only the
-  # first cannot declare the second (D-3034: a declaration must RESOLVE). `model` is the engine's id - the string a
-  # request must carry - while `source_repo_id` is the hub repo whose bytes they are, which is the form
-  # `pipeline/model_store_census.py` resolves by value. Without this field the census classified 6,773.4 MB as
-  # ORPHAN while the register declared the model, and both statements were true of their own question (BUG-1069).
-  source_repo_id: lmstudio-community/gemma-4-12B-it-MLX-4bit
-  #: NOT SERVED BY THIS ENGINE (BUG-1379): the declared 4-bit is not installed, ~/.cache holds the 8-bit, and the
-  #: engine registers neither id. A DECLARED absence with its reason, never an absence (D-2957) — and because a
-  #: null window cannot serve any role, this row is refused on the window axis by arithmetic rather than by the
-  #: empty `roles: []` alone, so the day someone promotes it the refusal still has to be cleared.
-  served_ctx: {tokens: null, artifact_ctx: null, measured_at: '2026-11-10T17:46',
-               why: 'the engine registers neither the 4-bit nor the 8-bit id (BUG-1379)'}
-  family: gemma
-  lineage: gemma
-  kind: dense
-  moe_active_fraction: 1.0
-  why: >-
-    THE OPEN REVIEWER-QUANT TEST, and the reason this row exists is the census: 6,773.4 MB of its bytes sat in
-    ORPHAN because the only home that ever named it was PROSE in the research register, and a sentence that
-    MENTIONS a model declares nothing (D-3034/BUG-840). MEASURED 2026-10-27 it PASSED the r5_review gate at
-    accuracy 0.7083 with false_approve 0.0000 over 24 items (governance/r5_review_gate_bench.jsonl), i.e. the
-    SAME accuracy as gemma-4-E4B with its false-approve defect removed (0.125 -> 0.0), while gpt-oss stays the
-    model of record at 0.9167/0.0. The id is the one THE ENGINE SERVES (hub-cache form): creating a second short
-    name for one set of bytes is the duplication this register refuses, so the engine's own id is the canonical
-    one here. roles: [] because promotion is BLOCKED, not refused - BUG-1048 (R5 coverage silently depends on
-    file length) and BUG-1041 (a tag-blind done-key lets a re-measurement pool silently) are coverage defects
-    in the INSTRUMENT, and seating a model on evidence an instrument cannot re-take is the slop this file
-    exists to prevent.
-  roles: []
-  min_ctx:
-    brain: 32768
-    review: 32768
-    code: 32768
-    plan: 131072
-    analyze: 131072
-    classify: 8192
+# REMOVED 2026-11-10 (BUG-1379, D-3426): the `lmstudio-community--gemma-4-12B-it-MLX-4bit` row is deleted, and
+# here is the whole reason, because a removal that only says "gone" is the slop the Ornith note above refused.
+# (1) ITS BYTES DO NOT EXIST. The engine registers 15 ids and serves neither form; ~/.cache/huggingface/hub holds
+#     `models--lmstudio-community--gemma-4-12B-it-MLX-8bit` as a 12 KB SHELL (blobs 8 K, snapshots 0 B) and the
+#     4-bit repo as a `.locks` stub only. The 6,773.4 MB the 2026-10-27 census classified as ORPHAN is GONE.
+# (2) ITS EVIDENCE DOES NOT SURVIVE AUDIT. The two bench rows naming it are: 2026-10-27 accuracy 0.7083 /
+#     false_approve 0.0000 / n=24 with **unparsed 1 and NO gate, NO suite and NO fixture identity**, and 2026-11-06
+#     gate r5_review / suite reviewing_verdict / fixture r5_reviewer_fixture with **accuracy 0.0 over n=0** — an
+#     empty cell, not a reading. So "the open reviewer-quant test" was, on the record, one unidentified row.
+# (3) THE QUESTION IS ALREADY OWNED, BY NAME AND WITH A PROTOCOL. The second-verifier seat is T-362 (grow the
+#     REJECT-gold population until the bench can resolve one item), T-363 and T-371 (the owner's word: `download
+#     devstral`, `download seed`, or `hold`). Those rows name their models and declare the pass criterion BEFORE a
+#     candidate runs. A candidate row that carries a competing, unpriced path to the same seat is future tax, not
+#     insurance — which is why this is a retirement and not a download.
+# (4) WHERE THE NUMBERS WENT: governance/NOT-YET-EVALUATED-RESEARCH.md, section "RETIRED 2026-11-10 — the
+#     gemma-4-12B 4-bit reviewer-quant row", with the three axes this register keeps (local bytes, upstream
+#     fetchability, engine support) and the cost of the redundancy if it is ever wanted.
+# The precedent is the Ornith note directly below, and the rule is the same one: a role declaration is not a museum.
 
 # ── the record step: how a receipt is produced (composes scripts/measure_prefill.py, C21) ────────────────
 record:

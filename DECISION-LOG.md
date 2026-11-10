@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1521 decisions (census stamp 0fb1bae192801b94, 2026-11-10) · 1224 bugs (305 open / 917 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1522 decisions (census stamp 890ec7a97d93c668, 2026-11-10) · 1224 bugs (304 open / 918 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1521 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 438 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1521, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1522 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 439 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1522, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -10994,3 +10994,42 @@ divergence between the two would surface as a memory statement rather than a sea
 `agent-context-probe --selftest` 28/28 (4 new); the negative test — the register flipped back to 131,072 produces
 `truncation_risk` and a NAMED fault, and the file was restored byte-identical (sha256_16 a5eb2032b555ca06);
 `check_seat_claim.py --check` rc 0, six roles, no contradiction; R5 deep APPROVE on all three changed sources.
+## D-3426 (RESOLVED 2026-11-10) — A CANDIDATE THAT CANNOT BANK A READING IS NOT A CANDIDATE
+
+**The three exits, re-priced.** BUG-1379 offered (a) re-download the 4-bit, (b) declare the 8-bit as what it is,
+(c) retire and say where the test went. Two of the three are refuted by measurements taken today:
+
+- **(a) is refused by somebody else's row.** T-362 declares the order of operations: the bench cannot yet resolve a
+  difference of one item, so a new family's marginal value is capped by the *instrument*, and the gold population
+  grows before any download is spent. T-363 and T-371 then name the second verifier (`download devstral`,
+  `download seed`, `hold`) with the pass criterion declared *before* the first call. Buying an unnamed quant to
+  compete for that seat would have been a second, unpriced path to a decision the tree has already made.
+- **(b) is impossible, not unattractive.** The 8-bit hub entry is a 12 KB shell (blobs 8 K, snapshots 0 B) and the
+  4-bit is a `.locks` stub with no repo directory. There are no 8-bit bytes to declare; (b) would have minted a
+  second phantom on the same row.
+- **(c) was taken**, and it costs nothing because the row was already unable to bank a reading.
+
+**Why retirement is the honest act and not a tidy-up.** The register's contract is that every candidate can RENEW —
+bank a reading, be ranked, or be refused on evidence. This row could do none of the three: the engine serves neither
+id, and the bytes were pruned. It was kept to preserve an "open reviewer-quant test", and that justification does not
+survive audit either: of the two bench rows naming it, one carries `unparsed 1` with **no gate, suite or fixture
+identity** (a row that cannot be joined to its instrument, so it can never be re-taken), and the other measured
+**accuracy 0.0 over n=0** — an empty cell, not a reading. A claim of a 0.7083 pass resting on that pair is exactly
+what D-3273 forbids: a verdict may not claim more than its instrument measured.
+
+**Where the numbers, and the question, went.** The numbers go to `governance/NOT-YET-EVALUATED-RESEARCH.md` with the
+three axes this tree keeps — local bytes ABSENT, upstream FETCHABLE, engine support UNPROBED and therefore not
+claimed — plus the price of the redundancy if it is ever wanted: one ~6.8 GB fetch behind a disk pre-check, one
+`r5_review` run on the IDENTIFIED fixture, one `served_ctx` declaration, and no standing residency cost because a
+reviewer is loaded *instead of* the incumbent. The question goes where it already lived: T-362/T-363/T-371. That is
+D-3268's precedent verbatim — a role declaration is not a museum, and a candidate row is not a task.
+
+**What it cost to check.** `--check` before and after is identical on all six seats, and the resolver's selftest is
+25/25. Removing an UNMEASURED slot cannot move a seat, which is the point: the retirement is inert on every decision
+and removes a false statement from the register.
+
+**A gap named, not bundled (D-3038).** `scripts/list_model_phantoms.py` reports "every registered model id resolves"
+because its subject is the *engine's* registrations. A *candidate* row naming bytes that do not exist is invisible to
+it — the resolver prints `-`/UNMEASURED and no rail fails, which is how this row survived eleven days. The remedy is a
+liveness reader over the candidate register (every row must resolve to served bytes, or be declared retired with a
+reason). It is a separate act with its own control and it is NOT smuggled into this one.

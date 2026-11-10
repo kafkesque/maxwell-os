@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**305 open** / 917 closed / 2 held of 1224 ids.
+**304 open** / 918 closed / 2 held of 1224 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -314,7 +314,6 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1366 | (LOW, OPEN 2026-11-09) — A RESTART RE-DERIVES THE ENGINE'S `default_model`, WHILE TWO CONFIG FILES CARRY HAND-WRITTEN CLAIMS ABOUT WHICH | 1 |
 | BUG-1367 | (MED, OPEN 2026-11-09) — THE LANE CENSUS CLASSIFIES BY "THE PATH EXISTS", NOT "THE INSTRUMENT CAN DECIDE", AND DROPS DECLARATIONS FOUR MORE | 8 |
 | BUG-1373 | (HIGH, PARTIALLY FIXED 2026-11-09) - AN ADMIN-API RESTART CAN LEAVE THE ENGINE DOWN WITH THE APP ALIVE, AND THE ENGINE GUARD COULD NOT HEAL | 1 |
-| BUG-1379 | (LOW, OPEN 2026-11-10) - A DECLARED CANDIDATE WHOSE BYTES ARE NOT ON THIS MACHINE, AND WHOSE OWN ROW SAYS THE ENGINE SERVES IT: the 4-bit | 1 |
 | BUG-1380 | (HIGH, OPEN 2026-11-10) — THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED | 3 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are

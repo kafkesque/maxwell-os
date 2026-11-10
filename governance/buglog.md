@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1521 decisions (census stamp 0fb1bae192801b94, 2026-11-10) · 1224 bugs (305 open / 917 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1522 decisions (census stamp 890ec7a97d93c668, 2026-11-10) · 1224 bugs (304 open / 918 closed / 2 held; highest OPEN = BUG-1380) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1521 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 438 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1521, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1522 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 439 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1522, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 305 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 305 open.
+> Open BUGS by severity (population = the census's 304 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 167 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 304 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -41522,3 +41522,48 @@ engine act with its own residency check), and `candidates[].min_ctx` still repea
 the requirement's ONE home, so a divergence between those two would surface as a memory statement, not a seat —
 noted for whoever takes the deduplication, not silently repaired.
 
+## BUG-1379 (LOW, FIXED 2026-11-10) — THE PHANTOM CANDIDATE IS RETIRED ON EVIDENCE: its bytes do not exist, its one gate row carries no instrument identity, and the question it was carrying is already owned by name
+
+THE EXIT CHOSEN, AND WHY IT IS (c) RATHER THAN (a) OR (b). Three exits were declared when this was filed. All three
+were re-priced against today's measurements, and two of them are refuted by facts that did not exist when the entry
+was written:
+
+  * (a) RE-DOWNLOAD THE 4-BIT — REFUSED, and the ground is somebody else's row, not mine. `T-362` states the order
+    of operations: the bench cannot yet resolve a difference of one item, so "a new family's marginal value is
+    capped by the INSTRUMENT, not by the family", and the gold population grows BEFORE any download is spent.
+    `T-363`/`T-371` then name the second verifier with a protocol and a price (`download devstral`, `download seed`,
+    `hold`, with margin ≥ 0.15 / false_approve ≤ 0.10 / false_reject ≤ 0.25 declared BEFORE the first call).
+    Downloading an unnamed quant to compete for that seat would have been a SECOND, unpriced path to a decision this
+    tree has already declared — the duplicate-act tax this register keeps paying for.
+  * (b) DECLARE THE 8-BIT INSTEAD — IMPOSSIBLE, not merely unattractive. MEASURED today:
+    `~/.cache/huggingface/hub/models--lmstudio-community--gemma-4-12B-it-MLX-8bit` is a **12 KB shell**
+    (blobs 8 K, snapshots 0 B) and the 4-bit repo is a `.locks` stub with no directory. There are no 8-bit bytes to
+    declare; (b) would have produced a SECOND phantom on the same row.
+  * (c) RETIRE, AND SAY WHERE THE TEST WENT — TAKEN.
+
+ITS OWN JUSTIFICATION DID NOT SURVIVE AUDIT, AND THAT IS THE FINDING. The row rested on "MEASURED 2026-10-27 it
+PASSED the r5_review gate at 0.7083 with false_approve 0.0000 over 24 items". The bench holds exactly two rows for
+this id: the 2026-10-27 one, which carries `unparsed 1` and **no gate, no suite and no fixture identity** (BUG-1245's
+class — a row that cannot be joined to its instrument and therefore cannot be re-taken), and a 2026-11-06 row that
+carries the identity and measured **accuracy 0.0 over n=0**, which is an empty cell and not a reading. So the "open
+reviewer-quant test" was, on the record, one unidentified row against a model whose bytes had already been pruned.
+It could never bank a reading again — which is precisely what the entry existed to make visible.
+
+WHAT LANDED.
+ 1. `config/hardware_profile.yaml#candidates` goes 10 → 9: the row is deleted, with a four-part retirement note in
+    its place (bytes absent / evidence audited / question owned elsewhere / where the numbers went). The note is in
+    the same idiom as the Ornith removal above it, because an unreferenced deletion is the slop that note refuses.
+ 2. `governance/NOT-YET-EVALUATED-RESEARCH.md` gains "RETIRED 2026-11-10 — the gemma-4-12B 4-bit reviewer-quant
+    row": the three axes (local bytes ABSENT, upstream fetchable, engine support UNPROBED and not claimed), both
+    bench rows verbatim, the owner of the live question (T-362/T-363/T-371), and the PRICE of the redundancy if it
+    is ever wanted (~6.8 GB fetch + one identified gate run + one `served_ctx`, no standing residency cost, against
+    an incumbent at 0.9167/0.0000 rather than the 0.7083 this row quoted).
+ 3. Not one seat moved: `--check` before/after is identical on all six roles, and `selftest` is 25/25. The retirement
+    removes an UNMEASURED slot, and an unmeasured slot cannot be seated.
+
+A GAP THIS LEFT OPEN, NAMED RATHER THAN FIXED. `scripts/list_model_phantoms.py` reports "no phantoms: every
+registered model id resolves", because its subject is the ENGINE's registrations. A CANDIDATE register row naming
+bytes that do not exist is invisible to it — the resolver prints the row as `-`/UNMEASURED and no rail fails. That
+is how this row lived for eleven days. The honest remedy is a liveness reader on the candidate register itself
+(every row must resolve to bytes the engine serves, or be declared retired with a reason) and it is NOT bundled here
+(D-3038): the retirement is complete without it, and a new rail is a separate act with its own control.

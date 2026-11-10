@@ -35551,3 +35551,39 @@ decisions:
   supersedes: []
   does_not_supersede:
   - D-3424
+- id: D-3426
+  date: '2026-11-10'
+  state: RESOLVED
+  category: CANDIDATE REGISTER / RETIREMENT / INSTRUMENT HONESTY (BUG-1379)
+  title: THE PHANTOM CANDIDATE IS RETIRED — its bytes do not exist, its one gate row carries no instrument identity, and the question it was carrying already has an owner, a named model and a declared protocol
+  decision: 'BUG-1379 declared three exits for `lmstudio-community--gemma-4-12B-it-MLX-4bit` and left the choice to a word. Re-priced against today''s measurements, (a) re-download is REFUSED because T-362
+    states the order of operations - the bench cannot yet resolve a one-item difference, so a new family''s marginal value is capped by the INSTRUMENT and the gold population grows before any download is
+    spent - and T-363/T-371 already name the second verifier with a protocol and a price; (b) declare the 8-bit is IMPOSSIBLE, not merely unattractive, because the 8-bit hub entry is a 12 KB shell (blobs
+    8 K, snapshots 0 B) and the 4-bit is a `.locks` stub, so it would mint a SECOND phantom on the same row; (c) RETIRE was taken. The row''s own justification did not survive audit: the bench holds two
+    rows for it and NEITHER is a reading - 2026-10-27 carries unparsed 1 and no gate, suite or fixture identity (BUG-1245''s class), and 2026-11-06 carries the identity and measured accuracy 0.0 over n=0,
+    an empty cell. The candidate is deleted with a four-part retirement note in its place (bytes absent / evidence audited / question owned elsewhere / where the numbers went), the numbers go to governance/NOT-YET-EVALUATED-RESEARCH.md
+    with the three axes this tree keeps (local bytes, upstream fetchability, engine support - UNPROBED, and not claimed), and the redundancy question stays where it belongs: T-362, T-363 and T-371. No seat
+    moved: --check is identical on all six roles. A gap is NAMED and not bundled (D-3038): `scripts/list_model_phantoms.py` reads the ENGINE''s registrations, so a CANDIDATE row naming nonexistent bytes
+    is invisible to it — the remedy is a liveness reader on the candidate register, a separate act with its own control.'
+  tasks:
+  - T-362
+  - T-363
+  - T-371
+  bugs:
+  - BUG-1379
+  related:
+  - D-3268
+  - D-3034
+  - D-3273
+  - D-2957
+  - D-2788
+  - D-3013
+  - BUG-1245
+  - BUG-1069
+  - BUG-840
+  files:
+  - config/hardware_profile.yaml
+  - governance/NOT-YET-EVALUATED-RESEARCH.md
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede: []

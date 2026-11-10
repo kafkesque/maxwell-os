@@ -2749,3 +2749,50 @@ after the edit (D-3379 found it non-parsing once; 121 outlines, 73 with `xmlUrl`
 **And the standing caveat applies unchanged (BUG-1337): nothing in the tree reads `feed.opml`.** Adding four rows
 to it makes the register more complete and makes **nothing** more measured. The file is a declared source map with
 no consumer; this sitting adds four honest rows to it and does not pretend that is ingestion.
+## 2026-11-10 — RETIRED: the gemma-4-12B 4-bit reviewer-quant row (BUG-1379, D-3426), and what it was actually carrying
+
+THE ROW. `config/hardware_profile.yaml#candidates` carried `lmstudio-community--gemma-4-12B-it-MLX-4bit` with
+`roles: []` and the justification "THE OPEN REVIEWER-QUANT TEST … MEASURED 2026-10-27 it PASSED the r5_review gate at
+accuracy 0.7083 with false_approve 0.0000 over 24 items … the id is the one THE ENGINE SERVES". Retired here, and
+these are the numbers it carried, kept where a number belongs once its subject has left the box (D-3268's precedent).
+
+THE THREE AXES (the same three the refusal register in `config/engine.yaml` keeps, stated rather than assumed):
+  * LOCAL BYTES — ABSENT. `GET /v1/models` registers 15 ids and serves neither form. `~/.cache/huggingface/hub`
+    holds `models--lmstudio-community--gemma-4-12B-it-MLX-8bit` as a **12 KB shell** (blobs 8 K, snapshots 0 B) and
+    `models--lmstudio-community--gemma-4-12B-it-MLX-4bit` as a `.locks` stub with no repo directory at all.
+    `~/.omlx/models` holds no gemma-4-12B. The 6,773.4 MB the 2026-10-27 census classified as ORPHAN is GONE.
+  * UPSTREAM — fetchable. Both the 4-bit and 8-bit repos exist on the hub, so the row's own `source_repo_id`
+    resolves to a real subject; the local copy is what vanished, not the model.
+  * ENGINE SUPPORT — unknown for the 4-bit MLX form: it has never been probed on THIS build, so no
+    `ARCH_UNSUPPORTED` claim is made here (the refusal register's `probe:` field exists precisely to stop a
+    verdict being invented for an artifact nobody fetched).
+
+THE EVIDENCE, AUDITED — AND IT DOES NOT SURVIVE. `governance/r5_review_gate_bench.jsonl` names this id twice:
+  1. `2026-10-27T13:21:59` — accuracy 0.7083, false_approve 0.0000, n=24, **unparsed 1**, and `gate: null`,
+     `suite: null`, `fixture: null`. A row with no GATE identity and no FIXTURE identity is the class BUG-1245
+     records: it cannot be joined to the instrument that produced it, so it cannot be re-taken and it cannot be
+     compared to a row that carries its identity.
+  2. `2026-11-06T18:55:18` — gate `r5_review`, suite `reviewing_verdict`, fixture `r5_reviewer_fixture`,
+     **accuracy 0.0 over n=0**. An empty cell, not a reading: nothing was graded, so 0.0 is the arithmetic of a
+     zero denominator and not a refusal of anything.
+So "the open reviewer-quant test" rested on ONE unidentified row. That is a claim, not a measurement (D-3273), and
+it is the reason the row could not be renewed: the instrument that produced it cannot be re-run against bytes that
+are not here.
+
+WHAT IT WAS ACTUALLY CARRYING, AND WHERE THAT LIVES NOW. The question was not "should this quant be seated" — it was
+"should the verifier seat have a SECOND candidate at all". That question is owned, by name and with a protocol:
+  * `T-362` — grow the REJECT-gold population until the bench can resolve a one-item difference. Its stated order of
+    operations is the reason no download was spent here: "a new family's marginal value is capped by the
+    INSTRUMENT, not by the family".
+  * `T-363` / `T-371` — the owner's word on the second verifier, with the candidates NAMED (`download devstral`,
+    `download seed`, `hold`) and the pass criterion declared BEFORE the first call (margin ≥ 0.15,
+    false_approve ≤ 0.10, false_reject ≤ 0.25).
+A candidate row promising the same seat through an unnamed quant, with no protocol and no price, is a competing
+path to a decision the tree has already declared — future tax, not insurance. That is why the exit chosen was the
+retirement and not a download.
+
+IF THE REDUNDANCY IS EVER WANTED, HERE IS ITS PRICE (measured today, so the next reader does not re-derive it):
+one fetch of a ~6.8 GB MLX 4-bit through the acquisition lane (`config/acquisition.yaml`, behind a disk pre-check:
+201.2 GB free here), one r5_review run on the IDENTIFIED fixture, and one `served_ctx` declaration. No standing
+residency cost: a reviewer is loaded instead of the incumbent, not beside it. The comparison it would have to win is
+against the incumbent's measured 0.9167 accuracy / 0.0000 false_approve, not against the 0.7083 this row quoted.

@@ -163,11 +163,46 @@ seats:
       and every fixture run on this seat costs money because the seat is PAID.
   - role: fast_substep
     class: bounded_agentic_hop
-    evidence: LOOP_BATTERY
+    evidence: MEASURED_AT_ACT
+    #: MEASURED_AT_ACT (T-313 increment 5, fixture 2, 2026-11-10). The gap this row used to carry, quoted: "It
+    #: measures tool discipline, not success rate at a fixed budget - and a success-rate fixture cannot be built
+    #: from our material for the FREE ids (C3)." The instrument is `substep_plan` (ifp 6a9160c623b16838): an
+    #: INVENTED three-bucket system, a FIXED budget of 5 tool calls, and a JSON plan whose OUTCOME is simulated by
+    #: the grader - so a plan is correct only if executing it lands on the required state. The model's own
+    #: arithmetic is never read; only the EFFECT of its calls is. Deterministic (D-3277 clause 5).
+    #: WHY THE HARNESS CAN CARRY IT AT ALL: model_eval_suite is SINGLE-SHOT (one system+user pair, one graded
+    #: string), so a multi-turn tool loop cannot be expressed. The model emits the WHOLE plan and the grader
+    #: executes it. That is a measurement design, not a workaround: it puts the arithmetic where it can be checked.
+    #: SOLVABILITY IS GUARANTEED BY CONSTRUCTION - the target is the result of applying a legal sequence of at
+    #: most `step_budget` operations, so a solution always exists (the BUG-1055 shape, where the GOLD was wrong and
+    #: every model scored zero, is refused in advance rather than discovered later).
+    #: (a) THE NUMBERS, 36 ROWS, FIXED 512-TOKEN BUDGET, attempts=1 ON EVERY ROW: gpt-oss-20b-MXFP4-Q8 11/12 =
+    #:     0.9167 (89.9 s) | Qwen3.6-35B-A3B-oQ4e-mtp 2/12 = 0.1667 (32.9 s) | gemma-4-E4B-it-MLX-4bit 0/12 =
+    #:     0.0000 (41.5 s). Conditions counted separately: 13 PASS, 11 WRONG FINAL STATE, 11 ILLEGAL STEP, 1 NOT A
+    #:     PLAN. The failures are SUBSTANTIVE - "move takes 18 from South Silo which holds 0", a plan that executes
+    #:     legally and lands elsewhere - not format artefacts, so this is a capability reading and not a
+    #:     BUG-262-class scoring of a format failure.
+    #: (b) THIS INSTRUMENT DISCRIMINATES WHERE THE SUMMARISATION ONE SATURATED, AND THE DIRECTION MATTERS. On
+    #:     `summarisation_fidelity` all three models kept every figure and invented none (D-3430/D-3431). Here the
+    #:     same three spread 0.9167 / 0.1667 / 0.0000. So the small LOCAL model is NOT weak "at summarising" - it is
+    #:     weak at bounded multi-step planning, and those are different sentences about different acts.
+    #: (c) WHAT IT CONFIRMS ABOUT D-3176, MEASURED RATHER THAN ASSUMED. gemma-4-E4B-it-MLX-4bit reads 0.0000 here,
+    #:     which is consistent with its scoping: its "ONE valid seat (D-3176)" is summarisation-with-source, and this
+    #:     is independent evidence that it must NOT be given the planning act. No local rung is proposed for this
+    #:     seat on the strength of it.
+    #: (d) WHAT MAY NOT BE CLAIMED (D-3273). That the seat's ROUTE was measured: the primary is groq
+    #:     `openai/gpt-oss-20b` and what was measured is gpt-oss-20b at 4-bit LOCALLY - same weights, different
+    #:     serving path and quantization. And that 0.0000 means gemma cannot plan AT ALL: it is 0 of 12 at THIS
+    #:     resolution (12 items, 3 buckets, budget 5), which is a refusal at this resolution and no wider.
     note: >-
-      T-199 loop battery, 4 fixtures x 8 LOCAL models (governance/evidence/LOOP_BATTERY_20261025.json).
-      It measures tool discipline, not success rate at a fixed budget — and a success-rate fixture cannot be
-      built from our material for the FREE ids (C3).
+      MEASURED_AT_ACT (2026-11-10, T-313 increment 5 fixture 2). The gap - "measures tool discipline, not success
+      rate at a fixed budget" - is closed by `substep_plan` (ifp 6a9160c623b16838): 3 invented buckets, a FIXED
+      budget of 5 calls, and a plan graded by SIMULATING its effect. 36 rows at a fixed 512-token budget,
+      attempts=1: gpt-oss-20b 11/12 = 0.9167, Qwen3.6-35B-A3B 2/12 = 0.1667, gemma-4-E4B 0/12 = 0.0000. Across
+      the 36: 13 pass, 11 wrong final state, 11 illegal step, 1 not a plan - all substantive, none a format
+      artefact. This instrument DISCRIMINATES where the summarisation one saturated, and the direction is the
+      useful part: the small local model is not weak at summarising, it is weak at bounded planning. Consistent
+      with, and independent evidence for, gemma's scoping to one seat (D-3176): no local rung is proposed here.
   - role: deep_analysis
     class: strategic_reasoning
     evidence: REACHABILITY_ONLY

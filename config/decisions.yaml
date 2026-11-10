@@ -35819,3 +35819,55 @@ decisions:
   - governance/buglog.md
   supersedes: []
   does_not_supersede: []
+- id: D-3432
+  date: '2026-11-10'
+  state: RESOLVED
+  category: SEAT TRUST / INSTRUMENT DESIGN / AGENTIC MEASUREMENT (BUG-1055 class, BUG-262 class)
+  title: THE fast_substep SEAT LEAVES `LOOP_BATTERY` ON A SIMULATED BOUNDED PLAN — and the fixture DISCRIMINATES where the summarisation one saturated, which is the first evidence that the small local model
+    is weak at planning rather than at summarising
+  decision: 'THE QUESTION PUT TO THIS RECORD. T-313 increment 5''s second fixture. The seat `fast_substep` carried `LOOP_BATTERY` and its own note named the gap in its own words: "It measures tool discipline,
+    not success rate at a fixed budget - and a success-rate fixture cannot be built from our material for the FREE ids (C3)." Increment 1 of this increment''s work said the remaining two fixtures were `fast_substep`
+    and `deep_analysis`, and that `fast_substep` goes FIRST because a tool-discipline grader is deterministic while a public analogue of strategic reasoning has the softest grader in the set. This record
+    is the ruling on the first of the two. THE TWO FORENSIC FINDINGS THAT SHAPED THE BUILD, EACH OF WHICH WOULD HAVE WASTED THE RUN. (1) THE HARNESS IS SINGLE-SHOT. `model_eval_suite` sends one system+user
+    pair and grades one string; there is no multi-turn tool loop and none can be expressed in its item contract. So the naive design - a task that requires a sequence of model-to-tool exchanges - was impossible
+    before it was written, and discovering that after building it would have cost the run. The design that DOES fit is a measurement rather than a workaround: the model emits the WHOLE plan as JSON and
+    the GRADER SIMULATES it against the declared initial state. The model''s own arithmetic is never read - only the EFFECT of its calls is - so a model that predicts the wrong final state cannot be rescued
+    by confident prose. (2) SOLVABILITY MUST BE GUARANTEED BY CONSTRUCTION. The target is COMPUTED by applying a legal sequence of at most `step_budget` operations to the initial state, so a solution always
+    exists and the hidden solution is never shown. This refuses the BUG-1055 shape in advance: there, thirteen hand-written planning items were failed by every model because the GOLD answers were wrong,
+    and the harness read as a capability result. THE INSTRUMENT. `substep_plan`, 12 items, ifp `6a9160c623b16838`, declared at config/eval_integrity.yaml#seat_fixtures.substep_plan: an INVENTED three-bucket
+    system (public analogue, C3 - no borrowed text), a FIXED budget of 5 tool calls, and three deterministic conditions (D-3277 clause 5): A PLAN AT ALL (it parses as a JSON list - prose describing a plan
+    is not a plan), A LEGAL PLAN (declared tools, declared buckets, positive integer amounts, never more than a bucket holds), and THE REQUIRED STATE (simulating the plan lands exactly on the target). WHAT
+    IT MEASURED, 36 ROWS, FIXED 512-TOKEN BUDGET, attempts=1 ON EVERY ROW. gpt-oss-20b-MXFP4-Q8 11/12 = 0.9167 (89.9 s) | Qwen3.6-35B-A3B-oQ4e-mtp 2/12 = 0.1667 (32.9 s) | gemma-4-E4B-it-MLX-4bit 0/12 =
+    0.0000 (41.5 s). Across the 36: 13 pass, 11 WRONG FINAL STATE, 11 ILLEGAL STEP, 1 NOT A PLAN. The failures are SUBSTANTIVE - "move takes 18 from South Silo which holds 0", a plan that executes legally
+    and lands elsewhere - not format artefacts, so this is a capability reading and not a BUG-262-class scoring of a format failure. THE RULING, IN THREE PARTS. (1) `config/seat_receipts.yaml#fast_substep`
+    moves `LOOP_BATTERY` -> `MEASURED_AT_ACT`, with the term defined and the numbers, the conditions and the caveats carried in the row. (2) THE COMPARISON WITH FIXTURE 1 IS THE FINDING, NOT THE SCORE.
+    The same three models were LEVEL on `summarisation_fidelity` - all kept every figure and invented none - and spread 0.9167 to 0.0000 here. So the small local model is not weak at SUMMARISING; it is
+    weak at BOUNDED PLANNING. Those are different sentences about different acts, and before this fixture nothing on disk could tell them apart. (3) NO LOCAL RUNG IS PROPOSED FOR THIS SEAT, and the 0.0000
+    is independent evidence for the scoping D-3176 already carries: gemma''s "ONE valid seat" is summarisation-with-source, and this measurement is a reason not to extend it rather than a reason to. WHAT
+    MAY NOT BE CLAIMED (D-3273). That the seat''s ROUTE was measured: the primary is groq `openai/gpt-oss-20b` and what was measured is gpt-oss-20b at 4-bit LOCALLY - same weights, different quantization
+    and serving path. And that 0.0000 means gemma cannot plan AT ALL: it is 0 of 12 at THIS resolution (12 items, 3 buckets, budget 5), which is a refusal at this resolution and no wider.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1055
+  - BUG-262
+  related:
+  - D-3176
+  - D-3273
+  - D-3277
+  - D-3305
+  - D-3430
+  - D-3431
+  files:
+  - tools/eval_suites.py
+  - config/eval_integrity.yaml
+  - config/seat_receipts.yaml
+  - config/task_register.yaml
+  - governance/model_eval_checkpoint.jsonl
+  supersedes: []
+  does_not_supersede:
+  - D-3182
+  - D-3189
+  - D-3191
+  - D-3195
+  - D-3196

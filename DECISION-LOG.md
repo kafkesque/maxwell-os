@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1527 decisions (census stamp 25098ce5204e0b9d, 2026-11-10) · 1232 bugs (308 open / 922 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1528 decisions (census stamp 0114c4cc2ca59522, 2026-11-10) · 1232 bugs (308 open / 922 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1527 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 444 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1527, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1528 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 445 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1528, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -11513,3 +11513,81 @@ That gemma beats Qwen on summarisation — the gap is **verbosity, not fidelity*
 figure and invented none. That the 168 stale rows are all refreshed — one suite was (12 of them), and the remaining
 156 refresh on the next full bench, which is now ordinary work instead of an impossibility. That retention or
 fabrication became informative — they saturated for all three models and are **PASS states, not absences**.
+## D-3432 (RESOLVED 2026-11-10) — The fast_substep seat leaves LOOP_BATTERY on a simulated bounded plan, and the fixture discriminates where the summarisation one saturated
+
+**Two fixtures, the same three models, and the difference between them is the finding.**
+
+Increment 5's second fixture was budgeted for `fast_substep`, on the stated ground that a tool-discipline grader is
+deterministic while a public analogue of strategic reasoning has the softest grader in the set and therefore goes
+last. The seat's own note named what it lacked: *"It measures tool discipline, not success rate at a fixed budget —
+and a success-rate fixture cannot be built from our material for the FREE ids (C3)."*
+
+### Two forensic findings that shaped the build
+
+Both were found by asking before writing, and both would have wasted the run.
+
+**1. The harness is single-shot.** `model_eval_suite` sends one system+user pair and grades one string. There is no
+multi-turn tool loop, and none can be expressed in its item contract. The naive design — a task requiring a sequence
+of model↔tool exchanges — was impossible before it was written. The design that *does* fit is a measurement rather
+than a workaround: **the model emits the whole plan as JSON and the grader simulates it** against the declared
+initial state. The model's own arithmetic is never read, only the *effect* of its calls — so a model that predicts
+the wrong final state cannot be rescued by confident prose.
+
+**2. Solvability must be guaranteed by construction.** The target is *computed* by applying a legal sequence of at
+most `step_budget` operations to the initial state. A solution therefore always exists, and the hidden solution is
+never shown. This refuses the BUG-1055 shape in advance — there, thirteen hand-written planning items were failed by
+every model because the **gold** was wrong, and the harness read as a capability result.
+
+### The instrument
+
+`substep_plan`, 12 items, ifp `6a9160c623b16838`: an invented three-bucket system (public analogue, C3 — no
+borrowed text), a **fixed budget of 5 tool calls**, and three deterministic conditions:
+
+| Condition | Rule |
+|---|---|
+| A plan at all | the reply parses as a JSON list — prose describing a plan is not a plan |
+| A legal plan | declared tools, declared buckets, positive integer amounts, never more than a bucket holds |
+| The required state | simulating the plan lands **exactly** on the target |
+
+### What it measured — 36 rows, fixed 512-token budget, `attempts=1` throughout
+
+| Model | Pass | Time |
+|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | 11/12 = **0.9167** | 89.9 s |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 2/12 = 0.1667 | 32.9 s |
+| gemma-4-E4B-it-MLX-4bit | 0/12 = **0.0000** | 41.5 s |
+
+Across the 36: **13 pass, 11 wrong final state, 11 illegal step, 1 not a plan.** The failures are **substantive** —
+*"move takes 18 from South Silo which holds 0"*, a plan that executes legally and lands elsewhere — not format
+artefacts. So this is a capability reading, not a BUG-262-class scoring of a format failure.
+
+### The ruling
+
+**1.** `config/seat_receipts.yaml#fast_substep` moves `LOOP_BATTERY → MEASURED_AT_ACT`, with the term defined and
+the numbers, conditions and caveats carried in the row.
+
+**2. The comparison with fixture 1 is the finding, not the score.** The same three models were **level** on
+`summarisation_fidelity` — all kept every figure, none invented one — and spread 0.9167 to 0.0000 here. The small
+local model is not weak at *summarising*; it is weak at *bounded planning*. Those are different sentences about
+different acts, and before this fixture nothing on disk could tell them apart.
+
+**3. No local rung is proposed for this seat.** The 0.0000 is independent evidence for the scoping D-3176 already
+carries: gemma's "ONE valid seat" is summarisation-with-source, and this measurement is a reason not to extend it
+rather than a reason to.
+
+### What may not be claimed
+
+That the seat's **route** was measured — the primary is groq `openai/gpt-oss-20b`, and what was measured is
+gpt-oss-20b at 4-bit locally. And that 0.0000 means gemma cannot plan *at all*: it is 0 of 12 **at this resolution**
+(12 items, 3 buckets, budget 5), which is a refusal at this resolution and no wider.
+
+### Two bugs caught by reading the probe output rather than the code
+
+**Every item briefly printed its values in sorted order against bucket names declared in draw order** — attaching
+each number to the *wrong* bucket while the grader stayed solvable. The solvability check did not catch it because
+the check reads the state, not the sentence the model reads. A fixture that is solvable in the grader and unsolvable
+in the prompt scores every model at zero and reads as a capability failure.
+
+**`_seat_fixture` had hardcoded fixture 1's own fields** (`source_facts`, `max_words`), so it would have refused
+every later fixture for lacking a word cap it has no use for. The closed set is now declared by the caller, which
+keeps one home for the *reading* (C21) while letting each fixture declare its own shape.

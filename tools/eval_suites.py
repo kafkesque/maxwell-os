@@ -703,7 +703,8 @@ _SUMM_UNITS = ("cubic metres a day", "tonnes of silt", "kilometres of channel", 
                "hours of pumping", "cycles of the lock gate")
 
 
-def _seat_fixture(name: str) -> dict:
+def _seat_fixture(name: str, int_fields: tuple[str, ...] = ("items", "max_tokens"),
+                  need_ratio: bool = False) -> dict:
     """Read a DECLARED seat fixture from config/eval_integrity.yaml#seat_fixtures (T-313 increment 5).
 
     WHY THIS IS A SECOND READER AND NOT A WIDENED `_regime_tier` (C21, read carefully): the two share a FILE
@@ -712,11 +713,21 @@ def _seat_fixture(name: str) -> dict:
     second meaning into the first would make one function mean two things and would force it to relax its own
     validation to do it, which is how a guard quietly stops guarding.
 
+    WHY `int_fields` AND `need_ratio` ARE PARAMETERS (MEASURED 2026-11-10, on the SECOND fixture to use this
+    function). The first version hardcoded `source_facts` and `max_words` - the fields of the one fixture that
+    existed when it was written - so it would have REFUSED every later fixture for lacking a word cap it has no
+    use for. A reader that knows one subject's shape is not a general reader; it is that subject's reader
+    wearing a general name. The closed set is now declared BY THE CALLER, which keeps ONE home for the READING
+    (C21) while letting each fixture declare its own set.
+
     Args:
         name: the fixture's key under `seat_fixtures`, e.g. `summarisation_fidelity`.
+        int_fields: the integer fields THIS fixture declares. Every one must be present and positive.
+        need_ratio: whether a `must_keep_ratio` in (0, 1] is REQUIRED. When False the key is validated only if
+            the fixture happens to declare one, so a ratio is never silently defaulted either way.
 
     Returns:
-        The fixture block, with its integers and its ratio proven well-formed.
+        The fixture block, copied, with its declared integers proven well-formed.
 
     Raises:
         RuntimeError: the config, the block, or any declared field is absent, malformed or out of range
@@ -735,7 +746,7 @@ def _seat_fixture(name: str) -> dict:
         raise RuntimeError("no seat_fixtures." + name + " block in " + str(path)
                            + " - an undeclared fixture has no size and no retention ratio")
     out = dict(block)
-    for key in ("items", "max_tokens", "source_facts", "max_words"):
+    for key in int_fields:
         try:
             value = int(out[key])
         except (KeyError, TypeError, ValueError) as exc:
@@ -743,13 +754,14 @@ def _seat_fixture(name: str) -> dict:
         if value <= 0:
             raise RuntimeError("seat_fixtures." + name + "." + key + " must be positive, got " + str(value))
         out[key] = value
-    try:
-        ratio = float(out["must_keep_ratio"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio is missing or not a number") from exc
-    if not 0.0 < ratio <= 1.0:
-        raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio must lie in (0, 1], got " + str(ratio))
-    out["must_keep_ratio"] = ratio
+    if need_ratio or "must_keep_ratio" in out:
+        try:
+            ratio = float(out["must_keep_ratio"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio is missing or not a number") from exc
+        if not 0.0 < ratio <= 1.0:
+            raise RuntimeError("seat_fixtures." + name + ".must_keep_ratio must lie in (0, 1], got " + str(ratio))
+        out["must_keep_ratio"] = ratio
     return out
 
 
@@ -832,7 +844,9 @@ def suite_summarisation_fidelity() -> list[dict]:
     Raises:
         RuntimeError: the fixture is undeclared or malformed (`_seat_fixture`).
     """
-    spec = _seat_fixture("summarisation_fidelity")
+    spec = _seat_fixture("summarisation_fidelity",
+                        int_fields=("items", "max_tokens", "source_facts", "max_words"),
+                        need_ratio=True)
     rng = random.Random(SEED + 5)
     cap = spec["max_words"]
     need = spec["must_keep_ratio"]
@@ -890,6 +904,241 @@ def suite_summarisation_fidelity() -> list[dict]:
         prompt, values, inventory = build_summarisation_fidelity(spec, rng)
         out.append({"id": "sumfid-" + str(k), "system": NO_COT, "max_tokens": int(spec["max_tokens"]),
                     "user": prompt, "grader": make_grader(values, inventory)})
+    return out
+
+
+# ── fast_substep: a BOUNDED PLAN that is SIMULATED, not a tool call whose args are matched ────────────────
+#: A PUBLIC-ANALOGUE fixture for the `fast_substep` seat (T-313 increment 5). The seat note names what it lacks:
+#: "measures tool discipline, not success rate at a fixed budget - and a success-rate fixture cannot be built
+#: from our material for the FREE ids (C3)". So the material is INVENTED: buckets, integers, nothing borrowed.
+#:
+#: WHY THIS IS NOT `toolcalling` WIDENED (C21, checked before writing). `toolcalling` asks for ONE call and
+#: matches its arguments by SUBSTRING. That grades whether a model can NAME a tool correctly, which is the
+#: discipline the seat note says it already measures. It cannot express the seat's actual risk, which is a
+#: SEQUENCE whose individual calls are all well-formed and which still does not reach the state it was asked
+#: for - arithmetic drift, a repeated step, a call that empties a bucket it needed. This fixture therefore grades
+#: the OUTCOME of the sequence by SIMULATING it, so a plan is correct only if executing it lands on the target.
+#:
+#: WHY THE HARNESS CAN CARRY IT AT ALL (forensic check, 2026-11-10). `model_eval_suite` is SINGLE-SHOT: it sends
+#: one system+user pair and grades one string. A multi-turn tool loop cannot be expressed in that contract, and
+#: building one would be a harness change, not a fixture. So the model is asked to emit the WHOLE PLAN as JSON
+#: and the GRADER executes it - which needs no turn loop, keeps grading deterministic, and puts the arithmetic
+#: where it can be checked rather than where it can be asserted. A model that computes its plan correctly scores;
+#: one that predicts the wrong final state cannot be rescued by confident prose, because its numbers are never
+#: read - only the EFFECT of its calls is.
+_SUBSTEP_TOOLS = ("move", "fill", "drain")
+_SUBSTEP_PLACES = ("North Silo", "South Silo", "East Silo", "West Silo", "Upper Cistern",
+                   "Lower Cistern", "Mill Hopper", "Quay Tank")
+
+
+def _simulate_substep(initial: tuple[tuple[str, int], ...], ops: object,
+                      budget: int) -> tuple[bool, str]:
+    """Execute a declared plan against the declared initial state and report whether it lands on the target.
+
+    MODULE-LEVEL ON PURPOSE, AND THIS IS AN IDENTITY REQUIREMENT, NOT A STYLE CHOICE. A grader that closes over a
+    nested helper records `<function make_grader.<locals>.sim at 0x...>` in `_grader_identity`, and that address
+    changes every process - so the same fixture would fingerprint differently on every launch and every stored row
+    would look stale (the same class of trap the sorted-tuple inventory exists to avoid). A module-level function
+    is a GLOBAL, not a free variable, so nothing about it enters the closure.
+
+    Args:
+        initial: the starting balance of every bucket, as a sorted tuple of (name, value) pairs.
+        ops: the model's parsed plan. Anything that is not a list of well-formed calls is refused by name.
+        budget: the maximum number of calls the plan may contain.
+
+    Returns:
+        (reached, detail, final). `reached` is True only if every call was legal and the plan fits the budget;
+        `final` is the resulting state as a sorted tuple of (name, value) pairs, or None when nothing executed.
+        Whether that state is the REQUIRED one is the CALLER's check, because only the caller holds the target -
+        and the first version returned a bool-or-tuple that the grader disambiguated with `isinstance`, which is
+        exactly the kind of shape that reads as working right up until it does not. `detail` names the first
+        thing that went wrong, in the terms the model used, so a failure can be read rather than guessed at.
+    """
+    try:
+        import json as _json
+        raw = ops
+        if isinstance(raw, str):
+            raw = _json.loads(raw)
+    except Exception:
+        return False, "plan is not valid JSON", None
+    if not isinstance(raw, list):
+        return False, "plan is not a JSON list of tool calls", None
+    if not raw:
+        return False, "empty plan", None
+    if len(raw) > budget:
+        return False, "plan uses " + str(len(raw)) + " call(s) > budget " + str(budget), None
+    bal = {name: int(value) for name, value in initial}
+    names = tuple(bal)
+    for step, call in enumerate(raw, start=1):
+        if not isinstance(call, dict):
+            return False, "call " + str(step) + " is not an object", None
+        name = call.get("tool") or call.get("name") or call.get("function")
+        args = call.get("args") or call.get("arguments") or call.get("parameters")
+        if not isinstance(args, dict):
+            args = {k: v for k, v in call.items() if k not in ("tool", "name", "function")}
+        name = str(name or "").strip()
+        if name not in _SUBSTEP_TOOLS:
+            return False, "call " + str(step) + ": unknown tool " + repr(name), None
+        try:
+            amount = int(args.get("amount"))
+        except (TypeError, ValueError):
+            return False, "call " + str(step) + ": amount missing or not an integer", None
+        if amount <= 0:
+            return False, "call " + str(step) + ": amount must be positive", None
+        if name == "move":
+            frm, to = str(args.get("from") or ""), str(args.get("to") or "")
+            if frm not in bal or to not in bal or frm == to:
+                return False, "call " + str(step) + ": move needs two distinct declared buckets", None
+            if bal[frm] < amount:
+                return False, "call " + str(step) + ": move takes " + str(amount) + " from " + frm \
+                             + " which holds " + str(bal[frm]), None
+            bal[frm] -= amount
+            bal[to] += amount
+        elif name == "fill":
+            to = str(args.get("bucket") or "")
+            if to not in bal:
+                return False, "call " + str(step) + ": fill names an undeclared bucket", None
+            bal[to] += amount
+        else:  # drain
+            frm = str(args.get("bucket") or "")
+            if frm not in bal:
+                return False, "call " + str(step) + ": drain names an undeclared bucket", None
+            if bal[frm] < amount:
+                return False, "call " + str(step) + ": drain takes " + str(amount) + " from " + frm \
+                             + " which holds " + str(bal[frm]), None
+            bal[frm] -= amount
+    final = tuple((n, bal[n]) for n in names)
+    return True, str(len(raw)) + " call(s); final " + str(dict(final)), final
+
+
+def build_substep_plan(spec: dict, rng: random.Random) -> tuple[str, tuple[tuple[str, int], ...], tuple[str, int], int, tuple[tuple[str, int], ...]]:
+    """Build ONE bounded-plan item, and PROVE it is solvable within the declared budget before returning it.
+
+    THE SOLVABILITY GUARANTEE IS THE POINT. A task whose target is unreachable would score every model at zero and
+    read as a capability failure when it is a fixture failure - the BUG-1055 shape, where thirteen hand-written
+    planning items were failed by every model and the GOLD answers were wrong. So the target is not invented: it is
+    the result of applying a random sequence of LEGAL operations of length <= the step budget to the initial state.
+    A solution therefore exists by construction, and the hidden solution is never shown to the model.
+
+    Args:
+        spec: the declared fixture block (`buckets`, `step_budget`, ...).
+        rng: the seeded generator for this item.
+
+    Returns:
+        (prompt, initial, target, budget, hidden_solution) where the pairs are SORTED tuples so that nothing
+        inside the grader closure depends on hash or insertion order.
+    """
+    n = int(spec["buckets"])
+    budget = int(spec["step_budget"])
+    for _ in range(64):  # bounded retries: a degenerate draw is redrawn, never shipped
+        names = tuple(rng.sample(_SUBSTEP_PLACES, k=n))
+        bal = {name: rng.randint(0, 40) for name in names}
+        initial = tuple(sorted(bal.items()))
+        work = dict(bal)
+        solution: list[dict] = []
+        for _step in range(budget):
+            legal = []
+            for frm in names:
+                for to in names:
+                    if frm != to and work[frm] > 0:
+                        legal.append(("move", frm, to))
+            for b in names:
+                legal.append(("fill", b, b))
+                if work[b] > 0:
+                    legal.append(("drain", b, b))
+            kind, a, b = rng.choice(legal)
+            if kind == "move":
+                amount = rng.randint(1, max(1, work[a]))
+                work[a] -= amount
+                work[b] += amount
+                solution.append({"tool": "move", "args": {"from": a, "to": b, "amount": amount}})
+            elif kind == "fill":
+                amount = rng.randint(1, 25)
+                work[a] += amount
+                solution.append({"tool": "fill", "args": {"bucket": a, "amount": amount}})
+            else:
+                amount = rng.randint(1, max(1, work[a]))
+                work[a] -= amount
+                solution.append({"tool": "drain", "args": {"bucket": a, "amount": amount}})
+        target = tuple(sorted(work.items()))
+        if target == initial:
+            continue  # the plan cancelled itself out: no transformation, so no measurement
+        break
+    else:
+        raise RuntimeError("substep_plan could not draw a non-degenerate solvable task in 64 attempts")
+
+    # THE VALUES ARE PRINTED IN `names` ORDER, NOT IN SORTED ORDER, AND THIS WAS A REAL BUG FOR ONE DRAFT (caught
+    # 2026-11-10 by reading the probe output rather than the code): `initial` is SORTED so that nothing in the
+    # grader closure depends on draw order, but the prompt declares the buckets in `names` order - so zipping the
+    # sorted values onto the declared names attached every number to the WRONG bucket and made 12 of 12 items
+    # internally contradictory. The solvability check did NOT catch it, because the check reads `initial` and not
+    # the sentence the model reads. A fixture that is solvable in the grader and unsolvable in the prompt scores
+    # every model at zero and reads as a capability failure.
+    by_name = dict(initial)
+    state = ", ".join(str(by_name[name]) for name in names)
+    want_by_name = dict(target)
+    goal = ", ".join(str(want_by_name[name]) for name in names)
+    tools = ("- move: {\"tool\": \"move\", \"args\": {\"from\": BUCKET, \"to\": BUCKET, \"amount\": INTEGER}}\n"
+             "- fill: {\"tool\": \"fill\", \"args\": {\"bucket\": BUCKET, \"amount\": INTEGER}}\n"
+             "- drain: {\"tool\": \"drain\", \"args\": {\"bucket\": BUCKET, \"amount\": INTEGER}}")
+    prompt = ("Buckets, in this order: " + ", ".join(names) + chr(10)
+              + "Current contents: " + state + chr(10)
+              + "Required final contents: " + goal + chr(10) + chr(10)
+              + "Available tools:" + chr(10) + tools + chr(10) + chr(10)
+              + "Reply with ONLY a JSON list of at most " + str(budget) + " tool calls that turns the current"
+              + " contents into the required final contents. No prose, no explanation.")
+    return prompt, initial, target, budget, tuple((b["tool"], str(b.get("args"))) for b in solution)
+
+
+def suite_substep_plan() -> list[dict]:
+    """The `fast_substep` seat's free-analogue fixture: a BOUNDED PLAN whose OUTCOME is simulated.
+
+    WHAT THIS MEASURES THAT NOTHING ON DISK DID (T-313 increment 5). The seat's row reads `LOOP_BATTERY` and its
+    own note says: "It measures tool discipline, not success rate at a fixed budget - and a success-rate fixture
+    cannot be built from our material for the FREE ids (C3)." `toolcalling` is the nearest neighbour and asks for
+    one call with substring-matched arguments; it cannot see a SEQUENCE that is individually well-formed and
+    jointly wrong, which is the failure this seat actually risks.
+
+    THREE CONDITIONS, EACH CLOSING A WAY THE ACT CAN BE FAKED - one deterministic grader, no model judging
+    another (D-3277 clause 5):
+      1. A PLAN AT ALL - the reply parses as a JSON list of calls. Prose that describes a plan is not a plan.
+      2. A LEGAL PLAN - every call names a declared tool, a declared bucket and a positive integer amount, and
+         never takes more than a bucket holds. An illegal step is scored as the illegal step it is.
+      3. THE REQUIRED STATE - executing the plan from the DECLARED initial state lands EXACTLY on the target,
+         within the declared step budget. The model's own arithmetic is never read, only the effect of its calls.
+
+    Returns:
+        The declared number of items, each with the fixture's answer budget and a three-condition grader.
+
+    Raises:
+        RuntimeError: the fixture is undeclared or malformed (`_seat_fixture`), or no non-degenerate solvable task
+            could be drawn.
+    """
+    spec = _seat_fixture("substep_plan",
+                         int_fields=("items", "max_tokens", "buckets", "step_budget"))
+    rng = random.Random(SEED + 6)
+
+    def make_grader(initial: tuple[tuple[str, int], ...], target: tuple[tuple[str, int], ...],
+                    steps: int):
+        # THE CLOSURE CARRIES DATA ONLY - two sorted tuples and two ints. The simulator is a GLOBAL (see
+        # `_simulate_substep`), because a nested function in here would put a memory address into the fingerprint.
+        want = dict(target)
+
+        def g(pred: str) -> tuple[bool, str]:
+            reached, detail, final = _simulate_substep(initial, pred, steps)
+            if not reached:
+                return False, detail
+            if dict(final) != want:
+                return False, "wrong final state: " + detail
+            return True, detail
+
+        return g
+
+    out: list[dict] = []
+    for k in range(int(spec["items"])):
+        prompt, initial, target, steps, _solution = build_substep_plan(spec, rng)
+        out.append({"id": "subplt-" + str(k), "system": NO_COT, "max_tokens": int(spec["max_tokens"]),
+                    "user": prompt, "grader": make_grader(initial, target, steps)})
     return out
 
 
@@ -1237,6 +1486,12 @@ SUITES: dict[str, Callable[[], list[dict]]] = {
     # NOT opt-in: 12 items of a 532-569-word prompt (measured) and an 80-word answer cost a couple of minutes
     # per model.
     "summarisation_fidelity": suite_summarisation_fidelity,
+    # WHY a bounded-plan suite exists (T-313 increment 5, 2026-11-10): `toolcalling` grades ONE call
+    # by substring-matched arguments, which is tool DISCIPLINE. The `fast_substep` seat is exposed to a
+    # different failure - a sequence whose every call is well-formed and whose OUTCOME is wrong - so this
+    # suite simulates the plan and grades the state it lands on. NOT opt-in: 12 items of a short prompt
+    # and a JSON list are cheaper than `summarisation_fidelity`.
+    "substep_plan": suite_substep_plan,
 }
 
 #: SUITES THAT ARE NAMED, NEVER DRAWN (T-313 increment 2, MEASURED 2026-11-10). A default sweep iterates

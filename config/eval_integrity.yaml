@@ -887,3 +887,37 @@ seat_fixtures:
       source in the prompt, a summary out, retention and invention both graded. Grading is DETERMINISTIC
       (D-3277 clause 5): string containment of the declared figures, a regex inventory of every number the
       summary emits, and a word count. No model judges another model here.
+  substep_plan:
+    # THE SEAT'S OWN GAP, QUOTED (config/seat_receipts.yaml#fast_substep): "It measures tool discipline, not
+    # success rate at a fixed budget - and a success-rate fixture cannot be built from our material for the
+    # FREE ids (C3)." The material is therefore INVENTED: buckets, integers, no borrowed text. `toolcalling` is
+    # the nearest neighbour and is NOT this: it grades ONE call by substring-matched arguments, so it cannot see
+    # a SEQUENCE whose every call is well-formed and whose OUTCOME is wrong.
+    items: 12
+    # 12 because the number this produces is a SUCCESS RATE, and a rate over fewer than twelve is a coin toss
+    # wearing a percentage. Cheap: a short prompt and a JSON list of at most `step_budget` calls.
+    max_tokens: 512
+    # 512 is headroom over a plan of at most step_budget calls. MEASURED DISCIPLINE, NOT AN ARITHMETIC CLAIM:
+    # BUG-1388 cost a whole run on the sibling fixture because a declared budget that could not hold the model
+    # analysis silently doubled the cell through the escalation path. Measured completion lengths are recorded
+    # beside this number once the first reading exists rather than assumed before it.
+    buckets: 3
+    # THREE buckets: small enough that a wrong final state is a MODEL error and not an arithmetic swamp, large
+    # enough that no single call can complete the plan.
+    step_budget: 5
+    # THE FIXED BUDGET THE SEAT NOTE SAYS WAS MISSING - the number of tool calls a plan may contain, which is
+    # the axis `toolcalling` has no concept of. It is also the maximum length of the hidden solution, and the
+    # target is COMPUTED by applying a legal sequence of at most this length, so a solution exists by
+    # construction. A fixture whose target was unreachable would score every model at zero and read as a
+    # capability failure - the BUG-1055 shape, where thirteen items failed every model and the GOLD was wrong.
+    seat: fast_substep
+    suite: substep_plan
+    why: >-
+      The seat carries `proprietary: false` and is served by a FREE tier, so its fixture must be PUBLIC-ANALOGUE
+      (C3): every bucket name and every integer is invented, so nothing proprietary leaves the machine while the
+      ACT is preserved. The harness is SINGLE-SHOT (one system+user pair, one graded string), so a multi-turn tool
+      loop cannot be expressed; the model therefore emits the WHOLE plan as JSON and the GRADER SIMULATES it. That
+      is not a workaround dressed as a design: it puts the arithmetic where it can be CHECKED instead of where it
+      can be ASSERTED - a model that predicts the wrong final state cannot be rescued by confident prose, because
+      its numbers are never read, only the EFFECT of its calls is. Grading is DETERMINISTIC (D-3277 clause 5): a
+      JSON parse, a legal-step check, and an exact state comparison. No model judges another model here.

@@ -445,10 +445,11 @@ def suite_lc_deep() -> list[dict]:
     WRONG_REGIME, not as an absence). Reusing the builder AND `grade_numeric` keeps the two readings
     comparable across regimes instead of creating a second, incomparable one (C21).
 
-    COST IS DECLARED SO NOBODY RUNS THIS BY ACCIDENT. MEASURED 2026-11-10: a 135K prefill on a 4B artifact
-    ran 13-16 minutes (~150 tok/s) and the engine reserved +18.32 GB of KV for the prompt alone, so a 3-item
-    cell plus the preflight gate's own call is ~1-1.5 h PER MODEL. Hence `OPT_IN_SUITES` below: this suite is
-    named, never drawn by a default sweep.
+    COST IS DECLARED SO NOBODY RUNS THIS BY ACCIDENT. MEASURED 2026-11-10 from the engine's own log: one
+    135,208-token prefill ran at 83.5 tok/s, i.e. 27.0 minutes for ONE item, and the engine reserved +18.32 GB
+    of KV for the prompt alone, so a 3-item cell plus the preflight gate's own call is ~80.9 minutes of PREFILL
+    per model. Hence `OPT_IN_SUITES` below: this suite is named, never drawn by a default sweep. The ceiling that
+    measurement implies travels with each item (`timeout`, BUG-1386) rather than sitting as a 900 s default.
 
     Returns:
         Three items at the declared tier, each with the tier's answer budget and a deterministic grader.
@@ -498,6 +499,13 @@ def suite_lc_deep() -> list[dict]:
                 "like a model failure (BUG-257)")
         out.append({"id": "lcd-" + str(k), "system": NO_COT, "max_tokens": budget,
                     "ctx_tokens": tokens, "user": prompt,
+                    # BUG-1386: THE TIER'S OWN WALL CLOCK TRAVELS WITH ITS ITEMS. MEASURED 2026-11-10, one
+                    # 135,208-token prefill is 27.0 minutes at 83.5 tok/s while the harness call ceiling was
+                    # 900 s with no override - so every item of this tier died at 15 minutes, in the preflight
+                    # probe as well as the loop, and the cell came back NA with nothing naming the cause. A
+                    # ceiling is a measurement CONDITION, so it is declared with the tier (C12) and not
+                    # hardcoded at the call site.
+                    "timeout": int(tier["request_timeout_seconds"]),
                     "grader": lambda pred, a=ans: grade_numeric(pred, a)})
     return out
 

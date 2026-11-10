@@ -777,15 +777,27 @@ regime_tiers:
     tokens: 135168
     # THREE items, because a rate over fewer is not a rate: D-3277 clause 5 asks for three numbers per
     # class (success at a fixed budget, refusal rate, false-approve rate), and each of them is a ratio
-    # over a population. The cost of that population is NOT free here - MEASURED 2026-11-10, a 135K prefill
-    # on a 4B artifact ran 13-16 minutes (~150 tok/s) and the engine reserved +18.32 GB for the KV alone - so
-    # a 3-item cell plus the preflight gate's own call is ~1-1.5 h per model, spent deliberately and never by
-    # a default sweep (`lc_deep` is in OPT_IN_SUITES for exactly this reason).
+    # over a population. The cost of that population is NOT free here - MEASURED 2026-11-10 from the engine's own
+    # log (BUG-1382 amendment): a 135,208-token prefill on a 4B artifact ran at 83.5 tok/s, i.e. 27.0 minutes for
+    # ONE item, and the engine reserved +18.32 GB for the KV alone. A 3-item cell is therefore 80.9 minutes of
+    # PREFILL plus the preflight gate's own call: spent deliberately, and never by a default sweep (`lc_deep` is in
+    # OPT_IN_SUITES for exactly this reason). The figure this comment previously carried (13-16 minutes, ~150 tok/s)
+    # was an assumption published as a measurement; it is superseded here by the log, in the open (BUG-794's shape,
+    # caught in the act rather than repeated).
     items: 3
     # The lc builder's question needs room to state one number; 300 is the budget its 16K sibling was
     # measured at, so the two readings differ in CONTEXT and not in answer budget (a budget change
     # would make the regimes incomparable for a second reason).
     max_tokens: 300
+    # THE PER-REQUEST WALL CLOCK THIS TIER IMPLIES (BUG-1386). MEASURED 2026-11-10: ONE 135,208-token prefill
+    # takes 27.0 minutes at 83.5 tok/s, while the harness call ceiling was 900 s with no override anywhere - so
+    # every item of this tier would have died at 15 minutes, in the PREFLIGHT PROBE as well as in the item loop,
+    # and the cell would have been classified NA with nothing on the row naming the cause. A tier whose measured
+    # cost exceeds its own transport ceiling is not measurable, and a declared tier that cannot be measured is a
+    # label. 2400 s = 40 minutes = 27.0 min of prefill + a 300-token decode + ~12 min of margin. The margin is not
+    # padding: 83.5 tok/s is the FASTEST holder measured (a 4B dense at 144 KB/token of KV); a 27B dense may be
+    # slower per token, and this budget has to hold the slowest leg of the cell, not the fastest.
+    request_timeout_seconds: 2400
     seat: long_context
     suite: lc_deep
     why: >-

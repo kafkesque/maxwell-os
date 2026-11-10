@@ -296,9 +296,17 @@ def _instrument_fp(suite: str) -> str | None:
     fp: str | None = None
     if builder is not None:
         try:
+            built = builder()
             payload = [{"id": str(it.get("id")), "system": it.get("system"), "user": it.get("user"),
                         "max_tokens": it.get("max_tokens"), "stab_key": it.get("stab_key"),
-                        "grader": _grader_identity(it["grader"])} for it in builder()]
+                        "grader": _grader_identity(it["grader"])} for it in built]
+            # BUG-1386: A DECLARED PER-REQUEST CEILING IS PART OF WHAT THE MEASUREMENT MEANS, so it enters the
+            # identity - but ONLY when a suite declares one. The key is added conditionally because an
+            # unconditional `null` would change every existing suite's payload and re-identify every stored row
+            # (BUG-1123's exact failure). No suite declared a timeout before `lc_deep`, so no digest moves.
+            for entry, it in zip(payload, built):
+                if it.get("timeout") is not None:
+                    entry["timeout"] = int(it["timeout"])
             fp = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str)
                                 .encode("utf-8")).hexdigest()[:16]
         except Exception as exc:  # noqa: BLE001 — narrowed to None and PRINTED, never swallowed
@@ -518,7 +526,14 @@ def _cell_status(model: str, suite: str, items: list[dict]) -> str:
         cfg = bp.load_config()
         item = dict(items[0])
         item.setdefault("max_tokens", 512)
-        status = str(bp.probe_cell(cfg, model, suite, item, _probe_call)["status"])
+        # BUG-1386: the probe must measure under the SAME ceiling as the loop, or the cell is declared NA for a
+        # truncation the loop would have recovered from (this file already paid for that divergence once, BUG-1114).
+        cell_timeout = int(item.get("timeout", 900))
+
+        def probe(m: str, s: str, u: str, mt: int = 512) -> str:
+            return _probe_call(m, s, u, max_tokens=mt, timeout=cell_timeout)
+
+        status = str(bp.probe_cell(cfg, model, suite, item, probe)["status"])
     except Exception as exc:
         raise RuntimeError("preflight gate unusable for " + key + ": " + type(exc).__name__ + " " + str(exc)[:120]) from exc
     _CELL_STATUS[key] = status
@@ -1459,7 +1474,8 @@ def main() -> int:
                     # a wrong answer. The retry gives it room for THIS item only, so the cell
                     # budget every model is measured at is unchanged (budget is not a quality signal).
                     reading = call_with_escalation(model, it["system"], it["user"],
-                                                   it.get("max_tokens", 512))
+                                                   it.get("max_tokens", 512),
+                                                   timeout=int(it.get("timeout", 900)))
                     pred = reading["text"]
                     ok, detail = it["grader"](pred)
                     err = None

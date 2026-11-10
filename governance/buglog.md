@@ -8,7 +8,7 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1228 bugs (308 open / 918 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1524 decisions (census stamp 0ff2a4e172e0256c, 2026-11-10) · 1229 bugs (308 open / 919 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1524 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 441 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1524, D-2987/BUG-765)
 >
@@ -41830,3 +41830,46 @@ test against the prefill-safe budget, and the measured table above is the expect
 
 Related: BUG-1382 (the amendment that measured all of this), BUG-1380 (grant is not artifact), BUG-794 (an assumed
 rate published as a measurement), D-3427 (owns the tier), D-3273, D-3038 (a gap is named, not bundled).
+## BUG-1386 (HIGH, FIXED 2026-11-10) — THE TIER JUST DECLARED CANNOT BE MEASURED BY THE HARNESS THAT DECLARES IT: the per-request ceiling is 900 s with no override, and ONE item's measured prefill is 27.0 minutes
+
+**THE DEFECT.** `lc_deep` declares 135,168-token items (`config/eval_integrity.yaml#regime_tiers.long_context`).
+MEASURED 2026-11-10, ONE such prefill takes **27.0 min at 83.5 tok/s** (BUG-1382's amendment, read from the engine's
+own log). The harness call ceiling is `timeout: int = 900`, and there was **no flag and no override at either call
+site**: the item loop called `call_with_escalation(model, it["system"], it["user"], it.get("max_tokens", 512))`, and
+`_cell_status` passed `_probe_call` carrying its own 900 s default. Both are 15 minutes. Every item of the tier would
+have died at 15 minutes - 55% of the way through - and it would have died in the **PREFLIGHT PROBE FIRST**, so the
+cell would have been classified NA and the run would never have started measuring at all.
+
+**WHY THAT IS WORSE THAN A SLOW CELL.** The probe failing first means the symptom is not "slow", it is "unmeasurable":
+an NA cell with no row naming a cause. A ceiling is indistinguishable, from outside, from a model failure and from an
+instrument failure - which is the same misleading signature BUG-1382 produced one layer up.
+
+**HOW IT WAS FOUND — NOT BY RUNNING IT.** By asking the pre-flight question "does the harness's own ceiling exceed the
+tier's measured cost?", asked precisely because BUG-1382 had just been caused by that exact mistake one layer up: a
+300 s tool ceiling set against a 1,620 s prefill. The same defect existed in the code, one layer down, and had not yet
+been paid for. The cost of finding it this way was one `sed` and one `grep`.
+
+**THE FIX AS TAKEN — three sites, no new rail.**
+  1. `config/eval_integrity.yaml#regime_tiers.long_context.request_timeout_seconds: 2400` — 40 min = 27.0 min of
+     prefill + a 300-token decode + ~12 min of margin, with the arithmetic in the `why`. C12: the ceiling is a
+     declared measurement CONDITION, not a literal at a call site.
+  2. `tools/eval_suites.py#suite_lc_deep` puts `"timeout": tier["request_timeout_seconds"]` on every item, so the
+     ceiling travels WITH the item instead of being re-decided by each caller.
+  3. `tools/model_eval_suite.py`: the item loop passes `timeout=int(it.get("timeout", 900))`, and `_cell_status`
+     builds a `probe` closure at the SAME ceiling — because a probe measuring under a different budget from the loop
+     is the BUG-1114 divergence this file has already paid for once.
+
+**THE CASCADE WAS CHECKED, NOT HOPED FOR.** The ceiling enters `_instrument_fp`, because a ceiling determines whether
+a measurement can be taken at all — it is closer to `max_tokens` than to a transport detail. It is added
+**conditionally**, only when a suite declares one, because an unconditional `null` key would change every existing
+suite's payload and re-identify every stored row (BUG-1123's exact failure). MEASURED after the change:
+`_instrument_fp('lc_reasoning') = ffae58552f4e2fe2` and `_instrument_fp('niah') = ab01bc531fcdbf2f`, both
+**byte-identical to their stored values**, and `_instrument_fp('lc_deep') = c519e1318c82b276`, which is new and has
+no stored rows to orphan. `tools/model_eval_suite.py --selftest` rc 0 (output contract 10/10).
+
+**WHAT THIS DOES NOT DO.** It does not make the tier cheap, and it does not repair BUG-1385 (the holder set still
+includes an id whose weights plus KV exceed the prefill-safe budget). It removes a ceiling that guaranteed failure;
+the reading still costs ~80.9 minutes of prefill.
+
+Related: BUG-1382 (the measurement this rests on), BUG-1385 (grant is not residency), BUG-1123 (`ifp`), BUG-1114
+(probe/loop parity), D-3277, T-313.

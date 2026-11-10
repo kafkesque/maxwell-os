@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1234,
-  "open_n": 310,
-  "closed_n": 922,
+  "open_n": 309,
+  "closed_n": 923,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3182,14 +3182,6 @@
         "temp/apply_t313_ii.py",
         "write_guard.py"
       ]
-    },
-    {
-      "id": "BUG-1391",
-      "title": "(MED, OPEN 2026-11-10) \u2014 A GRADER CLOSURE HOLDING A SET RE-FINGERPRINTS ITS INSTRUMENT ON EVERY PROCESS, AND NOTHING REFUSES IT: THE SECOND",
-      "events": 1,
-      "artifacts": [
-        "tools/model_eval_suite.py"
-      ]
     }
   ],
   "closed": [
@@ -4114,7 +4106,8 @@
     "BUG-1386",
     "BUG-1387",
     "BUG-1388",
-    "BUG-1389"
+    "BUG-1389",
+    "BUG-1391"
   ],
   "held": [
     {

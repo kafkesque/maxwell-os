@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (310 open / 922 closed / 2 held; highest OPEN = BUG-1391) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (309 open / 923 closed / 2 held; highest OPEN = BUG-1390) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 310 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 170 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 310 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42214,3 +42214,49 @@ written), BUG-1388 (a budget that did not fit its act; unrelated sentence).
 
 REPORTED BY: T-313 increment 5 fixture 3 (D-3433), which names the recurrence and deliberately does not bundle the
 guard into itself.
+## BUG-1391 (MED, FIXED 2026-11-10 — REFUSED, NOT CANONICALISED, AND PROVED INERT ON EVERY EXISTING INSTRUMENT) — A SET IN A GRADER CLOSURE IS NOW A NAMED REFUSAL, SO THE THIRD OCCURRENCE CANNOT BE SILENT
+
+THE REMEDY CHOSEN, AND THE ONE REJECTED. `tools/model_eval_suite.py#_grader_identity` now RAISES `IdentityTrap` when
+any closure cell holds a set or frozenset. The alternative - canonicalise sets to sorted lists before hashing, so the
+digest stops moving - was REJECTED on purpose: a grader that ITERATES a set is NON-DETERMINISTIC, and canonicalising
+its data would hand it a STABLE identity. An unstable digest re-measures the suite, which is wasteful; a false identity
+POOLS two differently-behaving graders behind one number, which is corrupt. The refusal therefore enforces the choice a
+grader author must actually make: order-irrelevant data becomes a sorted tuple (one line), order-dependent data is a
+defect at the site and cannot be papered over here.
+
+THE SCAN IS RECURSIVE, BECAUSE THE TOP-LEVEL CASE IS NOT THE ONE THAT WILL HAPPEN. `str({"allowed": {"a", "b"}})`
+is exactly as hash-ordered as `str({"a", "b"})`, and "item id -> allowed names" is a shape graders plausibly hold, so
+`_hash_ordered_paths` walks dicts and sequences to `_IDENTITY_SCAN_DEPTH` = 6 and reports WHERE it found the container.
+The refusal names the cell, the path inside it and the one-line remedy, so the next author is told what to do rather
+than what they did wrong.
+
+IT FAILS CLOSED, WHICH TOOK A SECOND EDIT. `_instrument_fp` wraps fixture building in `except Exception` and degrades
+to `fp = None` for a suite that cannot be built here (a frozen eval-set, a builder needing the network). That is the
+right behaviour for those causes and the WRONG one for this one: `None` means NO instrument identity, which pools rows
+instead of separating them - a fail-closed guard read as a silent loosening. So `except IdentityTrap: raise` now sits
+BEFORE the broad handler, and a selftest control proves the propagation rather than trusting the clause.
+
+PROVED INERT, WHICH IS WHAT MAKES IT SAFE TO LAND IN THE MIDDLE OF AN INSTRUMENT SET. The whole live census was
+re-derived under PYTHONHASHSEED 1 and 99999: summ_extractive 4589f5080f9a1758, lc_reasoning ffae58552f4e2fe2, niah
+ab01bc531fcdbf2f, lc_deep c519e1318c82b276, summarisation_fidelity 609aed9a48100d9e, substep_plan 6a9160c623b16838,
+evidence_decision 501d2e6a2290d03a - all seven identical, both seeds. NO stored row is orphaned by this fix, and the
+guard can only bite a grader written from now on.
+
+FOUR CONTROLS, EACH WITH A HAND-COMPUTED ANSWER (`tools/model_eval_suite.py --selftest`, rc=0):
+  1. a frozenset in a closure is REFUSED, and the message names the cell and prescribes the sorted tuple;
+  2. the SAME members as a sorted tuple are ADMITTED (the prescribed remedy is proved to work, not just stated);
+  3. a set NESTED inside a dict is refused too, and the message names its PATH (`'allowed'['item']`);
+  4. `_instrument_fp` PROPAGATES the trap instead of degrading to `fp = None` - the control that distinguishes a guard
+     from a guard-shaped comment. It registers a temporary suite, fingerprints it and removes it in `finally`, so a
+     failure cannot leave a phantom entry in the census.
+The first drafts of controls 1 and 3 FAILED against a correct guard, because the message said `allowed` where the
+control expected `'allowed'`. The controls were kept and the MESSAGE was made Python-shaped and unambiguous - the
+alternative, loosening the control to match whatever the code happened to print, is how a control stops controlling.
+
+WHAT THIS DOES NOT COVER, named rather than left to be assumed: it detects hash-ordering, not the other routes to a
+non-deterministic grader (wall-clock, `random` without a seed, environment reads, model output). Those remain
+un-guarded and would need their own control.
+
+MEASURED BY: T-313 increment 5 fixture 3 (D-3433), which named the recurrence and deliberately left it unbundled; the
+second occurrence was in the same fixture, and the first was in `summarisation_fidelity` the same day.
+SUPERSEDES NOTHING. CLOSES BUG-1391.

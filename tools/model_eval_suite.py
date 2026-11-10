@@ -90,10 +90,12 @@ from eval_suites import grade_abstain, make_delegation_grader  # noqa: E402,F401
 # carry a whole-file R5 APPROVE, so every change to it would be unlandable (the BUG-746 wall). One-way layering:
 #     eval_grading  <-  eval_suites  <-  model_output_contract  <-  this harness
 from model_output_contract import (  # noqa: E402
-    OUTPUT_CONTRACT_UNCONTROLLED, _control_alias_map, _output_contract_policy, control_subject,
-    output_contract_admission,
+    _output_contract_policy, control_subject, output_contract_admission,
 )
-import model_output_contract  # noqa: E402  (the switch control drives its CACHE, so it must reach the module)
+# THREE IMPORTS LEFT WITH THE CONTROLS (2026-11-10, T-111/T-221): `OUTPUT_CONTRACT_UNCONTROLLED`,
+# `_control_alias_map` and the `model_output_contract` module itself were here only for the selftest, which now
+# lives in tools/model_eval_suite_controls.py and imports them itself - so it still reaches the module CACHE that
+# the switch control drives. An import kept for a caller that no longer lives here is a re-export nobody reads.
 
 URL = "http://127.0.0.1:11435/v1/chat/completions"
 KEY = "sk-maxwell-local"
@@ -241,6 +243,44 @@ def _gen_cfg_fp(model: str) -> str:
 _IFP_CACHE: dict[str, str | None] = {}
 
 
+class IdentityTrap(RuntimeError):
+    """A grader closes over a HASH-ORDERED container, so its identity would vary per process (BUG-1391).
+
+    Raised, never repaired: a set in a closure is either ORDER-IRRELEVANT - and then the one-line remedy is a sorted
+    tuple - or ORDER-DEPENDENT, which makes the grader NON-DETERMINISTIC, a worse defect than an unstable digest.
+    Canonicalising it to a sorted list would hand a STABLE identity to a possibly non-deterministic grader, and a
+    false identity is more dangerous than an unstable one: the unstable one re-measures, the false one pools.
+    """
+
+
+#: How deep the closure scan reads. Bounded because a closure cell can hold an arbitrarily nested structure and a
+#: self-referential one would otherwise recurse for ever; six levels covers every shape a grader in this tree uses.
+_IDENTITY_SCAN_DEPTH = 6
+
+
+def _hash_ordered_paths(value: Any, path: str = "", depth: int = 0) -> list[str]:
+    """Every path inside `value` that reaches a set/frozenset - the containers whose str() order is hash-random.
+
+    WHY RECURSIVE AND NOT A TOP-LEVEL isinstance. `str({'allowed': {'a', 'b'}})` is just as hash-ordered as
+    `str({'a', 'b'})` and is a shape graders plausibly hold (item id -> allowed names). A top-level check would admit
+    it and the trap would survive the guard, which is the failure mode a guard exists to prevent.
+    """
+    if depth > _IDENTITY_SCAN_DEPTH:
+        return []
+    if isinstance(value, (set, frozenset)):
+        return [path or "<cell>"]
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            # a STRING key is shown QUOTED so the path reads as Python and cannot be confused with an index
+            step = repr(key) if isinstance(key, str) else str(key)
+            found += _hash_ordered_paths(inner, path + "[" + step + "]", depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for i, inner in enumerate(value):
+            found += _hash_ordered_paths(inner, path + "[" + str(i) + "]", depth + 1)
+    return found
+
+
 def _grader_identity(grader: Callable[[str], tuple[bool, str]]) -> dict[str, Any]:
     """Describe WHAT a grader is: its source PLUS the values it closes over.
 
@@ -264,6 +304,21 @@ def _grader_identity(grader: Callable[[str], tuple[bool, str]]) -> dict[str, Any
         except ValueError:  # an empty cell is a real state; record it rather than skip it (C16)
             captured[str(name)] = "<empty cell>"
     ident["captured"] = captured
+    # BUG-1391, AND IT FAILS CLOSED HERE RATHER THAN DOWNSTREAM. MEASURED 2026-11-10, twice in four fixtures: a
+    # frozenset in a closure cell made the SAME bytes fingerprint 3f194e2a54fd08be / a4a1238d9e7e9497 /
+    # ed83fa82e20c67a0 under PYTHONHASHSEED 1 / 99999 / random, because string hashing is randomised per process and
+    # the payload is serialised with `default=str`. An instrument that re-fingerprints on every launch orphans every
+    # stored row on every run - BUG-1123's exact waste, reached through BUG-1123's own mechanism. Both occurrences were
+    # caught because the author remembered; a third would not be.
+    traps = [(name, p) for name, value in captured.items() for p in _hash_ordered_paths(value)]
+    if traps:
+        raise IdentityTrap(
+            "grader closure holds a HASH-ORDERED container, so its identity varies per process and every stored row "
+            "of this suite would be re-measured on every launch (BUG-1391). Cell(s): "
+            + ", ".join("'" + name + "'" + ("" if p == "<cell>" else p) for name, p in traps)
+            + ". The one-line remedy is a sorted tuple at the site: `tuple(sorted(...))`, building any set INSIDE the "
+            "grader if a membership test needs one. Do not canonicalise this away - a dict or list holding a set is "
+            "the same defect, and a grader that ITERATES a set is non-deterministic rather than merely unstable.")
     return ident
 
 
@@ -310,6 +365,12 @@ def _instrument_fp(suite: str) -> str | None:
                     entry["timeout"] = int(it["timeout"])
             fp = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str)
                                 .encode("utf-8")).hexdigest()[:16]
+        except IdentityTrap:
+            # BUG-1391: A TRAP IN THE INSTRUMENT IS NOT AN UNFINGERPRINTABLE SUITE. The handler below deliberately
+            # degrades to `fp = None` for a fixture that cannot be built here (a frozen eval-set, a builder needing
+            # the network) - but `None` means "no instrument identity", which POOLS rows instead of separating them.
+            # Reading a closure trap as that would turn a fail-closed guard into a silent loosening, so it propagates.
+            raise
         except Exception as exc:  # noqa: BLE001 — narrowed to None and PRINTED, never swallowed
             print("INSTRUMENT FP UNAVAILABLE " + str(suite) + ": " + type(exc).__name__
                   + " " + str(exc)[:100], flush=True)
@@ -1103,218 +1164,6 @@ def _report_plan_quality_gate(models: list[str]) -> None:
                  "PLANNING GATE (config/plan_quality_gate.yaml bench) - BUG-1055 / D-3189 limb b")
 
 
-def _selftest() -> int:
-    """Drive `ceiling_reasons` with known answers, printing one line per control (D-2676 clauses ii and iv).
-
-    WHY THIS EXISTS. The three bench ceilings are the only place a MEASURED error rate becomes a refusal, and until
-    D-3353 no runner could make any of them fail on purpose - so a refactor could have severed a ceiling and every
-    gate would still have printed PASS. Each control below has a known answer computed by hand in its own comment,
-    and config/rail_mutations.yaml mutates the rule and asserts that a named one of them goes RED.
-
-    Returns:
-        0 when every control passes, 1 otherwise (the mutation gate reads this exit code as its oracle).
-    """
-    failures = 0
-
-    def check(label: str, got: Any, want: Any) -> None:
-        nonlocal failures
-        ok = got == want
-        failures += 0 if ok else 1
-        print(("ok    " if ok else "FAIL  ") + label + ("" if ok else "   got=" + repr(got) + " want=" + repr(want)),
-              flush=True)
-
-    def raises(label: str, fn: Callable[[], Any]) -> None:
-        nonlocal failures
-        try:
-            got = fn()
-        except KeyError:
-            print("ok    " + label, flush=True)
-            return
-        failures += 1
-        print("FAIL  " + label + "   got=" + repr(got) + " want=KeyError", flush=True)
-
-    every_ceil = {"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.25}
-
-    # Two breaches, in CEILING_KEYS order: false_approve 0.2917 > 0.10 and false_reject 0.1250 > 0.05. Hand answer:
-    # exactly those two strings, in that order, and NO false_insufficient entry (0.0417 is inside 0.10).
-    check("a rate ABOVE its ceiling is refused, in CEILING_KEYS order",
-          ceiling_reasons({"false_approve": 0.2917, "false_insufficient": 0.0417, "false_reject": 0.1250},
-                          {"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.05}),
-          ["false_approve=0.2917 > 0.10", "false_reject=0.1250 > 0.05"])
-    # THE BOUNDARY. A ceiling that refuses its own value is one item stricter than declared (BUG-1194's unit
-    # error read twice as strict as it was), and 6 of 24 = 0.25 is precisely the reading this repo must permit.
-    check("a rate EXACTLY equal to its ceiling is INSIDE it",
-          ceiling_reasons({"false_approve": 0.10, "false_insufficient": 0.10, "false_reject": 0.25}, every_ceil), [])
-    check("a rate BELOW its ceiling is INSIDE it",
-          ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.0}, every_ceil), [])
-    # THE BUG-1199 CLASS ITSELF: the over-block rate must be a key the rule actually reads. Mutating only the two
-    # rates that always had ceilings leaves this control green, which is why it is separate.
-    check("the OVER-BLOCK class is judged, not only the two rates that had ceilings",
-          ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.3000}, every_ceil),
-          ["false_reject=0.3000 > 0.25"])
-    # ABSENT IS NOT PERMISSIVE (D-2957). A caller that drops a class must get a fault, never silence: silence is
-    # exactly what the over-block rate used to get.
-    raises("an UNDECLARED rate is a fault, not a pass",
-           lambda: ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0}, every_ceil))
-    raises("an UNDECLARED ceiling is a fault, not a pass",
-           lambda: ceiling_reasons({"false_approve": 0.0, "false_insufficient": 0.0, "false_reject": 0.0},
-                                   {"false_approve": 0.10, "false_insufficient": 0.10}))
-
-    print(("ok " if not failures else "FAILED ") + "ceiling_reasons controls: " + str(6 - failures) + "/6", flush=True)
-
-    # ── THE POOLING RULE (BUG-1316) ───────────────────────────────────────────────────────────────────────────
-    # Which stored rows a rate may be computed from. Every control below has a hand-computed answer, and
-    # config/rail_mutations.yaml mutates the instrument axis and asserts that a NAMED one of them goes RED.
-    before = failures
-    ids = {"a", "b"}
-    cfg = "cfg"
-    ifp = "cur"
-    good = {"id": "a", "cfg_fp": cfg, "ifp": ifp}
-
-    # A row that satisfies every axis is the ONLY kind a rate may be computed from.
-    check("a row on the CURRENT instrument is pooled",
-          pool_decision(dict(good), current_ids=ids, want_cfg=cfg, want_ifp=ifp), POOL)
-    # THE DEFECT ITSELF. This row's item is in the fixture and its levers match, so it survives every filter that
-    # existed before BUG-1316 - and it was GRADED BY ANOTHER INSTRUMENT. Hand answer: set aside, by name.
-    check("a row graded by ANOTHER instrument is SET ASIDE, not pooled",
-          pool_decision(dict(good, ifp="old"), current_ids=ids, want_cfg=cfg, want_ifp=ifp), "older_instrument")
-    # ORDER IS DECLARED, so the counts on historical receipts keep their meaning: a row failing two axes is named
-    # by the first. Hand answer: an out-of-fixture row is `older_fixture_id` even though its ifp is old too.
-    check("a row that fails TWO axes is named by the FIRST one",
-          pool_decision({"id": "gone", "cfg_fp": "old", "ifp": "old"}, current_ids=ids,
-                        want_cfg=cfg, want_ifp=ifp), "older_fixture_id")
-    check("a TRANSPORT error is set aside before any instrument question is asked",
-          pool_decision(dict(good, err="timeout"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-          "transport_error")
-    check("a row measured under OTHER generation levers is set aside (BUG-1112)",
-          pool_decision(dict(good, cfg_fp="other"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-          "other_generation_config")
-    check("a row TRUNCATED at every budget is set aside (BUG-1114)",
-          pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-          "truncated_at_every_budget")
-    # THE VOCABULARY IS CLOSED (the partition discipline of BUG-1194). A name the rule could return but the receipt
-    # does not declare would make `set_aside[key] += 1` a KeyError at run time - a gate that cannot report what it
-    # threw away, which is strictly worse than one that pools it.
-    check("every set-aside name the rule returns is DECLARED in SET_ASIDE_KEYS",
-          sorted({pool_decision({"id": "a", "cfg_fp": "x", "ifp": "x", "err": "e"},
-                                current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision({"id": "gone"}, current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, cfg_fp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, na=True), current_ids=ids, want_cfg=cfg, want_ifp=ifp),
-                  pool_decision(dict(good, ifp="x"), current_ids=ids, want_cfg=cfg, want_ifp=ifp)}),
-          sorted(SET_ASIDE_KEYS))
-
-    print(("ok " if failures == before else "FAILED ") + "pool_decision controls: "
-          + str(7 - (failures - before)) + "/7", flush=True)
-
-    # ── THE POPULATION RECONCILIATION (BUG-1369) ──────────────────────────────────────────────────────────────
-    # A cell may only publish a rate over a population that reconciles with its INSTRUMENT. Every control below
-    # has a hand-computed answer; config/rail_mutations.yaml mutates the `complete` line and asserts that the
-    # named one goes RED.
-    before = failures
-    declared_balanced = {"APPROVE": 24, "REJECT": 24}
-    balanced_pooled = {"APPROVE": 24, "REJECT": 24}
-
-    check("a FULLY pooled instrument reconciles",
-          population_reconciliation(instrument_items=48, pooled=48, gold_declared=declared_balanced,
-                                    gold_pooled=balanced_pooled, transport_failed=0),
-          {"instrument_items": 48, "pooled": 48, "unreached": 0, "transport_failed": 0,
-           "gold_declared": {"APPROVE": 24, "REJECT": 24}, "gold_pooled": {"APPROVE": 24, "REJECT": 24},
-           "complete": True, "reason": None})
-    # THE DEFECT ITSELF, at the numbers it was measured at on 2026-11-09: 29 calls never reached a model, the
-    # fixture pools the REJECT side first, so the survivors are 19 REJECT-gold and no APPROVE-gold at all.
-    _dead = population_reconciliation(instrument_items=48, pooled=19, gold_declared=declared_balanced,
-                                      gold_pooled={"REJECT": 19}, transport_failed=29)
-    check("a MID-RUN TRANSPORT DEATH does not reconcile (BUG-1369)", _dead["complete"], False)
-    check("the transport death is NAMED with its own count, not as a low score",
-          "29 of those never reached a model (transport)" in str(_dead["reason"]), True)
-    check("the gold sides that were never pooled are NAMED",
-          "APPROVE=0/24" in str(_dead["reason"]), True)
-    # THE ONE THAT MATTERS FOR min_n: 47 of 48 is ABOVE the declared `min_n` of 20, so every pre-BUG-1369 rule
-    # passed it - and it is still not a reading of the instrument.
-    check("a population ONE item short is incomplete even though n clears min_n",
-          population_reconciliation(instrument_items=48, pooled=47, gold_declared=declared_balanced,
-                                    gold_pooled={"APPROVE": 24, "REJECT": 23}, transport_failed=1)["complete"],
-          False)
-    # A SPLIT BRAIN between the fixture and the rows: coverage is complete, the sides are not the declared ones
-    # (a fixture whose ids moved under already-stored rows). The gold clause is the only thing that catches it.
-    check("pooled gold sides that differ from the DECLARED ones are incomplete even at full coverage",
-          population_reconciliation(instrument_items=4, pooled=4, gold_declared={"APPROVE": 2, "REJECT": 2},
-                                    gold_pooled={"APPROVE": 3, "REJECT": 1}, transport_failed=0)["complete"],
-          False)
-    # A fixture that declares NO gold sides is asked only the coverage question - the clause is about a claim the
-    # instrument made, and inventing one here would be a second home for the fixture's own population.
-    check("a fixture declaring NO gold sides is judged on COVERAGE alone",
-          population_reconciliation(instrument_items=8, pooled=8, gold_declared={},
-                                    gold_pooled={"APPROVE": 5, "REJECT": 3}, transport_failed=0)["complete"],
-          True)
-
-    print(("ok " if failures == before else "FAILED ") + "population_reconciliation controls: "
-          + str(6 - (failures - before)) + "/6", flush=True)
-
-    # ── THE OUTPUT CONTRACT (D-3421, from D-3418 clause 6) ────────────────────────────────────────────────────
-    # A model may be DRAWN only when the payload the harness will send carries a THINKING CONTROL. Every control
-    # below has a hand-computed answer; config/rail_mutations.yaml mutates the `sends_kwargs or sends_budget` line
-    # and asserts that the named one goes RED — because a precondition nobody can make fail is a comment.
-    before = failures
-    _qw = (set(), "", {"enable_thinking": False}, None, {"qwen-cand"})
-    _gpt = ({"gpt-cand"}, "Reasoning: low", {"enable_thinking": False}, 256, set())
-    _prefix_only = ({"prefix-cand"}, "Reasoning: low", {}, None, set())
-    _empty_lever = (set(), "", {}, None, {"qwen-cand"})
-
-    check("output contract: a template lever alone is ADMISSIBLE and reads 'off'",
-          output_contract_admission("qwen-cand", controls=_qw),
-          {"admissible": True, "thinking": "off", "subject": "qwen-cand", "reason": None})
-    check("output contract: an explicit thinking_budget reads 'bounded'",
-          output_contract_admission("gpt-cand", controls=_gpt)["thinking"], "bounded")
-    # THE DECLARATION THAT LOOKS CONTROLLED AND IS NOT (BUG-262): a Harmony prefix is prompt text, not a lever.
-    check("output contract: a PREFIX-ONLY declaration is REFUSED",
-          output_contract_admission("prefix-cand", controls=_prefix_only)["admissible"], False)
-    check("output contract: a thinking_off model with NO chat_template_kwargs is REFUSED",
-          output_contract_admission("qwen-cand", controls=_empty_lever)["admissible"], False)
-    # A control declared for ANOTHER model is not a control for this one: the lists are per-id, never global.
-    check("output contract: a control declared for a DIFFERENT model is REFUSED",
-          output_contract_admission("seed-cand", controls=_gpt)["admissible"], False)
-    _reason = str(output_contract_admission("seed-cand", controls=_gpt)["reason"])
-    _policy = _output_contract_policy()
-    check("output contract: the refusal NAMES the home to declare it and the record that owns the rule",
-          (_policy["declaration_home"] in _reason) and (_policy["decision"] in _reason), True)
-    # THE SWITCH IS A DECLARED ACT and it must actually work: off means the draw runs, LABELLED, never silently.
-    #: THE CACHE LIVES WHERE THE CONTRACT LIVES (the split, 2026-11-10). A `global` here would rebind a name this
-    #: file no longer owns, and the control would pass while proving nothing - the BUG-1371 class inside a test.
-    _saved_policy = model_output_contract._OUTPUT_CONTRACT
-    try:
-        model_output_contract._OUTPUT_CONTRACT = dict(_policy, enabled=False)
-        check("output contract: the declared switch-off ADMITS the draw and labels it UNCONTROLLED",
-              output_contract_admission("seed-cand", controls=_gpt),
-              {"admissible": True, "thinking": OUTPUT_CONTRACT_UNCONTROLLED, "subject": "seed-cand",
-               "reason": None})
-    finally:
-        model_output_contract._OUTPUT_CONTRACT = _saved_policy
-    check("output contract: the policy cache is RESTORED after the switch control",
-          model_output_contract._OUTPUT_CONTRACT is _saved_policy, True)
-
-    # ── T-374 (OWNER RULING 2026-11-10): A NAMESPACED ID IS THE SAME SUBJECT AS ITS CANONICAL ID ──────────────
-    # Both directions in one pair, because a resolver that only ever ADMITS would pass by admitting everything.
-    _alias = {"org--gpt-cand": "gpt-cand"}
-    check("output contract: a NAMESPACED alias of a controlled model is ADMISSIBLE and names its subject (T-374)",
-          output_contract_admission("org--gpt-cand", controls=_gpt, aliases=_alias),
-          {"admissible": True, "thinking": "bounded", "subject": "gpt-cand", "reason": None,
-           "resolved_from": "org--gpt-cand"})
-    check("output contract: the SAME namespaced id with NO alias rule is still REFUSED (the rule is not a rubber "
-          "stamp)",
-          output_contract_admission("org--gpt-cand", controls=_gpt, aliases={})["admissible"], False)
-    # ...and the declared home is READ, not assumed: the live map must be the one this tree already carries.
-    _live = _control_alias_map()
-    check("output contract: the alias map comes from the DECLARED home and resolves its namespaced entries (T-374)",
-          (len(_live) >= 1) and all(k != v for k, v in _live.items())
-          and all(control_subject(k) == v for k, v in _live.items()), True)
-
-    print(("ok " if failures == before else "FAILED ") + "output_contract controls: "
-          + str(10 - (failures - before)) + "/10", flush=True)
-    return 0 if not failures else 1
-
-
 def main() -> int:
     """Run the selected suites across the selected models, checkpointing each result."""
     ap = argparse.ArgumentParser()
@@ -1329,7 +1178,11 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.selftest:
-        return _selftest()
+        # DEFERRED IMPORT, ON PURPOSE (T-111/T-221): the controls import THIS module at module scope (they
+        # drive its rules with known answers), so importing them back here at module scope would be a cycle.
+        # At call time the harness is fully loaded, the order is one-way, and the CLI is unchanged.
+        from model_eval_suite_controls import _selftest as _controls
+        return _controls()
 
     models = list(args.models or [])
     if args.models_file:

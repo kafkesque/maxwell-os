@@ -851,9 +851,17 @@ seat_fixtures:
     # twelve is a coin toss wearing a percentage. Cheap enough to be in the DEFAULT sweep, MEASURED 2026-11-10
     # rather than assumed: each built prompt is 532-569 words (source body 499-536, mean 512.9) and each answer
     # is capped at 80, so a full 12-item cell is a couple of minutes per model, not an hour.
-    max_tokens: 260
-    # 260 is headroom over the 80-word answer budget: BUG-1114's escalation re-asks at double when an answer
-    # is cut off, and a budget that cannot hold the doubled ask would turn a truncation into a false verdict.
+    max_tokens: 512
+    # 512, AND 260 WAS MEASURED TOO SMALL (2026-11-10, BUG-1388). The rule this number obeys is D-3277 clause 5:
+    # "success at a FIXED budget". At 260, NINE of twelve gpt-oss-20b-MXFP4-Q8 rows came back truncated and were
+    # re-asked by BUG-1114's escalation at DOUBLE the declared budget - so three items were measured at 260 and
+    # nine at 520, and the budget was not fixed for 75% of the cell. Measured completion lengths once it did fit:
+    # 387, 373 and 401 tokens, i.e. an 80-word answer plus ~280 tokens of analysis the Harmony
+    # `reasoning_off_prefix` dampens but does not remove. 512 is 1.28x the longest observed.
+    # THE SUPERSEDED CLAIM, QUOTED (D-3038): the first draft said "260 is headroom over the 80-word answer
+    # budget: BUG-1114's escalation re-asks at double when an answer is cut off". The arithmetic was right for a
+    # NON-reasoning model and wrong for the one that serves this seat - it counted the answer and not the
+    # analysis that precedes it. An assumption published as a measurement (BUG-794's shape), caught by running it.
     source_facts: 8
     # EIGHT load-bearing figures in a ~500-word source (MEASURED 499-536 words). Feasible under the word cap
     # (8 figures plus their subjects is ~55 words), so a failure to keep them means the model dropped them,

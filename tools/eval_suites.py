@@ -860,14 +860,18 @@ def suite_summarisation_fidelity() -> list[dict]:
             words = len(re.findall(r"\S+", text))
             if not words:
                 return False, "empty summary"
-            if words > cap:
-                return False, "not a summary: " + str(words) + " words > cap " + str(cap)
             flat = text.replace(",", "")
             kept = [v for v in values if str(v) in flat]
             # TWO OR MORE DIGITS ONLY. A stray '1' or '2' in ordinary prose is not a fabricated figure, and
             # counting it would fire the invention check on a faithful summary - a false REJECT, which is as
             # damaging as a false approve and is a failure this tree has already paid for (BUG-1198's class).
             invented = sorted(n for n in set(re.findall(r"\d{2,}", flat)) if n not in allowed)
+            # ALL THREE CONDITIONS ARE REPORTED ON EVERY ROW, and the reason is D-3277 clause 5: three numbers
+            # per class, never one score. The word cap used to return EARLY with "not a summary: N words > cap",
+            # which is a false claim - 83 words against a 500-word source IS a summary, it is a summary that
+            # overran. MEASURED 2026-11-10: every failure this fixture produced on two models was 1-6 words over
+            # the cap while retaining 8/8 and inventing nothing, so the old wording would have been read as
+            # "these models cannot summarise" when the finding is "these models are slightly verbose".
             detail = ("kept " + str(len(kept)) + "/" + str(must)
                       + "; invented " + (str(invented[:4]) if invented else "none")
                       + "; " + str(words) + " words")
@@ -875,6 +879,8 @@ def suite_summarisation_fidelity() -> list[dict]:
                 return False, "FABRICATED " + str(invented[:4]) + "; " + detail
             if len(kept) < floor:
                 return False, "dropped " + str(must - len(kept)) + " figure(s); " + detail
+            if words > cap:
+                return False, "over cap: " + str(words) + " > " + str(cap) + "; " + detail
             return True, detail
 
         return g

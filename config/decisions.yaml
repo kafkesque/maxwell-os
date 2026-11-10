@@ -35717,3 +35717,55 @@ decisions:
   - D-3418
   - D-3421
   - D-3422
+- id: D-3430
+  date: '2026-11-10'
+  state: RESOLVED
+  category: SEAT TRUST / INSTRUMENT CALIBRATION / FIDELITY MEASUREMENT (BUG-1387, BUG-1388, BUG-1389)
+  title: THE summarisation_with_source SEAT LEAVES `DRIFT_ONLY` ON A FIDELITY INSTRUMENT — and the instrument says the models keep everything and invent nothing, so the only live axis is verbosity and the
+    cap stays hard
+  decision: 'THE QUESTION PUT TO THIS RECORD. T-313 increment 5 had to build a PUBLIC ANALOGUE OF THE ACT for each free seat, because a free tier may not carry repo material (C3) and the seat had no fidelity
+    reading of any kind: its row read `DRIFT_ONLY` and said so in its own words — "Drift is not fidelity: nothing on disk measures whether the summary KEEPS what the source said." The first such fixture
+    was built, run, and it produced a result that required a ruling rather than a celebration. This record is that ruling. WHAT WAS BUILT. `summarisation_fidelity` (tools/eval_suites.py, 12 items, fixture
+    declared at config/eval_integrity.yaml#seat_fixtures.summarisation_fidelity, ifp `609aed9a48100d9e`): a ~500-word INVENTED audit report carrying 8 load-bearing figures goes in, a summary capped at 80
+    words comes out, and three conditions are graded deterministically and separately (D-3277 clause 5 — three numbers per class, never one score): COMPRESSION (the word cap), RETENTION (CEIL of 0.875 x
+    8 = 7 figures, because a threshold is a promise and 7 must never quietly become 6), and NO INVENTION (a regex inventory of every number the summary emits, threshold zero). No model judges another model.
+    WHAT IT MEASURED, ON 24 ROWS AT A FIXED 512-TOKEN BUDGET. RETENTION: 24 of 24 rows kept 8 of 8 declared figures — the floor never bound. FABRICATION: 24 of 24 invented ZERO figures — the condition the
+    seat gap was really about, and it holds. COMPRESSION: 19 of 24 fitted the cap; the five that did not overran at 81, 83, 84, 86 and 86 words, a maximum overshoot of six words. Per model: gpt-oss-20b-MXFP4-Q8
+    11/12 = 0.9167 (108.2 s); Qwen3.6-35B-A3B-oQ4e-mtp 8/12 = 0.6667 (61.6 s). THE RULING, IN FOUR PARTS. (1) `config/seat_receipts.yaml#summarisation_with_source` moves `DRIFT_ONLY` -> `MEASURED_AT_ACT`,
+    and the term is DEFINED in the row rather than left to be guessed (D-3034): the seat''s own act now has an instrument and the instrument has been run. (2) THE CAP STAYS HARD AT 80 AND IS NOT LOOSENED.
+    The temptation is real and must be refused by name: a tolerance would turn 0.6667 into 1.0 and make two measured models look tidier, which is fitting the instrument to its subjects. The cap is a declared
+    property of the act — a bounded downstream budget — not a knob to be tuned until the numbers please. (3) THE READING MAY NOT RANK THE TWO MODELS ON SUMMARISATION QUALITY (D-3273). The 0.9167-versus-0.6667
+    gap is VERBOSITY, not fidelity: both models kept every figure and invented none, so the difference is four extra overshoots of one to six words. A future reader who finds only the two numbers would
+    read a fidelity ranking, and that reading is false. (4) BUG-1389 IS PRICED AND DELIBERATELY NOT TAKEN: the seat''s LOCAL rung gemma-4-E4B-it-MLX-4bit is REFUSED by the output-contract rail (D-3421)
+    because no thinking control is declared for it, so its 168 stored rows can never be re-measured. The fix is one line in config/pipeline_config.yaml#models.verifier#thinking_off_models, and it is proven
+    rather than guessed — the model''s own chat_template.jinja injects `<|think|>` only when `enable_thinking` is truthy, so `enable_thinking: false` is a control WITH a referent. It is still not taken
+    here, because it changes a PRODUCTION verifier surface and the proof that it suppresses reasoning is a MEASUREMENT (completion length and answer shape on a known suite, before and after), not a template
+    reading. TWO INSTRUMENT DEFECTS THIS READING EXPOSED, BOTH FIXED IN THE SAME CHANGE. BUG-1388: the declared 260-token budget truncated 9 of 12 gpt-oss items into BUG-1114''s double-budget escalation,
+    so the cell had NO fixed budget — three items measured at 260 and nine at 520 — which is a rate for no declared instrument, the same failure as a rate with no `rate_unit` one layer down (BUG-1198).
+    Now 512, measured at 1.28x the longest observed completion. BUG-1387: tools/eval_suites.py is the ONLY live reader of `regime_tiers` and appeared in config/declaration_consumers.yaml in no form at all,
+    so the join built to catch a declaration without its consumer could not see the one edge that sizes every seat instrument. Now declared; what it still cannot detect (a consumer that is merely MENTIONED,
+    not imported) is named in the record rather than bundled. WHAT THIS RECORD DOES NOT CLAIM. That the act is SAFE — a declaration that a seat is SERVABLE is not a claim that it is SAFE. That the seat''s
+    ROUTES were measured: the primary is groq `openai/gpt-oss-20b` and what was measured is gpt-oss-20b at 4-bit LOCALLY, so this is evidence about the MODEL and transfers to the route only as far as the
+    weights are the same. That retention and fabrication discriminate: they saturated for both models, so they are PASS states — not absences, and not evidence of a gap between models.'
+  tasks:
+  - T-313
+  bugs:
+  - BUG-1387
+  - BUG-1388
+  related:
+  - D-3176
+  - D-3273
+  - D-3305
+  - D-3421
+  - BUG-1123
+  - BUG-1198
+  - BUG-1389
+  files:
+  - tools/eval_suites.py
+  - config/eval_integrity.yaml
+  - config/seat_receipts.yaml
+  - config/declaration_consumers.yaml
+  - config/task_register.yaml
+  - governance/buglog.md
+  supersedes: []
+  does_not_supersede: []

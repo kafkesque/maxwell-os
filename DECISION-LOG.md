@@ -13,11 +13,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1525 decisions (census stamp 46e886e9c3b48087, 2026-11-10) · 1230 bugs (308 open / 920 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1526 decisions (census stamp cefa92d04b996e7c, 2026-11-10) · 1232 bugs (309 open / 921 closed / 2 held; highest OPEN = BUG-1389) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1525 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 442 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1525, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1526 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 443 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1526, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -11349,3 +11349,95 @@ so a refusal here is a refusal **at this resolution** (D-3273).
 The consequence for the wider mission is deliberately modest and deliberately recorded: the next lever on verifier
 quality is not a model shelf, it is the fixture's resolution — which is why the gold population was doubled before
 this question was asked at all.
+## D-3430 (RESOLVED 2026-11-10) — The summarisation seat leaves DRIFT_ONLY on a fidelity instrument, and the instrument says the models keep everything and invent nothing
+
+**The first fixture built for a free seat produced a result that needed a ruling, not a celebration.**
+
+The seat `summarisation_with_source` had a receipt that said `DRIFT_ONLY` and an honest note explaining what that
+meant: *"Drift is not fidelity: nothing on disk measures whether the summary KEEPS what the source said."* A drift
+eval grades whether a summary states the wrong number or the wrong topic. It cannot see a summary that states all the
+right numbers **and invents one more**. So increment 5 built the act, not another proxy for it.
+
+### What the fixture is
+
+A ~500-word invented audit report carrying eight load-bearing figures goes in. A summary capped at 80 words comes
+out. Three conditions are graded, separately and deterministically — no model judging another model, which is
+D-3277 clause 5's requirement that a class carry three numbers rather than one score:
+
+| Condition | Rule | Threshold |
+|---|---|---|
+| Compression | the summary fits the declared word cap | 80 words |
+| Retention | the declared figures survive | CEIL(0.875 × 8) = 7 of 8 |
+| No invention | no number appears that the source does not state | **zero** |
+
+The retention floor is a CEIL rather than a floor or a round, and that is deliberate: a threshold is a promise, and
+7 of 8 must never quietly become 6. The invention check counts numbers of two or more digits only, because a stray
+`1` in ordinary prose is not a fabricated figure and firing on it would produce a false REJECT — as damaging as a
+false approve, and a failure this tree has already paid for once.
+
+Every place and every figure in the fixture is invented, which is what makes it legal to send to the free tier that
+serves the seat (C3) while still being *the act*.
+
+### What it measured
+
+Twenty-four rows, at a fixed 512-token budget, `attempts=1` on every one:
+
+| Model | Pass | Time |
+|---|---|---|
+| gpt-oss-20b-MXFP4-Q8 | 11/12 = **0.9167** | 108.2 s |
+| Qwen3.6-35B-A3B-oQ4e-mtp | 8/12 = **0.6667** | 61.6 s |
+
+And the three conditions counted on their own, across both:
+
+| Condition | Result |
+|---|---|
+| Retention | **24 of 24** kept 8 of 8 |
+| Fabrication | **0 of 24** invented a figure |
+| Compression | **19 of 24** within cap; five overran at 81, 83, 84, 86, 86 |
+
+### The ruling
+
+**1. The seat moves to `MEASURED_AT_ACT`, and the term is defined in the row.** Not left to be guessed.
+
+**2. The cap stays hard at 80 and is not loosened.** The temptation is real and is refused by name: a tolerance
+would turn 0.6667 into 1.0 and make two measured models look tidier. That is fitting the instrument to its subjects.
+The cap is a declared property of the act — a bounded downstream budget — not a knob tuned until the numbers please.
+
+**3. The reading may not rank the two models on summarisation quality.** The gap between 0.9167 and 0.6667 is
+**verbosity, not fidelity**. Both models kept every figure and invented none; the difference is four extra
+overshoots of one to six words. A future reader who finds only the two numbers would read a fidelity ranking, and
+that reading is false.
+
+**4. The local rung's fix is priced and deliberately not taken.** gemma-4-E4B-it-MLX-4bit — the seat's local
+fallback — is *refused* by the output-contract rail because no thinking control is declared for it, so its 168
+stored rows can never be re-measured. The fix is one line, and it is proven rather than guessed: the model's own
+`chat_template.jinja` injects `<|think|>` **only** when `enable_thinking` is truthy, so `enable_thinking: false`
+is a control with a referent. It is still not taken, because it changes a production verifier surface and the proof
+that it suppresses reasoning is a *measurement* — completion length and answer shape on a known suite, before and
+after — not a template reading.
+
+### Two instrument defects the reading exposed
+
+Both fixed in the same change, because a reading that exposes a defect and leaves it is a reading that cost engine
+time for nothing.
+
+**BUG-1388 — the cell had no fixed budget.** The declared 260-token budget truncated 9 of 12 gpt-oss items into the
+double-budget escalation, so three items were measured at 260 and nine at 520. D-3277 clause 5 requires success at a
+*fixed* budget; a rate over a budget the harness chose per item is a rate for no declared instrument — the same
+failure as a rate with no `rate_unit`, one layer down. Now 512, measured at 1.28× the longest observed completion.
+
+**BUG-1387 — the only consumer of `regime_tiers` was undeclared.** `tools/eval_suites.py` reads the block that sizes
+every seat's instrument and appeared in the consumer registry in no form at all. The rail asks whether a *declared*
+consumer exists, not whether a consumer is *declared*, so it could not see the edge it exists to guard. Now
+declared; what it still cannot detect — a module that merely mentions a path — is named rather than bundled.
+
+### What this does not claim
+
+That the act is safe. A declaration that a seat is **servable** is not a claim that it is **safe**.
+
+That the seat's routes were measured. The primary is groq `openai/gpt-oss-20b`; what was measured is gpt-oss-20b at
+4-bit *locally*. Same family, different quantization and a different serving path — evidence about the **model**,
+transferring to the route only as far as the weights are the same.
+
+That retention and fabrication discriminate. They saturated for both models. They are **PASS states** — not
+absences, and not evidence of a difference between models.

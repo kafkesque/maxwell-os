@@ -32,7 +32,11 @@ schema_version: "1.0"
 decision: D-3305
 bug: BUG-1245
 task: T-313
-last_updated: "2026-11-04"
+last_updated: "2026-11-10"   # was "2026-11-04" and had been FALSE since 2026-11-10: T-313 increments 3, 4 and 5 edited
+                              # this file (long_context WRONG_REGIME -> MEASURED_AT_TIER, then the sovereign rung,
+                              # then summarisation_with_source DRIFT_ONLY -> MEASURED_AT_ACT) and none of them moved
+                              # this line. It is a declaration ABOUT the file, it is not in the DIGEST, and so
+                              # nothing could go RED on it - which is exactly why it rotted. Corrected, not noted.
 
 policy:
   # The stamp's OWN identity. A repaired state machine must be able to RE-OBSERVE rather than be blocked by the
@@ -268,10 +272,64 @@ seats:
     #: the seat is SAFE, and those are different sentences.
   - role: summarisation_with_source
     class: summarise_with_source_in_context
-    evidence: DRIFT_ONLY
+    evidence: MEASURED_AT_ACT
+    #: MEASURED_AT_ACT, DEFINED HERE RATHER THAN LEFT TO BE GUESSED (D-3034): the seat's own ACT now has an
+    #: instrument and the instrument has been run. It is not a claim that the act is SAFE, and it is not a claim
+    #: about the seat's ROUTES - those are separate sentences, below.
+    #: WHAT WAS OUT OF REACH BEFORE THIS (the gap this row carried, quoted so its closure is auditable): "Drift
+    #: is not fidelity: nothing on disk measures whether the summary KEEPS what the source said." A DRIFT eval
+    #: (0.80/0.80/0.85) seated gemma-4-E4B (D-3176). Drift grades whether a summary states the wrong number or
+    #: the wrong topic; it cannot see a summary that states the RIGHT numbers and invents one more.
+    #:
+    #: THE INSTRUMENT (T-313 increment 5, 2026-11-10): suite `summarisation_fidelity`, 12 items, fixture declared
+    #: at config/eval_integrity.yaml#seat_fixtures.summarisation_fidelity, instrument fingerprint (ifp)
+    #: 609aed9a48100d9e. A ~500-word INVENTED audit report with 8 load-bearing figures goes in; a summary capped
+    #: at 80 words comes out; three conditions are graded deterministically - no model judging another model
+    #: (D-3277 clause 5).
+    #:
+    #: (a) THE THREE NUMBERS, MEASURED 2026-11-10 ON 24 ROWS - never one score, and every condition counted
+    #:     separately because they fail for different reasons:
+    #:        RETENTION   24 of 24 rows kept 8 of 8 declared figures. CEILING - the floor never bound.
+    #:        FABRICATION 24 of 24 invented ZERO figures. The condition the gap was really about, and it holds.
+    #:        COMPRESSION 19 of 24 rows fitted the 80-word cap; 5 overran at 81, 83, 84, 86, 86 words (max +6).
+    #:     Per model: gpt-oss-20b-MXFP4-Q8 11/12 = 0.9167 (108.2 s); Qwen3.6-35B-A3B-oQ4e-mtp 8/12 = 0.6667
+    #:     (61.6 s). Both ran at a FIXED budget - attempts=1, max_tokens=512 on all 24 rows (BUG-1388 fixed the
+    #:     9-of-12 double-budget state that the first reading exposed).
+    #:
+    #: (b) WHAT THOSE NUMBERS MAY NOT BE READ AS (D-3273). The 0.9167-versus-0.6667 gap is NOT a fidelity gap:
+    #:     both models kept every figure and invented none. It is a VERBOSITY gap of one to six words. So this row
+    #:     does not say gpt-oss summarises better than Qwen - it says gpt-oss fits an 80-word cap more often, and
+    #:     nothing here has yet produced a model that drops a figure or invents one.
+    #:
+    #: (c) WHAT WAS MEASURED IS A MODEL, NOT A ROUTE. The seat's primary is groq `openai/gpt-oss-20b`; what was
+    #:     measured is gpt-oss-20b-MXFP4-Q8 running LOCALLY at 4-bit. Same model family, different quantization and
+    #:     a different serving path, so it is evidence about the MODEL and transfers to the route only as far as
+    #:     the weights are the same. The groq route itself has NOT been measured on this fixture.
+    #:
+    #: (d) NAMED BLOCKER, NOT A GAP IN THE FIXTURE (BUG-1389). The seat's LOCAL rung - gemma-4-E4B-it-MLX-4bit,
+    #:     its ONE valid seat (D-3176) - could NOT be measured: the harness's output-contract rail REFUSES it
+    #:     because no thinking control is declared for it (D-3421), and that refusal is correct. Its 168 stored
+    #:     rows across 4 suites are therefore the newest evidence it will ever have until the declaration lands.
+    #:     The fix is one line and is priced, not taken: adding it to models.verifier#thinking_off_models is a
+    #:     declaration WITH a referent (its chat_template.jinja injects <|think|> only when enable_thinking is
+    #:     truthy, so enable_thinking: false suppresses it), but it changes a PRODUCTION verifier surface.
+    #:
+    #: (e) AND THE INSTRUMENT'S OWN LIMIT, STATED SO IT IS NOT DISCOVERED LATER. Retention and fabrication
+    #:     saturated for both models, so the only axis this fixture is currently DISCRIMINATING on is compression,
+    #:     and it discriminates by single words. That is recorded rather than tuned away: loosening the cap to make
+    #:     two measured models look tidier would be fitting the instrument to its subjects, and tightening it would
+    #:     turn a verbosity finding into a simulated one. A future model that actually drops figures will register
+    #:     here; until one does, the retention and fabrication numbers are PASS states, not absences.
     note: >-
-      a DRIFT eval (0.80/0.80/0.85) seated gemma-4-E4B (D-3176). Drift is not fidelity: nothing on disk
-      measures whether the summary KEEPS what the source said.
+      MEASURED_AT_ACT (2026-11-10, T-313 increment 5). The gap this row used to carry - "nothing on disk measures
+      whether the summary KEEPS what the source said" - is closed by `summarisation_fidelity` (ifp
+      609aed9a48100d9e): 24 rows, retention 24/24 at 8 of 8 (ceiling), fabrication 0/24 (perfect), compression
+      19/24 with five overruns of +1 to +6 words. gpt-oss-20b-MXFP4-Q8 11/12, Qwen3.6-35B-A3B-oQ4e-mtp 8/12, at a
+      FIXED 512-token budget on every row. The gap between the two is VERBOSITY, not fidelity - both kept every
+      figure and invented none, so this row may not be cited as "gpt-oss summarises better" (D-3273). What was
+      measured is a MODEL (gpt-oss-20b at 4-bit locally), not the groq ROUTE the seat routes to. The LOCAL rung
+      gemma-4-E4B is still unmeasurable - no declared thinking control, refused by D-3421's rail (BUG-1389), a
+      one-line fix that is priced and not taken because it changes the production verifier surface.
   - role: probe_and_measurement
     class: measure_the_engine
     evidence: NOT_APPLICABLE

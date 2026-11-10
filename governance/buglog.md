@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1525 decisions (census stamp 46e886e9c3b48087, 2026-11-10) · 1230 bugs (308 open / 920 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1526 decisions (census stamp cefa92d04b996e7c, 2026-11-10) · 1232 bugs (309 open / 921 closed / 2 held; highest OPEN = BUG-1389) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1525 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 442 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1525, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1526 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 443 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1526, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -41949,3 +41949,94 @@ it only proves declared ones resolve. Closing that limb needs a reverse scan (ev
 home's keys must appear in the registry) and that is a different instrument with its own false-positive profile
 — a module that merely MENTIONS a path in a comment would trip it. Named here so the next reader does not read
 this record as "the join is now complete".
+## BUG-1388 (MED, FIXED 2026-11-10) — THE DECLARED ANSWER BUDGET DID NOT FIT THE ACT: 9 OF 12 ITEMS WERE MEASURED AT DOUBLE THE DECLARED BUDGET, SO THE CELL'S BUDGET WAS NOT FIXED
+
+FOUND BY TAKING THE FIRST READING, not by review. It is the reason the reading was worth its engine time: the
+fixture built cleanly, fingerprinted stably, passed its own grader at both ends and would have looked correct
+indefinitely on paper.
+
+THE MEASUREMENT. `seat_fixtures.summarisation_fidelity.max_tokens` was declared at 260, justified in a comment as
+"headroom over the 80-word answer budget: BUG-1114's escalation re-asks at double when an answer is cut off, and a
+budget that cannot hold the doubled ask would turn a truncation into a false verdict". gpt-oss-20b-MXFP4-Q8 on 12
+items, MEASURED 2026-11-10: NINE of the twelve came back with `attempts=2, budget_tokens=520` - truncated at 260,
+re-asked by the escalation at double - and only THREE answered at the declared 260. Completion lengths once the
+answer did fit: 387, 373 and 401 tokens. Qwen3.6-35B-A3B-oQ4e-mtp, the same 12 items, used 120-150 tokens and
+never truncated.
+
+THE DEFECT IS NOT THE TRUNCATION, IT IS WHAT THE TRUNCATION DOES TO THE METRIC. D-3277 clause 5 defines the
+metric shape as three numbers per class, the first being success at a FIXED budget. With 3 items measured at 260
+and 9 at 520 the cell has no fixed budget: it has a two-tier budget that the harness chose at run time per item.
+A rate computed over it is a rate for no declared instrument. This is the same failure as a rate with no
+`rate_unit` (BUG-1198) one layer down - the number is real and describes nothing you can name.
+
+WHY THE ARITHMETIC WAS RIGHT AND THE DECLARATION WAS STILL WRONG. An 80-word answer is ~110 tokens, so 260 is
+genuinely headroom for the ANSWER. But gpt-oss-20b under the Harmony `reasoning_off_prefix` ('Reasoning: low')
+still emits ~280 tokens of analysis before the answer, so the response needs ~390 tokens and 260 cannot hold it.
+The comment counted the answer and not the analysis that precedes it: a figure ASSUMED and written as if measured
+(BUG-794's shape, and the third instance of it caught in this one increment - see also BUG-1387 and the
+"~350-word source" that measures 499-536).
+
+FIX (LANDED 2026-11-10). `max_tokens` declared at 512 = 1.28x the longest observed completion (401). The superseded
+claim is QUOTED in the config beside the measurement rather than deleted (D-3038). Consequence, stated rather than
+hidden: the fixture's instrument fingerprint moved 77244fff0e661ba7 -> f7ed3a9ac5d089b2 and the 24 rows measured
+under the old identity are ORPHANED - they remain in governance/model_eval_checkpoint.jsonl and are never matched
+by `_row_key` again (BUG-1123's mechanism), and scripts/drift_gate.py reports them as `offline`, which is a count,
+not a FAIL. Cheap to absorb: the whole re-run is ~200 s.
+
+WHAT THIS DOES NOT FIX, NAMED RATHER THAN BUNDLED (D-3038). Every fixture that declares an answer budget for a
+model whose reasoning is only DAMPENED rather than off has the same exposure, and nothing currently prevents it:
+the harness cannot tell "the budget fit" from "the escalation covered it". A fixture whose items are measured at
+two different budgets should be refused or flagged at the CELL level, not silently accepted item by item. That is
+a harness change with its own blast radius and it is not taken here.
+## BUG-1389 (HIGH, OPEN 2026-11-10) — THE SEAT'S LOCAL RUNG IS REFUSED BY THE BENCH, SO ITS 168 STORED ROWS ARE THE NEWEST EVIDENCE IT WILL EVER HAVE UNTIL A DECLARATION LANDS
+
+FOUND BY TRYING TO MEASURE IT. T-313 increment 5 needed a reading of `summarisation_with_source` on the models
+that actually serve it, and the FIRST call on the seat's LOCAL rung refused to run:
+
+  OUTPUT CONTRACT REFUSED gemma-4-E4B-it-MLX-4bit: no thinking control reaches gemma-4-E4B-it-MLX-4bit: the
+  payload carries neither chat_template_kwargs nor thinking_budget ... Declare one at
+  config/pipeline_config.yaml#models.verifier BEFORE the draw (D-3421).
+  refusing to run: no requested model carries a declared thinking control - the draw would measure each of them
+  under its own chat template's default (D-3421)
+
+THE REFUSAL IS CORRECT AND THE STATE IT REVEALS IS NOT. D-3421 exists because an unbounded thinking default
+spends the declared answer budget on reasoning and the row then carries no answer object (MEASURED, Seed-OSS-36B
+2026-11-09: 2,444-3,634 reasoning tokens, 0 verdict objects on 4 of its 19 answered rows). Refusing is right. But
+gemma-4-E4B-it-MLX-4bit is a DIFFERENT case from the model that motivated the rail: it IS a thinking-capable
+model, its template DOES honour a lever, and the lever is simply not declared. So the rail is withholding a
+measurement that is available, and the consequence is concrete:
+
+  gemma-4-E4B-it-MLX-4bit currently holds 168 stored rows in governance/model_eval_checkpoint.jsonl across four
+  suites (stability 60, reviewing_verdict 48, summ_extractive 40, reviewing 20). MEASURED 2026-11-10: not one of
+  them can be re-measured, and not one new row can be added, until a control is declared. They are the newest
+  evidence this model will ever have, and nothing in the tree says so.
+
+WHY IT MATTERS BEYOND ONE MODEL. gemma-4-E4B is the LOCAL rung of TWO seats - `summarisation_with_source`
+(config/escalation_policy.yaml#fallback_3, "its ONE valid seat (D-3176)") - and the seat receipt for that role now
+reads MEASURED_AT_ACT on evidence from OTHER models. So the seat has a measurement at its act and a FROZEN rung
+underneath it. A seat whose local fallback cannot be re-verified is a seat that cannot notice its own fallback
+degrading, which is the D-3034 shape one layer down: a rung that reads as available.
+
+THE FIX IS ONE LINE AND IS PROVEN, NOT GUESSED. Read the model's own template rather than assuming (the BUG-1115
+discipline - a prefix string its tokenizer has no token for is not a control):
+  /Users/barn/.omlx/models/gemma-4-E4B-it-MLX-4bit/chat_template.jinja
+  line 183:  {%- if enable_thinking is defined and enable_thinking -%}  {{- '<|think|>\n' -}}
+The `<|think|>` token is injected ONLY when `enable_thinking` evaluates truthy, and line 179's outer condition
+merely decides whether a system turn is emitted at all. So `enable_thinking: false` IS a control WITH a referent
+for this model. `config/pipeline_config.yaml#models.verifier#thinking_off_models` already carries exactly that
+lever (`chat_template_kwargs: enable_thinking: false`) and gemma-4-E4B-it-MLX-4bit is simply absent from the list.
+
+WHY IT IS NOT FIXED IN THE SAME CHANGE (priced, not bundled - D-3038). Adding the id changes a PRODUCTION
+verifier surface (`models.verifier` is the rung the R5 reviewer and pipeline verification read), not just a bench
+selector, so it needs its own review and its own statement of what it does to the models already listed. It also
+moves gemma's `cfg_fp`, which means `_done_keys` will no longer match its 168 rows and the next bench run will
+RE-MEASURE them rather than skip them - the old rows stay in the file and stay regradable by
+scripts/drift_gate.py (its `offline` count is `ifp`-based, not `cfg_fp`-based), but the two identities must not be
+confused when the numbers are cited. Cost is one config line plus a bench run of four suites; the risk is that a
+verifier-path declaration lands without a measurement proving it suppresses thinking, which is precisely the
+failure mode of declaring the lever without checking the template.
+
+WHAT THIS RECORD DOES NOT CLAIM. That the fix is safe because the template says so - the template says the token
+is not injected; it does not say the model then answers without reasoning. The proof is a measurement (completion
+length and answer shape on a known suite before and after), and that measurement is the first thing to run once
+the declaration lands.

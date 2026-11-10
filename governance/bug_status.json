@@ -1738,9 +1738,13 @@
     {
       "id": "BUG-829",
       "title": "(MED - OPEN 2026-10-15) - the review surface's own agent panel defaults to a CLOUD provider",
-      "events": 1,
+      "events": 2,
       "artifacts": [
-        "config/zed/settings.json"
+        "check_harness_homes.py",
+        "client.yaml",
+        "config/agent_context.yaml",
+        "config/zed/settings.json",
+        "scripts/check_harness_homes.py"
       ]
     },
     {

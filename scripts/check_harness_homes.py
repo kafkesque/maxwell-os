@@ -14,7 +14,11 @@ KEY to read inside it, and what the declaration says it must hold. Each is class
 
   BOUND                    the home says what the declaration says.
   CONFLICT                 it does not — a reversal, printed WITH the decision and the row that own it.
-  WAITING-ON-A-HUMAN-WORD  no expectation is declared yet (`must_equal: null`): owner-owed, loud.
+  WAITING-ON-A-HUMAN-WORD  no expectation is declared yet (`must_equal: null`): owner-owed, loud. The home is STILL
+                           READ and its value PRINTED — a pending expectation is not an exemption from measurement
+                           (T-157: "a hand edit to one of them shows up as a reading").
+  NOT-INSTALLED            an `optional: true` fact whose home is not on this machine: printed, never BOUND (D-795)
+                           and never fatal (C26 — a surface nobody installed cannot be in breach).
   UNREADABLE / ABSENT      the home, the key or a pointer cannot be read: FATAL, never BOUND (D-795 — an absent
                            surface is never reported as clean, and a fact nobody can read is not a fact).
 
@@ -43,6 +47,11 @@ CONFIG = Path("config/agent_context.yaml")
 
 BOUND, CONFLICT, WAITING, FATAL_STATE, WITNESS_ABSENT = "BOUND", "CONFLICT", "WAITING-ON-A-HUMAN-WORD", "FATAL", \
     "WITNESS-ABSENT"
+#: A fact may declare `optional: true` when its home is a SURFACE THAT MAY SIMPLY NOT BE INSTALLED on the machine
+#: (C26: this tree is cross-platform, and a surface nobody installed cannot be in breach). Absence then reads
+#: NOT-INSTALLED - printed, never BOUND (D-795: an absent surface is never reported as clean) and never FATAL (a
+#: mandatory read of an optional surface would red the door on hardware that is merely different).
+NOT_INSTALLED = "NOT-INSTALLED"
 RC_OK, RC_FATAL, RC_OWNER_OWED = 0, 1, 2
 
 CONTROL_LABELS = (
@@ -187,29 +196,39 @@ def census(config: Path = CONFIG) -> dict[str, Any]:
                                "decided_by": [str(d) for d in fact["decided_by"]],
                                "row": str(fact.get("row") or ""), "key": "", "want": "", "have": ""}
         if not path.exists():
+            if fact.get("optional"):
+                row.update(state=NOT_INSTALLED, detail=f"the optional home is not installed: {path}")
+                rows.append(row)
+                continue
             row.update(state=FATAL_STATE, detail=f"the declared home does not exist: {path}")
             rows.append(row)
             continue
         try:
             want_raw = fact["must_equal"]
+            #: THE KEY IS RESOLVED AND THE HOME IS READ EVEN WHEN NOTHING IS DECLARED TO COMPARE IT TO (T-157).
+            #: A pending expectation is not an exemption from MEASUREMENT: the close condition is "a hand edit to one
+            #: of them shows up as a READING", and a WAITING row that carried no value would satisfy the state machine
+            #: while showing nobody what the home says - the reminder-without-a-measurement this rail exists to end.
+            keyed = key_path(str(fact["key"]), engine)
+            row["key"] = keyed
+            home_doc = load(path)
+            have_raw, found = dig(home_doc, keyed)
+            have = normalise(have_raw) if found else ""
             if want_raw is None:
-                row.update(state=WAITING, detail="no expectation declared yet — the owner's word decides it")
+                row.update(state=WAITING, have=have,
+                           detail="no expectation declared yet — the owner's word decides it")
+            elif not found:
+                row.update(state=FATAL_STATE,
+                           detail=f"the home does not carry the declared key {keyed!r} — a fact nobody can "
+                                  f"read is not a fact (D-795)")
             else:
                 want = resolve_pointer(str(want_raw)) if str(want_raw).startswith("@") else normalise(want_raw)
-                keyed = key_path(str(fact["key"]), engine)
-                row["key"] = keyed
                 row["want"] = want
-                home_doc = load(path)
-                have_raw, found = dig(home_doc, keyed)
-                if not found:
-                    row.update(state=FATAL_STATE,
-                               detail=f"the home does not carry the declared key {keyed!r} — a fact nobody can "
-                                      f"read is not a fact (D-795)")
-                elif normalise(have_raw) != want:
-                    row.update(state=CONFLICT, have=normalise(have_raw),
-                               detail=f"the home says {normalise(have_raw)!r}, the declaration says {want!r}")
+                if have != want:
+                    row.update(state=CONFLICT, have=have,
+                               detail=f"the home says {have!r}, the declaration says {want!r}")
                 else:
-                    row.update(state=BOUND, have=normalise(have_raw))
+                    row.update(state=BOUND, have=have)
         except HomeError as exc:
             row.update(state=FATAL_STATE, detail=str(exc))
         except SystemExit as exc:  # an unresolvable '@' pointer raises SystemExit inside the resolver
@@ -222,13 +241,15 @@ def census(config: Path = CONFIG) -> dict[str, Any]:
             "bound": sum(1 for row in rows if row["state"] == BOUND),
             "conflict": sum(1 for row in rows if row["state"] == CONFLICT),
             "waiting": sum(1 for row in rows if row["state"] == WAITING),
+            "not_installed": sum(1 for row in rows if row["state"] == NOT_INSTALLED),
             "fatal": sum(1 for row in rows if row["state"] == FATAL_STATE)}
 
 
 def report(rep: dict[str, Any], stream: Any = sys.stdout) -> None:
     """Print the census in the units the owner acts on: one line per fact, with its owner and its row."""
     print(f"harness homes: {rep['facts']} declared fact(s) | bound {rep['bound']} | conflicting "
-          f"{rep['conflict']} | waiting {rep['waiting']} | unreadable {rep['fatal']}", file=stream)
+          f"{rep['conflict']} | waiting {rep['waiting']} | not installed {rep['not_installed']} | unreadable "
+          f"{rep['fatal']}", file=stream)
     for row in rep["rows"]:
         owner = ",".join(row["decided_by"]) or "no decision"
         where = f"{row['home']}#{row['key']}" if row["key"] else row["home"]
@@ -237,6 +258,10 @@ def report(rep: dict[str, Any], stream: Any = sys.stdout) -> None:
             line += f", {row['row']}"
         if row["state"] in (CONFLICT, FATAL_STATE):
             line += f": {row.get('detail', '')}"
+        elif row["state"] == WAITING and row.get("have"):
+            #: A WAITING fact still SHOWS THE READING (T-157). Otherwise the owner is told a word is owed without
+            #: being told what the home currently says, and the value they are deciding about stays invisible.
+            line += f": the home says {row['have']!r} — nothing is declared to compare it to"
         print(line, file=stream)
     wit = rep["witness"]
     print(f"  engine counter witness: {wit.get('value') or wit['state']} ({wit['detail']})", file=stream)
@@ -252,21 +277,26 @@ def selftest() -> int:
         failures.append((label, detail))
 
     def fixture(root: Path, home_text: str, *, must_equal: Any = "vendor_b", key: str = "active_provider",
-                home_name: str = "harness_config", write_home: bool = True) -> Path:
+                home_name: str = "harness_config", write_home: bool = True, optional: bool = False,
+                home_file: str = "client.yaml") -> Path:
         if write_home:
-            (root / "client.yaml").write_text(home_text, encoding="utf-8")
+            (root / home_file).write_text(home_text, encoding="utf-8")
         cfg = root / "agent_context.yaml"
-        cfg.write_text(
-            "homes:\n"
-            f"  {home_name}: '{root / 'client.yaml'}'\n"
-            "  engine_stats: '/nonexistent/engine_stats.json#total_requests'\n"
-            "home_facts:\n"
-            "  - id: the_fact\n"
-            f"    home: {home_name}\n"
-            f"    key: '{key}'\n"
-            f"    must_equal: {json.dumps(must_equal)}\n"
-            "    decided_by: [D-295]\n"
-            "    row: T-157\n", encoding="utf-8")
+        lines = [
+            "homes:\n",
+            f"  {home_name}: '{root / home_file}'\n",
+            "  engine_stats: '/nonexistent/engine_stats.json#total_requests'\n",
+            "home_facts:\n",
+            "  - id: the_fact\n",
+            f"    home: {home_name}\n",
+            f"    key: '{key}'\n",
+            f"    must_equal: {json.dumps(must_equal)}\n",
+            "    decided_by: [D-295]\n",
+            "    row: T-157\n",
+        ]
+        if optional:
+            lines.append("    optional: true\n")
+        cfg.write_text("".join(lines), encoding="utf-8")
         return cfg
 
     with tempfile.TemporaryDirectory(prefix="harness_homes_") as tmp:
@@ -286,15 +316,33 @@ def selftest() -> int:
             mark(CONTROL_LABELS[1], "the conflict does not print what the home actually says")
 
         (root / "client.yaml").write_text("active_provider: vendor_b\n", encoding="utf-8")
-        waiting_cfg = fixture(root, "", must_equal=None)
+        #: The fixture carries a REAL mapping: a WAITING fact now READS its home, so an unparseable one is FATAL
+        #: (D-795 - an absent surface is never reported as clean) and an empty file could no longer prove the state.
+        waiting_cfg = fixture(root, "active_provider: vendor_b\n", must_equal=None)
         rep = census(waiting_cfg)
         if rep["rows"][0]["state"] != WAITING or rep["rc"] != RC_OWNER_OWED:
             mark(CONTROL_LABELS[2], f"a fact with no expectation read {rep['rows'][0]['state']} rc {rep['rc']}")
+        #: ...and it must still CARRY THE READING: T-157's close condition is "a hand edit to one of them shows up as
+        #: a reading", which a WAITING row with no value cannot do. Two claims, one state: the state and its evidence.
+        if rep["rows"][0].get("have") != "vendor_b":
+            mark(CONTROL_LABELS[2],
+                 f"a WAITING fact did not report what the home says (have={rep['rows'][0].get('have')!r})")
 
-        absent = fixture(root, "", write_home=False)
+        #: The absent case gets its OWN file name: pointed at client.yaml it was only ever absent because the WAITING
+        #: fixture before it happened to write an EMPTY file, so the control was coupled to another control's side
+        #: effect and would read BOUND the moment that fixture carried content (measured 2026-11-10).
+        absent = fixture(root, "", write_home=False, home_file="absent.yaml")
         rep = census(absent)
         if rep["rows"][0]["state"] != FATAL_STATE or rep["rc"] != RC_FATAL:
             mark(CONTROL_LABELS[3], f"an ABSENT home read {rep['rows'][0]['state']} rc {rep['rc']}")
+        #: ...and the SAME absence, declared OPTIONAL, is NOT-INSTALLED - printed, never BOUND (an absent surface is
+        #: never clean, D-795) and never FATAL (a mandatory read of an optional surface would red the door on a
+        #: machine that merely does not have it). The boundary is proved in BOTH directions by one control, because
+        #: a flag that only ever suppresses a FATAL would pass this control by suppressing everything.
+        rep = census(fixture(root, "", write_home=False, home_file="absent_optional.yaml", optional=True))
+        if rep["rows"][0]["state"] != NOT_INSTALLED or rep["rc"] != RC_OK:
+            mark(CONTROL_LABELS[3],
+                 f"an absent OPTIONAL home read {rep['rows'][0]['state']} rc {rep['rc']} (expected NOT-INSTALLED, 0)")
 
         cfg_key = fixture(root, "providers:\n  vendor_b:\n    enabled: true\n", key="providers.vendor_b.model")
         rep = census(cfg_key)

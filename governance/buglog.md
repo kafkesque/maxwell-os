@@ -40741,3 +40741,65 @@ SO THE HONEST CURRENT CLAIM IS: the ladder is green through every governance rai
 coverage list is meant to absorb a new untraced act discovered after the fact (declare the act and re-stamp the epoch,
 or accept a bounded, dated exception class) - and that is an owner word. NOTE FOR THE NEXT READER: re-running the
 whole-set ladder will still report exactly this one fault; that is a measured state, not an un-walked ladder.
+
+## BUG-829 (MED - OPEN 2026-10-15) - THE INVISIBILITY HALF IS FIXED AND THE VALUE HALF IS ONE OWNER WORD: A RAIL NOW READS THE FILE NO RAIL COULD SEE
+
+RE-MEASURED 2026-11-10, and the value has not moved in 26 days. `~/.config/zed/settings.json` (mtime 2026-10-15
+19:43, the day this bug was filed) still declares `agent.default_model = {provider: "deepseek", model:
+"deepseek-v4-pro", effort: "high", enable_thinking: true}`. The SAME file declares a local provider -
+`language_models.openai_compatible.OMLX` -> `http://127.0.0.1:11435/v1`, with three local models - so both remedies
+this bug names were one edit away the whole time.
+
+WHAT WAS ACTUALLY BROKEN, and it is the sentence the bug wrote: "No rail in this repository can see this file - it
+lives outside the repo". A C3/C22 breach that no instrument reads is not a slow bug, it is an INVISIBLE one, and it
+survived a month of `just health` runs that were all telling the truth about everything they could see.
+
+FIXED, AND IT NEEDED NO NEW RAIL. T-157's own close condition names this file by hand ("the Zed settings that
+BUG-829 concerns"), and `scripts/check_harness_homes.py` already reads every declared
+`config/agent_context.yaml#home_facts` entry back from the home that owns it. So the file became a DECLARATION, not a
+script: `homes.zed_settings` plus one fact, `zed_agent_default_provider`, keyed on
+`agent.default_model.provider`. Zed writes JSON5 (trailing commas) and the rail's reader is YAML - which parses it,
+measured - so no second parser was written (C12: one reader per format, and the format was already readable).
+
+`must_equal: null` IS THE TRUTHFUL STATE, NOT AN OMISSION. The remedy is this bug's own two options - (i) bind the
+panel to the local engine, or (ii) record the cloud default as an EXPLICIT opt-in - and a C22 choice belongs to the
+owner. So the fact reads WAITING-ON-A-HUMAN-WORD and prints the measured value on every run:
+
+  WAITING-ON-A-HUMAN-WORD  zed_agent_default_provider (zed_settings#agent.default_model.provider) — D-3044, T-157:
+  the home says 'deepseek' — nothing is declared to compare it to
+
+rc 2, which the recipe maps to ok: loud, never fatal (BUG-457). The word owed is now owed about a number the reader
+can see, which is the difference between a decision and a note nobody opens.
+
+THREE THINGS THE RAIL LEARNED ON THE WAY, each because a control caught it.
+1. A WAITING fact never READ its home: the state machine was satisfied without a measurement, so a hand edit to a
+   fact awaiting a decision would have shown nothing. Now the key is resolved and the home is read in EVERY state, and
+   the value is printed for WAITING (T-157's close condition is literally "a hand edit to one of them shows up as a
+   reading").
+2. A fact may now declare `optional: true`, and its absence reads NOT-INSTALLED - printed, never BOUND (D-795) and
+   never FATAL. Without it, declaring a surface that a cross-platform tree need not have (C26) would have reddened the
+   door on a machine that merely does not run Zed: a repair that cascades is not a repair.
+3. THE SELFTEST'S OWN ABSENT-HOME CONTROL WAS PASSING BY ACCIDENT. It pointed at `client.yaml` and was only ever
+   "absent" because the WAITING fixture before it happened to write an EMPTY file; the moment that fixture carried
+   content the control read BOUND - i.e. the control was coupled to another control's side effect (BUG-577's class one
+   layer down). It now names its own file, and the optional/required boundary is proved in BOTH directions by that one
+   control, since a flag that only suppresses a FATAL would otherwise pass by suppressing everything.
+
+WHAT IS STILL OWED, and it is exactly two things.
+- THE VALUE (owner word, one edit to ~/.config/zed/settings.json): EITHER set `agent.default_model` to
+  `{provider: "OMLX", model: <a name from the OMLX available_models list>}` - the local path - OR record the cloud
+  default as an explicit opt-in with its decision, which C22 permits. Then declare the expectation
+  (`must_equal: OMLX`, or the opted provider) and the fact becomes BOUND and drift-proof in both directions.
+- T-157 ALSO NAMES "the harness job map", which this fact does not cover, so T-157 stays OPEN on that alone.
+
+NOT A LEAK: that home carries API keys in the same file. The rail reads the parsed document and prints ONE declared
+key (the provider id); it never echoes the home, and the fact set deliberately names no key-shaped path.
+
+EVIDENCE. `check_harness_homes.py --selftest` 7/7 (both directions of the optional boundary); live census 8 facts /
+7 BOUND / 1 WAITING / rc 2; R5 deep APPROVE a284bdb247c86de7; ruff clean. THE WHOLE-SET RE-RUN, measured and
+dated: `just health-full` the same day (234 declaring lines, 1155.5s, one pass) reported `1 fault(s)`, and that fault
+is BUG-1374's delegate coverage. THAT RUN PRECEDED THIS DECLARATION - its captured line reads "7 declared fact(s)" -
+so it fixes the state this block started from, not the state it ends in: the new fact's own line was re-measured on
+its own afterwards (selftest 7/7, rc 2, which both callers map to ok), and a second 19-minute pass was not taken to
+re-confirm one line whose rc is fixed by construction. Stated this way so the next reader is not handed a whole-set
+verdict that did not include the change it appears to bless.

@@ -65,6 +65,12 @@ homes:
   server_settings: '~/.omlx/settings.json'                       # the server's launch-time source of truth
   declaration: '~/.config/goose/custom_providers/maxwell_omlx.json'
   harness_config: '~/.config/goose/config.yaml'                  # top-level GOOSE_* keys = the env defaults
+  #: T-157/BUG-829: THE REVIEW SURFACE'S OWN AGENT PANEL. The one home inside a harness that nothing here could see,
+  #: which is why a cloud default on the surface used to review governed work stayed invisible for months. Zed writes
+  #: JSON5 (trailing commas), and this rail's reader is YAML - which parses it, measured 2026-11-10 - so the fact
+  #: needs no second parser. `optional: true` because Zed may simply not be installed (C26); an absent surface then
+  #: reads NOT-INSTALLED, printed and never clean and never fatal.
+  zed_settings: '~/.config/zed/settings.json'
   cache_ledger: '~/.local/share/goose/sessions/sessions.db#usage_ledger'
   # T-174/T-157: the ENGINE'S OWN request counter. The one witness that says whether a session was served
   # BY THIS MACHINE, read here so the answer is a line in `just health` instead of a probe somebody
@@ -171,6 +177,30 @@ home_facts:
       (32,768 / 227.4 tok/s = 144.1 s), and turn_budget.transport_wall already bounds it to
       per_turn_budget_s + slack = 90..180 s. Declared at 120 s it cancelled BOTH the turn and the compaction that
       would have shrunk the session, so the session could never recover.
+
+  # ── T-157/BUG-829 (RE-MEASURED 2026-11-10, open since 2026-10-15): THE REVIEW SURFACE'S OWN AGENT DEFAULT.
+  # `~/.config/zed/settings.json` declares `agent.default_model = {provider: deepseek, model: deepseek-v4-pro,
+  # effort: high}` - an AMBIENT cloud route on the surface adopted to review governed work, which C3 forbids and C22
+  # permits only as an EXPLICIT opt-in. BUG-829's stated defect was never the value: it was that "no rail in this
+  # repository can see this file", so the panel could leave the machine while every declaration here looked right.
+  # It is now a READING, and the same file already declares a local provider (`language_models.openai_compatible.OMLX`
+  # -> http://127.0.0.1:11435/v1), so both remedies are one edit away and neither needs a second home.
+  # `must_equal: null` is the TRUTHFUL state, not an omission: the remedy is the owner's choice between binding the
+  # panel to the local engine (option i) and recording the cloud default as an explicit opt-in (option ii), and a
+  # rail may not make a C22 choice for the owner. The value is MEASURED on every run regardless, so the word owed is
+  # owed about a number the reader can see, not about a note nobody opens.
+  - id: zed_agent_default_provider
+    home: zed_settings
+    key: 'agent.default_model.provider'
+    must_equal: null
+    optional: true
+    decided_by: [D-3044]
+    row: T-157
+    because: >-
+      a review surface answering from a cloud provider reviews governed work with a model that left the machine
+      (C3); C22 allows that only when it is EXPLICIT, never ambient. T-157's close condition names this home by name
+      ("the Zed settings that BUG-829 concerns"), so the instrument that reads the session provider and the model pin
+      reads this one too, and a silent re-bind in EITHER direction is a reading rather than a discovery.
 
 parity_rule:
   statement: 'served_window == declared_context_limit for every model the harness may run'

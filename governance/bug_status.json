@@ -3108,10 +3108,14 @@
     {
       "id": "BUG-1380",
       "title": "(HIGH, OPEN 2026-11-10) \u2014 THE REGISTER SAYS gpt-oss CAN TAKE 131,072 TOKENS AND THE ENGINE REFUSES 32,866: NOTHING CONTESTS A DECLARED",
-      "events": 1,
+      "events": 2,
       "artifacts": [
+        "agent_context.yaml",
         "config/agent_context.yaml",
-        "scripts/hardware_calibrate.py"
+        "config/hardware_profile.yaml",
+        "omlx/model_settings.json",
+        "scripts/hardware_calibrate.py",
+        "scripts/measure_prefill.py"
       ]
     },
     {

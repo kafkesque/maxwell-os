@@ -41285,3 +41285,107 @@ wrong one, so testing against it would certify a seat that cannot be served.
 `gpt-oss-20b-MXFP4-Q8` with `roles` containing `plan`/`analyze`, `fits: true`, and no field naming a window; the
 engine reports `max_model_len=32768`. GREEN = such a row is EXCLUDED from `plan`/`analyze` with the arithmetic
 named (`32768 < 131072 declared min_ctx`), and a candidate that meets it is not excluded.
+## BUG-1380 UPDATE 2026-11-10 (owner asked for the recommendation) — THE ROOT CAUSE IS AN EXPLICIT PER-ID GRANT, THE FOUR MODELS ARE CAPPED BY THE SAME KNOB, AND THE THREE QUANTITIES COLLAPSED INTO ONE NUMBER ARE THE ACTUAL DEFECT
+
+**MEASURED, in the order it was taken.** (1) The engine's own catalog: `GET /v1/models/status` reports
+`model_context_length` (the artifact's own config) beside `max_context_window` (what THIS ID is granted). For
+`gpt-oss-20b-MXFP4-Q8` those read **131072** and **32768**. (2) The settings store names the knob exactly:
+`~/.omlx/model_settings.json#models.gpt-oss-20b-MXFP4-Q8.max_context_window = 32768`. (3) The grant is not a
+capability: the SAME weights, served under the namespaced id, took a **50,179-token cold prompt (cached_tokens 0)
+at 198.82 t/s** today —
+
+    python3 scripts/measure_prefill.py --model mlx-community--gpt-oss-20b-MXFP4-Q8 --tokens 50082 --max-tokens 32 --json
+    -> prompt_tokens 50179, prefill_tps 198.82, cached 0, 5m49s
+
+which REPRODUCES the register's own 2026-10-14 reading (50,082 accepted). The register was right about the
+ARTIFACT and the id was granted less. (4) It is not one model. **Four canonical ids carry the identical explicit
+grant of 32,768 while their artifacts declare 131,072 or 262,144, and their namespaced twins are UNCAPPED:**
+
+| id | artifact ctx (`model_context_length`) | granted (`max_context_window`) | namespaced twin's grant |
+|---|---|---|---|
+| Phi-4-mini-instruct-8bit | 131072 | **32768** | — |
+| Qwen3-Coder-30B-A3B-Instruct-MLX-4bit | 262144 | **32768** | 262144 |
+| gemma-4-E4B-it-MLX-4bit | 131072 | **32768** | 131072 |
+| gpt-oss-20b-MXFP4-Q8 | 131072 | **32768** | 131072 |
+
+Of the 14 `model_settings` entries, six carry an explicit `max_context_window` and the rest inherit the artifact's
+native window; the four above carry a value FOUR TIMES below it. Those four are also the harness's own loop models,
+and 32,768 is exactly `GOOSE_CONTEXT_LIMIT`, so the grant is COHERENT for a loop turn and INCOHERENT for
+`plan`/`analyze`, which the same candidates declare at 131,072.
+
+**THE DEFECT IS A CATEGORY ERROR, NOT A WRONG NUMBER — and this is why the buglog's three original exits were each
+insufficient.** Three different quantities are being compared as if they were one:
+
+    a ROLE REQUIRES a context    `roles.plan.min_ctx = 131072`        (config/hardware_profile.yaml#roles)
+    an ID is GRANTED a context   `max_context_window = 32768`         (the engine's per-id setting)
+    an ARTIFACT CAN hold one     `model_context_length = 131072`      (the model's own config)
+
+`agent_context.yaml#measured_20261014.served` names the SECOND and recorded the THIRD, and BUG-1381's eligibility
+hole exists because the FIRST is never compared to the SECOND at all. So: **(c) is refuted** — the alias map already
+declares the two ids one subject (D-3421), and the 50,179-token reading is the same bytes answering. **(a) alone is
+wrong** — writing 32,768 into the register as the model's window would launder a grant into a capability and
+permanently understate four artifacts. **(b) alone is premature** — the grant may be a deliberate loop-turn value,
+and raising it on a guess would change engine KV behaviour for the four models the harness uses most.
+
+**RECOMMENDATION (S-tier): declare the three quantities separately, contest the one that CAN be contested, and
+make eligibility read the GRANT.** Concretely, and in this order:
+1. `config/hardware_profile.yaml#candidates[*].served_ctx` becomes the ID's grant per candidate — one number, one
+   provenance (`engine: max_context_window`, measured at, engine version). Not a capability claim.
+2. `agent_context.yaml#measured_20261014.served` is corrected to what "served" means: the grant (32,768), with the
+   2026-10-14 reachability line kept and dated as an ARTIFACT reading taken before the grant was applied — and
+   today's 50,179-token reading appended as its reproduction.
+3. BUG-1381's eligibility test reads `served_ctx` against `role.min_ctx` and fails closed with the arithmetic named
+   (`32768 < 131072 declared min_ctx`). The four capped candidates then cannot claim plan/analyze, and the refusal
+   happens AT THE SEAT instead of at the first long turn.
+4. The missing CONTEST becomes a rail that compares every declared `served_ctx` to the engine's own
+   `max_context_window`, so a setting changed behind the tree reads RED rather than as folklore (BUG-1201's shape,
+   the missing half of this bug).
+5. ONLY THEN, as a separate reversible act with its own evidence: decide per artifact whether to raise the grant,
+   which requires a residency check (a 4x window is a 4x KV working set) AND a class-context reading at 131,072
+   before any seat is given the role — otherwise a false negative is swapped for a false positive.
+
+**WHY THIS IS THE FUTUREPROOF SHAPE AND NOT OVER-ENGINEERING.** It adds no number that is not already measured by the
+engine, it makes the 32,768 VISIBLE where today it is an invisible setting, and it turns "which window is true" into
+a question each quantity answers for itself. **Nothing is edited by this update** — steps 1–4 are a config + resolver
+act with one new declaration home, and each is reversible without touching engine state.
+## BUG-829 (MED, CLOSED 2026-11-10) — THE PANEL'S DEFAULT IS NOW THE LOCAL ENGINE, and the two things the owner was asked to run both came back positive: the DEFAULT is sovereign and the engine's own counter MOVED
+
+**CLOSED BY THE OWNER'S OWN CONFIRMATION RUN, read here rather than taken on trust (2026-11-10 ~17:30).** The bug
+filed on 2026-10-15 said the surface being adopted as the REVIEW surface carried a native agent that left the
+machine by default, and that no rail in this repository can see the file at all — so the only way to close it was
+to measure the file and the engine together, which is what these two readings do.
+
+**(1) THE DEFAULT IS LOCAL — `~/.config/zed/settings.json`, read as bytes, not as a claim.**
+
+    "default_model": {
+      "effort": "high",
+      "enable_thinking": true,
+      "provider": "OMLX",
+      "model": "Qwen3.6-35B-A3B-oQ4e-mtp",
+    },
+
+`provider: OMLX` is the sovereign engine bound at `http://127.0.0.1:11435/v1` in the same file, so option (i) is
+the one that landed: the panel is bound locally. The `deepseek2` block (`api_url: https://api.deepseek.com/v1`,
+`deepseek-v4-flash`, `deepseek-v4-pro`) is STILL DECLARED, and that is C22's shape rather than a defect — a provider
+that is available for an EXPLICIT opt-in is permitted; a DEFAULT that leaves the machine is what the bug named.
+
+**(2) THE ENGINE'S OWN COUNTER MOVED — the reading the owner was given, re-taken.**
+
+    ~/.omlx/stats.json  "total_requests": 613160     (613021 at the pre-run reading)
+
+The owner's command prints nothing on this file because the JSON is pretty-printed and the number follows a SPACE
+(`"total_requests": 613160`), which is why the grep pattern `"total_requests":[0-9]*` matched the key and no digits.
+The corrected reading, which is what a future run should use:
+
+    python3 -c "import json,pathlib; print(json.load(open(pathlib.Path.home()/'.omlx/stats.json'))['total_requests'])"
+
+**(3) ONE COINCIDENCE WORTH NAMING, because it is not one.** The panel's default model is `Qwen3.6-35B-A3B-oQ4e-mtp`,
+which is EXACTLY the model D-3424 seated for `brain` hours earlier on a measured cold-turn cost. The review surface
+and the seat now agree, and neither was chosen to agree with the other.
+
+**RESIDUAL, NAMED SO IT IS NOT MISTAKEN FOR CLEAN.** (a) `enable_thinking: true` with `effort: high` is a SESSION
+knob this repository deliberately strips from BATCH WORKERS (`pipeline/harness_env.py#worker_strip`, T-175/BUG-792:
+a worker pays its whole prompt again and gains nothing from a deeper thought budget) — it is correct for an
+interactive panel and must never be inherited by one. (b) The settings file is JSONC (trailing commas at lines 18
+and 21), so any future reader must parse it as JSONC or as text; no CODE reads it today, which is the same blind
+spot this bug was filed about and is unchanged by its closure.

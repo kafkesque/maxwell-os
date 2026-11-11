@@ -258,7 +258,10 @@ tasks:
     to tools/eval_seat_fixtures.py, leaving 67,046 + 44,476 bytes, with SEVEN instrument digests asserted byte-identical across the move so the split is provably inert (BUG-1123). THE ORDERING CONSTRAINT
     IS NOW KNOWN AND IS NOT OBVIOUS: check_boundary_rehearsal materialises the tree with git archive HEAD and overlays only the DECLARED mutation subjects, so a NEW module cannot be declared as a consumer
     in the commit that first adds it - the rehearsal then refuses a file it cannot see, and the declaration and the file must land in SEPARATE commits. STILL OPEN FOR THE FILES THIS ROW NAMES (stage4_merge.py,
-    stage2_extract.py). AND THE NEXT ONE IS ALREADY VISIBLE: tools/model_eval_suite.py is 95,064 bytes, 4,936 from the same cliff, so the next fixture added there crosses it.'
+    stage2_extract.py). AND THE NEXT ONE IS ALREADY VISIBLE: tools/model_eval_suite.py is 95,064 bytes, 4,936 from the same cliff, so the next fixture added there crosses it. UPDATE, SAME DAY: THE PREDICTED
+    CROSSING HAPPENED WITHIN THE HOUR. The BUG-1391 guard took tools/model_eval_suite.py to 101,835 bytes, so the harness''s KNOWN-ANSWER CONTROLS moved to tools/model_eval_suite_controls.py (84,009 + 21,161,
+    both reviewable), proved inert by diffing the whole --selftest output before and after (39 lines, byte-identical). TWO CROSSINGS, TWO SPLITS, ZERO CAP RAISES - and both splits were verified the same
+    way: the instruments'' digests and the controls'' printed output, unchanged.'
 - id: R-1
   priority: MUST
   state: rule
@@ -2830,7 +2833,17 @@ tasks:
     that ignores that clause still scores 12/12; it is printed and reachable and unexercised. AND THE TRAP IT SURFACED IS NOW A BUG: BUG-1391 - a set in a grader closure re-fingerprints its instrument on
     EVERY process, MEASURED 3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under PYTHONHASHSEED 1 / 99999 / random and 501d2e6a2290d03a under all three once the cell became a sorted tuple - is the
     SECOND occurrence in four fixtures, and it stays OPEN until a refusal in _grader_identity lands. Named, priced and deliberately not bundled. WHAT REMAINS IN THIS TASK: that guard, and a repeat draw
-    on a widened cell before any seat ROUTE may move.'
+    on a widened cell before any seat ROUTE may move. AND THE ONE THING INCREMENT 5 LEFT OPEN IS NOW SHUT: BUG-1391 FIXED 2026-11-10. `_grader_identity` RAISES `IdentityTrap` when any closure cell holds
+    a set or frozenset - recursively, because a dict holding a set is the same defect, depth-capped, naming the cell, the path inside it and the one-line remedy. THE ALTERNATIVE WAS REJECTED ON PURPOSE:
+    canonicalising sets to sorted lists before hashing would stop the digest moving, but a grader that ITERATES a set is NON-DETERMINISTIC, so canonicalising would hand it a STABLE identity - an unstable
+    digest only re-measures, a FALSE one pools two differently-behaving graders behind one number. IT FAILS CLOSED, WHICH TOOK A SECOND EDIT: `except IdentityTrap: raise` now sits BEFORE `_instrument_fp`
+    broad handler, because degrading to fp=None would read as no instrument identity and POOL rows instead of refusing. FOUR CONTROLS, one of which failed against a CORRECT guard because the message said
+    `allowed` where the control expected `''allowed''`: the controls were kept and the MESSAGE was made Python-shaped, because loosening a control to match whatever the code prints is how a control stops
+    controlling. PROVED INERT: all seven live digests identical under PYTHONHASHSEED 1 and 99999, so no stored row is orphaned and the guard can only bite a grader written from now on. THE GUARD ALSO CROSSED
+    THE CAP IT WAS DOCUMENTING: tools/model_eval_suite.py reached 101,835 bytes, so the harness KNOWN-ANSWER CONTROLS moved to tools/model_eval_suite_controls.py (84,009 + 21,161, both reviewable) - the
+    SECOND crossing of the same cap in one session and the fourth file overall - and the move is proved inert by diffing the entire --selftest output before and after: 39 lines, byte-identical, which also
+    proves that no mutation `marker` moved because every marker matches a control LABEL. WHAT REMAINS IN THIS TASK: a repeat draw on a widened cell before any seat ROUTE may move, and the same reading for
+    each seat as its own fixture is widened. No route has moved and none is proposed.'
 - id: T-314
   priority: MUST
   state: done

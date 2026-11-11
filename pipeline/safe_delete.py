@@ -213,8 +213,75 @@ def _verify_backup(src, dest):
     return True, f"{dst_count} file(s) / {dst_bytes} B verified (content-identical)"
 
 
-def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
-    """Backup then delete the target path."""
+def _prove_git_holds(path: Path, blob_sha: str, repo: Path = ROOT) -> tuple[bool, str]:
+    """Prove that git holds THESE BYTES, present AND reachable - the licence for deleting without a vault copy.
+
+    THE PROTOCOL THIS ANSWERS (BUG-1402, MEASURED 2026-11-11). Step 1 of this tool copies the target into
+    `backup/deletions/` and then deletes the original. For the class the copy was written for - pipeline output
+    whose only redundancy is that copy - that is exactly right. For a pre-image whose redundancy is EXTERNAL to
+    the filesystem it is a net-zero move reported as a reclamation: 0.73 GiB leaves `backups/` and 0.73 GiB
+    arrives in a vault whose own rotation is declared and unbuilt. The bytes that make it safe are in git's
+    object store, so the honest act is to delete the copy and name the blob on the receipt.
+
+    FOUR FACTS, and no three of them are sufficient:
+      1. the target is a FILE - one blob names one byte-set, and a directory is a TREE, so it is refused;
+      2. `git hash-object <path>` equals `blob_sha` - the bytes on disk ARE the blob, not merely a name git
+         knows. This is the BUG-1401 distinction paid in code: a pre-image taken while its subject was DIRTY is
+         a different byte-set, and 412 of 1,048 pre-images are exactly that;
+      3. `git cat-file -e <blob_sha>` answers - the object is PRESENT;
+      4. `git rev-list --objects --all` names it - the object is REACHABLE, so the next `git gc --prune` keeps it.
+    (3) without (4) is the trap measured on 2026-11-11: 11 of 638 pre-image blobs are present and unreachable,
+    i.e. deleting on presence alone would lose bytes that a routine housekeeping run was about to discard anyway.
+
+    `repo` is a parameter so the control can prove all four directions inside a TemporaryDirectory - a control
+    that asserts against the LIVE object store is testing the weather (D-2676), not this function.
+    """
+    target = Path(path)
+    if not target.is_file():
+        return False, "not a FILE: one blob names one byte-set, and a directory is a tree - refused"
+    try:
+        rel = target.resolve().relative_to(Path(repo).resolve()).as_posix()
+    except ValueError:
+        return False, f"outside the repository ({repo}) - git cannot hold these bytes"
+    sha = str(blob_sha or "").strip()
+    if len(sha) < 8:
+        return False, f"not a blob sha: {blob_sha!r}"
+
+    def _git(*argv: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["git", *argv], cwd=repo, input=stdin, capture_output=True, text=True, check=False
+        )
+
+    try:
+        hashed = _git("hash-object", rel)
+        present = _git("cat-file", "-e", sha)
+        reachable = _git("rev-list", "--objects", "--all")
+    except OSError as exc:
+        return False, f"git is not runnable ({exc}) - an unreadable object store is UNKNOWN, never held"
+    if hashed.returncode != 0:
+        return False, f"git could not hash {rel} ({hashed.stderr.strip()[:120]})"
+    on_disk = hashed.stdout.strip()
+    if on_disk != sha:
+        return False, (f"the bytes on disk are blob {on_disk[:16]}..., not {sha[:16]}... - "
+                       "a pre-image of a DIRTY file holds bytes git never committed (BUG-1401)")
+    if present.returncode != 0:
+        return False, f"blob {sha[:16]}... is not PRESENT in the object store"
+    if reachable.returncode != 0:
+        return False, "the object store is unreadable, so REACHABILITY cannot be ruled out - refused"
+    if not any(line.split(" ", 1)[0] == sha for line in reachable.stdout.splitlines() if line):
+        return False, (f"blob {sha[:16]}... is PRESENT but REACHABLE from no ref - `git gc --prune` may remove it, "
+                       "so deleting on this licence could lose the bytes silently (BUG-1402)")
+    return True, f"git holds these bytes: blob {sha[:16]}..., present and reachable from a ref"
+
+
+def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None, git_proof=None):
+    """Backup then delete the target path, or - when git PROVES it holds the bytes - delete with no copy.
+
+    `git_proof` is a blob sha. It is not a bypass: the four facts in `_prove_git_holds` are demanded
+    BEFORE the four-axis rail, and a proof that fails deletes nothing. What it changes is the vault: a
+    byte-set that git already holds needs no second copy on this filesystem, and copying it would make
+    the reclamation net-zero while the receipt claimed success (BUG-1402).
+    """
     path = Path(path)
     if not path.exists():
         print(f"❌ Path does not exist: {path}")
@@ -237,6 +304,17 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
         print("   Read the full verdict, nothing is deleted:  python3 scripts/check_delete_target.py <path>")
         sys.exit(1)
 
+    # THE GIT LICENCE, ASKED FIRST (BUG-1402). A proof that fails must cost nothing: asking it before the
+    # free-space pre-flight and before any copy means a refused licence deletes and writes nothing.
+    git_detail = ""
+    if git_proof:
+        proven, git_detail = _prove_git_holds(path, git_proof)
+        if not proven:
+            print(f"⛔ REFUSING (git does not hold these bytes): {path}")
+            print(f"   {git_detail}")
+            print("   Nothing was copied and nothing was deleted. Without the proof this is an owner-word act.")
+            sys.exit(1)
+
     # FREE-SPACE PRE-FLIGHT (BUG-261, 2026-09-17): this function COPIES the target into
     # backup/deletions/ before deleting, so the operation needs ~2x the target size free.
     # On 2026-09-17 a 19 GB model was reclaimed on a volume with 24 GB free; the copy drove
@@ -251,7 +329,8 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
         need = (sum(f.stat().st_size for f in path.rglob('*') if f.is_file())
                 if path.is_dir() else path.stat().st_size)
         free = shutil.disk_usage(str(path.parent)).free
-        if need > free * 0.5 and os.environ.get('MAXWELL_SAFE_DELETE_LARGE') != '1':
+        #: skipped ONLY under a git licence, because then no copy is made and the 2x figure does not apply.
+        if not git_proof and need > free * 0.5 and os.environ.get('MAXWELL_SAFE_DELETE_LARGE') != '1':
             print(f"🛑 REFUSING: backing up {get_size_str(path)} needs ~{need / 1e9:.1f} GB free "
                   f"but only {free / 1e9:.1f} GB is available.")
             print('   This function copies before deleting, so the free space must exceed the '
@@ -265,6 +344,35 @@ def backup_then_delete(path, reason, no_confirm=False, maxwell_confirmed=None):
     # Create timestamped backup. Microsecond precision + a disambiguation loop close the
     # second-precision collision that could reuse a backup dir and silently clobber a prior backup
     # (R5 concern, BUG-1139): a deletion tool must never overwrite an earlier backup.
+    if git_proof:
+        #: THE VAULT IS THE OBJECT STORE. Printing the sha is the receipt: a later reader can prove the bytes
+        #: were recoverable at the moment of deletion without asking this tool anything.
+        print(f"\n{'=' * 60}")
+        print(f"SAFE DELETE (git-licensed, no vault copy) — {path}")
+        print(f"{'=' * 60}")
+        print(f"  Size:    {get_size_str(path)}")
+        print(f"  Reason:  {reason or 'Not specified'}")
+        print(f"  Licence: {git_detail}")
+        print()
+        if maxwell_confirmed:
+            confirmed = True
+            print(f"  ✅ Maxwell-confirmed: {maxwell_confirmed}")
+        elif no_confirm:
+            confirmed = True
+        else:
+            confirmed = input(f"  Delete {path} (git holds these bytes)? [y/N] ").strip().lower() == "y"
+        if not confirmed:
+            print("  ⏹️  Cancelled. Nothing was deleted and nothing was copied.")
+            sys.exit(0)
+        try:
+            path.unlink()
+        except OSError as exc:
+            print(f"  ❌ Delete failed: {exc}")
+            sys.exit(1)
+        print(f"  ✅ Deleted: {path}")
+        print(f"  📦 Vault: none needed — recovered from git: git cat-file -p {git_proof}")
+        return
+
     base = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     backup_subdir = BACKUP_DIR / base
     n = 1
@@ -355,8 +463,11 @@ def selftest():
     import inspect
 
     failures: list[str] = []
+    checks = 0
 
     def check(name, cond, detail=""):
+        nonlocal checks
+        checks += 1
         if cond:
             print(f"  PASS {name}")
         else:
@@ -402,10 +513,49 @@ def selftest():
         ok_short, detail_short = _verify_backup(src, short)
         check("a short backup is REFUSED (never delete on hope)", ok_short is False, detail_short)
 
+    # F. THE GIT LICENCE (BUG-1402), in a FIXTURE repository so the control never reads the live object store
+    #    (D-2676). BOTH DIRECTIONS on all four facts: a committed file must be provable, and every way of NOT
+    #    holding the bytes - a modified file, a wrong sha, a dangling blob, a directory - must be refused. A
+    #    control that only forbids would also pass if the proof refused everything.
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td) / "repo"
+        repo.mkdir()
+        env_git = ["git", "-c", "user.email=selftest@example.invalid", "-c", "user.name=selftest"]
+        subprocess.run([*env_git, "init", "-q"], cwd=repo, capture_output=True, check=False)
+        subject = repo / "decisions.yaml"
+        subject.write_text("committed bytes\n", encoding="utf-8")
+        subprocess.run([*env_git, "add", "decisions.yaml"], cwd=repo, capture_output=True, check=False)
+        subprocess.run([*env_git, "commit", "-qm", "fixture"], cwd=repo, capture_output=True, check=False)
+        blob = subprocess.run(["git", "hash-object", "decisions.yaml"], cwd=repo,
+                              capture_output=True, text=True, check=False).stdout.strip()
+        ok, detail = _prove_git_holds(subject, blob, repo=repo)
+        check("a COMMITTED file's bytes are proven held (present AND reachable)", ok is True, detail)
+
+        subject.write_text("DIRTY bytes git never saw\n", encoding="utf-8")
+        ok, detail = _prove_git_holds(subject, blob, repo=repo)
+        check("a file whose bytes are NOT the blob is refused - the dirty pre-image (BUG-1401)",
+              ok is False and "never committed" in detail, detail)
+
+        subject.write_text("committed bytes\n", encoding="utf-8")
+        ok, _ = _prove_git_holds(subject, "0" * 40, repo=repo)
+        check("a WRONG sha is refused (the proof names the blob it verified)", ok is False)
+
+        dangling = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo,
+                                  input="never committed\n", capture_output=True, text=True,
+                                  check=False).stdout.strip()
+        orphan = repo / "orphan.txt"
+        orphan.write_text("never committed\n", encoding="utf-8")
+        ok, detail = _prove_git_holds(orphan, dangling, repo=repo)
+        check("a DANGLING blob (present, reachable from no ref) is refused - gc may prune it (BUG-1402)",
+              ok is False and "REACHABLE" in detail, detail)
+
+        ok, _ = _prove_git_holds(repo, blob, repo=repo)
+        check("a DIRECTORY is refused (one blob names one byte-set)", ok is False)
+
     if failures:
         print(f"FAIL safe_delete selftest: {len(failures)} control(s) failed: {', '.join(failures)}")
         return 1
-    print("ok safe_delete selftest: 7/7 controls")
+    print(f"ok safe_delete selftest: {checks - len(failures)}/{checks} controls")
     return 0
 
 
@@ -425,6 +575,12 @@ def main():
     )
     parser.add_argument(
         "--list-pending", action="store_true", help="List all deletion backups"
+    )
+    parser.add_argument(
+        "--git-proof",
+        metavar="BLOB_SHA",
+        help="delete WITHOUT a vault copy because git holds these bytes (verified present AND reachable, "
+             "BUG-1402); the proof is demanded before anything is copied or removed",
     )
     parser.add_argument(
         "--selftest", action="store_true", help="Run the BUG-1102 four-axis gate known-answer controls"
@@ -448,6 +604,7 @@ def main():
         reason=args.reason,
         no_confirm=args.no_confirm,
         maxwell_confirmed=args.maxwell_confirmed,
+        git_proof=args.git_proof,
     )
 
 

@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1246,
-  "open_n": 308,
-  "closed_n": 936,
+  "open_n": 306,
+  "closed_n": 938,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3141,27 +3141,6 @@
         "check_register_divergence.py",
         "governance/buglog.md"
       ]
-    },
-    {
-      "id": "BUG-1402",
-      "title": "(MED, OPEN 2026-11-11) \u2014 THE RECLAIM PATH NETS ZERO: the one deletion door copies before it deletes, so rotating git-redundant pre-images",
-      "events": 1,
-      "artifacts": [
-        "config/retention.yaml",
-        "pipeline/safe_delete.py",
-        "scripts/apply_reclaim.py",
-        "scripts/reclaim_audit.py"
-      ]
-    },
-    {
-      "id": "BUG-1403",
-      "title": "(MED, OPEN 2026-11-11) \u2014 THE LIBRARY HOLDS 25 WORK-PAIRS THAT ARE ONE TEXT UNDER TWO NAMES, and a per-FILE conversion pass would convert",
-      "events": 1,
-      "artifacts": [
-        "config/pipeline_config.yaml",
-        "pipeline/status.py",
-        "scripts/measure_corpus_identity.py"
-      ]
     }
   ],
   "closed": [
@@ -4100,7 +4079,9 @@
     "BUG-1397",
     "BUG-1398",
     "BUG-1399",
-    "BUG-1401"
+    "BUG-1401",
+    "BUG-1402",
+    "BUG-1403"
   ],
   "held": [
     {

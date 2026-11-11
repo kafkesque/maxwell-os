@@ -36433,3 +36433,62 @@ decisions:
   - D-3406
   - D-3407
   - D-3408
+- id: D-3445
+  date: '2026-11-11'
+  state: ACTIVE
+  category: THE ACT BETWEEN A READING AND A DOOR / A RECEIPT IS OF A MOMENT (BUG-1402, BUG-1403, D-3406, D-3444)
+  title: AN ACT MAY NOT EXECUTE A STALE READING - the reclaim executor consumes the audit's receipt, refuses a receipt not measured today, proves every licence through the door that owns it, and CALLS the
+    keep-rule rather than restating it
+  decision: 'THREE ORDERS, and each one closes a way the tree had of acting on a description instead of on the disk. (1) THE THIRD INSTRUMENT EXISTS. `scripts/apply_reclaim.py` is the act between the recommender
+    (`scripts/reclaim_audit.py`, read-only by construction) and the door (`pipeline/safe_delete.py`). Its unit of selection is a ROW OF THE AUDIT''S OWN RECEIPT: there is no path argument and no glob, `--only`
+    narrows the receipt and can never widen it, and a row the receipt does not name is not selectable at all. MEASURED 2026-11-11 on the live tree: 541 of 541 surplus pre-images proved, rotated, 0 refusals
+    - `backups/` 2.1 GiB -> 1.4 GiB, 0.73 GiB returned, and the class is now AT ITS FLOOR (75 git-duplex entries, 0 surplus against `keep_newest_per_name: 2`), which is the check that the keep-rule was
+    applied rather than asserted. (2) A RECEIPT IS A READING OF A MOMENT, SO AN ACT MAY ONLY EXECUTE TODAY''S. The executor refuses a receipt whose `measured` date is not the day of the act, and refuses
+    one that carries no date at all. The price of compliance is MEASURED, not estimated: a full re-take of this audit is 10.9 s over 2,373 entries (`python3 scripts/reclaim_audit.py --receipt`), against
+    the cost of deleting on a classification of a disk that has since moved. (3) A RULE AN ACTOR APPLIES HAS ONE HOME, AND THE LICENCE TRAVELS WITH THE ROW. The keep-rule is `reclaim_audit.rotation_targets()`,
+    CALLED by the executor - never re-implemented, because two implementations of "keep the newest N per subject" disagree on the first name that does not split cleanly. The git licence is carried on the
+    row as `git_blob`, so the executor verifies a FACT it was handed instead of re-deriving one; and the four facts themselves (a file, the blob IS these bytes, PRESENT, REACHABLE) live in exactly one place,
+    `safe_delete._prove_git_holds`, which is the same proof `--git-proof` applies at the door.'
+  rationale: 'WHY A HUMAN WAS THE ONLY ROUTE, AND WHY THAT WAS THE DEFECT. Before this record the tree had a recommender that could not act and a door that could not read, and the only path between them
+    was a hand retyping 541 paths one command at a time. Every property the audit had bought - a measured licence, a receipt, a keep-rule, a byte test - would have been re-derived by the typist, and a mistyped
+    path is precisely what a deletion guard exists to prevent. A missing instrument is not a missing feature; it is a place where a measured decision silently becomes a manual habit (D-3034''s shape). WHY
+    THE VAULT WAS THE WRONG ANSWER FOR THIS CLASS. Step 1 of the door''s protocol copies the target into `backup/deletions/` and THEN deletes the original: for pipeline output whose only redundancy is that
+    copy, that is exactly right; for a byte-set whose redundancy is EXTERNAL to the filesystem it is a net-zero move reported as a success - 0.73 GiB leaves `backups/` and 0.73 GiB arrives in a vault whose
+    own rotation is declared and unbuilt (BUG-1402). `--git-proof` is therefore not a bypass of the copy, it is a SECOND PROTOCOL that demands MORE than the copy ever did: `_prove_git_holds` refuses a directory,
+    refuses a file whose bytes are not the blob (a pre-image of a DIRTY subject - 412 of 1,048 measured), refuses an absent object, and refuses a PRESENT-BUT-UNREACHABLE one (11 of 638 measured, i.e. bytes
+    `git gc --prune` was about to discard anyway). WHY THE CROSS-REFERENCE WAS RUN BEFORE 541 DELETIONS. A whole- tree scan for the 541 names returns FIVE files and no others: the two audit receipts, an
+    earlier content census, the act''s own receipt, and `governance/MUTATION_JOURNAL.jsonl` - the provenance ledger D-3444 order 2 refused as a citation surface BECAUSE it names 957 of 1,128 home entries
+    by construction. That refusal is now MEASURED against a live act rather than predicted: had the ledger been admitted, all 541 entries would have read CITED and this rotation could never have run, which
+    is exactly the sentence that record used to justify the refusal. Zero registers, decisions, bugs, tasks, handoffs or code name any of the 541.'
+  consequence: 'ON THE DOOR: `pipeline/safe_delete.py` gains `--git-proof <blob-sha>`, and the git proof is asked BEFORE the free-space pre-flight and before any copy, so a refused licence costs nothing;
+    the four-axis BUG-1102 rail and the protected-tree refusal are unchanged and still run first. Its selftest grows from 7 to 12 controls, all four licence directions proved in a FIXTURE repository (D-2676:
+    a control that asserts against the live object store tests the weather). ON THE RECOMMENDER: `_git_holds` now returns {path: blob-sha} for reachable blobs - the licence - and `rotation_targets()` is
+    extracted so the sentence the owner reads and the act that is performed are the same computation; 17/17 controls still green. ON THE ACT: `scripts/apply_reclaim.py`, 13 controls, dry-run by default,
+    ONE receipt per batch through `scripts/lib/write_guard.py` (`governance/evidence/reclaim_applied_20261111.json`, 541 rows each carrying its blob sha, so any deletion is reversible with `git cat-file
+    -p <sha>`). ON WHAT IT REFUSES: `sole_copy` and `cited` are refused BY NAME with their reasons. The owner''s sole-copy word therefore stays UNSPENT - a sole copy has no vault of its own, so spending
+    it here would recreate BUG-1402 one class over; it needs a vault that rotates, not an executor. ON WHAT IS NOW BLEEDING: D-3444 order 3 (the write_guard still copies a pre-state whose bytes git already
+    holds) is still DECLARED, GATED, NOT LANDED, so `backups/` will refill at ~1.8 MB per governance write and this act will have to be re-run. That is the next act, and it is named here so the re-run is
+    not mistaken for a regression.'
+  bugs:
+  - BUG-1402
+  - BUG-1403
+  related:
+  - D-3406
+  - D-3407
+  - D-3444
+  - D-3013
+  - D-2714
+  - D-2646
+  - D-2676
+  - BUG-1401
+  - BUG-780
+  - BUG-261
+  - BUG-920
+  - BUG-1102
+  does_not_supersede: []
+  files:
+  - scripts/apply_reclaim.py
+  - pipeline/safe_delete.py
+  - scripts/reclaim_audit.py
+  - governance/evidence/reclaim_applied_20261111.json
+  - config/capability_registry.yaml

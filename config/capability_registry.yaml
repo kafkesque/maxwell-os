@@ -615,6 +615,7 @@ capabilities:
     cost_tier: T0
     owns:
       - scripts/reclaim_audit.py
+      - scripts/apply_reclaim.py
       - pipeline/safe_delete.py
       - config/retention.yaml
     note: >-
@@ -627,7 +628,13 @@ capabilities:
       CLASSIFIES and WRITES A PROPOSAL (read-only by construction, no deletion path at all), and
       `pipeline/safe_delete.py` is the ONE door a byte leaves through (R-D410) - the recommender can never be the
       executor (D-3406). `config/retention.yaml` is the policy both read, so it is owned here too: a policy whose
-      home is nobody's is exactly how BUG-1362 happened (D-3034).
+      home is nobody's is exactly how BUG-1362 happened (D-3034). AS OF 2026-11-11 THE LANE HAS ITS THIRD
+      INSTRUMENT, `scripts/apply_reclaim.py` (D-3445): the ACT between the reading and the door, which consumes
+      the audit's own JSON receipt, refuses a receipt not measured today, refuses a row the receipt does not
+      name, and proves every licence through `safe_delete._prove_git_holds` rather than restating the four facts.
+      Its receipt is `governance/evidence/reclaim_applied_<date>.json`; with it, 541 of 541 surplus pre-images
+      were rotated and 0.73 GiB returned on 2026-11-11 (BUG-1402). The lane is now recommender -> act -> door,
+      and the three must never merge: the instrument that proposes can never be the instrument that executes.
   - id: production_distance
     kind: recipe
     entrypoint: python3 pipeline/status.py

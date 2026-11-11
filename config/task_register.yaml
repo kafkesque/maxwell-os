@@ -4868,3 +4868,25 @@ tasks:
     and its `--selftest` (7/7) proves both directions of the join. (2) The pass is planned in DIGESTS: for each of the 1,096 byte-sets, one conversion, and the identity that produced the artefact recorded
     in the door''s own shape (source, source_sha256, md_target) so a second spelling joins the SAME artefact. NOTHING here may change what the corpus SAYS - a conversion adds a source, it never re-labels
     a stored row (D-2898).'
+- id: T-376
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, because every governed write adds a pre-image nothing rotates
+  source: D-3444 (order 3), D-3406, D-3445; BUG-1402, BUG-1362
+  why: 'The rotation now exists and has already run once, and it will have to run again until this lands: `scripts/apply_reclaim.py` returned the git-redundant surplus on 2026-11-11, and the writer that
+    produced that surplus was not changed, so the same class refills at the rate of the tree''s own governance writes. D-3444 order 3 declared the act and did not perform it, for the stated reason that
+    it changes the crash-recovery contract of EVERY governed write (C13/R-D410) and needs its own forensic audit before it changes. That audit is this row. The rule to land is the one already measured one
+    class over: the write_guard does not copy when the pre-state''s bytes are ALREADY in the object store, and copies exactly when they are not - the same content test the rotation uses, applied where the
+    copies are MADE. One file accounts for the bulk of the copies (the figure is D-3444 order 3''s, not restated here).'
+  evidence: 'MEASURED 2026-11-11, by the rotation''s own receipts: `governance/evidence/reclaim_audit_20261111.json` licensed the act and `governance/evidence/reclaim_applied_20261111.json` records 541
+    of 541 rows rotated, 0.73 GiB returned, `backups/` 2.1 GiB -> 1.4 GiB, and the class left at its floor (0 surplus against `keep_newest_per_name: 2`). The instruments that must be re-read by this act''s
+    audit: `scripts/lib/write_guard.py` (the ONE writer), its pre-image naming, and `scripts/apply_workbook_rulings.py`, which asserts the pre-state it expects to find - the ripple the decision named. R5
+    reviews: apply_reclaim b1ec74856a701c13, safe_delete 39f06ed2bfe00b23, reclaim_audit fa5e98404496f7cc.'
+  gate: 'FOUR STEPS, and the first is a READING rather than a change. (1) Forensic audit of the crash-recovery contract: enumerate every governed write path that relies on a pre-image existing (`scripts/lib/write_guard.py`
+    call sites, `scripts/apply_workbook_rulings.py`, `scripts/recover_*` if any), and state for each what breaks if the pre-image is NOT made - a pre-image whose only reader is rotation is not a crash-recovery
+    artefact, it is a copy. (2) Land the content test in the writer, behind ONE predicate: copy unless `git hash-object <path>` answers AND the blob is reachable from a ref (the same four facts as `pipeline/safe_delete.py::_prove_git_holds`,
+    CALLED rather than restated, D-3445). (3) Prove it in both directions with controls: a governed write over a CLEAN tracked file makes NO pre-image, and a governed write over a DIRTY or untracked file
+    STILL makes one - a control that only forbids would also pass if the writer stopped copying altogether, which is the crash-safety regression this act must not cause. (4) Re-run `python3 scripts/reclaim_audit.py`
+    after a sitting of normal writes and confirm the git_duplex class does not grow; that reading, not the code, is what closes this row.'
+  no_command_reason: instrument_missing

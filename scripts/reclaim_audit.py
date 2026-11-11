@@ -160,7 +160,7 @@ def _rel(path: Path) -> str:
         return ""
 
 
-def _git_holds(paths: list[Path]) -> set[str]:
+def _git_holds(paths: list[Path]) -> dict[str, str]:
     """The repo-relative paths whose EXACT BYTES git already holds - the object store asked once per BYTE.
 
     WHY THE BYTE IS THE UNIT (D-3444). The class this feeds is called GIT_DUPLEX and its claim is about CONTENT:
@@ -170,6 +170,10 @@ def _git_holds(paths: list[Path]) -> set[str]:
     MEASURED 2026-11-11 on `backups/`: 412 of 1,048 pre-images (0.53 GiB) are exactly that, and the name test
     called every one of them rotatable - a proposal to delete the only copy. A proxy standing in for the fact is
     the BUG-1397/BUG-1398 class: the count's unit was not the unit asked for.
+
+    IT RETURNS {repo-relative path: blob sha} for the REACHABLE blobs only, because the sha is the licence
+    a later act must present (BUG-1402): a boolean here would force the executor to re-derive the fact it
+    was handed, which is a second home for the class's own premise.
 
     THREE git calls for the whole population, never three per file: `hash-object --stdin-paths`, then
     `cat-file --batch-check`, then `rev-list --objects --all` - because PRESENCE is not REACHABILITY, and only a
@@ -183,7 +187,7 @@ def _git_holds(paths: list[Path]) -> set[str]:
     #: exactly the things that have bytes.
     rel = [r for r in (_rel(p) for p in paths if p.is_file()) if r]
     if not rel:
-        return set()
+        return {}
     try:
         hashed = subprocess.run(
             ["git", "hash-object", "--stdin-paths"],
@@ -195,7 +199,7 @@ def _git_holds(paths: list[Path]) -> set[str]:
         )
         shas = [s for s in hashed.stdout.split() if s]
         if len(shas) != len(rel):
-            return set()
+            return {}
         checked = subprocess.run(
             ["git", "cat-file", "--batch-check"],
             cwd=ROOT,
@@ -205,16 +209,26 @@ def _git_holds(paths: list[Path]) -> set[str]:
             check=False,
         )
     except OSError:
-        return set()
+        return {}
     answers = checked.stdout.splitlines()
     if len(answers) != len(shas):
-        return set()
+        return {}
     present: dict[str, str] = {}
     for name, answer in zip(rel, answers, strict=True):
         parts = answer.split()
         if len(parts) >= 2 and parts[1] == "blob":
             present[name] = parts[0]
-    return _held_from(present, _reachable_objects())
+    return _held_blobs(present, _reachable_objects())
+
+
+def _held_blobs(present: dict[str, str], reachable: set[str]) -> dict[str, str]:
+    """{path: blob-sha} for the subset that is REACHABLE - the licence, in the form an act can present.
+
+    `_held_from` is the same fact collapsed to its keys. Both exist because the two readers want different
+    things: the CLASSIFIER only asks "is it held" (a set), and the EXECUTOR must NAME the blob it verified
+    (a mapping). Deriving one from the other keeps the reachability rule in exactly one place.
+    """
+    return {name: sha for name, sha in present.items() if sha in reachable}
 
 
 def _held_from(present: dict[str, str], reachable: set[str]) -> set[str]:
@@ -351,7 +365,8 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
         #: does not claim git redundancy has no reason to look.
         git_ok = _git_holds([e for e, c in plan if c["route"] == ROUTE_ROTATE])
         for entry, cls in plan:
-            route = classify(entry.name, cls["route"], cited_blob, tracked, _rel(entry) in git_ok)
+            rel = _rel(entry)
+            route = classify(entry.name, cls["route"], cited_blob, tracked, rel in git_ok)
             rows.append(
                 {
                     "home": home["path"],
@@ -360,6 +375,10 @@ def audit(cfg: dict, cited_blob: str, tracked: set[str]) -> dict:
                     "bytes": _bytes_of(entry),
                     "mtime": datetime.fromtimestamp(entry.stat().st_mtime).strftime("%Y-%m-%d"),
                     "route": route,
+                    #: THE LICENCE TRAVELS (BUG-1402): a git-duplex row names the blob whose presence AND
+                    #: reachability licensed it, so the executing act verifies a FACT rather than re-deriving
+                    #: one. Every other route carries None, because no other route claims git redundancy.
+                    "git_blob": git_ok.get(rel) if route == ROUTE_ROTATE else None,
                 }
             )
     return {"homes": len(cfg["homes"]), "rows": rows, "faults": faults}
@@ -456,21 +475,39 @@ def summarise(rows: list[dict]) -> dict[str, dict[str, int]]:
     return out
 
 
+def rotation_targets(rows: list[dict], keep: dict) -> list[dict]:
+    """The git-duplex entries the declared keep-rule leaves surplus - the ONE home of that computation.
+
+    WHY IT IS A FUNCTION AND NOT A SENTENCE (BUG-1402). The rule is "keep the newest N per subject", and it was
+    computed inline inside `proposal()` - i.e. inside the RECOMMENDER. The act that would honour it lives in
+    another file (`scripts/apply_reclaim.py`), so its first draft would have re-implemented the grouping, and two
+    implementations of a keep-rule disagree on the first name that does not split cleanly. The audit's whole
+    discipline is that a rule has one home (D-2646); a keep-rule an executor restates is a keep-rule that will
+    drift from the sentence the owner read.
+
+    The grouping key is the SUBJECT (the name before `.PRE_`), because "newest per name" is about the file the
+    pre-images are pre-images OF, never about the pre-image's own timestamped name.
+    """
+    rot = [r for r in rows if r["route"] == ROUTE_ROTATE]
+    keep_n = int((keep.get(ROUTE_ROTATE) or {}).get("keep_newest_per_name", 0))
+    groups: dict[str, list[dict]] = {}
+    for r in rot:
+        groups.setdefault(r["name"].split(".PRE_")[0], []).append(r)
+    return [
+        r
+        for g in groups.values()
+        if len(g) > keep_n
+        for r in sorted(g, key=lambda x: x["name"], reverse=True)[keep_n:]
+    ]
+
+
 def proposal(rows: list[dict], keep: dict) -> list[str]:
     """The sentence the owner needs, per route. Rotation targets honour `keep_newest_per_name`; nothing else does."""
     lines: list[str] = []
     rot = [r for r in rows if r["route"] == ROUTE_ROTATE]
     keep_n = int((keep.get(ROUTE_ROTATE) or {}).get("keep_newest_per_name", 0))
     if rot:
-        groups: dict[str, list[dict]] = {}
-        for r in rot:
-            groups.setdefault(r["name"].split(".PRE_")[0], []).append(r)
-        surplus = [
-            r
-            for g in groups.values()
-            if len(g) > keep_n
-            for r in sorted(g, key=lambda x: x["name"], reverse=True)[keep_n:]
-        ]
+        surplus = rotation_targets(rows, keep)
         freed = sum(r["bytes"] for r in surplus)
         lines.append(
             f"ROTATE (no owner word needed: git holds THESE BYTES, measured): {len(surplus)} of {len(rot)} "

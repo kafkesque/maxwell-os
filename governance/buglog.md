@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1246 bugs (308 open / 936 closed / 2 held; highest OPEN = BUG-1403) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1541 decisions (census stamp 5cf43d2b2d992346, 2026-11-11) · 1246 bugs (306 open / 938 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1540 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 804 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1540, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1541 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 805 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1541, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 171 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -34,9 +34,9 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
-> | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
+> | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -43055,3 +43055,76 @@ NOT DONE: the route. The bug stays OPEN until it exists.
 - **Not a duplicate of BUG-780 and does not supersede it.** BUG-780 is the STORE holding one text under two names;
   this is the LIBRARY holding one text under two names. They are the input and the output of the same confusion,
   and repairing the input is the cheaper half.
+
+
+## BUG-1402 (MED, FIXED 2026-11-11) — THE RECLAIM PATH NETS ZERO: the one deletion door copies before it deletes, so rotating git-redundant pre-images filled a vault whose own rotation was never built
+
+- **Fixed by two landed instruments, in the order this entry named them.** (1) `pipeline/safe_delete.py` learned
+  `--git-proof <blob-sha>`: the licence is asked BEFORE the free-space pre-flight and before any copy, so a
+  refused licence costs nothing, and the proof demands FOUR facts rather than the copy's one filesystem
+  assumption — the target is a FILE (a directory is a tree), `git hash-object` equals the blob (so a pre-image of
+  a DIRTY subject is refused: 412 of 1,048 measured), the object is PRESENT, and it is REACHABLE from a ref (11 of
+  638 measured are present and prunable). (2) `scripts/apply_reclaim.py` — the batch driver that did not exist —
+  reads the audit's OWN JSON receipt, refuses a row the receipt does not name, refuses a receipt not measured
+  TODAY, and CALLS `reclaim_audit.rotation_targets()` for the keep-rule instead of restating it (D-3445).
+- **RECEIPT, measured 2026-11-11 on the live tree.** `python3 scripts/reclaim_audit.py --receipt` -> 2,373
+  entries, 616 git-duplex, **541 surplus, 0.73 GiB**. `python3 scripts/apply_reclaim.py` (dry) -> **541 of 541
+  proved** by the door, 0 refused. `--apply` -> **541 of 541 rotated, 0.73 GiB freed**, rc 0.
+  `backups/` **2.1 GiB -> 1.4 GiB**; re-audit reads **75 git-duplex entries and 0 surplus** against
+  `keep_newest_per_name: 2` — the class is AT ITS FLOOR, which is the check that the keep-rule was applied rather
+  than asserted. Receipt `governance/evidence/reclaim_applied_20261111.json` (541 rows, each carrying its blob
+  sha, so any deletion is reversible with `git cat-file -p <sha>`).
+- **The cross-reference was run BEFORE 541 deletions, and it is the strongest evidence here.** A whole-tree scan
+  for the 541 names returns FIVE files and no others: the two audit receipts, an earlier content census, the
+  act's own receipt, and `governance/MUTATION_JOURNAL.jsonl` — the provenance ledger D-3444 order 2 refused as a
+  citation surface. So ZERO registers, decisions, bugs, tasks, handoffs or lines of code name any of the 541, and
+  the one surface that does name them all is the one the policy already declared to be a LEDGER rather than a
+  claim. That refusal is now measured against a live act instead of predicted: had the ledger been admitted, all
+  541 would have read CITED and this rotation could never have run.
+- **Why the vault was wrong for THIS class, and stays right for the other.** Step 1 copies before it deletes, which
+  is exactly right for pipeline output whose only redundancy is that copy. A pre-image's redundancy is EXTERNAL to
+  the filesystem, so the copy turned a reclamation into a move — 0.73 GiB out of `backups/`, 0.73 GiB into a vault
+  whose own rotation is declared and unbuilt — and reported success. The second protocol replaces the copy, it
+  does not remove the requirement: a byte-set with no external holder still gets a verified vault copy.
+- **R5.** `scripts/apply_reclaim.py` APPROVE (sha256_16 b1ec74856a701c13), `pipeline/safe_delete.py` APPROVE
+  (39f06ed2bfe00b23), `scripts/reclaim_audit.py` APPROVE (fa5e98404496f7cc). Controls: 13/13, 12/12 (was 7/7), 17/17.
+- **STILL OPEN, and named so the re-run is not mistaken for a regression.** D-3444 order 3 — the write_guard still
+  copies a pre-state whose bytes git already holds — is DECLARED, GATED, NOT LANDED. `backups/` refills at roughly
+  1.8 MB per governance write (603 copies of `config/decisions.yaml` measured on 2026-11-11), so this act will need
+  re-running until the bleed is stopped. That is the NEXT act, not a residue of this one.
+- **The owner's sole-copy word stays UNSPENT, deliberately.** `apply_reclaim.py` refuses `sole_copy` and `cited`
+  BY NAME with their reasons: a sole copy has no vault of its own, so spending the word here would recreate this
+  very net-zero one class over. The word needs a vault that rotates, not an executor.
+
+
+## BUG-1403 (MED, CLOSED 2026-11-11) — THE LIBRARY HOLDS 25 WORK-PAIRS THAT ARE ONE TEXT UNDER TWO NAMES, and a per-FILE conversion pass would convert them twice and hand BUG-780's shape back to the store
+
+- **CLOSED 2026-11-11: there is no defect in the land, and this entry's own last bullet is withdrawn.** It said the
+  25 pairs are "an OWNER question about his library — retire one spelling of each, or keep both and declare which
+  is canonical". That was my framing, not a measurement, and the register already answers it BY BYTES: the ingest
+  door declares `same_bytes: {state: duplicate_of_admitted, evidence: source_sha256}` in
+  `config/ingest_identity_gate.yaml`, whose own note reads *"bytes answer first: a row whose source digest a
+  receipt already admitted under another corpus path reads duplicate_of_admitted (the work is in the corpus, no
+  word owed) even when its name is held"*. `scripts/apply_admission.py` proves it in both directions — a second
+  copy of admitted bytes is NAMED as a duplicate and NEVER copied, and the banked index refreshes per row so TWO
+  COPIES INSIDE ONE TRANCHE collapse against the first's fresh output — and `scripts/audit_evidence.py` adds the
+  TWIN rule that forbids the alternative: *"a `duplicate_of_admitted` row must name a twin that exists (an erased
+  twin is a silent deletion)"*.
+- **So each of the three options offered to the owner was a REGRESSION.** (a) retire a spelling: that is an
+  unreceipted removal of bytes from a home no retention class covers — the library is outside every declared home
+  by design, so `reclaim_audit.py` cannot reach it and `safe_delete.py` would copy before deleting (BUG-1402's
+  net-zero), and the audit's own TWIN rule calls an erased twin a silent deletion. (b) declare a canonical
+  spelling: a second home for identity, which is exactly what D-3443 order 2 refused (the door already writes
+  `source_sha256` AND `source_path` on every applied row, and the second spelling is recorded as the duplicate's
+  `duplicate_of` twin). (c) a 25-row per-book sheet: a manual register for a question a declared rule answers —
+  unrepeatable, and it would drift from the door on its first new arrival.
+- **Measured, so the closure is not a preference.** All 25 duplicate digests are held by files that NO conversion
+  has touched (`library_never_converted` still 1,096 distinct bytes): nothing has been double-converted, and no
+  waste is accruing while this sits. Two of the pairs are the SAME filename in two directories — a name-based
+  dedupe would have missed 23 of 25, which is the measurement behind D-3407's "count in bytes".
+- **What remains is NOT this bug.** The worklist UNIT is `T-375` (open, MUST): the pass must be consumed from
+  `scripts/measure_corpus_identity.py::census()` — 1,256 distinct bytes, not 1,281 files — and must run THROUGH
+  THE DOOR so that the pairing is collapsed by the rule above rather than by a pass that re-invents a join.
+- **No owner act is owed.** Nothing is deleted, nothing is renamed, both spellings stay on disk, and the first
+  conversion of each byte-set will record which spelling carried it. If the owner later wants one spelling retired,
+  that is a separate, receipted act with its own word — and it is not on the critical path to the corpus.

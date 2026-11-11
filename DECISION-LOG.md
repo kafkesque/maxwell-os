@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1246 bugs (308 open / 936 closed / 2 held; highest OPEN = BUG-1403) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1541 decisions (census stamp 5cf43d2b2d992346, 2026-11-11) · 1246 bugs (306 open / 938 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1540 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 804 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1540, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1541 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 805 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1541, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 171 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (74) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -39,9 +39,9 @@
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
 > | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
-> | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
+> | T-376 | 🔴 MUST | 🔴 open | STOP THE BLEED AT THE WRITER - the write_guard must not copy a pre-state whose bytes git already holds, becaus | MEASURED 2026-11-11, by the rotation's own receipts: `governance/evidence/reclaim_audit_20 |
 >
-> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 74 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -12460,3 +12460,69 @@ decision and not a commit message.
 
 388 pre-images moved out of "no owner word needed" and into the ONE class that is a decision. `--selftest` 15/15,
 with a new known answer that fails on the old code: *a tracked subject whose bytes git does not hold is OWNER WORD*.
+# D-3445 — the act between a reading and a door
+
+The tree spent a week able to *measure* what could leave the disk and unable to *let it go*.
+`scripts/reclaim_audit.py` classified 616 pre-images as git-duplex and 541 of them as surplus;
+`pipeline/safe_delete.py` was the only sanctioned way to remove a file — and it began every deletion
+by copying the file somewhere else. Between the two there was a human, a shell and 541 retyped paths.
+That gap is the whole story of BUG-1362: a rotation ordered on 2026-09-17, declared in `config/retention.yaml`
+on 2026-11-09, and still un-executed on 2026-11-11, because nothing in the tree could carry a reading to an act.
+
+This record closes it with a third instrument, and with three orders about what an act is allowed to trust.
+
+## What ran, and what it proved
+
+| fact | before | after |
+| --- | --- | --- |
+| `backups/` on disk | 2.1 GiB | 1.4 GiB |
+| git-duplex entries | 616 | 75 |
+| surplus against `keep_newest_per_name: 2` | 541 · 0.73 GiB | **0 · 0.00 GiB** |
+| rows proved by the door | — | 541 of 541 |
+| rows refused | — | 0 |
+
+The last row of that table is the one that matters. A rotation that "worked" can also be a rotation that
+skipped the hard rows; the class reading `0 surplus` is what proves the keep-rule was *applied*, and
+`541 of 541` is what proves every licence was verified rather than assumed.
+
+## Three orders
+
+1. **The act consumes the receipt.** Selection is a row of the audit's own JSON receipt. There is no path
+   argument and no glob; `--only` narrows and cannot widen. An act the receipt does not name is not
+   selectable, so it cannot be invented by a typist.
+2. **A receipt is of a moment, so only today's may execute.** Bytes move, files get cited, keep-rules change.
+   The executor refuses an undated receipt and refuses a receipt measured on another day. A full re-take
+   costs **10.9 s** over 2,373 entries — measured, not estimated.
+3. **A rule an actor applies has one home.** `rotation_targets()` lives in the recommender and is *called*.
+   The git licence travels on the row as `git_blob`, and the four facts that license a deletion live in exactly
+   one place, `safe_delete._prove_git_holds` — the same proof `--git-proof` applies at the door: a **file**
+   (a directory is a tree), the blob **is these bytes** (a pre-image of a dirty subject is not), the object is
+   **present**, and it is **reachable from a ref** (11 of 638 measured blobs are present and prunable).
+
+## Why `--git-proof` is not a bypass
+
+Protocol step 1 copies before it deletes. For pipeline output whose only redundancy is that copy, that is
+exactly right. For a byte-set whose redundancy is *external to the filesystem* it is a net-zero move reported
+as a success: 0.73 GiB leaves `backups/` and 0.73 GiB arrives in a vault whose own rotation is declared and
+unbuilt. `--git-proof` demands **more** than the copy did — four facts instead of one filesystem assumption —
+and it removes only the copy that would have made the act pointless.
+
+## The cross-reference, run before 541 deletions
+
+A whole-tree scan for the 541 names returns **five** files: the two audit receipts, an earlier content census,
+the act's own receipt, and `governance/MUTATION_JOURNAL.jsonl`. The first four are receipts. The fifth is the
+provenance ledger that D-3444 order 2 **refused** as a citation surface because it names 957 of 1,128 home
+entries by construction. That refusal is now measured against a live act rather than predicted: had the ledger
+been admitted, all 541 entries would have read CITED and this rotation could never have run — precisely the
+sentence that record used to justify refusing it. No register, decision, bug, task, handoff or line of code
+names any of the 541.
+
+## What this record does not do
+
+* **It does not spend the owner's sole-copy word.** `sole_copy` and `cited` are refused by name with their
+  reasons. A sole copy has no vault of its own, so deleting it here would recreate BUG-1402 one class over.
+  The word needs a vault that rotates, not an executor.
+* **It does not stop the bleed.** D-3444 order 3 — the `write_guard` still copies a pre-state whose bytes git
+  already holds — remains DECLARED, GATED, NOT LANDED. `backups/` will refill at roughly 1.8 MB per governance
+  write, and this act will have to be re-run. Named here so that the refill is not later mistaken for a
+  regression, and so the next act has a target.

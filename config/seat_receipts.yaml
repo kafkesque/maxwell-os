@@ -367,6 +367,32 @@ seats:
     #: is above 132K, which is the whole of the (1) defect withdrawn above. And that a false-approve number exists
     #: for this class: it does not (increment 4(b)) — a declaration that the seat is SERVABLE is not a claim that
     #: the seat is SAFE, and those are different sentences.
+    #: INCREMENT 6, THE "16K" LABEL BECOMES A MEASURED SIZE — MEASURED 2026-11-11 (BUG-1383 FIXED). Increment 2(c2)
+    #: said the 16K sibling builds its items at ~23,757 real prompt tokens and that re-sizing the builders "re-
+    #: instruments niah and lc_reasoning and orphans their stored rows, so it is declared in BUG-1383 and not done
+    #: here". THAT ACT IS THIS ONE, and (c2)'s measurement is SUPERSEDED rather than deleted: build_niah and
+    #: build_lc_reasoning now convert through the declared rate (config/eval_integrity.yaml#eval_filler
+    #: chars_per_token_measured 5.77 — one home, C12/C21) and every item is CHECKED against the size it claims
+    #: before it is emitted (_size_claim, the same 10% band the deep tier applies).
+    #:   (a) THE NEW IFP AND THE ROWS UNDER IT, QUOTED. `lc_reasoning` ifp ffae58552f4e2fe2 -> 3ee3094cec56056a
+    #:       (and `niah` ab01bc531fcdbf2f -> 0e56eaca2731ff6b; `lc_deep` is UNCHANGED at c519e1318c82b276 — same
+    #:       builder, explicit rate, so the deep reading is untouched — proved by re-deriving all seven digests).
+    #:       Twelve rows, one draw per item: gpt-oss-20b-MXFP4-Q8 6/6 (acc 1.0), gemma-4-E4B-it-MLX-4bit 0/6 (0.0).
+    #:   (b) THE SIZE IS NOW THE ENGINE'S OWN COUNT AND IT MATCHES THE LABEL. prompt_tokens 16,142-16,190 against
+    #:       ctx_tokens 16,000: at most 1.19% over, inside the band, where the same instrument read 23,757 (1.48x).
+    #:       The word "16K" at the top of this row is therefore a MEASURED SIZE and no longer a label, and the
+    #:       WRONG_REGIME sentence stands with its arithmetic corrected rather than its conclusion changed.
+    #:   (c) TWO VERDICTS DID NOT MOVE, AND ONE MODEL WAS NOT DRAWN. gpt-oss 6/6 and gemma 0.0 are the SAME
+    #:       readings this seat quoted before the repair: the repair changed the SIZE of the question, not the
+    #:       answers to it. Qwen3-Coder-30B-A3B-Instruct-MLX-4bit was REFUSED BEFORE THE DRAW by the output contract
+    #:       (D-3421: no thinking control reaches it, so its chat template's own default would spend the answer
+    #:       budget reasoning) and the harness reported "1 requested model(s) were NOT drawn - run is INCOMPLETE".
+    #:       Its earlier 0.0 is a PRE-D-3421 reading: named here as not re-measured rather than quietly replaced by
+    #:       a number nothing drew.
+    #:   (d) WHAT DID NOT MOVE. The state (MEASURED_AT_TIER), the seat's `what`, `proprietary: false`, the declared
+    #:       fallback_3, and this file's DIGEST: no row was rewritten, so the door still reads ALLOW / refused 0. No
+    #:       ROUTE moves — a re-measured reading at the same verdicts cannot move one, and D-3433's condition (a
+    #:       repeat draw on a WIDENED cell) is not this act.
   - role: summarisation_with_source
     class: summarise_with_source_in_context
     evidence: MEASURED_AT_ACT

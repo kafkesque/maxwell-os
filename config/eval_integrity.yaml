@@ -767,6 +767,18 @@ eval_filler:
     filler, so this is the one rate that converts a builder's intent into a size. Re-measure it if FILLER changes:
     a rate that outlives its filler is the BUG-794 shape - an assumption published as a measurement.
 
+    CORRECTED 2026-11-11 (BUG-1383; D-3038 - the superseded sentence is kept and contradicted, never rewritten).
+    The paragraph above was true of the MATERIAL and false of the CONVERSION: when it was written, build_niah and
+    build_lc_reasoning still converted through their own `// 22` (an 8.5 chars/token assumption), so reading this
+    declaration was optional for two of the three builders and every `ctx_tokens` they emitted was a LABEL - 1.48x
+    UNDER the size actually sent (`niah-4000` labelled 4,000 was 5,931 real tokens; the 24,000 tier was ~35,551
+    against a 32,768 grant, so it came back NA on models that could have served it). All three builders now convert
+    through this rate (tools/eval_suites.py#_per_sentence_tokens - ONE home, C21) and each item is CHECKED against
+    the size it claims before it is emitted (_size_claim: the same 10% band the deep tier applies). MEASURED after
+    the repair, the engine's own count: `lc_reasoning` prompt_tokens 16,142-16,190 under a `ctx_tokens: 16000`
+    label, where the same instrument read 23,757 before. The AUTHORITY on a row's size remains the engine's
+    `prompt_tokens`, never this estimate (D-3273).
+
 regime_tiers:
   long_context:
     # 132 Ki = 135,168 = the long_context SEAT's own floor (`one analysis over more than 132K tokens`,

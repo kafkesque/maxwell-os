@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (308 open / 924 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (307 open / 925 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
+> Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 307 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42328,3 +42328,60 @@ edges unchanged; R5 APPROVE on the exact staged digests — 2591cb0affe76f33 (th
 home, after ONE INSUFFICIENT abstention that named a missing docstring on a shell script: an abstention is not a
 judgement and was re-drawn, which is the rail's own declared semantics, not shopping).
 SUPERSEDES NOTHING. CLOSES BUG-1390.
+## BUG-1383 (HIGH, FIXED 2026-11-11 — THE BUILDERS CONVERT THROUGH THE MEASURED RATE, AND EVERY ITEM IS CHECKED AGAINST THE SIZE ITS LABEL CLAIMS) — `ctx_tokens` IS NOW A MEASUREMENT AND NOT A LABEL
+
+WHAT LANDED. `build_niah` and `build_lc_reasoning` no longer convert through their own `// 22`. Both take the rate
+from `tools/eval_suites.py#_per_sentence_tokens()`, which reads `config/eval_integrity.yaml#eval_filler
+chars_per_token_measured` (5.77, MEASURED on this filler) — the declaration that already existed and that only the
+deep tier was reading. Every long-context item is then passed through `_size_claim(prompt, tokens, cpt)`, the SAME
+ten-percent band the deep tier applies, and a builder that disagrees with the declared rate now RAISES instead of
+emitting a mislabelled item. The deep tier's inline copy of both was folded into these two functions: ONE home for
+the conversion and ONE for the band (C21), which is the defect that produced this bug — one file sizing one filler
+two ways.
+
+THE TWO HALVES WERE ONE CLASS AND ARE NOW ONE CHECK. (i) the SIZE was wrong by 1.48x because 22 tokens/sentence
+implies 8.5 chars/token where the server counts 5.77; (ii) NOTHING CHECKED, so the wrong size travelled inside a
+`ctx_tokens` cell that reads as a fact. Fixing only (i) would have left the next builder free to reintroduce it, which
+is why the band is asserted at build time rather than documented.
+
+MEASURED, BEFORE AND AFTER, IN THE ENGINE'S OWN COUNT (prompt_tokens is recorded per row since 2026-11-10):
+    lc_reasoning  label 16,000 -> 23,757 prompt tokens BEFORE (1.48x) -> 16,142-16,190 AFTER (max +1.19%)
+    niah-4000     label  4,000 ->  5,931 BEFORE                          -> ~4,109 AFTER
+    niah-24000    label 24,000 -> ~35,551 BEFORE (ABOVE the 32,768 grant of every 32,768-granted id, which is why
+                  that tier came back NA on models that could have served it) -> ~24,473 AFTER, and 9 declared
+                  candidates now hold 24,000 + 40 against a 32,768 floor.
+The estimate is a BUILD-TIME guard and never the authority: the row's engine count is (D-3273).
+
+THE FINGERPRINTS MOVED EXACTLY WHERE THEY HAD TO, AND NOWHERE ELSE. Re-derived over all 24 suites, twice under
+PYTHONHASHSEED 1 and 99999, byte-identical both times: niah ab01bc531fcdbf2f -> 0e56eaca2731ff6b, lc_reasoning
+ffae58552f4e2fe2 -> 3ee3094cec56056a, and the other five recorded digests UNCHANGED — including lc_deep at
+c519e1318c82b276, which is the load-bearing one: it calls the SAME builder with an explicit rate, so a digest move
+there would have meant the refactor changed a reading nobody meant to touch.
+
+THE RE-MEASUREMENT, AND WHAT IT DOES NOT COVER. Twelve rows under the new `lc_reasoning` ifp, one draw per item:
+gpt-oss-20b-MXFP4-Q8 6/6 (acc 1.0), gemma-4-E4B-it-MLX-4bit 0/6 (0.0) — the SAME two verdicts the seat quoted
+before the repair, so the repair changed the size of the question and not the answers to it. Qwen3-Coder-30B-A3B-
+Instruct-MLX-4bit was REFUSED BEFORE THE DRAW by the output contract (D-3421: no thinking control reaches it, so its
+chat template's own unbounded default would spend the answer budget reasoning) and the harness printed "1 requested
+model(s) were NOT drawn — run is INCOMPLETE". Its earlier 0.0 is therefore a PRE-D-3421 reading; it is NAMED as not
+re-measured rather than silently replaced by a number nothing drew.
+
+BUG-257'S ARITHMETIC, CORRECTED IN PLACE AND QUOTED (D-3038). The comment above `suite_niah` said "24000 + 40 output
++ overhead ~= 24.5k < 32768". That was never 24.5k: at `// 22` the 24,000 tier was ~35,551 real tokens, ABOVE the
+grant, and the 32,000 tier that first 400ed was ~47,411 — 1.45x the grant, not a marginal overrun. The CONCLUSION
+("that tier was unmeasurable") stands; the arithmetic that justified it does not, and the correction sits beside the
+sentence rather than replacing it, because the next fixture author would size from it.
+
+THE SEAT. config/seat_receipts.yaml's long_context row gains increment 6, quoting the twelve rows and the new ifp, and
+STATING that increment 2(c2)'s "the seat is measured at ~24K, not 16K" is superseded by measurement. The state
+(`MEASURED_AT_TIER`), the seat's `what`, `proprietary: false`, the declared fallback_3 and the file's DIGEST
+(d3080a94f0a06303) DID NOT MOVE: no row was rewritten, so scripts/check_seat_receipts.py still reads ALLOW / refused
+0. NO ROUTE MOVES — a re-measured reading at unchanged verdicts cannot move one, and D-3433's condition (a repeat
+draw on a WIDENED cell) is not this act.
+
+NO DECISION IS MINTED, and that is deliberate rather than an omission: no state, route, floor, budget or policy value
+moves. D-3427 owns the tier, D-3273 binds what a reading may claim, and D-3423/D-3265 own the identity rules this
+repair had to satisfy — a record restating them a fifth time would be a second home for their content.
+MEASURED BY: T-313 increment 2 (which found it), the seat census (which quoted the label), and the probe that
+asserted the seven digests rather than assuming them.
+SUPERSEDES NOTHING. CLOSES BUG-1383.

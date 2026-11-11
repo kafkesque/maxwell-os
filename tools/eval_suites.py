@@ -57,10 +57,22 @@ FILLER = (
 )
 
 
-def build_niah(target_tokens: int, rng: random.Random) -> tuple[str, str]:
-    """Return (prompt, needle) for a needle-in-a-haystack item of about target_tokens."""
+def build_niah(target_tokens: int, rng: random.Random,
+               per_sent_tokens: int | None = None) -> tuple[str, str]:
+    """Return (prompt, needle) for a needle-in-a-haystack item of about target_tokens.
+
+    THE SIZE IS CONVERTED THROUGH THIS FILLER'S MEASURED RATE, NOT THROUGH `// 22` (BUG-1383, FIXED 2026-11-11).
+    The 22 was a tokens-per-sentence ASSUMPTION about a 188-character sentence - 8.5 chars/token - where the server
+    counted 5.77, so every item this builder emitted was ~1.48x the tier its label claimed (MEASURED: `niah-4000-0`,
+    labelled 4,000, was 34,237 characters and 5,931 prompt tokens; the 24,000 tier was ~35,551 and therefore ABOVE
+    the 32,768 grant of half the fleet, which is why that tier came back NA on models that could serve it).
+    `per_sent_tokens` stays overridable for a caller carrying its own declared rate; the default is the DECLARATION,
+    read at call time (C12), never a constant in this file.
+    """
+    if per_sent_tokens is None:
+        per_sent_tokens = _per_sentence_tokens()
     needle = "MAGNOLIA-" + str(rng.randint(10000, 99999))
-    sents = [FILLER for _ in range(max(4, target_tokens // 22))]
+    sents = [FILLER for _ in range(max(4, target_tokens // max(1, int(per_sent_tokens))))]
     pos = rng.randint(len(sents) // 5, len(sents) - len(sents) // 5)
     sents.insert(pos, " The verification token for this record is " + needle + ". ")
     body = "".join(sents)
@@ -70,21 +82,25 @@ def build_niah(target_tokens: int, rng: random.Random) -> tuple[str, str]:
 
 
 def build_lc_reasoning(target_tokens: int, rng: random.Random,
-                        per_sent_tokens: int = 22) -> tuple[str, str, str]:
+                        per_sent_tokens: int | None = None) -> tuple[str, str, str]:
     """Return (prompt, question, answer) requiring aggregation of numbers buried in a long doc.
 
     Args:
         target_tokens: the size the document should reach, in the caller's own unit of account.
         rng: the suite's seeded generator (determinism is the instrument's, so it comes from the caller).
-        per_sent_tokens: how many tokens ONE `FILLER` sentence is worth. The default 22 is the value this
-            builder has always used, and it is kept so the 16K sibling's items - and therefore its instrument
-            fingerprint - do not move. MEASURED 2026-11-10 while building the deep tier: `FILLER` is 188 chars,
-            so 22 tokens per sentence implies 8.5 chars/token against the repo's own measured 4.5
-            (config/agent_context.yaml#prefill_budget.ab_probe.chars_per_token_measured, BUG-794) - i.e. the
-            old value makes a prompt roughly TWICE the requested size. That defect is NOT fixed here: fixing it
-            would change every `lc_reasoning` item and invalidate its stored rows, which is its own act. The
-            parameter exists so a NEW tier can ask for the size it means through the declared rate instead.
+        per_sent_tokens: how many tokens ONE `FILLER` sentence is worth, when the caller carries a declared rate.
+            LEFT AS None the builder converts through `_per_sentence_tokens()` - the filler's MEASURED rate read
+            from config/eval_integrity.yaml#eval_filler (C12).
+
+    SUPERSEDED WORDING, QUOTED (D-3038; the docstring used to say the opposite and the change must be auditable):
+    "The default 22 is the value this builder has always used, and it is kept so the 16K sibling's items - and
+    therefore its instrument fingerprint - do not move ... That defect is NOT fixed here: fixing it would change
+    every `lc_reasoning` item and invalidate its stored rows, which is its own act." That act IS this one:
+    BUG-1383 priced it (bump both builders, re-measure the ids a seat cites, correct BUG-257's arithmetic in
+    place), and the re-measurement is what makes the fingerprint move legal rather than a lost reading.
     """
+    if per_sent_tokens is None:
+        per_sent_tokens = _per_sentence_tokens()
     nums = [rng.randint(10, 99) * 3 for _ in range(6)]
     ans = str(sum(nums[:3]) - nums[3] + nums[4] * nums[5] % 97)
     per_sent_tokens = max(1, int(per_sent_tokens))
@@ -309,15 +325,27 @@ def suite_hotpot() -> list[dict]:
 
 def suite_niah() -> list[dict]:
     rng = random.Random(SEED)
+    cpt = _filler_chars_per_token()
     out = []
     # BUG-257: the top tier must stay inside the server's context window. oMLX runs with
     # max_context_window = 32768; a 32000-token prompt + max_tokens + chat-template overhead
     # returned HTTP 400 "Bad Request" for EVERY model, so that tier was unmeasurable (it is a
     # harness/config defect, not a model failure — same class as BUG-253/256).
     # 24000 + 40 output + overhead ~= 24.5k < 32768.
+    # ^ CORRECTED IN PLACE 2026-11-11 (BUG-1383; D-3038: the superseded sentence is QUOTED, never rewritten).
+    #   THE ARITHMETIC UNDER THAT DIAGNOSIS WAS WRONG. "24000 + 40 + overhead ~= 24.5k < 32768" was never 24.5k:
+    #   at the builder's `// 22`, 24,000 meant 205,129 characters = ~35,551 real tokens, i.e. ABOVE the 32,768
+    #   grant, and the 32,000 tier that first 400ed was ~47,411 tokens - 1.45x the grant, not a marginal overrun.
+    #   The CONCLUSION ("that tier was unmeasurable") stands; the arithmetic that justified it does not, and a
+    #   reader who sizes the next fixture from it would repeat the error. The sizes below are now REAL tokens
+    #   because build_niah converts through this filler's measured rate, and each item is CHECKED against the
+    #   size it claims before it is emitted.
     for target in (4000, 12000, 24000):
         for k in range(3):
             prompt, needle = build_niah(target, rng)
+            estimated, fault = _size_claim(prompt, target, cpt)
+            if fault:
+                raise RuntimeError("niah-" + str(target) + "-" + str(k) + ": " + fault)
             out.append({"id": "niah-" + str(target) + "-" + str(k), "system": NO_COT, "max_tokens": 40,
                         "user": prompt, "ctx_tokens": target,
                         "grader": lambda pred, n=needle: (n.lower() in pred.lower(), "needle=" + n)})
@@ -326,9 +354,17 @@ def suite_niah() -> list[dict]:
 
 def suite_lc_reasoning() -> list[dict]:
     rng = random.Random(SEED + 1)
+    cpt = _filler_chars_per_token()
     out = []
     for k in range(6):
         prompt, _q, ans = build_lc_reasoning(16000, rng)
+        # BUG-1383: the label was a claim nothing checked. At the builder's old `// 22` this item was ~23,757 real
+        # tokens under a `ctx_tokens: 16000` label (1.48x), which is the number config/seat_receipts.yaml's
+        # long_context note now quotes. Sized through the measured rate it IS 16,000, and the claim is asserted
+        # here rather than assumed.
+        estimated, fault = _size_claim(prompt, 16000, cpt)
+        if fault:
+            raise RuntimeError("lcr-" + str(k) + ": " + fault)
         out.append({"id": "lcr-" + str(k), "system": NO_COT, "max_tokens": 300, "ctx_tokens": 16000,
                     "user": prompt, "grader": lambda pred, a=ans: grade_numeric(pred, a)})
     return out
@@ -401,6 +437,46 @@ def _filler_chars_per_token() -> float:
         raise RuntimeError("eval_filler.chars_per_token_measured must be a positive number in " + str(path)
                            + ", got " + repr(rate) + " (BUG-794)")
     return float(rate)
+
+
+#: The band a built long-context item may overshoot the size its label claims, as a FACTOR (C20: a named constant,
+#: not a literal at the comparison). 1.10 is the tolerance the deep tier has carried since it was built; it is named
+#: here because the same bound now governs all three long-context suites, and a bound repeated at three call sites
+#: is three chances to drift.
+_SIZE_BAND = 1.10
+
+
+def _per_sentence_tokens() -> int:
+    """How many tokens ONE `FILLER` sentence is worth, from the filler's measured rate (C12, BUG-1383).
+
+    FLOOR, not round: flooring makes a built prompt land ON or just above the size it claims, where rounding could
+    leave it a fraction UNDER - and "just below the tier it names" is the one number a tier exists to exceed. The
+    overshoot is bounded by `_size_claim`.
+
+    ONE HOME (C21). Before this function existed, `build_niah` carried a `// 22` assumption and the deep tier
+    carried the measured conversion, so two builders in one file sized the same filler two ways - which is how a
+    suite's `ctx_tokens` came to be a label rather than a size (BUG-1383). Every long-context builder now reads
+    this one conversion.
+    """
+    return max(1, int(len(FILLER) / _filler_chars_per_token()))
+
+
+def _size_claim(prompt: str, tokens: int, cpt: float) -> tuple[int, str]:
+    """(estimated tokens, "" if the item is the size its label claims else the fault) - D-3273, BUG-1383.
+
+    THE ESTIMATE IS A BUILD-TIME GUARD, NOT THE AUTHORITY. The authority is the engine's own `prompt_tokens`, which
+    tools/model_eval_suite.py records on every row; this refuses the SILENT case, where a builder's rate and its
+    filler disagree and an item is emitted that measures a regime other than the one it names. A ten-percent band
+    is the same bound the deep tier applies, declared here once instead of at each suite.
+    """
+    estimated = int(round(len(prompt) / cpt))
+    ceiling = int(tokens * _SIZE_BAND)
+    if tokens <= estimated <= ceiling:
+        return estimated, ""
+    return estimated, ("the item built to an estimated " + str(estimated) + " tokens, outside [" + str(tokens)
+                       + ", " + str(ceiling) + "] - the declared rate (" + str(cpt) + " chars/token) "
+                       "and this FILLER disagree, so the item would measure a regime other than the one it "
+                       "claims (BUG-794/BUG-1383)")
 
 
 def _tier_grants(tokens: int, max_tokens: int) -> dict[str, int]:
@@ -482,22 +558,19 @@ def suite_lc_deep() -> list[dict]:
     # before anything is sent. The AUTHORITY on the final size is still the engine's own `prompt_tokens`, which the
     # harness now records per row: this guard stops an impossible request, it does not certify the size.
     cpt = _filler_chars_per_token()
-    # FLOOR, not round: flooring the tokens-per-sentence makes the built prompt land ON or just above the declared
-    # tier, where rounding could leave it a fraction under - and a reading "just below the seat's floor" is the one
-    # number this tier exists to exceed. The band check below bounds the overshoot.
-    per_sent = max(1, int(len(FILLER) / cpt))
+    # THE CONVERSION AND THE BAND ARE ONE HOME (C21, BUG-1383): this block used to carry its own inline copy of
+    # both, and that copy beside build_niah's `// 22` is exactly how two builders in one file came to size one
+    # filler two ways. What stays HERE is the tier's own GRANT check below, which is about admissibility and not
+    # about size: no other suite has a declared tier to admit candidates against.
+    per_sent = _per_sentence_tokens()
     floor_grant = min(grants.values())
     rng = random.Random(SEED + 2)
     out: list[dict] = []
     for k in range(int(tier["items"])):
         prompt, _q, ans = build_lc_reasoning(tokens, rng, per_sent_tokens=per_sent)
-        estimated = int(round(len(prompt) / cpt))
-        if not tokens <= estimated <= int(tokens * 1.10):
-            raise RuntimeError(
-                "the " + _LONG_CONTEXT_TIER + " item built to an estimated " + str(estimated) + " tokens, outside "
-                "[" + str(tokens) + ", " + str(int(tokens * 1.10)) + "] - the declared rate (" + str(cpt)
-                + " chars/token) and this FILLER disagree, so the item would measure a regime other than the one "
-                "it claims (BUG-794: an assumed rate published a truncation that did not exist)")
+        estimated, fault = _size_claim(prompt, tokens, cpt)
+        if fault:
+            raise RuntimeError("the " + _LONG_CONTEXT_TIER + " " + fault)
         if estimated + budget > floor_grant:
             raise RuntimeError(
                 "the " + _LONG_CONTEXT_TIER + " item built to " + str(estimated) + " tokens (+" + str(budget)

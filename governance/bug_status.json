@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1234,
-  "open_n": 308,
-  "closed_n": 924,
+  "open_n": 307,
+  "closed_n": 925,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3127,16 +3127,6 @@
       ]
     },
     {
-      "id": "BUG-1383",
-      "title": "(HIGH, OPEN 2026-11-10) \u2014 EVERY LONG-CONTEXT TIER IN THIS TREE IS MISLABELLED BY ~1.5x: `ctx_tokens: 4000` was MEASURED at 5,931 real",
-      "events": 1,
-      "artifacts": [
-        "config/eval_integrity.yaml",
-        "config/seat_receipts.yaml",
-        "tools/eval_suites.py"
-      ]
-    },
-    {
       "id": "BUG-1384",
       "title": "(MED, OPEN 2026-11-10) \u2014 A HANDOFF RESTATED A TASK STATE FROM MEMORY AND OFFERED A 14 GB RE-DOWNLOAD OF BYTES THE OWNER HAD ALREADY ORDERED",
       "events": 1,
@@ -4082,6 +4072,7 @@
     "BUG-1378",
     "BUG-1379",
     "BUG-1381",
+    "BUG-1383",
     "BUG-1386",
     "BUG-1387",
     "BUG-1388",

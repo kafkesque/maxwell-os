@@ -8,9 +8,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1536 decisions (census stamp d4b351d18889a4ef, 2026-11-11) · 1239 bugs (308 open / 929 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1537 decisions (census stamp 1522f2b171d797a0, 2026-11-11) · 1241 bugs (308 open / 931 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1536 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 800 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1536, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1537 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 801 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1537, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -42747,3 +42747,92 @@ generations of the same arithmetic with every rail green, which is precisely the
 NOT DONE, deliberately: the 8 rating under-claims are untouched (BUG-1393's disposition on the owner's word - an
 upgrade is a VERIFICATION act, not a repair), the 1,049 rows with no isor by declaration (D-2942) are untouched, and
 no `status`, `epistemic_status`, `needs_human_review` promotion or demotion was made by either act.
+
+
+### BUG-1397 (HIGH, FIXED 2026-11-11) - the dashboard's headline number summed two units: "Books: 1709 available in books/" was 1,364 .md OUTPUTS plus 345 epub/pdf INPUTS that share one folder, so the one question a distance-to-production view exists to answer was unanswerable while the dashboard looked complete
+
+FOUND BY looking at the number instead of through it. `pipeline/status.py::count_books()` summed `rglob("*.md")`
+with `rglob("*.epub")` and `rglob("*.pdf")` under `books_dir` and printed the total as books "available". MEASURED
+2026-11-11 on the live tree: 1,364 .md + 321 .pdf + 24 .epub = 1,709 - so the printed figure was ~79% this
+pipeline's own OUTPUT counted as if it were INPUT, and the 445 source files actually sitting in that folder
+(321 .pdf, 93 .docx, 24 .epub, 3 .pptx, 2 .doc, 1 .mobi, 1 .txt) were 100 files short of even being counted.
+
+WHY IT MATTERED MORE THAN A COSMETIC MISCOUNT. The next wall-clock-bound, unattended job is the CORPUS PASS, and
+its size is exactly the number this dashboard was asked to print. A reader who believes there are 1,709 books
+available and 1,365 conversion records will conclude the corpus is nearly done; the measured truth is that 1,281
+library source FILES exist of which 1,140 distinct NAMES have no source conversion at all.
+
+REPAIR, in four parts, each a rule rather than a patch.
+
+  (1) THE UNIT RULE. `count_books()` is DELETED - the function WAS the defect - and `measure_funnel()` replaces it
+      with three explicitly-labelled units that are never added: FILES (what is on disk: 1,281 library file(s) at
+      the configured roots - 593 .epub, 687 .pdf, 1 .doc - and 445 source file(s) kept in the corpus folder),
+      NAMES (the only identity any two registers share: 1,562 distinct, 156 of them sitting in BOTH homes) and
+      RECORDS (what stage 0 wrote: 1,365). The `books_available` JSON key goes with the function; nothing in the
+      tree read it (verified by grep across scripts/, pipeline/, tools/, tests/ and the justfile), and
+      `scripts/monitor_stacks.py` imports only `check_ollama_health` + `get_ollama_version`, which are untouched.
+  (2) THE PRINTED SPLIT. "Books: 1709" becomes `Sources:` (library roots, by format) and `Corpus:` (".md artefact(s)
+      and source file(s) share books/ - NOT a book count (BUG-1397)"), so the folder is described rather than
+      counted as something it is not.
+  (3) THE DISTANCE BOX. One box, six rows, every number carrying its own unit, including the cells that are
+      UNMEASURED with the reason printed beside them (D-3273: absent is not zero, and not-zero is not "probably
+      fine"). The share of the corpus REPRESENTED in the store stays UNMEASURED on measured evidence: a row's
+      provenance names a WORK, a conversion record names a FILE, and the two do not join.
+  (4) THE RENDER. The first version of the box cut every row at its border (`body[:width]`) and printed
+      "chunks 295079 facts 8217 merged 6592 verified 6591" as "... verified 6" - the identical offence one layer
+      down, a measurement silently changed to fit its frame. `_wrap` now WRAPS (a word longer than the width is
+      split, never dropped), `_box_lines` emits every line at exactly `BOX_WIDTH + 2`, and one interior column of
+      gutter keeps no word touching the border.
+
+MEASURED, before -> after:
+
+    headline            1,709 "books" (= 1,364 outputs + 345 inputs)                      ->  deleted
+    sources             not shown at all                                                    ->  1,281 library file(s), by format
+    corpus folder       1,709 (a total of two units)                                        ->  1,364 .md artefact(s) + 445 source file(s)
+    box                 "verified 6" (truncated)                                            ->  8 rows, 0 truncations, width pinned
+    runtime             1.58 s                                                              ->  1.58 s
+
+SELFTEST: 40 known-answer controls (`python3 pipeline/status.py --selftest`), now a health-ladder line, because a
+control nothing runs is a comment (BUG-492). The synthetic tree pins the arithmetic by construction (5 distinct
+names, 3 library files, 3 corpus source files, 1 name in both homes, 4 + 2 records), the live tree pins the
+partition against `count_jsonl`, and a missing root/checkpoint/store must read ZEROS rather than raise.
+
+NOT DONE, deliberately, and named so it cannot be mistaken for done. (a) The join is by NAME because NOTHING in a
+conversion record identifies the source it converted: MEASURED 2026-11-11 on four records whose source still
+exists, `sha256` and `size_kb` describe the OUTPUT .md and not the input, so no content join exists today. The
+remedy is for stage 0 to record the input's own hash and size - one field, computed at conversion time - and only
+then can "how much of the corpus is represented" be measured rather than estimated. (b) `books/` holding 445 source
+files beside the artefacts is a real question (1,562 names vs 1,281 + 445 files) that this bug only makes VISIBLE.
+(c) No row, cell or file on disk was changed by this repair; it is a reader.
+
+### BUG-1398 (HIGH, FIXED 2026-11-11) - the funnel's join let an .md REPROCESS record stand in for a source conversion, masking 809 of the 1,140 sources that were never converted and reporting the gap as 330
+
+FOUND WHILE RECONCILING THE JOIN KEY the corpus pass depends on (the owed "330 or 344?" question). The stage-0
+checkpoint does not contain one kind of record: MEASURED, of its 1,365 lines, 425 name an input whose extension is
+a SOURCE format (.pdf 298, .docx 93, .epub 26, .pptx 3, .doc 2, .mobi 1, .rtf 1, .txt 1) and 940 name an .md whose
+`source_path` EQUALS its `output_path` - a re-emission of an artefact this pipeline had already written.
+
+THE DEFECT. A join on the normalised stem cannot tell those apart, so a book whose .md had ever been reprocessed
+counted as converted even when its source never was. MEASURED 2026-11-11: 809 of the 1,562 source names on disk are
+in exactly that state - no record names a source for them, and a record names their .md - so the funnel reported
+330 unconverted sources where the true figure is 1,140 (330 + 809). Every one of those 809 is a book the corpus pass
+would silently skip.
+
+REPAIR. `_is_source_record()` answers "was the INPUT a source file" from the input's own EXTENSION, not from the
+record's `format` field (which reads 'md' on 940 rows and '.epub' with a leading dot on the rest, so it cannot
+separate them). `measure_funnel` now keeps TWO record buckets and two name sets, reports them separately
+("425 converted a source, 940 re-processed an .md - a reprocess is NOT a conversion"), and computes every
+converted/never-converted figure against the CONVERSION set only. Two controls hold it: a synthetic name whose only
+record reprocessed its .md must read NEVER CONVERTED (with the reprocess join removed it would read converted), and
+the two record buckets must PARTITION the checkpoint.
+
+THE PARTITION CONTROL IMMEDIATELY PAID FOR ITSELF. It found that one record's `source_file` is "  .pdf" - a file
+named after its own extension - whose normalised name is empty, so an `if not name: continue` dropped it from BOTH
+buckets and the printed arithmetic read 424 + 940 against a 1,365-line checkpoint. A record that CANNOT JOIN is a
+different fact from a record that does not exist; it is now COUNTED in its bucket and simply absent from the name
+join, and the buckets sum to the file exactly.
+
+    unconverted sources   330 (a join that accepted a reprocess)   ->  1,140 (conversion records only)
+    records               425 conversion + 940 reprocess, unpartitioned  ->  425 + 940 = 1,365 lines, verified
+    converted, source gone   n/a (never distinguished)              ->  2
+    rail                  none                                       ->  4 controls in the ladder's own selftest

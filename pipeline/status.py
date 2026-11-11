@@ -18,6 +18,7 @@ Usage:
 import json
 import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -29,6 +30,8 @@ from pipeline.pipeline_paths import (
     DB_PATH,
     PARQUET_DIR,
     SCHEMA_VERSION,
+    SOURCE_EPUB_DIR,
+    SOURCE_PDF_DIR,
     STAGE_CHECKPOINTS,
 )
 
@@ -115,14 +118,260 @@ def check_ollama_health() -> bool:
         return False
 
 
-def count_books() -> int:
-    """Count available books (recursively)."""
-    if not BOOKS_DIR.exists():
-        return 0
-    count = 0
-    for ext in ["*.epub", "*.pdf", "*.md"]:
-        count += len(list(BOOKS_DIR.rglob(ext)))
-    return count
+#: The formats a SOURCE book can arrive in. A source is a file a person put on disk; a converted artefact is an
+#: .md this pipeline WROTE. They are counted separately and never added together (BUG-1397): MEASURED 2026-11-11,
+#: `count_books()` returned 1,709 by summing 1,364 .md OUTPUTS with 345 epub/pdf INPUTS that share one folder, and
+#: the dashboard printed that as "Books: 1709 available in books/" - a number whose unit is "files in a folder",
+#: which silently answers a question nobody asked and hides the one they did.
+SOURCE_FORMATS = (".epub", ".pdf", ".mobi", ".docx", ".doc", ".rtf", ".txt", ".pptx")
+
+#: The reason the corpus-coverage cell reads UNMEASURED rather than a percentage. Printed, not assumed, so the gap
+#: is visible where a reader looks for the number (D-3273: absent is not zero, and not-zero is not "probably fine").
+COVERAGE_UNMEASURED = ("provenance names in the store do not resolve to conversion records by name, so the share "
+                       "of the corpus REPRESENTED in the store cannot be computed from the current registers")
+
+#: The distance box's geometry, declared once so the renderer and its control cannot disagree about it.
+BOX_WIDTH = 78
+BOX_LABEL_WIDTH = 10
+#: One interior column of gutter, so no word ever ends hard against the border (a reading that touches its own
+#: frame looks cut even when it is not - and "looks cut" is what this box was guilty of).
+BOX_GUTTER = 1
+
+
+def _norm_source(name: object) -> str:
+    """Normalise a file name for a join ACROSS registers.
+
+    Args:
+        name: a path or file name from a conversion record or from a row's provenance cell.
+
+    Returns:
+        The lower-cased stem, so `X.epub`, `X.pdf` and `X.md` are one key. The join is by NAME because no
+        register carries a shared identity field yet (BUG-1397); a name join is what that absence permits, and
+        it is reported as an approximation, never as an identity.
+    """
+    text = str(name or "").split("/")[-1]
+    for ext in (*SOURCE_FORMATS, ".md"):
+        if text.lower().endswith(ext):
+            return text[: -len(ext)].strip().lower()
+    return text.strip().lower()
+
+
+def _is_source_record(record: dict) -> bool:
+    """True when a stage-0 record's INPUT was a SOURCE file rather than an .md this pipeline wrote.
+
+    WHY THIS IS A DIFFERENT QUESTION FROM "did stage 0 run on this work" (BUG-1397, MEASURED 2026-11-11): 940 of
+    the 1,365 stage-0 records name an .md as their input, and 809 of the source names on disk have NO record that
+    names a source but DO have a record naming their .md - so a join that accepts either calls 809 unconverted
+    books converted, which is the same defect as the headline number one layer down: a count whose unit is not the
+    unit asked for. The record's own `format` field cannot answer this (it reads 'md' on 940 rows and '.epub' with
+    a leading dot on the rest), while the INPUT's extension answers it uniformly.
+
+    Args:
+        record: one parsed stage-0 checkpoint record.
+
+    Returns:
+        True if the input file name ends in a declared source format.
+    """
+    return str(record.get("source_file") or "").lower().endswith(SOURCE_FORMATS)
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    """Greedy word-wrap that NEVER DROPS A CHARACTER (BUG-1397).
+
+    WHY THIS EXISTS: the first version of the distance box cut every row at its border (`body[:width]`), so the
+    reading "chunks 295079  facts 8217  merged 6592  verified 6591" printed as "... verified 6" - the same defect
+    as the bug this box exists to fix, one layer down: a measurement quietly changed to fit its frame. A word
+    longer than the width is SPLIT rather than dropped, so the only thing a wrap may move is whitespace.
+
+    Args:
+        text: the measurement line to fit.
+        width: the maximum line length; must be positive.
+
+    Returns:
+        The lines whose concatenation, with whitespace removed, equals `text` with whitespace removed.
+    """
+    if width < 1:
+        raise ValueError("a wrap width must be positive")
+    lines: list[str] = []
+    current = ""
+    for word in str(text).split():
+        while len(word) > width:
+            if current:
+                lines.append(current)
+                current = ""
+            lines.append(word[:width])
+            word = word[width:]
+        if not current:
+            current = word
+        elif len(current) + 1 + len(word) <= width:
+            current = current + " " + word
+        else:
+            lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def _box_lines(title: str, rows: list[tuple[str, str]], width: int = BOX_WIDTH,
+               label_width: int = BOX_LABEL_WIDTH) -> list[str]:
+    """Render a fixed-width box whose every emitted line is EXACTLY `width + 2` characters.
+
+    A dashboard whose border wanders reads as broken, and a broken-looking reading is one a person stops
+    trusting. A measurement too long for one line is WRAPPED onto continuation lines that carry the label's
+    indentation and not its label, so it still reads as one row and nothing is lost.
+
+    Args:
+        title: the title, printed in the top border.
+        rows: (label, text) pairs; an empty label means a continuation row.
+        width: interior width.
+        label_width: the column reserved for the label.
+
+    Returns:
+        The box's lines, top border first.
+    """
+    out = ["┌" + ("─ " + title + " ").ljust(width, "─") + "┐"]
+    for label, text in rows:
+        for index, segment in enumerate(_wrap(text, width - label_width - BOX_GUTTER)):
+            prefix = label.ljust(label_width) if index == 0 else " " * label_width
+            out.append("│" + (prefix + segment).ljust(width) + "│")
+    out.append("└" + "─" * width + "┘")
+    return out
+
+
+def measure_funnel(
+    library_roots: tuple[Path, ...] | None = None,
+    corpus_dir: Path | None = None,
+    checkpoint: Path | None = None,
+    db_path: Path | None = None,
+) -> dict:
+    """Measure the corpus funnel, each stage in its OWN unit against its OWN denominator (T-366, BUG-1397).
+
+    WHY THIS EXISTS. The dashboard's headline number was 1,709 "books": 1,364 .md files this pipeline WROTE plus
+    345 epub/pdf files a person supplied, added together because they share a folder. A reader could not tell how
+    much of the corpus was converted, how much of it reached the store, or whether either number was even the same
+    unit - so the one question a distance-to-production view must answer was unanswerable while the dashboard
+    looked complete.
+
+    THE THREE UNITS, never mixed:
+      * FILES - what a person sees on disk. The library roots (config/pipeline_config.yaml#source_epub_dir and
+        #source_pdf_dir) hold sources; `books_dir` holds the .md artefacts AND, measured 2026-11-11, 445 source
+        files kept beside them.
+      * NAMES - the only identity any two registers share today (BUG-1397 files the remedy: a conversion record
+        should carry the canonical source identity it produced). Every join below is by name and reports its own
+        quality rather than pretending the join is an identity.
+      * RECORDS - what stage 0 wrote. A record whose input was an .md is a REPROCESS and is NOT evidence that
+        the source was converted (`_is_source_record`).
+
+    WHAT REMAINS UNMEASURED, printed rather than guessed: the share of the corpus REPRESENTED in the store.
+    A row's provenance names a WORK, a conversion record names a FILE, and a percentage there would be inventing
+    the one number this function exists to stop inventing (D-3273).
+
+    Args:
+        library_roots: where sources live; defaults to the configured epub/pdf roots.
+        corpus_dir: the corpus folder that holds artefacts; defaults to `books_dir`.
+        checkpoint: the stage-0 checkpoint; defaults to the configured one.
+        db_path: the knowledge store; defaults to the configured path.
+
+    Returns:
+        Measured counts keyed by unit, plus the unmeasured cell and its reason.
+    """
+    roots = (SOURCE_EPUB_DIR, SOURCE_PDF_DIR) if library_roots is None else tuple(library_roots)
+    corpus = BOOKS_DIR if corpus_dir is None else Path(corpus_dir)
+    ckpt = STAGE_CHECKPOINTS.get(0) if checkpoint is None else Path(checkpoint)
+    store_path = DB_PATH if db_path is None else Path(db_path)
+
+    by_format: dict[str, int] = {}
+    library_names: set[str] = set()
+    library_files = 0
+    for root in roots:
+        if not Path(root).exists():
+            continue
+        for path in Path(root).rglob("*"):
+            if path.is_file() and path.suffix.lower() in SOURCE_FORMATS:
+                library_files += 1
+                by_format[path.suffix.lower()] = by_format.get(path.suffix.lower(), 0) + 1
+                library_names.add(_norm_source(path.name))
+
+    corpus_names: set[str] = set()
+    corpus_source_files = 0
+    corpus_md_artefacts = 0
+    if corpus.exists():
+        for path in corpus.rglob("*"):
+            if not path.is_file():
+                continue
+            suffix = path.suffix.lower()
+            if suffix in SOURCE_FORMATS:
+                corpus_source_files += 1
+                corpus_names.add(_norm_source(path.name))
+            elif suffix == ".md":
+                corpus_md_artefacts += 1
+
+    conversions: set[str] = set()
+    reprocesses: set[str] = set()
+    conversion_records = 0
+    reprocess_records = 0
+    if ckpt.exists():
+        for line in Path(ckpt).read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            name = _norm_source(record.get("source_file"))
+            #: A record is COUNTED in its bucket even when its name normalises to nothing, because the two
+            #: buckets must PARTITION the checkpoint - MEASURED 2026-11-11: the corpus holds one record whose
+            #: source_file is "  .pdf" (a file named after its own extension), and skipping it made the printed
+            #: arithmetic read 424 + 940 against a 1,365-line checkpoint. One unexplained record is a gap a later
+            #: reader has to explain; a record that CANNOT JOIN is a different fact from a record that DOES NOT
+            #: EXIST, and only the first is true here.
+            if _is_source_record(record):
+                conversion_records += 1
+                if name:
+                    conversions.add(name)
+            else:
+                reprocess_records += 1
+                if name:
+                    reprocesses.add(name)
+
+    on_disk = library_names | corpus_names
+    staged = conversions | reprocesses
+
+    store_names: set[str] = set()
+    if store_path.exists():
+        try:
+            conn = sqlite3.connect(str(store_path))
+            for (cell,) in conn.execute("SELECT source_books FROM fbs WHERE source_books IS NOT NULL"):
+                try:
+                    names = json.loads(cell) if isinstance(cell, str) else (cell or [])
+                except json.JSONDecodeError:
+                    names = []
+                for name in names if isinstance(names, list) else []:
+                    if name:
+                        store_names.add(_norm_source(name))
+            conn.close()
+        except sqlite3.OperationalError:
+            pass
+
+    return {
+        "library_source_files": library_files,
+        "library_by_format": dict(sorted(by_format.items())),
+        "corpus_source_files": corpus_source_files,
+        "corpus_md_artefacts": corpus_md_artefacts,
+        "distinct_source_names": len(on_disk),
+        "names_in_two_homes": len(library_names & corpus_names),
+        "conversion_records": conversion_records,
+        "reprocess_records": reprocess_records,
+        "sources_with_a_conversion": len(on_disk & conversions),
+        "never_converted": len(on_disk - conversions),
+        "converted_source_gone": len(conversions - on_disk),
+        "store_works_named": len(store_names),
+        "store_works_resolving_to_a_stage0_record": len(store_names & staged),
+        "store_works_unjoinable": len(store_names - staged),
+        "store_coverage": "UNMEASURED",
+        "store_coverage_reason": COVERAGE_UNMEASURED,
+    }
 
 
 def get_status(json_output: bool = False) -> dict:
@@ -130,7 +379,6 @@ def get_status(json_output: bool = False) -> dict:
     stage_counts = {i: count_jsonl(STAGE_CHECKPOINTS[i]) for i in range(7) if i in STAGE_CHECKPOINTS}
     db_stats = get_db_stats(DB_PATH)
     parquet_count = count_parquet_snapshots()
-    book_count = count_books()
     omlx_ok = check_omlx_health()
     ollama_ok = check_ollama_health()
     omlx_version = get_omlx_version()
@@ -138,7 +386,6 @@ def get_status(json_output: bool = False) -> dict:
 
     status = {
         "schema_version": SCHEMA_VERSION,
-        "books_available": book_count,
         "stages": {
             "0_convert": stage_counts[0],
             "1_chunk": stage_counts[1],
@@ -149,6 +396,7 @@ def get_status(json_output: bool = False) -> dict:
             "6_commit": stage_counts[6],
         },
         "database": db_stats,
+        "funnel": measure_funnel(),
         "parquet_snapshots": parquet_count,
         "services": {
             "omlx": "UP" if omlx_ok else "DOWN",
@@ -173,9 +421,15 @@ def get_status(json_output: bool = False) -> dict:
     print(f"  Services:  OMLX {omlx_icon}  |  Ollama {ollama_icon}")
     if omlx_version:
         print(f"  Versions:  OMLX {omlx_version}  |  Ollama {ollama_version or '?'}")
-    print(f"  Books:     {book_count} available in books/")
+    funnel = status["funnel"]
+    #: BUG-1397: the headline number is SPLIT because 1,709 was 1,364 OUTPUTS plus 345 INPUTS sharing one folder.
+    #: Sources live at the configured library roots; `books_dir` holds the converted artefacts AND the source files
+    #: kept beside them, so each count is printed in its OWN unit and the two are never added together.
+    print(f"  Sources:   {funnel['library_source_files']:,} library file(s) at the configured roots "
+          f"({', '.join(f'{v:,} {k}' for k, v in funnel['library_by_format'].items()) or 'none'})")
+    print(f"  Corpus:    {funnel['corpus_md_artefacts']:,} .md artefact(s) and "
+          f"{funnel['corpus_source_files']:,} source file(s) share books/ - NOT a book count (BUG-1397)")
     print()
-
     # Pipeline stages
     print("  ┌─ Pipeline Stages ──────────────────────────┐")
     stage_names = {
@@ -192,6 +446,30 @@ def get_status(json_output: bool = False) -> dict:
         name = stage_names[i]
         print(f"  │ {name} │ {bar} │ {count:>6} │")
     print("  └────────────────────────────────────────────┘")
+    print()
+    #: BUG-1397: a distance-to-production view where EVERY number carries its unit, and a row too long for the
+    #: box is WRAPPED by `_wrap` rather than cut (the shipped version cut it, which is the same defect one layer
+    #: down: a measurement silently changed to fit its frame).
+    rows = [
+        ("sources", f"{funnel['distinct_source_names']:,} distinct name(s) on disk: "
+                    f"{funnel['library_source_files']:,} library file(s) + "
+                    f"{funnel['corpus_source_files']:,} source file(s) kept in the corpus folder "
+                    f"({funnel['names_in_two_homes']:,} name(s) sit in both homes)"),
+        ("convert", f"{funnel['sources_with_a_conversion']:,} of {funnel['distinct_source_names']:,} "
+                    f"converted FROM a source; {funnel['never_converted']:,} never converted; "
+                    f"{funnel['converted_source_gone']:,} conversion(s) whose source is gone"),
+        ("records", f"{status['stages']['0_convert']:,} stage-0 record(s): "
+                    f"{funnel['conversion_records']:,} converted a source, "
+                    f"{funnel['reprocess_records']:,} re-processed an .md - a reprocess is NOT a conversion"),
+        ("1-6", f"chunks {status['stages']['1_chunk']:,}  facts {status['stages']['2_extract']:,}  "
+                f"merged {status['stages']['4_merge']:,}  verified {status['stages']['5_verify']:,}"),
+        ("store", f"{funnel['store_works_named']:,} work(s) named; "
+                  f"{funnel['store_works_resolving_to_a_stage0_record']:,} resolve by name to a stage-0 record, "
+                  f"{funnel['store_works_unjoinable']:,} do not"),
+        ("coverage", f"{funnel['store_coverage']} - {funnel['store_coverage_reason']}"),
+    ]
+    for line in _box_lines("Distance to production - every number carries its own unit", rows):
+        print("  " + line)
     print()
 
     # Database
@@ -214,18 +492,143 @@ def _bar(value: int, max_value: int, width: int = 20) -> str:
     return "█" * filled + "─" * (width - filled)
 
 
-def main():
+def selftest() -> int:
+    """Known-answer controls for the funnel and its renderer, in both directions (BUG-492, BUG-1397).
+
+    WHY: both faults this file shipped survived because no reading of them was ever compared with a known
+    answer - a sum of two units printed as one number, and a row cut at the box border. The controls below pin
+    the JOIN'S DISCRIMINATOR (a record that reprocessed an .md is not evidence that a source was converted), the
+    arithmetic that follows from it, the renderer's exact width, and the fact that a measured reading survives
+    the renderer intact.
+
+    Returns:
+        0 when every control holds, 1 otherwise (never 0 by default - a silent pass is the defect).
+    """
+    failures: list[str] = []
+
+    def check(name: str, ok: bool, detail: str = "") -> None:
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else "  -> " + detail))
+        if not ok:
+            failures.append(name)
+
+    # (1) THE JOIN KEY: one name for a work, whatever its extension or directory.
+    for raw, want in (("A.epub", "a"), ("x/y/B.PDF", "b"), ("c.md", "c"), ("", ""), (None, "")):
+        check(f"_norm_source({raw!r}) == {want!r}", _norm_source(raw) == want, repr(_norm_source(raw)))
+    check("a source and its .md share one name",
+          _norm_source("A.epub") == _norm_source("A.md"), repr((_norm_source("A.epub"), _norm_source("A.md"))))
+
+    # (2) THE WRAP moves whitespace and NOTHING ELSE, at every width that could bite.
+    long_line = "chunks 295079  facts 8217  merged 6592  verified 6591"
+    for width in (10, 20, 42, BOX_WIDTH - BOX_LABEL_WIDTH):
+        lines = _wrap(long_line, width)
+        check(f"wrap@{width} preserves every character",
+              "".join(lines).replace(" ", "") == "".join(long_line.split()), repr(lines))
+        check(f"wrap@{width} never exceeds its width", all(len(line) <= width for line in lines),
+              str([len(line) for line in lines]))
+    check("a word longer than the width is SPLIT, not dropped",
+          "".join(_wrap("x" * 200, 20)) == "x" * 200, str(len("".join(_wrap("x" * 200, 20)))))
+
+    # (3) THE BOX: one fixed width, and a row too long for it still PRINTS its last number (the shipped defect).
+    box = _box_lines("t", [("1-6", long_line + " " + long_line)])
+    check("every box line is exactly width+2", all(len(line) == BOX_WIDTH + 2 for line in box),
+          str(sorted({len(line) for line in box})))
+    check("the last number of a too-long row is PRINTED, not truncated",
+          "6591" in "".join(box), "".join(box))
+    check("no body line ends hard against the border (the gutter is real)",
+          all(line[-2] == " " for line in box[1:-1]), str([line[-2] for line in box[1:-1]]))
+    check("a continuation line is indented past the label, never truncated to it",
+          all(("│" + " " * BOX_LABEL_WIDTH) in line for line in box[2:-1]),
+          str([line for line in box[2:-1]]))
+
+    # (4) THE FUNNEL on a tree whose answers are known BY CONSTRUCTION.
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "lib" / "epub").mkdir(parents=True)
+        (base / "lib" / "pdf").mkdir(parents=True)
+        (base / "corpus").mkdir()
+        for rel in ("lib/epub/A.epub", "lib/epub/B.epub", "lib/pdf/C.pdf",   # library sources: a, b, c
+                    "corpus/A.epub", "corpus/D.epub", "corpus/F.epub",        # source copies: a, d, f
+                    "corpus/D.md", "corpus/E.md", "corpus/F.md"):             # .md artefacts
+            (base / rel).write_text("x", encoding="utf-8")
+        ckpt = base / "checkpoint.jsonl"
+        ckpt.write_text("\n".join(json.dumps(row) for row in (
+            {"source_file": "A.epub"},   # a source, converted, source on disk
+            {"source_file": "D.epub"},   # a source, converted
+            {"source_file": "G.epub"},   # a source, converted, source NO LONGER on disk
+            {"source_file": "E.md"},     # a reprocess of an .md artefact
+            {"source_file": "F.md"},     # THE DISCRIMINATOR: F.epub was never converted
+            {"source_file": "  .pdf"},   # a file named after its own extension: COUNTS, cannot JOIN
+        )) + "\n", encoding="utf-8")
+        db = base / "t.db"
+        conn = sqlite3.connect(str(db))
+        conn.execute("CREATE TABLE fbs (source_books TEXT)")
+        conn.execute("INSERT INTO fbs VALUES (?)", (json.dumps(["A", "zzz-unknown"]),))
+        conn.commit()
+        conn.close()
+        got = measure_funnel(library_roots=(base / "lib" / "epub", base / "lib" / "pdf"),
+                             corpus_dir=base / "corpus", checkpoint=ckpt, db_path=db)
+        want = {
+            "library_source_files": 3, "library_by_format": {".epub": 2, ".pdf": 1},
+            "corpus_source_files": 3, "corpus_md_artefacts": 3,
+            "distinct_source_names": 5, "names_in_two_homes": 1,
+            "conversion_records": 4, "reprocess_records": 2,
+            "sources_with_a_conversion": 2, "never_converted": 3, "converted_source_gone": 1,
+            "store_works_named": 2, "store_works_resolving_to_a_stage0_record": 1, "store_works_unjoinable": 1,
+            "store_coverage": "UNMEASURED",
+        }
+        for key, value in want.items():
+            check(f"funnel.{key} == {value!r}", got.get(key) == value, repr(got.get(key)))
+        #: The buckets must PARTITION the checkpoint: a record that cannot JOIN is still a record.
+        check("the two record buckets partition the checkpoint (6 lines, 4 + 2)",
+              got["conversion_records"] + got["reprocess_records"] == 6,
+              str((got["conversion_records"], got["reprocess_records"])))
+
+        # The ONE control that pins the second defect: with the reprocess join removed, this reads 3, not 2.
+        # F.epub has a stage-0 record (of F.md) and no conversion: a join that accepts either calls it converted.
+        check("a name whose only stage-0 record reprocessed an .md is NEVER CONVERTED",
+              got["never_converted"] == 3 and got["sources_with_a_conversion"] == 2,
+              str((got["never_converted"], got["sources_with_a_conversion"])))
+        check("funnel.store_coverage_reason is printed, not assumed", bool(got["store_coverage_reason"]), "")
+
+        empty = measure_funnel(library_roots=(base / "nope",), corpus_dir=base / "nope",
+                               checkpoint=base / "nope.jsonl", db_path=base / "nope.db")
+        check("a missing root, checkpoint and store are ZEROS, not an exception",
+              empty["distinct_source_names"] == 0 and empty["never_converted"] == 0
+              and empty["store_works_named"] == 0 and empty["store_coverage"] == "UNMEASURED",
+              json.dumps(empty, sort_keys=True))
+
+    # (5) THE LIVE WIRING: the real tree answers, and its two units partition (complement by construction).
+    live = measure_funnel()
+    check("the LIVE buckets partition the configured checkpoint",
+          live["conversion_records"] + live["reprocess_records"] == count_jsonl(STAGE_CHECKPOINTS[0]),
+          str((live["conversion_records"], live["reprocess_records"], count_jsonl(STAGE_CHECKPOINTS[0]))))
+    check("the live reading resolves and its name units partition",
+          live["never_converted"] + live["sources_with_a_conversion"] == live["distinct_source_names"]
+          and live["store_works_resolving_to_a_stage0_record"] + live["store_works_unjoinable"]
+          == live["store_works_named"],
+          json.dumps(live, sort_keys=True))
+
+    print()
+    print(f"status.py --selftest: {len(failures)} failure(s)")
+    return 1 if failures else 0
+
+
+def main() -> int:
     import argparse
     parser = argparse.ArgumentParser(description="Pipeline status dashboard")
     parser.add_argument("--json", action="store_true", help="JSON output")
+    parser.add_argument("--selftest", action="store_true",
+                        help="run the funnel's known-answer controls and exit (BUG-492, BUG-1397)")
     args = parser.parse_args()
 
+    if args.selftest:
+        return selftest()
     if args.json:
-        status = get_status(json_output=True)
-        print(json.dumps(status, indent=2, ensure_ascii=False))
+        print(json.dumps(get_status(json_output=True), indent=2, ensure_ascii=False))
     else:
         get_status()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

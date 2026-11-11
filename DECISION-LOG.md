@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1536 decisions (census stamp d4b351d18889a4ef, 2026-11-11) · 1239 bugs (308 open / 929 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1537 decisions (census stamp 1522f2b171d797a0, 2026-11-11) · 1241 bugs (308 open / 931 closed / 2 held; highest OPEN = BUG-1395) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1536 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 800 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1536, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1537 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 801 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1537, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
@@ -12179,3 +12179,71 @@ cell stale, or did the derivation's inputs change underneath it? — and not deb
 
 **What this record does not do.** It promotes nothing, demotes nothing, relabels nothing, re-verifies nothing, and
 does not touch `status`. It makes a scorekeeping cell equal its definition, and then keeps it that way.
+# D-3441 — the dashboard was answering a question nobody asked, in a unit nobody could name
+
+## What I found
+
+The dashboard's first numeric line read `Books: 1709 available in books/`. I opened the function behind it:
+`count_books()` summed `rglob("*.md")` with `rglob("*.epub")` and `rglob("*.pdf")` under one folder. On this tree
+that is 1,364 `.md` files **this pipeline wrote** plus 321 `.pdf` and 24 `.epub` files a person supplied. The
+headline was ~79% output presented as input, and 100 source files in that same folder (docx, pptx, doc, mobi, txt)
+were not even counted.
+
+The reason this is not cosmetic: the next wall-clock-bound unattended job is the corpus pass, and the dashboard is
+where its size is read.
+
+## What the honest measurement says
+
+Two units were being added, so I measured each in its own:
+
+- **1,281 library source files** at the configured roots — 593 `.epub`, 687 `.pdf`, 1 `.doc`.
+- **445 source files** sitting inside the corpus folder beside **1,364 `.md` artefacts**; 156 names exist in both
+  homes, so the join sees **1,562 distinct names**.
+- **1,365 stage-0 records**, but they are two different things: **425** name a source file as their input, and
+  **940** name an `.md` whose `source_path` equals its `output_path` — a re-emission of a file this pipeline had
+  already written.
+- Of the 1,562 names, **422** have a conversion record naming a source, **2** have one whose source is gone, and
+  **1,140 have no source conversion at all**.
+
+## The second defect, which is the first one at a deeper layer
+
+Add a stem join to those 940 re-emission records and every book whose `.md` was ever reprocessed counts as
+converted. **809 source names are in exactly that state**, and the funnel had been reporting the gap as **330**.
+So the corpus pass is **1,140 books, not 330** — a 3.5x wall-clock exposure, hidden behind a number that looked
+like a finished job.
+
+Both defects are one offence at two depths: *a count whose unit is not the unit asked for*. That is why the repair
+is a rule and not a subtraction.
+
+## The rules now in force
+
+1. A count printed on a dashboard **names its unit**; stages with different units are never added.
+2. A join **knows which record it is joining** — a reprocess of an `.md` is not evidence that a source was converted
+   (`_is_source_record` reads the input's extension, because the `format` field disagrees with itself across rows).
+3. The record buckets must **partition the checkpoint** — a record that cannot join is still a record.
+4. A measurement is **wrapped, never truncated**, and the box that prints it has one controlled width and one
+   column of gutter. The first version of this box printed `verified 6591` as `verified 6`.
+
+The instrument ships with 40 known answers on the health ladder, including the control that would have caught the
+old join: a name whose only record reprocessed its `.md` must read **NEVER CONVERTED**.
+
+## What earned its place immediately
+
+Rule 3 found, on its first run, one record whose `source_file` is `"  .pdf"` — a file named after its own
+extension. Its normalised name is empty, so an `if not name: continue` dropped it from both buckets, and the printed
+arithmetic read 424 + 940 against a 1,365-line checkpoint. That is exactly the kind of silent missing record the
+rail exists to make impossible.
+
+## What stays unmeasured, and is printed as such
+
+The share of the corpus **represented in the store**. A row's provenance names a work; a conversion record names a
+file; and nothing in a record identifies the source it converted — measured on four records whose source still
+exists, `sha256` and `size_kb` describe the **output**, not the input. The fix is a missing field, not a better
+join: stage 0 should record the input's own hash and size. Until it does, `UNMEASURED` with its reason is the honest
+cell, and a percentage there would be inventing the one number this function exists to stop inventing.
+
+## What I did not do
+
+No row, cell or file on disk was modified. This repairs a **reader**. The 1,049 `s5_not_applicable` rows, the 8
+rating under-claims, the citation-typing debt (T-297), the curated-row review (T-298) and the 522 store works that
+do not resolve to a stage-0 record are untouched and named.

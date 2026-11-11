@@ -187,6 +187,16 @@ FORMAT_SPEC_HARDCODED: dict[str, str] = {
     "ISOR_SCORE_DECIMALS": "the ISOR composite is rounded to 3 decimals at the ONE derivation "
                            "(pipeline/schema_accessor.py::isor_score); reader and writer both IMPORT the "
                            "tolerance derived from it",
+    #: BUG-1397 (2026-11-11): the DISTANCE BOX's geometry. Format facts about a RENDERED LINE - the interior
+    #: width, the label column and the one-column gutter - and the selftest asserts every emitted line is exactly
+    #: BOX_WIDTH + 2 characters. A config edit here could only make the box disagree with its own control, so this
+    #: is the shape of an artefact, not a policy knob (C12c would ask for YAML only if a different value could be
+    #: RIGHT; here a different value is only a differently-sized box).
+    "BOX_WIDTH": "the distance box's interior width (pipeline/status.py::_box_lines); its selftest asserts every "
+                 "emitted line is exactly BOX_WIDTH + 2",
+    "BOX_LABEL_WIDTH": "the distance box's label column; a wrapped row indents past it rather than being cut",
+    "BOX_GUTTER": "one interior column of gutter, so no word ends hard against the border - a reading that touches "
+                  "its frame looks cut even when it is not",
 }
 
 

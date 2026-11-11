@@ -318,7 +318,7 @@ measured:
     evidence:
       distinct: 2
       hollow: 0
-      mentions: 217
+      mentions: 218
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -521,7 +521,7 @@ measured:
     provenance:
       distinct: 1
       hollow: 0
-      mentions: 166
+      mentions: 167
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -556,7 +556,7 @@ measured:
     source_books:
       distinct: 1504
       hollow: 0
-      mentions: 55
+      mentions: 56
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -605,7 +605,7 @@ measured:
     status:
       distinct: 2
       hollow: 0
-      mentions: 176
+      mentions: 177
       nonblank: 7649
       nonnull: 7649
       rows: 7649

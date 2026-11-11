@@ -171,8 +171,9 @@ def _git_holds(paths: list[Path]) -> set[str]:
     called every one of them rotatable - a proposal to delete the only copy. A proxy standing in for the fact is
     the BUG-1397/BUG-1398 class: the count's unit was not the unit asked for.
 
-    TWO git calls for the whole population, never two per file: `hash-object --stdin-paths`, then
-    `cat-file --batch-check`. A hash or a check that does not answer for EVERY input returns NOTHING, because an
+    THREE git calls for the whole population, never three per file: `hash-object --stdin-paths`, then
+    `cat-file --batch-check`, then `rev-list --objects --all` - because PRESENCE is not REACHABILITY, and only a
+    reachable blob survives the next `git gc` (BUG-1402). A hash or a check that does not answer for EVERY input returns NOTHING, because an
     unreadable object store is UNKNOWN and UNKNOWN must never read as "redundant" (the fail-closed direction,
     D-2644/BUG-1083).
     """
@@ -208,12 +209,46 @@ def _git_holds(paths: list[Path]) -> set[str]:
     answers = checked.stdout.splitlines()
     if len(answers) != len(shas):
         return set()
-    held: set[str] = set()
+    present: dict[str, str] = {}
     for name, answer in zip(rel, answers, strict=True):
         parts = answer.split()
         if len(parts) >= 2 and parts[1] == "blob":
-            held.add(name)
-    return held
+            present[name] = parts[0]
+    return _held_from(present, _reachable_objects())
+
+
+def _held_from(present: dict[str, str], reachable: set[str]) -> set[str]:
+    """The subset of `present` ({path: blob-sha}) whose blob is REACHABLE - the only licence a rotation may take.
+
+    WHY PRESENCE IS NOT ENOUGH (BUG-1402, MEASURED 2026-11-11). `git cat-file -e <sha>` answers "is this object in
+    the store", not "will it still be there tomorrow". MEASURED over the whole pre-image population: 638 blobs are
+    present, 627 are reachable from a ref, and **11 are present but UNREACHABLE** - `git gc --prune` may remove
+    them. A licence granted on presence can therefore lose bytes at the next housekeeping run, and the loss would
+    be invisible: the deletion was licensed, the pre-image is gone, and the store no longer has it either.
+
+    Written as a pure function so the control can prove the distinction without a git repository, and so the
+    direction is visible in one place: an unreachable blob DOWNGRADES its file to owner word, never to "redundant".
+    """
+    return {name for name, sha in present.items() if sha in reachable}
+
+
+def _reachable_objects() -> set[str]:
+    """Every object reachable from any ref - ONE call for the whole population. UNREADABLE returns the EMPTY set,
+    which downgrades every candidate to owner word (fail-closed: nothing is redundant if git cannot say what it
+    holds)."""
+    try:
+        rev = subprocess.run(
+            ["git", "rev-list", "--objects", "--all"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return set()
+    if rev.returncode != 0:
+        return set()
+    return {line.split(" ", 1)[0] for line in rev.stdout.splitlines() if line}
 
 
 def classify(
@@ -462,7 +497,7 @@ def proposal(rows: list[dict], keep: dict) -> list[str]:
 
 
 def selftest() -> int:
-    """Sixteen known answers over synthetic entries: no filesystem, no git, no model call."""
+    """Seventeen known answers over synthetic entries: no filesystem, no git, no model call."""
     tracked = {"decisions.yaml", "buglog.md"}
     blob = "\n".join(
         [
@@ -596,13 +631,25 @@ def selftest() -> int:
     clean = audit(
         {"homes": [], "citation_surfaces": ["a.md"], "citation_surfaces_refused": [{"path": "b.jsonl"}]}, "", set()
     )["faults"]
+    #: PRESENCE IS NOT REACHABILITY (BUG-1402): a blob that is in the store but reachable from no ref can be removed
+    #: by `git gc --prune`, so a licence granted on it can lose bytes silently. BOTH DIRECTIONS: an unreachable blob
+    #: must NOT be held, and a reachable one must be - a control that only forbids would also pass if nothing were
+    #: ever held.
+    held_reachable = _held_from({"a.PRE_x.yaml": "sha_a"}, {"sha_a"})
+    held_unreachable = _held_from({"a.PRE_x.yaml": "sha_b"}, {"sha_a"})
+    if held_reachable != {"a.PRE_x.yaml"} or held_unreachable:
+        fails += 1
+        print(
+            "  !! FAIL a reachable blob must be held and a PRESENT-BUT-UNREACHABLE one must NOT (git gc can prune "
+            f"it): reachable={held_reachable} unreachable={held_unreachable}"
+        )
     if not contradiction or clean:
         fails += 1
         print(
             "  !! FAIL the refused-ledger fault must fire on a contradiction and stay quiet on a clean config: "
             f"fired={contradiction} clean={clean}"
         )
-    print(f"reclaim-audit --selftest: {len(cases) + 4 - fails}/{len(cases) + 4} known answers")
+    print(f"reclaim-audit --selftest: {len(cases) + 5 - fails}/{len(cases) + 5} known answers")
     return 0 if fails == 0 else 1
 
 

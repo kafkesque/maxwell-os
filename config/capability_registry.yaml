@@ -607,6 +607,45 @@ capabilities:
       item - and one reader. MEASURED 2026-11-06 before this entry: the constant-answer arithmetic
       existed in THREE scripts over THREE different populations, and no rail joined a published
       accuracy to a baseline at all.
+  - id: reclaim
+    kind: recipe
+    entrypoint: python3 scripts/reclaim_audit.py
+    check: python3 scripts/reclaim_audit.py --selftest
+    receipt: governance/evidence/reclaim_audit_<date>.json
+    cost_tier: T0
+    owns:
+      - scripts/reclaim_audit.py
+      - pipeline/safe_delete.py
+      - config/retention.yaml
+    note: >-
+      THE LANE WHERE BYTES LEAVE, and it is DECLARED HERE FOR THE FIRST TIME on 2026-11-11 because its absence
+      was measurably expensive: BUG-1362 (the rotation that was ordered and never built) and BUG-1402 (the one
+      deletion door copies before it deletes, so a git-redundant rotation nets zero) both resolved to NO
+      capability - 'unowned_artifact' - and an item that routes to nothing is an item nothing schedules.
+      OWNERSHIP BUYS EVERY ITEM; a per-item disposition buys ONE, and the retention lane had already cost two. Its
+      instruments answer two different questions and must never merge: `scripts/reclaim_audit.py` MEASURES,
+      CLASSIFIES and WRITES A PROPOSAL (read-only by construction, no deletion path at all), and
+      `pipeline/safe_delete.py` is the ONE door a byte leaves through (R-D410) - the recommender can never be the
+      executor (D-3406). `config/retention.yaml` is the policy both read, so it is owned here too: a policy whose
+      home is nobody's is exactly how BUG-1362 happened (D-3034).
+  - id: production_distance
+    kind: recipe
+    entrypoint: python3 pipeline/status.py
+    check: python3 pipeline/status.py --selftest
+    receipt: temp/
+    cost_tier: T0
+    owns:
+      - pipeline/status.py
+      - scripts/measure_corpus_identity.py
+    note: >-
+      THE ONE READING THE MISSION IS MEASURED BY - how far the corpus is from production - and it had NO declared
+      owner until 2026-11-11, which is why its two defects (BUG-1397/BUG-1398: a count whose unit was not the
+      unit asked for, and a name join hiding 940 reprocesses) were found by hand rather than by a scheduler. Its
+      two instruments answer two different questions in two different units and neither is derived from the
+      other: `pipeline/status.py::measure_funnel` counts FILES/NAMES/RECORDS and reports the join quality of each,
+      while `scripts/measure_corpus_identity.py` counts BYTES (sha256) and is the only reading that can say how
+      many books are held TWICE under two names. MEASURED 2026-11-11 on the first live run: 1,281 files, 1,256
+      digests, 25 duplicate work-pairs, 1,096 unconverted bytes.
 lanes:
   #: `research-selftest` was a LANE until 2026-11-05 and is now a RAIL: BUG-1266 moved its command onto the `health`
   #: ladder, and this registry's own rule (T-164) says a command a governed recipe runs belongs in

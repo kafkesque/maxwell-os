@@ -4849,3 +4849,22 @@ tasks:
     while lmstudio-community--Qwen3-Coder, lmstudio-community--gemma and openbmb--MiniCPM still refuse because their canonical ids declare no control - the asymmetry that proves the rule is not a rubber
     stamp. Controls: tools/model_eval_suite.py --selftest output_contract 10/10 (three added, both directions); ruff 7 findings at HEAD = 7 now; no bench was run.'
   closed_by: D-3422
+- id: T-375
+  priority: MUST
+  state: open
+  mover: pipeline
+  title: THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the worklist is a READING (scripts/measure_corpus_identity.py) rather than a name scan
+  source: D-3407, D-3443, D-3441; BUG-1397, BUG-1403
+  why: 'The remaining mission-throughput act is one thousand conversions, and until this sitting it was sized by NAMES. MEASURED 2026-11-11 by content over the whole library (23.4 GiB hashed in 21 s): 1,281
+    files carry 1,256 distinct SHA-256 digests - so 25 books are held TWICE under two names - 445 source files survive beside their .md artefacts (the pre-door era''s only content trace, because a conversion
+    record''s sha256 describes its OUTPUT), 444 source digests are on the ingest door, and 1,096 distinct library BYTES are converted by nothing here. A per-FILE pass converts 25 books twice, produces two
+    artefacts for one text, and hands BUG-780''s work-pair shape back to the store, whose own measured work-pairs are already the reason BUG-780 is open (BUG-780 holds that count). The pass must therefore
+    consume DIGESTS: one conversion per byte-set, the chosen spelling recorded so the second name resolves to the same artefact instead of a second one (D-3407: bytes beat the name).'
+  evidence: 'MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1,281 files / 1,256 distinct digests; duplicate work-pairs 25 digests over 50 files; beside artefacts
+    445 files (445 digests); door 444 applied source digests; already converted by content 160 distinct bytes (beside 157 / door 154); WORKLIST 1,096 distinct library bytes. Controls 7/7, both directions
+    of the join: the door''s own digest MUST match and a near miss (prefix or upper-case) must match NOTHING. The funnel''s name-based reading is unchanged and still correct in its own unit (pipeline/status.py
+    prints 1,562 names, 1,140 never converted) - the two readings answer different questions and neither is derived from the other.'
+  gate: 'THREE STEPS, in order, and the first is already met. (1) DONE 2026-11-11 - the worklist is a READING: `python3 scripts/measure_corpus_identity.py` prints it in 21 s against the configured roots
+    and its `--selftest` (7/7) proves both directions of the join. (2) The pass is planned in DIGESTS: for each of the 1,096 byte-sets, one conversion, and the identity that produced the artefact recorded
+    in the door''s own shape (source, source_sha256, md_target) so a second spelling joins the SAME artefact. NOTHING here may change what the corpus SAYS - a conversion adds a source, it never re-labels
+    a stored row (D-2898).'

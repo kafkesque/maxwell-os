@@ -8,18 +8,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1244 bugs (306 open / 936 closed / 2 held; highest OPEN = BUG-1400) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1540 decisions (census stamp 18d4610fd84123e2, 2026-11-11) · 1246 bugs (308 open / 936 closed / 2 held; highest OPEN = BUG-1403) · 73 open tasks (MUST 11 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 73; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1540 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 804 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1540, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 171 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (72) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (73) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -33,10 +33,10 @@
 > | T-207 | 🔴 MUST | 🔴 open | EXECUTE governance consolidation PHASE-1-ONLY — rearrange the rail surface into ~12 invariant rails and collap | Five couplings measured 2026-10-26 (BUG-1030): rail_registry ladder source-of-truth transa |
 > | T-313 | 🔴 MUST | 🔴 open | BUILD THE BRAIN GATE - a per-task-class fixture suite with deterministic grading, a fixed budget, and refusal  |  |
 > | T-325 | 🔴 MUST | 🔴 open | THE ADMISSION GATE - supersedes accepts ids only, prose moves to supersedes_note, a mint must declare its prio |  |
+> | T-375 | 🔴 MUST | 🔴 open | THE CORPUS PASS, SIZED IN BYTES - 1,096 distinct library works are converted by nothing on this host, and the  | MEASURED 2026-11-11 by the FIRST live run of scripts/measure_corpus_identity.py: library 1 |
 > | T-105 | 🟠 SHOULD | 🔴 open | REA tier A/B mining — DEVONthink 3 (related-document ranking) and Cursor (derived code index) | governance/NOT-YET-EVALUATED-RESEARCH.md (REA targets logged 2026-10-13) |
-> | T-106 | 🟠 SHOULD | 🔴 open | ROADMAP — MODULARITY (C21 swappable infrastructure) and CROSS-OS COMPATIBILITY (C26) | protocols: pipeline/storage/base.py only; no cross-OS smoke exists (2026-10-13) |
 >
-> _the face is a VIEW: 12 of 72 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 73 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -42989,3 +42989,69 @@ NOT DONE: the route. The bug stays OPEN until it exists.
 - **Same closure defect as BUG-767/768.** Declared and railed for four weeks, still counted OPEN. Three bugs on
   one defect family, all three discharged, all three invisible to the register: a closure is an ACT, and nothing
   in the tree asks for it.
+
+
+## BUG-1402 (MED, OPEN 2026-11-11) — THE RECLAIM PATH NETS ZERO: the one deletion door copies before it deletes, so rotating git-redundant pre-images fills a vault whose own rotation was never built
+
+- **Where.** `pipeline/safe_delete.py::backup_then_delete` (step 1 of its own protocol: *"Copies target to
+  backup/deletions/{timestamp}/"*) against `config/retention.yaml#keep.deletion_vault` (`keep_newest: 3`) and
+  `#keep.git_duplex` (`keep_newest_per_name: 2`).
+- **Measured 2026-11-11.** `scripts/reclaim_audit.py` proposes rotating **549** pre-images totalling **0.75 GiB**
+  from `backups/` (the git-duplex class, zero owner word needed). Every one of those paths, sent through the only
+  sanctioned deletion door, is FIRST copied into `backup/deletions/<stamp>/`: 0.75 GiB out of `backups/`, 0.75 GiB
+  into the vault, **net zero reclaimed** - and the vault has no working rotation (its `keep_newest: 3` is declared
+  and unbuilt, exactly BUG-1362's shape one home over). The batch would report success and the disk would not move.
+- **Root cause.** The policy distinguishes four classes with four routes; the ACT has ONE physical door, so the
+  distinction exists in the declaration and vanishes at the moment it matters. A vault copy is the correct
+  recovery path for a **SOLE_COPY** (its bytes exist nowhere else) and a *second, weaker* home for a
+  **GIT_DUPLEX** (its bytes are in a content-addressed object store, recoverable by `git cat-file blob <sha>`,
+  and a filesystem copy is not content-addressed at all).
+- **Why it was not seen earlier.** BUG-261's remedy was the copy-before-delete itself, which fixed a real
+  catastrophe (a 19 GB model reclaimed on a volume with 24 GB free drove the disk to 1.7 GB and had to be killed
+  mid-copy). That remedy is right for the class it was written for and was never re-examined when a class whose
+  redundancy is *external* to the filesystem arrived eleven weeks later.
+- **REACHABILITY, found while measuring the fix and worth recording here.** `git cat-file -e <sha>` answers
+  PRESENCE, not reachability: MEASURED 2026-11-11 over the whole pre-image population, **638** blobs are present,
+  **627** are reachable from a ref and **11** are present-but-unreachable, i.e. `git gc --prune` may remove them.
+  A rotation licensed by presence can therefore lose bytes on the next housekeeping run. The licence must be
+  REACHABILITY (`git rev-list --objects --all`), which costs one call for the whole population (22,507 objects,
+  ~1.5 s) and must be asked by the instrument that proposes, not by a sample taken once.
+- **Fix, not yet landed (declared here rather than guessed).** Two halves, in this order. (1) The door learns the
+  route: `--git-proof <blob-sha>` verifies the blob is PRESENT **and REACHABLE**, skips the vault copy, and writes
+  the sha into the receipt - so the recovery path is recorded rather than duplicated. (2) The batch driver that
+  does not yet exist (`scripts/apply_reclaim.py`) reads the audit's own JSON receipt, refuses any path absent from
+  it, and holds the `sole_copy` class behind `--owner-word <D-id>`. Until BOTH exist, no rotation runs: a batch that
+  nets zero while reporting reclaimed bytes is worse than no batch.
+- **Not a licence to skip the door.** `backups/` is outside `PROTECTED_TREES`, but R-D410's one-door rule is not
+  about which trees are protected - it is about there being ONE place where a byte may leave. Teaching the door a
+  second proof keeps that property; a second `unlink` in a new script would not.
+
+
+## BUG-1403 (MED, OPEN 2026-11-11) — THE LIBRARY HOLDS 25 WORK-PAIRS THAT ARE ONE TEXT UNDER TWO NAMES, and a per-FILE conversion pass would convert them twice and hand BUG-780's shape back to the store
+
+- **Where.** The source library under `config/pipeline_config.yaml#source_epub_dir` / `#source_pdf_dir`
+  (`education/books/{epub,pdf}`, recursive), measured by `scripts/measure_corpus_identity.py` (new this sitting).
+- **Measured 2026-11-11, by content, over the whole library** (23.4 GiB hashed in 21 s):
+  **1,281 files carry 1,256 distinct SHA-256 digests — 25 digests are held by 50 files, i.e. 25 books the library
+  holds TWICE under two names.** They are the same bytes under two provenance spellings (a z-library name and an
+  Anna's Archive name for one book; in six cases the SAME filename in two directories). 445 source files are kept
+  beside their `.md` artefacts (445 distinct digests), 444 source digests are on the ingest door, and **1,096
+  distinct library bytes are converted by nothing on this host**.
+- **Why it is a defect and not a tidiness note.** `pipeline/status.py::measure_funnel` counts the library in FILES
+  (1,281) and every join in NAMES, which is correct for what it declares - but the conversion pass it sizes would
+  run per FILE, producing **two `.md` artefacts for one text** on 25 books. BUG-780 is the measured consequence one
+  layer up: *"84 work-pairs are ONE TEXT under TWO NAMES, so 530 'corroborated' rows (369 of them SERVED) are
+  certified by a SINGLE VOICE"*. A per-file pass regenerates that input rather than repairing it, and the second
+  copy also corrupts the corroboration measure the corpus exists to compute (two editions of one voice counted as
+  two independent sources).
+- **The unit that fixes it.** The worklist is 1,256 BYTES, not 1,281 files, and it can be taken without a name
+  join: `python3 scripts/measure_corpus_identity.py` prints it in 21 s, `--json` writes every row, and its
+  `--selftest` (7/7) proves both directions of the join - the door's own digest MUST match, and a near miss
+  (prefix or upper-case) must match NOTHING, because a fuzzy join here would understate the worklist in silence.
+- **What is owed.** Two acts, and neither is this entry. (1) The pass is planned in digests, converting one file per
+  digest and recording WHICH spelling it chose, so the second name resolves to the same artefact instead of a
+  second one (D-3407: bytes beat the name). (2) The 25 pairs are an OWNER question about his library, not an agent's
+  act: retire one spelling of each, or keep both and declare which is canonical - the same one-word shape as T-364.
+- **Not a duplicate of BUG-780 and does not supersede it.** BUG-780 is the STORE holding one text under two names;
+  this is the LIBRARY holding one text under two names. They are the input and the output of the same confusion,
+  and repairing the input is the cheaper half.

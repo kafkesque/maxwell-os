@@ -122,7 +122,7 @@ measured:
     application:
       distinct: 6600
       hollow: 0
-      mentions: 105
+      mentions: 106
       nonblank: 6600
       nonnull: 7649
       rows: 7649
@@ -136,7 +136,7 @@ measured:
     boundary:
       distinct: 7648
       hollow: 0
-      mentions: 180
+      mentions: 181
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -183,16 +183,16 @@ measured:
       nonnull: 7649
       rows: 7649
     confidence_score:
-      distinct: 148
+      distinct: 118
       hollow: 0
-      mentions: 14
+      mentions: 16
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     consequence:
       distinct: 7649
       hollow: 0
-      mentions: 78
+      mentions: 79
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -234,7 +234,7 @@ measured:
     definition:
       distinct: 7649
       hollow: 0
-      mentions: 235
+      mentions: 238
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -311,14 +311,14 @@ measured:
     epistemic_status:
       distinct: 4
       hollow: 0
-      mentions: 17
+      mentions: 18
       nonblank: 6600
       nonnull: 6600
       rows: 7649
     evidence:
       distinct: 2
       hollow: 0
-      mentions: 215
+      mentions: 217
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -353,14 +353,14 @@ measured:
     failure_mode:
       distinct: 7374
       hollow: 0
-      mentions: 36
+      mentions: 37
       nonblank: 7374
       nonnull: 7649
       rows: 7649
     fb_id:
       distinct: 7649
       hollow: 0
-      mentions: 225
+      mentions: 226
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -414,9 +414,9 @@ measured:
       nonnull: 7649
       rows: 7649
     isor:
-      distinct: 385
+      distinct: 403
       hollow: 0
-      mentions: 16
+      mentions: 17
       nonblank: 6600
       nonnull: 6600
       rows: 7649
@@ -444,7 +444,7 @@ measured:
     mechanism:
       distinct: 7649
       hollow: 0
-      mentions: 167
+      mentions: 168
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -458,14 +458,14 @@ measured:
     name:
       distinct: 7646
       hollow: 0
-      mentions: 532
+      mentions: 534
       nonblank: 7649
       nonnull: 7649
       rows: 7649
     needs_human_review:
       distinct: 2
       hollow: 0
-      mentions: 13
+      mentions: 14
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -542,7 +542,7 @@ measured:
     schema_version:
       distinct: 1
       hollow: 0
-      mentions: 164
+      mentions: 165
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -605,7 +605,7 @@ measured:
     status:
       distinct: 2
       hollow: 0
-      mentions: 174
+      mentions: 176
       nonblank: 7649
       nonnull: 7649
       rows: 7649
@@ -654,7 +654,7 @@ measured:
     verification_results:
       distinct: 4920
       hollow: 1049
-      mentions: 21
+      mentions: 22
       nonblank: 7649
       nonnull: 7649
       rows: 7649

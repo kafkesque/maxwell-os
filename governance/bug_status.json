@@ -3147,7 +3147,11 @@
       "id": "BUG-1392",
       "title": "(MED, OPEN 2026-11-11) \u2014 THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number",
       "events": 1,
-      "artifacts": []
+      "artifacts": [
+        "config/hardware_profile.yaml",
+        "scripts/resolve_route.py",
+        "tools/model_eval_suite.py"
+      ]
     }
   ],
   "closed": [

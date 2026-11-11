@@ -42486,3 +42486,10 @@ incomplete. And it does not make the deep tier cheap — one 135,168-token prefi
 
 Related: BUG-1385 (the limb this one continues), BUG-1382 (the throttle this one refuses to let a row hide),
 D-3196 (retention is not reservation), D-3273, D-3427, D-3038.
+ROUTE (declared 2026-11-11 because the graph routes by a JOIN, and this item's text named no repo artifact -
+`scripts/resolve_route.py --route BUG-1392` answered `no_artifact_named`, which GREW the shrink-only routing debt
+from 57 to 58 the moment this bug was filed; the ceiling is never raised, the item is routed instead). The two
+artifacts this item touches: `tools/model_eval_suite.py`, which owns the per-row record and would carry the load's
+`actual` and the throttle flag beside the `prompt_tokens` it already records; and `config/hardware_profile.yaml`,
+whose `candidates` rows already declare the KV figure this item is compared against. Both are owned by the
+`bench_measurement` capability, which is where this work routes.

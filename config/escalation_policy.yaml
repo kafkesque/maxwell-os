@@ -258,6 +258,64 @@ free_cloud_ladder:
     repo content, owner data, secrets, or a full working-context dump. A task that needs proprietary context
     is LOCAL (cost 0, sovereign) or PAID (contract terms in force) — NEVER free. C3 outranks C1: sovereignty
     is not tradeable for a $0 invoice.
+
+  # ── THE EVIDENCE LICENCE (owner word 2026-11-11, D-3434) ──────────────────────────────────────────────
+  #: THE OWNER'S WORD, quoted: "I only allow freetier api llm in the c3 its proven to be faster/better than
+  #: local llms". Read together with the SAME sitting's answer to the C3 scope question — "for temporarily I
+  #: approve a)", i.e. non-local/free-tier LLMs may NOT see third-party book text — the two are CONJUNCTIVE
+  #: and neither buys the other out:
+  #:
+  #:   (1) THE MATERIAL GATE — sovereignty_rule above, UNCHANGED. What a rung may CARRY.
+  #:   (2) THE EVIDENCE GATE — this block. Whether a rung may be USED AT ALL, and only where a RECORDED cell
+  #:       shows it is not worse and is quicker than the local engine on the work it would take. A declared
+  #:       `rung_purpose` is an author's claim; the owner asked for a reading, so a live tool call (what
+  #:       scripts/cloud_route_health.py measures, and all it measures) is no longer sufficient.
+  #:
+  #: WHY THE FIXTURE CAN LEGALLY GO THERE — THE WHOLE TRICK. Our corpus cannot leave (C3, restated by the same
+  #: word), so the comparison is NOT made on our material: it is made on tools/eval_seat_fixtures.py, whose
+  #: items are INVENTED (substep_plan's three-bucket system, summarisation_fidelity, deep_analysis's declared
+  #: decision rule over invented candidates). No book text, no repo content, no owner data — exactly the
+  #: material sovereignty_rule already admits, so the proof is obtainable WITHOUT bending a sovereignty rule
+  #: to get it. The LOCAL side is already on disk (D-3432/D-3433, ifp 501d2e6a2290d03a: gpt-oss-20b 11/12,
+  #: Qwen3.6-35B-A3B-oQ4e-mtp 6/12, gemma-4-E4B 0/12), so the missing half is ONE run of the same instrument
+  #: against the rung's own model id.
+  #:
+  #: WHAT COUNTS AS PROVEN, STATED SO IT CANNOT DRIFT. Better = the rung's score on the same fixture is NOT
+  #: LOWER than the baseline's. Faster = its MEDIAN per-item wall time is LOWER, same host, same day (a median
+  #: because one cold load would otherwise price a whole cell). Both cells must carry the SAME instrument
+  #: fingerprint and the SAME denominator — two rulers price nothing. A TIE IS NOT SUPERIORITY: it leaves the
+  #: local engine holding the seat, because local costs 0 and never retains an input (C1/C3).
+  #:
+  #: WHAT TIME IT BUYS, HONESTLY. A twelve-item cell is a weak denominator (D-3433 refused to let a gap on one
+  #: take a seat away). This licence runs the other direction — it can only ADD a requirement, so the same
+  #: small denominator is enough to REFUSE and is the floor, not the proof, for ADMISSION. A rung admitted on a
+  #: narrow cell is admitted for THAT KIND OF WORK and nothing wider; the owner may always demand a bigger cell.
+  #:
+  #: DIRECTION OF THE LICENCE (it can only ever NARROW, like free_tier_expiry clause 4): PROVEN admits a rung
+  #: that sovereignty_rule already admits. It never admits material sovereignty_rule refuses, and it never
+  #: converts a proprietary task into a free one: while the owner's answer to C3 scope is (a), a free rung
+  #: carrying third-party book text stays REFUSED whatever it scores (C3 outranks C1).
+  #:
+  #: STATE TODAY: all three free rungs are UNPROVEN, and the field is declared PER TIER because a rung is a
+  #: subject (D-3034) — one block-level "we are unproven" would say nothing about any particular rung. UNPROVEN
+  #: is not a fault: it is an axis with no reading, and it is the honest reason no pipeline work may route to a
+  #: free tier today. What IS a fault (scripts/check_free_tier_superiority.py) is a tier that CLAIMS proven
+  #: and cannot show it.
+  superiority_licence:
+    authority: [C3, D-3434, D-3034, D-3277, D-3432, D-3433]
+    owner_word: 'I only allow freetier api llm in the c3 its proven to be faster/better than local llms'
+    instrument: scripts/check_free_tier_superiority.py
+    evidence_states: [PROVEN, UNPROVEN]
+    witness:
+      receipt: governance/model_eval_checkpoint.jsonl   # the ONE receipt; no second ledger for the same reading
+      fixtures: tools/eval_seat_fixtures.py             # INVENTED items: the only ones that may leave the box
+      must_match: [instrument fingerprint (ifp), denominator, per-item max_tokens]
+      must_beat:
+        better: score >= the local baseline's score on the same fixture
+        faster: median per-item seconds < the local baseline's, same host, same day
+        tie_verdict: LOCAL_KEEPS_SEAT
+    absent_or_unresolved_verdict: REFUSED   # absent is not zero, and not zero is not "probably fine" (D-2957)
+    may_only_narrow: true                   # PROVEN never re-admits material sovereignty_rule refuses
   tiers:
     # ORDER IS EVIDENCE-DRIVEN, NOT BRAND-DRIVEN. Re-measured 2026-11-01 across SIX runs of
     # scripts/cloud_route_health.py: NVIDIA Nemotron-3-Ultra answered 6/6 with a valid tool call in
@@ -291,6 +349,11 @@ free_cloud_ladder:
                                     # The field still has no reader (BUG-1227); the DOOR reads ${GROQ_API_KEY}
                                     # from the ENVIRONMENT, the carrier that wins for a scrubbed child.
       cost_usd_per_m: 0.0
+      #: THE EVIDENCE GATE (D-3434): this rung may carry pipeline work only after a cell on an INVENTED
+      #: fixture shows it is not worse AND quicker than the local baseline. None exists, so it is UNPROVEN,
+      #: which is not a fault - it is the reason nothing routes here yet. Its liveness IS measured (3/3 tool
+      #: calls, 0.16-0.53 s); liveness is not superiority, and the owner asked for the stronger claim.
+      superiority: UNPROVEN
       # QUOTA IS MEASURED, NOT QUOTED (2026-11-01): the live response headers returned
       #   x-ratelimit-limit-requests: 1000, x-ratelimit-limit-tokens: 8000, remaining 997/1000 and 7919/8000
       # and Groq's own rate-limit page declares 30 RPM / 1K RPD / 8K TPM / 200K TPD per model, per ORG.
@@ -364,6 +427,11 @@ free_cloud_ladder:
                                     # 200 with NO Authorization header at all, so a catalogue read is NOT an
                                     # authentication reading (BUG-1230). Only /chat/completions is.
       cost_usd_per_m: 0.0
+      #: THE EVIDENCE GATE (D-3434): the strongest free weights here (nemotron-3-ultra, 1 M ctx) are the
+      #: obvious holder of deep_analysis/long_context, and "obvious" is what the owner's word replaced with
+      #: "proven". No cell on an invented fixture exists for any id on this tier, so it is UNPROVEN: its
+      #: REACHABILITY is measured, its superiority is not.
+      superiority: UNPROVEN
       # RE-MEASURED 2026-11-01 by scripts/free_tier_census.py: 61 chat ids probed on this account, 8 answered
       # a valid tool call. The ORDER below is that census, fastest-that-is-strong first. Every id carries the
       # reading that put it here, so the next reader inherits the measurement rather than the brand.
@@ -451,6 +519,10 @@ free_cloud_ladder:
                                     # The free tier's own 1302 rate limit is a separate, DECLARED breaker and
                                     # not an auth failure.
       cost_usd_per_m: 0.0
+      #: THE EVIDENCE GATE (D-3434): UNPROVEN twice over - no superiority cell exists, and this rung is
+      #: already REFUSED as UNMEASURED-WIRE on the child wire (see child_wire above). The field is declared
+      #: rather than omitted so that the licence reaches every free tier instead of the two convenient ones.
+      superiority: UNPROVEN
       # ORDER INSIDE THE TIER IS ALSO EVIDENCE-DRIVEN AND DELIBERATELY "QUALITY FIRST": glm-4.7-flash is the
       # stronger model and its refusal costs only ~0.35 s (a 429 comes back on connect, not after a generation),
       # so trying it before the more available glm-4.5-flash (MEASURED 4/4 when reached, 4.18–25.25 s) is
@@ -657,8 +729,15 @@ role_assignment:
                    bucket each, so the tier is 3x deep before it is exhausted'
       fallback_3: 'nvidia/nemotron-3.5-lightning-30b-a3b — 0.80 s, 262K ctx, no measured daily cap'
       fallback_4: 'LOCAL MiniCPM5-2B — 2.1 s, the fastest loop measured on this machine'
-      why: 'measured on tool-loop latency and success rate ONLY; quality on OUR tasks is unmeasurable on a free
-            tier BY CONSTRUCTION, because sending our fixtures there is what C3 forbids'
+      why: 'measured on tool-loop latency and success rate ONLY. SUPERSEDED IN PLACE 2026-11-11 (D-3038: the
+            superseded wording is QUOTED, not deleted) — it read: "quality on OUR tasks is unmeasurable on a
+            free tier BY CONSTRUCTION, because sending our fixtures there is what C3 forbids". HALF OF THAT
+            STILL HOLDS AND HALF OF IT NEVER DID: our own fixtures cannot leave (C3, restated by the owner on
+            2026-11-11), but the question this seat has to answer is not "how good is this rung on OUR
+            material" — it is "how good is this rung on the ACT", and tools/eval_seat_fixtures.py builds that
+            act out of INVENTED material (D-3432/D-3433). So the free ids ARE measurable on the act; what
+            stays unmeasurable is quality on our own corpus, which is a different quantity and stays local.
+            The gate for using a rung at all is free_cloud_ladder.superiority_licence (D-3434)'
     - role: deep_analysis
       what: 'strategic reasoning over PUBLIC material: market research, technique comparison, benchmark reading'
       proprietary: false
@@ -986,10 +1065,16 @@ task_class_routing:
     (holding the plan, choosing the next step across a multi-step sitting) is NOT the same class as a lookup,
     and it rides the paid host for the reason D-3284 measured; conflating the two is exactly how a $0-looking
     lane cost 3.81 h. A `conductor_seat` class is PAID-ONLY: its material is the repo, so no free rung may carry it.
-    ONCE A CLASS IS ELIGIBLE, THE CHEAPEST RUNG THAT ANSWERS PAYS FOR IT (free_cloud_ladder): a cloud-eligible
-    class does NOT default to the paid route. It takes F1 -> F2 -> F3, and it may take F1/F2 ONLY when the
-    material is non-proprietary (free_cloud_ladder.sovereignty_rule). "Eligible to leave the machine" and
-    "allowed to reach a free tier" are two different permissions; this note is where they meet.
+    ONCE A CLASS IS ELIGIBLE, THE CHEAPEST RUNG THAT ANSWERS PAYS FOR IT (free_cloud_ladder) — AMENDED
+    2026-11-11 (D-3434): "answers" is not enough. A tool call coming back is a LIVENESS reading
+    (scripts/cloud_route_health.py says so in its own docstring), and the owner's word of 2026-11-11 asks for
+    an EVIDENCE reading — "I only allow freetier api llm in the c3 its proven to be faster/better than local
+    llms". So the cheapest rung that answers AND carries a superiority cell pays for it
+    (free_cloud_ladder.superiority_licence): a cloud-eligible class does NOT default to the paid route. It
+    takes F1 -> F2 -> F3, and it may take F1/F2 ONLY when the material is non-proprietary
+    (free_cloud_ladder.sovereignty_rule) AND the rung is PROVEN on an invented fixture. So there are THREE
+    permissions, not two — "eligible to leave the machine", "allowed to reach a free tier", and now "proven
+    on the act" — and a rung must hold all three. THIS NOTE IS WHERE THEY MEET.
 
 # ── THE BIRTH PREFLIGHT (BUG-1174) ───────────────────────────────────────────────────────────────────
 # THE QUESTION NO OTHER INSTRUMENT ANSWERS. task_class_routing says what may ESCALATE; check_harness_homes says

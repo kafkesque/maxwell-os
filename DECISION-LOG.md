@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1235 bugs (307 open / 926 closed / 2 held; highest OPEN = BUG-1392) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1530 decisions (census stamp 3c8689181316c62a, 2026-11-11) · 1235 bugs (307 open / 926 closed / 2 held; highest OPEN = BUG-1392) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **82** of 1530 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 447 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1530, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 307 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 75 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 307 open.
 >
@@ -11630,3 +11630,145 @@ The constraint the move exposed cost two commits and is not obvious: the boundar
 ### One recurrence, named and not bundled
 
 The grader first closed over a `frozenset`; closure cells are serialised with `default=str`, so string hashing re-fingerprinted the instrument on **every process** — 3f194e2a54fd08be / a4a1238d9e7e9497 / ed83fa82e20c67a0 under three seeds, and 501d2e6a2290d03a under all three once fixed. That is the **second occurrence in four fixtures**. The local remedy is in the code at both sites; the recurrence guard — a refusal in `_grader_identity` when a closure cell holds a set, since it is either order-irrelevant (use a sorted tuple) or order-dependent (a non-deterministic grader) — is named here and deliberately **not** bundled into this record.
+
+
+## D-3434 (RESOLVED 2026-11-11) — THE FREE TIER'S LICENCE IS EVIDENCE, NOT LIVENESS — and the fixture that proves it is INVENTED, so the proof never moves a book
+
+**The owner's word, and what it replaced.**
+
+*"I only allow freetier api llm in the c3 its proven to be faster/better than local llms"* — read with the same
+sitting's answer to the C3 scope question (*"for temporarily I approve a)"*, i.e. third-party book text stays
+local), this is a **second** condition on top of the material rule, never a replacement for it.
+
+Until it, a free rung was admitted by a **liveness** reading. `scripts/cloud_route_health.py` answers *"did a valid
+tool call come back"* and its own docstring refuses the stronger claim: *"it does NOT claim a tier is 'good'"*.
+Every rung's `rung_purpose` was an author's declaration. The owner asked for a **reading**, so a live tool call is
+no longer sufficient — and the honest state of the ladder said so all along: **three rungs live, zero proven.**
+
+**The trick that makes the proof lawful.** Our corpus cannot leave, so the comparison is never made on our
+material. It is made on `tools/eval_seat_fixtures.py`, whose items are **invented** — substep_plan's three-bucket
+system, summarisation fidelity, deep_analysis's declared decision rule over invented candidates. No book text, no
+repo content, no owner data: exactly what `sovereignty_rule` already admits, so the proof is obtainable **without
+bending a sovereignty rule to get it.** The local half is already on disk (D-3432/D-3433, ifp
+`501d2e6a2290d03a`): **gpt-oss-20b 11/12, Qwen3.6-35B-A3B-oQ4e-mtp 6/12, gemma-4-E4B 0/12.** The missing half is
+**one run** of the same instrument against the rung's own model id.
+
+**The comparison, stated so it cannot drift.** *Better* = the rung's score on the same fixture is **not lower**.
+*Faster* = its **median** per-item wall time is **lower**, same host, same day (a median, because one cold load
+would otherwise price a whole cell). Both cells must carry the **same instrument fingerprint** and the **same
+denominator** — two rulers price nothing. **A tie is not superiority**: it leaves the local engine holding the
+seat, because local costs 0 and never retains an input (C1/C3).
+
+This runs the **opposite direction** to D-3433, which refused to let a gap on a twelve-item cell take a seat
+*away*. Here a strict win is required to *add* one — and the licence records its own weakness: a twelve-item
+denominator is the floor for **refusing** and weak ground for **admitting**. An admitted rung is admitted for the
+**kind of work measured**, and the owner may always demand a bigger cell.
+
+**What was built (small on purpose).**
+
+1. `config/escalation_policy.yaml#free_cloud_ladder.superiority_licence` — the evidence gate, declared once, with
+   its witness, its comparison, its refusal direction (`absent_or_unresolved_verdict: REFUSED`) and its state
+   vocabulary (`[PROVEN, UNPROVEN]`).
+2. `superiority: UNPROVEN` **per tier** on F0/F1/F2 — a rung is a subject (D-3034); one block-level "we are
+   unproven" would say nothing about any particular rung.
+3. `scripts/check_free_tier_superiority.py` — the reader. **16/16 offline controls**, ten fault classes, and a live
+   reading that is **GREEN on an honest UNPROVEN and RED the moment a tier claims PROVEN it cannot show**.
+4. Two amendments **in place**, both quoted rather than deleted (D-3038):
+   * the `fast_substep` seat's `why` said free-tier quality is *"unmeasurable on a free tier BY CONSTRUCTION"* —
+     true of **our fixtures**, false of the **act**. The invented fixture is the difference.
+   * `task_class_routing`'s *"the cheapest rung that **answers** pays for it"* now reads *"answers **and carries a
+     superiority cell**"*. There are **three** permissions — eligible to leave the machine, allowed to reach a free
+     tier, proven on the act — and a rung must hold all three.
+
+**Live reading, taken at this record:**
+
+```
+F0_groq_free        UNPROVEN  no cell claims this rung; its work is REFUSED
+F1_nvidia_nim       UNPROVEN  no cell claims this rung; its work is REFUSED
+F2_zai_glm_flash    UNPROVEN  no cell claims this rung; its work is REFUSED
+```
+
+**What it does not do, named.** It does not unlock third-party book text — **C3 outranks C1**, so while the
+owner's answer to the scope question is (a), a free rung carrying a book stays **REFUSED whatever it scores**. It
+routes **nothing** today. It demotes **no** local seat. It raises **no** ceiling and adds **no** capability: no
+routing debt, no registry count, no new ledger — the receipt is the ONE already declared
+(`governance/model_eval_checkpoint.jsonl`), because a second home for the same reading is the D-3034 error.
+
+**Owed, declared.** (a) A cell for at least one free id on at least one invented fixture — blocked only by
+**absent keys** (GROQ_API_KEY and NVIDIA_API_KEY are absent from the environment a scrubbed child inherits,
+MEASURED 2026-11-11), so the first superiority reading is an **owner action** before it is an engineering one.
+(b) The post-top-up DeepSeek balance is still unread (keychain GUI gate, BUG-1351). (c) A consumer edge in
+`config/declaration_consumers.yaml` is **not** added on purpose: that registry is not a config census and is
+file-level, so naming one consumer of a file read by dozens would be a half-truth — the join here is held by the
+reader's controls, the justfile line that runs them, and this record.
+
+
+## D-3434 (RESOLVED 2026-11-11) — THE FREE TIER'S LICENCE IS EVIDENCE, NOT LIVENESS — and the fixture that proves it is INVENTED, so the proof never moves a book
+
+**The owner's word, and what it replaced.**
+
+*"I only allow freetier api llm in the c3 its proven to be faster/better than local llms"* — read with the same
+sitting's answer to the C3 scope question (*"for temporarily I approve a)"*, i.e. third-party book text stays
+local), this is a **second** condition on top of the material rule, never a replacement for it.
+
+Until it, a free rung was admitted by a **liveness** reading. `scripts/cloud_route_health.py` answers *"did a valid
+tool call come back"* and its own docstring refuses the stronger claim: *"it does NOT claim a tier is 'good'"*.
+Every rung's `rung_purpose` was an author's declaration. The owner asked for a **reading**, so a live tool call is
+no longer sufficient — and the honest state of the ladder said so all along: **three rungs live, zero proven.**
+
+**The trick that makes the proof lawful.** Our corpus cannot leave, so the comparison is never made on our
+material. It is made on `tools/eval_seat_fixtures.py`, whose items are **invented** — substep_plan's three-bucket
+system, summarisation fidelity, deep_analysis's declared decision rule over invented candidates. No book text, no
+repo content, no owner data: exactly what `sovereignty_rule` already admits, so the proof is obtainable **without
+bending a sovereignty rule to get it.** The local half is already on disk (D-3432/D-3433, ifp
+`501d2e6a2290d03a`): **gpt-oss-20b 11/12, Qwen3.6-35B-A3B-oQ4e-mtp 6/12, gemma-4-E4B 0/12.** The missing half is
+**one run** of the same instrument against the rung's own model id.
+
+**The comparison, stated so it cannot drift.** *Better* = the rung's score on the same fixture is **not lower**.
+*Faster* = its **median** per-item wall time is **lower**, same host, same day (a median, because one cold load
+would otherwise price a whole cell). Both cells must carry the **same instrument fingerprint** and the **same
+denominator** — two rulers price nothing. **A tie is not superiority**: it leaves the local engine holding the
+seat, because local costs 0 and never retains an input (C1/C3).
+
+This runs the **opposite direction** to D-3433, which refused to let a gap on a twelve-item cell take a seat
+*away*. Here a strict win is required to *add* one — and the licence records its own weakness: a twelve-item
+denominator is the floor for **refusing** and weak ground for **admitting**. An admitted rung is admitted for the
+**kind of work measured**, and the owner may always demand a bigger cell.
+
+**What was built (small on purpose).**
+
+1. `config/escalation_policy.yaml#free_cloud_ladder.superiority_licence` — the evidence gate, declared once, with
+   its witness, its comparison, its refusal direction (`absent_or_unresolved_verdict: REFUSED`) and its state
+   vocabulary (`[PROVEN, UNPROVEN]`).
+2. `superiority: UNPROVEN` **per tier** on F0/F1/F2 — a rung is a subject (D-3034); one block-level "we are
+   unproven" would say nothing about any particular rung.
+3. `scripts/check_free_tier_superiority.py` — the reader. **16/16 offline controls**, ten fault classes, and a live
+   reading that is **GREEN on an honest UNPROVEN and RED the moment a tier claims PROVEN it cannot show**.
+4. Two amendments **in place**, both quoted rather than deleted (D-3038):
+   * the `fast_substep` seat's `why` said free-tier quality is *"unmeasurable on a free tier BY CONSTRUCTION"* —
+     true of **our fixtures**, false of the **act**. The invented fixture is the difference.
+   * `task_class_routing`'s *"the cheapest rung that **answers** pays for it"* now reads *"answers **and carries a
+     superiority cell**"*. There are **three** permissions — eligible to leave the machine, allowed to reach a free
+     tier, proven on the act — and a rung must hold all three.
+
+**Live reading, taken at this record:**
+
+```
+F0_groq_free        UNPROVEN  no cell claims this rung; its work is REFUSED
+F1_nvidia_nim       UNPROVEN  no cell claims this rung; its work is REFUSED
+F2_zai_glm_flash    UNPROVEN  no cell claims this rung; its work is REFUSED
+```
+
+**What it does not do, named.** It does not unlock third-party book text — **C3 outranks C1**, so while the
+owner's answer to the scope question is (a), a free rung carrying a book stays **REFUSED whatever it scores**. It
+routes **nothing** today. It demotes **no** local seat. It raises **no** ceiling and adds **no** capability: no
+routing debt, no registry count, no new ledger — the receipt is the ONE already declared
+(`governance/model_eval_checkpoint.jsonl`), because a second home for the same reading is the D-3034 error.
+
+**Owed, declared.** (a) A cell for at least one free id on at least one invented fixture — blocked only by
+**absent keys** (GROQ_API_KEY and NVIDIA_API_KEY are absent from the environment a scrubbed child inherits,
+MEASURED 2026-11-11), so the first superiority reading is an **owner action** before it is an engineering one.
+(b) The post-top-up DeepSeek balance is still unread (keychain GUI gate, BUG-1351). (c) A consumer edge in
+`config/declaration_consumers.yaml` is **not** added on purpose: that registry is not a config census and is
+file-level, so naming one consumer of a file read by dozens would be a half-truth — the join here is held by the
+reader's controls, the justfile line that runs them, and this record.

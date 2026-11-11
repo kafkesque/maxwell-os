@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1248 bugs (306 open / 940 closed / 2 held; highest OPEN = BUG-1400) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1542 decisions (census stamp 70c397f23f61cc6f, 2026-11-11) · 1250 bugs (308 open / 940 closed / 2 held; highest OPEN = BUG-1407) · 74 open tasks (MUST 12 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 74; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1542 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 806 · ⚖ ratified 160 | closed: ✅ resolved 448 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1542, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 306 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 306 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 74 · 🟨 MED 170 · 🟩 LOW 49 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -43172,3 +43172,54 @@ NOT DONE: the route. The bug stays OPEN until it exists.
   paths. The 541-row receipt was restored from its committed bytes at its original path, and the 3-row batch kept
   its own name.
 - **R5.** `scripts/apply_reclaim.py` APPROVE at sha256_16=2a817b23d541b094, 20/20 controls.
+
+
+## BUG-1406 (MED, OPEN 2026-11-11) — THE MISSION WORKLIST IS STATED IN TWO UNITS THAT DIFFER BY TEN, and the operative one is the DOOR's, not the byte census's
+
+- **The conflict, measured 2026-11-11 in one sitting.** `T-375` says the remaining mission-throughput act is "1,096
+  distinct library bytes converted by nothing on this host" (from `scripts/measure_corpus_identity.py`). The ingest
+  DOOR, asked the same question in its own unit, says: **2,798 files in the declared kind roots, 2,211 seen (2,184
+  by key, 27 only by an ingest record), 345 never seen in 344 keys — 106 candidates, 239 refused (185 name repair
+  first, 53 not in its kind folder, 1 corrupt container), 242 disposed** (`python3 scripts/plan_admission.py
+  --brief`, 0.8 s; the plan it writes, `governance/ADMISSION_PLAN_20261111.json`, holds **106 acts / 2.23 GiB**).
+- **Both readings are TRUE and they are not the same question.** The census asks "whose BYTES can be proved already
+  converted" and can only answer for the post-door era, because a pre-door conversion record's `sha256` describes
+  its OUTPUT `.md` and the ingest door (the one register carrying `source_sha256`) was built afterwards (D-3443
+  order 2). So 160 of ~2,211 converted works are provable by content and the rest are provable only by NAME.
+  The door asks "which works has the pipeline never SEEN", keyed by `book_metadata.sanitize_source_book`, and
+  answers 106 candidates — an order of magnitude smaller than the census's worklist.
+- **Which one is the WORK.** The door's 106, because it is the number of ACTS a signature can cover and an applier
+  can perform. The census's 1,096 is a PROVENANCE GAP, not a work list: it measures how much of the corpus's
+  conversion history cannot be proved by content, and that is the input to BUG-780's class (one text under two
+  names) rather than to a conversion pass. T-375 must therefore be re-framed under its own licence: **step (2) is
+  106 acts, then the 185 name-repair refusals (T-176), then the 53 mis-filed** - three classes with three
+  different remedies, not one number.
+- **Why this mattered enough to file.** An order-of-magnitude overstatement of the remaining work is the most
+  expensive kind of drift: it makes the mission look unbounded, it invites "we will never finish" reasoning, and it
+  caused the recommendation two sessions running to be "this is a multi-day unattended act" when the door had a
+  0.8-second answer of 106. The count's home is the door (BUG-588/D-2692); T-375 restates it, and the restatement
+  and the home disagree.
+- **Owed.** ONE act: amend T-375's `why` and `gate` to name the door's three classes and their three remedies, cite
+  `plan_admission.py --brief` as the reader, and leave the byte census as what it is - the provenance measure. No
+  new instrument is needed; the conflict is between two readings that already exist.
+
+
+## BUG-1407 (LOW, OPEN 2026-11-11) — FIVE KEEP/AGE PARAMETERS IN config/retention.yaml ARE READ BY NOTHING, so the regenerable proposal applies no age rule at all
+
+- **Found by an adversarial read of the reclaim lane's own policy (D-3445/D-3446), 2026-11-11.** `config/retention.yaml`
+  declares `keep.md.db_snapshot.floor_total: 3` ("any proposal below it is refused rather than argued"),
+  `keep.deletion_vault.keep_newest: 3`, `keep.scratch.older_than_days: 7`, `keep.bytecode/cache.keep_newest: 0`
+  and `keep_cited: true`. `scripts/reclaim_audit.py` reads exactly ONE key -
+  `keep.git_duplex.keep_newest_per_name` - and `scripts/apply_reclaim.py` calls it rather than restating it.
+- **Consequence, measured on the live run.** The proposal prints `DELETE (declared regenerable): 963 entr(ies),
+  0.05 GiB` with **no age test**: a scratch entry created ten minutes ago is offered by the same sentence as one
+  created thirty days ago, although the policy says `older_than_days: 7`. Nothing has been deleted on that route
+  (`apply_reclaim.py --route regenerable` has never run), so no harm is banked - but the sentence the owner reads
+  and the policy the owner wrote disagree, which is the shape this tree refuses (BUG-482: a declaration with no
+  consumer is a comment).
+- **Not fixed by guessing.** Wiring `older_than_days` is a decision, not a patch: age is a property of the
+  ENTRY's mtime, the policy's `7` is declared in days, and a scratch home may legitimately hold a file whose
+  mtime was preserved by a copy. The two honest exits are (a) wire the rule with a control that proves a NEW
+  scratch entry is not proposed and an OLD one is, or (b) retire the five keys with a decision that says the
+  regenerable route deletes by CLASS and not by AGE. Leaving them declared and unread is the third exit and it is
+  the one that costs a future reader an hour of believing them.

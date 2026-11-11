@@ -2,8 +2,8 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1248,
-  "open_n": 306,
+  "total_ids": 1250,
+  "open_n": 308,
   "closed_n": 940,
   "held_n": 2,
   "c15_threshold": 5,
@@ -3140,6 +3140,29 @@
         "check_bug_status.py",
         "check_register_divergence.py",
         "governance/buglog.md"
+      ]
+    },
+    {
+      "id": "BUG-1406",
+      "title": "(MED, OPEN 2026-11-11) \u2014 THE MISSION WORKLIST IS STATED IN TWO UNITS THAT DIFFER BY TEN, and the operative one is the DOOR's, not the byte",
+      "events": 1,
+      "artifacts": [
+        "governance/ADMISSION_PLAN_20261111.json",
+        "plan_admission.py",
+        "scripts/measure_corpus_identity.py",
+        "scripts/plan_admission.py"
+      ]
+    },
+    {
+      "id": "BUG-1407",
+      "title": "(LOW, OPEN 2026-11-11) \u2014 FIVE KEEP/AGE PARAMETERS IN config/retention.yaml ARE READ BY NOTHING, so the regenerable proposal applies no age",
+      "events": 1,
+      "artifacts": [
+        "apply_reclaim.py",
+        "config/retention.yaml",
+        "keep.md",
+        "scripts/apply_reclaim.py",
+        "scripts/reclaim_audit.py"
       ]
     }
   ],

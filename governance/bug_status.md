@@ -2,7 +2,7 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**306 open** / 940 closed / 2 held of 1248 ids.
+**308 open** / 940 closed / 2 held of 1250 ids.
 C15 append-to-handoffs required: **True** (threshold 5).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -317,6 +317,8 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1392 | (MED, OPEN 2026-11-11) — THE RESIDENCY PREDICATE IS A LOWER BOUND, SO A HOLDER CAN PASS IT AND STILL FORCE A PREFILL THROTTLE: the number | 1 |
 | BUG-1395 | (HIGH, OPEN 2026-11-11) - two records were minted with `write_guard.append_lines`, so the SEMANTIC mint gate never ran, and the registry | 1 |
 | BUG-1400 | (MED, OPEN 2026-11-11) - the buglog has no repair route for an entry whose BODY names an id that carries no heading, so the only exit is a | 1 |
+| BUG-1406 | (MED, OPEN 2026-11-11) — THE MISSION WORKLIST IS STATED IN TWO UNITS THAT DIFFER BY TEN, and the operative one is the DOOR's, not the byte | 1 |
+| BUG-1407 | (LOW, OPEN 2026-11-11) — FIVE KEEP/AGE PARAMETERS IN config/retention.yaml ARE READ BY NOTHING, so the regenerable proposal applies no age | 1 |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -149,6 +149,14 @@ coverage:
     # not, so the gate refused its own coverage and - because two mutations run the gate's OWN selftest as their
     # oracle - their baselines could not be green either. ONE missing path red four findings.
     - scripts/check_gate_oracle.py
+    # BUG-1390, MEASURED 2026-11-11 by running the gate before this line existed: `just health-full` ran
+    # `write_guard.py --check-style` and `task_register.py --check` and reported ONE fault twice, while the hook ran
+    # neither line - so four commits published a register that was not its own canonical rendering and the diagnosis
+    # arrived after publication. The new boundary line is `python3 scripts/check_registry_style.py --staged`; it is
+    # APPENDED here rather than left for the gate to find, because a boundary rail missing from this list reds the
+    # gate as a coverage FATAL and - by removing the oracle's own baseline - takes out every mutation whose runner is
+    # this gate's selftest (the BUG-1370 limb (c) shape, one rail over).
+    - scripts/check_registry_style.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -1876,3 +1884,29 @@ mutations:
       force, and a cell that mixes a legal and an illegal name) because the rule has four ways to be violated and one
       control per way is redundancy by intent. The NO-OP control correctly stays GREEN under this mutation - nothing
       removed is trivially idempotent - which is why the marker names the defect control and not the count.
+
+  # BUG-1390 (D-2676 iv). THE ONE DECISION the new commit rail makes is that its subject is the INDEX blob and not
+  # the file on disk, and this entry makes THAT decision the thing that must be SEEN: with the comparison neutered,
+  # a staged registry whose staging is not its own canonical rendering is accepted, and the control that states the
+  # rule on a worktree-canonical/staged-non-canonical pair goes RED. The other fault controls (a hand-chosen width,
+  # an unparseable blob) red with it, since they all pass through the same reader - ONE seam, three ways to be
+  # wrong, which is why the marker names the load-bearing one and not a count.
+  - id: the_staged_rendering_comparison_is_load_bearing
+    subject: scripts/check_registry_style.py
+    op: replace
+    find: '    return list(write_guard.checked_style_faults(REPO / rel, text, checked))'
+    replace: '    return []  # MUTATION (D-2676): the canonical rendering stops being compared'
+    runner: scripts/check_registry_style.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL  a NON-canonical STAGED blob is REFUSED even when the live file on disk IS canonical (subject: the INDEX)'
+    why: >-
+      BUG-1390. The rail exists because four commits published a registry that was not its own canonical rendering
+      while the two rails that could see it ran on the ladder twenty minutes later. Its POSITIVE controls cannot see
+      a neutered comparison - an accepted rendering is accepted either way, and the population/staging controls never
+      reach the reader at all - so the oracle must be a control that asserts a REFUSAL and asserts WHY it is one:
+      the live config/decisions.yaml IS canonical on disk (measured inside the control, from the fixture's own
+      byte copy) while the bytes presented as STAGED are not, so the refusal can only come from reading the index.
+      That is the property a future refactor is most likely to lose (a "simplification" to write_guard.style_faults
+      would read the worktree, pass, and reopen this bug one layer over) and the only one no green run can notice.

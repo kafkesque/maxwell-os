@@ -498,6 +498,10 @@ families:
     - pipeline/status.py
     - scripts/check_commit_frontier.py
     - scripts/check_registry_receipt.py
+    #: BUG-1390: the canonical-rendering rail belongs to F1 because its subject is THE COMMIT ITSELF - the bytes
+    #: the index would publish - and its sibling check_registry_receipt guards the same act from the other side
+    #: (that the registry's bytes carry a governed-write receipt; this one that they are their own rendering).
+    - scripts/check_registry_style.py
     - scripts/check_repo_integrity.py
     - scripts/install_git_hooks.sh
     - scripts/resolve_dropbox_conflicts.py
@@ -720,6 +724,19 @@ commit_boundary:
   #: than in a shell `if` that no control could ever exercise. Its ceiling is declared in config/gate_oracle.yaml
   #: and may only DECREASE - the reader refuses a raised ceiling, so this rail cannot be muted by editing config.
   - 'python3 scripts/check_gate_oracle.py --staged'
+  #: RAIL 9 (BUG-1390) — THE CANONICAL-RENDERING RAIL AT THE COMMIT BOUNDARY. `just health-full` already ran
+  #: `write_guard.py --check-style` and `task_register.py --check`, so the fault was DIAGNOSED twenty minutes after
+  #: four commits had published a register that was not its own canonical rendering; the hook ran neither line,
+  #: which is RAIL 7's own sentence ("the bypass is stopped at the door instead of diagnosed a day later") still
+  #: true about the door. THE SUBJECT IS THE INDEX, NOT THE WORKTREE, and that is the one design decision here
+  #: (D-3273): the bytes a commit publishes are the staged blob, so a rail reading the file on disk would PASS a
+  #: registry re-rendered on disk but never re-staged - BUG-1390's shape one layer over, a rail measuring an
+  #: adjacent subject. The worktree reading is NOT dropped: it is the ladder line it always was, and the two are
+  #: different subjects each measured by its own instrument. The population it gates is
+  #: config/artifact_ownership.yaml#document_style.checked (C12 - never pattern-matched), and the comparison is
+  #: write_guard.checked_style_faults (C21 - never re-implemented), which is also the door write_document already
+  #: holds: an applier that writes bytes itself walked around that door, and this is the wall beside it.
+  - 'python3 scripts/check_registry_style.py --staged'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

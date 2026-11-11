@@ -63,6 +63,14 @@ python3 scripts/check_registry_receipt.py --staged || exit 1
 # never fail a commit, and its tolerated-fault ceiling is declared in config/gate_oracle.yaml where the reader
 # refuses to let it be RAISED. Measured before wiring: 0 faults over 78 live rows.
 python3 scripts/check_gate_oracle.py --staged || exit 1
+# RAIL 9 - refuse a commit that would PUBLISH a registry which is not its own canonical rendering (BUG-1390).
+# The ladder already ran `write_guard.py --check-style` and `task_register.py --check`, so four commits landed a
+# re-rendered config/task_register.yaml and the fault was diagnosed twenty minutes later, after publication. The
+# subject here is the STAGED blob and not the file on disk (D-3273): the bytes a commit publishes are the index
+# bytes, so a worktree reading would pass a registry re-rendered on disk but never re-staged - this bug's own shape
+# one layer over. The population (config/artifact_ownership.yaml#document_style.checked) and the comparison
+# (write_guard.checked_style_faults) are READ, never restated (C12/C21).
+python3 scripts/check_registry_style.py --staged || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

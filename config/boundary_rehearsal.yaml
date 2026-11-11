@@ -106,6 +106,14 @@ rails:
     partial_note: none
     ambient_note_why: 'RAIL 6 prints no git-subject note: it reads the STAGED set (git diff --cached) and the staged BLOB (git cat-file blob :rel) through the index env var git hands the hook, so it never names an index and needs no provenance note (BUG-1106, D-2962)'
     selftest: scripts/check_r5_verdicts.py --selftest
+  - role: RAIL 9
+    invocation: scripts/check_registry_style.py --staged
+    why: 'the canonical-rendering commit rail: refuse a commit that would PUBLISH a checked registry which is not its own canonical rendering (BUG-1390)'
+    staged_rc: 0
+    ambient_note: none
+    partial_note: none
+    ambient_note_why: 'RAIL 9 prints no git-subject note for the same reason RAIL 6 does not: it reads the staged set and the staged BLOB, so it never names an index and needs no provenance note. Its SUBJECT is the index rather than the worktree (D-3273) - that is what makes this line the one that reads the bytes a commit PUBLISHES, and it is why a worktree-canonical / staged-non-canonical pair is refused (the load-bearing control in its own --selftest)'
+    selftest: scripts/check_registry_style.py --selftest
 
 module:
   selftest: scripts/lib/git_subject.py --selftest

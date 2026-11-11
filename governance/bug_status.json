@@ -3,8 +3,8 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1234,
-  "open_n": 309,
-  "closed_n": 923,
+  "open_n": 308,
+  "closed_n": 924,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
@@ -3161,27 +3161,6 @@
         "config/hardware_profile.yaml",
         "tools/eval_suites.py"
       ]
-    },
-    {
-      "id": "BUG-1390",
-      "title": "(HIGH, OPEN 2026-11-10) \u2014 THE CANONICAL-RENDERING RAIL RUNS ON THE LADDER AND NOT AT THE COMMIT BOUNDARY, SO FOUR COMMITS LANDED A REGISTRY",
-      "events": 2,
-      "artifacts": [
-        "apply_t313_inc5.py",
-        "apply_t313_inc5b.py",
-        "apply_t313_inc5c.py",
-        "check_rail_registry.py",
-        "config/artifact_ownership.yaml",
-        "config/rail_mutations.yaml",
-        "config/rail_registry.yaml",
-        "config/task_register.yaml",
-        "scripts/install_git_hooks.sh",
-        "scripts/lib/write_guard.py",
-        "scripts/task_register.py",
-        "task_register.py",
-        "temp/apply_t313_ii.py",
-        "write_guard.py"
-      ]
     }
   ],
   "closed": [
@@ -4107,6 +4086,7 @@
     "BUG-1387",
     "BUG-1388",
     "BUG-1389",
+    "BUG-1390",
     "BUG-1391"
   ],
   "held": [

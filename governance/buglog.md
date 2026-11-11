@@ -8,11 +8,11 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (309 open / 923 closed / 2 held; highest OPEN = BUG-1390) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1529 decisions (census stamp 091df1c6764ee0a9, 2026-11-11) · 1234 bugs (308 open / 924 closed / 2 held; highest OPEN = BUG-1385) · 72 open tasks (MUST 10 / SHOULD 56 / WORTH 6; OWNER-moved 0, pipeline-moved 72; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1529 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 795 · ⚖ ratified 160 | closed: ✅ resolved 446 · ⚪ superseded 24 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1529, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 309 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 77 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 309 open.
+> Open BUGS by severity (population = the census's 308 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 15 · 🟧 HIGH 76 · 🟨 MED 169 · 🟩 LOW 48 · UNLABELLED 0 (BUG-757) of 308 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -42260,3 +42260,71 @@ un-guarded and would need their own control.
 MEASURED BY: T-313 increment 5 fixture 3 (D-3433), which named the recurrence and deliberately left it unbundled; the
 second occurrence was in the same fixture, and the first was in `summarisation_fidelity` the same day.
 SUPERSEDES NOTHING. CLOSES BUG-1391.
+## BUG-1390 (HIGH, FIXED 2026-11-11 — AT THE COMMIT BOUNDARY, AND ITS SUBJECT IS THE INDEX, NOT THE WORKTREE) — RAIL 9 REFUSES A COMMIT THAT WOULD PUBLISH A REGISTRY WHICH IS NOT ITS OWN CANONICAL RENDERING
+
+WHAT LANDED. A new commit rail, `python3 scripts/check_registry_style.py --staged`, declared in
+config/rail_registry.yaml#commit_boundary as RAIL 9 and rendered into the hook by its ONLY legal home
+(scripts/install_git_hooks.sh — never by hand, BUG-500). It runs after RAIL 8 and before RAIL 4, so RAIL 4 stays
+last (`exec`) and the R5 refusal stays the first thing a whole-tree commit hears (config/boundary_rehearsal.yaml's
+bootstrap justification is unchanged by construction, not by luck).
+
+THE ONE DESIGN DECISION THIS BUG FORCED, AND IT IS THE WHOLE OF THE FIX'S FUTURE TAX. The bytes a commit PUBLISHES
+are the INDEX bytes, so the rail reads `git cat-file blob :<rel>` and never the file on disk. `write_guard.style_faults`
+measures the WORKTREE — right for the ladder rail it serves ("is the live tree canonical") — but at the boundary the
+same reading measures an ADJACENT subject: a registry re-rendered on disk and never re-staged would PASS while the
+commit landed the OLDER bytes, which is BUG-1390's own shape one layer over. MEASURED, not argued: the selftest's
+load-bearing control stages non-canonical bytes while asserting that the live file on disk IS canonical, so a
+"simplification" to style_faults reds THAT control instead of silently reopening this bug. The worktree reading is
+not dropped — it is `write_guard.py --check-style`, still on the ladder — and the two are DIFFERENT subjects each
+measured by its instrument. Partial staging is therefore in scope here, unlike RAIL 7 (whose docstring says its
+subject is the live tree).
+
+ONE POPULATION, ONE COMPARISON (C12/C21). The population is config/artifact_ownership.yaml#document_style.checked,
+read through write_guard.document_style(); the comparison is write_guard.checked_style_faults() fed the staged text —
+the SAME function write_document already calls, which is why this is a wall beside that door rather than a second
+door. The module holds no path literal and no emitter setting, and its fault sentence is that function's own.
+
+THE THREE PRICED CONSTRAINTS, EACH MET AND EACH MEASURED.
+  1. must_contain IS A JOIN: the line names `scripts/check_registry_style.py` (prefix/suffix test satisfied).
+     scripts/check_rail_registry.py: rc=0 — "the COMMIT BOUNDARY is the file git runs ... executable, holding every
+     line" (hook 0755, 9 rails).
+  2. A BOUNDARY RAIL MUST BE THE SUBJECT OF A MUTATION (D-2679/D-405, join both ways): appended to
+     coverage.required_subjects (17 paths) AND given mutation `the_staged_rendering_comparison_is_load_bearing`.
+     scripts/check_rail_mutations.py --selftest: 19/19 controls, join green. The entry itself proved from the
+     DECLARED strings before the slow gate ran: `find` occurs EXACTLY ONCE, mutated rc=1, the declared marker
+     appears, and the restored file is byte-identical with the control set green again (9/9). Neutering the
+     comparison reds FOUR controls, which is why the marker names the load-bearing one and not a count.
+  3. THE HOOK IS OUTSIDE THE SYNCED TREE (BUG-500): rendered by scripts/install_git_hooks.sh, then `--check`
+     re-derives and byte-compares — "the installed pre-commit hook equals its re-derivation".
+
+WHAT WAS DELIBERATELY NOT DONE, NAMED RATHER THAN LEFT TO BE ASSUMED (D-3038). `task_register.py --check` is NOT
+wired at the boundary, even though the OPEN block named it beside the style rail. Its STYLE half is this rail's
+subject and would be a second copy of one comparison. Its STRUCTURAL half reads the file from DISK (`load()`), so
+wiring it unchanged would repeat this bug's own adjacent-subject defect; it also has no measured victim, since
+`task_register.py#write` renders canonically but does not call `faults(doc)` — there the door is caller discipline
+(an applier that asserts `not faults(doc)`), which is a property of the writer, not of the commit. Both halves stay
+ladder rails, and neither is silently claimed as covered here.
+
+CONTROLS: 9/9 (`--selftest`, no git, no LLM, no writes) — a canonical rendering ACCEPTED; the SAME document at a
+hand-chosen width REFUSED (and the control asserts both texts parse to the SAME document, so the fault is proved to
+be about RENDERING); an unparseable blob a FAULT not a crash; the load-bearing index-vs-worktree pair; an unstaged
+registry never judged; a staged non-registry never judged; EVERY staged registry reported so one run fixes them all;
+an EMPTY declared population a REFUSAL and never a green verdict (C16). Ladder line added so the controls RUN —
+a control nothing runs is a comment (BUG-492) — and F1 membership declared, so check_rail_families stays a partition
+(147 ladder subjects / 147 declared members).
+
+TWO-DIRECTION PROOF AT A REAL STAGE, ON THE LIVE TREE. A register re-rendered at width 40 and staged (same document,
+different bytes): rail rc=1, naming the file and the remedy. Restored and staged: rc=0. The subject was left
+byte-identical and unstaged (verified by comparison, not by having run the commands).
+
+A DEFECT IN MY OWN PROOF HARNESS, RECORDED BECAUSE IT IS THIS BUG'S LESSON ONE MORE TIME. The first run of
+temp/prove_mutation_1390.py restored by writing the saved backup TO ITSELF instead of to the subject, leaving the
+mutated rail in place. The harness's own `subject byte-identical again` assertion caught it immediately, the file was
+reversed through the same declared substitution, and the re-run was green. The lesson BUG-1390 already states —
+verify by RENDERING, not by having performed the operation — applied to the tool that was proving it.
+
+SYNC: census re-recorded 751 -> 752 modules (ceilings unchanged, 574 sites); declaration consumers 15 homes / 24
+edges unchanged; R5 APPROVE on the exact staged digests — 2591cb0affe76f33 (the rail) and 385464fa4943d73f (the hook's
+home, after ONE INSUFFICIENT abstention that named a missing docstring on a shell script: an abstention is not a
+judgement and was re-drawn, which is the rail's own declared semantics, not shopping).
+SUPERSEDES NOTHING. CLOSES BUG-1390.
